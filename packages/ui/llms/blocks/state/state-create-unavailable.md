@@ -53,18 +53,18 @@ A `Via CLI` row with the command in a read-only monospace `Input` and a `CopyBut
 
 `CreateUnavailableProps` is exported from `state-create-unavailable.vue`; the block fetches nothing.
 
-| Prop               | Type     | What it does                                          |
-| ------------------ | -------- | ----------------------------------------------------- |
-| `title`            | `string` | The page heading.                                     |
-| `emptyTitle`       | `string` | What cannot be done here.                             |
-| `emptyDescription` | `string` | Why, and what the person can still do.                |
-| `command`          | `string` | The Via CLI command (`azion deploy`); empty hides it. |
-| `backHref`         | `string` | The list (`/resources`).                              |
-| `backLabel`        | `string` | The way back (`Back to Resources`).                   |
-| `docsHref`         | `string` | Documentation, in a new tab.                          |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `title` | `string` | The page heading. |
+| `emptyTitle` | `string` | What cannot be done here. |
+| `emptyDescription` | `string` | Why, and what the person can still do. |
+| `command` | `string` | The Via CLI command (`azion deploy`); empty hides it. |
+| `backHref` | `string` | The list (`/resources`). |
+| `backLabel` | `string` | The way back (`Back to Resources`). |
+| `docsHref` | `string` | Documentation, in a new tab. |
 
-| Event  | Payload   | When                                          |
-| ------ | --------- | --------------------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `back` | `(event)` | Back to Resources, for a router to handle it. |
 
 ## Do

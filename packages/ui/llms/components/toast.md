@@ -1,15 +1,127 @@
+---
+title: Toast
+description: "Use Toast for a short confirmation after an action that disappears on its own; a persistent message on a page or section (a banner, a notice) is an Alert."
+import: "@aziontech/ui/toast"
+structure: composition
+stability: ga
+url: https://design.azion.run/components/toast
+md_url: https://design.azion.run/components/toast.md
+json_url: https://design.azion.run/components/toast.json
+---
+
 # Toast
 
-> Use Toast for a short confirmation after an action that disappears on its own; a persistent message on a page or section (a banner, a notice) is an Alert. A transient, non-blocking notification system: mount the `<Toaster>` region **once** near the application root, then raise notifications imperatively from anywhere via the exported `toast()` function (`toast('Saved')`) and its type shortcuts (`toast.success`, `toast.error`, `toast.info`, `toast.warning`, `toast.loading`, `toast.progress`, `toast.promise`, `toast.dismiss`). Each notification is a self-dismissing card that stacks in a corner, animates in and out, and is announced to assistive technology: without stealing focus. Unlike the sibling [`Alert`](alert.md), which is an **inline** banner the consumer places in the document flow and controls with `v-model`-style props, Toast is a **transient overlay** stack driven by an imperative call and a shared reactive store, so the call site needs no local visibility state and no markup of its own. The card surface, typography, and severity icons follow the Figma design (see `figma` in the frontmatter). The interaction model follows the established mount-once toast pattern (a single anchored region + imperative trigger + auto-dismiss stack that groups collapsed and expands on hover), built on our tokens, our semantic animation utilities, and our composition/compound-API conventions per [`contributing/rules/migration.md`](https://github.com/aziontech/webkit/blob/main/contributing/rules/migration.md); nothing is inherited from any external library. Each severity tints only its leading **icon** via the matching `-mark` token (`var(--success-mark)` / `var(--warning-mark)` / `var(--danger-mark)` / `var(--info-mark)`, the status icon on a surface) over the shared `var(--bg-surface-raised)` surface.
+> Use Toast for a short confirmation after an action that disappears on its own; a persistent message on a page or section (a banner, a notice) is an Alert. A transient, non-blocking notification system: mount the `<Toaster>` region **once** near the application root, then raise notifications imperatively from anywhere via the exported `toast` function (`toast('Saved')`) and its type shortcuts (`toast.success`, `toast.error`, `toast.info`, `toast.warning`, `toast.loading`, `toast.progress`, `toast.promise`, `toast.dismiss`). Each notification is a self-dismissing card that stacks in a corner, animates in and out, and is announced to assistive technology: without stealing focus. Unlike the sibling [`Alert`](alert.md), which is an **inline** banner the consumer places in the document flow and controls with `v-model`-style props, Toast is a **transient overlay** stack driven by an imperative call and a shared reactive store, so the call site needs no local visibility state and no markup of its own. The card surface, typography, and severity icons follow the Figma design. The interaction model follows the established mount-once toast pattern (a single anchored region + imperative trigger + auto-dismiss stack that groups collapsed and expands on hover), built on our tokens, our semantic animation utilities, and our composition/compound-API conventions per; nothing is inherited from any external library. Each severity tints only its leading **icon** via the matching `-mark` token (`var(--success-mark)` / `var(--warning-mark)` / `var(--danger-mark)` / `var(--info-mark)`, the status icon on a surface) over the shared `var(--bg-surface-raised)` surface.
 
-- Import: `import ToastRoot from '@aziontech/ui/toast-root'`
-- Compound import (dot notation, not tree-shakeable): `import Toast from '@aziontech/ui/toast'`
-- Category: feedback · Surface: app · Structure: composition
+- Import (dot notation): `import Toast from '@aziontech/ui/toast'`
+- Root only (tree-shakeable): `import ToastRoot from '@aziontech/ui/toast-root'`
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [toast.json](toast.json)
 
-## Setup
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [Setup](#setup) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
 
-One-time app-level wiring before the first toast() call — service (recommended): import { ToastPlugin } from '@aziontech/ui/toast' and chain .use(ToastPlugin) onto createApp() in the app entry; the plugin mounts the toast region automatically. Alternative: mount a Toaster component once near the app root. `azion-ui doctor` flags toast usage with no wired region.
+## Usage
+
+Two interchangeable usage styles drive the **same** singleton stack: use whichever fits the call site.
+
+**1. Direct**: mount `<Toaster>` once near the app root, then `import { toast }` and call it from anywhere (a component, a Pinia store, a plain util):
+
+```vue
+<script setup>
+  import { Toaster, toast } from '@aziontech/ui/toast'
+  import Button from '@aziontech/ui/button'
+</script>
+
+<template>
+  
+  <Toaster :duration="4000" />
+
+  
+  <Button
+    label="Save"
+    @click="() => toast.success('Saved', { description: 'Your changes are live.' })"
+  />
+</template>
+```
+
+**2. Service (install once in main.js)**: `app.use(ToastPlugin)` mounts the toast region automatically on a dedicated host element (no manual `<Toaster />` needed; the vnode shares the app's context, and the host is torn down on `app.unmount`), registers `<Toaster>` as a global component, and exposes the imperative API as `this.$toast` (Options API / templates) and through `inject`; inside `setup` use `useToast` to get the same API. Region defaults (position, duration, …) ride the plugin options. The plugin's region mounts at install, before any component, so it is the active one; a second `<Toaster />` anywhere else is inert (it renders no region and no live region, and its props, `duration` included, never reach the store, so it cannot change the plugin's defaults), and when the app has no plugin, a page's `Toaster` that mounts before the root one takes the role and drops it on unmount, leaving the app with no region. SSR-safe: without a DOM the auto-mount is skipped, and `toast` / `update` are no-ops on the server, so the module-scope store never holds entries or timers shared across server requests:
+
+```ts
+// main.js
+import { ToastPlugin } from '@aziontech/ui/toast'
+app.use(ToastPlugin, { duration: 6000 })
+```
+
+```vue
+<script setup>
+  import { useToast } from '@aziontech/ui/toast'
+  const toast = useToast()
+</script>
+```
+
+The root is also reachable through the compound default export (`import Toast from '@aziontech/ui/toast'` > `<Toast>`, `<Toast.Item>`, …) for the per-part composition shown at the end of this section.
+
+**Public API.** Raise toasts with `toast()` (and its shortcuts) from anywhere, or with `useToast()` inside `setup` (it returns the same `toast`); mount the region once with `ToastPlugin` or one `<Toaster>`. That is the whole consumer surface. `toastStore` / `useToastStore` are the internal store the `Toaster` renders from: they stay exported for compatibility, but they are not part of the documented API, and `toast(message, { id })` (update in place) plus `toast.dismiss(id?)` cover every change a consumer needs.
+
+The imperative surface: `toast(message, options?)` returns the toast `id` (a string); the shortcuts share the same signature and the store auto-dismisses each entry after `duration` (per-toast `duration` overrides the Toaster default; `duration: 0` keeps it until dismissed):
+
+```ts
+import { toast } from '@aziontech/ui/toast'
+
+const id = toast('Saved') // neutral severity
+toast.success('Deployed', { description: 'edge-01 live' }) // typed shortcut
+toast.error('Failed', { action: { label: 'Retry', onClick: () => retry() } })
+toast.error('Deploy failed', {
+  actions: [
+    { label: 'Edit', onClick: () => edit() },
+    { label: 'Redeploy', onClick: () => redeploy() }
+  ]
+}) // up to two actions; `actions` wins over `action`
+toast.loading('Uploading…', { duration: 0 }) // persists until dismissed
+toast('Heads up', { position: 'top-center' }) // anchor this toast to a corner (overrides Toaster)
+toast('Saved', { closable: true }) // always-visible close control (overrides Toaster)
+toast('Saved', { onClose: () => track('dismissed') }) // callback fired when the toast is dismissed
+const upload = toast.progress('Uploading site-assets.zip', 40, {
+  description: '19 of 48 MB',
+  action: { label: 'Cancel', onClick: () => cancel() }
+}) // persists; call again with { id: upload } to move the bar in place
+toast.success('site-assets.zip uploaded', { id: upload }) // finishes the same toast
+toast.promise(deploy(), { loading: 'Deploying…', success: 'Deployed', error: 'Failed' })
+toast.dismiss(id) // dismiss one; toast.dismiss() clears all
+```
+
+Each toast can override the Toaster's anchor with its own `position`; the Toaster groups toasts by corner and renders one fixed stack per corner in use.
+
+Each part is also a standalone import (`import ToastItem from '@aziontech/ui/toast-item'`, …): the tree-shaking path. Consumers rarely compose the item parts by hand; the `Toaster` renders them from the store. The sub-components are exposed for advanced cases that render a bespoke toast body via the `Toaster`'s `default` slot.
+
+```vue
+<script setup>
+  import Toast from '@aziontech/ui/toast'
+</script>
+
+<template>
+  <Toast position="top-center">
+    <template #default="{ toast: t, dismiss }">
+      <Toast.Item :severity="t.severity">
+        <Toast.Title>{{ t.message }}</Toast.Title>
+        <Toast.Description v-if="t.description">{{ t.description }}</Toast.Description>
+        <div
+          v-if="t.action"
+          class="flex flex-wrap gap-(--spacing-2xs)"
+        >
+          <Toast.Action
+            :label="t.action.label"
+            @click="t.action.onClick"
+          />
+        </div>
+        <template #trailing>
+          <Toast.Close @click="dismiss" />
+        </template>
+      </Toast.Item>
+    </template>
+  </Toast>
+</template>
+```
 
 ## When to use
 
@@ -17,6 +129,12 @@ One-time app-level wiring before the first toast() call — service (recommended
 - Following an async operation from start to finish with `toast.promise`, or `toast.loading` plus a dismiss by id.
 - Following an operation whose completion is known (an upload, an import, a migration) with `toast.progress`: a bar and its percentage, updated in place by id, with a Cancel action.
 - A short notice that is not tied to one place on the page and can disappear on its own.
+
+## When not to use
+
+- The message must stay visible next to the content it concerns: use `alert`.
+- The user must decide something before continuing: use `dialog`.
+- Validation feedback for a single field: use `field-error`.
 
 ## Do
 
@@ -29,12 +147,12 @@ One-time app-level wiring before the first toast() call — service (recommended
 - Use `toast.progress(message, value, { id })` when the percentage is known; keep calling it with the same `id` as the value moves (the card updates in place, no new announcement per step), and finish with `toast.success` or `toast.error` on that `id`. Use `toast.loading` when it is not known. Give a long operation a Cancel `action`.
 - Don't make a toast the only path to an important action. It auto-dismisses and never takes focus.
 
-## Don’t
+## Common mistakes
 
-- The message must stay visible next to the content it concerns: use `alert`.
-- The user must decide something before continuing: use `dialog`.
-- Validation feedback for a single field: use `field-error`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `position` values: `top-left` → `top-start`, `top-right` → `top-end`, `bottom-left` → `bottom-start`, `bottom-right` → `bottom-end`.
+- On `Toast.Item`: `type` is now `severity`; values: `error` → `danger`, `default` → `neutral`.
 
 ## Related
 
@@ -43,44 +161,74 @@ One-time app-level wiring before the first toast() call — service (recommended
 - [spinner](spinner.md): rendered while a toast is `loading`.
 - [progress](progress.md): rendered under the copy of a `toast.progress` toast.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `position` | `'top-start' \| 'top-center' \| 'top-end' \| 'bottom-start' \| 'bottom-center' \| 'bottom-end'` | `'bottom-end'` | false | Corner (or edge-center) the stack is anchored to; `start` and `end` follow the reading direction. |
-| `duration` | `number` | `4000` | false | Default auto-dismiss time in ms each toast inherits; a per-toast `duration` overrides it, and `0` keeps the toast until dismissed. |
-| `max` | `number` | `3` | false | Maximum simultaneously visible toasts per corner before the rest queue behind. |
-| `expand` | `boolean` | `false` | false | Lay the stack out fully expanded with a gap; when `false` the resting stack overlaps into a peek. |
-| `closable` | `boolean` | `false` | false | Show an always-visible close control on every toast; a per-toast `closable` option overrides it. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `position` | `'top-start' \| 'top-center' \| 'top-end' \| 'bottom-start' \| 'bottom-center' \| 'bottom-end'` | `'bottom-end'` | Corner (or edge-center) the stack is anchored to; `start` and `end` follow the reading direction. |
+| `duration` | `number` | `4000` | Default auto-dismiss time in ms each toast inherits; a per-toast `duration` overrides it, and `0` keeps the toast until dismissed. |
+| `max` | `number` | `3` | Maximum simultaneously visible toasts per corner before the rest queue behind. |
+| `expand` | `boolean` | `false` | Lay the stack out fully expanded with a gap; when `false` the resting stack overlaps into a peek. |
+| `closable` | `boolean` | `false` | Show an always-visible close control on every toast; a per-toast `closable` option overrides it. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `default` | { toast, dismiss } | Optional override for a single toast's body. `toast` is the store entry (`{ id, severity, loading?, message, description?, action?, actions?, duration, progress? }`); `dismiss` dismisses that entry. When omitted, the `Toaster` composes `ToastItem` + `Title`/`Description`/`Action`/`Close` from the entry, rendering one `Action` per entry of `actions` (the first two) or the single `action` in a row under the message and description (`data-testid` `${testId}__actions`, absent when the entry has no action), a `Progress` row when the entry has `progress`, and the `Close` control alone in `ToastItem`'s `trailing` slot when the toast is closable. The card's height is re-measured whenever it resizes, so the stack never overlaps a card whose content grows after it appears. |
 
-## Sub-component imports
-
-- `@aziontech/ui/toast-item`
-- `@aziontech/ui/toast-title`
-- `@aziontech/ui/toast-description`
-- `@aziontech/ui/toast-action`
-- `@aziontech/ui/toast-close`
-
-## Sub-components
-
 - `toast.vue`: the mount-once region, at the component root. `<Teleport to="body">` + a fixed-positioned, `position`-anchored container that renders the live `<TransitionGroup>` stack of `ToastItem`s from the injected store; a region for each of the six positions is in the DOM (empty, zero height) before the first toast. The visible regions are not live regions: next to them the Toaster keeps two visually hidden live regions, `__live-polite` (`role="status"`, `aria-live="polite"`) and `__live-assertive` (`role="alert"`, `aria-live="assertive"`), both `aria-atomic="true"` and in the DOM before the first toast. When a toast arrives, or its message, description or severity changes, its text (message, then description) is written to `__live-assertive` for `danger` and to `__live-polite` for every other severity; progress steps and other in-place updates are not announced. A region that holds toasts is `role="region"` named `Notifications (Alt+T)` from the locale catalog (`toast.region`); an empty one has no role, so empty corners add no landmarks. Props `position?: ToastPosition` (default `'bottom-end'`), `duration?: number` (default `4000`, ms: the stack-wide default each toast inherits unless its own `duration` overrides), `max?: number` (cap the number of simultaneously visible toasts; the rest queue behind until a slot frees), `expand?: boolean` (when `false`, the default, stacked toasts overlap into a peek; when `true`, they lay out fully expanded with a gap), `closable?: boolean` (default `false`; when `true`, every toast shows an always-visible close control unless its own `closable` option overrides). Exposes a scoped `default` slot (`{ toast, dismiss }`) for a bespoke body; falls back to composing `ToastItem` from the store entry. This is the public root attached to the compound as `Toast`.
-- `toast-item/toast-item.vue`: a single notification card (outer flex row, `items-start` so the content column and its `trailing` close control start on the title's line; the leading icon and the content column sit in an inner `items-start` group, and the icon box is one line tall (`h-[1lh]`) so the typed icon or the `loading` `Spinner` centres on the title's line: its single line on a one-line toast, the first line on a multi-line one. The `trailing` region carries a negative block margin (`-my-(--spacing-2xs)`) so the 28px close control does not inflate a one-line card, and a negative inline-end margin (`-me-(--spacing-xs)`) so the control sits optically flush with the card's padding; height adapts to content). All typography and spacing come from tokens (`text-title-sm` / `text-body-xs`, `var(--spacing-*)`), no raw sizes or line-heights. An optional leading severity icon: an Azion glyph by `severity` sized with the `text-label-md` token (14px, the title's size) (`az az-check` / `az az-circle-info` / `az az-triangle-alert` / `az az-circle-alert`); the `neutral` severity has **no** icon, and a `loading` toast renders a `Spinner` in its place. Followed by a content column (`Title` + optional `Description`) in the `default` slot, and an end-aligned `trailing` slot for the `Close` control (the `Toaster` puts the actions in a row under the description). `role="status"` (or `role="alert"` for `danger`). Props `severity?: ToastSeverity` (`'neutral' | 'info' | 'success' | 'warning' | 'danger'`, default `'neutral'`) and `loading?: boolean` (default `false`; a spinner replaces the leading icon, `aria-busy`). Slots: `default` (title, description, progress and the actions row) and `trailing` (close); the `Toaster` fills both, standalone it renders just the shell. Reflects `data-severity` and `data-loading`.
-- `toast-title/toast-title.vue`: the primary line of a toast (`text-body-xs` `var(--text-default)`). Renders its default slot as the title text; standalone markup + testId justify the part.
-- `toast-description/toast-description.vue`: the supporting line below the title (`text-body-xs` `var(--text-muted)`). Renders its default slot; standalone markup + testId justify the part.
-- `toast-action/toast-action.vue`: the inline action control, rendered as the Azion UI `Button` (`variant="ghost"`, `size="small"`). Prop `label: string`. Emits `click: [event: MouseEvent]`. Justified because it owns the button wiring + a11y for the action affordance.
-- `toast-close/toast-close.vue`: the dismiss control, rendered as the Azion UI `IconButton` (`az az-x`, `variant="ghost"`, `size="small"`, `aria-label="Close notification"`). Emits `click: [event: MouseEvent]`. Justified because it owns its glyph, touch target, focus ring, and a11y label.
 
 The imperative API is backed by a small reactive store composable, declared here (undeclared composables are forbidden):
 
 - `composables/use-toast-store.ts`: a singleton reactive store (one module-level reactive list of toast entries) exposing `add(entry)`, `update(id, patch)`, `dismiss(id?)`, and the reactive `toasts` list. The exported `toast()` function and its shortcuts (`success`/`error`/`info`/`warning`/`loading`/`progress`/`promise`/`dismiss`) are thin wrappers over `add`/`update`/`dismiss`; the `Toaster` injects the same store to render the stack. Lives in the component's `composables/` folder, beside `injection-key.ts`.
 
-**Context export.** `./toast` also exports `useToastContext` and the `ToastContext` type (the toast store the `Toaster` provides) (`composables/use-toast-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside the `Toaster`.
+**Context export.** `./toast` also exports `useToastContext` and the `ToastContext` type (the toast store the `Toaster` provides), so an app can write its own context-aware part without a fork; the composable throws a clear error outside the `Toaster`.
+
+### Toast.Item
+
+Import: `import ToastItem from '@aziontech/ui/toast-item'`
+
+a single notification card (outer flex row, `items-start` so the content column and its `trailing` close control start on the title's line; the leading icon and the content column sit in an inner `items-start` group, and the icon box is one line tall (`h-[1lh]`) so the typed icon or the `loading` `Spinner` centres on the title's line: its single line on a one-line toast, the first line on a multi-line one. The `trailing` region carries a negative block margin (`-my-(--spacing-2xs)`) so the 28px close control does not inflate a one-line card, and a negative inline-end margin (`-me-(--spacing-xs)`) so the control sits optically flush with the card's padding; height adapts to content). All typography and spacing come from tokens (`text-title-sm` / `text-body-xs`, `var(--spacing-*)`), no raw sizes or line-heights. An optional leading severity icon: an Azion glyph by `severity` sized with the `text-label-md` token (14px, the title's size) (`az az-check` / `az az-circle-info` / `az az-triangle-alert` / `az az-circle-alert`); the `neutral` severity has **no** icon, and a `loading` toast renders a `Spinner` in its place. Followed by a content column (`Title` + optional `Description`) in the `default` slot, and an end-aligned `trailing` slot for the `Close` control (the `Toaster` puts the actions in a row under the description). `role="status"` (or `role="alert"` for `danger`). Props `severity?: ToastSeverity` (`'neutral' | 'info' | 'success' | 'warning' | 'danger'`, default `'neutral'`) and `loading?: boolean` (default `false`; a spinner replaces the leading icon, `aria-busy`). Slots: `default` (title, description, progress and the actions row) and `trailing` (close); the `Toaster` fills both, standalone it renders just the shell. Reflects `data-severity` and `data-loading`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `severity` | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'neutral'` | Colour meaning; drives the leading icon and its color. |
+| `loading` | `boolean` | `false` | Work in progress: a spinner replaces the leading icon. |
+
+### Toast.Title
+
+Import: `import ToastTitle from '@aziontech/ui/toast-title'`
+
+the primary line of a toast (`text-body-xs` `var(--text-default)`). Renders its default slot as the title text; standalone markup + testId justify the part.
+
+### Toast.Description
+
+Import: `import ToastDescription from '@aziontech/ui/toast-description'`
+
+the supporting line below the title (`text-body-xs` `var(--text-muted)`). Renders its default slot; standalone markup + testId justify the part.
+
+### Toast.Action
+
+Import: `import ToastAction from '@aziontech/ui/toast-action'`
+
+the inline action control, rendered as the Azion UI `Button` (`variant="ghost"`, `size="small"`). Prop `label: string`. Emits `click: [event: MouseEvent]`. Justified because it owns the button wiring + a11y for the action affordance.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` |  | **Required.** Visible label of the action control. |
+
+### Toast.Close
+
+Import: `import ToastClose from '@aziontech/ui/toast-close'`
+
+the dismiss control, rendered as the Azion UI `IconButton` (`az az-x`, `variant="ghost"`, `size="small"`, `aria-label="Close notification"`). Emits `click: [event: MouseEvent]`. Justified because it owns its glyph, touch target, focus ring, and a11y label.
+
+## Setup
+
+One-time app-level wiring before the first toast() call — service (recommended): import { ToastPlugin } from '@aziontech/ui/toast' and chain .use(ToastPlugin) onto createApp() in the app entry; the plugin mounts the toast region automatically. Alternative: mount a Toaster component once near the app root. `azion-ui doctor` flags toast usage with no wired region.
 
 ## States
 
@@ -90,42 +238,23 @@ The imperative API is backed by a small reactive store composable, declared here
 - `data-removing` on a `Toaster` item while its exit transition runs (switches the transition to the exit token).
 - Progress: an entry with `progress` (set by `toast.progress(message, value, options?)`, which defaults `duration` to `0`) renders `__progress` under the copy: a rounded `Progress` bar named by the toast message (`role="progressbar"`, `aria-valuenow` clamped to 0–100) and the percentage formatted with `Intl.NumberFormat` (`style: 'percent'`) in the provider's locale, `aria-hidden` so the region does not announce every step. A later call with the same `id` replaces the entry in place; a typed toast with that `id` drops the bar.
 - `data-position` on the `Toaster` container: one of the six `position` values; drives the fixed anchoring (`top`/`bottom` × `start`/`center`/`end`, where `start` is the left edge under `ltr` and the right edge under `rtl`) and the enter/leave translate direction.
-- Safe areas: every inset is `max(var(--spacing-md), env(safe-area-inset-<edge>))`, so on a phone with a notch or a home indicator (`viewport-fit=cover`) the stack stays clear of the status bar, the indicator and a landscape notch.
-- Bottom offset: a `bottom-*` region sits that inset above the viewport bottom plus `--toast-offset-bottom` (set by the app for its own bottom chrome) plus the larger of `--save-bar-height` (published by a mounted `SaveBar`) and `--bottom-bar-height` (published through `useBottomBarInset` by any bar pinned to the viewport bottom, such as a version bar, and set by the package stylesheet to the footer height while a drawer with a `PanelFooter` is open), so a toast never covers a Save, Discard, Deploy or footer button. Test: `src/test/save-bar-toast.test.ts`, `src/composables/use-bottom-bar-inset/use-bottom-bar-inset.test.ts`.
 - `data-state="open|closed"` on each `Toaster` region: `open` while the stack is laid out expanded (the `expand` prop, hover or focus), `closed` while it overlaps into a peek.
 - The dismiss control (`ToastClose`) renders, and is **always visible**, only when `closable` is set: the per-toast `closable` option, or the Toaster's `closable` default (the per-toast option overrides). When unset, no close control is shown.
-- Announcements go through the two hidden live regions: `danger` to `__live-assertive`, every other severity to `__live-polite`; items inside a Toaster carry no role of their own and the visible regions are not live, so each toast is announced once and never twice. A `ToastItem` rendered outside a Toaster keeps `role="status"` (or `role="alert"` for `danger`). Focus is never stolen (the region is not focused on mount). Tests: `toast.test.ts` › live region (spec), Escape dismisses the focused toast.
+- Announcements go through the two hidden live regions: `danger` to `__live-assertive`, every other severity to `__live-polite`; items inside a Toaster carry no role of their own and the visible regions are not live, so each toast is announced once and never twice. A `ToastItem` rendered outside a Toaster keeps `role="status"` (or `role="alert"` for `danger`). Focus is never stolen (the region is not focused on mount).
 - Visual states on interactive controls (`ToastAction`, `ToastClose`): `default`, `hover`, `focus-visible`, `active` (inherited from `Button` / `IconButton`).
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false` (the root provider's value when the plugin mounts the region outside it), `Alt+T` does not move focus to the region, and the region is named `Notifications` (`toast.regionName`) instead of `Notifications (Alt+T)`.
 
 ## Accessibility
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-1` on the action and close controls (inherited from `Button` / `IconButton`).
 - Keyboard map: `Alt+T` (the Sonner hotkey, matched on `event.code` so it works on every layout) moves focus to the front toast's first control (its action, else its close control, else the card itself); `Alt+T` again, from inside the toasts, returns focus to where it came from; `Escape` while focus is inside a toast dismisses that toast and moves focus to the next toast, or, after the last one, back to the control that had it before `Alt+T` (the close control, or a custom slot's `dismiss`, does the same when focus is inside the toast it closes); `Tab` reaches the action then the close control of each visible toast, and `Tab` on the last control of a region, or on a toast without controls (which `Alt+T` focuses itself), returns focus to where `Alt+T` took it from (when focus came by `Tab`, it moves on as usual); `Enter`/`Space` activates them. The region itself is not a focus trap and is not focused on mount, so toasts never steal focus from the current task.
-- Timing (WCAG 2.2.1): auto-dismiss pauses while the pointer is over a region, while focus is inside it, and while the window is hidden or has lost focus (a Toaster mounted in a hidden tab starts paused), and resumes when none of these holds (a toast raised during a pause starts its time when the pause ends; a hold whose focused control or hovered toast was removed with its toast is released once the toast unmounts, since Firefox and Safari fire no `focusout` for a removed element); `useToastStore().pause` and `resume` take an optional reason (`'interaction'`, the default, or `'window'`) so the holds do not release each other. Tests: `toast.test.ts` › R2-A-7; a toast with an action stays at least 10 s unless it sets its own `duration`.
+- Timing (WCAG 2.2.1): auto-dismiss pauses while the pointer is over a region, while focus is inside it, and while the window is hidden or has lost focus (a Toaster mounted in a hidden tab starts paused), and resumes when none of these holds (a toast raised during a pause starts its time when the pause ends; a hold whose focused control or hovered toast was removed with its toast is released once the toast unmounts, since Firefox and Safari fire no `focusout` for a removed element); `useToastStore.pause` and `resume` take an optional reason (`'interaction'`, the default, or `'window'`) so the holds do not release each other. a toast with an action stays at least 10 s unless it sets its own `duration`.
 - ARIA: `danger` toasts are announced assertively (`__live-assertive`, `role="alert"`), every other severity politely (`__live-polite`, `role="status"`); items inside a Toaster have no role (a standalone `ToastItem` is `role="status"`, or `role="alert"` for `danger`); the close control has an `aria-label`; the severity icon is `aria-hidden="true"`.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the muted description text and severity icons.
-- `motion-reduce:animate-none` on the enter/leave fades and `motion-reduce:transition-none` on the move transition.
-- Touch target ≥40×40 px on the action and close controls (from `Button` / `IconButton` `size="small"`).
 - Progress: the bar is a `progressbar` named by the toast message; only the toast's arrival is announced, not each percentage step (the visible percentage is `aria-hidden`; the bar's value is read when the user reaches it).
 - Teleported content: each teleported toaster region binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`-me-`, `start-`, `gap`); each teleported region binds the provider's `dir`, and the `start`/`end` positions resolve against it (the provider's `dir`, else the document's), so `bottom-end` sits at the bottom right under `ltr` and the bottom left under `rtl`; the icon leads, the actions row starts at the text's start edge, the close control trails and the progress bar fills from the start edge under `dir="rtl"`.
 - Icons: severity glyphs and the close `×` are not mirrored.
-- Keyboard: no horizontal arrow-key logic.
-- User data: none.
-
-## Internationalization
-
-| Key                | English source             | Override prop |
-| ------------------ | -------------------------- | ------------- |
-| `toast.close`      | `Close notification`       | —             |
-| `toast.region`     | `Notifications ({hotkey})` | —             |
-| `toast.regionName` | `Notifications`            | —             |
-
-- Formatting: the `toast.progress` percentage uses `Intl.NumberFormat` (`style: 'percent'`, no decimals) with the locale from `ConfigProvider`; messages, descriptions and action labels come from the consumer.
 
 ## Responsive
 
@@ -133,6 +262,16 @@ The imperative API is backed by a small reactive store composable, declared here
 - Narrow (≤ 640 px or a narrow container): the card fills the capped width; the copy wraps and the progress bar narrows.
 - Touch: the action and close keep the `Button` / `IconButton` `small` sizes; the stack expands on hover and stays readable without it.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `toast.close` | `Close notification` | — |
+| `toast.region` | `Notifications ({hotkey})` | — |
+| `toast.regionName` | `Notifications` | — |
+
+- Formatting: the `toast.progress` percentage uses `Intl.NumberFormat` (`style: 'percent'`, no decimals) with the locale from `ConfigProvider`; messages, descriptions and action labels come from the consumer.
 
 ## Examples
 

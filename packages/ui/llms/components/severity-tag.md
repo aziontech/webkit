@@ -1,15 +1,47 @@
+---
+title: "Severity Tag"
+description: "Use SeverityTag only for a level on the critical: info scale of findings and alerts; the state of a resource is a StatusIndicator, and any other category word is a Tag."
+import: "@aziontech/ui/severity-tag"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/severity-tag
+md_url: https://design.azion.run/components/severity-tag.md
+json_url: https://design.azion.run/components/severity-tag.json
+---
+
 # Severity Tag
 
 > Use SeverityTag only for a level on the critical: info scale of findings and alerts; the state of a resource is a StatusIndicator, and any other category word is a Tag. SeverityTag labels an item with its place on an ordered severity scale: critical, high, medium, low or info. The level reads from a four-bar glyph, where the filled bars count the level, and from the label, so two levels never depend on colour alone to differ. It differs from `tag`, whose `severity` prop is a colour tone (success, warning, danger) with no order between values.
 
 - Import: `import SeverityTag from '@aziontech/ui/severity-tag'`
-- Category: content · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [severity-tag.json](severity-tag.json)
+
+## Usage
+
+```vue
+<script setup>
+  import SeverityTag from '@aziontech/ui/severity-tag'
+</script>
+
+<template>
+  <SeverityTag
+    severity="high"
+    size="medium"
+  />
+</template>
+```
 
 ## When to use
 
 - Show how severe an alert, finding, detection, incident or vulnerability is, in a table cell, a list row or a detail header.
 - Rank items on a fixed five-step scale where critical and high must stay visibly distinct.
+
+## When not to use
+
+- The value is an outcome or a status with no order (allowed, blocked, healthy): use `tag`.
+- The value is a count or a one-word indicator on an icon or avatar: use `badge`.
+- The user can select or remove the value (a severity filter): use `chip`.
 
 ## Do
 
@@ -17,12 +49,11 @@
 - Use one SeverityTag per row, in its own column, so the glyphs line up and the scale reads down the column.
 - Do not pair the tag with a toned `tag` for the same level; the glyph and the ramp already carry it.
 
-## Don’t
+## Common mistakes
 
-- The value is an outcome or a status with no order (allowed, blocked, healthy): use `tag`.
-- The value is a count or a one-word indicator on an icon or avatar: use `badge`.
-- The user can select or remove the value (a severity filter): use `chip`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `level` is now `severity`.
 
 ## Related
 
@@ -30,15 +61,17 @@
 - [badge](badge.md): a dense count or short-label indicator.
 - [chip](chip.md): an interactive or removable token, for severity filters.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `severity` | `'critical' \| 'high' \| 'medium' \| 'low' \| 'info'` | `'info'` | false | Severity level on the findings scale (exported as `SeverityTagSeverity`, distinct from the shared status `Severity`); sets how many glyph bars fill, their colour and the default label. |
-| `label` | `string` | `''` | false | Text of the tag. Empty uses the locale catalog (`Critical`, `High`, `Medium`, `Low`, `Info`). |
-| `size` | `'small' \| 'medium'` | `'medium'` | false | Size token; `medium` is 24px tall, `small` is 20px. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `severity` | `'critical' \| 'high' \| 'medium' \| 'low' \| 'info'` | `'info'` | Severity level on the findings scale (exported as `SeverityTagSeverity`, distinct from the shared status `Severity`); sets how many glyph bars fill, their colour and the default label. |
+| `label` | `string` | `''` | Text of the tag. Empty uses the locale catalog (`Critical`, `High`, `Medium`, `Low`, `Info`). |
+| `size` | `'small' \| 'medium'` | `'medium'` | Size token; `medium` is 24px tall, `small` is 20px. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -53,12 +86,9 @@
 
 ## Accessibility
 
-- Visible focus: not focusable; the tag is static text and takes no `tabindex`.
 - Keyboard map: none; the tag has no interaction.
 - ARIA: the glyph is `aria-hidden="true"`; the visible text names the level, so the tag needs no `role` or `aria-label`.
-- Contrast ≥4.5:1 for the label (`var(--text-default)` on `var(--bg-canvas)`) and ≥3:1 for every filled bar on `var(--bg-canvas)` in both themes.
 - No motion, so no `motion-reduce:*` fallback is needed.
-- Touch target: not applicable; the tag is not interactive.
 
 ## Examples
 

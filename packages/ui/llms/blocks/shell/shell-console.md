@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), `claudeMark`, `codexMark`, `cursorMark`, `geminiMark`, `danielParkAvatar`, [Avatar](../../components/avatar.md), [Badge](../../components/badge.md), [Button](../../components/button.md), [Card](../../components/card.md), [Command](../../components/command.md), [ConsoleLayout](../../components/console-layout.md), `ConsoleLayoutRoot`, [ConversationHistory](../../components/conversation-history.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), [HelpPanel](../../components/help-panel.md), [HighlightButton](../../components/highlight-button.md), [HoverCard](../../components/hover-card.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Link](../../components/link.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Select](../../components/select.md), [StatusIndicator](../../components/status-indicator.md), `TableCellId`, `TableCellLink`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [ThemeSwitcher](../../components/theme-switcher.md), [ThirdPartyLogo](../../components/third-party-logo.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-announcer`, `use-color-mode`, `use-console-layout`, `use-locale`, `use-shortcuts`, `utils/clipboard`
 - Skills: `azion-ui-navigation`, `azion-ui-layout`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 platform shell; console shell; app shell; sidebar layout; navigation rail; dashboard layout; admin layout; app layout with sidebar; estrutura do console; layout com menu lateral; menu lateral; console; console layout; layout do console; notifications panel; notifications drawer; notification center; central de notificações; painel de notificações; switch account; account switcher; organization switcher; organization in the account menu; org navigation in profile menu; trocar organização no menu de perfil; change organization; trocar conta; trocar organização; selecionar conta; console layout component; ConsoleLayout; app layout with router view; layout do console com RouterView; account list failed to load; switch account error; erro ao carregar contas; page help; help panel; info link; contextual help; ajuda da página; painel de ajuda; agent chat history; agent conversation list; chat history sidebar; histórico de conversas; histórico do agente; plan usage; usage limits; plan limits in sidebar; sidebar usage card; upgrade plan card; set up coding agent button; copy agent setup prompt; copiar prompt de setup do agente; icon rail; collapsed sidebar; uso do plano; limites do plano; sidebar recolhida; sidebar collapsed settings; limits popover; popover de limites; activity bar; barra de atividades; AI panel; painel de IA; menu por grupo; group icons in sidebar; ícone por grupo; account at the foot of the navigation; no avatar in the header; profile in the sidebar; perfil no rodapé da navegação
@@ -99,37 +101,37 @@ The signed-in account (avatar, name and the account menu) has one home in this s
 
 `navigation`, `account`, `recents`, `activeKey` and `breadcrumbs` are props (`ShellConsoleProps`, `ShellConsoleRecent` are exported from `shell-console.vue`). Every data prop starts empty: left out, the rail has no rows, the rail's foot shows no account and no account menu, the palette lists no recents, and the AI panel, Plan usage, the agent setup button and the Organization row stay empty or hidden, so a copy shows only what the app passes and never sample content. The sample data lives in `sample.ts` as `sampleShellConsole` (the tree, Applications as the active row, the account, the recents, the chats with their `now`, the limits, the agent prompt, the account tree and the workspace), which the states bind with `v-bind`; the app passes its navigation file, its signed-in user and its own data instead. The states render the shell and fill its slots instead of copying it:
 
-| Slot                | Scope               | What goes in it                                                                               |
-| ------------------- | ------------------- | --------------------------------------------------------------------------------------------- |
-| default             |                     | The page body (`<RouterView />` in the app); a stand-in list page when empty.                 |
-| `actions`           | `{ compact }`       | Header actions after Create and Agent (the Notifications bell).                               |
-| `sidebar-header`    | `{ compact }`       | Content at the top of the sidebar (the AccountSwitch switcher).                               |
-| `activity-panel`    | `{ id, compact }`   | The body of a navigation group with no rows (the AI chats; the AgentHistory part).            |
+| Slot | Scope | What goes in it |
+| --- | --- | --- |
+| default |  | The page body (`<RouterView />` in the app); a stand-in list page when empty. |
+| `actions` | `{ compact }` | Header actions after Create and Agent (the Notifications bell). |
+| `sidebar-header` | `{ compact }` | Content at the top of the sidebar (the AccountSwitch switcher). |
+| `activity-panel` | `{ id, compact }` | The body of a navigation group with no rows (the AI chats; the AgentHistory part). |
 | `sidebar-secondary` | `{ rail, compact }` | Content pinned at the foot of the sidebar, in place of the agent setup button and Plan usage. |
-| `header-leading`    | `{ compact }`       | Content before the breadcrumbs in the header (the switcher while compact).                    |
-| `search`            | `{ query }`         | The app's palette groups, before Recents.                                                     |
-| `notifications`     |                     | Flash messages above the page body.                                                           |
-| `tools`             |                     | The tools region beside the content (the notification list, a `HelpPanel`).                   |
+| `header-leading` | `{ compact }` | Content before the breadcrumbs in the header (the switcher while compact). |
+| `search` | `{ query }` | The app's palette groups, before Recents. |
+| `notifications` |  | Flash messages above the page body. |
+| `tools` |  | The tools region beside the content (the notification list, a `HelpPanel`). |
 
 `v-model:activity-key` is the group open in the panel (`'ai'` for the chats) and `v-model:active-chat-key` the chat open in the AI panel; `chats` lists the AI panel's conversations and `now` (ISO 8601) is the time their ages count from (empty uses the nearest `ConfigProvider` now, then the clock). `v-model:tools-open` opens and closes the tools region, and `tools-label` names it. `v-model:navigation-open` is whether the rail is expanded; `false` collapses it to its icon rail (persist it in the app, it is the person's choice). `v-model:agent-setup` is whether Set up your coding agent shows; Dismiss sets it to `false`, so persist it to remove the button for good. `hierarchy` is the account tree behind the account menu's Organization row (empty, the default, hides the row) and `v-model:workspace-key` the id of the account in it the console works in.
 
-| Prop          | Type                   | What it does                                                                   |
-| ------------- | ---------------------- | ------------------------------------------------------------------------------ |
-| `activeKey`   | `string`               | The rail row to mark current. Left out, the layout follows the route.          |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `activeKey` | `string` | The rail row to mark current. Left out, the layout follows the route. |
 | `breadcrumbs` | `BreadcrumbItemData[]` | The trail of the current page from the route meta; `[]` on a first-level page. |
 
 `create-href`, `agent-href`, `create-items`, `account-items` and `docs-href` connect it to the app's routes (`ShellConsoleCreateItem` and `ShellConsoleAccountItem` are exported); `system-status` takes the status page's summary (`ShellConsoleSystemStatus`, or `null` for none); `limits` (`ShellConsoleLimit[]`) and `usage-href` feed Plan usage, and `agent-prompt` the agent setup button.
 
-| Event               | Payload          | When                                                                                                                                                                                                                       |
-| ------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sign-out`          | `(event)`        | Log out in the account menu was chosen.                                                                                                                                                                                    |
-| `create`            | `(event)`        | Create in the header (full or compact) or the palette's Create action.                                                                                                                                                     |
-| `create-select`     | `(event, value)` | An entry of the Create menu (`create-items`) was chosen.                                                                                                                                                                   |
-| `search-select`     | `(event, value)` | Any other palette value: `recent:<id>` or an `action:<id>` the app added.                                                                                                                                                  |
-| `account-select`    | `(event, value)` | Any other account menu value: `profile` (Your profile), `settings`, `personal-tokens`, `docs`, `upgrade`; from the Organization sub-menu `organization:<id>`, `switch-account`, `manage-resources`, `create-organization`. |
-| `chat-create`       | `(event)`        | New chat in the AI panel.                                                                                                                                                                                                  |
-| `upgrade`           | `(event)`        | Upgrade plan in the Plan usage card.                                                                                                                                                                                       |
-| `agent-prompt-copy` | `(event, value)` | Set up your coding agent at the foot of the sidebar copied its prompt; `value` is the prompt.                                                                                                                              |
+| Event | Payload | When |
+| --- | --- | --- |
+| `sign-out` | `(event)` | Log out in the account menu was chosen. |
+| `create` | `(event)` | Create in the header (full or compact) or the palette's Create action. |
+| `create-select` | `(event, value)` | An entry of the Create menu (`create-items`) was chosen. |
+| `search-select` | `(event, value)` | Any other palette value: `recent:<id>` or an `action:<id>` the app added. |
+| `account-select` | `(event, value)` | Any other account menu value: `profile` (Your profile), `settings`, `personal-tokens`, `docs`, `upgrade`; from the Organization sub-menu `organization:<id>`, `switch-account`, `manage-resources`, `create-organization`. |
+| `chat-create` | `(event)` | New chat in the AI panel. |
+| `upgrade` | `(event)` | Upgrade plan in the Plan usage card. |
+| `agent-prompt-copy` | `(event, value)` | Set up your coding agent at the foot of the sidebar copied its prompt; `value` is the prompt. |
 
 ```vue
 <ShellConsole

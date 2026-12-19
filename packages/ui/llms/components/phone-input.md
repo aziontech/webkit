@@ -1,15 +1,57 @@
+---
+title: "Phone Input"
+description: "International phone-number control: an `InputGroup` with a searchable country `Select` on the left (the closed trigger shows the selected country's flag, its name and, at the end, its dial code, like a row of the list…"
+import: "@aziontech/ui/phone-input"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/phone-input
+md_url: https://design.azion.run/components/phone-input.md
+json_url: https://design.azion.run/components/phone-input.json
+---
+
 # Phone Input
 
 > International phone-number control: an `InputGroup` with a searchable country `Select` on the left (the closed trigger shows the selected country's flag, its name and, at the end, its dial code, like a row of the list) and a `type="tel"` input on the right that applies the selected country's mask as the user types and accepts exactly the lengths that country allows. Two v-models (`v-model` for the national digits, `v-model:country` for the ISO 3166-1 alpha-2 code) carry the editable state; the one-way `phone-change` event hands the form the full E.164 number and whether it is complete. It carries no label or helper text: wrap it in a `Field` (`Field.Label` + `PhoneInput` + `Field.Description`), and it picks up `id`, `aria-describedby`, `invalid`, `disabled` and `required` from the Field.
 
 - Import: `import PhoneInput from '@aziontech/ui/phone-input'`
-- Category: input · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [phone-input.json](phone-input.json)
+
+## Usage
+
+```vue
+<script setup>
+  import { ref } from 'vue'
+  import Field from '@aziontech/ui/field'
+  import PhoneInput from '@aziontech/ui/phone-input'
+
+  const digits = ref('')
+  const country = ref('US')
+  const phone = ref(null)
+</script>
+
+<template>
+  <Field required>
+    <Field.Label>Phone</Field.Label>
+    <PhoneInput
+      v-model="digits"
+      v-model:country="country"
+      @phone-change="phone = $event"
+    />
+    <Field.Description>We'll use this to send the verification code.</Field.Description>
+  </Field>
+</template>
+```
 
 ## When to use
 
 - International phone entry where the user picks a country and types the national number with that country's mask.
 - Forms that need the full E.164 number and whether it is complete, without per-country length rules in the form.
+
+## When not to use
+
+- The value may include characters the masks reject (extensions, free-form notes): use `input`.
+- The input needs addons other than the dial code: use `input-group` and compose it yourself.
 
 ## Do
 
@@ -19,11 +61,12 @@
 - The field starts on the United States. Set `default-country` to start on another country (an ISO 3166-1 alpha-2 code from `countries`), or bind `v-model:country` when the form owns the country.
 - `searchPlaceholder` and `noMatch` default to the locale catalog (`phoneInput.search`, `phoneInput.noMatch`); pass your own copy only to reword them.
 
-## Don’t
+## Common mistakes
 
-- The value may include characters the masks reject (extensions, free-form notes): use `input`.
-- The input needs addons other than the dial code: use `input-group` and compose it yourself.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- Event `@update:phone` is now `@phone-change`.
+- `searchEmptyLabel` is now `noMatch`.
 
 ## Related
 
@@ -31,25 +74,27 @@
 - [input-group](input-group.md): the container this control renders around the dial-code select and the input.
 - [select](select.md): the dial-code picker inside the group.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `countries` | `PhoneInputCountry[]` | `(built-in list — see Notes)` | false | Countries offered by the dial-code Select. When omitted, uses the built-in list of every region, in alphabetical order. |
-| `defaultCountry` | `string` | `'US'` | false | ISO 3166-1 alpha-2 code of the country selected at first, while `v-model:country` is empty. A code missing from `countries` falls back to US, then to the first country of the list. |
-| `placeholder` | `string` | `''` | false | Placeholder of the tel input; empty shows none (never the national mask, per the example-data rule). |
-| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | Size forwarded to the InputGroup and the dial-code Select trigger. Heights: small=28px, medium=32px, large=40px. |
-| `disabled` | `boolean` | `false` | false | Disables both the dial-code Select and the internal input. |
-| `readonly` | `boolean` | `false` | false | Marks the internal input read-only; dial-code Select is also disabled while readonly. |
-| `required` | `boolean` | `false` | false | Sets required and aria-required on the phone number input; it draws no border of its own. |
-| `invalid` | `boolean` | `false` | false | Applies the invalid border on the InputGroup and sets aria-invalid on the input. |
-| `name` | `string` | `''` | false | Form field name. Set, a hidden input submits the full E.164 number (dial code followed by the digits, empty while there are none) under this name; the visible input carries no name, so a native `form` never posts a national number without its country. |
-| `searchPlaceholder` | `string` | `''` | false | Placeholder of the search box that filters the dial-code list. Empty uses the locale catalog (`Search country`). |
-| `noMatch` | `string` | `''` | false | Shown in the dial-code list, and announced, when no country matches the search. Empty uses the locale catalog (`No country found.`). |
-| `modelValue` | `string` | `''` | false | Two-way value (`v-model`). |
-| `country` | `string` | `''` | false | Two-way value (`v-model:country`). |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `countries` | `PhoneInputCountry[]` | `(built-in list — see Notes)` | Countries offered by the dial-code Select. When omitted, uses the built-in list of every region, in alphabetical order. |
+| `defaultCountry` | `string` | `'US'` | ISO 3166-1 alpha-2 code of the country selected at first, while `v-model:country` is empty. A code missing from `countries` falls back to US, then to the first country of the list. |
+| `placeholder` | `string` | `''` | Placeholder of the tel input; empty shows none (never the national mask, per the example-data rule). |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | Size forwarded to the InputGroup and the dial-code Select trigger. Heights: small=28px, medium=32px, large=40px. |
+| `disabled` | `boolean` | `false` | Disables both the dial-code Select and the internal input. |
+| `readonly` | `boolean` | `false` | Marks the internal input read-only; dial-code Select is also disabled while readonly. |
+| `required` | `boolean` | `false` | Sets required and aria-required on the phone number input; it draws no border of its own. |
+| `invalid` | `boolean` | `false` | Applies the invalid border on the InputGroup and sets aria-invalid on the input. |
+| `name` | `string` | `''` | Form field name. Set, a hidden input submits the full E.164 number (dial code followed by the digits, empty while there are none) under this name; the visible input carries no name, so a native `form` never posts a national number without its country. |
+| `searchPlaceholder` | `string` | `''` | Placeholder of the search box that filters the dial-code list. Empty uses the locale catalog (`Search country`). |
+| `noMatch` | `string` | `''` | Shown in the dial-code list, and announced, when no country matches the search. Empty uses the locale catalog (`No country found.`). |
+
+Two-way values (`v-model`, `v-model:country`) are in [v-model](#v-model).
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
@@ -57,10 +102,10 @@
 
 ## v-model
 
-| Model             | Type     | Default | Emits               | Notes                                                                                                                                                                                                                                                                                                                                      |
-| ----------------- | -------- | ------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `v-model`         | `string` | `''`    | `update:modelValue` | National number as **digits only**, without dial code and without mask characters (e.g. `'4155550100'`). Updates on input when the digits change, and when a country switch truncates digits beyond the new country's capacity. Via `defineModel`, so the field also works unbound.                                                        |
-| `v-model:country` | `string` | `''`    | `update:country`    | ISO 3166-1 alpha-2 code of the selected country (e.g. `'US'`, `'GB'`, `'BR'`). While it is empty (`''`) the field shows `defaultCountry`. Drives the flag, name and dial code shown in the `Select` trigger and the masks applied to the input. Via `defineModel`, so picking a country works even when the consumer binds only `v-model`. |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model` | `string` | `''` | `update:modelValue` | National number as **digits only**, without dial code and without mask characters (e.g. `'4155550100'`). Updates on input when the digits change, and when a country switch truncates digits beyond the new country's capacity. Via `defineModel`, so the field also works unbound. |
+| `v-model:country` | `string` | `''` | `update:country` | ISO 3166-1 alpha-2 code of the selected country (e.g. `'US'`, `'GB'`, `'BR'`). While it is empty (`''`) the field shows `defaultCountry`. Drives the flag, name and dial code shown in the `Select` trigger and the masks applied to the input. Via `defineModel`, so picking a country works even when the consumer binds only `v-model`. |
 
 ## States
 
@@ -78,11 +123,8 @@
 
 ## Accessibility
 
-- Visible focus: the `InputGroup` focus-within ring.
 - Keyboard map: `Tab` moves from the dial-code `Select` to the tel input; inside the `Select`, arrows navigate, typing filters, `Enter` picks and returns focus to the input, `Esc` closes. In the tel input the caret keeps its place among the digits while the mask reformats (an edit in the middle does not jump to the end), and `Backspace` just after a mask literal (`-`, `)`, a space) deletes the digit before it.
 - ARIA: the tel input has `type="tel"`, `inputmode="tel"`, `autocomplete="tel-national"`, `aria-invalid`, `aria-required`, the `id` / `aria-describedby` of the enclosing `Field`, and the consumer's `aria-label` / `aria-labelledby` when it sits outside a `Field` (they name the number field, never the wrapper); the dial-code trigger has `aria-label="Country dial code"` (`phoneInput.dialCode`). The control provides an empty Field context below it so the inner search input never takes the field id.
-- Contrast ≥4.5:1 for input and dial-code text.
-- Touch target: the field is drawn 28 / 32 / 40 px tall by `size`; on a coarse pointer the number field carries an invisible `aria-hidden` layer (`data-slot="touch-target"`, shown only under `pointer-coarse:`) that extends its hit area to at least 44 px tall past the `InputGroup` frame, and a press on it focuses the field (not when disabled). The dial-code trigger carries the `Select` trigger's own touch target.
 - Direction: the tel input, each option's dial code and the closed trigger's dial code (a `dir="ltr"` span in the trigger's `#trailing` slot) render left-to-right, so a number and its `+` keep their order on a right-to-left page; the typed number still aligns to the inline start of the page (`rtl:text-end`, which resolves against the input's own `ltr` direction).
 
 ## Responsive

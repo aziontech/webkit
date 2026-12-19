@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `AppHeaderAccount`, [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [RadioGroup](../../components/radio-group.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [Subheader](../../components/subheader.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), `use-announcer`, `use-escape-to-cancel`, `use-leave-guard`, `use-shortcuts`, `utils/radio-list`, [Wizard](../../components/wizard.md), [Wizard](../../components/wizard.md)
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Review step](#review-step) · [Related](#related) · [Steps](#steps) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 multipage create; multi-step create page; stepper create; create wizard; step by step form; criação em etapas; formulário em etapas; review step; review and create; confirm before create; wizard review; summary before submit; revisar; etapa de revisão; revisão antes de criar; review before create; summary step; revisar antes de criar; provision wizard; create service wizard; two-step wizard; create and deploy; bind domain and deployment; create resource in steps; assistente de criação; criar serviço; asistente de creación; crear en pasos; provisioning progress; pipeline step; create progress stages
@@ -93,26 +95,26 @@ New in 6.0 and preview: its API may change in a minor release. When `stages` is 
 
 The block keeps the form as a local draft, validates each step and emits `submit` with the values; it sends no request. `CreateWizardPolicy`, `CreateWizardValues`, `CreateWizardSubmission` and `CreateWizardProps` are exported from `create-wizard.vue`, and `sample.ts` holds the sample policies the chooser lists when `policies` is left out. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in an error toast with Retry; on success the page shows the toast and opens the list.
 
-| Prop               | Type                          | What it does                                                                         |
-| ------------------ | ----------------------------- | ------------------------------------------------------------------------------------ |
-| `policies`         | `CreateWizardPolicy[]`        | The policies Where it runs offers; `ready` says whether IP filtering is on in each.  |
-| `defaultStep`      | `CreateWizardStep`            | The step the wizard opens on; `where-it-runs` by default.                            |
-| `defaultPolicy`    | `string`                      | The policy already picked; empty, Where it runs waits for an answer.                 |
-| `defaultValues`    | `Partial<CreateWizardValues>` | The Name, Type and List the form starts from.                                        |
-| `loading`          | `boolean`                     | The create request is in flight; Create access list spins and the wizard locks.      |
-| `error`            | `string`                      | Why the request failed, the description of the error toast with Retry.               |
-| `stages`           | `CreateWizardStage[]`         | The provisioning stages `{ id, label, status, detail? }`; shown on Review while set. |
-| `accountName`      | `string`                      | The account in the header; left out, the catalog's sample account.                   |
-| `homeHref`         | `string`                      | Where the brand links; `/home` by default.                                           |
-| `leaveDescription` | `string`                      | Replaces the message of the Unsaved changes dialog.                                  |
-| `listHref`         | `string`                      | Where the list crumb links; `/access-lists` by default.                              |
-| `labels`           | `CreateWizardLabels`          | Copy that replaces the English defaults, key by key.                                 |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `policies` | `CreateWizardPolicy[]` | The policies Where it runs offers; `ready` says whether IP filtering is on in each. |
+| `defaultStep` | `CreateWizardStep` | The step the wizard opens on; `where-it-runs` by default. |
+| `defaultPolicy` | `string` | The policy already picked; empty, Where it runs waits for an answer. |
+| `defaultValues` | `Partial<CreateWizardValues>` | The Name, Type and List the form starts from. |
+| `loading` | `boolean` | The create request is in flight; Create access list spins and the wizard locks. |
+| `error` | `string` | Why the request failed, the description of the error toast with Retry. |
+| `stages` | `CreateWizardStage[]` | The provisioning stages `{ id, label, status, detail? }`; shown on Review while set. |
+| `accountName` | `string` | The account in the header; left out, the catalog's sample account. |
+| `homeHref` | `string` | Where the brand links; `/home` by default. |
+| `leaveDescription` | `string` | Replaces the message of the Unsaved changes dialog. |
+| `listHref` | `string` | Where the list crumb links; `/access-lists` by default. |
+| `labels` | `CreateWizardLabels` | Copy that replaces the English defaults, key by key. |
 
-| Event           | Payload           | When                                                                                                             |
-| --------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `submit`        | `(event, values)` | Create access list on a valid form, and Retry in the error toast; `values` adds the `policy` and `enableModule`. |
-| `cancel`        | `(event)`         | The header Back or Escape, once the user confirms leaving a dirty form.                                          |
-| `create-policy` | `(event)`         | The Create policy row of Where it runs; the page opens policy creation, in a drawer or a new tab.                |
+| Event | Payload | When |
+| --- | --- | --- |
+| `submit` | `(event, values)` | Create access list on a valid form, and Retry in the error toast; `values` adds the `policy` and `enableModule`. |
+| `cancel` | `(event)` | The header Back or Escape, once the user confirms leaving a dirty form. |
+| `create-policy` | `(event)` | The Create policy row of Where it runs; the page opens policy creation, in a drawer or a new tab. |
 
 To go live, render the block from a page that owns the policies and the request:
 

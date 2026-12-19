@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [Pagination](../../components/pagination.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), [Table](../../components/table.md), `TableCellActions`, `TableCellCategory`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-form`, `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`, `azion-ui-microcopy`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 build and deployment; deployment settings; deployment defaults; binding policy; deployment policy; environment bindings; rebind environment; shared deployment setting; build e deploy; configurações de deploy; padrões de deploy; política de deploy; vincular ambiente
@@ -76,32 +78,32 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes its records through props and emits every action; it fetches nothing. `DeploymentSettingsProps`, `DeploymentSettingsSetting`, `DeploymentSettingsService` and the other types are exported from `account-deployment-settings.vue`, and `sample.ts` holds the sample settings, services and defaults the block renders when those props are left out (and never while `loading` is set).
 
-| Prop           | Type                                        | What it does                                                                                                                                                                                                                                                             |
-| -------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `settings`     | `DeploymentSettingsSetting[]`               | Every Deployment Setting; the one with `system: true` is Default. With the sample, rebinds, creates, edits, clones and deletes apply locally; with yours, rebinds apply locally and the rest come back through this prop.                                                |
-| `services`     | `DeploymentSettingsService[]`               | Every service with its environments and the setting each publishes with. Pass `[]` for an account with none.                                                                                                                                                             |
-| `defaults`     | `DeploymentSettingsDefaults`                | The saved new service defaults; Discard returns to them.                                                                                                                                                                                                                 |
-| `defaultDraft` | `Partial<DeploymentSettingsDefaultsValues>` | Unsaved edits the defaults open with, so the SaveBar shows at once.                                                                                                                                                                                                      |
-| `currentUser`  | `string`                                    | Who local edits are stamped with in Last modified.                                                                                                                                                                                                                       |
-| `loading`      | `boolean`                                   | The page data is loading. With no settings it is the first load (Skeletons, table loading rows); with settings Refresh spins.                                                                                                                                            |
-| `saving`       | `boolean`                                   | The defaults save is in flight: Save spins and Discard locks. When it turns off without `error`, the defaults are kept and toasted.                                                                                                                                      |
-| `error`        | `string`                                    | Why the defaults save failed, shown in a danger toast with Retry; the edits are kept.                                                                                                                                                                                    |
-| `loadError`    | `ResourceErrorInput`                        | Why the page data could not load: a danger `Alert` with Retry (emits `retry`) replaces the tabs. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
-| `pending`      | `boolean`                                   | The app is carrying out the last create, edit, clone or delete; when it turns off the page toasts the result.                                                                                                                                                            |
-| `actionError`  | `string`                                    | Why that action failed: a danger toast with Retry, which emits the same action again.                                                                                                                                                                                    |
-| `labels`       | `DeploymentSettingsLabels`                  | Copy that replaces the English defaults, key by key (`deployment-settings-copy.ts`).                                                                                                                                                                                     |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `settings` | `DeploymentSettingsSetting[]` | Every Deployment Setting; the one with `system: true` is Default. With the sample, rebinds, creates, edits, clones and deletes apply locally; with yours, rebinds apply locally and the rest come back through this prop. |
+| `services` | `DeploymentSettingsService[]` | Every service with its environments and the setting each publishes with. Pass `[]` for an account with none. |
+| `defaults` | `DeploymentSettingsDefaults` | The saved new service defaults; Discard returns to them. |
+| `defaultDraft` | `Partial<DeploymentSettingsDefaultsValues>` | Unsaved edits the defaults open with, so the SaveBar shows at once. |
+| `currentUser` | `string` | Who local edits are stamped with in Last modified. |
+| `loading` | `boolean` | The page data is loading. With no settings it is the first load (Skeletons, table loading rows); with settings Refresh spins. |
+| `saving` | `boolean` | The defaults save is in flight: Save spins and Discard locks. When it turns off without `error`, the defaults are kept and toasted. |
+| `error` | `string` | Why the defaults save failed, shown in a danger toast with Retry; the edits are kept. |
+| `loadError` | `ResourceErrorInput` | Why the page data could not load: a danger `Alert` with Retry (emits `retry`) replaces the tabs. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `pending` | `boolean` | The app is carrying out the last create, edit, clone or delete; when it turns off the page toasts the result. |
+| `actionError` | `string` | Why that action failed: a danger toast with Retry, which emits the same action again. |
+| `labels` | `DeploymentSettingsLabels` | Copy that replaces the English defaults, key by key (`deployment-settings-copy.ts`). |
 
-| Event     | Payload                                   | When                                                                                                                                         |
-| --------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `save`    | `(event, values)`                         | Save in the SaveBar; `values` are the defaults and `applyToExisting`.                                                                        |
-| `discard` | `(event)`                                 | Discard in the SaveBar; the defaults are already back to the saved ones.                                                                     |
-| `refresh` | `(event)`                                 | Refresh in the table controls.                                                                                                               |
-| `bind`    | `({ serviceId, environment, settingId })` | An environment was pointed at another setting; the list already shows it.                                                                    |
-| `create`  | `(event, setting)`                        | The drawer created a setting; with your data `id` is empty and it shows once the app adds it.                                                |
-| `update`  | `(event, setting)`                        | The drawer saved an edited setting; with your data it shows once the app passes it back.                                                     |
-| `clone`   | `(event, { source, copy })`               | Clone in the row menu; with your data `copy.id` is empty and it shows once the app adds it.                                                  |
-| `delete`  | `(event, setting)`                        | The delete dialog was confirmed; with the sample the row goes and its environments fall back to Default, with yours once the app removes it. |
-| `retry`   | `(event)`                                 | Retry in the load error `Alert`.                                                                                                             |
+| Event | Payload | When |
+| --- | --- | --- |
+| `save` | `(event, values)` | Save in the SaveBar; `values` are the defaults and `applyToExisting`. |
+| `discard` | `(event)` | Discard in the SaveBar; the defaults are already back to the saved ones. |
+| `refresh` | `(event)` | Refresh in the table controls. |
+| `bind` | `({ serviceId, environment, settingId })` | An environment was pointed at another setting; the list already shows it. |
+| `create` | `(event, setting)` | The drawer created a setting; with your data `id` is empty and it shows once the app adds it. |
+| `update` | `(event, setting)` | The drawer saved an edited setting; with your data it shows once the app passes it back. |
+| `clone` | `(event, { source, copy })` | Clone in the row menu; with your data `copy.id` is empty and it shows once the app adds it. |
+| `delete` | `(event, setting)` | The delete dialog was confirmed; with the sample the row goes and its environments fall back to Default, with yours once the app removes it. |
+| `retry` | `(event)` | Retry in the load error `Alert`. |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 

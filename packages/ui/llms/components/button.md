@@ -1,10 +1,47 @@
+---
+title: Button
+description: "The labelled control that triggers an action."
+import: "@aziontech/ui/button"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/button
+md_url: https://design.azion.run/components/button.md
+json_url: https://design.azion.run/components/button.json
+---
+
 # Button
 
 > The labelled control that triggers an action. `variant` ranks the action in its view (one `primary`, the rest `secondary`, `outline`, `ghost`, `danger` for a destructive one, or `link` for an action that reads as a link), `size` fits it to its context, and `loading` and `disabled` cover the states in between. With `href` it renders an anchor that looks the same, so a call to action that navigates needs no second component.
 
 - Import: `import Button from '@aziontech/ui/button'`
-- Category: action · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [button.json](button.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Button from '@aziontech/ui/button'
+</script>
+
+<template>
+  <Button label="Save" />
+  <Button variant="ghost">Cancel</Button>
+  <Button
+    label="Deploy"
+    variant="secondary"
+    icon="az az-upload"
+  />
+  <Button
+    label="Read the docs"
+    variant="outline"
+    href="https://www.azion.com/en/documentation/"
+    icon="az az-chevron-right"
+    icon-position="trailing"
+    animated
+  />
+</template>
+```
 
 ## When to use
 
@@ -15,6 +52,15 @@
 - Submit or reset a form with `type="submit"` / `type="reset"`.
 - A call to action that navigates: set `href` (and `target`) and it renders as an anchor with the same look.
 - An action that reads as a link inside running text or a summary line (`Connect Git Repository`, `3 rules`, `Resources pending deletion`), and opens a drawer, a picker or a flow instead of a URL: `variant="link"`. It is still a `<button>`, so keyboard and screen readers get an action.
+
+## When not to use
+
+- The control is icon-only: use `icon-button`.
+- One default action with related alternatives in an attached menu: use `split-button`.
+- A standalone navigation link with a trailing icon and a ghost hover: use `link`. A `variant="link"` with `href` is a `link` too (`azion-ui/no-link-button-with-href`): a link Button performs an action, and inside a sentence it sets `inline`.
+- A name in a table or a list that opens something (a resource, a setting, a rule, an account, a folder): `TableCellLink`, with `href` or `to` for an address and `clickable` for a drawer, an editor or a picker. It reads as default text, underlined on hover; the link colour of `variant="link"` never marks a name in a table or a list.
+- A hand-written `<button class="text-(--text-link) …">`: use `variant="link"`.
+- The single AI or highlight entry point that must stand out from every other action: use `highlight-button`.
 
 ## Do
 
@@ -27,15 +73,12 @@
 - Put brand or product marks in the `leading` slot; `icon` takes an Azion icon class.
 - `label` is required and is the accessible name; never pass an empty string to get an icon-only control.
 
-## Don’t
+## Common mistakes
 
-- The control is icon-only: use `icon-button`.
-- One default action with related alternatives in an attached menu: use `split-button`.
-- A standalone navigation link with a trailing icon and a ghost hover: use `link`. A `variant="link"` with `href` is a `link` too (`azion-ui/no-link-button-with-href`): a link Button performs an action, and inside a sentence it sets `inline`.
-- A name in a table or a list that opens something (a resource, a setting, a rule, an account, a folder): `TableCellLink`, with `href` or `to` for an address and `clickable` for a drawer, an editor or a picker. It reads as default text, underlined on hover; the link colour of `variant="link"` never marks a name in a table or a list.
-- A hand-written `<button class="text-(--text-link) …">`: use `variant="link"`.
-- The single AI or highlight entry point that must stand out from every other action: use `highlight-button`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `kind` is now `variant`; values: `text` → `ghost`, `outlined` → `outline`, `transparent` → `ghost`.
+- Slot `#prefix` is now `#leading`.
 
 ## Related
 
@@ -45,32 +88,34 @@
 - [link](link.md): a text link that navigates to a page, resource or URL.
 - [toggle-group](toggle-group.md): a group of mutually exclusive options, not a single action.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `label` | `string` | `''` | false | Visible label text, the fallback of the default slot (pass one or the other). Use `IconButton` for icon-only controls. |
-| `variant` | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger' \| 'link'` | `'primary'` | false | Visual variant. `link` draws an inline text action in the link colour, with no box. |
-| `size` | `'small' \| 'medium' \| 'large'` | `'large'` | false | Size token; affects height, padding, and typography. Does not apply to `variant="link"`. |
-| `disabled` | `boolean` | `false` | false | Disables interaction and applies disabled tokens. |
-| `loading` | `boolean` | `false` | false | Shows loading state and disables activation. |
-| `icon` | `string` | `''` | false | Azion icon class for the icon drawn beside the label. |
-| `iconPosition` | `'leading' \| 'trailing'` | `'leading'` | false | Which side of the label the icon sits on. `leading` is a glyph that names the action; `trailing` is a glyph that points at where it goes. |
-| `animated` | `boolean` | `false` | false | Nudges a trailing icon along its axis on hover. Off by default; marketing CTAs opt in. |
-| `inline` | `boolean` | `false` | false | With `variant="link"`, sets the action inside a sentence: it takes the sentence's size, underlined at rest, like an inline `Link`. |
-| `href` | `string` | `''` | false | When set to a safe URL, renders as a link (`<a>`); an unsafe URL is ignored, and a `download` attribute keeps `blob:` / `data:` (see Accessibility). |
-| `target` | `'_blank' \| '_self'` | `'_self'` | false | Link target when `href` is set. |
-| `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | false | Native button type. `submit` lets the control submit its form; `disabled` and `loading` still block it. Ignored when `href` is set. |
-| `disabledReason` | `string` | `''` | false | Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover. |
-| `loadingLabel` | `string` | `''` | false | What a screen reader hears when `loading` starts, such as `Saving changes`. Empty announces nothing. |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `''` | Visible label text, the fallback of the default slot (pass one or the other). Use `IconButton` for icon-only controls. |
+| `variant` | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger' \| 'link'` | `'primary'` | Visual variant. `link` draws an inline text action in the link colour, with no box. |
+| `size` | `'small' \| 'medium' \| 'large'` | `'large'` | Size token; affects height, padding, and typography. Does not apply to `variant="link"`. |
+| `disabled` | `boolean` | `false` | Disables interaction and applies disabled tokens. |
+| `loading` | `boolean` | `false` | Shows loading state and disables activation. |
+| `icon` | `string` | `''` | Azion icon class for the icon drawn beside the label. |
+| `iconPosition` | `'leading' \| 'trailing'` | `'leading'` | Which side of the label the icon sits on. `leading` is a glyph that names the action; `trailing` is a glyph that points at where it goes. |
+| `animated` | `boolean` | `false` | Nudges a trailing icon along its axis on hover. Off by default; marketing CTAs opt in. |
+| `inline` | `boolean` | `false` | With `variant="link"`, sets the action inside a sentence: it takes the sentence's size, underlined at rest, like an inline `Link`. |
+| `href` | `string` | `''` | When set to a safe URL, renders as a link (`<a>`); an unsafe URL is ignored, and a `download` attribute keeps `blob:` / `data:` (see Accessibility). |
+| `target` | `'_blank' \| '_self'` | `'_self'` | Link target when `href` is set. |
+| `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Native button type. `submit` lets the control submit its form; `disabled` and `loading` still block it. Ignored when `href` is set. |
+| `disabledReason` | `string` | `''` | Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover. |
+| `loadingLabel` | `string` | `''` | What a screen reader hears when `loading` starts, such as `Saving changes`. Empty announces nothing. |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `click` | `MouseEvent` | — |
 
-## Slots
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -84,51 +129,33 @@
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`, `active` (pressed), `disabled`
-- Hover and pressed are two stacked state layers: hover fades in the `::before` layer, pressed (`:active`) adds the `::after` layer on top, one step darker than hover. `primary` and `danger` use `--bg-hover` for both; `outline` and `ghost` hover with `--bg-mask` and press with `--bg-hover`; `secondary` draws both layers in `--secondary-foreground` at 12 %, so its hover lightens the dark fill in the light theme and darkens the light fill in the dark theme.
 - `data-disabled` mirrors the `disabled` prop; `data-loading` the `loading` prop; `data-inert` is set while disabled or loading
 - An inert link (an `href` while disabled or loading) renders `<a>` without its `href`, with `role="link"`, `aria-disabled="true"` and `tabindex="-1"`, so a middle click, the context menu, Copy link or a drag never follow it; the `href` comes back when it is active again.
 - Focusable disabled: an `aria-disabled="true"` attribute (with `disabled` false) keeps the button in the tab order but makes it inert (`data-disabled`, `data-inert`, the disabled look, no `click`), for a control whose availability changes while focus moves past it
-- While inert, the label takes `--text-disabled` and the shape stays: an `outline` button keeps its frame in `--border-muted` on `--bg-surface`, a `ghost` button stays transparent, and `primary`, `secondary` and `danger` take `--bg-disabled` (the same treatment as `IconButton`, so a toolbar shows one disabled look)
-- `data-size` mirrors `size`; every variant, size and inert utility switches on these `data-*` attributes in one flat class (no class presets in script)
-- `data-variant` mirrors `variant`; with `variant="link"` the button has no box (no height, padding, surface or state layer), the label is `text-body-sm` in `var(--text-link)` turning `var(--text-link-hover)` and underlined on hover, and `size` is ignored; disabled and loading drop it to `var(--text-disabled)`; under forced colors it reads as `LinkText` with no border.
 - With `disabledReason` set on a `disabled` button, the root carries `aria-disabled` instead of the native `disabled` attribute, so it keeps its place in the tab order; `click` is still suppressed and the look is the disabled one. The reason is the root's `title`: the browser shows it on hover and assistive technology reads it as the button's description. The button depends on no overlay: a styled `Tooltip` around it is the consumer's choice, and it now opens on focus too, because the button can take focus.
 - When `loading` turns on and `loadingLabel` is set, it is announced once through the shared polite live region (`useAnnouncer`). With no `loadingLabel` only `aria-busy` marks the state: the button has no built-in string.
-- `inline` with `variant="link"`: the root is a native `<button>` with `data-inline`, styled by the `text-link` class (inherits the size and line height of its sentence, `var(--text-link)`, underline at rest at 40 % of the link colour, a 2px underline on hover, a 2px outline focus ring); it draws no icon, spinner or touch-target layer, as an inline target is exempt from the 24 px target size (WCAG 2.5.8). While inert the label takes `--text-disabled`. `inline` has no effect on any other variant.
 - The root is one element: an anchor when `href` is set, otherwise a button. Its inner parts carry `data-slot`: `content`, `icon`, `label`, `touch-target`.
 - With `type="submit"`, `disabled` (native) and `loading` (the click is cancelled) both stop the form from submitting, including implicit submission on `Enter`
-- Touch: the drawn size is unchanged (28/32/40 px, all above the 24 px minimum); on a coarse pointer an invisible `[data-slot=touch-target]` span extends the hit area to at least 44 × 44 px around the button. `variant="link"` has no box (its line is 20 px), so with a mouse the same span extends it to at least 24 px tall (F13-RF-S-1).
+- Touch: the drawn size is unchanged (28/32/40 px, all above the 24 px minimum); on a coarse pointer an invisible `[data-slot=touch-target]` span extends the hit area to at least 44 × 44 px around the button. `variant="link"` has no box (its line is 20 px), so with a mouse the same span extends it to at least 24 px tall.
 
 ## Accessibility
 
 - Pattern: the WAI-ARIA APG button pattern; with `href` set it is the link pattern (an `<a>`).
 - Role and name: a native `<button>` (or `<a>` with `href`), named by its visible label (`label` or the default slot). The icon is `aria-hidden`. `aria-busy` is set while `loading`; `aria-disabled` is set while inert (disabled with a reason, loading or an `aria-disabled="true"` attribute); an inert link takes `role="link"`.
 - Keyboard map: `Tab` focuses; `Enter` and `Space` activate a button, `Enter` follows a link; an inert button or link does not activate.
-- Visible focus: the theme utility `focus-ring-offset` (a 2 px `--ring-color` ring, 2 px clear of the button, on `--bg-canvas`); `inline` draws a 2px outline ring instead.
-- Contrast: text 4.5:1 and the focus ring 3:1 (non-text), on documented pairs only: `--primary-foreground` on `--primary` (accepted exception, Lc 46.6, WCAG 6.71:1), `--secondary-foreground` on `--secondary`, `--danger-foreground` on `--danger`, `--text-default` on `--bg-surface` (outline) and on the canvas (ghost), `--text-link` on the surface (link), `--text-disabled` on `--bg-disabled` for the inert state.
-- Motion: every transition pairs with `motion-reduce:*` (see Motion & Animations).
-- Touch target: 44 px minimum hit area on coarse pointers, through the `[data-slot=touch-target]` span (see States and Responsive).
-- Forced colors: the filled variants (primary, secondary, danger) have no border of their own, so under `forced-colors: active` every button draws a 1px `ButtonBorder` edge (`GrayText` when disabled); outside forced colors nothing changes.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): stays a native button (with `download`, `blob:` and `data:` are kept).
 - Extension points: the root carries `data-slot="button"` and `data-testid="button"` (the consumer's `data-testid` wins); its parts carry `data-slot` `content`, `icon`, `label` and `touch-target`. A consumer `class` is merged onto the root, and the typed surface is the exported `ButtonProps`, `ButtonVariant`, `ButtonSize`, `ButtonTarget`, `ButtonIconPosition` and `ButtonType`.
 - Not applicable: `readonly`, `invalid`, `empty` and `error` (a Button holds no value, no data and no validation); `loading` and `disabled` apply and are covered in States.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
 - Icons: a directional glyph passed to `icon` (chevrons, angles, arrows, carets, `sign-in`/`sign-out`, `reply`, `undo`: the list in `utils/directional-icons.ts`) gets `rtl:-scale-x-100`; external-link arrows, media and brand glyphs do not mirror.
 - Motion: the hover nudge of an `icon-position="trailing"` arrow moves toward the end (`rtl:` flips the `translate-x`).
-- Keyboard: no horizontal arrow-key logic.
-- User data: none.
-
-## Internationalization
-
-- No built-in strings: the label, `disabledReason`, `loadingLabel` (and an `aria-label` when given) are consumer copy.
 
 ## Responsive
 
 - The button never wraps its label (`whitespace-nowrap`); in a container narrower than the label the button shrinks and the `label` ends in an ellipsis (a default-slot label truncates only when it brings its own truncating element). Keep labels short, or let the layout stack buttons on narrow screens.
 - Touch: drawn heights are 28 / 32 / 40 px; a `[data-slot=touch-target]` span extends the hit area to 44 px minimum on coarse pointers.
-- No hover-only affordance: every state reads without hover.
 
 ## Examples
 

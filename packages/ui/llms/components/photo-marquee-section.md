@@ -1,41 +1,74 @@
+---
+title: "Photo Marquee Section"
+description: "The office band of the careers page: a horizontal section title over a framed strip of photographs of varied aspect ratios that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is…"
+import: "@aziontech/ui/photo-marquee-section"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/photo-marquee-section
+md_url: https://design.azion.run/components/photo-marquee-section.md
+json_url: https://design.azion.run/components/photo-marquee-section.json
+---
+
 # Photo Marquee Section
 
 > The office band of the careers page: a horizontal section title over a framed strip of photographs of varied aspect ratios that scrolls continuously and pauses on hover, on focus or from its pause control; the loop is the one `marquee` runs on. It is a page section: the site places it from a `{ _id: 'photo-marquee-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header` and `registration-frame`.
 
 - Import: `import PhotoMarqueeSection from '@aziontech/ui/photo-marquee-section'`
-- Category: section · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [photo-marquee-section.json](photo-marquee-section.json)
+
+## Usage
+
+```vue
+<script setup>
+  import PhotoMarqueeSection from '@aziontech/ui/photo-marquee-section'
+</script>
+
+<template>
+  <PhotoMarqueeSection
+    title="Work at Azion"
+    description="You manage your own routine and answer for outcomes."
+    description-width="wide"
+    aria-label="Azion offices"
+    :photos="[
+      { src: '/careers/office-desks.jpg', alt: 'An open-plan office', width: 1066, height: 1600 },
+      { src: '/careers/office-lounge.jpg', alt: 'A lounge corridor', width: 1600, height: 1066 }
+    ]"
+  />
+</template>
+```
 
 ## When to use
 
 - Use PhotoMarqueeSection for a decorative moving strip of photos.
 - To show a place or a team in pictures without a grid.
 
+## When not to use
+
+- For quotes: use `recognition-marquee-section`.
+
 ## Do
 
 - Give every photo its `width` and `height` so the strip reserves each slot before the picture loads.
 - Leave `duration` at `0` to let the strip pace itself (ten seconds per photo).
 
-## Don’t
-
-- For quotes: use `recognition-marquee-section`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [recognition-marquee-section](recognition-marquee-section.md): the sibling strip of quotes with the same loop.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `title` | `string` | `''` | false | Headline of the band, rendered by the horizontal section title as its `h2`; the band renders no header when empty. |
-| `description` | `string` | `''` | false | Paragraph beside the headline. |
-| `descriptionWidth` | `PhotoMarqueeSectionDescriptionWidth` | `'narrow'` | false | Width the description is capped at: `narrow` or `wide`. |
-| `ariaLabel` | `string` | `''` | false | Accessible name of the scrolling region. |
-| `duration` | `number` | `0` | false | Seconds one loop of the strip takes; `0` paces it at ten seconds per photo. |
-| `photos` | `PhotoMarqueeSectionPhoto[]` | `[]` | false | The photographs, in order; each is `{ src, alt, width, height }`. |
-| `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | `''` | Headline of the band, rendered by the horizontal section title as its `h2`; the band renders no header when empty. |
+| `description` | `string` | `''` | Paragraph beside the headline. |
+| `descriptionWidth` | `'narrow' \| 'wide'` | `'narrow'` | Width the description is capped at: `narrow` or `wide`. |
+| `ariaLabel` | `string` | `''` | Accessible name of the scrolling region. |
+| `duration` | `number` | `0` | Seconds one loop of the strip takes; `0` paces it at ten seconds per photo. |
+| `photos` | `PhotoMarqueeSectionPhoto[]` | `[]` | The photographs, in order; each is `{ src, alt, width, height }`. |
+| `anchor` | `string` | `''` | In-page id set on the band so a `#hash` link can scroll to it. |
 
 ## States
 
@@ -45,25 +78,12 @@
 
 ## Accessibility
 
-- Visible focus: the scrolling region is focusable; its 2px `--ring-color` ring is drawn inset on a layer above the strip (the loop's frame shows it while the region is `:focus-visible`), so the photographs and the edge fade never cover it.
 - Keyboard map: `Tab` reaches the region, which pauses the loop, then the pause control (`Enter` / `Space` toggles it, WCAG 2.2.2); under reduced motion the control is hidden and arrow keys scroll the region.
 - ARIA: the band is a `<section>` named by its title (`aria-label`); the strip is a `region` named by `ariaLabel`; every photo carries its `alt` once: the duplicate copy is `aria-hidden` with empty `alt`.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header`.
-- `motion-reduce:animate-none` on the strip; the duplicate list is hidden so nothing moves and nothing repeats.
-- Touch target ≥40×40 px, not applicable beyond the focusable region.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
 - Motion: under `dir="rtl"` the marquee track starts offset (`rtl:translate-x-1/2`) and the animation runs reversed, so photos flow in reading order; `motion-reduce` stops it in both.
-- Keyboard: no horizontal arrow-key logic.
-- User data: none.
-
-## Internationalization
-
-No built-in strings: every visible and announced text is a prop from the page JSON.
-
-- Formatting: none.
 
 ## Responsive
 

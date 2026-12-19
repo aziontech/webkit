@@ -1,10 +1,108 @@
+---
+title: "Call To Action"
+description: "The closing ask of a marketing page: a headline, a supporting sentence and the actions that follow from them, set apart from the surrounding copy by its own surface."
+import: "@aziontech/ui/call-to-action"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/call-to-action
+md_url: https://design.azion.run/components/call-to-action.md
+json_url: https://design.azion.run/components/call-to-action.json
+---
+
 # Call To Action
 
 > The closing ask of a marketing page: a headline, a supporting sentence and the actions that follow from them, set apart from the surrounding copy by its own surface. It is a panel, not a section header: `module-header` opens a section, `call-to-action` closes one. Four registers. `panel` sets the copy and its controls on one surface, as a row from `md` up. `split` divides the band in two at a 7fr/3fr ratio: a raised lead cell carrying the headline and the primary action, and an aside carrying the supporting line and the secondary one, each cell pushing its control to the band's floor, so the two actions share a baseline at any height. `split` is the register a product page closes on, where the ask has a primary and a secondary path and the headline turns on a second, muted line. `lead` is that lead cell standing alone: the same raised surface, the same two-tone headline, with the supporting line moved under it and every control in one row on the band's floor. It is the register for a close that has no second, quieter path to describe: the band states the ask once and offers its actions together, rather than dividing them across two cells of unequal weight. `announcement` is the loud mid-page interruption: the announcement, its eyebrow and its actions in a wide leading column on the surface, and a short supporting note set large on a raised trailing column (a third of the band from `md` up, stacked under it below). The note is the `description`, or the default slot when it carries a link. `primary` is the loud close: one centred ask standing alone as a billboard, on the page canvas lit from above by the brand. The texture composed into the band (a pixelated layer whose two waves travel across it in the primary colour) is lit by its waves alone and carries the band's colour, so the ground stays the canvas and the copy keeps its ordinary ink. The texture is composed in through the `background` slot and the strip along the floor through `bottom`, so the band owns the light and the page owns what is drawn on it.
 
 - Import: `import CallToAction from '@aziontech/ui/call-to-action'`
-- Category: marketing · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [call-to-action.json](call-to-action.json)
+
+## Usage
+
+```vue
+<script setup>
+  import CallToAction from '@aziontech/ui/call-to-action'
+  import Button from '@aziontech/ui/button'
+</script>
+
+<template>
+  <CallToAction
+    eyebrow="Get started"
+    title="Ship your first application today."
+    description="Deploy to every data center in seconds. No credit card required."
+  >
+    <template #actions>
+      <Button label="Start for free" />
+      <Button
+        variant="outline"
+        label="Talk to sales"
+      />
+    </template>
+  </CallToAction>
+</template>
+```
+
+The `lead` register, the lead cell standing alone:
+
+```vue
+<script setup>
+  import CallToAction from '@aziontech/ui/call-to-action'
+  import Button from '@aziontech/ui/button'
+</script>
+
+<template>
+  <CallToAction
+    variant="lead"
+    eyebrow="Build"
+    title="Built by you,"
+    title-muted="or your agents."
+    description="Same CLI, same docs over MCP, same deploy."
+  >
+    <template #actions>
+      <Button
+        variant="secondary"
+        label="Deploy now"
+      />
+      <Button
+        variant="outline"
+        label="Read the docs"
+      />
+    </template>
+  </CallToAction>
+</template>
+```
+
+The `split` register, for a hand-built close with two paths of unequal weight:
+
+```vue
+<script setup>
+  import CallToAction from '@aziontech/ui/call-to-action'
+  import Button from '@aziontech/ui/button'
+</script>
+
+<template>
+  <CallToAction
+    variant="split"
+    eyebrow="Build"
+    title="Build once."
+    title-muted="Run anywhere."
+    description="Get a faster path to launch, less latency, and less infrastructure overhead."
+  >
+    <template #actions>
+      <Button
+        variant="secondary"
+        label="Start for free"
+      />
+    </template>
+    <template #aside>
+      <Button
+        variant="outline"
+        label="Talk to our team"
+      />
+    </template>
+  </CallToAction>
+</template>
+```
 
 ## When to use
 
@@ -17,6 +115,14 @@
 - In `primary`, when the page ends on a single ask and the close should be the most lit band on the page, with benefits or proof running along its floor.
 - In `lead`, when the band's actions are peers and belong in one row, so an aside cell would have nothing of its own to carry.
 - In `announcement`, to announce a launch, programme or offer part-way down a marketing page, with its actions in a wide leading column and a short supporting note on a raised trailing column. Once per page.
+
+## When not to use
+
+- To open a section with a headline and optional actions: use `module-header`, which draws a header rule rather than a panel.
+- For the page's leading statement and primary CTAs: use `hero`, whose `Hero.Title` owns the `h1`.
+- For a dismissible or time-bound notice inside the product: use `alert`.
+- For a close that sits quietly in the column: use `split` or `panel`; `primary` fills a whole brand-coloured band and should appear once per page.
+- For a plan's call to action inside pricing: use `pricing-card`, which owns its own action row.
 
 ## Do
 
@@ -35,14 +141,11 @@
 - In `primary`, give the marquee enough claims that the loop never repeats inside one screen, and let the pass derive itself: an item pass runs three times slower per claim than a mark pass, because a claim is read.
 - Leave `framed` on when the band stands in a section column of its own, and off when the page already wraps it in a `registration-frame`: two frames draw two hairlines on the same edge.
 
-## Don’t
+## Common mistakes
 
-- To open a section with a headline and optional actions: use `module-header`, which draws a header rule rather than a panel.
-- For the page's leading statement and primary CTAs: use `hero`, whose `Hero.Title` owns the `h1`.
-- For a dismissible or time-bound notice inside the product: use `alert`.
-- For a close that sits quietly in the column: use `split` or `panel`; `primary` fills a whole brand-coloured band and should appear once per page.
-- For a plan's call to action inside pricing: use `pricing-card`, which owns its own action row.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `kind` is now `variant`.
 
 ## Related
 
@@ -54,18 +157,20 @@
 - [texture](texture.md): the pixelated, waving texture composed into `background` in `primary`.
 - [marquee](marquee.md): the strip of benefits composed into `bottom` in `primary`.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `title` | `string` | `—` | true | Headline of the band, rendered as its `h2`. |
-| `titleMuted` | `string` | `''` | false | Second line of the headline, set in muted ink; rendered as a second span of the same `h2` in `split` and `lead` only; `panel`, `announcement` and `primary` draw a one-line headline and ignore it. |
-| `description` | `string` | `''` | false | Supporting sentence — under the headline in `panel` and `lead`, in the aside cell in `split`, on the raised trailing column in `announcement`; overridden by the default slot. |
-| `eyebrow` | `string` | `''` | false | Short uppercase overline rendered above the headline. |
-| `variant` | `CallToActionVariant` | `'panel'` | false | Layout of the band: `panel` sets the copy and its controls on one surface, `split` divides it into a raised lead cell and an aside that each floor their own control, `lead` is that lead cell standing alone with every control in it, `primary` is a centred ask on the canvas lit by a pixelated, waving primary texture, with a floor, `announcement` is a mid-page announcement with its actions in a wide leading column and the supporting note on a raised trailing column. |
-| `framed` | `boolean` | `false` | false | Draw the band's own registration frame. Turn it off when the page already wraps the band in a frame. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` |  | **Required.** Headline of the band, rendered as its `h2`. |
+| `titleMuted` | `string` | `''` | Second line of the headline, set in muted ink; rendered as a second span of the same `h2` in `split` and `lead` only; `panel`, `announcement` and `primary` draw a one-line headline and ignore it. |
+| `description` | `string` | `''` | Supporting sentence — under the headline in `panel` and `lead`, in the aside cell in `split`, on the raised trailing column in `announcement`; overridden by the default slot. |
+| `eyebrow` | `string` | `''` | Short uppercase overline rendered above the headline. |
+| `variant` | `'panel' \| 'split' \| 'lead' \| 'primary' \| 'announcement'` | `'panel'` | Layout of the band: `panel` sets the copy and its controls on one surface, `split` divides it into a raised lead cell and an aside that each floor their own control, `lead` is that lead cell standing alone with every control in it, `primary` is a centred ask on the canvas lit by a pixelated, waving primary texture, with a floor, `announcement` is a mid-page announcement with its actions in a wide leading column and the supporting note on a raised trailing column. |
+| `framed` | `boolean` | `false` | Draw the band's own registration frame. Turn it off when the page already wraps the band in a frame. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -83,12 +188,8 @@
 
 ## Accessibility
 
-- Visible focus: not applicable to the panel itself; controls composed into `actions` keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
 - Keyboard map: none of its own, `Tab` reaches only the controls placed in the `actions` slot, in DOM order.
 - ARIA: the headline is a real `h2`, rendered by the composed `module-header` in `panel`, and by the band itself in `split` and `lead`, where `title` and `title-muted` are two spans of that one heading so it is announced as a single string. The band is a `<section>` named by its `title`, reachable as a landmark with a name; no `role` is added.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): in `primary` the copy is ordinary ink on `var(--bg-canvas)`, so the pair is the same as `panel`'s. The headline is `var(--text-default)` on `var(--bg-surface)`; the description uses `var(--text-muted)`, which clears AA on the dark canvas and is a known theme-level shortfall on the light one (see `stats`).
-- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the panel is static.
-- Touch target ≥40×40 px: both action slots stretch their children to full width below the breakpoint, so slotted buttons keep their own target size.
 
 ## Examples
 

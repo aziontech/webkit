@@ -1,16 +1,64 @@
+---
+title: "Integration Card"
+description: "Use IntegrationCard for one tile of a catalog of integrations, extensions or plugins; for a bordered box of related content use Card, and for a collection of resource records shown as cards use CardList."
+import: "@aziontech/ui/integration-card"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/integration-card
+md_url: https://design.azion.run/components/integration-card.md
+json_url: https://design.azion.run/components/integration-card.json
+---
+
 # Integration Card
 
 > Use IntegrationCard for one tile of a catalog of integrations, extensions or plugins; for a bordered box of related content use Card, and for a collection of resource records shown as cards use CardList. A catalog tile laid out from props: a logo mark, the item name, its vendor, a short description, badges, the installed state and one action. The name is the tile's single target: a link when `href` is set, otherwise a button that emits `select`, stretched over the whole tile. `featured` gives the centred, raised layout used for a short row of picks above the full catalog. It was the `integration` variant of `Card` until 6.0, split out because a tile shares neither the header nor the footer of a content card.
 
 - Import: `import IntegrationCard from '@aziontech/ui/integration-card'`
-- Category: content · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [integration-card.json](integration-card.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Button from '@aziontech/ui/button'
+  import IntegrationCard from '@aziontech/ui/integration-card'
+</script>
+
+<template>
+  <IntegrationCard
+    title="Request Signer"
+    vendor="Acme Inc."
+    logo="az az-key"
+    description="Sign every request at the edge with a rotating key."
+    :badges="[{ label: 'Firewall' }]"
+    @select="openDetail"
+  >
+    <template #actions>
+      <Button
+        label="Install"
+        variant="outline"
+        size="small"
+      />
+    </template>
+  </IntegrationCard>
+</template>
+```
+
+**Three ways in**. From a docs page it is the `<IntegrationCard />` tag `DocMarkdown` mounts (braced attribute values are JSON). From the site's page JSON it is the `IntegrationCard` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it); the `logo`, `actions` and default slots and the `select` event stay Vue.
 
 ## When to use
 
 - A catalog tile for an integration, an extension or a plugin: the logo, the name, the vendor, a short description, badges, the installed state and one action.
 - A short row of highlighted integrations above the full catalog (Featured): add `featured` for the centred, raised layout with the badges in the corner.
 - A starter template or next-step tile that carries a mark, a name and a short description and links somewhere.
+
+## When not to use
+
+- A bordered box of related content with a title, a body and a footer: use `card`.
+- One record of a resource list shown as cards, with selection and fields: use `card-list` (with `useCollection`).
+- One tier of a pricing comparison: use `pricing-card`.
+- A single row of title, description, media and actions: use `item`.
 
 ## Do
 
@@ -20,14 +68,6 @@
 - Tiles sit under a section heading, so their title is an `h3`.
 - `featured` centres the mark, the name, the vendor and the description on a raised surface with a primary glow at the top, and moves the badges to the top end corner, and a badge without `severity` or `variant` stays `info`, as on the plain tile. Use it for a row of at most three or four picks above the full catalog, never for every tile; the full catalog keeps the plain tile.
 
-## Don’t
-
-- A bordered box of related content with a title, a body and a footer: use `card`.
-- One record of a resource list shown as cards, with selection and fields: use `card-list` (with `useCollection`).
-- One tier of a pricing comparison: use `pricing-card`.
-- A single row of title, description, media and actions: use `item`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [card](card.md): the content box this tile was split from; shares its surface tokens.
@@ -36,27 +76,29 @@
 - [card-list](card-list.md): the resource list in card form, with selection.
 - `view/view-marketplace`: the block that lays these tiles out in a filtered grid.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `title` | `string` | `''` | false | The item name; the tile's single target. |
-| `logo` | `string` | `''` | false | Icon class for the logo mark. The `logo` slot takes an image instead. |
-| `logoName` | `string` | `''` | false | Registered name of a vendor logo, drawn by `ThirdPartyLogo` (`small`, decorative) in the logo mark in place of the `logo` icon, such as `GitHub`; the mark widens to fit a wordmark (`data-wordmark`). The `logo` slot still wins. |
-| `vendor` | `string` | `''` | false | Who publishes the item, shown as "by {vendor}". |
-| `description` | `string` | `''` | false | One or two sentences on what the item does. |
-| `badges` | `IntegrationCardBadge[]` | `[]` | false | Small tags such as the category or the context (`{ label, variant?, severity? }`, `variant` a `TagVariant` and `severity` a `TagSeverity` (`IntegrationCardBadgeVariant` and `IntegrationCardBadgeSeverity`); a badge with neither is `info`, in the plain and the featured layout). |
-| `installed` | `boolean` | `false` | false | Shows the Installed tag. |
-| `href` | `string` | `''` | false | The title links here; without it the title is a button that emits `select`. |
-| `featured` | `boolean` | `false` | false | The featured layout, centred on a raised surface with a primary glow at the top and the badges in the top end corner. |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | `''` | The item name; the tile's single target. |
+| `logo` | `string` | `''` | Icon class for the logo mark. The `logo` slot takes an image instead. |
+| `logoName` | `string` | `''` | Registered name of a vendor logo, drawn by `ThirdPartyLogo` (`small`, decorative) in the logo mark in place of the `logo` icon, such as `GitHub`; the mark widens to fit a wordmark (`data-wordmark`). The `logo` slot still wins. |
+| `vendor` | `string` | `''` | Who publishes the item, shown as "by {vendor}". |
+| `description` | `string` | `''` | One or two sentences on what the item does. |
+| `badges` | `IntegrationCardBadge[]` | `[]` | Small tags such as the category or the context (`{ label, variant?, severity? }`, `variant` a `TagVariant` and `severity` a `TagSeverity` (`IntegrationCardBadgeVariant` and `IntegrationCardBadgeSeverity`); a badge with neither is `info`, in the plain and the featured layout). |
+| `installed` | `boolean` | `false` | Shows the Installed tag. |
+| `href` | `string` | `''` | The title links here; without it the title is a button that emits `select`. |
+| `featured` | `boolean` | `false` | The featured layout, centred on a raised surface with a primary glow at the top and the badges in the top end corner. |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `select` | `event: MouseEvent` | Without `href`: the title (the whole tile) was activated. |
 
-## Slots
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -73,28 +115,13 @@
 
 ## Accessibility
 
-- Visible focus: the stretched title target draws an inset `focus-visible:after:ring-2 focus-visible:after:ring-(--ring-color)` around the whole tile, so `overflow-clip` on the tile never cuts it.
 - Keyboard map: `Tab` reaches the title (a link or a button) and then the action; `Enter` activates the title (`Space` too when it is a button).
 - ARIA: the root is a `section`; the title is an `h3` holding the link or the button; the logo mark is `aria-hidden`; the featured glow is `aria-hidden`.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
-- `motion-reduce:transition-none` on the hover and glow transitions.
-- Touch target: the whole tile is the title's target; the action is a regular `Button`.
 
 ## Right-to-left
 
-- Layout: logical utilities only; the logo sits at the start, the badges and the action at the end. Featured: the content is centred and the badges sit in the top end corner (`end-*`), so they move to the left under `dir="rtl"`.
 - Icons: the logo is not mirrored.
-- Keyboard: no arrow-key navigation of its own.
 - User data: the vendor and the title render in `<bdi>`.
-
-## Internationalization
-
-| Key                         | English source | Override prop |
-| --------------------------- | -------------- | ------------- |
-| `integrationCard.byVendor`  | by {vendor}    | —             |
-| `integrationCard.installed` | Installed      | —             |
-
-- Formatting: none.
 
 ## Responsive
 
@@ -102,6 +129,15 @@
 - Narrow (≤ 640 px or a narrow grid track): the badges wrap under the title row; the action stays at the end of its own row. Featured: the corner badges keep their place and the centred block reserves the top inset for them.
 - Touch: the whole tile is the target; the action is a regular `Button`.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `integrationCard.byVendor` | by {vendor} | — |
+| `integrationCard.installed` | Installed | — |
+
+- Formatting: none.
 
 ## Examples
 

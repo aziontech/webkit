@@ -1,15 +1,59 @@
+---
+title: "Tool Call"
+description: "One tool or command the agent invoked, shown in the conversation (AI Elements Tool, Cloudscape progressive steps): a row with the tool name in code font, an optional plain description, and a status (`Waiting`, `Prepar…"
+import: "@aziontech/ui/tool-call"
+structure: monolithic
+stability: preview
+url: https://design.azion.run/components/tool-call
+md_url: https://design.azion.run/components/tool-call.md
+json_url: https://design.azion.run/components/tool-call.json
+---
+
 # Tool Call
 
 > One tool or command the agent invoked, shown in the conversation (AI Elements Tool, Cloudscape progressive steps): a row with the tool name in code font, an optional plain description, and a status (`Waiting`, `Preparing…`, `Running…`, `Completed`, `Failed`, `Canceled`, `Denied`), with the call's input and output in a collapsible panel. It is the record of what the agent did; authorization before it runs is `ToolApproval`.
 
 - Import: `import ToolCall from '@aziontech/ui/tool-call'`
-- Category: ai · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - API as JSON: [tool-call.json](tool-call.json)
+
+## Usage
+
+```vue
+<script setup>
+  import ToolCall from '@aziontech/ui/tool-call'
+  import CodeBlock from '@aziontech/ui/code-block'
+</script>
+
+<template>
+  <ToolCall
+    name="list_workloads"
+    title="Listing your workloads"
+    status="success"
+  >
+    <template #input>
+      <CodeBlock
+        :tabs="[
+          { label: 'JSON', value: 'in', code: '{ &quot;limit&quot;: 10 }', language: 'json' }
+        ]"
+        :show-line-numbers="false"
+        show-label
+      />
+    </template>
+  </ToolCall>
+</template>
+```
 
 ## When to use
 
 - An agent calls a tool, an MCP server, an API or a CLI command during a response, and the reader should see what ran and what came back.
+
+## When not to use
+
+- Asking the reader to allow a call: `tool-approval` (then a `tool-call` records it).
+- The model's reasoning: `reasoning`.
+- A long-running job outside a chat: `progress` / `status-indicator` on the resource.
 
 ## Do
 
@@ -18,12 +62,11 @@
 - Redact secrets from inputs and outputs.
 - Map an SDK's states: arguments arriving: `streaming`; executing: `running`; awaiting approval: `pending`; result: `success`; failure: `error`; stopped by the reader (outcome cancelled): `canceled`; approval refused (outcome denied): `denied`.
 
-## Don’t
+## Common mistakes
 
-- Asking the reader to allow a call: `tool-approval` (then a `tool-call` records it).
-- The model's reasoning: `reasoning`.
-- A long-running job outside a chat: `progress` / `status-indicator` on the resource.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `state` is now `status`.
 
 ## Related
 
@@ -31,17 +74,20 @@
 - [status-indicator](status-indicator.md): the status the row shows.
 - [code-block](code-block.md), `key-value-list`: what goes in the input and output slots.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `name` | `string` | `—` | true | The tool or command identifier, shown in code font (`list_workloads`). |
-| `title` | `string` | `''` | false | What the call does in the reader's words (`Listing your workloads`). Empty shows only the name. |
-| `status` | `'pending' \| 'streaming' \| 'running' \| 'success' \| 'error' \| 'canceled' \| 'denied'` | `'running'` | false | `pending` waits for authorization, `streaming` receives its arguments, `running` is in flight, then `success`, `error`, `canceled` (stopped before it finished) or `denied` (the reader refused it). |
-| `defaultOpen` | `boolean` | `false` | false | Initial open state when uncontrolled; details start collapsed. |
-| `open` | `boolean` | `undefined` | false | Two-way value (`v-model:open`). |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` |  | **Required.** The tool or command identifier, shown in code font (`list_workloads`). |
+| `title` | `string` | `''` | What the call does in the reader's words (`Listing your workloads`). Empty shows only the name. |
+| `status` | `'pending' \| 'streaming' \| 'running' \| 'success' \| 'error' \| 'canceled' \| 'denied'` | `'running'` | `pending` waits for authorization, `streaming` receives its arguments, `running` is in flight, then `success`, `error`, `canceled` (stopped before it finished) or `denied` (the reader refused it). |
+| `defaultOpen` | `boolean` | `false` | Initial open state when uncontrolled; details start collapsed. |
+
+Two-way values (`v-model:open`) are in [v-model](#v-model).
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -50,8 +96,8 @@
 
 ## v-model
 
-| Model          | Type      | Default     | Emits         | Notes                                                                                     |
-| -------------- | --------- | ----------- | ------------- | ----------------------------------------------------------------------------------------- |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
 | `v-model:open` | `boolean` | `undefined` | `update:open` | Details expanded or collapsed. Unbound, the state is local and starts from `defaultOpen`. |
 
 ## States
@@ -64,13 +110,11 @@
 
 ## Accessibility
 
-- Visible focus: the theme focus ring (`focus-ring`, the ring token) on the trigger.
 - Keyboard map: `Tab` to the trigger, `Enter` / `Space` toggles the details.
 - ARIA: the trigger is a `button` with `aria-expanded` / `aria-controls`; the status is a `StatusIndicator` inside a `role="status"` region the ToolCall owns (StatusIndicator itself is not live), so a change from Preparing to Running to Completed (or Canceled) is announced; Input and Output are `section`s labelled by their `h4`.
 - Status is conveyed in text, never by color alone.
-- Contrast: documented token pairs only. `--text-muted` on the canvas (`--bg-canvas`) for the title and the tool name, and on `--bg-surface-raised` for the name chip and the wrench box, pass WCAG 2.1 AA and their APCA targets; the hover colour is `--text-default`; the status is `StatusIndicator`'s own pair and always text.
 - Extension points: the root carries `data-slot="tool-call"` and the `data-testid` fallback `tool-call` (a consumer `data-testid` wins), a consumer `class` reaches the root, and `ToolCallProps` and `ToolCallStatus` are exported.
-- WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 
@@ -79,28 +123,28 @@
 - Keyboard: none.
 - User data: the tool name is `dir="ltr"` code.
 
-## Internationalization
-
-| Key                  | English source | Override prop |
-| -------------------- | -------------- | ------------- |
-| `toolCall.pending`   | `Waiting`      | —             |
-| `toolCall.streaming` | `Preparing`    | —             |
-| `toolCall.running`   | `Running`      | —             |
-| `toolCall.success`   | `Completed`    | —             |
-| `toolCall.error`     | `Failed`       | —             |
-| `toolCall.canceled`  | `Canceled`     | —             |
-| `toolCall.denied`    | `Denied`       | —             |
-| `toolCall.input`     | `Input`        | —             |
-| `toolCall.output`    | `Output`       | —             |
-
-- Formatting: none.
-
 ## Responsive
 
 - Container queries: none.
 - Narrow: when the row has less than 12rem for the title beside the status, the status drops to its own line under the title, so the title keeps the row's width. The title wraps to two lines before it clamps, and the tool name drops to its own line under it when the row has no room for both, breaking anywhere instead of truncating, so the whole name always shows; the status stays visible.
 - Touch: the trigger is 40 px tall and reaches 44 px on coarse pointers (`pointer-coarse:min-h-11`), as in `SubagentCard`.
 - Reflow: code in details scrolls inside its block.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `toolCall.pending` | `Waiting` | — |
+| `toolCall.streaming` | `Preparing` | — |
+| `toolCall.running` | `Running` | — |
+| `toolCall.success` | `Completed` | — |
+| `toolCall.error` | `Failed` | — |
+| `toolCall.canceled` | `Canceled` | — |
+| `toolCall.denied` | `Denied` | — |
+| `toolCall.input` | `Input` | — |
+| `toolCall.output` | `Output` | — |
+
+- Formatting: none.
 
 ## Examples
 

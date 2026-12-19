@@ -1,16 +1,80 @@
+---
+title: "Schema Form"
+description: "A form rendered from a JSON schema: each property of an object schema becomes a `Field` with its label, description, Required marker and control, and a nested object becomes a fieldset with its own legend."
+import: "@aziontech/ui/schema-form"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/schema-form
+md_url: https://design.azion.run/components/schema-form.md
+json_url: https://design.azion.run/components/schema-form.json
+---
+
 # Schema Form
 
 > A form rendered from a JSON schema: each property of an object schema becomes a `Field` with its label, description, Required marker and control, and a nested object becomes a fieldset with its own legend. It edits one value object through `v-model`, seeds the schema's defaults, validates the supported draft-07 keywords with built-in messages (on leaving a field, or only after `validate()`), and shows server messages passed by field path. It also reads the OpenAPI keywords such a schema may carry: `oneOf` with a `discriminator`, `format`, `writeOnly` and string maps (`additionalProperties`). Through the `ui` map the app adds what a schema cannot say: fields shown only while a predicate holds (`when`), choices loaded from the app (`options`), arrays of objects edited as repeatable fieldsets (`widget: 'repeat'`) and sections, one of them folded under Advanced settings. It is for forms whose fields are data the app only learns at run time (a function's arguments, a template's inputs, an integration's settings). A schema known at build time, an OpenAPI request body included, is not a form design: a resource's create page, settings tab or rule drawer starts from its block, with each field written by hand on the control its value takes.
 
 - Import: `import SchemaForm from '@aziontech/ui/schema-form'`
-- Category: input · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [schema-form.json](schema-form.json)
+
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Related](#related) · [API](#api) · [Schema mapping](#schema-mapping) · [ui options](#ui-options) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
+
+## Usage
+
+```vue
+<script setup>
+  import SchemaForm from '@aziontech/ui/schema-form'
+  import { ref } from 'vue'
+
+  const schema = {
+    type: 'object',
+    required: ['greeting'],
+    properties: {
+      greeting: { type: 'string', title: 'Greeting', default: 'Hello from the edge' },
+      region: { type: 'string', title: 'Region', enum: ['sa-east', 'us-east'] },
+      timeout: { type: 'integer', title: 'Timeout (ms)', minimum: 100, default: 3000 },
+      debug: { type: 'boolean', title: 'Debug headers', default: false }
+    }
+  }
+
+  const args = ref({})
+  const form = ref(null)
+</script>
+
+<template>
+  <SchemaForm
+    ref="form"
+    v-model="args"
+    :schema="schema"
+  />
+</template>
+```
+
+With the `ui` map (define it once in the script):
+
+```js
+const ui = {
+  origin: { options: (query) => api.origins(query) },
+  ttl: { when: (value) => value.cache === true },
+  rules: { widget: 'repeat' },
+  'rules.*.target': { when: (value, rule) => rule.behavior === 'redirect' },
+  '': { sections: [{ keys: ['headers', 'retries'], collapsed: true }] }
+}
+```
 
 ## When to use
 
 - A function, template or integration declares its own arguments as a JSON schema and the console must ask for them.
 - The same settings form must follow a schema the server sends (fields added or removed without a release).
 - A form of typed values (text, choices, numbers, switches, lists) whose schema reaches the app at run time, with choices read from other endpoints through a loader the app supplies.
+
+## When not to use
+
+- A schema known at build time, an OpenAPI request body included (a resource's create page, settings tab, create drawer or rule drawer): start from the block (`create/create-page`, `edit/edit-resource`, `create/create-drawer`, `edit/edit-rule-builder`) and write each `field` by hand with the control its value takes. An OpenAPI schema is not a form design.
+- A form with a fixed, designed layout (settings sections, create pages): compose `field`, `input`, `select` and `switch` by hand (`edit/edit-resource`, `create/create-page`).
+- Rows of key/value pairs the user adds and removes: use `attribute-editor`.
+- Editing the schema itself, or raw JSON: use `code-editor`.
+- A single choice or value: use the control directly inside a `field`.
 
 ## Do
 
@@ -30,15 +94,6 @@
 - Put rarely changed keys in a collapsed section (`ui[''].sections`), not in a second form.
 - Put short fields that are read together in a row (`ui[path].rows`: two or three short fields, such as host and port, or minimum and maximum); keep text areas, lists and JSON on their own line.
 
-## Don’t
-
-- A schema known at build time, an OpenAPI request body included (a resource's create page, settings tab, create drawer or rule drawer): start from the block (`create/create-page`, `edit/edit-resource`, `create/create-drawer`, `edit/edit-rule-builder`) and write each `field` by hand with the control its value takes. An OpenAPI schema is not a form design.
-- A form with a fixed, designed layout (settings sections, create pages): compose `field`, `input`, `select` and `switch` by hand (`edit/edit-resource`, `create/create-page`).
-- Rows of key/value pairs the user adds and removes: use `attribute-editor`.
-- Editing the schema itself, or raw JSON: use `code-editor`.
-- A single choice or value: use the control directly inside a `field`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [field](field.md): the wrapper every generated field uses; SchemaForm adds no field chrome of its own.
@@ -48,68 +103,71 @@
 - [attribute-editor](attribute-editor.md): user-defined key/value rows; SchemaForm uses it for string maps and for the Add and Remove of a repeat.
 - [code-editor](code-editor.md): the JSON view of the same value, when the user prefers to type it.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `schema` | `SchemaFormSchema` | `—` | true | JSON schema of an object (draft-07 subset); each property becomes a Field. |
-| `errors` | `Record<string, string>` | `{}` | false | Server or external messages by field path; a field shows its message until it is edited. |
-| `ui` | `Record<string, SchemaFormUi>` | `{}` | false | Presentation overrides by field path (`''` is the root, `*` a repeat item): widget, placeholder, hidden, order, when, options, sections and rows. |
-| `validateOn` | `'blur' \| 'submit'` | `'submit'` | false | When fields first show their validation message: only after `validate()` (the default), or also on leaving the field. |
-| `disabled` | `boolean` | `false` | false | Disables every field. |
-| `readonly` | `boolean` | `false` | false | Shows every value without letting it change. |
-| `modelValue` | `SchemaFormValue` | `—` | false | Two-way value (`v-model`). |
+### Props
 
-## v-model
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `schema` | `SchemaFormSchema` |  | **Required.** JSON schema of an object (draft-07 subset); each property becomes a Field. |
+| `errors` | `Record<string, string>` | `{}` | Server or external messages by field path; a field shows its message until it is edited. |
+| `ui` | `Record<string, SchemaFormUi>` | `{}` | Presentation overrides by field path (`''` is the root, `*` a repeat item): widget, placeholder, hidden, order, when, options, sections and rows. |
+| `validateOn` | `'blur' \| 'submit'` | `'submit'` | When fields first show their validation message: only after `validate()` (the default), or also on leaving the field. |
+| `disabled` | `boolean` | `false` | Disables every field. |
+| `readonly` | `boolean` | `false` | Shows every value without letting it change. |
 
-| Model     | Type                      | Default | Emits               | Notes                                                                                                                                                                              |
-| --------- | ------------------------- | ------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model` | `Record<string, unknown>` | `{}`    | `update:modelValue` | The edited object. Each change emits a new object; an emptied field removes its key, and an emptied nested object is removed. Defaults are seeded on mount and on a schema change. |
+Two-way values (`v-model`) are in [v-model](#v-model).
 
 ## Schema mapping
 
-| Schema                                                                  | Control                                                                                                               | Checks                                                                             |
-| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `string`                                                                | `Input` (large)                                                                                                       | `minLength`, `maxLength` (also the input's `maxlength`), `pattern`                 |
-| `string` with `x-multiline: true` or `maxLength` over 200               | `Textarea`                                                                                                            | same as `string`                                                                   |
-| `enum` (string or number values)                                        | `Select` with one option per value                                                                                    | `enum`; numbers also `minimum` / `maximum`                                         |
-| `enum` with `x-enum-labels` (a map by value, or a list in `enum` order) | `Select` whose options show the labels; the value stays the code                                                      | `enum`                                                                             |
-| `oneOf` of `{ const, title }` (no `discriminator`)                      | `Select` of the consts, labelled by their titles                                                                      | `enum`                                                                             |
-| `number`, `integer`                                                     | `Input` with `inputmode` decimal / numeric                                                                            | number, whole number, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum` |
-| `boolean`                                                               | `Switch`                                                                                                              | none (a switch always holds a value)                                               |
-| `array` of strings or numbers                                           | `Textarea` in the code font, one value per line                                                                       | `minItems`, `maxItems`, and each item's string or number keywords                  |
-| `object` with `properties`                                              | `Field.Set` with `Field.Legend`, its fields inside                                                                    | its own `required` list                                                            |
-| `string` with `format: email`                                           | `Input` with `type="email"`                                                                                           | `email` plus the `string` checks                                                   |
-| `string` with `format: uri` (or `url`)                                  | `Input` with `inputmode="url"`                                                                                        | an absolute URL                                                                    |
-| `string` with `format: date`                                            | `Input` with the `YYYY-MM-DD` placeholder                                                                             | a real calendar date as `YYYY-MM-DD`                                               |
-| `string` with `writeOnly: true` or `format: password`                   | `PasswordInput` (show/hide toggle)                                                                                    | the `string` checks; empty leaves the key out                                      |
-| `object` with `oneOf` and `discriminator.propertyName`                  | `Field.Set`: a `Select` of the variants, then the chosen variant's fields                                             | a variant must be chosen                                                           |
-| `object` with `additionalProperties` of type `string` (a map)           | `AttributeEditor` with Key and Value columns                                                                          | unique keys; rows with an empty key are left out                                   |
-| `array` of objects with `ui[path].widget: 'repeat'`                     | `AttributeEditor` of fieldsets, one per item, with Add (named after the item schema's `title`: `Add rule`) and Remove | `minItems`, `maxItems` (Add stops, Remove hides at the limits), each item's fields |
-| any field with `ui[path].options`                                       | `Combobox` (searches through the loader), or `MultiSelect` for an array                                               | `required`, `minItems`, `maxItems`                                                 |
-| anything else (arrays of objects, objects without properties)           | `CodeEditor` in JSON, loaded when the first such field mounts                                                         | valid JSON                                                                         |
+| Schema | Control | Checks |
+| --- | --- | --- |
+| `string` | `Input` (large) | `minLength`, `maxLength` (also the input's `maxlength`), `pattern` |
+| `string` with `x-multiline: true` or `maxLength` over 200 | `Textarea` | same as `string` |
+| `enum` (string or number values) | `Select` with one option per value | `enum`; numbers also `minimum` / `maximum` |
+| `enum` with `x-enum-labels` (a map by value, or a list in `enum` order) | `Select` whose options show the labels; the value stays the code | `enum` |
+| `oneOf` of `{ const, title }` (no `discriminator`) | `Select` of the consts, labelled by their titles | `enum` |
+| `number`, `integer` | `Input` with `inputmode` decimal / numeric | number, whole number, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum` |
+| `boolean` | `Switch` | none (a switch always holds a value) |
+| `array` of strings or numbers | `Textarea` in the code font, one value per line | `minItems`, `maxItems`, and each item's string or number keywords |
+| `object` with `properties` | `Field.Set` with `Field.Legend`, its fields inside | its own `required` list |
+| `string` with `format: email` | `Input` with `type="email"` | `email` plus the `string` checks |
+| `string` with `format: uri` (or `url`) | `Input` with `inputmode="url"` | an absolute URL |
+| `string` with `format: date` | `Input` with the `YYYY-MM-DD` placeholder | a real calendar date as `YYYY-MM-DD` |
+| `string` with `writeOnly: true` or `format: password` | `PasswordInput` (show/hide toggle) | the `string` checks; empty leaves the key out |
+| `object` with `oneOf` and `discriminator.propertyName` | `Field.Set`: a `Select` of the variants, then the chosen variant's fields | a variant must be chosen |
+| `object` with `additionalProperties` of type `string` (a map) | `AttributeEditor` with Key and Value columns | unique keys; rows with an empty key are left out |
+| `array` of objects with `ui[path].widget: 'repeat'` | `AttributeEditor` of fieldsets, one per item, with Add (named after the item schema's `title`: `Add rule`) and Remove | `minItems`, `maxItems` (Add stops, Remove hides at the limits), each item's fields |
+| any field with `ui[path].options` | `Combobox` (searches through the loader), or `MultiSelect` for an array | `required`, `minItems`, `maxItems` |
+| anything else (arrays of objects, objects without properties) | `CodeEditor` in JSON, loaded when the first such field mounts | valid JSON |
 
 `required` (on the parent object) adds the Required marker and the required check; `title` is the label (else the key); `description` is the helper text, replaced by the message while invalid (a `pattern` failure on a field with a `description` restates it as `Check the format:` followed by the description, so the rule stays on screen); `default` seeds the value; `readOnly` makes that field (and a nested object's fields) read-only, never disabled: it stays focusable and readable whether or not the form is `readonly`, and `validate()` skips its own rules (an OpenAPI `readOnly` property listed in `required` does not block a create form); a server message from `errors` still shows on it. The type is read from `default`, `enum`, `properties`, `oneOf` or `items` when `type` is missing. `ui[path].widget` swaps the control (`input`, `textarea`, `select`, `number`, `switch`, `list`, `json`, `password`, `repeat`, `map`). A variant is named by its discriminator property's `const` (or first `enum` value) and labelled by its `title`; the choice is labelled by the discriminator property's `title`. A key two variants share keeps its value when the choice changes.
 
 ## ui options
 
-| Key           | Type                                             | Applies to | Effect                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------- | ------------------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `widget`      | `SchemaFormUi['widget']`                         | a field    | Control to render instead of the one the schema implies; `repeat` needs an array of objects, `map` an object.                                                                                                                                                                                                                                                                                                                                                                      |
-| `placeholder` | `string`                                         | a field    | Placeholder of the control.                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `hidden`      | `boolean`                                        | a field    | Leaves the field out of the form; its value is kept.                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `order`       | `string[]`                                       | an object  | The keys to ask first.                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `when`        | `(value, parent) => boolean`                     | a field    | Shows the field while it returns true. A hidden field is not validated and its key leaves the value; showing it again brings back what it held, else its `default`.                                                                                                                                                                                                                                                                                                                |
-| `options`     | `(query: string) => Promise<SchemaFormOption[]>` | a field    | Choices from the app: called with `''` when the field appears and with the typed text (after 250 ms) as the user searches; a late answer to an older query is dropped.                                                                                                                                                                                                                                                                                                             |
-| `labels`      | `Record<string, string>`                         | a field    | Option text per `enum` value, over `x-enum-labels`; a value without a label shows the value.                                                                                                                                                                                                                                                                                                                                                                                       |
-| `sections`    | `SchemaFormSection[]`                            | an object  | Groups keys under a legend (`{ title, description, keys }`) or, with `collapsed: true`, under a closed disclosure: a `Field.Set` whose legend is the disclosure button (chevron turning 90°, `aria-expanded`, `aria-controls`) and whose `Field.Description` states the values in effect while it is closed (`Label: value` for each filled plain field, `Label: On` or `Label: Off` for a switch, so a switched-off setting reads as off rather than unset; secrets, lists, maps and nested groups are left out); a section without `title` is "Advanced settings". Ungrouped keys come first.                                                                                                                                                                                                                    |
-| `rows`        | `string[][]`                                     | an object  | Keys shown side by side, one list per row, in the list's order, at the place of whichever of the row's keys comes first in the form; the fields share the width equally from 408 px of form width (`@sm/schema-form`) and stack below it. A row holds plain fields only: a fieldset, repeat, map or variant choice keeps its own line, keys of different sections never share a row, and a row left with fewer than two plain fields is ignored, so its keys keep their own lines. |
+| Key | Type | Applies to | Effect |
+| --- | --- | --- | --- |
+| `widget` | `SchemaFormUi['widget']` | a field | Control to render instead of the one the schema implies; `repeat` needs an array of objects, `map` an object. |
+| `placeholder` | `string` | a field | Placeholder of the control. |
+| `hidden` | `boolean` | a field | Leaves the field out of the form; its value is kept. |
+| `order` | `string[]` | an object | The keys to ask first. |
+| `when` | `(value, parent) => boolean` | a field | Shows the field while it returns true. A hidden field is not validated and its key leaves the value; showing it again brings back what it held, else its `default`. |
+| `options` | `(query: string) => Promise<SchemaFormOption[]>` | a field | Choices from the app: called with `''` when the field appears and with the typed text (after 250 ms) as the user searches; a late answer to an older query is dropped. |
+| `labels` | `Record<string, string>` | a field | Option text per `enum` value, over `x-enum-labels`; a value without a label shows the value. |
+| `sections` | `SchemaFormSection[]` | an object | Groups keys under a legend (`{ title, description, keys }`) or, with `collapsed: true`, under a closed disclosure: a `Field.Set` whose legend is the disclosure button (chevron turning 90°, `aria-expanded`, `aria-controls`) and whose `Field.Description` states the values in effect while it is closed (`Label: value` for each filled plain field, `Label: On` or `Label: Off` for a switch, so a switched-off setting reads as off rather than unset; secrets, lists, maps and nested groups are left out); a section without `title` is "Advanced settings". Ungrouped keys come first. |
+| `rows` | `string[][]` | an object | Keys shown side by side, one list per row, in the list's order, at the place of whichever of the row's keys comes first in the form; the fields share the width equally from 408 px of form width (`@sm/schema-form`) and stack below it. A row holds plain fields only: a fieldset, repeat, map or variant choice keeps its own line, keys of different sections never share a row, and a row left with fewer than two plain fields is ignored, so its keys keep their own lines. |
 
 Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `errors`, `validate()` and the `field:<path>` slot; `ui` addresses every item with `*` (`rules.*.target`).
 
+## v-model
+
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model` | `Record<string, unknown>` | `{}` | `update:modelValue` | The edited object. Each change emits a new object; an emptied field removes its key, and an emptied nested object is removed. Defaults are seeded on mount and on a schema change. |
+
 ## States
 
-- Visual states per field come from `Field`: `default`, `invalid` (message under the control), `disabled`, read-only. A field that cannot be edited (the form is `readonly`, or its schema node is `readOnly`) passes `readonly` to its `Field`, so its description shows the lock glyph; a `disabled` form (for example while it saves) shows no lock (OD-1129-6).
+- Visual states per field come from `Field`: `default`, `invalid` (message under the control), `disabled`, read-only. A field that cannot be edited (the form is `readonly`, or its schema node is `readOnly`) passes `readonly` to its `Field`, so its description shows the lock glyph; a `disabled` form (for example while it saves) shows no lock.
 - `data-disabled` and `data-readonly` on the root mirror the props; each field carries `data-path` and `data-widget`.
 - Validation timing: a field shows its own message after `validate()` (the default, `validate-on="submit"`), or also after the user leaves it (`validate-on="blur"`), and from then on updates as the user types. Opening a `Select` does not count as leaving its field.
 - Server messages (`errors`) show at once, win over the field's own message and leave once that field is edited; a new `errors` object shows them again.
@@ -132,55 +190,12 @@ Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `error
 - A collapsed section's legend is a button with `aria-expanded`, `aria-controls` pointing at its panel and `aria-describedby` pointing at the summary of the values in effect; a closed section's fields are still validated, and `validate()` opens it before moving focus.
 - A field that appears or disappears through `when` is not announced; keep the controlling field just before it so the change happens where the user is.
 - A `field:<path>` slot control must name itself (the scope gives `invalid`, `required`, `disabled`); Azion UI inputs read the Field context and need nothing.
-- Visible focus, contrast and touch targets come from the composed controls.
 
 ## Right-to-left
 
 - Layout: a column of `Field`s, and a grid for a row, whose columns follow the reading direction (the first key is at the start edge); the composed controls use logical utilities.
 - Icons: none of its own.
-- Keyboard: no arrow keys of its own.
 - User data: list and JSON text keep the browser's own direction per line; values are not wrapped in `<bdi>`.
-
-## Internationalization
-
-| Key                               | English source                                 | Override prop          |
-| --------------------------------- | ---------------------------------------------- | ---------------------- |
-| `schemaForm.required`             | This field is required.                        | —                      |
-| `schemaForm.minLength`            | Use at least {count} character(s). (plural)    | —                      |
-| `schemaForm.maxLength`            | Use at most {count} character(s). (plural)     | —                      |
-| `schemaForm.pattern`              | This value doesn't match the expected format.  | —                      |
-| `schemaForm.patternRule`          | Check the format: {rule}                       | —                      |
-| `schemaForm.minimum`              | Enter {min} or more.                           | —                      |
-| `schemaForm.maximum`              | Enter {max} or less.                           | —                      |
-| `schemaForm.greaterThan`          | Enter more than {min}.                         | —                      |
-| `schemaForm.lessThan`             | Enter less than {max}.                         | —                      |
-| `schemaForm.number`               | Enter a number.                                | —                      |
-| `schemaForm.integer`              | Enter a whole number.                          | —                      |
-| `schemaForm.enum`                 | Choose one of the options.                     | —                      |
-| `schemaForm.minItems`             | Add at least {count} item(s). (plural)         | —                      |
-| `schemaForm.maxItems`             | Add at most {count} item(s). (plural)          | —                      |
-| `schemaForm.listItem`             | Line {line}: {message}                         | —                      |
-| `schemaForm.json`                 | Enter valid JSON.                              | —                      |
-| `schemaForm.selectPlaceholder`    | Select an option                               | `ui[path].placeholder` |
-| `schemaForm.numberPlaceholder`    | A number                                       | `ui[path].placeholder` |
-| `schemaForm.numberFrom`           | From {min}                                     | `ui[path].placeholder` |
-| `schemaForm.listPlaceholder`      | One value per line                             | `ui[path].placeholder` |
-| `schemaForm.email`                | Enter a valid email address.                   | —                      |
-| `schemaForm.uri`                  | Enter a full URL, such as https://example.com. | —                      |
-| `schemaForm.date`                 | Enter a date as YYYY-MM-DD.                    | —                      |
-| `schemaForm.datePlaceholder`      | YYYY-MM-DD                                     | `ui[path].placeholder` |
-| `schemaForm.searchPlaceholder`    | Search                                         | `ui[path].placeholder` |
-| `schemaForm.optionsError`         | Couldn't load the options.                     | —                      |
-| `schemaForm.writeOnlyPlaceholder` | Leave empty to keep the current value          | `ui[path].placeholder` |
-| `schemaForm.item`                 | Item {index}                                   | item schema `title`    |
-| `schemaForm.itemTitled`           | {title} {index}                                | —                      |
-| `schemaForm.addItem`              | Add {item}                                     | —                      |
-| `schemaForm.advanced`             | Advanced settings                              | section `title`        |
-| `schemaForm.mapKey`               | Key                                            | —                      |
-| `schemaForm.mapValue`             | Value                                          | —                      |
-| `schemaForm.duplicateKey`         | Each key must be unique.                       | —                      |
-
-- Formatting: `{min}` and `{max}` go through the locale's number format (`useTranslate`). Labels and descriptions come from the schema, so a translated form needs a translated schema.
 
 ## Responsive
 
@@ -188,6 +203,47 @@ Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `error
 - Narrow: below 408 px of form width a row stacks to one column, so every field is full width; without `rows` every field is full width at any size.
 - Touch: targets come from the composed controls.
 - Reflow: no horizontal scroll at 320 px; long values wrap in the textarea.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `schemaForm.required` | This field is required. | — |
+| `schemaForm.minLength` | Use at least {count} character(s). (plural) | — |
+| `schemaForm.maxLength` | Use at most {count} character(s). (plural) | — |
+| `schemaForm.pattern` | This value doesn't match the expected format. | — |
+| `schemaForm.patternRule` | Check the format: {rule} | — |
+| `schemaForm.minimum` | Enter {min} or more. | — |
+| `schemaForm.maximum` | Enter {max} or less. | — |
+| `schemaForm.greaterThan` | Enter more than {min}. | — |
+| `schemaForm.lessThan` | Enter less than {max}. | — |
+| `schemaForm.number` | Enter a number. | — |
+| `schemaForm.integer` | Enter a whole number. | — |
+| `schemaForm.enum` | Choose one of the options. | — |
+| `schemaForm.minItems` | Add at least {count} item(s). (plural) | — |
+| `schemaForm.maxItems` | Add at most {count} item(s). (plural) | — |
+| `schemaForm.listItem` | Line {line}: {message} | — |
+| `schemaForm.json` | Enter valid JSON. | — |
+| `schemaForm.selectPlaceholder` | Select an option | `ui[path].placeholder` |
+| `schemaForm.numberPlaceholder` | A number | `ui[path].placeholder` |
+| `schemaForm.numberFrom` | From {min} | `ui[path].placeholder` |
+| `schemaForm.listPlaceholder` | One value per line | `ui[path].placeholder` |
+| `schemaForm.email` | Enter a valid email address. | — |
+| `schemaForm.uri` | Enter a full URL, such as https://example.com. | — |
+| `schemaForm.date` | Enter a date as YYYY-MM-DD. | — |
+| `schemaForm.datePlaceholder` | YYYY-MM-DD | `ui[path].placeholder` |
+| `schemaForm.searchPlaceholder` | Search | `ui[path].placeholder` |
+| `schemaForm.optionsError` | Couldn't load the options. | — |
+| `schemaForm.writeOnlyPlaceholder` | Leave empty to keep the current value | `ui[path].placeholder` |
+| `schemaForm.item` | Item {index} | item schema `title` |
+| `schemaForm.itemTitled` | {title} {index} | — |
+| `schemaForm.addItem` | Add {item} | — |
+| `schemaForm.advanced` | Advanced settings | section `title` |
+| `schemaForm.mapKey` | Key | — |
+| `schemaForm.mapValue` | Value | — |
+| `schemaForm.duplicateKey` | Each key must be unique. | — |
+
+- Formatting: `{min}` and `{max}` go through the locale's number format (`useTranslate`). Labels and descriptions come from the schema, so a translated form needs a translated schema.
 
 ## Examples
 

@@ -1,6 +1,6 @@
 # useAiChatVersions
 
-Composable `@aziontech/ui/use-ai-chat-versions`. The signatures and option tables below are read from its typed source, [`src/composables/use-ai-chat-versions/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-ai-chat-versions/index.ts).
+Composable `@aziontech/ui/use-ai-chat-versions`. The signatures and option tables below are read from its typed source.
 
 ```ts
 import { useAiChatVersions } from '@aziontech/ui/use-ai-chat-versions'
@@ -17,18 +17,18 @@ function useAiChatVersions(messages: MaybeRefOrGetter<ReadonlyArray<AiChatMessag
 
 What `useAiChatVersions` returns.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `versionsOf` | `(message: AiChatMessage) => AiChatVersions \| null` | yes | The versions of a message, or `null` while it has only one. |
-| `fork` | `(message: AiChatMessage) => void` | yes | Keeps the conversation from `message` on as a version before an edit or Try again replaces it. |
-| `select` | `(message: AiChatMessage, index: number) => AiChatMessage[] \| null` | yes | Shows another version of `message`; returns the whole conversation to hand to `setMessages`, or `null` when nothing changes. |
-| `clear` | `() => void` | yes | Forgets every version, for a new chat. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `versionsOf` | `(message: AiChatMessage) => AiChatVersions \| null` | **Required.** The versions of a message, or `null` while it has only one. |
+| `fork` | `(message: AiChatMessage) => void` | **Required.** Keeps the conversation from `message` on as a version before an edit or Try again replaces it. |
+| `select` | `(message: AiChatMessage, index: number) => AiChatMessage[] \| null` | **Required.** Shows another version of `message`; returns the whole conversation to hand to `setMessages`, or `null` when nothing changes. |
+| `clear` | `() => void` | **Required.** Forgets every version, for a new chat. |
 
 ## `AiChatVersions`
 
 Where a message stands among its versions.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `count` | `number` | yes | How many versions the message has. |
-| `index` | `number` | yes | Zero-based index of the version shown. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `count` | `number` | **Required.** How many versions the message has. |
+| `index` | `number` | **Required.** Zero-based index of the version shown. |

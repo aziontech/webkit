@@ -1,16 +1,68 @@
+---
+title: Panel
+description: "The shell inside an overlay: a sized surface with a header for the title and the close control, a body that scrolls and a footer for the actions."
+import: "@aziontech/ui/panel"
+structure: composition
+stability: ga
+url: https://design.azion.run/components/panel
+md_url: https://design.azion.run/components/panel.md
+json_url: https://design.azion.run/components/panel.json
+---
+
 # Panel
 
 > The shell inside an overlay: a sized surface with a header for the title and the close control, a body that scrolls and a footer for the actions. `DialogContent` and `DrawerContent` lay their regions out with it, and a page can render it on its own as a static preview of an overlay.
 
-- Import: `import PanelRoot from '@aziontech/ui/panel-root'`
-- Compound import (dot notation, not tree-shakeable): `import Panel from '@aziontech/ui/panel'`
-- Category: overlay · Surface: app · Structure: composition
+- Import (dot notation): `import Panel from '@aziontech/ui/panel'`
+- Root only (tree-shakeable): `import PanelRoot from '@aziontech/ui/panel-root'`
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [panel.json](panel.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Button from '@aziontech/ui/button'
+  import Panel from '@aziontech/ui/panel'
+</script>
+
+<template>
+  <Panel size="medium">
+    <Panel.Header>
+      <h2 class="text-title-lg text-(--text-default)">Cache settings</h2>
+    </Panel.Header>
+    <Panel.Body>
+      <p class="text-body-sm text-(--text-muted)">
+        Objects are cached at the edge for the TTL set on each rule.
+      </p>
+    </Panel.Body>
+    <Panel.Footer>
+      <Button
+        label="Cancel"
+        variant="outline"
+      />
+      <Button
+        label="Save"
+        variant="primary"
+      />
+    </Panel.Footer>
+  </Panel>
+</template>
+```
+
+Tree-shaking: `@aziontech/ui/panel-root` is the root alone, and `panel-header`, `panel-body` and `panel-footer` keep their own paths.
 
 ## When to use
 
 - Laying out the regions inside `DialogContent` or `DrawerContent`: `PanelHeader` for the title (the overlay adds its close control), `PanelBody` for the body that scrolls, `PanelFooter` for the actions.
 - A static preview of an overlay surface outside a live overlay, for example a frozen dialog on a docs or marketing page.
+
+## When not to use
+
+- The surface has to open over the page and trap focus: use `dialog`.
+- The surface slides in from a screen edge: use `drawer`.
+- Rich content anchored to a trigger that leaves the page interactive: use `popover`.
+- A card in the page layout, with header, content and footer slots: use `card`.
 
 ## Do
 
@@ -21,48 +73,50 @@
 - `size` caps the max width (`small`, `medium`, `large`, `xlarge` map to the `--container-sm` / `--container-xl` / `--container-2xl` / `--container-4xl` tokens; `xlarge` is the fourth step for a dialog that holds a table). `sizeAtMd` applies that cap from `md` up only and is meant for the dialog's mobile bottom sheet.
 - `Panel` has no open state, no dismissal and no focus management. Don't use it alone as a modal.
 
-## Don’t
-
-- The surface has to open over the page and trap focus: use `dialog`.
-- The surface slides in from a screen edge: use `drawer`.
-- Rich content anchored to a trigger that leaves the page interactive: use `popover`.
-- A card in the page layout, with header, content and footer slots: use `card`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [dialog](dialog.md): renders a `Panel` inside `DialogContent`; compose the `Panel*` regions directly in it.
 - [drawer](drawer.md): renders a `Panel` inside `DrawerContent`; there `PanelBody` scrolls through a `ScrollArea`.
 - [card](card.md): in-page card with header, content and footer slots. `Panel` is the elevated overlay shell, with a large shadow and max-width presets.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `size` | `PanelSize` | `'medium'` | false | Max width of the panel shell. |
-| `sizeAtMd` | `boolean` | `false` | false | When true, the `size` max-width applies from `md` up only (dialog mobile bottom sheet). |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `'small' \| 'medium' \| 'large' \| 'xlarge'` | `'medium'` | Max width of the panel shell. |
+| `sizeAtMd` | `boolean` | `false` | When true, the `size` max-width applies from `md` up only (dialog mobile bottom sheet). |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `default` | — | — |
 
-## Sub-component imports
-
-- `@aziontech/ui/panel-body`
-- `@aziontech/ui/panel-footer`
-- `@aziontech/ui/panel-header`
-
-## Sub-components
-
 - `index.ts`: the compound: `Panel` with `Panel.Header`, `Panel.Body` and `Panel.Footer` attached by `Object.assign`, exported at `@aziontech/ui/panel`; the root alone is `@aziontech/ui/panel-root`.
-- `panel-body.vue`: Public sub-component `panel-body`. Inside a drawer it wraps its content in a `ScrollArea` (`panel-body`) around the padded region (`panel-body__content`).
-- `panel-footer.vue`: Public sub-component `panel-footer`. Its direct children are the actions, end-aligned by default (`justify-end`); a consumer `class` with another `justify-*` replaces it.
-- `panel-header.vue`: Public sub-component `panel-header`. Inside `DialogContent` / `DrawerContent` it appends the overlay's close button after its content (the content then sits in one flex row that keeps its own start/end spread), while the overlay's `closable` is true; a `PanelHeader` of a nested `Panel` gets nothing. Standalone it renders only its slot.
+
 - Test ids: each region falls back to its own name (`panel-header`, `panel-body`, `panel-footer`) and a `data-testid` passed to the region wins; the shell's `data-testid` does not rename the regions.
 
-**Context export.** `./panel` also exports `usePanelContext` and the `PanelContext` type (`composables/use-panel-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<Panel>`.
+**Context export.** `./panel` also exports `usePanelContext` and the `PanelContext` type, so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<Panel>`.
+
+### Panel.Body
+
+Import: `import PanelBody from '@aziontech/ui/panel-body'`
+
+Public sub-component `panel-body`. Inside a drawer it wraps its content in a `ScrollArea` (`panel-body`) around the padded region (`panel-body__content`).
+
+### Panel.Footer
+
+Import: `import PanelFooter from '@aziontech/ui/panel-footer'`
+
+Public sub-component `panel-footer`. Its direct children are the actions, end-aligned by default (`justify-end`); a consumer `class` with another `justify-*` replaces it.
+
+### Panel.Header
+
+Import: `import PanelHeader from '@aziontech/ui/panel-header'`
+
+Public sub-component `panel-header`. Inside `DialogContent` / `DrawerContent` it appends the overlay's close button after its content (the content then sits in one flex row that keeps its own start/end spread), while the overlay's `closable` is true; a `PanelHeader` of a nested `Panel` gets nothing. Standalone it renders only its slot.
 
 ## States
 
@@ -73,12 +127,8 @@
 
 ## Accessibility
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
 - Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
 - ARIA: root uses appropriate roles (`button`, `dialog`, `status`, etc.) per sub-component.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
-- `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
-- Touch target ≥40×40 px where the control is interactive.
 - Attributes: `Panel`, `PanelHeader`, `PanelBody` and `PanelFooter` forward every consumer attribute (`id`, `aria-*`, `data-*`, listeners) to their own root; `class` is merged into the part's classes. The root carries `data-slot="panel"`.
 - Scroll region: when `PanelBody` (outside a drawer's `ScrollArea`) overflows and holds nothing focusable, it takes `tabindex="0"` with an inset focus ring, so a keyboard user can scroll it (WCAG 2.1.1, axe `scrollable-region-focusable`); it is measured on resize and on content changes, and keeps the tab stop until the first measurement (the server markup, before hydration).
 

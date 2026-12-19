@@ -1,15 +1,63 @@
+---
+title: "Stat Tile"
+description: "Use StatTile to show one headline metric (figure, delta, sparkline) in product UI; the strip of related metrics is a StatTileGroup, one value against a range with thresholds is a GaugeChart, and a money amount on its…"
+import: "@aziontech/ui/stat-tile"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/stat-tile
+md_url: https://design.azion.run/components/stat-tile.md
+json_url: https://design.azion.run/components/stat-tile.json
+---
+
 # Stat Tile
 
 > Use StatTile to show one headline metric (figure, delta, sparkline) in product UI; the strip of related metrics is a StatTileGroup, one value against a range with thresholds is a GaugeChart, and a money amount on its own is a CurrencyAmount. A KPI tile: a label, one big figure that counts up into place with an optional muted unit, an optional delta `Tag` against a named period, and an optional sparkline that bleeds to the tile's edges along its bottom. The delta reads good or bad for the metric, not merely up or down: `inverse` flips the polarity for metrics where a rise is bad (threats, errors, latency). A row of tiles sits above a dashboard's charts; without a `trend` the tile is the figure alone, the shape a usage strip uses. Inside a `StatTileGroup` the tiles become the cells of one card, split by dividers, with the delta aligned to the cell's end. `variant` picks the figure face: `mono` (the big-number mono figure of a usage strip) or `sans` (the large heading figure of a traffic summary).
 
 - Import: `import StatTile from '@aziontech/ui/stat-tile'`
-- Category: chart · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [stat-tile.json](stat-tile.json)
+
+## Usage
+
+```vue
+<script setup>
+  import StatTile from '@aziontech/ui/stat-tile'
+</script>
+
+<template>
+  <StatTile
+    label="Blocked threats"
+    :value="48210"
+    :delta="12.4"
+    delta-label="vs previous 24 hours"
+    inverse
+    :trend="[310, 290, 340, 380, 360, 420, 410, 470, 450, 520, 500, 560]"
+  />
+</template>
+```
+
+**Three ways in**. The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `StatTile` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
+
+```mdx
+<StatTile label="Blocked threats" value={48210} delta={12.4} />
+```
+
+```json
+{ "component": "StatTile", "props": { "label": "Blocked threats", "value": 48210, "delta": 12.4 } }
+```
+
+The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
 
 ## When to use
 
 - The headline numbers of a dashboard: total requests, blocked threats, cache hit ratio, error rate.
 - A single value whose change matters more than its history; the sparkline adds the shape of that history.
+
+## When not to use
+
+- The history itself is the point: use `chart`.
+- A share of a whole: use `donut-chart`.
+- Marketing figures on a site band: use `stats`.
 
 ## Do
 
@@ -24,12 +72,11 @@
 - Pass the delta as the raw percentage (`12.4`); the tile prints at most two decimals and drops trailing zeros (`+12.4%`, `+3%`).
 - When the metric is itself a rate (cache hit ratio, error rate), pass the difference of the two rates with `deltaUnit="points"`: the tile prints `+2 pp` and reads "+2 percentage points", so a move from 80% to 82% is not misread as a 2% relative rise.
 
-## Don’t
+## Common mistakes
 
-- The history itself is the point: use `chart`.
-- A share of a whole: use `donut-chart`.
-- Marketing figures on a site band: use `stats`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `kind` is now `variant`.
 
 ## Related
 
@@ -40,24 +87,26 @@
 - [tag](tag.md): the delta renders as a `Tag`; the empty band's "No data" is a `Tag` too.
 - [stat-tile-group](stat-tile-group.md): one card split into cells, one per tile: the KPI strip of an overview.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `label` | `string` | `''` | false | Metric name, in sentence case. Fallback for the default slot. |
-| `value` | `number \| null` | `null` | false | The current value. It counts up from the previous value on change; null renders a dash. |
-| `formatValue` | `(value: number) => string` | `formatCompact` | false | Formats the figure. |
-| `variant` | `StatTileVariant` | `'mono'` | false | Figure face: `mono` is the big-number mono figure, `sans` the large heading figure. |
-| `unit` | `string` | `''` | false | Unit read after the figure, smaller and in a muted sans tone. Empty hides it. |
-| `delta` | `number \| null` | `null` | false | Signed change against the named period, in percent, printed with at most two decimals and no trailing zeros. Null hides the delta. |
-| `deltaUnit` | `'percent' \| 'points'` | `'percent'` | false | What the delta counts: a relative change in percent, or an absolute change of a rate in percentage points (pp), as a cache hit ratio moving from 80% to 82% is +2 pp. |
-| `deltaLabel` | `string` | `''` | false | The comparison period, read after the delta. |
-| `inverse` | `boolean` | `false` | false | A rise is bad for this metric; flips the delta between success and danger. |
-| `trend` | `(number \| null)[]` | `[]` | false | Sparkline values, oldest first. Under two points draws a gray placeholder curve; empty leaves the figure alone unless a sibling in its group draws a band. |
-| `loading` | `boolean` | `false` | false | Renders Skeleton lines in place of the figure, delta and sparkline. |
-| `error` | `string` | `''` | false | Why the value failed to load. When set, the tile shows a dash and a neutral band that says it could not load, never No data. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `''` | Metric name, in sentence case. Fallback for the default slot. |
+| `value` | `number \| null` | `null` | The current value. It counts up from the previous value on change; null renders a dash. |
+| `formatValue` | `(value: number) => string` | `formatCompact` | Formats the figure. |
+| `variant` | `'mono' \| 'sans'` | `'mono'` | Figure face: `mono` is the big-number mono figure, `sans` the large heading figure. |
+| `unit` | `string` | `''` | Unit read after the figure, smaller and in a muted sans tone. Empty hides it. |
+| `delta` | `number \| null` | `null` | Signed change against the named period, in percent, printed with at most two decimals and no trailing zeros. Null hides the delta. |
+| `deltaUnit` | `'percent' \| 'points'` | `'percent'` | What the delta counts: a relative change in percent, or an absolute change of a rate in percentage points (pp), as a cache hit ratio moving from 80% to 82% is +2 pp. |
+| `deltaLabel` | `string` | `''` | The comparison period, read after the delta. |
+| `inverse` | `boolean` | `false` | A rise is bad for this metric; flips the delta between success and danger. |
+| `trend` | `(number \| null)[]` | `[]` | Sparkline values, oldest first. Under two points draws a gray placeholder curve; empty leaves the figure alone unless a sibling in its group draws a band. |
+| `loading` | `boolean` | `false` | Renders Skeleton lines in place of the figure, delta and sparkline. |
+| `error` | `string` | `''` | Why the value failed to load. When set, the tile shows a dash and a neutral band that says it could not load, never No data. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -66,20 +115,18 @@
 
 ## States
 
-- Load states (ST-BAND, roadmap 1.11): the tile keeps its box in every state. `loading` draws Skeleton lines and keeps a band given a `trend`; empty (`value` null) draws a dash, over the placeholder band marked No data when the tile or its group draws bands; not enough data (a trend under two points) draws the placeholder band marked Not enough data; a failed load (`error`) draws a dash over the band marked Couldn't load (or, on a tile with no `trend`, beside the figure), never No data, neutral because the page's one danger `Alert` explains it and offers Retry (A5-F12-2). No match: a tile has no filter; a page filter that matches nothing is a null `value`, the empty state.
-- Visual states: `default`, `loading` (Skeleton), `error`, `empty value`, `not enough data`. A tile never shows a band without a graph: the band under the figure (48px, `data-band`) draws the sparkline when `trend` has two or more points, and otherwise a gray placeholder curve (`spark-chart` `color="other"` at 40% opacity, a fixed gentle wave drawn from zero so it sits low, decorative and hidden from assistive tech) with a centred `Tag` that says why: `not-enough-data` ("Not enough data", neutral) when the value is there but the trend has under two points; `no-data` ("No data", neutral) when `value` is null and the tile has a `trend` (or a sibling in its group shows a band), under the dash; `error` ("Couldn't load", neutral, because the danger `Alert` that explains the failure and offers Retry belongs to the page, A5-F12-2) when `error` is set, over a dash, with the delta and the sparkline hidden, `data-error` set and the figure's accessible text reading "Couldn't load." followed by the `error` message; `loading` (the curve with no label) while `loading`, and `loading` wins over `error`.
-- When the band shows: for every kind when `trend` is not empty, `no-data` included: a chartless tile whose `value` is null reads as a dash and keeps its height, never a band that grows it (F12-PV-4, console review V2.1) (a tile with no `trend` that fails keeps its height: a dash and the Couldn't load `Tag` in its delta slot, R1-F2-1) (a tile that is loading keeps its band when it is given a `trend`, so nothing moves when the data lands; pass a row of nulls while loading). An empty `trend` leaves the figure alone, the shape of a usage strip. Inside a `StatTileGroup` a tile with no band still renders its placeholder band hidden, and shows it (`data-band-row`) as soon as any cell in the group shows a band (counted by the group, no `:has()`), so a mixed row keeps every label and figure on one line. The figure block is top-aligned in every tile.
-- Why a placeholder curve (reverses FR07, owner 2026-11-22): a cell without a graph in a row of graphs reads as broken, and a band that comes and goes moves the row. The curve is the reference systems' chart-shaped placeholder (Carbon Charts skeletons, Infragistics skeleton charts, Dynatrace chart states, Preline chart-shaped empty states); it is gray, faint and always labelled, so it does not read as data.
+- Load states (ST-BAND, roadmap 1.11): the tile keeps its box in every state. `loading` draws Skeleton lines and keeps a band given a `trend`; empty (`value` null) draws a dash, over the placeholder band marked No data when the tile or its group draws bands; not enough data (a trend under two points) draws the placeholder band marked Not enough data; a failed load (`error`) draws a dash over the band marked Couldn't load (or, on a tile with no `trend`, beside the figure), never No data, neutral because the page's one danger `Alert` explains it and offers Retry. No match: a tile has no filter; a page filter that matches nothing is a null `value`, the empty state.
+- Visual states: `default`, `loading` (Skeleton), `error`, `empty value`, `not enough data`. A tile never shows a band without a graph: the band under the figure (48px, `data-band`) draws the sparkline when `trend` has two or more points, and otherwise a gray placeholder curve (`spark-chart` `color="other"` at 40% opacity, a fixed gentle wave drawn from zero so it sits low, decorative and hidden from assistive tech) with a centred `Tag` that says why: `not-enough-data` ("Not enough data", neutral) when the value is there but the trend has under two points; `no-data` ("No data", neutral) when `value` is null and the tile has a `trend` (or a sibling in its group shows a band), under the dash; `error` ("Couldn't load", neutral, because the danger `Alert` that explains the failure and offers Retry belongs to the page) when `error` is set, over a dash, with the delta and the sparkline hidden, `data-error` set and the figure's accessible text reading "Couldn't load." followed by the `error` message; `loading` (the curve with no label) while `loading`, and `loading` wins over `error`.
+- When the band shows: for every kind when `trend` is not empty, `no-data` included: a chartless tile whose `value` is null reads as a dash and keeps its height, never a band that grows it (a tile with no `trend` that fails keeps its height: a dash and the Couldn't load `Tag` in its delta slot) (a tile that is loading keeps its band when it is given a `trend`, so nothing moves when the data lands; pass a row of nulls while loading). An empty `trend` leaves the figure alone, the shape of a usage strip. Inside a `StatTileGroup` a tile with no band still renders its placeholder band hidden, and shows it (`data-band-row`) as soon as any cell in the group shows a band (counted by the group, no `:has`), so a mixed row keeps every label and figure on one line. The figure block is top-aligned in every tile.
+- Why a placeholder curve (reverses FR07): a cell without a graph in a row of graphs reads as broken, and a band that comes and goes moves the row. The curve is the reference systems' chart-shaped placeholder (Carbon Charts skeletons, Infragistics skeleton charts, Dynatrace chart states, Preline chart-shaped empty states); it is gray, faint and always labelled, so it does not read as data.
 - The delta `Tag` severity follows the trend: `success` when good, `danger` when bad, `neutral` when flat
 - `data-loading` mirrors `loading`; `data-variant` mirrors `variant` (`mono` | `sans`)
 - `data-grouped` is set when the tile sits in a `StatTileGroup` (injected, no prop): the tile drops its own border, radius and surface, draws its end and bottom edges as the cell dividers, and aligns the delta to the end of the figure row
-- The figure row is laid out from the tile's width alone, never from the figure's: from `var(--container-3xs)` (256px) of tile width the delta stays on the figure line (its label truncates), and below it the delta sits under the figure. A web font arriving after first paint therefore never re-wraps the row and shifts the page
-- `data-carded` is a fallback, not a placement to build: a tile never sits in a `ChartCard` (decision A5-F05-4; it is its own small surface). If one is placed there anyway, outside a group, the tile sets `data-carded` (injected, no prop) and drops its border, radius and surface, so the frame never doubles
+- `data-carded` is a fallback, not a placement to build: a tile never sits in a `ChartCard` (it is its own small surface). If one is placed there anyway, outside a group, the tile sets `data-carded` (injected, no prop) and drops its border, radius and surface, so the frame never doubles
 - `data-trend` on the delta: `good` | `bad` | `flat`, `flat` when the change rounds to zero
-- Responsive: the root is the `@container/stat-tile`; below `@3xs` of the tile the padding tightens to `--spacing-sm`.
 - Server render and hydration: the first render shows the final figure on the server and in the browser, so the two match and the HTML carries the value. The count-up from 0 starts on mount (skipped under `prefers-reduced-motion`); later changes count up from the previous value. The figure box keeps the final figure's width (an invisible copy of it sizes the box), so the count-up never rewraps the row or moves the sparkline.
 
-- Its root carries `data-plain-ground`: it is content that must sit on a plain ground, so a `Texture` beside it hides itself, and the texture-backdrop check blocks placing it on a textured band (a texture is a backdrop for text only, RV-T2-1).
+- Its root carries `data-plain-ground`: it is content that must sit on a plain ground, so a `Texture` beside it hides itself, and the texture-backdrop check blocks placing it on a textured band (a texture is a backdrop for text only).
 
 ## Accessibility
 

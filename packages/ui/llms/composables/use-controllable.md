@@ -1,6 +1,6 @@
 # useControllable
 
-Composable `@aziontech/ui/use-controllable`. The signatures and option tables below are read from its typed source, [`src/composables/use-controllable/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-controllable/index.ts).
+Composable `@aziontech/ui/use-controllable`. The signatures and option tables below are read from its typed source.
 
 ```ts
 import { useControllable } from '@aziontech/ui/use-controllable'
@@ -15,11 +15,11 @@ function useControllable<T>({ prop, defaultProp, onChange }: UseControllableOpti
 
 ## `UseControllableOptions<T>`
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `prop` | `MaybeRefOrGetter<T \| undefined>` | yes |  |
-| `defaultProp` | `T` | yes |  |
-| `onChange` | `(next: T) => void` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `prop` | `MaybeRefOrGetter<T \| undefined>` | **Required.**  |
+| `defaultProp` | `T` | **Required.**  |
+| `onChange` | `(next: T) => void` | **Required.**  |
 
 ## `UseControllableReturn<T>`
 

@@ -50,8 +50,8 @@ Panels of rows use `Item.List` with `Item size="small"` and `Item.Content`, the 
 
 The wire shows no records and fetches nothing: the page renders it while its own request is pending and swaps in the real page when the data lands. `PageSkeletonProps` is exported from `state-page-skeleton.vue`.
 
-| Prop    | Type     | What it does                                                                                                       |
-| ------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
+| Prop | Type | What it does |
+| --- | --- | --- |
 | `label` | `string` | What is loading, announced through the page announcer when the skeleton shows; `Loading the overview.` by default. |
 
 The wire emits no events. To go live, render it in place of the page while the page's request is pending:

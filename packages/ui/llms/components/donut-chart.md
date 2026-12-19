@@ -1,15 +1,66 @@
+---
+title: "Donut Chart"
+description: "A part-to-whole chart drawn as a ring (donut) or a disc (pie): one slice per series, the total in the center, a legend beside it."
+import: "@aziontech/ui/donut-chart"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/donut-chart
+md_url: https://design.azion.run/components/donut-chart.md
+json_url: https://design.azion.run/components/donut-chart.json
+---
+
 # Donut Chart
 
 > A part-to-whole chart drawn as a ring (donut) or a disc (pie): one slice per series, the total in the center, a legend beside it. The legend is at least 14 rem and at most `--container-3xs` (256 px) wide, so each value stays next to its name on a wide card, and when the ring and a 14 rem legend do not fit side by side (a phone, every size) the legend wraps under the ring instead of truncating its names. It shares the cartesian chart's data model, palette, legend behavior and loading / empty / error surface, so a dashboard reads as one system. Each slice is the sum of its series values, so a time series passes straight in as its share of the range.
 
 - Import: `import DonutChart from '@aziontech/ui/donut-chart'`
-- Category: chart · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [donut-chart.json](donut-chart.json)
+
+## Usage
+
+```vue
+<script setup>
+  import DonutChart from '@aziontech/ui/donut-chart'
+
+  const series = [
+    { id: 'us', name: 'United States', values: [48200] },
+    { id: 'gb', name: 'United Kingdom', values: [31600] },
+    { id: 'de', name: 'Germany', values: [18900] }
+  ]
+</script>
+
+<template>
+  <DonutChart
+    :series="series"
+    total-label="Blocked threats"
+    aria-label="Top WAF threat requests by country"
+  />
+</template>
+```
+
+**Three ways in**. The same data renders from a docs page as a tag (`DocMarkdown`, braced attribute values are JSON) and from the site's page JSON as the `DonutChart` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot):
+
+```mdx
+<DonutChart aria-label="Threats by country" series={[{ "id": "us", "name": "United States", "values": [48210] }]} />
+```
+
+```json
+{ "component": "DonutChart", "props": { "series": [{ "id": "us", "name": "United States", "values": [48210] }] } }
+```
+
+The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
 
 ## When to use
 
 - Share of a small whole at a glance: top countries by blocked threats, traffic by protocol, cache hit versus miss.
 - A dashboard card where the total is the headline and the split is the context.
+
+## When not to use
+
+- Comparing close values or more than six slices: use `chart` with horizontal bars; angles are hard to compare.
+- Two slices: use `stat-tile` with the ratio; a two-slice pie says less than the number.
+- Change over time: use `chart`.
 
 ## Do
 
@@ -18,12 +69,11 @@
 - Use the center for the total and let hover or focus swap it to the active slice.
 - Pair it with the bar form of the same data when exact ranks matter (the console's country pie plus ordered bar).
 
-## Don’t
+## Common mistakes
 
-- Comparing close values or more than six slices: use `chart` with horizontal bars; angles are hard to compare.
-- Two slices: use `stat-tile` with the ratio; a two-slice pie says less than the number.
-- Change over time: use `chart`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `kind` is now `type`.
 
 ## Related
 
@@ -31,28 +81,30 @@
 - [chart-card](chart-card.md): the box a dashboard donut sits in.
 - [stat-tile](stat-tile.md): the total alone, with a delta.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `series` | `ChartSeries[]` | `[]` | false | One slice per series; a slice is the sum of its values. The first six take the categorical slots, the rest fold into Other. |
-| `type` | `'donut' \| 'pie'` | `'donut'` | false | Ring or solid disc. |
-| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | Diameter of the ring: 128, 176 or 240 pixels. |
-| `cap` | `number` | `6` | false | Slices kept before the rest fold into Other. |
-| `otherLabel` | `string` | `''` | false | Name of the folded slice. Empty uses the locale catalog (`Other`). |
-| `totalLabel` | `string` | `''` | false | Caption under the total in the center. Empty uses the locale catalog (`Total`). |
-| `formatValue` | `(value: number) => string` | `formatCompact` | false | Formats the center value and legend values. |
-| `loading` | `boolean` | `false` | false | Renders a circular Skeleton and suppresses interaction. |
-| `refetching` | `boolean` | `false` | false | Holds the previous render at reduced opacity while new data loads. |
-| `error` | `string` | `''` | false | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the ring. |
-| `emptyTitle` | `string` | `''` | false | Title of the empty state shown when every slice is zero. Empty uses the locale catalog (`No data available`). |
-| `emptyDescription` | `string` | `''` | false | Supporting line under the empty title: why the range is empty, or what to do next. |
-| `tableView` | `boolean` | `false` | false | Shows the data table in place of the ring. The table is always present for assistive tech. |
-| `ariaLabel` | `string` | `''` | false | Accessible name of the chart. |
-| `activeIndex` | `number \| null` | `null` | false | Two-way value (`v-model:activeIndex`). |
-| `hiddenSeries` | `string[]` | `() => []` | false | Two-way value (`v-model:hiddenSeries`). |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `series` | `ChartSeries[]` | `[]` | One slice per series; a slice is the sum of its values. The first six take the categorical slots, the rest fold into Other. |
+| `type` | `'donut' \| 'pie'` | `'donut'` | Ring or solid disc. |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | Diameter of the ring: 128, 176 or 240 pixels. |
+| `cap` | `number` | `6` | Slices kept before the rest fold into Other. |
+| `otherLabel` | `string` | `''` | Name of the folded slice. Empty uses the locale catalog (`Other`). |
+| `totalLabel` | `string` | `''` | Caption under the total in the center. Empty uses the locale catalog (`Total`). |
+| `formatValue` | `(value: number) => string` | `formatCompact` | Formats the center value and legend values. |
+| `loading` | `boolean` | `false` | Renders a circular Skeleton and suppresses interaction. |
+| `refetching` | `boolean` | `false` | Holds the previous render at reduced opacity while new data loads. |
+| `error` | `string` | `''` | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the ring. |
+| `emptyTitle` | `string` | `''` | Title of the empty state shown when every slice is zero. Empty uses the locale catalog (`No data available`). |
+| `emptyDescription` | `string` | `''` | Supporting line under the empty title: why the range is empty, or what to do next. |
+| `tableView` | `boolean` | `false` | Shows the data table in place of the ring. The table is always present for assistive tech. |
+| `ariaLabel` | `string` | `''` | Accessible name of the chart. |
+
+Two-way values (`v-model:activeIndex`, `v-model:hiddenSeries`) are in [v-model](#v-model).
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
@@ -60,7 +112,7 @@
 | `legend-toggle` | `(event: MouseEvent, series: ChartSeries)` | A legend entry toggled. |
 | `retry` | `(event: MouseEvent)` | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here. |
 
-## Slots
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -71,14 +123,14 @@
 
 ## v-model
 
-| Model                  | Type             | Default | Emits                 | Notes                                          |
-| ---------------------- | ---------------- | ------- | --------------------- | ---------------------------------------------- |
-| `v-model:activeIndex`  | `number \| null` | `null`  | `update:activeIndex`  | The slice under the pointer or keyboard focus. |
-| `v-model:hiddenSeries` | `string[]`       | `[]`    | `update:hiddenSeries` | Ids of slices the legend has hidden.           |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model:activeIndex` | `number \| null` | `null` | `update:activeIndex` | The slice under the pointer or keyboard focus. |
+| `v-model:hiddenSeries` | `string[]` | `[]` | `update:hiddenSeries` | Ids of slices the legend has hidden. |
 
 ## States
 
-- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the chart's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the plot. Empty (`data-empty`) draws a gray placeholder in the shape of the ring (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A filter that matches nothing is the same state with its own copy (a no-match `emptyTitle` and a Clear filters action). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label, Couldn't load, with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one slice is a full ring and still reads as data, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
+- Load states of the chart family: every state keeps the chart's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the plot. Empty (`data-empty`) draws a gray placeholder in the shape of the ring (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A filter that matches nothing is the same state with its own copy (a no-match `emptyTitle` and a Clear filters action). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label, Couldn't load, with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one slice is a full ring and still reads as data, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
 - Visual states: `default`, `loading` (circular Skeleton), `error` (failed placeholder), `empty` (gray ring placeholder under the title, the optional description and actions, holding the ring's footprint), `refetching`, `table-view`, `active` (a slice hovered or focused)
 - `data-type`: `donut` | `pie`; `data-size`: `small` | `medium` | `large`
 - `data-loading`, `data-error`, `data-empty`, `data-refetching`, `data-table-view` mirror the state
@@ -86,7 +138,7 @@
 - `data-active` on the active slice, `data-dimmed` on the others
 - Reflow: the visually hidden table twin sits inside an `sr-only` box so its intrinsic width never adds horizontal overflow at 320 px.
 
-- Its root carries `data-plain-ground`: it is content that must sit on a plain ground, so a `Texture` beside it hides itself, and the texture-backdrop check blocks placing it on a textured band (a texture is a backdrop for text only, RV-T2-1).
+- Its root carries `data-plain-ground`: it is content that must sit on a plain ground, so a `Texture` beside it hides itself, and the texture-backdrop check blocks placing it on a textured band (a texture is a backdrop for text only).
 
 ## Accessibility
 
@@ -97,7 +149,6 @@
 - A data table twin is always rendered, visually hidden unless `tableView`.
 - The ring SVG is `aria-hidden`; the legend names every slice with its value and share, so identity never rests on color.
 - Legend entries are buttons with `aria-pressed`, at least 24px tall; visible focus ring `focus-visible:ring-(--ring-color)`.
-- `motion-reduce:transition-none` on every transition.
 
 ## Examples
 

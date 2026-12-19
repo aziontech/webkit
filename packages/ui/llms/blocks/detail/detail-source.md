@@ -49,23 +49,23 @@ A folder opens as a list, like a storage bucket: a `Table` with Name, Lines (Cha
 
 The block takes its files through props and emits Save changes; it fetches nothing. `DetailSourceFile`, `DetailSourceChange`, `DetailSourceProps`, `DetailSourceLabels` and the view types are exported from `detail-source.vue`, and `sample.ts` holds the sample files and changes the block renders when `files` is left out. A file's `original` decides its place in Diff: left out (or equal to `code`) it is unchanged and hidden, empty it is added, any other text it is modified.
 
-| Prop / model           | Type                   | What it does                                                                      |
-| ---------------------- | ---------------------- | --------------------------------------------------------------------------------- |
-| `files`                | `DetailSourceFile[]`   | Every file by path (`src/index.js`), with its code and, for Diff, its `original`. |
-| `name`                 | `string`               | The source root, first in the path and heading the files pane.                    |
-| `loading`              | `boolean`              | The files are loading: the tree and the body draw their loading state.            |
-| `error`                | `string`               | Why the files failed to load; the tree shows it with Retry.                       |
-| `saving`               | `boolean`              | Save changes is running: the button loads, Cancel and the editor lock.            |
-| `readonly`             | `boolean`              | The source cannot change: no Edit, the files read and compare only.               |
-| `labels`               | `DetailSourceLabels`   | Copy that replaces the English defaults, key by key.                              |
-| `v-model:view`         | `DetailSourceView`     | `read`, `edit` or `diff`; Edit, Cancel, View changes and View files switch it.    |
-| `v-model:diff-view`    | `DetailSourceDiffView` | `unified` or `split`.                                                             |
-| `v-model:selected-key` | `string`               | The path of the open file; empty opens the first file the view lists.             |
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `files` | `DetailSourceFile[]` | Every file by path, with its code and, for Diff, its `original`. |
+| `name` | `string` | The source root, first in the path and heading the files pane. |
+| `loading` | `boolean` | The files are loading: the tree and the body draw their loading state. |
+| `error` | `string` | Why the files failed to load; the tree shows it with Retry. |
+| `saving` | `boolean` | Save changes is running: the button loads, Cancel and the editor lock. |
+| `readonly` | `boolean` | The source cannot change: no Edit, the files read and compare only. |
+| `labels` | `DetailSourceLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:view` | `DetailSourceView` | `read`, `edit` or `diff`; Edit, Cancel, View changes and View files switch it. |
+| `v-model:diff-view` | `DetailSourceDiffView` | `unified` or `split`. |
+| `v-model:selected-key` | `string` | The path of the open file; empty opens the first file the view lists. |
 
-| Event   | Payload                                              | When                                               |
-| ------- | ---------------------------------------------------- | -------------------------------------------------- |
-| `save`  | `(event: MouseEvent, changes: DetailSourceChange[])` | Save changes, with every file whose draft differs. |
-| `retry` | `(event: MouseEvent)`                                | Retry in the tree's failed state.                  |
+| Event | Payload | When |
+| --- | --- | --- |
+| `save` | `(event: MouseEvent, changes: DetailSourceChange[])` | Save changes, with every file whose draft differs. |
+| `retry` | `(event: MouseEvent)` | Retry in the tree's failed state. |
 
 ## Do
 

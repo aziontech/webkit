@@ -1,15 +1,49 @@
+---
+title: "Process Scroll Section"
+description: "The stages of a process as a row of numbered dark cards on a pixel texture, under a section title."
+import: "@aziontech/ui/process-scroll-section"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/process-scroll-section
+md_url: https://design.azion.run/components/process-scroll-section.md
+json_url: https://design.azion.run/components/process-scroll-section.json
+---
+
 # Process Scroll Section
 
 > The stages of a process as a row of numbered dark cards on a pixel texture, under a section title. On narrow screens the row scrolls sideways with snap; from the large breakpoint up the cards share the width, or, with `pinned`, keep a 26rem card width while the band pins under the site header and the page scroll slides the row sideways until its last card is in view (azion.com's careers hiring process). The retired `'sticky-carousel'` `_id` resolves here with `pinned: true` and `titleAlign: 'center'`. From the design sample's site `ProcessScrollSection`.
 
 - Import: `import ProcessScrollSection from '@aziontech/ui/process-scroll-section'`
-- Category: section · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [process-scroll-section.json](process-scroll-section.json)
+
+## Usage
+
+```vue
+<script setup>
+  import ProcessScrollSection from '@aziontech/ui/process-scroll-section'
+</script>
+
+<template>
+  <ProcessScrollSection
+    title="From commit to production"
+    :steps="[
+      { title: 'Push', description: 'Every push builds a new version.' },
+      { title: 'Deploy', description: 'The version goes live everywhere at once.' },
+      { title: 'Observe', description: 'Metrics and logs arrive in seconds.' }
+    ]"
+  />
+</template>
+```
 
 ## When to use
 
 - Use ProcessScrollSection for numbered stage cards; set `pinned` to pin them under the header while they slide.
 - How something works in three to five ordered stages (build, deploy, observe), or five to eight short numbered points pinned on scroll (`pinned`, `title-align="center"`).
+
+## When not to use
+
+- For more than five stages or stages with art: use `FeatureScrollSection`.
 
 ## Do
 
@@ -17,29 +51,34 @@
 - Keep descriptions to two lines.
 - Set `pinned` when the stages run wider than the page column (five tall cards, as the careers hiring process): the band stays on screen while the page scroll walks the row. Do not nest a pinned band in a container that clips overflow; sticky positioning needs the page scroll.
 
-## Don’t
+## Common mistakes
 
-- For more than five stages or stages with art: use `FeatureScrollSection`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `kind` is now `variant`.
+- `titleKind` is now `titleAlign`.
+- `titleVariant` is now `titleAlign`.
 
 ## Related
 
 - `Texture`, `RegistrationFrame`, `ModuleHeader`.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `anchor` | `string` | `''` | false | In-page id set on the band so a hash link can target it. |
-| `eyebrow` | `string` | `''` | false | Eyebrow above the title. |
-| `titleAlign` | `ModuleHeaderAlign` | `'split'` | false | Alignment of the section title over the card row. |
-| `title` | `string` | `''` | false | Headline of the band, rendered as its `h2`; the band renders nothing when empty. |
-| `description` | `string` | `''` | false | Paragraph beside the headline. |
-| `descriptionWidth` | `ModuleHeaderDescriptionWidth` | `'narrow'` | false | Column span of the paragraph: `wide` runs it across the middle column too. |
-| `steps` | `ProcessScrollSectionStep[]` | `[]` | false | The stages, in order; each is `{ title, description }` and gets its own numbered card. |
-| `ariaLabel` | `string` | `''` | false | Accessible name of the scrollable card row; defaults to the title. |
-| `pinned` | `boolean` | `false` | false | From the large breakpoint, pins the band under the site header while the page scrolls and slides the card row sideways until its last card is in view; below it, or under reduced motion, the row scrolls sideways on its own. |
-| `headerOffset` | `string` | `'var(--layout-header-height)'` | false | Height of the sticky site header a pinned band sticks under; defaults to the SiteHeaderSection bar's token, any CSS length. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `anchor` | `string` | `''` | In-page id set on the band so a hash link can target it. |
+| `eyebrow` | `string` | `''` | Eyebrow above the title. |
+| `titleAlign` | `'start' \| 'center' \| 'split'` | `'split'` | Alignment of the section title over the card row. |
+| `title` | `string` | `''` | Headline of the band, rendered as its `h2`; the band renders nothing when empty. |
+| `description` | `string` | `''` | Paragraph beside the headline. |
+| `descriptionWidth` | `'narrow' \| 'wide'` | `'narrow'` | Column span of the paragraph: `wide` runs it across the middle column too. |
+| `steps` | `ProcessScrollSectionStep[]` | `[]` | The stages, in order; each is `{ title, description }` and gets its own numbered card. |
+| `ariaLabel` | `string` | `''` | Accessible name of the scrollable card row; defaults to the title. |
+| `pinned` | `boolean` | `false` | From the large breakpoint, pins the band under the site header while the page scrolls and slides the card row sideways until its last card is in view; below it, or under reduced motion, the row scrolls sideways on its own. |
+| `headerOffset` | `string` | `'var(--layout-header-height)'` | Height of the sticky site header a pinned band sticks under; defaults to the SiteHeaderSection bar's token, any CSS length. |
 
 ## Assets
 
@@ -59,13 +98,8 @@
 
 ## Right-to-left
 
-- Layout: logical utilities only (`ps-*`, `border-e`, `ms-*`).
 - Icons: none mirrored.
 - Keyboard: unchanged.
-
-## Internationalization
-
-- Built-in strings: none. Every visible string is marketing copy and arrives through props, so the page supplies it in its own language.
 
 ## Responsive
 

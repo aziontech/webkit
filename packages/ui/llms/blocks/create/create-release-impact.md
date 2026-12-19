@@ -8,6 +8,8 @@
 - Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [Badge](../../components/badge.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [ConfirmDialog](../../components/confirm-dialog.md), [Field](../../components/field.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [ListState](../../components/list-state.md), [OverflowCount](../../components/overflow-count.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-announcer`, `use-async-run`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-states`, `azion-ui-errors`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 release impact; review and deploy; release composer; what a deploy changes; dependency versions; deployment impact; impacto do release; revisar e implantar; impacto del despliegue; pick the resource to release
@@ -77,28 +79,28 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes the release and its impact through props and emits every action; it fetches nothing and runs no deploy of its own. `ReleaseImpactResource`, `ReleaseImpactSettings` and `ReleaseImpactProps` (with the version, dependency, environment and project types) are exported from `create-release-impact.vue`, and `sample.ts` holds the sample resources and Deployment Settings the block renders when `resources` or `impact` is left out (the impact sample never renders while `loading` or `error` is set). The switches and version selects edit a local copy of `resources`; `deploy` carries the included resources at the versions picked.
 
-| Prop               | Type                            | What it does                                                                                                 |
-| ------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `resources`        | `ReleaseImpactResource[]`       | The resource cards; a resource with no `versions` blocks the deploy.                                         |
-| `impact`           | `ReleaseImpactSettings[]`       | The Deployment Settings the release reaches, with their environments and projects (Tree and Flow).           |
-| `loading`          | `boolean`                       | The impact is being computed: the Impact card shows its skeleton and the footer says Computing impact….      |
-| `error`            | `string`                        | Why the impact could not be read, shown in the warning alert with Retry. The release can still deploy.       |
-| `truncated`        | `boolean`                       | The projects list came back truncated; a warning sits above the tree.                                        |
-| `deploying`        | `boolean`                       | The run is in flight: Deploy release spins, the switches lock and the loading toast shows.                   |
-| `deployed`         | `boolean`                       | The last run deployed: the success `Alert` with Edit and Redeploy.                                           |
-| `deployError`      | `string`                        | Why the last run failed, shown in the danger `Alert` with Edit and Redeploy.                                 |
-| `failedResource`   | `string`                        | The resource the last run was refused on, by name; its card's Version field turns invalid.                   |
-| `failedReason`     | `string`                        | Why that resource was refused, shown under its Version field; Edit focuses that field.                       |
-| `cancelHref`       | `string`                        | Where Cancel links: the resource the release started from. Left out, Cancel is a button that emits `cancel`. |
-| `resourceOptions`  | `ReleaseImpactResourceOption[]` | The resources the release can start from; given, a Resource `Select` heads the page.                         |
-| `v-model:resource` | `string`                        | The resource picked in that `Select`; the page loads its resources and impact when it changes.               |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `resources` | `ReleaseImpactResource[]` | The resource cards; a resource with no `versions` blocks the deploy. |
+| `impact` | `ReleaseImpactSettings[]` | The Deployment Settings the release reaches, with their environments and projects (Tree and Flow). |
+| `loading` | `boolean` | The impact is being computed: the Impact card shows its skeleton and the footer says Computing impact…. |
+| `error` | `string` | Why the impact could not be read, shown in the warning alert with Retry. The release can still deploy. |
+| `truncated` | `boolean` | The projects list came back truncated; a warning sits above the tree. |
+| `deploying` | `boolean` | The run is in flight: Deploy release spins, the switches lock and the loading toast shows. |
+| `deployed` | `boolean` | The last run deployed: the success `Alert` with Edit and Redeploy. |
+| `deployError` | `string` | Why the last run failed, shown in the danger `Alert` with Edit and Redeploy. |
+| `failedResource` | `string` | The resource the last run was refused on, by name; its card's Version field turns invalid. |
+| `failedReason` | `string` | Why that resource was refused, shown under its Version field; Edit focuses that field. |
+| `cancelHref` | `string` | Where Cancel links: the resource the release started from. Left out, Cancel is a button that emits `cancel`. |
+| `resourceOptions` | `ReleaseImpactResourceOption[]` | The resources the release can start from; given, a Resource `Select` heads the page. |
+| `v-model:resource` | `string` | The resource picked in that `Select`; the page loads its resources and impact when it changes. |
 
-| Event    | Payload              | When                                                                          |
-| -------- | -------------------- | ----------------------------------------------------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `deploy` | `(event, resources)` | The confirm dialog was accepted, or Redeploy pressed; the included resources. |
-| `retry`  | `(event)`            | Retry in the unavailable impact alert.                                        |
-| `edit`   | `(event)`            | Edit in the outcome alert; the alert closes and focus moves to Resources.     |
-| `cancel` | `(event)`            | Cancel in the footer; the app goes back to where the release started.         |
+| `retry` | `(event)` | Retry in the unavailable impact alert. |
+| `edit` | `(event)` | Edit in the outcome alert; the alert closes and focus moves to Resources. |
+| `cancel` | `(event)` | Cancel in the footer; the app goes back to where the release started. |
 
 `parts/choose-settings-page.vue` (the ChooseSettings step) takes `cancelHref` too and emits `cancel` with `(event)` and `continue` with `(event, settingIds)`, the ids of the selected Deployment Settings.
 

@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), `lenaFischerAvatar`, `marcoBianchiAvatar`, `priyaNairAvatar`, `averyStoneAvatar`, `jordanReyesAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [ListState](../../components/list-state.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 users; users management; invite user; invite teammates; members; account members; assign teams; resend invitation; remove user; usuários; gerenciar usuários; convidar usuário; membros da conta; atribuir times; edit role; change role; user roles; view profile; alterar papel; papel do usuário
@@ -68,28 +70,28 @@ With the sample, invitations, role and team changes, deactivations, resends and 
 
 The block takes its records through props and emits every action; it fetches nothing. `UsersUser`, `UsersTeam`, `UsersInvitation` and `UsersProps` are exported from `account-users.vue`, and `sample.ts` holds the people and teams the block renders when `users` or `teams` is left out (and never while `loading` or `error` is set).
 
-| Prop                | Type                  | What it does                                                                                                                                                                                                                                                                  |
-| ------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `users`             | `UsersUser[]`         | The people of the account; filtered, sorted and paged in the browser. The owner alone shows the invite empty state.                                                                                                                                                           |
-| `teams`             | `UsersTeam[]`         | Every team, the options of the Teams pickers.                                                                                                                                                                                                                                 |
-| `loading`           | `boolean`             | A request is in flight. With no rows it is the first load; with rows it is a refresh.                                                                                                                                                                                         |
-| `error`             | `ResourceErrorInput`  | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
-| `inviteTeams`       | `string[]`            | The team values an invitation starts with; left out, none (the sample preselects Developers).                                                                                                                                                                                 |
-| `defaultInviteOpen` | `boolean`             | Opens the invite drawer on mount.                                                                                                                                                                                                                                             |
-| `defaultEditRoleId` | `string`              | Opens the Edit role drawer for the user with this id on mount.                                                                                                                                                                                                                |
-| `defaultQuery`      | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the list already filtered.                                                                                                                                                                                              |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `users` | `UsersUser[]` | The people of the account; filtered, sorted and paged in the browser. The owner alone shows the invite empty state. |
+| `teams` | `UsersTeam[]` | Every team, the options of the Teams pickers. |
+| `loading` | `boolean` | A request is in flight. With no rows it is the first load; with rows it is a refresh. |
+| `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `inviteTeams` | `string[]` | The team values an invitation starts with; left out, none (the sample preselects Developers). |
+| `defaultInviteOpen` | `boolean` | Opens the invite drawer on mount. |
+| `defaultEditRoleId` | `string` | Opens the Edit role drawer for the user with this id on mount. |
+| `defaultQuery` | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the list already filtered. |
 
-| Event               | Payload                           | When                                                                                    |
-| ------------------- | --------------------------------- | --------------------------------------------------------------------------------------- |
-| `invite`            | `(event, { email, role, teams })` | Send invitation passed validation; the person is already in the list as Invited.        |
-| `refresh`           | `(event)`                         | Refresh.                                                                                |
-| `retry`             | `(event)`                         | Retry in the error alert.                                                               |
-| `role-change`       | `(event, { user, role })`         | Save role, or Undo in its toast; the row already shows the new role.                    |
-| `teams-change`      | `({ user, teams })`               | A row's Teams picker closed with a different set of teams, or Undo in its toast.        |
-| `resend-invitation` | `(event, user)`                   | Resend invitation in the row menu.                                                      |
-| `deactivate`        | `(event, user)`                   | Deactivate in the row menu; the row already reads Inactive.                             |
-| `reactivate`        | `(event, user)`                   | Reactivate in the row menu; the row already reads Active.                               |
-| `remove`            | `(event, user)`                   | Remove user or Cancel invitation was confirmed; the row is already gone from the table. |
+| Event | Payload | When |
+| --- | --- | --- |
+| `invite` | `(event, { email, role, teams })` | Send invitation passed validation; the person is already in the list as Invited. |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Retry in the error alert. |
+| `role-change` | `(event, { user, role })` | Save role, or Undo in its toast; the row already shows the new role. |
+| `teams-change` | `({ user, teams })` | A row's Teams picker closed with a different set of teams, or Undo in its toast. |
+| `resend-invitation` | `(event, user)` | Resend invitation in the row menu. |
+| `deactivate` | `(event, user)` | Deactivate in the row menu; the row already reads Inactive. |
+| `reactivate` | `(event, user)` | Reactivate in the row menu; the row already reads Active. |
+| `remove` | `(event, user)` | Remove user or Cancel invitation was confirmed; the row is already gone from the table. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 

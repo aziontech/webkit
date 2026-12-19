@@ -1,16 +1,60 @@
+---
+title: "Plan Feature List"
+description: "Use PlanFeatureList only for what a plan includes; any other list of rows is Item rows, and facts about one resource are KeyValueList."
+import: "@aziontech/ui/plan-feature-list"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/plan-feature-list
+md_url: https://design.azion.run/components/plan-feature-list.md
+json_url: https://design.azion.run/components/plan-feature-list.json
+---
+
 # Plan Feature List
 
 > Use PlanFeatureList only for what a plan includes; any other list of rows is Item rows, and facts about one resource are KeyValueList. The features a plan, product or upgrade includes, each behind a check mark, in one or two columns. It is the "what you get" list of a plan card, an upgrade card or a change-plan drawer: short labels, an optional one-line description under each, and a check that says "included", never "done". It replaces the hand-written `ul` with a `az az-check` per row that the billing pages and the change-plan drawer drew with different icon colours.
 
 - Import: `import PlanFeatureList from '@aziontech/ui/plan-feature-list'`
-- Category: content · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [plan-feature-list.json](plan-feature-list.json)
+
+## Usage
+
+```vue
+<script setup>
+  import PlanFeatureList from '@aziontech/ui/plan-feature-list'
+
+  const features = [
+    { label: 'Unlimited Applications' },
+    { label: 'Unlimited Workloads' },
+    { label: 'Custom Domains' },
+    { label: 'Priority Support' }
+  ]
+</script>
+
+<template>
+  <PlanFeatureList
+    :items="features"
+    :columns="2"
+    aria-label="Pro plan features"
+  />
+</template>
+```
+
+**Three ways in**. From a docs page it is the `<PlanFeatureList items={[…]} />` tag `DocMarkdown` mounts. From the site's page JSON it is the `PlanFeatureList` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it).
 
 ## When to use
 
 - The perks of an upgrade card (Upgrade to Pro: Unlimited Applications, Unlimited Workloads, Custom Domains).
 - The features a plan includes in a change-plan or upgrade drawer, each with a short description.
 - Any short list of included capabilities where the check is the only marker.
+
+## When not to use
+
+- Steps or tasks with a done/not-done state (a production checklist, a setup guide): use `outcome-icon` per row, or the `stepper`.
+- A comparison of features across plans: use `plan-comparison-section` or `table`.
+- Label and value facts: use `key-value-list`.
+- Rows that navigate or carry actions: use `item`.
+- Marketing pricing cards on the site: use `pricing-card` / `pricing-plans-section`, which carry their own feature lists.
 
 ## Do
 
@@ -19,28 +63,21 @@
 - Name the list with `ariaLabel` (for example "Pro plan features") when no visible heading right above it says what the features belong to.
 - Do not hand-write the list with your own check icons: the check colour and spacing are part of the component.
 
-## Don’t
-
-- Steps or tasks with a done/not-done state (a production checklist, a setup guide): use `outcome-icon` per row, or the `stepper`.
-- A comparison of features across plans: use `plan-comparison-section` or `table`.
-- Label and value facts: use `key-value-list`.
-- Rows that navigate or carry actions: use `item`.
-- Marketing pricing cards on the site: use `pricing-card` / `pricing-plans-section`, which carry their own feature lists.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [key-value-list](key-value-list.md): the plan facts that sit next to the feature list in a billing card.
 - [card](card.md): the surface the list sits in; PlanFeatureList brings no surface of its own.
 - [outcome-icon](outcome-icon.md): the mark for a step that finished, which this check is not.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `items` | `PlanFeatureListItem[]` | `[]` | false | The features, in order; each item is `{ label: string; description?: string }`. |
-| `columns` | `1 \| 2` | `1` | false | Columns when the list's own box is at least the md container; a narrower box always shows one column. |
-| `ariaLabel` | `string` | `''` | false | Accessible name of the list when no visible heading names it. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `PlanFeatureListItem[]` | `[]` | The features, in order; each item is `{ label: string; description?: string }`. |
+| `columns` | `1 \| 2` | `1` | Columns when the list's own box is at least the md container; a narrower box always shows one column. |
+| `ariaLabel` | `string` | `''` | Accessible name of the list when no visible heading names it. |
 
 ## States
 
@@ -51,25 +88,15 @@
 
 ## Accessibility
 
-- Visible focus: none; the list has no interactive part.
 - Keyboard map: no tab stop.
 - ARIA: a native `ul` with `role="list"` (so the list semantics survive `list-style: none` in Safari); each feature is an `li`; the check glyph is `aria-hidden="true"`; `ariaLabel` is set as `aria-label` on the `ul` only when non-empty.
-- Contrast ≥4.5:1 for the label and the muted description, ≥3:1 for the check glyph, on `var(--bg-surface)` in both themes.
 - No motion.
 - No touch target: nothing is interactive.
 
 ## Right-to-left
 
-- Layout: logical utilities only; the check sits at the inline start and the text after it, so the row mirrors under `dir="rtl"`.
 - Icons: the check does not mirror.
-- Keyboard: no arrow-key logic.
 - User data: each label and description renders `dir="auto"`, so a product name in another script keeps its own direction. Each hugs its text (`self-start`), so on a right-to-left page every label and description starts right beside its check mark, whatever the length of the text around it.
-
-## Internationalization
-
-No built-in strings: every visible text comes from `items`, and the accessible name from `ariaLabel`.
-
-- Formatting: none
 
 ## Responsive
 

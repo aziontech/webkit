@@ -1,10 +1,46 @@
+---
+title: "Network Map"
+description: "A decorative, full-bleed layer that draws the dotted world with Azion's network lit in the brand accent: hubs that pulse, cities, the field of edge locations between them and, on request, traffic arcing between hubs."
+import: "@aziontech/ui/network-map"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/network-map
+md_url: https://design.azion.run/components/network-map.md
+json_url: https://design.azion.run/components/network-map.json
+---
+
 # Network Map
 
 > A decorative, full-bleed layer that draws the dotted world with Azion's network lit in the brand accent: hubs that pulse, cities, the field of edge locations between them and, on request, traffic arcing between hubs. It draws the world flat (`map`) or as a sphere (`globe`), framed on any region. It is a material: it takes no content and claims no space, but the consumer tunes it (projection, region, density, cities, labels, traffic, opacity, placement, motion) to sit behind a band's copy.
 
 - Import: `import NetworkMap from '@aziontech/ui/network-map'`
-- Category: content · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [network-map.json](network-map.json)
+
+## Usage
+
+```vue
+<script setup>
+  import NetworkMap from '@aziontech/ui/network-map'
+</script>
+
+<template>
+  <div class="relative overflow-hidden">
+    <NetworkMap
+      projection="globe"
+      region="atlantic"
+      density="medium"
+      :opacity="0.4"
+      position="right"
+      fade="left"
+      traffic
+      animated
+    />
+  </div>
+</template>
+```
+
+**Three ways in**. The same data renders from a docs page as the `<NetworkMap>` tag `DocMarkdown` mounts (braced attribute values are JSON, so `region={{"longitude": -40, "latitude": 0, "zoom": 2}}` works), set in a framed 2:1 box because the layer fills its container. The site places it through `network-section` and `backdrop`.
 
 ## When to use
 
@@ -12,6 +48,12 @@
 - As the backdrop of a band whose subject is the network (reach, data centers, latency, resilience), composed as a sibling under the band's copy inside a positioned, clipping ancestor.
 - When a band is about one part of the network: frame it with `region`, a named region or any `{ longitude, latitude, zoom }`.
 - When the same artwork has to read with more or less of the network lit, with named cities, or with a custom list of cities, from one component instead of separate exports.
+
+## When not to use
+
+- For a real node/edge diagram driven by data: use `flow-diagram`.
+- For values by country or by point: use `map-chart`.
+- As a wrapper around content. The layer is absolutely positioned and paints only itself; content is a sibling above it.
 
 ## Do
 
@@ -25,12 +67,12 @@
 - Turn `labels` on only where the copy talks about places and the drawing is large enough to read them; labels that do not fit, collide or sit on the far side of the globe are skipped.
 - Leave `animated` off by default; turn it on for the one band per page whose subject is the network.
 
-## Don’t
+## Common mistakes
 
-- For a real node/edge diagram driven by data: use `flow-diagram`.
-- For values by country or by point: use `map-chart`.
-- As a wrapper around content. The layer is absolutely positioned and paints only itself; content is a sibling above it.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `tilt` was removed: the NetworkMap globe keeps its own tilt; drop the prop.
+- `longitude` was removed: set region to a named region or to { longitude, latitude, zoom } to face another part of the world.
 
 ## Related
 
@@ -38,25 +80,27 @@
 - [map-chart](map-chart.md): the chart for data by location, on the same continents.
 - [backdrop](backdrop.md): the site's ready-made band backdrops, two of which are a NetworkMap.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `projection` | `'map' \| 'globe'` | `'map'` | false | `map` lays the world flat; `globe` draws it as a sphere that turns into place. |
-| `region` | `'world' \| 'atlantic' \| 'americas' \| 'north-america' \| 'latin-america' \| 'south-america' \| 'brazil' \| 'europe' \| 'africa' \| 'middle-east' \| 'asia' \| 'oceania' \| NetworkMapView` | `'world'` | false | A named region, or any `{ longitude, latitude, zoom }`, that the view centers and zooms to. |
-| `density` | `'none' \| 'low' \| 'medium' \| 'high'` | `'medium'` | false | How much of the network is lit: `low` the hubs, `medium` adds the cities, `high` adds the field of edge locations; `none` draws the landmass alone. |
-| `cities` | `NetworkMapCity[]` | `[]` | false | Cities drawn on top of the built-in ones; a city with a built-in name replaces it. |
-| `replaceCities` | `boolean` | `false` | false | Draws only the cities given in `cities`, without the built-in list. |
-| `labels` | `'none' \| 'hubs' \| 'all'` | `'none'` | false | Names drawn next to the cities: `hubs` names the hubs, `all` every city that fits. |
-| `traffic` | `boolean` | `false` | false | Draws traffic: an arc from each hub to its two nearest hubs, with packets crossing them while `animated`. |
-| `animated` | `boolean` | `false` | false | Plays the motion once when the drawing comes into view: the globe turns into place, the hubs pulse and packets cross the arcs, all settling within five seconds. Static when false or under reduced motion. |
-| `duration` | `number` | `60` | false | Pace of the globe's turn into place: the seconds one full turn would take at its average speed. |
-| `opacity` | `number` | `0.4` | false | Opacity of the landmass dots, from 0 to 1; the network stays at full strength. |
-| `position` | `'center' \| 'top' \| 'bottom' \| 'left' \| 'right' \| 'top-left' \| 'top-right' \| 'bottom-left' \| 'bottom-right'` | `'center'` | false | Where the drawing parks in the space the box leaves over. |
-| `scale` | `number` | `0.85` | false | Size relative to the box; 1 fits it, below 1 shrinks it toward its position, above 1 lets it overflow. |
-| `offsetX` | `number` | `0` | false | Horizontal shift as a fraction of the drawing's width; negative moves it left, positive right. |
-| `offsetY` | `number` | `0` | false | Vertical shift as a fraction of the drawing's height; negative moves it up, positive down. |
-| `fade` | `'none' \| 'top' \| 'bottom' \| 'left' \| 'right' \| 'edges' \| 'vignette'` | `'none'` | false | Fades the drawing out along an axis so it meets content without a hard edge. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `projection` | `'map' \| 'globe'` | `'map'` | `map` lays the world flat; `globe` draws it as a sphere that turns into place. |
+| `region` | `'world' \| 'atlantic' \| 'americas' \| 'north-america' \| 'latin-america' \| 'south-america' \| 'brazil' \| 'europe' \| 'africa' \| 'middle-east' \| 'asia' \| 'oceania' \| NetworkMapView` | `'world'` | A named region, or any `{ longitude, latitude, zoom }`, that the view centers and zooms to. |
+| `density` | `'none' \| 'low' \| 'medium' \| 'high'` | `'medium'` | How much of the network is lit: `low` the hubs, `medium` adds the cities, `high` adds the field of edge locations; `none` draws the landmass alone. |
+| `cities` | `NetworkMapCity[]` | `[]` | Cities drawn on top of the built-in ones; a city with a built-in name replaces it. |
+| `replaceCities` | `boolean` | `false` | Draws only the cities given in `cities`, without the built-in list. |
+| `labels` | `'none' \| 'hubs' \| 'all'` | `'none'` | Names drawn next to the cities: `hubs` names the hubs, `all` every city that fits. |
+| `traffic` | `boolean` | `false` | Draws traffic: an arc from each hub to its two nearest hubs, with packets crossing them while `animated`. |
+| `animated` | `boolean` | `false` | Plays the motion once when the drawing comes into view: the globe turns into place, the hubs pulse and packets cross the arcs, all settling within five seconds. Static when false or under reduced motion. |
+| `duration` | `number` | `60` | Pace of the globe's turn into place: the seconds one full turn would take at its average speed. |
+| `opacity` | `number` | `0.4` | Opacity of the landmass dots, from 0 to 1; the network stays at full strength. |
+| `position` | `'center' \| 'top' \| 'bottom' \| 'left' \| 'right' \| 'top-left' \| 'top-right' \| 'bottom-left' \| 'bottom-right'` | `'center'` | Where the drawing parks in the space the box leaves over. |
+| `scale` | `number` | `0.85` | Size relative to the box; 1 fits it, below 1 shrinks it toward its position, above 1 lets it overflow. |
+| `offsetX` | `number` | `0` | Horizontal shift as a fraction of the drawing's width; negative moves it left, positive right. |
+| `offsetY` | `number` | `0` | Vertical shift as a fraction of the drawing's height; negative moves it up, positive down. |
+| `fade` | `'none' \| 'top' \| 'bottom' \| 'left' \| 'right' \| 'edges' \| 'vignette'` | `'none'` | Fades the drawing out along an axis so it meets content without a hard edge. |
 
 ## Assets
 
@@ -72,18 +116,13 @@
 - `region` centers the view on its longitude and latitude and magnifies it by its zoom. On `map`, `world` frames the whole landmass; on `globe`, it shows the Americas and the Atlantic. A named region's view is the same on both projections.
 - `globe` hides the far side; dots, cities and labels fade toward the rim. `map` wraps the world at 180° from the view's center.
 - `scale` sizes the drawing around the `position` anchor (the globe's diameter, or the whole world's width on the map, relative to the box); 0 or below falls back to `1`. `offsetX` / `offsetY` move it after that by a fraction of its own width / height.
-- `top` / `bottom` / `left` / `right` fade the layer toward that edge: full ink from the opposite edge up to `--network-map-fade-start`, zero at `--network-map-fade-end`. `top` / `bottom` default to 16% / 55%; `left` / `right` to 50% / 80%; `edges` to 12% at both sides; `vignette` to 40% / 100% from the center.
-- Labels are drawn in the root's `text-label-sm` type, skipped when they would leave the box, collide with a label already drawn, or sit near the globe's rim.
 
 ## Accessibility
 
 - Decorative: the root is `aria-hidden="true"` and `pointer-events-none`; the network's claims, and the names of any labelled city, are carried by the band's copy, never by the artwork
 - Keyboard map: none: the layer is not focusable and has no interactive parts
-- Visible focus: not applicable (nothing receives focus)
-- Contrast: not applicable to the artwork (decorative); the copy above it keeps its own ≥4.5:1 against the band, which the low default `opacity` protects
 - Reduced motion: no motion plays; the settled frame is drawn at once, and motion stops at once if the preference turns on mid-play
 - Pause, Stop, Hide (WCAG 2.2.2): with `animated`, every motion stops by itself within 4.8 s and rests on the static drawing, so the layer needs no pause control
-- Touch target: not applicable (no interactive parts)
 
 ## Examples
 

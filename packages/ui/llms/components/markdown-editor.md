@@ -1,11 +1,55 @@
+---
+title: "Markdown Editor"
+description: "The text area of a reply composer: a person writes Markdown in a `Textarea`, formats it from a toolbar under the text, inside the same box (bold, italic, link, numbered list, bulleted list, quote, code, code block, di…"
+import: "@aziontech/ui/markdown-editor"
+structure: monolithic
+stability: preview
+url: https://design.azion.run/components/markdown-editor
+md_url: https://design.azion.run/components/markdown-editor.md
+json_url: https://design.azion.run/components/markdown-editor.json
+---
+
 # Markdown Editor
 
-> The text area of a reply composer: a person writes Markdown in a `Textarea`, formats it from a toolbar under the text, inside the same box (bold, italic, link, numbered list, bulleted list, quote, code, code block, divider), or with Ctrl/⌘+B, I and K, hides the formatting buttons with a Show formatting toggle, and mentions a teammate by typing `@`, which opens a filtered list of people with their avatars. The layout is the chat composer pattern (one bordered box: the text on top, one toolbar row under it with the formatting buttons and the host's actions from the `footer` slot); the content is the GitHub comment box pattern (decision SUP-02): plain Markdown text with helpers, never a rich-text (WYSIWYG) editor, so no editor library enters the package. The value is the Markdown string.
+> The text area of a reply composer: a person writes Markdown in a `Textarea`, formats it from a toolbar under the text, inside the same box (bold, italic, link, numbered list, bulleted list, quote, code, code block, divider), or with Ctrl/⌘+B, I and K, hides the formatting buttons with a Show formatting toggle, and mentions a teammate by typing `@`, which opens a filtered list of people with their avatars. The layout is the chat composer pattern (one bordered box: the text on top, one toolbar row under it with the formatting buttons and the host's actions from the `footer` slot); the content is the GitHub comment box pattern: plain Markdown text with helpers, never a rich-text (WYSIWYG) editor, so no editor library enters the package. The value is the Markdown string.
 
 - Import: `import MarkdownEditor from '@aziontech/ui/markdown-editor'`
-- Category: input · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - API as JSON: [markdown-editor.json](markdown-editor.json)
+
+## Usage
+
+```vue
+<script setup>
+  import { ref } from 'vue'
+
+  import Button from '@aziontech/ui/button'
+  import Field from '@aziontech/ui/field'
+  import MarkdownEditor from '@aziontech/ui/markdown-editor'
+
+  const reply = ref('')
+  const people = [
+    { value: 'jane.doe', label: 'Jane Doe', description: 'jane.doe@example.com' },
+    { value: 'john.smith', label: 'John Smith', description: 'john.smith@example.com' }
+  ]
+</script>
+
+<template>
+  <Field>
+    <Field.Label>Reply</Field.Label>
+    <MarkdownEditor
+      v-model="reply"
+      placeholder="Write a reply"
+      :mentions="people"
+    >
+      <template #footer>
+        <Button label="Send reply" />
+      </template>
+    </MarkdownEditor>
+  </Field>
+</template>
+```
 
 ## When to use
 
@@ -13,6 +57,13 @@
 - Add an internal note or a comment that can carry bold text, links, lists, quotes and code.
 - Let the writer mention a teammate with `@` so the app can notify them.
 - Any long free-text field whose content is shown later as formatted Markdown (a release note, an incident update).
+
+## When not to use
+
+- Plain text that is never formatted (a description, a reason): use `textarea`.
+- A question to an AI assistant, with send, model picker and attachments: use `prompt-input`.
+- Code that people edit with highlighting and line numbers: use `code-editor`.
+- Showing Markdown that nobody edits: use `streaming-response` (or `doc-markdown` on a docs page).
 
 ## Do
 
@@ -26,14 +77,6 @@
 - Keep `maxRows` so a long reply scrolls inside the field instead of pushing the page down.
 - The preview and the posted message read `[1]` or `[2, 3]` as a citation chip (the `StreamingResponse` rule); write a bracketed number as `\[1]` when it is plain text.
 
-## Don’t
-
-- Plain text that is never formatted (a description, a reason): use `textarea`.
-- A question to an AI assistant, with send, model picker and attachments: use `prompt-input`.
-- Code that people edit with highlighting and line numbers: use `code-editor`.
-- Showing Markdown that nobody edits: use `streaming-response` (or `doc-markdown` on a docs page).
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [textarea](textarea.md): the field this component is built on; every field prop (`placeholder`, `disabled`, `readonly`, `invalid`, `required`) means the same here.
@@ -44,28 +87,31 @@
 - [streaming-response](streaming-response.md)/streaming-response.vue` merges the consumer `class` with `cn`.
 - [field](field.md): wraps the editor with its label, description and error.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `placeholder` | `string` | `''` | false | Placeholder shown in the empty field. |
-| `ariaLabel` | `string` | `''` | false | Accessible name of the field when no Field label or aria-labelledby names it; empty uses the built-in Message label. Write it as the aria-label attribute. |
-| `disabled` | `boolean` | `false` | false | Disables the field, the toolbar and the mention menu. |
-| `readonly` | `boolean` | `false` | false | Shows the value without letting it change: renders the Markdown in place of the field, hides the toolbar and never opens the mention menu. |
-| `invalid` | `boolean` | `false` | false | Applies the invalid border to the editor box and sets aria-invalid on the field. |
-| `required` | `boolean` | `false` | false | Marks the field as required and sets aria-required. |
-| `mentions` | `MarkdownEditorMention[]` | `[]` | false | People the menu offers after `@`; each is `{ value, label, description?, icon?, avatar? }` and inserts `@` plus its `value`. Empty turns the menu off. |
-| `minRows` | `number` | `4` | false | Lines the empty field shows; the field grows with its content from here. |
-| `maxRows` | `number` | `12` | false | Lines the field grows to before it scrolls; `0` sets no limit. |
-| `modelValue` | `string` | `''` | false | Two-way value (`v-model`). |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `placeholder` | `string` | `''` | Placeholder shown in the empty field. |
+| `ariaLabel` | `string` | `''` | Accessible name of the field when no Field label or aria-labelledby names it; empty uses the built-in Message label. Write it as the aria-label attribute. |
+| `disabled` | `boolean` | `false` | Disables the field, the toolbar and the mention menu. |
+| `readonly` | `boolean` | `false` | Shows the value without letting it change: renders the Markdown in place of the field, hides the toolbar and never opens the mention menu. |
+| `invalid` | `boolean` | `false` | Applies the invalid border to the editor box and sets aria-invalid on the field. |
+| `required` | `boolean` | `false` | Marks the field as required and sets aria-required. |
+| `mentions` | `MarkdownEditorMention[]` | `[]` | People the menu offers after `@`; each is `{ value, label, description?, icon?, avatar? }` and inserts `@` plus its `value`. Empty turns the menu off. |
+| `minRows` | `number` | `4` | Lines the empty field shows; the field grows with its content from here. |
+| `maxRows` | `number` | `12` | Lines the field grows to before it scrolls; `0` sets no limit. |
+
+Two-way values (`v-model`) are in [v-model](#v-model).
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `mention-select` | `(event: MouseEvent \| KeyboardEvent, mention: MarkdownEditorMention)` | Fires when a person is picked from the `@` menu (click, Enter or Tab), after `@value` is inserted into the text. |
 
-## Slots
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -73,9 +119,9 @@
 
 ## v-model
 
-| Model     | Type     | Default | Emits               | Notes                                                                                     |
-| --------- | -------- | ------- | ------------------- | ----------------------------------------------------------------------------------------- |
-| `v-model` | `string` | `''`    | `update:modelValue` | The Markdown text via `defineModel`; updates on every input, toolbar action and mention. |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model` | `string` | `''` | `update:modelValue` | The Markdown text via `defineModel`; updates on every input, toolbar action and mention. |
 
 ## States
 
@@ -83,17 +129,16 @@
 - Anatomy: one bordered box (`data-slot="box"`, the border, surface, hover border, focus ring and invalid border of a field) holding the field (or, when `readonly`, the rendered note) on top, an Expand / Collapse button at the top end of the field, and one actions row (`data-slot="actions"`) under it: the toolbar, then, when the `footer` slot is filled, a separator and the footer content (`data-slot="footer"`). The separator shows only when the actions row is at least `@2xl` wide, so a wrapped footer line never starts with it.
 - `data-disabled`, `data-invalid` and `data-readonly` on the box mirror the root's.
 - `data-disabled` and `data-invalid` on the root mirror the props or the wrapping `Field`'s state; `data-readonly` mirrors the `readonly` prop only (`Field` has no read-only state).
-- Toolbar: the Show formatting toggle (`aria-pressed`, outline when pressed) leads the row; while pressed (the default) the formatting buttons follow it (`data-slot="formatting"`) in three groups, each drawn as a contained group (the look of `ButtonGroup variant="contained"`: one 32 px framed box, `--border-default`, a divider between its buttons): Bold, Italic | Link, Numbered list, Bulleted list | Quote, Code, Code block, Divider. Unpressed, only the toggle remains and the toolbar carries `data-state="closed"` (`open` while pressed); the formatting buttons grow in from the toggle and fold back into it (see Motion). Each button inserts its Markdown at the selection and returns focus to the field.
 - Expand / Collapse: the button at the top end of the field raises the field's minimum to `maxRows` lines (three times `minRows` when `maxRows` is `0`) and lifts the scroll limit; Collapse returns to `minRows` and `maxRows`. Its label switches between Expand and Collapse.
 - Mention menu: `data-mention-state="open|closed"` on the root. Open while the `@` token before the caret matches at least one person and the field is editable: the listbox renders above the field (or below it, when there is not enough room above and more below), the match count is spoken in the polite live region, and the field carries `aria-controls` (the listbox) and `aria-activedescendant` (the highlighted option). Closed: no listbox in the DOM, and the field carries neither attribute (`aria-autocomplete="list"` stays while `mentions` is not empty). No match, Escape, a pick, or the caret leaving the token closes it.
 - `disabled`: field, toolbar buttons and the Expand button disabled, the box on `--bg-disabled`; the mention menu never opens.
 - `readonly`: the box shows the rendered Markdown (`data-slot="preview"`, focusable) in place of the field; the toolbar is not rendered (nothing in it could act), the mention menu never opens; the actions row renders only for a filled `footer` slot. An empty value shows the muted text "Nothing to preview".
-- Readonly loading: the renderer is a lazy chunk (see Performance). Until it arrives the preview box keeps its `minRows` height, carries `aria-busy="true"` and `data-loading`, and shows the muted text "Loading preview" (`markdownEditor.previewLoading`). If the chunk fails to load, the box shows the Markdown source as plain text (`whitespace-pre-wrap`), so the writer still reads what they wrote; there is no retry button.
+- Readonly loading: the renderer is a lazy chunk. Until it arrives the preview box keeps its `minRows` height, carries `aria-busy="true"` and `data-loading`, and shows the muted text "Loading preview" (`markdownEditor.previewLoading`). If the chunk fails to load, the box shows the Markdown source as plain text (`whitespace-pre-wrap`), so the writer still reads what they wrote; there is no retry button.
 - Empty: an empty value shows the muted "Nothing to preview" (`markdownEditor.emptyTitle`). A send error belongs to the host's `Field` error, not to the editor.
 - Every insertion (toolbar buttons, Ctrl/⌘+B, I, K, a picked mention, and `insert()`) keeps the browser's undo history: text goes in through `document.execCommand('insertText')`; where that returns false the component falls back to `setRangeText` plus an `input` event, which is not undoable.
 - What each action inserts (GitHub's markers), on the selection or at the caret:
   - Bold `**text**`, Italic `_text_`; with no selection the empty markers go in with the caret between them; a selection already wrapped in the markers is unwrapped.
-  - Link `[text](https://github.com/aziontech/webkit/blob/main/.specs/url)` with `url` selected; with no selection `[](https://github.com/aziontech/webkit/blob/main/.specs/url)` with the caret between the brackets. The `url` word is the `markdownEditor.linkPlaceholder` string.
+  - Link `[text](url)` with `url` selected; with no selection `[](url)` with the caret between the brackets. The `url` word is the `markdownEditor.linkPlaceholder` string.
   - Bulleted list `- `, Numbered list `1. `, `2. `…, Quote `> `: the selection grows to whole lines and every line gets the prefix; when every line already has it, it is removed.
   - Code: a selection inside one line becomes `` `text` ``; a selection over several lines becomes a fenced block (three backticks on their own lines around it).
   - Code block: always a fenced block around the selection (or empty, with the caret inside).
@@ -103,7 +148,6 @@
 
 ## Accessibility
 
-- Visible focus: the box draws the field's focus ring while the field has focus; toolbar and footer buttons keep `IconButton`'s ring. A `readonly` note (`data-slot="preview"`, `tabindex="0"`) is one focus stop, and the box draws the ring while it has visible focus.
 - Keyboard map:
   - Tab order: the field, the Expand button, the toolbar (one stop), then the controls in the `footer` slot. A `readonly` editor has the note, then the `footer` controls.
   - In the field: Ctrl+B (⌘B on Apple) bold, Ctrl+I (⌘I) italic, Ctrl+K (⌘K) link; each wraps the selection, or inserts the empty markers with the caret between them.
@@ -112,47 +156,13 @@
   - Toolbar (`role="toolbar"`, WAI-ARIA toolbar pattern): Tab enters on one button (roving `tabindex`), ArrowRight / ArrowLeft move to the next / previous button (swapped under `dir="rtl"`), Home / End go to the first / last (the Show formatting toggle is the first); Enter or Space applies the format or flips the toggle and returns focus to the field with the new selection.
 - ARIA: the toolbar carries `aria-label` "Formatting" and `aria-controls` the field; each button has its accessible name ("Bold") and `aria-keyshortcuts` (`Meta+B Control+B`) for the three with shortcuts; the Show formatting toggle carries `aria-pressed`; the separator before the footer is decorative. The Expand button carries `aria-controls` the field. Each mention avatar is `aria-hidden`, so an option reads as the name and the description. The field keeps its native textbox role (ARIA in HTML allows no `combobox` role on `textarea`) and takes the combobox attributes the role allows: `aria-autocomplete="list"`, `aria-controls` (the listbox, while open) and `aria-activedescendant` (the highlighted option). The menu is `role="listbox"` with `aria-label` "People"; options are `role="option"` with `aria-selected`. The match count is announced in a polite live region ("3 people").
 - Accessible name: from the wrapping `Field` label, or `aria-label` / `aria-labelledby` passed to the editor (forwarded to the field); with neither, the built-in "Message".
-- Contrast: only documented token pairs (`rules/azion-ui-tokens.md` § Contrast); the muted empty-note text is `--text-muted` on `--bg-surface`; the disabled note is `--text-disabled` on `--bg-disabled`, the pair `Textarea` uses (disabled text is outside the WCAG 1.4.3 minimum).
-- Motion: the box border transition and the Show formatting reveal, each with `motion-reduce:transition-none` (see Motion).
-- Touch targets: toolbar buttons are `IconButton` size `medium` (32 px) with its 44 × 44 px hit area on a coarse pointer (TT01); on a coarse pointer the wrapped lines of the formatting groups and of the actions row are `--spacing-md` apart, so the hit areas of two lines never overlap; menu options take `min-h-11` on a coarse pointer.
-- WAI-ARIA patterns: `toolbar`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `toolbar`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `justify-between`); the Expand button sits at the top end of the field, the toolbar at the start of the actions row and the host's send group, pushed with `ms-auto`, at its end.
 - Icons: bold, italic, link, lists, quote and code glyphs, and the pencil, terminal and minus, are not directional and do not mirror.
 - Keyboard: in the toolbar, ArrowLeft moves to the next button and ArrowRight to the previous under `dir="rtl"`.
 - User data: the field keeps `Textarea`'s `dir="auto"`, so a reply in Arabic or Hebrew sets its own direction; the readonly note carries `dir="auto"` too; each mention option's label and description render with `dir="auto"`, so a name in another script is isolated.
-
-## Internationalization
-
-| Key                              | English source                           | Override prop |
-| -------------------------------- | ---------------------------------------- | ------------- |
-| `markdownEditor.label`           | `Message`                                | `ariaLabel`   |
-| `markdownEditor.toolbar`         | `Formatting`                             | —             |
-| `markdownEditor.showFormatting`  | `Show formatting`                        | —             |
-| `markdownEditor.bold`            | `Bold`                                   | —             |
-| `markdownEditor.italic`          | `Italic`                                 | —             |
-| `markdownEditor.link`            | `Link`                                   | —             |
-| `markdownEditor.bulletedList`    | `Bulleted list`                          | —             |
-| `markdownEditor.numberedList`    | `Numbered list`                          | —             |
-| `markdownEditor.quote`           | `Quote`                                  | —             |
-| `markdownEditor.code`            | `Code`                                   | —             |
-| `markdownEditor.codeBlock`       | `Code block`                             | —             |
-| `markdownEditor.rule`            | `Divider`                                | —             |
-| `markdownEditor.expand`          | `Expand`                                 | —             |
-| `markdownEditor.collapse`        | `Collapse`                               | —             |
-| `markdownEditor.shortcut`        | `{label} ({keys})`                       | —             |
-| `markdownEditor.linkPlaceholder` | `url`                                    | —             |
-| `markdownEditor.emptyTitle`      | `Nothing to preview`                     | —             |
-| `markdownEditor.previewLoading`  | `Loading preview`                        | —             |
-| `markdownEditor.mentionMenu`     | `People`                                 | —             |
-| `markdownEditor.mentionResults`  | one `{count} person`, other `{count} people` | —         |
-
-- Every key is in `en.ts`, `pt-BR.ts` and `es.ts`; a `ConfigProvider` message override replaces any of them.
-- The Ctrl key name in a tooltip comes from the shared `kbd.ctrl` key; on Apple platforms the tooltip prints ⌘.
-- Formatting: `Intl.PluralRules` (through `useTranslate`) for `mentionResults`; no dates or numbers.
-- The Markdown markers (`**`, `_`, `- `, `1. `, `> `, backticks) are syntax, not text, and are never translated.
 
 ## Responsive
 
@@ -161,6 +171,36 @@
 - The mention menu is positioned with CSS only (`absolute` against the field wrapper, no teleport, no positioning library): it opens above the field and moves below it when there is not enough room above and more room below (`data-side=top|bottom`). Inside an `overflow: hidden` or scrolling parent (a dialog body) it can be clipped like any in-flow popup; the host leaves room under the composer, as for `PromptInput`.
 - Touch: toolbar buttons keep `IconButton`'s 44 × 44 px hit area and menu options are 44 px tall on `pointer: coarse`; the tooltips are hover/focus extras, every button still has its accessible name and does its job with a tap.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom (WCAG 1.4.10); a long line in the field wraps; a code block in the note scrolls inside its own box.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `markdownEditor.label` | `Message` | `ariaLabel` |
+| `markdownEditor.toolbar` | `Formatting` | — |
+| `markdownEditor.showFormatting` | `Show formatting` | — |
+| `markdownEditor.bold` | `Bold` | — |
+| `markdownEditor.italic` | `Italic` | — |
+| `markdownEditor.link` | `Link` | — |
+| `markdownEditor.bulletedList` | `Bulleted list` | — |
+| `markdownEditor.numberedList` | `Numbered list` | — |
+| `markdownEditor.quote` | `Quote` | — |
+| `markdownEditor.code` | `Code` | — |
+| `markdownEditor.codeBlock` | `Code block` | — |
+| `markdownEditor.rule` | `Divider` | — |
+| `markdownEditor.expand` | `Expand` | — |
+| `markdownEditor.collapse` | `Collapse` | — |
+| `markdownEditor.shortcut` | `{label} ({keys})` | — |
+| `markdownEditor.linkPlaceholder` | `url` | — |
+| `markdownEditor.emptyTitle` | `Nothing to preview` | — |
+| `markdownEditor.previewLoading` | `Loading preview` | — |
+| `markdownEditor.mentionMenu` | `People` | — |
+| `markdownEditor.mentionResults` | one `{count} person`, other `{count} people` | — |
+
+- Every key is in `en.ts`, `pt-BR.ts` and `es.ts`; a `ConfigProvider` message override replaces any of them.
+- The Ctrl key name in a tooltip comes from the shared `kbd.ctrl` key; on Apple platforms the tooltip prints ⌘.
+- Formatting: `Intl.PluralRules` (through `useTranslate`) for `mentionResults`; no dates or numbers.
+- The Markdown markers (`**`, `_`, `- `, `1. `, `> `, backticks) are syntax, not text, and are never translated.
 
 ## Examples
 

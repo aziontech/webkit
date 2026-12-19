@@ -1,10 +1,58 @@
+---
+title: "Empty State"
+description: "Centered placeholder shown when a page, section or region has no content yet."
+import: "@aziontech/ui/empty-state"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/empty-state
+md_url: https://design.azion.run/components/empty-state.md
+json_url: https://design.azion.run/components/empty-state.json
+---
+
 # Empty State
 
 > Centered placeholder shown when a page, section or region has no content yet. It is the visual block only: the states of a list (loading, failed, empty, no match) go through `ListState`, which draws this block. Stacks an optional standardized adornment, a title, an optional description, and a consumer-composed actions area (buttons + documentation link) to guide the user toward a first action. The adornment is a standardized, size-scaled featured-icon tile driven by the `icon` prop; the consumer may instead supply custom content via the `icon` slot, or omit both for no adornment. Unlike `Alert`, which is an inline severity banner, `EmptyState` is a full-region zero-data state and renders either inside a bordered surface card or on a plain transparent background.
 
 - Import: `import EmptyState from '@aziontech/ui/empty-state'`
-- Category: feedback · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [empty-state.json](empty-state.json)
+
+## Usage
+
+```vue
+<script setup>
+  import EmptyState from '@aziontech/ui/empty-state'
+  import Button from '@aziontech/ui/button'
+  import Link from '@aziontech/ui/link'
+</script>
+
+<template>
+  <EmptyState
+    title="No resource yet"
+    description="Get started by creating your first resource."
+    bordered
+  >
+    <template #actions>
+      <div class="flex gap-(--spacing-sm)">
+        <Button
+          variant="secondary"
+          label="Secondary Item"
+        />
+        <Button
+          variant="outline"
+          label="Create Item"
+        />
+      </div>
+      <Link
+        label="View Documentation"
+        icon="az az-arrow-right"
+        size="medium"
+        href="#"
+      />
+    </template>
+  </EmptyState>
+</template>
+```
 
 ## When to use
 
@@ -12,6 +60,13 @@
 - A page that cannot show what was asked for (a resource that was not found or was deleted).
 - A region that is not a list and has nothing to show: a chart box, a chat before its first
 - The `#empty` slot of a `table` or `data-table`, when the first-run empty needs its own call to
+
+## When not to use
+
+- The loading, failed, empty or no-match state of a list (rows, cards, options, a feed, a sidebar
+- A list component of Azion UI (Select, Command, Tree, Table, DataTable, CardList,
+- The data is still loading: use `skeleton` (inside a list, ListState's `loading` slot).
+- An inline warning or error about content that is present: use `alert`.
 
 ## Do
 
@@ -21,14 +76,6 @@
 - Use the `icon` prop for the standard featured-icon tile. Use the `icon` slot only for custom art, and omit both when the context already explains the state.
 - Use `bordered` when the block sits directly on the page. Leave it off inside a card or panel that already has a border, and use `size="small"` there.
 
-## Don’t
-
-- The loading, failed, empty or no-match state of a list (rows, cards, options, a feed, a sidebar
-- A list component of Azion UI (Select, Command, Tree, Table, DataTable, CardList,
-- The data is still loading: use `skeleton` (inside a list, ListState's `loading` slot).
-- An inline warning or error about content that is present: use `alert`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [list-state](list-state.md): the loading, failed, empty and no-match states of a list; it renders this block
@@ -37,19 +84,21 @@
 - [table](table.md): renders its list states through ListState; its `empty` slot takes this block for a
 - [button](button.md): the usual content of the `actions` slot.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `title` | `string` | `—` | true | Primary heading announcing the empty resource. |
-| `description` | `string` | `''` | false | Supporting body copy below the title. |
-| `icon` | `string` | `''` | false | Azion icon class for the standardized adornment (e.g. `az az-inbox`). When set, renders a size-scaled featured-icon tile; when empty and the `icon` slot is unused, no adornment renders. |
-| `size` | `'small' \| 'medium'` | `'medium'` | false | Size token (subset — only `small` and `medium`; no `large`). Scales the whole block on one harmonic ramp — the adornment size, the title and description typography, the surrounding padding, and the gaps between adornment, text, and actions all step up together. |
-| `bordered` | `boolean` | `false` | false | When true, wraps the content in a dashed-bordered surface card; otherwise renders on a transparent background. |
-| `severity` | `EmptyStateSeverity` | `'neutral'` | false | Tone: neutral for an empty result, danger for a failed load, which marks the icon and title and is announced as an alert. |
-| `headingLevel` | `EmptyStateHeadingLevel` | `2` | false | Heading level of the title: 2 under the page heading, 3 inside a section or card with its own h2. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` |  | **Required.** Primary heading announcing the empty resource. |
+| `description` | `string` | `''` | Supporting body copy below the title. |
+| `icon` | `string` | `''` | Azion icon class for the standardized adornment (e.g. `az az-inbox`). When set, renders a size-scaled featured-icon tile; when empty and the `icon` slot is unused, no adornment renders. |
+| `size` | `'small' \| 'medium'` | `'medium'` | Size token (subset — only `small` and `medium`; no `large`). Scales the whole block on one harmonic ramp — the adornment size, the title and description typography, the surrounding padding, and the gaps between adornment, text, and actions all step up together. |
+| `bordered` | `boolean` | `false` | When true, wraps the content in a dashed-bordered surface card; otherwise renders on a transparent background. |
+| `severity` | `EmptyStateSeverity` | `'neutral'` | Tone: neutral for an empty result, danger for a failed load, which marks the icon and title and is announced as an alert. |
+| `headingLevel` | `EmptyStateHeadingLevel` | `2` | Heading level of the title: 2 under the page heading, 3 inside a section or card with its own h2. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -65,18 +114,13 @@
 - Visual states: `default`, `danger` (a failed load)
 - `data-size` mirrors the `size` prop
 - `data-bordered` mirrors the `bordered` prop
-- `data-severity` mirrors the `severity` prop. `neutral` (default) is an empty result, `role="status"`. `danger` is a failed load (decision R1-L7-3, roadmap 1.11): the icon takes `--danger-mark`, the title `--text-danger`, the description stays muted, and the block is `role="alert"`, so a failed load is never read or seen as an empty one. Tables, lists and code views use it for their failed state, with a Try again action in the `actions` slot; `EmptyStateSeverity` is `Extract<Severity, 'neutral' | 'danger'>`.
-- Responsive: padding and gaps follow the semantic spacing steps, which tighten on a phone (see the harmonic scale). The actions keep their own width and stay centred at every box width, as the design sample draws them (a phone included); the action column is capped at `max-w-full`, so a long label wraps inside the box instead of overflowing it.
+- Responsive: padding and gaps follow the semantic spacing steps, which tighten on a phone. The actions keep their own width and stay centred at every box width, as the design sample draws them (a phone included); the action column is capped at `max-w-full`, so a long label wraps inside the box instead of overflowing it.
 
 ## Accessibility
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
 - Keyboard map: `Tab` focuses the consumer-supplied controls in the `actions` slot in DOM order; the region itself is non-interactive.
 - ARIA: root uses `role="status"` (`role="alert"` for `danger`) so assistive tech announces the empty-data message; the `icon` slot container is `aria-hidden="true"`. A `role` attribute the host passes replaces it: a host that already speaks the state through `useAnnouncer` (`ListState`) passes `role="none"`, so the message is spoken once, never by the announcer and a live region together.
-- Heading (owner decision OD-1129-3): the title renders as an `h1`–`h6` element at `headingLevel` (default `2`, exported as `EmptyStateHeadingLevel`), so a reader jumping by heading finds it; set it one level below the heading of the section or card the empty state sits in (`3` under an `h2`). The visual size stays on the `size` ramp whatever the level.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
-- `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
-- Touch target ≥40×40 px where the control is interactive.
+- Heading: the title renders as an `h1`–`h6` element at `headingLevel` (default `2`, exported as `EmptyStateHeadingLevel`), so a reader jumping by heading finds it; set it one level below the heading of the section or card the empty state sits in (`3` under an `h2`). The visual size stays on the `size` ramp whatever the level.
 
 ## Examples
 

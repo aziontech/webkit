@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [Input](../../components/input.md), [IntegrationCard](../../components/integration-card.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellStatus`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), `use-collection`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-form`, `azion-ui-errors`, `azion-ui-states`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 marketplace; integration catalog; integrations marketplace; install an integration; browse integrations; extensions catalog; plugin catalog; app store page; integration detail; installed integrations; configure integration; marketplace de integrações; catálogo de integrações; instalar integração; loja de extensões
@@ -59,12 +61,12 @@ A large right `Drawer` over the catalog, so the list, the filter and the scroll 
 
 `PanelHeader` holds, at the start, the logo square, the name as `DrawerTitle` with the state beside it, and "by" the publisher; at the end, the actions, which wrap under the title when the panel is narrow; then the drawer's own close button. The state is always a `StatusIndicator`: `Available` (neutral), `Installing on <application>` (loading), `Installed` (success), or `Installed everywhere` once no application is left. The actions follow it, one primary at a time:
 
-| State                          | Actions                                                                          |
-| ------------------------------ | -------------------------------------------------------------------------------- |
-| Installed nowhere              | Install (primary, a menu)                                                        |
-| Installing                     | Install `loading`; the menu is disabled                                          |
-| Installed on some              | Configure (outlined link to its settings), Install on another (outlined, a menu) |
-| Installed on every application | Configure (primary)                                                              |
+| State | Actions |
+| --- | --- |
+| Installed nowhere | Install (primary, a menu) |
+| Installing | Install `loading`; the menu is disabled |
+| Installed on some | Configure (outlined link to its settings), Install on another (outlined, a menu) |
+| Installed on every application | Configure (primary) |
 
 Install is a `DropdownMenu` (trailing chevron) of every application; the ones that already run the integration show disabled with Already installed as the reason, so choosing an application is the install and nothing installs twice. The permissions are in the drawer before the person opens the menu.
 
@@ -102,26 +104,26 @@ Raised through `toast` with one id for the install, so progress turns into the o
 
 The block takes its records through props and emits every action; it fetches nothing and runs no install itself. `MarketplaceIntegration`, `MarketplaceInstall` and `MarketplaceProps` are exported from `view-marketplace.vue`, and `sample.ts` holds the sample catalog and applications the block renders when `integrations` and `applications` are left out (the catalog never while `loading` is set).
 
-| Prop                   | Type                       | What it does                                                                                                              |
-| ---------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `integrations`         | `MarketplaceIntegration[]` | The catalog; the search, the properties, Featured and the tiles run on it in the browser.                                 |
-| `applications`         | `string[]`                 | The applications an integration can be installed on; the Install menu lists them, the ones it runs on disabled.           |
-| `loading`              | `boolean`                  | The catalog is loading: the search disables and six skeleton tiles hold the grid.                                         |
-| `loadError`            | `string`                   | Why the catalog could not load: a danger `Alert` with Retry replaces the catalog. Pass `[]` for none at all.              |
-| `installing`           | `boolean`                  | The install request is in flight: Install spins, the header says Installing and the toast follows once the drawer closes. |
-| `error`                | `string`                   | Why the last install failed: the danger `Alert` with Reinstall and the permanent failure toast.                           |
-| `installedApplication` | `string`                   | The application the last install succeeded on: the success `Alert`, the Installed tag and the success toast.              |
-| `defaultText`          | `string`                   | Search text the filter starts with, shown as a free-text token.                                                           |
-| `activeKey`            | `string` (`v-model`)       | Id of the integration whose drawer is open; empty closes it. Bind it to the route to give each its URL.                   |
-| `defaultApplication`   | `string`                   | Application a run already in flight, failed or finished was started on.                                                   |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `integrations` | `MarketplaceIntegration[]` | The catalog; the search, the properties, Featured and the tiles run on it in the browser. |
+| `applications` | `string[]` | The applications an integration can be installed on; the Install menu lists them, the ones it runs on disabled. |
+| `loading` | `boolean` | The catalog is loading: the search disables and six skeleton tiles hold the grid. |
+| `loadError` | `string` | Why the catalog could not load: a danger `Alert` with Retry replaces the catalog. Pass `[]` for none at all. |
+| `installing` | `boolean` | The install request is in flight: Install spins, the header says Installing and the toast follows once the drawer closes. |
+| `error` | `string` | Why the last install failed: the danger `Alert` with Reinstall and the permanent failure toast. |
+| `installedApplication` | `string` | The application the last install succeeded on: the success `Alert`, the Installed tag and the success toast. |
+| `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
+| `activeKey` | `string` (`v-model`) | Id of the integration whose drawer is open; empty closes it. Bind it to the route to give each its URL. |
+| `defaultApplication` | `string` | Application a run already in flight, failed or finished was started on. |
 
-| Event              | Payload                                 | When                                                          |
-| ------------------ | --------------------------------------- | ------------------------------------------------------------- |
-| `select`           | `(event, integration)`                  | A tile, or its Install or Configure button, opens the drawer. |
-| `update:activeKey` | `string`                                | The drawer opens on an integration, or closes.                |
-| `install`          | `(event, { integration, application })` | An application chosen in the Install menu, or Reinstall.      |
-| `open-application` | `(event, { integration, application })` | Open application in the success toast; the app navigates.     |
-| `retry`            | `(event)`                               | Retry in the catalog load-error `Alert`.                      |
+| Event | Payload | When |
+| --- | --- | --- |
+| `select` | `(event, integration)` | A tile, or its Install or Configure button, opens the drawer. |
+| `update:activeKey` | `string` | The drawer opens on an integration, or closes. |
+| `install` | `(event, { integration, application })` | An application chosen in the Install menu, or Reinstall. |
+| `open-application` | `(event, { integration, application })` | Open application in the success toast; the app navigates. |
+| `retry` | `(event)` | Retry in the catalog load-error `Alert`. |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 

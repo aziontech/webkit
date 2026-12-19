@@ -38,7 +38,7 @@ The controls band (`parts/inbox-controls.vue`). A `Select` labelled View leads i
 
 ### C. Bulk actions — `SelectionBar`, `Button`, `DropdownMenuRoot`, `DropdownMenuTrigger`, `DropdownMenuItem`, `Avatar`, `ConfirmDialog`, `RadioGroup` (conditional)
 
-`parts/ticket-bulk-actions.vue`, a `SelectionBar` docked at the bottom of the list while tickets are selected (decision SEL-1): `3 selected` (spoken through the shared announcer), `Select all 12 tickets` in its `#start` once the whole page is ticked and more match (`selectAllMatching`), Clear selection, then, in `#actions`, Assign (an agent menu, each agent with their avatar and presence), Change status (the five statuses), Merge (disabled with a reason under two tickets) and Close. Every label counts the selection: `Assign (3)`. Merge and Close ask first, in a `ConfirmDialog`: Merge lists the selected tickets in a `RadioGroup` named Ticket to keep (the first one picked by default) and confirms with `Merge 3 tickets`; Close confirms with `Close 3 tickets`. Assign and Change status act on the pick. The menus open upward, away from the bottom edge. An action emits `bulk-action`, clears the selection and returns focus to the table's header checkbox; the app saves, refreshes the list and confirms in a toast.
+`parts/ticket-bulk-actions.vue`, a `SelectionBar` docked at the bottom of the list while tickets are selected: `3 selected` (spoken through the shared announcer), `Select all 12 tickets` in its `#start` once the whole page is ticked and more match (`selectAllMatching`), Clear selection, then, in `#actions`, Assign (an agent menu, each agent with their avatar and presence), Change status (the five statuses), Merge (disabled with a reason under two tickets) and Close. Every label counts the selection: `Assign (3)`. Merge and Close ask first, in a `ConfirmDialog`: Merge lists the selected tickets in a `RadioGroup` named Ticket to keep (the first one picked by default) and confirms with `Merge 3 tickets`; Close confirms with `Close 3 tickets`. Assign and Change status act on the pick. The menus open upward, away from the bottom edge. An action emits `bulk-action`, clears the selection and returns focus to the table's header checkbox; the app saves, refreshes the list and confirms in a toast.
 
 ### D. Ticket table — `Card`, `DataTable`, `DataTablePagination`, `TableCellLink`, `TableCellStatus`, `PriorityTag`, `Countdown`, `TableCellTime`, `useCollection` (required)
 
@@ -56,26 +56,26 @@ A danger `Alert` with Retry takes the table's place; the controls stay, disabled
 
 The block takes its records through props and emits every action; it fetches nothing. `TicketInboxTicket`, `TicketInboxView`, `TicketInboxAgent`, `TicketInboxBulkPayload` and `TicketInboxProps` are exported from `view-ticket-inbox.vue`. `sample.ts` holds the sample tickets, views, agents and clock the block renders when `tickets`, `views` and `agents` are left out (none of it while `loading` is set, and only the views while `error` is set: the views load before the tickets, so the View select keeps naming the view that failed); `sampleTicketsOf` stands in for the server deciding which tickets a view holds. `lib/ticket-fields.ts` holds the statuses, the status colours, the priority order and the sort comparators; `statusLabel` reads each status's words from the copy catalog (`statusNew` … `statusSolved`), so the status cell, the Change status menu and the Status filter values translate through `labels` while `status` stays the English key.
 
-| Prop                  | Type                  | What it does                                                                                                    |
-| --------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `tickets`             | `TicketInboxTicket[]` | The active view's tickets; filter, sort, selection and pages run on them in the browser. `[]` is an empty view. |
-| `views`               | `TicketInboxView[]`   | The saved views with their counts; `urgent` marks a count that needs action (Overdue).                          |
-| `agents`              | `TicketInboxAgent[]`  | The agents Assign offers, with presence.                                                                        |
-| `viewKey`             | `string`              | The active view, two-way with `v-model:view-key` (`my-open` by default); fetch the view it names.               |
-| `now`                 | `Date`                | A fixed clock for a test or a server render. Leave it out in the app.                                           |
-| `loading`             | `boolean`             | A request is in flight. With no tickets it is the first load; with tickets a refresh.                           |
-| `error`               | `string`              | Why the load failed, shown in the danger `Alert` with Retry.                                                    |
-| `defaultQuery`        | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the inbox already filtered.                               |
-| `defaultSelectedKeys` | `string[]`            | Ticket numbers selected on mount.                                                                               |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `tickets` | `TicketInboxTicket[]` | The active view's tickets; filter, sort, selection and pages run on them in the browser. `[]` is an empty view. |
+| `views` | `TicketInboxView[]` | The saved views with their counts; `urgent` marks a count that needs action (Overdue). |
+| `agents` | `TicketInboxAgent[]` | The agents Assign offers, with presence. |
+| `viewKey` | `string` | The active view, two-way with `v-model:view-key` (`my-open` by default); fetch the view it names. |
+| `now` | `Date` | A fixed clock for a test or a server render. Leave it out in the app. |
+| `loading` | `boolean` | A request is in flight. With no tickets it is the first load; with tickets a refresh. |
+| `error` | `string` | Why the load failed, shown in the danger `Alert` with Retry. |
+| `defaultQuery` | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the inbox already filtered. |
+| `defaultSelectedKeys` | `string[]` | Ticket numbers selected on mount. |
 
-| Event            | Payload                               | When                                                                                                                    |
-| ---------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `create`         | `(event)`                             | Create ticket.                                                                                                          |
-| `open`           | `(event, ticket)`                     | A row click or Enter on a focused row.                                                                                  |
-| `bulk-action`    | `(event, { action, value, tickets })` | Assign (`value` the agent), Change status (`value` the status), Merge (`value` the number of the ticket kept) or Close. |
-| `refresh`        | `(event)`                             | Refresh.                                                                                                                |
-| `retry`          | `(event)`                             | Retry in the error alert.                                                                                               |
-| `update:viewKey` | `(key)`                               | Another view was picked.                                                                                                |
+| Event | Payload | When |
+| --- | --- | --- |
+| `create` | `(event)` | Create ticket. |
+| `open` | `(event, ticket)` | A row click or Enter on a focused row. |
+| `bulk-action` | `(event, { action, value, tickets })` | Assign (`value` the agent), Change status (`value` the status), Merge (`value` the number of the ticket kept) or Close. |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Retry in the error alert. |
+| `update:viewKey` | `(key)` | Another view was picked. |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 

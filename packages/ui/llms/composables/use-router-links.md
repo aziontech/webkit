@@ -1,6 +1,6 @@
 # useRouterLinks
 
-Composable `@aziontech/ui/use-router-links`. The signatures and option tables below are read from its typed source, [`src/composables/use-router-links/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-router-links/index.ts).
+Composable `@aziontech/ui/use-router-links`. The signatures and option tables below are read from its typed source.
 
 ```ts
 import { useRouterLinks } from '@aziontech/ui/use-router-links'
@@ -17,14 +17,14 @@ function useRouterLinks(router?: RouterLinksRouter): UseRouterLinksReturn
 
 What `useRouterLinks` returns.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `stop` | `() => void` | yes | Stops following links through the router. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `stop` | `() => void` | **Required.** Stops following links through the router. |
 
 ## `RouterLinksRouter`
 
 A router that can open an in-app path; vue-router's `Router` fits.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `push` | `(to: string) => unknown` | yes | Opens the path. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `push` | `(to: string) => unknown` | **Required.** Opens the path. |

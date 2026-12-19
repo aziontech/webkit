@@ -1,16 +1,53 @@
+---
+title: "Media Split Section"
+description: "One claim beside its picture, on its own frame: the copy cell with its overline, headline and sentence on one side, and the media on a raised, pixel-textured surface on the other."
+import: "@aziontech/ui/media-split-section"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/media-split-section
+md_url: https://design.azion.run/components/media-split-section.md
+json_url: https://design.azion.run/components/media-split-section.json
+---
+
 # Media Split Section
 
 > One claim beside its picture, on its own frame: the copy cell with its overline, headline and sentence on one side, and the media on a raised, pixel-textured surface on the other. It is a page section: the site places it from a `{ _id: 'media-split-section', props }` entry and binds `props` straight onto it, and it composes `module`, a framed `media-split`, `button`, `illustration`, `console-mockup` and the Azion UI scene assets. The media is required and is a drawn asset: an illustration (a name of the illustration registry) or a registered scene, of which a product console widget (`widget`) is one; request-flow diagrams and code do not go in a media band; with one action the whole band links to it (unless `linked` is off), with two the band stays unlinked. The media sits beside the copy, or under it when `orientation` is `vertical`.
 
 - Import: `import MediaSplitSection from '@aziontech/ui/media-split-section'`
-- Category: section · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [media-split-section.json](media-split-section.json)
+
+## Usage
+
+```vue
+<script setup>
+  import MediaSplitSection from '@aziontech/ui/media-split-section'
+</script>
+
+<template>
+  <MediaSplitSection
+    eyebrow="Our values"
+    title="Four values shape every role at Azion"
+    description="Quality, Drive, Accountability, and Innovation."
+    size="large"
+    :scene="{ component: 'BrandGlobeScene' }"
+  />
+</template>
+```
 
 ## When to use
 
 - Rendering page JSON, or you need a whole band with no custom content: the section (`media-split-section`). Building an SFC by hand, needing slots, or nesting inside another band: the primitive (`media-split`).
 - Use MediaSplitSection for one marketing claim beside its picture or scene.
 - To make one point beside one picture and move on (a values statement, a single product claim).
+
+## When not to use
+
+- For several claims stacked one after the other: use `media-split-stack-section`.
+- For a claim beside the code that delivers it: use `feature-scroll-section` (each item's `code`); a media band shows no code.
+- For a request-flow diagram: use `console-showcase-section` with `variant: 'diagram'` (the diagram as its `scene`) or `architecture-tabs-section`; a media band shows no diagram.
+- For a full-width terminal session with no copy column: use `cli-terminal-section`.
+- For copy beside one piece of media in a hand-built SFC that needs the `media` slot: use `media-split`.
 
 ## Do
 
@@ -21,38 +58,42 @@
 - Set `anchor` when another part of the page links to the band.
 - Name a registry scene in `illustration` for art; the band takes no picture URL.
 
-## Don’t
+## Common mistakes
 
-- For several claims stacked one after the other: use `media-split-stack-section`.
-- For a claim beside the code that delivers it: use `feature-scroll-section` (each item's `code`); a media band shows no code.
-- For a request-flow diagram: use `console-showcase-section` with `variant: 'diagram'` (the diagram as its `scene`) or `architecture-tabs-section`; a media band shows no diagram.
-- For a full-width terminal session with no copy column: use `cli-terminal-section`.
-- For copy beside one piece of media in a hand-built SFC that needs the `media` slot: use `media-split`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `codeTabs` was removed: a media band shows no code; put the claim and its files in FeatureScrollSection (one item per file, its code in item.code).
+- `defaultFile` was removed: a media band shows no code; FeatureScrollSection opens on its first step.
+- `copyAriaLabel` was removed: a media band shows no code; set copyAriaLabel on each FeatureScrollSection item.code.
+- `diagram` was removed: a media band shows no request-flow diagram; use ConsoleShowcaseSection with variant="diagram" and the Diagram in its scene slot, or give the band an illustration, a widget or a scene.
+- `image` was removed: the sections take art from the illustration registry only; name a registry scene in illustration (with illustrationAriaLabel) instead of passing a picture URL.
+- `illustration` values: `build-databases-from-code` → `sql-sdk-code-cards`, `distributed-sql-for-resilient-global-reads` → `globe-with-sql-nodes`, `enable-owasp-protection-with-customizable-rules` → `waf-threat-families-panel`, `reputation-intelligence-for-enhanced-protection` → `reputation-rings-hub`, `saas-platforms` → `azion-to-commerce-tiles`, `stay-in-control` → `traffic-and-cost-bar-chart`, `stream-security-events-for-investigation-and-response` → `data-stream-destinations-map`, `white-gloves-when-it-matters` → `chat-and-headset-tiles`.
 
 ## Related
 
 - [media-split](media-split.md): the band primitive the section is rendered with.
 - [media-split-stack-section](media-split-stack-section.md): the stacked sibling for a run of claims.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
-| `eyebrow` | `string` | `''` | false | Short overline above the headline. |
-| `title` | `string` | `''` | false | Headline of the band, rendered by the media split as its `h2` and naming its region; the band renders nothing when empty. |
-| `description` | `string` | `''` | false | Paragraph under the headline. |
-| `size` | `MediaSplitSectionSize` | `'medium'` | false | Type scale of the copy; `large` sets the headline at heading-xl and centres the copy beside the media, `medium` aligns it to the top of the media. |
-| `orientation` | `MediaSplitSectionOrientation` | `'horizontal'` | false | Axis the band splits on; `vertical` stacks the media under the copy for a wide scene. |
-| `texture` | `TextureVariant` | `'pixelate'` | false | Texture painted under the media: `dots`, `grid`, `lines`, `dither`, `pixelate` or `none`. |
-| `linked` | `boolean` | `true` | false | Links the whole band to a lone action; turn it off when the media holds controls of its own. |
-| `scene` | `MediaSplitSectionScene` | `undefined` | false | Scene drawn in the media cell, `{ component, props? }` naming an Azion UI scene asset other than `Diagram` and the props bound onto it; wins over every other media. |
-| `widget` | `ConsoleMockupName` | `undefined` | false | Name of the product console widget drawn in the media cell when no scene is set. |
-| `illustration` | `string` | `''` | false | Registry name of the illustration drawn in the media cell when neither a scene nor a widget is set. |
-| `illustrationAriaLabel` | `string` | `''` | false | Accessible name of the illustration; empty keeps it decorative. |
-| `primaryAction` | `MediaSplitSectionAction` | `undefined` | false | First button under the copy; `{ label, href, trailing?, icon?, target?, variant? }`. When it is the only action it renders outlined with a trailing chevron, and the whole band links to it; `variant` overrides the drawn variant. |
-| `secondaryAction` | `MediaSplitSectionAction` | `undefined` | false | Second, outlined button beside the first; `{ label, href, trailing?, icon?, target?, variant? }`. With two actions the band stays unlinked. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `anchor` | `string` | `''` | In-page id set on the band so a `#hash` link can scroll to it. |
+| `eyebrow` | `string` | `''` | Short overline above the headline. |
+| `title` | `string` | `''` | Headline of the band, rendered by the media split as its `h2` and naming its region; the band renders nothing when empty. |
+| `description` | `string` | `''` | Paragraph under the headline. |
+| `size` | `'medium' \| 'large'` | `'medium'` | Type scale of the copy; `large` sets the headline at heading-xl and centres the copy beside the media, `medium` aligns it to the top of the media. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Axis the band splits on; `vertical` stacks the media under the copy for a wide scene. |
+| `texture` | `'dots' \| 'grid' \| 'lines' \| 'dither' \| 'pixelate' \| 'none'` | `'pixelate'` | Texture painted under the media: `dots`, `grid`, `lines`, `dither`, `pixelate` or `none`. |
+| `linked` | `boolean` | `true` | Links the whole band to a lone action; turn it off when the media holds controls of its own. |
+| `scene` | `MediaSplitSectionScene` | `undefined` | Scene drawn in the media cell, `{ component, props? }` naming an Azion UI scene asset other than `Diagram` and the props bound onto it; wins over every other media. |
+| `widget` | `ConsoleMockupName` | `undefined` | Name of the product console widget drawn in the media cell when no scene is set. |
+| `illustration` | `string` | `''` | Registry name of the illustration drawn in the media cell when neither a scene nor a widget is set. |
+| `illustrationAriaLabel` | `string` | `''` | Accessible name of the illustration; empty keeps it decorative. |
+| `primaryAction` | `MediaSplitSectionAction` | `undefined` | First button under the copy; `{ label, href, trailing?, icon?, target?, variant? }`. When it is the only action it renders outlined with a trailing chevron, and the whole band links to it; `variant` overrides the drawn variant. |
+| `secondaryAction` | `MediaSplitSectionAction` | `undefined` | Second, outlined button beside the first; `{ label, href, trailing?, icon?, target?, variant? }`. With two actions the band stays unlinked. |
 
 ## Assets
 
@@ -77,24 +118,13 @@
 
 ## Accessibility
 
-- Visible focus: owned by `button` and `media-split`.
 - Keyboard map: `Tab` moves through the actions, and through the media link when the band links.
 - ARIA: the media split's `<section>` is the band's named region (`aria-label` from `title`), so the root is a plain `div`; the headline is its `h2`; an illustration is named by `illustrationAriaLabel`, and is decorative when empty; a widget is an inert, `aria-hidden` picture of the console, so the copy carries its meaning. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `media-split` and `button`.
-- `motion-reduce:transition-none motion-reduce:transform-none`: the band adds no motion; the scenes stop under reduced motion on their own.
-- Touch target ≥40×40 px: the actions are `large` (40 px) buttons.
 
 ## Right-to-left
 
-- Layout: logical utilities only (owned by `media-split`).
 - Icons: a trailing chevron on an action mirrors (owned by `button`).
 - Keyboard: unchanged.
-- User data: none.
-
-## Internationalization
-
-- No built-in strings: every visible string arrives through props in the page's language. Widget text is product UI copy owned by `console-mockup`.
-- Formatting: none.
 
 ## Responsive
 

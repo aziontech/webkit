@@ -1,6 +1,6 @@
 # useHeadingNavigation
 
-Composable `@aziontech/ui/use-heading-navigation`. The signatures and option tables below are read from its typed source, [`src/composables/use-heading-navigation/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-heading-navigation/index.ts).
+Composable `@aziontech/ui/use-heading-navigation`. The signatures and option tables below are read from its typed source.
 
 ```ts
 import { useHeadingNavigation, provideHeadingNavigation, provideHeadingOutline, useHeadingOutline } from '@aziontech/ui/use-heading-navigation'
@@ -35,9 +35,9 @@ function useHeadingOutline(el: MaybeRefOrGetter<Element | null>, item: MaybeRefO
 
 The subject of a heading activation: the anchor id the reader is headed to.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `string` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | **Required.**  |
 
 ## `HeadingNavigate`
 
@@ -51,11 +51,11 @@ type HeadingNavigate = (event: MouseEvent, item: HeadingNavigationItem) => void
 
 One entry of the layout's outline: the heading's anchor id, its visible text and its level.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `string` | yes | The heading's anchor id. |
-| `text` | `string` | yes | The visible heading text. |
-| `depth` | `number` | yes | Heading level; 3 indents under the preceding 2. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | **Required.** The heading's anchor id. |
+| `text` | `string` | **Required.** The visible heading text. |
+| `depth` | `number` | **Required.** Heading level; 3 indents under the preceding 2. |
 
 ## `RegisterHeading`
 

@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PasswordInput](../../components/password-input.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-form`, `azion-ui-states`, `azion-ui-errors`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 integration api key; provider api key; external api key; github integration key; github api key; connect third party integration; bring your own key; byok; model provider api key; test api key; chave de api de integração; chave de api do github; usar minha própria chave de api; chave de api do provedor; clave de api de integración; usar mi propia clave de api; manage integration keys; connected integrations list; chaves de integração conectadas; claves de integración conectadas
@@ -57,29 +59,29 @@ Remove key opens a `variant="danger"` `ConfirmDialog` that names the provider an
 
 The block takes the provider sections, the saved keys' masked tails and the save state through props and emits what the reader asked for; it never holds a saved key, stores nothing and calls no provider. `SettingsApiKeyProvider`, `SettingsApiKeyGroup`, `SettingsApiKeySavedKey`, `SettingsApiKeyStatus`, `SettingsApiKeyAction`, `SettingsApiKeySaveValue` and `SettingsApiKeyProps` are exported from `settings-api-key.vue`; `sample.ts` holds the sections and saved keys the page renders when `groups` and `savedKeys` are left out (`props.savedKeys ?? sampleSavedKeys`: `loading` and `error` here are a save, not a load, so they do not empty the list).
 
-| Prop          | Type                       | What it does                                                                                                                                            |
-| ------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`       | `string`                   | Heading shown in the page header. Defaults to `Integration keys`.                                                                                       |
-| `description` | `string`                   | One-sentence purpose under the heading. Override per surface (for example, GitHub integration or AI model providers).                                   |
-| `groups`      | `SettingsApiKeyGroup[]`    | The sections (`key`, `title`, `description`) and their providers (`value` is the provider id, `label` its name, `description`, `icon` its colour logo). |
-| `savedKeys`   | `SettingsApiKeySavedKey[]` | One entry per provider with a saved key: masked tail, `addedAt`, and the last test's `status`; `[]` is empty.                                           |
-| `loading`     | `boolean`                  | A save is in flight: the key drawer locks and its submit button spins.                                                                                  |
-| `error`       | `string`                   | Why the save failed, shown in the key drawer's `Alert`.                                                                                                 |
-| `loadError`   | `ResourceErrorInput`       | Why the keys did not load: 403 the permission state, 404 not found, anything else an `Alert` with Retry; the sample does not render.                    |
-| `labels`      | `SettingsApiKeyLabels`     | Copy that replaces the English defaults from `api-key-copy.ts`, key by key.                                                                             |
-| `storageNote` | `string`                   | Where keys are kept, under the key field. Match it to the app's actual storage (server-side encrypted store or browser-only storage).                   |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `title` | `string` | Heading shown in the page header. Defaults to `Integration keys`. |
+| `description` | `string` | One-sentence purpose under the heading. Override per surface (for example, GitHub integration or AI model providers). |
+| `groups` | `SettingsApiKeyGroup[]` | The sections (`key`, `title`, `description`) and their providers (`value` is the provider id, `label` its name, `description`, `icon` its colour logo). |
+| `savedKeys` | `SettingsApiKeySavedKey[]` | One entry per provider with a saved key: masked tail, `addedAt`, and the last test's `status`; `[]` is empty. |
+| `loading` | `boolean` | A save is in flight: the key drawer locks and its submit button spins. |
+| `error` | `string` | Why the save failed, shown in the key drawer's `Alert`. |
+| `loadError` | `ResourceErrorInput` | Why the keys did not load: 403 the permission state, 404 not found, anything else an `Alert` with Retry; the sample does not render. |
+| `labels` | `SettingsApiKeyLabels` | Copy that replaces the English defaults from `api-key-copy.ts`, key by key. |
+| `storageNote` | `string` | Where keys are kept, under the key field. Match it to the app's actual storage (server-side encrypted store or browser-only storage). |
 
-| Model                | Type     | What it does                                                                                     |
-| -------------------- | -------- | ------------------------------------------------------------------------------------------------ |
-| `v-model:editingKey` | `string` | The provider id whose key drawer is open; empty closes it.                                       |
-| `v-model:apiKey`     | `string` | The key the reader is typing; starts empty, never the saved key, and clears once the save lands. |
+| Model | Type | What it does |
+| --- | --- | --- |
+| `v-model:editingKey` | `string` | The provider id whose key drawer is open; empty closes it. |
+| `v-model:apiKey` | `string` | The key the reader is typing; starts empty, never the saved key, and clears once the save lands. |
 
-| Event    | Payload                      | When                                                                          |
-| -------- | ---------------------------- | ----------------------------------------------------------------------------- |
-| `save`   | `(event, { provider, key })` | Save key or Replace key with a key typed; the key leaves the block here.      |
-| `test`   | `(event, provider)`          | Test key in a row's menu; set the entry's `status` to `running`, then result. |
-| `remove` | `(event, provider)`          | Remove key, after the confirmation.                                           |
-| `retry`  | `(event)`                    | Retry in the load failure `Alert`; load the keys again.                       |
+| Event | Payload | When |
+| --- | --- | --- |
+| `save` | `(event, { provider, key })` | Save key or Replace key with a key typed; the key leaves the block here. |
+| `test` | `(event, provider)` | Test key in a row's menu; set the entry's `status` to `running`, then result. |
+| `remove` | `(event, provider)` | Remove key, after the confirmation. |
+| `retry` | `(event)` | Retry in the load failure `Alert`; load the keys again. |
 
 To go live with a platform integration store, bind `groups`, `savedKeys` and the handlers to your API:
 

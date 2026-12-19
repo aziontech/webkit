@@ -1,16 +1,50 @@
+---
+title: "Search Trigger"
+description: "The field-shaped button in a top bar that opens search: a magnifier, a muted label (`Search` by default) and the keycap of the shortcut that opens the same palette (`⌘K` on macOS, `Ctrl K` elsewhere, drawn by `Kbd`)."
+import: "@aziontech/ui/search-trigger"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/search-trigger
+md_url: https://design.azion.run/components/search-trigger.md
+json_url: https://design.azion.run/components/search-trigger.json
+---
+
 # Search Trigger
 
 > The field-shaped button in a top bar that opens search: a magnifier, a muted label (`Search` by default) and the keycap of the shortcut that opens the same palette (`⌘K` on macOS, `Ctrl K` elsewhere, drawn by `Kbd`). It looks like an input so the bar reads "you can search here", but it is one `<button>` that emits `open`: on click and on the shortcut itself, which it binds on the window unless a mounted `Command` already listens for it. The consumer opens `Command` (or its own search) from `open`. Every app header: console, demo, docs and site: carries one: it is the single way search is offered in a top bar. With `collapsible` it folds to the magnifier alone inside a narrow container (with its label as a tooltip), so one element serves the wide and the narrow bar.
 
 - Import: `import SearchTrigger from '@aziontech/ui/search-trigger'`
-- Category: action · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [search-trigger.json](search-trigger.json)
+
+## Usage
+
+```vue
+<script setup>
+  import { ref } from 'vue'
+  import SearchTrigger from '@aziontech/ui/search-trigger'
+  import Command from '@aziontech/ui/command'
+
+  const open = ref(false)
+</script>
+
+<template>
+  <SearchTrigger @open="open = true" />
+  <Command v-model:open="open" />
+</template>
+```
 
 ## When to use
 
 - Use SearchTrigger only in the top bar to open the ⌘K palette (Command); search over one table is TableSearch.
 - The search entry of every app header, console, demo, docs or site top bar (`AppHeader.End`), that opens the `Command` palette or a search dialog. A header without it is incomplete.
 - Anywhere a shortcut-backed launcher should look like a field without being one.
+
+## When not to use
+
+- To type a query in place (filter a list, search a table): use `Input` with a search icon, `PropertyFilter`, or the `Table` search part.
+- For the palette itself: use `Command`; this only opens it.
+- For an icon-only toolbar action that is not search: use `IconButton`.
 
 ## Do
 
@@ -22,13 +56,6 @@
 - Name the target in the label when the scope is narrow (`Search docs`); the label is also the accessible name.
 - Leave the accessible name to the label: to name a narrower scope, change `label` (`Search docs`), not `aria-label`. An `aria-label` attribute replaces the name and must start with the visible text, or a voice-control user who says what they see cannot activate the button (WCAG 2.5.3 Label in Name).
 
-## Don’t
-
-- To type a query in place (filter a list, search a table): use `Input` with a search icon, `PropertyFilter`, or the `Table` search part.
-- For the palette itself: use `Command`; this only opens it.
-- For an icon-only toolbar action that is not search: use `IconButton`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - `Command`: the palette this button opens; when it is mounted it owns the global ⌘K / Ctrl+K listener and `v-model:open`, and the trigger stands its own listener down.
@@ -37,17 +64,19 @@
 - `Tooltip`: shows the label over the folded magnifier on hover and focus.
 - `AppHeader`: the bar it sits in, usually in `AppHeader.End`.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `label` | `string` | `''` | false | Visible muted text and accessible name; empty uses the catalog's `Search`. |
-| `shortcut` | `string` | `'K'` | false | Key that opens search with ⌘ or Ctrl: drawn in the keycap, announced through `aria-keyshortcuts` and bound on the window unless a mounted `Command` already listens for it; empty removes all three. |
-| `collapsible` | `boolean` | `false` | false | Folds to the magnifier alone while the nearest container is narrower than 47rem (752px, the `--container-2xl` token); the label stays the accessible name and shows as a tooltip on hover and focus. |
-| `disabled` | `boolean` | `false` | false | Disables the button and its shortcut; `open` is not emitted. |
-| `disabledReason` | `string` | `''` | false | Why search is unavailable. While `disabled`, the button stays focusable and carries this text as its title. |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `''` | Visible muted text and accessible name; empty uses the catalog's `Search`. |
+| `shortcut` | `string` | `'K'` | Key that opens search with ⌘ or Ctrl: drawn in the keycap, announced through `aria-keyshortcuts` and bound on the window unless a mounted `Command` already listens for it; empty removes all three. |
+| `collapsible` | `boolean` | `false` | Folds to the magnifier alone while the nearest container is narrower than 47rem (752px, the `--container-2xl` token); the label stays the accessible name and shows as a tooltip on hover and focus. |
+| `disabled` | `boolean` | `false` | Disables the button and its shortcut; `open` is not emitted. |
+| `disabledReason` | `string` | `''` | Why search is unavailable. While `disabled`, the button stays focusable and carries this text as its title. |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
@@ -56,7 +85,7 @@
 ## States
 
 - Visual states: `default`, `hover` (border strengthens to `--border-strong`), `focus-visible` (ring), `disabled` (the disabled fill, its outline kept, the icon and label in the disabled ink).
-- Field form (the trigger wider than the folded 32 px box: `w-56`, and every non-`collapsible` trigger): a search field look with a leading search icon at the `Input` adornment size, the `Input` frame timing and the field outline `var(--border-input)`, like an `Input`: it is a search field, so it keeps the field outline beside outlined buttons, the way a text-entry field does (styling.md, One outline per row; decision CR-ACT-2, narrowed).
+- Field form (the trigger wider than the folded 32 px box: `w-56`, and every non-`collapsible` trigger): a search field look with a leading search icon at the `Input` adornment size, the `Input` frame timing and the field outline `var(--border-input)`, like an `Input`: it is a search field, so it keeps the field outline beside outlined buttons, the way a text-entry field does (styling.md, One outline per row).
 - Folded form (`collapsible` in a container narrower than 47rem): the icon-only square is a toolbar control with the button outline `var(--border-default)` and the medium `IconButton` glyph, like the outline icon buttons beside it.
 - `data-disabled` mirrors `disabled`; `data-collapsible` mirrors `collapsible`; `data-folded` is set while a `collapsible` trigger draws its folded, icon-only form (measured with the `ResizeObserver` below), so a check can tell the button form from the field form.
 - Folded (`collapsible` in a container narrower than 47rem): a `Tooltip` (`side="bottom"`, test id `<testid>__tooltip`) shows the label on hover and focus. It is disabled while the trigger is unfolded or `disabled`; the trigger measures its own label with a `ResizeObserver` to know which form is drawn.
@@ -68,28 +97,13 @@
 - Pattern: a WAI-ARIA APG **button** (`<button type="button">`) named from its content: a visually hidden span (`sr-only`, test id `<testid>__name`) carries the label, and the drawn label, the magnifier and the keycap are `aria-hidden`. The name is exactly the visible label (`Search`), in the wide and in the folded form, and the button carries no `aria-label`, so the visible text (`Search ⌘K`) never disagrees with an author-supplied name (WCAG 2.5.3 Label in Name; axe `label-content-name-mismatch` only applies to `aria-label` / `aria-labelledby`). A consumer `aria-label` attribute still wins and must start with the visible text.
 - Shortcut: `aria-keyshortcuts="Meta+K Control+K"` (both chords `Command` listens for, in ARIA key syntax, so the server and the client render the same attribute) when `shortcut` is set; the keycap is `aria-hidden`, so the shortcut is announced once, through `aria-keyshortcuts`, and stays out of the name.
 - Keyboard map: `Tab` focuses; `Enter` and `Space` activate; `⌘K` / `Ctrl K` anywhere on the page opens search (handled by `Command` when one is mounted, otherwise by the trigger, which emits `open`).
-- Visible focus: the theme utility `focus-ring-offset` (a 2 px `--ring-color` ring, 2 px clear of the button, on `--bg-canvas`).
 - Disabled: native `disabled` (out of the tab order, not announced as actionable); the label and icon take `--text-disabled` on `--bg-disabled` and the outline stays.
 - Disabled with a reason: with `disabledReason` on a `disabled` trigger, the button carries `aria-disabled` instead of the native `disabled` attribute, keeps its tab stop, shows the disabled look (`data-disabled`) and the reason as its `title`; `open` is not emitted.
-- Contrast: documented pairs only: `--text-muted` on `--bg-surface` for the label (≥ 4.5:1, light and dark) and the magnifier (≥ 3:1), `--text-default` on `--bg-surface`, the outline `--border-input` (field form) or `--border-default` (folded form) on the surface, and the focus ring `--ring-color` at ≥ 3:1 (non-text).
-- `motion-reduce:transition-none` on the colour transition.
-- Touch target: drawn 32 px tall in the wide form and 32 × 32 px folded on every pointer, the same box as the header's `IconButton` medium neighbours. On a coarse pointer an invisible `aria-hidden` span (`data-slot="touch-target"`, `inset-[min(0rem,calc(50%-22px))]`, the `IconButton` technique) grows the hit area to 44 px minimum on both axes without changing the drawn size.
 - Extension points: the button carries `data-slot="search-trigger"` and the `data-testid` fallback `search-trigger` (the consumer's `data-testid` wins; inner parts are `search-trigger__icon`, `__name`, `__label`, `__shortcut`, and `search-trigger__tooltip` on the `collapsible` wrapper). The consumer `class` and attributes land on the button itself; layout classes (`ms-auto`, `order-*`) go on a parent, because under `collapsible` the button sits inside the `Tooltip` wrapper. The typed surface is the exported `SearchTriggerProps`.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`ps-`/`pe-`, `gap-`, `text-start`); the magnifier leads at the inline start.
 - Icons: the magnifier and the keycap are not mirrored.
-- Keyboard: no arrow keys.
-- User data: none; the keycap is `dir="ltr"` (from `Kbd`) so `⌘K` keeps its order.
-
-## Internationalization
-
-| Key                   | English source | Override prop |
-| --------------------- | -------------- | ------------- |
-| `searchTrigger.label` | `Search`       | `label`       |
-
-- Formatting: none. The modifier glyph comes from `Kbd` (`kbd.ctrl` on non-Apple platforms).
 
 ## Responsive
 
@@ -97,6 +111,14 @@
 - Narrow: without `collapsible` the label truncates with an ellipsis and the keycap stays.
 - Touch: drawn at 32 px everywhere; the hit area grows invisibly to 44 px minimum on coarse pointers, and the keycap hides there (`pointer-coarse:hidden`), since a touch screen has no keyboard to press it (the label and `aria-keyshortcuts` stay); no hover-only affordance (hover only strengthens the border; the folded tooltip also opens on focus).
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; the field shrinks to its content.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `searchTrigger.label` | `Search` | `label` |
+
+- Formatting: none. The modifier glyph comes from `Kbd` (`kbd.ctrl` on non-Apple platforms).
 
 ## Examples
 

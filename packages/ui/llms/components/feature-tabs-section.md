@@ -1,15 +1,61 @@
+---
+title: "Feature Tabs Section"
+description: "The feature walkthrough band of a product page: a horizontal section title, with its button beside the headline, over up to three tabs on one side and the active tab's media on the other."
+import: "@aziontech/ui/feature-tabs-section"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/feature-tabs-section
+md_url: https://design.azion.run/components/feature-tabs-section.md
+json_url: https://design.azion.run/components/feature-tabs-section.json
+---
+
 # Feature Tabs Section
 
 > The feature walkthrough band of a product page: a horizontal section title, with its button beside the headline, over up to three tabs on one side and the active tab's media on the other. A tab's media is its own code file (a `code-block` with line numbers whose lines rise in while the tab is open, on a pixelate texture in a taller stage), the band's live scene (handed the open tab's `value`), or the tab's illustration. It is a page section: the site places it from a `{ _id: 'feature-tabs-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame`, `media-tabs`, `code-block`, `illustration`, `button`, `link` and the Azion UI scene assets. The tabs advance on a timer that pauses under the pointer or keyboard focus and never runs under reduced motion; that state is owned by `media-tabs`.
 
 - Import: `import FeatureTabsSection from '@aziontech/ui/feature-tabs-section'`
-- Category: section · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [feature-tabs-section.json](feature-tabs-section.json)
+
+## Usage
+
+```vue
+<script setup>
+  import FeatureTabsSection from '@aziontech/ui/feature-tabs-section'
+</script>
+
+<template>
+  <FeatureTabsSection
+    eyebrow="Observability"
+    title="Inspect every run end-to-end"
+    :tabs="[
+      {
+        title: 'Trace',
+        description: 'The run as a waterfall.',
+        illustration: 'live-debugging',
+        illustrationLabel: 'A time window of requests, errors and events, with its trace bar'
+      },
+      {
+        title: 'Logs',
+        description: 'Structured output on the same clock.',
+        illustration: 'real-time-metrics-error-rate',
+        illustrationLabel: 'An error-rate spike with the real-time events behind it'
+      }
+    ]"
+    :primary-action="{ label: 'Open an invocation', href: '/docs', trailing: true }"
+  />
+</template>
+```
 
 ## When to use
 
 - Use FeatureTabsSection for up to three tabs beside a media on a product page.
 - To walk through the two or three features behind one claim, one picture at a time, like Functions' Observability.
+
+## When not to use
+
+- For architectures drawn as diagrams across the full width: use `architecture-tabs-section`.
+- For a scroll-driven walkthrough of more features: use `feature-scroll-section`.
 
 ## Do
 
@@ -18,11 +64,11 @@
 - Use tab `code` when the feature is an API a developer reads; keep each file short enough to read in the stage. Set `copyAriaLabel` to say what the copy button copies.
 - Use the band `scene` when one console widget plays a different beat per tab (`{ component: 'ConsoleMockup', props: { name: 'functions-start' } }` with tab `value`s naming its tabs); give every tab a `value` then.
 
-## Don’t
+## Common mistakes
 
-- For architectures drawn as diagrams across the full width: use `architecture-tabs-section`.
-- For a scroll-driven walkthrough of more features: use `feature-scroll-section`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `interval` is now `autoplayInterval`.
 
 ## Related
 
@@ -30,20 +76,22 @@
 - [illustration](illustration.md): the picture a tab shows when it has no code and the band has no scene.
 - [code-block](code-block.md): the code file a tab opens as its media.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
-| `eyebrow` | `string` | `''` | false | Eyebrow above the section title. |
-| `title` | `string` | `''` | false | Headline of the band, rendered by the horizontal section title as its `h2`; the band renders no header when empty. |
-| `description` | `string` | `''` | false | Supporting sentence under the headline. |
-| `tabs` | `FeatureTabsSectionTab[]` | `[]` | false | The features, in order, at most three; each is `{ title, description, value?, code?, illustration?, illustrationLabel? }` where `value` is the stable key handed to the band scene as its `tab`, `code` is the `{ label, value, code, language?, fileName?, fileIcon? }` file the tab opens as its media, `illustration` is a registry name drawn when the tab has no code and the band no scene, and `illustrationLabel` its accessible name. |
-| `scene` | `FeatureTabsSectionScene` | `undefined` | false | Live scene drawn as the media of every tab without code, `{ component, props? }` naming an Azion UI scene asset; it receives the tab's `value` as `tab` and whether the tab is open as `active`. Wins over the illustrations. |
-| `autoplay` | `boolean` | `true` | false | Opens the next tab on a timer, with the composed tabs' visible pause control. |
-| `autoplayInterval` | `number` | `5200` | false | Milliseconds each tab holds before the next one opens. |
-| `copyAriaLabel` | `string` | `''` | false | Accessible name of the copy button on each tab's code file; empty keeps the code block's own. |
-| `primaryAction` | `ModuleHeaderAction` | `undefined` | false | Button in the section title, beside the headline (under the frame when the band has no title); `{ label, href, trailing?, target? }` where `trailing` adds the chevron to the title button; the link under the frame shows no glyph, because a link's only trailing icon is the external mark (decision F16-5). Omitted when absent. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `anchor` | `string` | `''` | In-page id set on the band so a `#hash` link can scroll to it. |
+| `eyebrow` | `string` | `''` | Eyebrow above the section title. |
+| `title` | `string` | `''` | Headline of the band, rendered by the horizontal section title as its `h2`; the band renders no header when empty. |
+| `description` | `string` | `''` | Supporting sentence under the headline. |
+| `tabs` | `FeatureTabsSectionTab[]` | `[]` | The features, in order, at most three; each is `{ title, description, value?, code?, illustration?, illustrationLabel? }` where `value` is the stable key handed to the band scene as its `tab`, `code` is the `{ label, value, code, language?, fileName?, fileIcon? }` file the tab opens as its media, `illustration` is a registry name drawn when the tab has no code and the band no scene, and `illustrationLabel` its accessible name. |
+| `scene` | `FeatureTabsSectionScene` | `undefined` | Live scene drawn as the media of every tab without code, `{ component, props? }` naming an Azion UI scene asset; it receives the tab's `value` as `tab` and whether the tab is open as `active`. Wins over the illustrations. |
+| `autoplay` | `boolean` | `true` | Opens the next tab on a timer, with the composed tabs' visible pause control. |
+| `autoplayInterval` | `number` | `5200` | Milliseconds each tab holds before the next one opens. |
+| `copyAriaLabel` | `string` | `''` | Accessible name of the copy button on each tab's code file; empty keeps the code block's own. |
+| `primaryAction` | `ModuleHeaderAction` | `undefined` | Button in the section title, beside the headline (under the frame when the band has no title); `{ label, href, trailing?, target? }` where `trailing` adds the chevron to the title button; the link under the frame shows no glyph, because a link's only trailing icon is the external mark. Omitted when absent. |
 
 ## Assets
 
@@ -63,12 +111,8 @@
 
 ## Accessibility
 
-- Visible focus: owned by `media-tabs` (the tabs), `code-block` (the copy button), `button` and `link`.
 - Keyboard map: `Tab` reaches the action, the tabs and the open file's copy button; the tabs' keys are owned by `media-tabs`.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the headline is the section title's `h2`; each illustration is named by its tab's `illustrationLabel`, or decorative when empty; a code file is real text a screen reader reads, with a named copy button. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header`, `media-tabs`, `code-block`, `button` and `link`.
-- `motion-reduce:transition-none motion-reduce:transform-none`: the band adds no motion; the timer never runs under reduced motion (owned by `media-tabs`).
-- Touch target ≥40×40 px: the tab rows and the large header button; the under-frame link is supplementary to them.
 
 ## Examples
 

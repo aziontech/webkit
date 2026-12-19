@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CardList](../../components/card-list.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [EmptyState](../../components/empty-state.md), [Link](../../components/link.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [Pagination](../../components/pagination.md), [StatusIndicator](../../components/status-indicator.md), `TableCellStatus`, `use-collection`, `use-locale`
 - Skills: `azion-ui-lists`, `azion-ui-states`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 card view; cards view; card list; cards list; resource cards; grid of cards; card grid page; gallery of resources; applications as cards; selectable cards; cards with filters; cards with pagination; visualização em cards; lista em cards; cartões de recursos; grade de cards; list or cards; applications list; framework icon; lista de aplicações; trocar entre lista e cards
@@ -80,21 +82,21 @@ When `error` is set, a danger `Alert` with that message and Retry (which emits `
 
 The block takes its records through props and emits every action; it fetches nothing. `CardViewApplication` and `CardViewProps` are exported from `view-card.vue`, and `sample.ts` holds the sample cards the block renders when `applications` is left out (and never while `loading` or `error` is set).
 
-| Prop              | Type                      | What it does                                                                                                                                 |
-| ----------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `applications`    | `CardViewApplication[]`   | The cards; the filter, the selection and the pages run on them in the browser. Pass `[]` for an account with none.                           |
-| `loading`         | `boolean`                 | A request is in flight. With no cards it is the first load (the controls disable, `CardList` shows placeholder cards); with cards a refresh. |
-| `error`           | `string`                  | Why the load failed, shown in the danger `Alert` with Retry that replaces the cards.                                                         |
-| `defaultText`     | `string`                  | Search text the filter starts with, shown as a free-text token.                                                                              |
-| `applicationHref` | `(application) => string` | Builds the address of an application's page; set, the name in every row and card is a link to it.                                            |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `applications` | `CardViewApplication[]` | The cards; the filter, the selection and the pages run on them in the browser. Pass `[]` for an account with none. |
+| `loading` | `boolean` | A request is in flight. With no cards it is the first load (the controls disable, `CardList` shows placeholder cards); with cards a refresh. |
+| `error` | `string` | Why the load failed, shown in the danger `Alert` with Retry that replaces the cards. |
+| `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
+| `applicationHref` | `(application) => string` | Builds the address of an application's page; set, the name in every row and card is a link to it. |
 
 Each `CardViewApplication` may carry `framework`, the preset it builds with (`next`, `vue`, `astro`): the row and the card show that framework's logo, and an application without one shows the application glyph.
 
-| Event    | Payload                 | When                                                                              |
-| -------- | ----------------------- | --------------------------------------------------------------------------------- |
-| `create` | `(event)`               | Create application, in the heading, or in the empty card while the list is empty. |
-| `retry`  | `(event)`               | Retry in the error alert.                                                         |
-| `delete` | `(event, applications)` | The delete dialog was confirmed; the selected cards are already gone from view.   |
+| Event | Payload | When |
+| --- | --- | --- |
+| `create` | `(event)` | Create application, in the heading, or in the empty card while the list is empty. |
+| `retry` | `(event)` | Retry in the error alert. |
+| `delete` | `(event, applications)` | The delete dialog was confirmed; the selected cards are already gone from view. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 

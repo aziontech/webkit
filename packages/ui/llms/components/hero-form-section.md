@@ -1,15 +1,88 @@
+---
+title: "Hero Form Section"
+description: "The opening band of a lead-capture page, where the form is the reason for the page: the hero copy and a list of highlights on one side, the form on the other, above the fold, with the client strip on the floor."
+import: "@aziontech/ui/hero-form-section"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/hero-form-section
+md_url: https://design.azion.run/components/hero-form-section.md
+json_url: https://design.azion.run/components/hero-form-section.json
+---
+
 # Hero Form Section
 
 > The opening band of a lead-capture page, where the form is the reason for the page: the hero copy and a list of highlights on one side, the form on the other, above the fold, with the client strip on the floor. It is a page section: the site places it from a `{ _id: 'hero-form-section', props }` entry and binds `props` straight onto it, and it composes `hero`, `hero-title`, `feature-item`, `field`, `input`, `select`, `phone-input`, `textarea`, `button` and `alert`. The fields are data: each entry of `fields` picks its control by `type`, so the Contact page and the Under attack page are the same block with different `fields`. The block never sends: it validates the fields locally (required fields and the email format, with the messages from `messages`) and on a valid submit emits `submit` with the event and the values keyed by field `name`; the site posts them and reports the outcome back through `loading`, `submitted` and `failed`.
 
 - Import: `import HeroFormSection from '@aziontech/ui/hero-form-section'`
-- Category: section · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [hero-form-section.json](hero-form-section.json)
+
+## Usage
+
+```vue
+<script setup>
+  import HeroFormSection from '@aziontech/ui/hero-form-section'
+  import { ref } from 'vue'
+
+  const loading = ref(false)
+  const submitted = ref(false)
+  const failed = ref(false)
+
+  const onSubmit = async (event, values) => {
+    loading.value = true
+    failed.value = false
+    try {
+      const response = await fetch('/contact', { method: 'POST', body: JSON.stringify(values) })
+      submitted.value = response.ok
+      failed.value = !response.ok
+    } finally {
+      loading.value = false
+    }
+  }
+</script>
+
+<template>
+  <HeroFormSection
+    eyebrow="Sales"
+    title="Talk to our sales team"
+    description="Get a custom demo, plan your migration, and explore plans and pricing built for your company."
+    :items="[
+      {
+        icon: 'az az-ai-inference',
+        title: 'Build AI applications',
+        description: 'Run AI agents and inference close to your users.'
+      }
+    ]"
+    form-aria-label="Contact sales"
+    :fields="[
+      { name: 'firstname', variant: 'text', label: 'First name', half: true, required: true },
+      { name: 'email', type: 'email', label: 'Work email', required: true }
+    ]"
+    submit-label="Contact sales"
+    :messages="{
+      missing: 'This field is required.',
+      invalidEmail: 'Enter a valid email address.',
+      success: 'Thanks, we received your request.',
+      successDescription: 'A specialist will reply by email within one business day.',
+      error: 'We could not send your message. Try again.'
+    }"
+    :loading="loading"
+    :submitted="submitted"
+    :failed="failed"
+    @submit="onSubmit"
+  />
+</template>
+```
 
 ## When to use
 
 - Use HeroFormSection when the page exists to capture a lead and the form sits above the fold.
 - To open a page whose purpose is a lead form, such as Contact sales or Under attack.
+
+## When not to use
+
+- For a newsletter sign-up with one email field: use `newsletter-section`.
+- For an opening band with calls to action and no form: use `hero-section`, which takes every other marketing page opening.
 
 ## Do
 
@@ -19,11 +92,16 @@
 - Keep the headline to a short phrase; the band sets it on a narrower measure than the description (`--container-md`), so "Grow as an Azion Partner" breaks over two lines as on the site. There is no width prop to tune.
 - Set `loading` while the values are sent, then `submitted` or `failed` with the outcome.
 
-## Don’t
+## Common mistakes
 
-- For a newsletter sign-up with one email field: use `newsletter-section`.
-- For an opening band with calls to action and no form: use `hero-section`, which takes every other marketing page opening.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `carouselMarks` is now `marqueeMarks`.
+- `carouselLabel` is now `marqueeLabel`.
+- `highlight` is now `titleHighlight`.
+- `error` is now `failed`.
+- `tickerLabel` is now `marqueeLabel`.
+- `tickerMarks` is now `marqueeMarks`.
 
 ## Related
 
@@ -31,32 +109,34 @@
 - [alert](alert.md): renders the failure message.
 - [empty-state](empty-state.md): renders the confirmation that replaces the form once the values are sent.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `messages` | `HeroFormSectionMessages` | `—` | true | Copy of the form: `{ missing, invalidEmail, success, successDescription?, error, formTitle? }`; `formTitle` is the visible `h2` over the form. |
-| `eyebrow` | `string` | `''` | false | Short overline above the headline. |
-| `titleHighlight` | `string` | `''` | false | Opening words of the headline, painted in the brand accent. |
-| `title` | `string` | `''` | false | Page headline, rendered as the page `h1`; the band renders nothing when empty. |
-| `description` | `string` | `''` | false | Sentence under the headline. |
-| `descriptionLink` | `HeroFormSectionLink` | `undefined` | false | A link continuing the description inline, such as a phone line; `{ label, href }`. Omitted when absent. |
-| `descriptionAfter` | `string` | `''` | false | Copy after the inline link, closing the description's sentence. |
-| `primaryAction` | `ModuleHeaderAction` | `undefined` | false | First button under the copy; `{ label, href, trailing?, target? }`. Shown only with a label and a link. |
-| `secondaryAction` | `ModuleHeaderAction` | `undefined` | false | Second, outlined button beside the first; `{ label, href, trailing?, target? }`. Shown only with a label and a link. |
-| `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
-| `items` | `HeroFormSectionItem[]` | `[]` | false | The highlights under the description, in order; each is `{ icon, title, description }`. The list renders only when there are items. |
-| `paragraphs` | `HeroFormSectionParagraph[]` | `[]` | false | Paragraphs under the description, each on its own line; each is `{ lead?, text }` where `lead` opens it in bold. |
-| `formAriaLabel` | `string` | `''` | false | Accessible name of the field group, read as its legend. |
-| `fields` | `HeroFormSectionField[]` | `[]` | false | The form fields in order; each is `{ name, type, label, placeholder?, required?, half?, options?, country?, visuallyHiddenLabel?, autocomplete? }`; `visuallyHiddenLabel` keeps the label as the accessible name but does not draw it, `autocomplete` is the autofill hint of a text control. |
-| `submitLabel` | `string` | `''` | false | Label of the submit button. |
-| `marqueeLabel` | `string` | `''` | false | Eyebrow above the client marquee. |
-| `marqueeMarks` | `string[]` | `[]` | false | Registry names of the client marks, in order; the marquee renders only when there are marks. |
-| `loading` | `boolean` | `false` | false | The site is sending the values: the button shows its loading state and a submit is ignored. |
-| `submitted` | `boolean` | `false` | false | The site sent the values: the form gives way to a confirmation of `messages.success`, in the form's footprint. |
-| `failed` | `boolean` | `false` | false | The site could not send the values: `messages.error` shows under the form. |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `messages` | `HeroFormSectionMessages` |  | **Required.** Copy of the form: `{ missing, invalidEmail, success, successDescription?, error, formTitle? }`; `formTitle` is the visible `h2` over the form. |
+| `eyebrow` | `string` | `''` | Short overline above the headline. |
+| `titleHighlight` | `string` | `''` | Opening words of the headline, painted in the brand accent. |
+| `title` | `string` | `''` | Page headline, rendered as the page `h1`; the band renders nothing when empty. |
+| `description` | `string` | `''` | Sentence under the headline. |
+| `descriptionLink` | `HeroFormSectionLink` | `undefined` | A link continuing the description inline, such as a phone line; `{ label, href }`. Omitted when absent. |
+| `descriptionAfter` | `string` | `''` | Copy after the inline link, closing the description's sentence. |
+| `primaryAction` | `ModuleHeaderAction` | `undefined` | First button under the copy; `{ label, href, trailing?, target? }`. Shown only with a label and a link. |
+| `secondaryAction` | `ModuleHeaderAction` | `undefined` | Second, outlined button beside the first; `{ label, href, trailing?, target? }`. Shown only with a label and a link. |
+| `anchor` | `string` | `''` | In-page id set on the band so a `#hash` link can scroll to it. |
+| `items` | `HeroFormSectionItem[]` | `[]` | The highlights under the description, in order; each is `{ icon, title, description }`. The list renders only when there are items. |
+| `paragraphs` | `HeroFormSectionParagraph[]` | `[]` | Paragraphs under the description, each on its own line; each is `{ lead?, text }` where `lead` opens it in bold. |
+| `formAriaLabel` | `string` | `''` | Accessible name of the field group, read as its legend. |
+| `fields` | `HeroFormSectionField[]` | `[]` | The form fields in order; each is `{ name, type, label, placeholder?, required?, half?, options?, country?, visuallyHiddenLabel?, autocomplete? }`; `visuallyHiddenLabel` keeps the label as the accessible name but does not draw it, `autocomplete` is the autofill hint of a text control. |
+| `submitLabel` | `string` | `''` | Label of the submit button. |
+| `marqueeLabel` | `string` | `''` | Eyebrow above the client marquee. |
+| `marqueeMarks` | `string[]` | `[]` | Registry names of the client marks, in order; the marquee renders only when there are marks. |
+| `loading` | `boolean` | `false` | The site is sending the values: the button shows its loading state and a submit is ignored. |
+| `submitted` | `boolean` | `false` | The site sent the values: the form gives way to a confirmation of `messages.success`, in the form's footprint. |
+| `failed` | `boolean` | `false` | The site could not send the values: `messages.error` shows under the form. |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
@@ -76,36 +156,22 @@
 - `submitted` (prop): the form is replaced by a bordered `EmptyState` (success icon, `messages.success` as its title, `messages.successDescription` under it) that keeps at least the height the form had, so the band does not collapse; it takes focus when focus was in the form; `data-submitted` on the root
 - `failed` (prop): a danger `Alert` with `messages.error` shows under the button; the form stays editable; `data-failed` on the root
 - A field with `visuallyHiddenLabel` renders its `Field.Label` visually hidden (`sr-only`), so the control keeps its accessible name and the page shows only the placeholder
-- The headline caps at `--container-md` while the description and highlights keep the `lg` column
 - `descriptionLink` renders inline after `description`, underlined, followed by `descriptionAfter`, so the copy reads as one sentence
 - `paragraphs` render inside the description, after it and before the actions, each on its own line at body size, opening on its `lead` in the default text colour when set; they come before the form in the reading order at every width
 - `messages.formTitle` renders as an `h2` above the fields, names the field group (`aria-labelledby`, replacing the `formAriaLabel` legend) and goes away with the form when `submitted` replaces it
 - Without `items` or `paragraphs`, the copy block is sticky from `lg` (it stays in view while the taller form scrolls past); with either it scrolls with them, and the form's column pins below the banner instead (`data-sticky` on the form column) while the reader scrolls past the highlights, so only one column is ever pinned
-- The highlights list caps at `var(--container-md)`
 - `loading` also sets `disabled` on the `fieldset`, so the browser locks every control in it
 - Empty: when `title` is empty the band renders nothing but its root; when `items` is empty the list is omitted; when `marqueeMarks` is empty the strip is omitted
 
 ## Accessibility
 
-- Visible focus: owned by the field controls and `button`.
 - Keyboard map: `Tab` reaches the inline description link and the actions under the copy, then walks the fields in order and the button; `Enter` in a text field or on the button submits.
 - ARIA: the band is the `hero` `<section>` named by the title (`aria-label`); the root is a plain `div`. The fields sit in a `fieldset` whose visually hidden `legend` is `formAriaLabel`; each control is labelled through its own `Field.Label` with an id from `useId`; each label is a `Field.Label` rendered by the band, carrying the persistent Required tag of a `required` field from first render. An `email` field is an `<input type="email">` with `autocomplete="email"` and `spellcheck="false"`; a text field takes its `autocomplete` hint (`given-name`, `family-name`, `organization`, `url`) so phone autofill fills the form. Validation runs on submit only: a required field carries `required` and `aria-required` from the first render, and a submit that finds it empty or malformed sets the red `invalid` state (`aria-invalid`); the message is the field's helper text, and editing the field clears it. The success message is a `status` region and the failure message an `alert`. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
-- `motion-reduce:transition-none` on the inline description link's colour transition; the composed components carry their own fallback.
-- Touch target ≥40×40 px: the text fields and the button are large.
 
 ## Right-to-left
 
-- Layout: logical utilities only; the copy and the form swap sides under `dir="rtl"`.
 - Icons: the action chevrons mirror with `button`; highlight icons are not mirrored.
-- Keyboard: no arrow-key handling beyond the select's own.
 - User data: email and phone values render as typed.
-
-## Internationalization
-
-No built-in strings: every label, placeholder, message and action is a prop from the page JSON (`fields`, `messages`, `submitLabel`, `formAriaLabel`).
-
-- Formatting: none of its own; the phone field formats the number for its country (owned by `phone-input`).
 
 ## Responsive
 

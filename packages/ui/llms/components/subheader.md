@@ -1,16 +1,58 @@
+---
+title: Subheader
+description: "The heading of one band inside a page: an h2 with a one-line description, a copy-link button that appears when the heading is hovered or focused (when it has an `anchor`), and the band's own actions on the right."
+import: "@aziontech/ui/subheader"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/subheader
+md_url: https://design.azion.run/components/subheader.md
+json_url: https://design.azion.run/components/subheader.json
+---
+
 # Subheader
 
 > The heading of one band inside a page: an h2 with a one-line description, a copy-link button that appears when the heading is hovered or focused (when it has an `anchor`), and the band's own actions on the right. Below `md` the actions drop under the copy.
 
 - Import: `import Subheader from '@aziontech/ui/subheader'`
-- Category: layout · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [subheader.json](subheader.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Button from '@aziontech/ui/button'
+  import Subheader from '@aziontech/ui/subheader'
+</script>
+
+<template>
+  <Subheader
+    title="Payment methods"
+    description="Every card on the account. Invoices are charged to the default one."
+    anchor="payment-methods"
+  >
+    <template #actions>
+      <Button
+        label="Add payment method"
+        variant="outline"
+        size="medium"
+        icon="az az-plus"
+      />
+    </template>
+  </Subheader>
+</template>
+```
 
 ## When to use
 
 - Use Subheader for the h2 heading of one band inside a console page; for marketing pages use ModuleHeader, and for a settings band use SettingsGroup.
 - A band of a page that holds a card, a table or a list: Payment information on Billing, Get started on a resource, General in a create form.
 - A band that someone should be able to link to (`anchor`).
+
+## When not to use
+
+- The page title: use `page-header`.
+- A settings band whose guidance sits in a Hint and whose body is a card of setting rows: use `settings-group`.
 
 ## Do
 
@@ -19,12 +61,6 @@
 - Keep band actions to one or two outlined medium buttons.
 - Help for a band: the `description` first (level A of the in-product help standard). Subheader has no slot on its title line, so it takes no help glyph and never an `Info` link: the page's one `Info` link (`ConsoleLayout.ToolsTrigger`) sits after the h1 in `PageHeader`. A settings band that needs a click-open note uses `SettingsGroup`, whose `hint` renders a `Hint` after its title (level C).
 
-## Don’t
-
-- The page title: use `page-header`.
-- A settings band whose guidance sits in a Hint and whose body is a card of setting rows: use `settings-group`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [page-header](page-header.md): the page's h1.
@@ -32,16 +68,18 @@
 - [module-header](module-header.md): the marketing section heading (centred, left or horizontal); use it on site pages, this one in the console.
 - [copy-button](copy-button.md): the copy-link affordance it renders, with the `az az-link` glyph that `settings-group` uses for the same action.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `title` | `string` | `—` | true | The band title, rendered as an h2. |
-| `description` | `string` | `''` | false | One sentence under the title. |
-| `size` | `'small' \| 'medium'` | `'medium'` | false | Kept for compatibility: in the console type set (CT-1) both sizes render the title at 14px medium. |
-| `anchor` | `string` | `''` | false | Id of the h2 that a hash link targets; when set, a copy-link button appears beside the title on hover or focus. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` |  | **Required.** The band title, rendered as an h2. |
+| `description` | `string` | `''` | One sentence under the title. |
+| `size` | `'small' \| 'medium'` | `'medium'` | Kept for compatibility: in the console type set both sizes render the title at 14px medium. |
+| `anchor` | `string` | `''` | Id of the h2 that a hash link targets; when set, a copy-link button appears beside the title on hover or focus. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -58,28 +96,13 @@
 
 ## Accessibility
 
-- Visible focus: the copy-link `CopyButton` and the actions carry their own focus ring; focusing the copy-link reveals it.
 - Keyboard map: `Tab` reaches the `info` slot's controls, the copy-link button, then the actions; `Enter`/`Space` copies the link.
 - ARIA: the `info` slot sits outside the h2, so its button's name never joins the heading's name; name it after the topic (`Help: Domains`).
 - ARIA: the copy-link button is named "Copy link to the {title} section" and announces "Link copied".
-- Contrast ≥4.5:1 for the title and the description.
-- `motion-reduce:transition-none` on the reveal.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`px-`, `gap-`, `justify-between`); the `info` slot and the copy-link follow the title on its inline end, and the actions sit at the inline end of the row.
 - Icons: the copy glyph does not mirror.
-- Keyboard: no horizontal arrow-key logic.
-- User data: none.
-
-## Internationalization
-
-| Key                    | English source                     | Override prop |
-| ---------------------- | ---------------------------------- | ------------- |
-| `subheader.copyLink`   | `Copy link to the {title} section` | —             |
-| `subheader.linkCopied` | `Link copied`                      | —             |
-
-- Formatting: none. The `title`, `description` and slots are the consumer's text.
 
 ## Responsive
 
@@ -87,6 +110,15 @@
 - Narrow (≤ 640 px or a narrow container): the title wraps (`text-balance`); the `info` slot stays on the title's line.
 - Touch: the copy-link stays visible where the pointer cannot hover (`@media (hover: none)`).
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `subheader.copyLink` | `Copy link to the {title} section` | — |
+| `subheader.linkCopied` | `Link copied` | — |
+
+- Formatting: none. The `title`, `description` and slots are the consumer's text.
 
 ## Examples
 
@@ -102,7 +134,7 @@ File: `examples/subheader/default.vue`
 
 #### Sizes
 
-Both `size` values stacked. Leave `size` at its default: since the console type set (CT-1) both render the same 14px medium title in the same colour, and the prop is kept for compatibility only, so it changes nothing a reader sees.
+Both `size` values stacked. Leave `size` at its default: since the console type set both render the same 14px medium title in the same colour, and the prop is kept for compatibility only, so it changes nothing a reader sees.
 
 File: `examples/subheader/sizes.vue`
 

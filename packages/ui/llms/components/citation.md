@@ -1,15 +1,58 @@
+---
+title: Citation
+description: "An inline reference in generated text: a small rounded chip with the mark of the source's site (its favicon, its icon, or its first letter on a colour of its own) and the site's name (`Azion`, else the host of `href`…"
+import: "@aziontech/ui/citation"
+structure: monolithic
+stability: preview
+url: https://design.azion.run/components/citation
+md_url: https://design.azion.run/components/citation.md
+json_url: https://design.azion.run/components/citation.json
+---
+
 # Citation
 
 > An inline reference in generated text: a small rounded chip with the mark of the source's site (its favicon, its icon, or its first letter on a colour of its own) and the site's name (`Azion`, else the host of `href` without `www.`), and `+N` when one marker cites several sources (`[1][2]`, `[1, 2]`). Hovering, focusing or pressing the chip opens one card that stacks every cited source. `StreamingResponse` renders it for every run of `[n]` markers.
 
 - Import: `import Citation from '@aziontech/ui/citation'`
-- Category: ai · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - API as JSON: [citation.json](citation.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Citation from '@aziontech/ui/citation'
+
+  const sources = [
+    {
+      title: 'Real-Time Purge',
+      href: 'https://www.azion.com/en/documentation/',
+      description: 'Removes a cached object from every data center in a few seconds.',
+      site: 'Azion',
+      publisher: 'Azion Technologies',
+      publishedAt: '2026-03-02'
+    },
+    { title: 'aziontech/azion', href: 'https://github.com/aziontech/azion', site: 'GitHub' }
+  ]
+</script>
+
+<template>
+  <p>
+    Purges reach every data center in seconds
+    <Citation :indexes="[1, 2]" :sources="sources" />.
+  </p>
+</template>
+```
 
 ## When to use
 
 - A statement in a generated response that comes from one or more specific sources.
+
+## When not to use
+
+- A link the reader is meant to follow as part of the prose: a normal link.
+- Footnotes in documentation: `doc-prose` conventions.
 
 ## Do
 
@@ -17,11 +60,13 @@
 - Give each web source a `site` name (`Azion`, `GitHub`) and, when you have one, its favicon as `image`; a bare host reads as a URL.
 - Give each source its `publisher` and `publishedAt` when you have them.
 
-## Don’t
+## Common mistakes
 
-- A link the reader is meant to follow as part of the prose: a normal link.
-- Footnotes in documentation: `doc-prose` conventions.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `href` was removed: pass the source numbers as :indexes and the response's sources as :sources; the chip shows the site name and opens a card with the title and link.
+- `index` was removed: pass the source numbers as :indexes and the response's sources as :sources; the chip shows the site name and opens a card with the title and link.
+- `title` was removed: pass the source numbers as :indexes and the response's sources as :sources; the chip shows the site name and opens a card with the title and link.
 
 ## Related
 
@@ -29,18 +74,20 @@
 - [streaming-response](streaming-response.md): renders citations from `[n]` in Markdown.
 - [hover-card](hover-card.md): the card a chip opens.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `indexes` | `number[]` | `—` | true | 1-based numbers of the sources this reference cites, in order: `[1]` gives `[1]`, `[1][3]` and `[1, 3]` give `[1, 3]`. |
-| `sources` | `SourcesItem[]` | `[]` | false | The sources of the response, in citation order; `indexes` point into it. A number with no source renders as a plain numbered note. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `indexes` | `number[]` |  | **Required.** 1-based numbers of the sources this reference cites, in order: `[1]` gives `[1]`, `[1][3]` and `[1, 3]` give `[1, 3]`. |
+| `sources` | `SourcesItem[]` | `[]` | The sources of the response, in citation order; `indexes` point into it. A number with no source renders as a plain numbered note. |
 
 ## States
 
 - A chip is a `button` that opens the card: after 300 ms of hover or focus, at once on a press; a mouse press keeps it open, a touch or keyboard press toggles it. `Escape`, a press outside or moving the pointer away closes it.
 - `data-state="open|closed"` on the chip; `data-slot="citation"` on the root, so `ChatMessage`'s Read aloud skips it.
-- The chip text is the first source's site name (else its host, else its title), cut with an ellipsis at 100 px (`max-w-25`, the width ChatGPT caps its citation chip at, R1-L8-4); `+N` counts the other sources. The hover card names every source in full.
+- The chip text is the first source's site name (else its host, else its title), cut with an ellipsis at 100 px (`max-w-25`, the width ChatGPT caps its citation chip at); `+N` counts the other sources. The hover card names every source in full.
 - The card stacks every cited source in an `<ol>` that runs edge to edge in the card, so the dividers between items reach both sides of the card; there is no divider above the first or below the last item. Each item is the `Sources` row: the 20 px mark at the inline start; the title on one line, cut with an ellipsis (a link when `href` is safe, external URLs in a new tab); `site · publisher · date` under it (`publishedAt` as a medium date in the reader's locale; parts it lacks are left out). A linked row takes the same hover fill as a `Sources` row, inset 4 px from the dividers and the card edges. No underline, no `description`, no pager.
 - No resolvable source: a `role="note"` chip with the numbers and no card.
 - Not applicable: `disabled`, `readonly`, `invalid`, `loading`, `error` and `empty` (a reference with nothing to open is the note chip above).
@@ -48,13 +95,10 @@
 
 ## Accessibility
 
-- Visible focus: the chip shows the `focus-ring` theme utility; the card links (the `Sources` row) show `focus-ring-inset`. Both draw the ring token `--ring-color`.
 - Keyboard map: `Tab` reaches the chip and opens the card after the delay; `Enter` / `Space` toggles it; `Tab` from an open chip moves into the card and through every source link in order; `Escape` closes it and returns focus to the chip.
 - ARIA: the chip is named with the site first so the name holds the visible text (WCAG 2.5.3): `Source 1, Azion: Real-Time Purge`, `Azion +2, sources 1, 2, 3`, or `Source 1: <title>` without a site; it carries `aria-expanded` and, while open, `aria-controls` and `aria-describedby` to the card. The marks are `aria-hidden`; the card is an `<ol>`.
-- Touch target: inline text reference; exempt from the 24 px minimum as inline text (WCAG 2.5.8 exception).
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`) or `image`: the title is plain text, the mark falls back to the icon or letter.
-- Contrast, documented pairs only: the chip text is `--text-default` on `--bg-selected` (`--bg-active` on hover and open), the `+N` count `--text-muted` on the same fills; the card title is `--text-default` and its line `--text-muted` on `--bg-surface-raised`; the letter is `--text-default` on a 30% tint, well above Lc 60; the series ring is a solid mark (Lc 30).
-- Extension points (`CODE_QUALITY.md` § 3.5): the root carries `data-slot="citation"` and the `data-testid` fallback `citation` (a consumer `data-testid` wins; the card is `__card`, its list `__list`, a row `__row`); a consumer `class` and every attribute reach the root through `$attrs`. `CitationProps` is exported from `./citation`, and `SourcesItem` from `./sources`.
+- Extension points: the root carries `data-slot="citation"` and the `data-testid` fallback `citation` (a consumer `data-testid` wins; the card is `__card`, its list `__list`, a row `__row`); a consumer `class` and every attribute reach the root through `$attrs`. `CitationProps` is exported from `./citation`, and `SourcesItem` from `./sources`.
 
 ## Right-to-left
 
@@ -63,24 +107,24 @@
 - Keyboard: none.
 - User data: site names, titles and publishers render with the document direction.
 
-## Internationalization
-
-| Key                      | English source                      | Override prop |
-| ------------------------ | ----------------------------------- | ------------- |
-| `citation.label`         | `Source {index}: {title}`           | —             |
-| `citation.labelMany`     | `{site} +{more}, sources {indexes}` | —             |
-| `citation.labelUntitled` | `Source {index}`                    | —             |
-| `citation.labelWithSite` | `Source {index}, {site}: {title}`   | —             |
-| `common.newTab`          | `(opens in a new tab)`              | —             |
-
-- Formatting: `Intl.NumberFormat`; `publishedAt` with `Intl.DateTimeFormat` (`dateStyle: 'medium'`), a date-only string kept on its day.
-
 ## Responsive
 
 - Container queries: none: the chip is at most 100 px wide (`max-w-25`) and cuts its text with an ellipsis; the card is at most `--container-xs` and fits the viewport.
 - Narrow: unchanged.
 - Touch: a tap toggles the card (hover is ignored for touch); a tap outside closes it. On coarse pointers the chip still answers a tap across 44 px through an invisible hit area, as `IconButton` does.
 - Reflow: inline.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `citation.label` | `Source {index}: {title}` | — |
+| `citation.labelMany` | `{site} +{more}, sources {indexes}` | — |
+| `citation.labelUntitled` | `Source {index}` | — |
+| `citation.labelWithSite` | `Source {index}, {site}: {title}` | — |
+| `common.newTab` | `(opens in a new tab)` | — |
+
+- Formatting: `Intl.NumberFormat`; `publishedAt` with `Intl.DateTimeFormat` (`dateStyle: 'medium'`), a date-only string kept on its day.
 
 ## Examples
 

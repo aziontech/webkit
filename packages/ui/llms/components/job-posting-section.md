@@ -1,14 +1,95 @@
+---
+title: "Job Posting Section"
+description: "The body of a careers posting page, under the posting's title band: the description in rows, one per section of the posting (a heading, then its paragraphs and bullet lists), beside a sticky rail that restates the pos…"
+import: "@aziontech/ui/job-posting-section"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/job-posting-section
+md_url: https://design.azion.run/components/job-posting-section.md
+json_url: https://design.azion.run/components/job-posting-section.json
+---
+
 # Job Posting Section
 
 > The body of a careers posting page, under the posting's title band: the description in rows, one per section of the posting (a heading, then its paragraphs and bullet lists), beside a sticky rail that restates the posting (its area, its title and its facets such as department, location and contract) with the link to the application; then the application form, and a dialog that confirms a sent application with a way back to the open positions. From the design sample's careers job page. It is a page section: the site places it from a `{ _id: 'job-posting-section', props }` entry and binds `props` straight onto it, and it composes `module`, `registration-frame`, `module-header`, `eyebrow`, `button`, `field`, `label`, `input`, `phone-input`, `file-dropzone`, `file-token-group`, `alert`, `dialog` and `panel`. It collects data, so it follows the forms exception of the page-section contract: it validates on submit only and emits `submit`; the site sends the application and hands the outcome back through `loading`, `submitted` and `failed`.
 
 - Import: `import JobPostingSection from '@aziontech/ui/job-posting-section'`
-- Category: section · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [job-posting-section.json](job-posting-section.json)
+
+## Usage
+
+```vue
+<script setup>
+  import { ref } from 'vue'
+
+  import JobPostingSection from '@aziontech/ui/job-posting-section'
+
+  const loading = ref(false)
+  const submitted = ref(false)
+
+  const send = async (event, values) => {
+    loading.value = true
+    await fetch('https://api.example.com/applications', {
+      method: 'POST',
+      body: new FormData(event.target)
+    })
+    loading.value = false
+    submitted.value = true
+  }
+</script>
+
+<template>
+  <JobPostingSection
+    area="Engineering"
+    title="Senior Platform Engineer"
+    apply-label="Apply for this position"
+    :facets="[
+      { label: 'Engineering', icon: 'az az-sitemap' },
+      { label: 'San Francisco, California', icon: 'az az-map-pin' }
+    ]"
+    :sections="[
+      {
+        title: 'About the role',
+        blocks: [{ variant: 'text', text: 'You will build the tools our engineers ship with.' }]
+      }
+    ]"
+    :form="{
+      anchor: 'apply',
+      title: 'Apply for this position',
+      submitLabel: 'Submit application',
+      fields: [
+        { name: 'name', variant: 'text', label: 'Name', required: true },
+        { name: 'email', type: 'email', label: 'Email address', required: true }
+      ]
+    }"
+    :messages="{
+      missing: 'This field is required.',
+      invalidEmail: 'Enter an email address like name@example.com.',
+      invalidUrl: 'Enter the full URL, starting with https://.',
+      error: 'We could not send your application. Try again.',
+      successTitle: 'Application sent',
+      successDescription: 'Thank you for applying. We will reply by email.',
+      done: 'Done',
+      browse: 'Browse files'
+    }"
+    :secondary-action="{ label: 'See open positions', href: '/careers' }"
+    :loading="loading"
+    :submitted="submitted"
+    @submit="send"
+  />
+</template>
+```
 
 ## When to use
 
 - On the page of one open position, under a `hero-section` (`variant: 'title-band'`) that carries the posting's title and its apply link.
+
+## When not to use
+
+- For the list of open positions: use `listing-index-section`.
+- For a lead or contact form at the top of a landing page: use `hero-form-section`.
+- For a newsletter sign-up at the end of a page: use `newsletter-section`.
 
 ## Do
 
@@ -19,36 +100,37 @@
 - Mark only what the team needs as `required`; say "Optional." in the `helper` of the rest.
 - Send the application from the `submit` handler, read the file from `new FormData(event.target)`, and set `loading`, then `submitted` or `failed`.
 
-## Don’t
+## Common mistakes
 
-- For the list of open positions: use `listing-index-section`.
-- For a lead or contact form at the top of a landing page: use `hero-form-section`.
-- For a newsletter sign-up at the end of a page: use `newsletter-section`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `error` is now `failed`.
 
 ## Related
 
 - [hero-section](hero-section.md): the title band above the posting; its action links to `#` plus `form.anchor`.
 - [hero-form-section](hero-form-section.md): the sibling page section that also emits `submit` and takes `loading`, `submitted` and `failed`.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `form` | `JobPostingSectionForm` | `—` | true | The application form: `{ title, description?, submitLabel, anchor?, ariaLabel?, fields }`, where `anchor` is the id of the apply section the rail button links to and a field is `{ name, type, label, required?, helper?, placeholder?, accept?, autocomplete?, country? }`. |
-| `messages` | `JobPostingSectionMessages` | `—` | true | Copy of the form and its outcomes: `{ missing, invalidEmail, invalidUrl, error, successTitle, successDescription, done, browse, rejected? }`; `rejected` falls back to the locale catalog. |
-| `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
-| `area` | `string` | `''` | false | Area the posting is filed under, the overline of the rail. |
-| `title` | `string` | `''` | false | Title of the posting, restated at the top of the rail; the band renders nothing when empty. |
-| `facets` | `JobPostingSectionFacet[]` | `[]` | false | Facts about the posting listed in the rail, in order; each is `{ label, icon? }`. |
-| `applyLabel` | `string` | `''` | false | Label of the rail button that links to the application form; the button is left out when empty. |
-| `sections` | `JobPostingSectionSection[]` | `[]` | false | The description, one row per section in order; each is `{ title, blocks }` where a block is `{ variant: 'text', text }` or `{ type: 'list', items }`. |
-| `secondaryAction` | `ModuleHeaderAction` | `undefined` | false | Link in the confirmation dialog back to the open positions; `{ label, href }`. Omitted when absent. |
-| `loading` | `boolean` | `false` | false | The site is sending the application: the submit button shows its loading state, every control is disabled and a submit is ignored. |
-| `submitted` | `boolean` | `false` | false | The site sent the application: the confirmation dialog opens. |
-| `failed` | `boolean` | `false` | false | The site could not send the application: `messages.error` shows under the submit button. |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `form` | `JobPostingSectionForm` |  | **Required.** The application form: `{ title, description?, submitLabel, anchor?, ariaLabel?, fields }`, where `anchor` is the id of the apply section the rail button links to and a field is `{ name, type, label, required?, helper?, placeholder?, accept?, autocomplete?, country? }`. |
+| `messages` | `JobPostingSectionMessages` |  | **Required.** Copy of the form and its outcomes: `{ missing, invalidEmail, invalidUrl, error, successTitle, successDescription, done, browse, rejected? }`; `rejected` falls back to the locale catalog. |
+| `anchor` | `string` | `''` | In-page id set on the band so a `#hash` link can scroll to it. |
+| `area` | `string` | `''` | Area the posting is filed under, the overline of the rail. |
+| `title` | `string` | `''` | Title of the posting, restated at the top of the rail; the band renders nothing when empty. |
+| `facets` | `JobPostingSectionFacet[]` | `[]` | Facts about the posting listed in the rail, in order; each is `{ label, icon? }`. |
+| `applyLabel` | `string` | `''` | Label of the rail button that links to the application form; the button is left out when empty. |
+| `sections` | `JobPostingSectionSection[]` | `[]` | The description, one row per section in order; each is `{ title, blocks }` where a block is `{ variant: 'text', text }` or `{ type: 'list', items }`. |
+| `secondaryAction` | `ModuleHeaderAction` | `undefined` | Link in the confirmation dialog back to the open positions; `{ label, href }`. Omitted when absent. |
+| `loading` | `boolean` | `false` | The site is sending the application: the submit button shows its loading state, every control is disabled and a submit is ignored. |
+| `submitted` | `boolean` | `false` | The site sent the application: the confirmation dialog opens. |
+| `failed` | `boolean` | `false` | The site could not send the application: `messages.error` shows under the submit button. |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
@@ -69,35 +151,13 @@
 
 ## Accessibility
 
-- Visible focus: owned by the composed `button`, `input`, `phone-input`, `file-token-group` and `dialog` controls.
 - Keyboard map: `Tab` walks the rail's apply link, then the fields in order (the file field's browse button, or its remove button once a file is picked), then the submit button; `Enter` in a text field or on the submit button submits; `Enter` or `Space` on the browse button opens the file picker. In the confirmation dialog `Tab` cycles the secondary action, Done and the close button (focus is trapped), and `Escape` closes it and returns focus (`dialog`'s Dialog (Modal) pattern).
 - ARIA: the root is a plain `div` (the posting's title is the title band's heading); each description section heads with an `h2` through `module-header`; the rail restates the title as a paragraph, not a heading, so the outline lists the posting once. The fields sit in a `fieldset` whose visually hidden `legend` is `form.ariaLabel`, or `form.title`; each control is labelled through its own `Field.Label` with an id from `useId`, carrying the persistent Required tag of a `required` field from first render. An `email` field is an `<input type="email">` with `autocomplete="email"` and `spellcheck="false"`, a `url` field a text input with `inputmode="url"`. The file field's dropzone is a named `group`; its browse button is named `messages.browse` followed by the field label. Validation runs on submit only: a required field carries `required` and `aria-required` from the first render, and a submit that finds it empty or malformed sets the red `invalid` state (`aria-invalid`); the message is the field's helper text. The failure message is an `alert`; the confirmation is a modal `dialog` named by its title and described by its description.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components; copy uses the text tokens above.
-- `motion-reduce:transition-none motion-reduce:transform-none`: the band adds no motion; the composed button, dropzone and dialog carry their own fallback.
-- Touch target ≥40×40 px: the text fields, the buttons and the dialog actions are large or medium controls at least 40 px tall.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`border-s` on the rail, `ps-` on the bullet lists, `text-start`); the rail sits at the inline end.
 - Icons: the apply button's `az az-chevron-right` is mirrored by `button`; facet glyphs are not mirrored.
-- Keyboard: no arrow-key interaction of its own.
 - User data: the posting copy is passed as props and inherits the page direction; field values are typed by the reader.
-
-## Internationalization
-
-One built-in string, the rejected-file message, used when `messages.rejected` is omitted:
-
-| Key                          | English source                    | Override prop       |
-| ---------------------------- | --------------------------------- | ------------------- |
-| `jobPostingSection.rejected` | `This file type is not accepted.` | `messages.rejected` |
-
-Every other visible string and accessible name comes from the props (`title`, `area`, `facets`, `applyLabel`, `sections`, `form`, `messages`, `secondaryAction`). The composed `dialog` close button and `file-dropzone` title keep their own locale catalogs.
-
-| Key | English source | Override prop |
-| --- | -------------- | ------------- |
-| —   | —              | —             |
-
-- Formatting: none; the file size in the file token is formatted by `file-token-group` with `Intl.NumberFormat`.
 
 ## Responsive
 
@@ -105,6 +165,22 @@ Every other visible string and accessible name comes from the props (`title`, `a
 - Narrow (below `lg`): the rail is a block above the description, ruled below instead of beside it and not sticky, so a phone still shows the area, the title, the facets and the apply link first; the description takes the full width under it. Below `sm` the form's fields stack in one column; from `sm` they sit two to a row, the file field across both.
 - Touch: targets ≥ 40 px; no hover-only affordance.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; the description holds a reading measure and wraps.
+
+## Internationalization
+
+One built-in string, the rejected-file message, used when `messages.rejected` is omitted:
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `jobPostingSection.rejected` | `This file type is not accepted.` | `messages.rejected` |
+
+Every other visible string and accessible name comes from the props (`title`, `area`, `facets`, `applyLabel`, `sections`, `form`, `messages`, `secondaryAction`). The composed `dialog` close button and `file-dropzone` title keep their own locale catalogs.
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| — | — | — |
+
+- Formatting: none; the file size in the file token is formatted by `file-token-group` with `Intl.NumberFormat`.
 
 ## Examples
 

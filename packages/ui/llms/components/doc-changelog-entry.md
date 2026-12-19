@@ -1,15 +1,53 @@
+---
+title: "Doc Changelog Entry"
+description: "One entry in a changelog: what shipped, when, and under which version."
+import: "@aziontech/ui/doc-changelog-entry"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/doc-changelog-entry
+md_url: https://design.azion.run/components/doc-changelog-entry.md
+json_url: https://design.azion.run/components/doc-changelog-entry.json
+---
+
 # Doc Changelog Entry
 
 > One entry in a changelog: what shipped, when, and under which version. The release's identity sits in a left column (the date, the version under it, the tags under that) the notes sit on the right, and a rule runs between them for the length of the entry and bridges the block gap to the next one, so a set of entries reads as one continuous timeline rather than a stack of boxes. The label is an `h2` and a link to its own id, because every entry is a URL somebody sends: the id is the label slugified, unless an explicit `anchor` overrides it. Given a `title`, the entry becomes a release: the label turns into a plain date beside a node on the rule, and the title takes the `h2`, the anchor and the tags, sized above every heading the notes carry.
 
 - Import: `import DocChangelogEntry from '@aziontech/ui/doc-changelog-entry'`
-- Category: docs · Surface: docs · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [doc-changelog-entry.json](doc-changelog-entry.json)
+
+## Usage
+
+```vue
+<script setup>
+  import DocChangelogEntry from '@aziontech/ui/doc-changelog-entry'
+</script>
+
+<template>
+  <DocChangelogEntry
+    label="August 19, 2026"
+    description="v2.4.0"
+    :tags="['Console', 'Functions']"
+  >
+    <p>
+      Rules Engine conditions now match on request headers, so a rule can branch on anything the
+      client sends without a function in the path.
+    </p>
+  </DocChangelogEntry>
+</template>
+```
 
 ## When to use
 
 - A changelog or release-notes page: one `DocChangelogEntry` per release, newest first, inside `DocProse`.
 - Any dated series a reader scans by its left edge: announcements, incident retrospectives, versioned API changes.
+
+## When not to use
+
+- For a single dated aside inside a guide: that is a `DocCallout`, not a timeline entry.
+- As a styled row inside another section. The label is an `h2`, so every entry claims a slot in the page outline; nesting one under a deeper heading breaks the outline.
+- To generate a feed. Mintlify's `rss` prop is deliberately absent: this layer renders pages and generates nothing, so the prop would be inert.
 
 ## Do
 
@@ -18,30 +56,25 @@
 - Keep headings inside an entry one level below the heading: the label (or the `title`, when set) is the entry's `h2`.
 - Set `anchor` only when two entries share a label; otherwise let the id derive from the label so shared links match what readers see.
 
-## Don’t
-
-- For a single dated aside inside a guide: that is a `DocCallout`, not a timeline entry.
-- As a styled row inside another section. The label is an `h2`, so every entry claims a slot in the page outline; nesting one under a deeper heading breaks the outline.
-- To generate a feed. Mintlify's `rss` prop is deliberately absent: this layer renders pages and generates nothing, so the prop would be inert.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - `DocProse`: the contract around it: `data-doc-block` takes the block rung of the spacing ladder, and `data-doc-chrome` keeps prose rules off the label column.
 - `Tag`: renders the entry's tags row (`severity="neutral"`): small in the label column, medium under a `title`.
 - `use-heading-navigation`: the composable the label anchor calls. A page that owns its scroll container provides a scroller-aware handler with `provideHeadingNavigation`; rendered outside a provider, the injected default is a no-op (never a throw) and the browser's native hash navigation takes over.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `label` | `string` | `''` | false | The entry's name — a date, a release name. Also its anchor. |
-| `title` | `string` | `''` | false | The release's heading, shown above the notes. The label becomes the date beside it. |
-| `description` | `string` | `''` | false | Secondary line under the label; usually the version. |
-| `tags` | `string[]` | `[]` | false | Short labels categorising the entry: a product, an area, a kind of change. |
-| `anchor` | `string` | `''` | false | Anchor override; wins over the slug derived from the label. Set it when two entries share a label. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `''` | The entry's name — a date, a release name. Also its anchor. |
+| `title` | `string` | `''` | The release's heading, shown above the notes. The label becomes the date beside it. |
+| `description` | `string` | `''` | Secondary line under the label; usually the version. |
+| `tags` | `string[]` | `[]` | Short labels categorising the entry: a product, an area, a kind of change. |
+| `anchor` | `string` | `''` | Anchor override; wins over the slug derived from the label. Set it when two entries share a label. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -61,10 +94,7 @@
 - The label is a real `h2` inside a `section` whose `aria-labelledby` points at it, so every entry is a named region and joins the page outline; inside `DocLayout` it registers itself (through `useHeadingOutline`) as a level 2 entry of the "On this page" rail, named by its title, or its label without one. With a `title`, the title is that `h2` and the date is plain text, so the region is named by what shipped.
 - The titled node on the rule is decorative (`aria-hidden`).
 - Keyboard map: `Tab` reaches the heading anchor (the label, or the title when set); `Enter` follows it: through the page's provided heading-navigation handler, or native hash navigation without one. Nothing else in the entry's chrome is interactive.
-- Visible focus: the anchor takes `focus-visible:outline-2 focus-visible:outline-offset-2` in the ring token.
 - The chain glyph is decorative (`aria-hidden`) and revealed on `focus-visible` as well as hover, so the self-link affordance is not pointer-only.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
-- Touch target: the label anchor is a text link on its own line in the label column, with nothing else competing for the hit area.
 
 ## Examples
 

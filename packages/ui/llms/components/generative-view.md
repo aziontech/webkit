@@ -1,17 +1,82 @@
+---
+title: "Generative View"
+description: "Draws a view a model wrote as data: a `GenerativeTree` (`{ component, props, children, key, action }` nodes, the page-JSON scene shape plus `key` and `action`) rendered with real Azion UI components tak…"
+import: "@aziontech/ui/generative-view"
+structure: monolithic
+stability: preview
+url: https://design.azion.run/components/generative-view
+md_url: https://design.azion.run/components/generative-view.md
+json_url: https://design.azion.run/components/generative-view.json
+---
+
 # Generative View
 
-> Draws a view a model wrote as data: a `GenerativeTree` (`{ component, props, children, key, action }` nodes, the page-JSON scene shape plus `key` and `action`, GU-1 and GU-8) rendered with real Azion UI components taken only from the generative catalog. It is the declarative level of generative UI, between the controlled level (the AiChat `tool` and `structured` slots) and the open-ended level (`mcp-app-frame`). The view checks every node against the catalog's JSON Schema with the shared engine (`validateGenerativeTree`, GU-4), draws what is valid, holds a placeholder for what is still streaming and puts a notice in place of what is not. A `Button` node with an `action` emits `action`; the view never runs anything (GU-10). Unlike `site-page`, the tree is untrusted model output, holds content components rather than page sections, and carries actions; unlike `mcp-app-frame`, nothing the model sends is executed. Benchmarks: A2UI (a client-owned catalog, actions as events, incremental surfaces; it enters through `@aziontech/ui/utils/a2ui`, GU-12), json-render (a schema per component, progressive render, named actions; not its Zod dependency or expression language), the Vercel AI SDK (a tool mapped to a component, our controlled level) and CopilotKit (approval before a sensitive action; not actions that run code). Threat model: the tree is hostile, since content the model read may have steered it. - **Components**: only catalog names, each through a loader the package ships; never an `import()` built from the name, a global component or a native element. - **Props**: checked against the schema (`additionalProperties: false`). Whatever the catalog says, the view binds only plain camelCase prop names (`^[A-Za-z][A-Za-z0-9]*$`), so no Vue binding prefix (`.`, `^`, `:`, `@`) and no `-` or `:` attribute name gets through, and it never binds `class`, `style`, `ref`, `key`, `is`, `innerHTML`, `outerHTML`, `textContent`, `srcdoc`, `formaction`, `action`, `xlink:href` or any `on*` name in any case. - **Icons**: an `icon` or `*Icon` prop, at any depth, is bound as a class, so it must be an Azion icon name (`^$|^az az-[a-z0-9-]+$`) or the node is a notice; free text there could lay a transparent layer over the page. - **Text**: text nodes and props only, never `v-html`; a component name in a notice is text in `<bdi>`, cut to 64 characters. - **URLs**: `href`, `url`, `*Href`, `*Url` must pass `safeHref`; a media source (`src`, `poster`, `*Src`, at any depth, such as a caption's `src` or a gallery item's `src`) must be an `http(s)` URL that passes `safeWebUrl` or a path on the app (`/media/a.png`), as the catalog pattern allows (decision GU-17); anything else makes the node a notice. - **Remote media**: a source is fetched as soon as it renders (`poster`, `preload="metadata"`, a `<track>`, an `<img>`), so a model could leak what it read in a URL, or send a GET with the reader's cookies to a path on the app. A node whose props hold any media source is therefore held: in its place an info `Alert` (`data-slot="generative-view-held"`, `${testId}__held`, `data-hosts`) names the component and every host it loads from (a path on the app reads as `this site`), and its `Load media` action draws the component. The choice holds for those hosts while the node lives; a source from a new host holds the node again. Which hosts may serve media at all is still the app's Content-Security-Policy (`img-src`, `media-src`). - **Size**: the engine's depth, node and text limits; a tree over a limit is one notice, never a partial tree. The view watches `tree` only as deep as the engine reads it, so a tree nested thousands of levels deep is a notice, not a stack overflow. - **Actions**: only an `actionable` entry may carry one; `action.args` is untrusted input to the tool it names. - **Failure isolation**: an error boundary per node. - Out of scope: the app's allow-list, argument checks and `tool-approval` for a sensitive action, and the trust of a catalog the app passes in.
+> Draws a view a model wrote as data: a `GenerativeTree` (`{ component, props, children, key, action }` nodes, the page-JSON scene shape plus `key` and `action`) rendered with real Azion UI components taken only from the generative catalog. It is the declarative level of generative UI, between the controlled level (the AiChat `tool` and `structured` slots) and the open-ended level (`mcp-app-frame`). The view checks every node against the catalog's JSON Schema with the shared engine (`validateGenerativeTree`), draws what is valid, holds a placeholder for what is still streaming and puts a notice in place of what is not. A `Button` node with an `action` emits `action`; the view never runs anything. Unlike `site-page`, the tree is untrusted model output, holds content components rather than page sections, and carries actions; unlike `mcp-app-frame`, nothing the model sends is executed. Benchmarks: A2UI (a client-owned catalog, actions as events, incremental surfaces; it enters through `@aziontech/ui/utils/a2ui`), json-render (a schema per component, progressive render, named actions; not its Zod dependency or expression language), the Vercel AI SDK (a tool mapped to a component, our controlled level) and CopilotKit (approval before a sensitive action; not actions that run code). Threat model: the tree is hostile, since content the model read may have steered it. - **Components**: only catalog names, each through a loader the package ships; never an `import` built from the name, a global component or a native element. - **Props**: checked against the schema (`additionalProperties: false`). Whatever the catalog says, the view binds only plain camelCase prop names (`^[A-Za-z][A-Za-z0-9]*$`), so no Vue binding prefix (`.`, `^`, `:`, `@`) and no `-` or `:` attribute name gets through, and it never binds `class`, `style`, `ref`, `key`, `is`, `innerHTML`, `outerHTML`, `textContent`, `srcdoc`, `formaction`, `action`, `xlink:href` or any `on*` name in any case. - **Icons**: an `icon` or `*Icon` prop, at any depth, is bound as a class, so it must be an Azion icon name (`^$|^az az-[a-z0-9-]+$`) or the node is a notice; free text there could lay a transparent layer over the page. - **Text**: text nodes and props only, never `v-html`; a component name in a notice is text in `<bdi>`, cut to 64 characters. - **URLs**: `href`, `url`, `*Href`, `*Url` must pass `safeHref`; a media source (`src`, `poster`, `*Src`, at any depth, such as a caption's `src` or a gallery item's `src`) must be an `http(s)` URL that passes `safeWebUrl` or a path on the app (`/media/a.png`), as the catalog pattern allows; anything else makes the node a notice. - **Remote media**: a source is fetched as soon as it renders (`poster`, `preload="metadata"`, a `<track>`, an `<img>`), so a model could leak what it read in a URL, or send a GET with the reader's cookies to a path on the app. A node whose props hold any media source is therefore held: in its place an info `Alert` (`data-slot="generative-view-held"`, `${testId}__held`, `data-hosts`) names the component and every host it loads from (a path on the app reads as `this site`), and its `Load media` action draws the component. The choice holds for those hosts while the node lives; a source from a new host holds the node again. Which hosts may serve media at all is still the app's Content-Security-Policy (`img-src`, `media-src`). - **Size**: the engine's depth, node and text limits; a tree over a limit is one notice, never a partial tree. The view watches `tree` only as deep as the engine reads it, so a tree nested thousands of levels deep is a notice, not a stack overflow. - **Actions**: only an `actionable` entry may carry one; `action.args` is untrusted input to the tool it names. - **Failure isolation**: an error boundary per node. - Out of scope: the app's allow-list, argument checks and `tool-approval` for a sensitive action, and the trust of a catalog the app passes in.
 
 - Import: `import GenerativeView from '@aziontech/ui/generative-view'`
-- Category: ai · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - API as JSON: [generative-view.json](generative-view.json)
+
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Related](#related) · [API](#api) · [Assets](#assets) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
+
+## Usage
+
+```vue
+<script setup>
+  import { ref } from 'vue'
+  import GenerativeView from '@aziontech/ui/generative-view'
+
+  const tree = [
+    {
+      component: 'StatTileGroup',
+      props: { ariaLabel: 'Traffic, last hour' },
+      children: [
+        { component: 'StatTile', key: 'requests', props: { label: 'Requests', value: 182400 } },
+        { component: 'StatTile', key: 'hit-ratio', props: { label: 'Cache hit ratio', value: 94.2, unit: '%' } }
+      ]
+    },
+    {
+      component: 'Button',
+      key: 'purge',
+      props: { label: 'Purge cache', variant: 'outline' },
+      action: { name: 'purge_cache', args: { domain: 'shop.example.com' } }
+    }
+  ]
+
+  const allowedActions = ['purge_cache']
+  const requested = ref('')
+
+  const onAction = (event, action) => {
+    if (!allowedActions.includes(action.name)) return
+    requested.value = action.name
+  }
+</script>
+
+<template>
+  <GenerativeView
+    :tree="tree"
+    aria-label="Traffic for acme-store"
+    @action="onAction"
+  />
+  <p v-if="requested">Requested: {{ requested }}</p>
+</template>
+```
 
 ## When to use
 
 - A model answers with a view, not just text: the metrics it read as stat tiles, a resource's details as a key-value list, a short comparison as a chart, a next step as buttons.
-- Drawing the `render_ui` tool's input (`{ tree }`) in the AiChat or AiChatDrawer `tool` slot, or a structured answer whose data is `{ tree }` in the `structured` slot (decision GU-11).
+- Drawing the `render_ui` tool's input (`{ tree }`) in the AiChat or AiChatDrawer `tool` slot, or a structured answer whose data is `{ tree }` in the `structured` slot.
 - Any screen that receives a component tree from an agent, an MCP server or a workflow at run time and must draw it with the app's own design system, safely.
+
+## When not to use
+
+- A tool whose result the app already knows how to show: draw the app's own component in the AiChat `tool` slot (the controlled level); no tree needed.
+- HTML or a remote app a tool returns: `mcp-app-frame`.
+- A marketing page stored as page JSON: `site-page`.
+- Plain or Markdown text from a model: `streaming-response`.
+- The record of a tool call (name, input, output, status): `tool-call`; the generated view sits after it.
+- A screen authored by a person or a coding agent: write the Vue with the components themselves.
 
 ## Do
 
@@ -23,16 +88,6 @@
 - Keep the answer's meaning in text as well: the view shows data, the message says what it means.
 - Set `ariaLabel` to what the view is (`Traffic for acme-store`); the default only says it was generated.
 
-## Don’t
-
-- A tool whose result the app already knows how to show: draw the app's own component in the AiChat `tool` slot (the controlled level); no tree needed.
-- HTML or a remote app a tool returns: `mcp-app-frame`.
-- A marketing page stored as page JSON: `site-page`.
-- Plain or Markdown text from a model: `streaming-response`.
-- The record of a tool call (name, input, output, status): `tool-call`; the generated view sits after it.
-- A screen authored by a person or a coding agent: write the Vue with the components themselves.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [tool-call](tool-call.md): the row that records the `render_ui` call; the generated view sits right after it.
@@ -41,16 +96,18 @@
 - [site-page](site-page.md): the author-written page renderer; both resolve components through the scene registry.
 - [streaming-response](streaming-response.md): the model's text, beside or before the view.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `tree` | `GenerativeTree` | `—` | true | The view the model wrote: catalog components with their props as JSON, drawn in order. |
-| `catalog` | `GenerativeCatalog` | `undefined` | false | The components the model may use. Without it the view loads the shipped catalog, `@aziontech/ui/catalog/generative.json`. |
-| `streaming` | `boolean` | `false` | false | The tree is still arriving: incomplete nodes hold a placeholder instead of a notice, and the view is marked busy. |
-| `ariaLabel` | `string` | `''` | false | Accessible name of the view, such as Traffic for acme-store. Empty uses the built-in `Generated view`. |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `tree` | `GenerativeTree` |  | **Required.** The view the model wrote: catalog components with their props as JSON, drawn in order. |
+| `catalog` | `GenerativeCatalog` | `undefined` | The components the model may use. Without it the view loads the shipped catalog, `@aziontech/ui/catalog/generative.json`. |
+| `streaming` | `boolean` | `false` | The tree is still arriving: incomplete nodes hold a placeholder instead of a notice, and the view is marked busy. |
+| `ariaLabel` | `string` | `''` | Accessible name of the view, such as Traffic for acme-store. Empty uses the built-in `Generated view`. |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
@@ -66,7 +123,6 @@
 
 ## States
 
-- **Root**: a `div` with `v-bind="$attrs"`, the consumer `class` merged with `cn`, `data-slot="generative-view"` and the `data-testid` fallback `generative-view`; notices and placeholders carry their own `data-slot` and `${testId}__<part>` ids.
 - **Valid**: a node renders as its catalog component with its props, its string children as text and its node children in its default slot, recursively and without wrappers. It keys on a unique `key`, otherwise on its index.
 - **Pending** (`streaming` true): the engine runs with `{ partial: true }`. A node that passes the partial check but not the full one, and the last node in reading order whatever its issue, render a `Skeleton` sized per component in the view's `lib/` (2.5rem full width by default; `data-slot="generative-view-pending"`, `${testId}__pending`). A Skeleton fits here because the node names its component, so the shape that will render is known; a frame whose content is unknown until it loads (`mcp-app-frame`) shows a Spinner instead. The root carries `data-streaming` and `aria-busy="true"`. Any other issue shows its notice. When `streaming` turns false every node is valid or a notice.
 - **Loading the catalog**, without `catalog`, every top-level node is pending until the shipped catalog loads, once per page.
@@ -75,7 +131,7 @@
 - **Unknown component**: the same notice, titled `{component} isn't available here`, text `generativeView.unknownIssue`.
 - **Load failure**: a loader that rejects: titled `{component} couldn't be loaded`, text `generativeView.loadErrorIssue`.
 - **Render failure**: a component that throws: its node's boundary shows `{component} can't be shown` with `generativeView.renderErrorIssue`; the error does not propagate.
-- **Held media**: a valid node with a media source shows the held `Alert` (`severity="info"`, `size="small"`, `role="status"`) titled `generativeView.remoteTitle` with `generativeView.remoteIssue` and the `generativeView.remoteLoad` action, until the reader loads it (see Remote media). Nothing is fetched while it is held.
+- **Held media**: a valid node with a media source shows the held `Alert` (`severity="info"`, `size="small"`, `role="status"`) titled `generativeView.remoteTitle` with `generativeView.remoteIssue` and the `generativeView.remoteLoad` action, until the reader loads it. Nothing is fetched while it is held.
 - **Too large**: one notice for the view, `This view is too large to show`, no node drawn.
 - **Empty**: an empty tree renders the root with `data-empty`, no content and no role (the message text carries the answer; an app that needs an `EmptyState` checks `tree.length`). While `streaming`, one pending block.
 - **Actions**: a valid node keeps its component's `disabled` and `loading`; a pending node's control is not drawn, so a half-written node fires nothing.
@@ -85,13 +141,9 @@
 
 - Role: whenever the view has content or is streaming, the root is named. With `ariaLabel` set it is a `role="region"` landmark with that name, so a screen-reader user can find and skip the generated view; with `ariaLabel` empty it is a `role="group"` named `generativeView.label`, so a conversation holding several unnamed views never repeats one landmark name (axe `landmark-unique`). An empty, finished view has no role.
 - Keyboard map: the view intercepts no key. `Tab` moves through the generated components in reading order (a `Button` is a native button, so `Enter` and `Space` activate it and emit `action`); every other key belongs to the component that has focus.
-- Visible focus: each component draws its own ring token; the view adds no focusable element.
 - ARIA: `aria-busy="true"` while `streaming`, so screen readers wait for the finished view; the pending `Skeleton` is `aria-hidden`; a notice is an `Alert` with `role="status"` (polite), so an invalid node never interrupts. Announcing the finished answer is the `Conversation`'s job, as for `streaming-response`; the view announces nothing itself.
-- Known gap (`CODE_QUALITY.md` § 3.8 prefers `useAnnouncer`): each notice and each held-media notice is its own `Alert` with `role="status"`, so a view with several holds several polite regions. It is not routed through `useAnnouncer` because the page's one region keeps a single message (a second `announce` replaces the first, so one view with three notices would speak only the last), the held notice carries an action the reader must reach in place, and the notice text is already in the DOM next to the node it replaces. Follow-up: when the announcer can queue messages, announce a view's notices once, as one summary line, and drop the per-notice `role`.
+- Known gap: each notice and each held-media notice is its own `Alert` with `role="status"`, so a view with several holds several polite regions. It is not routed through `useAnnouncer` because the page's one region keeps a single message (a second `announce` replaces the first, so one view with three notices would speak only the last), the held notice carries an action the reader must reach in place, and the notice text is already in the DOM next to the node it replaces. Follow-up: when the announcer can queue messages, announce a view's notices once, as one summary line, and drop the per-notice `role`.
 - Headings: the view adds none; generated components keep their own heading levels.
-- Contrast: only the components' own token pairs; the notice keeps the `Alert` warning pair.
-- Motion: none of its own; each component and `Skeleton` pair theirs with `motion-reduce`.
-- Touch target: each component's own (TT01).
 
 ## Right-to-left
 
@@ -100,29 +152,6 @@
 - Keyboard: none of its own; components map their own arrow keys.
 - User data: the component name and the prop name in a notice sit in `<bdi>`; text the model wrote is passed to the components, which isolate it as they do for any data.
 
-## Internationalization
-
-| Key                                | English source                                                            | Override prop |
-| ---------------------------------- | ------------------------------------------------------------------------- | ------------- |
-| `generativeView.label`             | `Generated view`                                                          | `ariaLabel`   |
-| `generativeView.invalidTitle`      | `{component} can't be shown`                                              | —             |
-| `generativeView.invalidIssue`      | `Check {path}.`                                                           | —             |
-| `generativeView.unknownTitle`      | `{component} isn't available here`                                        | —             |
-| `generativeView.unknownIssue`      | `This view can only show components from its catalog.`                    | —             |
-| `generativeView.loadErrorTitle`    | `{component} couldn't be loaded`                                          | —             |
-| `generativeView.loadErrorIssue`    | `Try again later.`                                                        | —             |
-| `generativeView.renderErrorIssue`  | `Its data couldn't be drawn.`                                             | —             |
-| `generativeView.tooLargeTitle`     | `This view is too large to show`                                          | —             |
-| `generativeView.catalogErrorTitle` | `This view couldn't be loaded`                                            | —             |
-| `generativeView.catalogErrorIssue` | `Try again later.`                                                        | —             |
-| `generativeView.remoteTitle`       | `{component} loads from {hosts}`                                          | —             |
-| `generativeView.remoteIssue`       | `Loading it sends a request there. Load it only if you trust the source.` | —             |
-| `generativeView.remoteLoad`        | `Load media`                                                              | —             |
-| `generativeView.remoteThisSite`    | `this site`                                                               | —             |
-
-- The keys go into `packages/ui/src/locales/en.ts`, `pt-BR.ts` and `es.ts`. Every sentence a reader sees is translated. `{component}` (the name the tree gave, cut to 64 characters), `{path}` (a prop name) and each host in `{hosts}` (at most three, then `+N`) are identifiers and are isolated (`<bdi>` or U+2068/U+2069). The engine's English message is never shown to the reader; it is kept on the notice's `data-issue` for the developer.
-- Formatting: none. Numbers, dates and units are formatted by the generated components themselves (a `StatTile` formats its own `value`).
-
 ## Responsive
 
 - Container queries: none of its own; components that adapt (a `StatTileGroup`, a `KeyValueList`) carry theirs.
@@ -130,6 +159,29 @@
 - Inline controls (`Button`, `Link`, `CopyButton`, `Badge`, `Tag`, `SeverityTag`, `PriorityTag`, `StatusCode`, `Kbd`) keep their own width at the start of the column (`justify-self-start`); every other node stretches to the column.
 - Touch: each component's own targets (44 px on a coarse pointer).
 - Reflow: no horizontal page scroll at 320 px and 200 % zoom; the root is `min-w-0 max-w-full`.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `generativeView.label` | `Generated view` | `ariaLabel` |
+| `generativeView.invalidTitle` | `{component} can't be shown` | — |
+| `generativeView.invalidIssue` | `Check {path}.` | — |
+| `generativeView.unknownTitle` | `{component} isn't available here` | — |
+| `generativeView.unknownIssue` | `This view can only show components from its catalog.` | — |
+| `generativeView.loadErrorTitle` | `{component} couldn't be loaded` | — |
+| `generativeView.loadErrorIssue` | `Try again later.` | — |
+| `generativeView.renderErrorIssue` | `Its data couldn't be drawn.` | — |
+| `generativeView.tooLargeTitle` | `This view is too large to show` | — |
+| `generativeView.catalogErrorTitle` | `This view couldn't be loaded` | — |
+| `generativeView.catalogErrorIssue` | `Try again later.` | — |
+| `generativeView.remoteTitle` | `{component} loads from {hosts}` | — |
+| `generativeView.remoteIssue` | `Loading it sends a request there. Load it only if you trust the source.` | — |
+| `generativeView.remoteLoad` | `Load media` | — |
+| `generativeView.remoteThisSite` | `this site` | — |
+
+- Every sentence a reader sees is translated. `{component}` (the name the tree gave, cut to 64 characters), `{path}` (a prop name) and each host in `{hosts}` (at most three, then `+N`) are identifiers and are isolated (`<bdi>` or U+2068/U+2069). The engine's English message is never shown to the reader; it is kept on the notice's `data-issue` for the developer.
+- Formatting: none. Numbers, dates and units are formatted by the generated components themselves (a `StatTile` formats its own `value`).
 
 ## Examples
 

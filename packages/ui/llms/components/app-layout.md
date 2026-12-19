@@ -1,10 +1,83 @@
+---
+title: "App Layout"
+description: "The frame every signed-in product page renders inside."
+import: "@aziontech/ui/app-layout"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/app-layout
+md_url: https://design.azion.run/components/app-layout.md
+json_url: https://design.azion.run/components/app-layout.json
+---
+
 # App Layout
 
 > The frame every signed-in product page renders inside. It places named regions: navigation, header, notifications, breadcrumbs, content, tools (the help panel) and the split panel, and owns how they open, close, resize and remember their state. It responds to its **own** width, not the viewport's: below `compactBelow` pixels the navigation and the tools turn into drawers and the split panel moves to the bottom. The regions are slots, so the shell (the `shell/shell-console` block) keeps its own `Sidebar`, `AppHeader` and page content and only hands the frame to `AppLayout`.
 
 - Import: `import AppLayout from '@aziontech/ui/app-layout'`
-- Category: layout · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [app-layout.json](app-layout.json)
+
+## Usage
+
+```vue
+<script setup>
+  import AppLayout from '@aziontech/ui/app-layout'
+  import AppHeader from '@aziontech/ui/app-header'
+  import HelpPanel from '@aziontech/ui/help-panel'
+  import IconButton from '@aziontech/ui/icon-button'
+  import Sidebar from '@aziontech/ui/sidebar'
+  import { ref } from 'vue'
+
+  const toolsOpen = ref(false)
+  const splitPanelOpen = ref(true)
+</script>
+
+<template>
+  <AppLayout
+    v-model:tools-open="toolsOpen"
+    v-model:split-panel-open="splitPanelOpen"
+    split-panel-title="web-app-prod"
+    storage-key="resources-layout"
+  >
+    <template #navigation="{ drawer }">
+      <Sidebar
+        aria-label="Main navigation"
+        :resizable="!drawer"
+      />
+    </template>
+    <template #header="{ compact, openNavigation, toggleTools }">
+      <AppHeader aria-label="Console">
+        <AppHeader.Start>
+          <IconButton
+            v-if="compact"
+            icon="az az-menu"
+            aria-label="Open navigation"
+            variant="outline"
+            size="medium"
+            @click="openNavigation"
+          />
+        </AppHeader.Start>
+        <AppHeader.End>
+          <IconButton
+            icon="az az-circle-help"
+            aria-label="Help"
+            variant="outline"
+            size="medium"
+            @click="toggleTools"
+          />
+        </AppHeader.End>
+      </AppHeader>
+    </template>
+    <template #notifications>…</template>
+    <template #breadcrumbs>…</template>
+    <main>…</main>
+    <template #split-panel>…</template>
+    <template #tools>
+      <HelpPanel>…</HelpPanel>
+    </template>
+  </AppLayout>
+</template>
+```
 
 ## When to use
 
@@ -13,6 +86,13 @@
 - A page offers contextual help beside the work (`HelpPanel` in the tools region) that the reader opens and closes.
 - A list or table needs a resizable detail panel under it or beside it (the split panel), showing the selected item without leaving the page.
 - Page-level flash messages (`Alert`) must sit above the content and stay visible while the content scrolls.
+
+## When not to use
+
+- A single resizable split inside a page, with no shell around it: use `resizable`.
+- A navigation rail on its own (resize, collapse, footer): use `sidebar`; put it in the `navigation` slot.
+- A one-off overlay for a task (a create form, a detail preview): use `drawer`.
+- Marketing and documentation pages: use the `shell/shell-site` and `shell/shell-docs` blocks.
 
 ## Do
 
@@ -25,13 +105,11 @@
 - Flash notifications belong in the `notifications` slot, one `Alert` per message, dismissible. Use toasts for results of actions that finish in the background.
 - A page body that fills the screen (an empty state, a centred form) is `<main class="flex min-h-full flex-col">` in the default slot. Its height is what is left under the breadcrumbs, so it never scrolls by the breadcrumb row; do not subtract the breadcrumbs yourself.
 
-## Don’t
+## Common mistakes
 
-- A single resizable split inside a page, with no shell around it: use `resizable`.
-- A navigation rail on its own (resize, collapse, footer): use `sidebar`; put it in the `navigation` slot.
-- A one-off overlay for a task (a create form, a detail preview): use `drawer`.
-- Marketing and documentation pages: use the `shell/shell-site` and `shell/shell-docs` blocks.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `navigationLabel` is now `navigationAriaLabel`.
 
 ## Related
 
@@ -42,23 +120,22 @@
 - [resizable](resizable.md): a split between panes inside a page, without the shell.
 - [alert](alert.md): the flash messages composed into the `notifications` slot.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `navigationAriaLabel` | `string` | `''` | false | Accessible name of the navigation drawer. Empty uses the locale catalog (`Navigation`). |
-| `toolsLabel` | `string` | `''` | false | Title of the tools region, shown in its header. Empty uses the locale catalog (`Help`). |
-| `toolsWidth` | `number` | `320` | false | Width of the tools region in pixels while not compact. |
-| `splitPanelTitle` | `string` | `''` | false | Title of the split panel, shown in its header. Empty uses the locale catalog (`Details`). |
-| `storageKey` | `string` | `''` | false | When set, the split panel size and position and the navigation and tools open state are kept in `localStorage` under it. |
-| `compactBelow` | `number` | `768` | false | Width of the layout itself, in pixels, under which navigation and tools become drawers and the split panel moves down. |
-| `navigationOpen` | `boolean` | `true` | false | Two-way value (`v-model:navigationOpen`). |
-| `toolsOpen` | `boolean` | `false` | false | Two-way value (`v-model:toolsOpen`). |
-| `splitPanelOpen` | `boolean` | `false` | false | Two-way value (`v-model:splitPanelOpen`). |
-| `splitPanelPosition` | `AppLayoutSplitPanelPosition` | `'bottom'` | false | Two-way value (`v-model:splitPanelPosition`). |
-| `splitPanelSize` | `number` | `320` | false | Two-way value (`v-model:splitPanelSize`). |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `navigationAriaLabel` | `string` | `''` | Accessible name of the navigation drawer. Empty uses the locale catalog (`Navigation`). |
+| `toolsLabel` | `string` | `''` | Title of the tools region, shown in its header. Empty uses the locale catalog (`Help`). |
+| `toolsWidth` | `number` | `320` | Width of the tools region in pixels while not compact. |
+| `splitPanelTitle` | `string` | `''` | Title of the split panel, shown in its header. Empty uses the locale catalog (`Details`). |
+| `storageKey` | `string` | `''` | When set, the split panel size and position and the navigation and tools open state are kept in `localStorage` under it. |
+| `compactBelow` | `number` | `768` | Width of the layout itself, in pixels, under which navigation and tools become drawers and the split panel moves down. |
+
+Two-way values (`v-model:navigationOpen`, `v-model:toolsOpen`, `v-model:splitPanelOpen`, `v-model:splitPanelPosition`, `v-model:splitPanelSize`) are in [v-model](#v-model).
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -73,16 +150,15 @@
 
 ## v-model
 
-Each two-way value is a named `defineModel`, so its `update:*` event is generated, not hand-declared.
-Unbound, each one keeps its own local state.
+Each two-way value is a named `defineModel`, so its `update:*` event is generated, not hand-declared. Unbound, each one keeps its own local state.
 
-| Model                          | Type                 | Default    | Emits                       | Notes                                                                                                                                       |
-| ------------------------------ | -------------------- | ---------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model:navigation-open`      | `boolean`            | `true`     | `update:navigationOpen`     | Whether the navigation region shows beside the content. Not used while compact, where navigation is a drawer. Same name on `ConsoleLayout`. |
-| `v-model:tools-open`           | `boolean`            | `false`    | `update:toolsOpen`          | Whether the tools region (help) is open; while compact it drives the tools drawer.                                                          |
-| `v-model:split-panel-open`     | `boolean`            | `false`    | `update:splitPanelOpen`     | Whether the split panel is open.                                                                                                            |
-| `v-model:split-panel-position` | `'bottom' \| 'side'` | `'bottom'` | `update:splitPanelPosition` | Where the split panel sits: under the content or beside it. Bottom while compact.                                                           |
-| `v-model:split-panel-size`     | `number`             | `320`      | `update:splitPanelSize`     | Height (bottom) or width (side) of the split panel in pixels; emitted on every step.                                                        |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model:navigation-open` | `boolean` | `true` | `update:navigationOpen` | Whether the navigation region shows beside the content. Not used while compact, where navigation is a drawer. Same name on `ConsoleLayout`. |
+| `v-model:tools-open` | `boolean` | `false` | `update:toolsOpen` | Whether the tools region (help) is open; while compact it drives the tools drawer. |
+| `v-model:split-panel-open` | `boolean` | `false` | `update:splitPanelOpen` | Whether the split panel is open. |
+| `v-model:split-panel-position` | `'bottom' \| 'side'` | `'bottom'` | `update:splitPanelPosition` | Where the split panel sits: under the content or beside it. Bottom while compact. |
+| `v-model:split-panel-size` | `number` | `320` | `update:splitPanelSize` | Height (bottom) or width (side) of the split panel in pixels; emitted on every step. |
 
 ## States
 
@@ -97,34 +173,13 @@ Unbound, each one keeps its own local state.
 ## Accessibility
 
 - Skip link: the first focusable element is a `SkipLink` (`Skip to content`, from its locale catalog), visually hidden until focused; activating it moves focus to the content region (`app-layout__content`, which takes `tabindex="-1"` for the jump), past the navigation and the header. Every layout built on `AppLayout` (`ConsoleLayout`) gets it by construction.
-- Visible focus: the separator shows `var(--accent)` and the focus ring (`focus-visible:ring-2 focus-visible:ring-(--ring-color)`, no offset: the separator sits on the panel edge) on `focus-visible`; the region buttons are `IconButton` with their own ring.
 - Keyboard map: `Tab` reaches the region controls in DOM order (navigation, header, content, split panel, tools). On the split separator: `ArrowUp` / `ArrowDown` grow and shrink a bottom panel; `ArrowLeft` / `ArrowRight` grow and shrink a side panel (mirrored under RTL); `Shift` makes the step 64 px instead of 16 px; `Home` / `End` go to the minimum / maximum. `Escape` closes a compact drawer (from `Drawer`) and returns focus to the control that opened it. The split panel and tools bodies are `role="group"` named by their heading, and each is a tab stop (`tabindex="0"`) only while it overflows and holds no control `Tab` reaches, the scroll-region rule of `ScrollArea` (the shared `use-holds-tabbable`), so a keyboard reader can scroll a body with no control and a body that fits or holds links and fields adds no empty stop.
 - ARIA: the tools region and the split panel are `<section aria-labelledby>` their header title (`<h2>`); the separator is `role="separator"` with `aria-orientation`, `aria-valuenow` / `aria-valuemin` / `aria-valuemax` in pixels, `aria-controls` the split panel and an accessible name from the catalog. The compact drawers are named by `navigationAriaLabel` and `toolsLabel`. The layout adds no landmark of its own around the content; the consumer's `<main>` and `Sidebar` `<nav>` are the landmarks.
-- Contrast ≥4.5:1 for the region titles; ≥3:1 for the separator against the surfaces.
-- `motion-reduce:transition-none` on the separator transition.
-- Touch target: the separator's hit area is 16 px across (a `before:` pseudo-element) over a 4 px line; region buttons are 32 px `IconButton` (40 px on `pointer: coarse` from `IconButton`).
 
 ## Right-to-left
 
-- Layout: logical utilities only (`border-s`, `border-e`, `ms-auto`); the navigation sits at the inline start and the tools and side split panel at the inline end.
 - Icons: the position toggle icons (`az az-app-window` family) are not mirrored; close is not mirrored.
 - Keyboard: on a side split panel, the arrow that points away from the panel grows it, `ArrowLeft` in LTR, `ArrowRight` in RTL.
-- User data: none.
-
-## Internationalization
-
-| Key                          | English source          | Override prop         |
-| ---------------------------- | ----------------------- | --------------------- |
-| `appLayout.navigation`       | Navigation              | `navigationAriaLabel` |
-| `appLayout.tools`            | Help                    | `toolsLabel`          |
-| `appLayout.closeTools`       | Close help              | —                     |
-| `appLayout.splitPanel`       | Details                 | `splitPanelTitle`     |
-| `appLayout.closeSplitPanel`  | Close panel             | —                     |
-| `appLayout.resizeSplitPanel` | Resize panel            | —                     |
-| `appLayout.showAtSide`       | Show beside the content | —                     |
-| `appLayout.showAtBottom`     | Show under the content  | —                     |
-
-- Formatting: none.
 
 ## Responsive
 
@@ -133,6 +188,21 @@ Unbound, each one keeps its own local state.
 - Narrow (compact): navigation renders in a `Drawer` from the inline end (the design sample's phone menu), the tools in a `Drawer`, the split panel is forced to the bottom and its position toggle hides; the split panel's maximum is 70 % of the layout height.
 - Touch: region buttons are `IconButton`; the separator has a 16 px hit area and pointer drag works with touch (pointer events).
 - Reflow: the content scrolls on its own; no horizontal scroll at 320 px.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `appLayout.navigation` | Navigation | `navigationAriaLabel` |
+| `appLayout.tools` | Help | `toolsLabel` |
+| `appLayout.closeTools` | Close help | — |
+| `appLayout.splitPanel` | Details | `splitPanelTitle` |
+| `appLayout.closeSplitPanel` | Close panel | — |
+| `appLayout.resizeSplitPanel` | Resize panel | — |
+| `appLayout.showAtSide` | Show beside the content | — |
+| `appLayout.showAtBottom` | Show under the content | — |
+
+- Formatting: none.
 
 ## Examples
 

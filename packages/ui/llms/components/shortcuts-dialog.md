@@ -1,15 +1,53 @@
+---
+title: "Shortcuts Dialog"
+description: "The list of every keyboard shortcut the current screen offers, opened with `?` (Shift+/) as the console keyboard standard asks."
+import: "@aziontech/ui/shortcuts-dialog"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/shortcuts-dialog
+md_url: https://design.azion.run/components/shortcuts-dialog.md
+json_url: https://design.azion.run/components/shortcuts-dialog.json
+---
+
 # Shortcuts Dialog
 
 > The list of every keyboard shortcut the current screen offers, opened with `?` (Shift+/) as the console keyboard standard asks. It reads the shortcuts screens register with `useShortcuts` (`@aziontech/ui/use-shortcuts`), so the list is generated, never written by hand: a shortcut that a screen stops offering leaves the list with it. Built from `Dialog`, the `Panel` parts and `Kbd`.
 
 - Import: `import ShortcutsDialog from '@aziontech/ui/shortcuts-dialog'`
-- Category: overlay · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [shortcuts-dialog.json](shortcuts-dialog.json)
+
+## Usage
+
+```vue
+<script setup>
+  import ShortcutsDialog from '@aziontech/ui/shortcuts-dialog'
+  import { useShortcuts } from '@aziontech/ui/use-shortcuts'
+  import { ref } from 'vue'
+
+  const searchEl = ref(null)
+
+  useShortcuts([
+    { keys: '/', label: 'Focus search', group: 'Page', handler: () => searchEl.value?.focus() },
+    { keys: 'meta+s', label: 'Save changes', group: 'Page', handler: () => {} }
+  ])
+</script>
+
+<template>
+  <ShortcutsDialog />
+</template>
+```
 
 ## When to use
 
 - Once per app, in the app shell (beside the header search), so `?` works on every screen.
 - With a `trigger` (a Help menu item, a keyboard icon button) so pointer and touch users find the list too.
+
+## When not to use
+
+- A shortcut hint beside one action: use `Kbd` inside the button, menu item or tooltip, with `aria-keyshortcuts`.
+- Searching commands and pages: use `Command` (`⌘K` / `Ctrl K`).
+- Help content that is not keyboard shortcuts: use `HelpPanel` or a `Dialog` with your own body.
 
 ## Do
 
@@ -20,13 +58,6 @@
 - Give the control in the `trigger` slot `aria-keyshortcuts` with `toAriaKeyshortcuts(shortcut)` from `use-shortcuts`, as the Default example does.
 - An app with more than one Vue root, or one that needs isolated shortcuts, calls `provideShortcuts()` in the shell above both the screens and the ShortcutsDialog; otherwise every screen and the dialog share the page-wide registry.
 
-## Don’t
-
-- A shortcut hint beside one action: use `Kbd` inside the button, menu item or tooltip, with `aria-keyshortcuts`.
-- Searching commands and pages: use `Command` (`⌘K` / `Ctrl K`).
-- Help content that is not keyboard shortcuts: use `HelpPanel` or a `Dialog` with your own body.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - `use-shortcuts`: the composable screens register shortcuts with; this dialog only lists them.
@@ -34,16 +65,19 @@
 - [command](command.md): the command palette; it binds `⌘K` itself and can be listed here with a `useShortcuts` entry that has no `handler`.
 - [dialog](dialog.md): the overlay it composes.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `title` | `string` | `''` | false | Dialog title. Empty uses the locale catalog (`Keyboard shortcuts`). |
-| `shortcut` | `string` | `'?'` | false | Keys that open the list, in the `useShortcuts` syntax; listed under the general group. Empty binds no key. |
-| `defaultOpen` | `boolean` | `false` | false | Initial open state when uncontrolled (`v-model:open` unbound). |
-| `open` | `boolean` | `undefined` | false | Two-way value (`v-model:open`). |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | `''` | Dialog title. Empty uses the locale catalog (`Keyboard shortcuts`). |
+| `shortcut` | `string` | `'?'` | Keys that open the list, in the `useShortcuts` syntax; listed under the general group. Empty binds no key. |
+| `defaultOpen` | `boolean` | `false` | Initial open state when uncontrolled (`v-model:open` unbound). |
+
+Two-way values (`v-model:open`) are in [v-model](#v-model).
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -64,33 +98,16 @@
 
 ## Accessibility
 
-- Visible focus: owned by `dialog` (the close button) and the trigger.
-- Keyboard map: `?` (Shift+/ on a US layout; the key is matched by the character, so any layout that types `?` works) opens the list from anywhere except while typing in a field (input, textarea, contenteditable, combobox), while a modifier other than Shift is held (Command, Control or Alt), during IME composition, and while a modal layer is open (the dialog's own entry has no `element`, so it does not fire inside another layer). With the list open, `?` does nothing. `Esc` closes it; `Tab` is trapped in the dialog; on close focus returns to the element that had it before the list opened (from `dialog`). Tests: `shortcuts-dialog.test.ts`.
+- Keyboard map: `?` (Shift+/ on a US layout; the key is matched by the character, so any layout that types `?` works) opens the list from anywhere except while typing in a field (input, textarea, contenteditable, combobox), while a modifier other than Shift is held (Command, Control or Alt), during IME composition, and while a modal layer is open (the dialog's own entry has no `element`, so it does not fire inside another layer). With the list open, `?` does nothing. `Esc` closes it; `Tab` is trapped in the dialog; on close focus returns to the element that had it before the list opened (from `dialog`).
 - ARIA: `role="dialog"`, `aria-modal`, named by its title (`DialogTitle`, an `h2`). Each group is a `div role="group"` with `aria-labelledby` pointing at its `h3` heading (no region landmark per group); each row is a `dt` (the action) and a `dd` (the keys) in a `dl`, so a screen reader reads the action, then the keys as `Kbd` text. List rows carry no `aria-keyshortcuts`; the keys are read as `Kbd` text.
 - The control in the `trigger` slot carries `aria-keyshortcuts` for the `shortcut` keys. `DialogTrigger` forwards only `aria-haspopup` and `aria-expanded`, so the consumer sets it with `toAriaKeyshortcuts(shortcut)`; the Default example shows it.
-- Contrast ≥4.5:1 from the tokens above; `Kbd` owns its keycap contrast.
 - Touch: the trigger slot carries the touch target; the list itself has no controls besides the close button (44 px from `dialog`).
-- WAI-ARIA patterns: `dialog`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `dialog`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 
-- Layout: logical utilities only; the label sits at the inline start and the keys at the inline end.
 - Icons: none.
-- Keyboard: no arrow keys.
 - User data: keys render `dir="ltr"` inside `Kbd`; labels follow the page direction.
-
-## Internationalization
-
-| Key                          | English source              | Override prop |
-| ---------------------------- | --------------------------- | ------------- |
-| `shortcutsDialog.title`      | `Keyboard shortcuts`        | `title`       |
-| `shortcutsDialog.show`       | `Show keyboard shortcuts`   | — (the label of the dialog's own `shortcut` row) |
-| `shortcutsDialog.general`    | `General`                   | — (the heading of shortcuts registered without a `group`) |
-| `shortcutsDialog.emptyTitle` | `No keyboard shortcuts here` | —            |
-
-- The general heading shows on every list, also when the general group is the only one, so the list always reads as headed groups.
-- Formatting: none. Key glyphs come from the `kbd` catalog (`Ctrl`, `Alt`, `Enter`, `Esc`).
-- Registered labels and group names are the screen's own strings; the screen translates them (a getter keeps them current when the locale changes).
 
 ## Responsive
 
@@ -98,6 +115,19 @@
 - Narrow: rows keep the label and the keys on one line and wrap the label; the body scrolls inside the dialog.
 - Touch: the list opens from the `trigger` slot on touch screens, where there is no `?` key.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `shortcutsDialog.title` | `Keyboard shortcuts` | `title` |
+| `shortcutsDialog.show` | `Show keyboard shortcuts` | — (the label of the dialog's own `shortcut` row) |
+| `shortcutsDialog.general` | `General` | — (the heading of shortcuts registered without a `group`) |
+| `shortcutsDialog.emptyTitle` | `No keyboard shortcuts here` | — |
+
+- The general heading shows on every list, also when the general group is the only one, so the list always reads as headed groups.
+- Formatting: none. Key glyphs come from the `kbd` catalog (`Ctrl`, `Alt`, `Enter`, `Esc`).
+- Registered labels and group names are the screen's own strings; the screen translates them (a getter keeps them current when the locale changes).
 
 ## Examples
 

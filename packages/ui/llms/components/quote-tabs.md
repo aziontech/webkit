@@ -1,10 +1,70 @@
+---
+title: "Quote Tabs"
+description: "A testimonial band a reader browses by client: the selected client's quotation featured at the top in the client's own colours, and a wall of client cards below it that is the selector itself, clicking a card brings t…"
+import: "@aziontech/ui/quote-tabs"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/quote-tabs
+md_url: https://design.azion.run/components/quote-tabs.md
+json_url: https://design.azion.run/components/quote-tabs.json
+---
+
 # Quote Tabs
 
 > A testimonial band a reader browses by client: the selected client's quotation featured at the top in the client's own colours, and a wall of client cards below it that is the selector itself, clicking a card brings that client's quotation in. It is the band a page reaches for when several customers have one strong sentence each and only one of them should be read at a time. The band owns the selection and nothing else. The featured quotation is `quote` in its `highlight` register, and every card is the same framed cell `logo-wall` draws, so a quotation and a client card look the same here as everywhere else on the page. The quotation travels sideways in the direction of the choice (a card later in the wall brings its quotation in from the right, an earlier one from the left) so the reader feels the wall as a sequence. Left alone it moves through the clients on its own, the way `media-tabs` does: a hairline along the panel's bottom edge fills toward the next client, and the band holds still while the reader points at it or works it from the keyboard.
 
 - Import: `import QuoteTabs from '@aziontech/ui/quote-tabs'`
-- Category: marketing · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [quote-tabs.json](quote-tabs.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Button from '@aziontech/ui/button'
+  import QuoteTabs from '@aziontech/ui/quote-tabs'
+</script>
+
+<template>
+  <QuoteTabs
+    aria-label="Client stories"
+    :items="[
+      {
+        logo: '/logos/magalu-color.svg',
+        clientName: 'Magalu',
+        text: 'Magalu guarantees high availability for hundreds of global-scale applications, even during campaigns like Liquidação Fantástica and Black das Blacks.',
+        name: 'Allan Monteiro',
+        jobTitle: 'CISO & Head of Technology at Magalu'
+      },
+      {
+        mark: 'dafiti',
+        text: 'Dafiti modernized its digital architecture to deliver faster, scalable, and resilient experiences for millions of consumers across Latin America.',
+        name: 'Dafiti',
+        jobTitle: 'Retail'
+      },
+      {
+        logo: '/logos/itau-color.svg',
+        clientName: 'Itaú',
+        shape: 'compact',
+        text: 'Itaú serves its digital channels from the edge.',
+        name: 'Itaú',
+        jobTitle: 'Financial services'
+      }
+    ]"
+  >
+    <template #actions>
+      <Button
+        variant="secondary"
+        label="See success stories"
+        icon="az az-chevron-right"
+        icon-position="trailing"
+        animated
+        href="/success-stories"
+      />
+    </template>
+  </QuoteTabs>
+</template>
+```
 
 ## When to use
 
@@ -12,6 +72,14 @@
 - Use QuoteTabs in a hand-built SFC that needs the `#actions` slot.
 - To feature one client quotation at a time out of three to twelve peers, with every other client one click away on the wall below.
 - As a success-story band where the wall of customers and the quotation are the same content, not two lists.
+
+## When not to use
+
+- For one quotation on its own: use `quote` with `variant="highlight"`.
+- For a band of customer quotes the reader browses by client: use `client-quotes-section`.
+- For a wall whose cards link to each customer's story: use `logo-wall`.
+- For a moving strip of marks with no links: use `marquee`.
+- For switching a page's content between views: use `tabs`.
 
 ## Do
 
@@ -22,14 +90,12 @@
 - Every card is a tab that features its client's quotation, so every item carries `text`. When the page has a quotation for only some clients, list only those: a logo with nothing to feature is not a tab. For a strip of client logos without quotations, use `logo-wall` (or `logo-wall-section` for one quotation beside the logos).
 - Keep each quotation readable inside `autoplayInterval`; raise the interval before shortening a verbatim quotation, and turn `autoplay` off when the band sits beside other moving content.
 
-## Don’t
+## Common mistakes
 
-- For one quotation on its own: use `quote` with `variant="highlight"`.
-- For a band of customer quotes the reader browses by client: use `client-quotes-section`.
-- For a wall whose cards link to each customer's story: use `logo-wall`.
-- For a moving strip of marks with no links: use `marquee`.
-- For switching a page's content between views: use `tabs`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `autoPlay` is now `autoplay`.
+- `autoPlayInterval` is now `autoplayInterval`.
 
 ## Related
 
@@ -40,18 +106,21 @@
 - [client-quotes-section](client-quotes-section.md): the page-section band of customer quotes browsed by client.
 - [media-tabs](media-tabs.md): the same timer and progress hairline, for claims paired with a medium.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `items` | `QuoteTabsItem[]` | `[]` | false | The clients, in wall order; each item is `{ logo?, mark?, clientName?, shape?, text, name?, jobTitle?, photo? }` — the URL of the client's colour logo, the registry name of its one-ink mark, its name in prose, how tall its mark sits on the card, the quotation, who said it, their role and their likeness. |
-| `ariaLabel` | `string` | `''` | false | Accessible name for the wall of client cards. |
-| `autoplay` | `boolean` | `true` | false | Advances to the next client on a timer, with a visible pause control; pauses under the pointer or keyboard focus, restarts its count on a selection, and never runs under reduced motion. |
-| `autoplayInterval` | `number` | `5000` | false | Milliseconds each client is held before the band advances. |
-| `showProgress` | `boolean` | `true` | false | Advances a hairline along the quotation panel's bottom edge while the timer runs. |
-| `modelValue` | `number` | `0` | false | Two-way value (`v-model`). |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `QuoteTabsItem[]` | `[]` | The clients, in wall order; each item is `{ logo?, mark?, clientName?, shape?, text, name?, jobTitle?, photo? }` — the URL of the client's colour logo, the registry name of its one-ink mark, its name in prose, how tall its mark sits on the card, the quotation, who said it, their role and their likeness. |
+| `ariaLabel` | `string` | `''` | Accessible name for the wall of client cards. |
+| `autoplay` | `boolean` | `true` | Advances to the next client on a timer, with a visible pause control; pauses under the pointer or keyboard focus, restarts its count on a selection, and never runs under reduced motion. |
+| `autoplayInterval` | `number` | `5000` | Milliseconds each client is held before the band advances. |
+| `showProgress` | `boolean` | `true` | Advances a hairline along the quotation panel's bottom edge while the timer runs. |
+
+Two-way values (`v-model`) are in [v-model](#v-model).
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -63,17 +132,14 @@
 
 ## v-model
 
-| Model     | Type     | Default | Emits               | Notes                                                                                                                                                                                                 |
-| --------- | -------- | ------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model` | `number` | `0`     | `update:modelValue` | Index of the selected client, two-way through `defineModel`; left unbound the band keeps its own selection, starting on the first card. A click, an arrow key or the timer writes the new index back. |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
+| `v-model` | `number` | `0` | `update:modelValue` | Index of the selected client, two-way through `defineModel`; left unbound the band keeps its own selection, starting on the first card. A click, an arrow key or the timer writes the new index back. |
 
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible` on each card
 - The band is two regions: the quotation panel on top, drawn as a `registration-frame` with all four corner marks and only its bottom rule, the seam it shares with the wall of client cards below it. The band draws no outer frame of its own, exactly like `logo-wall`: the wall's flush grid pulls its right and bottom rules onto whatever frames the band, so a page places it inside its framed column (a `registration-frame` with `borders="y"`, the column supplying the sides) and every edge is a single hairline, never doubled against the page's own rules
-- The wall is a `card-grid` of framed cells at 3:2, three columns below `lg` and six from `lg`, drawn from `--border-default`; each cell is one card
-- `data-active` marks the selected card; it sits on `--bg-selected` while the others rest on the plain surface
-- Hover paints `--bg-hover` as a `::before` ghost layer over a resting card; the selected card shows no ghost. A card reveals no link label: clicking it selects, it never navigates
 - The panel renders every item's `quote` with `variant="highlight"` in one shared grid cell; only the selected one is visible, and the others are transparent (`opacity-0`), `inert` and `aria-hidden`. The panel is therefore always as tall as the tallest quotation, so its height never changes between clients or during a change. They are hidden by opacity, never by `visibility: hidden`: a registry mark's SVG clip path is resolved by id from its first copy in the document, and a clip path inside a `visibility: hidden` subtree clips every copy of that mark to nothing
 - The visible quotation fills that held height, and `quote` gives the slack to the quotation itself, so the attribution and the `actions` control sit on the same line for every client and a change of client never moves them
 - `data-direction` on the panel is `forward` when the new card sits after the previous one in the wall and `back` when it sits before it; an arrow key that wraps keeps its own direction (`ArrowRight` from the last card to the first is `forward`, `ArrowLeft` from the first to the last is `back`). It decides which side the quotations travel to and from
@@ -90,18 +156,14 @@
 
 ## Accessibility
 
-- Visible focus: each card and the panel carry `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`, inset so the grid's hairlines never clip the ring.
 - Keyboard map: `Tab` reaches the selected card only (roving tabindex); `ArrowRight` / `ArrowLeft` move to the next / previous card in wall order and select it, wrapping at either end; `Home` / `End` select the first / last card; `Shift+Tab` from the wall moves back to the panel.
 - ARIA: only the selected quotation is exposed; the others in the panel's cell are `inert` (so never focusable or reachable) and `aria-hidden` (so never announced). The wall is a `role="tablist"` named by `ariaLabel`; each card is a native `<button role="tab">` named by the client's name through `aria-label`, with `aria-selected` and `aria-controls` pointing at the panel; the card's artwork is decorative (`alt=""` or `aria-hidden`), since the name is its label. The panel is `role="tabpanel"` with `tabindex="0"` and `aria-labelledby` pointing at the selected card; its colour logo carries the client name as its alternative text, and a one-ink mark is `aria-hidden` with the quotation's attribution naming the company. Ids come from `useId()`. The leaving quotation stays `aria-hidden` while it travels out, so a screen reader reads one quotation.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): colour logos are logotypes, exempt under WCAG 1.4.11, and are drawn as the consumer supplies them; the name fallback is `var(--text-default)` on both card surfaces.
-- `motion-reduce:transition-none motion-reduce:duration-0 motion-reduce:translate-x-0` on the travelling quotation (the zero duration is what lets the out-in swap finish at once instead of waiting out the leave), `motion-reduce:transition-none` on the card surface and `motion-reduce:before:transition-none` on its ghost layer; under reduced motion the band never advances on its own.
 - Pause (WCAG 2.2.2): while the timer can run, a visible outlined `IconButton` at the band's top end pauses it ("Pause rotation") and resumes it ("Resume rotation"), for touch and screen-reader users alike. The timer also stops while the pointer rests on the band or keyboard focus is inside it, so a reader holds a quotation by pointing at it or reaching the band with `Tab`; `autoplay` off removes the movement entirely. The panel is not a live region, so a change the timer makes is never announced over the reader.
-- Touch target ≥40×40 px: each card is a full 3:2 cell of the wall, well above 40px on every breakpoint.
-- WAI-ARIA patterns: `tabs`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `tabs`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
 - Icons: none mirror.
 - Keyboard: `ArrowRight`/`ArrowLeft` move to the next/previous quote, swapped under `dir="rtl"` (`logicalArrowKey`).
 - Motion: the panel slides in from the end edge when moving forward and from the start edge when moving back (`rtl:` flips the `translate-x`).
@@ -109,10 +171,10 @@
 
 ## Internationalization
 
-| Key                     | English source    | Override prop |
-| ----------------------- | ----------------- | ------------- |
-| `common.pauseRotation`  | `Pause rotation`  | —             |
-| `common.resumeRotation` | `Resume rotation` | —             |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `common.pauseRotation` | `Pause rotation` | — |
+| `common.resumeRotation` | `Resume rotation` | — |
 
 - Every other string is copy passed through `items`.
 

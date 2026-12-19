@@ -1,6 +1,6 @@
 # useLeaveGuard
 
-Composable `@aziontech/ui/use-leave-guard`. The signatures and option tables below are read from its typed source, [`src/composables/use-leave-guard/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-leave-guard/index.ts).
+Composable `@aziontech/ui/use-leave-guard`. The signatures and option tables below are read from its typed source.
 
 ```ts
 import { useLeaveGuard, hasUnsavedChanges, installLeaveGuard, leaveWithoutAsking } from '@aziontech/ui/use-leave-guard'
@@ -19,9 +19,9 @@ Options of `useLeaveGuard`: the options of `useUnsavedChanges`, plus where the d
 
 Extends `UseUnsavedChangesOptions<T>`.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `scope` | `'page' \| 'tab'` | no | Where the draft lives. `page` (default) asks only when the path changes; `tab` also asks when only the `?tab=` query changes, for a draft inside one tab of the page. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `scope` | `'page' \| 'tab'` | Where the draft lives. `page` (default) asks only when the path changes; `tab` also asks when only the `?tab=` query changes, for a draft inside one tab of the page. |
 
 ## `UseLeaveGuardReturn<T>`
 
@@ -61,15 +61,15 @@ type LeaveGuardHook = (to: LeaveGuardRoute, from: LeaveGuardRoute) => Promise<bo
 
 A route as the leave guard reads it: its path, and the `tab` query for a draft scoped to a tab.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `path` | `string` | yes | The path without query or hash. |
-| `query` | `Record<string, unknown>` | no | The query; only its `tab` key is read, and only by a guard with `scope: 'tab'`. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `path` | `string` | **Required.** The path without query or hash. |
+| `query` | `Record<string, unknown>` | The query; only its `tab` key is read, and only by a guard with `scope: 'tab'`. |
 
 ## `LeaveGuardRouter`
 
 Any router with a `beforeEach` hook; vue-router's `Router` fits, and so does a hand-rolled one.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `beforeEach` | `(hook: LeaveGuardHook) => unknown` | yes | Registers a hook that runs before every navigation; may return a function that removes it. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `beforeEach` | `(hook: LeaveGuardHook) => unknown` | **Required.** Registers a hook that runs before every navigation; may return a function that removes it. |

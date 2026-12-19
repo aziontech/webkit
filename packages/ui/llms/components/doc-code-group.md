@@ -1,15 +1,48 @@
+---
+title: "Doc Code Group"
+description: "One or more code samples of the same thing in different languages or package managers, rendered on `CodeBlock` so the docs inherit its header, copy control and syntax surface."
+import: "@aziontech/ui/doc-code-group"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/doc-code-group
+md_url: https://design.azion.run/components/doc-code-group.md
+json_url: https://design.azion.run/components/doc-code-group.json
+---
+
 # Doc Code Group
 
 > One or more code samples of the same thing in different languages or package managers, rendered on `CodeBlock` so the docs inherit its header, copy control and syntax surface. One sample renders a block titled by a label header (the sample label, else the language's readable name: Shell, JavaScript, JSON); several render the joined tab strip. A sample's `output` (what its command prints) renders as a separate muted "Output" block under it, with no copy control, so the command block holds only what the reader runs.
 
 - Import: `import DocCodeGroup from '@aziontech/ui/doc-code-group'`
-- Category: docs · Surface: docs · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [doc-code-group.json](doc-code-group.json)
+
+## Usage
+
+```vue
+<script setup>
+  import DocCodeGroup from '@aziontech/ui/doc-code-group'
+</script>
+
+<template>
+  <DocCodeGroup
+    :samples="[
+      { label: 'npm', language: 'bash', code: 'npm install @aziontech/ui' },
+      { label: 'pnpm', language: 'bash', code: 'pnpm add @aziontech/ui' }
+    ]"
+  />
+</template>
+```
 
 ## When to use
 
 - The same install command for npm, pnpm and yarn.
 - The same request in cURL, JavaScript and Python.
+
+## When not to use
+
+- For unrelated snippets: use one `CodeBlock` each.
+- For prose that differs per platform: use `Tabs`.
 
 ## Do
 
@@ -22,25 +55,27 @@
 - Don't: write output into `code`, never `curl -I https://example.com\n# HTTP/2 200`, never `$ azion version\nAzion CLI 4.23.0`. The lint `azion-ui/no-output-in-command` warns on it.
 - Don't: turn the label header off on a docs page.
 
-## Don’t
+## Common mistakes
 
-- For unrelated snippets: use one `CodeBlock` each.
-- For prose that differs per platform: use `Tabs`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `kind` is now `type`.
 
 ## Related
 
 - `CodeBlock`: the surface it renders on.
 - `Tabs`: alternatives that are prose, not code.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `samples` | `DocCodeGroupSample[]` | `[]` | false | The samples, in tab order: `{ label?, language?, fileName?, code, output? }`. One renders a plain block, several render a joined tab strip; none renders nothing. |
-| `showLineNumbers` | `boolean` | `false` | false | Shows the line-number gutter. |
-| `showLabel` | `boolean` | `true` | false | Shows the label header (the sample label or the language name) on a single sample. |
-| `type` | `'code' \| 'output'` | `'code'` | false | What the samples hold: `code` the reader runs, or `output` — what a command prints — drawn muted under an "Output" label, without a copy control. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `samples` | `DocCodeGroupSample[]` | `[]` | The samples, in tab order: `{ label?, language?, fileName?, code, output? }`. One renders a plain block, several render a joined tab strip; none renders nothing. |
+| `showLineNumbers` | `boolean` | `false` | Shows the line-number gutter. |
+| `showLabel` | `boolean` | `true` | Shows the label header (the sample label or the language name) on a single sample. |
+| `type` | `'code' \| 'output'` | `'code'` | What the samples hold: `code` the reader runs, or `output` — what a command prints — drawn muted under an "Output" label, without a copy control. |
 
 ## States
 
@@ -57,10 +92,6 @@
 
 - Layout: code stays left-to-right inside `CodeBlock`; the strip follows the page direction.
 - Keyboard: unchanged.
-
-## Internationalization
-
-- Built-in strings: the "Output" label, from `CodeBlock`'s catalog group (`codeBlock.output`, en / pt-BR / es). Every other visible string is content and arrives through props.
 
 ## Responsive
 

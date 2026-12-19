@@ -1,16 +1,50 @@
+---
+title: "Prompt Queue"
+description: "Messages sent while a response is generating, waiting above the prompt input (TanStack AI `useChat` `queue`): each shows its text in send order with a button that removes it before it is sent; changes are announced po…"
+import: "@aziontech/ui/prompt-queue"
+structure: monolithic
+stability: preview
+url: https://design.azion.run/components/prompt-queue
+md_url: https://design.azion.run/components/prompt-queue.md
+json_url: https://design.azion.run/components/prompt-queue.json
+---
+
 # Prompt Queue
 
 > Messages sent while a response is generating, waiting above the prompt input (TanStack AI `useChat` `queue`): each shows its text in send order with a button that removes it before it is sent; changes are announced politely.
 
 - Import: `import PromptQueue from '@aziontech/ui/prompt-queue'`
-- Category: ai · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - API as JSON: [prompt-queue.json](prompt-queue.json)
+
+## Usage
+
+```vue
+<script setup>
+  import PromptQueue from '@aziontech/ui/prompt-queue'
+</script>
+
+<template>
+  <PromptQueue
+    :items="[
+      { id: 'q1', text: 'Also purge the cache for app.example.com' },
+      { id: 'q2', text: 'Then show me the error rate for the last hour', attachmentCount: 1 }
+    ]"
+    @remove="(event, item) => cancelQueued(item.id)"
+  />
+</template>
+```
 
 ## When to use
 
 - A chat that lets the reader keep typing while a response streams and holds the extra messages.
 - Directly above the `prompt-input`, in the composer area of the conversation.
+
+## When not to use
+
+- Prompts the reader may choose to send: `suggestion-group`.
+- Messages already sent: `chat-message`.
 
 ## Do
 
@@ -18,26 +52,22 @@
 - Keep each queued message's id, so a removal cancels the right one.
 - When the queue empties, move focus back to the prompt input.
 
-## Don’t
-
-- Prompts the reader may choose to send: `suggestion-group`.
-- Messages already sent: `chat-message`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [timeline](timeline.md): dated history of events; the queue is waiting work with no dates, so the rail here is drawn in the component and is not `Timeline`.
 - [prompt-input](prompt-input.md): the composer it sits above.
 - [suggestion-group](suggestion-group.md): prompts to send, not prompts waiting.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `items` | `PromptQueueItem[]` | `[]` | false | The waiting messages, in the order they will be sent. |
-| `ariaLabel` | `string` | `''` | false | Accessible name of the list. Empty uses the locale catalog (`Queued messages`). |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `PromptQueueItem[]` | `[]` | The waiting messages, in the order they will be sent. |
+| `ariaLabel` | `string` | `''` | Accessible name of the list. Empty uses the locale catalog (`Queued messages`). |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
@@ -52,13 +82,11 @@
 
 ## Accessibility
 
-- Visible focus: the `IconButton` ring on the remove button and the `focus-ring` utility on the `Show more` disclosure.
 - Keyboard map: `Tab` moves between the remove buttons (and the `Show more` disclosure of a clamped message) in queue order; `Enter` / `Space` removes or toggles.
 - Focus: when a focused row leaves (removed or sent), focus moves to the remove button now at that position, else the last; an empty queue hands focus to the owner.
 - ARIA: a native `ol` named `Queued messages` (`ariaLabel`); each remove button is named `Remove from queue` and described by its text; the `Show more` / `Show less` disclosure carries `aria-expanded` and `aria-controls` pointing at its message; glyphs `aria-hidden`.
-- Announcements: the component has no live region of its own; it speaks through `useAnnouncer`, the page's one polite region (`CODE_QUALITY.md` § 3.8), and says `2 messages queued` on each count change after mount and `No messages queued` when empty. It puts the region in the page on mount (`prepare`) so the first change is spoken.
-- Touch target: 44 px on coarse pointers.
-- Extension points (`CODE_QUALITY.md` § 3.5): `data-slot="prompt-queue"` and the `data-testid` fallback `prompt-queue` on the root, the exported `PromptQueueProps` and `PromptQueueItem`, and a consumer `class` reaches the root through `$attrs`.
+- Announcements: the component has no live region of its own; it speaks through `useAnnouncer`, the page's one polite region, and says `2 messages queued` on each count change after mount and `No messages queued` when empty. It puts the region in the page on mount (`prepare`) so the first change is spoken.
+- Extension points: `data-slot="prompt-queue"` and the `data-testid` fallback `prompt-queue` on the root, the exported `PromptQueueProps` and `PromptQueueItem`, and a consumer `class` reaches the root through `$attrs`.
 
 ## Right-to-left
 
@@ -67,26 +95,26 @@
 - Keyboard: Tab follows queue order.
 - User data: message text has `dir="auto"`.
 
-## Internationalization
-
-| Key                       | English source                                                | Override prop |
-| ------------------------- | ------------------------------------------------------------- | ------------- |
-| `promptQueue.label`       | `Queued messages`                                             | `ariaLabel`   |
-| `promptQueue.title`       | `{count} message queued` / `{count} messages queued` (plural) | —             |
-| `promptQueue.empty`       | `No messages queued`                                          | —             |
-| `promptQueue.remove`      | `Remove from queue`                                           | —             |
-| `promptQueue.attachments` | `{count} attachment` / `{count} attachments` (plural)         | —             |
-| `promptQueue.showMore`    | `Show more`                                                   | —             |
-| `promptQueue.showLess`    | `Show less`                                                   | —             |
-
-- Formatting: the counts go through the catalog plural rules of the active locale.
-
 ## Responsive
 
 - Container queries: none.
 - Narrow: the box takes the composer width; text wraps and clamps at two lines.
 - Touch: remove buttons and the disclosure toggle are 44 px on coarse pointers.
 - Reflow: no horizontal scroll at 320 px or 200 % zoom; `wrap-anywhere` breaks long URLs inside the clamp.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `promptQueue.label` | `Queued messages` | `ariaLabel` |
+| `promptQueue.title` | `{count} message queued` / `{count} messages queued` (plural) | — |
+| `promptQueue.empty` | `No messages queued` | — |
+| `promptQueue.remove` | `Remove from queue` | — |
+| `promptQueue.attachments` | `{count} attachment` / `{count} attachments` (plural) | — |
+| `promptQueue.showMore` | `Show more` | — |
+| `promptQueue.showLess` | `Show less` | — |
+
+- Formatting: the counts go through the catalog plural rules of the active locale.
 
 ## Examples
 

@@ -1,16 +1,54 @@
+---
+title: "Upload Progress"
+description: "Use UploadProgress for a floating card that tracks a background transfer while the person keeps working; the files picked in a form field are a FileTokenGroup, and one measurable task in place is a Progress."
+import: "@aziontech/ui/upload-progress"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/upload-progress
+md_url: https://design.azion.run/components/upload-progress.md
+json_url: https://design.azion.run/components/upload-progress.json
+---
+
 # Upload Progress
 
 > Use UploadProgress for a floating card that tracks a background transfer while the person keeps working; the files picked in a form field are a FileTokenGroup, and one measurable task in place is a Progress. A card that follows a file transfer to its end while the person keeps working: uploading files into a bucket, moving objects between folders or deleting them. Its header says what is happening and how far it got (`Uploading 2 of 5 files`) over one overall bar; below it each file has its own bar, its state and a Cancel or Retry button. When every file has finished the header turns into the outcome (`5 files uploaded`, or `4 files uploaded, 1 failed` with Retry failed) and the card can be closed. It floats at the inline-end bottom corner by default, so it survives route changes in the console shell. Taken from the Console Kit's object storage progress card, extended with the per-file list the design sample's bucket browser needs.
 
 - Import: `import UploadProgress from '@aziontech/ui/upload-progress'`
-- Category: feedback · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [upload-progress.json](upload-progress.json)
+
+## Usage
+
+```vue
+<script setup>
+  import UploadProgress from '@aziontech/ui/upload-progress'
+
+  const items = [
+    { id: '1', name: 'logo.svg', size: 4210, status: 'success' },
+    { id: '2', name: 'app.js', size: 248320, status: 'running', progress: 64 },
+    { id: '3', name: 'styles.css', size: 52100, status: 'pending' }
+  ]
+</script>
+
+<template>
+  <UploadProgress
+    :items="items"
+    @cancel="(id) => {}"
+  />
+</template>
+```
 
 ## When to use
 
 - A bucket upload that keeps running after the upload dialog closes.
 - A move or delete of many objects that takes more than a second or two.
 - Any batch of file transfers where the person should be able to cancel one file, or retry the ones that failed.
+
+## When not to use
+
+- The files picked in a form before it is submitted: use `file-token-group`.
+- A single action with no per-file parts (a deploy, a build): use the async-submit toast (`toast` with Edit and Redeploy).
+- Progress of a page load or a determinate step inside a form: use `progress`.
 
 ## Do
 
@@ -19,12 +57,12 @@
 - Update `progress` no more than a few times a second; the bars animate between values.
 - Report the outcome with a toast only when the card is not in view (for example, after the person collapsed it and left the page).
 
-## Don’t
+## Common mistakes
 
-- The files picked in a form before it is submitted: use `file-token-group`.
-- A single action with no per-file parts (a deploy, a build): use the async-submit toast (`toast` with Edit and Redeploy).
-- Progress of a page load or a determinate step inside a form: use `progress`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `collapsed` was removed: use v-model:open, inverted: open = !collapsed.
+- `expanded` is now `open`.
 
 ## Related
 
@@ -32,18 +70,21 @@
 - [progress](progress.md): the bar used for the overall and per-file progress.
 - [toast](toast.md): reports the outcome of a single async action.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `items` | `UploadProgressItem[]` | `[]` | false | The files in the transfer, in order, with their state and progress. |
-| `operation` | `'upload' \| 'move' \| 'delete'` | `'upload'` | false | What the transfer does; picks the header wording and the glyph. |
-| `title` | `string` | `''` | false | Overrides the header text. Empty builds it from the operation and the counts. |
-| `floating` | `boolean` | `true` | false | Fixes the card to the inline-end bottom corner of the viewport; false renders it in the flow. |
-| `cancelable` | `boolean` | `true` | false | Shows Cancel on running and waiting files and Cancel all in the header. |
-| `open` | `boolean` | `undefined` | false | Two-way value (`v-model:open`). |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `UploadProgressItem[]` | `[]` | The files in the transfer, in order, with their state and progress. |
+| `operation` | `'upload' \| 'move' \| 'delete'` | `'upload'` | What the transfer does; picks the header wording and the glyph. |
+| `title` | `string` | `''` | Overrides the header text. Empty builds it from the operation and the counts. |
+| `floating` | `boolean` | `true` | Fixes the card to the inline-end bottom corner of the viewport; false renders it in the flow. |
+| `cancelable` | `boolean` | `true` | Shows Cancel on running and waiting files and Cancel all in the header. |
+
+Two-way values (`v-model:open`) are in [v-model](#v-model).
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
@@ -51,7 +92,7 @@
 | `retry` | `(event: MouseEvent, id?: string)` | Retry on one failed file (its `id`) or Retry failed (no `id`). |
 | `close` | `(event: MouseEvent)` | Close was pressed; offered only once every file has finished. |
 
-## Slots
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -59,8 +100,8 @@
 
 ## v-model
 
-| Model          | Type      | Default                          | Emits         | Notes                                                                                                                 |
-| -------------- | --------- | -------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
 | `v-model:open` | `boolean` | `undefined` (resolves to `true`) | `update:open` | Shows the file list; `false` hides it and keeps the header and overall bar. While it is unbound the card starts open. |
 
 ## States
@@ -76,41 +117,12 @@
 - The overall bar is a `progressbar` named by the header text; each row bar is named `<file> progress`.
 - Keyboard map: Tab reaches the collapse toggle (`aria-expanded`, `aria-controls` the list), Cancel all or Retry failed and Close, then each row's Cancel or Retry. After Close the card unmounts in the parent; the parent returns focus to the control that started the transfer.
 - State is never colour alone: rows carry a status word (`Waiting`, `Done`, `Canceled`) or the error text, and an `OutcomeIcon` in the header when finished.
-- Contrast: text ≥ 4.5:1 on `--bg-surface-raised` in both themes.
 
 ## Right-to-left
 
-- Layout: logical utilities only; the floating card anchors at `end-*`, so it sits at the bottom left under rtl.
 - Icons: the chevron of the collapse toggle points up or down and is not mirrored; status glyphs are not mirrored.
 - Keyboard: Tab order follows the reading order.
 - User data: file names render in `<bdi>`.
-
-## Internationalization
-
-| Key                                  | English source                                 | Override prop |
-| ------------------------------------ | ---------------------------------------------- | ------------- |
-| `uploadProgress.label`               | File transfers                                 | —             |
-| `uploadProgress.uploading`           | `Uploading {done} of {count} file(s)` (plural) | `title`       |
-| `uploadProgress.moving`              | `Moving {done} of {count} file(s)` (plural)    | `title`       |
-| `uploadProgress.deleting`            | `Deleting {done} of {count} file(s)` (plural)  | `title`       |
-| `uploadProgress.uploaded`            | `{count} file(s) uploaded` (plural)            | `title`       |
-| `uploadProgress.moved`               | `{count} file(s) moved` (plural)               | `title`       |
-| `uploadProgress.deleted`             | `{count} file(s) deleted` (plural)             | `title`       |
-| `uploadProgress.failed`              | `{count} failed` (plural)                      | —             |
-| `uploadProgress.queued`              | Waiting                                        | —             |
-| `uploadProgress.done`                | Done                                           | —             |
-| `uploadProgress.canceled`            | Canceled                                       | —             |
-| `uploadProgress.cancelAll`           | Cancel all                                     | —             |
-| `uploadProgress.cancelItem`          | Cancel {name}                                  | —             |
-| `uploadProgress.retryItem`           | Retry {name}                                   | —             |
-| `uploadProgress.retryFailed`         | Retry failed                                   | —             |
-| `uploadProgress.close`               | Close                                          | —             |
-| `uploadProgress.expand`              | Show files                                     | —             |
-| `uploadProgress.collapse`            | Hide files                                     | —             |
-| `uploadProgress.itemProgress`        | {name} progress                                | —             |
-| `uploadProgress.outcomeWithFailures` | {outcome}, {failures}                          | —             |
-
-- Formatting: sizes with `formatFileSize`, percentages with `formatNumber` (`style: 'percent'`), plural rules with `Intl.PluralRules`, all from `useLocale`.
 
 ## Responsive
 
@@ -118,6 +130,33 @@
 - Narrow: names truncate with an ellipsis and keep the full name in `title`; the list scrolls inside a capped height.
 - Touch: buttons are `IconButton` and `Button` small (32 px).
 - Reflow: no horizontal scroll at 320 px.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `uploadProgress.label` | File transfers | — |
+| `uploadProgress.uploading` | `Uploading {done} of {count} file(s)` (plural) | `title` |
+| `uploadProgress.moving` | `Moving {done} of {count} file(s)` (plural) | `title` |
+| `uploadProgress.deleting` | `Deleting {done} of {count} file(s)` (plural) | `title` |
+| `uploadProgress.uploaded` | `{count} file(s) uploaded` (plural) | `title` |
+| `uploadProgress.moved` | `{count} file(s) moved` (plural) | `title` |
+| `uploadProgress.deleted` | `{count} file(s) deleted` (plural) | `title` |
+| `uploadProgress.failed` | `{count} failed` (plural) | — |
+| `uploadProgress.queued` | Waiting | — |
+| `uploadProgress.done` | Done | — |
+| `uploadProgress.canceled` | Canceled | — |
+| `uploadProgress.cancelAll` | Cancel all | — |
+| `uploadProgress.cancelItem` | Cancel {name} | — |
+| `uploadProgress.retryItem` | Retry {name} | — |
+| `uploadProgress.retryFailed` | Retry failed | — |
+| `uploadProgress.close` | Close | — |
+| `uploadProgress.expand` | Show files | — |
+| `uploadProgress.collapse` | Hide files | — |
+| `uploadProgress.itemProgress` | {name} progress | — |
+| `uploadProgress.outcomeWithFailures` | {outcome}, {failures} | — |
+
+- Formatting: sizes with `formatFileSize`, percentages with `formatNumber` (`style: 'percent'`), plural rules with `Intl.PluralRules`, all from `useLocale`.
 
 ## Examples
 

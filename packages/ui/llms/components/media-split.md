@@ -1,10 +1,66 @@
+---
+title: "Media Split"
+description: "A two-column band pairing a block of copy with a piece of media (a screenshot, diagram or short video) each holding half the frame."
+import: "@aziontech/ui/media-split"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/media-split
+md_url: https://design.azion.run/components/media-split.md
+json_url: https://design.azion.run/components/media-split.json
+---
+
 # Media Split
 
 > A two-column band pairing a block of copy with a piece of media (a screenshot, diagram or short video) each holding half the frame. It is the workhorse section of a product page: one claim, one picture of the claim, repeated down the page with the sides alternating. It is a **sub-section**, not a section header, and its typography says so: the headline is `heading-md` against `module-header`'s `heading-xl`, because these bands sit _inside_ a section that a `module-header` has already opened. A band that needs the larger weight is opening a section, and wants `module-header`. Typographic weight and heading level are separate choices. The band sets its headline at `heading-md`, or `heading-xl` when `size` is `large`; `headingLevel` decides whether that headline is an `h2` or an `h3`, so a band nested under a section that already has its own `h2` does not open a second one at the same level. The seam between the two cells is the grid's own one-pixel gap over a rule fill, so neither cell draws a border and the hairline lands in the same place whichever side the media is on: horizontal while the band is stacked, vertical once it splits. `divided` drops it for a band whose two halves should read as one plate. Whether the band ever splits is `orientation`'s call. `horizontal` is the band proper: it splits on its own width, not the screen's (stacked while the band is narrower than 60rem, two equal cells once it is 60rem wide) so a band in a narrow column (a docs preview, a sidebar layout) stacks while a full-width one splits. `vertical` holds the stacked form at every width, and `variant` then picks whether the media sits above the copy or below it rather than left or right: the shape a band takes in a column too narrow to carry two halves.
 
 - Import: `import MediaSplit from '@aziontech/ui/media-split'`
-- Category: marketing · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [media-split.json](media-split.json)
+
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [Assets](#assets) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Examples](#examples)
+
+## Usage
+
+```vue
+<script setup>
+  import Illustration from '@aziontech/ui/illustration'
+  import MediaSplit from '@aziontech/ui/media-split'
+</script>
+
+<template>
+  
+  <MediaSplit
+    eyebrow="Observability"
+    title="See every request as it happens."
+    description="Logs stream from every data center in real time, with no agent to install and no sampling."
+  >
+    <template #media>
+      <Illustration name="live-debugging" />
+    </template>
+  </MediaSplit>
+
+  
+  <MediaSplit
+    title="See every request as it happens."
+    src="/media/real-time-logs.png"
+    alt="A live log stream showing requests from twelve data centers"
+  />
+
+  
+  <MediaSplit
+    orientation="vertical"
+    variant="media-start"
+    :divided="false"
+    fill="surface"
+    title="See every request as it happens."
+    description="Logs stream from every data center in real time."
+  >
+    <template #media>
+      <Illustration name="live-debugging" />
+    </template>
+  </MediaSplit>
+</template>
+```
 
 ## When to use
 
@@ -16,6 +72,14 @@
 - With `heading-level="3"` whenever a `module-header` has already opened the section the band sits in.
 - With `orientation="vertical"` in a column too narrow for two halves (a page aside, a grid cell) where the band would otherwise squeeze both.
 - Whenever the media carries as much of the message as the copy does.
+
+## When not to use
+
+- For copy with no media: use `module-header`, which is the header band.
+- For one claim beside its picture or scene placed from page JSON: use `media-split-section`.
+- For the closing ask: use `call-to-action`; for a mid-page announcement: use `call-to-action` with `variant="announcement"`.
+- For several short claims side by side: use `feature-item` in a `card-grid`.
+- For a picture with no explanation: use `illustration` directly.
 
 ## Do
 
@@ -31,14 +95,12 @@
 - Use the `media` slot when the media is not a plain image: a video, a chart or a composed figure belongs there rather than in `src`.
 - Let the band's own ground carry a scene with a transparent canvas: an `illustration` needs nothing behind it. Quiet or kill the lattice from the call site with `--texture-ink`, which the layer inherits from the band's root; a media element that paints its own opaque backdrop covers it anyway.
 
-## Don’t
+## Common mistakes
 
-- For copy with no media: use `module-header`, which is the header band.
-- For one claim beside its picture or scene placed from page JSON: use `media-split-section`.
-- For the closing ask: use `call-to-action`; for a mid-page announcement: use `call-to-action` with `variant="announcement"`.
-- For several short claims side by side: use `feature-item` in a `card-grid`.
-- For a picture with no explanation: use `illustration` directly.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `align` values: `top` → `start`.
+- `kind` is now `variant`.
 
 ## Related
 
@@ -49,32 +111,34 @@
 - [registration-frame](registration-frame.md): the frame the band is drawn with. With `framed` on, or inside a `split-stack`, each of the band's two cells is its own `registration-frame`.
 - [split-stack](split-stack.md): the run that stacks these bands; inside it every band frames its two cells, left and right, under the rules the stack draws.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `title` | `string` | `—` | true | Headline of the band, rendered as its `h2`. |
-| `description` | `string` | `''` | false | Supporting paragraph under the headline; overridden by the default slot. |
-| `eyebrow` | `string` | `''` | false | Short uppercase overline rendered above the headline. |
-| `src` | `string` | `''` | false | URL of the band's image; ignored when the `media` slot is filled. |
-| `alt` | `string` | `''` | false | Alternative text describing what the image shows. |
-| `fetchPriority` | `MediaSplitFetchPriority` | `'auto'` | false | Browser fetch priority of the image (`fetchpriority`): `'high'` for the image that is the page's largest paint above the fold, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. |
-| `variant` | `MediaSplitVariant` | `'media-end'` | false | Which end the media sits on: the closing cell once the band splits, or the lower one when the band is vertical. `media-end` puts the copy first. |
-| `orientation` | `MediaSplitOrientation` | `'horizontal'` | false | Axis the band splits on. `horizontal` sets the cells side by side once the band is 60rem wide; `vertical` holds them stacked at every width. |
-| `fill` | `MediaSplitFill` | `'canvas'` | false | The copy cell's fill. `canvas` lets the band sit in the page column; `surface` lifts it onto its own plate. The media cell follows `mediaFill`. |
-| `mediaFill` | `MediaSplitFill` | `'surface'` | false | The media cell's fill. `surface` sets the asset on its own plate, one step off the page; `canvas` lets the whole band sit on the page. |
-| `framed` | `boolean` | `false` | false | Draw the band's own registration frame: its top and bottom rules, with the copy and the media framed as two cells, each with its four marks. Turn it off when the page already wraps the band in a frame. |
-| `divided` | `boolean` | `true` | false | Draw the seam between the copy and the media. Turn it off for a band whose two halves should read as one plate. |
-| `headingLevel` | `MediaSplitHeadingLevel` | `2` | false | Level of the band's headline element. Drop it to `3` when the band is a sub-band of a section a `module-header` has already opened with its `h2`, so the document outline stays in order. |
-| `texture` | `TextureVariant` | `'grid'` | false | Texture the media half is grounded with; `none` leaves the cell bare. |
-| `textureSize` | `TextureSize` | `'medium'` | false | Pitch of the ground's tiling — how far apart its cells sit. |
-| `textureFade` | `TextureFade` | `'vignette'` | false | How the ground fades out before the cell's edges. |
-| `mediaPadded` | `boolean` | `false` | false | Inset the media from the cell's edges. An exported asset carries its own air and runs flush; a screenshot or a composed panel wants the inset. |
-| `mediaHref` | `string` | `''` | false | URL the band links to. With it set the media cell is one link named by the band's `title`, a click anywhere else on the band follows it, and hovering the band reveals the chevron affordance and the hover state of its link actions. |
-| `align` | `MediaSplitAlign` | `'start'` | false | Where the copy sits down its cell. `start` holds the copy at the cell's top and floors the actions so consecutive bands align on them; `center` sets the copy on the cell's vertical middle and still floors the actions, so they line up with the media cell's chevron affordance. |
-| `size` | `MediaSplitSize` | `'medium'` | false | Type scale and air of the copy. `medium` sets the headline at heading-md for a band beside other content; `large` sets it at heading-xl with a larger description and pads the copy cell a step wider, for a band that carries only its headline and actions. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` |  | **Required.** Headline of the band, rendered as its `h2`. |
+| `description` | `string` | `''` | Supporting paragraph under the headline; overridden by the default slot. |
+| `eyebrow` | `string` | `''` | Short uppercase overline rendered above the headline. |
+| `src` | `string` | `''` | URL of the band's image; ignored when the `media` slot is filled. |
+| `alt` | `string` | `''` | Alternative text describing what the image shows. |
+| `fetchPriority` | `'high' \| 'low' \| 'auto'` | `'auto'` | Browser fetch priority of the image (`fetchpriority`): `'high'` for the image that is the page's largest paint above the fold, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. |
+| `variant` | `'media-end' \| 'media-start'` | `'media-end'` | Which end the media sits on: the closing cell once the band splits, or the lower one when the band is vertical. `media-end` puts the copy first. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Axis the band splits on. `horizontal` sets the cells side by side once the band is 60rem wide; `vertical` holds them stacked at every width. |
+| `fill` | `'canvas' \| 'surface'` | `'canvas'` | The copy cell's fill. `canvas` lets the band sit in the page column; `surface` lifts it onto its own plate. The media cell follows `mediaFill`. |
+| `mediaFill` | `'canvas' \| 'surface'` | `'surface'` | The media cell's fill. `surface` sets the asset on its own plate, one step off the page; `canvas` lets the whole band sit on the page. |
+| `framed` | `boolean` | `false` | Draw the band's own registration frame: its top and bottom rules, with the copy and the media framed as two cells, each with its four marks. Turn it off when the page already wraps the band in a frame. |
+| `divided` | `boolean` | `true` | Draw the seam between the copy and the media. Turn it off for a band whose two halves should read as one plate. |
+| `headingLevel` | `2 \| 3` | `2` | Level of the band's headline element. Drop it to `3` when the band is a sub-band of a section a `module-header` has already opened with its `h2`, so the document outline stays in order. |
+| `texture` | `'dots' \| 'grid' \| 'lines' \| 'dither' \| 'pixelate' \| 'none'` | `'grid'` | Texture the media half is grounded with; `none` leaves the cell bare. |
+| `textureSize` | `'small' \| 'medium' \| 'large'` | `'medium'` | Pitch of the ground's tiling — how far apart its cells sit. |
+| `textureFade` | `'none' \| 'top' \| 'bottom' \| 'left' \| 'right' \| 'edges' \| 'vignette'` | `'vignette'` | How the ground fades out before the cell's edges. |
+| `mediaPadded` | `boolean` | `false` | Inset the media from the cell's edges. An exported asset carries its own air and runs flush; a screenshot or a composed panel wants the inset. |
+| `mediaHref` | `string` | `''` | URL the band links to. With it set the media cell is one link named by the band's `title`, a click anywhere else on the band follows it, and hovering the band reveals the chevron affordance and the hover state of its link actions. |
+| `align` | `'start' \| 'center'` | `'start'` | Where the copy sits down its cell. `start` holds the copy at the cell's top and floors the actions so consecutive bands align on them; `center` sets the copy on the cell's vertical middle and still floors the actions, so they line up with the media cell's chevron affordance. |
+| `size` | `'medium' \| 'large'` | `'medium'` | Type scale and air of the copy. `medium` sets the headline at heading-md for a band beside other content; `large` sets it at heading-xl with a larger description and pads the copy cell a step wider, for a band that carries only its headline and actions. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -100,30 +164,19 @@
 - Below the split a horizontal band is one column with the copy first, so reading order matches the argument regardless of `variant`; a vertical band honours `variant` at every width, and does it with grid `order` so the copy (which carries the actions) stays first in DOM and in tab order either way
 - When neither `src` nor the `media` slot is given, the copy column spans the full width rather than leaving an empty half
 - The media half is grounded on a `texture` the band paints itself: `texture` picks the material, `textureSize` its pitch and `textureFade` how it reaches zero before the cell's edges, so a transparent scene has something to sit on and the seam stays the only hard line. `texture="none"` leaves the cell bare; no media, no layer
-- `data-media-padded` mirrors the `mediaPadded` prop and is what insets the media from the cell's edges, by the same padding token as the copy cell (`--spacing-xl`, `--spacing-2xl` at `size="large"`): off by default, because an exported asset already carries its own air and a padded cell pays for that margin twice. The ground fills the cell either way, so the texture reaches the seam even when the media does not
-- `data-media-fill` mirrors the `mediaFill` prop. `surface` paints the media cell `var(--bg-surface)`, so the asset sits on its own plate one step off the page; `canvas` paints it `var(--bg-canvas)` and, with `divided` off, the whole band sits on the page
-- `data-size` mirrors the `size` prop; `large` sets the headline at `heading-xl` and the description at `body-lg`, and pads the copy cell `var(--spacing-2xl)` on every side instead of `var(--spacing-xl)`, for a band whose copy cell holds only a headline and its actions. While a horizontal band is split but narrower than 72rem, its halves are too narrow for that padding, so the large copy cell pads `var(--spacing-xl)` there and the `heading-xl` headline keeps its width (a two-line headline stays two lines from the split up). The padding follows the type, so a call site never re-spaces a large band by hand
 - `data-align` mirrors the `align` prop; `start` spreads the copy column so the headline sits at the cell's top and the actions on its floor, `center` sets the stack on the cell's vertical middle and floors the actions all the same. The text stays flush with the leading edge either way
-- `data-media-href` is present when `mediaHref` is set, and is what turns the band into a link: the media cell is a single `<a>` named by the band's `title`, and a chevron affordance sits at its closing lower corner, inset by the copy cell's own padding (`var(--spacing-2xl)` when `size` is `large`) so it shares the floor of the actions, and grown to the large button's height and type (`text-button-lg`) on a `large` band so it reads as the same control: `opacity-0` at rest, revealed on `hover` anywhere on the band and on the cell's own `focus-visible`, so the keyboard reaches the same affordance the pointer does. The cell also takes the shared linked-cell fill (roadmap 2.13): one `var(--bg-hover)` layer behind its content rises on hover of the band and on the cell's own `focus-visible`, under the inset ring. The affordance is `aria-hidden` decoration, never a nested control: the cell is the link
 - An unsafe `mediaHref` (`javascript:`, `data:`, any non-web scheme, `//host`) counts as unset: no `data-media-href`, no link, and a click on the band follows nothing.
 - A band carrying `mediaHref` is clickable as a whole: the pointer turns to `cursor-pointer`, and a click anywhere outside a control follows the URL: in a new tab with `Cmd`/`Ctrl` held (opened with `noopener,noreferrer`), and not at all while the reader is selecting text or when a consumer's own `click` listener called `preventDefault()`. Links and buttons inside the band keep their own destinations. The keyboard path is the media cell's link, so the band adds no tab stop
 - Hovering a band carrying `mediaHref` lights every link in the `actions` slot as if it were hovered itself (its hover overlay shows and a trailing icon nudges forward) and pressing the band shows their active overlay, so the band and its action read as one target. Actions rendered as `<button>` are left alone
 
 ## Accessibility
 
-- Visible focus: a media cell carrying `mediaHref` draws the inset ring (`focus-ring-inset`, `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset`) over its `var(--bg-hover)` fill; the band itself takes no focus; controls composed into `actions` keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
 - Keyboard map: none of its own, `Tab` reaches the controls placed in the `actions` slot, in DOM order, which is the copy column first at every width, then the media cell's link when `mediaHref` is set. When a link in the `actions` slot already points at `mediaHref`, the media cell's link takes `tabindex="-1"`, so one destination is one tab stop. The band-wide click is a pointer convenience over that link, not a second tab stop.
 - ARIA: the headline is a real `h2` and the band is a `<section>` labelled by it; the image carries `alt`, and an image given no `alt` is marked `aria-hidden` rather than announced as an unnamed graphic.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the headline is `var(--text-default)` on `var(--bg-surface)`; the description uses `var(--text-muted)`, which clears AA on the dark canvas and is a known theme-level shortfall on the light one (see `stats`).
-- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the band is static.
-- Touch target: the band composes no control of its own; the buttons its `actions` pattern calls for are the default 40 px size, the package's touch floor (never `small`, 28 px, in a marketing band).
 
 ## Right-to-left
 
-- Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
 - Icons: the call-to-action chevron mirrors (`rtl:-scale-x-100`).
-- Keyboard: no horizontal arrow-key logic.
-- User data: none.
 
 ## Examples
 

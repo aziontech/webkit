@@ -1,10 +1,52 @@
+---
+title: Link
+description: "Helps users move between views or sections."
+import: "@aziontech/ui/link"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/link
+md_url: https://design.azion.run/components/link.md
+json_url: https://design.azion.run/components/link.json
+---
+
 # Link
 
-> Helps users move between views or sections. Migrated from the existing implementation at `packages/ui/src/components/navigation/link/`. Design source: [Azion UI, Link](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3548-578) (`Size` × `State` variants; hover handled in CSS).
+> Helps users move between views or sections. Design source: [Azion UI, Link](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3548-578) (`Size` × `State` variants; hover handled in CSS).
 
 - Import: `import Link from '@aziontech/ui/link'`
-- Category: navigation · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [link.json](link.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Link from '@aziontech/ui/link'
+</script>
+
+<template>
+  <Link
+    label="View documentation"
+    href="https://www.azion.com/en/documentation/"
+    target="_blank"
+  />
+  <Link
+    href="/domains/create"
+    size="medium"
+  >
+    Add custom domain
+  </Link>
+  <p>
+    Read the
+    <Link
+      href="/docs/domains"
+      inline
+      >domains guide</Link
+    >
+    before you point a record.
+  </p>
+</template>
+```
 
 ## When to use
 
@@ -14,47 +56,54 @@
 - A reference that leaves the app (documentation, a customer's domain, a repository): `target="_blank"`, which draws the one trailing icon a Link has, `az az-external-link`.
 - A link inside a sentence: set `inline`, so it takes the size of the text around it and keeps the underline at rest.
 
+## When not to use
+
+- An action that changes something instead of navigating: use `button`.
+- A text action that runs something instead of navigating: use `button` with `variant="link"`.
+- A name in a table or a list, or a value in a `KeyValueList` or a summary fact that opens something: use `table-cell-link`, which reads as default text and underlines on hover.
+
 ## Do
 
 - Always set `href` and a label that names the destination; an empty `href` renders `#` so the anchor stays focusable, and an empty label falls back to the locale catalog (`Learn more`).
 - Pass the label as the default slot or the `label` prop; the slot wins when both are set.
 - `target="_blank"` adds `rel="noopener noreferrer"` and, when `icon` is empty, the `az az-external-link` glyph so an off-site link reads as one; a `_blank` link also carries visually hidden text from the locale catalog (`common.newTab`, `(opens in a new tab)`) after its label, so a screen reader announces the new tab the glyph shows (the glyph stays `aria-hidden`); same-tab links show no icon. The hidden text carries its own leading space, so the underline stops at the last visible word, and an inline link keeps its last word and its glyph on one line (a word joiner in a no-wrap span).
-- The trailing icon is the external-reference mark, `az az-external-link`, and nothing else (decision CR-NAV-2). It says the link leaves the app, so it belongs only to a link that does: leave `icon` empty and let `target="_blank"` draw it. Never pass `az-arrow-right`, `az-arrow-up-right`, `az-chevron-right`, `az-circle-plus` or any other glyph to `icon`, and never set `icon` on a same-tab link. The component accepts any icon class, so the constraint is the standard, not the type.
+- The trailing icon is the external-reference mark, `az az-external-link`, and nothing else. It says the link leaves the app, so it belongs only to a link that does: leave `icon` empty and let `target="_blank"` draw it. Never pass `az-arrow-right`, `az-arrow-up-right`, `az-chevron-right`, `az-circle-plus` or any other glyph to `icon`, and never set `icon` on a same-tab link. The component accepts any icon class, so the constraint is the standard, not the type.
 - Match `size` to the controls around it; heights follow `button` (40 / 32 / 28 px).
 - Inside running prose set `inline`: the link inherits the font size and line height of its sentence, wraps with it and keeps a quiet underline at rest (color alone fails WCAG 1.4.1); `size` does not apply.
 - `disabled` drops it from the tab order and suppresses `click`; hide a link that can never be followed instead.
 
-## Don’t
+## Common mistakes
 
-- An action that changes something instead of navigating: use `button`.
-- A text action that runs something instead of navigating: use `button` with `variant="link"`.
-- A name in a table or a list, or a value in a `KeyValueList` or a summary fact that opens something: use `table-cell-link`, which reads as default text and underlines on hover.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `showIcon` was removed: set icon to show a trailing glyph (icon="az az-external-link"); leave it empty to hide it.
 
 ## Related
 
 - [button](button.md): set `href` when a link must look like a button.
 - [breadcrumb](breadcrumb.md): a trail of links for hierarchical location.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `label` | `string` | `''` | false | Visible label, the default slot's fallback. Empty uses the locale catalog (`Learn more`). |
-| `size` | `'small' \| 'medium' \| 'large'` | `'large'` | false | Size token; affects height and typography (large 40px, medium 32px, small 28px), matching Button. |
-| `disabled` | `boolean` | `false` | false | Disables interaction and applies disabled tokens. |
-| `icon` | `string` | `''` | false | Azion icon class for the trailing icon, reserved for the external-link mark `az az-external-link`; leave empty and `target` `_blank` draws it. |
-| `href` | `string` | `''` | false | Destination URL for the anchor. Empty, or an unsafe URL (`javascript:`, `data:`), renders `#`. |
-| `target` | `'_blank' \| '_self'` | `'_self'` | false | Link target when navigating. |
-| `inline` | `boolean` | `false` | false | Renders the link inside running prose: it inherits the size and line height of the text around it, wraps with it and keeps the underline at rest; `size` does not apply. |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `''` | Visible label, the default slot's fallback. Empty uses the locale catalog (`Learn more`). |
+| `size` | `'small' \| 'medium' \| 'large'` | `'large'` | Size token; affects height and typography (large 40px, medium 32px, small 28px), matching Button. |
+| `disabled` | `boolean` | `false` | Disables interaction and applies disabled tokens. |
+| `icon` | `string` | `''` | Azion icon class for the trailing icon, reserved for the external-link mark `az az-external-link`; leave empty and `target` `_blank` draws it. |
+| `href` | `string` | `''` | Destination URL for the anchor. Empty, or an unsafe URL (`javascript:`, `data:`), renders `#`. |
+| `target` | `'_blank' \| '_self'` | `'_self'` | Link target when navigating. |
+| `inline` | `boolean` | `false` | Renders the link inside running prose: it inherits the size and line height of the text around it, wraps with it and keeps the underline at rest; `size` does not apply. |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `click` | `MouseEvent` | — |
 
-## Slots
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -75,21 +124,15 @@
 
 ## Accessibility
 
-- A standalone (not `inline`) link grows its hit area to at least 44 by 44px on a coarse pointer with an invisible `data-slot="touch-target"` layer, the same one `Button` uses (decision TT01); its drawn size does not change. An `inline` link stays the size of the text it sits in.
+- A standalone (not `inline`) link grows its hit area to at least 44 by 44px on a coarse pointer with an invisible `data-slot="touch-target"` layer, the same one `Button` uses; its drawn size does not change. An `inline` link stays the size of the text it sits in.
 - `target="_blank"` adds the visually hidden `common.newTab` text (`(opens in a new tab)`) after the label, so a screen reader hears what the external glyph shows.
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
 - Keyboard map: `Tab` focuses; `Enter` activates.
 - ARIA: `aria-disabled` and `tabindex="-1"` when disabled.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
-- `motion-reduce:transition-none` on animated states.
-- Touch target ≥40×40 px where the control is interactive.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): points at `#`.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
 - Icons: a directional glyph passed to `icon` (chevrons, angles, arrows, carets, `sign-in`/`sign-out`, `reply`, `undo`: the list in `utils/directional-icons.ts`) gets `rtl:-scale-x-100`; external-link arrows, media and brand glyphs do not mirror.
-- Keyboard: no horizontal arrow-key logic.
 - User data: a URL printed as the link text is the consumer's; wrap it in `dir="ltr"` when it sits inside right-to-left prose.
 
 ## Examples

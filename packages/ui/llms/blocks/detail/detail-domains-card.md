@@ -66,16 +66,16 @@ With no domains, the table's `#empty` slot holds a medium `EmptyState`: "No doma
 
 The card takes its domains and the request's state through props and emits every action; it fetches nothing. `DomainsCardDomain` and `DomainsCardProps` are exported from `detail-domains-card.vue`, and `sample.ts` holds the sample domains the card renders when `domains` is left out (and never while `loading` or `error` is set).
 
-| Prop      | Type                  | What it does                                                                  |
-| --------- | --------------------- | ----------------------------------------------------------------------------- |
-| `domains` | `DomainsCardDomain[]` | The rows and the footer count. Pass `[]` for a resource with none.            |
-| `loading` | `boolean`             | The request is in flight: the table shows its loading state.                  |
-| `error`   | `string`              | Why the domains failed to load, shown with Retry in the table's failed state. |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `domains` | `DomainsCardDomain[]` | The rows and the footer count. Pass `[]` for a resource with none. |
+| `loading` | `boolean` | The request is in flight: the table shows its loading state. |
+| `error` | `string` | Why the domains failed to load, shown with Retry in the table's failed state. |
 
-| Event        | Payload                      | When                          |
-| ------------ | ---------------------------- | ----------------------------- |
-| `create`     | `(event)`                    | Add domain.                   |
-| `retry`      | `(event)`                    | Retry in the failed table.    |
+| Event | Payload | When |
+| --- | --- | --- |
+| `create` | `(event)` | Add domain. |
+| `retry` | `(event)` | Retry in the failed table. |
 | `row-action` | `(event, { value, domain })` | Edit or Delete in a row menu. |
 
 To go live, render the card from the settings section that owns the request:

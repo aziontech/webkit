@@ -1,15 +1,50 @@
+---
+title: Spinner
+description: "Use Spinner only for an inline busy mark in a row, log line or custom control that has no loading prop; buttons use their own `loading`, a loading region with a known shape uses Skeleton, and measurable work uses Prog…"
+import: "@aziontech/ui/spinner"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/spinner
+md_url: https://design.azion.run/components/spinner.md
+json_url: https://design.azion.run/components/spinner.json
+---
+
 # Spinner
 
 > Use Spinner only for an inline busy mark in a row, log line or custom control that has no loading prop; buttons use their own `loading`, a loading region with a known shape uses Skeleton, and measurable work uses Progress. A small rotating mark that says work is in progress, for a row, a log line or a custom control that has no loading state of its own. It is decorative by default; with an `aria-label` it becomes a `status` region that announces the work, and it stops rotating under reduced motion.
 
 - Import: `import Spinner from '@aziontech/ui/spinner'`
-- Category: feedback · Surface: app · Structure: monolithic
+- Classes on the tag: any class is accepted (style seam: this component is built to be personalized).
 - API as JSON: [spinner.json](spinner.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Spinner from '@aziontech/ui/spinner'
+</script>
+
+<template>
+  <Spinner class="size-4" />
+  
+  <Spinner
+    class="size-4"
+    aria-label="Loading"
+  />
+</template>
+```
 
 ## When to use
 
 - An inline busy mark inside a row, log line or custom control that has no loading state of its own.
 - A small in-progress indicator next to text in a toast or status row.
+
+## When not to use
+
+- A button waiting on its action: set `loading` on `button`, `icon-button` or `highlight-button`.
+- Content that is still loading: use `skeleton`.
+- Progress you can measure: use `progress`.
+- A status with a color and a label: use `status-indicator`.
 
 ## Do
 
@@ -18,25 +53,19 @@
 - Without `ariaLabel` it is `aria-hidden`: announce the busy state on the surrounding element (`aria-busy`, a live region or visible text). A standalone Spinner that is the only sign of the wait sets `ariaLabel` (`aria-label="Loading"`); it then renders `role="status"` with that name, so the wait is announced. Do not set it inside a control that already announces its own busy state (a `loading` button).
 - The spin stops under reduced motion, so pair it with text when the wait matters.
 
-## Don’t
-
-- A button waiting on its action: set `loading` on `button`, `icon-button` or `highlight-button`.
-- Content that is still loading: use `skeleton`.
-- Progress you can measure: use `progress`.
-- A status with a color and a label: use `status-indicator`.
-- Built to be personalized (style seam): any class is accepted on the tag.
-
 ## Related
 
 - [skeleton](skeleton.md): reserves the shape of content while it loads.
 - [progress](progress.md): determinate progress.
 - [button](button.md): renders a Spinner itself when `loading` is set.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `ariaLabel` | `string` | `''` | false | Accessible name; when set the spinner renders role status with this name, otherwise it stays aria-hidden. Size and color come through `class`. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string` | `''` | Accessible name; when set the spinner renders role status with this name, otherwise it stays aria-hidden. Size and color come through `class`. |
 
 ## States
 
@@ -44,12 +73,8 @@
 
 ## Accessibility
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
 - Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
 - ARIA: `aria-hidden="true"` by default (decorative, the surrounding element announces the wait); with `ariaLabel` set, `role="status"` and `aria-label` instead. Not focusable.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
-- `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
-- Touch target ≥40×40 px where the control is interactive.
 
 ## Examples
 

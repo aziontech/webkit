@@ -57,20 +57,20 @@ While `loading` is set, the card keeps its title over `Skeleton` rows, with no p
 
 The block takes its gates through props and emits every action; it fetches nothing. `ProductionChecklistStep` and `ProductionChecklistProps` are exported from `detail-production-checklist.vue`, and `sample.ts` holds the sample gates the block renders when `steps` is left out (and never while `loading` or `error` is set).
 
-| Prop           | Type                        | What it does                                                                                                       |
-| -------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `steps`        | `ProductionChecklistStep[]` | The gates, in order; the count and the success state follow their `done` flags.                                    |
-| `defaultOpen`  | `boolean`                   | Opens the drawer on mount, as the expand button or a row does.                                                     |
-| `v-model:open` | `boolean`                   | Whether the drawer is open; bind it to open or close the drawer from the page (a route flag, after `step-action`). |
-| `loading`      | `boolean`                   | The gates are loading: the card holds skeleton rows, without the tag or the expand button.                         |
-| `error`        | `string`                    | Why the gates could not load: a danger `Alert` with Retry in place of the rows.                                    |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `steps` | `ProductionChecklistStep[]` | The gates, in order; the count and the success state follow their `done` flags. |
+| `defaultOpen` | `boolean` | Opens the drawer on mount, as the expand button or a row does. |
+| `v-model:open` | `boolean` | Whether the drawer is open; bind it to open or close the drawer from the page (a route flag, after `step-action`). |
+| `loading` | `boolean` | The gates are loading: the card holds skeleton rows, without the tag or the expand button. |
+| `error` | `string` | Why the gates could not load: a danger `Alert` with Retry in place of the rows. |
 
-| Event         | Payload         | When                                                                             |
-| ------------- | --------------- | -------------------------------------------------------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `step-action` | `(event, step)` | A gate's action in the drawer (Add domain, Attach policy...); the drawer closes. |
-| `done`        | `(event)`       | The drawer's Done button; the drawer closes.                                     |
-| `retry`       | `(event)`       | Retry in the load error alert; fetch the gates again.                            |
-| `update:open` | `(open)`        | The drawer opened or closed.                                                     |
+| `done` | `(event)` | The drawer's Done button; the drawer closes. |
+| `retry` | `(event)` | Retry in the load error alert; fetch the gates again. |
+| `update:open` | `(open)` | The drawer opened or closed. |
 
 To go live, render the block from the Overview tab that knows which gates are done:
 

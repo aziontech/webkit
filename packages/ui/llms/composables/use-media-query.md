@@ -1,6 +1,6 @@
 # useMediaQuery
 
-Composable `@aziontech/ui/use-media-query`. The signatures and option tables below are read from its typed source, [`src/composables/use-media-query/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-media-query/index.ts).
+Composable `@aziontech/ui/use-media-query`. The signatures and option tables below are read from its typed source.
 
 ```ts
 import { useMediaQuery } from '@aziontech/ui/use-media-query'

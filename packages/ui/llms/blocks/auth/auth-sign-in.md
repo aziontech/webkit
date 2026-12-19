@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `johnSmithAvatar`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CopyButton](../../components/copy-button.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [OtpInput](../../components/otp-input.md), [PageHeader](../../components/page-header.md), [PasswordInput](../../components/password-input.md), [PasswordRequirements](../../components/password-requirements.md), [PasswordRequirements](../../components/password-requirements.md), [QrCode](../../components/qr-code.md), [Separator](../../components/separator.md), [Skeleton](../../components/skeleton.md), [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), `use-content-height`, `use-locale`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Steps](#steps) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 login; log in; sign in; signin; login page; authentication; auth; forgot password; reset password; new password; entrar; tela de login; acessar conta; esqueci a senha; redefinir senha; signup; sign up; register; registration; create account; new account; free account; cadastro; cadastrar; criar conta; tela de cadastro; registrar; check inbox; check your email; verify email; email verification; confirm email; verification sent; resend email; verificar e-mail; confirmar e-mail; confira seu e-mail; session expired; auth errors; sessão expirada; erro de login; mfa; authenticator app; one-time code; verification code; totp; recovery code; autenticação em dois fatores; código de verificação; código de autenticação; loading sign-in providers; providers loading; carregando provedores de login; oauth consent; authorize app; authorize application; app authorization; consent screen; allow access; grant access; scopes; permissions requested; third-party app access; device authorization; device code; cli login; connect cli; device flow; autorizar aplicativo; tela de consentimento; conceder acesso; autorizar dispositivo; login pela cli; token sign in; api token sign in; personal token; personal token sign in; sign in with token; sign in with api key; api key login; paste token; access token login; token login; entrar com token; login com token; token pessoal; accept invite; accept invitation; invitation; invite link; join organization; join team; team invite; aceitar convite; convite; entrar na organização; aceptar invitación; account locked; too many attempts; rate limited; conta bloqueada; muitas tentativas
@@ -136,52 +138,52 @@ The card checks nothing against a server: it emits `accept` with `(event, { name
 
 The block takes its starting values and the request state through props and emits every action; it fetches nothing and fakes no answer. `SignInProps`, `SignInValues`, `SignInStep`, `SignInMethod`, `SignInFailure` and `SignInNoticeKind` are exported from `auth-sign-in.vue`. The card keeps its own draft (the email, the password, the reset fields) and sends it with `submit`; the outcome comes back as `loading`, then `error` or `notice`. It has no sample records of its own: the variants pass the props of each state, and `sample.ts` holds the account, apps, codes and invitations they show. PersonalToken, RejectedToken and NoAccessToken render their own card, `token-sign-in.vue` (listed in `files`), not the primary: it takes no account fields, and its contract is below the primary's.
 
-| Prop                                                             | Type                    | What it does                                                                                                                                                                                                                                                                               |
-| ---------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `step` (`v-model:step`)                                          | `SignInStep`            | The step the card shows, `email` by default. The card moves itself between email, password, reset, sent and new-password; bind it to move it from the page (after `password-reset`, set it to `password`).                                                                                 |
-| `defaultValues`                                                  | `Partial<SignInValues>` | The email (and, to repeat a request, the password) the fields open on, such as the address of an expired session.                                                                                                                                                                          |
-| `loading`                                                        | `boolean`               | A request is in flight: the step's fieldset disables, the form is `aria-busy` and the primary `Button` (and Retry) spin.                                                                                                                                                                   |
-| `error`                                                          | `string`                | Why the request failed. `bad-credentials` (401) puts its message on the password field; `service-unavailable` (503), `server-error` (500), `timeout`, `rate-limited` (429) and `locked` carry their own copy, severity and Retry rule; any other text shows as a danger notice with Retry. |
-| `notice`                                                         | `string`                | A non-error outcome: `session-expired`, `signed-in`, `password-updated` or `link-expired` (a reset link that expired), or any text as an info notice.                                                                                                                                      |
-| `providersLoading`                                               | `boolean`               | The identity providers are still loading; two `Skeleton` bars hold the place of Google and GitHub.                                                                                                                                                                                         |
-| `lastUsed`                                                       | `SignInMethod \| ''`    | The method this browser signed in with last time (`email`, `google` or `github`); its button carries the `Last used` tag. Empty by default: no tag.                                                                                                                                        |
-| `homeHref`, `docsHref`, `signUpHref`, `termsHref`, `privacyHref` | `string`                | Where the product mark, Documentation, Sign up and the two terms links lead.                                                                                                                                                                                                               |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `step` (`v-model:step`) | `SignInStep` | The step the card shows, `email` by default. The card moves itself between email, password, reset, sent and new-password; bind it to move it from the page (after `password-reset`, set it to `password`). |
+| `defaultValues` | `Partial<SignInValues>` | The email (and, to repeat a request, the password) the fields open on, such as the address of an expired session. |
+| `loading` | `boolean` | A request is in flight: the step's fieldset disables, the form is `aria-busy` and the primary `Button` (and Retry) spin. |
+| `error` | `string` | Why the request failed. `bad-credentials` (401) puts its message on the password field; `service-unavailable` (503), `server-error` (500), `timeout`, `rate-limited` (429) and `locked` carry their own copy, severity and Retry rule; any other text shows as a danger notice with Retry. |
+| `notice` | `string` | A non-error outcome: `session-expired`, `signed-in`, `password-updated` or `link-expired` (a reset link that expired), or any text as an info notice. |
+| `providersLoading` | `boolean` | The identity providers are still loading; two `Skeleton` bars hold the place of Google and GitHub. |
+| `lastUsed` | `SignInMethod \| ''` | The method this browser signed in with last time (`email`, `google` or `github`); its button carries the `Last used` tag. Empty by default: no tag. |
+| `homeHref`, `docsHref`, `signUpHref`, `termsHref`, `privacyHref` | `string` | Where the product mark, Documentation, Sign up and the two terms links lead. |
 
-| Event            | Payload                         | When                                                                                                         |
-| ---------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `provider-click` | `(event, 'google' \| 'github')` | Continue with Google or Continue with GitHub.                                                                |
-| `continue`       | `(event, email)`                | Continue with email passed validation; the card moves to the password step.                                  |
-| `submit`         | `(event, { email, password })`  | Sign in passed validation, or Retry in the notice re-sends the same credentials.                             |
-| `reset-request`  | `(event, email)`                | Send reset link passed validation; the card moves to Check your inbox.                                       |
-| `resend`         | `(event, email)`                | Resend email on the sent step; the card confirms the new link.                                               |
-| `password-reset` | `(event, password)`             | Reset password passed validation; set `step` to `password` and `notice` to `password-updated` when it lands. |
+| Event | Payload | When |
+| --- | --- | --- |
+| `provider-click` | `(event, 'google' \| 'github')` | Continue with Google or Continue with GitHub. |
+| `continue` | `(event, email)` | Continue with email passed validation; the card moves to the password step. |
+| `submit` | `(event, { email, password })` | Sign in passed validation, or Retry in the notice re-sends the same credentials. |
+| `reset-request` | `(event, email)` | Send reset link passed validation; the card moves to Check your inbox. |
+| `resend` | `(event, email)` | Resend email on the sent step; the card confirms the new link. |
+| `password-reset` | `(event, password)` | Reset password passed validation; set `step` to `password` and `notice` to `password-updated` when it lands. |
 
 The token card, `token-sign-in.vue` (`TokenSignInProps` and `TokenSignInFailure` are exported from it):
 
-| Prop                            | Type      | What it does                                                                                                                                                                                                                |
-| ------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `loading`                       | `boolean` | The token is being checked: the fieldset disables, the form is `aria-busy` and Sign in spins.                                                                                                                               |
-| `error`                         | `string`  | Why the check failed. `rejected` (401) and `no-access` (403) show their reason on the field; `rate-limited` (429) and `unreachable` carry their own copy, severity and Retry; any other text is a danger notice with Retry. |
-| `remember` (`v-model:remember`) | `boolean` | Remember for this tab, `false` by default. The block stores nothing; the app reads it to choose `sessionStorage` over memory.                                                                                               |
-| `homeHref`, `docsHref`          | `string`  | Where the product mark and Documentation lead.                                                                                                                                                                              |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `loading` | `boolean` | The token is being checked: the fieldset disables, the form is `aria-busy` and Sign in spins. |
+| `error` | `string` | Why the check failed. `rejected` (401) and `no-access` (403) show their reason on the field; `rate-limited` (429) and `unreachable` carry their own copy, severity and Retry; any other text is a danger notice with Retry. |
+| `remember` (`v-model:remember`) | `boolean` | Remember for this tab, `false` by default. The block stores nothing; the app reads it to choose `sessionStorage` over memory. |
+| `homeHref`, `docsHref` | `string` | Where the product mark and Documentation lead. |
 
-| Event             | Payload          | When                                                                              |
-| ----------------- | ---------------- | --------------------------------------------------------------------------------- |
-| `sign-in`         | `(event, token)` | Sign in passed the client checks, or Retry in the notice re-sends the kept token. |
-| `update:remember` | `(value)`        | Remember for this tab changed.                                                    |
+| Event | Payload | When |
+| --- | --- | --- |
+| `sign-in` | `(event, token)` | Sign in passed the client checks, or Retry in the notice re-sends the kept token. |
+| `update:remember` | `(value)` | Remember for this tab changed. |
 
 The invite screen, `accept-invite.vue` (`AcceptInviteProps` and `AcceptInviteLabels` are exported from it; `AuthInvitation` and `AcceptInviteValues` from `parts/accept-invite-card.vue`). `sample.ts` holds the two invitations the variants show, `sampleInvitation` and `expiredInvitation`:
 
-| Prop                                                             | Type                 | What it does                                                                                                                                                                       |
-| ---------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `invitation`                                                     | `AuthInvitation`     | The invitation the link resolved to: `organization`, `inviter`, `email`, `role` and `expired`; left out, the screen shows `sampleInvitation`. Resolving the link is the app's job. |
-| `loading`                                                        | `boolean`            | Accepting is in flight: the fieldset disables, the form is `aria-busy` and Accept invitation spins.                                                                                |
-| `error`                                                          | `string`             | Why accepting failed, as a danger notice with Retry; the name and password are kept.                                                                                               |
-| `homeHref`, `docsHref`, `signInHref`, `termsHref`, `privacyHref` | `string`             | Where the product mark, Documentation, Sign in (and Return to sign in) and the two terms links lead.                                                                               |
-| `labels`                                                         | `AcceptInviteLabels` | Copy that replaces the locale's defaults, key by key, the frame and terms strings included.                                                                                        |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `invitation` | `AuthInvitation` | The invitation the link resolved to: `organization`, `inviter`, `email`, `role` and `expired`; left out, the screen shows `sampleInvitation`. Resolving the link is the app's job. |
+| `loading` | `boolean` | Accepting is in flight: the fieldset disables, the form is `aria-busy` and Accept invitation spins. |
+| `error` | `string` | Why accepting failed, as a danger notice with Retry; the name and password are kept. |
+| `homeHref`, `docsHref`, `signInHref`, `termsHref`, `privacyHref` | `string` | Where the product mark, Documentation, Sign in (and Return to sign in) and the two terms links lead. |
+| `labels` | `AcceptInviteLabels` | Copy that replaces the locale's defaults, key by key, the frame and terms strings included. |
 
-| Event    | Payload                       | When                                                                                  |
-| -------- | ----------------------------- | ------------------------------------------------------------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `accept` | `(event, { name, password })` | Accept invitation passed validation, or Retry in the notice re-sends the same values. |
 
 ```vue
@@ -263,14 +265,14 @@ The invite screen, `accept-invite.vue` (`AcceptInviteProps` and `AcceptInviteLab
 
 Multi-factor authentication: the MfaCode and MfaSetup cards are parts the app renders for its MFA routes (inside `parts/sign-in-frame.vue`, as their variants do); the primary does not show them. Each takes the check through props and reports the accepted code. `account`, `setupKey` and `recoveryCodes` are required: the cards hold no sample secret, QR code or recovery codes, and only their variants pass the sample ones:
 
-| Prop / event                 | Type                                                                   | What it does                                                                                                                                                                                                                           |
-| ---------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `account`                    | `string`                                                               | The account the code is for, in the help text (and, on setup, the QR code's name and the `otpauth://` URI).                                                                                                                            |
-| `setupKey`                   | `string`                                                               | MfaSetup only: the secret the API returns, shown as the setup key and encoded in the QR code.                                                                                                                                          |
-| `recoveryCodes`              | `string[]`                                                             | MfaSetup only: the one-time recovery codes the API returns with the secret, listed with Download and Copy.                                                                                                                             |
-| `continueHref`, `signInHref` | `string`                                                               | Where MfaSetup's Continue to Console (default `/home`) and MfaCode's Sign in with another account (default `/login`) lead.                                                                                                             |
-| `verify`                     | `(code: string) => Promise<'accepted' \| 'rejected' \| 'unreachable'>` | Checks the code with the server. `rejected` clears the field with its reason; `unreachable` (or a rejected promise) shows the warning notice with Retry. Left out, a sample server answers: all zeros rejected, all nines unreachable. |
-| `verified`                   | `(code)`                                                               | The server accepted the code: MfaCode signs in (route on it), MfaSetup moves on to the recovery codes.                                                                                                                                 |
+| Prop / event | Type | What it does |
+| --- | --- | --- |
+| `account` | `string` | The account the code is for, in the help text (and, on setup, the QR code's name and the `otpauth://` URI). |
+| `setupKey` | `string` | MfaSetup only: the secret the API returns, shown as the setup key and encoded in the QR code. |
+| `recoveryCodes` | `string[]` | MfaSetup only: the one-time recovery codes the API returns with the secret, listed with Download and Copy. |
+| `continueHref`, `signInHref` | `string` | Where MfaSetup's Continue to Console (default `/home`) and MfaCode's Sign in with another account (default `/login`) lead. |
+| `verify` | `(code: string) => Promise<'accepted' \| 'rejected' \| 'unreachable'>` | Checks the code with the server. `rejected` clears the field with its reason; `unreachable` (or a rejected promise) shows the warning notice with Retry. Left out, a sample server answers: all zeros rejected, all nines unreachable. |
+| `verified` | `(code)` | The server accepted the code: MfaCode signs in (route on it), MfaSetup moves on to the recovery codes. |
 
 ```vue
 <MfaCodeCard

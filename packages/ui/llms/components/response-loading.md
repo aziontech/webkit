@@ -1,16 +1,49 @@
+---
+title: "Response Loading"
+description: "Use ResponseLoading only while a generative AI answer is being produced; never for loading product data, which uses Skeleton (known shape), Spinner (inline) or Progress (measurable)."
+import: "@aziontech/ui/response-loading"
+structure: monolithic
+stability: preview
+url: https://design.azion.run/components/response-loading
+md_url: https://design.azion.run/components/response-loading.md
+json_url: https://design.azion.run/components/response-loading.json
+---
+
 # Response Loading
 
 > Use ResponseLoading only while a generative AI answer is being produced; never for loading product data, which uses Skeleton (known shape), Spinner (inline) or Progress (measurable). The loading state of a generative AI response (Cloudscape generative AI loading states and loading bar, AI Elements Loader): visible loading text, `Generating a response`, `Loading list of workloads` paired with a `Spinner` (`inline`, for text) or a thin indeterminate bar (`bar`, where a table, list or code block is about to appear). It waits `delay` milliseconds before showing anything, so a response that arrives within a second never flickers a loading state.
 
 - Import: `import ResponseLoading from '@aziontech/ui/response-loading'`
-- Category: ai · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - API as JSON: [response-loading.json](response-loading.json)
+
+## Usage
+
+```vue
+<script setup>
+  import ResponseLoading from '@aziontech/ui/response-loading'
+</script>
+
+<template>
+  <ResponseLoading />
+  <ResponseLoading
+    variant="bar"
+    label="Generating a table of cache hits"
+  />
+</template>
+```
 
 ## When to use
 
 - Processing: the model has the prompt but has produced nothing yet (`ChatMessage` renders it for `state="pending"`).
 - Generation of mixed content: a bar where a table or code block will appear while text streams.
+
+## When not to use
+
+- Model reasoning with a trace: `reasoning`.
+- Loading a page or table of product data: `skeleton`, `spinner`, `progress`.
+- Determinate progress: `progress`.
 
 ## Do
 
@@ -18,12 +51,11 @@
 - Keep the default 1 s delay; set `delay` to 0 only when the owner already delayed.
 - Use the bar only for non-text content; stream text instead of loading it.
 
-## Don’t
+## Common mistakes
 
-- Model reasoning with a trace: `reasoning`.
-- Loading a page or table of product data: `skeleton`, `spinner`, `progress`.
-- Determinate progress: `progress`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `kind` is now `variant`.
 
 ## Related
 
@@ -32,13 +64,15 @@
 - [progress](progress.md): the indeterminate bar it draws.
 - [reasoning](reasoning.md): thinking with a trace.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `label` | `string` | `''` | false | Visible loading text, `Generating <what>` or `Loading <what>`, with no end punctuation. Empty uses the locale catalog (`Generating a response`). |
-| `variant` | `'inline' \| 'bar'` | `'inline'` | false | `inline` spins a spinner beside the text (text responses); `bar` draws a thin indeterminate bar under it, where a table, list or code block is about to appear. |
-| `delay` | `number` | `1000` | false | Milliseconds to wait before showing anything, so a fast response never flickers a loading state. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `''` | Visible loading text, `Generating <what>` or `Loading <what>`, with no end punctuation. Empty uses the locale catalog (`Generating a response`). |
+| `variant` | `'inline' \| 'bar'` | `'inline'` | `inline` spins a spinner beside the text (text responses); `bar` draws a thin indeterminate bar under it, where a table, list or code block is about to appear. |
+| `delay` | `number` | `1000` | Milliseconds to wait before showing anything, so a fast response never flickers a loading state. |
 
 ## Sub-components
 
@@ -53,10 +87,8 @@ Extension points: the root carries `data-slot="response-loading"` and the `data-
 
 ## Accessibility
 
-- Visible focus: nothing focusable.
 - Keyboard map: none.
-- ARIA: the component has no role and no live region of its own. When the delay passes (at once with `delay` 0) it announces its text once through the page's one polite region (`useAnnouncer`, `CODE_QUALITY.md` § 3.8), and withdraws it when it unmounts so a loading state that ended is not read again. Nothing is spoken while the delay is pending. The spinner and the bar are `aria-hidden`. Loading is always conveyed in text, not only in motion.
-- Contrast, documented pairs only (`rules/azion-ui-tokens.md` § Contrast): the text in `--text-muted` (shimmering to `--text-default`) on the message surface, `--bg-canvas` or the host's `--bg-surface`; the spinner is a `--text-muted` mark on the same surface; the `bar` is `Progress`'s own pair (the fill on its `--bg-placeholder` track) and is decorative, beside the text that carries the information.
+- ARIA: the component has no role and no live region of its own. When the delay passes (at once with `delay` 0) it announces its text once through the page's one polite region, and withdraws it when it unmounts so a loading state that ended is not read again. Nothing is spoken while the delay is pending. The spinner and the bar are `aria-hidden`. Loading is always conveyed in text, not only in motion.
 - Reduced motion: the spinner stops; the text stops shimmering; the bar stops sweeping.
 
 ## Right-to-left
@@ -64,15 +96,6 @@ Extension points: the root carries `data-slot="response-loading"` and the `data-
 - Layout: logical utilities; the bar sweeps from the inline start (handled by `Progress`).
 - Icons: none.
 - Keyboard: none.
-- User data: none.
-
-## Internationalization
-
-| Key                          | English source          | Override prop |
-| ---------------------------- | ----------------------- | ------------- |
-| `responseLoading.generating` | `Generating a response` | `label`       |
-
-- Formatting: none.
 
 ## Responsive
 
@@ -80,6 +103,14 @@ Extension points: the root carries `data-slot="response-loading"` and the `data-
 - Narrow: the bar fills the width up to `--container-3xs`.
 - Touch: nothing interactive.
 - Reflow: wraps.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `responseLoading.generating` | `Generating a response` | `label` |
+
+- Formatting: none.
 
 ## Examples
 

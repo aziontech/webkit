@@ -25,7 +25,7 @@
  ],
  "bestPractices": [
   "Use one FAQ section per page and give it `anchor: 'faq'` so a page can link straight to it.",
-  "Keep an answer short; links use `[label](https://github.com/aziontech/webkit/blob/main/.specs/href)`, bold `**text**` and italic `*text*`.",
+  "Keep an answer short; links use `[label](href)`, bold `**text**` and italic `*text*`.",
   "Separate paragraphs with a blank line; start each bullet with `- ` and keep the list in its own block.",
   "Absolute `https://` links open in a new tab; site-relative links stay in the tab."
  ],

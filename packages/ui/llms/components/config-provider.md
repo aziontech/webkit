@@ -1,16 +1,52 @@
+---
+title: "Config Provider"
+description: "Sets the language, text direction, reference clock, time zone and keyboard-shortcuts preference of every Azion UI component below it."
+import: "@aziontech/ui/config-provider"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/config-provider
+md_url: https://design.azion.run/components/config-provider.md
+json_url: https://design.azion.run/components/config-provider.json
+---
+
 # Config Provider
 
 > Sets the language, text direction, reference clock, time zone and keyboard-shortcuts preference of every Azion UI component below it. It wraps the app once, at the root, with the user's BCP 47 locale: components then read their built-in strings (close buttons, pagination, empty states, assistive labels) from the locale catalog and format dates, numbers, file sizes, relative times and plurals with `Intl` for that locale. English is built in; Portuguese (`@aziontech/ui/locales/pt-BR`) and Spanish (`@aziontech/ui/locales/es`) are separate entries the app imports and passes through `catalogs`, so an English-only app does not ship them. The catalogs are static imports, so the server and the client render the same strings and hydration never flips after the first render. Digits are Latin unless the tag picks a numbering system (`ar-u-nu-arab`): engines ship different CLDR defaults (Node and Chromium format `ar` with Latin digits, Safari with Arabic-Indic ones), so every `Intl` formatter receives the tag through `intlLocale`, and server and client render the same text. By default everything follows the person's device: an unset `locale` (and every component with no provider mounted) uses the device locale (`navigator.language`) for the `Intl` formats and picks its catalog when one is registered, falling back to English text. The server cannot know the device, so the server render and the hydrating client render `en-US`, and the device locale applies right after mount; an explicit `locale` (the user's saved choice) renders the same on both from the start. Only what people read follows the device: values that components hand back through `v-model` stay unambiguous (Calendar a `Date`, DateRangePicker ISO 8601 instants, TagEditor `key`/`value` pairs). It also carries the user's keyboard-shortcuts preference (`keyboardShortcuts`): the Azion Console stores it through the user preferences API and passes it here, and while it is off no component, block or composable below listens for a shortcut, announces one through `aria-keyshortcuts` or draws a `Kbd` hint. It also carries the reference time of relative times (`now`), so a page that must render the same text on the server and the client, or an example, fixes it once instead of on every cell. The element it renders carries `lang` and `dir`.
 
 - Import: `import ConfigProvider from '@aziontech/ui/config-provider'`
-- Category: layout · Surface: app · Structure: monolithic
+- Classes on the tag: any class is accepted (style seam: this component is built to be personalized).
 - API as JSON: [config-provider.json](config-provider.json)
+
+## Usage
+
+```vue
+<script setup>
+  import { ptBR } from '@aziontech/ui/locales/pt-BR'
+  import Pagination from '@aziontech/ui/pagination'
+  import ConfigProvider from '@aziontech/ui/config-provider'
+</script>
+
+<template>
+  <ConfigProvider
+    locale="pt-BR"
+    :catalogs="{ 'pt-BR': ptBR }"
+  >
+    <Pagination :total="120" />
+  </ConfigProvider>
+</template>
+```
 
 ## When to use
 
 - Once at the root of every app, with the catalogs of the languages the app offers; pass `locale` when the user chose one (`pt-BR`, `en`, `es`), leave it unset to follow the device.
 - Around one region that must read in another language than the rest of the page (a preview of an email in the customer's language).
 - To rename a built-in string for the whole app (`messages`), instead of passing the same label prop to every instance.
+
+## When not to use
+
+- Translating your own product copy (titles, descriptions, button labels you pass in): keep it in your app's own i18n; the provider only covers the strings Azion UI ships.
+- Changing one instance's label: pass the component's label prop (`aria-label`, `confirm-label`); a prop always wins over the catalog.
+- Only flipping the layout for a right-to-left language: still use the provider with that locale; `dir` follows it.
 
 ## Do
 
@@ -23,32 +59,27 @@
 - Leave `dir` on `auto`: Arabic, Hebrew, Persian and Urdu locales turn the subtree right-to-left (a device locale does so only when its catalog is registered, so English text never reads right-to-left). With no `locale` and `dir` on `auto` the provider sets no direction of its own: its root carries no `dir`, so a provider placed only for `now` or `timeZone` keeps the direction of the page or the provider around it, and its components read that provider's direction.
 - Leave `now` unset in an app: relative times then read the real clock and `TableCellTime` re-renders every minute. Set it to a fixed moment where the text must not depend on when it renders: an example or a test (`const NOW = Date.UTC(2026, 10, 10, 12)`, sample dates counted back from it), or a server render whose markup the browser hydrates. Never compute that moment from `Date.now()` / `new Date()` in setup: the server and the browser read different clocks.
 
-## Don’t
-
-- Translating your own product copy (titles, descriptions, button labels you pass in): keep it in your app's own i18n; the provider only covers the strings Azion UI ships.
-- Changing one instance's label: pass the component's label prop (`aria-label`, `confirm-label`); a prop always wins over the catalog.
-- Only flipping the layout for a right-to-left language: still use the provider with that locale; `dir` follows it.
-- Built to be personalized (style seam): any class is accepted on the tag.
-
 ## Related
 
 - `use-locale`: the composable components use to read the active locale, translate a key and format with `Intl`; use it in your own components to match Azion UI's formatting.
 - [pagination](pagination.md): reads its labels and the "Showing x to y of z" line from the catalog.
 - [confirm-dialog](confirm-dialog.md): reads Confirm and Cancel from the catalog when no label is passed.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `locale` | `string` | `''` | false | BCP 47 locale of everything below the provider; picks the catalog from `catalogs` (English is built in) and the `Intl` formats. Empty inherits the provider above; at the root it follows the device locale, `en-US` on the server and until mount. |
-| `catalogs` | `Record<string, Messages>` | `undefined` | false | Extra catalogs keyed by locale tag, imported from `@aziontech/ui/locales/<tag>` (`{ 'pt-BR': ptBR, es }`), added to those of the provider above; a locale with no catalog falls back to English. |
-| `messages` | `PartialMessages` | `undefined` | false | Partial catalog deep-merged over the built-in one and the provider above's overrides, keyed by component group (`{ pagination: { next: 'Seguinte' } }`). |
-| `dir` | `'ltr' \| 'rtl' \| 'auto'` | `'auto'` | false | Text direction of the subtree; `auto` derives it from `locale` (`ar`, `he`, `fa`, `ur` are right-to-left), and with no `locale` inherits the direction around the provider. |
-| `now` | `string \| number \| Date` | `undefined` | false | Reference time for every relative time below the provider (`TableCellTime`, `useLocale().formatRelativeTime`, the day groups of `ConversationHistory`, the relative ranges of `DateRangePicker` when their own `now` is unset); unset inherits the provider above, and at the root reads the real clock, ticking each minute. |
-| `timeZone` | `string` | `''` | false | IANA time zone every `Timestamp` below the provider shows its local time in, and every `DateRangePicker` with no `v-model:time-zone` formats in (`America/New_York`, `UTC`), for an app-wide time zone picker; empty inherits the provider above, and at the root reads the browser's zone. |
-| `keyboardShortcuts` | `boolean` | `true` | false | The user's keyboard-shortcuts preference. Off, no component, block or composable below registers or reacts to a shortcut, `aria-keyshortcuts` is dropped and every `Kbd` hint is hidden; keys that operate the focused control stay. A nested provider can only turn them off: below a provider set to `false` they stay off. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `locale` | `string` | `''` | BCP 47 locale of everything below the provider; picks the catalog from `catalogs` (English is built in) and the `Intl` formats. Empty inherits the provider above; at the root it follows the device locale, `en-US` on the server and until mount. |
+| `catalogs` | `Record<string, Messages>` | `undefined` | Extra catalogs keyed by locale tag, imported from `@aziontech/ui/locales/<tag>` (`{ 'pt-BR': ptBR, es }`), added to those of the provider above; a locale with no catalog falls back to English. |
+| `messages` | `PartialMessages` | `undefined` | Partial catalog deep-merged over the built-in one and the provider above's overrides, keyed by component group (`{ pagination: { next: 'Seguinte' } }`). |
+| `dir` | `'ltr' \| 'rtl' \| 'auto'` | `'auto'` | Text direction of the subtree; `auto` derives it from `locale` (`ar`, `he`, `fa`, `ur` are right-to-left), and with no `locale` inherits the direction around the provider. |
+| `now` | `string \| number \| Date` | `undefined` | Reference time for every relative time below the provider (`TableCellTime`, `useLocale().formatRelativeTime`, the day groups of `ConversationHistory`, the relative ranges of `DateRangePicker` when their own `now` is unset); unset inherits the provider above, and at the root reads the real clock, ticking each minute. |
+| `timeZone` | `string` | `''` | IANA time zone every `Timestamp` below the provider shows its local time in, and every `DateRangePicker` with no `v-model:time-zone` formats in (`America/New_York`, `UTC`), for an app-wide time zone picker; empty inherits the provider above, and at the root reads the browser's zone. |
+| `keyboardShortcuts` | `boolean` | `true` | The user's keyboard-shortcuts preference. Off, no component, block or composable below registers or reacts to a shortcut, `aria-keyshortcuts` is dropped and every `Kbd` hint is hidden; keys that operate the focused control stay. A nested provider can only turn them off: below a provider set to `false` they stay off. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -77,17 +108,6 @@
 - Layout: renders one block `div` with no styling of its own; it sets `dir` on it only when `dir` or `locale` asks for one, otherwise the subtree keeps the direction around it.
 - Icons: none.
 - Keyboard: none of its own; `keyboardShortcuts` turns the shortcuts of everything below on or off. Components below read `useLocale().dir` (the resolved direction, the page's after mount when no provider sets one) to swap ArrowLeft and ArrowRight.
-- User data: none.
-
-## Internationalization
-
-No built-in strings: the provider renders none. It is the source of the locale, the catalogs and the `Intl` formats every other component reads (`useLocale()`).
-
-| Key | English source | Override prop |
-| --- | -------------- | ------------- |
-| —   | —              | —             |
-
-- Formatting: none of its own; it hands the locale (`intlLocale`, Latin digits unless the tag picks a numbering system) to every `Intl` formatter below it.
 
 ## Responsive
 
@@ -95,6 +115,16 @@ No built-in strings: the provider renders none. It is the source of the locale, 
 - Narrow (≤ 640 px or a narrow container): no change.
 - Touch: no interactive element.
 - Reflow: adds no width of its own; consumer classes (`class="min-w-0 flex-1"`) reach the root.
+
+## Internationalization
+
+No built-in strings: the provider renders none. It is the source of the locale, the catalogs and the `Intl` formats every other component reads (`useLocale()`).
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| — | — | — |
+
+- Formatting: none of its own; it hands the locale (`intlLocale`, Latin digits unless the tag picks a numbering system) to every `Intl` formatter below it.
 
 ## Examples
 

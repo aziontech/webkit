@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `ellaGrantAvatar`, `dylanRossAvatar`, `chloeParkAvatar`, `finnWalshAvatar`, `avaWilsonAvatar`, `brianHughesAvatar`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CollectionControls](../../components/collection-controls.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), [Table](../../components/table.md), `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-collection`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 teams; teams and permissions; roles; roles and permissions; permission matrix; access control; rbac; create team; user groups; times e permissões; papéis e permissões; matriz de permissões; controle de acesso; criar time; edit team; team members; editar time; membros do time
@@ -82,19 +84,19 @@ The list takes its teams through props and emits every action; it fetches nothin
 - CreateTeam takes `saving` (the request is in flight), `error` (set when it failed, so the unsaved-changes guard stays) and `homeHref` (where the product mark leads, default `/home`), and emits `submit` with `CreateTeamValues` (name, description, active, permissions); on success the app opens the new team.
 - EditTeam takes `team` (`EditTeamRecord`, the saved team; left out, `sampleEditedTeam`), `users` (`EditTeamUser[]`, the account users Add member lists; left out, `sampleAccountUsers`), `saving` and `deleting`. It emits `submit` with the edited `EditTeamRecord`: run the request, then pass the saved team back as `team`, which resets what Discard returns to. It emits `delete` once Delete team is confirmed: run the request and navigate back to the teams list; the dialog closes when `deleting` ends.
 
-| Prop      | Type                    | What it does                                                                                                                                                                                                                                                                  |
-| --------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `teams`   | `TeamPermissionsTeam[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                                                                                                                                                  |
-| `loading` | `boolean`               | A request is in flight. With no teams it is the first load (the table shows its loading rows); with teams Refresh spins.                                                                                                                                                      |
-| `error`   | `ResourceErrorInput`    | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
-| `labels`  | `TeamPermissionsLabels` | Copy that replaces the English defaults, key by key; the parts take the same `labels`.                                                                                                                                                                                        |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `teams` | `TeamPermissionsTeam[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none. |
+| `loading` | `boolean` | A request is in flight. With no teams it is the first load (the table shows its loading rows); with teams Refresh spins. |
+| `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `labels` | `TeamPermissionsLabels` | Copy that replaces the English defaults, key by key; the parts take the same `labels`. |
 
-| Event        | Payload                    | When                                                                     |
-| ------------ | -------------------------- | ------------------------------------------------------------------------ |
-| `refresh`    | `(event)`                  | Refresh.                                                                 |
-| `retry`      | `(event)`                  | Retry in the error alert.                                                |
-| `row-action` | `(event, { value, team })` | Edit or Duplicate in the row menu.                                       |
-| `delete`     | `(event, team)`            | The delete dialog was confirmed; the row is already gone from the table. |
+| Event | Payload | When |
+| --- | --- | --- |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Retry in the error alert. |
+| `row-action` | `(event, { value, team })` | Edit or Duplicate in the row menu. |
+| `delete` | `(event, team)` | The delete dialog was confirmed; the row is already gone from the table. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 

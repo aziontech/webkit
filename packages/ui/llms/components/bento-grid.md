@@ -1,11 +1,53 @@
+---
+title: "Bento Grid"
+description: "A mosaic of unequal cells on one set of shared rules: each cell claims a number of columns and rows, and the rules between them are drawn once so the whole block reads as a single framed surface."
+import: "@aziontech/ui/bento-grid"
+structure: composition
+stability: ga
+url: https://design.azion.run/components/bento-grid
+md_url: https://design.azion.run/components/bento-grid.md
+json_url: https://design.azion.run/components/bento-grid.json
+---
+
 # Bento Grid
 
 > A mosaic of unequal cells on one set of shared rules: each cell claims a number of columns and rows, and the rules between them are drawn once so the whole block reads as a single framed surface. It is the layout a marketing page uses when several claims deserve different amounts of room: the alternative to a row of identical tiles.
 
-- Import: `import BentoGridRoot from '@aziontech/ui/bento-grid-root'`
-- Compound import (dot notation, not tree-shakeable): `import BentoGrid from '@aziontech/ui/bento-grid'`
-- Category: layout · Surface: site · Structure: composition
+- Import (dot notation): `import BentoGrid from '@aziontech/ui/bento-grid'`
+- Root only (tree-shakeable): `import BentoGridRoot from '@aziontech/ui/bento-grid-root'`
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [bento-grid.json](bento-grid.json)
+
+## Usage
+
+```vue
+<script setup>
+  import BentoGrid from '@aziontech/ui/bento-grid'
+</script>
+
+<template>
+  <BentoGrid
+    columns="4"
+    mobile-columns="2"
+  >
+    <BentoGrid.Cell
+      span="2"
+      rows="2"
+    >
+      <h3>Everything runs at the edge</h3>
+    </BentoGrid.Cell>
+    <BentoGrid.Cell variant="canvas">
+      <h3>Deploy in seconds</h3>
+    </BentoGrid.Cell>
+    <BentoGrid.Cell rows="2">
+      <h3>Scale without capacity planning</h3>
+    </BentoGrid.Cell>
+    <BentoGrid.Cell href="/platform">
+      <h3>The whole tile is the link</h3>
+    </BentoGrid.Cell>
+  </BentoGrid>
+</template>
+```
 
 ## When to use
 
@@ -13,6 +55,13 @@
 - As the framed body of a product or platform section, under a `module-header`.
 - For a logo wall, a client-story band, or any set where a few members carry a headline and the rest carry only a mark.
 - Whenever the cells hold composed content (copy, media, a control) rather than one repeated shape.
+
+## When not to use
+
+- When every claim carries the same weight: use `card-grid`.
+- For a row of measured figures: use `stats`, which already draws this grid for numbers.
+- For a single copy-and-media pairing: use `media-split`.
+- For a list of questions: use `faq`.
 
 ## Do
 
@@ -24,13 +73,11 @@
 - Set `href` on a cell when the whole tile is one link, instead of composing a hand-made anchor inside it; the cell then owns the link's focus ring.
 - Inside a framed page column, set `flush` so the column's rules stay one hairline each.
 
-## Don’t
+## Common mistakes
 
-- When every claim carries the same weight: use `card-grid`.
-- For a row of measured figures: use `stats`, which already draws this grid for numbers.
-- For a single copy-and-media pairing: use `media-split`.
-- For a list of questions: use `faq`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- On `BentoGrid.Cell`: `kind` is now `variant`.
 
 ## Related
 
@@ -39,32 +86,40 @@
 - [media-split](media-split.md): the two-column band when there is one claim, not several.
 - [registration-frame](registration-frame.md): the frame each cell is drawn with.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `ariaLabel` | `string` | `''` | false | Accessible name for the grid, when the surrounding section does not already name it. |
-| `columns` | `BentoGridColumns` | `2` | false | How many columns the mosaic lays out from the medium breakpoint up. |
-| `mobileColumns` | `BentoGridMobileColumns` | `1` | false | How many columns the mosaic holds below the medium breakpoint, where every cell claims one of them. |
-| `flush` | `boolean` | `false` | false | The surrounding frame already draws the grid's outer rules: the grid drops its own top and left ones and lays its right and bottom ones onto the frame's, so a framed column keeps one hairline per edge. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string` | `''` | Accessible name for the grid, when the surrounding section does not already name it. |
+| `columns` | `2 \| 3 \| 4` | `2` | How many columns the mosaic lays out from the medium breakpoint up. |
+| `mobileColumns` | `1 \| 2` | `1` | How many columns the mosaic holds below the medium breakpoint, where every cell claims one of them. |
+| `flush` | `boolean` | `false` | The surrounding frame already draws the grid's outer rules: the grid drops its own top and left ones and lays its right and bottom ones onto the frame's, so a framed column keeps one hairline per edge. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `default` | — | The grid's cells, composed as `BentoGrid.Cell` elements in reading order. |
 
-## Sub-component imports
-
-- `@aziontech/ui/bento-grid-cell`
-
-## Sub-components
-
-- `bento-grid-cell/bento-grid-cell.vue`: one cell of the mosaic; owns its own frame, and takes the tracks it claims (`span`, `rows`), the fill it carries (`variant`) and whether it pads its content (`padded`).
-
 Cell props: `span` (`'1' | '2' | '3' | '4' | 'full'`, default `'1'`), columns claimed from the medium breakpoint up; `rows` (`'1' | '2'`, default `'1'`): rows claimed from the medium breakpoint up; `variant` (`'surface' | 'canvas' | 'none'`, default `'surface'`): the cell's fill, where `none` leaves the surface to the composed content; `padded` (`boolean`, default `true`): off for a cell whose content reaches its edges; `href` (`string`, default `''`): when set (a safe URL), the whole tile is one link: the cell's content box renders as an anchor (`data-link`, `${testId}__link`) with the text in `--text-default`, no underline, and an inset `--ring-color` focus ring; empty or unsafe keeps the plain box.
 
 The compound `index.ts` annotates the `Object.assign` result with an explicit `typeof BentoGrid & { Cell: typeof BentoGridCell }` type. Without it, declaration emit expands the root's private `Props` interface and `vue-tsc` fails with TS4082 ("default export of the module has or is using private name"). Do not simplify it back to a bare `Object.assign`.
+
+### BentoGrid.Cell
+
+Import: `import BentoGridCell from '@aziontech/ui/bento-grid-cell'`
+
+one cell of the mosaic; owns its own frame, and takes the tracks it claims (`span`, `rows`), the fill it carries (`variant`) and whether it pads its content (`padded`).
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `span` | `'1' \| '2' \| '3' \| '4' \| 'full'` | `'1'` | How many columns the cell claims from the medium breakpoint up; below it every cell claims one, and only `full` takes the whole row. |
+| `rows` | `'1' \| '2'` | `'1'` | How many rows the cell claims from the medium breakpoint up. |
+| `variant` | `'surface' \| 'canvas' \| 'none'` | `'surface'` | The cell's fill; `none` leaves the surface to the content composed inside it. |
+| `padded` | `boolean` | `true` | Pads the cell's content away from its rules; off for content that reaches the cell's edges. |
+| `href` | `string` | `''` | When set, the whole tile is one link to this URL: the cell's surface renders as an anchor. |
 
 ## States
 
@@ -79,12 +134,8 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
-- Visible focus: a cell with `href` is a native anchor with an inset `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring, drawn inside the cell so the shared rules stay one line. Otherwise the grid and its cells are containers and are not focusable; controls composed inside a cell keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
 - Keyboard map: none of its own, `Tab` follows DOM order through whatever the cells contain. The grid is not a composite widget, so it declares no arrow-key model.
 - ARIA: the grid is a plain container named by `ariaLabel` when set; cells add no role, so headings composed inside them keep the document outline the page intends.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the cells provide `var(--bg-surface)` or `var(--bg-canvas)`; a `variant="none"` cell hands both the fill and its contrast to the composed content.
-- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the grid is static.
-- Touch target ≥40×40 px: a linked cell is the whole tile; otherwise the grid holds no interactive target of its own.
 - A linked cell's name is its text, so put the claim first.
 
 ## Examples

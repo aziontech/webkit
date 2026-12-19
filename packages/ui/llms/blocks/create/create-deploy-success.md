@@ -33,7 +33,7 @@ The page opens with a large `h1` stating the outcome and one muted lead sentence
 
 ### A. Deployment card — `Card`, `StatusIndicator`, `Button`, `Link`, `TableCellLink` (required)
 
-The live service: the service name as an `h2` with a success `StatusIndicator` reading Live, and its creation time. An outlined medium `Button` Visit site opens the domain in a new tab. Under it, one row for the domain (a `TableCellLink` with the external `href`: default text, underlined on hover, the external-link glyph, Open … in a new tab as its tooltip and the new-tab notice for screen readers) with Add custom domain beside it (a small `Link` with `href`: it goes to another page, so it is a link, never a `Button`), and one row for the repository (the same `TableCellLink`) with its branch. A value that opens something reads as text, not in the link colour (LNK-1). Never hand-roll the anchors. Leave the card out when nothing serves the resource yet.
+The live service: the service name as an `h2` with a success `StatusIndicator` reading Live, and its creation time. An outlined medium `Button` Visit site opens the domain in a new tab. Under it, one row for the domain (a `TableCellLink` with the external `href`: default text, underlined on hover, the external-link glyph, Open … in a new tab as its tooltip and the new-tab notice for screen readers) with Add custom domain beside it (a small `Link` with `href`: it goes to another page, so it is a link, never a `Button`), and one row for the repository (the same `TableCellLink`) with its branch. A value that opens something reads as text, not in the link colour. Never hand-roll the anchors. Leave the card out when nothing serves the resource yet.
 
 ### B. Resources list — `Card`, `Item`, `Tag` (required)
 
@@ -55,19 +55,19 @@ One secondary large `Button` at the end of the column, sized to its label and al
 
 The block takes what the flow made through props and emits its actions; it fetches nothing. `DeploySuccessProps`, `DeploySuccessDeployment`, `DeploySuccessResource` and `DeploySuccessNextStep` are exported from `create-deploy-success.vue`, and `sample.ts` holds the sample deployment, resources and next steps the block renders when a data prop is left out.
 
-| Prop          | Type                              | What it does                                                                                      |
-| ------------- | --------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `title`       | `string`                          | The outcome heading, "Resource deployed" by default.                                              |
-| `description` | `string`                          | The lead sentence under the heading.                                                              |
-| `deployment`  | `DeploySuccessDeployment \| null` | The live service of the deployment card. `null` leaves the card out when nothing serves it.       |
-| `resources`   | `DeploySuccessResource[]`         | One row per resource the flow created or bound.                                                   |
-| `nextSteps`   | `DeploySuccessNextStep[]`         | The next-step tiles; a step without `href` is a button that emits `next-step`.                    |
-| `getStarted`  | `string`                          | The resource name the Get started commands link; set it to show the CLI and GitHub Actions paths. |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `title` | `string` | The outcome heading, "Resource deployed" by default. |
+| `description` | `string` | The lead sentence under the heading. |
+| `deployment` | `DeploySuccessDeployment \| null` | The live service of the deployment card. `null` leaves the card out when nothing serves it. |
+| `resources` | `DeploySuccessResource[]` | One row per resource the flow created or bound. |
+| `nextSteps` | `DeploySuccessNextStep[]` | The next-step tiles; a step without `href` is a button that emits `next-step`. |
+| `getStarted` | `string` | The resource name the Get started commands link; set it to show the CLI and GitHub Actions paths. |
 
-| Event       | Payload         | When                                           |
-| ----------- | --------------- | ---------------------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `next-step` | `(event, step)` | A next-step tile without `href` was activated. |
-| `manage`    | `(event)`       | Manage service, or Manage resource.            |
+| `manage` | `(event)` | Manage service, or Manage resource. |
 
 To go live, render the block from the page the create flow ends on and pass what the flow returned:
 

@@ -1,6 +1,6 @@
 # useEnterFrom
 
-Composable `@aziontech/ui/use-enter-from`. The signatures and option tables below are read from its typed source, [`src/composables/use-enter-from/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-enter-from/index.ts).
+Composable `@aziontech/ui/use-enter-from`. The signatures and option tables below are read from its typed source.
 
 ```ts
 import { useEnterFrom } from '@aziontech/ui/use-enter-from'
@@ -15,9 +15,9 @@ function useEnterFrom<T>(order: MaybeRefOrGetter<readonly T[]>, active: MaybeRef
 
 ## `UseEnterFromReturn`
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `enterFrom` | `Readonly<Ref<EnterFrom \| null>>` | yes | The edge the content of the current item enters from; null before the first change, or when either item is not in the order. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `enterFrom` | `Readonly<Ref<EnterFrom \| null>>` | **Required.** The edge the content of the current item enters from; null before the first change, or when either item is not in the order. |
 
 ## `EnterFrom`
 

@@ -12,11 +12,7 @@
 
 configurable dashboard; custom dashboard; drag and drop dashboard; resizable cards; edit layout; dashboard-grid; dashboard grid; dashboard builder; painel configurável; painel personalizado; reorganizar cards; rearrange cards; resize dashboard cards
 
-A dashboard the reader arranges: they move cards, change how many columns a card spans and how tall it
-is, and keep that layout. It serves readers who come back to the same page every day and care about
-different cards than the default puts first. The page owns the layout (an array of id, span and
-height, in order) and binds it to `DashboardGrid`, which moves, resizes, clamps and announces; the
-`ChartCard` inside each `DashboardGrid.Item` provides the drag handle and the resize corner.
+A dashboard the reader arranges: they move cards, change how many columns a card spans and how tall it is, and keep that layout. It serves readers who come back to the same page every day and care about different cards than the default puts first. The page owns the layout (an array of id, span and height, in order) and binds it to `DashboardGrid`, which moves, resizes, clamps and announces; the `ChartCard` inside each `DashboardGrid.Item` provides the drag handle and the resize corner.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
@@ -29,45 +25,27 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## When not to use
 
-- A dashboard read once to answer one question, or one whose order tells a story: use a static
-  dashboard such as `dashboard/dashboard-analytics` or
-  `dashboard/dashboard-executive-summary`.
-- The reader needs to add or remove widgets from a palette; this block only rearranges and resizes the
-  cards it has.
+- A dashboard read once to answer one question, or one whose order tells a story: use a static dashboard such as `dashboard/dashboard-analytics` or `dashboard/dashboard-executive-summary`.
+- The reader needs to add or remove widgets from a palette; this block only rearranges and resizes the cards it has.
 - A single chart with editable settings: use `ChartCard` alone.
 
 ## Building blocks
 
 ### A. Page heading — `PageHeader`, `Subheader` (required)
 
-Title `Traffic overview` and one sentence on what the page shows, over the rest of the page in the standard
-`layout-column`. As a page (`headingLevel` 1, the default) the title is the `PageHeader` h1 and the block carries
-its own `layout-boundary`. As a section of another page (`headingLevel` 2, as under the panels of
-`dashboard/dashboard-home`) the title is a `Subheader` h2 and the block takes the host page's column, with no
-boundary of its own, so the host keeps the page's one h1. A section shows the default layout and has no
-layout controls: the reader arranges the cards on the dashboard's own page.
+Title `Traffic overview` and one sentence on what the page shows, over the rest of the page in the standard `layout-column`. As a page (`headingLevel` 1, the default) the title is the `PageHeader` h1 and the block carries its own `layout-boundary`. As a section of another page (`headingLevel` 2, as under the panels of `dashboard/dashboard-home`) the title is a `Subheader` h2 and the block takes the host page's column, with no boundary of its own, so the host keeps the page's one h1. A section shows the default layout and has no layout controls: the reader arranges the cards on the dashboard's own page.
 
 ### B. Edit layout, Done and Reset layout — `Button` (required)
 
-`Edit layout` (outlined) turns editing on and becomes `Done` (primary) with `aria-pressed` reflecting
-the mode. `Reset layout` (transparent) appears only once the layout differs from the default. While
-editing, one line of help sits beside the buttons: how to drag, resize and use the keyboard.
+`Edit layout` (outlined) turns editing on and becomes `Done` (primary) with `aria-pressed` reflecting the mode. `Reset layout` (transparent) appears only once the layout differs from the default. While editing, one line of help sits beside the buttons: how to drag, resize and use the keyboard.
 
 ### C. Grid — `DashboardGrid` (required)
 
-`v-model:layout` binds the page's layout; `editing` follows the mode button. The bounds are set once
-on the board: whole columns between 3 and 12, a height between 280 and 720 pixels. One `DashboardGrid.Item`
-per layout entry, keyed and labelled by the card title, so the board announces `Requests over time
-moved to position 2 of 6.` and `… resized to 6 of 12 columns.` and puts focus back on the moved
-handle. The board is twelve columns from a 48rem container and one column below it.
+`v-model:layout` binds the page's layout; `editing` follows the mode button. The bounds are set once on the board: whole columns between 3 and 12, a height between 280 and 720 pixels. One `DashboardGrid.Item` per layout entry, keyed and labelled by the card title, so the board announces `Requests over time moved to position 2 of 6.` and `… resized to 6 of 12 columns.` and puts focus back on the moved handle. The board is twelve columns from a 48rem container and one column below it.
 
 ### D. Cards — `ChartCard` (required)
 
-Inside a `DashboardGrid.Item` the card takes its span, height and bounds from the board and shows its handles
-only while the board is editing, so it carries no size props or drag events of its own. The header
-holds `ChartCard.DragHandle` and the card `ChartCard.ResizeHandle`, each with an `aria-label` naming
-the card (`Move Requests over time`, `Resize Requests over time`). The header keeps only the title and
-its hint; no menus or toggles compete with the handles.
+Inside a `DashboardGrid.Item` the card takes its span, height and bounds from the board and shows its handles only while the board is editing, so it carries no size props or drag events of its own. The header holds `ChartCard.DragHandle` and the card `ChartCard.ResizeHandle`, each with an `aria-label` naming the card (`Move Requests over time`, `Resize Requests over time`). The header keeps only the title and its hint; no menus or toggles compete with the handles.
 
 ### E. Card definitions — `Hint` (required)
 
@@ -75,13 +53,11 @@ One sentence beside each title that defines the metric.
 
 ### F. Span while editing — `Tag` (required in edit mode)
 
-Shows the card's span (`6/12`) in the header controls while editing, so a resize has a visible result
-without counting grid lines.
+Shows the card's span (`6/12`) in the header controls while editing, so a resize has a visible result without counting grid lines.
 
 ### G. Split cards — `DonutChart` (optional)
 
-A share of a whole (for example requests by region). Renders its own loading and empty state inside
-the card.
+A share of a whole (for example requests by region). Renders its own loading and empty state inside the card.
 
 ### H. Ranked cards — `BarList` (optional)
 
@@ -89,18 +65,15 @@ A ranked list sorted descending (top sources). Renders its own loading and empty
 
 ### I. Time series cards — `Chart` (optional)
 
-Bars, area or line over time. All time series share one `active-index`, so hovering a moment moves the
-crosshair on every card. A legend with totals appears only when a card has more than one series.
+Bars, area or line over time. All time series share one `active-index`, so hovering a moment moves the crosshair on every card. A legend with totals appears only when a card has more than one series.
 
 ### J. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ### K. Move up and Move down — `IconButton` (required in edit mode on one column)
 
-Below `@3xl` of the grid the board is one column, so the span tags and the resize handle hide, and
-each card offers ghost Move up and Move down buttons in place of the drag handle: native drag and
-drop does not work with touch. Each move is announced through `useAnnouncer`, the page's one polite live region.
+Below `@3xl` of the grid the board is one column, so the span tags and the resize handle hide, and each card offers ghost Move up and Move down buttons in place of the drag handle: native drag and drop does not work with touch. Each move is announced through `useAnnouncer`, the page's one polite live region.
 
 ### L. Empty dashboard — `EmptyState` (required)
 
@@ -110,23 +83,23 @@ When no series has data yet, one bordered page-level `EmptyState` replaces the g
 
 The block takes its series through props and emits every change; it fetches nothing. `ConfigurableDashboardProps` and `ConfigurableDashboardSeries` are exported from `dashboard-configurable.vue`, and `sample.ts` holds the sample period the block renders when a data prop is left out (and never while `loading` or `error` is set). The layout is a model, so the page can save it per user.
 
-| Prop              | Type                          | What it does                                                                                                                            |
-| ----------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `periods`         | `string[]`                    | The interval names of the time charts, oldest first.                                                                                    |
-| `series`          | `ConfigurableDashboardSeries` | The series of each chart card, by card (`requests`, `regions`, `transfer`, `errors`, `latency`). A card left out shows its empty state. |
-| `sources`         | `BarListItem[]`               | The services ranked in Top sources. `[]` shows its empty state.                                                                         |
-| `loading`         | `boolean`                     | The period is loading; every card shows its skeleton.                                                                                   |
-| `error`           | `string`                      | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band         |
-| `headingLevel`    | `1 \| 2`                      | `1` (default) is a page: `PageHeader` and its own boundary. `2` is a section of the page that holds it: a `Subheader`, no boundary.     |
-| `v-model:layout`  | `DashboardGridLayoutItem[]`   | The order, span and height of the cards; defaults to the built-in layout, which Reset layout restores.                                  |
-| `labels`          | `ConfigurableDashboardLabels` | Copy that replaces the English defaults, key by key.                                                                                    |
-| `v-model:editing` | `boolean`                     | Edit mode (handles, resize corners, span tags and the help line); default `false`.                                                      |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `periods` | `string[]` | The interval names of the time charts, oldest first. |
+| `series` | `ConfigurableDashboardSeries` | The series of each chart card, by card (`requests`, `regions`, `transfer`, `errors`, `latency`). A card left out shows its empty state. |
+| `sources` | `BarListItem[]` | The services ranked in Top sources. `[]` shows its empty state. |
+| `loading` | `boolean` | The period is loading; every card shows its skeleton. |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `headingLevel` | `1 \| 2` | `1` (default) is a page: `PageHeader` and its own boundary. `2` is a section of the page that holds it: a `Subheader`, no boundary. |
+| `v-model:layout` | `DashboardGridLayoutItem[]` | The order, span and height of the cards; defaults to the built-in layout, which Reset layout restores. |
+| `labels` | `ConfigurableDashboardLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:editing` | `boolean` | Edit mode (handles, resize corners, span tags and the help line); default `false`. |
 
-| Event            | Payload   | When                                                               |
-| ---------------- | --------- | ------------------------------------------------------------------ |
-| `retry`          | `(event)` | Retry in the page's error alert.                                   |
-| `update:layout`  | `(value)` | A card was moved or resized, or Reset layout restored the default. |
-| `update:editing` | `(value)` | Edit layout or Done.                                               |
+| Event | Payload | When |
+| --- | --- | --- |
+| `retry` | `(event)` | Retry in the page's error alert. |
+| `update:layout` | `(value)` | A card was moved or resized, or Reset layout restored the default. |
+| `update:editing` | `(value)` | Edit layout or Done. |
 
 To go live, render the block from a page that owns the request and the saved layout:
 
@@ -155,13 +128,10 @@ Then delete `sample.ts` and its import.
 
 ## Do
 
-- Keep the layout as data (id, span, height, order) owned by the page, bind it to `DashboardGrid`, and persist
-  it wherever the product stores preferences.
+- Keep the layout as data (id, span, height, order) owned by the page, bind it to `DashboardGrid`, and persist it wherever the product stores preferences.
 - Give every `DashboardGrid.Item` the card title as its `label`; it is what moves and resizes announce.
-- Announce a reset yourself with `useAnnouncer` (`Layout reset to the default.`); the board
-  announces only what it did.
-- Keep every card at its place and size in loading and partly empty states, so the reader can arrange it
-  before data arrives.
+- Announce a reset yourself with `useAnnouncer` (`Layout reset to the default.`); the board announces only what it did.
+- Keep every card at its place and size in loading and partly empty states, so the reader can arrange it before data arrives.
 
 ## Don't
 

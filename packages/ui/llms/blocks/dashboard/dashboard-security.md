@@ -8,14 +8,13 @@
 - Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Link](../../components/link.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [SeverityTag](../../components/severity-tag.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 security dashboard; waf dashboard; blocked requests; attack categories; threat origins; top attackers; painel de segurança; requisições bloqueadas; ataques; activity outcomes; requests and decisions; allowed vs blocked; policy decisions dashboard; request log dashboard; outcomes by actor; rule that decided each request; painel de atividades; decisões das regras; permitidos e bloqueados; waf traffic; firewall traffic
 
-The page a reader opens to see what their security rules are doing: how many requests were blocked
-and inspected, how blocking moved over time, which attack categories and countries it came from, which
-source addresses sent the most, and the short list of settings and traffic that need a decision now.
-Needs attention is what makes it more than a report: every entry ends in one action.
+The page a reader opens to see what their security rules are doing: how many requests were blocked and inspected, how blocking moved over time, which attack categories and countries it came from, which source addresses sent the most, and the short list of settings and traffic that need a decision now. Needs attention is what makes it more than a report: every entry ends in one action.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
@@ -38,17 +37,11 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 The header period `Select` keeps the default bordered `outline` variant, never `variant="ghost"`: the period is a control the reader changes, so it reads as one.
 
-Title `Security` and one sentence on what the page shows, over the rest of the page in the standard
-`layout-column`. The header actions hold one medium `Select` named `Period` by its `aria-label`
-(`Last hour`, `Last 24 hours`, `Last 7 days`, `Last 30 days`); it sets the comparison label of every
-delta (`vs previous 7 days`) and the period in the exported CSV file name
-(`requests-last-7-days.csv`). No card has a period control of its own.
+Title `Security` and one sentence on what the page shows, over the rest of the page in the standard `layout-column`. The header actions hold one medium `Select` named `Period` by its `aria-label` (`Last hour`, `Last 24 hours`, `Last 7 days`, `Last 30 days`); it sets the comparison label of every delta (`vs previous 7 days`) and the period in the exported CSV file name (`requests-last-7-days.csv`). No card has a period control of its own.
 
 ### B. KPI row — `StatTile` (required)
 
-`Requests blocked`, `Requests inspected`, `Block rate`, each with a sparkline and the change
-`vs previous 24 hours`. `Requests blocked` and `Block rate` pass `inverse`: more blocking means more
-attacks.
+`Requests blocked`, `Requests inspected`, `Block rate`, each with a sparkline and the change `vs previous 24 hours`. `Requests blocked` and `Block rate` pass `inverse`: more blocking means more attacks.
 
 ### C. Definitions — `Hint` (required)
 
@@ -56,13 +49,11 @@ One sentence on every tile and card title.
 
 ### D. Cards — `ChartCard` (required)
 
-`Matched requests over time` and `Needs attention` share a row; `Blocked requests by attack category`
-and `Blocked requests by country` share the next; `Top source IPs by blocked requests` closes it.
+`Matched requests over time` and `Needs attention` share a row; `Blocked requests by attack category` and `Blocked requests by country` share the next; `Top source IPs by blocked requests` closes it.
 
 ### E. Tags — `Tag` (required)
 
-The signed change in each chart header (after the aggregation, a muted `Sum` caption, as on Analytics: it is a caption, not a status), the open count on Needs attention, and the kind of
-each attention entry (`Log only`, `Spike`, `No rules`) with its severity.
+The signed change in each chart header (after the aggregation, a muted `Sum` caption, as on Analytics: it is a caption, not a status), the open count on Needs attention, and the kind of each attention entry (`Log only`, `Spike`, `No rules`) with its severity.
 
 ### F. Line or Bar — `ToggleGroup` (optional)
 
@@ -74,28 +65,19 @@ Names Expand and More options.
 
 ### H. Expand — `IconButton`, `Dialog`, `DialogContent`, `PanelHeader`, `DialogTitle`, `DialogDescription`, `PanelBody` (optional)
 
-Its `aria-label` names the card (`Expand Matched requests over time`). It opens one large `Dialog`
-with the card title, its Hint sentence as the description, and the region at full size: the matched
-requests chart at a 420px plot with the same Line or Bar choice, the breakdown `BarList`, or the
-source IP table at ten rows per page. Closing it returns focus to Expand. Disabled while loading and
-after a failure.
+Its `aria-label` names the card (`Expand Matched requests over time`). It opens one large `Dialog` with the card title, its Hint sentence as the description, and the region at full size: the matched requests chart at a 420px plot with the same Line or Bar choice, the breakdown `BarList`, or the source IP table at ten rows per page. Closing it returns focus to Expand. Disabled while loading and after a failure.
 
 ### I. More options — `DropdownMenu`, `toast` (optional)
 
-`Copy query` copies the card's GraphQL query (`securityMetrics`, the period as `tsRange`) and
-confirms with `Query copied.`; `Download CSV` saves the card's rows with `toCsv` and `downloadCsv`
-from `@aziontech/ui/utils/csv` and confirms with `CSV exported.` and the file name. Export is
-disabled while loading and after a failure; the app mounts the toast region.
+`Copy query` copies the card's GraphQL query (`securityMetrics`, the period as `tsRange`) and confirms with `Query copied.`; `Download CSV` saves the card's rows with `toCsv` and `downloadCsv` from `@aziontech/ui/utils/csv` and confirms with `CSV exported.` and the file name. Export is disabled while loading and after a failure; the app mounts the toast region.
 
 ### J. Matched requests — `Chart` (required)
 
-`Blocked` and `Logged` over time, in the danger and warning status colors, because each color means a
-state.
+`Blocked` and `Logged` over time, in the danger and warning status colors, because each color means a state.
 
 ### K. Needs attention — `Item` (required)
 
-One `Item` per entry: a title that states the problem, one sentence with the evidence, a severity
-`Tag` and one action.
+One `Item` per entry: a title that states the problem, one sentence with the evidence, a severity `Tag` and one action.
 
 ### L. Attention action — `Link` (required)
 
@@ -115,32 +97,17 @@ Searchable and paginated; addresses and counts in tabular figures.
 
 ### P. Empty regions — `EmptyState`, `ListState` (required)
 
-Each chart keeps its box (`No matched requests in this period` / `Nothing was recorded in this period.`, and `No blocked requests in this period` on the breakdowns) and the table's
-`ListState` says `No matching rows` / `Change the search.` When no rule set exists at all, the Empty variant
-replaces the whole grid with one bordered `EmptyState` and its `Add rule set` button.
+Each chart keeps its box (`No matched requests in this period` / `Nothing was recorded in this period.`, and `No blocked requests in this period` on the breakdowns) and the table's `ListState` says `No matching rows` / `Change the search.` When no rule set exists at all, the Empty variant replaces the whole grid with one bordered `EmptyState` and its `Add rule set` button.
 
 ### Q. Request activity by actor — `PageHeader`, `Select`, `IconButton`, `PropertyFilter`, `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `DataTable`, `Tag`, `EmptyState`, `ListState` (optional)
 
-Variant ByActor only; it adds `PropertyFilter`, `Tooltip`, `Button`, `Table` and `SeverityTag` to the page: the same blocked and allowed data, pivoted per known actor, with the rule that
-decided each request. Title `Request activity`. The heading's actions hold the time range `Select`
-(named `Time range`) and a Refresh `IconButton` in a `Tooltip` (`aria-label="Refresh"`, the block
-emits `refresh`). Under it, one full-width `PropertyFilter` named `Filter requests` in a container
-labelled `Filters`, as on every list: free text, and the properties Actor, Outcome, Category and
-Destination, each token naming its property. The filters are global: every tile, chart, breakdown and the log read them; when
-they match nothing, the chart and the log show `No requests match these filters`, the log through its
-`ListState` with a secondary `Clear filters` `Button`, and the tiles show a dash.
+Variant ByActor only; it adds `PropertyFilter`, `Tooltip`, `Button`, `Table` and `SeverityTag` to the page: the same blocked and allowed data, pivoted per known actor, with the rule that decided each request. Title `Request activity`. The heading's actions hold the time range `Select` (named `Time range`) and a Refresh `IconButton` in a `Tooltip` (`aria-label="Refresh"`, the block emits `refresh`). Under it, one full-width `PropertyFilter` named `Filter requests` in a container labelled `Filters`, as on every list: free text, and the properties Actor, Outcome, Category and Destination, each token naming its property. The filters are global: every tile, chart, breakdown and the log read them; when they match nothing, the chart and the log show `No requests match these filters`, the log through its `ListState` with a secondary `Clear filters` `Button`, and the tiles show a dash.
 
-Seven outcome `StatTile`s in a `StatTileGroup` labelled `Outcomes` (one band that fills its rows, never a grid with an empty cell) (requests, allowed, blocked, held, approved,
-denied, over budget), each with its delta and a `Hint`; pass `inverse` on every outcome where a rise
-is bad. Outcomes over time are stacked bars, one series per exclusive outcome in its status color
-(allowed success, blocked danger, held warning): here the color means a state. Three `BarList`s rank
-by actor, by category and by destination, largest first. The request log `DataTable` lists time,
-actor, outcome (a medium `Tag` in the same hue as its series), category, a `SeverityTag`,
-destination, method and the rule that decided it; outcome and severity are two different facts.
+Seven outcome `StatTile`s in a `StatTileGroup` labelled `Outcomes` (one band that fills its rows, never a grid with an empty cell) (requests, allowed, blocked, held, approved, denied, over budget), each with its delta and a `Hint`; pass `inverse` on every outcome where a rise is bad. Outcomes over time are stacked bars, one series per exclusive outcome in its status color (allowed success, blocked danger, held warning): here the color means a state. Three `BarList`s rank by actor, by category and by destination, largest first. The request log `DataTable` lists time, actor, outcome (a medium `Tag` in the same hue as its series), category, a `SeverityTag`, destination, method and the rule that decided it; outcome and severity are two different facts.
 
 ### R. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners. Expand and Download CSV disable.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners. Expand and Download CSV disable.
 
 ### S. Loading placeholders — `Skeleton` (required)
 
@@ -154,25 +121,25 @@ The primary action of the empty state, linking to the rules page.
 
 The block takes its records through props and emits every action; it fetches nothing. `SecuritySummary`, `SecurityMetric`, `SecurityMatchedRequests`, `SecuritySourceIp`, `SecurityAttentionEntry`, `SecurityCardChanges`, `SecurityPeriodRange`, `SecurityPeriod`, `SecurityCardId` and `SecurityDashboardProps` are exported from `dashboard-security.vue`, and `sample.ts` holds the sample figures, series, breakdowns, IPs and attention entries the block renders when a data prop is left out (and never while `loading` or `error` is set). Download CSV and Copy query run in the browser on the data the block holds. The ByActor variant is a separate page and keeps its own sample log.
 
-| Prop / model      | Type                       | What it does                                                                                                                    |
-| ----------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `summary`         | `SecuritySummary`          | The three tiles: value, change and sparkline. A `null` value shows a dash.                                                      |
-| `matchedRequests` | `SecurityMatchedRequests`  | The Blocked and Logged series with their labels.                                                                                |
-| `categories`      | `BarListItem[]`            | Blocked requests by attack category.                                                                                            |
-| `countries`       | `BarListItem[]`            | Blocked requests by country.                                                                                                    |
-| `sourceIps`       | `SecuritySourceIp[]`       | The Top source IPs rows; the search runs on them in the browser.                                                                |
-| `attention`       | `SecurityAttentionEntry[]` | The Needs attention list, each with the link that resolves it.                                                                  |
-| `changes`         | `SecurityCardChanges`      | Each card's change against the previous period, in percent; a rise is danger, a fall success.                                   |
-| `range`           | `SecurityPeriodRange`      | The start and end of the period, written into the copied query.                                                                 |
-| `loading`         | `boolean`                  | The period is loading: tiles, charts and the table show Skeletons, the card actions disable.                                    |
-| `error`           | `string`                   | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
-| `v-model:period`  | `SecurityPeriod`           | The period the tiles compare against; refetch when it changes. Defaults to `24h`.                                               |
-| `defaultSearch`   | `string`                   | The Source IP search the dashboard opens with.                                                                                  |
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `summary` | `SecuritySummary` | The three tiles: value, change and sparkline. A `null` value shows a dash. |
+| `matchedRequests` | `SecurityMatchedRequests` | The Blocked and Logged series with their labels. |
+| `categories` | `BarListItem[]` | Blocked requests by attack category. |
+| `countries` | `BarListItem[]` | Blocked requests by country. |
+| `sourceIps` | `SecuritySourceIp[]` | The Top source IPs rows; the search runs on them in the browser. |
+| `attention` | `SecurityAttentionEntry[]` | The Needs attention list, each with the link that resolves it. |
+| `changes` | `SecurityCardChanges` | Each card's change against the previous period, in percent; a rise is danger, a fall success. |
+| `range` | `SecurityPeriodRange` | The start and end of the period, written into the copied query. |
+| `loading` | `boolean` | The period is loading: tiles, charts and the table show Skeletons, the card actions disable. |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `v-model:period` | `SecurityPeriod` | The period the tiles compare against; refetch when it changes. Defaults to `24h`. |
+| `defaultSearch` | `string` | The Source IP search the dashboard opens with. |
 
 Every region empty (`[]` lists and no series) is the no-rule-set state: one `EmptyState` with `Add rule set` replaces the grid.
 
-| Event   | Payload   | When                             |
-| ------- | --------- | -------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `retry` | `(event)` | Retry in the page's error alert. |
 
 To go live, render the block from a page that owns the request and pass what it returns:

@@ -8,6 +8,8 @@
 - Components: [Accordion](../../components/accordion.md), [AppHeader](../../components/app-header.md), `AppHeaderAccount`, [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [ConfirmDialog](../../components/confirm-dialog.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [FileSize](../../components/file-size.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), `InputGroupAddon`, `InputGroupInput`, `InputGroupRoot`, [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), `use-announcer`, `use-escape-to-cancel`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`, `utils/radio-list`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Steps](#steps) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 deploy template; clone template; template deploy page; connect git provider; deploy from template; one click deploy; start from a template; implantar template; clonar template; conectar git; deploy uploaded project; deploy imported repository; implantar projeto enviado; import from git form; import from git; importar do git; where it runs; select a service; choose service to deploy to; install integration template; integration template; add integration to service; origin proxy template; instalar integração
@@ -54,27 +56,27 @@ An outlined medium `Button` under the step that returns to the template list. It
 
 The block takes the template and the account through props and emits every action; it fetches nothing. `DeployTemplateProps` and `DeployTemplateTemplate` are exported from `create-deploy-template.vue`, and `sample.ts` holds the sample template and account the block renders when a prop is left out, and the imported repository, uploaded project and integration the variants pass. Every variant renders a step from `parts/` that renders the block: the header, the preview card, Back and Escape come from it, and the step fills the default slot and keeps its own records. The Deploy your project step (`parts/deploy-form.vue`) emits `deploy` with the event and a `DeployFormSubmission` (scope, repository name, visibility, preset and every value) only once every required value is filled, `back` once leaving is confirmed and `browse`; the page answers `deploy` by showing the build card, passed to the form's default slot so the header and the preview card stay (the column keeps the `content` measure).
 
-| Prop            | Type                     | What it does                                                                       |
-| --------------- | ------------------------ | ---------------------------------------------------------------------------------- |
-| `template`      | `DeployTemplateTemplate` | The template: its name in the crumb, the preview card and the connect description. |
-| `account`       | `string`                 | The signed-in account, the avatar label.                                           |
-| `accountSrc`    | `string`                 | Photo URL of the signed-in account; replaces the initials.                         |
-| `providersHref` | `string`                 | Where Manage connected providers leads.                                            |
-| `crumb`         | `string`                 | The way the page was reached, the first crumb; Start from a template by default.   |
-| `service`       | `string`                 | The service the project deploys to, named in the Connect a Git provider step.      |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `template` | `DeployTemplateTemplate` | The template: its name in the crumb, the preview card and the connect description. |
+| `account` | `string` | The signed-in account, the avatar label. |
+| `accountSrc` | `string` | Photo URL of the signed-in account; replaces the initials. |
+| `providersHref` | `string` | Where Manage connected providers leads. |
+| `crumb` | `string` | The way the page was reached, the first crumb; Start from a template by default. |
+| `service` | `string` | The service the project deploys to, named in the Connect a Git provider step. |
 
-| Slot      | What it holds                                                                                                                                 |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `default` | The step the flow is on; left empty, the Connect a Git provider step with Browse templates.                                                   |
+| Slot | What it holds |
+| --- | --- |
+| `default` | The step the flow is on; left empty, the Connect a Git provider step with Browse templates. |
 | `details` | The source line of the preview card; left empty, Cloning from the provider over the scope and path. A template with no `provider` shows none. |
 
-| Event      | Payload   | When                     |
-| ---------- | --------- | ------------------------ |
-| `back`     | `(event)` | Back to Creation Center. |
-| `account`  | `(event)` | The account button.      |
-| `connect`  | `(event)` | Continue with GitHub.    |
-| `skip-git` | `(event)` | Continue without Git.    |
-| `browse`   | `(event)` | Browse templates.        |
+| Event | Payload | When |
+| --- | --- | --- |
+| `back` | `(event)` | Back to Creation Center. |
+| `account` | `(event)` | The account button. |
+| `connect` | `(event)` | Continue with GitHub. |
+| `skip-git` | `(event)` | Continue without Git. |
+| `browse` | `(event)` | Browse templates. |
 
 The Deploy your project form (`parts/deploy-form.vue`) owns its records and emits what the page acts on: `deploy` `(event, submission)` once every required value is filled (`DeployFormSubmission`: `scope`, `repoName`, `isPublic`, `preset` and the `values` by name; a missing value is flagged and nothing is emitted), `back` `(event)` once Back or Escape is confirmed (at once while the form is untouched, after Discard when edited), and `browse` `(event)` for Browse templates. The page creates the project, runs the deploy and navigates.
 

@@ -1,6 +1,6 @@
 # useModelBindings
 
-Composable `@aziontech/ui/use-model-bindings`. The signatures and option tables below are read from its typed source, [`src/composables/use-model-bindings/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-model-bindings/index.ts).
+Composable `@aziontech/ui/use-model-bindings`. The signatures and option tables below are read from its typed source.
 
 ```ts
 import { useModelBindings } from '@aziontech/ui/use-model-bindings'

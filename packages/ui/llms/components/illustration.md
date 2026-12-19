@@ -1,10 +1,60 @@
+---
+title: Illustration
+description: "Renders an **official product illustration**: one of the scenes that ships with this package as an SVG."
+import: "@aziontech/ui/illustration"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/illustration
+md_url: https://design.azion.run/components/illustration.md
+json_url: https://design.azion.run/components/illustration.json
+---
+
 # Illustration
 
-> Renders an **official product illustration**: one of the scenes that ships with this package as an SVG. **Illustrations are deprecated as a kind (ASSET-6, 2026-12-05):** the names keep rendering so live pages do not break, but no new page takes one and no new scene is added; show the product with `ConsoleMockup` (a product visual) instead. `name` selects a scene from a closed registry; there is no way to assemble artwork out of markup, so a page can only render illustrations design has actually signed off, and a scene can never drift between the screens that use it. The library is drawn once, in dark mode. The scene is drawn into the page as inline SVG and every colour it carries is repainted from the `illustration` theme foundation of `@aziontech/theme` (`--illustration-*` roles that alias the global tokens) so the one export follows light and dark like the rest of the page.
+> Renders an **official product illustration**: one of the scenes that ships with this package as an SVG. **Illustrations are deprecated as a kind:** the names keep rendering so live pages do not break, but no new page takes one and no new scene is added; show the product with `ConsoleMockup` (a product visual) instead. `name` selects a scene from a closed registry; there is no way to assemble artwork out of markup, so a page can only render illustrations design has actually signed off, and a scene can never drift between the screens that use it. The library is drawn once, in dark mode. The scene is drawn into the page as inline SVG and every colour it carries is repainted from the `illustration` theme foundation of `@aziontech/theme` (`--illustration-*` roles that alias the global tokens) so the one export follows light and dark like the rest of the page.
 
 - Import: `import Illustration from '@aziontech/ui/illustration'`
-- Category: content · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [illustration.json](illustration.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Illustration from '@aziontech/ui/illustration'
+</script>
+
+<template>
+  
+  <Illustration name="modern-frontends" />
+
+  
+  <Illustration
+    name="deploy-secure-mcp-server"
+    aria-label="An MCP server deployed behind the firewall"
+  />
+
+  
+  <Illustration />
+</template>
+```
+
+Every drawing in the illustration folder is a registered scene, so any name in the list below works with `name`. The drawings a section shows as a picture also ship as files; import one by its final name (the folder it lives in is not part of the path, so the file can move without breaking the import) when an image, not an inline themed scene, is wanted.
+
+```vue
+<script setup>
+  import ddosProtection from '@aziontech/ui/assets/ddos-protection.svg'
+</script>
+
+<template>
+  <img
+    :src="ddosProtection"
+    alt=""
+  />
+</template>
+```
+
+**Three ways in**. The same data renders from a docs page as the `<Illustration>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site draws it as the `Illustration` scene.
 
 ## When to use
 
@@ -13,23 +63,28 @@
 - The same concept appears on more than one screen and must be the same drawing every time.
 - The artwork must scale to its container without rasterizing or re-exporting.
 
-## Do
-
-- Leave the illustration decorative (no `ariaLabel`) unless it carries information the surrounding copy does not. A decorative illustration is hidden from assistive tech, which keeps screen readers out of a graphic that adds nothing.
-- Size the illustration from the call site with a class. The root is `w-full` at the canvas aspect ratio, so a narrower column simply gets a smaller scene.
-- Pick the scene that draws the claim next to it, not the one whose filename matches the page title.
-- Find the names in `llms/foundations/illustrations.md` (installed under `node_modules/@aziontech/ui/llms/`), the MCP tool `list_assets` (`kind: "illustration"`) or the Assets example. Never guess a name from a file name or a page title: an unknown name renders the placeholder.
-- No scene is added any more (ASSET-6). The registry is closed: the test still fails if a drawing in `src/assets/illustrations/` is unregistered, and the catalog marks every name `deprecated`, with `replacedBy` naming the product visual that takes its place.
-- Leave `<Illustration />` unnamed where a scene is still being drawn: the placeholder frame reserves the space and reads as unfinished on the screen, which is louder than a gap nobody notices.
-
-## Don’t
+## When not to use
 
 - A single glyph is enough: use an icon from `@aziontech/icons` (`<i class="az az-…">`).
 - The artwork is a brand mark (a client logo, a framework mark): those are brand assets, not illustrations.
 - The whole component is "no data here, with a title and an action": use `empty-state`, which already owns that layout and may embed an `Illustration`.
 - The graphic is a live data visualization: that is a chart, not an illustration.
 - The scene you need is not in the registry: no new scene is added (illustrations are deprecated); use a product visual (`ConsoleMockup`) or a `Diagram`. Do not approximate a scene in markup.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+
+## Do
+
+- Leave the illustration decorative (no `ariaLabel`) unless it carries information the surrounding copy does not. A decorative illustration is hidden from assistive tech, which keeps screen readers out of a graphic that adds nothing.
+- Size the illustration from the call site with a class. The root is `w-full` at the canvas aspect ratio, so a narrower column simply gets a smaller scene.
+- Pick the scene that draws the claim next to it, not the one whose filename matches the page title.
+- Find the names in `llms/foundations/illustrations.md` (installed under `node_modules/@aziontech/ui/llms/`), the MCP tool `list_assets` (`kind: "illustration"`) or the Assets example. Never guess a name from a file name or a page title: an unknown name renders the placeholder.
+- No scene is added any more. The registry is closed: the test still fails if a drawing is unregistered, and the catalog marks every name `deprecated`, with `replacedBy` naming the product visual that takes its place.
+- Leave `<Illustration />` unnamed where a scene is still being drawn: the placeholder frame reserves the space and reads as unfinished on the screen, which is louder than a gap nobody notices.
+
+## Common mistakes
+
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `name` values: `build-databases-from-code` → `sql-sdk-code-cards`, `distributed-sql-for-resilient-global-reads` → `globe-with-sql-nodes`, `enable-owasp-protection-with-customizable-rules` → `waf-threat-families-panel`, `reputation-intelligence-for-enhanced-protection` → `reputation-rings-hub`, `saas-platforms` → `azion-to-commerce-tiles`, `stay-in-control` → `traffic-and-cost-bar-chart`, `stream-security-events-for-investigation-and-response` → `data-stream-destinations-map`, `white-gloves-when-it-matters` → `chat-and-headset-tiles`.
 
 ## Related
 
@@ -38,12 +93,14 @@
 - [skeleton](skeleton.md): the loading placeholder; an illustration is never a loading state.
 - [brand](brand.md): the Azion mark; an illustration never draws it.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `name` | `string` | `''` | no | Name of an official scene in the illustration asset library. |
-| `ariaLabel` | `string` | `''` | no | Accessible name; empty keeps the illustration decorative and hidden from assistive tech. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | `''` | Name of an official scene in the illustration asset library. |
+| `ariaLabel` | `string` | `''` | Accessible name; empty keeps the illustration decorative and hidden from assistive tech. |
 
 ## Assets
 
@@ -52,10 +109,9 @@
 ## States
 
 - Visual states: `default`: an illustration is decorative and has no `hover`, `focus-visible`, `disabled`, `loading`, or `active` state, and is never interactive.
-- Most scenes are drawn on the one 592×300 canvas, so they line up with each other in a grid; a few tiles and crops (listed with their canvas in `src/assets/illustrations/frames.ts`, which the component test checks against every SVG) keep the canvas they were drawn on. The root is in the page from the first render, before the scene's SVG loads, and declares the canvas that scene was drawn on as its intrinsic `width`/`height` from the start (592×300 for the placeholder and every scene on the shared canvas), so the box has its final size and nothing below it moves when the scene arrives. It renders at its container's width at that aspect ratio. Until a scene is painted the empty root stays decorative (`aria-hidden`), and takes its `ariaLabel` once the scene is drawn. A call site that wants it smaller caps it with a class.
+- Most scenes are drawn on the one 592×300 canvas, so they line up with each other in a grid; a few tiles and crops (listed with their canvas, which the component test checks against every SVG) keep the canvas they were drawn on. The root is in the page from the first render, before the scene's SVG loads, and declares the canvas that scene was drawn on as its intrinsic `width`/`height` from the start (592×300 for the placeholder and every scene on the shared canvas), so the box has its final size and nothing below it moves when the scene arrives. It renders at its container's width at that aspect ratio. Until a scene is painted the empty root stays decorative (`aria-hidden`), and takes its `ariaLabel` once the scene is drawn. A call site that wants it smaller caps it with a class.
 - A `name` that resolves to no scene (empty, or not in the registry) renders the **placeholder**: a tinted frame reading `PLACE DESIGN ASSET`, marked `data-placeholder`, on the 592×300 canvas. An unregistered `name` also warns in the console, naming where the valid names are listed; neither case throws, and neither collapses the layout. The placeholder is always decorative, `ariaLabel` or not: it draws no scene, so announcing a description of the missing artwork would describe something that is not on the page.
 - While a registered scene's SVG is still resolving, the frame already on screen stays: the placeholder never flashes in front of a scene that is about to arrive.
-- Theme: each colour of the export palette maps to one `--illustration-*` role (see § Tokens), resolved where the scene renders, so a scene inside a `[data-theme]` subtree follows that subtree. A translucent ground colour is a drop shadow and stays as drawn; colours that read the same in both themes (window controls, framework marks, the dot map) stay as drawn too. Masks, clip paths and filters are never repainted.
 - A dotted scene (a dot map, a pixel grid) is stored with the dots of one paint merged into one path, so it draws a few hundred nodes; a standards test caps every inline asset at 200 paths.
 - Every scene fills its frame: the asset's `viewBox` is cropped to the drawn artwork (glows included) with a small margin, at the frame's aspect ratio. Artwork that runs off an edge on purpose keeps the full frame.
 - Direction: the root carries the SVG presentation attribute `direction="ltr"`. A drawing does not mirror in right-to-left, so on a right-to-left page its text keeps the anchors it was drawn with and stays inside its boxes.
@@ -63,11 +119,9 @@
 
 ## Accessibility
 
-- Visible focus: _not applicable_: an illustration is never focusable or interactive, so it declares no focus ring.
 - Keyboard map: _none_: no interactive elements, nothing in the tab order.
 - ARIA: the root is an inline `<svg>`. With no `ariaLabel` it carries `aria-hidden="true"` and no role, so assistive tech skips a purely decorative graphic; with an `ariaLabel` it carries `role="img"` and the label as its `aria-label`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the component declares no text and no colour. An exported scene is decorative shape, not information: no meaning is conveyed by the artwork alone, so the copy beside it must carry the claim.
-- Touch target ≥40×40 px: _not applicable_, nothing here is a target.
 
 ## Examples
 

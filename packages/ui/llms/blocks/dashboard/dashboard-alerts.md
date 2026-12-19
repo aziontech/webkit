@@ -12,11 +12,7 @@
 
 alerts dashboard; open alerts; alerts by severity; incident dashboard; false positive rate; alert triage; painel de alertas; alertas abertos; alertas por severidade; triage open alerts
 
-The page a security or operations lead opens to triage: what is open, how severe it is, what kind of
-alert it is and which entities are involved. It leads with the open counts, shows how many alerts were
-raised each day by severity, and ends in the open alerts table, ordered from critical to info, where
-the reader picks what to work on next. Severity reads on one scale everywhere: tiles, chart, tags
-and tables.
+The page a security or operations lead opens to triage: what is open, how severe it is, what kind of alert it is and which entities are involved. It leads with the open counts, shows how many alerts were raised each day by severity, and ends in the open alerts table, ordered from critical to info, where the reader picks what to work on next. Severity reads on one scale everywhere: tiles, chart, tags and tables.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
@@ -29,10 +25,8 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## When not to use
 
-- Every request and the rule that decided it, not only alerts: use
-  `dashboard/dashboard-security` (ByActor).
-- Service health with latency and error thresholds and a short alert rail: use
-  `dashboard/dashboard-service-monitoring`.
+- Every request and the rule that decided it, not only alerts: use `dashboard/dashboard-security` (ByActor).
+- Service health with latency and error thresholds and a short alert rail: use `dashboard/dashboard-service-monitoring`.
 - Items waiting for a verdict from an analysis engine: use `dashboard/dashboard-scan-results`.
 - Only the list of alerts with filters: use `view/view-table`.
 
@@ -40,41 +34,33 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ### A. Page heading — `PageHeader` (required)
 
-Title `Alerts` with a one-sentence description. The period control sits in its actions slot because
-it scopes every region on the page.
+Title `Alerts` with a one-sentence description. The period control sits in its actions slot because it scopes every region on the page.
 
 ### B. Period — `Select` (required)
 
 The header period `Select` keeps the default bordered `outline` variant, never `variant="ghost"`: the period is a control the reader changes, so it reads as one.
 
-`Last 7 days`, `Last 30 days`, `Last 90 days`, labelled `Period`. One period for the whole page; never
-a per-card period.
+`Last 7 days`, `Last 30 days`, `Last 90 days`, labelled `Period`. One period for the whole page; never a per-card period.
 
 ### C. Summary tiles — `StatTile` (required)
 
-Four tiles in a region labelled `Summary`: open, critical or high open, alerts in the period and
-false positives (a share of the closed alerts). Each has the delta against the previous period. Every one of these is a metric
-where a rise is bad, so each tile passes `inverse`.
+Four tiles in a region labelled `Summary`: open, critical or high open, alerts in the period and false positives (a share of the closed alerts). Each has the delta against the previous period. Every one of these is a metric where a rise is bad, so each tile passes `inverse`.
 
 ### D. Metric definitions — `Hint` (required)
 
-Each tile and card title carries a `Hint` that defines the metric in one sentence
-(`Open alerts at the two highest severity levels.`).
+Each tile and card title carries a `Hint` that defines the metric in one sentence (`Open alerts at the two highest severity levels.`).
 
 ### E. Alerts per day — `ChartCard` (required)
 
-Holds the stacked chart, spanning 8 of 12 columns beside Open by severity, and the other ranked
-regions. The card keeps its box in every state.
+Holds the stacked chart, spanning 8 of 12 columns beside Open by severity, and the other ranked regions. The card keeps its box in every state.
 
 ### F. Daily stack — `Chart` (required)
 
-Stacked bars of alerts raised per day, one series per severity level, colored from the severity ramp so
-the bars, legend and tooltip match the `SeverityTag`s.
+Stacked bars of alerts raised per day, one series per severity level, colored from the severity ramp so the bars, legend and tooltip match the `SeverityTag`s.
 
 ### G. Open by severity — `Card` (required)
 
-A plain `Card` titled `Open by severity`, not a chart: one row per level with its open count and its
-share of open alerts. A list reads faster than a donut when the reader wants the exact number.
+A plain `Card` titled `Open by severity`, not a chart: one row per level with its open count and its share of open alerts. A list reads faster than a donut when the reader wants the exact number.
 
 ### H. Loading rows — `Skeleton` (required)
 
@@ -82,18 +68,11 @@ Holds the Open by severity rows while the period loads, so the column keeps its 
 
 ### I. Severity — `SeverityTag` (required)
 
-The level, on the severity ramp, in Open by severity, Highest risk and as the lead column of Open
-alerts. The word is always visible; color never carries severity alone.
+The level, on the severity ramp, in Open by severity, Highest risk and as the lead column of Open alerts. The word is always visible; color never carries severity alone.
 
 ### J. Empty regions — `EmptyState`, `Button` (required)
 
-When the whole period is empty, the tiles print `0` (zero is the truth, never a dash) and one
-bordered page-level `EmptyState` replaces the cards: `No alerts in the last 30 days`, what fills the
-page, and `Show the last 90 days` as the next step. Six copies of the same empty card teach nothing.
-When only some regions are empty, each renders its own empty state with a reason and the next step:
-the chart (`No alerts in this period` / `Select a longer period.`), Open by severity
-(`No open alerts`, a `ListState`), Highest risk (`No entities at risk yet`) and the table (each a
-`DataTableEmpty` in its `DataTable`).
+When the whole period is empty, the tiles print `0` (zero is the truth, never a dash) and one bordered page-level `EmptyState` replaces the cards: `No alerts in the last 30 days`, what fills the page, and `Show the last 90 days` as the next step. Six copies of the same empty card teach nothing. When only some regions are empty, each renders its own empty state with a reason and the next step: the chart (`No alerts in this period` / `Select a longer period.`), Open by severity (`No open alerts`, a `ListState`), Highest risk (`No entities at risk yet`) and the table (each a `DataTableEmpty` in its `DataTable`).
 
 ### K. Alerts by type — `BarList` (required)
 
@@ -101,22 +80,15 @@ Ranks alert types by count, largest first, labelled `Alerts by type`.
 
 ### L. Highest risk and Open alerts — `DataTable` (required)
 
-Highest risk pairs each entity with its risk score and the `SeverityTag` of its worst open alert,
-and shows the top six. Loading skeletons match what loads: six rows in Highest risk (a
-`DataTableSkeleton` with `:rows="6"` in the table's `loading` slot), the page size in Open alerts,
-and tiles that reserve their delta line, so nothing jumps when the period arrives.
-Open alerts leads every row with its `SeverityTag` and sorts from critical to info by default.
-Figures use tabular numbers. Both tables set `stackable`: on a phone each row becomes a card of
-label and value lines, so the deciding figure never sits off-screen.
+Highest risk pairs each entity with its risk score and the `SeverityTag` of its worst open alert, and shows the top six. Loading skeletons match what loads: six rows in Highest risk (a `DataTableSkeleton` with `:rows="6"` in the table's `loading` slot), the page size in Open alerts, and tiles that reserve their delta line, so nothing jumps when the period arrives. Open alerts leads every row with its `SeverityTag` and sorts from critical to info by default. Figures use tabular numbers. Both tables set `stackable`: on a phone each row becomes a card of label and value lines, so the deciding figure never sits off-screen.
 
 ### M. Alert status — `TableCellStatus`, `TableCellCategory` (required)
 
-The status of an alert in the Open alerts table (the keys `open` and `investigating`, read as `statusOpen` and `statusInvestigating` from the copy catalog, so `labels` translates them). It is a state,
-so it is a `TableCellStatus` (a severity dot and the word), separate from severity. The Opened column takes an ISO 8601 string or a `Date` and draws a `TableCellTime`, so the time follows the reader's locale. The alert type beside it is a `TableCellCategory`: it is a category, not a state.
+The status of an alert in the Open alerts table (the keys `open` and `investigating`, read as `statusOpen` and `statusInvestigating` from the copy catalog, so `labels` translates them). It is a state, so it is a `TableCellStatus` (a severity dot and the word), separate from severity. The Opened column takes an ISO 8601 string or a `Date` and draws a `TableCellTime`, so the time follows the reader's locale. The alert type beside it is a `TableCellCategory`: it is a category, not a state.
 
 ### N. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ### O. Opened clock — `ConfigProvider` (required)
 
@@ -126,24 +98,24 @@ A `ConfigProvider` inside the page boundary sets the moment the Opened times cou
 
 The block takes its figures and records through props and emits every action; it fetches nothing. `AlertsDashboardProps` and the record types (`AlertsDashboardKpis`, `AlertsDashboardLevelCount`, `AlertsDashboardEntity`, `AlertsDashboardAlert`) are exported from `dashboard-alerts.vue`, and `sample.ts` holds the sample period the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-| Prop             | Type                          | What it does                                                                                                                                   |
-| ---------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kpis`           | `AlertsDashboardKpis`         | The value and delta of each summary tile, by metric (`open`, `critical-high`, `raised`, `false-positives`). A metric left out reads as a dash. |
-| `periods`        | `string[]`                    | The days of Alerts per day, one per point of each series.                                                                                      |
-| `series`         | `ChartSeries[]`               | Alerts per day, one series per severity level, colored from the severity ramp. `[]` shows the chart's empty state.                             |
-| `openByLevel`    | `AlertsDashboardLevelCount[]` | Open alerts per severity level; the shares are computed from their sum. `[]` shows No open alerts.                                             |
-| `types`          | `BarListItem[]`               | Alerts raised in the period, by type.                                                                                                          |
-| `entities`       | `AlertsDashboardEntity[]`     | The Highest risk rows. `[]` shows No entities at risk yet.                                                                                     |
-| `alerts`         | `AlertsDashboardAlert[]`      | The Open alerts rows. `[]` shows No open alerts.                                                                                               |
-| `now`            | `Date`                        | The moment the Opened times count from. Left out, the sample clock with the sample alerts, the real clock with your alerts.                    |
-| `loading`        | `boolean`                     | The period is loading; every region shows its skeleton.                                                                                        |
-| `error`          | `string`                      | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band                |
-| `labels`         | `AlertsDashboardLabels`       | Copy that replaces the English defaults, key by key.                                                                                           |
-| `v-model:period` | `string`                      | The selected period (`7d`, `30d`, `90d`); default `30d`. Refetch when it changes.                                                              |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `kpis` | `AlertsDashboardKpis` | The value and delta of each summary tile, by metric (`open`, `critical-high`, `raised`, `false-positives`). A metric left out reads as a dash. |
+| `periods` | `string[]` | The days of Alerts per day, one per point of each series. |
+| `series` | `ChartSeries[]` | Alerts per day, one series per severity level, colored from the severity ramp. `[]` shows the chart's empty state. |
+| `openByLevel` | `AlertsDashboardLevelCount[]` | Open alerts per severity level; the shares are computed from their sum. `[]` shows No open alerts. |
+| `types` | `BarListItem[]` | Alerts raised in the period, by type. |
+| `entities` | `AlertsDashboardEntity[]` | The Highest risk rows. `[]` shows No entities at risk yet. |
+| `alerts` | `AlertsDashboardAlert[]` | The Open alerts rows. `[]` shows No open alerts. |
+| `now` | `Date` | The moment the Opened times count from. Left out, the sample clock with the sample alerts, the real clock with your alerts. |
+| `loading` | `boolean` | The period is loading; every region shows its skeleton. |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `labels` | `AlertsDashboardLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:period` | `string` | The selected period (`7d`, `30d`, `90d`); default `30d`. Refetch when it changes. |
 
-| Event           | Payload   | When                              |
-| --------------- | --------- | --------------------------------- |
-| `retry`         | `(event)` | Retry in the page's error alert.  |
+| Event | Payload | When |
+| --- | --- | --- |
+| `retry` | `(event)` | Retry in the page's error alert. |
 | `update:period` | `(value)` | The reader picked another period. |
 
 To go live, render the block from a page that owns the request and pass what it returns:

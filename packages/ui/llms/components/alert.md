@@ -1,16 +1,69 @@
+---
+title: Alert
+description: "Use Alert for a persistent message on a console page or section (info, warning, error): the answer for 'banner' or 'notice'."
+import: "@aziontech/ui/alert"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/alert
+md_url: https://design.azion.run/components/alert.md
+json_url: https://design.azion.run/components/alert.json
+---
+
 # Alert
 
 > Use Alert for a persistent message on a console page or section (info, warning, error): the answer for 'banner' or 'notice'. A short confirmation after an action that disappears on its own is a Toast. Inline feedback banner that communicates status, alerts, or progress. Presents a severity-marked box (a neutral box for info, a soft tint for success, warning and danger, always with default text) with a leading icon, an optional bold `title` over the copy, and message copy that may carry inline links, plus an optional secondary action button.
 
 - Import: `import Alert from '@aziontech/ui/alert'`
-- Category: feedback · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [alert.json](alert.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Alert from '@aziontech/ui/alert'
+  import Link from '@aziontech/ui/link'
+</script>
+
+<template>
+  
+  <Alert
+    severity="info"
+    label="Deployment finished in 42 seconds."
+  />
+
+  
+  <Alert severity="warning">
+    Your plan is close to its request limit.
+    <Link
+      inline
+      href="/billing"
+      >Upgrade the plan</Link
+    >
+    to avoid throttling.
+  </Alert>
+
+  
+  <Alert
+    severity="warning"
+    title="Maintenance scheduled"
+    label="The dashboard is read-only on March 4 from 02:00 to 03:00 UTC."
+  />
+</template>
+```
 
 ## When to use
 
 - A status, warning or error that belongs to a page, section or form and should stay visible in context.
 - A notice with an inline link, or with one follow-up action (`actionLabel` or the `actions` slot).
 - A notice that needs a short headline and a sentence of detail (`title` over the copy): "Maintenance scheduled" over the window and what changes.
+
+## When not to use
+
+- A transient confirmation of an action: use `toast`.
+- Validation feedback under one form field: use `field-error`.
+- An admonition inside documentation prose: use `doc-callout`.
+- A promotional band between page sections: use `call-to-action` with `variant="announcement"`.
 
 ## Do
 
@@ -22,13 +75,12 @@
 - Once `closable` or `life` dismisses the message, it stays hidden until it is remounted. Listen to `close` to keep your own state in sync.
 - Use `size="small"` inside dense surfaces such as cards and drawers.
 
-## Don’t
+## Common mistakes
 
-- A transient confirmation of an action: use `toast`.
-- Validation feedback under one form field: use `field-error`.
-- An admonition inside documentation prose: use `doc-callout`.
-- A promotional band between page sections: use `call-to-action` with `variant="announcement"`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `severity` values: `error` → `danger`.
+- Slot `#action` is now `#actions`.
 
 ## Related
 
@@ -37,27 +89,29 @@
 - [doc-callout](doc-callout.md): docs admonition rendered on the `Alert` surface.
 - [empty-state](empty-state.md): a full zero-data block, not a status banner.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `severity` | `'info' \| 'success' \| 'warning' \| 'danger'` | `'info'` | false | Visual severity variant. |
-| `size` | `'small' \| 'medium'` | `'medium'` | false | Size token. Drives the banner height, inline padding, copy scale, and the trailing control sizes. |
-| `label` | `string` | `''` | false | Fallback message copy when the default slot is empty. |
-| `title` | `string` | `''` | false | Bold heading above the message copy; hidden when empty. |
-| `icon` | `string` | `''` | false | Azion icon class override for the leading icon. |
-| `actionLabel` | `string` | `''` | false | Label for the built-in secondary action button; hidden when empty. |
-| `closable` | `boolean` | `false` | false | When true, shows a close control that dismisses the message. |
-| `life` | `number` | `0` | false | Duration in milliseconds before auto-dismiss; `0` disables auto-dismiss. |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `severity` | `'info' \| 'success' \| 'warning' \| 'danger'` | `'info'` | Visual severity variant. |
+| `size` | `'small' \| 'medium'` | `'medium'` | Size token. Drives the banner height, inline padding, copy scale, and the trailing control sizes. |
+| `label` | `string` | `''` | Fallback message copy when the default slot is empty. |
+| `title` | `string` | `''` | Bold heading above the message copy; hidden when empty. |
+| `icon` | `string` | `''` | Azion icon class override for the leading icon. |
+| `actionLabel` | `string` | `''` | Label for the built-in secondary action button; hidden when empty. |
+| `closable` | `boolean` | `false` | When true, shows a close control that dismisses the message. |
+| `life` | `number` | `0` | Duration in milliseconds before auto-dismiss; `0` disables auto-dismiss. |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `action` | `MouseEvent` | Emitted when the built-in action button is clicked. |
 | `close` | `(event: Event)` | Emitted when the message is dismissed, after the fade. Carries the originating event: the close button's `MouseEvent`, the `Escape` `KeyboardEvent`, or an `Event` of type `timeout` after `life` expires. |
 
-## Slots
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -76,28 +130,13 @@
 
 ## Accessibility
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
 - Keyboard map: `Tab` focuses inline links in the message copy, then the action and close controls when present; `Enter` follows a link, `Enter`/`Space` activates the controls; `Escape` dismisses when `closable` is true.
-- ARIA: root uses `role="alert"` for danger/warning severities and `role="status"` for info/success; a consumer `role` attribute wins over that computed role (`DocCallout` passes `role="note"` for a static note, OD-1129-2). The title is text inside the live region, read before the copy; it is not a document heading, so it does not enter the page outline.
+- ARIA: root uses `role="alert"` for danger/warning severities and `role="status"` for info/success; a consumer `role` attribute wins over that computed role (`DocCallout` passes `role="note"` for a static note). The title is text inside the live region, read before the copy; it is not a document heading, so it does not enter the page outline.
 - Inline links are underlined, not colour-only, so they stay distinguishable against every severity surface (WCAG 1.4.1); the `.text-link` token supplies the focus outline.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
-- `motion-reduce:transition-none` on the dismiss fade; nothing sets the transition inline.
-- Touch target ≥40×40 px where the control is interactive.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`pe-`, `gap`, flex order), so the icon leads and the controls trail under `dir="rtl"`.
 - Icons: severity glyphs and the close `×` are not mirrored.
-- Keyboard: no horizontal arrow-key logic.
-- User data: none.
-
-## Internationalization
-
-| Key           | English source  | Override prop |
-| ------------- | --------------- | ------------- |
-| `alert.close` | `Close message` | —             |
-
-- Formatting: none; `title`, `label` and the slot copy come from the consumer.
 
 ## Responsive
 
@@ -105,6 +144,14 @@
 - Narrow (≤ 640 px or a narrow container): the title and copy wrap; the close button stays on the first line.
 - Touch: the action and close take Button / IconButton sizes (28 or 32 px); no hover-only affordance.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; long words break (`break-words`).
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `alert.close` | `Close message` | — |
+
+- Formatting: none; `title`, `label` and the slot copy come from the consumer.
 
 ## Examples
 

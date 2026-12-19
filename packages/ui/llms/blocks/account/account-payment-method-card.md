@@ -55,23 +55,23 @@ The leave guard's dialog, bound with `v-bind="leaveGuard.dialogProps.value"`: a 
 
 The block takes the card on file through props and emits the new card; it fetches nothing and never sends card data itself. `PaymentMethodCardCard`, `PaymentMethodCardValues` (the `PaymentCardFormValue` of `@aziontech/ui/payment-card-form`: number and code in digits, expiry as MM/YY, country as an ISO code or empty) and `PaymentMethodCardProps` are exported from `account-payment-method-card.vue`, and `sample.ts` holds the sample card the block renders when `card` is left out.
 
-| Prop       | Type                          | What it does                                                                                  |
-| ---------- | ----------------------------- | --------------------------------------------------------------------------------------------- |
-| `card`     | `PaymentMethodCardCard`       | The card on file: `brand` for `PaymentBrand` and the `last4` digits.                          |
-| `editing`  | `boolean` (`v-model:editing`) | The form is open. Change sets it; Cancel clears it; set it to `false` once the card is saved. |
-| `disabled` | `boolean`                     | Disables Change and the form, for example while the hosting drawer submits.                   |
-| `loading`  | `boolean`                     | The new card is being saved: Update spins and the form is locked.                             |
-| `error`    | `string`                      | Why the card was not changed (a decline), in a danger `Alert` at the top of the form.         |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `card` | `PaymentMethodCardCard` | The card on file: `brand` for `PaymentBrand` and the `last4` digits. |
+| `editing` | `boolean` (`v-model:editing`) | The form is open. Change sets it; Cancel clears it; set it to `false` once the card is saved. |
+| `disabled` | `boolean` | Disables Change and the form, for example while the hosting drawer submits. |
+| `loading` | `boolean` | The new card is being saved: Update spins and the form is locked. |
+| `error` | `string` | Why the card was not changed (a decline), in a danger `Alert` at the top of the form. |
 
-| Model           | Type                      | What it does                                                                                                           |
-| --------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `v-model`       | `PaymentMethodCardValues` | The form's values as the person types them; Change resets them to blank. Never persist it: it holds the raw card data. |
-| `v-model:dirty` | `boolean`                 | True while the open form differs from the blank card it opened with. The block writes it; the parent only reads it.    |
+| Model | Type | What it does |
+| --- | --- | --- |
+| `v-model` | `PaymentMethodCardValues` | The form's values as the person types them; Change resets them to blank. Never persist it: it holds the raw card data. |
+| `v-model:dirty` | `boolean` | True while the open form differs from the blank card it opened with. The block writes it; the parent only reads it. |
 
 While the form is open, the block registers `useLeaveGuard` (`@aziontech/ui/use-leave-guard`): a route change with a changed form opens the unsaved-changes `ConfirmDialog` (Keep editing or Discard). It needs `installLeaveGuard(router)` once in the app; Cancel and Escape close the form without asking.
 
-| Event    | Payload                                              | When                                        |
-| -------- | ---------------------------------------------------- | ------------------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `submit` | `(event, { number, expiry, code, holder, country })` | Update, once every field passes validation. |
 
 To go live, hand the values to the payment partner's SDK and pass the result back:

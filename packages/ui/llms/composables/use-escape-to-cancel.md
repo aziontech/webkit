@@ -1,6 +1,6 @@
 # useEscapeToCancel
 
-Composable `@aziontech/ui/use-escape-to-cancel`. The signatures and option tables below are read from its typed source, [`src/composables/use-escape-to-cancel/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-escape-to-cancel/index.ts).
+Composable `@aziontech/ui/use-escape-to-cancel`. The signatures and option tables below are read from its typed source.
 
 ```ts
 import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
@@ -17,6 +17,6 @@ function useEscapeToCancel(onEscape: (event: globalThis.KeyboardEvent) => void, 
 
 Options of `useEscapeToCancel`.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `enabled` | `MaybeRefOrGetter<boolean>` | no | Turns the shortcut off (for example while the create request is in flight). |
+| Field | Type | Description |
+| --- | --- | --- |
+| `enabled` | `MaybeRefOrGetter<boolean>` | Turns the shortcut off (for example while the create request is in flight). |

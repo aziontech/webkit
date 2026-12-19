@@ -1,38 +1,80 @@
+---
+title: "Investor Marks Section"
+description: "The investors band: a centered section title over a two-column bento grid where each cell is an investor's mark, linked to its site, that lifts on hover to reveal a \"visit website\" line."
+import: "@aziontech/ui/investor-marks-section"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/investor-marks-section
+md_url: https://design.azion.run/components/investor-marks-section.md
+json_url: https://design.azion.run/components/investor-marks-section.json
+---
+
 # Investor Marks Section
 
 > The investors band: a centered section title over a two-column bento grid where each cell is an investor's mark, linked to its site, that lifts on hover to reveal a "visit website" line. It is a page section: the site places it from a `{ _id: 'investor-marks-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame` and `bento-grid`.
 
 - Import: `import InvestorMarksSection from '@aziontech/ui/investor-marks-section'`
-- Category: section · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [investor-marks-section.json](investor-marks-section.json)
+
+## Usage
+
+```vue
+<script setup>
+  import InvestorMarksSection from '@aziontech/ui/investor-marks-section'
+</script>
+
+<template>
+  <InvestorMarksSection
+    eyebrow="Investors"
+    title="Backed by visionary investors"
+    link-label="Visit website"
+    :items="[
+      {
+        name: 'monashees+',
+        logo: '/logos/monashees-reversed.svg',
+        logoLight: '/logos/monashees-mono.svg',
+        href: 'https://www.monashees.com'
+      },
+      {
+        name: 'Qualcomm Ventures',
+        logo: '/logos/qualcomm-reversed.svg',
+        logoLight: '/logos/qualcomm-mono.svg',
+        href: 'https://www.qualcommventures.com'
+      }
+    ]"
+  />
+</template>
+```
 
 ## When to use
 
 - On the company page, to name the investors with their marks.
+
+## When not to use
+
+- For client marks: use `client-mosaic-section` or `logo-wall-section`.
 
 ## Do
 
 - Give each item a `logoLight` when its mark needs a different file on the light theme; otherwise one `logo` serves both.
 - Keep `linkLabel` short; it is revealed under the mark on hover and read before the investor name.
 
-## Don’t
-
-- For client marks: use `client-mosaic-section` or `logo-wall-section`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [bento-grid](bento-grid.md): the grid the marks are laid in.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `eyebrow` | `string` | `''` | false | Eyebrow above the section title. |
-| `title` | `string` | `''` | false | Headline of the band, rendered by the centered section title as its `h2`; the band renders no header when empty. |
-| `linkLabel` | `string` | `''` | false | Line revealed under a mark on hover, and the start of each link's accessible name. |
-| `items` | `InvestorMarksSectionItem[]` | `[]` | false | The investors, in order; each is `{ name, logo, logoLight?, href }` where `logo` is the mark on the dark theme and `logoLight` the one on the light theme. |
-| `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `eyebrow` | `string` | `''` | Eyebrow above the section title. |
+| `title` | `string` | `''` | Headline of the band, rendered by the centered section title as its `h2`; the band renders no header when empty. |
+| `linkLabel` | `string` | `''` | Line revealed under a mark on hover, and the start of each link's accessible name. |
+| `items` | `InvestorMarksSectionItem[]` | `[]` | The investors, in order; each is `{ name, logo, logoLight?, href }` where `logo` is the mark on the dark theme and `logoLight` the one on the light theme. |
+| `anchor` | `string` | `''` | In-page id set on the band so a `#hash` link can scroll to it. |
 
 ## States
 
@@ -41,27 +83,13 @@
 
 ## Accessibility
 
-- Visible focus: each cell link carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset` and shows the same reveal as hover.
 - Keyboard map: `Tab` moves between investor links; `Enter` follows one (opens in a new tab).
 - ARIA: the band is a `<section>` named by its title (`aria-label`); each link's accessible name is "`linkLabel`, `name` (opens in a new tab)", or "`name` (opens in a new tab)" when `linkLabel` is empty; the revealed line is `aria-hidden` since the name already carries it; the two theme marks share the investor's name as `alt`.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): link line `var(--text-default)` on `var(--bg-hover)`.
-- `motion-reduce:transition-none motion-reduce:transform-none` on every transition above.
-- Touch target ≥40×40 px: each link is a full 12rem-tall cell.
 
 ## Right-to-left
 
-- Layout: logical utilities only; the two-column grid mirrors under `dir="rtl"`.
 - Icons: the arrow-up-right glyph and the investor marks are not mirrored.
-- Keyboard: no arrow-key handling; `Tab` order follows the grid.
 - User data: investor names render as given.
-
-## Internationalization
-
-| Key             | English source         | Override prop |
-| --------------- | ---------------------- | ------------- |
-| `common.newTab` | `(opens in a new tab)` | —             |
-
-- Formatting: none; the revealed link line is the `linkLabel` prop.
 
 ## Responsive
 
@@ -69,6 +97,14 @@
 - Narrow (below `md`): the cells keep two columns and the marks scale down to their `max-w-48` box.
 - Touch: each link is a full 12rem-tall cell; the hover reveal also shows on focus, and the link works without it.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `common.newTab` | `(opens in a new tab)` | — |
+
+- Formatting: none; the revealed link line is the `linkLabel` prop.
 
 ## Examples
 

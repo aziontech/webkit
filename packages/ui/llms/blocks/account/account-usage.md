@@ -52,18 +52,18 @@ While `loading`, three cards of Skeleton rows replace the bands and Change plan 
 
 The page takes the limits and the plan through props and emits every action; it fetches nothing. `UsageLimit`, `AccountUsageProps` and `AccountUsageLabels` are exported from `account-usage.vue`, every visible string lives in `usage-copy.ts` (the values that hold a number or a name are functions), amounts follow the page locale, and `sample.ts` holds the plan and the six limits the page renders when both `limits` and `plan` are left out (and never while `loading` or `error` is set). Pass either one and the page is in data mode: nothing else falls back to the sample, and a missing `plan` reads as no plan.
 
-| Prop      | Type                 | What it does                                                                    |
-| --------- | -------------------- | ------------------------------------------------------------------------------- |
-| `limits`  | `UsageLimit[]`       | What the plan includes and this cycle's usage, one row each, banded by `group`. |
-| `plan`    | `string \| null`     | The plan the limits belong to; `null` shows Choose a plan instead of the bands. |
-| `loading` | `boolean`            | The first load is in flight: Skeleton cards replace the bands.                  |
-| `error`   | `string`             | Why the first load failed, in a danger Alert with Retry.                        |
-| `labels`  | `AccountUsageLabels` | Copy that replaces the English defaults of `usage-copy.ts`, key by key.         |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `limits` | `UsageLimit[]` | What the plan includes and this cycle's usage, one row each, banded by `group`. |
+| `plan` | `string \| null` | The plan the limits belong to; `null` shows Choose a plan instead of the bands. |
+| `loading` | `boolean` | The first load is in flight: Skeleton cards replace the bands. |
+| `error` | `string` | Why the first load failed, in a danger Alert with Retry. |
+| `labels` | `AccountUsageLabels` | Copy that replaces the English defaults of `usage-copy.ts`, key by key. |
 
-| Event         | Payload   | When                                                    |
-| ------------- | --------- | ------------------------------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `change-plan` | `(event)` | Change plan in the heading, or Choose a plan with none. |
-| `retry`       | `(event)` | Retry after a failed first load.                        |
+| `retry` | `(event)` | Retry after a failed first load. |
 
 To go live, render the page from a route that owns the request, send `change-plan` to the plan picker, and delete `sample.ts` and its import.
 

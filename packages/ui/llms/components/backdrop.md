@@ -1,26 +1,65 @@
+---
+title: Backdrop
+description: "The decorative backdrop a site, hub or docs band stands on, for a `Hero` `background` slot or any band with `relative overflow-hidden`: `globe` hangs half a globe past the page's inline-end rule over the dot lattice,…"
+import: "@aziontech/ui/backdrop"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/backdrop
+md_url: https://design.azion.run/components/backdrop.md
+json_url: https://design.azion.run/components/backdrop.json
+---
+
 # Backdrop
 
 > The decorative backdrop a site, hub or docs band stands on, for a `Hero` `background` slot or any band with `relative overflow-hidden`: `globe` hangs half a globe past the page's inline-end rule over the dot lattice, `map` insets the world map beside the copy, `network` lays the map full bleed with its data centers lit, the sample's `MapMesh` traffic crossing between them (`NetworkMap` `traffic`: arcs and packets, the arcs alone as the still frame under reduced motion) and a scrim over the copy column. From the design sample's `shared/ui/banners` (GlobeBanner, MapBanner, NetworkBanner), drawn with Azion UI's own `NetworkMap` (`projection="globe"` for the globe) so there is one map and one globe in the system. The inventory's "`Banner` `art` variants" became this sibling component, `backdrop`: `Banner` is an announcement band with its own surfaces, and a backdrop layer is a different thing.
 
 - Import: `import Backdrop from '@aziontech/ui/backdrop'`
-- Category: marketing · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [backdrop.json](backdrop.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Backdrop from '@aziontech/ui/backdrop'
+  import Hero from '@aziontech/ui/hero-root'
+  import HeroTitle from '@aziontech/ui/hero-title'
+</script>
+
+<template>
+  <Hero
+    variant="band"
+    max-width="site"
+  >
+    <template #background>
+      <Backdrop variant="network" />
+    </template>
+    <HeroTitle title="Close to every user" />
+  </Hero>
+</template>
+```
 
 ## When to use
 
 - Behind the opening band of a landing, the hub or the docs home.
+
+## When not to use
+
+- As content: it is `aria-hidden` and says nothing.
+- Behind dense text or a form.
+- For a plain texture: use `Texture`.
 
 ## Do
 
 - One backdrop per page.
 - Keep the copy at the inline start: every art is washed toward it.
 
-## Don’t
+## Common mistakes
 
-- As content: it is `aria-hidden` and says nothing.
-- Behind dense text or a form.
-- For a plain texture: use `Texture`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `art` is now `variant`.
+- `kind` is now `variant`.
 
 ## Related
 
@@ -29,12 +68,14 @@
 - `Texture`: the dot lattice.
 - `Banner`: the announcement band (unrelated surface).
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `variant` | `BackdropVariant` | `'map'` | false | Which backdrop to draw: `globe`, `map` or `network`. |
-| `animated` | `boolean` | `true` | false | Spins the globe or pulses the data centers; a still frame when false or under reduced motion. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `'globe' \| 'map' \| 'network'` | `'map'` | Which backdrop to draw: `globe`, `map` or `network`. |
+| `animated` | `boolean` | `true` | Spins the globe or pulses the data centers; a still frame when false or under reduced motion. |
 
 ## Assets
 
@@ -53,10 +94,6 @@
 
 - The globe hangs off the inline-end rule and the washes run from the inline start in both directions (`rtl:` variants).
 - Keyboard: not focusable.
-
-## Internationalization
-
-- Built-in strings: none.
 
 ## Responsive
 

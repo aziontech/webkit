@@ -1,10 +1,41 @@
+---
+title: "Closing Call To Action Section"
+description: "The last ask at the end of a landing page, followed by a hatched closing frame with no rules of its own, because the site footer under it opens with one."
+import: "@aziontech/ui/closing-call-to-action-section"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/closing-call-to-action-section
+md_url: https://design.azion.run/components/closing-call-to-action-section.md
+json_url: https://design.azion.run/components/closing-call-to-action-section.json
+---
+
 # Closing Call To Action Section
 
 > The last ask at the end of a landing page, followed by a hatched closing frame with no rules of its own, because the site footer under it opens with one. It is a page section: the site places it from a `{ _id: 'closing-call-to-action-section', props }` entry and binds `props` straight onto it, and it composes `module`, `call-to-action`, `button`, `registration-frame` and `texture`. `variant` picks the layout only: `panel` (the default) sets the copy and its actions on one surface, over a short closing frame; `primary` is the loud close, one centred ask on the canvas under a pixelated texture whose waves keep travelling, over a tall closing frame. Both take the same copy, the same two actions and an optional copyable shell `command` set before the actions. `frame` draws the closing frame alone, with no ask: the close of a page whose last band already carries its own action. `hatch` turns the closing frame off when another closing band stacks directly below and draws the shared one (`site-page` sets it for stacked closings). In `primary`, `audiences` turns the ask into a switch between ways in (a person or an agent): each audience swaps in its own copyable line and actions, and a typed line (`typedLead` + `typedWords`) loops under them; the switch block loads on demand, only when `audiences` is set.
 
 - Import: `import ClosingCallToActionSection from '@aziontech/ui/closing-call-to-action-section'`
-- Category: section · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [closing-call-to-action-section.json](closing-call-to-action-section.json)
+
+## Usage
+
+```vue
+<script setup>
+  import ClosingCallToActionSection from '@aziontech/ui/closing-call-to-action-section'
+</script>
+
+<template>
+  <ClosingCallToActionSection
+    variant="panel"
+    anchor="contact"
+    eyebrow="Build"
+    title="Build once. Run everywhere."
+    description="Get a faster path to launch, lower latency, and less infrastructure overhead."
+    :primary-action="{ label: 'Start for free', href: '/signup' }"
+    :secondary-action="{ label: 'Talk to sales', href: '/contact', trailing: true }"
+  />
+</template>
+```
 
 ## When to use
 
@@ -12,6 +43,12 @@
 - Rendering page JSON, or you need a whole band with no custom content: this section. Building an SFC by hand, needing slots, or nesting inside another band: the `call-to-action` primitive.
 - In `primary` with `audiences`, to close a page whose reader may be a person or an agent, each with its own way in.
 - To close a solution or product page on its one or two asks, or a page such as Careers on one action (`panel`), or a page that ends on its one loud ask (`primary`).
+
+## When not to use
+
+- For a newsletter sign-up close: use `newsletter-section`.
+- For a close that lists deployable templates: use `template-gallery-section` with `closing`.
+- For an ask in the middle of a page: compose `call-to-action` directly.
 
 ## Do
 
@@ -24,12 +61,13 @@
 - Mark a command line with `copy.shell` so it draws the `$` prompt; leave a prompt meant for an agent bare.
 - Keep `title` to one short line; `primary` does not draw `eyebrow`.
 
-## Don’t
+## Common mistakes
 
-- For a newsletter sign-up close: use `newsletter-section`.
-- For a close that lists deployable templates: use `template-gallery-section` with `closing`.
-- For an ask in the middle of a page: compose `call-to-action` directly.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `kind` is now `variant`; values: `split` → `panel`.
+- `variant` values: `split` → `panel`.
+- `titleMuted` was removed: the split layout is gone; write the whole headline in title (SitePage joins an old title and titleMuted with a space).
 
 ## Related
 
@@ -37,24 +75,26 @@
 - [newsletter-section](newsletter-section.md): the closing band whose ask is a subscribe form.
 - [template-gallery-section](template-gallery-section.md): with `closing`, the closing band that lists deployable templates.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `variant` | `ClosingCallToActionSectionVariant` | `'panel'` | false | Layout of the band: `panel` is one surface over a short closing frame, `primary` a centred ask under a pixelated texture over a tall closing frame, `frame` the tall closing frame alone. |
-| `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
-| `eyebrow` | `string` | `''` | false | Short overline above the headline; not drawn in `primary`. |
-| `title` | `string` | `''` | false | Headline of the band, rendered by the call to action as its `h2`; the band renders nothing when empty. |
-| `description` | `string` | `''` | false | Supporting sentence under the headline. |
-| `primaryAction` | `ModuleHeaderAction` | `undefined` | false | The white button of the band, under the headline; `{ label, href, trailing?, target? }` where `trailing` adds the chevron. Omitted when absent. |
-| `secondaryAction` | `ModuleHeaderAction` | `undefined` | false | The outlined button of the band, beside the primary one; `{ label, href, trailing?, target? }`. Omitted when absent. |
-| `command` | `string` | `''` | false | Shell command on a copyable line before the actions, copied as written; drawn in `panel` and `primary`. |
-| `hatch` | `boolean` | `true` | false | Draws the hatched closing frame under the band; turn it off when another closing band stacks directly below and draws the shared frame. |
-| `audiences` | `ClosingCallToActionSectionAudience[]` | `[]` | false | The ways in of the `primary` close, in switch order; each is `{ value, label, copy?, actions? }` (`copy` is `{ label, text, shell? }`, `shell` drawing the `$` prompt; an action is `{ label, href, variant?, trailing? }`) and the first one opens. Replaces the command and the two actions; the switch renders only with two or more. |
-| `typedLead` | `string` | `''` | false | Fixed opening of the typed line under the audiences, before the typed word. |
-| `typedWords` | `string[]` | `[]` | false | Words typed, held, erased and typed again in order after `typedLead`; the typed line renders only with `audiences` and words. |
-| `audiencesAriaLabel` | `string` | `''` | false | Accessible name of the audience switch. |
-| `lineAriaLabel` | `string` | `''` | false | Accessible name of the read-only field that shows an audience's copyable line. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `'panel' \| 'primary' \| 'frame'` | `'panel'` | Layout of the band: `panel` is one surface over a short closing frame, `primary` a centred ask under a pixelated texture over a tall closing frame, `frame` the tall closing frame alone. |
+| `anchor` | `string` | `''` | In-page id set on the band so a `#hash` link can scroll to it. |
+| `eyebrow` | `string` | `''` | Short overline above the headline; not drawn in `primary`. |
+| `title` | `string` | `''` | Headline of the band, rendered by the call to action as its `h2`; the band renders nothing when empty. |
+| `description` | `string` | `''` | Supporting sentence under the headline. |
+| `primaryAction` | `ModuleHeaderAction` | `undefined` | The white button of the band, under the headline; `{ label, href, trailing?, target? }` where `trailing` adds the chevron. Omitted when absent. |
+| `secondaryAction` | `ModuleHeaderAction` | `undefined` | The outlined button of the band, beside the primary one; `{ label, href, trailing?, target? }`. Omitted when absent. |
+| `command` | `string` | `''` | Shell command on a copyable line before the actions, copied as written; drawn in `panel` and `primary`. |
+| `hatch` | `boolean` | `true` | Draws the hatched closing frame under the band; turn it off when another closing band stacks directly below and draws the shared frame. |
+| `audiences` | `ClosingCallToActionSectionAudience[]` | `[]` | The ways in of the `primary` close, in switch order; each is `{ value, label, copy?, actions? }` (`copy` is `{ label, text, shell? }`, `shell` drawing the `$` prompt; an action is `{ label, href, variant?, trailing? }`) and the first one opens. Replaces the command and the two actions; the switch renders only with two or more. |
+| `typedLead` | `string` | `''` | Fixed opening of the typed line under the audiences, before the typed word. |
+| `typedWords` | `string[]` | `[]` | Words typed, held, erased and typed again in order after `typedLead`; the typed line renders only with `audiences` and words. |
+| `audiencesAriaLabel` | `string` | `''` | Accessible name of the audience switch. |
+| `lineAriaLabel` | `string` | `''` | Accessible name of the read-only field that shows an audience's copyable line. |
 
 ## Assets
 
@@ -73,27 +113,16 @@
 
 ## Accessibility
 
-- Visible focus: owned by the composed buttons.
 - Keyboard map: `Tab` reaches the command line and its copy button, then the primary and the secondary action; `Enter` follows an action. With `audiences`, `Tab` reaches the switch (arrow keys move it, owned by `toggle-group`), the copy button, each action and, with `typedWords`, the pause control; `Enter` / `Space` pauses or plays the typed line.
 - With `audiences`: the switch is a `radiogroup` named by `audiencesAriaLabel`; a swap announces the new line and action labels through `useAnnouncer`; the read-only field is named by `lineAriaLabel` and the copy button by the audience's `copy.label`. The typed line reads its whole sentence from a visually hidden copy while the animated letters are `aria-hidden`. The pause control is a real button whose label switches between "Pause animation" and "Play animation" (no `aria-pressed`).
 - Moving content (WCAG 2.2.2 Pause, Stop, Hide): the typed line loops for longer than five seconds, so it always ships the visible, keyboard-reachable pause control, and it does not start under a reduced-motion preference. The `primary` texture's waves are owned by `texture`.
 - ARIA: the `call-to-action` renders the band's `<section>` named by its title; the root is a plain `div` so the band has one landmark. The closing frame is decorative. An action whose `target` is `_blank` opens a new tab (the button adds `rel="noopener noreferrer"`) and is named by its label followed by the locale's `common.newTab` words.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `call-to-action` and `button`.
-- `motion-reduce:transition-none motion-reduce:transform-none`: see the Motion table; under reduced motion nothing types or blinks, and the texture and the buttons carry their own fallback.
-- Touch target ≥40×40 px: the actions are large buttons.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`ms-px` on the typed-line cursor); the panel mirrors as `call-to-action` lays it out.
 - Icons: the trailing chevron on an action mirrors with `button`; the texture is not mirrored.
 - Keyboard: the audience switch's arrow keys follow the direction (owned by `toggle-group`); nothing else handles arrows.
 - User data: the command line renders `dir="ltr"` (owned by `copy-command-section`).
-
-## Internationalization
-
-One built-in string pair: the typed line's pause control reads `common.pauseAnimation` / `common.playAnimation` from the locale catalogs. Every other visible text is a prop from the page JSON, including the switch, field and copy-button names of `audiences` (`audiencesAriaLabel`, `lineAriaLabel`, `copy.label`). The command line's field and copy button names come from `copy-command-section` (`copyCommandSection.command`, `copyCommandSection.copyCommand`).
-
-- Formatting: none.
 
 ## Responsive
 

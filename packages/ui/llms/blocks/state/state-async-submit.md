@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [EmptyState](../../components/empty-state.md), [LogViewer](../../components/log-viewer.md), [PageHeader](../../components/page-header.md), [StatusIndicator](../../components/status-indicator.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), `use-async-run`
 - Skills: `azion-ui-errors`, `azion-ui-states`, `azion-ui-form`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 async submit; long running action; background job status; deploy in progress; async deploy result; operation status; envio assíncrono; ação demorada; status da operação; result reaches me later
@@ -64,24 +66,24 @@ A flush `Card` titled Deployment holding `LogViewer.Steps` over the `steps` prop
 
 The block takes the run through props and emits every action; it fetches nothing and runs no timer. `AsyncSubmitStep`, `AsyncSubmitDeployment` and `AsyncSubmitProps` are exported from `state-async-submit.vue`, and `sample.ts` holds the running and failed steps, the failure reason and the deployment the variants pass.
 
-| Prop           | Type                    | What it does                                                                                                 |
-| -------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `loading`      | `boolean`               | A run is in flight: the heading reads Deploying, the logs card streams and the progress toast shows.         |
-| `error`        | `string`                | Why the run failed, in the danger `Alert`; the heading reads Failed and the permanent failure toast shows.   |
-| `errorSummary` | `string`                | One line for the failure toast; left empty, the toast names the failed step.                                 |
-| `deployment`   | `AsyncSubmitDeployment` | The finished run (`domain`, `attempts`): the heading reads Deployed and the success `Alert` and toast show.  |
-| `steps`        | `AsyncSubmitStep[]`     | The steps of the current or the failed run, with their log lines; `[]` by default.                           |
-| `labels`       | `AsyncSubmitLabels`     | Copy that replaces the English defaults, key by key.                                                         |
-| `showToasts`   | `boolean`               | `true` by default: the page raises the run toast. `false` hands every toast to a run that outlives the page. |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `loading` | `boolean` | A run is in flight: the heading reads Deploying, the logs card streams and the progress toast shows. |
+| `error` | `string` | Why the run failed, in the danger `Alert`; the heading reads Failed and the permanent failure toast shows. |
+| `errorSummary` | `string` | One line for the failure toast; left empty, the toast names the failed step. |
+| `deployment` | `AsyncSubmitDeployment` | The finished run (`domain`, `attempts`): the heading reads Deployed and the success `Alert` and toast show. |
+| `steps` | `AsyncSubmitStep[]` | The steps of the current or the failed run, with their log lines; `[]` by default. |
+| `labels` | `AsyncSubmitLabels` | Copy that replaces the English defaults, key by key. |
+| `showToasts` | `boolean` | `true` by default: the page raises the run toast. `false` hands every toast to a run that outlives the page. |
 
 With none of them set the block is Idle. `loading` wins over `error`, and `error` over `deployment`, so a redeploy after a failure reads Deploying.
 
-| Event          | Payload   | When                                                   |
-| -------------- | --------- | ------------------------------------------------------ |
-| `deploy`       | `(event)` | Deploy in the idle `EmptyState`.                       |
-| `redeploy`     | `(event)` | Redeploy in an outcome `Alert` or toast.               |
-| `edit`         | `(event)` | Edit in an outcome `Alert` or toast; the toast closes. |
-| `open-service` | `(event)` | Open service in the success `Alert`.                   |
+| Event | Payload | When |
+| --- | --- | --- |
+| `deploy` | `(event)` | Deploy in the idle `EmptyState`. |
+| `redeploy` | `(event)` | Redeploy in an outcome `Alert` or toast. |
+| `edit` | `(event)` | Edit in an outcome `Alert` or toast; the toast closes. |
+| `open-service` | `(event)` | Open service in the success `Alert`. |
 
 To go live, start the run in the package run store, which outlives the page, under the block's run id (`async-submit-run`) and pass its state:
 
@@ -152,14 +154,14 @@ Then delete `sample.ts`; the variants are the only files that import it.
 </template>
 ```
 
-| Option         | Type                                           | What it does                                                                                                     |
-| -------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `outcome`      | `(service) => 'success' \| 'error' \| Promise` | The app's deploy request: the run waits on it and runs no timer of its own; a rejected promise reads as `error`. |
-| `onEdit`       | `(service) => void`                            | Edit, on the page or in a toast, after the toast closes.                                                         |
-| `onLive`       | `(service) => void`                            | The run is live, before the success toast shows.                                                                 |
-| `errorSummary` | `string`                                       | One line for the failure toast; left empty, it reads `The deploy failed.`                                        |
-| `labels`       | `AsyncSubmitLabels`                            | The same copy keys the page takes.                                                                               |
-| `toastId`      | `string`                                       | The one toast id of the run; `async-submit-run` by default.                                                      |
+| Option | Type | What it does |
+| --- | --- | --- |
+| `outcome` | `(service) => 'success' \| 'error' \| Promise` | The app's deploy request: the run waits on it and runs no timer of its own; a rejected promise reads as `error`. |
+| `onEdit` | `(service) => void` | Edit, on the page or in a toast, after the toast closes. |
+| `onLive` | `(service) => void` | The run is live, before the success toast shows. |
+| `errorSummary` | `string` | One line for the failure toast; left empty, it reads `The deploy failed.` |
+| `labels` | `AsyncSubmitLabels` | The same copy keys the page takes. |
+| `toastId` | `string` | The one toast id of the run; `async-submit-run` by default. |
 
 It returns `run` (the read-only `status` and `subject`), `statusOf(id)` (idle when the last run deployed another service), `start(service?)` (a redeploy of the last service when left out), `edit()` and `dismiss()`. Every toast reads its words from `async-submit-copy.ts`: `Deploying web-app…` while it runs, then the permanent failure toast or `web-app is live.`, both with **Edit** and **Redeploy**. `asyncSubmitServiceLabels(service, labels?)` names the service in the page's heading, empty state, success `Alert` and toasts.
 

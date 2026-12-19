@@ -61,22 +61,22 @@ A `ListState` at `size="small"` under the list and outside the `radiogroup`: Loa
 
 The block takes its resources through props, keeps the answer in `v-model`s and emits Load more; it fetches nothing. `ResourcePickerOption`, `ResourcePickerMode` and `ResourcePickerProps` are exported from `create-resource-picker.vue`, and `sample.ts` holds the sample projects the block renders when `projects` is left out (and never while `loading` or `error` is set).
 
-| Prop / model   | Type                     | What it does                                                                                                  |
-| -------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `projects`     | `ResourcePickerOption[]` | The resources that can be bound; searched and paged five at a time in the browser. Pass `[]` when none exist. |
-| `loading`      | `boolean`                | The next page is loading: skeleton rows follow the visible ones and Load more spins.                          |
-| `error`        | `string`                 | The required message, shown under the search above the list, or under the Name field in New.                  |
-| `v-model`      | `string`                 | The `value` of the chosen resource.                                                                           |
-| `v-model:mode` | `ResourcePickerMode`     | `existing` or `new`. Left out, the card opens on Existing when anything exists and on New when nothing does.  |
-| `v-model:name` | `string`                 | The Name of the resource to create in New.                                                                    |
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `projects` | `ResourcePickerOption[]` | The resources that can be bound; searched and paged five at a time in the browser. Pass `[]` when none exist. |
+| `loading` | `boolean` | The next page is loading: skeleton rows follow the visible ones and Load more spins. |
+| `error` | `string` | The required message, shown under the search above the list, or under the Name field in New. |
+| `v-model` | `string` | The `value` of the chosen resource. |
+| `v-model:mode` | `ResourcePickerMode` | `existing` or `new`. Left out, the card opens on Existing when anything exists and on New when nothing does. |
+| `v-model:name` | `string` | The Name of the resource to create in New. |
 
-| Event       | Payload   | When                                                            |
-| ----------- | --------- | --------------------------------------------------------------- |
-| `load-more` | `(event)` | Load more was pressed; the next five matches are revealed.      |
-| `create`    | `(event)` | The `#create` slot called `create`; open the app's create flow. |
+| Event | Payload | When |
+| --- | --- | --- |
+| `load-more` | `(event)` | Load more was pressed; the next five matches are revealed. |
+| `create` | `(event)` | The `#create` slot called `create`; open the app's create flow. |
 
-| Slot     | Props               | What it does                                                                      |
-| -------- | ------------------- | --------------------------------------------------------------------------------- |
+| Slot | Props | What it does |
+| --- | --- | --- |
 | `create` | `{ error, create }` | Replaces the inline Name field in New; left empty, the Name field is the default. |
 
 The OptionalBinding band (`parts/firewall-binding.vue`) takes the same contract: `firewalls` (left out, the sample renders), `loading` for the next page and `error` for the required message, and it emits `load-more` with the event; it runs no timer, so the app sets `loading` while it fetches the next page.

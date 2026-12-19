@@ -1,6 +1,6 @@
 # useDirection
 
-Composable `@aziontech/ui/use-direction`. The signatures and option tables below are read from its typed source, [`src/composables/use-direction/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-direction/index.ts).
+Composable `@aziontech/ui/use-direction`. The signatures and option tables below are read from its typed source.
 
 ```ts
 import { useDirection, resolveDirection, eventDirection, logicalArrowKey } from '@aziontech/ui/use-direction'

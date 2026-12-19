@@ -1,15 +1,84 @@
+---
+title: "Stat Tile Group"
+description: "Use StatTileGroup for the strip of related metrics at the top of a product overview; one metric on its own is a StatTile."
+import: "@aziontech/ui/stat-tile-group"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/stat-tile-group
+md_url: https://design.azion.run/components/stat-tile-group.md
+json_url: https://design.azion.run/components/stat-tile-group.json
+---
+
 # Stat Tile Group
 
 > Use StatTileGroup for the strip of related metrics at the top of a product overview; one metric on its own is a StatTile. One card split into cells, one `StatTile` per cell: the KPI strip at the top of an overview (data transferred, requests per second, bandwidth saving, data offload). The group draws the card (surface, border, radius) and the grid; each tile inside it drops its own card and draws its end and bottom edges as the dividers, with its delta aligned to the end of the figure row. The cells sit one per row in a narrow box, two per row from the group's `@md`, and all in one row from its `@3xl`.
 
 - Import: `import StatTileGroup from '@aziontech/ui/stat-tile-group'`
-- Category: chart · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [stat-tile-group.json](stat-tile-group.json)
+
+## Usage
+
+```vue
+<script setup>
+  import StatTile from '@aziontech/ui/stat-tile'
+  import StatTileGroup from '@aziontech/ui/stat-tile-group'
+</script>
+
+<template>
+  <StatTileGroup aria-label="Usage">
+    <StatTile
+      label="Data transferred"
+      :value="842"
+      unit="GB"
+      :delta="12.4"
+    />
+    <StatTile
+      label="Requests / second"
+      :value="1240"
+      unit="/s"
+      :delta="3.8"
+    />
+    <StatTile
+      label="Bandwidth saving"
+      :value="588"
+      unit="GB"
+      :delta="6.2"
+    />
+    <StatTile
+      label="Data offload"
+      :value="70"
+      unit="%"
+      :delta="-1.5"
+    />
+  </StatTileGroup>
+</template>
+```
+
+**Three ways in**. The same data renders from a docs page as a `<StatTileGroup>` tag with `<StatTile />` tags inside (`DocMarkdown`, braced attribute values are JSON), and from the site's page JSON as the `StatTileGroup` scene whose `children` are `StatTile` scenes:
+
+```mdx
+<StatTileGroup aria-label="Usage">
+  <StatTile label="Data transferred" value={842} unit="GB" delta={12.4} />
+</StatTileGroup>
+```
+
+```json
+{ "component": "StatTileGroup", "props": { "ariaLabel": "Usage" }, "children": [{ "component": "StatTile", "props": { "label": "Data transferred", "value": 842, "unit": "GB" } }] }
+```
+
+The JSON is a scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` in its `scene` slot). The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and the scene registry load the component as an async chunk, so neither grows unless a page uses it.
 
 ## When to use
 
 - The usage or KPI row of an overview, where the figures read as one band.
 - Two to six related figures for the same period.
+
+## When not to use
+
+- Figures that stand alone or carry their own sparkline history at different periods: separate `StatTile`s in a grid.
+- Marketing figures on a site band: use `stats`.
+- Label/value details of one resource: use `key-value-list`.
 
 ## Do
 
@@ -19,26 +88,21 @@
 - Prefer four cells: they fill one row on a desktop and two rows of two on a tablet.
 - Next to a taller card in a row (a dashboard's usage band beside a chart), let the row stretch the group: it fills the height and the cells grow with it. Do not pin a height. Inside a wrapper element, give the group `h-full` (or make the wrapper a flex column) so the stretch reaches it.
 
-## Don’t
-
-- Figures that stand alone or carry their own sparkline history at different periods: separate `StatTile`s in a grid.
-- Marketing figures on a site band: use `stats`.
-- Label/value details of one resource: use `key-value-list`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [stat-tile](stat-tile.md): the cell; the group changes its chrome through an injected context, so the tiles take no extra prop.
 - [card](card.md): a plain surface; do not hand-build a strip by putting tiles in a `Card` grid.
 - [key-value-list](key-value-list.md): static label/value details.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `ariaLabel` | `string` | `''` | false | Accessible name of the strip, such as Usage; empty leaves the group unnamed. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string` | `''` | Accessible name of the strip, such as Usage; empty leaves the group unnamed. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -57,22 +121,10 @@
 - Pattern: a `role="group"` container named by `ariaLabel` when set; each cell stays a `StatTile` `<section>` named by its label, so the reading order is the slot order.
 - Keyboard map: none of its own; focusable content inside the tiles (an info `Tooltip` in `aside`) keeps its own.
 - Dividers are borders, not content; they carry no meaning.
-- Contrast: the divider and card border use `--border-default`, the same as a separate tile.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`-me-px`, `border-e`), so the dividers sit between the cells under `dir="rtl"` too.
 - Icons: none.
-- Keyboard: no arrow keys.
-- User data: none.
-
-## Internationalization
-
-| Key    | English source | Override prop |
-| ------ | -------------- | ------------- |
-| _none_ | —              | —             |
-
-- No built-in strings: the name comes from `ariaLabel`; the tiles carry their own.
 
 ## Responsive
 
@@ -80,6 +132,14 @@
 - Height: the root is a flex column and the cell grid is `flex-1`, so when a grid or flex row stretches the group to a taller neighbour, the cell rows share the extra height instead of leaving an empty band under them.
 - Touch: no targets of its own.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; the cells stack.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| _none_ | — | — |
+
+- No built-in strings: the name comes from `ariaLabel`; the tiles carry their own.
 
 ## Examples
 

@@ -1,10 +1,41 @@
+---
+title: Container
+description: "The framed content column: a centered, width-capped block carrying only its two vertical rules, which every section below a hero stacks inside."
+import: "@aziontech/ui/container"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/container
+md_url: https://design.azion.run/components/container.md
+json_url: https://design.azion.run/components/container.json
+---
+
 # Container
 
 > The framed content column: a centered, width-capped block carrying only its two vertical rules, which every section below a hero stacks inside. It is the middle layer of the page language (the hero above it owns the page's top rule, the footer below it owns the bottom, and this column owns the sides) so a page's frame is drawn once, by three components, instead of by every band that happens to need an edge.
 
 - Import: `import Container from '@aziontech/ui/container'`
-- Category: layout · Surface: site · Structure: monolithic
+- Classes on the tag: any class is accepted (style seam: this component is built to be personalized).
 - API as JSON: [container.json](container.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Container from '@aziontech/ui/container'
+  import Module from '@aziontech/ui/module'
+</script>
+
+<template>
+  <Container max-width="site">
+    <Module
+      :divided="false"
+      title="What it does"
+      >…</Module
+    >
+    <Module title="How it works">…</Module>
+  </Container>
+</template>
+```
 
 ## When to use
 
@@ -13,19 +44,18 @@
 - Whenever a stack of `module` bricks needs one continuous frame around it.
 - For a plain prose column that should sit on the page's own measure, with `padded`.
 
-## Do
-
-- Leave `padded` off for a stack of modules: each brick owns its own padding, and column padding would double it and pull the bricks off the frame.
-- Match `maxWidth` to the `hero` above it so the band's content and the column's content open on one vertical.
-- Turn `bordered` off only for a column nested inside another frame, where the outer frame already draws the sides.
-
-## Don’t
+## When not to use
 
 - For the full-bleed band at the top of a page: use `hero`, which is the hero rule.
 - For one band inside the column: use `module`, the brick this container stacks.
 - For a hairline grid of cells: use `card-grid`, which draws its rules as gaps.
 - For a bordered box around arbitrary content: use `registration-frame`.
-- Built to be personalized (style seam): any class is accepted on the tag.
+
+## Do
+
+- Leave `padded` off for a stack of modules: each brick owns its own padding, and column padding would double it and pull the bricks off the frame.
+- Match `maxWidth` to the `hero` above it so the band's content and the column's content open on one vertical.
+- Turn `bordered` off only for a column nested inside another frame, where the outer frame already draws the sides.
 
 ## Related
 
@@ -34,15 +64,17 @@
 - [card-grid](card-grid.md): the hairline cell grid a module's body holds.
 - [registration-frame](registration-frame.md): the registration frame a module wraps its body in.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `maxWidth` | `ContainerWidth` | `'7xl'` | false | Width the column is capped at; `site` is the marketing measure every band of that page frame shares. |
-| `bordered` | `boolean` | `true` | false | Draw the column's two vertical rules. |
-| `padded` | `boolean` | `false` | false | Pad the column itself. Leave off for a stack of modules that own their padding. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `maxWidth` | `'3xl' \| '4xl' \| '5xl' \| '6xl' \| '7xl' \| 'site'` | `'7xl'` | Width the column is capped at; `site` is the marketing measure every band of that page frame shares. |
+| `bordered` | `boolean` | `true` | Draw the column's two vertical rules. |
+| `padded` | `boolean` | `false` | Pad the column itself. Leave off for a stack of modules that own their padding. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -57,12 +89,8 @@
 
 ## Accessibility
 
-- Visible focus: not applicable: the column is a container and holds no interactive surface of its own.
 - Keyboard map: none: the column is not focusable; `Tab` order is decided entirely by the slotted content.
 - ARIA: the root adds no role, so the slotted content's semantics reach the accessibility tree unchanged.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the rules are non-informational decoration and the slotted content owns its own contrast.
-- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the component is static.
-- Touch target ≥40×40 px, not applicable, no interactive control.
 
 ## Examples
 

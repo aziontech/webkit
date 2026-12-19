@@ -43,13 +43,13 @@ One outlined, medium button with the book icon and an `href` to the docs. It is 
 
 The bar shows no records and fetches nothing; a real app sets only where its two links go. `AuthBarProps` is exported from `top-bar-auth.vue`.
 
-| Prop       | Type     | What it does                        |
-| ---------- | -------- | ----------------------------------- |
-| `homeHref` | `string` | Where the brand goes (`/home`).     |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `homeHref` | `string` | Where the brand goes (`/home`). |
 | `docsHref` | `string` | Where Documentation goes (`/docs`). |
 
-| Event  | Payload   | When                                                              |
-| ------ | --------- | ----------------------------------------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `docs` | `(event)` | Documentation was clicked; call `preventDefault` to route in-app. |
 
 To go live, point the links at the app's routes:

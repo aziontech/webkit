@@ -1,10 +1,54 @@
+---
+title: Faq
+description: "The frequently-asked-questions band of a marketing page: a two-column panel with the section's heading on the left and the answers as a disclosure list on the right."
+import: "@aziontech/ui/faq"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/faq
+md_url: https://design.azion.run/components/faq.md
+json_url: https://design.azion.run/components/faq.json
+---
+
 # Faq
 
 > The frequently-asked-questions band of a marketing page: a two-column panel with the section's heading on the left and the answers as a disclosure list on the right. It is the page-level band, not the disclosure primitive: it composes `accordion`, which remains the right choice anywhere a bare expandable list is wanted. The band is drawn in the hairline register: the two columns and every row are separated by a one-pixel gap over a rule fill, so the seams are the grid's own gaps rather than borders on the cells. The rule under a row is held at the item's edge and drawn only while that item is open, which keeps exactly one rule per row in either state; the last row draws none, because it sits on the band's own floor. A single `--accordion-inset` hook, re-declared per breakpoint, puts the heading, every question and every answer on one content column.
 
 - Import: `import Faq from '@aziontech/ui/faq'`
-- Category: marketing · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [faq.json](faq.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Faq from '@aziontech/ui/faq'
+</script>
+
+<template>
+  <Faq
+    title="Frequently asked questions"
+    :items="[
+      {
+        value: 'edge',
+        question: 'What is edge computing?',
+        answer: 'Running your code in the locations closest to your users, instead of one region.'
+      },
+      {
+        value: 'pricing',
+        question: 'How does pricing work?',
+        answer: 'You pay for what you use, with no upfront commitment.'
+      },
+      {
+        value: 'trial',
+        question: 'Is there a free tier?',
+        answer: 'Yes — every core feature is available on the free tier.'
+      }
+    ]"
+  />
+</template>
+```
+
+**Three ways in**. The same data renders from a docs page as the `<Faq>` tag `DocMarkdown` mounts (braced attribute values are JSON). The site places it through `faq-section`; the scoped `answer` slot stays Vue.
 
 ## When to use
 
@@ -13,6 +57,12 @@
 - As the FAQ band near the end of a marketing or pricing page.
 - Whenever a page must answer a known set of objections without sending the reader to docs.
 - When the answers are short enough to read in place rather than link out to.
+
+## When not to use
+
+- For a bare expandable list anywhere else: use `accordion` directly.
+- For long-form reference content that belongs in documentation: use `doc-prose` and link to it.
+- For a single expandable aside inside a section: use `accordion` with one item.
 
 ## Do
 
@@ -23,28 +73,23 @@
 - Give every item a stable `value`. It is the accordion's open-state key, so a reordered or re-keyed list loses whatever the reader had open.
 - Leave the first item closed. An open answer on load pushes the rest of the list down and hides the range of questions.
 
-## Don’t
-
-- For a bare expandable list anywhere else: use `accordion` directly.
-- For long-form reference content that belongs in documentation: use `doc-prose` and link to it.
-- For a single expandable aside inside a section: use `accordion` with one item.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [accordion](accordion.md): the disclosure primitive this band renders its answers through.
 - [module-header](module-header.md): the header for a section whose body is not a question list.
 - [registration-frame](registration-frame.md): the frame the band is drawn with, applied by whatever assembles the page; the band draws none of its own.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `title` | `string` | `''` | false | Headline of the band, rendered as its `h2` in the left column. |
-| `items` | `FaqItem[]` | `[]` | false | The questions and their answers, in order; each item is `{ value, question, answer }` where `value` is the item's stable key. |
-| `framed` | `boolean` | `false` | false | Draw the band's own registration frame. Turn it off when the page already wraps the band in a frame. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | `''` | Headline of the band, rendered as its `h2` in the left column. |
+| `items` | `FaqItem[]` | `[]` | The questions and their answers, in order; each item is `{ value, question, answer }` where `value` is the item's stable key. |
+| `framed` | `boolean` | `false` | Draw the band's own registration frame. Turn it off when the page already wraps the band in a frame. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -58,12 +103,8 @@
 
 ## Accessibility
 
-- Visible focus: owned by the composed `accordion`, whose triggers carry the `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
 - Keyboard map: delegated to `accordion`, `Tab` moves between questions, `Enter` / `Space` opens and closes the focused one.
 - ARIA: the headline is a real `h2` and the band is a `<section>` labelled by it; the disclosure semantics (`aria-expanded`, the trigger/panel association) belong to `accordion` and are not re-declared here.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the headline is `var(--text-default)`; the question and answer colours are the composed `accordion`'s.
-- `motion-reduce:transition-none motion-reduce:transform-none`: the open/close transition belongs to `accordion`, which carries its own reduced-motion fallback; this band adds no motion.
-- Touch target ≥40×40 px: the accordion trigger spans the column width and keeps its own target height.
 
 ## Examples
 

@@ -1,10 +1,39 @@
+---
+title: Embed
+description: "A responsive `iframe` for third-party content (a demo, a player, a status page, a form) that keeps its aspect ratio at every width and always carries the accessible name an `iframe` needs."
+import: "@aziontech/ui/embed"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/embed
+md_url: https://design.azion.run/components/embed.md
+json_url: https://design.azion.run/components/embed.json
+---
+
 # Embed
 
 > A responsive `iframe` for third-party content (a demo, a player, a status page, a form) that keeps its aspect ratio at every width and always carries the accessible name an `iframe` needs. It is the one place external content enters a page, so the attributes that are easy to forget are not optional, the full-screen permission a player needs among them.
 
 - Import: `import Embed from '@aziontech/ui/embed'`
-- Category: content · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [embed.json](embed.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Embed from '@aziontech/ui/embed'
+</script>
+
+<template>
+  <Embed
+    src="https://demo.azion.com/functions"
+    title="An interactive demo of a function responding to a request"
+    ratio="video"
+  />
+</template>
+```
+
+**Three ways in**. From a docs page it is the `<Embed src="…" title="…" />` tag `DocMarkdown` mounts. From the site's page JSON it is the `Embed` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it).
 
 ## When to use
 
@@ -12,6 +41,12 @@
 - To embed a video player, live demo, status page or third-party form in a marketing page.
 - Whenever content comes from another origin and must sit inside the page's own frame.
 - When the embedded thing has a natural aspect ratio the page should preserve while it scales.
+
+## When not to use
+
+- For a screenshot or a clip hosted by us inside documentation: use `doc-frame`, which frames stills and clips and opens them full screen.
+- For an image: use a plain `img` inside `registration-frame`; an `iframe` for a picture costs a document load.
+- For content we own and could render directly: an embed is a last resort, not a layout tool.
 
 ## Do
 
@@ -21,26 +56,21 @@
 - Prefer `loading="lazy"` behaviour for anything below the fold: it is the default here, and an embed is usually the heaviest thing on a marketing page.
 - Do not embed something essential. A blocked or failed third-party frame leaves a hole the page cannot fill.
 
-## Don’t
-
-- For a screenshot or a clip hosted by us inside documentation: use `doc-frame`, which frames stills and clips and opens them full screen.
-- For an image: use a plain `img` inside `registration-frame`; an `iframe` for a picture costs a document load.
-- For content we own and could render directly: an embed is a last resort, not a layout tool.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [doc-frame](doc-frame.md): the documentation frame for stills and clips, not third-party documents.
 - [registration-frame](registration-frame.md): the frame drawn around the embedded document by whatever assembles the page; the embed draws none of its own.
 - [media-split](media-split.md): when the embed is one half of a copy-and-media band.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `src` | `string` | `—` | true | URL of the document to embed. Only an absolute `https` URL is framed; anything else renders the title as text. |
-| `title` | `string` | `—` | true | Accessible name for the embedded document, announced before its content. |
-| `ratio` | `'video' \| 'square' \| 'wide'` | `'video'` | false | Aspect ratio the frame holds while it scales. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `src` | `string` |  | **Required.** URL of the document to embed. Only an absolute `https` URL is framed; anything else renders the title as text. |
+| `title` | `string` |  | **Required.** Accessible name for the embedded document, announced before its content. |
+| `ratio` | `'video' \| 'square' \| 'wide'` | `'video'` | Aspect ratio the frame holds while it scales. |
 
 ## States
 
@@ -50,12 +80,8 @@
 
 ## Accessibility
 
-- Visible focus: the embedded document manages focus inside itself; the frame adds no focusable element of its own.
 - Keyboard map: `Tab` moves into the embedded document, which owns its own keyboard model. The frame intercepts nothing.
 - ARIA: `title` is required and renders as the `iframe`'s `title` attribute, an `iframe` without one is announced as an unnamed frame, which is why the prop is not optional here.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the embedded document carries its own contrast; the frame contributes only its border.
-- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the frame is static.
-- Touch target ≥40×40 px, not applicable; any control belongs to the embedded document.
 - The frame grants `allow="fullscreen; picture-in-picture; encrypted-media"`, so an embedded player can go full screen (which low-vision readers rely on), float in picture-in-picture and play protected video; the permissions widen no `sandbox` flag.
 - Only an absolute `https` `src` is framed, always with a fixed `sandbox` (no top-level navigation); any other `src`, `http:` included, shows the `title` as text.
 - The frame is rendered once the component is mounted in the browser, where the page origin is known: a `src` of another origin gets `allow-same-origin` so the embedded page keeps its own storage, while a `src` of the embedding page's own origin is framed without it, because `allow-scripts` with `allow-same-origin` would let a same-origin page remove its own sandbox. On the server the reserved box renders empty.

@@ -1,6 +1,6 @@
 # useColorMode
 
-Composable `@aziontech/ui/use-color-mode`. The signatures and option tables below are read from its typed source, [`src/composables/use-color-mode/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-color-mode/index.ts).
+Composable `@aziontech/ui/use-color-mode`. The signatures and option tables below are read from its typed source.
 
 ```ts
 import { useColorMode, setColorMode, COLOR_MODE_STORAGE_KEY, colorModeScript } from '@aziontech/ui/use-color-mode'
@@ -17,11 +17,11 @@ function useColorMode(): UseColorModeReturn
 
 What `useColorMode()` returns.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `mode` | `WritableComputedRef<ColorMode>` | yes | The stored choice; bind it to ThemeSwitcher with v-model. Writing it stores and applies the choice. |
-| `resolved` | `Readonly<Ref<ResolvedColorMode>>` | yes | The theme on screen: `mode`, or the operating-system preference when `mode` is `system`. |
-| `setMode` | `(next: ColorMode) => void` | yes | Stores the choice and sets `data-theme` on the document element. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `mode` | `WritableComputedRef<ColorMode>` | **Required.** The stored choice; bind it to ThemeSwitcher with v-model. Writing it stores and applies the choice. |
+| `resolved` | `Readonly<Ref<ResolvedColorMode>>` | **Required.** The theme on screen: `mode`, or the operating-system preference when `mode` is `system`. |
+| `setMode` | `(next: ColorMode) => void` | **Required.** Stores the choice and sets `data-theme` on the document element. |
 
 ## `setColorMode`
 

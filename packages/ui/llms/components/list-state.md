@@ -1,17 +1,65 @@
+---
+title: "List State"
+description: "The loading, empty, no-match and error rows every component showing a list shares: Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable."
+import: "@aziontech/ui/list-state"
+structure: monolithic
+stability: preview
+url: https://design.azion.run/components/list-state
+md_url: https://design.azion.run/components/list-state.md
+json_url: https://design.azion.run/components/list-state.json
+---
+
 # List State
 
-> The loading, empty, no-match and error rows every component showing a list shares: Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable. It is the one rendering of the list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7). It takes the contract's props (`loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`, `noMatchDescription`) plus the number of rows the list shows (`count`) and whether a search narrows it (`filtered`), decides which one state to show, renders it and announces it through the page's one live region (`useAnnouncer`, through the shared `useListState` composable in `src/composables/use-list-state`, delivered with this part: `useListState({ loading, error, count, filtered?, loadingMore?, messages })` returns a read-only `view` (`loading`, `error`, `empty`, `no-match` or `ready`) and speaks each change). It shows, in this order: the loading row, the failed row with Try again (`retry`), the no-data or no-match message (the no-match one with the host's way out, such as Clear search or Clear filters, in the `no-match-actions` slot), and after the rows the loading-more row or a Load more button (`load-more`). It fetches nothing: the app owns the data and answers the two events. Cloudscape gives every collection component the same `statusType` (`loading`, `error`, `finished`) with `loadingText`, `errorText`, `recoveryText` and `onLoadItems`; shadcn leaves the states to the app. ListState is the Cloudscape coverage with our prop names, in one part a component composes instead of a copy per component. What it replaces: the hand-made loading, error and empty rows of Combobox, MultiSelect, Select, Tree and TransferList, and `CommandEmpty`'s text, are rebuilt on it in the pickers lane of run R1. `DataTableStates` (failed and empty) is rebuilt on it in the table lane, and `DataTableEmpty`'s no-match block with Clear filters renders through it (run R2, `no-match-actions`); `DataTableLoadMore` keeps its scroll-triggered loading and its end line, which a click-only part does not cover, and is the one load-more part a virtual table uses.
+> The loading, empty, no-match and error rows every component showing a list shares: Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable. It is the one rendering of the list state contract. It takes the contract's props (`loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`, `noMatchDescription`) plus the number of rows the list shows (`count`) and whether a search narrows it (`filtered`), decides which one state to show, renders it and announces it through the page's one live region (`useAnnouncer`, through the shared `useListState` composable, delivered with this part: `useListState({ loading, error, count, filtered?, loadingMore?, messages })` returns a read-only `view` (`loading`, `error`, `empty`, `no-match` or `ready`) and speaks each change). It shows, in this order: the loading row, the failed row with Try again (`retry`), the no-data or no-match message (the no-match one with the host's way out, such as Clear search or Clear filters, in the `no-match-actions` slot), and after the rows the loading-more row or a Load more button (`load-more`). It fetches nothing: the app owns the data and answers the two events. Cloudscape gives every collection component the same `statusType` (`loading`, `error`, `finished`) with `loadingText`, `errorText`, `recoveryText` and `onLoadItems`; shadcn leaves the states to the app. ListState is the Cloudscape coverage with our prop names, in one part a component composes instead of a copy per component. What it replaces: the hand-made loading, error and empty rows of Combobox, MultiSelect, Select, Tree and TransferList, and `CommandEmpty`'s text, are rebuilt on it in the pickers lane of run R1. `DataTableStates` (failed and empty) is rebuilt on it in the table lane, and `DataTableEmpty`'s no-match block with Clear filters renders through it (run R2, `no-match-actions`); `DataTableLoadMore` keeps its scroll-triggered loading and its end line, which a click-only part does not cover, and is the one load-more part a virtual table uses.
 
 - Import: `import ListState from '@aziontech/ui/list-state'`
-- Category: feedback · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - API as JSON: [list-state.json](list-state.json)
+
+## Usage
+
+```vue
+<script setup>
+  import { ref } from 'vue'
+  import ListState from '@aziontech/ui/list-state'
+
+  const items = ref([])
+  const loading = ref(true)
+  const error = ref('')
+</script>
+
+<template>
+  <ul>
+    <li
+      v-for="item in items"
+      :key="item.id"
+    >
+      {{ item.name }}
+    </li>
+  </ul>
+  <ListState
+    :loading="loading"
+    :error="error"
+    :count="items.length"
+    empty-title="No regions yet"
+    @retry="loading = true"
+  />
+</template>
+```
 
 ## When to use
 
 - Inside a component that shows a list, below or in place of its rows, to render the list's
 - In an app's own list (a custom picker, a feed of cards, a sidebar of chats) that wants the same
 - Whenever the code around a list would otherwise branch on `loading`, `error`, `items.length === 0`
+
+## When not to use
+
+- A page or region with nothing in it that is not a list (a chart box, a chat before its first
+- An inline warning about content that is present: use `alert`.
+- A list component of Azion UI (Select, Command, Tree, Table, DataTable, CardList,
 
 ## Do
 
@@ -23,13 +71,6 @@
 - Set `aria-busy` on the list element while `loading` or `loadingMore` is on.
 - A failed Load more is answered like a failed first load: `retry` repeats the request that failed
 
-## Don’t
-
-- A page or region with nothing in it that is not a list (a chart box, a chat before its first
-- An inline warning about content that is present: use `alert`.
-- A list component of Azion UI (Select, Command, Tree, Table, DataTable, CardList,
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [empty-state](empty-state.md): the block the `medium` size renders for no data, no match and failed loads; used
@@ -37,35 +78,37 @@
 - [button](button.md): Try again and Load more.
 - [skeleton](skeleton.md): placeholder rows a table passes in the `loading` slot.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `loading` | `boolean` | `false` | false | The list is loading: the loading row (or the `loading` slot) stands in for every other state. |
-| `loadingLabel` | `string` | `''` | false | Text of the loading row and of its announcement. Empty uses the locale catalog. |
-| `error` | `string` | `''` | false | Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`. |
-| `errorTitle` | `string` | `''` | false | Title of the failed state at `medium`, such as what failed to load. Empty uses the locale catalog. |
-| `moreRows` | `boolean` | `false` | false | More rows exist after the last one: a Load more button emits `load-more`. |
-| `loadingMore` | `boolean` | `false` | false | The next rows are loading: a loading-more row replaces the Load more button. |
-| `moreCount` | `number` | `0` | false | Rows the next load brings. Above zero the button reads Load N more; zero reads Load more. |
-| `emptyTitle` | `string` | `''` | false | Title shown when the list has no rows and no search narrows it. Empty uses the locale catalog. |
-| `emptyDescription` | `string` | `''` | false | Supporting line under the empty title. |
-| `emptyIcon` | `string` | `''` | false | Azion icon class of the empty state at `medium`, such as `az az-comments`. Empty shows no adornment. |
-| `noMatch` | `string` | `''` | false | Text shown when a search or filter leaves no rows. Empty uses the locale catalog. |
-| `noMatchDescription` | `string` | `''` | false | Supporting line under the no-match text, such as how to widen the search. |
-| `count` | `number` | `0` | false | Rows the list shows now. Zero shows the empty or no-match state; a change while filtered is announced as a result count. |
-| `filtered` | `boolean` | `false` | false | A search or filter narrows the list, so zero rows reads as no match and a new count is announced. |
-| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `2` | false | Heading level of the state titles at `medium`: 2 under the page heading, 3 inside a section or card with its own h2. |
-| `size` | `'small' \| 'medium'` | `'medium'` | false | Size token: `small` is one line per state for a picker panel, `medium` the centred `EmptyState` block for a table or tree. |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `loading` | `boolean` | `false` | The list is loading: the loading row (or the `loading` slot) stands in for every other state. |
+| `loadingLabel` | `string` | `''` | Text of the loading row and of its announcement. Empty uses the locale catalog. |
+| `error` | `string` | `''` | Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`. |
+| `errorTitle` | `string` | `''` | Title of the failed state at `medium`, such as what failed to load. Empty uses the locale catalog. |
+| `moreRows` | `boolean` | `false` | More rows exist after the last one: a Load more button emits `load-more`. |
+| `loadingMore` | `boolean` | `false` | The next rows are loading: a loading-more row replaces the Load more button. |
+| `moreCount` | `number` | `0` | Rows the next load brings. Above zero the button reads Load N more; zero reads Load more. |
+| `emptyTitle` | `string` | `''` | Title shown when the list has no rows and no search narrows it. Empty uses the locale catalog. |
+| `emptyDescription` | `string` | `''` | Supporting line under the empty title. |
+| `emptyIcon` | `string` | `''` | Azion icon class of the empty state at `medium`, such as `az az-comments`. Empty shows no adornment. |
+| `noMatch` | `string` | `''` | Text shown when a search or filter leaves no rows. Empty uses the locale catalog. |
+| `noMatchDescription` | `string` | `''` | Supporting line under the no-match text, such as how to widen the search. |
+| `count` | `number` | `0` | Rows the list shows now. Zero shows the empty or no-match state; a change while filtered is announced as a result count. |
+| `filtered` | `boolean` | `false` | A search or filter narrows the list, so zero rows reads as no match and a new count is announced. |
+| `headingLevel` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `2` | Heading level of the state titles at `medium`: 2 under the page heading, 3 inside a section or card with its own h2. |
+| `size` | `'small' \| 'medium'` | `'medium'` | Size token: `small` is one line per state for a picker panel, `medium` the centred `EmptyState` block for a table or tree. |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `retry` | `(event: MouseEvent)` | Fired by Try again in the failed state. |
 | `load-more` | `(event: MouseEvent)` | Fired by Load more while `moreRows` and not `loadingMore`. |
 
-## Slots
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -80,82 +123,49 @@
 
 ## States
 
-- Root: `data-testid` fallback `list-state`, `data-slot="list-state"`, `data-size` mirrors `size`,
-  `data-type` names the state shown (the sort of part rendered, exported as `ListStateType`):
-  `loading`, `error`, `empty`, `no-match`, `load-more`. Nothing renders while the list is ready and
-  has no more rows. `data-state` is not used: it stays reserved for open and closed.
-- Order: `loading` wins; then a non-empty `error`; then `count` zero (`no-match` when `filtered`,
-  else `empty`); then `moreRows` or `loadingMore`.
-- Load more: the row opens with a divider over the rows and holds one full-width button, `Load N
-  more` when `moreCount` gives the size of the next page, else `Load more`. A host lays the row
-  edge to edge in its panel, so the divider spans the panel and the button's inset matches above and
-  below. While `loadingMore` the same button stays in place in its loading state
-  (`Button` `loading`, `aria-busy`), so focus stays on it; it ignores clicks until the rows arrive.
-- Inner test ids and slots: `__loading`, `__error`, `__retry`, `__empty`, `__no-match`,
-  `__load-more`; the four state wrappers and the load-more row carry `data-slot`
-  (`list-state-loading`, `list-state-error`, `list-state-empty`, `list-state-no-match`,
-  `list-state-load-more`).
+- Root: `data-testid` fallback `list-state`, `data-slot="list-state"`, `data-size` mirrors `size`, `data-type` names the state shown (the sort of part rendered, exported as `ListStateType`): `loading`, `error`, `empty`, `no-match`, `load-more`. Nothing renders while the list is ready and has no more rows. `data-state` is not used: it stays reserved for open and closed.
+- Order: `loading` wins; then a non-empty `error`; then `count` zero (`no-match` when `filtered`, else `empty`); then `moreRows` or `loadingMore`.
+- Load more: the row opens with a divider over the rows and holds one full-width button, `Load N more` when `moreCount` gives the size of the next page, else `Load more`. A host lays the row edge to edge in its panel, so the divider spans the panel and the button's inset matches above and below. While `loadingMore` the same button stays in place in its loading state (`Button` `loading`, `aria-busy`), so focus stays on it; it ignores clicks until the rows arrive.
+- Inner test ids and slots: `__loading`, `__error`, `__retry`, `__empty`, `__no-match`, `__load-more`; the four state wrappers and the load-more row carry `data-slot` (`list-state-loading`, `list-state-error`, `list-state-empty`, `list-state-no-match`, `list-state-load-more`).
 - Exported types: `ListStateProps`, `ListStateSize`, `ListStateType`, `ListStateHeadingLevel`.
-- Announcements (through `useAnnouncer`, never a live region of its own): the loading label when
-  loading starts; the error message when a load fails; the empty title or the no-match text when
-  the list turns empty; the result count when loading ends with rows, when the count changes while
-  `filtered`, and when loading more ends.
+- Announcements (through `useAnnouncer`, never a live region of its own): the loading label when loading starts; the error message when a load fails; the empty title or the no-match text when the list turns empty; the result count when loading ends with rows, when the count changes while `filtered`, and when loading more ends.
 - `disabled`, `readonly` and `invalid` do not apply: the part shows the state of a list, it holds no value.
 
 ## Accessibility
 
-- Role: none. The root is a plain container, not a `status` region: announcements go through the
-  shared `useAnnouncer` region (one polite region per page) and the part writes no `aria-live` of
-  its own (§ 3.8). The `EmptyState` it draws at size `medium` takes `role="none"`, so its own
-  `status` / `alert` role does not speak the state a second time.
-- Focus: Try again is replaced by the loading row when the host starts loading again, so focus
-  moves to the root (`tabindex="-1"`, ring on `focus-visible`) instead of dropping to the page.
-  Load more keeps focus (see States). When the part leaves after the last rows arrive, the host
-  moves focus to the first new row, as `useLoadMore` does.
-- Try again and Load more are native `Button`s: `Tab` reaches them, `Enter` / `Space` activate them,
-  and they draw the ring token on focus. Keyboard map: no keys of its own.
+- Role: none. The root is a plain container, not a `status` region: announcements go through the shared `useAnnouncer` region (one polite region per page) and the part writes no `aria-live` of its own (§ 3.8). The `EmptyState` it draws at size `medium` takes `role="none"`, so its own `status` / `alert` role does not speak the state a second time.
+- Focus: Try again is replaced by the loading row when the host starts loading again, so focus moves to the root (`tabindex="-1"`, ring on `focus-visible`) instead of dropping to the page. Load more keeps focus (see States). When the part leaves after the last rows arrive, the host moves focus to the first new row, as `useLoadMore` does.
+- Try again and Load more are native `Button`s: `Tab` reaches them, `Enter` / `Space` activate them, and they draw the ring token on focus. Keyboard map: no keys of its own.
 - The spinner and the error glyph are `aria-hidden`; the words carry the state.
-- Contrast: `--text-muted` and `--text-default` on the surfaces the lists sit on, `--danger-mark` for the
-  glyph: documented pairs in both themes.
-- Touch target: the buttons are `Button size="small"` with their 44 px hit area on a coarse pointer.
-- The component that hosts it keeps it outside its `listbox` or `menu` element, so the buttons are
-  never children of an options list.
+- The component that hosts it keeps it outside its `listbox` or `menu` element, so the buttons are never children of an options list.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`ps-`, `pe-`, `gap-`, `text-start`); the glyph sits at the inline start.
 - Icons: the alert glyph is not directional.
-- Keyboard: no arrow keys.
 - User data: the error message renders in `bdi`.
-
-## Internationalization
-
-| Key                     | English source                                                                                           | Override prop  |
-| ----------------------- | -------------------------------------------------------------------------------------------------------- | -------------- |
-| `listState.loading`     | `Loading`                                                                                                | `loadingLabel` |
-| `listState.loadingMore` | `Loading more` (spoken by the Load more button when `loadingMore` turns on)                              | —              |
-| `listState.errorTitle`  | `Could not load the list` (the `medium` title over the `error` message; `small` shows the message alone) | `errorTitle`   |
-| `listState.retry`       | `Try again`                                                                                              | `error` slot   |
-| `listState.loadMore`    | `Load more`                                                                                              | —              |
-| `listState.loadMoreCount` | `Load {count} more` (when `moreCount` is above zero)                                                   | `moreCount`    |
-| `listState.emptyTitle`  | `No items`                                                                                               | `emptyTitle`   |
-| `listState.noMatch`     | `No matches`                                                                                             | `noMatch`      |
-| `listState.count`       | `{ one: '{count} result', other: '{count} results' }`                                                    | —              |
-
-- Formatting: `listState.count` is a plural forms object; `useTranslate` picks the form with
-  `Intl.PluralRules` and writes `{count}` with `Intl.NumberFormat`, both in the provider locale.
-- Catalogs: the keys are in `packages/ui/src/locales/en.ts`, `pt-BR.ts` and `es.ts`. `Try again`
-  and `Load more` live in the `listState` namespace rather than `common`: every list says them
-  through this part, so the part's namespace is the one place they are shared.
 
 ## Responsive
 
-- Container queries: none. The small rows are one line that wraps its text; the medium block is
-  `EmptyState` centred in the width it is given. Stretched by its host (`class="flex-1"` in a
-  column that fills the page or a card), the medium failed, empty and no-match states grow with it
-  and stay centred, so a no-match state fills the space the rows would.
+- Container queries: none. The small rows are one line that wraps its text; the medium block is `EmptyState` centred in the width it is given. Stretched by its host (`class="flex-1"` in a column that fills the page or a card), the medium failed, empty and no-match states grow with it and stay centred, so a no-match state fills the space the rows would.
 - Touch: the buttons keep the 44 px hit area on `pointer: coarse`; nothing appears only on hover.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; long error messages wrap.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `listState.loading` | `Loading` | `loadingLabel` |
+| `listState.loadingMore` | `Loading more` (spoken by the Load more button when `loadingMore` turns on) | — |
+| `listState.errorTitle` | `Could not load the list` (the `medium` title over the `error` message; `small` shows the message alone) | `errorTitle` |
+| `listState.retry` | `Try again` | `error` slot |
+| `listState.loadMore` | `Load more` | — |
+| `listState.loadMoreCount` | `Load {count} more` (when `moreCount` is above zero) | `moreCount` |
+| `listState.emptyTitle` | `No items` | `emptyTitle` |
+| `listState.noMatch` | `No matches` | `noMatch` |
+| `listState.count` | `{ one: '{count} result', other: '{count} results' }` | — |
+
+- Formatting: `listState.count` is a plural forms object; `useTranslate` picks the form with `Intl.PluralRules` and writes `{count}` with `Intl.NumberFormat`, both in the provider locale.
+- Catalogs: the keys are, `pt-BR.ts` and `es.ts`. `Try again` and `Load more` live in the `listState` namespace rather than `common`: every list says them through this part, so the part's namespace is the one place they are shared.
 
 ## Examples
 

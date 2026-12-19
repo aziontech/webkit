@@ -1,14 +1,64 @@
+---
+title: "Client Mosaic Section"
+description: "The client mosaic: a framed bento grid of customer cells where a story cell carries a photograph, the client's mark, one line of its result and a \"read the case study\" link, and a mark cell carries only the client's l…"
+import: "@aziontech/ui/client-mosaic-section"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/client-mosaic-section
+md_url: https://design.azion.run/components/client-mosaic-section.md
+json_url: https://design.azion.run/components/client-mosaic-section.json
+---
+
 # Client Mosaic Section
 
 > The client mosaic: a framed bento grid of customer cells where a story cell carries a photograph, the client's mark, one line of its result and a "read the case study" link, and a mark cell carries only the client's linked logo on a chosen fill. With `stories` and `logos` the layout is derived from the data: the first story spans two columns and two rows, every other story one column and two rows, every mark one cell. With `cells` the page places story and mark cells in one ordered list, each with its own column and row span, so stories and marks interleave as on the home page. It is a page section: the site places it from a `{ _id: 'client-mosaic-section', props }` entry and binds `props` straight onto it, and it composes `module`, `registration-frame`, `bento-grid`, `logo` and `link`.
 
 - Import: `import ClientMosaicSection from '@aziontech/ui/client-mosaic-section'`
-- Category: section · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [client-mosaic-section.json](client-mosaic-section.json)
+
+## Usage
+
+```vue
+<script setup>
+  import ClientMosaicSection from '@aziontech/ui/client-mosaic-section'
+</script>
+
+<template>
+  <ClientMosaicSection
+    aria-label="Client stories"
+    link-label="Read the case study"
+    :stories="[
+      {
+        logo: '/logos/netshoes.svg',
+        logoAlt: 'Netshoes',
+        photo: '/photos/netshoes.jpg',
+        text: 'Netshoes automatically blocks more than 4 million threats in six months',
+        href: '/success-case/netshoes'
+      }
+    ]"
+    :logos="[
+      {
+        logo: '/logos/dafiti.svg',
+        logoAlt: 'Dafiti',
+        href: '/success-case/dafiti',
+        fill: 'white',
+        logoTreatment: 'knockout'
+      },
+      { logo: '/logos/agibank.svg', logoAlt: 'Agibank', href: '/success-case/agibank' }
+    ]"
+  />
+</template>
+```
 
 ## When to use
 
 - On the home page, to show the best customer stories and a wall of marks in one band.
+
+## When not to use
+
+- For three equal story columns: use `client-story-columns-section`.
+- For a plain wall with one quote: use `logo-wall-section`.
 
 ## Do
 
@@ -18,57 +68,41 @@
 - Set `stacked` on a cell whose mark is a stacked lockup (squarer than a wordmark) so it draws one step taller.
 - A story without a `photo` sits on its fill; keep photos for the stories that have one.
 
-## Don’t
-
-- For three equal story columns: use `client-story-columns-section`.
-- For a plain wall with one quote: use `logo-wall-section`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [bento-grid](bento-grid.md): the grid the cells are laid in.
 - [client-story-columns-section](client-story-columns-section.md): the three-column sibling with brand-coloured faces.
 - [third-party-logo](third-party-logo.md): draws every client mark in the ink its fill needs.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `ariaLabel` | `string` | `''` | false | Accessible name of the grid. |
-| `linkLabel` | `string` | `''` | false | Label of the link under every story. |
-| `anchor` | `string` | `''` | false | In-page id set on the band so a hash link can target it. |
-| `stories` | `ClientMosaicSectionStory[]` | `[]` | false | The story cells, in order; each is `{ logo, logoAlt, photo?, text, href, fill?, logoTreatment? }`. The first spans two columns and two rows, the rest one column and two rows. |
-| `logos` | `ClientMosaicSectionLogo[]` | `[]` | false | The mark cells, in order; each is `{ logo, logoAlt, href, fill?, logoTreatment? }` where `fill` is `'canvas'`, `'surface'`, `'white'` or `'primary'` and `logoTreatment` is `'color'`, `'monochrome'` or `'knockout'` (the shared `ThirdPartyLogoTreatment`). |
-| `cells` | `ClientMosaicSectionCell[]` | `[]` | false | The cells in placement order, story and mark cells interleaved; each is `{ logo, logoAlt, href, text?, photo?, span?, rows?, fill?, logoTreatment?, stacked? }` where a cell with `text` is a story cell, `span` and `rows` are `'1'` (default) or `'2'`, and `fill` defaults to `canvas`. When set it replaces `stories` and `logos`. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string` | `''` | Accessible name of the grid. |
+| `linkLabel` | `string` | `''` | Label of the link under every story. |
+| `anchor` | `string` | `''` | In-page id set on the band so a hash link can target it. |
+| `stories` | `ClientMosaicSectionStory[]` | `[]` | The story cells, in order; each is `{ logo, logoAlt, photo?, text, href, fill?, logoTreatment? }`. The first spans two columns and two rows, the rest one column and two rows. |
+| `logos` | `ClientMosaicSectionLogo[]` | `[]` | The mark cells, in order; each is `{ logo, logoAlt, href, fill?, logoTreatment? }` where `fill` is `'canvas'`, `'surface'`, `'white'` or `'primary'` and `logoTreatment` is `'color'`, `'monochrome'` or `'knockout'` (the shared `ThirdPartyLogoTreatment`). |
+| `cells` | `ClientMosaicSectionCell[]` | `[]` | The cells in placement order, story and mark cells interleaved; each is `{ logo, logoAlt, href, text?, photo?, span?, rows?, fill?, logoTreatment?, stacked? }` where a cell with `text` is a story cell, `span` and `rows` are `'1'` (default) or `'2'`, and `fill` defaults to `canvas`. When set it replaces `stories` and `logos`. |
 
 ## States
 
-- Visual states: `default`, `hover` and `focus-visible` on each mark cell (a link, the shared `linkedCell` of R1-N2-5: a `var(--bg-hover)` wash over its fill on hover and keyboard focus, and the inset ring; the `primary` tile darkens with `brightness-90` instead of the wash); a story cell has only `default`, its `link` carrying its own states
 - `data-cell` (`story` or `logo`), `data-span` and `data-rows` on every grid cell; `data-fill` on every cell face drives its fill; every mark is a `ThirdPartyLogo` with `data-treatment` and `data-variant` for its ink and `data-stacked` for a stacked lockup; `data-lead` sets the larger text of the first story (from `stories`) or of a story spanning two columns (from `cells`)
 - Empty: when `cells`, `stories` and `logos` are all empty the band renders nothing
 - Not applicable: `loading`, `error`, `disabled`, `readonly`, `invalid`, `open`/`closed`
 
 ## Accessibility
 
-- Visible focus: every mark cell is a link with the inset focus ring (`focus-ring-inset`, `var(--ring-color)`) and the hover wash while focused; the story link is a `link` with its own ring.
 - Keyboard map: `Tab` moves between mark links and story links; `Enter` follows.
 - ARIA: the band is a `<section>` named by `ariaLabel`; the photo of a story is decorative (`alt=""`, `aria-hidden`); every mark is a `ThirdPartyLogo` (`role="img"`) named by `logoAlt`; the story text is a paragraph and its link is named `<linkLabel>, <logoAlt>` ("Read story, Netshoes"), so the story links on one page do not share one name. A story cell is not itself a link: only its `link` is interactive, so the cell takes no hover fill or focus ring.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): story text `var(--text-default)` over the canvas gradient; marks are inked to their fill through `logoTreatment`.
-- `motion-reduce:transition-none` on the fill transition.
-- Touch target ≥40×40 px: each mark cell is a full grid cell.
 
 ## Right-to-left
 
 - Layout: the grid follows the reading direction (`bento-grid`); the story cell uses logical alignment (`items-start`, `self-start`).
-- Icons: the story link draws no glyph (a link's only trailing icon is the external mark, decision F16-5); logos are never mirrored.
+- Icons: the story link draws no glyph (a link's only trailing icon is the external mark); logos are never mirrored.
 - Keyboard: `Tab` order follows the placement order.
-- User data: none beyond the client names, which are images named by `logoAlt`.
-
-## Internationalization
-
-No built-in strings: the story lines, the client names and `linkLabel` are content the page passes.
-
-- Formatting: none.
 
 ## Responsive
 

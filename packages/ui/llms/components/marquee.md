@@ -1,10 +1,37 @@
+---
+title: Marquee
+description: "An endlessly looping row of brand marks: the trust strip that names the companies running on the platform, and the stack strip that names the frameworks and clouds a workload already uses."
+import: "@aziontech/ui/marquee"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/marquee
+md_url: https://design.azion.run/components/marquee.md
+json_url: https://design.azion.run/components/marquee.json
+---
+
 # Marquee
 
 > An endlessly looping row of brand marks: the trust strip that names the companies running on the platform, and the stack strip that names the frameworks and clouds a workload already uses. The marks come from the package's own registry and are drawn in one ink (the one exception is a brand that forbids recolouring, Datadog, which keeps its own colours), so a strip reads as a list rather than as a dozen competing palettes. The same strip can instead print short claims, each with an optional leading icon, for the benefits line that floors a closing band. Its loop (the travelling track, the duplicate copy hidden from assistive technology, hover/focus pause and the pause control) is an internal part shared with `recognition-marquee-section` and `photo-marquee-section`.
 
 - Import: `import Marquee from '@aziontech/ui/marquee'`
-- Category: marketing · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [marquee.json](marquee.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Marquee from '@aziontech/ui/marquee'
+</script>
+
+<template>
+  <Marquee
+    label="Trusted by mission-critical workloads"
+    aria-label="Companies running on Azion"
+    :marks="['itau', 'magalu', 'netshoes', 'caixa', 'agibank', 'gpa']"
+  />
+</template>
+```
 
 ## When to use
 
@@ -13,6 +40,13 @@
 - To state compatibility as a list of framework, cloud and tooling marks ("Your Stack, Your Way").
 - Whenever the set of marks is longer than the row that holds it and no single mark has to be read.
 - To run a handful of short benefits ("Deploy to 330+ cities instantly") along the floor of a closing band, where each claim restates what the band above already argues.
+
+## When not to use
+
+- When every mark must be seen: use `logo-wall`, which wraps into a grid and never moves.
+- When the reader chooses how far to go through browsable content: use `carousel`, which is user-driven and never advances on its own.
+- For a mark a reader must act on, such as a partner directory: the strip is decorative motion, so put linked marks in a `logo-wall`.
+- For one mark in its own right (a header lockup, a client story card): use `brand`.
 
 ## Do
 
@@ -23,13 +57,12 @@
 - Keep each `items` label to a short clause with no punctuation to end it, and give every item the same kind of icon; the row repeats, so a claim is read as one of a run, never on its own.
 - Never put a call to action, a price or anything else a reader needs inside a strip. It scrolls away, and under `prefers-reduced-motion` it becomes a wrapped grid instead.
 
-## Don’t
+## Common mistakes
 
-- When every mark must be seen: use `logo-wall`, which wraps into a grid and never moves.
-- When the reader chooses how far to go through browsable content: use `carousel`, which is user-driven and never advances on its own.
-- For a mark a reader must act on, such as a partner directory: the strip is decorative motion, so put linked marks in a `logo-wall`.
-- For one mark in its own right (a header lockup, a client story card): use `brand`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `kind` is now `variant`.
+- `size` was removed: the strip has one scale now, the size of the Azion site's logo row; drop the attribute.
 
 ## Related
 
@@ -38,16 +71,18 @@
 - [brand](brand.md): the Azion lockup, for the product's own mark rather than a third party's.
 - [eyebrow](eyebrow.md): renders the `label` above the row.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `variant` | `'plain' \| 'band'` | `'plain'` | false | Whether the strip paints its own ground; `band` fills it with the page canvas so a textured hero cannot show through the marks, and the floor still reads continuous with the band above it. |
-| `marks` | `string[]` | `[]` | false | Registry names of the marks rendered in the row, in order; an unregistered name renders as its own typographic wordmark so the row stays complete. |
-| `items` | `MarqueeItem[]` | `[]` | false | Short claims printed in the row instead of marks, each with its label and an optional leading icon class; when set, `marks` is not rendered. |
-| `label` | `string` | `''` | false | Eyebrow above the row, stating the claim the marks make. |
-| `duration` | `number` | `0` | false | Seconds for one full pass; left at `0` it is derived from the number of marks, or of items, so every strip moves at one speed. |
-| `ariaLabel` | `string` | `''` | false | Accessible name for the row of marks, announced instead of an unnamed list; left empty, the eyebrow names the row. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `'plain' \| 'band'` | `'plain'` | Whether the strip paints its own ground; `band` fills it with the page canvas so a textured hero cannot show through the marks, and the floor still reads continuous with the band above it. |
+| `marks` | `string[]` | `[]` | Registry names of the marks rendered in the row, in order; an unregistered name renders as its own typographic wordmark so the row stays complete. |
+| `items` | `MarqueeItem[]` | `[]` | Short claims printed in the row instead of marks, each with its label and an optional leading icon class; when set, `marks` is not rendered. |
+| `label` | `string` | `''` | Eyebrow above the row, stating the claim the marks make. |
+| `duration` | `number` | `0` | Seconds for one full pass; left at `0` it is derived from the number of marks, or of items, so every strip moves at one speed. |
+| `ariaLabel` | `string` | `''` | Accessible name for the row of marks, announced instead of an unnamed list; left empty, the eyebrow names the row. |
 
 ## Assets
 
@@ -56,7 +91,6 @@
 ## States
 
 - Visual states: every mark rests at 70% opacity and lifts to full on `hover`; an item is real text and rests at full ink
-- `data-content` is `items` when `items` is set and `marks` otherwise; in `items` mode the cells size to their text, the row gap widens to `--spacing-2xl` (never under twice `--spacing-xl`, so a phone keeps room between claims)
 - `data-variant` mirrors the `variant` prop; `band` paints the page canvas and the strip's own vertical rhythm so nothing behind it shows through while the fill still matches the band it floors, `plain` leaves it transparent over whatever it sits on
 - `data-duplicate` marks every `aria-hidden` copy after the first: the copies the loop translates into place, and the ones hidden outright under reduced motion
 - Short rows: the row repeats until half the track is at least as wide as the strip, so a strip with few marks never shows an empty run; the pass lengthens with each repeat so the speed stays the same; the strip never takes its width from its own track (inline-size containment) and the row repeats at most 12 times, so a host that sizes to its content (an auto grid column, a fit-content box) cannot feed the track's width back into the repeats
@@ -69,23 +103,17 @@
 - Visible focus: no mark is a focusable target; the one tab stop is the pause control (an `IconButton`, which owns its ring). When `MarqueeLoop` runs with `reduced="scroll"` (the photo and recognition bands), its strip is a focusable region whose ring is drawn on a layer above the strip, so the edge fade and the cards never hide it. The loop still pauses on `:focus-within`, so anything a consumer places over it stays still while it is reached.
 - Keyboard map: no arrow-key model, this is a list, not a composite widget; `Tab` reaches the pause control and `Enter` / `Space` toggles it.
 - ARIA: the row is a `<ul>` of `<li>` named by `ariaLabel` when set, or else by the eyebrow (`label`) through `aria-labelledby`; every copy after the first carries `aria-hidden="true"` so a screen reader hears each mark once. Each drawn mark carries its name as visually hidden text next to its `aria-hidden` artwork (a `title` alone is not read in browse mode), and keeps the `title` as its tooltip. In `items` mode the labels are the row's text and each icon is `aria-hidden`.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): marks are drawn in `var(--text-default)` at 70%, which WCAG 1.4.11 exempts as a logotype; the typographic fallback is real text and clears the minimum in both themes at that strength. Item labels are real text drawn at full `var(--text-default)`, so their contrast is the ground's to meet, and a strip placed on anything but the canvas or a surface must keep the labels at body size or larger.
-- `motion-reduce:animate-none` on the track and `motion-reduce:transition-none` on the mark hover. WCAG 2.2.2 applies: the loop is longer than five seconds, so a visible outlined `IconButton` at the strip's end pauses it ("Pause scrolling") and resumes it ("Resume scrolling") for touch and screen-reader users (`data-paused` on the track holds `animation-play-state`); it also pauses on hover and on focus-within, and stops outright under `prefers-reduced-motion`, where the control is hidden.
-- Touch target ≥40×40 px: marks are not interactive targets; the pause control is the composed `IconButton`.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
 - Motion: the marquee runs toward the start edge in both directions: under `dir="rtl"` the track starts offset (`rtl:translate-x-1/2`) and the animation runs reversed; `motion-reduce` stops it in both.
-- Keyboard: no horizontal arrow-key logic.
-- User data: none.
 
 ## Internationalization
 
-| Key                      | English source     | Override prop |
-| ------------------------ | ------------------ | ------------- |
-| `common.pauseScrolling`  | `Pause scrolling`  | —             |
-| `common.resumeScrolling` | `Resume scrolling` | —             |
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `common.pauseScrolling` | `Pause scrolling` | — |
+| `common.resumeScrolling` | `Resume scrolling` | — |
 
 - Marks and item labels are content passed through props.
 

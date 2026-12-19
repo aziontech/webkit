@@ -1,10 +1,33 @@
+---
+title: Brand
+description: "The Azion brand logo, rendered as an inline SVG lockup."
+import: "@aziontech/ui/brand"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/brand
+md_url: https://design.azion.run/components/brand.md
+json_url: https://design.azion.run/components/brand.json
+---
+
 # Brand
 
 > The Azion brand logo, rendered as an inline SVG lockup. A single `variant` prop selects the lockup: `default` (the AZION wordmark) for standard surfaces, `reduced` (the "A" glyph) for compact headers, tight spaces, social avatars and favicons, `extended` (the AZION wordmark over "technologies") for company and administrative documents, and `tagline` (the AZION wordmark beside "THE WEB PLATFORM FOR MODERN WORKLOADS") for brand moments that introduce Azion, such as a page footer, a slide or an event piece. It is the one public way to draw the Azion mark: the drawings live inside the package and are not exported on their own. The lockups that carried the old "Move to the Edge" tagline were retired in 6.0; the `tagline` lockup carries the current tagline from the Brand Book.
 
 - Import: `import Brand from '@aziontech/ui/brand'`
-- Category: content · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [brand.json](brand.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Brand from '@aziontech/ui/brand'
+</script>
+
+<template>
+  <Brand variant="default" />
+</template>
+```
 
 ## When to use
 
@@ -14,6 +37,12 @@
 - `variant="extended"` in company and administrative documents that show "AZION technologies".
 - `variant="tagline"` where the logo introduces Azion together with its tagline: a site footer, the closing slide of a deck, an event piece.
 - `treatment="monochrome"` where the orange mark cannot be used (a one-color print, a document, a partner page that asks for a black or white logo); `treatment="knockout"` on an orange `--primary` fill.
+
+## When not to use
+
+- A customer, partner or competitor logo: use `third-party-logo` (one mark) or `logo-wall` (a grid of them).
+- A person's or organization's picture: use `avatar`.
+- A decorative product graphic: use `illustration`.
 
 ## Do
 
@@ -28,12 +57,11 @@
 - The `color` treatment works on light and dark surfaces: the orange mark stays, and the "technologies" line of the extended lockup and the tagline of the tagline lockup follow the text color (dark on a white background, light on a dark one); the logo orange is never the color of text.
 - One-color versions come from `treatment`: `monochrome` is black on light and white on dark, `knockout` is the label color of an orange `--primary` fill. Never recolor a copy of the drawing.
 
-## Don’t
+## Common mistakes
 
-- A customer, partner or competitor logo: use `third-party-logo` (one mark) or `logo-wall` (a grid of them).
-- A person's or organization's picture: use `avatar`.
-- A decorative product graphic: use `illustration`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `kind` is now `variant`.
 
 ## Related
 
@@ -42,14 +70,16 @@
 - [third-party-logo](third-party-logo.md): another company's mark; `Brand` is only Azion's own.
 - [logo-wall](logo-wall.md): a grid of other companies' marks.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `variant` | `'default' \| 'reduced' \| 'extended' \| 'tagline'` | `'default'` | false | Brand lockup to render: `default` (AZION wordmark), `reduced` (the "A" glyph for tight spaces), `extended` (wordmark over "technologies"), `tagline` (wordmark beside the tagline). |
-| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | Size token; sets the lockup height (16 / 24 / 32 px) while width scales automatically so each `variant` keeps its own aspect ratio. |
-| `decorative` | `boolean` | `false` | false | Hides the mark from assistive tech when visible text beside it already says Azion. |
-| `treatment` | `'color' \| 'monochrome' \| 'knockout'` | `'color'` | false | How the mark is inked: `color` keeps the orange mark, `monochrome` paints it in one color (black on light, white on dark), `knockout` paints it in the label color of an orange fill. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `'default' \| 'reduced' \| 'extended' \| 'tagline'` | `'default'` | Brand lockup to render: `default` (AZION wordmark), `reduced` (the "A" glyph for tight spaces), `extended` (wordmark over "technologies"), `tagline` (wordmark beside the tagline). |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | Size token; sets the lockup height (16 / 24 / 32 px) while width scales automatically so each `variant` keeps its own aspect ratio. |
+| `decorative` | `boolean` | `false` | Hides the mark from assistive tech when visible text beside it already says Azion. |
+| `treatment` | `'color' \| 'monochrome' \| 'knockout'` | `'color'` | How the mark is inked: `color` keeps the orange mark, `monochrome` paints it in one color (black on light, white on dark), `knockout` paints it in the label color of an orange fill. |
 
 ## States
 
@@ -62,7 +92,6 @@
 
 - The root carries `role="img"` and a default `aria-label` (`Azion`) so the logo has an accessible name; consumers may override the label via a passed `aria-label`. With `decorative` the root drops `role` and the name and is `aria-hidden`, for a mark next to visible Azion text (the same option `ThirdPartyLogo` has; `Brand` is the Azion house mark, `ThirdPartyLogo` any other company's mark).
 - Non-interactive: the logo is not focusable and emits no events; the inner SVG is presentational.
-- Contrast ≥3:1 for the brand mark against its background (large graphic).
 - `motion-reduce` not applicable: the component is static.
 
 ## Examples

@@ -1,10 +1,66 @@
+---
+title: "Media Scroll"
+description: "A band that pins to the viewport and is read by scrolling through it: a stack of claims on one side, one piece of media on the other, and the scroll position (not a pointer) deciding which claim is open."
+import: "@aziontech/ui/media-scroll"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/media-scroll
+md_url: https://design.azion.run/components/media-scroll.md
+json_url: https://design.azion.run/components/media-scroll.json
+---
+
 # Media Scroll
 
 > A band that pins to the viewport and is read by scrolling through it: a stack of claims on one side, one piece of media on the other, and the scroll position (not a pointer) deciding which claim is open. Each claim expands in turn while the ones already read collapse and stack above it, so the column keeps one height and the reader always sees where they are in the run. The media beside it is replaced, not dimmed: the outgoing scene leaves and the incoming one mounts, so a scene that animates plays its entrance every time it is reached.
 
 - Import: `import MediaScroll from '@aziontech/ui/media-scroll'`
-- Category: marketing · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [media-scroll.json](media-scroll.json)
+
+## Usage
+
+```vue
+<script setup>
+  import CodeBlock from '@aziontech/ui/code-block'
+  import MediaScroll from '@aziontech/ui/media-scroll'
+
+  const samples = [
+    {
+      label: 'azion.config.js',
+      value: 'build',
+      language: 'javascript',
+      fileName: 'azion.config.js',
+      code: "import { defineConfig } from 'azion'\n\nexport default defineConfig({ build: { preset: 'typescript' } })"
+    }
+  ]
+</script>
+
+<template>
+  <div class="[--media-scroll-top:3.5rem]">
+    <MediaScroll
+      :items="[
+        {
+          title: 'Automated deployment via Git or CLI',
+          description:
+            'Push to a branch or run one command; the platform builds the project and puts the result in every location.'
+        },
+        {
+          title: 'Infrastructure as code with Terraform',
+          description:
+            'Declare workloads, rules and domains in the provider and apply them the same way as the rest of your estate.'
+        }
+      ]"
+    >
+      <template #media>
+        <CodeBlock
+          :tabs="samples"
+          show-line-numbers
+        />
+      </template>
+    </MediaScroll>
+  </div>
+</template>
+```
 
 ## When to use
 
@@ -12,6 +68,14 @@
 - For a sequence of claims a reader should take in one at a time, each with a medium worth looking at: five ways a platform is used, each with the file you would actually write.
 - When the media is the payload and the copy is the caption: a code sample, a console shot, an official scene.
 - As the one band on a page that rewards scrolling slowly, placed where a reader has already committed to the page.
+
+## When not to use
+
+- For peer claims a reader should be able to jump between at will: use `media-tabs`, which selects on hover, click and a timer without taking the scroll.
+- For one claim beside one picture: use `media-split`.
+- For questions and answers, or any run longer than about six items: use `faq`. A pinned band holds the page for its whole run, and a long run holds it too long.
+- On a page that is already a single short screen: there is no scroll to spend.
+- For the product-page walkthrough placed from page JSON: use `feature-scroll-section`.
 
 ## Do
 
@@ -25,14 +89,11 @@
 - Leave `showProgress` on. It is the only thing telling a reader how much of the pin is left.
 - Raise `dwell` for claims that carry code a reader must actually read; lower it for scenes that are grasped at a glance.
 
-## Don’t
+## Common mistakes
 
-- For peer claims a reader should be able to jump between at will: use `media-tabs`, which selects on hover, click and a timer without taking the scroll.
-- For one claim beside one picture: use `media-split`.
-- For questions and answers, or any run longer than about six items: use `faq`. A pinned band holds the page for its whole run, and a long run holds it too long.
-- On a page that is already a single short screen: there is no scroll to spend.
-- For the product-page walkthrough placed from page JSON: use `feature-scroll-section`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- Event `@index-change` is now `@active-index-change`.
 
 ## Related
 
@@ -42,22 +103,24 @@
 - [illustration](illustration.md): the official scene a claim's `media` slot otherwise holds.
 - [module-header](module-header.md): the heading above the band; this component carries no title of its own.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `items` | `MediaScrollItem[]` | `[]` | false | The claims, in reading order; each item is a title, the sentence that opens with it, and the image shown while it is open. |
-| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | Height the open claim is held to, and so the height of the whole stack beside the media. |
-| `dwell` | `number` | `0.7` | false | Screen-heights of scrolling each claim holds while the band is pinned; the band's total scroll is one screen plus this much per claim. |
-| `showProgress` | `boolean` | `true` | false | Fills a hairline along the open claim's bottom edge as its share of the scroll is spent. |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `MediaScrollItem[]` | `[]` | The claims, in reading order; each item is a title, the sentence that opens with it, and the image shown while it is open. |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | Height the open claim is held to, and so the height of the whole stack beside the media. |
+| `dwell` | `number` | `0.7` | Screen-heights of scrolling each claim holds while the band is pinned; the band's total scroll is one screen plus this much per claim. |
+| `showProgress` | `boolean` | `true` | Fills a hairline along the open claim's bottom edge as its share of the scroll is spent. |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `active-index-change` | `number` | The open claim changed; the payload is the index now open. Fires on the scroll that moved it and on a reader selecting a claim. |
 
-## Slots
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -73,25 +136,19 @@
 
 - Visual states: `default`, `hover`, `focus-visible` on each claim's title control
 - `data-active` marks the open claim; it holds the plain text tone and shows its description
-- `data-completed` marks every claim already read; they collapse to their title and rest at the muted text tone (`--text-muted`, never faded with opacity, so the title keeps its contrast), stacked above the open one
 - `data-size` carries the size token, which is what sets the open claim's height and so the stack's height
 - `data-progress` is present on the root while `showProgress` is on
 - The media frame shows exactly one medium: every claim's medium stays mounted, stacked in the frame, and only the open claim's is opaque; the others are transparent and `inert`, so they take no pointer, no focus and no place in the accessibility tree
 - Below `lg` each claim carries its own medium inside its row; the server renders those in-row copies too (CSS hides them from `lg`), and once mounted from `lg` up they leave the document, so only the pinned frame's media stay mounted, one per claim
 - The backdrop is not part of the medium: it stays mounted across every change, under the medium that is leaving and the one arriving
-- A claim's description is held to `var(--container-sm)` so the measure stays short however wide the column is
 - Below `lg` the band does not pin: every claim is open, each with its own medium under it, and nothing moves
 - Empty: when `items` is empty the band renders nothing
 
 ## Accessibility
 
-- Visible focus: the theme utility `focus-ring-offset` (the `--ring-color` ring, offset from the canvas) on every claim's title control
 - Keyboard map: `Tab` reaches each claim's title control in reading order; focusing or activating one opens that claim at once and scrolls the band to its share of the scroll, so a keyboard reader moves the band exactly as a pointer reader does, and the next `Tab` reaches the claim's actions without waiting for the scroll to settle, then the controls inside the claim's own medium (a code sample's copy button), then the next claim's title. `Shift+Tab` walks the same order back: from a claim's title it opens the claim before it and lands on the last control of that claim's medium. Every claim's medium is reached this way, although the media frame comes after the whole list in the document; the closed claims' media are `inert`, so `Tab` never lands in a medium that is not showing. There is no key that scrolls the page other than the reader's own: the band never takes the scroll it is given. Below `lg` the claims stack open and nothing pins, so each title renders as plain heading text with no control, and `Tab` skips it.
 - ARIA: the claim list is an `<ol>` (the run is ordered); the open claim's control carries `aria-current="true"`; the progress hairline is `aria-hidden="true"`
 - Every claim's description stays in the accessibility tree while collapsed (clipped, never `display: none`), so the whole run is readable without scrolling through it
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the muted tone a read claim rests at
-- `motion-reduce:transition-none` / `motion-reduce:animate-none` on every animated state; the pin itself is not motion and stays
-- Touch target ≥40×40 px: each claim's control spans its whole row
 
 ## Examples
 

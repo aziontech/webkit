@@ -1,10 +1,39 @@
+---
+title: "Doc Frame"
+description: "The bordered surface every screenshot, diagram and clip in a documentation page sits on, so no media floats loose on the canvas and all of it shares one border, radius and inset."
+import: "@aziontech/ui/doc-frame"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/doc-frame
+md_url: https://design.azion.run/components/doc-frame.md
+json_url: https://design.azion.run/components/doc-frame.json
+---
+
 # Doc Frame
 
 > The bordered surface every screenshot, diagram and clip in a documentation page sits on, so no media floats loose on the canvas and all of it shares one border, radius and inset. Pass `src` and the frame decides from the extension whether it holds a still or a clip; compose the default slot when the framed thing is markup. A still opens full screen out of its own frame (the picture is the button) while a clip keeps its player controls (or, when it plays on its own, a pause control) and composed content has no source to open. The caption reads under the frame, centered, as part of the picture; the hint reads above it on the text's own left edge, as part of the sentence that led the reader here; each is a string prop for the plain case with a slot of the same name for rich content.
 
 - Import: `import DocFrame from '@aziontech/ui/doc-frame'`
-- Category: docs · Surface: docs · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [doc-frame.json](doc-frame.json)
+
+## Usage
+
+```vue
+<script setup>
+  import DocFrame from '@aziontech/ui/doc-frame'
+</script>
+
+<template>
+  <DocFrame
+    src="/docs/create-application-step-3.png"
+    alt="Step 3 of Create application: the imported repository and the deploy commands"
+    caption="Console, Create application — step 3"
+    :width="1440"
+    :height="900"
+  />
+</template>
+```
 
 ## When to use
 
@@ -12,6 +41,12 @@
 - Any screenshot, diagram or screen recording inside documentation prose: every one of them, so the page's media all shares one border, radius and inset.
 - A composed panel or mock the page wants presented as a figure rather than as live UI: fill the default slot.
 - A clip that decorates a step (`autoplay`) or one the reader chooses to play (default, with controls).
+
+## When not to use
+
+- For an application-screen media block outside documentation prose: use `RegistrationFrame` or compose the layout directly.
+- For an image that is itself a link or a card: a frame is a figure, not a navigation target.
+- For a gallery or carousel; the frame holds one piece of media at a time.
 
 ## Do
 
@@ -21,32 +56,27 @@
 - Pass `width` and `height` (the file's own pixel size) with every still or clip, so the page reserves its space and nothing below it moves when it loads.
 - Reach for `autoplay` only when the clip is decoration: it mutes, inlines and loops the clip and swaps its player controls for one pause control, on the prop path and for a clip written by hand in the slot alike. Under a reduced-motion preference it does not play until the reader presses play.
 
-## Don’t
-
-- For an application-screen media block outside documentation prose: use `RegistrationFrame` or compose the layout directly.
-- For an image that is itself a link or a card: a frame is a figure, not a navigation target.
-- For a gallery or carousel; the frame holds one piece of media at a time.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - `DocProse`: the page contract around it. The frame marks itself `data-doc-block`, so it takes the block rung of the prose ladder, and its caption and hint arrive unclassed for the page to style.
 - `DocCallout`: the other block-level interruption; a callout carries words, a frame carries media.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `caption` | `string` | `''` | false | Caption under the frame, centered; plain-text fallback for the caption slot. |
-| `hint` | `string` | `''` | false | Lead-in above the frame, left aligned; plain-text fallback for the hint slot. |
-| `src` | `string` | `''` | false | Media source; omit to frame slot content instead. |
-| `alt` | `string` | `''` | false | Alternative text for the framed media. |
-| `fetchPriority` | `DocFrameFetchPriority` | `'auto'` | false | Browser fetch priority of a still (`fetchpriority`): `'high'` for a screenshot at the top of a page, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. The full-screen copy is unaffected. |
-| `autoplay` | `boolean` | `false` | false | Plays the clip on its own, muted, inline and looping, with a pause control instead of the player controls; off under reduced motion. |
-| `width` | `number` | `0` | false | Intrinsic width of the still or clip in pixels; with `height` it reserves the space before the media loads. 0 leaves it unset. |
-| `height` | `number` | `0` | false | Intrinsic height of the still or clip in pixels; with `width` it reserves the space before the media loads. 0 leaves it unset. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `caption` | `string` | `''` | Caption under the frame, centered; plain-text fallback for the caption slot. |
+| `hint` | `string` | `''` | Lead-in above the frame, left aligned; plain-text fallback for the hint slot. |
+| `src` | `string` | `''` | Media source; omit to frame slot content instead. |
+| `alt` | `string` | `''` | Alternative text for the framed media. |
+| `fetchPriority` | `'high' \| 'low' \| 'auto'` | `'auto'` | Browser fetch priority of a still (`fetchpriority`): `'high'` for a screenshot at the top of a page, which also loads it eagerly; `'auto'` and `'low'` keep it lazy. The full-screen copy is unaffected. |
+| `autoplay` | `boolean` | `false` | Plays the clip on its own, muted, inline and looping, with a pause control instead of the player controls; off under reduced motion. |
+| `width` | `number` | `0` | Intrinsic width of the still or clip in pixels; with `height` it reserves the space before the media loads. 0 leaves it unset. |
+| `height` | `number` | `0` | Intrinsic height of the still or clip in pixels; with `width` it reserves the space before the media loads. 0 leaves it unset. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -62,19 +92,16 @@
 - A still loads lazily and decodes off the main thread (`loading="lazy"`, `decoding="async"`), so a page that stacks many screenshots loads only the ones near the view. `fetchPriority="high"` lands as `fetchpriority="high"` and `loading="eager"`, for a still that is the page's largest paint.
 - `width` and `height` land as the `width` and `height` attributes of the still and the clip (not the full-screen copy, which fits the viewport); the media keeps `width: 100%` and `height: auto`, so the browser reserves the box at the file's aspect ratio before it loads (no layout shift). Unset (0), the box grows when the media arrives.
 - While open: the overlay carries `data-state="open"`, body scroll is locked, and the full-size copy carries `data-flip="start|armed"`, the attribute that arms the FLIP transition only after the starting transform has committed.
-- `autoplay` is applied on both authoring paths: to the prop, and, once mounted, by adopting a hand-written autoplaying clip in the default slot from the DOM: the frame sets the same muted/inline/loop attributes and removes the player controls and the native `autoplay` attribute (it never reads the slot vnodes, `CODE_QUALITY.md` § 3.6). The prop path renders no native `autoplay` attribute, so the server markup never plays the clip before hydration. A hand-written clip keeps its `autoplay` in the server markup; under `prefers-reduced-motion: reduce` the frame hides it (`visibility: hidden`, its box kept) until the adoption removes the attribute, and the adoption pauses a clip the browser already started when the frame is not playing (R2-E3-4). The frame starts the clip itself after mount, so it can honour the reader's preference: the clip carries `data-autoplay`, and a pause control (`IconButton`, `${testId}__pause`) sits inside the media's bottom end corner, `var(--spacing-xs)` in from both of its edges (the frame padding plus that inset), so it never straddles the media edge.
+- `autoplay` is applied on both authoring paths: to the prop, and, once mounted, by adopting a hand-written autoplaying clip in the default slot from the DOM: the frame sets the same muted/inline/loop attributes and removes the player controls and the native `autoplay` attribute. The prop path renders no native `autoplay` attribute, so the server markup never plays the clip before hydration. A hand-written clip keeps its `autoplay` in the server markup; under `prefers-reduced-motion: reduce` the frame hides it (`visibility: hidden`, its box kept) until the adoption removes the attribute, and the adoption pauses a clip the browser already started when the frame is not playing. The frame starts the clip itself after mount, so it can honour the reader's preference: the clip carries `data-autoplay`, and a pause control (`IconButton`, `${testId}__pause`) sits inside the media's bottom end corner, `var(--spacing-xs)` in from both of its edges (the frame padding plus that inset), so it never straddles the media edge.
 - Autoplay playback: `playing` > the clip loops and the control reads "Pause animation" (`common.pauseAnimation`, icon `az-pause`); `paused` > the clip holds its current frame and the control reads "Play animation" (`common.playAnimation`, icon `az-play`). Under `prefers-reduced-motion: reduce` the clip starts paused on its first frame; the reader's own choice then wins over the preference. If the browser refuses to play, the frame falls back to `paused`. When the clip has a text (`alt` on the prop path, the hand-written clip's `aria-label` or `title` in the slot) the label carries it, so several frames on one page have distinct names: "Pause animation: {alt}" (`docFrame.pauseNamed`) and "Play animation: {alt}" (`docFrame.playNamed`).
 - `data-doc-block` is the `DocProse` contract (the frame takes the block rung of the prose ladder).
 
 ## Accessibility
 
-- Visible focus: the zoom trigger is a real button with `focus-visible:outline-2 focus-visible:outline-(--ring-color)`; the close control carries the same ring. The full-screen badge fades in on keyboard focus as well as hover, so the zoom affordance is never pointer-only.
 - Keyboard map: `Tab` reaches the zoom trigger of a still; `Enter` / `Space` opens the lightbox. On an autoplaying clip `Tab` reaches the pause control; `Enter` / `Space` pauses or plays the clip. While open, focus moves to the close control, `Tab` / `Shift+Tab` are trapped inside the dialog, and `Escape` closes it. On close (by any path) focus returns to the thumbnail trigger.
 - ARIA: the trigger's `aria-label` names the picture ("View full screen: {alt}"). The lightbox is `role="dialog"` with `aria-modal="true"`, labelled from `alt`. The backdrop is `aria-hidden`: the pointer shortcut whose keyboard equivalents are `Escape` and the real close button. The badge is `aria-hidden` (the trigger already carries the name). A clip takes `aria-label` from `alt`; an autoplaying clip is muted so it never seizes a screen reader's audio. The pause control is a real button whose label switches between "Pause animation" and "Play animation", followed by the clip's text when it has one ("Pause animation: {alt}"), so two frames on a page never share a name (no `aria-pressed`, so the name and the state never contradict).
 - Moving content (WCAG 2.2.2 Pause, Stop, Hide): an autoplaying clip loops for longer than five seconds, so it always ships the visible, keyboard-reachable pause control, and it does not start at all under a reduced-motion preference.
 - The lightbox Teleports to `body` and locks body scroll while open, so assistive tech and the pointer agree on what is interactive.
-- Contrast ≥4.5:1 (text) / ≥3:1 (icons) on all frame chrome tokens.
-- Touch target: the zoom trigger is the whole picture; the close control is a padded button at the viewport corner. On a coarse pointer there is no zoom trigger (see the lightbox contract).
 - Teleported content: the teleported zoom dialog binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
 
 ## Examples

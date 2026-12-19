@@ -1,15 +1,47 @@
+---
+title: "Status Code"
+description: "Use StatusCode only for an HTTP status code or method (200, 404, GET); for resource state use StatusIndicator, and for any other word use Tag."
+import: "@aziontech/ui/status-code"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/status-code
+md_url: https://design.azion.run/components/status-code.md
+json_url: https://design.azion.run/components/status-code.json
+---
+
 # Status Code
 
 > Use StatusCode only for an HTTP status code or method (200, 404, GET); for resource state use StatusIndicator, and for any other word use Tag. StatusCode shows the HTTP status of a request, optionally preceded by its method, as one compact monospace pill whose colour comes from the status class: informational, success and redirect responses (1xx, 2xx, 3xx) stay neutral, client errors (4xx) take the warning colour and server errors (5xx) the danger colour, so failures stand out in a long request log without every successful row competing for attention. Anything that is not a status from 100 to 599 renders muted, as written. It composes `Tag` for the surface, so its sizes, shape and colours are the tag's; the component owns only the mapping from status to colour and the method plus code layout that every logs table would otherwise repeat.
 
 - Import: `import StatusCode from '@aziontech/ui/status-code'`
-- Category: content · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [status-code.json](status-code.json)
+
+## Usage
+
+```vue
+<script setup>
+  import StatusCode from '@aziontech/ui/status-code'
+</script>
+
+<template>
+  <StatusCode
+    :code="503"
+    method="POST"
+  />
+</template>
+```
 
 ## When to use
 
 - A request log, an invocation list or a trace detail shows the HTTP status of each request (`GET 200`, `POST 503`).
 - A detail panel summarizes the response of one request next to its timing and size.
+
+## When not to use
+
+- The status is a resource lifecycle (`Active`, `Pending`, `Failed`): use `status-indicator`, or `TableCellStatus` in a table cell.
+- The value is a security or incident level: use `severity-tag`.
+- A dot that says whether a service is up: use `status-indicator`.
 
 ## Do
 
@@ -17,43 +49,32 @@
 - Pass `method` only when the list mixes methods; a list of `GET` requests reads better with the code alone.
 - Keep the column narrow: the pill never wraps and is at most `GET` plus three digits wide for real traffic.
 
-## Don’t
-
-- The status is a resource lifecycle (`Active`, `Pending`, `Failed`): use `status-indicator`, or `TableCellStatus` in a table cell.
-- The value is a security or incident level: use `severity-tag`.
-- A dot that says whether a service is up: use `status-indicator`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [tag](tag.md): the surface StatusCode composes; use it directly for statuses that are not HTTP codes.
 - [table](table.md): place StatusCode inside a `#cell-<id>` slot of a request log.
 - [severity-tag](severity-tag.md): ordered severity levels with a bar glyph.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `code` | `number \| string` | `''` | false | HTTP status, as a number or a string (`404`, `'404'`). 1xx to 3xx render neutral, 4xx warning, 5xx danger; anything else renders muted as written, empty a dash. |
-| `method` | `string` | `''` | false | Request method shown before the code (`GET`, `POST`), upper-cased. Empty shows the code alone. |
-| `size` | `'small' \| 'medium'` | `'medium'` | false | Size token forwarded to `Tag`; `medium` is 24px tall, `small` is 20px. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `code` | `number \| string` | `''` | HTTP status, as a number or a string (`404`, `'404'`). 1xx to 3xx render neutral, 4xx warning, 5xx danger; anything else renders muted as written, empty a dash. |
+| `method` | `string` | `''` | Request method shown before the code (`GET`, `POST`), upper-cased. Empty shows the code alone. |
+| `size` | `'small' \| 'medium'` | `'medium'` | Size token forwarded to `Tag`; `medium` is 24px tall, `small` is 20px. |
 
 ## States
 
-- `data-status-class` on the root: `informational` (1xx), `success` (2xx), `redirect` (3xx), `client-error` (4xx), `server-error` (5xx) or `invalid` (anything else, including empty).
 - `data-size` mirrors `size` (set by `Tag`).
-- The `Tag` severity follows the class: `neutral` for 1xx to 3xx and `invalid`, `warning` for 4xx, `danger` for 5xx.
 - `invalid` mutes the text; an empty `code` shows a dash, any other invalid value shows as written.
 - Non-interactive: no hover, focus, active or disabled state.
 
 ## Accessibility
 
-- Visible focus: not applicable: StatusCode is non-interactive.
 - Keyboard map: none.
 - ARIA: plain text inside a `span`; the status number carries the meaning, so the colour is never the only cue (WCAG 1.4.1). Screen readers read `POST 503`.
-- Contrast ≥4.5:1: the `Tag` severity pairs (`--warning` / `--warning-foreground`, `--danger` / `--danger-foreground`, `--text-default` on `--bg-canvas`) and `--text-muted` on `--bg-canvas` are theme-guaranteed in light and dark.
-- `motion-reduce:*`: not applicable: no motion.
-- Touch target: not applicable: non-interactive.
 
 ## Right-to-left
 
@@ -61,10 +82,6 @@
 - Icons: none.
 - Keyboard: none.
 - User data: the method and code are Latin protocol tokens, isolated with `dir="ltr"`.
-
-## Internationalization
-
-_none_: the method and the code are data and are never translated; the component has no built-in strings.
 
 ## Responsive
 

@@ -12,10 +12,7 @@
 
 executive summary; executive dashboard; scorecard; quarterly report; business kpis; leadership dashboard; resumo executivo; painel executivo; indicadores do trimestre; business kpi roll-up; leadership summary
 
-The one page a lead reads to see how the quarter went: the headline results against last quarter, the
-twelve-month trend behind each one, progress on the quarter's goals and the notes the leads wrote when
-they reviewed it. It favours a few numbers read in seconds over detail; every figure links back to its
-own dashboard for the breakdown.
+The one page a lead reads to see how the quarter went: the headline results against last quarter, the twelve-month trend behind each one, progress on the quarter's goals and the notes the leads wrote when they reviewed it. It favours a few numbers read in seconds over detail; every figure links back to its own dashboard for the breakdown.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
@@ -28,8 +25,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## When not to use
 
-- Investigating a metric by dimension: use `dashboard/dashboard-analytics`
-  (Usage for consumption).
+- Investigating a metric by dimension: use `dashboard/dashboard-analytics` (Usage for consumption).
 - A total broken into categories: use `dashboard/dashboard-breakdown`.
 
 ## Building blocks
@@ -50,34 +46,27 @@ The reporting period, labelled `Quarter`. It scopes every region, including goal
 
 ### D. Scorecard — `StatTile` (required)
 
-Six tiles in a region labelled `Scorecard`: `Revenue`, `Monthly active users`, `Net revenue retention`,
-`NPS`, `Uptime`, `Cost per request`, each with its delta against last quarter. Only `Cost per request`
-passes `inverse`; a rise there is bad.
+Six tiles in a region labelled `Scorecard`: `Revenue`, `Monthly active users`, `Net revenue retention`, `NPS`, `Uptime`, `Cost per request`, each with its delta against last quarter. Only `Cost per request` passes `inverse`; a rise there is bad.
 
 ### E. Metric definitions — `Hint` (required)
 
-One sentence per tile and trend card. Executives may not know how NPS or net revenue retention are
-computed; the `Hint` says so without adding text to the tile.
+One sentence per tile and trend card. Executives may not know how NPS or net revenue retention are computed; the `Hint` says so without adding text to the tile.
 
 ### F. Trend cards — `ChartCard` (required)
 
-Small multiples in a region labelled `Trends`, one card per scorecard metric, all the same size, so
-the reader compares shapes, not axes.
+Small multiples in a region labelled `Trends`, one card per scorecard metric, all the same size, so the reader compares shapes, not axes.
 
 ### G. Twelve-month change — `Tag` (required)
 
-The trend card's change over twelve months (`+25.2%`), after a muted `over 12 months` caption that names
-its window, so it never reads as the tile's change against last quarter beside it.
+The trend card's change over twelve months (`+25.2%`), after a muted `over 12 months` caption that names its window, so it never reads as the tile's change against last quarter beside it.
 
 ### H. Compact trends — `Chart` (required)
 
-Area or Line over the last 12 months. Every trend card shares one `active-index`, so hovering a month
-moves the crosshair on all of them and the reader reads one month across every metric.
+Area or Line over the last 12 months. Every trend card shares one `active-index`, so hovering a month moves the crosshair on all of them and the reader reads one month across every metric.
 
 ### I. Goals and commentary — `Card`, `StatusIndicator` (required)
 
-The side column: a goals `Card` titled with the quarter (`Q3 goals`) and a `Commentary` card. Each goal's
-status (`On track`, `At risk`, `Off track`) is a `StatusIndicator`.
+The side column: a goals `Card` titled with the quarter (`Q3 goals`) and a `Commentary` card. Each goal's status (`On track`, `At risk`, `Off track`) is a `StatusIndicator`.
 
 ### J. Loading rows — `Skeleton` (required)
 
@@ -85,20 +74,11 @@ Holds goal rows and note rows while the quarter loads.
 
 ### K. Goal progress — `Meter` (required)
 
-Current against target for each goal, a reading against a limit and not a task in progress, so a
-`Meter` and not a `Progress`. It takes an `aria-label` naming the goal, the goal's formatter as
-`formatValue`, and one band at zero with the status severity and label, so the fill colour and the
-spoken text carry the status. Both figures are printed beside it in tabular numbers.
+Current against target for each goal, a reading against a limit and not a task in progress, so a `Meter` and not a `Progress`. It takes an `aria-label` naming the goal, the goal's formatter as `formatValue`, and one band at zero with the status severity and label, so the fill colour and the spoken text carry the status. Both figures are printed beside it in tabular numbers.
 
 ### L. Empty regions — `EmptyState` (required)
 
-When the whole quarter has nothing reported, the tiles keep their dash (nothing was reported, so zero
-would be false) and one bordered page-level `EmptyState` replaces the trends, goals and commentary:
-`No results reported for Q3 2025`, what fills the page, and `Show Q4 2025` as the next step. When only
-some regions are empty, each names the quarter in its own empty state: trend cards
-(`No results for Q3` / `Nothing was reported in this period. Select a later quarter.`), goals and
-commentary (`Leads add notes here when they review the quarter.`); goals and commentary draw it with a
-`ListState`, which also holds their loading rows.
+When the whole quarter has nothing reported, the tiles keep their dash (nothing was reported, so zero would be false) and one bordered page-level `EmptyState` replaces the trends, goals and commentary: `No results reported for Q3 2025`, what fills the page, and `Show Q4 2025` as the next step. When only some regions are empty, each names the quarter in its own empty state: trend cards (`No results for Q3` / `Nothing was reported in this period. Select a later quarter.`), goals and commentary (`Leads add notes here when they review the quarter.`); goals and commentary draw it with a `ListState`, which also holds their loading rows.
 
 ### M. Notes — `Item` (required)
 
@@ -110,30 +90,30 @@ The author's initials beside each note.
 
 ### O. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ## Data
 
 The block takes its figures and records through props and emits every action; it fetches nothing. `ExecutiveSummaryDashboardProps` and the record types (`ExecutiveSummaryDashboardKpis`, `ExecutiveSummaryDashboardGoal`, `ExecutiveSummaryDashboardTrends`, `ExecutiveSummaryDashboardNote`) are exported from `dashboard-executive-summary.vue`, and `sample.ts` holds the sample quarter the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-| Prop              | Type                                 | What it does                                                                                                                                                              |
-| ----------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kpis`            | `ExecutiveSummaryDashboardKpis`      | The value and delta of each scorecard tile, by metric (`revenue`, `active-users`, `retention`, `nps`, `uptime`, `cost-per-request`). A metric left out reads as a dash.   |
-| `goals`           | `ExecutiveSummaryDashboardGoal[]`    | The quarter goals with their current figure, target and status. `[]` shows No goal results.                                                                               |
-| `periods`         | `string[]`                           | The month periods on the x axis of the trend charts.                                                                                                                      |
-| `trends`          | `ExecutiveSummaryDashboardTrends`    | Each trend card's monthly values and change tag, by metric. A metric left out shows the card's empty state.                                                               |
-| `notes`           | `ExecutiveSummaryDashboardNote[]`    | The notes from the leads, newest first. `[]` shows No notes.                                                                                                              |
-| `loading`         | `boolean`                            | The quarter is loading; tiles and charts show their skeleton, goals and commentary hold skeleton rows, Export disables.                                                   |
-| `error`           | `string`                             | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band                                           |
-| `labels`          | `ExecutiveSummaryDashboardLabels`    | Copy that replaces the English defaults, key by key (see Copy).                                                                                                           |
-| `v-model:quarter` | `string`                             | The key of the selected quarter (`2026-q3` down to `2025-q3`); default `2026-q3`. Refetch when it changes.                                                                |
-| `quarters`        | `ExecutiveSummaryDashboardQuarter[]` | The quarters the picker offers, newest first, each a `value` key and a translated `label`; the empty state offers the next later one. Left out, the sample quarters show. |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `kpis` | `ExecutiveSummaryDashboardKpis` | The value and delta of each scorecard tile, by metric (`revenue`, `active-users`, `retention`, `nps`, `uptime`, `cost-per-request`). A metric left out reads as a dash. |
+| `goals` | `ExecutiveSummaryDashboardGoal[]` | The quarter goals with their current figure, target and status. `[]` shows No goal results. |
+| `periods` | `string[]` | The month periods on the x axis of the trend charts. |
+| `trends` | `ExecutiveSummaryDashboardTrends` | Each trend card's monthly values and change tag, by metric. A metric left out shows the card's empty state. |
+| `notes` | `ExecutiveSummaryDashboardNote[]` | The notes from the leads, newest first. `[]` shows No notes. |
+| `loading` | `boolean` | The quarter is loading; tiles and charts show their skeleton, goals and commentary hold skeleton rows, Export disables. |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `labels` | `ExecutiveSummaryDashboardLabels` | Copy that replaces the English defaults, key by key (see Copy). |
+| `v-model:quarter` | `string` | The key of the selected quarter (`2026-q3` down to `2025-q3`); default `2026-q3`. Refetch when it changes. |
+| `quarters` | `ExecutiveSummaryDashboardQuarter[]` | The quarters the picker offers, newest first, each a `value` key and a translated `label`; the empty state offers the next later one. Left out, the sample quarters show. |
 
-| Event            | Payload   | When                                                                      |
-| ---------------- | --------- | ------------------------------------------------------------------------- |
-| `retry`          | `(event)` | Retry in the page's error alert.                                          |
-| `export`         | `(event)` | Export in the header; the block downloads the scorecard and goals as CSV. |
-| `update:quarter` | `(value)` | The reader picked another quarter.                                        |
+| Event | Payload | When |
+| --- | --- | --- |
+| `retry` | `(event)` | Retry in the page's error alert. |
+| `export` | `(event)` | Export in the header; the block downloads the scorecard and goals as CSV. |
+| `update:quarter` | `(value)` | The reader picked another quarter. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 

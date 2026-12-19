@@ -1,6 +1,6 @@
 # useCollection
 
-Composable `@aziontech/ui/use-collection`. The signatures and option tables below are read from its typed source, [`src/composables/use-collection/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-collection/index.ts).
+Composable `@aziontech/ui/use-collection`. The signatures and option tables below are read from its typed source.
 
 ```ts
 import { useCollection, matchesQuery, matchesText, parseFilterText, tokenText, historyAdapter, routerAdapter } from '@aziontech/ui/use-collection'
@@ -15,64 +15,64 @@ function useCollection<T extends object, C extends CollectionColumn = Collection
 
 ## `UseCollectionOptions<T extends object, C extends CollectionColumn = CollectionColumn>`
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `items` | `MaybeRefOrGetter<readonly T[]>` | no | Client mode: every item, filtered, sorted and paged in memory. |
-| `fetch` | `(params: CollectionFetchParams) => Promise<CollectionFetchResult<T>>` | no | Server mode: loads one page for the current filter, sort and page. |
-| `exportAll` | `(params: CollectionExportParams) => Promise<T[]>` | no | Server mode: loads every item an export writes (`TableExportButton`, `exportCsv()`, `exportItems`); without it the loaded page is exported. |
-| `itemKey` | `keyof T & string` | no | Field that identifies an item (selection, row keys). |
-| `columns` | `MaybeRefOrGetter<readonly C[]>` | no | Columns bound to a Table; their order and visibility follow the preferences. |
-| `filtering` | `{ fields?: string[]; defaultText?: string; debounce?: number }` | no | Free-text filtering: fields searched (all scalar fields by default), initial text, server debounce in ms. |
-| `propertyFiltering` | `{ properties: MaybeRefOrGetter<readonly FilteringProperty[]> defaultQuery?: PropertyFilterQuery /** Offers Match all / Match any; false keeps every token combined with AND (a server that has no OR). Default true. */ showOperations?: boolean /** Accepts typed text with no property as a free-text token; false when the server cannot search. Default true. */ freeText?: boolean /** Property keys the data source can filter (server mode). A token on another property is removed from the query and the removal is announced. Unset, every property filters. */ filterableKeys?: MaybeRefOrGetter<readonly string[]> }` | no | Property filtering: the properties offered and the initial query. |
-| `sorting` | `{ defaultState?: CollectionSort[] multiple?: boolean comparators?: Record<string, (a: T, b: T) => number> }` | no | Sorting: initial state, several columns at once, custom comparators by column id. |
-| `pagination` | `{ pageSize?: number; pageSizeOptions?: number[] }` | no | Pagination: page size and the sizes offered. Without it every match shows on one page. |
-| `selection` | `{ mode?: CollectionSelectionMode defaultSelectedKeys?: string[] keepSelection?: boolean }` | no | Selection: single or multi, initial keys, keep selected items hidden by a filter. |
-| `url` | `boolean \| CollectionUrlAdapter \| { adapter?: CollectionUrlAdapter; prefix?: string }` | no | Keep filter, sort and page in the query string: `true` (history), an adapter, or an adapter with a key prefix. |
-| `preferences` | `{ storageKey?: string defaults?: CollectionPreferencesValue storage?: PreferencesStorage \| null }` | no | Saved preferences: storage key, defaults, storage (`localStorage` by default). |
+| Field | Type | Description |
+| --- | --- | --- |
+| `items` | `MaybeRefOrGetter<readonly T[]>` | Client mode: every item, filtered, sorted and paged in memory. |
+| `fetch` | `(params: CollectionFetchParams) => Promise<CollectionFetchResult<T>>` | Server mode: loads one page for the current filter, sort and page. |
+| `exportAll` | `(params: CollectionExportParams) => Promise<T[]>` | Server mode: loads every item an export writes (`TableExportButton`, `exportCsv()`, `exportItems`); without it the loaded page is exported. |
+| `itemKey` | `keyof T & string` | Field that identifies an item (selection, row keys). |
+| `columns` | `MaybeRefOrGetter<readonly C[]>` | Columns bound to a Table; their order and visibility follow the preferences. |
+| `filtering` | `{ fields?: string[]; defaultText?: string; debounce?: number }` | Free-text filtering: fields searched (all scalar fields by default), initial text, server debounce in ms. |
+| `propertyFiltering` | `{ properties: MaybeRefOrGetter<readonly FilteringProperty[]> defaultQuery?: PropertyFilterQuery /** Offers Match all / Match any; false keeps every token combined with AND (a server that has no OR). Default true. */ showOperations?: boolean /** Accepts typed text with no property as a free-text token; false when the server cannot search. Default true. */ freeText?: boolean /** Property keys the data source can filter (server mode). A token on another property is removed from the query and the removal is announced. Unset, every property filters. */ filterableKeys?: MaybeRefOrGetter<readonly string[]> }` | Property filtering: the properties offered and the initial query. |
+| `sorting` | `{ defaultState?: CollectionSort[] multiple?: boolean comparators?: Record<string, (a: T, b: T) => number> }` | Sorting: initial state, several columns at once, custom comparators by column id. |
+| `pagination` | `{ pageSize?: number; pageSizeOptions?: number[] }` | Pagination: page size and the sizes offered. Without it every match shows on one page. |
+| `selection` | `{ mode?: CollectionSelectionMode defaultSelectedKeys?: string[] keepSelection?: boolean }` | Selection: single or multi, initial keys, keep selected items hidden by a filter. |
+| `url` | `boolean \| CollectionUrlAdapter \| { adapter?: CollectionUrlAdapter; prefix?: string }` | Keep filter, sort and page in the query string: `true` (history), an adapter, or an adapter with a key prefix. |
+| `preferences` | `{ storageKey?: string defaults?: CollectionPreferencesValue storage?: PreferencesStorage \| null }` | Saved preferences: storage key, defaults, storage (`localStorage` by default). |
 
 ## `UseCollectionReturn<T, C>`
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `items` | `ComputedRef<T[]>` | yes |  |
-| `matchingItems` | `ComputedRef<T[]>` | yes |  |
-| `totalCount` | `ComputedRef<number>` | yes |  |
-| `pageCount` | `ComputedRef<number>` | yes |  |
-| `loading` | `Readonly<Ref<boolean>>` | yes |  |
-| `error` | `Readonly<Ref<unknown>>` | yes |  |
-| `status` | `ComputedRef<CollectionStatus>` | yes |  |
-| `filtersActive` | `ComputedRef<boolean>` | yes |  |
-| `filteringText` | `Readonly<Ref<string>>` | yes |  |
-| `query` | `Readonly<Ref<PropertyFilterQuery>>` | yes |  |
-| `sorting` | `Readonly<Ref<CollectionSort[]>>` | yes |  |
-| `page` | `Readonly<Ref<number>>` | yes |  |
-| `pageSize` | `ComputedRef<number>` | yes |  |
-| `preferences` | `ComputedRef<Required<CollectionPreferencesValue>>` | yes |  |
-| `selectedKeys` | `ComputedRef<string[]>` | yes |  |
-| `selectedItems` | `ComputedRef<T[]>` | yes |  |
-| `selectedCount` | `ComputedRef<number>` | yes |  |
-| `allMatchingSelected` | `Readonly<Ref<boolean>>` | yes |  |
-| `pageSelected` | `ComputedRef<boolean>` | yes |  |
-| `setFilteringText` | `(text: string) => void` | yes |  |
-| `setQuery` | `(query: PropertyFilterQuery) => void` | yes |  |
-| `setSorting` | `(sorting: CollectionSort[]) => void` | yes |  |
-| `setPage` | `(page: number) => void` | yes |  |
-| `setPageSize` | `(size: number) => void` | yes |  |
-| `setPreferences` | `(value: CollectionPreferencesValue) => void` | yes |  |
-| `clearFilters` | `() => void` | yes |  |
-| `refresh` | `() => Promise<void>` | yes |  |
-| `exportItems` | `(scope?: CollectionExportScope) => Promise<T[]>` | yes |  |
-| `isSelected` | `(key: string) => boolean` | yes |  |
-| `toggleSelection` | `(key: string, selected?: boolean) => void` | yes |  |
-| `selectPage` | `(selected?: boolean) => void` | yes |  |
-| `selectAllMatching` | `() => void` | yes |  |
-| `clearSelection` | `() => void` | yes |  |
-| `tableProps` | `ComputedRef<CollectionTableProps<T, C>>` | yes |  |
-| `paginationProps` | `ComputedRef<CollectionPaginationProps>` | yes |  |
-| `filterProps` | `ComputedRef<CollectionTextFilterProps>` | yes |  |
-| `propertyFilterProps` | `ComputedRef<CollectionPropertyFilterProps>` | yes |  |
-| `preferencesProps` | `ComputedRef<CollectionPreferencesProps>` | yes |  |
-| `cardListProps` | `ComputedRef<CollectionCardListProps<T>>` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `items` | `ComputedRef<T[]>` | **Required.**  |
+| `matchingItems` | `ComputedRef<T[]>` | **Required.**  |
+| `totalCount` | `ComputedRef<number>` | **Required.**  |
+| `pageCount` | `ComputedRef<number>` | **Required.**  |
+| `loading` | `Readonly<Ref<boolean>>` | **Required.**  |
+| `error` | `Readonly<Ref<unknown>>` | **Required.**  |
+| `status` | `ComputedRef<CollectionStatus>` | **Required.**  |
+| `filtersActive` | `ComputedRef<boolean>` | **Required.**  |
+| `filteringText` | `Readonly<Ref<string>>` | **Required.**  |
+| `query` | `Readonly<Ref<PropertyFilterQuery>>` | **Required.**  |
+| `sorting` | `Readonly<Ref<CollectionSort[]>>` | **Required.**  |
+| `page` | `Readonly<Ref<number>>` | **Required.**  |
+| `pageSize` | `ComputedRef<number>` | **Required.**  |
+| `preferences` | `ComputedRef<Required<CollectionPreferencesValue>>` | **Required.**  |
+| `selectedKeys` | `ComputedRef<string[]>` | **Required.**  |
+| `selectedItems` | `ComputedRef<T[]>` | **Required.**  |
+| `selectedCount` | `ComputedRef<number>` | **Required.**  |
+| `allMatchingSelected` | `Readonly<Ref<boolean>>` | **Required.**  |
+| `pageSelected` | `ComputedRef<boolean>` | **Required.**  |
+| `setFilteringText` | `(text: string) => void` | **Required.**  |
+| `setQuery` | `(query: PropertyFilterQuery) => void` | **Required.**  |
+| `setSorting` | `(sorting: CollectionSort[]) => void` | **Required.**  |
+| `setPage` | `(page: number) => void` | **Required.**  |
+| `setPageSize` | `(size: number) => void` | **Required.**  |
+| `setPreferences` | `(value: CollectionPreferencesValue) => void` | **Required.**  |
+| `clearFilters` | `() => void` | **Required.**  |
+| `refresh` | `() => Promise<void>` | **Required.**  |
+| `exportItems` | `(scope?: CollectionExportScope) => Promise<T[]>` | **Required.**  |
+| `isSelected` | `(key: string) => boolean` | **Required.**  |
+| `toggleSelection` | `(key: string, selected?: boolean) => void` | **Required.**  |
+| `selectPage` | `(selected?: boolean) => void` | **Required.**  |
+| `selectAllMatching` | `() => void` | **Required.**  |
+| `clearSelection` | `() => void` | **Required.**  |
+| `tableProps` | `ComputedRef<CollectionTableProps<T, C>>` | **Required.**  |
+| `paginationProps` | `ComputedRef<CollectionPaginationProps>` | **Required.**  |
+| `filterProps` | `ComputedRef<CollectionTextFilterProps>` | **Required.**  |
+| `propertyFilterProps` | `ComputedRef<CollectionPropertyFilterProps>` | **Required.**  |
+| `preferencesProps` | `ComputedRef<CollectionPreferencesProps>` | **Required.**  |
+| `cardListProps` | `ComputedRef<CollectionCardListProps<T>>` | **Required.**  |
 
 ## `matchesQuery`
 
@@ -114,10 +114,10 @@ function routerAdapter(router: RouterLike): CollectionUrlAdapter
 
 One column in the preferences: its id, in display order, and whether it shows.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `string` | yes |  |
-| `visible` | `boolean` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | **Required.**  |
+| `visible` | `boolean` | **Required.**  |
 
 ## `CollectionDensity`
 
@@ -131,18 +131,18 @@ type CollectionDensity = 'comfortable' | 'compact'
 
 What a person can change about a collection, saved per collection.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `pageSize` | `number` | no |  |
-| `columns` | `CollectionColumnPreference[]` | no |  |
-| `wrapLines` | `boolean` | no |  |
-| `striped` | `boolean` | no |  |
-| `columnLines` | `boolean` | no |  |
-| `density` | `CollectionDensity` | no |  |
-| `columnWidths` | `Record<string, number>` | no |  |
-| `resizableColumns` | `boolean` | no |  |
-| `movableColumns` | `boolean` | no |  |
-| `view` | `CollectionView` | no |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `pageSize` | `number` |  |
+| `columns` | `CollectionColumnPreference[]` |  |
+| `wrapLines` | `boolean` |  |
+| `striped` | `boolean` |  |
+| `columnLines` | `boolean` |  |
+| `density` | `CollectionDensity` |  |
+| `columnWidths` | `Record<string, number>` |  |
+| `resizableColumns` | `boolean` |  |
+| `movableColumns` | `boolean` |  |
+| `view` | `CollectionView` |  |
 
 ## `CollectionView`
 
@@ -156,23 +156,23 @@ type CollectionView = 'list' | 'cards'
 
 The storage the preferences use; `localStorage` by default.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `getItem` | `(key: string) => string \| null` | yes |  |
-| `setItem` | `(key: string, value: string) => void` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `getItem` | `(key: string) => string \| null` | **Required.**  |
+| `setItem` | `(key: string, value: string) => void` | **Required.**  |
 
 ## `FilteringProperty`
 
 One property the filter offers.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `key` | `string` | yes | Field read from each item. |
-| `label` | `string` | yes | Name shown in suggestions and tokens. |
-| `operators` | `PropertyFilterOperator[]` | no | Operators offered; defaults to `=`, `!=`, `:`, `!:` (plus `>`, `<`, `>=`, `<=` for `number` and `date`). |
-| `options` | `PropertyFilterOption[]` | no | Values suggested after the operator. |
-| `type` | `'text' \| 'number' \| 'date'` | no | How values compare. |
-| `customValue` | `boolean` | no | PropertyFilter hands the value to its value slot instead of suggesting values. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `key` | `string` | **Required.** Field read from each item. |
+| `label` | `string` | **Required.** Name shown in suggestions and tokens. |
+| `operators` | `PropertyFilterOperator[]` | Operators offered; defaults to `=`, `!=`, `:`, `!:` (plus `>`, `<`, `>=`, `<=` for `number` and `date`). |
+| `options` | `PropertyFilterOption[]` | Values suggested after the operator. |
+| `type` | `'text' \| 'number' \| 'date'` | How values compare. |
+| `customValue` | `boolean` | PropertyFilter hands the value to its value slot instead of suggesting values. |
 
 ## `PropertyFilterOperation`
 
@@ -194,80 +194,80 @@ type PropertyFilterOperator = '=' | '!=' | ':' | '!:' | '^' | '!^' | '>' | '<' |
 
 A value suggested for a property.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `value` | `string` | yes |  |
-| `label` | `string` | no |  |
-| `count` | `number` | no | Items that hold this value, shown at the end of the suggestion. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `value` | `string` | **Required.**  |
+| `label` | `string` |  |
+| `count` | `number` | Items that hold this value, shown at the end of the suggestion. |
 
 ## `PropertyFilterQuery`
 
 The whole property filter: its tokens and how they combine. Each of `groups` counts as one condition next to the tokens.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `tokens` | `PropertyFilterToken[]` | yes |  |
-| `operation` | `PropertyFilterOperation` | yes |  |
-| `groups` | `PropertyFilterTokenGroup[]` | no |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `tokens` | `PropertyFilterToken[]` | **Required.**  |
+| `operation` | `PropertyFilterOperation` | **Required.**  |
+| `groups` | `PropertyFilterTokenGroup[]` |  |
 
 ## `PropertyFilterToken`
 
 One condition: `property operator value`. A token without `propertyKey` is free text.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `propertyKey` | `string` | no |  |
-| `operator` | `PropertyFilterOperator` | yes |  |
-| `value` | `string` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `propertyKey` | `string` |  |
+| `operator` | `PropertyFilterOperator` | **Required.**  |
+| `value` | `string` | **Required.**  |
 
 ## `PropertyFilterTokenGroup`
 
 Tokens combined by their own operation, inside a query.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `tokens` | `PropertyFilterToken[]` | yes |  |
-| `operation` | `PropertyFilterOperation` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `tokens` | `PropertyFilterToken[]` | **Required.**  |
+| `operation` | `PropertyFilterOperation` | **Required.**  |
 
 ## `CollectionCardListProps<T>`
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `items` | `T[]` | yes |  |
-| `itemKey` | `string` | yes |  |
-| `loading` | `boolean` | yes |  |
-| `selectionMode` | `'none' \| CollectionSelectionMode` | yes |  |
-| `selectedKeys` | `string[]` | yes |  |
-| `onUpdate:selectedKeys` | `(keys: string[]) => void` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `items` | `T[]` | **Required.**  |
+| `itemKey` | `string` | **Required.**  |
+| `loading` | `boolean` | **Required.**  |
+| `selectionMode` | `'none' \| CollectionSelectionMode` | **Required.**  |
+| `selectedKeys` | `string[]` | **Required.**  |
+| `onUpdate:selectedKeys` | `(keys: string[]) => void` | **Required.**  |
 
 ## `CollectionColumn`
 
 The column fields `useCollection` reads; a Table column satisfies it.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `string` | no |  |
-| `accessorKey` | `string` | no |  |
-| `header` | `string` | no |  |
-| `label` | `string` | no |  |
-| `hideable` | `boolean` | no |  |
-| `type` | `'default' \| 'action'` | no |  |
-| `width` | `number` | no |  |
-| `minWidth` | `number` | no |  |
-| `resizable` | `boolean` | no |  |
-| `movable` | `boolean` | no |  |
-| `divided` | `boolean` | no |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` |  |
+| `accessorKey` | `string` |  |
+| `header` | `string` |  |
+| `label` | `string` |  |
+| `hideable` | `boolean` |  |
+| `type` | `'default' \| 'action'` |  |
+| `width` | `number` |  |
+| `minWidth` | `number` |  |
+| `resizable` | `boolean` |  |
+| `movable` | `boolean` |  |
+| `divided` | `boolean` |  |
 
 ## `CollectionExportParams`
 
 What a server-mode `exportAll` receives: the current filters and sort, without paging.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `filteringText` | `string` | yes |  |
-| `filter` | `PropertyFilterQuery` | yes |  |
-| `sort` | `CollectionSort[]` | yes |  |
-| `scope` | `CollectionExportScope` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `filteringText` | `string` | **Required.**  |
+| `filter` | `PropertyFilterQuery` | **Required.**  |
+| `sort` | `CollectionSort[]` | **Required.**  |
+| `scope` | `CollectionExportScope` | **Required.**  |
 
 ## `CollectionExportScope`
 
@@ -281,62 +281,62 @@ type CollectionExportScope = 'filtered' | 'all'
 
 What a server-mode `fetch` receives.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `filteringText` | `string` | yes |  |
-| `filter` | `PropertyFilterQuery` | yes |  |
-| `sort` | `CollectionSort[]` | yes |  |
-| `page` | `number` | yes |  |
-| `pageSize` | `number` | yes |  |
-| `signal` | `AbortSignal` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `filteringText` | `string` | **Required.**  |
+| `filter` | `PropertyFilterQuery` | **Required.**  |
+| `sort` | `CollectionSort[]` | **Required.**  |
+| `page` | `number` | **Required.**  |
+| `pageSize` | `number` | **Required.**  |
+| `signal` | `AbortSignal` | **Required.**  |
 
 ## `CollectionFetchResult<T>`
 
 What a server-mode `fetch` resolves to: one page and the total that matches.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `items` | `T[]` | yes |  |
-| `total` | `number` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `items` | `T[]` | **Required.**  |
+| `total` | `number` | **Required.**  |
 
 ## `CollectionPaginationProps`
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `page` | `number` | yes |  |
-| `total` | `number` | yes |  |
-| `pageSize` | `number` | yes |  |
-| `pageSizeOptions` | `number[]` | yes |  |
-| `onUpdate:page` | `(page: number) => void` | yes |  |
-| `onUpdate:pageSize` | `(size: number) => void` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `page` | `number` | **Required.**  |
+| `total` | `number` | **Required.**  |
+| `pageSize` | `number` | **Required.**  |
+| `pageSizeOptions` | `number[]` | **Required.**  |
+| `onUpdate:page` | `(page: number) => void` | **Required.**  |
+| `onUpdate:pageSize` | `(size: number) => void` | **Required.**  |
 
 ## `CollectionPreferenceColumn`
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `string` | yes |  |
-| `label` | `string` | yes |  |
-| `locked` | `boolean` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | **Required.**  |
+| `label` | `string` | **Required.**  |
+| `locked` | `boolean` | **Required.**  |
 
 ## `CollectionPreferencesProps`
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `preferences` | `Required<CollectionPreferencesValue>` | yes |  |
-| `columns` | `CollectionPreferenceColumn[]` | yes |  |
-| `pageSizeOptions` | `number[]` | yes |  |
-| `onUpdate:preferences` | `(value: CollectionPreferencesValue) => void` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `preferences` | `Required<CollectionPreferencesValue>` | **Required.**  |
+| `columns` | `CollectionPreferenceColumn[]` | **Required.**  |
+| `pageSizeOptions` | `number[]` | **Required.**  |
+| `onUpdate:preferences` | `(value: CollectionPreferencesValue) => void` | **Required.**  |
 
 ## `CollectionPropertyFilterProps`
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `query` | `PropertyFilterQuery` | yes |  |
-| `properties` | `FilteringProperty[]` | yes |  |
-| `totalCount` | `number` | yes |  |
-| `showOperations` | `boolean` | yes |  |
-| `freeText` | `boolean` | yes |  |
-| `onUpdate:query` | `(query: PropertyFilterQuery) => void` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `query` | `PropertyFilterQuery` | **Required.**  |
+| `properties` | `FilteringProperty[]` | **Required.**  |
+| `totalCount` | `number` | **Required.**  |
+| `showOperations` | `boolean` | **Required.**  |
+| `freeText` | `boolean` | **Required.**  |
+| `onUpdate:query` | `(query: PropertyFilterQuery) => void` | **Required.**  |
 
 ## `CollectionSelectionMode`
 
@@ -350,10 +350,10 @@ type CollectionSelectionMode = 'single' | 'multiple'
 
 One sorted column; the same shape as the Table `sorting` model.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `string` | yes |  |
-| `desc` | `boolean` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | `string` | **Required.**  |
+| `desc` | `boolean` | **Required.**  |
 
 ## `CollectionStatus`
 
@@ -365,50 +365,50 @@ type CollectionStatus = 'loading' | 'error' | 'empty' | 'no-match' | 'ready'
 
 ## `CollectionTableProps<T, C>`
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `data` | `T[]` | yes |  |
-| `columns` | `C[]` | yes |  |
-| `rowKey` | `string` | yes |  |
-| `loading` | `boolean` | yes |  |
-| `sorting` | `CollectionSort[]` | yes |  |
-| `manualSorting` | `true` | yes |  |
-| `manualFiltering` | `true` | yes |  |
-| `selectable` | `boolean` | yes |  |
-| `selectedKeys` | `string[]` | yes |  |
-| `columnVisibility` | `Record<string, boolean>` | yes |  |
-| `wrapLines` | `boolean` | yes |  |
-| `striped` | `boolean` | yes |  |
-| `density` | `CollectionDensity` | yes |  |
-| `onUpdate:sorting` | `(value: CollectionSort[] \| undefined) => void` | yes |  |
-| `onUpdate:selectedKeys` | `(value: string[] \| undefined) => void` | yes |  |
-| `onUpdate:columnVisibility` | `(value: Record<string, boolean> \| undefined) => void` | yes |  |
-| `onColumnResize` | `(event: Event, column: { id: string; width: number }) => void` | yes |  |
-| `onColumnMove` | `( event: Event, column: { id: string; from: number; to: number; order: string[] } ) => void` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `data` | `T[]` | **Required.**  |
+| `columns` | `C[]` | **Required.**  |
+| `rowKey` | `string` | **Required.**  |
+| `loading` | `boolean` | **Required.**  |
+| `sorting` | `CollectionSort[]` | **Required.**  |
+| `manualSorting` | `true` | **Required.**  |
+| `manualFiltering` | `true` | **Required.**  |
+| `selectable` | `boolean` | **Required.**  |
+| `selectedKeys` | `string[]` | **Required.**  |
+| `columnVisibility` | `Record<string, boolean>` | **Required.**  |
+| `wrapLines` | `boolean` | **Required.**  |
+| `striped` | `boolean` | **Required.**  |
+| `density` | `CollectionDensity` | **Required.**  |
+| `onUpdate:sorting` | `(value: CollectionSort[] \| undefined) => void` | **Required.**  |
+| `onUpdate:selectedKeys` | `(value: string[] \| undefined) => void` | **Required.**  |
+| `onUpdate:columnVisibility` | `(value: Record<string, boolean> \| undefined) => void` | **Required.**  |
+| `onColumnResize` | `(event: Event, column: { id: string; width: number }) => void` | **Required.**  |
+| `onColumnMove` | `( event: Event, column: { id: string; from: number; to: number; order: string[] } ) => void` | **Required.**  |
 
 ## `CollectionTextFilterProps`
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `modelValue` | `string` | yes |  |
-| `onUpdate:modelValue` | `(value: string) => void` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `modelValue` | `string` | **Required.**  |
+| `onUpdate:modelValue` | `(value: string) => void` | **Required.**  |
 
 ## `CollectionUrlAdapter`
 
 Reads and writes the query string. `useCollection` keeps its state in it when `url` is set.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `read` | `() => URLSearchParams` | yes |  |
-| `write` | `(params: URLSearchParams) => void` | yes |  |
-| `subscribe` | `(listener: () => void) => () => void` | no |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `read` | `() => URLSearchParams` | **Required.**  |
+| `write` | `(params: URLSearchParams) => void` | **Required.**  |
+| `subscribe` | `(listener: () => void) => () => void` |  |
 
 ## `RouterLike`
 
 The part of a Vue Router instance the adapter uses.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `currentRoute` | `{ value: { query: Record<string, RouteQueryValue> } }` | yes |  |
-| `replace` | `(to: { query: Record<string, string \| string[]> }) => unknown` | yes |  |
-| `afterEach` | `(hook: () => void) => () => void` | no |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `currentRoute` | `{ value: { query: Record<string, RouteQueryValue> } }` | **Required.**  |
+| `replace` | `(to: { query: Record<string, string \| string[]> }) => unknown` | **Required.**  |
+| `afterEach` | `(hook: () => void) => () => void` |  |

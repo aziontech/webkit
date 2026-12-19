@@ -83,20 +83,20 @@ The usage and role questions as `RadioGroup` cards, a `Field.Label` choice card 
 
 The block takes the signed-in account, the plans and the create request's state through props and emits the answers; it fetches nothing and fakes no request. `OnboardingFormValues`, `OnboardingFormPlan`, `OnboardingFormAccount` and `OnboardingFormProps` are exported from `account-onboarding-form.vue`, and `sample.ts` holds the sample account and plans the block renders when `account` or `plans` is left out. The form keeps its own draft across the three steps.
 
-| Prop            | Type                    | What it does                                                                                                                                          |
-| --------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `account`       | `OnboardingFormAccount` | The signed-in account: its email in the wireframe, the address the upgrade drawer reuses and the card on file.                                        |
-| `plans`         | `OnboardingFormPlan[]`  | The plan rows. A plan with `charge` opens the upgrade drawer (its `features` and charge per period); one without selects directly.                    |
-| `defaultValues` | `OnboardingFormDraft`   | Answers the form opens with (a draft restored from storage).                                                                                          |
-| `step`          | `number`                | The open step, `0` to `2` (`v-model:step` to own it, for a route per step).                                                                           |
-| `loading`       | `boolean`               | The create request is in flight: the last step locks and Create organization spins. When it turns off with no `error`, `Organization created.` shows. |
-| `error`         | `string`                | Why the organization was not created, shown in the danger `Alert` with Retry; the answers are kept.                                                   |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `account` | `OnboardingFormAccount` | The signed-in account: its email in the wireframe, the address the upgrade drawer reuses and the card on file. |
+| `plans` | `OnboardingFormPlan[]` | The plan rows. A plan with `charge` opens the upgrade drawer (its `features` and charge per period); one without selects directly. |
+| `defaultValues` | `OnboardingFormDraft` | Answers the form opens with (a draft restored from storage). |
+| `step` | `number` | The open step, `0` to `2` (`v-model:step` to own it, for a route per step). |
+| `loading` | `boolean` | The create request is in flight: the last step locks and Create organization spins. When it turns off with no `error`, `Organization created.` shows. |
+| `error` | `string` | Why the organization was not created, shown in the danger `Alert` with Retry; the answers are kept. |
 
-| Event         | Payload           | When                                                                                           |
-| ------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
-| `submit`      | `(event, values)` | Create organization (or Retry in the alert) with both answers given; `values` is every answer. |
-| `update:step` | `(step)`          | The open step changed.                                                                         |
-| `cancel`      | `(event)`         | Cancel setup in the bar; the answers are cleared and the form is back on step 1.               |
+| Event | Payload | When |
+| --- | --- | --- |
+| `submit` | `(event, values)` | Create organization (or Retry in the alert) with both answers given; `values` is every answer. |
+| `update:step` | `(step)` | The open step changed. |
+| `cancel` | `(event)` | Cancel setup in the bar; the answers are cleared and the form is back on step 1. |
 
 To go live, render the block from a route that owns the request and pass what it returns:
 

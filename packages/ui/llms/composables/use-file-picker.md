@@ -1,6 +1,6 @@
 # useFilePicker
 
-Composable `@aziontech/ui/use-file-picker`. The signatures and option tables below are read from its typed source, [`src/composables/use-file-picker/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-file-picker/index.ts).
+Composable `@aziontech/ui/use-file-picker`. The signatures and option tables below are read from its typed source.
 
 ```ts
 import { useFilePicker } from '@aziontech/ui/use-file-picker'
@@ -15,14 +15,14 @@ function useFilePicker(options: UseFilePickerOptions = {}): UseFilePickerReturn
 
 ## `UseFilePickerOptions`
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `accept` | `MaybeRefOrGetter<string>` | no | Comma-separated file filter in the native accept syntax (extensions, MIME types, type wildcards). Empty accepts every file. |
-| `multiple` | `MaybeRefOrGetter<boolean>` | no | Lets the person pick more than one file. |
-| `directory` | `MaybeRefOrGetter<boolean>` | no | Picks a folder: every file inside it is returned, each with its `webkitRelativePath`. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `accept` | `MaybeRefOrGetter<string>` | Comma-separated file filter in the native accept syntax (extensions, MIME types, type wildcards). Empty accepts every file. |
+| `multiple` | `MaybeRefOrGetter<boolean>` | Lets the person pick more than one file. |
+| `directory` | `MaybeRefOrGetter<boolean>` | Picks a folder: every file inside it is returned, each with its `webkitRelativePath`. |
 
 ## `UseFilePickerReturn`
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `open` | `() => Promise<File[]>` | yes | Opens the system file picker; resolves with the chosen files, or an empty list when the person cancels. Call it from a click handler. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `open` | `() => Promise<File[]>` | **Required.** Opens the system file picker; resolves with the chosen files, or an empty list when the person cancels. Call it from a click handler. |

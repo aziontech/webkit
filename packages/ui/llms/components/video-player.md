@@ -1,15 +1,52 @@
+---
+title: "Video Player"
+description: "A native video player with play and pause, seek with time, mute and volume, captions and full screen."
+import: "@aziontech/ui/video-player"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/video-player
+md_url: https://design.azion.run/components/video-player.md
+json_url: https://design.azion.run/components/video-player.json
+---
+
 # Video Player
 
 > A native video player with play and pause, seek with time, mute and volume, captions and full screen. It also shows the states of a generated video before it plays: generating (with an optional percentage) and error. It plays the URL the app hands it (https, `blob:` or `data:`) and fetches nothing.
 
 - Import: `import VideoPlayer from '@aziontech/ui/video-player'`
-- Category: content · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [video-player.json](video-player.json)
+
+## Usage
+
+```vue
+<script setup>
+  import VideoPlayer from '@aziontech/ui/video-player'
+</script>
+
+<template>
+  <VideoPlayer
+    src="https://example.com/media/launch-recap.mp4"
+    mime-type="video/mp4"
+    poster="https://example.com/media/launch-recap.jpg"
+    aria-label="Launch recap"
+    :captions="[
+      { src: 'https://example.com/media/launch-recap.en.vtt', srclang: 'en', label: 'English', default: true }
+    ]"
+  />
+</template>
+```
 
 ## When to use
 
 - A generated or attached video in a chat message or artifact, from generating to playing.
 - A recorded clip in an app screen.
+
+## When not to use
+
+- A third-party player page (YouTube, Vimeo): use `embed`.
+- A docs clip: use `doc-frame`.
+- A stored file of any type: use `file-preview`.
 
 ## Do
 
@@ -17,33 +54,28 @@
 - Mark the caption track in the page's language as `default`.
 - Pass `progress` only when the generator reports one.
 
-## Don’t
-
-- A third-party player page (YouTube, Vimeo): use `embed`.
-- A docs clip: use `doc-frame`.
-- A stored file of any type: use `file-preview`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [embed](embed.md): third-party players.
 - [file-preview](file-preview.md): stored files of any type.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `src` | `string` | `''` | false | URL of the video: https, blob or data. |
-| `mimeType` | `string` | `''` | false | Media type, such as video/mp4. |
-| `poster` | `string` | `''` | false | Still image shown before play. |
-| `captions` | `VideoPlayerCaption[]` | `[]` | false | WebVTT caption tracks. |
-| `status` | `'pending' \| 'running' \| 'success' \| 'error'` | `'success'` | false | Generation status; success plays. |
-| `progress` | `number` | `undefined` | false | Percent done while generating; unset is indeterminate. |
-| `error` | `string` | `''` | false | Message of the error state, shown under its title. |
-| `retryable` | `boolean` | `false` | false | Shows Try again in the error state; pair it with a `retry` listener. |
-| `ariaLabel` | `string` | `''` | false | Accessible name; empty reads Video. |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `src` | `string` | `''` | URL of the video: https, blob or data. |
+| `mimeType` | `string` | `''` | Media type, such as video/mp4. |
+| `poster` | `string` | `''` | Still image shown before play. |
+| `captions` | `VideoPlayerCaption[]` | `[]` | WebVTT caption tracks. |
+| `status` | `'pending' \| 'running' \| 'success' \| 'error'` | `'success'` | Generation status; success plays. |
+| `progress` | `number` | `undefined` | Percent done while generating; unset is indeterminate. |
+| `error` | `string` | `''` | Message of the error state, shown under its title. |
+| `retryable` | `boolean` | `false` | Shows Try again in the error state; pair it with a `retry` listener. |
+| `ariaLabel` | `string` | `''` | Accessible name; empty reads Video. |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
@@ -64,32 +96,10 @@
 
 ## Right-to-left
 
-- Layout: logical utilities only (`gap`, `ps-`/`pe-`, `text-start`); the controls bar mirrors, so Play sits at the start edge.
 - Icons: none mirrored (play, pause, volume and full screen glyphs are not directional).
 - Seek bar: media time does not mirror. The seek slider sits in a `dir="ltr"` box, so it fills from the left and `ArrowRight` moves forward in every direction, as Material's media progress and the browsers' own players do (spec_version 2).
 - Keyboard: the volume bar fills from the start edge; `Slider` maps `ArrowLeft` to louder under right-to-left.
 - User data: the time is wrapped in `dir="ltr"` so `1:05 / 3:20` keeps its order (the `/` is punctuation, the same in every shipped locale; screen readers get `videoPlayer.seekValue` instead, and the visible time is `aria-hidden`); caption text follows the track's own language.
-
-## Internationalization
-
-| Key                           | English source             | Override prop |
-| ----------------------------- | -------------------------- | ------------- |
-| `videoPlayer.label`           | `Video`                    | `ariaLabel`   |
-| `videoPlayer.play`            | `Play`                     | —             |
-| `videoPlayer.pause`           | `Pause`                    | —             |
-| `videoPlayer.seek`            | `Seek`                     | —             |
-| `videoPlayer.seekValue`       | `{current} of {duration}`  | —             |
-| `videoPlayer.mute`            | `Mute`                     | —             |
-| `videoPlayer.volume`          | `Volume`                   | —             |
-| `videoPlayer.captions`        | `Captions (CC)`            | —             |
-| `videoPlayer.enterFullscreen` | `Enter full screen`        | —             |
-| `videoPlayer.exitFullscreen`  | `Exit full screen`         | —             |
-| `videoPlayer.pending`         | `Waiting to generate`      | —             |
-| `videoPlayer.running`         | `Generating video`         | —             |
-| `videoPlayer.error`           | `The video could not load` | `error`       |
-| `videoPlayer.retry`           | `Try again`                | —             |
-
-- Formatting: the percentage goes through `formatNumber` with `style: 'percent'` and the `ConfigProvider` locale (so `42 %` or `%42` where a locale writes it so); the time digits through `formatNumber`, reading `m:ss` (`h:mm:ss` from one hour).
 
 ## Responsive
 
@@ -97,6 +107,27 @@
 - Narrow (≤ 640 px or a narrow chat bubble): the frame keeps a 16:9 ratio and scales down; the seek bar sits on its own row and every button stays on one row below it (play and time at the start, mute, captions and full screen at the end).
 - Touch: 40 px targets; the buttons take a 44 px hit area under `pointer: coarse`, the two bars stay 40 px tall (see Accessibility); no hover-only affordance (the controls are always visible under the video).
 - Reflow: no horizontal scroll at 320 px or at 200 % zoom; the controls bar wraps (`flex-wrap`), putting the seek bar on its own full-width row when the row runs out of room, and the time text does not wrap inside itself (`whitespace-nowrap`). Mute carries `ms-auto`, so when Mute, Captions and full screen wrap to a second row (a 320 px column) they sit together at the inline end instead of scattering from the start.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `videoPlayer.label` | `Video` | `ariaLabel` |
+| `videoPlayer.play` | `Play` | — |
+| `videoPlayer.pause` | `Pause` | — |
+| `videoPlayer.seek` | `Seek` | — |
+| `videoPlayer.seekValue` | `{current} of {duration}` | — |
+| `videoPlayer.mute` | `Mute` | — |
+| `videoPlayer.volume` | `Volume` | — |
+| `videoPlayer.captions` | `Captions (CC)` | — |
+| `videoPlayer.enterFullscreen` | `Enter full screen` | — |
+| `videoPlayer.exitFullscreen` | `Exit full screen` | — |
+| `videoPlayer.pending` | `Waiting to generate` | — |
+| `videoPlayer.running` | `Generating video` | — |
+| `videoPlayer.error` | `The video could not load` | `error` |
+| `videoPlayer.retry` | `Try again` | — |
+
+- Formatting: the percentage goes through `formatNumber` with `style: 'percent'` and the `ConfigProvider` locale (so `42 %` or `%42` where a locale writes it so); the time digits through `formatNumber`, reading `m:ss` (`h:mm:ss` from one hour).
 
 ## Examples
 

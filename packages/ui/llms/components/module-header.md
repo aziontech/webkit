@@ -1,10 +1,42 @@
+---
+title: "Module Header"
+description: "The framed header row that opens a page section: an optional overline, the section's `h2`, an optional description and an optional row of actions, held inside a registration frame whose bottom rule is what divides the…"
+import: "@aziontech/ui/module-header"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/module-header
+md_url: https://design.azion.run/components/module-header.md
+json_url: https://design.azion.run/components/module-header.json
+---
+
 # Module Header
 
 > The framed header row that opens a page section: an optional overline, the section's `h2`, an optional description and an optional row of actions, held inside a registration frame whose bottom rule is what divides the header from the section body. `variant` picks the layout: `center` for a symmetric opener, `start` for a reading-order one, and `split` for a wide row that sets the headline against its description.
 
 - Import: `import ModuleHeader from '@aziontech/ui/module-header'`
-- Category: layout · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [module-header.json](module-header.json)
+
+## Usage
+
+```vue
+<script setup>
+  import ModuleHeader from '@aziontech/ui/module-header'
+  import Button from '@aziontech/ui/button'
+</script>
+
+<template>
+  <ModuleHeader
+    eyebrow="Platform"
+    title="Everything runs at the edge"
+    description="One platform for applications, security and observability."
+  >
+    <template #actions>
+      <Button label="Start building" />
+    </template>
+  </ModuleHeader>
+</template>
+```
 
 ## When to use
 
@@ -12,6 +44,12 @@
 - Opening a marketing or landing page section that needs a framed header.
 - Whenever the header itself should carry the rule that separates it from the content below, with no extra margin.
 - For a wide band whose headline and supporting sentence should sit side by side rather than stacked: `align="split"`.
+
+## When not to use
+
+- For the page's leading band and its `h1`: use `hero` instead.
+- For the top bar of an application shell: use `app-header` instead.
+- For a plain framed container with arbitrary content: use `registration-frame` instead.
 
 ## Do
 
@@ -26,12 +64,12 @@
 - Put the section's CTAs in the `actions` slot rather than in the body; the slot already stacks them fluid below `sm` and aligns them with the chosen `align` above it.
 - The vertical rhythm around the header belongs to the `spacer` frames on either side, not to this component.
 
-## Don’t
+## Common mistakes
 
-- For the page's leading band and its `h1`: use `hero` instead.
-- For the top bar of an application shell: use `app-header` instead.
-- For a plain framed container with arbitrary content: use `registration-frame` instead.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `kind` is now `align`; values: `centered` → `center`, `left` → `start`, `horizontal` → `split`.
+- `variant` is now `align`.
 
 ## Related
 
@@ -40,20 +78,22 @@
 - [spacer](spacer.md): the empty frame that sets the air before and after a section header; this component holds no vertical air of its own beyond its padding.
 - [eyebrow](eyebrow.md): the eyebrow treatment rendered above the headline.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `title` | `string` | `—` | true | Headline of the section, rendered as the section's `h2`. |
-| `description` | `string` | `''` | false | Supporting sentence under the headline; overridden by the default slot. |
-| `eyebrow` | `string` | `''` | false | Short uppercase overline rendered above the headline. |
-| `align` | `'start' \| 'center' \| 'split'` | `'center'` | false | Layout of the header: `center` stacks and centers the copy, `start` stacks it at the start edge, `split` sets the headline and its description in two columns. |
-| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | Step of the headline on the heading scale: `small` for a subsection inside a band, `medium` for an ordinary section opener, `large` for a band whose headline is the statement. |
-| `framed` | `boolean` | `true` | false | Draw the header's own frame and padding. Turn it off when the header is composed inside a band that already owns both. |
-| `padding` | `'small' \| 'medium'` | `'medium'` | false | Vertical padding of the framed header: `medium` for a section opener, `small` for a header that sits tight over its band. |
-| `descriptionWidth` | `'narrow' \| 'wide'` | `'narrow'` | false | Width of the description in the horizontal layout: `narrow` keeps it to the third column, `wide` runs it across the middle column too. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` |  | **Required.** Headline of the section, rendered as the section's `h2`. |
+| `description` | `string` | `''` | Supporting sentence under the headline; overridden by the default slot. |
+| `eyebrow` | `string` | `''` | Short uppercase overline rendered above the headline. |
+| `align` | `'start' \| 'center' \| 'split'` | `'center'` | Layout of the header: `center` stacks and centers the copy, `start` stacks it at the start edge, `split` sets the headline and its description in two columns. |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | Step of the headline on the heading scale: `small` for a subsection inside a band, `medium` for an ordinary section opener, `large` for a band whose headline is the statement. |
+| `framed` | `boolean` | `true` | Draw the header's own frame and padding. Turn it off when the header is composed inside a band that already owns both. |
+| `padding` | `'small' \| 'medium'` | `'medium'` | Vertical padding of the framed header: `medium` for a section opener, `small` for a header that sits tight over its band. |
+| `descriptionWidth` | `'narrow' \| 'wide'` | `'narrow'` | Width of the description in the horizontal layout: `narrow` keeps it to the third column, `wide` runs it across the middle column too. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -71,12 +111,8 @@
 
 ## Accessibility
 
-- Visible focus: not applicable to the header itself; controls composed into the `actions` slot keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` ring.
 - Keyboard map: none of its own, `Tab` reaches only the controls placed in the `actions` slot, in DOM order.
 - ARIA: the headline is a real `h2` (the page's `h1` belongs to `Hero.Title`), so no `role` or `aria-label` is added; the frame's rules and corner marks stay `aria-hidden="true"`. In `split` the headline precedes its description in DOM order, so the reading order matches the visual one.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): headline on `var(--text-default)`, description on `var(--text-muted)`, both over the page canvas.
-- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the component is static.
-- Touch target ≥40×40 px: the `actions` row stretches its children to full width below `sm`, so slotted buttons keep their own target size.
 
 ## Examples
 

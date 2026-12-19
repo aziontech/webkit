@@ -1,16 +1,56 @@
+---
+title: "Image Gallery"
+description: "The images of one response: a responsive grid of thumbnails that opens one image larger in a `Dialog`, with previous, next and Download."
+import: "@aziontech/ui/image-gallery"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/image-gallery
+md_url: https://design.azion.run/components/image-gallery.md
+json_url: https://design.azion.run/components/image-gallery.json
+---
+
 # Image Gallery
 
 > The images of one response: a responsive grid of thumbnails that opens one image larger in a `Dialog`, with previous, next and Download. It takes each image as a URL or as base64 data with its media type, so a chat can show the images a model returned in a message or a generation finished with. While images are generating it holds one `Skeleton` per expected image, and when the request fails it shows the error in place of the grid. It draws what the app hands it; it generates and fetches nothing.
 
 - Import: `import ImageGallery from '@aziontech/ui/image-gallery'`
-- Category: content · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [image-gallery.json](image-gallery.json)
+
+## Usage
+
+```vue
+<script setup>
+  import ImageGallery from '@aziontech/ui/image-gallery'
+
+  const items = [
+    { key: 'sunrise', src: 'https://example.com/images/sunrise.png', alt: 'Sunrise over a mountain lake' },
+    { key: 'harbor', src: 'https://example.com/images/harbor.png', alt: 'Fishing boats in a quiet harbor' }
+  ]
+
+  const onDownload = (event, item) => {}
+</script>
+
+<template>
+  <ImageGallery
+    :items="items"
+    @download="onDownload"
+  />
+</template>
+```
 
 ## When to use
 
 - The images in an assistant message: one or several image parts, from a URL or base64 data.
 - The result of an image generation request: several images, a generating state and a failed state.
 - Any set of a few related images a person wants to look at one by one and download.
+
+## When not to use
+
+- One stored file with its name, size and type, in a file browser: use `FilePreview`.
+- A row of marketing cards or images that scrolls sideways: use `Carousel`.
+- A picture you already have at a known size inside text or a card: a plain `img` is enough.
+- Files attached to a prompt before it is sent: use `FileTokenGroup`.
 
 ## Do
 
@@ -20,14 +60,6 @@
 - Base64 data stays in memory as a data URL; for large images prefer a URL the app serves.
 - Handle `download` and call `event.preventDefault()` when the image is on another origin or needs a signed URL; a same-origin, `blob:` or `data:` image downloads by itself.
 
-## Don’t
-
-- One stored file with its name, size and type, in a file browser: use `FilePreview`.
-- A row of marketing cards or images that scrolls sideways: use `Carousel`.
-- A picture you already have at a known size inside text or a card: a plain `img` is enough.
-- Files attached to a prompt before it is sent: use `FileTokenGroup`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - `Dialog`: the viewer that opens one image larger.
@@ -36,17 +68,19 @@
 - `FilePreview`: one stored file with a type-aware body.
 - `ChatMessage`: the message an image gallery sits in.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `items` | `ImageGalleryItem[]` | `[]` | false | Images to show, each from a URL (`src`) or base64 `data` with its `mimeType`. |
-| `loading` | `boolean` | `false` | false | Images are still generating: placeholders fill the grid after the images already in `items`, up to `expectedCount`. |
-| `expectedCount` | `number` | `1` | false | Number of images expected while `loading`; the grid shows a placeholder for each one not in `items` yet. |
-| `error` | `string` | `''` | false | Why the images could not load or generate. Set, the gallery shows the error state in place of the grid, with this text under its title. |
-| `retryable` | `boolean` | `false` | false | Shows Try again in the error state; pair it with a `retry` listener. |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `ImageGalleryItem[]` | `[]` | Images to show, each from a URL (`src`) or base64 `data` with its `mimeType`. |
+| `loading` | `boolean` | `false` | Images are still generating: placeholders fill the grid after the images already in `items`, up to `expectedCount`. |
+| `expectedCount` | `number` | `1` | Number of images expected while `loading`; the grid shows a placeholder for each one not in `items` yet. |
+| `error` | `string` | `''` | Why the images could not load or generate. Set, the gallery shows the error state in place of the grid, with this text under its title. |
+| `retryable` | `boolean` | `false` | Shows Try again in the error state; pair it with a `retry` listener. |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
@@ -73,35 +107,12 @@
 - Download is a `Button` with a visible label and the `az az-download` glyph; it renders as a link and the `download` attribute reaches the anchor through its attributes (no prop).
 - Keyboard: `Tab` moves through thumbnails; `Enter`/`Space` opens one; in the viewer `ArrowLeft`/`ArrowRight` go to the previous/next image (mirrored under `rtl`) and `Home`/`End` to the first/last; `Tab` follows the `Dialog` order (Close in the header, then Previous, Next and Download) and wraps; `Esc` closes.
 - Live announcements: the page announcer (`useAnnouncer`) says `Generating images` while `loading`, and `Images ready` once `loading` turns false with images to show; the error state is a `role="alert"` region, so a failed generation is announced. Placeholders are `aria-hidden`.
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on each thumbnail.
-- Contrast ≥4.5:1 for the counter text; ≥3:1 for the broken glyph and the tile border on hover.
-- Touch target: see Responsive.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`gap`, `ps-`/`pe-`, `text-start`); the grid fills from the start edge and the viewer footer mirrors.
 - Icons: the Previous and Next chevrons are directional glyphs the stylesheet mirrors (never rotated); the image and download glyphs are not mirrored.
 - Keyboard: under `rtl`, `ArrowLeft` goes to the next image and `ArrowRight` to the previous one, read from the resolved direction of the viewer.
 - User data: the title (`alt`) is in `<bdi>`; images are not mirrored.
-
-## Internationalization
-
-| Key                     | English source                | Override prop                                           |
-| ----------------------- | ----------------------------- | ------------------------------------------------------- |
-| `imageGallery.label`    | `Images`                      | —                                                       |
-| `imageGallery.image`    | `Image {position} of {total}` | item `alt`                                              |
-| `imageGallery.position` | `{position} of {total}`       | —                                                       |
-| `imageGallery.previous` | `Previous image`              | —                                                       |
-| `imageGallery.next`     | `Next image`                  | —                                                       |
-| `imageGallery.download` | `Download`                    | —                                                       |
-| `imageGallery.loading`  | `Generating images`           | —                                                       |
-| `imageGallery.ready`    | `Images ready`                | —                                                       |
-| `imageGallery.error`    | `The images could not load`   | — (title; the `error` prop is the description under it) |
-| `imageGallery.broken`   | `This image could not load`   | —                                                       |
-| `imageGallery.empty`    | `No images`                   | —                                                       |
-| `imageGallery.retry`    | `Try again`                   | —                                                       |
-
-- Formatting: `formatNumber` (`Intl.NumberFormat`) for `position` and `total`, with the `ConfigProvider` locale.
 
 ## Responsive
 
@@ -109,6 +120,25 @@
 - Narrow container (below the `md` container width): two columns of square thumbnails. A thumbnail shows the whole image (`object-contain`, letterboxed on the tile surface), never a crop: a chart or a screenshot keeps its labels. The viewer is the `Dialog` sheet on small viewports (bottom sheet below `md`, full screen below `sm`), and the image scales to fit its body.
 - Touch: every thumbnail is a whole-tile button at least 44 × 44 px (the narrowest two-column tile in a 320 px column is far larger), so it clears 24 px and 44 px under `pointer: coarse`; Previous, Next, Download and Close keep the `IconButton` / `Button` / `Dialog` targets (≥ 40 px, 44 px under `pointer: coarse`). Nothing depends on hover or swipe: Previous and Next are buttons as well as arrow keys.
 - Reflow: no horizontal page scroll at 320 px and at 200 % zoom (WCAG 1.4.10, 1.4.12); thumbnails shrink with the column, text wraps, and the viewer image fits its body (`object-contain`).
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `imageGallery.label` | `Images` | — |
+| `imageGallery.image` | `Image {position} of {total}` | item `alt` |
+| `imageGallery.position` | `{position} of {total}` | — |
+| `imageGallery.previous` | `Previous image` | — |
+| `imageGallery.next` | `Next image` | — |
+| `imageGallery.download` | `Download` | — |
+| `imageGallery.loading` | `Generating images` | — |
+| `imageGallery.ready` | `Images ready` | — |
+| `imageGallery.error` | `The images could not load` | — (title; the `error` prop is the description under it) |
+| `imageGallery.broken` | `This image could not load` | — |
+| `imageGallery.empty` | `No images` | — |
+| `imageGallery.retry` | `Try again` | — |
+
+- Formatting: `formatNumber` (`Intl.NumberFormat`) for `position` and `total`, with the `ConfigProvider` locale.
 
 ## Examples
 

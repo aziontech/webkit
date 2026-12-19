@@ -58,20 +58,20 @@ While `loading` is set, the page heading stays over `Skeleton` blocks for the su
 
 The block takes the function and its recent invocations through props, owns the open invocation and the selected span as models, and emits its actions; it fetches nothing. `InvocationsFunction`, `InvocationsInvocation`, `InvocationsLog` and `InvocationsProps` are exported from `detail-invocations.vue`, and `sample.ts` holds the sample function and runs the block renders when they are left out (and never while `loading` or `error` is set).
 
-| Prop / model         | Type                      | What it does                                                                                       |
-| -------------------- | ------------------------- | -------------------------------------------------------------------------------------------------- |
-| `functionDetail`     | `InvocationsFunction`     | The function (name, ID, runtime) and the path its requests take (service, resource, rule, origin). |
-| `invocations`        | `InvocationsInvocation[]` | Recent runs, newest first: their status, times, request, outcome, logs and trace spans.            |
-| `v-model:invocation` | `string`                  | The ID of the open run; empty opens the first. Picking one in Recent updates it.                   |
-| `v-model:span`       | `string`                  | The selected trace span; empty selects none. A request path node's jump sets it.                   |
-| `loading`            | `boolean`                 | The runs are loading: skeletons hold the summary, the path and the logs.                           |
-| `error`              | `string`                  | Why the runs could not load: a danger `Alert` with Retry under the heading.                        |
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `functionDetail` | `InvocationsFunction` | The function (name, ID, runtime) and the path its requests take (service, resource, rule, origin). |
+| `invocations` | `InvocationsInvocation[]` | Recent runs, newest first: their status, times, request, outcome, logs and trace spans. |
+| `v-model:invocation` | `string` | The ID of the open run; empty opens the first. Picking one in Recent updates it. |
+| `v-model:span` | `string` | The selected trace span; empty selects none. A request path node's jump sets it. |
+| `loading` | `boolean` | The runs are loading: skeletons hold the summary, the path and the logs. |
+| `error` | `string` | Why the runs could not load: a danger `Alert` with Retry under the heading. |
 
-| Event               | Payload               | When                                                                   |
-| ------------------- | --------------------- | ---------------------------------------------------------------------- |
-| `replay`            | `(event, invocation)` | Replay; the page starts the run and reports it through `toast`.        |
-| `invocation-action` | `(event, value)`      | Open in Real-Time Events (`events`) or Function settings (`settings`). |
-| `retry`             | `(event)`             | Retry in the load error alert; fetch the runs again.                   |
+| Event | Payload | When |
+| --- | --- | --- |
+| `replay` | `(event, invocation)` | Replay; the page starts the run and reports it through `toast`. |
+| `invocation-action` | `(event, value)` | Open in Real-Time Events (`events`) or Function settings (`settings`). |
+| `retry` | `(event)` | Retry in the load error alert; fetch the runs again. |
 
 To go live, render the block from a page that owns the request and the route:
 

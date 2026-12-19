@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `AppHeaderAccount`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [Field](../../components/field.md), `FieldDescription`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [RadioGroup](../../components/radio-group.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [TagEditor](../../components/tag-editor.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-escape-to-cancel`, `use-file-picker`, `use-leave-guard`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [After Create](#after-create) · [Live on API v6](#live-on-api-v6) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 create page; create resource page; create zone; full page create form; top-level create page; new resource form; creation page; página de criação; criar recurso; formulário de criação; single page create; create purge; create service page; criação em uma página; sectioned form; single column form; form with sections; formulário em seções; formulário de uma coluna; import zone file; create dns zone; importar arquivo de zona; create organization; new organization form; organization mark; criar organização; one page create; create form page
@@ -78,27 +80,27 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block keeps the form as a local draft, validates it and emits `submit` with the values; it sends no request. `CreatePageValues` and `CreatePageProps` are exported from `create-page.vue`. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in a danger `Alert` with Retry under the page heading; on success the page lands on the new domain and toasts its name (After Create).
 
-| Prop                   | Type                        | What it does                                                                                                                        |
-| ---------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `defaultValues`        | `Partial<CreatePageValues>` | The values the form starts from: Name and Domain name empty, DNSSEC off, Active on.                                                 |
-| `loading`              | `boolean`                   | The create request is in flight; the `fieldset` locks and Save spins.                                                               |
-| `error`                | `string`                    | Why the request failed, shown in the danger `Alert` with Retry under the heading.                                                   |
-| `labels`               | `CreatePageLabels`          | Copy that replaces the English defaults of `lib/page-copy.ts`, key by key.                                                          |
-| `title`, `description` | `string`                    | The heading and the line under it (empty reads Create domain). The title also names the form, the fieldset and the submit shortcut. |
-| `breadcrumb`           | `BreadcrumbItemData[]`      | The trail beside the brand: the list, then the page title (left out, the module crumb at `listHref`, then the title).               |
-| `backLabel`            | `string`                    | The name of the header Back (empty reads Back to domains).                                                                          |
-| `account`              | `string`                    | The signed-in account, the avatar label.                                                                                            |
-| `homeHref`, `listHref` | `string`                    | Where the header `Brand` leads (default `/home`) and where the module crumb leads (default `/domains`).                             |
-| `errorTitle`           | `string`                    | The title of the failed-request `Alert`.                                                                                            |
-| `values`               | `object`                    | With your own fields: the values they edit, which the leave guard watches.                                                          |
-| `validate`             | `() => boolean`             | With your own fields: checks and flags them; false stops the submit and focuses the first invalid field.                            |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `defaultValues` | `Partial<CreatePageValues>` | The values the form starts from: Name and Domain name empty, DNSSEC off, Active on. |
+| `loading` | `boolean` | The create request is in flight; the `fieldset` locks and Save spins. |
+| `error` | `string` | Why the request failed, shown in the danger `Alert` with Retry under the heading. |
+| `labels` | `CreatePageLabels` | Copy that replaces the English defaults of `lib/page-copy.ts`, key by key. |
+| `title`, `description` | `string` | The heading and the line under it (empty reads Create domain). The title also names the form, the fieldset and the submit shortcut. |
+| `breadcrumb` | `BreadcrumbItemData[]` | The trail beside the brand: the list, then the page title (left out, the module crumb at `listHref`, then the title). |
+| `backLabel` | `string` | The name of the header Back (empty reads Back to domains). |
+| `account` | `string` | The signed-in account, the avatar label. |
+| `homeHref`, `listHref` | `string` | Where the header `Brand` leads (default `/home`) and where the module crumb leads (default `/domains`). |
+| `errorTitle` | `string` | The title of the failed-request `Alert`. |
+| `values` | `object` | With your own fields: the values they edit, which the leave guard watches. |
+| `validate` | `() => boolean` | With your own fields: checks and flags them; false stops the submit and focuses the first invalid field. |
 
-| Event     | Payload           | When                                                                               |
-| --------- | ----------------- | ---------------------------------------------------------------------------------- |
-| `submit`  | `(event, values)` | Save on a valid form, and Retry in the error `Alert`; `values` are trimmed.        |
-| `create`  | `(event)`         | Save on valid fields of the default slot; the app already holds their `values`.    |
-| `cancel`  | `(event)`         | Cancel in the bar or the header Back, once the user confirms leaving a dirty form. |
-| `account` | `(event)`         | The account avatar in the header is clicked.                                       |
+| Event | Payload | When |
+| --- | --- | --- |
+| `submit` | `(event, values)` | Save on a valid form, and Retry in the error `Alert`; `values` are trimmed. |
+| `create` | `(event)` | Save on valid fields of the default slot; the app already holds their `values`. |
+| `cancel` | `(event)` | Cancel in the bar or the header Back, once the user confirms leaving a dirty form. |
+| `account` | `(event)` | The account avatar in the header is clicked. |
 
 ### Your own fields
 
@@ -165,35 +167,27 @@ To go live, render the block from a page that owns the request:
 
 ## Live on API v6
 
-This repository holds no pinned API v6 contract. Every mapping below is per the console review;
-a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
-API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+This repository holds no pinned API v6 contract. Every mapping below is per the console review; a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
 
-Each form ends in one create request, sent by the page that renders the block when the form
-submits; the block validates and shows the pending and failed states. The variant parts
-(`CreatePurgeForm`, `CreateZoneForm`, `CreateServiceForm`, `CreateOrganizationForm`) take the same
-`loading` and `error` as the default page and emit `submit` (`event`, `values`, typed by
-`CreatePurgeValues`, `CreateZoneValues`, `CreateServiceValues` and `CreateOrganizationValues`) and
-`cancel`; the variant files stand in for the request and its toast.
+Each form ends in one create request, sent by the page that renders the block when the form submits; the block validates and shows the pending and failed states. The variant parts (`CreatePurgeForm`, `CreateZoneForm`, `CreateServiceForm`, `CreateOrganizationForm`) take the same `loading` and `error` as the default page and emit `submit` (`event`, `values`, typed by `CreatePurgeValues`, `CreateZoneValues`, `CreateServiceValues` and `CreateOrganizationValues`) and `cancel`; the variant files stand in for the request and its toast.
 
-| Variant / event           | API v6 (per the review)                   | Method                      |
-| ------------------------- | ----------------------------------------- | --------------------------- |
-| CreatePurge submit        | the purge endpoint, one request per purge | `POST`, path not pinned yet |
-| CreateService submit      | the resource's create endpoint            | `POST`, path not pinned yet |
-| CreateZone submit         | the zone's create endpoint                | `POST`, path not pinned yet |
-| CreateOrganization submit | the organization's create endpoint        | `POST`, path not pinned yet |
-| Cancel, Back              | leave the route                           | none                        |
+| Variant / event | API v6 (per the review) | Method |
+| --- | --- | --- |
+| CreatePurge submit | the purge endpoint, one request per purge | `POST`, path not pinned yet |
+| CreateService submit | the resource's create endpoint | `POST`, path not pinned yet |
+| CreateZone submit | the zone's create endpoint | `POST`, path not pinned yet |
+| CreateOrganization submit | the organization's create endpoint | `POST`, path not pinned yet |
+| Cancel, Back | leave the route | none |
 
 CreatePurge maps its form onto the purge request:
 
-| Form field  | v6 field (per the review)                           | Notes                                                                                     |
-| ----------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `layer`     | the purge layer; its enum is `cache` only           | fixed to `cache`, so the form has no Layer control; a second layer brings the choice back |
-| `type`      | the purge type (Cache key, URL, Wildcard)           | value names not pinned yet                                                                |
-| `arguments` | the list of keys, URLs or expressions, one per line | name not pinned yet                                                                       |
+| Form field | v6 field (per the review) | Notes |
+| --- | --- | --- |
+| `layer` | the purge layer; its enum is `cache` only | fixed to `cache`, so the form has no Layer control; a second layer brings the choice back |
+| `type` | the purge type (Cache key, URL, Wildcard) | value names not pinned yet |
+| `arguments` | the list of keys, URLs or expressions, one per line | name not pinned yet |
 
-A create route with no create endpoint, or no form the API can fill, has no guideline or
-`state/*` block yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+A create route with no create endpoint, or no form the API can fill, has no guideline or `state/*` block yet; the gap is in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
 
 ## Do
 

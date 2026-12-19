@@ -1,10 +1,55 @@
+---
+title: "Logo Wall"
+description: "The customer-proof band of a marketing page: a framed grid of square cells, one company mark to a cell, each one optionally linked to that customer's story, under one accessible group name."
+import: "@aziontech/ui/logo-wall"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/logo-wall
+md_url: https://design.azion.run/components/logo-wall.md
+json_url: https://design.azion.run/components/logo-wall.json
+---
+
 # Logo Wall
 
 > The customer-proof band of a marketing page: a framed grid of square cells, one company mark to a cell, each one optionally linked to that customer's story, under one accessible group name. It is deliberately a static grid rather than an auto-scrolling strip: moving content needs a pause control to meet WCAG 2.2.2, and a wall a reader can scan beats one they have to wait for. The cells are `card-grid` frame cells, so the wall draws the same hairlines and registration marks as every other framed band on the page. A linked cell is the whole square: on hover and focus a wash rises behind it, the mark lifts, and a `Read story` label slides in under it, so the wall doubles as the way into the case studies. Fill the `aside` slot and the band splits from `lg` up: the wall on the start edge, one of those customers speaking on the end edge on a padded canvas panel framed like the cells, a registration mark in each of its corners and one shared hairline at its seam with the wall, and the wall narrows from six columns to three to sit in half the width at the same cell size. Every cell is a perfect square in every layout, and the wall alone sets the band's height: the `aside` panel is size-contained from `lg` up, so its content never stretches a row, and the statement sits centred in it. Between `lg` and `xl` the wall is two columns wide, so its three rows are tall enough for a client sentence; from `xl` it is three columns, two rows. Set `variant` to `rectangle` and every cell becomes a 3:2 rectangle instead: beside `aside` the wall holds three columns from `lg`, so nine rectangles take exactly the height six squares do, and, like the square wall, it runs three columns below `sm`.
 
 - Import: `import LogoWall from '@aziontech/ui/logo-wall'`
-- Category: marketing · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [logo-wall.json](logo-wall.json)
+
+## Usage
+
+```vue
+<script setup>
+  import LogoWall from '@aziontech/ui/logo-wall'
+  import Quote from '@aziontech/ui/quote'
+</script>
+
+<template>
+  <LogoWall
+    aria-label="Clients running on Azion"
+    :items="[
+      { src: '/logos/magalu.svg', alt: 'Magalu', href: '/customers/magalu' },
+      { src: '/logos/ifood.svg', alt: 'iFood', href: '/customers/ifood', shape: 'compact' },
+      { src: '/logos/stone.svg', alt: 'Stone', href: '/customers/stone' },
+      { src: '/logos/netshoes.svg', alt: 'Netshoes', href: '/customers/netshoes' },
+      { src: '/logos/nzn.svg', alt: 'NZN', href: '/customers/nzn' },
+      { src: '/logos/itau.svg', alt: 'Itaú', href: '/customers/itau', shape: 'compact' }
+    ]"
+  >
+    <template #aside>
+      <Quote
+        variant="signed"
+        logo="/logos/herospark.svg"
+        logo-alt="HeroSpark"
+        text="Azion transformed our operations, reducing costs and improving performance."
+        name="Mateus Leonardi"
+        job-title="CTO at HeroSpark"
+      />
+    </template>
+  </LogoWall>
+</template>
+```
 
 ## When to use
 
@@ -13,6 +58,14 @@
 - Wherever a set of partner, customer or certification marks is the message.
 - When the marks are recognisable enough that names are unnecessary.
 - To set one customer's statement beside the crowd that backs it, by filling `aside` with a `quote`.
+
+## When not to use
+
+- For a measured claim rather than a set of names: use `stats`.
+- For one customer's statement: use `quote`.
+- For a single brand mark, such as the product's own: use `brand`.
+- For a grid of described features rather than marks: use `feature-item` in a `card-grid`.
+- For a moving strip of many small marks, such as a tool stack: use `marquee`.
 
 ## Do
 
@@ -26,14 +79,11 @@
 - Give the wall exactly six marks when `aside` is filled (two full rows of three squares beside the statement, and three rows of two between `lg` and `xl`) and a multiple of six when it is not, so the last row is never ragged.
 - Reach for `variant: 'rectangle'` when the band names nine customers beside `aside`: three rows of three 3:2 cells at the height of the six-square wall. Nine is the count the rectangle wall is drawn for; without `aside` it runs six to a row like the square wall.
 
-## Don’t
+## Common mistakes
 
-- For a measured claim rather than a set of names: use `stats`.
-- For one customer's statement: use `quote`.
-- For a single brand mark, such as the product's own: use `brand`.
-- For a grid of described features rather than marks: use `feature-item` in a `card-grid`.
-- For a moving strip of many small marks, such as a tool stack: use `marquee`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `kind` is now `variant`.
 
 ## Related
 
@@ -42,22 +92,24 @@
 - [stats](stats.md): the numeric form of the same proof band.
 - [brand](brand.md): the product's own mark, not a customer's.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `variant` | `LogoWallVariant` | `'square'` | false | The cell's proportion; `rectangle` sets every cell at 3:2 and holds three columns beside `aside` from `lg`. |
-| `items` | `LogoWallItem[]` | `[]` | false | The marks rendered in the grid, in order; each item is `{ src, srcDark?, alt, href?, shape? }` where `src` is the mark's URL, `srcDark` its dark-theme file, `alt` names the company, `href` links the cell to that customer's story, and `shape` sets a near-square mark taller than a wordmark. |
-| `ariaLabel` | `string` | `''` | false | Accessible name for the group of marks, announced instead of an unnamed region. |
-| `linkLabel` | `string` | `''` | false | Words revealed under a linked mark on hover and focus, and the lead of that link's accessible name. Empty uses the locale catalog (`Read story`). |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `'square' \| 'rectangle'` | `'square'` | The cell's proportion; `rectangle` sets every cell at 3:2 and holds three columns beside `aside` from `lg`. |
+| `items` | `LogoWallItem[]` | `[]` | The marks rendered in the grid, in order; each item is `{ src, srcDark?, alt, href?, shape? }` where `src` is the mark's URL, `srcDark` its dark-theme file, `alt` names the company, `href` links the cell to that customer's story, and `shape` sets a near-square mark taller than a wordmark. |
+| `ariaLabel` | `string` | `''` | Accessible name for the group of marks, announced instead of an unnamed region. |
+| `linkLabel` | `string` | `''` | Words revealed under a linked mark on hover and focus, and the lead of that link's accessible name. Empty uses the locale catalog (`Read story`). |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `item-click` | `(event: MouseEvent, item: LogoWallItem)` | Fired when a linked cell is activated; `item` is the matched `items` entry. The anchor still navigates unless the handler calls `event.preventDefault()`, which is how a client-side router takes over. |
 
-## Slots
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -66,7 +118,6 @@
 
 ## States
 
-- Visual states: an unlinked cell is static; a linked cell on `hover` / `focus-visible` raises a `--bg-hover` wash behind the whole square, lifts the mark by `--spacing-sm`, and fades the `linkLabel` in beneath it with a trailing arrow; on a coarse pointer, where there is no hover, a linked cell keeps a small decorative arrow in its closing lower corner so a touch reader sees the cell is a link
 - `data-aside` is present when the `aside` slot is filled; from `lg` up it splits the band into two columns and narrows the wall from six columns to two, and to three from `xl`, so a cell is the same size in both layouts
 - `data-variant` on the root is `square` or `rectangle`; `rectangle` sets every cell at 3:2 instead of 1:1
 - Columns: three below `sm` and from `sm`, six from `lg` (with `aside`: two from `lg`, three from `xl`), so a wall of six or twelve marks stays short on a phone and never leaves a ragged row; a `rectangle` wall holds three from `lg` beside `aside`
@@ -76,12 +127,9 @@
 
 ## Accessibility
 
-- Visible focus: a linked cell carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset`, inset so the ring stays inside the cell's rules; focus also lifts the mark and reveals the label, exactly as hover does. An unlinked cell is not focusable.
 - Keyboard map: `Tab` reaches each linked cell in DOM order; `Enter` follows it. Unlinked cells are skipped. No arrow-key model: this is a list, not a composite widget.
 - ARIA: the grid is `role="list"` of `role="listitem"` cells so the count is announced, inside a `section` named by `ariaLabel` when set. A linked cell's name is `"<linkLabel>, <alt>"`; the visible label is `aria-hidden` so it is not read twice. An unlinked cell's `alt` carries the company name. A mark supplied through the `mark` slot owns that name itself on an unlinked cell: the component cannot add it.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the label is `--text-default` on `--bg-hover` over `--bg-surface`. The marks are consumer-supplied images; WCAG 1.4.11 exempts logotypes from the contrast minimum, and the component adds no colour filter, so a mark must carry its own legibility against `var(--bg-surface)`. Anything in `aside` is ordinary content and is bound by the minimum in full.
-- `motion-reduce:transition-none` / `motion-reduce:before:transition-none` on every hover transition. The band never auto-scrolls, so WCAG 2.2.2 (pause, stop, hide) does not apply.
-- Touch target ≥40×40 px: a linked cell's anchor is its whole square.
 
 ## Examples
 

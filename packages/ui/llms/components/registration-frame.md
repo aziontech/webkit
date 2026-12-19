@@ -1,16 +1,47 @@
+---
+title: "Registration Frame"
+description: "The registration frame: a hairline box with a small square set inside each corner and an optional linear hatch texture behind its content."
+import: "@aziontech/ui/registration-frame"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/registration-frame
+md_url: https://design.azion.run/components/registration-frame.md
+json_url: https://design.azion.run/components/registration-frame.json
+---
+
 # Registration Frame
 
 > The registration frame: a hairline box with a small square set inside each corner and an optional linear hatch texture behind its content. Every side and every corner is addressable on its own, so frames stack and abut without doubling a rule or a mark. It is the container every framed page section is built from (a section title, the gap between two sections, a cell of a divider grid) so a page's rules and corner marks come from one component instead of from per-screen borders.
 
 - Import: `import RegistrationFrame from '@aziontech/ui/registration-frame'`
-- Category: layout · Surface: site · Structure: monolithic
+- Classes on the tag: any class is accepted (style seam: this component is built to be personalized).
 - API as JSON: [registration-frame.json](registration-frame.json)
+
+## Usage
+
+```vue
+<script setup>
+  import RegistrationFrame from '@aziontech/ui/registration-frame'
+</script>
+
+<template>
+  <RegistrationFrame hatch>
+    <div class="p-(--spacing-xl) text-center">Framed content</div>
+  </RegistrationFrame>
+</template>
+```
 
 ## When to use
 
 - Wrapping a page section, band, or grid cell that should read as a framed module.
 - Building a page whose vertical rhythm is drawn by rules rather than by margins: stack frames and let `flush` collapse each junction to a single hairline.
 - Adding the corner registration marks (and optionally the hatch texture) to an area that already has its rules drawn by a surrounding grid: set `borders="none"` and keep `marks`.
+
+## When not to use
+
+- For a card-shaped surface with padding, a header and a footer: use `card` instead.
+- For a single separating line between two blocks: use `separator` instead.
+- For the empty framed band that separates two sections: use `spacer`, which is this frame configured for that one job.
 
 ## Do
 
@@ -21,12 +52,13 @@
 - Name sides and corners logically: `start` and `end` (`top-start`, `bottom-end` for a corner) follow the text direction, so a frame mirrors in right-to-left. The physical names `left`, `right`, `top-left`, `top-right`, `bottom-left` and `bottom-right` are deprecated aliases since 6.0: they still render as `start` and `end`, warn once in development, and are removed in 7.0. `npx @aziontech/ui migrate v6` rewrites them.
 - Reach for `hatch` sparingly: one hatched frame per view reads as texture; several read as noise. For a ruled ground, compose `texture` at its `lines` kind inside the frame instead: it is the system's texture layer, and its ink and pitch are tunable from the call site.
 
-## Don’t
+## Common mistakes
 
-- For a card-shaped surface with padding, a header and a footer: use `card` instead.
-- For a single separating line between two blocks: use `separator` instead.
-- For the empty framed band that separates two sections: use `spacer`, which is this frame configured for that one job.
-- Built to be personalized (style seam): any class is accepted on the tag.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `borders` values: `left` → `start`, `right` → `end`.
+- `flush` values: `left` → `start`, `right` → `end`.
+- `marks` values: `left` → `start`, `right` → `end`, `top-left` → `top-start`, `top-right` → `top-end`, `bottom-left` → `bottom-start`, `bottom-right` → `bottom-end`.
 
 ## Related
 
@@ -35,16 +67,18 @@
 - [card](card.md): a padded surface with header/content/footer regions; a card, not a frame.
 - [separator](separator.md): one hairline with optional centered label; no corners, no content.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `borders` | `'all' \| 'none' \| 'x' \| 'y' \| Side \| Side[]` | `'all'` | false | Which of the frame's own rules to draw. Takes a keyword (`all`, `none`, `x`, `y`), one side, or a list of sides. |
-| `marks` | `'all' \| 'none' \| Edge \| Corner \| Corner[]` | `'all'` | false | Which corner registration squares to draw. Takes a keyword (`all`, `none`, `top`, `bottom`, `start`, `end`), one corner, or a list of corners. |
-| `hatch` | `boolean` | `false` | false | Show the frame's own linear hatch texture behind the content, faded toward the edges. Prefer `texture`'s `lines` kind for a ruled ground; `spacer` composes that instead. |
-| `flush` | `boolean \| Side \| Side[]` | `false` | false | Which sides a neighbouring frame already draws, so this one does not draw them again. `true` is shorthand for `top`; use `start` for a horizontal row, or a list for a grid cell. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `borders` | `'all' \| 'none' \| 'x' \| 'y' \| Side \| Side[]` | `'all'` | Which of the frame's own rules to draw. Takes a keyword (`all`, `none`, `x`, `y`), one side, or a list of sides. |
+| `marks` | `'all' \| 'none' \| Edge \| Corner \| Corner[]` | `'all'` | Which corner registration squares to draw. Takes a keyword (`all`, `none`, `top`, `bottom`, `start`, `end`), one corner, or a list of corners. |
+| `hatch` | `boolean` | `false` | Show the frame's own linear hatch texture behind the content, faded toward the edges. Prefer `texture`'s `lines` kind for a ruled ground; `spacer` composes that instead. |
+| `flush` | `boolean \| Side \| Side[]` | `false` | Which sides a neighbouring frame already draws, so this one does not draw them again. `true` is shorthand for `top`; use `start` for a horizontal row, or a list for a grid cell. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -61,12 +95,8 @@
 
 ## Accessibility
 
-- Visible focus: not applicable: the frame is a container and holds no interactive surface of its own; focusable content composed into it keeps its own `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring.
 - Keyboard map: none: the frame is not focusable and traps nothing; `Tab` order is decided entirely by the slotted content.
 - ARIA: the hatch texture and the four corner squares are decorative and carry `aria-hidden="true"`; the root adds no role, so the slotted content's semantics reach the accessibility tree unchanged.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the rules and marks are non-informational decoration, and the slotted content owns its own contrast.
-- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the component is static.
-- Touch target ≥40×40 px, not applicable, no interactive control.
 
 ## Examples
 

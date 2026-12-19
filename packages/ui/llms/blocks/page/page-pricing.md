@@ -21,7 +21,7 @@ The pricing page: the plans, how they compare, and the billing questions. The wh
 
 ## When not to use
 
-- A page of another type: start from its own `page/*` block (the page > sections > example table is `contributing/docs/PATTERNS.md`).
+- A page of another type: start from its own `page/*` block.
 - Product UI (console screens, sign-in, settings): rule `azion-ui-product-screens` and its blocks.
 - A band that needs custom markup: no section covers it, so it becomes an Azion UI section first (SD-11); never hand-compose it in the page.
 

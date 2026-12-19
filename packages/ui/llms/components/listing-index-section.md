@@ -1,15 +1,85 @@
+---
+title: "Listing Index Section"
+description: "The full, browsable listing of a page such as the Careers jobs list: a headline over a toolbar (a search field, one select per facet and one for the order) and every row under its group, as a table from the small brea…"
+import: "@aziontech/ui/listing-index-section"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/listing-index-section
+md_url: https://design.azion.run/components/listing-index-section.md
+json_url: https://design.azion.run/components/listing-index-section.json
+---
+
 # Listing Index Section
 
 > The full, browsable listing of a page such as the Careers jobs list: a headline over a toolbar (a search field, one select per facet and one for the order) and every row under its group, as a table from the small breakpoint up and as a list of items below it, with an empty state when nothing matches. A row may carry its client's mark, drawn before the name on the table and above it on phones; a pointer click anywhere on a table row follows the row link; the other columns are metadata in the small overline, each cut to one line with its full text as a tooltip; group headings stick under the site header while their rows scroll. Below the large breakpoint the toolbar folds to the search field and a filter button that reveals the selects, with each applied facet listed under it as a removable chip. A select with more than seven options gains an option search. Search, facets and order are local state over the rows the page carries; a facet is seeded from `?<id>=` in the URL when the value is one the page offers. It is a page section (the site places it from a `{ _id: 'listing-index-section', props }` entry and binds `props` straight onto it) so its whole API is the props below, and it composes `module`, `module-header`, `registration-frame`, `input`, `select`, `table`, `item`, `chip`, `empty-state` and `button` rather than owning any anatomy of its own.
 
 - Import: `import ListingIndexSection from '@aziontech/ui/listing-index-section'`
-- Category: section · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [listing-index-section.json](listing-index-section.json)
+
+## Usage
+
+```vue
+<script setup>
+  import ListingIndexSection from '@aziontech/ui/listing-index-section'
+</script>
+
+<template>
+  <ListingIndexSection
+    title="Open positions"
+    :columns="[
+      { key: 'role', label: 'Role', grow: 2 },
+      { key: 'team', label: 'Team and location', grow: 2 },
+      { key: 'type', label: 'Work type', align: 'end' }
+    ]"
+    :data="[
+      {
+        href: '/careers/software-engineer-go',
+        group: 'Engineering',
+        values: {
+          role: 'Software Engineer (Go)',
+          team: 'Engineering · Porto Alegre',
+          type: 'Hybrid · Full-time'
+        },
+        facets: { area: ['Engineering'] }
+      }
+    ]"
+    :groups="['Engineering']"
+    :facets="[
+      {
+        id: 'area',
+        label: 'Department',
+        allLabel: 'All departments',
+        options: [{ value: 'Engineering', label: 'Engineering' }]
+      }
+    ]"
+    :sorts="[
+      { value: 'newest', label: 'Newest posted', by: '' },
+      { value: 'title', label: 'Title (A–Z)', by: 'role' }
+    ]"
+    sort-aria-label="Sort positions"
+    search-placeholder="Search by title, team, or location"
+    search-short-placeholder="Search positions"
+    search-aria-label="Search positions"
+    empty-title="No positions match"
+    empty-description="No open positions match your search."
+    empty-action-label="View all open positions"
+  />
+</template>
+```
 
 ## When to use
 
 - Use ListingIndexSection for a filterable list of non-article rows (jobs): a listing a reader narrows by text and by a few facets, such as open positions grouped by department.
 - When every row links to its own page and the listing fits in the page JSON.
+
+## When not to use
+
+- For a short, unfiltered preview of the same rows: use `listing-table-section`.
+- For a data table with sorting, selection and pagination inside the product: use `table`.
+- For a grid of linked topic cards: use `subject-grid-section`.
+- For the full filterable list of articles or resources: use `article-index-section`.
+- For a card grid of customer stories with search and facets: use `story-index-section`.
 
 ## Do
 
@@ -18,14 +88,13 @@
 - Keep `groups` in the order the reader scans; rows of a group not listed there are not shown.
 - Make the first entry of `sorts` the order the page is authored in, with an empty `by`.
 
-## Don’t
+## Common mistakes
 
-- For a short, unfiltered preview of the same rows: use `listing-table-section`.
-- For a data table with sorting, selection and pagination inside the product: use `table`.
-- For a grid of linked topic cards: use `subject-grid-section`.
-- For the full filterable list of articles or resources: use `article-index-section`.
-- For a card grid of customer stories with search and facets: use `story-index-section`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `rows` is now `data`.
+- `search` was removed: split into searchPlaceholder, searchShortPlaceholder and searchAriaLabel.
+- `empty` was removed: split into emptyTitle, emptyDescription and emptyActionLabel (was clearLabel).
 
 ## Related
 
@@ -33,26 +102,28 @@
 - [item](item.md): the list rows the listing renders below the small breakpoint.
 - [empty-state](empty-state.md): the state shown when the search and facets match nothing.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `anchor` | `string` | `''` | false | In-page `id` of the band, the target of a `#hash` link. |
-| `title` | `string` | `''` | false | Headline over the listing, rendered by the section title as its `h2` and naming the band. |
-| `columns` | `ListingIndexSectionColumn[]` | `[]` | false | The columns, left to right; each is `{ key, label, grow?, align? }`. The first names the row and links it, the second describes it on phones. |
-| `data` | `ListingIndexSectionRow[]` | `[]` | false | Every row, in source order; each is `{ href, group, values, facets, mark? }` where `values` and `facets` are keyed by column and facet and `mark` is the client's `{ name, logo }`. |
-| `groups` | `string[]` | `[]` | false | The groups the rows are listed under, in order; a group with no matching row is not shown. |
-| `facets` | `ListingIndexSectionFacet[]` | `[]` | false | The facet selects; each is `{ id, label, allLabel, options }` where `id` matches a row facet and seeds it from `?id=` in the URL, and every option is `{ value, label }`. |
-| `sorts` | `ListingIndexSectionSort[]` | `[]` | false | The orders, the first the default; each is `{ value, label, by? }` where `by` is the column it sorts on and an empty `by` keeps the source order. |
-| `sortAriaLabel` | `string` | `''` | false | Accessible name of the order select. |
-| `searchPlaceholder` | `string` | `''` | false | Placeholder of the search field from the large breakpoint up; the field is omitted when this and `searchAriaLabel` are both empty. |
-| `searchShortPlaceholder` | `string` | `''` | false | Shorter placeholder of the search field below the large breakpoint; empty uses `searchPlaceholder`. |
-| `searchAriaLabel` | `string` | `''` | false | Accessible name of the search field. |
-| `defaultQuery` | `string` | `''` | false | Seeds the search field on first render; the visitor can edit or clear it like a typed search. |
-| `emptyTitle` | `string` | `''` | false | Headline of the state shown when nothing matches; the state renders only with it. |
-| `emptyDescription` | `string` | `''` | false | Sentence under the empty-state headline. |
-| `emptyActionLabel` | `string` | `''` | false | Label of the empty-state button that clears the search and every facet; no button renders without it. |
-| `filterLabel` | `string` | `''` | false | Label of the filter button below the large breakpoint; empty uses the locale catalog (`Filters`). |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `anchor` | `string` | `''` | In-page `id` of the band, the target of a `#hash` link. |
+| `title` | `string` | `''` | Headline over the listing, rendered by the section title as its `h2` and naming the band. |
+| `columns` | `ListingIndexSectionColumn[]` | `[]` | The columns, left to right; each is `{ key, label, grow?, align? }`. The first names the row and links it, the second describes it on phones. |
+| `data` | `ListingIndexSectionRow[]` | `[]` | Every row, in source order; each is `{ href, group, values, facets, mark? }` where `values` and `facets` are keyed by column and facet and `mark` is the client's `{ name, logo }`. |
+| `groups` | `string[]` | `[]` | The groups the rows are listed under, in order; a group with no matching row is not shown. |
+| `facets` | `ListingIndexSectionFacet[]` | `[]` | The facet selects; each is `{ id, label, allLabel, options }` where `id` matches a row facet and seeds it from `?id=` in the URL, and every option is `{ value, label }`. |
+| `sorts` | `ListingIndexSectionSort[]` | `[]` | The orders, the first the default; each is `{ value, label, by? }` where `by` is the column it sorts on and an empty `by` keeps the source order. |
+| `sortAriaLabel` | `string` | `''` | Accessible name of the order select. |
+| `searchPlaceholder` | `string` | `''` | Placeholder of the search field from the large breakpoint up; the field is omitted when this and `searchAriaLabel` are both empty. |
+| `searchShortPlaceholder` | `string` | `''` | Shorter placeholder of the search field below the large breakpoint; empty uses `searchPlaceholder`. |
+| `searchAriaLabel` | `string` | `''` | Accessible name of the search field. |
+| `defaultQuery` | `string` | `''` | Seeds the search field on first render; the visitor can edit or clear it like a typed search. |
+| `emptyTitle` | `string` | `''` | Headline of the state shown when nothing matches; the state renders only with it. |
+| `emptyDescription` | `string` | `''` | Sentence under the empty-state headline. |
+| `emptyActionLabel` | `string` | `''` | Label of the empty-state button that clears the search and every facet; no button renders without it. |
+| `filterLabel` | `string` | `''` | Label of the filter button below the large breakpoint; empty uses the locale catalog (`Filters`). |
 
 ## States
 
@@ -67,39 +138,17 @@
 - Option search: a facet or order select with more than seven options renders a search field above its options and a `status` line when nothing matches
 - Marked: a row with `mark` draws the client's logo (flattened to one ink that inverts in the dark theme) before the name in the table and above the title in the list
 - Whole-row navigation: a click on a table row outside its link is forwarded to the link, keeping `ctrl`/`meta`/`shift`/`alt`; a click that ends a text selection is not forwarded
-- Metadata cells (every column after the first) render `text-overline-sm`, wrapping to at most two lines (`line-clamp-2`), with their full value as `title`; the list's description renders `text-overline-sm`
-- Sticky groups: each group heading row sticks under `var(--layout-header-height)` while its rows scroll
 - Server render and hydration: the large-breakpoint check runs only after mount, so the server HTML and the first client render both use `shortPlaceholder` and match; the full placeholder applies on mount.
 
 ## Accessibility
 
-- Visible focus: owned by the composed `input`, `select` and `button`; each row link draws `focus-visible:ring-2 focus-visible:ring-(--ring-color)`.
 - Keyboard map: `Tab` moves through the filter button (below the large breakpoint), the search field, the selects, the applied-filter chips and the row links in reading order; a select opens on `Enter`, `Space` or `ArrowDown`, moves with the arrows and closes on `Escape` (all `select`'s own); `Enter` follows a row link.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the toolbar is a `role="search"` region; the search field is named by `searchAriaLabel`, each facet select by its `label` and the order select by `sortAriaLabel`; the filter button reports `aria-expanded` and controls the selects; each applied chip's remove button is named by the chip; a client mark is named by the client; each group is an `h3` inside a `scope="rowgroup"` header cell that spans every column, so the rows under it are read with their group; the table is `table`'s `role="table"`, and the phone list is `item`'s `role="list"` of `role="listitem"` rows; an option search with no match shows the select panel's no-match state outside the listbox (the show-all option hides while nothing matches); after a filter, a sort or a search the match count is spoken through the page announcer (`useAnnouncer`), `No results` at zero.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): row links and group headings `var(--text-default)`, headers and meta `var(--text-muted)`.
-- `motion-reduce:transition-none motion-reduce:transform-none`: the field, select and button transitions belong to the composed components, which carry their own reduced-motion fallback; this band adds no motion.
-- Touch target ≥40×40 px: the search field, selects and empty-state button are large; each phone row link stretches over its whole item and each table row is a whole-row target.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`ps-`/`pe-`); a mark sits at the inline start of its flex row; columns mirror with the table.
 - Icons: the filter and search glyphs do not mirror; client marks never mirror.
 - Keyboard: the selects own their keyboard map under `rtl`.
-- User data: none.
-
-## Internationalization
-
-| Key                                  | English source                                      | Override prop |
-| ------------------------------------ | --------------------------------------------------- | ------------- |
-| `listingIndexSection.filters`        | `Filters`                                           | `filterLabel` |
-| `listingIndexSection.filtersApplied` | `{label} ({count})`                                 | —             |
-| `listingIndexSection.search`         | `Search`                                            | —             |
-| `listingIndexSection.searchFacet`    | `Search {facet}`                                    | —             |
-| `listingIndexSection.noMatch`        | `No results found.`                                 | —             |
-| `listingIndexSection.results`        | `No results` / `{count} result` / `{count} results` | —             |
-
-- Every other string (title, column labels, facet labels, placeholders, the empty state) arrives through props.
-- Formatting: none; values arrive pre-formatted.
 
 ## Responsive
 
@@ -108,6 +157,20 @@
 - Narrow (< `sm`): the table is hidden and the rows render as an item list under sticky group headings.
 - Touch: each phone row is a whole-item link; each table row is a whole-row target; the button, field and selects are large.
 - Reflow: no horizontal scroll at 320 px; metadata wraps to two lines and then clamps instead of widening the table, its full text in the tooltip.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `listingIndexSection.filters` | `Filters` | `filterLabel` |
+| `listingIndexSection.filtersApplied` | `{label} ({count})` | — |
+| `listingIndexSection.search` | `Search` | — |
+| `listingIndexSection.searchFacet` | `Search {facet}` | — |
+| `listingIndexSection.noMatch` | `No results found.` | — |
+| `listingIndexSection.results` | `No results` / `{count} result` / `{count} results` | — |
+
+- Every other string (title, column labels, facet labels, placeholders, the empty state) arrives through props.
+- Formatting: none; values arrive pre-formatted.
 
 ## Examples
 

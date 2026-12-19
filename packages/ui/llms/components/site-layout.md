@@ -1,16 +1,51 @@
+---
+title: "Site Layout"
+description: "The marketing site's chrome, composed once in the app: `SiteHeaderSection` on top, the page's sections in the layout's `<main>`, `SiteFooterSection` at the foot, and the `Command` search palette wired to the bar's sea…"
+import: "@aziontech/ui/site-layout"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/site-layout
+md_url: https://design.azion.run/components/site-layout.md
+json_url: https://design.azion.run/components/site-layout.json
+---
+
 # Site Layout
 
 > The marketing site's chrome, composed once in the app: `SiteHeaderSection` on top, the page's sections in the layout's `<main>`, `SiteFooterSection` at the foot, and the `Command` search palette wired to the bar's search button and to ⌘K / Ctrl K. The navigation and the footer are data (the `SiteHeaderSection` and `SiteFooterSection` props), the canvas is painted with the theme tokens so a dark site never shows an unpainted page below the fold, and the palette lists every destination of the navigation by default. Site pages are only their sections, rendered through the default slot; they never repeat the bar or the footer.
 
 - Import: `import SiteLayout from '@aziontech/ui/site-layout'`
-- Category: layout · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [site-layout.json](site-layout.json)
+
+## Usage
+
+```vue
+<script setup lang="ts">
+  import SiteLayout from '@aziontech/ui/site-layout'
+
+  import { footer, navigation } from './site-chrome'
+</script>
+
+<template>
+  <SiteLayout
+    :navigation="navigation"
+    :footer="footer"
+  >
+    <RouterView />
+  </SiteLayout>
+</template>
+```
 
 ## When to use
 
 - Use SiteLayout once in the marketing app for the site chrome.
 - Every public marketing page (home, product, solution, company, legal): put one `SiteLayout` in the app's root (around `RouterView`) and render each page's sections as its default slot.
 - A site that needs the Azion navigation, footer and search palette without hand-composing `AppHeader`, `NavigationMenu`, `Footer`, `SearchTrigger` and `Command`.
+
+## When not to use
+
+- The signed-in console: `ConsoleLayout`. Documentation: `DocLayout`.
+- A one-off landing page with no site navigation (a campaign form): render the sections on their own.
 
 ## Do
 
@@ -20,12 +55,6 @@
 - Add extra palette groups (articles, docs results) in the `search` slot; listen to `search-select` for them.
 - The page renders no `<main>` of its own: the layout owns the landmark.
 
-## Don’t
-
-- The signed-in console: `ConsoleLayout`. Documentation: `DocLayout`.
-- A one-off landing page with no site navigation (a campaign form): render the sections on their own.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - `SiteHeaderSection`: the bar and its mega-menus; `navigation` is bound onto it.
@@ -34,24 +63,27 @@
 - `Command`: the search palette the bar's search button opens.
 - `shell/shell-site`: the block that shows this layout with the azion.com navigation and footer.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `navigation` | `SiteLayoutNavigation` | `—` | true | The bar, bound onto `SiteHeaderSection`: `{ menus, home?, links?, contact?, primaryAction?, secondaryAction?, secondaryActionOnPhones? }`. |
-| `footer` | `SiteLayoutFooter` | `undefined` | false | The footer, bound onto `SiteFooterSection`: `{ variant?, home?, columns?, socials?, statusLabel?, statusSeverity?, languages? }`; `variant` defaults to `site`. No footer when absent. |
-| `searchPlaceholder` | `string` | `''` | false | Placeholder of the palette's input. Empty uses the locale catalog (`Search the site`). |
-| `navOverlay` | `boolean` | `false` | false | Floats the bar over the page's first band instead of stacking it above; the bar stays sticky over the whole page. |
-| `searchOpen` | `boolean` | `false` | false | Two-way value (`v-model:searchOpen`). |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `navigation` | `SiteLayoutNavigation` |  | **Required.** The bar, bound onto `SiteHeaderSection`: `{ menus, home?, links?, contact?, primaryAction?, secondaryAction?, secondaryActionOnPhones? }`. |
+| `footer` | `SiteLayoutFooter` | `undefined` | The footer, bound onto `SiteFooterSection`: `{ variant?, home?, columns?, socials?, statusLabel?, statusSeverity?, languages? }`; `variant` defaults to `site`. No footer when absent. |
+| `searchPlaceholder` | `string` | `''` | Placeholder of the palette's input. Empty uses the locale catalog (`Search the site`). |
+| `navOverlay` | `boolean` | `false` | Floats the bar over the page's first band instead of stacking it above; the bar stays sticky over the whole page. |
+
+Two-way values (`v-model:searchOpen`) are in [v-model](#v-model).
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `navigate` | `(event: MouseEvent \| KeyboardEvent, page: SiteLayoutPage)` | Fired when a navigation destination is chosen in the palette (`{ label, href }`); the layout then follows it (with the app's router for an in-site path). Event first. |
 | `search-select` | `(event: MouseEvent \| KeyboardEvent, value: string \| number)` | Fired when a palette item from the `search` slot is chosen. Event first. |
 
-## Slots
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -60,8 +92,8 @@
 
 ## v-model
 
-| Model                 | Type      | Default | Emits               | Notes                                                                               |
-| --------------------- | --------- | ------- | ------------------- | ----------------------------------------------------------------------------------- |
+| Model | Type | Default | Emits | Notes |
+| --- | --- | --- | --- | --- |
 | `v-model:search-open` | `boolean` | `false` | `update:searchOpen` | Whether the search palette is open; the bar's search button and ⌘K / Ctrl K set it. |
 
 ## States
@@ -76,24 +108,12 @@
 - Landmarks: the bar is the `SiteHeaderSection` banner named "Azion"; the sections are inside the layout's single `<main>`; the footer is the `SiteFooterSection` `contentinfo`. A page must not render a second `<main>`.
 - Skip link: the first `Tab` stop is a `SkipLink` (`Skip to content`, visible on focus); it moves focus to the `<main>` (given a generated `id`), past the bar.
 - Keyboard map: `Tab` runs skip link: bar: page: footer; `⌘K` / `Ctrl K` opens the palette (owned by `Command`); in the palette `ArrowUp` / `ArrowDown` move, `Enter` chooses, `Escape` closes and returns focus. The bar's menus and sheet own their keyboard models.
-- Visible focus and contrast: owned by the composed components; the canvas tokens keep text ≥ 4.5:1 in light and dark.
 
 ## Right-to-left
 
-- Layout: logical utilities only; `SiteHeaderSection` and `SiteFooterSection` mirror their own rows.
 - Icons: none of its own.
 - Keyboard: arrow handling is `Command`'s and `SiteHeaderSection`'s, both direction-aware.
 - User data: destination labels render inside `Command.Item` with `dir="auto"`.
-
-## Internationalization
-
-| Key                            | English source                 | Override prop       |
-| ------------------------------ | ------------------------------ | ------------------- |
-| `siteLayout.searchPlaceholder` | `Search the site`              | `searchPlaceholder` |
-| `siteLayout.noMatch`           | `No page matches your search.` | —                   |
-| `siteLayout.pages`             | `Pages`                        | —                   |
-
-- Formatting: none. Navigation and footer text is consumer data.
 
 ## Responsive
 
@@ -101,6 +121,16 @@
 - Narrow: the main column is full width; the sections own their measure (`Container`).
 - Touch: owned by the composed components.
 - Reflow: no horizontal scroll at 320 px; the page scrolls the document (no inner scroll area), so a full-page capture shows the whole page.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `siteLayout.searchPlaceholder` | `Search the site` | `searchPlaceholder` |
+| `siteLayout.noMatch` | `No page matches your search.` | — |
+| `siteLayout.pages` | `Pages` | — |
+
+- Formatting: none. Navigation and footer text is consumer data.
 
 ## Examples
 

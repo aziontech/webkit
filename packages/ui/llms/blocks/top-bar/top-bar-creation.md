@@ -46,7 +46,7 @@ Where the flow lives: the module with an `href`, then the current page with none
 
 ### E. Account — `DropdownMenu` + `AppHeaderAccount` (required)
 
-The signed-in user, inside a button labelled `Account menu` that opens the account `DropdownMenu`: name and email on top, Account settings, then Docs and Log out. It stays on every screen of the flow, including terminal ones, so the user never looks signed out. This is the one top bar in the console that carries the account (shell pattern SHELL-AC-1): inside `shell/shell-console` the account lives at the foot of the navigation and its header never shows it; a creation flow drops the navigation, so the account moves up into this bar, at the end, and moves back to the foot of the navigation when the flow returns to the shell.
+The signed-in user, inside a button labelled `Account menu` that opens the account `DropdownMenu`: name and email on top, Account settings, then Docs and Log out. It stays on every screen of the flow, including terminal ones, so the user never looks signed out. This is the one top bar in the console that carries the account: inside `shell/shell-console` the account lives at the foot of the navigation and its header never shows it; a creation flow drops the navigation, so the account moves up into this bar, at the end, and moves back to the foot of the navigation when the flow returns to the shell.
 
 ### F. Hint — `Tooltip` (required)
 
@@ -56,20 +56,20 @@ Names the icon-only back link with the same text as its `aria-label` (`Back to r
 
 The block fetches nothing; it takes the signed-in user and the way out through props and emits the menu choice. `CreationBarAccount`, `CreationBarCrumb` and `CreationBarProps` are exported from `top-bar-creation.vue`, and `sample.ts` holds the sample user the bar renders when `account` is left out.
 
-| Prop         | Type                 | What it does                                                                           |
-| ------------ | -------------------- | -------------------------------------------------------------------------------------- |
-| `account`    | `CreationBarAccount` | The signed-in user: the avatar (photo, else initials), the name and email in the menu. |
-| `backHref`   | `string`             | Where the back control goes (`/resources`); empty hides it on terminal screens.        |
-| `backLabel`  | `string`             | The back control's name and tooltip (`Back to resources`).                             |
-| `homeHref`   | `string`             | Where the brand goes (`/home`).                                                        |
-| `breadcrumb` | `CreationBarCrumb[]` | The trail beside the brand (`Resources › Create resource`); `[]` hides it.             |
-| `labels`     | `CreationBarLabels`  | Copy that replaces the English defaults, key by key.                                   |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `account` | `CreationBarAccount` | The signed-in user: the avatar (photo, else initials), the name and email in the menu. |
+| `backHref` | `string` | Where the back control goes (`/resources`); empty hides it on terminal screens. |
+| `backLabel` | `string` | The back control's name and tooltip (`Back to resources`). |
+| `homeHref` | `string` | Where the brand goes (`/home`). |
+| `breadcrumb` | `CreationBarCrumb[]` | The trail beside the brand (`Resources › Create resource`); `[]` hides it. |
+| `labels` | `CreationBarLabels` | Copy that replaces the English defaults, key by key. |
 
-| Event            | Payload          | When                                                                |
-| ---------------- | ---------------- | ------------------------------------------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `account-select` | `(event, value)` | Account settings (`settings`), Docs (`docs`) or Log out (`logout`). |
-| `navigate`       | `(event, href)`  | A crumb link was activated; call `preventDefault` to route in-app.  |
-| `back`           | `(event, href)`  | The back link was activated; call `preventDefault` to route in-app. |
+| `navigate` | `(event, href)` | A crumb link was activated; call `preventDefault` to route in-app. |
+| `back` | `(event, href)` | The back link was activated; call `preventDefault` to route in-app. |
 
 To go live, pass the session's user and the list the flow started from:
 

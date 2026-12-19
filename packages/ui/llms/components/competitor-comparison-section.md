@@ -1,14 +1,64 @@
+---
+title: "Competitor Comparison Section"
+description: "The capability-by-capability comparison of Azion with one competitor on a migration landing page: a left section title over a framed table whose header row (the capability column, the Azion brand and the competitor lo…"
+import: "@aziontech/ui/competitor-comparison-section"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/competitor-comparison-section
+md_url: https://design.azion.run/components/competitor-comparison-section.md
+json_url: https://design.azion.run/components/competitor-comparison-section.json
+---
+
 # Competitor Comparison Section
 
 > The capability-by-capability comparison of Azion with one competitor on a migration landing page: a left section title over a framed table whose header row (the capability column, the Azion brand and the competitor logo) stays pinned while the page scrolls. Each category opens with a heading row; each cell is a support glyph (full, partial or none) named by a tooltip and by screen-reader text and keyed in a one-line legend above the table (each glyph with its label, for touch and keyboard readers who never see the tooltip), and a capability with a definition carries a `hint` glyph that opens it as a short note. It is a page section: the site places it from a `{ _id: 'competitor-comparison-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame`, `brand`, `hint` and `tooltip`.
 
 - Import: `import CompetitorComparisonSection from '@aziontech/ui/competitor-comparison-section'`
-- Category: section · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [competitor-comparison-section.json](competitor-comparison-section.json)
+
+## Usage
+
+```vue
+<script setup>
+  import CompetitorComparisonSection from '@aziontech/ui/competitor-comparison-section'
+</script>
+
+<template>
+  <CompetitorComparisonSection
+    eyebrow="Comparison"
+    title="How Azion compares with Cloudflare"
+    caption="How Azion compares with Cloudflare"
+    column-label="Capability"
+    full-label="Full support"
+    partial-label="Partial support"
+    none-label="Not available"
+    :competitor="{ name: 'Cloudflare' }"
+    :groups="[
+      {
+        title: 'Security',
+        rows: [
+          {
+            capability: 'Bot management',
+            definition: 'Detecting and blocking automated traffic.',
+            azion: 'full',
+            competitor: 'partial'
+          }
+        ]
+      }
+    ]"
+  />
+</template>
+```
 
 ## When to use
 
 - Use CompetitorComparisonSection to compare Azion with one competitor, on an "Azion vs X" page, across a few categories of capabilities.
+
+## When not to use
+
+- To compare Azion's own plans or support tiers: use `plan-comparison-section`.
+- For price cards with a billing-period toggle: use `pricing-plans-section`.
 
 ## Do
 
@@ -19,32 +69,28 @@
 - Set `anchor` when a page links to the table (`#compare`).
 - Keep `caption` equal to the title; it is the table's accessible name.
 
-## Don’t
-
-- To compare Azion's own plans or support tiers: use `plan-comparison-section`.
-- For price cards with a billing-period toggle: use `pricing-plans-section`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [plan-comparison-section](plan-comparison-section.md): the plan-by-plan matrix of Pricing.
 - [tooltip](tooltip.md): names each support glyph on hover and focus.
 - [third-party-logo](third-party-logo.md): draws the competitor's mark right on both themes.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `anchor` | `string` | `''` | false | In-page id set on the band so a hash link can target it. |
-| `eyebrow` | `string` | `''` | false | Eyebrow above the section title. |
-| `title` | `string` | `''` | false | Headline of the band, rendered by the section title as its `h2` and naming the band; no header renders when empty. |
-| `caption` | `string` | `''` | false | Screen-reader caption naming the table. |
-| `columnLabel` | `string` | `''` | false | Heading of the capability column. |
-| `fullLabel` | `string` | `''` | false | Legend entry, tooltip and screen-reader text of a full-support cell. |
-| `partialLabel` | `string` | `''` | false | Legend entry, tooltip and screen-reader text of a partial-support cell. |
-| `noneLabel` | `string` | `''` | false | Legend entry, tooltip and screen-reader text of an unsupported cell. |
-| `competitor` | `CompetitorComparisonSectionCompetitor` | `—` | true | The platform compared with Azion; `{ name, logo?, logoLight?, artwork? }` where `logo` is the dark-theme file and `logoLight` the light-theme one. With only a `name`, the logo is taken from the competitor registry once the page is interactive, and the name is the column head until then or when the registry has no entry. |
-| `groups` | `CompetitorComparisonSectionGroup[]` | `[]` | false | The categories, in order; each is `{ title, rows }` and a row is `{ capability, definition?, azion?, competitor? }` with each level `full`, `partial` or `none` (missing reads as `none`). |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `anchor` | `string` | `''` | In-page id set on the band so a hash link can target it. |
+| `eyebrow` | `string` | `''` | Eyebrow above the section title. |
+| `title` | `string` | `''` | Headline of the band, rendered by the section title as its `h2` and naming the band; no header renders when empty. |
+| `caption` | `string` | `''` | Screen-reader caption naming the table. |
+| `columnLabel` | `string` | `''` | Heading of the capability column. |
+| `fullLabel` | `string` | `''` | Legend entry, tooltip and screen-reader text of a full-support cell. |
+| `partialLabel` | `string` | `''` | Legend entry, tooltip and screen-reader text of a partial-support cell. |
+| `noneLabel` | `string` | `''` | Legend entry, tooltip and screen-reader text of an unsupported cell. |
+| `competitor` | `CompetitorComparisonSectionCompetitor` |  | **Required.** The platform compared with Azion; `{ name, logo?, logoLight?, artwork? }` where `logo` is the dark-theme file and `logoLight` the light-theme one. With only a `name`, the logo is taken from the competitor registry once the page is interactive, and the name is the column head until then or when the registry has no entry. |
+| `groups` | `CompetitorComparisonSectionGroup[]` | `[]` | The categories, in order; each is `{ title, rows }` and a row is `{ capability, definition?, azion?, competitor? }` with each level `full`, `partial` or `none` (missing reads as `none`). |
 
 ## States
 
@@ -65,29 +111,15 @@
 
 ## Accessibility
 
-- Visible focus: owned by the composed `hint` and `tooltip` triggers.
 - Keyboard map: `Tab` reaches each definition's hint glyph; `Enter` / `Space` opens its note and `Esc` closes it (owned by `hint`).
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the table carries a `caption`, `scope="col"` heads, a `scope="colgroup"` head per category and a `scope="row"` head per capability, so each value is announced with its row and column. The glyphs are `aria-hidden` and every cell carries its level as `sr-only` text; the competitor logo is a `ThirdPartyLogo` named by the platform, inside a head cell that carries the same name.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text and glyph colours are the tokens above. The glyphs on `--bg-canvas`: `--success-mark` Lc 67.0 / 4.43:1 (light) and Lc 49.6 / 7.69:1 (dark); `--text-muted` Lc 80.8 / 7.06:1 (light) and Lc 60.7 / 9.90:1 (dark). The category heads are the logo orange `--primary`: AA in dark and an owner-accepted exception in light (owner decision EB-2, 2026-12-10).
 - Never colour alone: each level has its own glyph and its label as tooltip and `sr-only` text, and the legend above the table pairs each glyph with its label for every reader.
-- `motion-reduce:transition-none motion-reduce:transform-none`: the hint and tooltip carry their own reduced-motion fallback; this band adds no motion.
-- Touch target ≥40×40 px: the hint glyph is small and extends its touch target to the pointer size, a secondary affordance next to the capability name.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`border-s`, `ps-`/`pe-`); the Azion and competitor columns follow the reading direction.
 - Icons: the support glyphs and the info glyph are not mirrored; logos are never mirrored.
 - Keyboard: `Tab` order follows the DOM.
 - User data: the competitor name drawn as a wordmark is wrapped in `dir="auto"` by `ThirdPartyLogo`.
-
-## Internationalization
-
-| Key                                 | English source       | Override prop |
-| ----------------------------------- | -------------------- | ------------- |
-| `competitorComparisonSection.about` | `About {capability}` | —             |
-
-- The column and level labels (`columnLabel`, `fullLabel`, `partialLabel`, `noneLabel`), the caption and every capability are content the page passes.
-- Formatting: none.
 
 ## Responsive
 
@@ -95,6 +127,15 @@
 - Narrow: the capability column keeps its text, the two platform columns narrow to their glyphs; the hint glyph sits in the text flow, held to the capability's last word, so it follows the last line of a wrapped label instead of drifting to the cell edge.
 - Touch: the hint glyph is a secondary affordance next to the capability name; its touch target grows on a coarse pointer.
 - Reflow: no horizontal scroll at 320 px; the head row stays pinned under the site header at `top: var(--layout-sticky-top)` (the header height by default; `0` inside a scroller with no header above it, so the head row never covers the first category at rest).
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `competitorComparisonSection.about` | `About {capability}` | — |
+
+- The column and level labels (`columnLabel`, `fullLabel`, `partialLabel`, `noneLabel`), the caption and every capability are content the page passes.
+- Formatting: none.
 
 ## Examples
 

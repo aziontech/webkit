@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeBlock](../../components/code-block.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [OutcomeIcon](../../components/outcome-icon.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PasswordInput](../../components/password-input.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), `TableCellCategory`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-announcer`, `use-async-run`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`, `azion-ui-ux-heuristics`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Live on API v6](#live-on-api-v6) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Settings that deploy](#settings-that-deploy) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 settings page; resource settings; settings of one resource; resource settings page; settings tab; application settings; workload settings; firewall settings; edit settings; página de configurações; configurações do recurso; aba de configurações; save bar; unsaved changes bar; sticky save bar; discard and save; commit bar; barra de salvar; alterações não salvas; salvar alterações; edit resource; editar recurso; data stream; data stream settings; log streaming; stream destination; sampling; log template; configurações do data stream; envio de logs; streaming de logs; stale record; changed elsewhere; overwrite changes; conflict on save; danger zone; delete resource; type the name to confirm; zona de perigo; excluir recurso; alterado em outro lugar; leave page guard; unsaved changes dialog; cache settings; cache policy; browser cache; edge cache; tiered cache; configurações de cache; protocol settings; https ports; http/3; tls version; mutual authentication; mtls; autenticação mútua; waf settings; waf rule set; threat sensitivity; configurações do waf
@@ -83,24 +85,24 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 ProjectSettings takes the saved settings through props and emits the values on Save; it fetches nothing and saves nothing. `EditResourceProject` and `EditResourceProps` are exported from `edit-resource.vue`, and `sample.ts` holds the sample project the block renders when `resource` is left out. StaleRecord passes `defaultDraft` and `stale`, and DangerZone fills the `sections` slot; the other states are separate screens with their own fields. Those settings pages (`CacheSettingsPage`, `DeployableSettingsPage`, `PolicySettingsPage`, `ProtocolsPage`, `ResourceSettingsPage`, `WafSettingsPage`) keep the same contract: each takes its saved `record` (the `sample.ts` record when left out), `loading` and `error`, and emits `submit` (`event`, `values`) on Save; it saves nothing itself. The form becomes the new baseline when `loading` turns off with no `error`, and keeps the edits when `error` is set. `DeployableSettingsPage` carries the domains inside `record` (`record.domains`), so an added or removed domain makes the form dirty and goes out with `submit`; it also takes `deleting` and `pageTabs`, and emits `delete` (`event`). The deploys of CacheSettings and Protocols report through the package run store (`useAsyncRun`), so their toast outlives the page. The variant files stand in for the requests.
 
-| Prop           | Type                           | What it does                                                                                                                           |
-| -------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `resource`     | `EditResourceProject`          | The saved settings; the form opens on them and Discard returns to them. A new value resets the form.                                   |
-| `defaultDraft` | `Partial<EditResourceProject>` | Unsaved edits the form opens with on top of `resource`, so the save bar is up.                                                         |
-| `stale`        | `EditResourceProject`          | The version saved elsewhere after the form opened: the Changed elsewhere notice, Reload with Undo, and the overwrite question on Save. |
-| `loading`      | `boolean`                      | The save is in flight: the fields turn read-only, Discard disables and Save spins. When it turns off with no `error`, the bar leaves.  |
-| `error`        | `string`                       | Why the save failed, the description of the error toast with Retry; the edits stay.                                                    |
-| `pageTabs`     | `boolean`                      | Draws the resource's own tab bar and hidden `h1`; `false` renders the body alone inside the app's tabs. `true` by default.             |
-| `labels`       | `EditResourceLabels`           | Copy that replaces the English defaults of every settings page, key by key.                                                            |
-| `v-model:tab`  | `EditResourceTab`              | The active page tab, `settings` by default; bind it to the route and open the overview page for any other tab.                         |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `resource` | `EditResourceProject` | The saved settings; the form opens on them and Discard returns to them. A new value resets the form. |
+| `defaultDraft` | `Partial<EditResourceProject>` | Unsaved edits the form opens with on top of `resource`, so the save bar is up. |
+| `stale` | `EditResourceProject` | The version saved elsewhere after the form opened: the Changed elsewhere notice, Reload with Undo, and the overwrite question on Save. |
+| `loading` | `boolean` | The save is in flight: the fields turn read-only, Discard disables and Save spins. When it turns off with no `error`, the bar leaves. |
+| `error` | `string` | Why the save failed, the description of the error toast with Retry; the edits stay. |
+| `pageTabs` | `boolean` | Draws the resource's own tab bar and hidden `h1`; `false` renders the body alone inside the app's tabs. `true` by default. |
+| `labels` | `EditResourceLabels` | Copy that replaces the English defaults of every settings page, key by key. |
+| `v-model:tab` | `EditResourceTab` | The active page tab, `settings` by default; bind it to the route and open the overview page for any other tab. |
 
-| Event     | Payload           | When                                                    |
-| --------- | ----------------- | ------------------------------------------------------- |
-| `submit`  | `(event, values)` | Save with a valid Name; `values` is the whole settings. |
-| `discard` | `(event)`         | Discard; the form is already back on the saved values.  |
+| Event | Payload | When |
+| --- | --- | --- |
+| `submit` | `(event, values)` | Save with a valid Name; `values` is the whole settings. |
+| `discard` | `(event)` | Discard; the form is already back on the saved values. |
 
-| Slot       | What it holds                                                                  |
-| ---------- | ------------------------------------------------------------------------------ |
+| Slot | What it holds |
+| --- | --- |
 | `sections` | Sections after Subscription modules, inside the form, such as the Danger zone. |
 
 To go live, render the block from a page that owns the request:
@@ -129,45 +131,34 @@ Then delete `sample.ts` and its import.
 
 ## Live on API v6
 
-This repository holds no pinned API v6 contract. Every mapping below is per the console review;
-a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the
-API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
+This repository holds no pinned API v6 contract. Every mapping below is per the console review; a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
 
-Each settings variant reads one record and saves it back; the page that renders the block sends
-the requests and drives `loading` and `error`.
+Each settings variant reads one record and saves it back; the page that renders the block sends the requests and drives `loading` and `error`.
 
-| Variant / event           | API v6 (per the review)                                      | Method                               |
-| ------------------------- | ------------------------------------------------------------ | ------------------------------------ |
-| every variant, the record | the resource's item endpoint                                 | `GET`, path not pinned yet           |
-| every variant, Save       | the same item                                                | write method and path not pinned yet |
-| DataStream, the record    | the data stream item: `inputs[]`, `transform[]`, `outputs[]` | `GET`, path not pinned yet           |
-| DataStream `submit`       | the same three lists, built by `toAzionDataStream`           | write method and path not pinned yet |
-| WafSettings               | No v6 source for WAF tuning                                  | see below                            |
+| Variant / event | API v6 (per the review) | Method |
+| --- | --- | --- |
+| every variant, the record | the resource's item endpoint | `GET`, path not pinned yet |
+| every variant, Save | the same item | write method and path not pinned yet |
+| DataStream, the record | the data stream item: `inputs[]`, `transform[]`, `outputs[]` | `GET`, path not pinned yet |
+| DataStream `submit` | the same three lists, built by `toAzionDataStream` | write method and path not pinned yet |
+| WafSettings | No v6 source for WAF tuning | see below |
 
-**DataStream.** API v6 holds a stream as three lists instead of the form's one flat record, and
-its outputs are discriminated by type. `azion-data-stream.ts` maps between the two:
+**DataStream.** API v6 holds a stream as three lists instead of the form's one flat record, and its outputs are discriminated by type. `azion-data-stream.ts` maps between the two:
 
-| Form field (`DataStreamRecord`)                            | v6 (`AzionDataStream`)                | Notes                                                                   |
-| ---------------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------- |
-| `name`, `active`                                           | the stream                            |                                                                         |
-| `source`, `scope`, `workloads`, `sampling`, `samplingRate` | `inputs[0]`                           | `workloads` only with `scope: 'filtered'`, `sampling` only with `'all'` |
-| `template`, `templateName`, `dataSet`                      | `transform[0]`                        | `templateName` and `dataSet` only for the custom template               |
-| `connector`                                                | `outputs[0].type`                     | the discriminator; its name is not pinned yet                           |
-| `url`, `payloadFormat`, `lineSeparator`, `headers`         | `outputs[0]` with `type: 'standard'`  |                                                                         |
-| `bootstrapServers`, `topic`                                | `outputs[0]` with `type: 'kafka'`     |                                                                         |
-| `bucket`, `region`, `accessKey`, `secretKey`               | `outputs[0]` with `type: 's3'`        |                                                                         |
-| `analyticsUrl`, `apiKey`                                   | `outputs[0]` with `type: 'analytics'` |                                                                         |
+| Form field (`DataStreamRecord`) | v6 (`AzionDataStream`) | Notes |
+| --- | --- | --- |
+| `name`, `active` | the stream |  |
+| `source`, `scope`, `workloads`, `sampling`, `samplingRate` | `inputs[0]` | `workloads` only with `scope: 'filtered'`, `sampling` only with `'all'` |
+| `template`, `templateName`, `dataSet` | `transform[0]` | `templateName` and `dataSet` only for the custom template |
+| `connector` | `outputs[0].type` | the discriminator; its name is not pinned yet |
+| `url`, `payloadFormat`, `lineSeparator`, `headers` | `outputs[0]` with `type: 'standard'` |  |
+| `bootstrapServers`, `topic` | `outputs[0]` with `type: 'kafka'` |  |
+| `bucket`, `region`, `accessKey`, `secretKey` | `outputs[0]` with `type: 's3'` |  |
+| `analyticsUrl`, `apiKey` | `outputs[0]` with `type: 'analytics'` |  |
 
-The names inside each entry are not pinned yet, so the adapter uses the form's own names; rename
-them in `azion-data-stream.ts` alone once the contract lands. A save sends only the fields of the
-chosen connector, scope and template, so a hidden row never ships a value. The form edits the
-first input, transform and output; `toAzionDataStream(record, saved)` keeps every other entry of
-the saved stream as it was, so a stream with two outputs never loses one on Save.
+The names inside each entry are not pinned yet, so the adapter uses the form's own names; rename them in `azion-data-stream.ts` alone once the contract lands. A save sends only the fields of the chosen connector, scope and template, so a hidden row never ships a value. The form edits the first input, transform and output; `toAzionDataStream(record, saved)` keeps every other entry of the saved stream as it was, so a stream with two outputs never loses one on Save.
 
-**No v6 source: WAF tuning.** The review finds no v6 source for tuning a WAF. WafSettings keeps
-its form, because the pattern needs it: while the app has no endpoint, render it with every field
-read-only and the SaveBar off, under an info `Alert` that says the settings cannot be changed
-here yet, never a form whose Save goes nowhere.
+**No v6 source: WAF tuning.** The review finds no v6 source for tuning a WAF. WafSettings keeps its form, because the pattern needs it: while the app has no endpoint, render it with every field read-only and the SaveBar off, under an info `Alert` that says the settings cannot be changed here yet, never a form whose Save goes nowhere.
 
 ## Do
 

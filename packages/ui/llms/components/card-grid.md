@@ -1,11 +1,68 @@
+---
+title: "Card Grid"
+description: "The responsive cell grid of the page language, in three registers: spaced cards separated by real gutters, a hairline box grid whose internal rules are the gaps themselves, and a framed grid whose cells are real `regi…"
+import: "@aziontech/ui/card-grid"
+structure: composition
+stability: ga
+url: https://design.azion.run/components/card-grid
+md_url: https://design.azion.run/components/card-grid.md
+json_url: https://design.azion.run/components/card-grid.json
+---
+
 # Card Grid
 
 > The responsive cell grid of the page language, in three registers: spaced cards separated by real gutters, a hairline box grid whose internal rules are the gaps themselves, and a framed grid whose cells are real `registration-frame` elements. The `frame` register is the one that composes: each `CardGrid.Cell` draws its own rules and corner marks and carries its own fill, so the grid needs no background trick and nests flush inside a column that already owns the outer edges.
 
-- Import: `import CardGridRoot from '@aziontech/ui/card-grid-root'`
-- Compound import (dot notation, not tree-shakeable): `import CardGrid from '@aziontech/ui/card-grid'`
-- Category: layout · Surface: site · Structure: composition
+- Import (dot notation): `import CardGrid from '@aziontech/ui/card-grid'`
+- Root only (tree-shakeable): `import CardGridRoot from '@aziontech/ui/card-grid-root'`
+- Classes on the tag: any class is accepted (style seam: this component is built to be personalized).
 - API as JSON: [card-grid.json](card-grid.json)
+
+## Usage
+
+```vue
+<script setup>
+  import CardGrid from '@aziontech/ui/card-grid'
+  import FeatureItem from '@aziontech/ui/feature-item'
+</script>
+
+<template>
+  <CardGrid
+    variant="frame"
+    :columns="3"
+  >
+    <CardGrid.Cell variant="canvas">
+      <FeatureItem
+        icon="az az-edge-nodes"
+        title="Consistent global speed"
+        description="Serve content across hundreds of locations."
+      />
+    </CardGrid.Cell>
+    <CardGrid.Cell variant="canvas">
+      <FeatureItem
+        icon="az az-load-balancer"
+        title="Safer high-traffic launches"
+        description="Scale from routine traffic to campaign spikes."
+      />
+    </CardGrid.Cell>
+    <CardGrid.Cell
+      variant="none"
+      :padded="false"
+    >
+      <a href="/platform">A cell that paints itself</a>
+    </CardGrid.Cell>
+  </CardGrid>
+</template>
+```
+
+Tree-shaking alternative: the standalone root and cell from their own entries (no `Object.assign` compound pulled in):
+
+```vue
+<script setup>
+  import CardGrid from '@aziontech/ui/card-grid-root'
+  import CardGridCell from '@aziontech/ui/card-grid-cell'
+</script>
+```
 
 ## When to use
 
@@ -13,6 +70,14 @@
 - With `variant` set to `frame` whenever the cells are real content (a `feature-item`, a claim, a figure) and should carry the page's frame language, corner marks included.
 - For the hairline cell grid a `module` body holds, with `variant` set to `divider`.
 - For a row of self-contained cards with gutters between them, with the default `gap`.
+
+## When not to use
+
+- For a mosaic whose cells claim different numbers of columns and rows: use `bento-grid`, which is this grid with spans.
+- For a single framed box: use `registration-frame`.
+- For one card with a header, content and footer: use `card`.
+- For the band that wraps the grid: use `module`.
+- For tabular data a reader scans row by row: use `table`.
 
 ## Do
 
@@ -26,14 +91,12 @@
 - Give a cell `variant="none"` and `:padded="false"` when its own content paints the cell: a media layer, a brand fill, or a link that must be the whole tile.
 - Reach for `mobileColumns` of `2` only for short, glyph-led cells; a cell carrying a description reads better one-up on a phone.
 
-## Don’t
+## Common mistakes
 
-- For a mosaic whose cells claim different numbers of columns and rows: use `bento-grid`, which is this grid with spans.
-- For a single framed box: use `registration-frame`.
-- For one card with a header, content and footer: use `card`.
-- For the band that wraps the grid: use `module`.
-- For tabular data a reader scans row by row: use `table`.
-- Built to be personalized (style seam): any class is accepted on the tag.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `kind` is now `variant`.
+- On `CardGrid.Cell`: `kind` is now `variant`.
 
 ## Related
 
@@ -44,36 +107,41 @@
 - [registration-frame](registration-frame.md): the frame each `frame` cell is drawn with, and the framed box a `gap` cell may be built from.
 - [card](card.md): a padded card surface, the usual child of a `gap` grid.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `variant` | `CardGridVariant` | `'gap'` | false | Register of the grid: gutters between self-contained cards, hairline rules drawn by the gaps, or framed cells that draw their own rules and marks. |
-| `columns` | `CardGridColumns` | `3` | false | How many columns the grid fans out to at the large breakpoint. |
-| `mobileColumns` | `CardGridMobileColumns` | `1` | false | How many columns the grid holds below the small breakpoint. |
-| `dividerColor` | `CardGridDividerColor` | `'default'` | false | Weight of the hairline rules in the `divider` register. |
-| `flush` | `boolean` | `false` | false | In the `frame` register, the surrounding frame already draws the grid's outer rules: the grid drops its own top and left ones and lays its right and bottom ones onto the frame's, so a framed column keeps one hairline per edge. |
-| `layout` | `CardGridLayout` | `'balanced'` | false | How the cells fill the rows: `balanced` picks the narrowest track count that keeps the fewest rows `columns` allows, so a count that splits evenly fills every row (2 > halves, 4 > 2 × 2), and a short last row keeps the track width with its trailing tracks left empty, as azion.com does (5 > 3 + 2, 7 > 3 + 3 + 1); `fixed` keeps a strict `columns`-wide grid whatever the count. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `'gap' \| 'divider' \| 'frame'` | `'gap'` | Register of the grid: gutters between self-contained cards, hairline rules drawn by the gaps, or framed cells that draw their own rules and marks. |
+| `columns` | `2 \| 3 \| 4 \| 5` | `3` | How many columns the grid fans out to at the large breakpoint. |
+| `mobileColumns` | `1 \| 2` | `1` | How many columns the grid holds below the small breakpoint. |
+| `dividerColor` | `'default' \| 'muted'` | `'default'` | Weight of the hairline rules in the `divider` register. |
+| `flush` | `boolean` | `false` | In the `frame` register, the surrounding frame already draws the grid's outer rules: the grid drops its own top and left ones and lays its right and bottom ones onto the frame's, so a framed column keeps one hairline per edge. |
+| `layout` | `'balanced' \| 'fixed'` | `'balanced'` | How the cells fill the rows: `balanced` picks the narrowest track count that keeps the fewest rows `columns` allows, so a count that splits evenly fills every row (2 > halves, 4 > 2 × 2), and a short last row keeps the track width with its trailing tracks left empty, as azion.com does (5 > 3 + 2, 7 > 3 + 3 + 1); `fixed` keeps a strict `columns`-wide grid whatever the count. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `default` | — | The cells, in reading order. In the `frame` register they are `CardGrid.Cell` elements; in the `divider` register each cell fills its own background. |
-
-## Sub-component imports
-
-- `@aziontech/ui/card-grid-cell`
-
-## Sub-components
-
-- `card-grid-cell/card-grid-cell.vue`: one cell of the `frame` register; wraps `registration-frame` so the cell owns its own rules and corner marks, and takes the fill it carries (`variant`) and whether it pads its content (`padded`). It claims exactly one column: a cell that claims more belongs in `bento-grid`.
 
 Cell props: `variant` (`'surface' | 'canvas' | 'none'`, default `'surface'`), the cell's fill, where `none` leaves the surface to the composed content; `padded` (`boolean`, default `true`): off for a cell whose content reaches its edges.
 
 The cell's `registration-frame` is set `flush` on its top and left edges, so it draws only its right and bottom rules; the grid root draws the matching top and left ones. That is what gives the block one hairline per edge instead of two at every junction.
 
 The compound `index.ts` annotates the `Object.assign` result with an explicit `typeof CardGrid & { Cell: typeof CardGridCell }` type. Without it, declaration emit expands the root's private `Props` interface and `vue-tsc` fails with TS4082 ("default export of the module has or is using private name"). Do not simplify it back to a bare `Object.assign`.
+
+### CardGrid.Cell
+
+Import: `import CardGridCell from '@aziontech/ui/card-grid-cell'`
+
+one cell of the `frame` register; wraps `registration-frame` so the cell owns its own rules and corner marks, and takes the fill it carries (`variant`) and whether it pads its content (`padded`). It claims exactly one column: a cell that claims more belongs in `bento-grid`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `'surface' \| 'canvas' \| 'none'` | `'surface'` | The cell's fill; `none` leaves the surface to the content composed inside it. |
+| `padded` | `boolean` | `true` | Pads the cell's content away from its rules; off for content that reaches the cell's edges. |
 
 ## States
 
@@ -84,20 +152,14 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - `data-divider-color` carries the hairline weight
 - `data-flush` mirrors `flush`, and is what withholds the `frame` grid's own outer rules
 - `data-layout` mirrors `layout`; `data-count` carries how many cells render (comments and empty text are not cells)
-- The root is a CSS grid of equal tracks; it sets `--card-grid-columns-base`, `--card-grid-columns-sm` and `--card-grid-columns-lg` to the track count each breakpoint resolves to (`balanced`: the narrowest count for the fewest rows; `fixed`: `mobileColumns`, two, `columns`); every direct child is set to `height: auto` and stretches to its row; the counts come from the render, so the server HTML and the hydrated page lay out the same
-- `data-fill-trailing` marks a `balanced` `divider` grid: its `::after` fills the trailing empty tracks of a short last row with `--bg-canvas` (spanning `--card-grid-rest`, hidden when the row is full), so the rule colour the gaps show through never shows as a block
 - `data-filled` mirrors whether any cell renders, so an empty `frame` grid draws no stray rules
 - `data-variant` and `data-padded` on each cell's content box mirror its fill and its padding
 - Empty: a `frame` grid with no cells renders no rules, so an unfilled grid leaves no empty frame on the page
 
 ## Accessibility
 
-- Visible focus: not applicable: the grid and its cells are containers; controls composed into a cell keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring.
 - Keyboard map: none: the grid is not focusable; `Tab` order follows the cells in DOM order, which is reading order at every breakpoint.
 - ARIA: the root adds no role, so a list composed into it keeps its own semantics and the cells reach the accessibility tree unchanged; a cell adds no role either, so headings composed inside it keep the document outline the page intends.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the rules are non-informational decoration; a `frame` cell provides `var(--bg-surface)` or `var(--bg-canvas)`, and a `variant="none"` cell hands both the fill and its contrast to the composed content.
-- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the component is static.
-- Touch target ≥40×40 px, not applicable, no interactive control of its own.
 
 ## Examples
 

@@ -9,6 +9,8 @@
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [ListState](../../components/list-state.md), [MarkdownEditor](../../components/markdown-editor.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [Table](../../components/table.md), `TableCellActions`, `TableCellTime`, [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 canned responses; saved replies; macros; support macros; reply templates; response templates; email templates for agents; insert placeholder; template variables; respostas prontas; respostas salvas; macros de atendimento; modelos de resposta; respostas padrão
@@ -80,27 +82,27 @@ A danger `ConfirmDialog` that names the response and says what changes: agents c
 
 The block takes its responses through props and emits every action; it fetches nothing and saves nothing. `CannedResponsesResponse`, `CannedResponsesPlaceholder`, `CannedResponsesValues`, `CannedResponsesVisibility`, `CannedResponsesTicketStatus` and `CannedResponsesProps` are exported from `settings-canned-responses.vue`, and `sample.ts` holds the six sample responses, the placeholders and the clock the block renders when `responses`, `placeholders` and `now` are left out (the responses never while `loading` or `error` is set).
 
-| Prop           | Type                           | What it does                                                                                                 |
-| -------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `responses`    | `CannedResponsesResponse[]`    | The rows; search, filters, sort and pages run on them in the browser. Pass `[]` for an account with none.    |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `responses` | `CannedResponsesResponse[]` | The rows; search, filters, sort and pages run on them in the browser. Pass `[]` for an account with none. |
 | `placeholders` | `CannedResponsesPlaceholder[]` | What Insert placeholder offers: `{ value, label, group }`, `value` being the path between the double braces. |
-| `loading`      | `boolean`                      | A request is in flight. With no rows it is the first load; with rows Refresh spins.                          |
-| `error`        | `ResourceErrorInput`           | Why the load failed: 403 the permission state, 404 not found, anything else the danger `Alert` with Retry.   |
-| `saving`       | `boolean`                      | The save request is in flight; the drawer locks. Back to false with no `saveError`, the drawer closes.       |
-| `saveError`    | `string`                       | Why the save failed, shown at the top of the drawer; the values stay.                                        |
-| `now`          | `Date`                         | The moment Last used counts from.                                                                            |
-| `defaultQuery` | `PropertyFilterQuery`          | Filter tokens applied on mount, for a link that opens the list filtered by a folder.                         |
-| `editorOpen`   | `boolean`                      | `v-model:editorOpen`: whether the drawer is open.                                                            |
-| `editingKey`   | `string \| null`               | `v-model:editingKey`: the id of the response the drawer edits; `null` for a new one.                         |
+| `loading` | `boolean` | A request is in flight. With no rows it is the first load; with rows Refresh spins. |
+| `error` | `ResourceErrorInput` | Why the load failed: 403 the permission state, 404 not found, anything else the danger `Alert` with Retry. |
+| `saving` | `boolean` | The save request is in flight; the drawer locks. Back to false with no `saveError`, the drawer closes. |
+| `saveError` | `string` | Why the save failed, shown at the top of the drawer; the values stay. |
+| `now` | `Date` | The moment Last used counts from. |
+| `defaultQuery` | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the list filtered by a folder. |
+| `editorOpen` | `boolean` | `v-model:editorOpen`: whether the drawer is open. |
+| `editingKey` | `string \| null` | `v-model:editingKey`: the id of the response the drawer edits; `null` for a new one. |
 
-| Event       | Payload                                                          | When                                                      |
-| ----------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
-| `create`    | `(event, { title, folder, visibility, body, status })`           | A new response passed validation and was saved.           |
-| `update`    | `(event, response, { title, folder, visibility, body, status })` | An edited response passed validation and was saved.       |
-| `duplicate` | `(event, response)`                                              | Duplicate in the row menu.                                |
-| `remove`    | `(event, response)`                                              | The delete dialog was confirmed; the row is already gone. |
-| `refresh`   | `(event)`                                                        | Refresh.                                                  |
-| `retry`     | `(event)`                                                        | Retry in the error alert.                                 |
+| Event | Payload | When |
+| --- | --- | --- |
+| `create` | `(event, { title, folder, visibility, body, status })` | A new response passed validation and was saved. |
+| `update` | `(event, response, { title, folder, visibility, body, status })` | An edited response passed validation and was saved. |
+| `duplicate` | `(event, response)` | Duplicate in the row menu. |
+| `remove` | `(event, response)` | The delete dialog was confirmed; the row is already gone. |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Retry in the error alert. |
 
 A folder typed in the Combobox that is not in the list arrives as `values.folder`; the server creates it. To go live, render the block from a page that owns the requests:
 

@@ -1,10 +1,39 @@
+---
+title: Module
+description: "The brick of the page column: a section whose header row is divided from its body by a hairline and which is divided from the module above it by another."
+import: "@aziontech/ui/module"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/module
+md_url: https://design.azion.run/components/module.md
+json_url: https://design.azion.run/components/module.json
+---
+
 # Module
 
 > The brick of the page column: a section whose header row is divided from its body by a hairline and which is divided from the module above it by another. Stacked inside a `container`, a run of modules reads as one continuous frame, because each module draws only its own top rule and hands its sides to the column. It is where a band's header and a band's content are joined, so no page has to re-draw that join.
 
 - Import: `import Module from '@aziontech/ui/module'`
-- Category: layout · Surface: site · Structure: monolithic
+- Classes on the tag: any class is accepted (style seam: this component is built to be personalized).
 - API as JSON: [module.json](module.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Module from '@aziontech/ui/module'
+</script>
+
+<template>
+  <Module
+    :divided="false"
+    eyebrow="Platform"
+    title="Build, run, and protect applications"
+  >
+    <p>Everything the band has to say.</p>
+  </Module>
+</template>
+```
 
 ## When to use
 
@@ -13,19 +42,25 @@
 - Whenever a band needs a header row divided from its content by a rule.
 - For a body-only band, by passing no title and no header slot.
 
+## When not to use
+
+- For the full-bleed band at the top of a page: use `hero`.
+- For the column the modules stack inside: use `container`.
+- For the header alone, with no body: use `module-header`, which this module composes.
+- For a hairline grid of cells: use `card-grid` inside this module's body.
+
 ## Do
 
 - Pass `divided` as `false` on the first module in a column: its top edge is already the hero's bottom rule, and drawing its own would put two hairlines on one pixel.
 - Pass `padded` as `false` when the body is an edge-to-edge `card-grid` or `doc-card-group`, so the grid's rules meet the frame with no gutter. The unpadded body's top and side edges are drawn for it, by the header's bottom rule and the column's two side rules, so a framed part placed directly in it (a `registration-frame`, and the `doc-card-group` built on one) drops its own top and side rules and its top corner marks instead of drawing a second hairline beside them. Its bottom rule stays and closes the body, so pass `divided` as `false` on the module that follows: two modules never stack two rules on one seam.
 - Use `title` and `eyebrow` for the ordinary header, and reach for the `header` slot only when the row needs markup the default header cannot express.
 
-## Don’t
+## Common mistakes
 
-- For the full-bleed band at the top of a page: use `hero`.
-- For the column the modules stack inside: use `container`.
-- For the header alone, with no body: use `module-header`, which this module composes.
-- For a hairline grid of cells: use `card-grid` inside this module's body.
-- Built to be personalized (style seam): any class is accepted on the tag.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `kind` is now `align`; values: `centered` → `center`, `left` → `start`, `horizontal` → `split`.
+- `variant` is now `align`.
 
 ## Related
 
@@ -34,18 +69,20 @@
 - [card-grid](card-grid.md): the edge-to-edge cell grid a module's body commonly holds.
 - [registration-frame](registration-frame.md): the registration frame a body wraps itself in.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `title` | `string` | `''` | false | Headline of the module's header row, rendered as its `h2`. |
-| `description` | `string` | `''` | false | Supporting sentence under the headline. |
-| `eyebrow` | `string` | `''` | false | Short uppercase overline rendered above the headline. |
-| `align` | `ModuleAlign` | `'start'` | false | Layout of the default header row. |
-| `divided` | `boolean` | `true` | false | Draw the top rule that divides this module from the one above it. |
-| `padded` | `boolean` | `true` | false | Pad the module's body. Leave off for an edge-to-edge grid that owns its cell padding. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | `''` | Headline of the module's header row, rendered as its `h2`. |
+| `description` | `string` | `''` | Supporting sentence under the headline. |
+| `eyebrow` | `string` | `''` | Short uppercase overline rendered above the headline. |
+| `align` | `'start' \| 'center' \| 'split'` | `'start'` | Layout of the default header row. |
+| `divided` | `boolean` | `true` | Draw the top rule that divides this module from the one above it. |
+| `padded` | `boolean` | `true` | Pad the module's body. Leave off for an edge-to-edge grid that owns its cell padding. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -63,12 +100,8 @@
 
 ## Accessibility
 
-- Visible focus: not applicable: the module is a container; controls composed into it keep their own `focus-visible:ring-2 focus-visible:ring-(--ring-color)` ring.
 - Keyboard map: none: the module is not focusable; `Tab` order is decided entirely by the slotted content.
 - ARIA: the root renders a `section` and adds no role; the header's heading level comes from `module-header`, so a page's headings stay in order.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the rules are non-informational decoration and the header and body own their own contrast.
-- `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the component is static.
-- Touch target ≥40×40 px, not applicable, no interactive control of its own.
 
 ## Examples
 

@@ -1,10 +1,51 @@
+---
+title: "Confirm Dialog"
+description: "A small confirmation dialog: a title, one sentence of description, and a Cancel plus a confirm button whose `variant` says how destructive the outcome is (`danger` for a removal or a discard, `primary` for a commit)."
+import: "@aziontech/ui/confirm-dialog"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/confirm-dialog
+md_url: https://design.azion.run/components/confirm-dialog.md
+json_url: https://design.azion.run/components/confirm-dialog.json
+---
+
 # Confirm Dialog
 
 > A small confirmation dialog: a title, one sentence of description, and a Cancel plus a confirm button whose `variant` says how destructive the outcome is (`danger` for a removal or a discard, `primary` for a commit). The unsaved-changes guard uses the same shell; the `actions` slot replaces the two buttons when the guard can also save. Built from `Dialog`, `Panel` parts, `Button` and, for a typed confirmation, `CopyText` and `Input`.
 
 - Import: `import ConfirmDialog from '@aziontech/ui/confirm-dialog'`
-- Category: overlay · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [confirm-dialog.json](confirm-dialog.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import { ref } from 'vue'
+
+  const open = ref(false)
+</script>
+
+<template>
+  <ConfirmDialog
+    v-model:open="open"
+    title="Remove domain"
+    description="shop.example.com stops answering for this resource once you save."
+    confirm-label="Remove Domain"
+    @confirm="open = false"
+  >
+    <template #trigger>
+      <Button
+        label="Remove domain"
+        variant="outline"
+        size="medium"
+      />
+    </template>
+  </ConfirmDialog>
+</template>
+```
 
 ## When to use
 
@@ -12,6 +53,12 @@
 - Before a removal (Remove domain, Delete resource) or a re-run (Clear again).
 - When someone leaves a form with unsaved changes.
 - A deletion that needs typed confirmation: set `confirmation-phrase` to the resource name; the dialog shows the name in a `CopyText`, renders the field and keeps the confirm button disabled until the text matches.
+
+## When not to use
+
+- A form of several fields: use `dialog` with your own body.
+- A non-blocking notice: use `toast` or `alert`.
+- A settings save that needs no decision: use `save-bar`.
 
 ## Do
 
@@ -23,12 +70,11 @@
 - Typed confirmation has one rule everywhere: the reader types the resource name (`confirmation-phrase`), the match is case-sensitive after trimming the ends, the confirm button stays disabled until it matches, `Enter` in the field confirms once it matches, and the field empties every time the dialog opens. Do not hand-write the field.
 - Below `md` the buttons stack full width in DOM and focus order, Cancel above and the confirm button last at the bottom nearest the thumb, the same order as `save-bar`, `Dialog` and `Drawer` footers.
 
-## Don’t
+## Common mistakes
 
-- A form of several fields: use `dialog` with your own body.
-- A non-blocking notice: use `toast` or `alert`.
-- A settings save that needs no decision: use `save-bar`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `kind` is now `variant`.
 
 ## Related
 
@@ -36,30 +82,33 @@
 - [button](button.md): the trigger and the actions.
 - [save-bar](save-bar.md): the unsaved-changes bar this dialog guards.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `title` | `string` | `—` | true | The question or the outcome, as the dialog title. |
-| `description` | `string` | `''` | false | One sentence that says what happens on confirm. |
-| `confirmLabel` | `string` | `''` | false | Label of the confirm button. Empty uses the locale catalog (`Confirm`). |
-| `cancelLabel` | `string` | `''` | false | Label of the cancel button. Empty uses the locale catalog (`Cancel`). |
-| `variant` | `'danger' \| 'primary'` | `'danger'` | false | Kind of the confirm button. |
-| `size` | `'small' \| 'medium'` | `'small'` | false | Width of the dialog: small for every confirmation, medium for a delete with an alert and the typed name or a body with a form or code. |
-| `loading` | `boolean` | `false` | false | Shows a spinner on the confirm button while the action runs; Cancel, `Esc` and the overlay stop closing the dialog until it clears. |
-| `disabled` | `boolean` | `false` | false | Disables the confirm button, for a confirmation that needs input first. |
-| `confirmationPhrase` | `string` | `''` | false | A phrase the reader must type, exactly and with the same case, before confirm enables; usually the resource name. Empty asks for no typing. |
-| `defaultOpen` | `boolean` | `false` | false | Initial open state when uncontrolled (`v-model:open` unbound). |
-| `open` | `boolean` | `undefined` | false | Two-way value (`v-model:open`). |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` |  | **Required.** The question or the outcome, as the dialog title. |
+| `description` | `string` | `''` | One sentence that says what happens on confirm. |
+| `confirmLabel` | `string` | `''` | Label of the confirm button. Empty uses the locale catalog (`Confirm`). |
+| `cancelLabel` | `string` | `''` | Label of the cancel button. Empty uses the locale catalog (`Cancel`). |
+| `variant` | `'danger' \| 'primary'` | `'danger'` | Kind of the confirm button. |
+| `size` | `'small' \| 'medium'` | `'small'` | Width of the dialog: small for every confirmation, medium for a delete with an alert and the typed name or a body with a form or code. |
+| `loading` | `boolean` | `false` | Shows a spinner on the confirm button while the action runs; Cancel, `Esc` and the overlay stop closing the dialog until it clears. |
+| `disabled` | `boolean` | `false` | Disables the confirm button, for a confirmation that needs input first. |
+| `confirmationPhrase` | `string` | `''` | A phrase the reader must type, exactly and with the same case, before confirm enables; usually the resource name. Empty asks for no typing. |
+| `defaultOpen` | `boolean` | `false` | Initial open state when uncontrolled (`v-model:open` unbound). |
+
+Two-way values (`v-model:open`) are in [v-model](#v-model).
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `confirm` | `(event: MouseEvent)` | The confirm button was activated; not emitted while `disabled`, `loading` or before the phrase matches. |
 | `cancel` | `(event: MouseEvent)` | The cancel button was activated; the dialog closes. Not emitted while `loading`. |
 
-## Slots
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -78,13 +127,11 @@
 
 ## Accessibility
 
-- Visible focus: owned by the buttons and `dialog`.
-- Keyboard map: with `confirmationPhrase`, focus lands on the phrase field (the confirm button is disabled until it matches), and `Enter` in the field confirms once the text matches. Otherwise, on open, focus lands on Cancel, the least destructive action (WAI-ARIA alert dialog pattern; Cancel carries `data-autofocus`, which the shared focus trap honours); with the `actions` slot it lands on the first focusable control, or on the slot control marked `data-autofocus`. `Esc` closes; `Tab` is trapped in the dialog and focus returns to the trigger on close (from `dialog`). There is no close button, and a press on the backdrop never closes it (the alert dialog pattern; `DialogContent` with `role="alertdialog"` ignores backdrop presses): an alert dialog is answered with Cancel, the confirm button or `Esc`. Tests: `confirm-dialog.test.ts` › keeps the dialog open on a backdrop press. Tests: `confirm-dialog.test.ts` › opens with focus on Cancel.
-- The phrase field is named by its sentence (`aria-label`, "Type `name` to confirm." from the locale catalog, `confirmDialog.typeToConfirm`); the visible sentence holds the name as a `CopyText`, whose copy button is named "Copy `name`". It turns off spellcheck, autocomplete, autocapitalize and autocorrect, so a phone keyboard never changes the case of a typed name the match then rejects. Pressing `Enter` with a non-empty phrase that does not match marks the field invalid and shows "This does not match `name`. Type it exactly to confirm." under it (`confirmDialog.phraseMismatch`, `role="alert"`, tied to the field by `aria-describedby`); the message clears on the next keystroke and when the dialog opens. Tests: `confirm-dialog.test.ts` › typed confirmation.
+- Keyboard map: with `confirmationPhrase`, focus lands on the phrase field (the confirm button is disabled until it matches), and `Enter` in the field confirms once the text matches. Otherwise, on open, focus lands on Cancel, the least destructive action (WAI-ARIA alert dialog pattern; Cancel carries `data-autofocus`, which the shared focus trap honours); with the `actions` slot it lands on the first focusable control, or on the slot control marked `data-autofocus`. `Esc` closes; `Tab` is trapped in the dialog and focus returns to the trigger on close (from `dialog`). There is no close button, and a press on the backdrop never closes it (the alert dialog pattern; `DialogContent` with `role="alertdialog"` ignores backdrop presses): an alert dialog is answered with Cancel, the confirm button or `Esc`.
+- The phrase field is named by its sentence (`aria-label`, "Type `name` to confirm." from the locale catalog, `confirmDialog.typeToConfirm`); the visible sentence holds the name as a `CopyText`, whose copy button is named "Copy `name`". It turns off spellcheck, autocomplete, autocapitalize and autocorrect, so a phone keyboard never changes the case of a typed name the match then rejects. Pressing `Enter` with a non-empty phrase that does not match marks the field invalid and shows "This does not match `name`. Type it exactly to confirm." under it (`confirmDialog.phraseMismatch`, `role="alert"`, tied to the field by `aria-describedby`); the message clears on the next keystroke and when the dialog opens.
 - ARIA: the panel is `role="alertdialog"` (it interrupts with a decision), named by its title and described by its description (`DialogTitle`, `DialogDescription`; `aria-describedby` only when a description renders).
 - Nested: opened from a `Drawer` or a `Dialog`, it is the top overlay layer, so `Esc` closes the confirm only, and while `loading` it closes nothing.
-- Contrast ≥4.5:1, owned by the composed parts.
-- WAI-ARIA patterns: `alertdialog`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- WAI-ARIA patterns: `alertdialog`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
 

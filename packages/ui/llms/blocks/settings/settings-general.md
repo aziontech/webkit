@@ -39,7 +39,7 @@ Three `SettingsGroup`s, each with a `hint` and an `anchor` over a flush `Card :p
 
 ### C. Organization — `Input`, `FieldError`, `CopyText`, `InputGroup`, `ColorSwatchPicker`, `Tag` (required)
 
-Organization name is a large required `Input`; its row carries `required`, so the title ends in `*` (REQ-1), with no Required tag. Organization ID is a `CopyText`: the value in the code face with its copy button, read only, so it never looks like a field. Website is an `InputGroup` with an `https://` addon and `dir="ltr"`, optional and empty until set. Accent color is a `ColorSwatchPicker` of six swatches ordered by hue, named by `aria-label`; it depends on sales, so its title carries an accent `small` `Tag` labelled Upgrade to Pro (UPGRADE-1).
+Organization name is a large required `Input`; its row carries `required`, so the title ends in `*`, with no Required tag. Organization ID is a `CopyText`: the value in the code face with its copy button, read only, so it never looks like a field. Website is an `InputGroup` with an `https://` addon and `dir="ltr"`, optional and empty until set. Accent color is a `ColorSwatchPicker` of six swatches ordered by hue, named by `aria-label`; it depends on sales, so its title carries an accent `small` `Tag` labelled Upgrade to Pro.
 
 ### D. Appearance — `ThemePicker`, `Switch` (required)
 
@@ -65,23 +65,23 @@ Leaving with edits opens the unsaved-changes `ConfirmDialog` from `useLeaveGuard
 
 The page takes the saved settings and the requests' state through props and emits the values; it fetches nothing and fakes no save. `GeneralSettings`, `GeneralSettingsErrors`, `SettingsGeneralProps` and `SettingsGeneralLabels` are exported from `settings-general.vue`, and `sample.ts` holds the settings the page opens on when `settings` is left out. Every visible string, the choice labels included (accent colours, time zones, date formats, week starts), lives in `general-copy.ts`; `labels` replaces it key by key and reaches every group. The choice values stay in the parts. Leaving with edits asks first: the page guards itself with `useLeaveGuard`, so an app that calls `installLeaveGuard(router)` once gets the unsaved-changes dialog (Keep editing, Discard) on every navigation, and the page also exposes `confirmLeave()` for a router the app guards by hand.
 
-| Prop                | Type                            | What it does                                                                                                                  |
-| ------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `settings`          | `GeneralSettings`               | The saved values the form opens on and compares against; a new value resets the form to it.                                   |
-| `defaultDraft`      | `Partial<GeneralSettings>`      | Unsaved edits the form opens with on top of `settings`, so it starts dirty.                                                   |
-| `loading`           | `boolean`                       | The first load is in flight: Skeleton rows replace the groups.                                                                |
-| `error`             | `string`                        | Why the first load failed, in a danger Alert with Retry.                                                                      |
-| `saving`            | `boolean`                       | The save is in flight: the fieldset and Discard disable and Save spins. When it ends with no `saveError`, the toast confirms. |
-| `saveError`         | `string`                        | Why the save failed, in the save bar beside Save; the draft stays dirty.                                                      |
-| `theme`             | `'light' \| 'dark' \| 'system'` | `v-model:theme`, the theme of this browser; default `system`.                                                                 |
-| `keyboardShortcuts` | `boolean`                       | `v-model:keyboard-shortcuts`, shortcuts on or off for this browser; default on.                                               |
-| `labels`            | `SettingsGeneralLabels`         | Copy that replaces the English defaults of `general-copy.ts`, key by key.                                                     |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `settings` | `GeneralSettings` | The saved values the form opens on and compares against; a new value resets the form to it. |
+| `defaultDraft` | `Partial<GeneralSettings>` | Unsaved edits the form opens with on top of `settings`, so it starts dirty. |
+| `loading` | `boolean` | The first load is in flight: Skeleton rows replace the groups. |
+| `error` | `string` | Why the first load failed, in a danger Alert with Retry. |
+| `saving` | `boolean` | The save is in flight: the fieldset and Discard disable and Save spins. When it ends with no `saveError`, the toast confirms. |
+| `saveError` | `string` | Why the save failed, in the save bar beside Save; the draft stays dirty. |
+| `theme` | `'light' \| 'dark' \| 'system'` | `v-model:theme`, the theme of this browser; default `system`. |
+| `keyboardShortcuts` | `boolean` | `v-model:keyboard-shortcuts`, shortcuts on or off for this browser; default on. |
+| `labels` | `SettingsGeneralLabels` | Copy that replaces the English defaults of `general-copy.ts`, key by key. |
 
-| Event     | Payload           | When                                                          |
-| --------- | ----------------- | ------------------------------------------------------------- |
-| `submit`  | `(event, values)` | Save (also the retry after a failed save) with a valid draft. |
-| `retry`   | `(event)`         | Retry after a failed first load.                              |
-| `discard` | `(event)`         | Discard; the draft is already back to `settings`.             |
+| Event | Payload | When |
+| --- | --- | --- |
+| `submit` | `(event, values)` | Save (also the retry after a failed save) with a valid draft. |
+| `retry` | `(event)` | Retry after a failed first load. |
+| `discard` | `(event)` | Discard; the draft is already back to `settings`. |
 
 To go live, render the page from a route that owns the requests, bind `theme` and `keyboard-shortcuts` to the app's own preferences, and delete `sample.ts` and its import.
 

@@ -74,18 +74,18 @@ When `error` is set, the search stays, disabled, and the sections give way to a 
 
 The block takes its records through props and emits every action; it fetches nothing. `TemplateBrowserTemplate` and `TemplateBrowserProps` are exported from `view-template-browser.vue`, and `sample.ts` holds the sample catalog the block renders when `templates` is left out (and never while `loading` or `error` is set).
 
-| Prop             | Type                        | What it does                                                                                           |
-| ---------------- | --------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `templates`      | `TemplateBrowserTemplate[]` | The catalog; the search, the properties and the category sections run on it in the browser.            |
-| `loading`        | `boolean`                   | The catalog is loading: the filter disables and two sections of skeleton tiles hold the layout.        |
-| `error`          | `string`                    | Why the catalog failed to load, shown in the danger `Alert` with Retry over the Import from Git state. |
-| `defaultText`    | `string`                    | Search text the filter starts with, shown as a free-text token.                                        |
-| `defaultPreview` | `string`                    | Id of the template whose preview drawer starts open.                                                   |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `templates` | `TemplateBrowserTemplate[]` | The catalog; the search, the properties and the category sections run on it in the browser. |
+| `loading` | `boolean` | The catalog is loading: the filter disables and two sections of skeleton tiles hold the layout. |
+| `error` | `string` | Why the catalog failed to load, shown in the danger `Alert` with Retry over the Import from Git state. |
+| `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
+| `defaultPreview` | `string` | Id of the template whose preview drawer starts open. |
 
-| Event    | Payload             | When                                     |
-| -------- | ------------------- | ---------------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `select` | `(event, template)` | A tile was activated; its preview opens. |
-| `retry`  | `(event)`           | Retry in the error alert.                |
+| `retry` | `(event)` | Retry in the error alert. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 

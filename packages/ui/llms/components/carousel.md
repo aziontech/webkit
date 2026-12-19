@@ -1,11 +1,50 @@
+---
+title: Carousel
+description: "A horizontally scrollable track of cards with snap points and a pair of step controls."
+import: "@aziontech/ui/carousel"
+structure: composition
+stability: ga
+url: https://design.azion.run/components/carousel
+md_url: https://design.azion.run/components/carousel.md
+json_url: https://design.azion.run/components/carousel.json
+---
+
 # Carousel
 
 > A horizontally scrollable track of cards with snap points and a pair of step controls. It is built on native scrolling and CSS scroll snap rather than a carousel runtime, so it is draggable, swipeable and keyboard-scrollable by default, and it never moves on its own. The unit is Carousel, then a `Carousel.Item` card, then its content: usually a `quote` or a `feature-item`. Two layouts, set on the root with `variant`: `strip` (the default) sets the cards edge to edge with no gutter, each draws its own hairline and the next one overlaps it by a pixel, so the row reads as one ruled strip; `cards` separates them with a gutter and rounds each one, so the row reads as a set of standalone cards. Each card takes its width from its own `size`, never from a class. The track fades at whichever end still has cards past it. An optional `header` slot shares the row the step controls sit in: the band's title goes at the start and the controls move to the end, so a titled carousel needs no hand-built row around it.
 
-- Import: `import CarouselRoot from '@aziontech/ui/carousel-root'`
-- Compound import (dot notation, not tree-shakeable): `import Carousel from '@aziontech/ui/carousel'`
-- Category: content · Surface: site · Structure: composition
+- Import (dot notation): `import Carousel from '@aziontech/ui/carousel'`
+- Root only (tree-shakeable): `import CarouselRoot from '@aziontech/ui/carousel-root'`
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [carousel.json](carousel.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Carousel from '@aziontech/ui/carousel'
+</script>
+
+<template>
+  <Carousel
+    variant="cards"
+    aria-label="Customer stories"
+  >
+    <template #header>
+      <h2>Customer stories</h2>
+    </template>
+    <template #controls>
+      <Carousel.Previous />
+      <Carousel.Next />
+    </template>
+    <Carousel.Item size="small">First slide</Carousel.Item>
+    <Carousel.Item size="small">Second slide</Carousel.Item>
+    <Carousel.Item size="small">Third slide</Carousel.Item>
+  </Carousel>
+</template>
+```
+
+**Three ways in**. The same data renders from a docs page as the `<Carousel>` tag `DocMarkdown` mounts (braced attribute values are JSON); each slide is a `<CarouselItem>` tag holding other tags (a `<Quote />`, a `<Card />`), and `DocMarkdown` adds the previous and next controls. The site places it through `card-carousel-section`; the `header` slot stays Vue.
 
 ## When to use
 
@@ -13,6 +52,13 @@
 - When a set of cards, quotes, logos or figures is longer than the row it sits in and the reader chooses how far to go.
 - For a peek-and-swipe row on narrow screens where a grid would stack into a very long column.
 - Whenever the content is browsable rather than essential: a reader must never have to scroll a carousel to reach something they need.
+
+## When not to use
+
+- For content the reader must see: lay it out as a grid; anything past the first slide can be missed.
+- For a vertical list: use `item` with `ItemGroup`.
+- For a framed grid of unequal cells: use `bento-grid`.
+- For a set of figures that fits the row: use `stats` or `logo-wall`, which wrap instead of scrolling.
 
 ## Do
 
@@ -26,13 +72,11 @@
 - Always name the carousel with `ariaLabel`. "Customer stories" tells a screen-reader user what they are about to scroll through; an unnamed scroll region does not.
 - The track never advances on its own, and it must not be made to. Auto-advancing content needs a pause control under WCAG 2.2.2 and steals reading time from everyone.
 
-## Don’t
+## Common mistakes
 
-- For content the reader must see: lay it out as a grid; anything past the first slide can be missed.
-- For a vertical list: use `item` with `ItemGroup`.
-- For a framed grid of unequal cells: use `bento-grid`.
-- For a set of figures that fits the row: use `stats` or `logo-wall`, which wrap instead of scrolling.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `kind` is now `variant`.
 
 ## Related
 
@@ -41,14 +85,16 @@
 - [feature-item](feature-item.md): the usual slide content.
 - [scroll-area](scroll-area.md): the console's styled scroll container; this one owns snap points and step controls.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `ariaLabel` | `string` | `''` | false | Accessible name for the scrollable track, announced before its contents. |
-| `variant` | `CarouselVariant` | `'strip'` | false | Layout of the row: `strip` sets the cards edge to edge as one ruled strip, `cards` separates them with a gutter and rounds each card. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string` | `''` | Accessible name for the scrollable track, announced before its contents. |
+| `variant` | `'strip' \| 'cards'` | `'strip'` | Layout of the row: `strip` sets the cards edge to edge as one ruled strip, `cards` separates them with a gutter and rounds each card. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -56,25 +102,42 @@
 | `controls` | — | The step controls, composed as `Carousel.Previous` and `Carousel.Next`; rendered above the track, at the row's end when a header is set. |
 | `header` | — | Content at the start of the controls row, usually the band's title; the controls move to the row's end. |
 
-## Sub-component imports
+The compound `./carousel` also exports `useCarouselContext` and the `CarouselContext` type, so an app can write its own context-aware part; the composable throws outside the root.
 
-- `@aziontech/ui/carousel-item`
-- `@aziontech/ui/carousel-previous`
-- `@aziontech/ui/carousel-next`
+### Carousel.Item
 
-## Sub-components
+Import: `import CarouselItem from '@aziontech/ui/carousel-item'`
 
-- `carousel-item/carousel-item.vue`: one card; a bordered, padded surface that is a snap point in the track, does not shrink and stretches its content to the row's tallest card. Prop `size?: CarouselItemSize` (`'small' | 'medium' | 'large'`, default `'medium'`) sets its width: `small` `var(--container-2xs)`, `medium` `var(--container-sm)`, `large` `var(--container-md)`, each at most 85% of the viewport below `sm`; carried as `data-size`. It reads the root's `variant` from the carousel context and carries it as `data-variant`: under `cards` it rounds its corners (`var(--shape-card)`) and drops the one-pixel overlap. `CarouselItemSize` is an exported type.
-- `carousel-previous/carousel-previous.vue`: context-aware control that steps the track back; disables itself at the start.
-- `carousel-next/carousel-next.vue`: context-aware control that steps the track forward; disables itself at the end.
+one card; a bordered, padded surface that is a snap point in the track, does not shrink and stretches its content to the row's tallest card. Prop `size?: CarouselItemSize` (`'small' | 'medium' | 'large'`, default `'medium'`) sets its width: `small` `var(--container-2xs)`, `medium` `var(--container-sm)`, `large` `var(--container-md)`, each at most 85% of the viewport below `sm`; carried as `data-size`. It reads the root's `variant` from the carousel context and carries it as `data-variant`: under `cards` it rounds its corners (`var(--shape-card)`) and drops the one-pixel overlap. `CarouselItemSize` is an exported type.
 
-The compound `./carousel` also exports `useCarouselContext` and the `CarouselContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside the root.
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | Width of the card: `small`, `medium` or `large` on the container scale, each at most 85% of the viewport below the small breakpoint. |
+
+### Carousel.Previous
+
+Import: `import CarouselPrevious from '@aziontech/ui/carousel-previous'`
+
+context-aware control that steps the track back; disables itself at the start.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string` | `''` | Accessible name for the control that steps the track back. Empty uses the locale catalog (`Previous slide`). |
+
+### Carousel.Next
+
+Import: `import CarouselNext from '@aziontech/ui/carousel-next'`
+
+context-aware control that steps the track forward; disables itself at the end.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string` | `''` | Accessible name for the control that steps the track forward. Empty uses the locale catalog (`Next slide`). |
 
 ## States
 
 - Visual states: `default`, plus `hover` / `focus-visible` / `disabled` on each step control
 - `data-slot="carousel"` on the root (each part carries its own name), so an app can style any part from outside
-- `data-variant` (`strip` | `cards`) is on the root, the track and every item; under `cards` the track gaps its items by `var(--spacing-md)` and each item is rounded
 - The row above the track renders only when `header` or `controls` is filled; with a header it spreads the header to the start and the controls to the end, without one the controls sit at the start
 - `data-scrollable` is present on the root while the track overflows its row; a track that fits renders no controls to press
 - `data-can-scroll-prev` / `data-can-scroll-next` are on the root and the track while the track has content past its start / end edge. The track fades only the edge that continues, over 12% of its own width (below `sm`, 8% at the end and none at the start), so the row at rest fades on the right alone
@@ -87,25 +150,15 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## Accessibility
 
-- Visible focus: the track and both controls carry `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`.
 - Keyboard map: `Tab` reaches the controls and the track itself; with the track focused the arrow keys scroll it natively, and `Enter` / `Space` on a control steps one slide. No custom key handler replaces native scrolling. A slide less than half in view is `inert` (the root measures the slides on scroll and resize), so `Tab` and screen readers reach only the slides that show; scrolling it into view makes it reachable again. Pointer dragging is an addition for mice, never the only way to move the track: the keyboard, the wheel, touch and the step controls all still reach every slide.
-- ARIA: the root is a `<section>` with `aria-roledescription="carousel"` named by `ariaLabel`; the track is a `<ul>` of `<li>` slides carrying `tabindex="0"` so the scrollable region is keyboard-reachable (WCAG 2.1.1); each slide keeps its list item role and names its place, `aria-roledescription="slide"` with `aria-label="N of M"` (catalog keys `carousel.slideRoleDescription` and `carousel.slideLabel`, counted in reading order through the shared item registry, so the server HTML has them too; a `group` role is not allowed on `<li>` in ARIA in HTML, so the list stays a list). Tests: `carousel.test.ts` › names each slide N of M; each control is a real `<button>` with its own `ariaLabel`, and `aria-disabled="true"` (never the native `disabled`, which would drop it from the tab order) at its end of the track.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the control glyph is `var(--text-muted)` on `var(--bg-surface)` and darkens to `var(--text-default)` on hover; slide content carries its own colours.
-- `motion-reduce:scroll-auto` on the track and `motion-reduce:transition-none` on the controls. The track never auto-advances, so WCAG 2.2.2 (pause, stop, hide) does not apply by construction.
-- Touch target ≥40×40 px: each step control is a 40×40 button.
-- WAI-ARIA patterns: `carousel`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
+- ARIA: the root is a `<section>` with `aria-roledescription="carousel"` named by `ariaLabel`; the track is a `<ul>` of `<li>` slides carrying `tabindex="0"` so the scrollable region is keyboard-reachable (WCAG 2.1.1); each slide keeps its list item role and names its place, `aria-roledescription="slide"` with `aria-label="N of M"` (catalog keys `carousel.slideRoleDescription` and `carousel.slideLabel`, counted in reading order through the shared item registry, so the server HTML has them too; a `group` role is not allowed on `<li>` in ARIA in HTML, so the list stays a list). each control is a real `<button>` with its own `ariaLabel`, and `aria-disabled="true"` (never the native `disabled`, which would drop it from the tab order) at its end of the track.
+- WAI-ARIA patterns: `carousel`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
 - Icons: the previous/next chevrons mirror (`rtl:-scale-x-100`).
 - Keyboard and buttons: next scrolls toward the end edge; the scroll sign is inverted under `dir="rtl"` (`useDirection(track)`), and progress reads `Math.abs(scrollLeft)` because `scrollLeft` is zero or negative under `rtl`.
 - Edge fades: the start/end masks follow the reading direction.
-- User data: none.
-
-## Internationalization
-
-- Built-in strings: the root's `aria-roledescription` and the two controls' default names come from the `carousel` locale group (en, pt-BR, es). Slide content arrives through slots in the page's language.
 
 ## Responsive
 

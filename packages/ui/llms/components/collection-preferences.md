@@ -1,10 +1,44 @@
+---
+title: "Collection Preferences"
+description: "The preferences panel of a collection, after Cloudscape's collection preferences: a cog button opens a dialog (or a drawer) with the page size, the columns (shown, hidden and ordered; a locked column always shows), wr…"
+import: "@aziontech/ui/collection-preferences"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/collection-preferences
+md_url: https://design.azion.run/components/collection-preferences.md
+json_url: https://design.azion.run/components/collection-preferences.json
+---
+
 # Collection Preferences
 
 > The preferences panel of a collection, after Cloudscape's collection preferences: a cog button opens a dialog (or a drawer) with the page size, the columns (shown, hidden and ordered; a locked column always shows), wrapped lines, striped rows and density. Changes are a draft until Confirm; Cancel, `Esc` and the close button discard them. It holds no saved state itself: `useCollection` saves the confirmed value in `localStorage` and `preferencesProps` binds the value, the columns and the page sizes in one `v-bind`. It is the one column chooser of a table. Placed in a DataTable's `toolbar` slot with no `columns`, it reads the table through context: the columns are the table's hideable leaf columns (a column with `hideable: false` is listed locked), the draft starts from the table's column visibility and order, and Confirm writes both back to the table (`update:columnVisibility`) besides emitting `confirm` and `update:preferences`. Bound to `useCollection`, `preferencesProps` supplies `columns` and the context is not read.
 
 - Import: `import CollectionPreferences from '@aziontech/ui/collection-preferences'`
-- Category: data · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [collection-preferences.json](collection-preferences.json)
+
+## Usage
+
+```vue
+<script setup>
+  import CollectionPreferences from '@aziontech/ui/collection-preferences'
+  import { ref } from 'vue'
+
+  const columns = [
+    { id: 'name', label: 'Name', locked: true },
+    { id: 'status', label: 'Status' }
+  ]
+  const preferences = ref({ pageSize: 25 })
+</script>
+
+<template>
+  <CollectionPreferences
+    v-model:preferences="preferences"
+    :columns="columns"
+    :page-size-options="[10, 25, 50]"
+  />
+</template>
+```
 
 ## When to use
 
@@ -12,16 +46,15 @@
 - A table or card collection whose people choose how many items a page shows and which fields they see.
 - Any collection driven by `useCollection`, which saves the result per collection.
 
+## When not to use
+
+- Settings of the resource itself (not of how the list shows it): use a form page or `dialog`.
+
 ## Do
 
 - Lock the column that names the item (`locked: true`): a row without its name is unreadable.
 - Show only the sections the collection uses (`sections`): cards have no striped rows.
 - Keep the trigger at the end of the controls row, after Refresh and Download.
-
-## Don’t
-
-- Settings of the resource itself (not of how the list shows it): use a form page or `dialog`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
 
 ## Related
 
@@ -30,28 +63,30 @@
 - [card-list](card-list.md): takes the page size and the visible fields.
 - [property-filter](property-filter.md): sits beside it in the controls row.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `columns` | `CollectionPreferencesColumn[]` | `[]` | false | Columns to show, hide and order. Empty reads the enclosing DataTable's columns, or hides the columns section outside one. |
-| `pageSizeOptions` | `number[]` | `[]` | false | Page sizes offered. Empty hides the page size section. |
-| `sections` | `CollectionPreferencesSection[]` | `['page-size', 'columns', 'wrap-lines', 'striped', 'density']` | false | Sections the panel shows, in this order. |
-| `container` | `'dialog' \| 'drawer'` | `'dialog'` | false | Opens in a centered dialog or a side drawer. |
-| `title` | `string` | `''` | false | Panel title and trigger label. Empty uses the locale catalog. |
-| `disabled` | `boolean` | `false` | false | Disables the trigger. |
-| `defaultOpen` | `boolean` | `false` | false | Initial open state when uncontrolled (`v-model:open` unbound). |
-| `open` | `boolean` | `undefined` | false | Two-way value (`v-model:open`). |
-| `preferences` | `CollectionPreferencesValue` | `—` | false | Two-way value (`v-model:preferences`). |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `columns` | `CollectionPreferencesColumn[]` | `[]` | Columns to show, hide and order. Empty reads the enclosing DataTable's columns, or hides the columns section outside one. |
+| `pageSizeOptions` | `number[]` | `[]` | Page sizes offered. Empty hides the page size section. |
+| `sections` | `CollectionPreferencesSection[]` | `['page-size', 'columns', 'wrap-lines', 'striped', 'density']` | Sections the panel shows, in this order. |
+| `container` | `'dialog' \| 'drawer'` | `'dialog'` | Opens in a centered dialog or a side drawer. |
+| `title` | `string` | `''` | Panel title and trigger label. Empty uses the locale catalog. |
+| `disabled` | `boolean` | `false` | Disables the trigger. |
+| `defaultOpen` | `boolean` | `false` | Initial open state when uncontrolled (`v-model:open` unbound). |
+
+Two-way values (`v-model:open`, `v-model:preferences`) are in [v-model](#v-model).
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `confirm` | `(event: MouseEvent, value: CollectionPreferencesValue)` | Same value, for a handler that is not a model. |
 | `cancel` | `(event: MouseEvent)` | Cancel was activated; the draft is discarded. |
 
-## Slots
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -70,36 +105,14 @@
 
 ## Accessibility
 
-- Visible focus: owned by the buttons, switches, radios and the toggle group.
 - Keyboard map: `Enter`/`Space` on the trigger opens; `Tab` is trapped in the panel; `Esc` closes; focus returns to the trigger on close; after a move, focus stays on the moved column's button.
 - ARIA: the trigger has `aria-haspopup="dialog"` and `aria-expanded`; the panel is a dialog named by its title; the page size and the columns are `fieldset`s with a `legend`; each move button is named `Move <column> up|down`; the density group is labelled by its heading.
 - Columns reorder with buttons, never by drag only (WCAG 2.5.7).
-- Contrast ≥4.5:1 from the semantic text tokens.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`ms-auto`, `text-start`); the drawer opens from its own side logic.
 - Icons: the up and down arrows are vertical and not mirrored; the cog is not mirrored.
-- Keyboard: no arrow-key navigation of its own.
 - User data: column labels are plain text; none.
-
-## Internationalization
-
-| Key                                                       | English source                                  | Override prop |
-| --------------------------------------------------------- | ----------------------------------------------- | ------------- |
-| `collectionPreferences.title`                             | Preferences                                     | `title`       |
-| `collectionPreferences.confirm` / `cancel`                | Confirm / Cancel                                | —             |
-| `collectionPreferences.pageSize`                          | Page size                                       | —             |
-| `collectionPreferences.pageSizeOption`                    | {count} item / {count} items (plural)           | —             |
-| `collectionPreferences.columns`                           | Columns                                         | —             |
-| `collectionPreferences.columnsDescription`                | Choose which columns show, and their order.     | —             |
-| `collectionPreferences.alwaysShown`                       | Always shown                                    | —             |
-| `collectionPreferences.moveUp` / `moveDown`               | Move {column} up / Move {column} down           | —             |
-| `collectionPreferences.wrapLines` (+ `Description`)       | Wrap lines / Show the whole text of every cell. | —             |
-| `collectionPreferences.striped` (+ `Description`)         | Striped rows / Shade every other row.           | —             |
-| `collectionPreferences.density`, `comfortable`, `compact` | Density, Comfortable, Compact                   | —             |
-
-- Formatting: page sizes go through the plural rules and number format of the active locale.
 
 ## Responsive
 
@@ -107,6 +120,24 @@
 - Narrow (≤ 640 px or a narrow container): the dialog becomes a bottom sheet (from `dialog`), the footer buttons stack at full width.
 - Touch: radios and column rows are 44 px high on `pointer: coarse`; nothing depends on hover.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; long column labels truncate.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `collectionPreferences.title` | Preferences | `title` |
+| `collectionPreferences.confirm` / `cancel` | Confirm / Cancel | — |
+| `collectionPreferences.pageSize` | Page size | — |
+| `collectionPreferences.pageSizeOption` | {count} item / {count} items (plural) | — |
+| `collectionPreferences.columns` | Columns | — |
+| `collectionPreferences.columnsDescription` | Choose which columns show, and their order. | — |
+| `collectionPreferences.alwaysShown` | Always shown | — |
+| `collectionPreferences.moveUp` / `moveDown` | Move {column} up / Move {column} down | — |
+| `collectionPreferences.wrapLines` (+ `Description`) | Wrap lines / Show the whole text of every cell. | — |
+| `collectionPreferences.striped` (+ `Description`) | Striped rows / Shade every other row. | — |
+| `collectionPreferences.density`, `comfortable`, `compact` | Density, Comfortable, Compact | — |
+
+- Formatting: page sizes go through the plural rules and number format of the active locale.
 
 ## Examples
 

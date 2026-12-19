@@ -1,11 +1,59 @@
+---
+title: Breadcrumb
+description: "Shows the page hierarchy so users can navigate back to parent views."
+import: "@aziontech/ui/breadcrumb"
+structure: composition
+stability: ga
+url: https://design.azion.run/components/breadcrumb
+md_url: https://design.azion.run/components/breadcrumb.md
+json_url: https://design.azion.run/components/breadcrumb.json
+---
+
 # Breadcrumb
 
 > Shows the page hierarchy so users can navigate back to parent views. Composes `BreadcrumbList`, `BreadcrumbItem`, and `BreadcrumbSeparator` (chevron). Accepts an `items` array for the common case or slot composition for custom layouts. Reference: PrimeNG Breadcrumb (adapted to Azion UI tokens).
 
-- Import: `import BreadcrumbRoot from '@aziontech/ui/breadcrumb-root'`
-- Compound import (dot notation, not tree-shakeable): `import Breadcrumb from '@aziontech/ui/breadcrumb'`
-- Category: navigation · Surface: app · Structure: composition
+- Import (dot notation): `import Breadcrumb from '@aziontech/ui/breadcrumb'`
+- Root only (tree-shakeable): `import BreadcrumbRoot from '@aziontech/ui/breadcrumb-root'`
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [breadcrumb.json](breadcrumb.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Breadcrumb from '@aziontech/ui/breadcrumb'
+</script>
+
+<template>
+  <Breadcrumb>
+    <Breadcrumb.List>
+      <li>
+        <Breadcrumb.Item
+          label="Home"
+          href="/"
+          show-icon
+          icon="az az-home"
+        />
+      </li>
+      <Breadcrumb.Separator />
+      <li>
+        <Breadcrumb.Item
+          label="Applications"
+          href="/applications"
+        />
+      </li>
+      <Breadcrumb.Separator />
+      <li>
+        <Breadcrumb.Item
+          label="my-application"
+          active
+        />
+      </li>
+    </Breadcrumb.List>
+  </Breadcrumb>
+</template>
+```
 
 ## When to use
 
@@ -13,6 +61,12 @@
 - A page sits two or more levels deep and the reader needs a way back to its parents (resource detail under a list, a settings sub-page).
 - The trail is known as data: pass `items` and let the component render the segments, separators and the fold when the segments do not fit its own box.
 - The trail needs a custom layout the `items` array cannot express: compose `Breadcrumb.List`, `Breadcrumb.Item` and `Breadcrumb.Separator` in the default slot.
+
+## When not to use
+
+- It is the app's primary navigation: use `navigation-menu` or `sidebar` with `sidebar-menu`.
+- It moves between sibling views of the same page: use `tabs`.
+- It is the previous / next pair at the end of a docs page: use `doc-previous-next`.
 
 ## Do
 
@@ -22,12 +76,12 @@
 - **Vue Router:** a segment has no `to`; put the route's path in `href` (for a named route, `router.resolve(to).href`) and write `@navigate="(event, href) => { event.preventDefault(); router.push(href) }"`. The segment stays a real link, so open-in-new-tab keeps working; leave a modified click (Ctrl, ⌘, Shift, middle button) to the browser.
 - In slot mode, wrap each `Breadcrumb.Item` in an `li`: `Breadcrumb.List` is an `ol` and the item renders an `a` / `span`, while `Breadcrumb.Separator` is already an `li`.
 
-## Don’t
+## Common mistakes
 
-- It is the app's primary navigation: use `navigation-menu` or `sidebar` with `sidebar-menu`.
-- It moves between sibling views of the same page: use `tabs`.
-- It is the previous / next pair at the end of a docs page: use `doc-previous-next`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `current` is now `active`.
+- On `Breadcrumb.Item`: `current` is now `active`.
 
 ## Related
 
@@ -35,37 +89,48 @@
 - [navigation-menu](navigation-menu.md): top-level navigation with dropdown panels, not a location trail.
 - [link](link.md): a standalone link; a breadcrumb segment is a link with the trail's muted / current styling.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `items` | `BreadcrumbItemData[]` | `() => []` | false | Ordered path segments; the last entry is treated as the current page when `active` is omitted on that entry. |
-| `ariaLabel` | `string` | `''` | false | Accessible name of the navigation landmark; empty uses the locale catalog (`Breadcrumb`). |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `BreadcrumbItemData[]` | `() => []` | Ordered path segments; the last entry is treated as the current page when `active` is omitted on that entry. |
+| `ariaLabel` | `string` | `''` | Accessible name of the navigation landmark; empty uses the locale catalog (`Breadcrumb`). |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `navigate` | `(event: MouseEvent, href: string)` | Fires when an ancestor segment is activated. `event` is the activation event; `href` is the segment's destination. |
 
-## Slots
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `default` | — | Custom composition (`BreadcrumbList` + items + separators). Used when `items` is empty. |
 
-## Sub-component imports
-
-- `@aziontech/ui/breadcrumb-item`
-- `@aziontech/ui/breadcrumb-list`
-- `@aziontech/ui/breadcrumb-separator`
-
-## Sub-components
-
 - `breadcrumb.vue`: Root `<nav>` with `aria-label` from `ariaLabel`, or the locale catalog (`Breadcrumb`) when empty; a consumer `aria-label` lands on the prop and wins.
-- `breadcrumb-list.vue`: `Breadcrumb.List`, the ordered list wrapper (`<ol>`) for segments; flat export `@aziontech/ui/breadcrumb-list`.
-- `breadcrumb-item/breadcrumb-item.vue`: `Breadcrumb.Item`, the segment control; it lives in this component's folder and keeps its flat export `@aziontech/ui/breadcrumb-item`.
-- `breadcrumb-separator.vue`: `Breadcrumb.Separator`, the decorative chevron between segments (`aria-hidden`); flat export `@aziontech/ui/breadcrumb-separator`.
+
+### Breadcrumb.Item
+
+Import: `import BreadcrumbItem from '@aziontech/ui/breadcrumb-item'`
+
+`Breadcrumb.Item`, the segment control; it lives in this component's folder and keeps its flat export `@aziontech/ui/breadcrumb-item`.
+
+Full page: [breadcrumb-item.md](breadcrumb-item.md)
+
+### Breadcrumb.List
+
+Import: `import BreadcrumbList from '@aziontech/ui/breadcrumb-list'`
+
+`Breadcrumb.List`, the ordered list wrapper (`<ol>`) for segments; flat export `@aziontech/ui/breadcrumb-list`.
+
+### Breadcrumb.Separator
+
+Import: `import BreadcrumbSeparator from '@aziontech/ui/breadcrumb-separator'`
+
+`Breadcrumb.Separator`, the decorative chevron between segments (`aria-hidden`); flat export `@aziontech/ui/breadcrumb-separator`.
 
 ## States
 
@@ -81,17 +146,12 @@
 
 ## Accessibility
 
-- Visible focus: on each interactive `BreadcrumbItem` segment.
 - Keyboard map: `Tab` moves between ancestor links; current page is not in tab order when rendered as `span`.
 - ARIA: root `nav` with `aria-label="Breadcrumb"`; list uses `<ol>` / `<li>`; separators are `aria-hidden`.
-- Contrast ≥4.5:1 for labels and chevron.
-- `motion-reduce:transition-none` on segment color transitions.
 
 ## Right-to-left
 
-- Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
 - Icons: the separator chevron and any directional item `icon` mirror (`rtl:-scale-x-100`), so the trail reads from the start edge.
-- Keyboard: no horizontal arrow-key logic.
 - User data: item labels are text; page names in another script keep their own direction.
 
 ## Examples

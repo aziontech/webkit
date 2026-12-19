@@ -63,9 +63,7 @@ Joins the read-only command and its copy button into one control, full width.
 
 ### H. Command — `Input` (CLI method)
 
-`readonly`, `monospace` and `:spellcheck="false"` at the `InputGroup`'s default `medium` size, the
-height of the small `CopyButton` beside it and of the other methods' actions, holding the command to
-run in the code face, with an `aria-label` that names it.
+`readonly`, `monospace` and `:spellcheck="false"` at the `InputGroup`'s default `medium` size, the height of the small `CopyButton` beside it and of the other methods' actions, holding the command to run in the code face, with an `aria-label` that names it.
 
 ### I. Copy — `CopyButton` (CLI method)
 
@@ -79,11 +77,11 @@ While `loading` is set, `Skeleton`s draw the block's footprint in a busy status 
 
 The list page decides which empty moment it is in from what the API says, never from the rows on screen:
 
-| The collection                                    | Renders                                             |
-| ------------------------------------------------- | --------------------------------------------------- |
+| The collection | Renders |
+| --- | --- |
 | has never had an item (the unfiltered total is 0) | this block, in place of the whole table and its bar |
-| has items, but the filter or search matches none  | the table's own empty state, with Clear filters     |
-| is still loading, or failed to load               | the table's skeleton, or its error state with Retry |
+| has items, but the filter or search matches none | the table's own empty state, with Clear filters |
+| is still loading, or failed to load | the table's skeleton, or its error state with Retry |
 
 So the page renders this block only when the unfiltered request returns 0 and nothing is filtered; `view/view-table` keeps its filter bar and draws its no-match row in every other empty case. The two never show together.
 
@@ -96,20 +94,20 @@ So the page renders this block only when the unfiltered request returns 0 and no
 
 The block shows no records and fetches nothing: a real app sets the copy, the methods and the promos for its resource and listens for `select`. `FirstUseProps`, `FirstUseMethod` and `FirstUsePromo` are exported from `state-first-use.vue`; `sample.ts` holds the sample methods and promos the variants pass.
 
-| Prop          | Type               | What it does                                                          |
-| ------------- | ------------------ | --------------------------------------------------------------------- |
-| `loading`     | `boolean`          | The account is still loading; `Skeleton`s draw the block's footprint. |
-| `title`       | `string`           | The `EmptyState` title (`Create your first resource`).                |
-| `description` | `string`           | The sentence under it.                                                |
-| `docsHref`    | `string`           | Where Documentation goes, in a new tab.                               |
-| `methods`     | `FirstUseMethod[]` | The ways to create the first one; empty (the default) hides the list. |
-| `promos`      | `FirstUsePromo[]`  | The promo cards; empty (the default) hides them.                      |
-| `labels`      | `FirstUseLabels`   | Copy that replaces the English defaults, key by key.                  |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `loading` | `boolean` | The account is still loading; `Skeleton`s draw the block's footprint. |
+| `title` | `string` | The `EmptyState` title (`Create your first resource`). |
+| `description` | `string` | The sentence under it. |
+| `docsHref` | `string` | Where Documentation goes, in a new tab. |
+| `methods` | `FirstUseMethod[]` | The ways to create the first one; empty (the default) hides the list. |
+| `promos` | `FirstUsePromo[]` | The promo cards; empty (the default) hides them. |
+| `labels` | `FirstUseLabels` | Copy that replaces the English defaults, key by key. |
 
 A `FirstUseMethod` is `{ id, icon, title, description, action?, primary?, command? }`: with `action` the row shows a button (`primary` marks the one recommended method), with only `command` it shows the read-only command and its copy button. A `FirstUsePromo` is `{ id, title, description, href, external?, marks? }`: `external` opens a new tab with the external-link glyph, `marks` stacks the `frameworks` or `agents` marks.
 
-| Event    | Payload           | When                            |
-| -------- | ----------------- | ------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `select` | `(event, method)` | A method's button is activated. |
 
 To go live, render the block while the list request is pending or returns nothing:

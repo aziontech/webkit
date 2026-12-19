@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyButton](../../components/copy-button.md), [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), `LogViewerContent`, [LogViewer](../../components/log-viewer.md), [PageTabs](../../components/page-tabs.md), [RadioGroup](../../components/radio-group.md), `ResizableHandle`, `ResizablePane`, `ResizableRoot`, [SaveBar](../../components/save-bar.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), [Tabs](../../components/tabs.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Trace](../../components/trace.md), `use-enter-from`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-form`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 code editor; code editor page; function code editor; editor page; code and arguments editor; split editor; monaco editor; editor de código; página do editor; editar código; function editor; function detail; function arguments; function settings; editor de função; argumentos da função; detalhe da função; test run; function test; run trace; span waterfall; invocation trace; testar função; execução de teste; rastreamento da execução; function code page; edit function code; function arguments page; default arguments json
@@ -89,31 +91,31 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes the saved service and the request states through props and emits the save; it fetches nothing. `FunctionEditorService`, `FunctionEditorValues`, `FunctionEditorSaveBarSlot` and `FunctionEditorProps` are exported from `edit-function.vue`, and `sample.ts` holds the sample service the block renders when `service` is left out. The editor keeps its own draft; Discard returns to the props. The page file is the wiring: `parts/` holds its regions (`function-arguments.vue`, the JSON arguments editor, `function-settings-tab.vue`, `function-save-bar.vue`, and the TestRun pane `function-test-run-pane.vue`), `parts/function-load-state.vue` the load skeletons and failures, `composables/use-function-test-run.ts` the TestRun pane state and the Run test shortcut (it reads `running` from the app and calls `onRun`; it runs no test and no timer, so the app sets `running` and `saving` from its own requests), `lib/function-copy.ts` every string, and `lib/function-editor.ts` the Monaco loader, the tab and document lists and the arguments parser. `azion-ui add` copies them all.
 
-| Prop               | Type                             | What it does                                                                                             |
-| ------------------ | -------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `service`          | `FunctionEditorService`          | The saved name, execution environment, status, code and `defaultArgs` (the API's `default_args` object). |
-| `defaultDraft`     | `Partial<FunctionEditorService>` | Unsaved edits the editor opens with, so the save bar is up.                                              |
-| `v-model:tab`      | `'code' \| 'settings'`           | The active tab, `code` by default; pass `tab` alone to open on a tab.                                    |
-| `v-model:document` | `'code' \| 'arguments'`          | The document of the Code tab, `code` by default; pass `document` alone to open on one.                   |
-| `loading`          | `boolean`                        | The service is loading: skeletons hold the open tab, and no editor or save bar mounts.                   |
-| `error`            | `string \| ResourceError`        | Why the service failed to load; fails by status (no access, gone, or an `Alert` with Retry).             |
-| `saving`           | `boolean`                        | The save is in flight; when it ends with no `saveError` the editor takes the draft as saved and toasts.  |
-| `saveError`        | `string`                         | Why the save failed, shown in the danger `Alert` of the save bar.                                        |
-| `notify`           | `boolean`                        | Raises the saved toast, `true` by default; pass `false` when the page raises its own.                    |
-| `labels`           | `Partial<FunctionCopy>`          | Copy that replaces the English defaults of `lib/function-copy.ts`, key by key.                           |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `service` | `FunctionEditorService` | The saved name, execution environment, status, code and `defaultArgs` (the API's `default_args` object). |
+| `defaultDraft` | `Partial<FunctionEditorService>` | Unsaved edits the editor opens with, so the save bar is up. |
+| `v-model:tab` | `'code' \| 'settings'` | The active tab, `code` by default; pass `tab` alone to open on a tab. |
+| `v-model:document` | `'code' \| 'arguments'` | The document of the Code tab, `code` by default; pass `document` alone to open on one. |
+| `loading` | `boolean` | The service is loading: skeletons hold the open tab, and no editor or save bar mounts. |
+| `error` | `string \| ResourceError` | Why the service failed to load; fails by status (no access, gone, or an `Alert` with Retry). |
+| `saving` | `boolean` | The save is in flight; when it ends with no `saveError` the editor takes the draft as saved and toasts. |
+| `saveError` | `string` | Why the save failed, shown in the danger `Alert` of the save bar. |
+| `notify` | `boolean` | Raises the saved toast, `true` by default; pass `false` when the page raises its own. |
+| `labels` | `Partial<FunctionCopy>` | Copy that replaces the English defaults of `lib/function-copy.ts`, key by key. |
 
-| Event          | Payload           | When                                                                                                     |
-| -------------- | ----------------- | -------------------------------------------------------------------------------------------------------- |
-| `submit`       | `(event, values)` | Save, once Name and Code are filled and the arguments are a JSON object; `values.defaultArgs` is parsed. |
-| `discard`      | `(event)`         | Discard; the draft is already back to the saved props.                                                   |
-| `retry`        | `(event)`         | Retry in the load failure alert.                                                                         |
-| `editor-ready` | `(editor)`        | The Code document's Monaco editor mounted; add commands to it, such as Run on ⌘ Enter.                   |
+| Event | Payload | When |
+| --- | --- | --- |
+| `submit` | `(event, values)` | Save, once Name and Code are filled and the arguments are a JSON object; `values.defaultArgs` is parsed. |
+| `discard` | `(event)` | Discard; the draft is already back to the saved props. |
+| `retry` | `(event)` | Retry in the load failure alert. |
+| `editor-ready` | `(editor)` | The Code document's Monaco editor mounted; add commands to it, such as Run on ⌘ Enter. |
 
-| Slot             | What it holds                                                                                                                    |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `editor-actions` | Actions at the end of the editor toolbar, such as Run test.                                                                      |
-| `code-panel`     | A `ResizableHandle` and a `ResizablePane` under the Code document, such as the Test run pane; the editor becomes the first pane. |
-| `save-bar`       | Replaces the save bar, e.g. with a version lifecycle bar. Slot props: `dirty`, `saving`, `error`, `save`, `discard`.             |
+| Slot | What it holds |
+| --- | --- |
+| `editor-actions` | Actions at the end of the editor toolbar, such as Run test. |
+| `code-panel` | A `ResizableHandle` and a `ResizablePane` under the Code document, such as the Test run pane; the editor becomes the first pane. |
+| `save-bar` | Replaces the save bar, e.g. with a version lifecycle bar. Slot props: `dirty`, `saving`, `error`, `save`, `discard`. |
 
 To go live, render the block from a page that owns the request:
 

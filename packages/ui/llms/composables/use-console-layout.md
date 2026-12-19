@@ -1,6 +1,6 @@
 # useConsoleLayout
 
-Composable `@aziontech/ui/use-console-layout`. The signatures and option tables below are read from its typed source, [`src/components/layout/console-layout/composables/use-console-layout.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/components/layout/console-layout/composables/use-console-layout.ts).
+Composable `@aziontech/ui/use-console-layout`. The signatures and option tables below are read from its typed source.
 
 ```ts
 import { useConsoleLayout } from '@aziontech/ui/use-console-layout'
@@ -17,9 +17,9 @@ function useConsoleLayout<Optional extends boolean = false>(options: UseConsoleL
 
 Options of `useConsoleLayout`.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `optional` | `Optional` | no | Returns null outside a ConsoleLayout instead of throwing, for a page body that also renders standalone. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `optional` | `Optional` | Returns null outside a ConsoleLayout instead of throwing, for a page body that also renders standalone. |
 
 ## `UseConsoleLayoutReturn<Optional extends boolean = false>`
 

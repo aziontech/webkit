@@ -1,6 +1,6 @@
 # useTimeRange
 
-Composable `@aziontech/ui/use-time-range`. The signatures and option tables below are read from its typed source, [`src/composables/use-time-range/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-time-range/index.ts).
+Composable `@aziontech/ui/use-time-range`. The signatures and option tables below are read from its typed source.
 
 ```ts
 import { useTimeRange, timeRangePreset, TIME_RANGE_PRESETS } from '@aziontech/ui/use-time-range'
@@ -17,20 +17,20 @@ function useTimeRange(value: MaybeRefOrGetter<DateRangeValue | null | undefined>
 
 Options of `useTimeRange`.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `now` | `MaybeRefOrGetter<Date \| number \| undefined>` | no | Reference clock. A ref or getter that changes re-resolves the range; unset reads the nearest ConfigProvider now, then the real clock. |
-| `timeZone` | `MaybeRefOrGetter<string \| undefined>` | no | IANA zone that calendar ranges (Today, This week) start in; unset reads the nearest ConfigProvider timeZone, then UTC. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `now` | `MaybeRefOrGetter<Date \| number \| undefined>` | Reference clock. A ref or getter that changes re-resolves the range; unset reads the nearest ConfigProvider now, then the real clock. |
+| `timeZone` | `MaybeRefOrGetter<string \| undefined>` | IANA zone that calendar ranges (Today, This week) start in; unset reads the nearest ConfigProvider timeZone, then UTC. |
 
 ## `UseTimeRangeReturn`
 
 What `useTimeRange` returns.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `from` | `ComputedRef<Date \| null>` | yes | Start instant of the range; null with no range. |
-| `to` | `ComputedRef<Date \| null>` | yes | End instant of the range; null with no range. |
-| `refresh` | `() => void` | yes | Resolves a relative range again against the clock, so the window ends now. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `from` | `ComputedRef<Date \| null>` | **Required.** Start instant of the range; null with no range. |
+| `to` | `ComputedRef<Date \| null>` | **Required.** End instant of the range; null with no range. |
+| `refresh` | `() => void` | **Required.** Resolves a relative range again against the clock, so the window ends now. |
 
 ## `timeRangePreset`
 

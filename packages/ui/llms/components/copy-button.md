@@ -1,16 +1,48 @@
+---
+title: "Copy Button"
+description: "Icon-only control that copies a string to the clipboard and briefly confirms success."
+import: "@aziontech/ui/copy-button"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/copy-button
+md_url: https://design.azion.run/components/copy-button.md
+json_url: https://design.azion.run/components/copy-button.json
+---
+
 # Copy Button
 
 > Icon-only control that copies a string to the clipboard and briefly confirms success. Composes `IconButton` for visuals and interaction tokens, and `Tooltip` for its name: an icon-only button is silent to a pointer user until hovered, so the glyph is always labelled on hover/focus. The tooltip text is the same string as the accessible name (`ariaLabel` while idle, `copiedLabel` for the two seconds after a write) so the confirmation is seen as well as announced. It is suppressed with `disabled`.
 
 - Import: `import CopyButton from '@aziontech/ui/copy-button'`
-- Category: action · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [copy-button.json](copy-button.json)
+
+## Usage
+
+```vue
+<script setup>
+  import CopyButton from '@aziontech/ui/copy-button'
+</script>
+
+<template>
+  <CopyButton
+    value="https://example.com/deploy/abc123"
+    aria-label="Copy URL"
+  />
+</template>
+```
 
 ## When to use
 
 - Use CopyButton next to any value (API key, ID, snippet) to copy it; to copy a ready-made agent prompt without showing it use CopyPromptButton.
 - Next to a value the user will paste elsewhere: an ID, a domain, a token, a CLI command.
 - Inside key/value rows, terminal mocks and code samples that need a one-click copy.
+
+## When not to use
+
+- The action is anything other than copying: use `icon-button`.
+- A labelled "Copy" action in a form or dialog footer: use `button`.
+- A full code sample with its own copy control: use `code-block`.
 
 ## Do
 
@@ -20,12 +52,11 @@
 - The click stops propagation, so it is safe inside clickable rows and cards.
 - Set `size="small"` in dense rows; the default is `large`, the house size of an action.
 
-## Don’t
+## Common mistakes
 
-- The action is anything other than copying: use `icon-button`.
-- A labelled "Copy" action in a form or dialog footer: use `button`.
-- A full code sample with its own copy control: use `code-block`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `kind` is now `variant`; values: `outlined` → `outline`, `transparent` → `ghost`.
 
 ## Related
 
@@ -33,20 +64,22 @@
 - [tooltip](tooltip.md): composed to show `ariaLabel` and then `copiedLabel` on hover and focus.
 - [code-block](code-block.md): already embeds a copy-button for its content.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `value` | `string` | `—` | true | Text copied to the clipboard on activation. |
-| `ariaLabel` | `string` | `''` | false | Accessible name while idle. Empty uses the locale catalog (`Copy`). |
-| `copiedLabel` | `string` | `''` | false | Accessible name while the copied state is shown. Empty uses the locale catalog (`Copied`). |
-| `variant` | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger'` | `'ghost'` | false | Visual variant forwarded to `IconButton`. |
-| `size` | `'small' \| 'medium' \| 'large'` | `'large'` | false | Size token forwarded to `IconButton`. |
-| `disabled` | `boolean` | `false` | false | Disables interaction and applies disabled tokens. |
-| `disabledReason` | `string` | `''` | false | Why the copy is unavailable. While `disabled`, the button stays focusable and carries this text as its title. |
-| `icon` | `string` | `'az az-copy'` | false | Idle glyph; `az az-link` when the value is a link to a section. The check glyph replaces it after a copy. |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` |  | **Required.** Text copied to the clipboard on activation. |
+| `ariaLabel` | `string` | `''` | Accessible name while idle. Empty uses the locale catalog (`Copy`). |
+| `copiedLabel` | `string` | `''` | Accessible name while the copied state is shown. Empty uses the locale catalog (`Copied`). |
+| `variant` | `'primary' \| 'secondary' \| 'outline' \| 'ghost' \| 'danger'` | `'ghost'` | Visual variant forwarded to `IconButton`. |
+| `size` | `'small' \| 'medium' \| 'large'` | `'large'` | Size token forwarded to `IconButton`. |
+| `disabled` | `boolean` | `false` | Disables interaction and applies disabled tokens. |
+| `disabledReason` | `string` | `''` | Why the copy is unavailable. While `disabled`, the button stays focusable and carries this text as its title. |
+| `icon` | `string` | `'az az-copy'` | Idle glyph; `az az-link` when the value is a link to a section. The check glyph replaces it after a copy. |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
@@ -67,38 +100,33 @@
 
 ## Accessibility
 
-- Visible focus: inherited from `IconButton`, the `focus-ring-offset` theme utility (a 2px `--ring-color` ring, offset on `--bg-canvas`).
 - Keyboard map: `Tab` focuses; `Enter`/`Space` activates copy.
 - Disabled with a reason: with `disabledReason` on a `disabled` button, the `IconButton` carries `aria-disabled` instead of the native `disabled` attribute, keeps its tab stop and shows the reason as its `title`; nothing is copied and `copy` is not emitted.
-- ARIA: `aria-label` toggles between `ariaLabel` and `copiedLabel` when copied, and the copied label is announced through the shared `useAnnouncer` region (one polite live region per page, `CODE_QUALITY.md` 3.8), since a name change on the focused button is not announced by most screen readers. The button renders no live region of its own.
+- ARIA: `aria-label` toggles between `ariaLabel` and `copiedLabel` when copied, and the copied label is announced through the shared `useAnnouncer` region, since a name change on the focused button is not announced by most screen readers. The button renders no live region of its own.
 - Attributes: consumer `class`, `id`, `aria-describedby` and listeners land on the root `span` (`inheritAttrs: false` + `v-bind="$attrs"`).
 - Fallback popover: `role="dialog"` named by its title and described by the key hint; focus moves into the selected read-only field and returns to the button on close.
-- Contrast on documented pairs only: the glyph is `--text-default` on the page surface (ghost) or on `--bg-surface` (outline), `--text-disabled` on the same surface when disabled; the tooltip is `--text-contrast` on `--bg-contrast`.
-- `motion-reduce:transition-none` on animated states (the icon swap comes from IconButton).
-- Touch target: 28 / 32 / 40 px drawn by `size`, and 44 × 44 px on a coarse pointer through `IconButton`'s `[data-slot=touch-target]` span.
 - Extension points: the root `span` carries `data-slot="copy-button"` and the `data-testid` fallback `copy-button` (the consumer's `data-testid` wins; the tooltip and fallback popover derive `copy-button__tooltip` and `copy-button__fallback` from it); consumer `class` and attributes land on the root `span`, not on the inner button. The typed surface is the exported `CopyButtonProps`.
 
 ## Right-to-left
 
 - Layout: a single icon button; nothing to mirror. The copy, link and check glyphs do not mirror.
-- Keyboard: no arrow-key logic.
 - User data: the copied value is not rendered.
-
-## Internationalization
-
-| Key             | English source | Override prop |
-| --------------- | -------------- | ------------- |
-| `common.copy`   | `Copy`         | `ariaLabel`   |
-| `common.copied` | `Copied`       | `copiedLabel` |
-| `copyButton.fallbackTitle` | `Copy manually` | none (provider messages) |
-| `copyButton.fallbackField` | `Value to copy` | none (provider messages) |
-| `copyButton.fallbackHint` | `Press Ctrl+C to copy.` (`Press ⌘C to copy.` on macOS) | none (provider messages) |
-| `copyButton.fallbackHintTouch` | `Touch and hold the text, then choose Copy.` | none (provider messages) |
 
 ## Responsive
 
 - Size follows `size` (IconButton 28 / 32 / 40 px) with IconButton's 44 px coarse-pointer target.
 - The tooltip opens on focus as well as hover.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `common.copy` | `Copy` | `ariaLabel` |
+| `common.copied` | `Copied` | `copiedLabel` |
+| `copyButton.fallbackTitle` | `Copy manually` | none (provider messages) |
+| `copyButton.fallbackField` | `Value to copy` | none (provider messages) |
+| `copyButton.fallbackHint` | `Press Ctrl+C to copy.` (`Press ⌘C to copy.` on macOS) | none (provider messages) |
+| `copyButton.fallbackHintTouch` | `Touch and hold the text, then choose Copy.` | none (provider messages) |
 
 ## Examples
 

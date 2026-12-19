@@ -9,6 +9,8 @@
 - Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `AppHeaderAccount`, `janeDoeAvatar`, `johnSmithAvatar`, `alexMorganAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `chrisTaylorAvatar`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), `FieldError`, [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [MarkdownEditor](../../components/markdown-editor.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), [PriorityTag](../../components/priority-tag.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Toast](../../components/toast.md), `use-escape-to-cancel`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 create ticket; new ticket; new support ticket; log a ticket for a customer; agent creates ticket; helpdesk new ticket form; support request form; ticket form with requester and assignee; create and add another; add new contact inline; criar ticket; novo ticket; novo chamado; abrir chamado em nome de alguém; formulário de chamado; criar chamado de suporte; registrar solicitação de suporte
@@ -78,24 +80,24 @@ When the page passes `created`, the block raises `toast.success` `Ticket #4840 w
 
 The block keeps the form as a local draft, validates it on submit and emits `create`; it sends no request and fakes none. `CreateTicketValues`, `CreateTicketPayload`, `CreateTicketContact`, `CreateTicketGroup`, `CreateTicketAgent`, `CreateTicketCreated`, `CreateTicketChannel`, `CreateTicketType`, `CreateTicketPriority` and `CreateTicketProps` are exported from `create-ticket.vue`. `sample.ts` holds the contacts, groups, agents and tags the pickers offer when their props are left out (none of them while `loading`), plus the filled ticket and the created ticket the variants pass. `lib/ticket-form.ts` holds the option lists, the empty draft and the validation messages.
 
-| Prop               | Type                          | What it does                                                                                 |
-| ------------------ | ----------------------------- | -------------------------------------------------------------------------------------------- |
-| `contacts`         | `CreateTicketContact[]`       | The contacts the requester search offers.                                                    |
-| `groups`           | `CreateTicketGroup[]`         | The groups a ticket can be routed to.                                                        |
-| `agents`           | `CreateTicketAgent[]`         | The agents with presence and groups; Assignee and the description's `@` menu offer them.     |
-| `tagOptions`       | `string[]`                    | The tags offered while tagging.                                                              |
-| `defaultValues`    | `Partial<CreateTicketValues>` | Values the form opens with, such as a kept draft. Left out, every field is empty.            |
-| `defaultSubmitted` | `boolean`                     | Opens with the validation messages shown, as after a create press.                           |
-| `loading`          | `boolean`                     | The pickers' data is arriving: skeleton bands, create buttons disabled.                      |
-| `submitting`       | `boolean`                     | The create request is in flight: the pressed button spins and the form locks.                |
-| `error`            | `string`                      | Why the request failed, shown in the danger `Alert` with Retry.                              |
-| `created`          | `CreateTicketCreated`         | The ticket the request created: the success toast names it and the form clears for the next. |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `contacts` | `CreateTicketContact[]` | The contacts the requester search offers. |
+| `groups` | `CreateTicketGroup[]` | The groups a ticket can be routed to. |
+| `agents` | `CreateTicketAgent[]` | The agents with presence and groups; Assignee and the description's `@` menu offer them. |
+| `tagOptions` | `string[]` | The tags offered while tagging. |
+| `defaultValues` | `Partial<CreateTicketValues>` | Values the form opens with, such as a kept draft. Left out, every field is empty. |
+| `defaultSubmitted` | `boolean` | Opens with the validation messages shown, as after a create press. |
+| `loading` | `boolean` | The pickers' data is arriving: skeleton bands, create buttons disabled. |
+| `submitting` | `boolean` | The create request is in flight: the pressed button spins and the form locks. |
+| `error` | `string` | Why the request failed, shown in the danger `Alert` with Retry. |
+| `created` | `CreateTicketCreated` | The ticket the request created: the success toast names it and the form clears for the next. |
 
-| Event    | Payload                           | When                                                                                 |
-| -------- | --------------------------------- | ------------------------------------------------------------------------------------ |
+| Event | Payload | When |
+| --- | --- | --- |
 | `create` | `(event, { ticket, addAnother })` | Save (`addAnother` false) or Save and add another (true) on a valid form, and Retry. |
-| `cancel` | `(event)`                         | Cancel, Back or Escape, once a changed form is confirmed.                            |
-| `open`   | `(event, id)`                     | Open ticket in the success toast.                                                    |
+| `cancel` | `(event)` | Cancel, Back or Escape, once a changed form is confirmed. |
+| `open` | `(event, id)` | Open ticket in the success toast. |
 
 `ticket.requester` with an empty `id` is a new contact to save with the ticket. To go live, render the block from the page that owns the request:
 

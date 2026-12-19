@@ -12,10 +12,7 @@
 
 scan results; scan dashboard; analysis verdicts; malware scan; flagged items; submissions in analysis; resultados da análise; painel de varredura; itens sinalizados; waiting for a verdict; asynchronous analysis results
 
-The page for a pipeline that sends items (files, attachments, packages) for analysis and gives each a
-verdict. The reader checks what was submitted, what is still waiting, what was flagged, and above all
-two exceptions: deliveries held until a verdict arrives, and items that were delivered before they
-were flagged. It ends in the submissions table, where the reader finds a specific item.
+The page for a pipeline that sends items (files, attachments, packages) for analysis and gives each a verdict. The reader checks what was submitted, what is still waiting, what was flagged, and above all two exceptions: deliveries held until a verdict arrives, and items that were delivered before they were flagged. It ends in the submissions table, where the reader finds a specific item.
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
@@ -40,13 +37,11 @@ Title `Scan results` with one sentence on what it covers.
 
 ### B. Refresh — `IconButton` (optional)
 
-Re-reads the results, `aria-label="Refresh"`. Analysis is asynchronous, so the reader needs a way to
-pull new verdicts without reloading the page.
+Re-reads the results, `aria-label="Refresh"`. Analysis is asynchronous, so the reader needs a way to pull new verdicts without reloading the page.
 
 ### C. Summary tiles — `StatTile` (required)
 
-Six tiles in a region labelled `Summary`: `Submitted`, `In analysis`, `Last 24 hours`, `Flagged`,
-`Held for a verdict`, `Open alerts`.
+Six tiles in a region labelled `Summary`: `Submitted`, `In analysis`, `Last 24 hours`, `Flagged`, `Held for a verdict`, `Open alerts`.
 
 ### D. Definitions — `Hint` (required)
 
@@ -58,20 +53,15 @@ Two cards in a row with the summary card: verdicts and sources.
 
 ### F. Verdicts — `DonutChart` (required)
 
-Clean, Suspicious and Flagged in the success, warning and danger status hues (the color means the
-verdict) and Pending in the neutral Other hue, with the
-item count in the center (`Items`).
+Clean, Suspicious and Flagged in the success, warning and danger status hues (the color means the verdict) and Pending in the neutral Other hue, with the item count in the center (`Items`).
 
 ### G. Sources — `BarList` (required)
 
-Where the items came from (`Inline scan`, `API submission`, `Manual upload`, `Scheduled scan`), largest
-first.
+Where the items came from (`Inline scan`, `API submission`, `Manual upload`, `Scheduled scan`), largest first.
 
 ### H. Held and flagged — `Card` (required)
 
-Two sentences with counts: deliveries held for a verdict, and alerts for items delivered before they
-were flagged. Each is followed by a link-styled button to its list. A card, not a chart, because these are
-exceptions to act on.
+Two sentences with counts: deliveries held for a verdict, and alerts for items delivered before they were flagged. Each is followed by a link-styled button to its list. A card, not a chart, because these are exceptions to act on.
 
 ### I. Loading lines — `Skeleton` (required)
 
@@ -79,61 +69,51 @@ Holds the summary card's sentences while the results load.
 
 ### J. Exception links — `Button` (required)
 
-`Held deliveries` and `Early delivery alerts`, each a `Button variant="link"` that emits `view-held` or
-`view-alerts`, so the app routes to the list that resolves it. Never a `Link` with a placeholder
-`href="#…"`: a link the block cannot point anywhere real is an event.
+`Held deliveries` and `Early delivery alerts`, each a `Button variant="link"` that emits `view-held` or `view-alerts`, so the app routes to the list that resolves it. Never a `Link` with a placeholder `href="#…"`: a link the block cannot point anywhere real is an event.
 
 ### K. Filter — `PropertyFilter` (required)
 
-`Filter submissions`, alone in the Submissions card's filter row and growing to its width, the
-same model as the Applications list. Free text searches name, first submitter, category and type;
-the properties are Status (`In analysis`, `Completed`), Verdict, Source, Name and First submitter.
-Tokens filter the rows in the browser; the count and Clear filters sit beside the tokens.
+`Filter submissions`, alone in the Submissions card's filter row and growing to its width, the same model as the Applications list. Free text searches name, first submitter, category and type; the properties are Status (`In analysis`, `Completed`), Verdict, Source, Name and First submitter. Tokens filter the rows in the browser; the count and Clear filters sit beside the tokens.
 
 ### L. Filter properties — `PropertyFilter` (required)
 
-Each property lists its values with labels, so the reader picks a verdict or a source instead of
-typing it. The whole set shows while no token is applied.
+Each property lists its values with labels, so the reader picks a verdict or a source instead of typing it. The whole set shows while no token is applied.
 
 ### M. Submissions — `DataTable` (required)
 
-Paginated: name, verdict, category, score, type, size, source, first submitter and last seen. Score,
-size and dates in tabular figures. The table sets `stackable`: on a phone each submission becomes a
-card of label and value lines, so the verdict is never cut off.
+Paginated: name, verdict, category, score, type, size, source, first submitter and last seen. Score, size and dates in tabular figures. The table sets `stackable`: on a phone each submission becomes a card of label and value lines, so the verdict is never cut off.
 
 ### N. Empty regions — `EmptyState`, `ListState` (required)
 
-`No verdict yet` / `Verdicts appear once the first item finishes its analysis.` in the donut,
-`No items yet` in sources, and `No matching items` / `Change or clear the filters.` in the table.
+`No verdict yet` / `Verdicts appear once the first item finishes its analysis.` in the donut, `No items yet` in sources, and `No matching items` / `Change or clear the filters.` in the table.
 
 ### O. Verdict — `Tag` (required)
 
-The verdict of each row, a medium `Tag` in the same hue as its donut slice. A verdict is a result, not a
-state the item moves through, so it is a `Tag`, never a `TableCellStatus`.
+The verdict of each row, a medium `Tag` in the same hue as its donut slice. A verdict is a result, not a state the item moves through, so it is a `Tag`, never a `TableCellStatus`.
 
 ### P. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ## Data
 
 The block takes its records through props and emits every action; it fetches nothing. `ScanResultsSubmission`, `ScanResultsSummary`, `ScanResultsVerdict`, `ScanResultsSource` and `ScanResultsDashboardProps` are exported from `dashboard-scan-results.vue`, and `sample.ts` holds the sample figures, splits and submissions the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-| Prop            | Type                      | What it does                                                                                                                    |
-| --------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `summary`       | `ScanResultsSummary`      | The six tiles and the Held and flagged card. All zeros is the nothing-submitted state.                                          |
-| `verdictSplit`  | `ChartSeries[]`           | One donut slice per verdict, each with its status color. `[]` shows `No verdict yet`.                                           |
-| `sources`       | `BarListItem[]`           | One bar per source. `[]` shows `No items yet`.                                                                                  |
-| `submissions`   | `ScanResultsSubmission[]` | The Submissions rows; the filter tokens run on them in the browser. `[]` shows `No items yet`.                                  |
-| `loading`       | `boolean`                 | The period is loading: every region shows its Skeleton.                                                                         |
-| `error`         | `string`                  | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
-| `defaultSearch` | `string`                  | The free-text filter token the Submissions table opens with.                                                                    |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `summary` | `ScanResultsSummary` | The six tiles and the Held and flagged card. All zeros is the nothing-submitted state. |
+| `verdictSplit` | `ChartSeries[]` | One donut slice per verdict, each with its status color. `[]` shows `No verdict yet`. |
+| `sources` | `BarListItem[]` | One bar per source. `[]` shows `No items yet`. |
+| `submissions` | `ScanResultsSubmission[]` | The Submissions rows; the filter tokens run on them in the browser. `[]` shows `No items yet`. |
+| `loading` | `boolean` | The period is loading: every region shows its Skeleton. |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `defaultSearch` | `string` | The free-text filter token the Submissions table opens with. |
 
-| Event         | Payload   | When                                                  |
-| ------------- | --------- | ----------------------------------------------------- |
-| `refresh`     | `(event)` | Refresh in the page heading.                          |
-| `retry`       | `(event)` | Retry in the page's error alert.                      |
-| `view-held`   | `(event)` | `Held deliveries` in the Held and flagged card.       |
+| Event | Payload | When |
+| --- | --- | --- |
+| `refresh` | `(event)` | Refresh in the page heading. |
+| `retry` | `(event)` | Retry in the page's error alert. |
+| `view-held` | `(event)` | `Held deliveries` in the Held and flagged card. |
 | `view-alerts` | `(event)` | `Early delivery alerts` in the Held and flagged card. |
 
 Route `@view-held` and `@view-alerts` to your held deliveries and alerts lists. To go live, render the block from a page that owns the request and pass what it returns:

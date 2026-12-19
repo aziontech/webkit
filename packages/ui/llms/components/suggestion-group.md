@@ -1,17 +1,52 @@
+---
+title: "Suggestion Group"
+description: "A group of prompts the reader can send without typing (Cloudscape support prompt group, AI Elements Suggestion): support prompts on an empty conversation, follow-up questions after a response, or the choices of a clar…"
+import: "@aziontech/ui/suggestion-group"
+structure: monolithic
+stability: preview
+url: https://design.azion.run/components/suggestion-group
+md_url: https://design.azion.run/components/suggestion-group.md
+json_url: https://design.azion.run/components/suggestion-group.json
+---
+
 # Suggestion Group
 
 > A group of prompts the reader can send without typing (Cloudscape support prompt group, AI Elements Suggestion): support prompts on an empty conversation, follow-up questions after a response, or the choices of a clarifying question. Each prompt is a button; choosing one emits `select` with the click event and the item, and the owner either sends it or places it in the prompt input to edit.
 
 - Import: `import SuggestionGroup from '@aziontech/ui/suggestion-group'`
-- Category: ai · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - API as JSON: [suggestion-group.json](suggestion-group.json)
+
+## Usage
+
+```vue
+<script setup>
+  import SuggestionGroup from '@aziontech/ui/suggestion-group'
+</script>
+
+<template>
+  <SuggestionGroup
+    :items="[
+      { id: 'ttl', label: 'What TTL should my images use?' },
+      { id: 'purge', label: 'How do I purge one URL?' }
+    ]"
+    @select="(event, item) => send(item.label)"
+  />
+</template>
+```
 
 ## When to use
 
 - The empty state of an assistant, to show what it can do (vertical, ideally up to three).
 - After a broad response, to narrow it (horizontal chips, ideally up to three, most likely first).
 - A follow-up question with predefined answers.
+
+## When not to use
+
+- Navigation or filters: `tabs`, `toggle-group`, `property-filter`.
+- Choices that are a form value: `radio-group`.
+- More than three options: keep the set focused or let the reader type; the prompt input stays available.
 
 ## Do
 
@@ -21,30 +56,25 @@
 - Disable the group while a response is generating.
 - Remove follow-ups once the reader sends anything else.
 
-## Don’t
-
-- Navigation or filters: `tabs`, `toggle-group`, `property-filter`.
-- Choices that are a form value: `radio-group`.
-- More than three options: keep the set focused or let the reader type; the prompt input stays available.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [prompt-input](prompt-input.md): the open-ended alternative that must stay reachable.
 - [empty-state](empty-state.md): hosts the vertical support prompts before the first message.
 - [chip](chip.md), `button`: visual cousins; prompts are their own control because they send text.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `items` | `SuggestionGroupItem[]` | `[]` | false | Ideally up to three prompts, most likely first. |
-| `ariaLabel` | `string` | `''` | false | Accessible name of the group. Empty uses the locale catalog (`Suggested prompts`). |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | false | `horizontal` wraps chips in a row (follow-up questions under a response); `vertical` stacks them (support prompts on an empty conversation). |
-| `variant` | `'outline' \| 'ghost'` | `'outline'` | false | `outline` draws each prompt as a framed chip; `ghost` draws a light list of muted text, for a drawer or a phone. |
-| `disabled` | `boolean` | `false` | false | Disables every prompt, while a response is being generated. |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `SuggestionGroupItem[]` | `[]` | Ideally up to three prompts, most likely first. |
+| `ariaLabel` | `string` | `''` | Accessible name of the group. Empty uses the locale catalog (`Suggested prompts`). |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | `horizontal` wraps chips in a row (follow-up questions under a response); `vertical` stacks them (support prompts on an empty conversation). |
+| `variant` | `'outline' \| 'ghost'` | `'outline'` | `outline` draws each prompt as a framed chip; `ghost` draws a light list of muted text, for a drawer or a phone. |
+| `disabled` | `boolean` | `false` | Disables every prompt, while a response is being generated. |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
@@ -57,11 +87,9 @@
 
 ## Accessibility
 
-- Visible focus: the `focus-ring-offset` utility on each prompt.
 - Keyboard map: `Tab` moves between prompts (each is a native button; five at most keeps the tab order short); `Enter` / `Space` chooses.
 - ARIA: `role="group"` with `aria-label`; icons `aria-hidden`; native `disabled`.
-- Touch target: 44 px on coarse pointers (rows are 40 px with a fine pointer).
-- Extension points (`CODE_QUALITY.md` § 3.5): `data-slot="suggestion-group"` and the `data-testid` fallback `suggestion-group` on the root, the exported `SuggestionGroupProps`, `SuggestionGroupItem`, `SuggestionGroupOrientation` and `SuggestionGroupVariant`, and a consumer `class` reaches the root through `$attrs`.
+- Extension points: `data-slot="suggestion-group"` and the `data-testid` fallback `suggestion-group` on the root, the exported `SuggestionGroupProps`, `SuggestionGroupItem`, `SuggestionGroupOrientation` and `SuggestionGroupVariant`, and a consumer `class` reaches the root through `$attrs`.
 
 ## Right-to-left
 
@@ -70,20 +98,20 @@
 - Keyboard: none beyond Tab.
 - User data: each prompt label has `dir="auto"`, because the labels are model output (follow-up questions) and can be written in another direction than the page; the button's own layout still follows the document direction.
 
-## Internationalization
-
-| Key                     | English source      | Override prop |
-| ----------------------- | ------------------- | ------------- |
-| `suggestionGroup.label` | `Suggested prompts` | `ariaLabel`   |
-
-- Formatting: none.
-
 ## Responsive
 
 - Container queries: none.
 - Narrow: horizontal chips wrap; vertical prompts fill the width.
 - Touch: 44 px on coarse pointers.
 - Reflow: wraps, no horizontal scroll.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `suggestionGroup.label` | `Suggested prompts` | `ariaLabel` |
+
+- Formatting: none.
 
 ## Examples
 

@@ -1,6 +1,6 @@
 # useLocale
 
-Composable `@aziontech/ui/use-locale`. The signatures and option tables below are read from its typed source, [`src/composables/use-locale/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-locale/index.ts).
+Composable `@aziontech/ui/use-locale`. The signatures and option tables below are read from its typed source.
 
 ```ts
 import { useLocale, usePortalLocale, createTranslator, directionOf, mergeMessages, pickCatalog, provideLocale, BUILT_IN_CATALOGS } from '@aziontech/ui/use-locale'
@@ -17,17 +17,17 @@ function useLocale(fallback: PartialMessages = {}): UseLocaleReturn
 
 What `useLocale()` returns.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `locale` | `ComputedRef<string>` | yes | Active BCP 47 locale tag (the device locale with no provider, `en-US` until mount). |
-| `dir` | `ComputedRef<Direction>` | yes | Active text direction (`ltr` with no provider). |
-| `t` | `(key: MessageKey, params?: MessageParams) => string` | yes | Reads a catalog message and fills its `{name}` placeholders. |
-| `formatNumber` | `(value: number, options?: Intl.NumberFormatOptions) => string` | yes | Formats a number with `Intl.NumberFormat`. |
-| `formatDate` | `(value: Date \| number \| string, options?: Intl.DateTimeFormatOptions) => string` | yes | Formats a date with `Intl.DateTimeFormat`. |
-| `formatRelativeTime` | `( value: number \| Date, unit?: Intl.RelativeTimeFormatUnit, options?: Intl.RelativeTimeFormatOptions ) => string` | yes | Formats a relative time; a `Date` picks the unit from its distance to now (the provider's `now`, else the real clock). |
-| `formatList` | `(items: string[], options?: Intl.ListFormatOptions) => string` | yes | Joins a list with `Intl.ListFormat`. |
-| `formatFileSize` | `(bytes: number, options?: Intl.NumberFormatOptions) => string` | yes | Formats a byte count with the largest whole unit (`1.5 MB`). |
-| `plural` | `(count: number, forms: PluralForms, options?: Intl.PluralRulesOptions) => string` | yes | Picks the plural form for `count` with `Intl.PluralRules`. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `locale` | `ComputedRef<string>` | **Required.** Active BCP 47 locale tag (the device locale with no provider, `en-US` until mount). |
+| `dir` | `ComputedRef<Direction>` | **Required.** Active text direction (`ltr` with no provider). |
+| `t` | `(key: MessageKey, params?: MessageParams) => string` | **Required.** Reads a catalog message and fills its `{name}` placeholders. |
+| `formatNumber` | `(value: number, options?: Intl.NumberFormatOptions) => string` | **Required.** Formats a number with `Intl.NumberFormat`. |
+| `formatDate` | `(value: Date \| number \| string, options?: Intl.DateTimeFormatOptions) => string` | **Required.** Formats a date with `Intl.DateTimeFormat`. |
+| `formatRelativeTime` | `( value: number \| Date, unit?: Intl.RelativeTimeFormatUnit, options?: Intl.RelativeTimeFormatOptions ) => string` | **Required.** Formats a relative time; a `Date` picks the unit from its distance to now (the provider's `now`, else the real clock). |
+| `formatList` | `(items: string[], options?: Intl.ListFormatOptions) => string` | **Required.** Joins a list with `Intl.ListFormat`. |
+| `formatFileSize` | `(bytes: number, options?: Intl.NumberFormatOptions) => string` | **Required.** Formats a byte count with the largest whole unit (`1.5 MB`). |
+| `plural` | `(count: number, forms: PluralForms, options?: Intl.PluralRulesOptions) => string` | **Required.** Picks the plural form for `count` with `Intl.PluralRules`. |
 
 ## `usePortalLocale`
 
@@ -115,23 +115,23 @@ type PartialMessages = { [G in keyof Messages]?: Partial<Messages[G]> }
 
 One message per CLDR plural category; `other` is required, the rest are optional.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `zero` | `string` | no |  |
-| `one` | `string` | no |  |
-| `two` | `string` | no |  |
-| `few` | `string` | no |  |
-| `many` | `string` | no |  |
-| `other` | `string` | yes |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `zero` | `string` |  |
+| `one` | `string` |  |
+| `two` | `string` |  |
+| `few` | `string` |  |
+| `many` | `string` |  |
+| `other` | `string` | **Required.**  |
 
 ## `PortalLocaleAttrs`
 
 `dir` and `lang` of the nearest `ConfigProvider`, for an element teleported out of it (empty with no provider; no `dir` when the providers inherit the page's direction).
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `dir` | `Direction` | no |  |
-| `lang` | `string` | no |  |
+| Field | Type | Description |
+| --- | --- | --- |
+| `dir` | `Direction` |  |
+| `lang` | `string` |  |
 
 ## `DirectionSetting`
 
@@ -163,20 +163,20 @@ What `provideLocale` returns: the provided context, plus the direction the provi
 
 Extends `LocaleContext`.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `ownDir` | `ComputedRef<Direction \| undefined>` | yes | Direction from an explicit `dir` or `locale`; undefined when the provider inherits the direction around it. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `ownDir` | `ComputedRef<Direction \| undefined>` | **Required.** Direction from an explicit `dir` or `locale`; undefined when the provider inherits the direction around it. |
 
 ## `ProvideLocaleOptions`
 
 Options accepted by `provideLocale`; every option left empty comes from the provider above, and at the root from the device and the page.
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `locale` | `MaybeRefOrGetter<string>` | yes | BCP 47 locale tag; empty inherits the parent provider's, at the root the device locale (`en-US` until mount). |
-| `messages` | `MaybeRefOrGetter<PartialMessages \| undefined>` | no | Partial catalog deep-merged over the built-in one and over the parent provider's overrides. |
-| `dir` | `MaybeRefOrGetter<DirectionSetting \| undefined>` | no | Explicit direction, or `auto` to derive it from the locale and otherwise inherit it. |
-| `catalogs` | `MaybeRefOrGetter<Record<string, Messages>>` | yes | Catalogs the provider can pick from, keyed by locale tag, added to the parent provider's; English must be one of them at the root. |
-| `now` | `MaybeRefOrGetter<string \| number \| Date \| undefined>` | no | Reference time for relative times below the provider; undefined inherits the parent provider's, at the root the real clock. |
-| `timeZone` | `MaybeRefOrGetter<string \| undefined>` | no | IANA time zone for absolute times below the provider; empty inherits the parent provider's, at the root the browser's zone. |
-| `pageDir` | `MaybeRefOrGetter<Direction \| undefined>` | no | Direction of the page around a root provider that sets none of its own; undefined reads `ltr` (the server render and hydration). |
+| Field | Type | Description |
+| --- | --- | --- |
+| `locale` | `MaybeRefOrGetter<string>` | **Required.** BCP 47 locale tag; empty inherits the parent provider's, at the root the device locale (`en-US` until mount). |
+| `messages` | `MaybeRefOrGetter<PartialMessages \| undefined>` | Partial catalog deep-merged over the built-in one and over the parent provider's overrides. |
+| `dir` | `MaybeRefOrGetter<DirectionSetting \| undefined>` | Explicit direction, or `auto` to derive it from the locale and otherwise inherit it. |
+| `catalogs` | `MaybeRefOrGetter<Record<string, Messages>>` | **Required.** Catalogs the provider can pick from, keyed by locale tag, added to the parent provider's; English must be one of them at the root. |
+| `now` | `MaybeRefOrGetter<string \| number \| Date \| undefined>` | Reference time for relative times below the provider; undefined inherits the parent provider's, at the root the real clock. |
+| `timeZone` | `MaybeRefOrGetter<string \| undefined>` | IANA time zone for absolute times below the provider; empty inherits the parent provider's, at the root the browser's zone. |
+| `pageDir` | `MaybeRefOrGetter<Direction \| undefined>` | Direction of the page around a root provider that sets none of its own; undefined reads `ltr` (the server render and hydration). |

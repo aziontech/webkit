@@ -1,16 +1,113 @@
+---
+title: "Input Group"
+description: "Composition container that joins an input primitive with any number of adjacent controls (buttons, selects, static addons) into a single visual field (an input group, as other UI kits call it)."
+import: "@aziontech/ui/input-group"
+structure: composition
+stability: ga
+url: https://design.azion.run/components/input-group
+md_url: https://design.azion.run/components/input-group.md
+json_url: https://design.azion.run/components/input-group.json
+---
+
 # Input Group
 
 > Composition container that joins an input primitive with any number of adjacent controls (buttons, selects, static addons) into a single visual field (an input group, as other UI kits call it). The root only orchestrates: it draws the outer border, the `focus-within` ring, and applies inline Tailwind child-selectors so the first child rounds only on the left, the last only on the right, and internal borders collapse between siblings. Everything else is a **child**: the middle input is a raw `<input>` in the root's `default` slot; sibling controls (`<Button>`, `<Select>`, `<Input>`, or an `<InputGroup.Addon>` for static text like `https://` / `.com` / `$`) are dropped in directly alongside it. This is a breaking change from v3: the `#left` and `#right` named slots are gone, their static-text role moves to `<InputGroup.Addon>`, and their interactive role is served by placing the real component (`Button`, `Select`) as a direct child. Consumers therefore never wrap `Button`/`Select` in an inner `<div>`: the root's child selectors do that job.
 
-- Import: `import InputGroupRoot from '@aziontech/ui/input-group-root'`
-- Compound import (dot notation, not tree-shakeable): `import InputGroup from '@aziontech/ui/input-group'`
-- Category: input · Surface: app · Structure: composition
+- Import (dot notation): `import InputGroup from '@aziontech/ui/input-group'`
+- Root only (tree-shakeable): `import InputGroupRoot from '@aziontech/ui/input-group-root'`
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [input-group.json](input-group.json)
+
+## Usage
+
+```vue
+<script setup>
+  import { ref } from 'vue'
+  // Compound — leads the docs, dot-notation
+  import InputGroup from '@aziontech/ui/input-group'
+  import Button from '@aziontech/ui/button'
+  import Select from '@aziontech/ui/select'
+  import Field from '@aziontech/ui/field'
+
+  const domain = ref('')
+  const url = ref('')
+  const amount = ref('')
+  const currency = ref('USD')
+</script>
+
+<template>
+  
+  <Field invalid>
+    <Field.Label>Domain</Field.Label>
+    <InputGroup>
+      <InputGroup.Addon>https://</InputGroup.Addon>
+      <InputGroup.Input
+        v-model="domain"
+        placeholder="example"
+      />
+      <InputGroup.Addon>.com</InputGroup.Addon>
+    </InputGroup>
+    <Field.Error>Enter a domain you own.</Field.Error>
+  </Field>
+
+  
+  <InputGroup>
+    <InputGroup.Addon>https://</InputGroup.Addon>
+    <input
+      v-model="url"
+      placeholder="domain"
+      class="w-full h-full bg-(--bg-surface) border-0 outline-none focus:ring-0 px-(--spacing-md) text-label-sm text-(--text-default) placeholder:text-(--text-muted)"
+    />
+    <InputGroup.Addon>.com</InputGroup.Addon>
+  </InputGroup>
+
+  
+  <InputGroup>
+    <Select
+      v-model="currency"
+      placeholder="USD"
+    />
+    <input
+      v-model="amount"
+      placeholder="0.00"
+      class="w-full h-full bg-(--bg-surface) border-0 outline-none focus:ring-0 px-(--spacing-md) text-label-sm text-(--text-default) placeholder:text-(--text-muted)"
+    />
+  </InputGroup>
+
+  
+  <InputGroup :invalid="false">
+    <input
+      v-model="url"
+      placeholder="search"
+      class="w-full h-full bg-(--bg-surface) border-0 outline-none focus:ring-0 px-(--spacing-md) text-label-sm text-(--text-default) placeholder:text-(--text-muted)"
+    />
+    <Button
+      label="Search"
+      variant="primary"
+    />
+  </InputGroup>
+</template>
+```
+
+Standalone (tree-shakeable) imports: for consumers who want only the root or a specific sub-component:
+
+```vue
+<script setup>
+  import InputGroup from '@aziontech/ui/input-group-root'
+  import InputGroupAddon from '@aziontech/ui/input-group-addon'
+  import InputGroupInput from '@aziontech/ui/input-group-input'
+</script>
+```
 
 ## When to use
 
 - A text input that needs static prefix or suffix content inside the same border (`https://`, `.com`, a currency symbol).
 - An input joined to a control: a search field with a trailing `button`, an amount with a leading currency `select`.
+
+## When not to use
+
+- A phone number with a dial code: use `phone-input`.
+- A single input with only a decorative icon: use `input` and its `iconLeft` / `iconRight` slots.
 
 ## Do
 
@@ -20,61 +117,57 @@
 - Use `InputGroup.Input` for the middle input: it is borderless, picks up the enclosing `Field`'s wiring, and spares the long raw-`<input>` class string. An `Input` placed in the group loses its own border and radius (the group reads its `data-slot="input"`), so the group's frame and its dividers stay the only lines: the group never doubles a line.
 - The root is `role="group"`; label the inner input itself, or give the group an `aria-label`.
 
-## Don’t
-
-- A phone number with a dial code: use `phone-input`.
-- A single input with only a decorative icon: use `input` and its `iconLeft` / `iconRight` slots.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [field](field.md): wrap the group in a `Field` for a label and description/error; `InputGroup.Input` takes the field's id, `aria-describedby` and state, and the root takes `invalid` / `disabled` / `required` from it.
 - [phone-input](phone-input.md): input group with a dial-code select and a per-country mask.
 - [input](input.md): the single-field primitive with icon slots.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | Size token; affects the root's height and inner addon padding. Heights: small=28px, medium=32px, large=40px. Matches the sibling input primitives (`Input`, `Select`) — set the same `size` on child controls to keep them visually aligned. |
-| `invalid` | `boolean` | `false` | false | Renders the error border and marks the field controls inside invalid (`aria-invalid` on the input, never on the `role="group"` root, where ARIA does not allow it). |
-| `required` | `boolean` | `false` | false | Mirrors to `data-required` on the group and draws no border of its own. `aria-required` is not allowed on `role="group"`, so the required state belongs on the input (`InputGroup.Input` reads it from the Field). |
-| `disabled` | `boolean` | `false` | false | Renders the disabled visual, sets `aria-disabled="true"` on the root and disables the field controls inside (`InputGroup.Input`, `Input`, `Select`, …) through the Field context. A `Button` or `IconButton` inside needs its own `disabled`. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | Size token; affects the root's height and inner addon padding. Heights: small=28px, medium=32px, large=40px. Matches the sibling input primitives (`Input`, `Select`) — set the same `size` on child controls to keep them visually aligned. |
+| `invalid` | `boolean` | `false` | Renders the error border and marks the field controls inside invalid (`aria-invalid` on the input, never on the `role="group"` root, where ARIA does not allow it). |
+| `required` | `boolean` | `false` | Mirrors to `data-required` on the group and draws no border of its own. `aria-required` is not allowed on `role="group"`, so the required state belongs on the input (`InputGroup.Input` reads it from the Field). |
+| `disabled` | `boolean` | `false` | Renders the disabled visual, sets `aria-disabled="true"` on the root and disables the field controls inside (`InputGroup.Input`, `Input`, `Select`, …) through the Field context. A `Button` or `IconButton` inside needs its own `disabled`. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `default` | — | On the **root**: the full row of children in visual order — any mix of `<InputGroup.Addon>`, `<Button>`, `<Select>`, `<Input>`, raw `<input>`. Order in the template is the order rendered left-to-right. On **`<InputGroup.Addon>`**: the addon content — text (`https://`, `.com`, `$`), an Azion icon `<i>`, or any small inline node; kept short by convention (long content breaks the fixed row height). |
 
-## Sub-component imports
-
-- `@aziontech/ui/input-group-addon`
-- `@aziontech/ui/input-group-input`
-
-## Sub-components
-
-Folder layout:
-
-```
-packages/ui/src/components/input/input-group/
-├── input-group.vue                      # root
-├── input-group-addon/
-│   └── input-group-addon.vue            # <InputGroup.Addon>
-├── input-group-input/
-│   └── input-group-input.vue            # <InputGroup.Input>
-└── index.ts                             # compound wire-up (Object.assign)
-```
-
 Public members of the compound:
 
-| Member               | Attached name           | Standalone export                 | Purpose                                                                                                                            |
-| -------------------- | ----------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Root                 | — (the compound itself) | `@aziontech/ui/input-group-root`  | The container. Orchestrates borders, seams, focus ring, and states.                                                                |
-| `<InputGroup.Addon>` | `Addon`                 | `@aziontech/ui/input-group-addon` | Static-content island (icon, text like `https://`, `.com`, `$`) rendered with the darker `--bg-canvas` fill and muted text.        |
-| `<InputGroup.Input>` | `Input`                 | `@aziontech/ui/input-group-input` | Borderless middle `<input>`, with the same inline padding as `Input` (`--spacing-sm`). Props: `modelValue` (`''`), `type` (`'text' | 'email' | 'number' | 'password'`, default `'text'`: the restricted set of `Input`, plus `password`to mask a secret value that a reveal control in an addon toggles back to`text`), `placeholder` (`''`), `autocomplete`, `disabled`, `readonly`, `required`, `invalid`(all`false`); emits `update:modelValue`. Reads `id`, `aria-describedby`, `invalid`, `disabled`and`required`from an enclosing`Field` (an explicit prop/attribute wins). |
+| Member | Attached name | Standalone export | Purpose |
+| --- | --- | --- | --- |
+| Root | — (the compound itself) | `@aziontech/ui/input-group-root` | The container. Orchestrates borders, seams, focus ring, and states. |
+| `<InputGroup.Addon>` | `Addon` | `@aziontech/ui/input-group-addon` | Static-content island (icon, text like `https://`, `.com`, `$`) rendered with the darker `--bg-canvas` fill and muted text. |
+| `<InputGroup.Input>` | `Input` | `@aziontech/ui/input-group-input` | Borderless middle `<input>`, with the same inline padding as `Input` (`--spacing-sm`). Props: `modelValue` (`''`), `type` (`'text' | 'email' | 'number' | 'password'`, default `'text'`: the restricted set of `Input`, plus `password`to mask a secret value that a reveal control in an addon toggles back to`text`), `placeholder` (`''`), `autocomplete`, `disabled`, `readonly`, `required`, `invalid`(all`false`); emits `update:modelValue`. Reads `id`, `aria-describedby`, `invalid`, `disabled`and`required`from an enclosing`Field` (an explicit prop/attribute wins). |
 
 The root reads `invalid`, `disabled` and `required` from an enclosing `Field` too, OR-ed with its own props, so a `Field`'s state styles the whole group. The root then provides the Field context to its children with `invalid` and `disabled` OR-ed with the group's own (the parent Field's id, description, title, `required` and `readonly` pass through), so the group's state reaches the controls inside.
+
+### InputGroup.Addon
+
+Import: `import InputGroupAddon from '@aziontech/ui/input-group-addon'`
+
+### InputGroup.Input
+
+Import: `import InputGroupInput from '@aziontech/ui/input-group-input'`
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `type` | `'text' \| 'email' \| 'number' \| 'password'` | `'text'` | Native input type: the restricted set of Input, plus password to mask a secret value. |
+| `placeholder` | `string` | `''` | Placeholder shown when the input is empty. |
+| `autocomplete` | `string` | `undefined` | Native autocomplete token; omitted when unset. |
+| `disabled` | `boolean` | `false` | Disables the input. |
+| `readonly` | `boolean` | `false` | Marks the input read-only. |
+| `required` | `boolean` | `false` | Sets native required and aria-required. |
+| `invalid` | `boolean` | `false` | Sets aria-invalid. |
+| `modelValue` | `string` | `''` | Two-way value (`v-model`). |
 
 ## States
 
@@ -84,31 +177,13 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 - `data-invalid` mirrors the `invalid` prop; `aria-invalid` lands on the controls inside, not on the root
 - `data-required` mirrors the `required` prop (no `aria-required` on the group root)
 - `data-disabled` mirrors the `disabled` prop; sets `aria-disabled="true"`
-- Border semantics mirror `input` (independent, not compound):
-  - `data-invalid` > `var(--danger-border)`
-- Hover (only when not focus-within, not invalid, not disabled): `border-(--border-strong)`
-- Focus: 2-ring at `var(--ring-color)` with `var(--bg-canvas)` offset while a field or a non-icon control is focused (suppressed when `data-disabled`); an icon button cell draws its own inset ring instead
-- Disabled: `bg-(--bg-disabled)`, `text-(--text-disabled)`, `cursor-not-allowed`, hover ignored, focus-within ring suppressed
-- Child seams (applied by the root via Tailwind child selectors):
-  - `[&>*:first-child]:rounded-s-[calc(var(--shape-control)-1px)]` and `[&>*:not(:first-child)]:rounded-s-none`
-  - `[&>*:nth-last-child(2)]:rounded-e-[calc(var(--shape-control)-1px)]` and `[&>*:not(:nth-last-child(-n+2))]:rounded-e-none` (the last child is the root's own touch-target layer, so the last slot child is the second to last)
-  - The inner radius is the frame's `--shape-control` less its 1px border, so a fill at an end follows the inside of the frame's corner exactly.
-  - `[&>*:not(:nth-last-child(-n+2))]:border-r-(color:--border-default) [&>*:not(:nth-last-child(-n+2))]:border-r`: a single vertical seam between adjacent children, drawn on the left child so child components keep their own left border intact
-  - Square icon cell: a `CopyButton` or `IconButton` placed as a direct child takes the full inner height (`h-full`) and `aspect-square`, and the CopyButton's tooltip wrapper and button fill it (`size-full`), whatever `size` the button itself takes. With the seam and the group's own border as its edges, the cell is an exact square as tall as the inside of the frame: 26×26 at `small`, 30×30 at `medium`, 38×38 at `large`, flush to the frame on three sides and to the single seam on the fourth.
-  - Nested icon cell: an `IconButton` that is a direct child of a group child (the reveal button of a `PasswordInput`) takes the same square (`h-full aspect-square`), drops its own radius (`rounded-none`) and the child's end padding goes to zero, so it sits flush against the seam; when its child is the group's last slot child, it takes the inner end radius. Its hover and press fills (`::before`, `::after`, `inset-0`) cover exactly that square.
-  - Child components' own outer borders remain: the root's outer border sits on top, so double lines are avoided by the child selector removing the _inner-facing_ border only
-- No clip: the root does not set `overflow`, so the `aria-hidden` touch-target layers of the controls inside (`data-slot="touch-target"`, shown under `pointer-coarse:`) reach the 44 px hit height past the frame. Instead of being clipped to the rounded frame, fills stay inside it by rounding: the outer corners of the first and last child take the frame's inner radius, `--shape-control` less the 1px border (`!` so a child `Button` cannot override them), and every control inside a child (`button`, `a`, `[role=combobox]`, `[data-slot=input]`) and every wrapper between them takes `rounded-[inherit]`, so a hover or selected fill follows the frame's corner.
 
 ## Accessibility
 
-- Visible focus: the root shows a ring (`ring-2 ring-(--ring-color) ring-offset-2 ring-offset-(--bg-canvas)`) while the middle input or a control other than an icon button has focus (`:focus-visible`). An icon button cell shows its own 2px ring inset in its square instead, and the group shows none, so exactly one indicator marks the focused part. Suppressed when `data-disabled` is present.
 - Keyboard map: `Tab` moves through the children in DOM order. No custom keybindings on the group.
 - Direction: `<InputGroup.Input>` sets `dir="auto"` once it holds a value, so a Latin domain, URL or e-mail typed on a right-to-left page keeps its own order (a consumer `dir` wins). An empty input sets no `dir`: it takes the page direction, so its placeholder sits at the inline start.
 - ARIA: root uses `role="group"` with `aria-disabled`; `aria-invalid` is set on the controls inside (ARIA 1.2 does not allow it on `group`); `required` is styling only on the root. Each child keeps its own `aria-*`: the group does not duplicate.
 - `<InputGroup.Addon>` is decorative-by-default; when its content is not conveyed elsewhere the consumer should annotate it (`aria-hidden="true"` for pure decoration, or a visible-only label the middle input references via `aria-describedby`).
-- Contrast ≥4.5:1 for addon text against `var(--bg-canvas)`; ≥3:1 for the border in every state.
-- Motion: color transitions on state changes are `duration-moderate-01 ease-productive-entrance` and pair with `motion-reduce:transition-none`.
-- Touch target: the root ends with an `aria-hidden` layer (`data-slot="touch-target"`, shown only under `pointer-coarse:`) that extends the group's hit area to at least 44 px tall without moving the frame; it sits under the children (`isolate` on the root, `-z-1` on the layer), so it answers only past the frame, and a press on it focuses the field inside (F13-RF-S-1). Buttons inside keep their own 44 px layers.
 
 ## Responsive
 

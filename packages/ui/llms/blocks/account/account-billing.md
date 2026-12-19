@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [CurrencyAmount](../../components/currency-amount.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PaymentCardForm](../../components/payment-card-form.md), [SettingsGroup](../../components/settings-group.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-enter-from`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-navigation`, `azion-ui-microcopy`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 billing; billing page; invoices; invoice history; download invoice; subscription plan; current plan; payment methods; default card; billing email; faturamento; faturas; histórico de faturas; plano de assinatura; métodos de pagamento; cobrança; update payment information; add payment method; add card
@@ -74,7 +76,7 @@ A `Subheader` with Add payment method, which opens the Add payment method drawer
 Update and Add payment method edit items of the Payment methods tab, so each opens a `large` `Drawer` over the tab, never a page of its own (`azion-ui-navigation`, N7). Both share one shell: a form with the title and one sentence in the `PanelHeader`, the fields in `SettingsGroup`s, a danger `Alert` with `saveError` over them, and Cancel and the submit (⌘ Enter) in the `PanelFooter`. A dirty Cancel, Escape or click outside asks through `useLeaveGuard` from `@aziontech/ui/use-leave-guard`.
 
 - **Update payment information:** Invoices (Billing email, required and checked as an address; Renew the plan automatically as a `Checkbox`) and Billing address (Address, Tax ID, optional). It opens with the values on the page; Save changes emits `update-payment-information` with them.
-- **Add payment method:** Card, a `PaymentCardForm` without the country field (card number with its brand, expiration date, security code and name on card, each checked by the form; decision F12-OD-2), and Charges (Make this the default card). It opens empty; Add payment method emits `add-payment-method` with the card.
+- **Add payment method:** Card, a `PaymentCardForm` without the country field (card number with its brand, expiration date, security code and name on card, each checked by the form), and Charges (Make this the default card). It opens empty; Add payment method emits `add-payment-method` with the card.
 
 The first invalid field takes focus. With your data the drawer waits for `saving`: its fields lock and the submit spins, it closes when `saving` ends with no `saveError`, and stays open with the entries kept when it ends with one. With the sample it applies the change at once and toasts.
 
@@ -86,33 +88,33 @@ With the sample, Set as default and Remove apply at once and end in a success to
 
 The block takes its records through props and emits every action; it fetches nothing. `BillingProps`, `BillingInvoice`, `BillingPaymentMethod`, `BillingSubscription` and `BillingPaymentInformation` are exported from `account-billing.vue`, and `sample.ts` holds the sample plan, invoices, cards and payment information the block renders when every data prop is left out (and never while `loading` or `error` is set). Pass any of `invoices`, `paymentMethods`, `subscription` or `paymentInformation` and the block is in data mode: nothing else falls back to the sample, a missing plan shows Choose a plan, and a missing `updatedAt` hides the Updated time.
 
-| Prop                 | Type                          | What it does                                                                                                                                                                                                                                                               |
-| -------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `invoices`           | `BillingInvoice[]`            | The invoices; the filter, the sort and the pages run on them in the browser. `[]` shows No invoices.                                                                                                                                                                       |
-| `paymentMethods`     | `BillingPaymentMethod[]`      | The cards on file; the one with `default` is charged and named in the plan card.                                                                                                                                                                                           |
-| `subscription`       | `BillingSubscription \| null` | The plan name, its start date and the next charge's date and amount; `null` shows Choose a plan.                                                                                                                                                                           |
-| `paymentInformation` | `BillingPaymentInformation`   | Billing email, auto-renewal, billing address and Tax ID.                                                                                                                                                                                                                   |
-| `updatedAt`          | `Date`                        | When the data was fetched, shown beside Refresh.                                                                                                                                                                                                                           |
-| `defaultQuery`       | `PropertyFilterQuery`         | The filter the invoices open with.                                                                                                                                                                                                                                         |
-| `tab`                | `BillingTab` (`v-model:tab`)  | The active tab, `plan`, `invoices` or `payment-methods`.                                                                                                                                                                                                                   |
-| `loading`            | `boolean`                     | A request is in flight: skeletons in the plan card and the tables' loading rows.                                                                                                                                                                                           |
-| `error`              | `ResourceErrorInput`          | Why the billing data failed to load, shown in the danger `Alert` with Retry that replaces the tab. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
-| `pending`            | `boolean`                     | A set-default or remove request is in flight; the toast waits for it to finish.                                                                                                                                                                                            |
-| `actionError`        | `string`                      | Why the last set-default or remove failed; shown in the error toast with Retry.                                                                                                                                                                                            |
-| `saving`             | `boolean`                     | A drawer's save is in flight: its fields lock and its submit spins; the drawer closes when it ends with no `saveError`.                                                                                                                                                    |
-| `saveError`          | `string`                      | Why the save failed, in a danger `Alert` in the open drawer, which stays open with the entries kept.                                                                                                                                                                       |
-| `labels`             | `BillingLabels`               | Copy that replaces the English defaults, key by key (`billing-copy.ts`).                                                                                                                                                                                                   |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `invoices` | `BillingInvoice[]` | The invoices; the filter, the sort and the pages run on them in the browser. `[]` shows No invoices. |
+| `paymentMethods` | `BillingPaymentMethod[]` | The cards on file; the one with `default` is charged and named in the plan card. |
+| `subscription` | `BillingSubscription \| null` | The plan name, its start date and the next charge's date and amount; `null` shows Choose a plan. |
+| `paymentInformation` | `BillingPaymentInformation` | Billing email, auto-renewal, billing address and Tax ID. |
+| `updatedAt` | `Date` | When the data was fetched, shown beside Refresh. |
+| `defaultQuery` | `PropertyFilterQuery` | The filter the invoices open with. |
+| `tab` | `BillingTab` (`v-model:tab`) | The active tab, `plan`, `invoices` or `payment-methods`. |
+| `loading` | `boolean` | A request is in flight: skeletons in the plan card and the tables' loading rows. |
+| `error` | `ResourceErrorInput` | Why the billing data failed to load, shown in the danger `Alert` with Retry that replaces the tab. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `pending` | `boolean` | A set-default or remove request is in flight; the toast waits for it to finish. |
+| `actionError` | `string` | Why the last set-default or remove failed; shown in the error toast with Retry. |
+| `saving` | `boolean` | A drawer's save is in flight: its fields lock and its submit spins; the drawer closes when it ends with no `saveError`. |
+| `saveError` | `string` | Why the save failed, in a danger `Alert` in the open drawer, which stays open with the entries kept. |
+| `labels` | `BillingLabels` | Copy that replaces the English defaults, key by key (`billing-copy.ts`). |
 
-| Event                        | Payload           | When                                                                               |
-| ---------------------------- | ----------------- | ---------------------------------------------------------------------------------- |
-| `refresh`                    | `(event)`         | Refresh, in the heading or the invoices controls.                                  |
-| `retry`                      | `(event)`         | Retry in the error alert.                                                          |
-| `set-default`                | `(event, method)` | Set as default in a card's menu; with your data the app updates `paymentMethods`.  |
-| `remove`                     | `(event, method)` | The remove dialog was confirmed; with your data the app drops the card.            |
-| `change-plan`                | `(event)`         | Change plan, or Choose a plan with no subscription; open the plan drawer.          |
-| `view-usage`                 | `(event)`         | Usage on the plan card; route to the Usage page.                                   |
-| `add-payment-method`         | `(event, card)`   | Add payment method in its drawer, with a valid `BillingCardValues`; save the card. |
-| `update-payment-information` | `(event, values)` | Save changes in Update payment information, with the `BillingPaymentInformation`.  |
+| Event | Payload | When |
+| --- | --- | --- |
+| `refresh` | `(event)` | Refresh, in the heading or the invoices controls. |
+| `retry` | `(event)` | Retry in the error alert. |
+| `set-default` | `(event, method)` | Set as default in a card's menu; with your data the app updates `paymentMethods`. |
+| `remove` | `(event, method)` | The remove dialog was confirmed; with your data the app drops the card. |
+| `change-plan` | `(event)` | Change plan, or Choose a plan with no subscription; open the plan drawer. |
+| `view-usage` | `(event)` | Usage on the plan card; route to the Usage page. |
+| `add-payment-method` | `(event, card)` | Add payment method in its drawer, with a valid `BillingCardValues`; save the card. |
+| `update-payment-information` | `(event, values)` | Save changes in Update payment information, with the `BillingPaymentInformation`. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 

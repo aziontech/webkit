@@ -1,15 +1,77 @@
+---
+title: "Settings Row"
+description: "One setting inside a flush `Card`: an `Item` whose content carries the title and description, with the control placed by what it needs."
+import: "@aziontech/ui/settings-row"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/settings-row
+md_url: https://design.azion.run/components/settings-row.md
+json_url: https://design.azion.run/components/settings-row.json
+---
+
 # Settings Row
 
 > One setting inside a flush `Card`: an `Item` whose content carries the title and description, with the control placed by what it needs. A typed or picked field sits in a right cell capped at the 3xs container so every field on the card ends at the same edge (`field`); a switch or a button sits hard right at its natural width (`compact`); a textarea, list, radio group or editor drops under the copy at the full measure (`stacked`). A child setting indents one or two levels under a rule (`depth`); the whole setting indents, so a `stacked` control sits inside the rule with its copy and a `field` control that stacks on a phone starts at the copy's indent. The copy top-aligns with the control, and the description always wraps in full, never truncated. In a narrow row (below `@md` of the row, a phone) a `field` control stacks under the copy at full width; a `compact` switch or button stays at the end side beside the wrapped copy. `stackable` moves the stacking point up to `@lg` for a field that needs the full measure in a drawer-width box; on a `compact` row whose control is a button (a danger-zone Delete, a Manage), it moves the button under the copy below `@md`, at its natural width, so a wide label does not squeeze the description on a phone.
 
 - Import: `import SettingsRow from '@aziontech/ui/settings-row'`
-- Category: layout · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [settings-row.json](settings-row.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Card from '@aziontech/ui/card'
+  import Input from '@aziontech/ui/input'
+  import Item from '@aziontech/ui/item'
+  import SettingsRow from '@aziontech/ui/settings-row'
+  import Switch from '@aziontech/ui/switch'
+  import { reactive } from 'vue'
+
+  const form = reactive({ name: '', active: true })
+</script>
+
+<template>
+  <Card :padded="false">
+    <template #default>
+      <Item.List>
+        <SettingsRow
+          title="Name"
+          description="Give a unique and descriptive name to identify the resource."
+        >
+          <Input
+            v-model="form.name"
+            size="large"
+            class="w-full"
+            aria-label="Name"
+          />
+        </SettingsRow>
+        <SettingsRow
+          title="Active"
+          description="When disabled, the resource stops serving traffic."
+          variant="compact"
+        >
+          <Switch
+            v-model="form.active"
+            aria-label="Active"
+          />
+        </SettingsRow>
+      </Item.List>
+    </template>
+  </Card>
+</template>
+```
 
 ## When to use
 
 - Every row of a settings card: account settings, build settings, create pages, resource settings.
 - A field with a validation message under it (put a `Field` holding the control and its `Field.Error` in the default slot; the row title stays the label).
+
+## When not to use
+
+- A stand-alone form field with a visible label above it: use `field` around the control (`Field`, `FieldLabel`, `FieldDescription`).
+- A read-only list of label and value pairs: use `key-value-list`.
+- A navigable list row: use `item` directly.
 
 ## Do
 
@@ -25,12 +87,12 @@
 - Do not set `stackable` on a `compact` row whose control is a switch: a switch is narrow and always stays at the end side, level with the title.
 - Keep the description to the one sentence that says what the setting does, and put the rest of a longer explanation in `hint`: the description is never truncated, so a long one makes a tall row, and the Hint glyph beside the title keeps the extra text out of the way until the reader clicks it.
 
-## Don’t
+## Common mistakes
 
-- A stand-alone form field with a visible label above it: use `field` around the control (`Field`, `FieldLabel`, `FieldDescription`).
-- A read-only list of label and value pairs: use `key-value-list`.
-- A navigable list row: use `item` directly.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `level` is now `depth`.
+- `kind` is now `variant`.
 
 ## Related
 
@@ -38,19 +100,21 @@
 - [item](item.md): the row primitive it renders; place rows in an `Item.List` inside the card.
 - [field](field.md): wraps a validated control and its `Field.Error` message under it.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `title` | `string` | `—` | true | The setting name; the control takes the same text as its aria-label. |
-| `description` | `string` | `''` | false | One sentence under the title that says what the setting does. |
-| `variant` | `'field' \| 'compact' \| 'stacked'` | `'field'` | false | Where the control sits relative to the copy. |
-| `depth` | `0 \| 1 \| 2` | `0` | false | Indent depth under a rule, for a setting that only applies when its parent is on. |
-| `stackable` | `boolean` | `false` | false | Stack a field control under the copy below the lg container of the row instead of md, for a value that needs the full measure; on a compact row whose control is a button, stack the button under the copy below the md container (a phone). |
-| `hint` | `string` | `''` | false | Extra guidance, one to three sentences, in a click-open Hint note beside the title; empty renders no glyph. |
-| `required` | `boolean` | `false` | false | Marks the setting as required after its title, as a required field label does. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` |  | **Required.** The setting name; the control takes the same text as its aria-label. |
+| `description` | `string` | `''` | One sentence under the title that says what the setting does. |
+| `variant` | `'field' \| 'compact' \| 'stacked'` | `'field'` | Where the control sits relative to the copy. |
+| `depth` | `0 \| 1 \| 2` | `0` | Indent depth under a rule, for a setting that only applies when its parent is on. |
+| `stackable` | `boolean` | `false` | Stack a field control under the copy below the lg container of the row instead of md, for a value that needs the full measure; on a compact row whose control is a button, stack the button under the copy below the md container (a phone). |
+| `hint` | `string` | `''` | Extra guidance, one to three sentences, in a click-open Hint note beside the title; empty renders no glyph. |
+| `required` | `boolean` | `false` | Marks the setting as required after its title, as a required field label does. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -67,11 +131,9 @@
 
 ## Accessibility
 
-- Visible focus: owned by the control in the default slot.
 - Keyboard map: `Tab` reaches the control; the row is not interactive.
 - ARIA: the row is an `Item` (a `listitem` inside `Item.List`); the control carries `aria-label` equal to the title, and a message is linked with `aria-describedby`.
-- No truncation: the description shows its full text to every user at every width (WCAG 1.4.10 Reflow). `hint` holds the longer explanation: its glyph is a focusable button described by the hint text (read on focus), reachable with `Tab`, that opens the note on click, `Enter` or `Space` (see `hint`).
-- Contrast ≥4.5:1 for the title and the muted description. The required `*` is `var(--text-default)`, like the `Field.Label` asterisk (the logo orange is never a text colour); it is `aria-hidden`, so a screen reader learns it from the control in the slot, which sets its own `required`.
+- No truncation: the description shows its full text to every user at every width (WCAG 1.4.10 Reflow). `hint` holds the longer explanation: its glyph is a focusable button described by the hint text (read on focus), reachable with `Tab`, that opens the note on click, `Enter` or `Space`.
 
 ## Examples
 

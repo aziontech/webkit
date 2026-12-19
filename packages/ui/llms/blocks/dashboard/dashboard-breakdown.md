@@ -12,10 +12,7 @@
 
 composition dashboard; spend breakdown; cost by category; donut chart dashboard; stacked area chart; top contributors; mix over time; painel de composição; gastos por categoria; custos por categoria; total by category over time; spend by category
 
-The page that answers "what is this total made of, and how did the mix move?". The block's example is
-the organization's monthly spend: the total and its three largest categories first, then the mix over
-12 months, the current month's split, and the resources that drive it, ranked. The same shape fits any
-total that breaks down into exclusive parts (storage by type, requests by product, seats by team).
+The page that answers "what is this total made of, and how did the mix move?". The block's example is the organization's monthly spend: the total and its three largest categories first, then the mix over 12 months, the current month's split, and the resources that drive it, ranked. The same shape fits any total that breaks down into exclusive parts (storage by type, requests by product, seats by team).
 
 This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
 
@@ -28,8 +25,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## When not to use
 
-- The parts are not exclusive or do not sum to the total: use a multi-series line in
-  `dashboard/dashboard-analytics` instead of a stack or a donut.
+- The parts are not exclusive or do not sum to the total: use a multi-series line in `dashboard/dashboard-analytics` instead of a stack or a donut.
 - The reader tracks progress against targets: use `dashboard/dashboard-executive-summary`.
 - Changing the plan that drives the spend: use `account/account-change-plan-drawer`.
 
@@ -51,8 +47,7 @@ The header `Select` is `variant="ghost"`: no border until hover, so it shares th
 
 ### D. Total and top categories — `StatTile` (required)
 
-Four tiles: `Total spend` first, then the three largest categories. Each shows the change against the
-previous month and a 12-month sparkline. A rise in spend is bad, so every tile passes `inverse`.
+Four tiles: `Total spend` first, then the three largest categories. Each shows the change against the previous month and a 12-month sparkline. A rise in spend is bad, so every tile passes `inverse`.
 
 ### E. Metric definitions — `Hint` (required)
 
@@ -72,69 +67,57 @@ Per-card secondary actions such as `Download CSV`, behind the more-options butto
 
 ### I. More options trigger — `IconButton` (optional)
 
-Opens the card's `DropdownMenu`. Icon-only, with an `aria-label` that names the card
-(`More options for Spend by category`).
+Opens the card's `DropdownMenu`. Icon-only, with an `aria-label` that names the card (`More options for Spend by category`).
 
 ### J. Spend by category — `Chart` (required)
 
-A stacked chart over 12 months, one series per category in the categorical role, with a crosshair, one
-tooltip that lists every category for the hovered month, and a legend with range totals. A seventh
-category folds into Other; never invent a hue.
+A stacked chart over 12 months, one series per category in the categorical role, with a crosshair, one tooltip that lists every category for the hovered month, and a legend with range totals. A seventh category folds into Other; never invent a hue.
 
 ### K. Current split — `DonutChart` (required)
 
-This month's split with the total in its center (`This month`). Same category order and colors as the
-stacked chart, so the two read as one.
+This month's split with the total in its center (`This month`). Same category order and colors as the stacked chart, so the two read as one.
 
 ### L. Top contributors — `DataTable` (required)
 
-Rank, the resource behind its category glyph, the category, the amount, its share of the total and the
-change against last month. Amounts and shares use tabular numbers and align right.
+Rank, the resource behind its category glyph, the category, the amount, its share of the total and the change against last month. Amounts and shares use tabular numbers and align right.
 
 ### M. Empty regions — `EmptyState` (required)
 
-When the whole period is empty, the tiles print `$0` alone, with no chart band (nothing was billed, so zero is the truth and there is no curve to wait for), and
-one bordered page-level `EmptyState` (`No spend in this period`, with `Show the last 12 months` when a
-shorter period is picked) replaces the cards. When only some regions are empty, each chart and the
-table keep their box with an empty state: `No spend in this range` /
-`Nothing was billed to the organization in the selected period.`
+When the whole period is empty, the tiles print `$0` alone, with no chart band (nothing was billed, so zero is the truth and there is no curve to wait for), and one bordered page-level `EmptyState` (`No spend in this period`, with `Show the last 12 months` when a shorter period is picked) replaces the cards. When only some regions are empty, each chart and the table keep their box with an empty state: `No spend in this range` / `Nothing was billed to the organization in the selected period.`
 
 ### N. Category and change — `TableCellCategory` and `Tag` (required)
 
-The category of each contributor is a `TableCellCategory`; its change against last month is a `Tag`. A rise in spend reads
-as bad in the change tag too.
+The category of each contributor is a `TableCellCategory`; its change against last month is a `Tag`. A rise in spend reads as bad in the change tag too.
 
 ### O. Share of total — `Meter` (required)
 
-Each contributor's share as a `Meter` (a reading out of 100, not a task in progress) beside the
-percentage. It takes the share formatter as `formatValue` and an `aria-label` naming the
-resource (`web-app share of total`). The bar is a visual aid; the number is the value.
+Each contributor's share as a `Meter` (a reading out of 100, not a task in progress) beside the percentage. It takes the share formatter as `formatValue` and an `aria-label` naming the resource (`web-app share of total`). The bar is a visual aid; the number is the value.
 
 ### P. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ## Data
 
 The block takes its figures and records through props and emits every action; it fetches nothing. `BreakdownDashboardProps` and the record types (`BreakdownDashboardKpis`, `BreakdownDashboardContributor`) are exported from `dashboard-breakdown.vue`, and `sample.ts` holds the sample year the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-| Prop             | Type                              | What it does                                                                                                                           |
-| ---------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `kpis`           | `BreakdownDashboardKpis`          | The value, delta and sparkline of each tile, by metric (`total`, `compute`, `database`, `storage`). A metric left out reads as a dash. |
-| `periods`        | `string[]`                        | The months of Spend by category, one per point of each series.                                                                         |
-| `series`         | `ChartSeries[]`                   | Monthly spend, one series per category. `[]` shows the chart's empty state.                                                            |
-| `split`          | `ChartSeries[]`                   | This month's spend by category, one value per series, for the donut.                                                                   |
-| `contributors`   | `BreakdownDashboardContributor[]` | The Top contributors rows. `[]` shows No spend in this range.                                                                          |
-| `loading`        | `boolean`                         | The period is loading; every tile, both charts and the table show their skeleton, and the exports disable.                             |
-| `error`          | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band        |
-| `labels`         | `BreakdownDashboardLabels`        | Copy that replaces the English defaults, key by key.                                                                                   |
-| `v-model:period` | `string`                          | The selected period (`12m`, `6m`, `ytd`); default `12m`. Refetch when it changes.                                                      |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `kpis` | `BreakdownDashboardKpis` | The value, delta and sparkline of each tile, by metric (`total`, `compute`, `database`, `storage`). A metric left out reads as a dash. |
+| `periods` | `string[]` | The months of Spend by category, one per point of each series. |
+| `series` | `ChartSeries[]` | Monthly spend, one series per category. `[]` shows the chart's empty state. |
+| `split` | `ChartSeries[]` | This month's spend by category, one value per series, for the donut. |
+| `contributors` | `BreakdownDashboardContributor[]` | The Top contributors rows. `[]` shows No spend in this range. |
+| `loading` | `boolean` | The period is loading; every tile, both charts and the table show their skeleton, and the exports disable. |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `labels` | `BreakdownDashboardLabels` | Copy that replaces the English defaults, key by key. |
+| `v-model:period` | `string` | The selected period (`12m`, `6m`, `ytd`); default `12m`. Refetch when it changes. |
 
-| Event           | Payload         | When                                                                                                               |
-| --------------- | --------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `retry`         | `(event)`       | Retry in the page's error alert.                                                                                   |
-| `export`        | `(event, card)` | Download CSV in the header (`spend-by-category`) or a card menu; the block downloads the CSV of the data it shows. |
-| `update:period` | `(value)`       | The reader picked another period.                                                                                  |
+| Event | Payload | When |
+| --- | --- | --- |
+| `retry` | `(event)` | Retry in the page's error alert. |
+| `export` | `(event, card)` | Download CSV in the header (`spend-by-category`) or a card menu; the block downloads the CSV of the data it shows. |
+| `update:period` | `(value)` | The reader picked another period. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 

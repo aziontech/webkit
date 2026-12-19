@@ -1,6 +1,6 @@
 # useAiChatTurnStatus
 
-Composable `@aziontech/ui/use-ai-chat-turn-status`. The signatures and option tables below are read from its typed source, [`src/composables/use-ai-chat-turn-status/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-ai-chat-turn-status/index.ts).
+Composable `@aziontech/ui/use-ai-chat-turn-status`. The signatures and option tables below are read from its typed source.
 
 ```ts
 import { useAiChatTurnStatus } from '@aziontech/ui/use-ai-chat-turn-status'
@@ -15,22 +15,22 @@ function useAiChatTurnStatus(options: UseAiChatTurnStatusOptions): UseAiChatTurn
 
 ## `UseAiChatTurnStatusOptions`
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `turns` | `MaybeRefOrGetter<AiChatMessage[]>` | yes | The user and assistant turns, oldest first. |
-| `loading` | `MaybeRefOrGetter<boolean>` | yes | The assistant is responding. |
-| `error` | `MaybeRefOrGetter<unknown>` | yes | Why the last response failed. |
-| `interruptedText` | `MaybeRefOrGetter<string>` | yes | The sentence a failure without a message of its own shows. |
-| `stoppedIds` | `MaybeRefOrGetter<ReadonlySet<string>>` | yes | Ids of the turns the reader stopped. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `turns` | `MaybeRefOrGetter<AiChatMessage[]>` | **Required.** The user and assistant turns, oldest first. |
+| `loading` | `MaybeRefOrGetter<boolean>` | **Required.** The assistant is responding. |
+| `error` | `MaybeRefOrGetter<unknown>` | **Required.** Why the last response failed. |
+| `interruptedText` | `MaybeRefOrGetter<string>` | **Required.** The sentence a failure without a message of its own shows. |
+| `stoppedIds` | `MaybeRefOrGetter<ReadonlySet<string>>` | **Required.** Ids of the turns the reader stopped. |
 
 ## `UseAiChatTurnStatusReturn`
 
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `last` | `ComputedRef<AiChatMessage \| undefined>` | yes | The newest turn. |
-| `failure` | `ComputedRef<string>` | yes | Why the last response failed, or empty. |
-| `waiting` | `ComputedRef<boolean>` | yes | The last turn is the reader's and no answer has started. |
-| `state` | `ComputedRef<PromptInputStatus>` | yes | The composer state. |
-| `lastAnswer` | `ComputedRef<AiChatMessage \| null>` | yes | The newest answer when it finished, or null. |
-| `statusOf` | `(turn: AiChatMessage) => ChatMessageStatus` | yes | The status a turn renders with. |
-| `stopped` | `(turn: AiChatMessage) => boolean` | yes | Whether the reader stopped a turn. |
+| Field | Type | Description |
+| --- | --- | --- |
+| `last` | `ComputedRef<AiChatMessage \| undefined>` | **Required.** The newest turn. |
+| `failure` | `ComputedRef<string>` | **Required.** Why the last response failed, or empty. |
+| `waiting` | `ComputedRef<boolean>` | **Required.** The last turn is the reader's and no answer has started. |
+| `state` | `ComputedRef<PromptInputStatus>` | **Required.** The composer state. |
+| `lastAnswer` | `ComputedRef<AiChatMessage \| null>` | **Required.** The newest answer when it finished, or null. |
+| `statusOf` | `(turn: AiChatMessage) => ChatMessageStatus` | **Required.** The status a turn renders with. |
+| `stopped` | `(turn: AiChatMessage) => boolean` | **Required.** Whether the reader stopped a turn. |

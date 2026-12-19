@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyText](../../components/copy-text.md), [DataTable](../../components/data-table.md), `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [ListState](../../components/list-state.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [StatusIndicator](../../components/status-indicator.md), [Table](../../components/table.md), `TableCellActions`, `TableCellCategory`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableFooter`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-announcer`, `use-collection`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 manage resources; resource hierarchy; account hierarchy; organizations and workspaces; resource tree; tree table; move resources; bulk actions on a tree; gerenciar recursos; hierarquia de contas; organizações e workspaces; árvore de recursos; mover recursos; inherited role bindings; resource inspector; herança de permissões
@@ -76,24 +78,24 @@ With the sample, every action ends in a success toast. With your `resources` the
 
 The block takes its records through props and emits every action; it fetches nothing. An organization's `colors` are the three theme colours of the mark picked at onboarding (`['var(--primary)', 'var(--primary)', 'var(--warning)']` for orange); leave them out and the `Avatar` default palette draws it. `AccountHierarchyResource`, `AccountHierarchyRoleBinding` and `AccountHierarchyProps` are exported from `account-hierarchy.vue`, and `sample.ts` holds the sample hierarchy the block renders when `resources` is left out (and never while `loading` or `error` is set).
 
-| Prop           | Type                                 | What it does                                                                                                                                                                                                                         |
-| -------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `resources`    | `AccountHierarchyResource[]`         | Every organization, group and workspace, flat; the tree is built from `parentId`. Pass `[]` for an account with none.                                                                                                                |
-| `currentId`    | `string`                             | The workspace the person is in, marked with a Current tag.                                                                                                                                                                           |
-| `roleBindings` | `AccountHierarchyRoleBinding[]`      | Role bindings, each with the `sourceId` of the resource it is set on; the inspector lists the ones that reach the selected resource and names where each is set. A binding without `sourceId` counts as set on the selection.        |
-| `selectedKeys` | `string[]` (`v-model:selected-keys`) | The ids of the selected rows; load the role bindings of that resource and its ancestors when it holds one id.                                                                                                                        |
-| `loading`      | `boolean`                            | A request is in flight. With no resources it is the first load (loading rows); with resources a refresh.                                                                                                                             |
-| `error`        | `ResourceErrorInput`                 | Why the load failed, shown in the danger `Alert` with Retry. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
-| `labels`       | `AccountHierarchyLabels`             | Copy that replaces the English defaults of `hierarchy-copy.ts`, key by key.                                                                                                                                                          |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `resources` | `AccountHierarchyResource[]` | Every organization, group and workspace, flat; the tree is built from `parentId`. Pass `[]` for an account with none. |
+| `currentId` | `string` | The workspace the person is in, marked with a Current tag. |
+| `roleBindings` | `AccountHierarchyRoleBinding[]` | Role bindings, each with the `sourceId` of the resource it is set on; the inspector lists the ones that reach the selected resource and names where each is set. A binding without `sourceId` counts as set on the selection. |
+| `selectedKeys` | `string[]` (`v-model:selected-keys`) | The ids of the selected rows; load the role bindings of that resource and its ancestors when it holds one id. |
+| `loading` | `boolean` | A request is in flight. With no resources it is the first load (loading rows); with resources a refresh. |
+| `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Retry. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `labels` | `AccountHierarchyLabels` | Copy that replaces the English defaults of `hierarchy-copy.ts`, key by key. |
 
-| Event     | Payload                               | When                                                                                  |
-| --------- | ------------------------------------- | ------------------------------------------------------------------------------------- |
-| `refresh` | `(event)`                             | Refresh.                                                                              |
-| `retry`   | `(event)`                             | Retry in the error alert.                                                             |
-| `move`    | `(event, { resources, destination })` | Move was confirmed; the rows already sit under the new parent.                        |
-| `labels`  | `(event, { resources, add, remove })` | Save labels was confirmed; the rows already show the new labels.                      |
-| `delete`  | `(event, resources)`                  | Delete was confirmed; `resources` holds everything removed, what was inside included. |
-| `undo`    | `(event, { action, resources })`      | Undo in the toast after a move or a delete; the rows are already back.                |
+| Event | Payload | When |
+| --- | --- | --- |
+| `refresh` | `(event)` | Refresh. |
+| `retry` | `(event)` | Retry in the error alert. |
+| `move` | `(event, { resources, destination })` | Move was confirmed; the rows already sit under the new parent. |
+| `labels` | `(event, { resources, add, remove })` | Save labels was confirmed; the rows already show the new labels. |
+| `delete` | `(event, resources)` | Delete was confirmed; `resources` holds everything removed, what was inside included. |
+| `undo` | `(event, { action, resources })` | Undo in the toast after a move or a delete; the rows are already back. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 

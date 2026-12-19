@@ -1,15 +1,67 @@
+---
+title: "Artifact Preview"
+description: "A card for something the assistant generated: a file, a code snippet, a table, a configuration (Cloudscape artifact previews, AI Elements Artifact)."
+import: "@aziontech/ui/artifact-preview"
+structure: monolithic
+stability: preview
+url: https://design.azion.run/components/artifact-preview
+md_url: https://design.azion.run/components/artifact-preview.md
+json_url: https://design.azion.run/components/artifact-preview.json
+---
+
 # Artifact Preview
 
 > A card for something the assistant generated: a file, a code snippet, a table, a configuration (Cloudscape artifact previews, AI Elements Artifact). The header names it (title, description, metadata such as size or format, a file-type icon) and carries its actions: Copy (when `copyValue` is set), Download (when `downloadHref` is set) and Open (when `openable`, emitting `open` so the owner shows the full artifact in a side panel: Cloudscape's canvas preview). The body holds a short inline preview (Cloudscape's inline preview): the first lines of code, the first rows of a table.
 
 - Import: `import ArtifactPreview from '@aziontech/ui/artifact-preview'`
-- Category: ai · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - API as JSON: [artifact-preview.json](artifact-preview.json)
+
+## Usage
+
+```vue
+<script setup>
+  import ArtifactPreview from '@aziontech/ui/artifact-preview'
+  import CodeBlock from '@aziontech/ui/code-block'
+
+  import { ref } from 'vue'
+
+  const rules = '{ "ttl": 3600 }'
+  const drawerOpen = ref(false)
+
+  function showInDrawer() {
+    drawerOpen.value = true
+  }
+</script>
+
+<template>
+  <ArtifactPreview
+    title="cache-rules.json"
+    meta="1 KB, JSON"
+    icon="az az-json"
+    :copy-value="rules"
+    openable
+    @open="showInDrawer"
+  >
+    <CodeBlock
+      :tabs="[{ label: 'JSON', value: 'json', code: rules, language: 'json' }]"
+      :show-line-numbers="false"
+      :bordered="false"
+    />
+  </ArtifactPreview>
+</template>
+```
 
 ## When to use
 
 - The assistant produced an artifact the reader may copy, download or open: a rules file, a CSV export, a command, a generated function.
+
+## When not to use
+
+- Short code inside the prose of a response: fenced code in `StreamingResponse` (rendered as `CodeBlock`).
+- A resource that already exists in the product: link to its page; this card is for generated content.
+- Uploads the reader attached: `file-dropzone` items or chips in `PromptInput`'s attachments.
 
 ## Do
 
@@ -19,39 +71,34 @@
 - Pick the `icon` for what the file is, never a generic one when a specific glyph exists: `az az-sql` for a SQL query (`az az-sql-database` only when it means the Azion SQL Database product), `az az-json` for JSON, `az az-table` for a CSV export or table data, `az az-markdown` for a Markdown document, `az az-file` for any other written document, `az az-code` for source code, `az az-terminal` for a shell command, `az az-image` for an image and `az az-file-pdf` for a PDF.
 - Long or editable content opens (canvas); the inline body stays a preview.
 
-## Don’t
-
-- Short code inside the prose of a response: fenced code in `StreamingResponse` (rendered as `CodeBlock`).
-- A resource that already exists in the product: link to its page; this card is for generated content.
-- Uploads the reader attached: `file-dropzone` items or chips in `PromptInput`'s attachments.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [code-block](code-block.md): the usual inline preview body.
 - [drawer](drawer.md): where an `open` artifact is shown in full.
 - [chat-message](chat-message.md): artifacts stack under the response, not inside its bubble.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `title` | `string` | `—` | true | File name or title of what was generated (`cache-rules.json`). |
-| `description` | `string` | `''` | false | One line on what it is or does. |
-| `meta` | `string` | `''` | false | Facts that help recognize it: size, rows, language (`2.4 KB, JSON`). |
-| `icon` | `string` | `'az az-file'` | false | Icon class for the file type. |
-| `copyValue` | `string` | `''` | false | Text the Copy control puts on the clipboard. Empty hides Copy. |
-| `downloadHref` | `string` | `''` | false | URL of the file for the Download control. Empty hides Download. |
-| `openable` | `boolean` | `false` | false | Shows Open, which emits `open` so the owner shows the full artifact in a side panel or page (a canvas preview). |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` |  | **Required.** File name or title of what was generated (`cache-rules.json`). |
+| `description` | `string` | `''` | One line on what it is or does. |
+| `meta` | `string` | `''` | Facts that help recognize it: size, rows, language (`2.4 KB, JSON`). |
+| `icon` | `string` | `'az az-file'` | Icon class for the file type. |
+| `copyValue` | `string` | `''` | Text the Copy control puts on the clipboard. Empty hides Copy. |
+| `downloadHref` | `string` | `''` | URL of the file for the Download control. Empty hides Download. |
+| `openable` | `boolean` | `false` | Shows Open, which emits `open` so the owner shows the full artifact in a side panel or page (a canvas preview). |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `open` | `(event: MouseEvent)` |  |
 | `copy` | `(event: MouseEvent, value: string)` |  |
 
-## Slots
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -64,8 +111,7 @@
 
 ## Sub-components
 
-_None. Exports: `"./artifact-preview"`. Composed DS components: `button` (Open), `copy-button`,
-`icon-button` (Download)._
+_None. Exports: `"./artifact-preview"`. Composed DS components: `button` (Open), `copy-button`, `icon-button` (Download)._
 
 Extension points: the root `article` carries `data-slot="artifact-preview"` and the `data-testid` fallback `artifact-preview` (a consumer `data-testid` wins); a consumer `class` and every attribute reach the root through `$attrs`. The typed surface is the exported `ArtifactPreviewProps`.
 
@@ -76,9 +122,7 @@ Extension points: the root `article` carries `data-slot="artifact-preview"` and 
 
 ## Accessibility
 
-- Visible focus: controls carry their own rings; the scrollable body is focusable with an inset ring.
 - Keyboard map: `Tab` through the header actions, then into the body.
-- Contrast, documented pairs only (`rules/azion-ui-tokens.md` § Contrast): the title in `--text-default` and the description and meta in `--text-muted` on `--bg-surface`; the icon in `--text-muted` on `--bg-surface-raised` (the tile). The frame and the body divider are `--border-default`.
 - ARIA: `<article aria-labelledby>` its `h3` title; Copy, Download and Open are named with the title (`Copy cache-rules.json`); the icon tile is `aria-hidden`; the visible `Open` text is contained in its accessible name.
 
 ## Right-to-left
@@ -87,18 +131,7 @@ Extension points: the root `article` carries `data-slot="artifact-preview"` and 
 - Icons: maximize (Open, which opens the in-page canvas, not a new tab) and download are not mirrored.
 - Keyboard: none.
 - User data: the title text (a file name) is isolated in `bdi`; the heading follows the page direction, so it stays beside the icon in right-to-left.
-- The description and meta line (`description, meta`) is one `bdi` (`dir="auto"`, decision SUP-RTL-1): a size reads `1 KB, JSON`, never `KB, JSON 1`, on a right-to-left page, and the description truncates at the end of its own text while the meta keeps its width.
-
-## Internationalization
-
-| Key                         | English source     | Override prop |
-| --------------------------- | ------------------ | ------------- |
-| `artifactPreview.open`      | `Open`             | —             |
-| `artifactPreview.openLabel` | `Open {title}`     | —             |
-| `artifactPreview.copy`      | `Copy {title}`     | —             |
-| `artifactPreview.download`  | `Download {title}` | —             |
-
-- Formatting: the owner formats `meta` (sizes with `Intl.NumberFormat`). The joiner between the description and the meta is the separator `Intl.ListFormat` (`type: 'unit'`, `style: 'short'`) puts between the items of a list in the active locale (`, ` in English, Portuguese and Spanish), not a hard-coded comma.
+- The description and meta line (`description, meta`) is one `bdi` (`dir="auto"`): a size reads `1 KB, JSON`, never `KB, JSON 1`, on a right-to-left page, and the description truncates at the end of its own text while the meta keeps its width.
 
 ## Responsive
 
@@ -106,6 +139,17 @@ Extension points: the root `article` carries `data-slot="artifact-preview"` and 
 - Narrow: title and description truncate; actions stay.
 - Touch: actions are `IconButton` / small `Button` (44 px on coarse pointers).
 - Reflow: the body scrolls inside the card.
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `artifactPreview.open` | `Open` | — |
+| `artifactPreview.openLabel` | `Open {title}` | — |
+| `artifactPreview.copy` | `Copy {title}` | — |
+| `artifactPreview.download` | `Download {title}` | — |
+
+- Formatting: the owner formats `meta` (sizes with `Intl.NumberFormat`). The joiner between the description and the meta is the separator `Intl.ListFormat` (`type: 'unit'`, `style: 'short'`) puts between the items of a list in the active locale (`, ` in English, Portuguese and Spanish), not a hard-coded comma.
 
 ## Examples
 

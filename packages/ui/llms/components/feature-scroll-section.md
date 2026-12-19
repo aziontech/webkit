@@ -1,16 +1,62 @@
+---
+title: "Feature Scroll Section"
+description: "The walkthrough band of a product page: a large section title over one screen per feature."
+import: "@aziontech/ui/feature-scroll-section"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/feature-scroll-section
+md_url: https://design.azion.run/components/feature-scroll-section.md
+json_url: https://design.azion.run/components/feature-scroll-section.json
+---
+
 # Feature Scroll Section
 
 > The walkthrough band of a product page: a large section title over one screen per feature. From the large breakpoint up the features scroll through a sticky stack: the copy advances while the feature's live scene or illustration stays pinned in a framed, textured stage with one small action under each step (a step may pin a one-file code sample instead, for a code-led walkthrough); below it the same features are a three-column grid of media tiles, each with its step's action under it at the large size. It is a page section: the site places it from a `{ _id: 'feature-scroll-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `registration-frame`, `card-grid`, `media-tile`, `illustration`, `code-block`, `media-scroll`, `texture`, `button` and the Azion UI scene assets (a `ConsoleMockup` console fragment, most often).
 
 - Import: `import FeatureScrollSection from '@aziontech/ui/feature-scroll-section'`
-- Category: section · Surface: site · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [feature-scroll-section.json](feature-scroll-section.json)
+
+## Usage
+
+```vue
+<script setup>
+  import FeatureScrollSection from '@aziontech/ui/feature-scroll-section'
+</script>
+
+<template>
+  <FeatureScrollSection
+    eyebrow="Workloads"
+    title="Everything a workload does, one screen at a time"
+    description="Scroll through the console a workload is run from."
+    :items="[
+      {
+        title: 'Every workload on one list',
+        description: 'See each workload with its domain, status and last deployment.',
+        illustration: 'traffic-and-cost-bar-chart',
+        action: { label: 'Docs', href: '/docs', trailing: true }
+      },
+      {
+        title: 'Read the deployment topology',
+        description: 'The domains, the application and the firewall a workload serves.',
+        illustration: 'global-network',
+        action: { label: 'Docs', href: '/docs', trailing: true }
+      }
+    ]"
+  />
+</template>
+```
 
 ## When to use
 
 - Use FeatureScrollSection for the product-page walkthrough, one pinned screen (scene or code) per feature.
 - To walk through four to six capabilities of one product, each with a picture of its own.
 - To walk through capabilities each shown by the file you would write: give each item a `code` sample. It is the code slot of a marketing page: media bands show no code.
+
+## When not to use
+
+- For three reasons with no scroll story: use `feature-tiles-section`.
+- In a hand-built SFC that needs its own media slot: use `media-scroll` directly.
 
 ## Do
 
@@ -19,26 +65,22 @@
 - Describe illustration scenes as pictures of the product; only a `ConsoleMockup` scene is the console itself.
 - Keep `action` to a short label such as "Docs": it sits under the step copy at the small size.
 
-## Don’t
-
-- For three reasons with no scroll story: use `feature-tiles-section`.
-- In a hand-built SFC that needs its own media slot: use `media-scroll` directly.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
-
 ## Related
 
 - [media-scroll](media-scroll.md): the scroll engine the large layout runs on.
 - [media-tile](media-tile.md): the cell the small layout renders each feature with.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
-| `eyebrow` | `string` | `''` | false | Eyebrow above the section title. |
-| `title` | `string` | `''` | false | Headline of the band, rendered by the large section title as its `h2`; the band renders no header when empty. |
-| `description` | `string` | `''` | false | Supporting sentence under the headline. |
-| `items` | `FeatureScrollSectionItem[]` | `[]` | false | The features, in order; each is `{ title, description, scene?, code?, illustration?, action? }` where `scene` is `{ component, props? }` naming an Azion UI scene asset (drawn live in the stack, still in the grid), `code` is a one-file sample `{ fileName, code, language?, fileIcon?, copyAriaLabel? }` drawn when no scene is set, `illustration` is a registry name drawn when neither is set, and `action` is `{ label, href, trailing?, target?, variant? }` rendered as a small button under the step, secondary unless `variant` says otherwise. |
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `anchor` | `string` | `''` | In-page id set on the band so a `#hash` link can scroll to it. |
+| `eyebrow` | `string` | `''` | Eyebrow above the section title. |
+| `title` | `string` | `''` | Headline of the band, rendered by the large section title as its `h2`; the band renders no header when empty. |
+| `description` | `string` | `''` | Supporting sentence under the headline. |
+| `items` | `FeatureScrollSectionItem[]` | `[]` | The features, in order; each is `{ title, description, scene?, code?, illustration?, action? }` where `scene` is `{ component, props? }` naming an Azion UI scene asset (drawn live in the stack, still in the grid), `code` is a one-file sample `{ fileName, code, language?, fileIcon?, copyAriaLabel? }` drawn when no scene is set, `illustration` is a registry name drawn when neither is set, and `action` is `{ label, href, trailing?, target?, variant? }` rendered as a small button under the step, secondary unless `variant` says otherwise. |
 
 ## Assets
 
@@ -59,12 +101,8 @@
 
 ## Accessibility
 
-- Visible focus: owned by the composed `button`.
 - Keyboard map: `Tab` reaches each step's action and a code sample's copy button; `Enter` follows it; the stack's own progression is scroll-driven and never traps focus.
 - ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the step headings are `media-scroll`'s and `media-tile`'s; the texture layer and the pinned illustration are decorative; a scene carries its own semantics (a `ConsoleMockup` is a decorative console picture). A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
-- `motion-reduce:transition-none motion-reduce:transform-none`: the step transition belongs to `media-scroll`, which carries its own fallback; this band adds no motion.
-- Touch target ≥40×40 px: the per-step action shows in both layouts: a small `button` under the step copy on the large layout, where pointer precision is available, and a large `button` under each tile of the small-screen grid.
 
 ## Examples
 

@@ -1,15 +1,59 @@
+---
+title: "Doc Table Of Contents"
+description: "The \"On this page\" rail: the page's own headings, the active one lit, nested headings indented under their parent, followed by the rail's complementary groups (the repository, the community)."
+import: "@aziontech/ui/doc-table-of-contents"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/doc-table-of-contents
+md_url: https://design.azion.run/components/doc-table-of-contents.md
+json_url: https://design.azion.run/components/doc-table-of-contents.json
+---
+
 # Doc Table Of Contents
 
 > The "On this page" rail: the page's own headings, the active one lit, nested headings indented under their parent, followed by the rail's complementary groups (the repository, the community). The rail is a single path that bends inward as the outline nests, and the active marker is a dash cut from that same path, so moving between headings slides the marker **along** the line, through the bends, rather than jumping a separate bar between two positions.
 
 - Import: `import DocTableOfContents from '@aziontech/ui/doc-table-of-contents'`
-- Category: docs · Surface: docs · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [doc-table-of-contents.json](doc-table-of-contents.json)
+
+## Usage
+
+```vue
+<script setup>
+  import DocTableOfContents from '@aziontech/ui/doc-table-of-contents'
+</script>
+
+<template>
+  <DocTableOfContents
+    :items="[
+      { id: 'deploy', text: 'Deploy an application', depth: 2 },
+      { id: 'what-you-get', text: 'What you get', depth: 3 }
+    ]"
+    :active-key="activeHeading"
+    :groups="[
+      {
+        label: 'Repository',
+        links: [
+          { label: 'View source', href: 'https://github.com/aziontech', icon: 'az az-github' }
+        ]
+      }
+    ]"
+    @select="(event, item) => scrollToHeading(item.id)"
+  />
+</template>
+```
 
 ## When to use
 
 - Beside the body of a long documentation page, as in-page navigation over its `h2`/`h3` outline.
 - To carry a page's peer links (repository, community) under the outline, each as its own named group.
+
+## When not to use
+
+- Expecting it to track scroll. It is presentation only: `activeKey` is a prop, because the page owns the scroll container and therefore owns which heading is active.
+- For navigation _between_ pages: that is `DocPreviousNext` at the foot, or the sidebar.
+- For an outline deeper than a couple of levels; the indent is legible for two, not for five.
 
 ## Do
 
@@ -17,12 +61,11 @@
 - Own the active heading in the page (a scroll-spy) and pass it down; do not expect the rail to guess.
 - Keep the complementary groups to peers of the page, never sections of it: a reader must not read "Join us on Discord" as part of what they are reading.
 
-## Don’t
+## Common mistakes
 
-- Expecting it to track scroll. It is presentation only: `activeKey` is a prop, because the page owns the scroll container and therefore owns which heading is active.
-- For navigation _between_ pages: that is `DocPreviousNext` at the foot, or the sidebar.
-- For an outline deeper than a couple of levels; the indent is legible for two, not for five.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- `activeId` is now `activeKey`.
 
 ## Related
 
@@ -30,16 +73,18 @@
 - `DocPreviousNext`: navigation between documents, where this is navigation within one.
 - `use-heading-navigation`: the composable a page uses to receive a rail activation and scroll its own container.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `items` | `DocTableOfContentsItem[]` | `[]` | false | The headings, in document order. |
-| `activeKey` | `string` | `''` | false | The id of the heading currently in view. |
-| `title` | `string` | `''` | false | The rail's own heading. Empty uses the locale catalog (`On this page`). |
-| `groups` | `DocTableOfContentsGroup[]` | `[]` | false | Complementary groups rendered below the outline, in order. |
+### Props
 
-## Events
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `DocTableOfContentsItem[]` | `[]` | The headings, in document order. |
+| `activeKey` | `string` | `''` | The id of the heading currently in view. |
+| `title` | `string` | `''` | The rail's own heading. Empty uses the locale catalog (`On this page`). |
+| `groups` | `DocTableOfContentsGroup[]` | `[]` | Complementary groups rendered below the outline, in order. |
+
+### Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
@@ -54,12 +99,9 @@
 
 ## Accessibility
 
-- Visible focus: each entry takes the focus ring on `focus-visible`.
 - Keyboard map: `Tab` moves through the entries and then through each group's links; `Enter` activates. The rail owns no arrow-key model: it is a list of links, not a widget.
 - ARIA: the outline is a `nav` named by `title`, and **each complementary group is its own named `nav`**, so the three read as three landmarks rather than one long list. Entries are `li` children of a `ul` (the axe `list` rule requires that), and the active entry carries `aria-current="location"`. The rail path and the group glyphs are decorative (`aria-hidden`). Under `dir="rtl"` the rail svg is mirrored (`rtl:-scale-x-100`), so its depth bends step toward the inline end like the entries they follow.
 - The marker is never the only signal: the active entry also changes ink and carries `aria-current`, so the state does not depend on seeing the dash.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
-- Touch target: entries are padded rows; the rail itself is not interactive.
 - A link that opens a new tab (every external `href` in a link group) carries a visually hidden ` (opens in a new tab)` (`common.newTab`) inside its accessible name, the same words `DocMarkdown` adds to external prose links.
 
 ## Examples

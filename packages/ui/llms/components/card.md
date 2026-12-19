@@ -1,16 +1,67 @@
+---
+title: Card
+description: "Use Card for one bordered box of related content in product UI; for a collection of records shown as cards use CardList, for a catalog tile use IntegrationCard, and for the frame of a dashboard chart use ChartCard."
+import: "@aziontech/ui/card"
+structure: monolithic
+stability: ga
+url: https://design.azion.run/components/card
+md_url: https://design.azion.run/components/card.md
+json_url: https://design.azion.run/components/card.json
+---
+
 # Card
 
 > Use Card for one bordered box of related content in product UI; for a collection of records shown as cards use CardList, for a catalog tile use IntegrationCard, and for the frame of a dashboard chart use ChartCard. A bordered surface that groups related content under a title, with a header, a body and an optional footer the consumer composes. It holds a settings block, a summary or a form section.
 
 - Import: `import Card from '@aziontech/ui/card'`
-- Category: content · Surface: app · Structure: monolithic
+- Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [card.json](card.json)
+
+## Usage
+
+```vue
+<script setup>
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+</script>
+
+<template>
+  <Card title="Domains">
+    <template #header-actions>
+      <Button
+        label="Edit"
+        variant="ghost"
+        size="small"
+      />
+    </template>
+    <p>Associate a custom domain to handle user access.</p>
+    <template #footer>
+      <Button
+        label="Save"
+        variant="primary"
+        size="medium"
+      />
+    </template>
+  </Card>
+</template>
+```
+
+**Three ways in**. Markdown writes `<Card>`, which renders `DocCard` (a docs piece). From the site's page JSON it is the `Card` scene a band draws by name (a `console-showcase-section` with `variant: "diagram"` and `texture: "none"`, so no texture sits behind it); the body is a text child, and the `header`, `header-actions` and `footer` slots stay Vue.
 
 ## When to use
 
 - Group related console content into one bordered surface with a title header, a body and an optional footer, such as a settings block, a summary or a form section.
 - Host a divided list edge to edge: set `:padded="false"` and put an `Item` list in the body.
 - A centered single-card screen (sign-up, onboarding, a success page) that needs header, body and footer regions.
+
+## When not to use
+
+- The surface sits above the page as a modal or a side sheet: use `dialog` or `drawer`.
+- It is one tier of a pricing comparison: use `pricing-card`.
+- It is a framed cell or band of a marketing page: use `registration-frame` or `card-grid`.
+- It is a single row of title, description, media and actions: use `item`.
+- It is one record of a resource list shown as cards, with selection and fields: use `card-list` (with `useCollection`).
+- It is a catalog tile for an integration, an extension or a plugin (logo, vendor, badges, installed state): use `integration-card`.
 
 ## Do
 
@@ -21,15 +72,18 @@
 - The footer renders only when the `footer` slot has content; don't pass an empty template to reserve space.
 - To make the whole card one link (a template or a destination tile), set `href` instead of wrapping the card in an anchor or stretching a hand-made link over it. Keep buttons and other links out of a linked card: its content is the link's name.
 
-## Don’t
+## Common mistakes
 
-- The surface sits above the page as a modal or a side sheet: use `dialog` or `drawer`.
-- It is one tier of a pricing comparison: use `pricing-card`.
-- It is a framed cell or band of a marketing page: use `registration-frame` or `card-grid`.
-- It is a single row of title, description, media and actions: use `item`.
-- It is one record of a resource list shown as cards, with selection and fields: use `card-list` (with `useCollection`).
-- It is a catalog tile for an integration, an extension or a plugin (logo, vendor, badges, installed state): use `integration-card`.
-- Only layout utilities (margin, flex and grid placement, width, order, self-alignment) go on the component tag. Colors, borders, padding, typography and every other look come from the component props; put anything else on a wrapper element or inside a slot.
+Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrites them):
+
+- Slot `#header-action` is now `#header-actions`.
+- Slot `#action` was removed: Card has one layout in 6.0; a catalog tile is IntegrationCard from @aziontech/ui/integration-card, with the same props, the select event and the logo and actions slots.
+- Slot `#content` is now `#default`.
+- `kind` was removed: Card has one layout in 6.0; a catalog tile is IntegrationCard from @aziontech/ui/integration-card, with the same props, the select event and the logo and actions slots.
+- `variant` was removed: Card has one layout in 6.0; a catalog tile is IntegrationCard from @aziontech/ui/integration-card, with the same props, the select event and the logo and actions slots.
+- `logo` was removed: Card has one layout in 6.0; a catalog tile is IntegrationCard from @aziontech/ui/integration-card, with the same props, the select event and the logo and actions slots.
+- `vendor` was removed: Card has one layout in 6.0; a catalog tile is IntegrationCard from @aziontech/ui/integration-card, with the same props, the select event and the logo and actions slots.
+- `description` was removed: Card has one layout in 6.0; a catalog tile is IntegrationCard from @aziontech/ui/integration-card, with the same props, the select event and the logo and actions slots.
 
 ## Related
 
@@ -40,16 +94,18 @@
 - [panel](panel.md): the layered shell behind overlays, not an in-page card.
 - [empty-state](empty-state.md): goes in the default slot when the card has no data yet.
 
-## Props
+## API
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `title` | `string` | `''` | false | Heading rendered in the header when the `header` slot is empty. |
-| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `2` | false | Heading level of the title, so a card under a section heading keeps the page outline. |
-| `padded` | `boolean` | `true` | false | Pads the content region. Set `false` for flush, edge-to-edge content such as an `ItemList` with full-width dividers. |
-| `href` | `string` | `''` | false | When set, the whole card is one link to this URL: the root renders as an anchor. Keep other interactive content out of a linked card. |
+### Props
 
-## Slots
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | `''` | Heading rendered in the header when the `header` slot is empty. |
+| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `2` | Heading level of the title, so a card under a section heading keeps the page outline. |
+| `padded` | `boolean` | `true` | Pads the content region. Set `false` for flush, edge-to-edge content such as an `ItemList` with full-width dividers. |
+| `href` | `string` | `''` | When set, the whole card is one link to this URL: the root renders as an anchor. Keep other interactive content out of a linked card. |
+
+### Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
@@ -61,32 +117,19 @@
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
-- Responsive: the content region is the `@container/card`, so `KeyValueList`, `Field orientation="responsive"` and any `@sm:`/`@md:` utility inside follow the card, not the window. A card used as a shrink-to-fit flex item must get an explicit width (`flex-1`, `w-full`, a grid track): inline-size containment gives the content no intrinsic width.
 - Hover-free devices: the `header-actions` slot stays visible where the pointer cannot hover (`@media (hover: none)`).
-- Link: with `href` (a safe URL) the root is an `a` with `data-link`, the text stays `--text-default` with no underline, and `focus-visible` draws the `--ring-color` ring offset against `--bg-canvas`; an empty or unsafe `href` keeps the `section`.
 - Footer: the footer row sets its content at the inline end (`justify-end`), the same as `PanelFooter` in a dialog or drawer; a footer that needs another layout fills the row with one `w-full` element of its own.
 - Header only: with `padded` off and nothing in the default slot, the empty content region collapses and the header draws no bottom rule, so the card's own frame is the only line under it.
 
 ## Accessibility
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
 - Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
 - ARIA: the root is a `section`; with `href` it is a native anchor whose name is the card's text, so the title comes first in the content.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
-- `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
-- Touch target ≥40×40 px where the control is interactive.
 
 ## Right-to-left
 
-- Layout: logical utilities only; the header actions sit at the end.
 - Icons: none of its own.
-- Keyboard: no arrow-key navigation of its own.
 - User data: the title and the slots are consumer content.
-
-## Internationalization
-
-- Strings: none; every text is consumer content (`title` and the slots).
-- Formatting: none.
 
 ## Responsive
 

@@ -61,21 +61,21 @@ The run lives in the package run store (`@aziontech/ui/use-async-run`) under one
 
 The block takes the run through props and emits every action; it runs no deploy and fakes no progress. `DeployProgressDialogItem` and `DeployProgressDialogProps` are exported from `create-deploy-progress-dialog.vue`, and `sample.ts` holds the sample runs (`sampleRunningItems` renders when `items` is left out; `sampleDeployedItems` and `samplePartialItems` are what the variants pass). The page updates each row's `status` as the deploy reports it; the title, the bar, the filter counts and the toast follow from the rows.
 
-| Prop           | Type                                         | What it does                                                                                                                             |
-| -------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `items`        | `DeployProgressDialogTarget[]`               | Every Deployment Setting of the run with its `status` (queued, deploying, done, failed; queued when left out) and the failure `message`. |
-| `statuses`     | `Record<string, DeployProgressDialogStatus>` | The status per item id; it wins over the item's own, so the targets a drawer handed off pass unchanged.                                  |
-| `messages`     | `Record<string, string>`                     | The failure reason per item id; it wins over the item's own.                                                                             |
-| `resourceName` | `string`                                     | The resource being deployed, the page heading and the toast description.                                                                 |
-| `v-model:open` | `boolean`                                    | Whether the dialog shows; `true` by default, Hide and Close set it to `false`.                                                           |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `items` | `DeployProgressDialogTarget[]` | Every Deployment Setting of the run with its `status` (queued, deploying, done, failed; queued when left out) and the failure `message`. |
+| `statuses` | `Record<string, DeployProgressDialogStatus>` | The status per item id; it wins over the item's own, so the targets a drawer handed off pass unchanged. |
+| `messages` | `Record<string, string>` | The failure reason per item id; it wins over the item's own. |
+| `resourceName` | `string` | The resource being deployed, the page heading and the toast description. |
+| `v-model:open` | `boolean` | Whether the dialog shows; `true` by default, Hide and Close set it to `false`. |
 
-| Event      | Payload          | When                                                       |
-| ---------- | ---------------- | ---------------------------------------------------------- |
-| `retry`    | `(event, items)` | Retry failed; `items` are the failed rows to deploy again. |
-| `redeploy` | `(event)`        | Redeploy in the outcome toast; deploy every setting again. |
+| Event | Payload | When |
+| --- | --- | --- |
+| `retry` | `(event, items)` | Retry failed; `items` are the failed rows to deploy again. |
+| `redeploy` | `(event)` | Redeploy in the outcome toast; deploy every setting again. |
 
-| Slot      | What it holds                                                                                           |
-| --------- | ------------------------------------------------------------------------------------------------------- |
+| Slot | What it holds |
+| --- | --- |
 | `actions` | The page actions under the heading; left empty, Show progress. Drop puts Deploy a folder there instead. |
 
 A run whose rows are all queued has not started: the block raises no toast for it. Drop renders the block with its two Deployment Settings queued, opens its own confirm beside it, and on Deploy to production opens the progress dialog and moves the rows through the run.
@@ -131,7 +131,7 @@ From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `h
 - The `Progress` bar is named; the outcome is announced once through the page announcer (`useAnnouncer`) when the run settles.
 - `OutcomeIcon` names its outcome; the `StatusIndicator` gives the state in words, glyphs are `aria-hidden`.
 - The dropped files list is a focusable scroll region with an `aria-label`; paths are `dir="ltr"`.
-- Keyboard: `Esc` hides the dialog like Hide, and the run keeps going. The dialog holds no form, so Hide, Retry failed and Redeploy carry no shortcut and no `Kbd` keycap (rule `azion-ui-keyboard`, R1-GKBD-2).
+- Keyboard: `Esc` hides the dialog like Hide, and the run keeps going. The dialog holds no form, so Hide, Retry failed and Redeploy carry no shortcut and no `Kbd` keycap (rule `azion-ui-keyboard`).
 - Motion: the marks honour reduced motion and the Deploying spinner stops under it.
 
 ## States

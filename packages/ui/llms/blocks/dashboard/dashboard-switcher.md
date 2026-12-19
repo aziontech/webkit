@@ -30,22 +30,22 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ## Pick the dashboard by the shape of the data
 
-| Data shape                                                                 | Block                                         |
-| -------------------------------------------------------------------------- | --------------------------------------------- |
-| Traffic volume and quality over one period (requests, status codes, hosts) | `dashboard/dashboard-analytics`               |
-| Consumption per product or project against the previous period             | `dashboard/dashboard-analytics` (Usage)       |
-| Blocked vs allowed requests, attack categories, source IPs                 | `dashboard/dashboard-security`                |
-| Each request of known actors with the rule that decided it                 | `dashboard/dashboard-security` (ByActor)      |
-| Open alerts to triage by severity                                          | `dashboard/dashboard-alerts`                  |
-| Items waiting for a verdict from an asynchronous analysis                  | `dashboard/dashboard-scan-results`            |
-| One total split into categories over time                                  | `dashboard/dashboard-breakdown`               |
-| Many signals rolled up into one banded score                               | `dashboard/dashboard-health-score`            |
-| Real-user web vitals                                                       | `dashboard/dashboard-health-score` (RealUser) |
-| Latency percentiles, error rates and live state per service                | `dashboard/dashboard-service-monitoring`      |
-| Cards each reader rearranges and resizes                                   | `dashboard/dashboard-configurable`            |
-| The account's landing overview                                             | `dashboard/dashboard-home`                    |
-| A one-page roll-up of business KPIs for leadership                         | `dashboard/dashboard-executive-summary`       |
-| Several of these behind one picker and one shared period                   | `dashboard/dashboard-switcher`                |
+| Data shape | Block |
+| --- | --- |
+| Traffic volume and quality over one period (requests, status codes, hosts) | `dashboard/dashboard-analytics` |
+| Consumption per product or project against the previous period | `dashboard/dashboard-analytics` (Usage) |
+| Blocked vs allowed requests, attack categories, source IPs | `dashboard/dashboard-security` |
+| Each request of known actors with the rule that decided it | `dashboard/dashboard-security` (ByActor) |
+| Open alerts to triage by severity | `dashboard/dashboard-alerts` |
+| Items waiting for a verdict from an asynchronous analysis | `dashboard/dashboard-scan-results` |
+| One total split into categories over time | `dashboard/dashboard-breakdown` |
+| Many signals rolled up into one banded score | `dashboard/dashboard-health-score` |
+| Real-user web vitals | `dashboard/dashboard-health-score` (RealUser) |
+| Latency percentiles, error rates and live state per service | `dashboard/dashboard-service-monitoring` |
+| Cards each reader rearranges and resizes | `dashboard/dashboard-configurable` |
+| The account's landing overview | `dashboard/dashboard-home` |
+| A one-page roll-up of business KPIs for leadership | `dashboard/dashboard-executive-summary` |
+| Several of these behind one picker and one shared period | `dashboard/dashboard-switcher` |
 
 ## Building blocks
 
@@ -77,21 +77,21 @@ The chosen dashboard, keyed by its id so switching remounts it: four `StatTile`s
 
 The block takes its views and the selected view's data through props and emits every action; it fetches nothing. `DashboardSwitcherView`, `DashboardSwitcherFigure`, `DashboardSwitcherData`, `DashboardSwitcherFigureValue`, `DashboardSwitcherPeriod`, `DashboardSwitcherQuarter`, `DashboardSwitcherFormat`, `DashboardSwitcherMarkForm` and `DashboardSwitcherProps` are exported from `dashboard-switcher.vue`, and `sample.ts` holds the sample views and a generator of their figures that the block renders when `views` or `data` is left out (and never while `loading` or `error` is set).
 
-| Prop / model      | Type                       | What it does                                                                                                                    |
-| ----------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `views`           | `DashboardSwitcherView[]`  | The dashboards in the picker, grouped by `group`, each with its figures, chart and breakdown titles and formats.                |
-| `data`            | `DashboardSwitcherData`    | The selected view's figure values by id, chart labels and series, and breakdown bars for the period.                            |
-| `loading`         | `boolean`                  | A request is in flight. With no `data` it is the first load (Skeletons); with `data` it is a refetch.                           |
-| `error`           | `string`                   | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
-| `labels`          | `DashboardSwitcherLabels`  | Copy that replaces the English defaults, key by key (`switcher-copy.ts`).                                                       |
-| `v-model:view`    | `string`                   | The selected view's `value`. Defaults to `traffic`.                                                                             |
-| `v-model:period`  | `DashboardSwitcherPeriod`  | The shared period, bound to the Period `Select`. Defaults to `24h`.                                                             |
-| `v-model:quarter` | `DashboardSwitcherQuarter` | The quarter of a view that owns its period. Defaults to `q4`.                                                                   |
+| Prop / model | Type | What it does |
+| --- | --- | --- |
+| `views` | `DashboardSwitcherView[]` | The dashboards in the picker, grouped by `group`, each with its figures, chart and breakdown titles and formats. |
+| `data` | `DashboardSwitcherData` | The selected view's figure values by id, chart labels and series, and breakdown bars for the period. |
+| `loading` | `boolean` | A request is in flight. With no `data` it is the first load (Skeletons); with `data` it is a refetch. |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `labels` | `DashboardSwitcherLabels` | Copy that replaces the English defaults, key by key (`switcher-copy.ts`). |
+| `v-model:view` | `string` | The selected view's `value`. Defaults to `traffic`. |
+| `v-model:period` | `DashboardSwitcherPeriod` | The shared period, bound to the Period `Select`. Defaults to `24h`. |
+| `v-model:quarter` | `DashboardSwitcherQuarter` | The quarter of a view that owns its period. Defaults to `q4`. |
 
-| Event     | Payload   | When                                |
-| --------- | --------- | ----------------------------------- |
+| Event | Payload | When |
+| --- | --- | --- |
 | `refresh` | `(event)` | Refresh at the end of the controls. |
-| `retry`   | `(event)` | Retry in the page's error alert.    |
+| `retry` | `(event)` | Retry in the page's error alert. |
 
 To go live, render the block from a page that owns the request and refetch when the view, the period or the quarter changes:
 

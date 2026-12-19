@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DrawerTrigger`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [InputGroup](../../components/input-group.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [RadioGroup](../../components/radio-group.md), [SchemaForm](../../components/schema-form.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-announcer`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`, `utils/pem`, `utils/resource-error`
 - Skills: `azion-ui-create-surface`, `azion-ui-navigation`, `azion-ui-form`, `azion-ui-errors`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [The list it adds to](#the-list-it-adds-to) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 create domain; add domain; create domain form; add domain drawer; edit domain; new domain; create drawer; custom domain; criar domínio; adicionar domínio; novo domínio; create in drawer; add record; add environment; criar em gaveta; form drawer; side drawer form; add item drawer; edit drawer; dns record form; nested resource form; gaveta de formulário; adicionar registro; formulário lateral; add origin drawer; form in drawer; formulário em gaveta; nested drawer; stacked drawers; drawer on drawer; create related item; create option in select; child form; gaveta aninhada; gavetas empilhadas; criar item relacionado; add page; create connector in drawer; build and deployment; build deployment settings; deployment settings; deployment defaults; deploy configuration; workload deployment defaults; build settings; configurações de build; configurações de deploy; implantação; create deployment settings; deployment settings drawer; criar configuração de deploy; certificate; upload certificate; tls certificate; pem; certificate expiry; certificado; importar certificado; certificado tls; create environment; environment form; ip allowlist; branch tracking; function instance; function arguments; schema form in drawer; criar ambiente; instância de função; edit loading; load error in drawer; carregando instância
@@ -71,7 +73,7 @@ One info `Alert` at the end of the last section for a fact that governs the whol
 
 ### J. Footer — `PanelFooter`, `Button` (required)
 
-`PanelFooter` with two medium `Button`s at the end (OD-1129-9): an outlined Cancel first, which closes through the unsaved-changes guard and is disabled while the save is in flight, then the primary submit, Add or Save, with `:loading` while the save is in flight.
+`PanelFooter` with two medium `Button`s at the end: an outlined Cancel first, which closes through the unsaved-changes guard and is disabled while the save is in flight, then the primary submit, Add or Save, with `:loading` while the save is in flight.
 
 ### K. Certificate import — `SettingsGroup`, `Field`, `Button`, `PanelFooter` (optional)
 
@@ -95,27 +97,27 @@ The block takes its option lists, its starting values and the save state through
 
 The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, DeploymentSettings, FunctionInstance) hold to the same contract: `v-model:open`, a `loading` prop for the save in flight (CreateEnvironment adds `environment-loading` and `v-model:environment-open` for its nested drawer, and takes `environments`; FunctionInstance takes `instances`, `functions`, `error` and `saving` in place of `loading`, and emits a `delete` `(event, record)` from each row that the app confirms), and a `submit` event with the form submit event first and the values second (`AddRecordValues`, `DeploymentSettingsValues`, a `FunctionInstanceRecord` whose `id` is empty for a new one; CreateEnvironment also emits `create-environment` with `(event, values)`). FunctionInstance also takes `v-model:edit-key` (the instance open for Edit), emits `edit` with the instance when a row opens it and `retry` after a failed load, and takes `instance-loading` (skeletons hold the form, Save disabled with its reason) and `instance-error`, a message or a typed error that picks its state by status (a danger `Alert` with Retry replaces the form; a 401 or 403 says the person cannot edit the instance and a 404 or 410 that it no longer exists, both without Retry); when `instance-loading` turns false the form fills from `instances`, so fetch an instance the list holds only as a summary before it can be edited, and never let a half-loaded form be saved. They never close themselves after a save or announce it: the app runs the request, closes the drawer, updates its records and shows the success toast; a failure leaves the drawer open with the values kept. The variant files simulate that request for the preview.
 
-| Prop                                           | Type                          | What it does                                                                                                                                        |
-| ---------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `environments`                                 | `CreateDrawerEnvironment[]`   | Every environment of the account, listed in the Environment select.                                                                                 |
-| `connectedEnvironments`                        | `string[]`                    | The environments the resource already publishes to; picking another one says it connects it.                                                        |
-| `certificates`                                 | `CreateDrawerCertificate[]`   | The certificates Bring my own domain can pick; the one covering the address is preselected.                                                         |
-| `defaultValues`                                | `Partial<CreateDrawerValues>` | The values the form opens on (the edited domain); every open resets to them.                                                                        |
-| `title`                                        | `string`                      | The trigger label, drawer title and form name (`Add domain`).                                                                                       |
-| `description`                                  | `string`                      | The muted line under the title.                                                                                                                     |
-| `submitLabel`                                  | `string`                      | The footer button label; empty reads Add, or Save when `mode` is `edit`.                                                                            |
-| `mode`                                         | `'create' \| 'edit'`          | Whether the drawer adds or edits an item; picks the default footer label. `create` by default.                                                      |
-| `open` (`v-model:open`)                        | `boolean`                     | Whether the drawer is open; the page closes it after a successful save.                                                                             |
-| `defaultOpen`                                  | `boolean`                     | Opens the drawer on mount.                                                                                                                          |
-| `environmentOpen` (`v-model:environment-open`) | `boolean`                     | Set when Create environment is picked; the page opens its Create environment drawer, and an environment it then adds to `environments` is selected. |
-| `loading`                                      | `boolean`                     | The save is in flight: the fieldset locks and the footer button spins.                                                                              |
-| `error`                                        | `string`                      | Why the save failed, shown in the danger `Alert` with Retry above the footer; the values stay.                                                      |
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `environments` | `CreateDrawerEnvironment[]` | Every environment of the account, listed in the Environment select. |
+| `connectedEnvironments` | `string[]` | The environments the resource already publishes to; picking another one says it connects it. |
+| `certificates` | `CreateDrawerCertificate[]` | The certificates Bring my own domain can pick; the one covering the address is preselected. |
+| `defaultValues` | `Partial<CreateDrawerValues>` | The values the form opens on (the edited domain); every open resets to them. |
+| `title` | `string` | The trigger label, drawer title and form name (`Add domain`). |
+| `description` | `string` | The muted line under the title. |
+| `submitLabel` | `string` | The footer button label; empty reads Add, or Save when `mode` is `edit`. |
+| `mode` | `'create' \| 'edit'` | Whether the drawer adds or edits an item; picks the default footer label. `create` by default. |
+| `open` (`v-model:open`) | `boolean` | Whether the drawer is open; the page closes it after a successful save. |
+| `defaultOpen` | `boolean` | Opens the drawer on mount. |
+| `environmentOpen` (`v-model:environment-open`) | `boolean` | Set when Create environment is picked; the page opens its Create environment drawer, and an environment it then adds to `environments` is selected. |
+| `loading` | `boolean` | The save is in flight: the fieldset locks and the footer button spins. |
+| `error` | `string` | Why the save failed, shown in the danger `Alert` with Retry above the footer; the values stay. |
 
-| Event                    | Payload           | When                                                                                      |
-| ------------------------ | ----------------- | ----------------------------------------------------------------------------------------- |
-| `submit`                 | `(event, values)` | A valid Add domain, or Retry in the error alert; `values` adds `host`, the full address.  |
-| `update:open`            | `(open)`          | The trigger, or Cancel, the close button, the overlay or Escape once the guard allows it. |
-| `update:environmentOpen` | `(open)`          | The Create environment action at the foot of the Environment select.                      |
+| Event | Payload | When |
+| --- | --- | --- |
+| `submit` | `(event, values)` | A valid Add domain, or Retry in the error alert; `values` adds `host`, the full address. |
+| `update:open` | `(open)` | The trigger, or Cancel, the close button, the overlay or Escape once the guard allows it. |
+| `update:environmentOpen` | `(open)` | The Create environment action at the foot of the Environment select. |
 
 The `trigger` slot replaces the Add button (an environment menu, a row menu) and receives `open` to call.
 
