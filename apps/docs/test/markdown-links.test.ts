@@ -6,10 +6,11 @@ import { test } from 'node:test'
 
 import { logoFiles, redirectPages } from '../plugins/docs-plugin.ts'
 import { siteMarkdown, siteMarkdownPaths } from '../plugins/llms-pages.ts'
-import { RULES, SKILLS } from '../plugins/paths.ts'
+import { CATALOG_DIR, RULES, SKILLS } from '../plugins/paths.ts'
 import { pageRoutes } from '../plugins/routes.ts'
 
-const { linkTargets, markdownLinkProblems } = await import('../scripts/lib/markdown-links.mjs')
+const { catalogPointerProblems, catalogPointers, linkTargets, markdownLinkProblems } =
+  await import('../scripts/lib/markdown-links.mjs')
 
 function dist(files: Record<string, string>) {
   const dir = mkdtempSync(join(tmpdir(), 'docs-links-'))
@@ -98,6 +99,56 @@ test('every link in the Markdown the site serves resolves in the site it builds'
   withDist(files, (dir) => {
     if (existsSync(SKILLS)) cpSync(SKILLS, join(dir, 'skills'), { recursive: true })
     if (existsSync(RULES)) cpSync(RULES, join(dir, 'rules'), { recursive: true })
+    if (existsSync(CATALOG_DIR)) cpSync(CATALOG_DIR, join(dir, 'catalog'), { recursive: true })
     assert.deepEqual(markdownLinkProblems(dir), [])
+    assert.deepEqual(catalogPointerProblems(dir), [])
   })
+})
+
+test('catalog pointers are the File and file keys that hold a path', () => {
+  assert.deepEqual(
+    catalogPointers({
+      valuesFile: 'catalog/tokens.json',
+      imports: { button: { docsFile: 'catalog/components/button.json', profile: 'x' } },
+      routes: [{ file: 'apps/demos/a.vue', name: 'A' }],
+      fileName: 'not-a-pointer'
+    }),
+    ['catalog/tokens.json', 'catalog/components/button.json', 'apps/demos/a.vue']
+  )
+})
+
+test('every catalog pointer into the mirrored catalog resolves', () => {
+  withDist(
+    {
+      'catalog.json': JSON.stringify({
+        valuesFile: 'catalog/tokens.json',
+        imports: { button: { docsFile: 'catalog/components/button.json' } }
+      }),
+      'catalog/tokens.json': '{}',
+      'catalog/components/button.json': JSON.stringify({ file: 'examples/button/default.vue' }),
+      'catalog/blocks/view/view-table.json': JSON.stringify({
+        variants: [{ file: 'blocks/view/view-table/variants/empty.vue' }]
+      })
+    },
+    (dir) => assert.deepEqual(catalogPointerProblems(dir), [])
+  )
+})
+
+test('a catalog pointer to a file the build does not hold fails with its file and path', () => {
+  withDist(
+    {
+      'catalog.json': JSON.stringify({
+        valuesFile: 'catalog/tokens.json',
+        imports: { button: { docsFile: 'catalog/components/button.json' } }
+      }),
+      'catalog/components/button.json': JSON.stringify({ examplesFile: 'catalog/examples/x.json' }),
+      'catalog/broken.json': '{'
+    },
+    (dir) =>
+      assert.deepEqual(catalogPointerProblems(dir).sort(), [
+        'catalog.json: points at catalog/tokens.json, and /catalog/tokens.json is not in the build',
+        'catalog/broken.json: is not valid JSON',
+        'catalog/components/button.json: points at catalog/examples/x.json, and /catalog/examples/x.json is not in the build'
+      ])
+  )
 })

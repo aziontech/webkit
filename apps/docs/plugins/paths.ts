@@ -70,6 +70,7 @@ export function packageContent(root: string, path: string): string {
 
 export const CATALOG = packageContent(AZION_UI, 'catalog.json')
 export const LLMS = packageContent(AZION_UI, 'llms')
+export const CATALOG_DIR = packageContent(AZION_UI, 'catalog')
 export const SPECS = repoContent('.specs/')
 export const SKILLS = repoContent('skills/')
 export const RULES = repoContent('rules/')

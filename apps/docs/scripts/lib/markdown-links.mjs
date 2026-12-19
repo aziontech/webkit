@@ -14,12 +14,12 @@ const BARE_SITE_URL = /(?<![(<\w/])https:\/\/design\.azion\.(?:run|com)(?:\/[^\s
 const OTHER_SCHEME = /^[a-z][a-z0-9+.-]*:/i
 const DEAD_HOST = /^https?:\/\/design\.azion\.com(?:\/|$)/
 
-function scannedFiles(dir, out = []) {
+function scannedFiles(dir, out = [], match = SCANNED) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name)
     if (entry.isDirectory()) {
-      if (!SKIPPED_DIRS.has(entry.name)) scannedFiles(path, out)
-    } else if (SCANNED.test(entry.name)) out.push(path)
+      if (!SKIPPED_DIRS.has(entry.name)) scannedFiles(path, out, match)
+    } else if (match.test(entry.name)) out.push(path)
   }
   return out
 }
@@ -54,6 +54,47 @@ function resolvesInDist(dist, path) {
   if (existsSync(join(file, 'index.html'))) return true
   if (existsSync(`${file.replace(/\/$/, '')}.html`)) return true
   return DYNAMIC_ROUTES.some((route) => route.test(decoded))
+}
+
+const POINTER_KEY = /(?:^file|File)$/
+const MIRRORED_POINTER = /^catalog(?:\.json$|\/)/
+
+function catalogFiles(dist) {
+  const root = join(dist, 'catalog.json')
+  const tree = join(dist, 'catalog')
+  const nested = existsSync(tree)
+    ? scannedFiles(tree, [], /\.json$/).map((path) => relative(dist, path).split(sep).join('/'))
+    : []
+  return [...(existsSync(root) ? ['catalog.json'] : []), ...nested]
+}
+
+export function catalogPointers(value, out = []) {
+  if (Array.isArray(value)) for (const item of value) catalogPointers(item, out)
+  else if (value && typeof value === 'object')
+    for (const [key, item] of Object.entries(value)) {
+      if (typeof item === 'string' && POINTER_KEY.test(key)) out.push(item)
+      else catalogPointers(item, out)
+    }
+  return out
+}
+
+export function catalogPointerProblems(dist) {
+  const problems = []
+  for (const file of catalogFiles(dist)) {
+    let data
+    try {
+      data = JSON.parse(readFileSync(join(dist, file), 'utf8'))
+    } catch {
+      problems.push(`${file}: is not valid JSON`)
+      continue
+    }
+    for (const pointer of new Set(catalogPointers(data))) {
+      if (!MIRRORED_POINTER.test(pointer)) continue
+      if (!resolvesInDist(dist, `/${pointer}`))
+        problems.push(`${file}: points at ${pointer}, and /${pointer} is not in the build`)
+    }
+  }
+  return problems
 }
 
 export function markdownLinkProblems(dist) {

@@ -8,10 +8,11 @@ import {
   statSync,
   writeFileSync
 } from 'node:fs'
-import { dirname, extname, join, normalize, relative } from 'node:path'
+import { dirname, join, normalize, relative } from 'node:path'
 
 import type { Plugin, ResolvedConfig } from 'vite'
 
+import { contentType } from '../scripts/lib/content-types.mjs'
 import { ASSETS_HASH_TARGETS, assetsTarget, MOVED, WEBSITE_CATEGORIES } from '../src/lib/areas.ts'
 import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
 import { MOVED_FROM_FOUNDATIONS } from '../src/lib/patterns.ts'
@@ -31,6 +32,7 @@ import { brandContentLlms, siteMarkdown, siteMarkdownPaths } from './llms-pages.
 import {
   AZION_UI,
   CATALOG,
+  CATALOG_DIR,
   contentFile,
   DOCS_CONTENT,
   packageContent,
@@ -69,6 +71,7 @@ const GUIDELINES = '\0docs-guidelines:'
 const LOGO_FILES = join(DOCS_CONTENT, 'brand/logo-files')
 const LOGO_FILE = /^azion-logo-[a-z-]+\.svg$/
 const RULE_FILE = /^[a-z0-9-]+\.md$/
+const CATALOG_FILE = /^[a-z0-9][a-z0-9/._-]*\.json$/
 
 export function logoFiles(): DocsLogoFile[] {
   if (!existsSync(LOGO_FILES)) return []
@@ -81,7 +84,8 @@ export function logoFiles(): DocsLogoFile[] {
 const STATIC_DIRS: { prefix: string; dir: string; only?: RegExp }[] = [
   { prefix: '/logos/', dir: LOGO_FILES, only: LOGO_FILE },
   { prefix: '/skills/', dir: SKILLS },
-  { prefix: '/rules/', dir: RULES, only: RULE_FILE }
+  { prefix: '/rules/', dir: RULES, only: RULE_FILE },
+  { prefix: '/catalog/', dir: CATALOG_DIR, only: CATALOG_FILE }
 ]
 
 const PROPOSALS: { route: string; file: string }[] = [
@@ -104,18 +108,6 @@ const PROPOSALS: { route: string; file: string }[] = [
 ]
 
 const SITE_MARKDOWN = /^\/[a-z0-9][a-z0-9/._-]*\.(md|txt|json)$/
-
-const MIME: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8',
-  '.md': 'text/markdown; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8',
-  '.json': 'application/json',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.svg': 'image/svg+xml',
-  '.webp': 'image/webp',
-  '.mp4': 'video/mp4'
-}
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
 
@@ -374,13 +366,13 @@ export function docsPlugin(): Plugin {
         const url = decodeURIComponent((req.url ?? '').split('?')[0])
         const proposal = PROPOSALS.find((item) => item.route === url)
         if (proposal && existsSync(proposal.file)) {
-          res.setHeader('Content-Type', MIME['.html'])
+          res.setHeader('Content-Type', contentType(proposal.file))
           createReadStream(proposal.file).pipe(res)
           return
         }
         const text = SITE_MARKDOWN.test(url) ? siteMarkdown(url) : null
         if (text !== null) {
-          res.setHeader('Content-Type', MIME[extname(url)] ?? 'text/plain; charset=utf-8')
+          res.setHeader('Content-Type', contentType(url))
           res.end(text)
           return
         }
@@ -388,8 +380,9 @@ export function docsPlugin(): Plugin {
           if (!url.startsWith(prefix)) continue
           if (only && !only.test(url.slice(prefix.length))) continue
           const file = normalize(join(dir, url.slice(prefix.length)))
-          if (!file.startsWith(dir) || !existsSync(file) || !statSync(file).isFile()) continue
-          res.setHeader('Content-Type', MIME[extname(file)] ?? 'application/octet-stream')
+          if (relative(dir, file).startsWith('..') || !existsSync(file) || !statSync(file).isFile())
+            continue
+          res.setHeader('Content-Type', contentType(file))
           createReadStream(file).pipe(res)
           return
         }
@@ -409,6 +402,11 @@ export function docsPlugin(): Plugin {
       if (logos.length) mkdirSync(join(out, 'logos'), { recursive: true })
       for (const { name } of logos) cpSync(join(LOGO_FILES, name), join(out, 'logos', name))
       if (existsSync(SKILLS)) cpSync(SKILLS, join(out, 'skills'), { recursive: true })
+      if (existsSync(CATALOG_DIR))
+        cpSync(CATALOG_DIR, join(out, 'catalog'), {
+          recursive: true,
+          filter: (path) => statSync(path).isDirectory() || path.endsWith('.json')
+        })
       if (existsSync(RULES)) {
         mkdirSync(join(out, 'rules'), { recursive: true })
         for (const name of readdirSync(RULES).filter((file) => RULE_FILE.test(file)))

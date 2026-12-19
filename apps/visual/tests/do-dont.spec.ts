@@ -20,9 +20,7 @@ function routes(dir = DIST, out: string[] = []): string[] {
   return out
 }
 
-const pages = routes().filter(
-  (route) => !route.startsWith('/llms') && !route.startsWith('/frame') && route !== '/404'
-)
+const pages = routes().filter((route) => !route.startsWith('/frame') && route !== '/404')
 
 for (const path of pages) {
   test(`do and don't side by side ${path}`, async ({ page }) => {
