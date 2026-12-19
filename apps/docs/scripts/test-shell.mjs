@@ -369,7 +369,6 @@ await check(
   DESKTOP,
   async (page, open) => {
     for (const [path, title, team] of [
-      ['/foundations/messages', 'Messages and errors', false],
       ['/marketing/social', 'Social', true],
       ['/marketing/events', 'Events', true]
     ]) {
@@ -393,7 +392,7 @@ await check(
 )
 
 await check(
-  'a Brand page with content renders its source, not Coming soon',
+  'a Brand or Foundations page with content renders its source, not Coming soon',
   DESKTOP,
   async (page, open) => {
     for (const [path, title, heading] of [
@@ -401,7 +400,8 @@ await check(
       ['/brand/typography', 'Typography', 'Building a hierarchy'],
       ['/brand/logo', 'Logo', 'Clear space'],
       ['/brand', 'Brand', 'What Azion is'],
-      ['/brand/voice-and-tone', 'Voice and tone', 'Four traits']
+      ['/brand/voice-and-tone', 'Voice and tone', 'Four traits'],
+      ['/foundations/messages', 'Messages and errors', 'Empty states']
     ]) {
       await open(path)
       if ((await page.locator('#main h1').innerText()).trim() !== title)

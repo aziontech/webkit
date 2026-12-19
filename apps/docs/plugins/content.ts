@@ -918,14 +918,20 @@ export function navIndex(index: ReturnType<typeof buildIndex>) {
   }
 }
 
-function llmsSection(name: string, heading: string): string {
-  const file = join(LLMS, 'components', `${name}.md`)
-  if (!existsSync(file)) return ''
-  const part = readFileSync(file, 'utf8')
+function sectionOf(source: string, heading: string): string {
+  const part = source
     .split(/^## /m)
     .slice(1)
     .find((chunk) => chunk.slice(0, chunk.indexOf('\n')).trim() === heading)
   return part ? part.slice(part.indexOf('\n') + 1).trim() : ''
+}
+
+export function llmsSection(name: string, heading: string, dir = join(LLMS, 'components')): string {
+  for (const file of [join(dir, name, 'api.md'), join(dir, `${name}.md`)]) {
+    const section = existsSync(file) ? sectionOf(readFileSync(file, 'utf8'), heading) : ''
+    if (section) return section
+  }
+  return ''
 }
 
 const WAYS_IN = ['app', 'docs', 'site', 'chat'] as const

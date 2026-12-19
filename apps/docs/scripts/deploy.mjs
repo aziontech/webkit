@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 import { budget } from '../../../scripts/lib/build-budgets.mjs'
-import { BUILD_STAMP, DEPLOY_BRANCH, deployProblems } from './lib/deploy-guard.mjs'
+import { azionCliProblem, BUILD_STAMP, DEPLOY_BRANCH, deployProblems } from './lib/deploy-guard.mjs'
 import { createStorage } from './lib/storage.mjs'
 import {
   expiredVersions,
@@ -92,6 +92,12 @@ function git(args) {
   return stdout.trim()
 }
 
+function assertAzionCli() {
+  const { stdout } = spawnSync('azion', ['--version'], { cwd: APP, encoding: 'utf8' })
+  const problem = azionCliProblem(stdout)
+  if (problem) throw new Error(problem)
+}
+
 function assertDeployable() {
   git(['fetch', '--quiet', 'origin', DEPLOY_BRANCH])
   const problems = deployProblems({
@@ -148,6 +154,7 @@ async function dryRun() {
 }
 
 function rollback(id) {
+  assertAzionCli()
   if (git(['status', '--porcelain', '--', PROJECT, CONFIG]) !== '')
     throw new Error('commit azion.config.cjs and azion/azion.json before a rollback')
   return withStorage(async (storage) => {
@@ -157,6 +164,7 @@ function rollback(id) {
 }
 
 async function deploy() {
+  assertAzionCli()
   assertDeployable()
   const { version } = readJson(join(APP, '../../packages/ui/package.json'))
   const started = performance.now()

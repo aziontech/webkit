@@ -116,6 +116,14 @@ const SOURCE_PAGES: SourcePage[] = [
       'Spelling, punctuation, numbers and capitals for everything Azion writes outside the product interface.'
   },
   {
+    path: '/foundations/messages',
+    area: 'foundations',
+    source: 'content/messages',
+    copy: 'contentMessages',
+    title: 'Messages and errors',
+    summary: 'The words of errors, empty states, confirmations and toasts.'
+  },
+  {
     path: '/marketing/slides',
     area: 'marketing',
     source: 'templates/slides',
@@ -380,7 +388,6 @@ const template = (slug: string, key: PlannedKey): PlannedPage => ({
 })
 
 export const PLANNED_PAGES: PlannedPage[] = [
-  { path: '/foundations/messages', area: 'foundations', key: 'contentMessages' },
   { path: '/product-ui/demos', area: 'product-ui', key: 'productUiDemos' },
   template('social', 'templatesSocial'),
   template('events', 'templatesEvents'),

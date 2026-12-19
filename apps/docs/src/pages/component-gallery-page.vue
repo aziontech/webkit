@@ -48,7 +48,7 @@
     hydrate: hydrateOnIdle()
   })
   const LaterGalleryExampleCard = defineAsyncComponent({
-    loader: afterIdle(() => import('../components/gallery-example-card.vue')),
+    loader: afterIdle(async () => GalleryExampleCard),
     hydrate: hydrateOnIdle()
   })
   const ExampleCodeDrawer = defineAsyncComponent({

@@ -5,6 +5,19 @@ export const BUILD_STAMP = fileURLToPath(
   new URL('../../../../node_modules/.cache/docs-build.json', import.meta.url)
 )
 
+const MIN_AZION_CLI = '4.28.0'
+
+export function azionCliProblem(output) {
+  const need = `the deploy needs Azion CLI ${MIN_AZION_CLI} or newer`
+  const found = /(\d+)\.(\d+)\.(\d+)/.exec(output ?? '')
+  if (!found) return `${need}, and \`azion --version\` gave no version: install it or update it`
+  const minimum = MIN_AZION_CLI.split('.').map(Number)
+  const parts = found.slice(1).map(Number)
+  const at = parts.findIndex((part, index) => part !== minimum[index])
+  if (at === -1 || parts[at] > minimum[at]) return null
+  return `${need}, and this is ${found[0]}: older versions fail with "Azion configuration not found". Update the CLI and run the deploy again`
+}
+
 export function deployProblems({ dirty, head, branchHead, stamp, deployFilesDirty }) {
   const problems = []
   if (deployFilesDirty)

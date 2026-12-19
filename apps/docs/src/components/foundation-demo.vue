@@ -6,15 +6,18 @@
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import blockLoaders from 'virtual:docs-block-loaders'
   import tokens from 'virtual:docs-tokens'
-  import { defineAsyncComponent, ref } from 'vue'
+  import { defineAsyncComponent, hydrateOnVisible, ref } from 'vue'
 
   import { messages as t } from '../lib/i18n'
   import InteractiveOnly from './interactive-only.vue'
   import KeyboardShortcuts from './keyboard-shortcuts.vue'
-  import TokenTable from './tokens/token-table.vue'
 
   defineProps<{ kind: 'locale' | 'direction' | 'devices' | 'keyboard' }>()
 
+  const TokenTable = defineAsyncComponent({
+    loader: () => import('./tokens/token-table.vue'),
+    hydrate: hydrateOnVisible({ rootMargin: '600px 0px' })
+  })
   const AuthSignIn = defineAsyncComponent(async () => {
     const files = await blockLoaders['auth/auth-sign-in']?.()
     const load = files?.components['auth-sign-in.vue']

@@ -1,5 +1,15 @@
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
@@ -9,6 +19,7 @@ import {
   buildTokens,
   dropToolingSections,
   fenceFile,
+  llmsSection,
   markdown,
   markdownParts,
   pairWord,
@@ -19,7 +30,7 @@ import {
   waysIn
 } from '../plugins/content.ts'
 import { markdownLoaders } from '../plugins/docs-plugin.ts'
-import { readBlocks, readCatalog } from '../plugins/paths.ts'
+import { componentNames, readBlocks, readCatalog } from '../plugins/paths.ts'
 import { usageKey, usageSections } from '../src/lib/token-usage.ts'
 
 const md = await markdown()
@@ -100,6 +111,46 @@ function patternSources(): string[] {
     ...(page.references ?? []).map((reference) => `skills/${page.skill}/${reference.file}`)
   ])
 }
+
+test('a component page renders each section in full, never the pointer to a split page', async () => {
+  const catalog = readCatalog()
+  const missing: string[] = []
+  for (const name of componentNames(catalog)) {
+    const doc = await buildComponent(name, catalog)
+    for (const [field, html] of Object.entries({
+      states: doc.states,
+      schemaMapping: doc.schemaMapping
+    })) {
+      if (/In full on the API page/.test(html)) missing.push(`${name} ${field}: pointer line`)
+      for (const [, path] of html.matchAll(
+        /href="https:\/\/github\.com\/aziontech\/webkit\/blob\/[^/"]+\/([^"#?]+)/g
+      ))
+        if (!existsSync(new URL(`../../../${decodeURIComponent(path)}`, import.meta.url)))
+          missing.push(`${name} ${field}: ${path}`)
+    }
+  }
+  assert.deepEqual(missing, [])
+  const { schemaMapping } = await buildComponent('schema-form', catalog)
+  assert.match(schemaMapping, /<table/)
+  assert.match(schemaMapping, /PasswordInput/)
+})
+
+test('a section moved to the split API page is read there, any other from the component page', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'docs-llms-'))
+  try {
+    mkdirSync(join(dir, 'thing'))
+    writeFileSync(
+      join(dir, 'thing.md'),
+      '# Thing\n\n## States\n\nOpen and closed.\n\n## Assets\n\nIn full on the API page: [thing/api.md](thing/api.md#assets).\n'
+    )
+    writeFileSync(join(dir, 'thing', 'api.md'), '# Thing API\n\n## Assets\n\nThe whole list.\n')
+    assert.equal(llmsSection('thing', 'Assets', dir), 'The whole list.')
+    assert.equal(llmsSection('thing', 'States', dir), 'Open and closed.')
+    assert.equal(llmsSection('thing', 'Schema mapping', dir), '')
+  } finally {
+    rmSync(dir, { recursive: true })
+  }
+})
 
 test('no foundations or patterns page the docs render holds a task list', () => {
   const repo = new URL('../../../', import.meta.url)

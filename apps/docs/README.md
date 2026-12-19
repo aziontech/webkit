@@ -356,6 +356,10 @@ deploy reports its time against its budget and ends by reminding you to commit t
 | `node scripts/deploy.mjs --list`          | Lists the versions in storage, newest first.            |
 | `node scripts/deploy.mjs --activate <id>` | Switches to a version already in storage: the rollback. |
 
+A deploy and a rollback need **Azion CLI 4.28.0 or newer**: an older one (4.26.2) fails at step 4 with
+"Azion configuration not found". The script checks `azion --version` first and stops, with nothing
+uploaded, when the CLI is older or missing.
+
 The script needs an Azion login: the Azion CLI's own (`azion login`) or `AZION_PERSONAL_TOKEN`. It
 creates a storage key that lives for 60 minutes and deletes it at the end, so no storage key is kept
 anywhere. Each storage request may take up to 300 seconds (the version record is over 1 MB, and

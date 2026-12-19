@@ -379,7 +379,7 @@ const SOURCES = readdirSync(new URL('../content/', import.meta.url), {
   .map((name) => ({ markdown: `${CONTENT_ROOT}/${name}`, text: read(`content/${name}`) }))
 
 test('every Brand Book source is wired into the page its front matter names', () => {
-  assert.equal(SOURCES.length, 13)
+  assert.equal(SOURCES.length, 14)
   const wired = new Map([
     ...AREA_PAGES.map((page) => [page.markdown, page.path] as const),
     ...PAGE_SOURCES.map((page) => [page.markdown, page.path] as const)

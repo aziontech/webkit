@@ -4,6 +4,8 @@ import exampleLoaders from 'virtual:docs-example-loaders'
 import { type Component, shallowReactive } from 'vue'
 import type { RouteLocationNormalized } from 'vue-router'
 
+import { AREA_PAGES, pageSource } from './areas'
+import { findPattern } from './patterns'
 import type { ComponentDoc } from './types'
 
 const markdownLoaders = () => import('virtual:docs-markdown-loaders')
@@ -114,15 +116,12 @@ export async function preloadRoute(route: RouteLocationNormalized) {
     const page = FOUNDATIONS.find((item) => item.slug === param('slug'))
     if (page?.markdown) await preloadMarkdown(page.markdown)
   } else if (typeof route.meta.areaPage === 'string') {
-    const { AREA_PAGES } = await import('./areas')
     const page = AREA_PAGES.find((item) => item.path === route.meta.areaPage)
     if (page) await preloadMarkdown(page.markdown)
   } else if (route.name === 'pattern') {
-    const { findPattern } = await import('./patterns')
     const { page, reference } = findPattern(param('slug'), param('reference'))
     if (page) await preloadMarkdown((reference ?? page).markdown)
   }
-  const { pageSource } = await import('./areas')
   const source = pageSource(route.name)
   if (source) await preloadMarkdown(source)
 }

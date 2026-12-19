@@ -417,7 +417,7 @@ const en = {
     contentMessages: {
       title: 'Messages and errors',
       summary: 'The words of errors, empty states, confirmations and toasts.',
-      lead: 'How to word errors, empty states, confirmations and toasts. Where each message goes stays in the Errors pattern under Product UI; this page is about the words.'
+      lead: 'How to word errors, empty states, confirmations and toasts. Where each message goes is in the Errors pattern under Product UI.'
     },
     contentMessaging: {
       title: 'Messaging',
