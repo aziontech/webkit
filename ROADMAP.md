@@ -1362,7 +1362,8 @@ Owner, to finish:
 4. Fonts: done 2026-11-16, they ship inside `@aziontech/theme` (M2.10 row 13; publishing them on fonts.azion.com is optional). Re-shoot the baselines with the real faces (row 49).
 5. Deferred by decision: M2.8 (marketing site migration) and the console migration (M2.10 row 1). M2.7 ran (run 1 and battery 2); its fix lanes landed after the pass above, and the final pass on that head is recorded under M2.7.
 6. Open M2.10 rows: see "Plan to launch", step 2 (checked 2026-11-19).
-7. Before merging 6.0 into `main` (SRC-1, 2026-12-19): create the sync-base GitHub App, add the secrets `SYNC_BASE_APP_ID` and `SYNC_BASE_APP_PRIVATE_KEY`, set the `main` ruleset's required checks to the `pull_request` run, and optionally turn on a merge queue. After the merge, `base-ref.mjs` prints `main` and the docs need no edit.
+7. Before merging 6.0 into `main` (SRC-1, 2026-12-19): create the sync-base GitHub App, add the secrets `SYNC_BASE_APP_ID` (the App's Client ID) and `SYNC_BASE_APP_PRIVATE_KEY`, turn on "Allow auto-merge" in the repository settings, set the `main` ruleset's required checks to the `pull_request` run, and optionally turn on a merge queue. After the merge, `base-ref.mjs` prints `main` and the docs need no edit.
+8. SRC-1 follow-ups, not owner work (deferred 2026-12-19): stop committing `packages/ui/llms/` and generate it where it is read (publish and docs build), so no branch or merge ever carries it, and add a prune mode to `pnpm sync:base` for stale keys in `spec-coverage-exempt.json` (today it lowers `MAX_ASSERTIONS` and prunes baselines, but leaves exempt keys to a hand edit).
 
 Exit: merged into `main` and released.
 
