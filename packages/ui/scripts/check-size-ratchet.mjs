@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import { resolveBase } from './lib/base-ref.mjs'
+
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(SCRIPT_DIR, '../../..')
 const SIZE_LIMIT = 'packages/ui/.size-limit.json'
@@ -97,12 +99,12 @@ export function mergeOnlyRaises(raised, fresh, ...texts) {
   })
 }
 
-export function baseRef(env) {
+export function baseRef(env, resolve = resolveBase) {
   if (env.GITHUB_BASE_REF) return { ref: `origin/${env.GITHUB_BASE_REF}` }
   if (env.GITHUB_ACTIONS === 'true') {
     return { skip: 'not a pull request (no GITHUB_BASE_REF), nothing to compare against' }
   }
-  return { ref: FALLBACK_BASE }
+  return { ref: resolve({ env })?.ref ?? FALLBACK_BASE }
 }
 
 export function baseBudgets(show) {

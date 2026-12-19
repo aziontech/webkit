@@ -19,7 +19,8 @@ function files(dir, out = []) {
 const DEMO_READERS = new Set([
   'scripts/lib/demos-index.mjs',
   'scripts/lib/demos-gate.mjs',
-  'scripts/check-demos.mjs'
+  'scripts/check-demos.mjs',
+  'scripts/lib/derived-paths.mjs'
 ])
 
 test('nothing in the package reads or imports from apps/ (the package is the source of truth)', () => {

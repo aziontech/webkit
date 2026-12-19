@@ -4,7 +4,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { MAX_ASSERTIONS, scan, scanSource, verdict } from '../../scripts/check-assertions.mjs'
+import {
+  countMatchesCeiling,
+  MAX_ASSERTIONS,
+  scan,
+  scanSource,
+  verdict
+} from '../../scripts/check-assertions.mjs'
 
 const kinds = (found) => found.map((f) => f.kind)
 
@@ -108,6 +114,9 @@ test('the count of assertions in src may not grow past the committed number', ()
   }
 })
 
-test('the committed number is the count of assertions in src today', () => {
-  assert.equal(scan().counted, MAX_ASSERTIONS)
+test('the committed number is the count of assertions in src today (at most, on a branch)', () => {
+  assert.ok(
+    countMatchesCeiling(scan().counted),
+    `count ${scan().counted}, MAX_ASSERTIONS ${MAX_ASSERTIONS}`
+  )
 })

@@ -5,6 +5,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { baseBranch } from '../../packages/ui/scripts/lib/base-ref.mjs'
+import { isDerived } from '../../packages/ui/scripts/lib/derived-paths.mjs'
 import { replay, ROOT } from './hooks-on-diff.mjs'
 
 export const STEPS = ['read', 'branch', 'agent', 'hooks', 'gates', 'usage', 'pr']
@@ -19,15 +21,14 @@ export const AGENTS = {
 }
 
 export const GATES = [
-  ['pnpm', '--filter', '@aziontech/ui', 'run', 'gates'],
-  ['pnpm', '--filter', '@aziontech/ui', 'lint'],
-  ['pnpm', '--filter', '@aziontech/ui', 'lint:style'],
-  ['pnpm', '--filter', '@aziontech/ui', 'typecheck'],
-  ['pnpm', '--filter', '@aziontech/ui', 'check:type-coverage'],
-  ['pnpm', '--filter', '@aziontech/ui', 'check:format'],
-  ['pnpm', '--filter', '@aziontech/ui', 'run', 'check:size'],
-  ['pnpm', '--filter', '@aziontech/ui', 'test:ssr']
+  ['pnpm', '--filter', '@aziontech/ui', 'run', 'gates', '--', '--profile', 'branch']
 ]
+
+export const DERIVED_RULE =
+  'Never commit derived files: catalog.json, catalog/, llms/, demo block copies, azion-ui.sources.css, ratchet baselines, api-snapshot.json, size budgets of other entries, the MAX_ASSERTIONS count, DECISIONS.md or ROADMAP.md. They are settled once on the base branch by `pnpm sync:base` after the merge.'
+
+export const PRE_EXISTING_RULE =
+  'Before you fix a failing gate, check whether it also fails on the base branch (run the same command in a separate checkout of origin/<base>, made with `git worktree add`; never stash). If it does, do not fix it: list it under "Pre-existing failures (not fixed here)" in the run log. Keep every fix inside the component this run changes.'
 
 const FIELDS = {
   'Proposed name': 'name',
@@ -67,6 +68,8 @@ export function agentPrompt(request, runId) {
     'Skip step 1 (the runner read the issue and made the branch), step 6 (the runner runs the gates after you), step 8 (write only the intent-only usage prompt, one line, to',
     `contributing/logs/${runId}.usage-prompt.txt) and step 9 (the runner commits, pushes and opens the pull request).`,
     'Do not commit, push, change branch or open a pull request. Do not weaken a gate, baseline, budget or test.',
+    DERIVED_RULE,
+    PRE_EXISTING_RULE,
     `Log one JSON line per step to contributing/logs/${runId}.jsonl. On a failure you cannot fix, print "STOPPED at step <n>: <reason>" and end.`,
     '',
     'Issue fields:',
@@ -80,7 +83,9 @@ export function fixPrompt(runId, failures) {
     '',
     ...failures.map((failure) => `$ ${failure.command}\n${failure.output.slice(-4000)}`),
     '',
-    'Fix the defect at the step that owns it (spec → step 3, code → step 5), keeping every rule of the command. Do not commit, push or weaken a gate.'
+    'Fix the defect at the step that owns it (spec → step 3, code → step 5), keeping every rule of the command. Do not commit, push or weaken a gate.',
+    DERIVED_RULE,
+    PRE_EXISTING_RULE
   ].join('\n')
 }
 
@@ -104,21 +109,38 @@ export function prBody(request, gates, usage) {
   ].join('\n')
 }
 
+export function addablePaths(porcelain) {
+  const entries = porcelain.split('\0').filter(Boolean)
+  const paths = []
+  for (let index = 0; index < entries.length; index++) {
+    const status = entries[index].slice(0, 2)
+    const path = entries[index].slice(3)
+    if (status.includes('R') || status.includes('C')) index++
+    if (!isDerived(path)) paths.push(path)
+  }
+  return paths
+}
+
 export function plan(request, options) {
   const name = request.fields.name ?? '<name>'
   const branch = `feat/${request.number}-${name}`
+  const base = options.base ?? baseBranch()
   const runId = options.runId
   const prompt = agentPrompt(request, runId)
   const agent = AGENTS[options.agent]
   return {
     runId,
     branch,
+    base,
     steps: [
       {
         id: 'read',
         commands: [`gh issue view ${request.number} --json number,title,body,labels,url`]
       },
-      { id: 'branch', commands: [`git switch -c ${branch}`] },
+      {
+        id: 'branch',
+        commands: [`git fetch origin ${base}`, `git switch -c ${branch} origin/${base}`]
+      },
       {
         id: 'agent',
         prompt,
@@ -139,10 +161,10 @@ export function plan(request, options) {
       {
         id: 'pr',
         commands: [
-          'git add -A',
+          'git add -- <changed paths that are not derived (derived-paths.mjs)>',
           `git commit -m "feat(ui): ${name}"`,
           `git push -u origin ${branch}`,
-          `gh pr create --draft --title "feat(ui): ${name}" --body-file contributing/logs/${runId}.pr.md`
+          `gh pr create --draft --base ${base} --title "feat(ui): ${name}" --body-file contributing/logs/${runId}.pr.md`
         ]
       }
     ].filter((step) => STEPS.indexOf(step.id) >= STEPS.indexOf(options.from))
@@ -187,8 +209,13 @@ function runGates() {
 function execute(request, options, steps, logs) {
   const ids = steps.steps.map((step) => step.id)
   const agent = AGENTS[options.agent]
-  if (ids.includes('branch') && !run('git', ['switch', '-c', steps.branch]).ok) {
-    return stop(request, options, 'branch', `could not create ${steps.branch}`)
+  if (ids.includes('branch')) {
+    if (!run('git', ['fetch', 'origin', steps.base]).ok) {
+      return stop(request, options, 'branch', `could not fetch origin/${steps.base}`)
+    }
+    if (!run('git', ['switch', '-c', steps.branch, `origin/${steps.base}`]).ok) {
+      return stop(request, options, 'branch', `could not create ${steps.branch}`)
+    }
   }
   if (ids.includes('agent')) {
     if (!agent) {
@@ -240,8 +267,15 @@ function execute(request, options, steps, logs) {
   if (ids.includes('pr')) {
     const body = join(logs, `${options.runId}.pr.md`)
     writeFileSync(body, prBody(request, gates, usage))
+    const status = spawnSync('git', ['status', '--porcelain', '-z', '--untracked-files=all'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024
+    })
+    const paths = status.status === 0 ? addablePaths(status.stdout) : []
+    if (!paths.length) return stop(request, options, 'pr', 'no hand-written change to commit')
     for (const [bin, ...args] of [
-      ['git', 'add', '-A'],
+      ['git', 'add', '--', ...paths],
       [
         'git',
         'commit',
@@ -256,6 +290,8 @@ function execute(request, options, steps, logs) {
         'pr',
         'create',
         '--draft',
+        '--base',
+        steps.base,
         '--title',
         `feat(ui): ${request.fields.name}`,
         '--body-file',
@@ -281,6 +317,7 @@ export function parseArgs(argv) {
     issueFile: value('--issue-file'),
     agent: value('--agent', 'claude'),
     from: value('--from', 'read'),
+    base: value('--base'),
     retries: Number(value('--retries', 2)),
     runId: value('--run-id', `component-new-${new Date().toISOString().replace(/[:.]/g, '-')}`),
     dryRun: argv.includes('--dry-run'),
@@ -292,7 +329,7 @@ export function main(argv) {
   const options = parseArgs(argv)
   if (!options.issue && !options.issueFile) {
     console.error(
-      'Usage: node contributing/scripts/component-new.mjs <issue> [--agent claude|codex|gemini|cursor|copilot|print] [--dry-run] [--from <step>] [--issue-file f.json]'
+      'Usage: node contributing/scripts/component-new.mjs <issue> [--agent claude|codex|gemini|cursor|copilot|print] [--dry-run] [--from <step>] [--base <branch>] [--issue-file f.json]'
     )
     return 1
   }

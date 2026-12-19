@@ -1,10 +1,12 @@
 import { execFileSync } from 'node:child_process'
 import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
-const RELEASE_BASE = 'origin/feat/webkit-ai-ready'
-const MAIN_BASE = 'origin/main'
+export const RELEASE_BRANCH = 'feat/webkit-ai-ready'
+export const MAIN_BRANCH = 'main'
+const RELEASE_BASE = `origin/${RELEASE_BRANCH}`
+const MAIN_BASE = `origin/${MAIN_BRANCH}`
 
 const git = (args) =>
   execFileSync('git', args, {
@@ -29,6 +31,12 @@ export function releaseBaseOpen({
 } = {}) {
   return exists(RELEASE_BASE) && !merged(RELEASE_BASE)
 }
+
+export function baseBranch({ releaseOpen = releaseBaseOpen } = {}) {
+  return releaseOpen() ? RELEASE_BRANCH : MAIN_BRANCH
+}
+
+export const BASE_BRANCH = baseBranch()
 
 export function baseCandidates({
   against = null,
@@ -73,4 +81,8 @@ export function listAtBase(base, repoDir) {
   } catch {
     return []
   }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  process.stdout.write(`${BASE_BRANCH}\n`)
 }

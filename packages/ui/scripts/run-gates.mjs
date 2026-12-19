@@ -29,23 +29,33 @@ export const ICONS_HINT =
 export const GATES = [
   {
     id: 'catalog',
+    derived: true,
     label: 'Catalog in sync',
     steps: [['node', 'scripts/build-catalog.mjs', '--check']]
   },
   {
     id: 'llms',
+    derived: true,
     label: 'llms.txt and Markdown pages in sync',
     steps: [['node', 'scripts/build-llms.mjs', '--check']]
   },
   {
     id: 'js-dts',
+    derived: true,
     label: 'Declarations for runtime .js modules in sync',
     steps: [['node', 'scripts/build-js-dts.mjs', '--check']]
   },
   {
     id: 'exports',
+    derived: true,
     label: 'Every source export declares types',
     steps: [['node', 'scripts/build-exports.mjs', '--check']]
+  },
+  {
+    id: 'change-scope',
+    derived: true,
+    label: 'Branch changes only its own source (advisory)',
+    steps: [['node', 'scripts/check-change-scope.mjs']]
   },
   { id: 'naming', label: 'Naming', steps: [['node', 'scripts/check-naming.mjs']] },
   {
@@ -75,6 +85,7 @@ export const GATES = [
   },
   {
     id: 'demos',
+    derived: true,
     label: 'Demos: block copies, pages and listed glue only, every link opens a seeded page',
     steps: [['node', 'scripts/check-demos.mjs']]
   },
@@ -132,8 +143,11 @@ export const GATES = [
   },
   {
     id: 'size',
+    derived: true,
     inputs: PACKAGE_INPUTS,
     label: 'Bundle budget',
+    warnNote:
+      'Compare with the base (run this gate there): an entry over only on this branch grew with your change, often because it imports what you changed. List each one in the PR body with its new size; the integrator adds the Budget-raise line.',
     steps: [
       ['node', 'scripts/check-size.mjs'],
       ['node', 'scripts/check-css-size.mjs']
@@ -342,6 +356,32 @@ export const GATES = [
   }
 ]
 
+export const PROFILES = ['branch', 'integration']
+export const DEFAULT_PROFILE = 'integration'
+export const BRANCH_SKIPPED_GATES = ['browser']
+export const DERIVED_GATES = GATES.filter((g) => g.derived).map((g) => g.id)
+export const WARN_RESULT = 'warn (settled by pnpm sync:base)'
+export const WARN_HINT =
+  'settled on the base branch by `pnpm sync:base` after merge; the branch does not commit derived files'
+
+export function profileEnv(env, profile = DEFAULT_PROFILE) {
+  return { ...env, GATES_PROFILE: profile }
+}
+
+export function markWarning(result, profile = DEFAULT_PROFILE) {
+  if (profile !== 'branch' || result.pass || result.cancelled || !result.derived) return result
+  return { ...result, warned: true }
+}
+
+export function isBlocking(result) {
+  return !result.pass && !result.warned && !result.cancelled
+}
+
+export function resultText(result) {
+  if (result.pass) return result.cached ? 'pass (cached)' : 'pass'
+  return result.warned ? WARN_RESULT : '**FAIL**'
+}
+
 export const BROWSER_HINT =
   'The browser gate needs Chromium: run `pnpm --filter @aziontech/ui exec playwright install chromium`, or skip it with --no-browser.'
 
@@ -451,7 +491,7 @@ export async function runPool(gates, { jobs, memory, start, memoryOf = () => 1, 
           running.delete(task)
           used -= cost
           results.set(gate.id, result)
-          if (!result.pass && bail && !stopped) {
+          if (isBlocking(result) && bail && !stopped) {
             stopped = true
             pending.length = 0
             for (const other of running) other.cancel()
@@ -472,7 +512,8 @@ export function parseGateArgs(argv) {
     full: false,
     noCache: false,
     jobs: null,
-    browser: true
+    browser: true,
+    profile: DEFAULT_PROFILE
   }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
@@ -483,7 +524,12 @@ export function parseGateArgs(argv) {
     else if (arg === '--no-cache') opts.noCache = true
     else if (arg === '--no-browser') opts.browser = false
     else if (arg === '--serial') opts.jobs = 1
-    else if (arg === '--jobs' || arg.startsWith('--jobs=')) {
+    else if (arg === '--profile' || arg.startsWith('--profile=')) {
+      const value = arg === '--profile' ? argv[++i] : arg.slice(10)
+      if (!PROFILES.includes(value))
+        throw new Error(`invalid --profile: ${value} (use ${PROFILES.join(' or ')})`)
+      opts.profile = value
+    } else if (arg === '--jobs' || arg.startsWith('--jobs=')) {
       const value = arg === '--jobs' ? argv[++i] : arg.slice(7)
       opts.jobs = Number(value)
       if (!Number.isInteger(opts.jobs) || opts.jobs < 1) throw new Error(`invalid --jobs: ${value}`)
@@ -495,6 +541,11 @@ export function parseGateArgs(argv) {
   if (unknown.length) throw new Error(`unknown gate(s): ${unknown.join(', ')}`)
   if (!opts.browser && opts.only?.includes('browser'))
     throw new Error('--no-browser and --only browser contradict each other')
+  if (opts.profile === 'branch') {
+    const skipped = (opts.only ?? []).filter((id) => BRANCH_SKIPPED_GATES.includes(id))
+    if (skipped.length)
+      throw new Error(`--profile branch skips ${skipped.join(', ')}; drop it from --only`)
+  }
   return opts
 }
 
@@ -560,15 +611,17 @@ function runGateSteps(gate, env) {
 export function formatTable(results) {
   const rows = results.map(
     (r) =>
-      `| ${r.label} | \`${r.steps.map((s) => s.join(' ')).join(' && ')}\` | ${r.pass ? (r.cached ? 'pass (cached)' : 'pass') : '**FAIL**'} | ${r.seconds.toFixed(1)} s |`
+      `| ${r.label} | \`${r.steps.map((s) => s.join(' ')).join(' && ')}\` | ${resultText(r)} | ${r.seconds.toFixed(1)} s |`
   )
   const failed = results.filter((r) => !r.pass).length
+  const warned = results.filter((r) => !r.pass && r.warned).length
+  const summary = `${results.length - failed} of ${results.length} gates passed.`
   return [
     '| Gate | Command (in packages/ui, or the repo root for root gates) | Result | Time |',
     '| --- | --- | --- | --- |',
     ...rows,
     '',
-    `${results.length - failed} of ${results.length} gates passed.`
+    warned ? `${summary} ${warned} derived gate(s) warned: ${WARN_HINT}.` : summary
   ].join('\n')
 }
 
@@ -583,11 +636,18 @@ export function failureReport(result, { full = false, logDir = GATE_LOG_DIR } = 
     log = ''
   }
   const shown = full ? lines : lines.slice(-40)
+  const mark = result.warned ? '⚠' : '✖'
   const head =
     full || lines.length <= 40
-      ? `✖ ${result.label} output:`
-      : `✖ ${result.label} output (last 40 of ${lines.length} lines; --full prints all):`
-  return [head, ...shown, ...(log ? [`Full output: ${log}`] : [])].join('\n') + '\n'
+      ? `${mark} ${result.label} output:`
+      : `${mark} ${result.label} output (last 40 of ${lines.length} lines; --full prints all):`
+  const warn = result.warned
+    ? [
+        `${mark} Warning only, not a failure: ${WARN_HINT}.`,
+        ...(result.warnNote ? [result.warnNote] : [])
+      ]
+    : []
+  return [head, ...shown, ...warn, ...(log ? [`Full output: ${log}`] : [])].join('\n') + '\n'
 }
 
 export function ensureIconsBuild({
@@ -663,9 +723,15 @@ export async function runGates(opts) {
     process.exit(2)
   }
   const pr = resolvePrTitle()
-  const env = pr.title ? { ...process.env, PR_TITLE: pr.title } : process.env
+  const profile = opts.profile ?? DEFAULT_PROFILE
+  const env = profileEnv(pr.title ? { ...process.env, PR_TITLE: pr.title } : process.env, profile)
   const say = (line) => opts.json || process.stderr.write(line)
   say(`PR title (${pr.source}): ${pr.title || '(none)'}\n`)
+  say(
+    profile === 'branch'
+      ? `Profile branch: the full browser suite is skipped, derived gates only warn (${WARN_HINT})\n`
+      : 'Profile integration: every gate blocks\n'
+  )
   const selected = selectGates(opts)
   const cache = cacheEnabled({ noCache: opts.noCache }) ? gateCache(env) : null
   const keys = cache ? cache.keys(selected) : new Map()
@@ -685,10 +751,16 @@ export async function runGates(opts) {
   const announce = (gate) => {
     say(`… ${gate.label}\n`)
     const task = startGate(gate, env)
-    task.promise.then(
-      (r) => r.cancelled || say(`${r.pass ? '✓' : '✖'} ${gate.label} (${r.seconds.toFixed(1)} s)\n`)
-    )
-    return task
+    const promise = task.promise.then((raw) => {
+      const r = markWarning(raw, profile)
+      if (!r.cancelled) {
+        const mark = r.pass ? '✓' : r.warned ? '⚠' : '✖'
+        const note = r.warned ? `, ${WARN_RESULT}` : ''
+        say(`${mark} ${gate.label} (${r.seconds.toFixed(1)} s${note})\n`)
+      }
+      return r
+    })
+    return { promise, cancel: task.cancel }
   }
   const poolStarted = performance.now()
   const ran = await runPool(scheduleOrder(pooled, readTimings()), {
@@ -700,7 +772,7 @@ export async function runGates(opts) {
   })
   const poolSeconds = (performance.now() - poolStarted) / 1000
   for (const gate of alone) {
-    if (opts.bail && [...ran.values()].some((r) => !r.pass)) break
+    if (opts.bail && [...ran.values()].some(isBlocking)) break
     say(`Running ${gate.id} alone, after the other gates\n`)
     const result = await announce(gate).promise
     if (!result.pass && /Executable doesn't exist|playwright install/i.test(result.output)) {
@@ -722,7 +794,9 @@ export async function runGates(opts) {
 export function selectGates(opts) {
   return GATES.filter(
     (g) =>
-      (!opts.only || opts.only.includes(g.id)) && (opts.browser !== false || g.id !== 'browser')
+      (!opts.only || opts.only.includes(g.id)) &&
+      (opts.browser !== false || g.id !== 'browser') &&
+      (opts.profile !== 'branch' || !BRANCH_SKIPPED_GATES.includes(g.id))
   )
 }
 
@@ -734,7 +808,7 @@ function announcedRun(gate, env, opts, note = '') {
 }
 
 export function gateCache(env, { root = ROOT, file = GATE_CACHE_FILE } = {}) {
-  const facts = globalFacts(root, env)
+  const facts = { ...globalFacts(root, env), profile: env.GATES_PROFILE ?? DEFAULT_PROFILE }
   const store = openCache(file)
   const keyOf = (gate) => gateKey(gate, fingerprintFiles(root), facts)
   const keysFor = (gates) => {
@@ -773,7 +847,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     opts = parseGateArgs(process.argv.slice(2))
   } catch (e) {
     process.stderr.write(
-      `gates: ${e.message}\nusage: run-gates.mjs [--only id,id] [--no-browser] [--bail] [--full] [--json] [--no-cache] [--jobs n | --serial]\n`
+      `gates: ${e.message}\nusage: run-gates.mjs [--profile branch|integration] [--only id,id] [--no-browser] [--bail] [--full] [--json] [--no-cache] [--jobs n | --serial]\n`
     )
     process.exit(2)
   }
@@ -798,14 +872,16 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.stderr.write(
       `[budget] ${r.id} ran alone after them in ${r.seconds.toFixed(0)} s, outside gates-total\n`
     )
-  const failed = results.filter((r) => !r.pass)
+  const failed = results.filter(isBlocking)
+  const warned = results.filter((r) => !r.pass && r.warned)
   if (opts.json) {
     process.stdout.write(
       JSON.stringify(
-        results.map(({ id, label, pass, cached, seconds }) => ({
+        results.map(({ id, label, pass, warned: warn, cached, seconds }) => ({
           id,
           label,
           pass,
+          warned: Boolean(warn),
           cached: Boolean(cached),
           seconds,
           log: cached ? null : resolve(GATE_LOG_DIR, `${id}.log`)
@@ -815,7 +891,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       ) + '\n'
     )
   } else {
-    for (const r of failed) {
+    for (const r of [...warned, ...failed]) {
       process.stderr.write(`\n${failureReport(r, { full: opts.full })}`)
     }
     process.stdout.write(`\n${formatTable(results)}\n`)

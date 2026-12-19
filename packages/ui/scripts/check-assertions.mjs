@@ -176,18 +176,27 @@ export function verdict({ banned, counted }, max = MAX_ASSERTIONS) {
   return { ok: errors.length === 0, errors, lower: counted < max }
 }
 
+export function countMatchesCeiling(counted, max = MAX_ASSERTIONS, env = process.env) {
+  return env.GATES_PROFILE === 'branch' ? counted <= max : counted === max
+}
+
+export function lowerCountNote(counted, max = MAX_ASSERTIONS, env = process.env) {
+  if (counted >= max) return ''
+  return env.GATES_PROFILE === 'branch'
+    ? `  The count fell below ${max} (now ${counted}). Leave MAX_ASSERTIONS as it is on this branch: pnpm sync:base lowers it on the base branch after merge.`
+    : `  The count fell below ${max}: lower MAX_ASSERTIONS in scripts/check-assertions.mjs to ${counted}.`
+}
+
 function main() {
   const result = scan()
-  const { ok, errors, lower } = verdict(result)
+  const { ok, errors } = verdict(result)
   if (!ok) {
     for (const e of errors) console.error(`✖ ${e}`)
     return 1
   }
   console.log(`✓ No as never or as unknown as; ${result.counted} type assertions in src.`)
-  if (lower)
-    console.log(
-      `  The count fell below ${MAX_ASSERTIONS}: lower MAX_ASSERTIONS in scripts/check-assertions.mjs to ${result.counted}.`
-    )
+  const note = lowerCountNote(result.counted)
+  if (note) console.log(note)
   return 0
 }
 
