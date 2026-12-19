@@ -51,6 +51,14 @@ function rangeOf<T>(options: UseSliderPointerOptions<T>): [number, number] | nul
   return [start, end]
 }
 
+function capturePointer(control: HTMLElement | null, pointerId: number): void {
+  try {
+    control?.setPointerCapture(pointerId)
+  } catch {
+    return
+  }
+}
+
 export function useSliderPointer<TCommit>(
   options: UseSliderPointerOptions<TCommit>
 ): UseSliderPointerReturn {
@@ -73,7 +81,7 @@ export function useSliderPointer<TCommit>(
     const index = grabbed ?? nearestThumbOf(raw, range)
     inputAt(index)?.focus(FOCUS_QUIETLY)
     if (toValue(options.readonly)) return
-    options.controlEl.value?.setPointerCapture?.(event.pointerId)
+    capturePointer(options.controlEl.value, event.pointerId)
     if (grabbed === null) startTrackPress(index, raw)
     else startGrab(index, raw, range !== null && range[0] === range[1])
   }

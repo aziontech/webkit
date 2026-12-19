@@ -94,8 +94,10 @@
     '[&_:is(th,td)_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:wrap-normal ' +
     '[&_:is(th,td)_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:text-label-code-sm ' +
     '[&_:is(th,td)_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:py-px ' +
+    '[&_:is(th,td)_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:supports-[-moz-appearance:none]:py-[0.5px] ' +
     'data-[size=small]:[&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:text-label-code-sm ' +
     'data-[size=small]:[&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:py-px ' +
+    'data-[size=small]:[&_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:supports-[-moz-appearance:none]:py-[0.5px] ' +
     '[&_:is(th,td)_code:not(pre_*,[data-testid],[data-doc-chrome],[data-doc-chrome]_*)]:whitespace-nowrap ' +
     '[&_:not(a,pre)>code:not([data-testid])]:cursor-pointer [&_:not(a,pre)>code:not([data-testid])]:hover:ring-1 [&_:not(a,pre)>code:not([data-testid])]:hover:ring-(--border-default) ' +
     '[&_code[data-command]]:outline-none [&_code[data-command]:focus-visible]:ring-2 [&_code[data-command]:focus-visible]:ring-(--ring-color) ' +

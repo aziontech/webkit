@@ -3,6 +3,7 @@ import '../../../test/reflow.css'
 import userEvent from '@testing-library/user-event'
 import { render } from '@testing-library/vue'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { commands } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import { announced, clearAnnouncer } from '../../../test/announcer'
@@ -442,6 +443,24 @@ describe('Conversation', () => {
         getByTestId('conversation').style.getPropertyValue('--conversation-composer-height')
       )
       expect(height).toBeGreaterThanOrEqual(56)
+    })
+
+    it('opens on the last message with reduced motion', async () => {
+      await commands.emulateMedia({ reducedMotion: 'reduce' })
+      try {
+        const { getByRole, getByTestId, container } = withComposer()
+        const log = getByRole('log')
+        await vi.waitFor(() => expect(log.scrollTop).toBeGreaterThan(0))
+        await frame()
+        await frame()
+        expect(log.scrollHeight - log.scrollTop - log.clientHeight).toBeLessThanOrEqual(1)
+        const last = [...container.querySelectorAll('article')].at(-1)!
+        expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+          getByTestId('conversation__composer').getBoundingClientRect().top + 1
+        )
+      } finally {
+        await commands.emulateMedia({ reducedMotion: null })
+      }
     })
 
     it('renders no composer area without the slot', () => {

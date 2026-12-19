@@ -61,7 +61,7 @@
     '[&_li+li]:pt-(--spacing-xs) [&_strong]:[font-weight:inherit] [&_a]:[font-weight:inherit] [&_a]:text-inherit! [&_a]:underline [&_a]:underline-offset-2 ' +
     '[&_code:not(pre_*,[data-testid])]:rounded-(--shape-control) ' +
     '[&_code:not(pre_*,[data-testid])]:inset-ring [&_code:not(pre_*,[data-testid])]:forced-colors:border [&_code:not(pre_*,[data-testid])]:px-(--spacing-2xs) ' +
-    '[&_code:not(pre_*,[data-testid])]:py-px ' +
+    '[&_code:not(pre_*,[data-testid])]:py-px [&_code:not(pre_*,[data-testid])]:supports-[-moz-appearance:none]:py-[0.5px] ' +
     '[&_code:not(pre_*,[data-testid])]:text-label-code-sm [&_code:not(pre_*,[data-testid])]:bg-(--bg-hover) ' +
     '[&_code:not(pre_*,[data-testid])]:text-(--text-default) [&_code:not(pre_*,[data-testid])]:wrap-anywhere [&_code:not(pre_*,[data-testid])]:box-decoration-clone ' +
     'data-[severity=info]:[&_code:not(pre_*,[data-testid])]:inset-ring-(--info-border) ' +

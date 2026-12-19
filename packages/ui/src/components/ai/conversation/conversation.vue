@@ -204,7 +204,7 @@
     'focus-ring-inset'
 
   const CONTENT_CLASS =
-    'mx-auto flex min-h-full w-full max-w-[calc(var(--container-2xl)+2*var(--spacing-md))] flex-col gap-(--spacing-lg) px-(--spacing-md) pt-(--spacing-md) ' +
+    'mx-auto flex min-h-full w-full transition-none max-w-[calc(var(--container-2xl)+2*var(--spacing-md))] flex-col gap-(--spacing-lg) px-(--spacing-md) pt-(--spacing-md) ' +
     'pb-[calc(var(--conversation-runway,0rem)+var(--conversation-composer-height,var(--spacing-md)))]'
 
   const COMPOSER_CLASS =
