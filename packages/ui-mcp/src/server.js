@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 
 import {
@@ -37,6 +37,48 @@ function serverVersion() {
 }
 
 const LIST_LIMIT = 60
+
+const SITE_URL = 'https://design.azion.run'
+
+const UI_PACKAGE_ROOT = new URL('../../', import.meta.resolve('@aziontech/ui/catalog-queries'))
+
+function hasPage(path) {
+  try {
+    return existsSync(fileURLToPath(new URL(path, UI_PACKAGE_ROOT)))
+  } catch {
+    return false
+  }
+}
+
+function componentPage(name) {
+  return {
+    url: `${SITE_URL}/components/${name}`,
+    mdUrl: `${SITE_URL}/components/${name}.md`,
+    jsonUrl: `${SITE_URL}/components/${name}.json`,
+    llmsPath: `node_modules/@aziontech/ui/llms/components/${name}.md`
+  }
+}
+
+function withComponentPage(result) {
+  if (!result?.ok) return result
+  const page = [result.name, result.parent].find(
+    (name) => typeof name === 'string' && hasPage(`llms/components/${name}.md`)
+  )
+  return page
+    ? { ...result, ...(page === result.name ? {} : { page }), ...componentPage(page) }
+    : result
+}
+
+function withBlockPage(result) {
+  if (!result?.ok || typeof result.id !== 'string') return result
+  if (!hasPage(`llms/blocks/${result.id}.md`)) return result
+  return {
+    ...result,
+    url: `${SITE_URL}/blocks/${result.id}`,
+    mdUrl: `${SITE_URL}/blocks/${result.id}.md`,
+    llmsPath: `node_modules/@aziontech/ui/llms/blocks/${result.id}.md`
+  }
+}
 
 const GENERATIVE_VIEW_URI = 'ui://azion-ui/generative-view'
 const MCP_APP_MIME_TYPE = 'text/html;profile=mcp-app'
@@ -87,7 +129,8 @@ async function main() {
         'and check the tree with validate_generative_tree; render_ui shows a valid tree to the ' +
         'reader in hosts that support MCP Apps. ' +
         'Brand and writing questions (logo use, colors, voice, product names) are not in this ' +
-        'catalog: read https://design.azion.com/llms.txt, section Brand and content.'
+        `catalog: read ${SITE_URL}/llms.txt, section Brand and content ` +
+        `(pages at ${SITE_URL}/brand/<page>.md and ${SITE_URL}/content/<page>.md).`
     }
   )
 
@@ -211,12 +254,15 @@ async function main() {
         'examples and the classes allowed on its tag. A deprecated part carries deprecated: true, its note ' +
         'and replacedBy; use the replacement. A preview part carries stability: "preview" and a ' +
         'stabilityNote: its API may change in a minor release before GA, so tell the user. ' +
+        'Also returns the docs page: `url` (HTML), `mdUrl` and `jsonUrl` on the live site, and ' +
+        '`llmsPath`, the same Markdown installed with the package for offline reading (a ' +
+        'sub-component points at its root page, named in `page`). ' +
         'Returns fuzzy suggestions when the name is unknown.',
       inputSchema: {
         name: z.string().describe('Component name (kebab-case), e.g. "button" or "table".')
       }
     },
-    async ({ name }) => json(getComponent(catalog, name))
+    async ({ name }) => json(withComponentPage(getComponent(catalog, name)))
   )
 
   tool(
@@ -240,8 +286,8 @@ async function main() {
       title: 'Get the correct + performant import',
       description:
         'The import line for a component and its PascalCase binding. For a compound root it is the ' +
-        '"<name>-root" import bound as <Name>Root (the root alone, no dot-notation parts), plus the ' +
-        'compound import that dot-notation (<Name>.<Part>) needs.',
+        'compound import that dot-notation (<Name>.<Part>) needs, with `rootAlternative`: the ' +
+        'tree-shakeable "<name>-root" import bound as <Name>Root (the root alone, no dot-notation parts).',
       inputSchema: {
         name: z.string().describe('Component name (kebab-case), e.g. "button" or "table".')
       }
@@ -336,7 +382,8 @@ async function main() {
         'accessibility). Read the guidelines, copy the SFC and change only the content. Pass ' +
         '`sections: ["guidelines"]` to read the guidelines first and fetch the SFC with ' +
         '`sections: ["sfc"]` after. A pre-v6 id (e.g. ' +
-        '"platform/lists/table-view") resolves to its new block and carries a `note`.',
+        '"platform/lists/table-view") resolves to its new block and carries a `note`. Also returns ' +
+        '`url` and `mdUrl`, the block page on the live site, and `llmsPath`, the same page installed with the package.',
       inputSchema: {
         id: z.string().describe('Block id from search_blocks, e.g. "view/view-table".'),
         variant: z
@@ -351,7 +398,8 @@ async function main() {
           .describe('Return only these heavy parts. Omit for both.')
       }
     },
-    async ({ id, variant, sections }) => json(getBlock(catalog, id, { variant, sections }))
+    async ({ id, variant, sections }) =>
+      json(withBlockPage(getBlock(catalog, id, { variant, sections })))
   )
 
   tool(

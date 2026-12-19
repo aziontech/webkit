@@ -57,6 +57,16 @@ test('the bin points at the server and the package depends on @aziontech/ui', ()
   assert.ok(pkg.dependencies.zod)
 })
 
+test('the server and README name one live host, with no /llms/ prefix on site pages', () => {
+  const source = readFileSync(SERVER, 'utf8')
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
+  assert.equal(source.match(/https:\/\/design\.azion\.run/g)?.length, 1)
+  for (const text of [source, readme]) {
+    assert.doesNotMatch(text, /design\.azion\.com/)
+    assert.doesNotMatch(text, /azion\.run\/llms\//)
+  }
+})
+
 test('the server imports the query engine from the published @aziontech/ui export', () => {
   const source = readFileSync(SERVER, 'utf8')
   assert.match(source, /from '@aziontech\/ui\/catalog-queries'/)
@@ -169,6 +179,37 @@ test('the server answers over stdio from the installed @aziontech/ui catalog', a
   })
   const answer = JSON.parse(call.result.content[0].text)
   assert.equal(answer.importPath, '@aziontech/ui/button')
+  const callTool = async (name, args) =>
+    JSON.parse(
+      (await server.request('tools/call', { name, arguments: args })).result.content[0].text
+    )
+  const compound = await callTool('get_import', { name: 'table' })
+  assert.equal(compound.importPath, '@aziontech/ui/table')
+  assert.equal(compound.binding, 'Table')
+  assert.equal(compound.treeShakeable, false)
+  assert.equal(compound.rootAlternative.importPath, '@aziontech/ui/table-root')
+  assert.equal(compound.rootAlternative.binding, 'TableRoot')
+  assert.equal(compound.rootAlternative.treeShakeable, true)
+  assert.equal('compoundAlternative' in compound, false)
+  assert.ok(compound.subcomponents.includes('@aziontech/ui/table-row'))
+
+  const button = await callTool('get_component', { name: 'button' })
+  assert.equal(button.url, 'https://design.azion.run/components/button')
+  assert.equal(button.mdUrl, 'https://design.azion.run/components/button.md')
+  assert.equal(button.jsonUrl, 'https://design.azion.run/components/button.json')
+  assert.equal(button.llmsPath, 'node_modules/@aziontech/ui/llms/components/button.md')
+  assert.ok(
+    existsSync(
+      new URL(
+        '../../llms/components/button.md',
+        import.meta.resolve('@aziontech/ui/catalog-queries')
+      )
+    )
+  )
+  const row = await callTool('get_component', { name: 'table-row' })
+  assert.equal(row.page, 'table')
+  assert.equal(row.mdUrl, 'https://design.azion.run/components/table.md')
+  assert.equal((await callTool('get_component', { name: 'nope-nope' })).ok, false)
   const page = async (args) =>
     JSON.parse(
       (await server.request('tools/call', { name: 'list_components', arguments: args })).result
@@ -219,6 +260,16 @@ test('the server answers over stdio from the installed @aziontech/ui catalog', a
   assert.equal('sfc' in block, false)
   assert.ok(block.guidelines)
   assert.deepEqual(block.omitted, ['sfc'])
+  assert.equal(block.url, 'https://design.azion.run/blocks/dashboard/dashboard-analytics')
+  assert.equal(block.mdUrl, 'https://design.azion.run/blocks/dashboard/dashboard-analytics.md')
+  assert.equal(
+    block.llmsPath,
+    'node_modules/@aziontech/ui/llms/blocks/dashboard/dashboard-analytics.md'
+  )
+
+  const instructions = init.result.instructions
+  assert.match(instructions, /https:\/\/design\.azion\.run\/llms\.txt/)
+  assert.doesNotMatch(instructions, /design\.azion\.com|\/llms\/(brand|content)/)
 
   const generative = JSON.parse(
     (await server.request('tools/call', { name: 'get_generative_catalog', arguments: {} })).result
