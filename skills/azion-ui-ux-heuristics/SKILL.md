@@ -83,6 +83,9 @@ shrink-0`), never sized from the surrounding text. The mark is how the user know
   it. Never pass another glyph (`az-arrow-right`, `az-arrow-up-right`, `az-chevron-right`,
   `az-circle-plus`) and never set `icon` on a link that stays in the app; an in-app link has no
   trailing icon, and an action with an icon is a `Button`.
+  The rule is about `Link` wherever it sits, page sections included (decision F16-5); a `Button`,
+  a `HighlightButton` or a section's title button (`ModuleHeaderAction` with `trailing`) is not a
+  link and keeps its chevron.
 - **Tells assistive tech too.** The mark is `aria-hidden`, so the new-tab fact is said in text: an
   `aria-label` ending in `(opens in a new tab)`, or a `sr-only` span after the label.
 - **Names the destination when the label does not.** A name or a domain gets a tooltip

@@ -66,7 +66,7 @@
     autoplayInterval?: number
     /** Accessible name of the copy button on each tab's code file; empty keeps the code block's own. */
     copyAriaLabel?: string
-    /** Button in the section title, beside the headline (under the frame when the band has no title); `{ label, href, trailing?, target? }` where `trailing` adds the chevron. Omitted when absent. */
+    /** Button in the section title, beside the headline (under the frame when the band has no title); `{ label, href, trailing?, target? }` where `trailing` adds the chevron to the title button; the link under the frame shows no glyph, because a link's only trailing icon is the external mark (decision F16-5). Omitted when absent. */
     primaryAction?: ModuleHeaderAction
   }
 
@@ -182,7 +182,6 @@
           :label="primaryAction.label"
           :href="primaryAction.href"
           :target="primaryAction.target"
-          :icon="primaryAction.trailing ? 'az az-chevron-right' : ''"
         />
       </div>
     </RegistrationFrame>

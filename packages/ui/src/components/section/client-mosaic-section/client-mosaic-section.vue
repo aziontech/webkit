@@ -239,7 +239,6 @@
             <Link
               :label="linkLabel"
               :aria-label="linkLabel ? `${linkLabel}, ${cell.logoAlt}` : undefined"
-              icon="az az-chevron-right"
               :href="cell.href"
             />
           </div>

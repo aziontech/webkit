@@ -406,7 +406,6 @@
                 :label="closingOf(section)?.label"
                 :href="closingOf(section)?.href"
                 target="_blank"
-                icon="az az-arrow-right"
                 size="medium"
               />
             </td>
@@ -423,7 +422,6 @@
               :label="primaryAction.label"
               :href="primaryAction.href"
               target="_blank"
-              icon="az az-arrow-right"
               size="medium"
             />
           </td>

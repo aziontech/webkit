@@ -3,11 +3,11 @@ name: client-mosaic-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
 created: 2026-11-04
-last_updated: 2026-12-17
-checksum: 928c696dc98c463850ce3a0bae2fb2ba772c9446e701fc190588b6e0a0ee7687
+last_updated: 2026-12-19
+checksum: 09b456cc0b65d2de1f155bb6344b972ae8f1b85790aaca31aa8f4135844e84c5
 ---
 
 # ClientMosaicSection — Component Spec
@@ -145,7 +145,7 @@ No built-in strings: the story lines, the client names and `linkLabel` are conte
 ## Right-to-left
 
 - Layout: the grid follows the reading direction (`bento-grid`); the story cell uses logical alignment (`items-start`, `self-start`).
-- Icons: the story link's chevron is mirrored by `link`; logos are never mirrored.
+- Icons: the story link draws no glyph (a link's only trailing icon is the external mark, decision F16-5); logos are never mirrored.
 - Keyboard: `Tab` order follows the placement order.
 - User data: none beyond the client names, which are images named by `logoAlt`.
 

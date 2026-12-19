@@ -3,10 +3,10 @@ name: feature-tabs-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 created: 2026-11-05
-last_updated: 2026-12-17
-checksum: 55f324fdfe5c3fefcfc1a6f31dab3ae093d8d03de31366e08993856cd414b7bb
+last_updated: 2026-12-19
+checksum: 9e569144fc93b3ca0c25696d85366aa48a23e92317ebdff9ce5ba498a708bc6f
 ---
 
 # FeatureTabsSection — Component Spec
@@ -81,7 +81,7 @@ The feature walkthrough band of a product page: a horizontal section title, with
 | `autoplay`         | `boolean`                 | `true`      | false    | Opens the next tab on a timer, with the composed tabs' visible pause control.                                                                                                                                                                                                                                                                                                                                                                  |
 | `autoplayInterval` | `number`                  | `5200`      | false    | Milliseconds each tab holds before the next one opens.                                                                                                                                                                                                                                                                                                                                                                                         |
 | `copyAriaLabel`    | `string`                  | `''`        | false    | Accessible name of the copy button on each tab's code file; empty keeps the code block's own.                                                                                                                                                                                                                                                                                                                                                  |
-| `primaryAction`    | `ModuleHeaderAction`      | `undefined` | false    | Button in the section title, beside the headline (under the frame when the band has no title); `{ label, href, trailing?, target? }` where `trailing` adds the chevron. Omitted when absent.                                                                                                                                                                                                                                                   |
+| `primaryAction`    | `ModuleHeaderAction`      | `undefined` | false    | Button in the section title, beside the headline (under the frame when the band has no title); `{ label, href, trailing?, target? }` where `trailing` adds the chevron to the title button; the link under the frame shows no glyph, because a link's only trailing icon is the external mark (decision F16-5). Omitted when absent.                                                                                                                                                                                                                                                   |
 
 ## Events
 
