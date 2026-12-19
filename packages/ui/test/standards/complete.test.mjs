@@ -351,6 +351,15 @@ test('baseRef uses the PR base, skips non-PR CI runs, falls back locally', () =>
     ref: 'origin/main'
   })
   assert.ok(baseRef({ GITHUB_ACTIONS: 'true' }).skip)
-  assert.deepEqual(baseRef({}), { ref: 'origin/main' })
+  assert.deepEqual(
+    baseRef({}, () => null),
+    { ref: 'origin/main' }
+  )
+  assert.deepEqual(
+    baseRef({}, () => ({ ref: 'origin/feat/webkit-ai-ready' })),
+    {
+      ref: 'origin/feat/webkit-ai-ready'
+    }
+  )
   assert.equal(FALLBACK_BASE, 'origin/main')
 })

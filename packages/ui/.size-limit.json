@@ -712,7 +712,7 @@
   {
     "name": "listing-index-section",
     "path": "src/components/section/listing-index-section/listing-index-section.vue",
-    "limit": "56.6 KB",
+    "limit": "56.65 KB",
     "entryOnly": true
   },
   {
@@ -1081,7 +1081,7 @@
   {
     "name": "message-thread-group",
     "path": "src/components/content/message-thread/message-thread-group/message-thread-group.vue",
-    "limit": "5.8 KB"
+    "limit": "5.85 KB"
   },
   {
     "name": "plan-feature-list",

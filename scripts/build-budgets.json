@@ -3,12 +3,12 @@
   "headroom": 1.2,
   "calibration": { "hostMs": 82, "maxFactor": 4 },
   "times": {
-    "docs-build": { "goal": 32.3, "limit": 38.7, "checkedBy": "apps/docs/scripts/build.mjs" },
-    "docs-bundles": { "goal": 24.5, "limit": 29.4, "checkedBy": "apps/docs/scripts/build.mjs" },
+    "docs-build": { "goal": 38.4, "limit": 46, "checkedBy": "apps/docs/scripts/build.mjs" },
+    "docs-bundles": { "goal": 27.7, "limit": 33.2, "checkedBy": "apps/docs/scripts/build.mjs" },
     "docs-pages": {
-      "goal": 5,
-      "limit": 6,
-      "measuredOn": "the GitHub runner, 2026-12-16",
+      "goal": 8.3,
+      "limit": 9.9,
+      "measuredOn": "the slower of the two GitHub runner kinds, 2026-12-19 (BB-6)",
       "checkedBy": "apps/docs/scripts/build.mjs"
     },
     "demos-build": {

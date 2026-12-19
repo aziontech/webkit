@@ -106,10 +106,13 @@ fresh reviewer, three returns stop the run. Exit condition: `approve`.
    imports only `@aziontech/ui/*` subpaths and `@aziontech/icons`, follows
    `contributing/skills/ui-craft/SKILL.md` "Start here", and follows the data contract above (the primary
    plus its `files` run on their own; a variant needs only them).
-2. `pnpm --filter @aziontech/ui build:catalog` and
-   commit `catalog.json`, `catalog/` and `llms/`. The docs page and the visual test follow from the files;
+2. Do not commit `catalog.json`, `catalog/`, `llms/`, demo copies or
+   `apps/demos/azion-ui.blocks.json`: they are derived and `pnpm sync:base` regenerates them on the
+   base after merge (decision SRC-1). You may run `pnpm --filter @aziontech/ui build:catalog`
+   locally to see the docs page, then restore those files. The block's test
+   (`src/test/blocks/<group>/<name>.test.ts`) is source and ships with it. The docs page and the visual test follow from the files;
    baselines for a new block come from the `Visual baselines` workflow (`/baselines-regenerate`,
-   skill `contributing/skills/baselines-regenerate/SKILL.md`).
+   skill `contributing/skills/baselines-regenerate/SKILL.md`), scoped to this block's states.
 3. Exit condition: `node packages/ui/scripts/check-naming.mjs` and
    `node packages/ui/scripts/check-blocks.mjs` pass (the latter fails when `guidelines.md`
    is missing, a section is missing or empty, a building block names a component the primary SFC
@@ -118,7 +121,9 @@ fresh reviewer, three returns stop the run. Exit condition: `approve`.
 ## Step 6 — Machine gates
 
 The `/component-new` step-6 commands, with the browser run narrowed to the copyable SFCs:
-`cd packages/ui && pnpm exec vitest run copyable-sfcs`. Exit condition: all exit 0.
+`cd packages/ui && pnpm exec vitest run copyable-sfcs`, plus `pnpm --filter @aziontech/ui check:change-scope`.
+Exit condition: all exit 0 in the branch profile (derived gates only warn), and a failure that also
+happens on the merge base is listed in the PR as pre-existing, not fixed.
 
 ## Step 7 — `ui-craft` review (mandatory)
 

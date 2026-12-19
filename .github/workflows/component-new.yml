@@ -5,6 +5,9 @@ name: Component new (hands-off)
 # contributing/scripts/component-new.mjs. Manual and dry-run by default: a real run spends
 # API usage, so it needs dry_run=false and the agent's secret. Only the Claude Code CLI is pinned
 # here; Codex, Gemini, Cursor and Copilot run the same script locally (contributing/README.md).
+# The branch is cut from the base branch (node packages/ui/scripts/lib/base-ref.mjs prints it;
+# today feat/webkit-ai-ready, main after 6.0), the pull request targets it, and the commit holds
+# only hand-written source: derived files are settled on the base by pnpm sync:base.
 
 on:
   workflow_dispatch:

@@ -14,7 +14,7 @@
   },
   "scripts": {
     "clean:install": "rm -rf pnpm-lock.yaml node_modules/ && pnpm install",
-    "prepare": "husky",
+    "prepare": "husky && (git config merge.keep.driver true || true)",
     "dev:icons-gallery": "pnpm --filter @aziontech/icons-gallery run dev",
     "build:icons-gallery": "pnpm --filter @aziontech/icons-gallery run build",
     "build:icons-gallery:azion": "pnpm --filter @aziontech/icons-gallery run build:azion",
@@ -25,6 +25,7 @@
     "check:icons": "pnpm --filter @aziontech/icons run check:svg && pnpm --filter @aziontech/icons run check:manifest",
     "release:icons": "pnpm --filter @aziontech/icons run release",
     "release:notes": "node scripts/release-notes.mjs",
+    "sync:base": "pnpm --filter @aziontech/ui run sync:base",
     "dev:docs": "pnpm build:icons && pnpm --filter @aziontech/ui-docs run dev",
     "build:docs": "pnpm build:icons && pnpm --filter @aziontech/ui-docs run build",
     "preview:docs": "pnpm --filter @aziontech/ui-docs run preview",

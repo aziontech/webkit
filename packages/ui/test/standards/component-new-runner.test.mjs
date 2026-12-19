@@ -16,7 +16,10 @@ import { fileURLToPath } from 'node:url'
 
 import {
   AGENTS,
+  GATES,
+  addablePaths,
   agentPrompt,
+  fixPrompt,
   parseArgs,
   parseIssue,
   plan
@@ -91,6 +94,41 @@ test('the agent prompt is the same for every agent and leaves step 9 to the runn
   assert.equal(AGENTS.print, null)
 })
 
+test('the prompts keep derived files out of the branch and leave pre-existing failures alone', () => {
+  for (const prompt of [
+    agentPrompt(parseIssue(ISSUE), 'run-1'),
+    fixPrompt('run-1', [{ command: 'x', output: 'y' }])
+  ]) {
+    assert.match(prompt, /Never commit derived files/)
+    assert.match(prompt, /MAX_ASSERTIONS/)
+    assert.match(prompt, /pnpm sync:base/)
+    assert.match(prompt, /Pre-existing failures \(not fixed here\)/)
+    assert.match(prompt, /git worktree add/)
+  }
+})
+
+test('the runner gates run the branch profile', () => {
+  assert.deepEqual(GATES, [
+    ['pnpm', '--filter', '@aziontech/ui', 'run', 'gates', '--', '--profile', 'branch']
+  ])
+})
+
+test('the runner commits only the paths that are not derived', () => {
+  const porcelain = [
+    ' M packages/ui/catalog.json',
+    '?? .specs/usage-meter.md',
+    ' M packages/ui/package.json',
+    'R  packages/ui/src/new.vue',
+    'packages/ui/src/old.vue',
+    ''
+  ].join('\0')
+  assert.deepEqual(addablePaths(porcelain), [
+    '.specs/usage-meter.md',
+    'packages/ui/package.json',
+    'packages/ui/src/new.vue'
+  ])
+})
+
 test('the plan runs every step in order and can resume from one', () => {
   const request = parseIssue(ISSUE)
   const full = plan(request, { runId: 'r', agent: 'codex', from: 'read' })
@@ -100,6 +138,20 @@ test('the plan runs every step in order and can resume from one', () => {
   )
   assert.equal(full.branch, 'feat/4242-usage-meter')
   assert.match(full.steps.at(-1).commands.at(-1), /gh pr create --draft/)
+  const based = plan(request, {
+    runId: 'r',
+    agent: 'codex',
+    from: 'read',
+    base: 'feat/webkit-ai-ready'
+  })
+  assert.equal(based.base, 'feat/webkit-ai-ready')
+  assert.deepEqual(based.steps[1].commands, [
+    'git fetch origin feat/webkit-ai-ready',
+    'git switch -c feat/4242-usage-meter origin/feat/webkit-ai-ready'
+  ])
+  assert.match(based.steps.at(-1).commands.at(-1), /--base feat\/webkit-ai-ready /)
+  assert.doesNotMatch(based.steps.at(-1).commands.join('\n'), /git add -A/)
+  assert.equal(parseArgs(['12', '--base', 'main']).base, 'main')
   const resumed = plan(request, { runId: 'r', agent: 'print', from: 'hooks' })
   assert.equal(resumed.steps[0].id, 'hooks')
   assert.deepEqual(parseArgs(['12', '--agent', 'gemini', '--dry-run']).issue, '12')

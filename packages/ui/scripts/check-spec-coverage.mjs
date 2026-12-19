@@ -57,6 +57,25 @@ function collectUncovered() {
   return { specs, keys: [...new Set(out)].sort() }
 }
 
+export const SETTLED_ON_BASE =
+  'pnpm sync:base settles it on the base branch after merge; leave the list as it is on this branch'
+
+export function coverageVerdict({ open, baseline, exempt, keys, grown = [], env = process.env }) {
+  const known = new Set(baseline)
+  const fresh = open.filter((key) => !known.has(key))
+  const fixed = [...known].filter((key) => !open.includes(key))
+  const staleExempt = Object.keys(exempt).filter((key) => !keys.includes(key))
+  const shrunk = [...fixed, ...staleExempt]
+  const branch = env.GATES_PROFILE === 'branch'
+  return {
+    fresh,
+    shrunk,
+    grown,
+    shrinkFails: shrunk.length > 0 && !branch,
+    failed: fresh.length > 0 || grown.length > 0 || (shrunk.length > 0 && !branch)
+  }
+}
+
 function main() {
   const { specs, keys } = collectUncovered()
   const exempt = readJson(EXEMPT, {})
@@ -66,36 +85,33 @@ function main() {
     console.log(`spec-coverage-baseline.json written: ${open.length} uncovered row(s).`)
     return 0
   }
-  const baseline = new Set(readJson(BASELINE, []))
-  const fresh = open.filter((key) => !baseline.has(key))
-  const fixed = [...baseline].filter((key) => !open.includes(key))
-  const staleExempt = Object.keys(exempt).filter((key) => !keys.includes(key))
-  const growth = baselineGrowth('packages/ui/scripts/spec-coverage-baseline.json', [...baseline])
-  let failed = false
-  if (fresh.length) {
-    failed = true
+  const baseline = readJson(BASELINE, [])
+  const growth = baselineGrowth('packages/ui/scripts/spec-coverage-baseline.json', baseline)
+  const verdict = coverageVerdict({ open, baseline, exempt, keys, grown: growth.grown })
+  if (verdict.fresh.length) {
     console.error(
-      `\n✖ ${fresh.length} spec row(s) with no matching test (${RULE}). Test each one in the component's tests, or list it with a reason in spec-coverage-exempt.json:\n`
+      `\n✖ ${verdict.fresh.length} spec row(s) with no matching test (${RULE}). Test each one in the component's tests, or list it with a reason in spec-coverage-exempt.json:\n`
     )
-    for (const key of fresh) console.error(`  ${key}`)
+    for (const key of verdict.fresh) console.error(`  ${key}`)
   }
-  if (fixed.length || staleExempt.length) {
-    failed = true
+  if (verdict.shrunk.length) {
+    const say = verdict.shrinkFails ? console.error : console.log
+    say(
+      verdict.shrinkFails
+        ? `\n✖ ${verdict.shrunk.length} entry(ies) now covered or gone; remove them so the lists only shrink:\n`
+        : `\nNote: ${verdict.shrunk.length} entry(ies) now covered or gone; ${SETTLED_ON_BASE}:\n`
+    )
+    for (const key of verdict.shrunk) say(`  - ${key}`)
+  }
+  if (verdict.grown.length) {
     console.error(
-      `\n✖ ${fixed.length + staleExempt.length} entry(ies) now covered or gone; remove them so the lists only shrink:\n`
+      `\n✖ spec-coverage-baseline.json gained ${verdict.grown.length} key(s) against ${growth.base.ref}; the baseline only shrinks:\n`
     )
-    for (const key of [...fixed, ...staleExempt]) console.error(`  - ${key}`)
+    for (const key of verdict.grown) console.error(`  + ${key}`)
   }
-  if (growth.grown.length) {
-    failed = true
-    console.error(
-      `\n✖ spec-coverage-baseline.json gained ${growth.grown.length} key(s) against ${growth.base.ref}; the baseline only shrinks:\n`
-    )
-    for (const key of growth.grown) console.error(`  + ${key}`)
-  }
-  if (failed) return 1
+  if (verdict.failed) return 1
   console.log(
-    `✓ spec coverage: ${specs} specs; every Props, v-model, Events, Slots, States and keyboard row has a matching test, except ${baseline.size} baselined and ${Object.keys(exempt).length} exempt row(s).`
+    `✓ spec coverage: ${specs} specs; every Props, v-model, Events, Slots, States and keyboard row has a matching test, except ${baseline.length} baselined and ${Object.keys(exempt).length} exempt row(s).`
   )
   return 0
 }

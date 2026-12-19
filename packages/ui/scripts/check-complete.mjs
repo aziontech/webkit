@@ -201,6 +201,15 @@ export function compareBaseline(current, baseline) {
   }
 }
 
+export function completeVerdict({ introduced, stale }, env = process.env) {
+  const branch = env.GATES_PROFILE === 'branch'
+  return {
+    failed: introduced.length > 0 || (stale.length > 0 && !branch),
+    staleFails: stale.length > 0 && !branch,
+    staleNote: stale.length > 0 && branch
+  }
+}
+
 export function summarize(keys) {
   const counts = {}
   for (const k of keys) {
@@ -250,7 +259,14 @@ function main(argv) {
     return introduced.length ? fail(introduced, [], findings) : 0
   }
 
-  if (introduced.length || stale.length) return fail(introduced, stale, findings)
+  const verdict = completeVerdict({ introduced, stale })
+  if (verdict.staleNote) {
+    console.log(
+      `Note: ${stale.length} baseline entr${stale.length === 1 ? 'y is' : 'ies are'} fixed; pnpm sync:base prunes complete-baseline.json on the base branch after merge, so leave it as it is on this branch:`
+    )
+    for (const k of stale) console.log(`  - ${k}`)
+  }
+  if (verdict.failed) return fail(introduced, verdict.staleFails ? stale : [], findings)
   console.log(
     `✓ component-complete: ${current.length} known gaps in the baseline (${counts}), 0 new.`
   )

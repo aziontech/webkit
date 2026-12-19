@@ -209,7 +209,7 @@ test('parseGateArgs accepts --full', () => {
 
 test('the pre-push hook prints the full output of a failing gate', () => {
   const hook = readFileSync(resolve(ROOT, '.husky/pre-push'), 'utf8')
-  assert.match(hook, /run gates -- --bail --full/)
+  assert.match(hook, /run gates -- --profile branch --bail --full/)
 })
 
 test('the gates build the icons package when its dist is missing, or name the one command', async () => {

@@ -35,6 +35,6 @@ test('the rules index states the counts the registry has', () => {
   assert.match(readme, new RegExp(`${count('ui')} \`ui\``))
 })
 
-test('the git-workflow row bases branches on main, as the rule does', () => {
-  assert.match(readme, /\[git-workflow\][^\n]*based on `main`/)
+test('the git-workflow row bases branches on the base branch, as the rule does', () => {
+  assert.match(readme, /\[git-workflow\][^\n]*from the base branch/)
 })
