@@ -8553,6 +8553,7 @@ Budget-raise: locales-pt-BR 16.6 KB → 16.65 KB (measured 16.62 KB): the Markdo
 Budget-raise: locales-es 16.75 KB → 16.8 KB (measured 16.75 KB, just over): the same MarkdownEditor keys as locales-pt-BR (F16-10).
 
 markdown-editor goes down 33.6 KB → 17.05 KB (measured 16.24 KB plus about 5 %): the redesign drops the Write / Preview tabs, so the entry no longer bundles the whole `Tabs` compound (F16-10).
+
 ## CI fixes of 2026-12-18, second pass (PR #1170 at db4660674)
 
 The CI build measured both entries a few bytes over their limits; locally they round to the limit.
