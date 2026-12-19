@@ -180,7 +180,8 @@ House default: **actions and links** (button, icon-button, link, …) default to
 first drawer of a flow is the large one and only a nested drawer steps down to `medium`.
 
 `closable` house default: `true` on `dialog` and `drawer` (modal overlays always show a way
-out), `false` everywhere else.
+out) and on `agent-setup-card` (a one-time setup prompt the reader can put away, owner
+2026-12-19), `false` everywhere else.
 
 ## Slots
 

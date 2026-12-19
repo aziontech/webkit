@@ -176,6 +176,11 @@ describe('AgentSetupCard', () => {
     expect(queryByTestId('agent-setup-card')).toBeNull()
   })
 
+  it('shows Dismiss by default, closable being true (F15-SP-8 item 11)', () => {
+    const { getByRole } = render(AgentSetupCard)
+    expect(getByRole('button', { name: 'Dismiss agent setup' })).toBeTruthy()
+  })
+
   it('hides Dismiss when not closable and renders nothing when closed', () => {
     const a = render(AgentSetupCard, { props: { closable: false } })
     expect(a.queryByRole('button', { name: 'Dismiss agent setup' })).toBeNull()

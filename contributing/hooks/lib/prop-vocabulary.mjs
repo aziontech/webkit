@@ -512,7 +512,7 @@ const SIZE = {
 
 const CLOSABLE = {
   prop: 'closable',
-  defaultTrue: ['dialog', 'drawer'],
+  defaultTrue: ['dialog', 'drawer', 'agent-setup-card'],
   default: false
 }
 

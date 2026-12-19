@@ -3,12 +3,12 @@ name: agent-setup-card
 category: ai
 structure: monolithic
 status: implemented
-checksum: a20c0e47075758f42f8960117ab0d82c01f434b7bd4f7d15c2a5b23d97195b95
+checksum: 0ba8f5dee0edd249b75cda7fb3d7089485062756bbf532f868569c717b11f767
 stability: preview
-spec_version: 5
+spec_version: 6
 template: 2
 created: 2026-12-09
-last_updated: 2026-12-18
+last_updated: 2026-12-19
 ---
 
 # AgentSetupCard — Component Spec
@@ -182,7 +182,7 @@ Agent names, commands, file paths and the first-task prompt are not translated: 
 
 ## Decisions and open questions
 
-- **Open owner decision: `closable` default.** `closable` defaults to `true`; the house default is `false` except on `dialog` and `drawer` (`CLOSABLE` in `contributing/hooks/lib/prop-vocabulary.mjs`). Owner to decide before the next API pass; changing it is a behaviour change, so neither the code nor the vocabulary moved.
+- **`closable` defaults to `true`** (owner, 2026-12-19, F15-SP-8 item 11): a setup card is a one-time prompt a reader can put away, so it shows Dismiss unless the page passes `:closable="false"` (a card that must stay, such as the Connected state). `agent-setup-card` is listed with `dialog` and `drawer` in the `closable` house default (`CLOSABLE` in `contributing/hooks/lib/prop-vocabulary.mjs`, `contributing/rules/prop-vocabulary.md`).
 
 ## Constraints — DO NOT
 
