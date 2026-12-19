@@ -4,7 +4,6 @@
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
-  import Button from '../../../action/button/button.vue'
   import NumberInput from '../../number-input/number-input.vue'
   import Select from '../../select/select.vue'
   import SelectContent from '../../select/select-content/select-content.vue'
@@ -62,6 +61,12 @@
   const OPTION_CLASS =
     'group/option text-label-sm flex min-h-8 cursor-pointer items-center justify-between gap-(--spacing-xs) rounded-(--shape-control) px-(--spacing-xs) py-(--spacing-2xs) text-(--text-default) ' +
     'transition-colors duration-moderate-01 ease-productive-entrance hover:bg-(--bg-hover) has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-(--ring-color) has-[:focus-visible]:ring-inset ' +
+    'data-[selected]:bg-(--bg-selected) ' +
+    'motion-reduce:transition-none pointer-coarse:min-h-11'
+
+  const ROW_CLASS =
+    'text-label-sm flex min-h-8 w-full cursor-pointer items-center gap-(--spacing-xs) rounded-(--shape-control) px-(--spacing-xs) py-(--spacing-2xs) text-start text-(--text-default) ' +
+    'transition-colors duration-moderate-01 ease-productive-entrance hover:bg-(--bg-hover) focus-ring-inset ' +
     'data-[selected]:bg-(--bg-selected) ' +
     'motion-reduce:transition-none pointer-coarse:min-h-11'
 
@@ -144,27 +149,37 @@
               </div>
             </fieldset>
 
-            <div class="flex flex-wrap items-center gap-x-(--spacing-xs) gap-y-(--spacing-2xs)">
-              <Button
+            <div
+              :data-divided="options.length > 0 || null"
+              class="data-[divided]:border-t data-[divided]:border-(--border-default) data-[divided]:pt-(--spacing-xs)"
+            >
+              <button
                 :id="`${uid}-custom-range`"
-                variant="link"
-                :label="t('dateRangePicker.custom')"
-                icon="az az-sliders-horizontal"
-                :size="size"
+                type="button"
                 :data-selected="draftKey === CUSTOM || null"
                 :data-autofocus="(!offersAbsolute && draftKey === CUSTOM) || null"
                 :data-testid="`${testId}__custom-range`"
-                class="pointer-coarse:min-h-11"
+                :class="ROW_CLASS"
                 @click="emit('custom')"
-              />
-              <span
-                v-if="draftKey === CUSTOM && parsedAmount"
-                :data-testid="`${testId}__custom-value`"
-                class="text-label-sm shrink-0 whitespace-nowrap text-(--text-muted)"
-                >{{
-                  durationText(locale, { amount: parsedAmount, unit: customUnit }, 'short')
-                }}</span
               >
+                <i
+                  class="az az-sliders-horizontal shrink-0 text-[length:inherit] leading-none text-(--text-muted)"
+                  aria-hidden="true"
+                />
+                <span class="min-w-0 flex-1 truncate">{{ t('dateRangePicker.custom') }}</span>
+                <span
+                  v-if="draftKey === CUSTOM && parsedAmount"
+                  :data-testid="`${testId}__custom-value`"
+                  class="shrink-0 whitespace-nowrap text-(--text-muted)"
+                  >{{
+                    durationText(locale, { amount: parsedAmount, unit: customUnit }, 'short')
+                  }}</span
+                >
+                <i
+                  class="az az-chevron-right shrink-0 text-[length:inherit] leading-none text-(--text-muted)"
+                  aria-hidden="true"
+                />
+              </button>
             </div>
           </div>
         </div>
@@ -177,21 +192,26 @@
       >
         <div class="flex min-h-0 flex-col overflow-hidden">
           <div class="flex flex-col gap-(--spacing-xs) p-(--spacing-md)">
-            <Button
-              variant="link"
-              icon="az az-chevron-left"
-              :label="t('dateRangePicker.showQuickRanges')"
-              :size="size"
+            <button
+              type="button"
               :data-testid="`${testId}__quick-ranges`"
-              class="w-fit pointer-coarse:min-h-11"
+              :class="ROW_CLASS"
               @click="emit('quick')"
-            />
+            >
+              <i
+                class="az az-chevron-left shrink-0 text-[length:inherit] leading-none text-(--text-muted)"
+                aria-hidden="true"
+              />
+              <span class="min-w-0 flex-1 truncate">{{
+                t('dateRangePicker.showQuickRanges')
+              }}</span>
+            </button>
             <div
               role="group"
               :aria-labelledby="`${uid}-custom`"
               :data-selected="draftKey === CUSTOM || null"
               :data-testid="`${testId}__custom`"
-              class="flex flex-col gap-(--spacing-xs)"
+              class="flex flex-col gap-(--spacing-xs) border-t border-(--border-default) pt-(--spacing-sm)"
             >
               <span
                 :id="`${uid}-custom`"
