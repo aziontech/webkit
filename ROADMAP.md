@@ -1699,11 +1699,11 @@ cost in budget or time; ask the owner when a cost crosses 5%.
 
 F16 is on `feat/webkit-ai-ready` and live as `v5-20261219044748` (DECISIONS F16-1 to F16-17). Left:
 
-| #   | Item                                                                                                                                                                                                                       | Owner          |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| 1   | Sign the unsigned commits of the F15 and F16 lanes before the work goes into `main` (F16-17, git-workflow § Signed commits)                                                                                                | Owner          |
-| 2   | Touch-target findings of the visual audit that the base already had: the theme radio on the desktop surfaces page, the "W3C +2" citation chip, `SearchTrigger` inside `NavigationMenu` on touch, and the `MultiSelect` trigger input and chip remove buttons in create-ticket and detail-ticket on touch | Follow-up      |
-| 3   | The docs deploy took 1,485 s against its 633 s limit (reported only, the network sets it)                                                                                                                                  | Follow-up      |
+| #   | Item                                                                                                                                                                                                                                                                                                     | Owner     |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 1   | Sign the unsigned commits of the F15 and F16 lanes before the work goes into `main` (F16-17, git-workflow § Signed commits)                                                                                                                                                                              | Owner     |
+| 2   | Touch-target findings of the visual audit that the base already had: the theme radio on the desktop surfaces page, the "W3C +2" citation chip, `SearchTrigger` inside `NavigationMenu` on touch, and the `MultiSelect` trigger input and chip remove buttons in create-ticket and detail-ticket on touch | Follow-up |
+| 3   | The docs deploy took 1,485 s against its 633 s limit (reported only, the network sets it)                                                                                                                                                                                                                | Follow-up |
 
 ## Open after the 2026-12-16 batch (2026-12-17)
 
@@ -1769,18 +1769,19 @@ Decisions LEAN-1 to LEAN-8: every component has the lean page in Markdown and HT
 line, the compound import first, no version in package pages, the site Markdown at the root in the
 package's `llms/` layout on `https://design.azion.run`, no 404 in the package or site Markdown, and
 a character budget per page (`check:llms-size`, `contributing/rules/bundle-budget.md` § Markdown page
-budget). Open, to empty `packages/ui/scripts/llms-size-baseline.json` (81 pages at landing: 12 package, 69 site):
+budget). The baseline is empty since LEAN-9 to LEAN-12 (code and examples on split pages, block
+reference on `api.md`, foundations split by topic, `llms.txt` as a 29.4k index with `blocks.md` and
+`components.md`); LEAN-10 mirrors `catalog/` on the site. Open:
 
-1. Site: move the inlined code of a page over 48k to `/components/<name>/examples.md` or
-   `/blocks/<group>/<id>/code.md` (cap 100k); most of the 69 site entries clear at once.
-2. Package components (`data-table` and `chart` over the limit; `sidebar-menu`, `table`, `prompt-input` near
-   it): one compact table per sub-component, then `components/<name>/api.md` if still over.
-3. Blocks: the `## Data` type dump becomes a link to the block's `.ts` file (`auth-sign-in`,
-   `ai-chat`, `detail-version`, `detail-resource`).
-4. Foundations: split `tokens`, `icons` and `usage` by topic; icons as a lookup table or a link to
-   the MCP `list_icons`.
-5. `llms.txt`: under the 50k limit at landing (49.2k); bring it to the 30k target with a
-   first-clause line per component or index pages per section.
+1. `llms.txt` sits just under its 30k target (29.4k); the next growth goes to shorter Patterns notes
+   or names-only Foundations lines.
+2. 96 pages are over their target (20k package, 40k site) and under their limit, mostly block
+   guidelines (States, Variants) and component Accessibility and States sections; shorten the
+   guidance at the source, never by cutting it.
+3. The docs `dist` holds 11,314 files against its 11,512 limit (goal 9,594) after the `/catalog/` mirror and the split pages;
+   trim the dist or record a new measured goal before more pages split.
+4. `catalog/demos.json` `routes[].file` holds repo paths (`apps/demos/…`, `apps/visual/…`) that
+   resolve in no install; drop the field or make it a site URL.
 
 ## How to keep it current
 

@@ -45,18 +45,21 @@ What it costs to build and ship the repository is budgeted the same way as what 
 
 The Markdown an agent reads is budgeted in characters (`String.length`), like a bundle is in bytes (decision LEAN-8). The limits follow the tools agents read with: Claude Code's web-fetch reads about 48,000 characters whole and WebFetch truncates at 100,000; a package page is read offline with `Read` or `cat`, or returned by the MCP into the agent's context.
 
-| Page                                                                                        | Target | Limit   |
-| ------------------------------------------------------------------------------------------- | ------ | ------- |
-| Package page (`llms/components/`, `llms/blocks/`, `llms/foundations/`, `llms/composables/`) | 20,000 | 40,000  |
-| Package `llms/llms.txt`                                                                     | 30,000 | 50,000  |
-| Site component or block page (the package page with its example and block code inlined)     | 40,000 | 48,000  |
-| Site split code page (`/components/<name>/examples.md`, `/blocks/<group>/<id>/code.md`)     | —      | 100,000 |
-| Package split page (`llms/components/<name>/api.md`, `llms/components/<name>/examples.md`)  | —      | 100,000 |
+| Page                                                                                                                        | Target | Limit   |
+| --------------------------------------------------------------------------------------------------------------------------- | ------ | ------- |
+| Package page (`llms/components/`, `llms/blocks/`, `llms/foundations/`, `llms/composables/`, `blocks.md`, `components.md`)   | 20,000 | 40,000  |
+| Package foundation topic page (`llms/foundations/<slug>/<topic>.md`)                                                        | 20,000 | 40,000  |
+| Package `llms/llms.txt`                                                                                                     | 30,000 | 50,000  |
+| Site component or block page (the package page, with the component's examples inlined)                                      | 40,000 | 48,000  |
+| Site split code page (`/components/<name>/examples.md`, `/blocks/<group>/<id>/code.md`, `/blocks/<group>/<id>/code-<n>.md`) | —      | 100,000 |
+| Package split page (`llms/components/<name>/api.md` and `examples.md`, `llms/blocks/<group>/<id>/api.md`)                   | —      | 100,000 |
 
-- **Split the code, not the guidance.** A site page over its limit moves its inlined example or block code to its split page and keeps its guidance and API. The package page names the shipped files instead of repeating them, so code size never moves it.
-- **Shrink the outliers at the source.** Compact the sub-component tables, drop what the lean page leaves out, and move a type dump to a link to its file before splitting the API; a page over 20,000 opens with an "On this page" list of its H2s, and keeps its frontmatter, title, purpose, import and tag-class line in the first 2,000 characters.
+- **Split the code, not the guidance.** A block page never inlines code: its files live on `<id>/code.md` (inlined on the site, listed in the package), and past 100,000 characters `code.md` becomes an index of `code-1.md`, `code-2.md`… that each hold whole files. A component moves its examples to `<name>/examples.md` when the package page passes 40,000 or the site page with its examples inlined passes 48,000; the same file then exists in both trees, so the site still mirrors the package.
+- **Move reference, keep the guidance.** A package block page over 40,000 moves sections to `<id>/api.md` in this order, stopping when it fits: Data (with Live on API v6), Building blocks, Copy; the page keeps the prop, event and part names and links each moved section. A component purpose over 900 characters keeps its lead sentences in the blockquote and the rest as a paragraph after the facts, or in `<name>/api.md#overview` when the page is still too big. A foundation page over 40,000 moves its largest H2 sections to `foundations/<slug>/<topic>.md` until it is at most 30,000 (a moved section still over 40,000 splits again by H3); `llms-full.txt` keeps the unsplit text.
+- **`llms.txt` stays an index.** It keeps the title, the purpose blockquote (the one place the package version appears), the intro, Foundations and Patterns, and one line per block and component group that links `blocks.md` or `components.md`; those two index pages carry each item's one-line purpose and its Preview mark, and no version.
+- **Shrink the outliers at the source.** Compact the sub-component tables, drop what the lean page leaves out, and move a type dump to a link to its file before splitting the API; a page over 20,000 with at least three H2s opens with an "On this page" list of them, and every page keeps its frontmatter, title, purpose, import and tag-class line in the first 2,000 characters.
 - **`llms-full.txt`, `llms-full-site.txt` and `catalog.json` are exempt**: they are bulk dumps, never fetched whole.
-- **The baseline only shrinks.** `scripts/llms-size-baseline.json` records each page over its limit today with its size. A new page over its limit fails; a recorded page fails when it grows more than 2% past its recorded size; a recorded page now under its limit, or gone, fails until its entry is removed. A raise needs a reason in the PR, like a `Budget-raise:` line. The target is a warning list, never a failure.
+- **The baseline only shrinks, and it is empty.** `scripts/llms-size-baseline.json` records each page over its limit with its size; since 2026-12-19 it holds none, and `test/standards/llms-size.test.mjs` keeps it empty. A new page over its limit fails; a recorded page fails when it grows more than 2% past its recorded size; a recorded page now under its limit, or gone, fails until its entry is removed. The target is a warning list, never a failure.
 - **`llms/` is derived**, so the gate only warns on a component or block branch (`--profile branch`) and blocks on the base and in integration (decision SRC-1).
 
 ## Hard prohibitions
@@ -68,7 +71,7 @@ The Markdown an agent reads is budgeted in characters (`String.length`), like a 
 - Do not break tree-shaking (e.g. a side-effect at module top level, or importing the compound `index.ts` from the root `.vue`).
 - Do not raise a build-time or build-size limit above 1.2 times its goal, or raise a goal without a measurement and a DECISIONS row.
 - Do not introduce a dependency to solve a problem CSS + tokens already solve (see [`dependencies.md`](./dependencies.md)).
-- Do not let an agent-read Markdown page pass its character limit, or add a page to `llms-size-baseline.json`; split its code or shrink it.
+- Do not let an agent-read Markdown page pass its character limit, or add a page to `llms-size-baseline.json`; split its code or move its reference, never cut its guidance.
 
 ## Enforcement
 
