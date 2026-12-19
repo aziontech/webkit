@@ -90,6 +90,16 @@ const cases: { name: string; row: string; found: number }[] = [
     found: 0
   },
   {
+    name: 'the field form of a search trigger beside an outline button',
+    row: `<button type="button" class="control" data-slot="search-trigger" data-collapsible="false" style="border: 1px solid var(--border-input)">Search</button>${OUTLINE_BUTTON}`,
+    found: 0
+  },
+  {
+    name: 'a folded search trigger drawn in the field outline beside an outline button',
+    row: `<button type="button" class="control" data-slot="search-trigger" data-collapsible="true" data-folded style="border: 1px solid var(--border-input)">Search</button>${OUTLINE_BUTTON}`,
+    found: 1
+  },
+  {
     name: 'two controls far apart in one row',
     row: `<div class="group"><button type="button" role="combobox" aria-label="Period" aria-expanded="false">7 days</button></div>
       <span style="width: 200px"></span>${OUTLINE_BUTTON}`,

@@ -61,6 +61,8 @@
     folded.value = (labelEl.value?.getClientRects().length ?? 0) === 0
   })
 
+  const iconOnly = computed(() => props.collapsible && folded.value)
+
   const Bare: FunctionalComponent = (_, { slots }) => slots['default']?.()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
@@ -85,10 +87,11 @@
   })
 
   const ROOT_CLASS =
-    'group/search-trigger relative inline-flex h-8 w-56 min-w-0 shrink cursor-pointer items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) ' +
+    'group/search-trigger relative inline-flex h-8 w-56 min-w-0 shrink cursor-pointer items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-input) ' +
     'bg-(--bg-surface) px-(--spacing-sm) text-start text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none not-data-[disabled]:[&:not(:focus-visible)]:hover:border-(--border-strong) focus-ring-offset ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled) ' +
+    'data-[collapsible=true]:border-(--border-default) data-[collapsible=true]:@2xl:border-(--border-input) ' +
     'data-[collapsible=true]:w-8 data-[collapsible=true]:shrink-0 data-[collapsible=true]:justify-center ' +
     'data-[collapsible=true]:px-0 data-[collapsible=true]:@2xl:w-56 ' +
     'data-[collapsible=true]:@2xl:shrink data-[collapsible=true]:@2xl:justify-start data-[collapsible=true]:@2xl:px-(--spacing-sm)'
@@ -125,6 +128,7 @@
       v-bind="$attrs"
       :data-testid="testId"
       :data-collapsible="collapsible ? 'true' : 'false'"
+      :data-folded="iconOnly ? '' : undefined"
       :data-disabled="disabled ? '' : undefined"
       :disabled="disabled && !reasoned"
       :aria-disabled="reasoned || undefined"
