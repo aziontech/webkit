@@ -19,17 +19,6 @@ permissions:
   '@unhead/vue':
     skills: false
 
-minimumReleaseAgeExclude:
-  - '@aziontech/theme@4.0.0'
-  - '@tanstack/ai-client@1.6.0'
-  - '@tanstack/ai-utils@1.2.0'
-  - '@tanstack/ai-vue@1.5.0'
-  - '@tanstack/ai@1.15.0'
-  - '@vue/language-core@3.4.2'
-  - eslint-plugin-import-x@4.20.3
-  - vue-router@5.7.2
-  - vue-tsc@3.4.2
-
 overrides:
   brace-expansion: ">=5.0.12"
   minimatch: ">=11.0.8 <12"
