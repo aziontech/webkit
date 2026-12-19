@@ -174,13 +174,13 @@
     'relative z-1 grid h-full w-full min-w-0 items-center ' +
     'group-data-[size=large]/copy-prompt:px-(--spacing-md) group-data-[size=medium]/copy-prompt:px-(--spacing-sm) group-data-[size=small]/copy-prompt:px-(--spacing-xs) ' +
     'group-data-[closable]/copy-prompt:pe-9 ' +
-    'transition-[scale] duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'group-not-data-[disabled]/copy-prompt:group-active/copy-prompt:scale-97 ' +
     'motion-reduce:group-not-data-[disabled]/copy-prompt:group-active/copy-prompt:scale-100'
 
   const STATE_CLASS =
     'inline-flex pointer-events-none min-w-0 items-center justify-center gap-(--spacing-xs) opacity-0 blur-xs [grid-area:1/1] group-data-[size=large]/copy-prompt:sm:gap-(--spacing-sm) ' +
-    'transition-[opacity,filter,translate] duration-moderate-01 ease-productive-exit motion-reduce:transition-none '
+    'transition duration-moderate-01 ease-productive-exit motion-reduce:transition-none '
 
   const IDLE_CLASS =
     STATE_CLASS +
@@ -195,7 +195,7 @@
     'group-data-[state=copied]/copy-prompt:duration-moderate-02 group-data-[state=copied]/copy-prompt:ease-productive-entrance'
 
   const CHECK_CLASS =
-    'az az-check shrink-0 text-body-sm scale-50 transition-[scale] duration-moderate-02 ease-expressive-entrance ' +
+    'az az-check shrink-0 text-body-sm scale-50 transition-transform duration-moderate-02 ease-expressive-entrance ' +
     'motion-reduce:transition-none group-data-[state=copied]/copy-prompt:scale-100'
 
   const CLOSE_CLASS =

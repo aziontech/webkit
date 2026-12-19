@@ -215,7 +215,7 @@
 
   const MEDIA_AFFORDANCE_CLASS =
     'pointer-events-none absolute end-(--spacing-xl) bottom-(--spacing-xl) z-20 inline-flex h-7 min-w-7 translate-x-1 items-center justify-center rounded-(--shape-button) ' +
-    'bg-(--secondary) px-(--spacing-xs) text-button-md text-(--secondary-foreground) opacity-0 transition-[opacity,translate] duration-moderate-02 ease-expressive-entrance ' +
+    'bg-(--secondary) px-(--spacing-xs) text-button-md text-(--secondary-foreground) opacity-0 transition duration-moderate-02 ease-expressive-entrance ' +
     'group-hover/split:translate-x-0 group-hover/split:opacity-100 group-focus-visible/media:translate-x-0 group-focus-visible/media:opacity-100 rtl:-translate-x-1 ' +
     'rtl:group-hover/split:translate-x-0 rtl:group-focus-visible/media:translate-x-0 motion-reduce:transition-none ' +
     'group-data-[size=large]/split:end-(--spacing-2xl) group-data-[size=large]/split:bottom-(--spacing-2xl) ' +

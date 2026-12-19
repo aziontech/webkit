@@ -5,7 +5,7 @@ export const COLUMN_DRAG_THRESHOLD = 4
 
 const SLOT_CLASS =
   'pointer-events-none absolute z-1 rounded-(--shape-button) border-2 border-dashed border-(--accent) bg-(--bg-placeholder) ' +
-  'data-[column-shift]:transition-[translate] data-[column-shift]:duration-moderate-01 data-[column-shift]:ease-productive-entrance motion-reduce:data-[column-shift]:transition-none'
+  'data-[column-shift]:transition-transform data-[column-shift]:duration-moderate-01 data-[column-shift]:ease-productive-entrance motion-reduce:data-[column-shift]:transition-none'
 
 export interface ColumnBox {
   head: HTMLElement

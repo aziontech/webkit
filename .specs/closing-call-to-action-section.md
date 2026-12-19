@@ -6,7 +6,7 @@ status: implemented
 spec_version: 10
 created: 2026-11-05
 last_updated: 2026-12-17
-checksum: abe5ae8cd9e8ea14ada14776b5dcf7d3ecdcde46d92984de352ed830f107cee5
+checksum: 4f45c7f8fd0427774093ddc35804a619209feba8270015b81e9082a752647674
 template: 2
 ---
 
@@ -109,7 +109,7 @@ The last ask at the end of a landing page, followed by a hatched closing frame w
 | Trigger                       | Animation / Transition                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                                                   |
 | ----------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | audience switch (swapped row) | `animate-fade-in`                                                              | semantic                                               | `motion-reduce:animate-none`                                                              |
-| each typed character enters   | `transition-[translate,opacity] duration-moderate-01 ease-productive-entrance` | semantic                                               | `motion-reduce:transition-none`                                                           |
+| each typed character enters   | `transition duration-moderate-01 ease-productive-entrance` | semantic                                               | `motion-reduce:transition-none`                                                           |
 | typed-line cursor             | `animate-blink`                                                                | semantic                                               | `motion-reduce:animate-none`: a solid caret (and the word list is shown whole, not typed) |
 
 ## Tokens

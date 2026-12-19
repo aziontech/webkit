@@ -3,7 +3,7 @@ name: donut-chart
 category: chart
 structure: monolithic
 status: implemented
-checksum: a82972e872341776f21d00c89192174100435e502a8a33d9dce7c77ba007ad45
+checksum: 156ba630107378fdbf30180a2ab333b990a832d41cf0c84c91bc87cef69c0813
 spec_version: 5
 created: 2026-10-20
 last_updated: 2026-12-11
@@ -132,8 +132,8 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 | Trigger                       | Animation / Transition                                                                                                                                                          | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| slice sweep on entrance       | `transition-[stroke-dasharray,opacity] duration-slow-02 ease-productive-entrance`, each arc grows from zero length on `data-entered`, staggered per slice by `transition-delay` | `slow-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
-| active slice lift, others dim | `transition-[stroke-width,opacity] duration-fast-02 ease-productive-entrance`                                                                                                   | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
+| slice sweep on entrance       | `transition-all duration-slow-02 ease-productive-entrance`, each arc grows from zero length on `data-entered`, staggered per slice by `transition-delay` | `slow-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
+| active slice lift, others dim | `transition-all duration-fast-02 ease-productive-entrance`                                                                                                   | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
 | refetch hold                  | `transition-opacity duration-moderate-01`                                                                                                                                       | `moderate-01`                                          | `motion-reduce:transition-none` |
 
 ## Tokens

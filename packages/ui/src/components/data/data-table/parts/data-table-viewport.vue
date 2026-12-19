@@ -69,7 +69,7 @@
   const GRID_CLASS =
     'flex w-full flex-col outline-none data-[column-drag]:select-none data-[column-drag]:**:cursor-grabbing ' +
     'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring-color) ' +
-    '[&_[data-column-shift]]:transition-[translate] [&_[data-column-shift]]:duration-moderate-01 [&_[data-column-shift]]:ease-productive-entrance ' +
+    '[&_[data-column-shift]]:transition-transform [&_[data-column-shift]]:duration-moderate-01 [&_[data-column-shift]]:ease-productive-entrance ' +
     'motion-reduce:[&_[data-column-shift]]:transition-none ' +
     '[--data-table-drag-glow:color-mix(in_srgb,var(--text-default)_24%,transparent)] ' +
     '[--data-table-drag-shadow:inset_1px_0_0_var(--border-default),inset_-1px_0_0_var(--border-default),-8px_0_12px_-8px_var(--data-table-drag-glow),8px_0_12px_-8px_var(--data-table-drag-glow)] ' +

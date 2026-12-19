@@ -63,7 +63,7 @@
   })
 
   const COLUMN_CLASS =
-    'relative py-(--spacing-xs) transition-[translate] duration-slow-01 ease-productive-entrance motion-reduce:transition-none'
+    'relative py-(--spacing-xs) transition-transform duration-slow-01 ease-productive-entrance motion-reduce:transition-none'
 </script>
 
 <template>

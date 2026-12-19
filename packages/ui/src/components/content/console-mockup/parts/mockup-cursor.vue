@@ -29,14 +29,14 @@
     :style="placement"
     :data-pressed="pressed || null"
     dir="ltr"
-    class="group pointer-events-none absolute top-0 z-2 flex items-start transition-[translate] duration-slow-01 ease-productive-entrance motion-reduce:transition-none"
+    class="group pointer-events-none absolute top-0 z-2 flex items-start transition-transform duration-slow-01 ease-productive-entrance motion-reduce:transition-none"
   >
     <svg
       viewBox="0 0 16 16"
       aria-hidden="true"
       :class="[
         'size-4 shrink-0 ltr:origin-top-left text-(--bg-contrast) drop-shadow-sm',
-        'transition-[scale] duration-fast-02 ease-productive-entrance group-data-pressed:scale-80',
+        'transition-transform duration-fast-02 ease-productive-entrance group-data-pressed:scale-80',
         'motion-reduce:transition-none'
       ]"
     >

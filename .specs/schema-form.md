@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 13
 template: 2
-checksum: 57058b6516cacca2cc00d43a83fd8a0ede3bc32d4a9b7b2c67f2f073006668b3
+checksum: ad3189d63f45e736d8c00033e34b53bcb76131587becc87c54ae17382af57d52
 created: 2026-11-11
 last_updated: 2026-12-18
 ---
@@ -193,8 +193,8 @@ Dynamic slot `field:<path>` (scope `SchemaFormFieldSlotProps`): Replaces the con
 
 | Trigger                    | Animation / Transition                                                                                                                                                  | Token     | Reduced-motion fallback         |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------- |
-| section chevron open/close | `transition-[rotate,color] duration-fast-02 ease-productive-entrance` on the leading chevron, which turns 90° (mirrored in right-to-left) and turns `--text-default` on hover | `fast-02` | `motion-reduce:transition-none` |
-| section panel open / close | Vue `<Transition>` on the panel: `transition-[grid-template-rows,opacity]` from `grid-rows-[0fr] opacity-0` to `grid-rows-[1fr] opacity-100`, `ease-productive-entrance` in and `ease-productive-exit` out | `fast-02` | `motion-reduce:transition-none` |
+| section chevron open/close | `transition duration-fast-02 ease-productive-entrance` on the leading chevron, which turns 90° (mirrored in right-to-left) and turns `--text-default` on hover | `fast-02` | `motion-reduce:transition-none` |
+| section panel open / close | Vue `<Transition>` on the panel: `transition-all` from `grid-rows-[0fr]` to `grid-rows-[1fr]`, its child fading `opacity-0` to `opacity-100` with `*:transition-opacity` (the inline disclosure fold), `ease-productive-entrance` in and `ease-productive-exit` out | `fast-02` | `motion-reduce:transition-none` |
 
 The rest of the form has no motion of its own; the composed controls bring theirs (the `Select` popup), already reduced-motion safe.
 

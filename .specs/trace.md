@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 14
 template: 2
-checksum: b19b03cb3aec69c4ca8978cdbddec63fadece4c4258433b76ad79172bc317f76
+checksum: fe927541cede7c4d4c3d294371ff5a01abc56f92dca939dc7725bd57462534e3
 created: 2026-11-11
 last_updated: 2026-12-18
 ---
@@ -135,6 +135,7 @@ _none_: the search, the axis, the rows and the details are fixed parts.
 | Trigger   | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | --------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | row hover | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| span open / close | the toggle's `az-chevron-right` turns 90° (`data-[state=open]:rotate-90`, `rtl:data-[state=open]:-rotate-90`) with `transition-transform duration-fast-02 ease-productive-entrance`, the inline disclosure chevron | `fast-02` | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -212,7 +213,7 @@ _none_: the search, the axis, the rows and the details are fixed parts.
 ## Right-to-left
 
 - Layout: logical utilities only; bars sit at `inset-inline-start` with an inline size, so the waterfall runs from the inline start and mirrors; indentation is `padding-inline-start`.
-- Icons: the collapsed chevron is mirrored (`rtl:-scale-x-100`); span icons are not.
+- Icons: the chevron points to the inline end when closed (the stylesheet mirrors `az-chevron-right`) and turns 90° open, so it turns the other way in right-to-left; span icons are not mirrored.
 - Keyboard: `ArrowRight` and `ArrowLeft` swap under `dir="rtl"` (expand is the inline-end arrow).
 - User data: services, attribute values and event names sit in `<bdi>`; a span name in a waterfall or tree row is `dir="ltr"` with `text-align: start`, so a long name keeps its beginning and its ellipsis falls at its end in any UI direction.
 - Quantities: durations, start offsets, axis ticks and detail values sit in `<bdi>`, so `412 ms` never reads `ms 412` under `dir="rtl"`.

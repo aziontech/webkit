@@ -70,7 +70,7 @@
     'duration-moderate-01 ease-productive-entrance hover:text-(--text-default) focus-visible:text-(--text-default) motion-reduce:transition-none'
 
   const MORE_LINK_CHEVRON_CLASS =
-    'az az-chevron-right shrink-0 text-[length:inherit] leading-none transition-[translate] duration-moderate-02 ease-expressive-entrance ' +
+    'az az-chevron-right shrink-0 text-[length:inherit] leading-none transition-transform duration-moderate-02 ease-expressive-entrance ' +
     'group-hover/more:translate-x-0.5 rtl:group-hover/more:-translate-x-0.5 motion-reduce:transition-none rtl:-scale-x-100'
 </script>
 

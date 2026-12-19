@@ -311,7 +311,7 @@ To go live, render the block from the route that owns the session and pass what 
 - Carry the email between steps (sign in to reset, reset back to sign in) so the user never types it twice.
 - While a request is in flight, show the primary `Button` `loading`, disable the step's `fieldset` and mark the form `aria-busy`; release the lock on every outcome so Retry can run again.
 - Enter the page once, on mount: `animate-page-enter motion-reduce:animate-none` on the `main` content zone, never the header. A step change swaps the step through a Vue `Transition` (`mode="out-in"`, `animate-content-enter`, no `appear`), so the first step is still and only a later step settles in.
-- Let the card height follow the step: a `ResizeObserver` on the form sets the wrapper height, which eases with `transition-[height] duration-moderate-02 ease-productive-entrance` and clips only while it moves.
+- Let the card height follow the step: a `ResizeObserver` on the form sets the wrapper height, which eases with `transition-all duration-moderate-02 ease-productive-entrance` and clips only while it moves.
 - While the identity providers load, hold their place with two `Skeleton` bars of the buttons' height in a `role="status"` region named `Preparing sign-in providers`; keep email sign-in usable.
 
 - On a code screen, put the code in one `OtpInput` (autofill reads `autocomplete="one-time-code"`), submit on `complete`, and keep a Verify button.

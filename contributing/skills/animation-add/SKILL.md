@@ -25,7 +25,7 @@ one it was authored against. Do not add a catalog entry for these; use the recip
 | Need                                                                                                                     | Why it cannot be a keyframe                                                               | Recipe                                                                                                                                                                                                                                                 |
 | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | A box that resizes because its content changed (form step swap, panel level change, disclosure between two real heights) | Both heights are runtime facts; `auto` is not interpolable and must be the resting value  | Measure → mutate → measure while still `auto` → pin the old value → **two** `requestAnimationFrame`s → set the new one → release to `auto` on `transitionend` **and** a fallback timer. `lib/animate-height.js` in the sample app is the working form. |
-| A value that grows into place inside an element that keeps its size otherwise (a chip gaining its filter value)          | The target width is the content's, unknown at author time                                 | Single-column grid, `transition-[grid-template-columns]` from `grid-cols-[0fr]` to `grid-cols-[1fr]`; keep the clip bare and put padding on the row inside it                                                                                          |
+| A value that grows into place inside an element that keeps its size otherwise (a chip gaining its filter value)          | The target width is the content's, unknown at author time                                 | Single-column grid, `transition-all` from `grid-cols-[0fr]` to `grid-cols-[1fr]`; keep the clip bare and put padding on the row inside it                                                                                          |
 | A composition assembling on first paint, its parts staggered from opposite edges                                         | Per-instance offsets, direction, and a lead/follow delay — a keyframe would fix all three | `translate`/`opacity` on `data-[entered]:` variants, timing inline from the `duration` / `curve` tokens, flipped after two `requestAnimationFrame`s. `lib/auth-entrance.js` in the sample app is the working form.                                     |
 
 No catalogued animation changes a size. A disclosure is `Accordion`, or the first recipe above.
@@ -39,9 +39,10 @@ both on one element, or on an element whose page is still arriving (see their `u
 Two failure modes to check for before blaming the catalog, because both compile, lint, type-check
 and animate **nothing**:
 
-- **`transition-[transform]` beside a `translate-x-*` or `scale-*`.** Tailwind v4 compiles those to
-  the standalone `translate` / `scale` properties. Name those; a `<TransitionGroup>` `move-class`
-  names `transform,translate,scale,opacity` because its own move uses an inline `transform`.
+- **A hand-written `transition-[transform]` beside a `translate-x-*` or `scale-*`.** Tailwind v4
+  compiles those to the standalone `translate` / `scale` properties, which the list never names.
+  Use the named utilities (`transition-transform`, or `transition` when it also fades, a
+  `<TransitionGroup>` `move-class` included); `arbitrary-transition` blocks any `transition-[…]`.
 - **A single `requestAnimationFrame` before flipping to the end state.** It can land in the frame
   the browser is already painting, so the start state is never committed and the move snaps.
 

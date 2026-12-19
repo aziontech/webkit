@@ -23,7 +23,7 @@
   const dimmed = (id: string) => ctx.emphasized.value !== null && ctx.emphasized.value !== id
 
   const STROKE_CLASS =
-    '[stroke-dasharray:1.02_1.02] [stroke-dashoffset:1.02] transition-[stroke-dashoffset] duration-slow-02 ease-productive-entrance ' +
+    '[stroke-dasharray:1.02_1.02] [stroke-dashoffset:1.02] transition-all duration-slow-02 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'data-[entered]:[stroke-dashoffset:0]'
 

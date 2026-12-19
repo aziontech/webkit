@@ -7,7 +7,7 @@ spec_version: 7
 figma:
   url: https://www.figma.com/design/QEbHSTFDWfh4VHkBp6NWN3/Azion.com?node-id=13138-296208
   node_id: 13138-296208
-checksum: 6585f39a7e460c72ae8a98241269951b40b4335714fe2c6653fbeb7a1dd114d5
+checksum: e589c0be83068f1f008802970a088fcb21cefb5b589944de4e20cefd1741968e
 created: 2026-09-24
 last_updated: 2026-12-17
 ---
@@ -138,7 +138,7 @@ None. The tab shown is the `v-model` (`update:modelValue`).
 
 | Trigger                  | Animation / Transition                                                                                                                                                                                                                                       | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                                                                 |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| selection change (media) | `transition-[translate,opacity] duration-moderate-02 ease-productive-entrance`; the inactive medium rests one `--spacing-lg` below and rises into place                                                                                                      | `moderate-02` (240ms) + `productive-entrance`          | `motion-reduce:translate-y-0 motion-reduce:transition-none` (swaps instantly)                           |
+| selection change (media) | `transition duration-moderate-02 ease-productive-entrance`; the inactive medium rests one `--spacing-lg` below and rises into place                                                                                                      | `moderate-02` (240ms) + `productive-entrance`          | `motion-reduce:translate-y-0 motion-reduce:transition-none` (swaps instantly)                           |
 | selection change (row)   | `transition-colors duration-moderate-01 ease-out`                                                                                                                                                                                                            | `moderate-01` (150ms)                                  | `motion-reduce:transition-none`                                                                         |
 | hover (row)              | `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance` on the ghost layer                                                                                                                                                       | `fast-02` (110ms) + `productive-entrance`              | `motion-reduce:before:transition-none`                                                                  |
 | autoplay progress        | `animate-autoplay-progress` on the hairline: one `scale` from 0 to full width across the inline start, its `animation-duration` set on the element to `autoplayInterval`, restarted per slide and held with `animation-play-state` while the rotation pauses | `autoplay-progress` (linear)                           | `motion-reduce:animate-none`; autoplay does not start under reduced motion, so the hairline never moves |

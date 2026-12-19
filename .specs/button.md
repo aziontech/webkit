@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 17
 template: 2
-checksum: 5c0442c465aba12dff9e560f3635e08c5e1e5d12208ef8942f5140c3e56ef569
+checksum: ca6ee0a8a39dca971d624414b81a51e23d8ed207df09df4a633f20b15333176f
 created: 2026-05-22
 last_updated: 2026-12-18
 ---
@@ -135,7 +135,7 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
 | hover (state layer fade, `::before`)               | `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance`                                              | `--duration-fast-02`, `--ease-productive-entrance`     | `motion-reduce:before:transition-none` |
 | active, pressed (state layer fade, `::after`)      | `after:transition-opacity after:duration-fast-02 after:ease-productive-entrance`                                                 | `--duration-fast-02`, `--ease-productive-entrance`     | `motion-reduce:after:transition-none`  |
-| hover, with `iconPosition="trailing"` + `animated` | the glyph nudges along its own axis — `transition-[translate] duration-moderate-02 ease-expressive-entrance` + `translate-x-0.5` | `--duration-moderate-02`, `--ease-expressive-entrance` | `motion-reduce:transition-none`        |
+| hover, with `iconPosition="trailing"` + `animated` | the glyph nudges along its own axis — `transition-transform duration-moderate-02 ease-expressive-entrance` + `translate-x-0.5` | `--duration-moderate-02`, `--ease-expressive-entrance` | `motion-reduce:transition-none`        |
 | hover, `variant="link"` (colour change)            | `transition-colors duration-fast-02 ease-productive-entrance`                                                                    | `--duration-fast-02`, `--ease-productive-entrance`     | `motion-reduce:transition-none`        |
 
 ## Tokens

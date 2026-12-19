@@ -114,7 +114,7 @@
   const ARROW_DISABLED_CLASS = 'bg-transparent!'
 
   const MOTION_CLASS =
-    'transition-[rotate] duration-fast-02 ease-productive-entrance ' +
+    'transition-transform duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none motion-reduce:transform-none'
 
   const arrowIconClass = computed(() =>

@@ -3,7 +3,7 @@ name: chart
 category: chart
 structure: composition
 status: implemented
-checksum: 484574075023cf73f2a278f55fb28daf70d89cdf0e2bab157c98ec28a031b06e
+checksum: b27b087e835640469c41f09ff95c40886e88ec8fc1f6f1f4bbb7cadcd736138d
 spec_version: 18
 template: 2
 created: 2026-10-20
@@ -269,10 +269,10 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
 
 | Trigger                           | Animation / Transition                                                                                                                                                                 | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                         |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------- |
-| line and area edge entrance       | `transition-[stroke-dashoffset,opacity] duration-slow-02 ease-productive-entrance`, `pathLength="1"`, dash offset 1 to 0 on `data-entered`, staggered per series by `transition-delay` | `slow-02` · `productive-entrance`                      | `motion-reduce:transition-none` (drawn at once) |
+| line and area edge entrance       | `transition-all duration-slow-02 ease-productive-entrance`, `pathLength="1"`, dash offset 1 to 0 on `data-entered`, staggered per series by `transition-delay` | `slow-02` · `productive-entrance`                      | `motion-reduce:transition-none` (drawn at once) |
 | area wash entrance                | `transition-opacity duration-slow-01 ease-productive-entrance`, opacity 0 to 1 on `data-entered`                                                                                       | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none`                 |
-| bar entrance                      | `transition-[scale,opacity] duration-slow-01 ease-productive-entrance`, grows from the baseline on `data-entered`                                                                      | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none`                 |
-| crosshair and tooltip follow      | `transition-[translate,opacity] duration-fast-02 ease-productive-entrance`                                                                                                             | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none`                 |
+| bar entrance                      | `transition duration-slow-01 ease-productive-entrance`, grows from the baseline on `data-entered`                                                                      | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none`                 |
+| crosshair and tooltip follow      | `transition duration-fast-02 ease-productive-entrance`                                                                                                             | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none`                 |
 | legend emphasis dim, refetch hold | `transition-opacity duration-moderate-01`                                                                                                                                              | `moderate-01`                                          | `motion-reduce:transition-none`                 |
 
 The entrance is a composition assembling on first paint with a per-series stagger, so it is the `data-entered` transition recipe from the animation-add skill, not a catalog keyframe. No component-local `@keyframes`.

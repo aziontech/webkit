@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 4a0eb289d3583dd7d325646c37e5e5e8d5cc86b7b8abaca5f01931b06cf5c37c
+checksum: a411cd1b1de140e3d14e6f83b45353bda503dad07e3fa68cf78eea72c87e5c38
 created: 2026-09-24
 last_updated: 2026-12-10
 ---
@@ -98,7 +98,7 @@ One claim stated in three parts: a glyph, a short headline it shares a line with
 | Trigger                             | Animation / Transition                                                 | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ----------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | hover / focus on a linked claim     | `transition-colors duration-moderate-01 ease-productive-entrance`      | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| hover on a linked claim (its arrow) | `transition-[translate] duration-moderate-02 ease-expressive-entrance` | `--duration-moderate-02`, `--ease-expressive-entrance` | `motion-reduce:transition-none` |
+| hover on a linked claim (its arrow) | `transition-transform duration-moderate-02 ease-expressive-entrance` | `--duration-moderate-02`, `--ease-expressive-entrance` | `motion-reduce:transition-none` |
 
 ## Tokens
 

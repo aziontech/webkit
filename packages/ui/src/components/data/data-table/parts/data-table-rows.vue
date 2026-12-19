@@ -20,7 +20,7 @@
   defineOptions({ name: 'DataTableRows' })
 
   const DATA_ROW_CLASS =
-    'relative transition-[opacity] duration-fast-02 ease-productive-entrance ' +
+    'relative transition-opacity duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none after:pointer-events-none after:absolute after:inset-0 after:z-20 ' +
     'data-[dragging]:opacity-60 data-[dragging]:after:outline-dashed data-[dragging]:after:outline-2 data-[dragging]:after:-outline-offset-2 data-[dragging]:after:outline-(--accent) ' +
     'data-[drop=before]:after:shadow-[inset_0_2px_0_var(--accent)] data-[drop=after]:after:shadow-[inset_0_-2px_0_var(--accent)] ' +

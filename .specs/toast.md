@@ -9,7 +9,7 @@ setup: "One-time app-level wiring before the first toast() call — service (rec
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-938
   node_id: 478:938
-checksum: 253208208fe35ba52246269bd3579fce6af9576d4b9badee6df7e3848ef0abee
+checksum: daac8ce05663876f4da2adf60dbf17ac6760d8ec1010fd0f8b04dcb41b7eee68
 created: 2026-06-23
 last_updated: 2026-12-15
 ---
@@ -249,9 +249,9 @@ Toast motion reads its **speeds and curves only from the foundation** (`duration
 
 | Trigger                                                  | Animation / Transition                                                                                                                                                                                                    | Token (foundation utility)                                 | Reduced-motion fallback                   |
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------- |
-| toast enters the stack                                   | `transition-[transform,opacity]` on `transform` + `opacity`: slides in from the anchored edge (off-edge `translateY` > `0`) while fading in                                                                               | `duration['moderate-02']` + `curve['productive-entrance']` | `motion-reduce:transition-none` (instant) |
+| toast enters the stack                                   | `transition` on `transform` + `opacity`: slides in from the anchored edge (off-edge `translateY` > `0`) while fading in                                                                               | `duration['moderate-02']` + `curve['productive-entrance']` | `motion-reduce:transition-none` (instant) |
 | toast leaves the stack                                   | `data-[removing]:duration-slow-01 data-[removing]:ease-productive-exit` on `transform` + `opacity`: slides back off the anchored edge while fading out; DOM unmount deferred (`TOAST_UNMOUNT_MS`) until the exit finishes | `duration['slow-01']` + `curve['productive-exit']`         | `motion-reduce:transition-none` (instant) |
-| stack reflows when a toast is added / removed / expanded | `transition-[transform,opacity]` on each resting card; card and region heights change at once (no layout transition)                                                                                                      | `duration['moderate-02']` + `curve['productive-entrance']` | `motion-reduce:transition-none`           |
+| stack reflows when a toast is added / removed / expanded | `transition` on each resting card; card and region heights change at once (no layout transition)                                                                                                      | `duration['moderate-02']` + `curve['productive-entrance']` | `motion-reduce:transition-none`           |
 
 <!-- Enter/leave/reflow apply the foundation `duration`/`curve` tokens as utilities (the
      geometry (directional translate + scale + height) is computed inline so the slide reads correctly from

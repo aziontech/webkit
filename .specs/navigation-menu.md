@@ -7,7 +7,7 @@ spec_version: 18
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6191
   node_id: 3374:6191
-checksum: 509da15bb7b54231440b9a3d09c3c5b9b778135c80779d28d5992d9bd7a7f0dd
+checksum: e5f6b55a0f1b6c5fda14a75a3440d2a792b1209eb58046a36d7a7357a776ec54
 created: 2026-05-22
 last_updated: 2026-12-18
 ---
@@ -182,12 +182,12 @@ animation silently snaps. Only the positioner, whose placement is an inline
 | Trigger                             | Animation / Transition                                                                           | Token                                               | Reduced-motion fallback         |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------- | ------------------------------- |
 | trigger / entry hover, focus, press | `transition-colors`                                                                              | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
-| popup open / close                  | `transition-[opacity,scale]` — fade + `scale-95`, origin `--popup-origin` (the active trigger)   | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
+| popup open / close                  | `transition` — fade + `scale-95`, origin `--popup-origin` (the active trigger)   | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
 | popup box resizes between panels    | none: the box takes `--popup-width` / `--popup-height` at once (no layout transition)            | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
-| positioner move between triggers    | `transition-[transform]` (placement is a `translate3d`); suppressed on the first placement       | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
-| panel content swap                  | `transition-[opacity,translate]`, directional 24px slide keyed on `data-activation-direction`    | `duration-moderate-01` · `ease-productive-entrance` | `motion-reduce:transition-none` |
-| trigger chevron                     | `transition-[rotate]` (180° on open)                                                             | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
-| list sliding highlight              | `transition-[translate,width,height,opacity]` (placed with `translate` from the list's top left) | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
+| positioner move between triggers    | `transition-transform` (placement is a `translate3d`); suppressed on the first placement       | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
+| panel content swap                  | `transition`, directional 24px slide keyed on `data-activation-direction`    | `duration-moderate-01` · `ease-productive-entrance` | `motion-reduce:transition-none` |
+| trigger chevron                     | `transition-transform` (180° on open)                                                             | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
+| list sliding highlight              | `transition-all` (placed with `translate` from the list's top left) | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
 
 ## Tokens
 

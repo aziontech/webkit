@@ -6,7 +6,7 @@ status: implemented
 spec_version: 4
 created: 2026-11-10
 last_updated: 2026-12-17
-checksum: 6ce6acf5a98affc61673855b010432423aec184921326bfeba436c5193eeb408
+checksum: 381821d444b9afc8033b8e4b77e8224763937767a797b9f271d13a8542bfad34
 ---
 
 # SparkChart — Component Spec
@@ -96,9 +96,9 @@ _No slots._
 
 | Trigger              | Animation / Transition                                                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | -------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| line / area entrance | `transition-[stroke-dashoffset] duration-slow-02 ease-productive-entrance`, `pathLength="1"` on `data-entered` | `slow-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
+| line / area entrance | `transition-all duration-slow-02 ease-productive-entrance`, `pathLength="1"` on `data-entered` | `slow-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
 | area fill entrance   | `transition-opacity duration-slow-01 ease-productive-entrance` on `data-entered`                               | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none` |
-| bar entrance         | `transition-[scale] duration-slow-01 ease-productive-entrance` from the baseline on `data-entered`             | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none` |
+| bar entrance         | `transition-transform duration-slow-01 ease-productive-entrance` from the baseline on `data-entered`             | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none` |
 
 ## Tokens
 

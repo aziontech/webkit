@@ -4,7 +4,7 @@ category: input
 structure: composition
 status: implemented
 spec_version: 16
-checksum: aa38ef610130ee0ffbf119c1d05f63092fdee6f7f2059406765bf0a295849c5c
+checksum: 763e862f7866b06e8987c9b026efe19b6043a1ce4fe264e3ec3a99fa88c7c5a1
 created: 2026-11-10
 last_updated: 2026-12-18
 ---
@@ -210,8 +210,8 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 | Trigger                 | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ----------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | choice card hover/focus | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| collapsible set chevron | `transition-[rotate,color] duration-fast-02 ease-productive-entrance`, the chevron turns 90° (`rtl:` -90°) | `fast-02` | `motion-reduce:transition-none` |
-| collapsible set open / close | Vue `<Transition>` on the `v-show` group: `transition-[grid-template-rows,opacity]` from `grid-rows-[0fr] opacity-0` to `grid-rows-[1fr] opacity-100`, `ease-productive-entrance` in and `ease-productive-exit` out | `fast-02` | `motion-reduce:transition-none` |
+| collapsible set chevron | `transition duration-fast-02 ease-productive-entrance`, the chevron turns 90° (`rtl:` -90°) | `fast-02` | `motion-reduce:transition-none` |
+| collapsible set open / close | Vue `<Transition>` on the `v-show` group: `transition-all` from `grid-rows-[0fr]` to `grid-rows-[1fr]`, its child fading `opacity-0` to `opacity-100` with `*:transition-opacity` (the inline disclosure fold), `ease-productive-entrance` in and `ease-productive-exit` out | `fast-02` | `motion-reduce:transition-none` |
 
 ## Tokens
 

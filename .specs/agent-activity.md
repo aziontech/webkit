@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 7
 template: 2
-checksum: a1bda064ba1ec500581efb6ded622eeb5235a1093f9007788df0e4d50167f931
+checksum: a1d9fd820c04ea82267dcefaadbb382aca4ea534273a284e289dfbc88f8f5d4e
 created: 2026-11-19
 last_updated: 2026-12-18
 ---
@@ -114,9 +114,9 @@ _No slots._
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------- |
 | running step       | `Spinner` component                                                                                                                                                                            | spinner   | the Spinner's own `motion-reduce` fallback; `aria-hidden` glyph   |
 | running step title | `animate-shimmer` on a `text-muted` to `text-default` gradient clipped to the text, under `motion-safe:`                                                                                       | `shimmer` | `motion-reduce:animate-none`; the title stays in `--text-default` |
-| chevron open/close | `transition-[rotate] duration-fast-02 ease-productive-entrance` on `az-chevron-right`, which turns 90° open (mirrored in right-to-left), the same disclosure as `Reasoning` and `SubagentCard` | `fast-02` | `motion-reduce:transition-none`                                   |
+| chevron open/close | `transition-transform duration-fast-02 ease-productive-entrance` on `az-chevron-right`, which turns 90° open (mirrored in right-to-left), the same disclosure as `Reasoning` and `SubagentCard` | `fast-02` | `motion-reduce:transition-none`                                   |
 | toggle color hover | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                  | `fast-02` | `motion-reduce:transition-none`                                   |
-| step row enter/leave | `TransitionGroup` with `transition-[grid-template-rows,opacity] duration-fast-02`, `ease-productive-entrance` in and `ease-productive-exit` out, between `grid-rows-[0fr] opacity-0` and `grid-rows-[1fr] opacity-100` | `fast-02` | `motion-reduce:transition-none` |
+| step row enter/leave | `TransitionGroup` with `transition-all duration-fast-02`, `ease-productive-entrance` in and `ease-productive-exit` out, between `grid-rows-[0fr] opacity-0` and `grid-rows-[1fr] opacity-100` | `fast-02` | `motion-reduce:transition-none` |
 
 ## Tokens
 

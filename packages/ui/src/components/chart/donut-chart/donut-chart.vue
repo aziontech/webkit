@@ -239,7 +239,7 @@
   }
 
   const SLICE_CLASS =
-    'cursor-pointer [stroke-dasharray:0_100] [stroke-width:var(--donut-chart-width)] transition-[stroke-dasharray,stroke-width,opacity] duration-slow-02 ease-productive-entrance ' +
+    'cursor-pointer [stroke-dasharray:0_100] [stroke-width:var(--donut-chart-width)] transition-all duration-slow-02 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'data-[active]:[stroke-width:var(--donut-chart-lift)] ' +
     'data-[dimmed]:opacity-40 ' +

@@ -195,7 +195,7 @@
   onScopeDispose(cancelEnter)
 
   const ARC_CLASS =
-    '[stroke-dasharray:0_100] transition-[stroke-dasharray,stroke] duration-slow-02 ease-productive-entrance ' +
+    '[stroke-dasharray:0_100] transition-all duration-slow-02 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'data-[entered]:[stroke-dasharray:var(--gauge-chart-dash)]'
 </script>

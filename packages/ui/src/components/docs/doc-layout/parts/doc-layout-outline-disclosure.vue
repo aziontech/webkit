@@ -52,7 +52,7 @@
     <summary :class="SUMMARY_CLASS">
       {{ t('docTableOfContents.title') }}
       <i
-        class="az az-chevron-down text-(--text-muted) transition-[rotate] duration-fast-02 ease-productive-entrance group-open/outline:rotate-180 motion-reduce:transition-none"
+        class="az az-chevron-down text-(--text-muted) transition-transform duration-fast-02 ease-productive-entrance group-open/outline:rotate-180 motion-reduce:transition-none"
         aria-hidden="true"
       />
     </summary>

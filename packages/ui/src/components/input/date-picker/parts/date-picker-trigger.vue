@@ -44,7 +44,7 @@
     'motion-reduce:transition-none'
 
   const CHEVRON_CLASS =
-    'az az-chevron-down shrink-0 text-[length:inherit] leading-none text-(--text-muted) transition-[rotate] duration-moderate-01 ease-productive-entrance ' +
+    'az az-chevron-down shrink-0 text-[length:inherit] leading-none text-(--text-muted) transition-transform duration-moderate-01 ease-productive-entrance ' +
     'data-[state=open]:rotate-180 ' +
     'motion-reduce:transition-none'
 </script>

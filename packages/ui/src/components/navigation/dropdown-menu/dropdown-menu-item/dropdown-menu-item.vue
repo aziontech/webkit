@@ -212,7 +212,7 @@
     'data-[disabled]:data-[checked]:border-(--border-input) data-[disabled]:data-[checked]:bg-(--accent-mask) forced-colors:data-[checked]:bg-[Highlight]'
 
   const THUMB_CLASS =
-    'size-4 rounded-(--radius) bg-(--text-muted) transition-[translate] duration-moderate-01 motion-reduce:transition-none ' +
+    'size-4 rounded-(--radius) bg-(--text-muted) transition-transform duration-moderate-01 motion-reduce:transition-none ' +
     'group-data-[checked]/switch:translate-x-3.5 rtl:group-data-[checked]/switch:-translate-x-3.5 group-data-[checked]/switch:bg-(--accent-foreground) ' +
     'group-data-[disabled]/switch:bg-(--text-disabled) group-data-[disabled]/switch:group-data-[checked]/switch:bg-(--text-muted) ' +
     'forced-colors:forced-color-adjust-none forced-colors:bg-[CanvasText] forced-colors:group-data-[disabled]/switch:bg-[GrayText]'

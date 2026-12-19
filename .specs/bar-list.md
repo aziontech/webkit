@@ -6,7 +6,7 @@ status: implemented
 spec_version: 7
 created: 2026-11-10
 last_updated: 2026-12-18
-checksum: cc0aaf56ae09e176ced977b2abf47ca6796cc9a546c614e7ffc70bf47ebf497a
+checksum: 4c63302982d81e43bab83cba36ed0105fd1df77fc13badf1964cda39ef00563d
 ---
 
 # BarList — Component Spec
@@ -122,9 +122,9 @@ The rows are data (`items`). The state surface matches `chart`, `donut-chart`, `
 
 | Trigger                   | Animation / Transition                                                                                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| entrance and value change | bar `transition-[scale,opacity] duration-slow-01 ease-productive-entrance`, grows from `scale: 0 1`       | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none` |
+| entrance and value change | bar `transition duration-slow-01 ease-productive-entrance`, grows from `scale: 0 1`       | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none` |
 | row hover                 | `transition-colors duration-fast-02 ease-productive-entrance`                                             | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
-| refetching                | bar `transition-[scale,opacity] duration-slow-01`, to 60% opacity                                         | `slow-01`                                              | `motion-reduce:transition-none` |
+| refetching                | bar `transition duration-slow-01`, to 60% opacity                                         | `slow-01`                                              | `motion-reduce:transition-none` |
 
 ## Tokens
 

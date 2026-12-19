@@ -65,7 +65,7 @@
               <div
                 v-if="policy.fields.length"
                 :data-state="scratch.cache[policy.value].enabled ? 'open' : 'closed'"
-                class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-moderate-02 ease-expressive-entrance data-[state=open]:grid-rows-[1fr] motion-reduce:transition-none"
+                class="grid grid-rows-[0fr] transition-all duration-moderate-02 ease-expressive-entrance data-[state=open]:grid-rows-[1fr] motion-reduce:transition-none"
               >
                 <div
                   class="min-w-0 overflow-hidden"
@@ -122,7 +122,7 @@
 
         <div
           :data-state="scratch.origin.enabled ? 'open' : 'closed'"
-          class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-moderate-02 ease-expressive-entrance data-[state=open]:grid-rows-[1fr] motion-reduce:transition-none"
+          class="grid grid-rows-[0fr] transition-all duration-moderate-02 ease-expressive-entrance data-[state=open]:grid-rows-[1fr] motion-reduce:transition-none"
         >
           <div
             class="min-w-0 overflow-hidden"

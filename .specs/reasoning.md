@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 stability: preview
 spec_version: 7
-checksum: 9e6973549278099a36bef399cc4dd2aac67aebca070c90e74911bc79e7ed6242
+checksum: d2b412a9a81e29d88c60b861570ad41ae4362f9cc4c9e4b64a78017029dc4583
 template: 2
 created: 2026-11-11
 last_updated: 2026-12-18
@@ -96,8 +96,8 @@ for the response now.
 | Trigger            | Animation / Transition                                                          | Token                 | Reduced-motion fallback         |
 | ------------------ | ------------------------------------------------------------------------------- | --------------------- | ------------------------------- |
 | streaming label    | `animate-shimmer` on a `text-muted` to `text-default` gradient clipped to the label, under `motion-safe:` | `shimmer` | `motion-reduce:animate-none`; the label stays in `--text-muted` |
-| chevron open/close | `transition-[rotate] duration-fast-02 ease-productive-entrance` on the trailing chevron, which turns 90° (mirrored in right-to-left) | `fast-02` | `motion-reduce:transition-none` |
-| body open / close  | Vue `<Transition>` on the `v-show` body: `transition-[grid-template-rows,opacity]` from `grid-rows-[0fr] opacity-0` to `grid-rows-[1fr] opacity-100`, `ease-productive-entrance` in and `ease-productive-exit` out | `fast-02` | `motion-reduce:transition-none` |
+| chevron open/close | `transition-transform duration-fast-02 ease-productive-entrance` on the trailing chevron, which turns 90° (mirrored in right-to-left) | `fast-02` | `motion-reduce:transition-none` |
+| body open / close  | Vue `<Transition>` on the `v-show` body: `transition-all` from `grid-rows-[0fr]` to `grid-rows-[1fr]`, its child fading `opacity-0` to `opacity-100` with `*:transition-opacity` (the inline disclosure fold), `ease-productive-entrance` in and `ease-productive-exit` out | `fast-02` | `motion-reduce:transition-none` |
 | label color hover  | `transition-colors`                                                             | `fast-02`             | `motion-reduce:transition-none` |
 
 ## Tokens

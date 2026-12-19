@@ -212,7 +212,7 @@
     'data-[variant=inline]:relative data-[variant=inline]:w-full data-[variant=inline]:justify-center data-[variant=inline]:border ' +
     'data-[variant=inline]:border-dashed data-[variant=inline]:border-(--border-input) ' +
     'data-[variant=inline]:data-[state=idle]:not-data-[disabled]:hover:border-(--border-strong) data-[variant=inline]:bg-(--bg-surface) data-[variant=inline]:p-(--spacing-lg) ' +
-    'data-[variant=inline]:transition-[border-color] data-[variant=inline]:duration-fast-02 data-[variant=inline]:ease-productive-entrance ' +
+    'data-[variant=inline]:transition-colors data-[variant=inline]:duration-fast-02 data-[variant=inline]:ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'data-[variant=inline]:data-[state=idle]:data-[invalid]:not-data-[disabled]:border-(--danger-border) data-[variant=inline]:data-[disabled]:border-(--border-default) ' +
     'data-[variant=inline]:data-[disabled]:bg-(--bg-disabled) ' +

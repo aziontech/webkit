@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 46a63bf62bbf3a85898da4942c574013f96ec469fdc3787e67580eddb54b9759
+checksum: f3ea96f5884e4827e5ce0a198cf1f0d2843831cf87475ea514f74d90f66dd083
 created: 2026-06-16
 last_updated: 2026-12-15
 ---
@@ -249,7 +249,7 @@ Sort comes from `Table.HeadCell` (`sort`) and row clicks fall through on `Table.
 | row hover / selected               | `transition-colors duration-moderate-01 ease-productive-entrance`      | inline | `motion-reduce:transition-none` |
 | sortable header hover              | `transition-colors duration-moderate-01 ease-out`                      | inline | `motion-reduce:transition-none` |
 | grip hover                         | `transition-colors duration-moderate-01 ease-out`                      | inline | `motion-reduce:transition-none` |
-| column slide while a column moves  | `transition-[translate] duration-moderate-01 ease-productive-entrance` | inline | `motion-reduce:transition-none` |
+| column slide while a column moves  | `transition-transform duration-moderate-01 ease-productive-entrance` | inline | `motion-reduce:transition-none` |
 | live dot (`TableLiveButton`, live) | `animate-status-pulse`                                                 | inline | `motion-reduce:animate-none`    |
 
 The root itself is static. `TableFilter` animates through the `FilterMenu` or `PropertyFilter` it hosts (owned by those specs); DataTable's own motion (body enter, row drag) is in [`data-table`](./data-table.md).

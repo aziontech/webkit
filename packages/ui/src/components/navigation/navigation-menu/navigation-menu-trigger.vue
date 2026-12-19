@@ -237,7 +237,7 @@
     <span class="min-w-0 truncate"><slot /></span>
     <span
       v-if="!isLink"
-      class="inline-flex shrink-0 transition-[rotate] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none data-[state=open]:rotate-180"
+      class="inline-flex shrink-0 transition-transform duration-moderate-02 ease-productive-entrance motion-reduce:transition-none data-[state=open]:rotate-180"
       aria-hidden="true"
       :data-testid="`${testId}__icon`"
       :data-state="itemOpen ? 'open' : 'closed'"

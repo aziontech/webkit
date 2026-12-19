@@ -540,7 +540,8 @@ test('tokenChecksFor runs only the wide checks over blocks, examples and given e
     'status-fill-as-text',
     'color-logo-interpolated',
     'long-form-focus-ring',
-    'disabled-pointer-events'
+    'disabled-pointer-events',
+    'arbitrary-transition'
   ]
   const idsFor = (rel, dirs) => tokenChecksFor(rel, dirs).map((c) => c.id)
   assert.ok(idsFor('packages/ui/src/components/action/button/button.vue').includes('hex-color'))
@@ -607,32 +608,32 @@ test('font-family-raw catches the font-code and font-display utilities, which th
   assert.ok(!ids('class="text-label-code-sm"').includes('font-family-raw'))
 })
 
-test('layout-property-transition fires on a transition of width, height, an inset or margin', () => {
+test('arbitrary-transition fires on any transition-[…] property list, under any variant', () => {
   for (const content of [
+    'class="transition-[translate,opacity] duration-moderate-01"',
+    'class="transition-[transform]"',
+    'class="transition-[grid-template-rows,opacity]"',
     'class="transition-[width] duration-moderate-01"',
-    'class="transition-[transform,width,height]"',
-    'class="transition-[margin-left]"',
-    'class="transition-[translate,width,height,opacity]"',
-    'class="motion-safe:transition-[left]"'
+    'class="motion-safe:transition-[left]"',
+    'enter-active-class="*:transition-[opacity] *:duration-fast-02"',
+    "const c = 'data-[flip=armed]:transition-[transform]'"
   ]) {
     assert.ok(
-      ids(content).includes('layout-property-transition'),
-      `expected layout-property-transition for: ${content}`
+      ids(content).includes('arbitrary-transition'),
+      `expected arbitrary-transition for: ${content}`
     )
   }
 })
 
-test('layout-property-transition stays silent on compositor properties and expanding grid rows', () => {
+test('arbitrary-transition stays silent on the named transition utilities', () => {
   for (const content of [
-    'class="transition-[translate,opacity]"',
-    'class="transition-[grid-template-rows,opacity]"',
-    'class="transition-[stroke-dashoffset]"',
-    'class="transition-[border-width] transition-colors"',
-    'class="w-(--width) h-(--height)"'
+    'class="transition-transform duration-fast-02 data-[state=open]:rotate-90"',
+    'class="transition duration-moderate-01 motion-reduce:transition-none"',
+    'class="transition-opacity transition-colors transition-shadow"',
+    'class="grid grid-rows-[0fr] transition-all duration-fast-02"',
+    'class="[transition-delay:var(--duration-fast-01)]"',
+    'class="no-transition-[x]"'
   ]) {
-    assert.ok(
-      !ids(content).includes('layout-property-transition'),
-      `expected silence for: ${content}`
-    )
+    assert.ok(!ids(content).includes('arbitrary-transition'), `expected silence for: ${content}`)
   }
 })

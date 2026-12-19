@@ -116,7 +116,7 @@
           mode="out-in"
           enter-from-class="translate-y-1 opacity-0"
           leave-to-class="opacity-0"
-          enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+          enter-active-class="transition duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
           leave-active-class="transition-opacity duration-fast-02 ease-in-out motion-reduce:transition-none"
         >
           <div
@@ -284,7 +284,7 @@
                 <span
                   data-cursor="deploy"
                   :data-hovered="hovered === 'deploy' || null"
-                  class="inline-flex self-end rounded-(--shape-control) transition-[filter] duration-moderate-01 data-hovered:brightness-110 motion-reduce:transition-none"
+                  class="inline-flex self-end rounded-(--shape-control) transition duration-moderate-01 data-hovered:brightness-110 motion-reduce:transition-none"
                 >
                   <Button
                     tabindex="-1"

@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: 8b7fe67bc731315bf3692cf59aeeecd3a33a7992a478473f2958b37dd8b80975
+checksum: 3bc72d0534c2473b43887d49d608338ff869ed1809efb681fcad8a2dea4a8c47
 created: 2026-11-11
 last_updated: 2026-12-11
 ---
@@ -107,7 +107,7 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 | Trigger        | Animation / Transition                                                                                                       | Token                  | Reduced-motion fallback      |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------------- |
 | card appears   | `animate-fade-in` (in place; the consumer that unmounts the card owns its exit, with a Vue `<Transition>` that fades it out) | `fade-in`              | `motion-reduce:animate-none` |
-| progress moves | inherited from `progress` (`transition-[width]`)                                                                             | duration `moderate-02` | inherited                    |
+| progress moves | inherited from `progress` (`transition-all`)                                                                             | duration `moderate-02` | inherited                    |
 | finished mark  | `OutcomeIcon` `animated`                                                                                                     | as in `outcome-icon`   | static under reduced motion  |
 
 ## Tokens

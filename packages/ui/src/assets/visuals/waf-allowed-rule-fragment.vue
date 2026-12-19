@@ -180,9 +180,9 @@
 
         <Transition
           enter-from-class="-translate-y-1 opacity-0"
-          enter-active-class="transition-[opacity,translate] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+          enter-active-class="transition duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
           leave-to-class="-translate-y-1 opacity-0"
-          leave-active-class="transition-[opacity,translate] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+          leave-active-class="transition duration-fast-02 ease-productive-exit motion-reduce:transition-none"
         >
           <div
             v-if="frame.added"

@@ -7,7 +7,7 @@ spec_version: 20
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2027-1247
   node_id: 2027:1247
-checksum: c2c75c76b2d653bab15ad9a21d2a9687b81d7cf33756bb4bba4460bb4b17b640
+checksum: b3c3a6d0e4021532f959185cb30e59f711b6f190121103ab8c7989b60c21758c
 created: 2026-05-22
 last_updated: 2026-12-04
 ---
@@ -105,7 +105,7 @@ _none_
 | Trigger            | Animation / Transition                                                 | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                      |
 | ------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
 | track color change | `transition-colors duration-moderate-01 ease-productive-entrance`      | inline (matches catalog)                               | `motion-reduce:transition-none`                              |
-| handle slide       | `transition-[translate] duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none motion-reduce:transform-none` |
+| handle slide       | `transition-transform duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none motion-reduce:transform-none` |
 
 The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, `-translate-x-3.5` under `rtl:`, so on a right-to-left page the on position is the left end.
 

@@ -70,7 +70,7 @@ const useBodyTransition = (
       const slides = justLoaded.value && !pinned.value
       return {
         active: slides
-          ? 'transition-[opacity,translate] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none'
+          ? 'transition duration-moderate-02 ease-productive-entrance motion-reduce:transition-none'
           : 'transition-opacity duration-moderate-02 ease-productive-entrance motion-reduce:transition-none',
         from: slides ? 'opacity-0 translate-y-2' : 'opacity-0',
         to: slides ? 'opacity-100 translate-y-0' : 'opacity-100'

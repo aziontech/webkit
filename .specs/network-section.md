@@ -7,7 +7,7 @@ status: implemented
 spec_version: 8
 created: 2026-11-04
 last_updated: 2026-12-07
-checksum: 74b3136560aec3f4f51631178a88ea8f6e165897b994e9989db7a8f7e214981a
+checksum: cf40be484de59137d715562f028d47a9f625c5ea6c8230f35ad4ba3d2d947646
 ---
 
 # NetworkSection — Component Spec
@@ -130,7 +130,7 @@ The infrastructure band of a marketing page: a tall framed panel with the world 
 
 | Trigger                          | Animation / Transition                                                                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                                                          |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| globe stage scrolls into view    | `transition-[opacity,scale] duration-slow-02 ease-productive-entrance` (`scale-96` → `scale-100`, `opacity-0` → `opacity-100`) | semantic                                               | `motion-reduce:transition-none motion-reduce:scale-100 motion-reduce:opacity-100`: shown at once |
+| globe stage scrolls into view    | `transition duration-slow-02 ease-productive-entrance` (`scale-96` → `scale-100`, `opacity-0` → `opacity-100`) | semantic                                               | `motion-reduce:transition-none motion-reduce:scale-100 motion-reduce:opacity-100`: shown at once |
 | benefit card enters              | `animate-fade-in`                                                                                                              | semantic                                               | `motion-reduce:animate-none`                                                                     |
 | benefit card leaves              | `animate-fade-out`                                                                                                             | semantic                                               | `motion-reduce:animate-none`; the cards also stop rotating                                       |
 | globe turns, hubs pulse (canvas) | `requestAnimationFrame` drawing, one turn per 40 s                                                                             | —                                                      | one still frame, no pulse                                                                        |

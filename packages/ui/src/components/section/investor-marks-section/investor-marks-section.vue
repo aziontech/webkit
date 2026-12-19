@@ -59,12 +59,12 @@
     `${[props.linkLabel, item.name].filter(Boolean).join(', ')} ${t('common.newTab')}`
 
   const INVESTOR_MARK_CLASS =
-    'flex items-center justify-center transition-[translate] duration-moderate-01 ease-productive-entrance ' +
+    'flex items-center justify-center transition-transform duration-moderate-01 ease-productive-entrance ' +
     'group-hover/investor:-translate-y-(--spacing-sm) group-focus-visible/investor:-translate-y-(--spacing-sm) motion-reduce:transition-none'
 
   const INVESTOR_HINT_CLASS =
     'pointer-events-none absolute inset-x-0 top-1/2 mt-(--spacing-md) flex translate-y-1 items-center justify-center gap-(--spacing-2xs) whitespace-nowrap text-overline-md uppercase ' +
-    'text-(--text-default) opacity-0 transition-[opacity,translate] duration-moderate-01 ease-productive-entrance ' +
+    'text-(--text-default) opacity-0 transition duration-moderate-01 ease-productive-entrance ' +
     'group-hover/investor:translate-y-0 group-hover/investor:opacity-100 group-focus-visible/investor:translate-y-0 group-focus-visible/investor:opacity-100 ' +
     'motion-reduce:transition-none'
 </script>

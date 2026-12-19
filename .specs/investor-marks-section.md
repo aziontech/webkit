@@ -6,7 +6,7 @@ status: implemented
 spec_version: 5
 created: 2026-11-04
 last_updated: 2026-12-11
-checksum: 2e8b056cfceb73a667f688ef5331d7cf2bba764c9bff545d5754332bac0611e4
+checksum: 6732ad8fb682f941e03ad8932ae277ae9155bba92967bad236731e8f3fce0a46
 template: 2
 ---
 
@@ -91,8 +91,8 @@ The investors band: a centered section title over a two-column bento grid where 
 | Trigger                               | Animation / Transition                                                                  | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
 | ------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
 | hover / focus fill on a cell          | `before:transition-opacity before:duration-moderate-01 before:ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:before:transition-none` |
-| hover / focus lift of the mark        | `transition-[translate] duration-moderate-01 ease-productive-entrance`                  | inline (matches catalog)                               | `motion-reduce:transition-none`        |
-| hover / focus reveal of the link line | `transition-[opacity,translate] duration-moderate-01 ease-productive-entrance`          | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| hover / focus lift of the mark        | `transition-transform duration-moderate-01 ease-productive-entrance`                  | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| hover / focus reveal of the link line | `transition duration-moderate-01 ease-productive-entrance`          | inline (matches catalog)                               | `motion-reduce:transition-none`        |
 
 ## Tokens
 

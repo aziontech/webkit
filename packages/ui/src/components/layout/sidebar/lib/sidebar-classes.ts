@@ -4,7 +4,7 @@ export const NAV_CLASS =
   'flex h-full min-h-0 flex-1 flex-col [--sidebar-menu-item-ring-offset:var(--bg-surface)] [--sidebar-menu-ring-offset:var(--bg-surface)]'
 
 const INNER_MOTION_CLASS =
-  'transition-[translate,opacity] duration-moderate-02 ease-expressive-entrance ' +
+  'transition duration-moderate-02 ease-expressive-entrance ' +
   'data-[state=closed]:ease-productive-exit ' +
   'data-[resizing]:transition-none ' +
   'not-data-[settled]:transition-none ' +
@@ -45,7 +45,7 @@ export const EXPAND_CLASS =
 
 export const EXPAND_HINT_CLASS =
   'pointer-events-none absolute start-full top-1/2 -translate-y-1/2 translate-x-[calc(-1_*_var(--size-10))] ' +
-  'rtl:translate-x-(--size-10) ps-(--spacing-2xs) opacity-0 transition-[translate,opacity] duration-moderate-02 ease-expressive-exit ' +
+  'rtl:translate-x-(--size-10) ps-(--spacing-2xs) opacity-0 transition duration-moderate-02 ease-expressive-exit ' +
   'group-hover:translate-x-0 rtl:group-hover:translate-x-0 group-hover:opacity-100 group-hover:pointer-events-auto group-hover:ease-expressive-entrance ' +
   'group-focus-within:translate-x-0 rtl:group-focus-within:translate-x-0 group-focus-within:opacity-100 group-focus-within:pointer-events-auto ' +
   'group-focus-within:ease-expressive-entrance motion-reduce:transition-none motion-reduce:translate-none'
@@ -72,7 +72,7 @@ export const sidebarFooterSlotClass = (collapsible: boolean, rail: boolean): str
 }
 
 const TRACK_MOTION_CLASS =
-  'transition-[grid-template-columns] duration-moderate-02 ease-productive-entrance data-[state=closed]:ease-productive-exit ' +
+  'transition-all duration-moderate-02 ease-productive-entrance data-[state=closed]:ease-productive-exit ' +
   'data-[resizing]:transition-none not-data-[settled]:transition-none motion-reduce:transition-none'
 
 const ICON_RAIL_CLASS =

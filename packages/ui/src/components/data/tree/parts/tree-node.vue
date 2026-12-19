@@ -172,7 +172,7 @@
     'group-data-[size=small]/tree:gap-(--spacing-2xs)'
 
   const CHEVRON_CLASS =
-    'az az-chevron-right leading-none transition-[rotate] duration-fast-02 ease-productive-entrance ' +
+    'az az-chevron-right leading-none transition-transform duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'data-[state=open]:rotate-90 ' +
     'rtl:-scale-x-100 rtl:data-[state=open]:-rotate-90'

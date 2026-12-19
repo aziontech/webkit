@@ -150,7 +150,7 @@
         {{ activeText || t.onThisPage }}
       </span>
       <i
-        class="az az-chevron-up shrink-0 text-label-sm text-(--text-muted) transition-[rotate] duration-fast-02 ease-productive-exit group-data-[state=open]/toc:rotate-180 group-data-[state=open]/toc:duration-moderate-01 group-data-[state=open]/toc:ease-productive-entrance motion-reduce:transition-none"
+        class="az az-chevron-up shrink-0 text-label-sm text-(--text-muted) transition-transform duration-fast-02 ease-productive-exit group-data-[state=open]/toc:rotate-180 group-data-[state=open]/toc:duration-moderate-01 group-data-[state=open]/toc:ease-productive-entrance motion-reduce:transition-none"
         aria-hidden="true"
       />
     </button>
@@ -158,10 +158,10 @@
       :id="panelId"
       ref="panelEl"
       :inert="!open"
-      class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-fast-02 ease-productive-exit group-data-[state=open]/toc:grid-rows-[1fr] group-data-[state=open]/toc:duration-moderate-01 group-data-[state=open]/toc:ease-productive-entrance motion-reduce:transition-none"
+      class="grid grid-rows-[0fr] transition-all duration-fast-02 ease-productive-exit group-data-[state=open]/toc:grid-rows-[1fr] group-data-[state=open]/toc:duration-moderate-01 group-data-[state=open]/toc:ease-productive-entrance motion-reduce:transition-none"
     >
       <div
-        class="min-h-0 translate-y-(--spacing-sm) overflow-hidden opacity-0 transition-[opacity,translate] duration-fast-02 ease-productive-exit group-data-[state=open]/toc:translate-y-0 group-data-[state=open]/toc:opacity-100 group-data-[state=open]/toc:duration-moderate-01 group-data-[state=open]/toc:ease-productive-entrance motion-reduce:translate-y-0 motion-reduce:transition-none"
+        class="min-h-0 translate-y-(--spacing-sm) overflow-hidden opacity-0 transition duration-fast-02 ease-productive-exit group-data-[state=open]/toc:translate-y-0 group-data-[state=open]/toc:opacity-100 group-data-[state=open]/toc:duration-moderate-01 group-data-[state=open]/toc:ease-productive-entrance motion-reduce:translate-y-0 motion-reduce:transition-none"
       >
         <ScrollArea
           fade

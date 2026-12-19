@@ -6,7 +6,7 @@ status: implemented
 spec_version: 10
 created: 2026-11-10
 last_updated: 2026-12-11
-checksum: 99d8a0db45a424383b71dcabb54f86e61283a89267df3921a061bd51a389e0b7
+checksum: cd3a709569241c6f4b38e19e7f119d4bdfa0d7e68a2b876991b3d3dfea715f13
 ---
 
 # Tracker — Component Spec
@@ -123,7 +123,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 | Trigger             | Animation / Transition                                                     | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | active block change | blocks `transition-opacity duration-fast-02 ease-productive-entrance`      | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
-| readout follow      | `transition-[translate,opacity] duration-fast-02 ease-productive-entrance` | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
+| readout follow      | `transition duration-fast-02 ease-productive-entrance` | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
 
 ## Tokens
 

@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 12
 template: 2
-checksum: 145d5637c4733d39bdcf5cdfceabca0f0773015806698781b940a406a39db425
+checksum: 22ed68236e9395b8a002a3f3b4c4b6971e7e60d676c60f5fb93047c36b5123fa
 created: 2026-11-12
 last_updated: 2026-12-17
 ---
@@ -142,7 +142,7 @@ A page (the route's component) is only its article; its anchored headings fill t
 | outline jump                  | smooth window scroll                                                                              | browser                                                | instant scroll under `prefers-reduced-motion` |
 | brand hover                   | `transition-opacity` on the `AppHeader.Brand` link                                                | `duration-fast-02` · `ease-productive-entrance`        | `motion-reduce:transition-none`               |
 | drawer, palette               | `Drawer`, `Command`                                                                               | component                                              | handled by those components                   |
-| outline disclosure open       | `transition-[rotate]` on the chevron (`rotate-180`)                                               | `duration-fast-02` · `ease-productive-entrance`        | `motion-reduce:transition-none`               |
+| outline disclosure open       | `transition-transform` on the chevron (`rotate-180`)                                               | `duration-fast-02` · `ease-productive-entrance`        | `motion-reduce:transition-none`               |
 
 ## Tokens
 

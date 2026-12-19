@@ -3,7 +3,7 @@ name: subagent-card
 category: ai
 structure: monolithic
 status: implemented
-checksum: b385dedc767086f7b95acec0ecfb1cb9a001c6e54aa05542ed57f4d9968bb4de
+checksum: 85c00001e6ab77e631a400f527da4ed854cf8819aeeb577ef951e93c7ed80225
 stability: preview
 spec_version: 7
 template: 2
@@ -132,8 +132,8 @@ _None. Exports: `"./subagent-card"`; types `SubagentCardStatus` and `SubagentCar
 
 | Trigger            | Animation / Transition                                                                                                                                                                                         | Token     | Reduced-motion fallback         |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------- |
-| chevron open/close | `transition-[rotate] duration-fast-02 ease-productive-entrance` on the chevron, which turns 90° (mirrored in right-to-left), the same disclosure as `Reasoning`                                                | `fast-02` | `motion-reduce:transition-none` |
-| body open / close  | Vue `<Transition>` on the `v-show` body: `animate-fade-in` / `animate-fade-out` | `fade-in`, `fade-out` | `motion-reduce:animate-none`    |
+| chevron open/close | `transition-transform duration-fast-02 ease-productive-entrance` on the chevron, which turns 90° (mirrored in right-to-left), the same disclosure as `Reasoning`                                                | `fast-02` | `motion-reduce:transition-none` |
+| body open / close  | Vue `<Transition>` on the `v-show` body: `transition-all` from `grid-rows-[0fr]` to `grid-rows-[1fr]`, its child fading `opacity-0` to `opacity-100` with `*:transition-opacity`, `ease-productive-entrance` in and `ease-productive-exit` out (the inline disclosure fold, as `Reasoning`) | `fast-02` | `motion-reduce:transition-none` |
 | header hover       | `transition-colors` on the title and the chevron                                                                                                                                                               | `fast-02` | `motion-reduce:transition-none` |
 | running spinner    | `Spinner` inside `StatusIndicator`                                                                                                                                                                             | component | handled by `Spinner`            |
 

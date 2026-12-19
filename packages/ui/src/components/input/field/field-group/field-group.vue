@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, inject, useAttrs } from 'vue'
 
+  import { DISCLOSURE_FOLD } from '../../../content/lib/disclosure-fold'
   import { FieldSetInjectionKey } from '../injection-key'
 
   defineOptions({
@@ -28,12 +29,7 @@
 <template>
   <Transition
     v-if="folds"
-    enter-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-entrance motion-reduce:transition-none"
-    enter-from-class="grid-rows-[0fr] opacity-0"
-    enter-to-class="grid-rows-[1fr] opacity-100"
-    leave-active-class="transition-[grid-template-rows,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
-    leave-from-class="grid-rows-[1fr] opacity-100"
-    leave-to-class="grid-rows-[0fr] opacity-0"
+    v-bind="DISCLOSURE_FOLD"
   >
     <div
       v-show="open"

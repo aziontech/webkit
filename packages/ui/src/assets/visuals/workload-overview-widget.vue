@@ -117,7 +117,7 @@
       <div class="relative min-h-0 flex-1 overflow-hidden">
         <div
           :style="pageStyle"
-          class="relative flex flex-col gap-(--spacing-xl) px-(--spacing-lg) pt-(--spacing-lg) transition-[translate] duration-slow-01 ease-productive-entrance motion-reduce:transition-none"
+          class="relative flex flex-col gap-(--spacing-xl) px-(--spacing-lg) pt-(--spacing-lg) transition-transform duration-slow-01 ease-productive-entrance motion-reduce:transition-none"
         >
           <ConsoleMockupShellItem :order="1">
             <Card :padded="false">

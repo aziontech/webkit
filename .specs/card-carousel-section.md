@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: 27f23b8108d41dd561688d1c1c9ad92a75681834d945d22cbb37b6b03bbcb287
+checksum: cd139d78777258959e3593638546694b8119d1d9993cbc60044431b47d1df06b
 created: 2026-11-12
 last_updated: 2026-12-17
 ---
@@ -109,7 +109,7 @@ It is a page section (the site places it from a `{ _id: 'card-carousel-section',
 
 | Trigger                   | Animation / Transition                                                                                      | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                     |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------- |
-| linked card hover         | `transition-[translate] duration-moderate-02 ease-expressive-entrance` on the arrow                         | catalog duration and easing                            | `motion-reduce:transition-none`             |
+| linked card hover         | `transition-transform duration-moderate-02 ease-expressive-entrance` on the arrow                         | catalog duration and easing                            | `motion-reduce:transition-none`             |
 | linked card hover         | `transition-colors duration-fast-02 ease-productive-entrance` on the link label                             | catalog duration and easing                            | `motion-reduce:transition-none`             |
 | linked card hover / focus | `transition-colors duration-moderate-01 ease-productive-entrance` on the card fill (`LINKED_SURFACE_CLASS`) | catalog duration and easing                            | `motion-reduce:transition-none`             |
 | step control pressed      | the carousel's native smooth scroll                                                                         | owned by `carousel`                                    | `motion-reduce:scroll-auto` (in `carousel`) |

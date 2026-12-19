@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 10
 template: 2
-checksum: 7ed4c6e1d3b6aecb02789b3a7f491600bd2df806d3a4f78a2a31ba27e4d01c53
+checksum: deec772adc4fa0c1f5af53a39748947efd33fbc7b8f5f67bd8efdd5bb3927cb0
 created: 2026-11-11
 last_updated: 2026-12-18
 ---
@@ -147,7 +147,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 | Trigger                    | Animation / Transition                                                                                                       | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                         |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------- |
-| arc entrance, value change | `transition-[stroke-dasharray,stroke] duration-slow-02 ease-productive-entrance`, dash from 0 to the share on `data-entered` | `slow-02` · `productive-entrance`                      | `motion-reduce:transition-none` (drawn at once) |
+| arc entrance, value change | `transition-all duration-slow-02 ease-productive-entrance`, dash from 0 to the share on `data-entered` | `slow-02` · `productive-entrance`                      | `motion-reduce:transition-none` (drawn at once) |
 | refetch hold               | dial SVG `transition-opacity duration-moderate-01`                                                                           | `moderate-01`                                          | `motion-reduce:transition-none`                 |
 
 ## Tokens

@@ -143,7 +143,7 @@
 
   const BAR_CLASS =
     'absolute inset-y-0 start-0 rounded-(--shape-control) bg-[color-mix(in_srgb,var(--bar-list-fill)_24%,transparent)] ' +
-    'border-b-2 border-solid border-(--bar-list-fill) forced-color-adjust-none origin-left rtl:origin-right transition-[scale,opacity] duration-slow-01 ' +
+    'border-b-2 border-solid border-(--bar-list-fill) forced-color-adjust-none origin-left rtl:origin-right transition duration-slow-01 ' +
     'ease-productive-entrance motion-reduce:transition-none group-data-[refetching]/bar-list:opacity-60'
 </script>
 

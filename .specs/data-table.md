@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 8c918e4b94f697a96a406082782fd037f2f2ba3adfcef53592faaf77e2640ea3
+checksum: e615790c28462fb58c19409a0f3581227becb4cd09fd3d3c14d0dc2f9c250157
 created: 2026-11-15
 last_updated: 2026-12-17
 ---
@@ -311,9 +311,9 @@ Per-column slots are name-computed at runtime, one per column id, so they are ty
 | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------- |
 | row hover / selected                                                                                                             | `transition-colors duration-moderate-01 ease-productive-entrance`                                                                              | inline                   | `motion-reduce:transition-none` |
 | sortable header hover                                                                                                            | `transition-colors duration-moderate-01 ease-out`                                                                                              | inline                   | `motion-reduce:transition-none` |
-| column move (`movable`): the passed columns and the drop outline slide, and the dropped column settles                           | `transition-[translate] duration-moderate-01 ease-productive-entrance`                                                                         | inline                   | `motion-reduce:transition-none` |
-| data body enter (rows arriving after a load or reload; rows present at the first render, the server HTML included, show at once) | `transition-[opacity,translate] duration-moderate-02 ease-productive-entrance` — enter `opacity-0 translate-y-2` → `opacity-100 translate-y-0` | inline                   | `motion-reduce:transition-none` |
-| row drag (`reorderable`)                                                                                                         | `transition-[opacity] duration-fast-02 ease-productive-entrance`                                                                               | `semantic/animations.js` | `motion-reduce:transition-none` |
+| column move (`movable`): the passed columns and the drop outline slide, and the dropped column settles                           | `transition-transform duration-moderate-01 ease-productive-entrance`                                                                         | inline                   | `motion-reduce:transition-none` |
+| data body enter (rows arriving after a load or reload; rows present at the first render, the server HTML included, show at once) | `transition duration-moderate-02 ease-productive-entrance` — enter `opacity-0 translate-y-2` → `opacity-100 translate-y-0` | inline                   | `motion-reduce:transition-none` |
+| row drag (`reorderable`)                                                                                                         | `transition-opacity duration-fast-02 ease-productive-entrance`                                                                               | `semantic/animations.js` | `motion-reduce:transition-none` |
 
 `TableFilter` and `CollectionPreferences` animate through the overlays they compose (owned by their specs).
 

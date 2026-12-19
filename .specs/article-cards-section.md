@@ -7,7 +7,7 @@ spec_version: 7
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-17
-checksum: b4a555adec4770824acc1110dadea71bee32a45614d08df5a6662b9124e67dd7
+checksum: 3372119bb67817000bc007d1a2e11bf2b589248ab40b7e7e0a36379bda6e9ae9
 ---
 
 # ArticleCardsSection — Component Spec
@@ -97,7 +97,7 @@ A titled row of three linked article cards on one hairline frame grid with no gu
 | Trigger                     | Animation / Transition                                             | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | --------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
 | hover fill change on a card | `transition-colors duration-fast-02 ease-productive-entrance`      | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| hover scale of the media    | `transition-[scale] duration-moderate-02 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| hover scale of the media    | `transition-transform duration-moderate-02 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

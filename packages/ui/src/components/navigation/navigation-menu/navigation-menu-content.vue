@@ -41,7 +41,7 @@
   const viewportTarget = computed(() => root.viewportTargetEl.value)
 
   const ROOT_CLASS =
-    'box-border transition-[opacity,translate] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
+    'box-border transition duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[starting-style]:opacity-0 data-[starting-style]:transition-none data-[ending-style]:opacity-0 ' +
     'data-[starting-style]:data-[activation-direction=left]:-translate-x-6 ' +
     'data-[starting-style]:data-[activation-direction=right]:translate-x-6 ' +

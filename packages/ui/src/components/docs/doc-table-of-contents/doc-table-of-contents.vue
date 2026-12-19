@@ -201,7 +201,7 @@
   )
 
   const HIGHLIGHT_CLASS =
-    'pointer-events-none absolute top-0 left-0 z-0 rounded-(--shape-control) bg-(--bg-hover) transition-[translate,opacity] duration-moderate-02 ease-productive-entrance ' +
+    'pointer-events-none absolute top-0 left-0 z-0 rounded-(--shape-control) bg-(--bg-hover) transition duration-moderate-02 ease-productive-entrance ' +
     'motion-reduce:transition-none'
 
   const ITEM_LINK_CLASS =
@@ -260,7 +260,7 @@
             :stroke-width="RAIL_STROKE"
             stroke-linecap="round"
             :style="marker"
-            class="fill-none stroke-(--primary) transition-[stroke-dasharray,stroke-dashoffset,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
+            class="fill-none stroke-(--primary) transition-all duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
           />
         </svg>
 

@@ -30,6 +30,14 @@ always has a reduced-motion escape. This is the invariant behind the `/azion-ui-
   `motion`, `@vueuse/motion`, `@formkit/auto-animate`, lottie, popmotion). Use the utilities above +
   Vue `<Transition>` / `<TransitionGroup>`.
 - A motion class with no `motion-reduce:*` fallback.
+- An arbitrary transition list (`transition-[…]`). Use the named utility that covers every
+  property the element animates: `transition-transform` (it covers `translate`, `scale` and
+  `rotate`, which Tailwind v4 compiles to standalone properties), `transition-opacity`,
+  `transition-colors`, `transition-shadow`, `transition` when it moves and fades, and
+  `transition-all` only on a box that changes its size (a `0fr` → `1fr` grid track, a measured
+  height).
+- A "Show more" text link, or a fade without the fold, for content folded inside a card, a row or
+  a form: use the inline disclosure below.
 
 ## Which one to use
 
@@ -76,6 +84,19 @@ drawers use the `-end` pair; both flip in right-to-left pages):
 
 Content or backdrops appearing in place use `animate-fade-in` / `animate-fade-out` in the same
 shape; a vertical disclosure is the `Accordion` component.
+
+## The inline disclosure (show more, show less)
+
+Content folded inside a card, a message, a row or a form opens one way everywhere: the
+`Reasoning`, `Sources`, `Trace`, `SubagentCard`, `PromptQueue`, `ToolCall`, `ToolApproval`,
+`Field.Group` and `SchemaForm` sections fold. The trigger is a 16px `az az-chevron-right` beside the
+label, turning 90° open (`data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90` with
+`transition-transform`), and the whole row is the button, with `aria-expanded` and `aria-controls`.
+The panel is a one-column grid whose row grows from `grid-rows-[0fr]` to `grid-rows-[1fr]`
+(`transition-all`) while its child fades in (`*:transition-opacity`), `duration-fast-02`,
+`ease-productive-entrance` in and `-exit` out, `motion-reduce:transition-none` on both; the child is
+`min-h-0 overflow-hidden` with no padding. The full recipe is the `/azion-ui-motion-polish` skill.
+A list that pages in more rows keeps `Load more`, a page section uses `Accordion`.
 
 ## The swap recipe (loading done, tab or step switch)
 
@@ -132,7 +153,9 @@ that plays when it scrolls into view uses the same utility behind a data attribu
 These keep a token-timed `transition-*` (`duration-*` and `ease-*` tokens, a `motion-reduce:`
 escape): a bottom sheet on a phone (it slides up, which the catalog does not cover), toasts
 restacking, a menu re-positioning between items, a chevron rotating, a save bar rising, a
-colour or background change on hover. Ask the Azion UI MCP (`list_tokens` with category
+colour or background change on hover. They take a named transition utility
+(`transition-transform`, `transition-opacity`, `transition-colors`, `transition`, or
+`transition-all` for a size), never a `transition-[…]` list. Ask the Azion UI MCP (`list_tokens` with category
 `animations`) for every utility, its timing, when to use it and which components use it.
 
 ## Enforcement

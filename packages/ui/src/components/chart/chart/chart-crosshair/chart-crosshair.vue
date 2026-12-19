@@ -46,7 +46,7 @@
       stroke="var(--chart-crosshair)"
       stroke-width="1"
       shape-rendering="crispEdges"
-      class="data-[moving]:transition-[translate] data-[moving]:duration-fast-02 data-[moving]:ease-productive-entrance motion-reduce:transition-none"
+      class="data-[moving]:transition-transform data-[moving]:duration-fast-02 data-[moving]:ease-productive-entrance motion-reduce:transition-none"
     />
   </svg>
 </template>

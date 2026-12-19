@@ -80,14 +80,14 @@
     'group-data-[severity=danger]:fill-(--danger-mark) group-data-[severity=warning]:fill-(--warning-mark) group-data-[severity=neutral]:fill-(--bg-surface-raised) ' +
     'group-data-[severity=neutral]:stroke-(--border-default) ' +
     'group-data-[state=pending]:scale-50 group-data-[state=pending]:opacity-0 ' +
-    'group-data-[animated]:transition-[scale,opacity] group-data-[animated]:duration-moderate-02 group-data-[animated]:ease-expressive-entrance ' +
+    'group-data-[animated]:transition group-data-[animated]:duration-moderate-02 group-data-[animated]:ease-expressive-entrance ' +
     'motion-reduce:transition-none'
 
   const GLYPH_CLASS =
     'stroke-(--text-contrast) [stroke-dasharray:1] ' +
     'group-data-[severity=neutral]:stroke-(--text-muted) ' +
     'group-data-[state=pending]:[stroke-dashoffset:1] ' +
-    'group-data-[animated]:transition-[stroke-dashoffset] group-data-[animated]:[transition-delay:var(--transition-duration-moderate-01)] ' +
+    'group-data-[animated]:transition-all group-data-[animated]:[transition-delay:var(--transition-duration-moderate-01)] ' +
     'group-data-[animated]:duration-slow-01 group-data-[animated]:ease-expressive-entrance ' +
     'motion-reduce:transition-none'
 </script>

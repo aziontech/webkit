@@ -247,9 +247,9 @@
       />
       <Transition
         enter-from-class="scale-75 opacity-0"
-        enter-active-class="transition-[transform,scale,opacity] duration-fast-02 ease-productive-entrance motion-reduce:transition-none"
+        enter-active-class="transition duration-fast-02 ease-productive-entrance motion-reduce:transition-none"
         leave-to-class="scale-75 opacity-0"
-        leave-active-class="transition-[transform,scale,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+        leave-active-class="transition duration-fast-02 ease-productive-exit motion-reduce:transition-none"
       >
         <span
           v-if="count > 0"
@@ -277,9 +277,9 @@
         <div class="relative overflow-hidden">
           <Transition
             :enter-from-class="enterFrom"
-            enter-active-class="transition-[translate,opacity] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
+            enter-active-class="transition duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
             :leave-to-class="leaveTo"
-            leave-active-class="absolute inset-x-0 top-0 transition-[translate,opacity] duration-fast-02 ease-productive-exit motion-reduce:transition-none"
+            leave-active-class="absolute inset-x-0 top-0 transition duration-fast-02 ease-productive-exit motion-reduce:transition-none"
           >
             <div
               :key="levelKey"

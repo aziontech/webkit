@@ -8,7 +8,7 @@ spec_version: 6
 template: 2
 created: 2026-11-19
 last_updated: 2026-12-18
-checksum: dd906c57adf40ca79a3322233426bd57904f7a52ddcf859e1ad893f3ce226d0b
+checksum: 5db902cc09857e2ebbffc6e39f6216aa9fb225c6f404c2649a1f676d489b6039
 ---
 
 # PromptQueue — Component Spec
@@ -89,7 +89,7 @@ _No slots._
 | ------------------------- | ----------------------------- | --------- | ------------------------------- |
 | remove button hover/focus | `IconButton`'s own transition | `fast-02` | `motion-reduce:transition-none` |
 | unfold / fold a message   | `transition-all` from `0fr` (two lines) to `1fr` (`ease-productive-entrance`), back with `ease-productive-exit` | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none` |
-| disclosure chevron        | `transition-[rotate]`, `rotate-90` (`-rotate-90` under `rtl`) | `fast-02`, `productive-entrance` | `motion-reduce:transition-none` |
+| disclosure chevron        | `transition-transform`, `rotate-90` (`-rotate-90` under `rtl`) | `fast-02`, `productive-entrance` | `motion-reduce:transition-none` |
 | toggle hover/focus        | `transition-colors` | `fast-02`, `productive-entrance` | `motion-reduce:transition-none` |
 
 ## Tokens
