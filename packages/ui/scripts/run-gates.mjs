@@ -40,6 +40,12 @@ export const GATES = [
     steps: [['node', 'scripts/build-llms.mjs', '--check']]
   },
   {
+    id: 'llms-size',
+    derived: true,
+    label: 'Agent-read Markdown pages under their character budget (ratcheted by a baseline)',
+    steps: [['node', 'scripts/check-llms-size.mjs']]
+  },
+  {
     id: 'js-dts',
     derived: true,
     label: 'Declarations for runtime .js modules in sync',

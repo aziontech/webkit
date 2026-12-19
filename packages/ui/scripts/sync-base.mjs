@@ -65,7 +65,8 @@ export const NATIVE_PRUNE = [
   'check-look-alikes.mjs',
   'check-extension.mjs',
   'check-slot-reading.mjs',
-  'check-contracts.mjs'
+  'check-contracts.mjs',
+  'check-llms-size.mjs'
 ]
 
 export const UPDATE_THEN_PRUNE = [

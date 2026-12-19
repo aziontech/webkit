@@ -477,6 +477,10 @@ jobs:
         continue-on-error: ${{ github.event_name == 'pull_request' }}
         run: pnpm --filter @aziontech/ui check:catalog
 
+      - name: Agent-read Markdown pages stay under their character budget (derived, settled by pnpm sync:base after merge; advisory on a pull request)
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        run: pnpm --filter @aziontech/ui run check:llms-size
+
       - name: No spec in status draft (.specs/_template.md excepted)
         run: pnpm --filter @aziontech/ui run check:spec-status
 

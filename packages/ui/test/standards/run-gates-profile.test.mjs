@@ -52,7 +52,7 @@ test('the branch profile skips the full browser suite and keeps the touched brow
 test('the derived gates are the ones the base branch settles with pnpm sync:base', () => {
   assert.deepEqual(
     [...DERIVED_GATES].sort(),
-    ['catalog', 'change-scope', 'demos', 'exports', 'js-dts', 'llms', 'size'].sort()
+    ['catalog', 'change-scope', 'demos', 'exports', 'js-dts', 'llms', 'llms-size', 'size'].sort()
   )
   const scope = GATES.find((g) => g.id === 'change-scope')
   assert.deepEqual(scope.steps, [['node', 'scripts/check-change-scope.mjs']])
