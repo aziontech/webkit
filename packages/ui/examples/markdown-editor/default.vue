@@ -141,7 +141,9 @@
             class="min-w-0 truncate text-body-xs text-(--text-muted)"
             >{{ [scheduled, attached.join(', ')].filter(Boolean).join(', ') }}</span
           >
-          <div class="ms-auto flex items-center gap-(--spacing-2xs)">
+          <div
+            class="ms-auto flex items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm)"
+          >
             <DropdownMenuRoot @select="schedule">
               <DropdownMenuTrigger>
                 <IconButton

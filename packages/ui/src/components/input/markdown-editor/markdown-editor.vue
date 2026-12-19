@@ -358,7 +358,7 @@
       <div
         v-if="!readonly || slots.footer"
         data-slot="actions"
-        class="@container/markdown-editor-actions flex min-w-0 flex-wrap items-center gap-(--spacing-2xs) pointer-coarse:gap-y-(--spacing-md) px-(--spacing-2xs) pb-(--spacing-2xs)"
+        class="@container/markdown-editor-actions flex min-w-0 flex-wrap items-center gap-(--spacing-2xs) pointer-coarse:gap-x-(--spacing-sm) pointer-coarse:gap-y-(--spacing-md) px-(--spacing-2xs) pb-(--spacing-2xs)"
         :data-testid="`${testId}__actions`"
       >
         <MarkdownEditorToolbar
@@ -382,7 +382,7 @@
         <div
           v-if="slots.footer"
           data-slot="footer"
-          class="flex min-w-0 grow items-center gap-(--spacing-2xs)"
+          class="flex min-w-0 grow items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm)"
           :data-testid="`${testId}__footer`"
         >
           <slot name="footer" />

@@ -145,7 +145,7 @@
                   :href="item.to"
                   :label="item.label"
                   size="small"
-                  class="min-w-0"
+                  class="min-w-6"
                 />
                 <Tag
                   v-if="item.entry?.stability === 'preview'"
@@ -185,6 +185,7 @@
             :href="block.to"
             :label="block.label"
             size="small"
+            class="min-w-6"
           />
         </li>
       </ul>

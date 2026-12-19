@@ -132,7 +132,7 @@
     'flex h-8 shrink-0 items-center rounded-(--shape-button) border border-(--border-default) ' +
     '*:h-full *:rounded-none [&>*:not(:last-child)]:border-e [&>*:not(:last-child)]:border-(--border-default) ' +
     '[&>*:first-child]:rounded-s-[inherit] [&>*:last-child]:rounded-e-[inherit] ' +
-    '[&_[data-tool]]:h-full [&_[data-tool]]:rounded-[inherit]'
+    '[&_[data-tool]]:h-full [&_[data-tool]]:rounded-[inherit] pointer-coarse:[&_[data-tool]]:min-w-11'
 
   const REVEAL_ENTER_ACTIVE =
     'transition-all duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
