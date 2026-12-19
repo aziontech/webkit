@@ -34,6 +34,9 @@ import HoverCardDefault from '../../examples/hover-card/default.vue'
 import InputDefault from '../../examples/input/default.vue'
 import MarkdownEditorDefault from '../../examples/markdown-editor/default.vue'
 import MultiSelectDefault from '../../examples/multi-select/default.vue'
+import MultiSelectSearchable from '../../examples/multi-select/searchable.vue'
+import MultiSelectWrappedChips from '../../examples/multi-select/wrapped-chips.vue'
+import NavigationMenuDefault from '../../examples/navigation-menu/default.vue'
 import NumberInputDefault from '../../examples/number-input/default.vue'
 import OverflowCountDefault from '../../examples/overflow-count/default.vue'
 import PromptInputShortcutMenus from '../../examples/prompt-input/shortcut-menus.vue'
@@ -108,6 +111,41 @@ describe('tap targets on a coarse pointer (styled)', () => {
     expect(hitSpan(link, 'y')).toBeGreaterThanOrEqual(24)
   })
 
+  it('ThemeSwitcher segments answer across 24 x 24 on a fine pointer at every size without growing', async () => {
+    for (const size of ['small', 'medium', 'large'] as const) {
+      const view = await mount({ render: () => h(ThemeSwitcher, { size }) })
+      const segments = Array.from(view.container.querySelectorAll<HTMLElement>('[role="radio"]'))
+      expect(segments).toHaveLength(3)
+      for (const segment of segments) {
+        const box = segment.getBoundingClientRect()
+        if (size !== 'large') expect(box.height).toBeLessThan(24)
+        expect(hitSpan(segment, 'y')).toBeGreaterThanOrEqual(24)
+        expect(hitSpan(segment, 'x')).toBeGreaterThanOrEqual(24)
+        expect(hitSpan(segment, 'x')).toBeLessThanOrEqual(Math.ceil(box.width) + 1)
+      }
+      view.unmount()
+    }
+  })
+
+  it('a Citation chip answers across 24px on a fine pointer without growing', async () => {
+    const view = await mount(CitationDefault)
+    const chips = byTestId(view.container as HTMLElement, 'citation__chip')
+    expect(chips.length).toBeGreaterThan(0)
+    for (const chip of chips) {
+      expect(chip.getBoundingClientRect().height).toBe(20)
+      expect(hitSpan(chip, 'y')).toBeGreaterThanOrEqual(24)
+    }
+  })
+
+  it('a MultiSelect chips field keeps its 32px height and 24px chips on a fine pointer', async () => {
+    const view = await mount(MultiSelectSearchable)
+    const root = view.container as HTMLElement
+    expect(byTestId(root, 'multi-select-trigger')[0]!.getBoundingClientRect().height).toBe(32)
+    expect(byTestId(root, 'multi-select-trigger__input')[0]!.getBoundingClientRect().height).toBe(
+      24
+    )
+  })
+
   it('an inline Link in a HoverCard trigger stays in the line of its sentence', async () => {
     const view = await mount(HoverCardDefault)
     const link = view.container.querySelector<HTMLElement>('[data-testid="link"]')!
@@ -136,6 +174,39 @@ describe('tap targets on a coarse pointer (styled)', () => {
       const target = field.tagName === 'INPUT' ? field.parentElement! : field
       expect(target.getBoundingClientRect().height).toBeLessThan(44)
       expect(hitSpan(target, 'y')).toBeGreaterThanOrEqual(44)
+    })
+
+    it('a MultiSelect chips field gives its input and every remove button 44 x 44 that no neighbour takes', async () => {
+      await touch()
+      const searchable = await mount(MultiSelectSearchable)
+      const wrapped = await mount(MultiSelectWrappedChips)
+      for (const view of [searchable, wrapped]) {
+        const root = view.container as HTMLElement
+        const control =
+          byTestId(root, 'multi-select-trigger__input')[0] ??
+          byTestId(root, 'multi-select-trigger__control')[0]!
+        const removes = byTestId(root, 'multi-select-trigger__chip__remove')
+        expect(removes.length).toBeGreaterThan(0)
+        for (const target of [...removes, control]) {
+          target.scrollIntoView({ block: 'center' })
+          await settle()
+          expect(hitSpan(target, 'x')).toBeGreaterThanOrEqual(44)
+          expect(hitSpan(target, 'y')).toBeGreaterThanOrEqual(44)
+        }
+        const rows = [...new Set(removes.map((remove) => remove.getBoundingClientRect().top))]
+        for (const [index, top] of rows.slice(1).entries())
+          expect(top - rows[index]!).toBeGreaterThanOrEqual(44)
+      }
+    })
+
+    it('a SearchTrigger beside a NavigationMenu answers a tap across 44 x 44 on a phone', async () => {
+      await touch()
+      const view = render(NavigationMenuDefault)
+      await settle()
+      const trigger = byTestId(view.container as HTMLElement, 'search-trigger')[0]!
+      expect(trigger.getBoundingClientRect().width).toBe(32)
+      expect(hitSpan(trigger, 'x')).toBeGreaterThanOrEqual(44)
+      expect(hitSpan(trigger, 'y')).toBeGreaterThanOrEqual(44)
     })
 
     it('HighlightButton answers a tap across 44 x 44 at every size', async () => {

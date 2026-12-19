@@ -205,7 +205,7 @@
         <span
           aria-hidden="true"
           data-slot="touch-target"
-          class="absolute hidden inset-x-0 inset-y-[min(0rem,calc(50%-22px))] pointer-coarse:block"
+          class="absolute inset-x-0 inset-y-[min(0rem,calc(50%-12px))] pointer-coarse:inset-y-[min(0rem,calc(50%-22px))]"
         />
         <i
           :class="mode.icon"

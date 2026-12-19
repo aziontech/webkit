@@ -3,14 +3,14 @@ name: multi-select
 category: input
 structure: composition
 status: implemented
-spec_version: 21
+spec_version: 22
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3899-29362
   node_id: 3899:29362
-checksum: 2e5d7128b68031f67feafd1942fa838134803e00f1464c714a0496a57fcbc204
+checksum: 8a2c97cad750326f7faa30ab1065a07a47a5385099617d27958dd3b1281dd075
 created: 2026-06-25
-last_updated: 2026-12-18
+last_updated: 2026-12-19
 ---
 
 # MultiSelect — Component Spec
@@ -268,7 +268,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 | shape                                | `var(--shape-control)`                                                                                                          |
 | shadow (panel)                       | `var(--shadow-xs)`                                                                                                              |
 | chips (`variant="chips"`)            | `Chip` `variant="filled"` `size="small"` (24px); the `+N more` chip `variant="outline"`                                         |
-| spacing (between chips, wrap rows)   | `var(--spacing-2xs)`                                                                                                            |
+| spacing (between chips, wrap rows)   | `var(--spacing-2xs)`; on a coarse pointer `var(--spacing-sm)` between chips, on 44px lines                                      |
 | typed text / placeholder             | `.text-label-sm`, `var(--text-default)` / `var(--text-muted)`                                                                   |
 | list state rows                      | inherited from `ListState` `size="small"`                                                                                       |
 | row fill inset (2px gap)             | `border-y border-transparent bg-clip-padding`                                                                                   |
@@ -294,7 +294,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 - List states: the `ListState` part sits in the panel after the listbox, never inside it (its Try again and Load more buttons are not options). It announces `Loading options`, the error message, the empty or no-match text, and the result count after typing, through the page's one polite announcer (`useAnnouncer`); the content has no `aria-live` node of its own.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons + borders), including disabled state.
 - `motion-reduce:transition-none motion-reduce:animate-none` on every transition/animation-bearing class.
-- Touch target: the trigger is drawn 28 / 32 / 40 px tall by `size`; on a coarse pointer an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` extends its hit area to at least 44 px tall. Option rows are 32 px on a fine pointer and 44 px on a coarse pointer, fills inset 1 px.
+- Touch target: the trigger is drawn 28 / 32 / 40 px tall by `size`; on a coarse pointer an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` extends its hit area to at least 44 px tall. With `variant="chips"` the row grows on a coarse pointer instead, because the field scrolls and would clip that area: each chip line is 44 px tall, so the typed input (or the control button) and every remove button answer across 44 × 44 px, and chips sit 12 px apart so one remove area never covers the next control. Option rows are 32 px on a fine pointer and 44 px on a coarse pointer, fills inset 1 px.
 - Teleported content: the teleported `role="listbox"` content binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
 - WAI-ARIA patterns: `listbox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
@@ -324,7 +324,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 ## Responsive
 
 - The trigger fills its container; with `variant="chips"` and `chipLimit` `0` the chips wrap onto several lines and the field grows (`min-h` of the size, never a fixed height) up to three chip lines, then scrolls inside. With `chipLimit` > 0 the field keeps one line at every width and the number of chips follows the width.
-- Touch: chip remove buttons follow `Chip`'s target; options are 32 px rows, 44 px on a coarse pointer; the trigger's hit area is 44 px tall on a coarse pointer.
+- Touch: with `variant="chips"` the chip lines grow to 44 px (see Accessibility) and the field still shows three of them before it scrolls; the chips are drawn at 24 px; options are 32 px rows, 44 px on a coarse pointer; the trigger's hit area is 44 px tall on a coarse pointer.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; a long chip label truncates inside the chip.
 - Touch: on coarse pointers (`pointer-coarse:`) the search field's text steps up to 16 px (`text-body-md`), so iOS Safari does not zoom the page when the searchable trigger takes focus.
 

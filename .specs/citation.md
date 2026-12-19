@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 10
+spec_version: 11
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-18
-checksum: 414810a2373cdd21954efbf134cff28a803acc899d5b94a59d67624c0b5cc0a6
+last_updated: 2026-12-19
+checksum: 897dc233418664b58c4cbcff13d275a35e3c347158fa4d0448af50c11eaef403
 ---
 
 # Citation — Component Spec
@@ -154,7 +154,7 @@ _None._
 
 - Container queries: none: the chip is at most 100 px wide (`max-w-25`) and cuts its text with an ellipsis; the card is at most `--container-xs` and fits the viewport.
 - Narrow: unchanged.
-- Touch: a tap toggles the card (hover is ignored for touch); a tap outside closes it. On coarse pointers the chip still answers a tap across 44 px through an invisible hit area, as `IconButton` does.
+- Touch: a tap toggles the card (hover is ignored for touch); a tap outside closes it. The chip is drawn 20 px tall; an invisible hit area answers across at least 24 px on a fine pointer and 44 px on a coarse one, as `Chip`'s remove button does.
 - Reflow: inline.
 
 ## Performance

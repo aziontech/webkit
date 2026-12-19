@@ -201,10 +201,7 @@ describe('screen-reader smoke · overlays', () => {
           - listitem:
             - button "Solutions" [expanded]
           - listitem:
-            - button "Products"
-          - listitem:
-            - link "Pricing":
-              - /url: https://example.com/pricing/"
+            - button "Products""
     `)
   })
 })

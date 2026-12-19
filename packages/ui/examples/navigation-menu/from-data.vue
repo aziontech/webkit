@@ -53,7 +53,14 @@
     }
   ]
 
-  const links = [{ label: 'Pricing', href: 'https://example.com/pricing/' }]
+  const links = [
+    {
+      label: 'Pricing',
+      description: 'Compare plans and usage costs',
+      href: 'https://example.com/pricing/',
+      icon: 'az az-credit-card'
+    }
+  ]
 </script>
 
 <template>
@@ -64,39 +71,64 @@
           aria-label="Acme"
           class="w-full min-w-0"
         >
-          <NavigationMenu.List>
-            <NavigationMenu.Item
-              v-for="menu in menus"
-              :key="menu.value"
-              :value="menu.value"
-            >
-              <NavigationMenu.Trigger>{{ menu.label }}</NavigationMenu.Trigger>
-              <NavigationMenu.Content class="w-full">
-                <NavigationMenu.List :label="menu.label">
-                  <NavigationMenu.Item
-                    v-for="entry in menu.entries"
-                    :key="entry.label"
-                    layout="entry"
-                    :href="entry.href"
-                    :description="entry.description"
-                    close-on-click
+          <div class="flex w-full min-w-0 items-center">
+            <NavigationMenu.List>
+              <NavigationMenu.Item
+                v-for="menu in menus"
+                :key="menu.value"
+                :value="menu.value"
+              >
+                <NavigationMenu.Trigger>{{ menu.label }}</NavigationMenu.Trigger>
+                <NavigationMenu.Content class="w-full">
+                  <NavigationMenu.List :label="menu.label">
+                    <NavigationMenu.Item
+                      v-for="entry in menu.entries"
+                      :key="entry.label"
+                      layout="entry"
+                      :href="entry.href"
+                      :description="entry.description"
+                      close-on-click
+                    >
+                      <template #icon>
+                        <i :class="entry.icon" />
+                      </template>
+                      {{ entry.label }}
+                    </NavigationMenu.Item>
+                  </NavigationMenu.List>
+                  <div
+                    v-if="menu.value === 'resources'"
+                    class="sm:hidden"
                   >
-                    <template #icon>
-                      <i :class="entry.icon" />
-                    </template>
-                    {{ entry.label }}
-                  </NavigationMenu.Item>
-                </NavigationMenu.List>
-              </NavigationMenu.Content>
-            </NavigationMenu.Item>
+                    <NavigationMenu.List label="More">
+                      <NavigationMenu.Item
+                        v-for="link in links"
+                        :key="link.label"
+                        layout="entry"
+                        :href="link.href"
+                        :description="link.description"
+                        close-on-click
+                      >
+                        <template #icon>
+                          <i :class="link.icon" />
+                        </template>
+                        {{ link.label }}
+                      </NavigationMenu.Item>
+                    </NavigationMenu.List>
+                  </div>
+                </NavigationMenu.Content>
+              </NavigationMenu.Item>
+            </NavigationMenu.List>
 
-            <NavigationMenu.Item
-              v-for="link in links"
-              :key="link.label"
-            >
-              <NavigationMenu.Trigger :href="link.href">{{ link.label }}</NavigationMenu.Trigger>
-            </NavigationMenu.Item>
-          </NavigationMenu.List>
+            <div class="ms-(--spacing-xs) hidden items-center gap-(--spacing-xs) sm:flex">
+              <NavigationMenu.Trigger
+                v-for="link in links"
+                :key="link.label"
+                :href="link.href"
+              >
+                {{ link.label }}
+              </NavigationMenu.Trigger>
+            </div>
+          </div>
 
           <NavigationMenu.Viewport
             side="bottom"

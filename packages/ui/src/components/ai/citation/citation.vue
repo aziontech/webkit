@@ -152,7 +152,7 @@
         <span
           aria-hidden="true"
           :data-testid="`${testId}__hit-area`"
-          class="absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block"
+          class="absolute inset-[min(0rem,calc(50%-12px))] pointer-coarse:inset-[min(0rem,calc(50%-22px))]"
         />
       </button>
     </HoverCardTrigger>

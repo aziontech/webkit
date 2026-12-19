@@ -213,9 +213,13 @@
 
   const SEARCH_INPUT_CLASS =
     'h-6 min-w-16 flex-1 bg-transparent ps-(--spacing-2xs) text-label-sm pointer-coarse:text-body-md group-data-[filled]:min-w-8 ' +
-    'text-(--text-default) outline-none placeholder:text-(--text-muted) ' +
-    'data-[filled]:placeholder:text-(--text-default) ' +
+    'group-data-[variant=chips]:pointer-coarse:h-11 group-data-[variant=chips]:pointer-coarse:min-w-11 ' +
+    'text-(--text-default) outline-none placeholder:text-(--text-muted) data-[filled]:placeholder:text-(--text-default) ' +
     'disabled:cursor-not-allowed disabled:placeholder:text-(--text-disabled)'
+
+  const CONTROL_CLASS =
+    'h-6 min-w-4 flex-1 truncate pointer-coarse:h-11 pointer-coarse:min-w-11 ps-(--spacing-2xs) text-start text-label-sm ' +
+    'text-(--text-muted) outline-none disabled:cursor-not-allowed group-data-[disabled]:text-(--text-disabled)'
 
   const FIELD_CHEVRON_CLASS =
     'az az-chevron-down shrink-0 text-(--text-muted) ' +
@@ -225,7 +229,8 @@
 
   const FLOW_CLASS =
     'relative -m-1 flex max-h-22 min-w-0 flex-1 flex-wrap items-center gap-(--spacing-2xs) overflow-y-auto overscroll-contain ' +
-    'p-1 [scrollbar-width:thin] data-[chip-limit]:flex-nowrap data-[chip-limit]:overflow-hidden'
+    'p-1 [scrollbar-width:thin] data-[chip-limit]:flex-nowrap data-[chip-limit]:overflow-hidden ' +
+    'pointer-coarse:max-h-35 pointer-coarse:gap-x-(--spacing-sm) pointer-coarse:gap-y-0 pointer-coarse:pe-(--spacing-sm)'
 </script>
 
 <template>
@@ -276,7 +281,7 @@
           :aria-hidden="index >= shownCount || undefined"
           variant="filled"
           size="small"
-          class="min-w-0 max-w-full shrink-0 first:shrink data-[overflow]:invisible data-[overflow]:absolute"
+          class="min-w-0 max-w-full shrink-0 pointer-coarse:my-2.5 first:shrink data-[overflow]:invisible data-[overflow]:absolute"
           @remove="removeChip(value)"
         >
           <slot
@@ -301,7 +306,7 @@
           :aria-hidden="hiddenChips === 0 || undefined"
           variant="outline"
           size="small"
-          class="shrink-0 data-[overflow]:invisible data-[overflow]:absolute"
+          class="shrink-0 pointer-coarse:my-2.5 data-[overflow]:invisible data-[overflow]:absolute"
         />
       </template>
       <input
@@ -335,14 +340,14 @@
         :aria-disabled="ctx.disabled.value || undefined"
         :data-testid="`${testId}__control`"
         @keydown="onKeydown"
-        class="h-6 min-w-4 flex-1 truncate ps-(--spacing-2xs) text-start text-label-sm text-(--text-muted) outline-none disabled:cursor-not-allowed group-data-[disabled]:text-(--text-disabled)"
+        :class="CONTROL_CLASS"
       >
         <template v-if="!ctx.filled.value">{{ ctx.placeholder.value }}</template>
       </button>
     </div>
     <span
       aria-hidden="true"
-      class="flex h-6 shrink-0 items-center group-data-[wrapped]:self-start"
+      class="flex h-6 shrink-0 items-center group-data-[variant=chips]:pointer-coarse:h-11 group-data-[wrapped]:self-start"
     >
       <i
         :class="FIELD_CHEVRON_CLASS"

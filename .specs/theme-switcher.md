@@ -3,13 +3,13 @@ name: theme-switcher
 category: input
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5721-5138
   node_id: 5721:5138
-checksum: 2bde7802d7fe47a86d95c3d21cb9769c41363eab33eb1a1e42fbe287e94e3daf
+checksum: 1afa11a57d54e824f861f4780e9fc943fa06a08529c3685eb6ebb07293893e7a
 created: 2026-07-13
-last_updated: 2026-12-18
+last_updated: 2026-12-19
 ---
 
 # Theme Switcher — Component Spec
@@ -129,7 +129,7 @@ A compact segmented control drawn like `toggle-group` (same radius, surface and 
 - Each segment is wrapped in `@aziontech/ui/tooltip` (`side="bottom"`) surfacing its mode label (`System` / `Dark` / `Light`) on hover and keyboard focus; the tooltip owns its own `aria-describedby` wiring.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons), including the disabled state.
 - `motion-reduce:transition-none` on animated states.
-- Touch target: segments are drawn 24 / 28 / 36 px wide by `size` on a fine pointer; on a coarse pointer each segment is drawn at least 44 px wide (`pointer-coarse:min-w-11`) and carries an invisible `aria-hidden` child (`data-slot="touch-target"`) that extends its hit area to 44 px tall only, so a segment's hit area never covers its neighbour.
+- Touch target: segments are drawn 24 / 28 / 36 px wide by `size` on a fine pointer and at least 44 px wide (`pointer-coarse:min-w-11`) on a coarse one. Each segment carries an invisible `aria-hidden` child (`data-slot="touch-target"`) that extends its hit area in height only, to at least 24 px on a fine pointer and 44 px on a coarse one, so a segment's hit area never covers its neighbour.
 - WAI-ARIA patterns: `radio-group`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left

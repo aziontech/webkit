@@ -155,6 +155,17 @@
                       <NavigationMenu.List label="Company">
                         <NavigationMenu.Item
                           layout="entry"
+                          href="https://example.com/pricing/"
+                          description="Compare plans and usage costs"
+                          close-on-click
+                        >
+                          <template #icon>
+                            <i class="az az-credit-card" />
+                          </template>
+                          Pricing
+                        </NavigationMenu.Item>
+                        <NavigationMenu.Item
+                          layout="entry"
                           href="https://example.com/contact/"
                           description="Talk to the sales team"
                           close-on-click
@@ -169,13 +180,13 @@
                   </div>
                 </NavigationMenu.Content>
               </NavigationMenu.Item>
-
-              <NavigationMenu.Item>
-                <NavigationMenu.Trigger href="https://example.com/pricing/">
-                  Pricing
-                </NavigationMenu.Trigger>
-              </NavigationMenu.Item>
             </NavigationMenu.List>
+
+            <div class="ms-(--spacing-xs) hidden items-center sm:flex">
+              <NavigationMenu.Trigger href="https://example.com/pricing/">
+                Pricing
+              </NavigationMenu.Trigger>
+            </div>
 
             <div class="ms-auto hidden items-center @lg/navigation:flex">
               <NavigationMenu.Trigger href="https://example.com/contact/">
