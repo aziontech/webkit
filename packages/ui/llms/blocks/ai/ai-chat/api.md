@@ -1,6 +1,12 @@
 # AiChat API (`ai/ai-chat`)
 
-> The sections of [AiChat](../ai-chat.md) this page holds in full: Building blocks, Data.
+> The sections of [AiChat](../ai-chat.md) this page holds in full: Asked as, Building blocks, Data, Copy, Variants.
+
+On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
+
+## Asked as
+
+ai chat; ai assistant; chatbot; copilot; chat with ai; generative ai chat; assistant page; ask ai; llm chat; conversational ui; prompt and response; streaming response; chat de ia; assistente de ia; assistente virtual; conversa com ia; chat con ia; asistente de ia; artifact; artifact canvas; generated file; code canvas; canvas de artefato; artefato gerado; full page chat; tanstack ai; usechat; agent activity; subagent; agent question; tool ui; generative ui; custom tool view; tool result component; render ui; model drawn view; generated components
 
 ## Building blocks
 
@@ -285,3 +291,33 @@ export async function POST(request: Request) {
 ```
 
 A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then delete `sample.ts` and its import. `apps/demos` runs this block on `useChat` with TanStack AI's `fakeText` model, no server and no key.
+
+## Copy
+
+- **Translate or reword through `labels`:** every string lives in `lib/ai-chat-copy.ts`; pass `labels` with any key (`{ startTitle: 'Como posso ajudar?' }`) to replace it.
+- **Title of the page:** `AI assistant`, with the chosen model after it on desktop.
+- **Empty state:** "What can I help with?".
+- **Support prompts and follow-ups:** written as the reader would ask, under 72 characters, e.g. "How do I purge the cache of one URL?".
+- **Placeholder:** `Ask a question`, no end punctuation.
+- **Disclaimer:** "The AI assistant can make mistakes. Check important information before you act on it." It shows only before the first message: the welcome page starts with the composer in the middle of the page on desktop, and the disclaimer sits at the foot of the page (under the composer at the foot on a phone). Once the first message is sent the composer moves to the foot of the conversation and the disclaimer is gone. `ai/ai-chat-drawer` follows the same rule; `ai/ai-action-approval`, always mid-conversation, shows none.
+- **Loading:** `Generating a response` (built in); `Loading <what>` when fetching data.
+- **Error:** what happened, in one sentence, e.g. "The connection was interrupted before the response finished.", with Try again.
+- **Stopped:** "You stopped this response."
+- **Feedback:** the Feedback menu with Good response and Bad response (built in); the toast says Thanks for your feedback.
+- Follow `skills/azion-ui-microcopy`: sentence case, "select" not "click", "response" not "answer", no "please".
+- **Connection:** `Reconnecting`; `Connection lost` with "Your messages send when the connection returns."
+- **Elsewhere and failed answers:** `Responding in another tab`; `Your answer was not sent` with the reason and Retry; `The structured answer failed`.
+
+## Variants
+
+- `Empty` — primary (the files of the block page)
+- `Streaming` — A response arriving: the reader asked why storefront returns 502 errors and the answer streams in with its caret, a table on the way, the region busy and Stop in the composer; when it ends the sources, actions and follow-up questions appear.
+- `Error` — A response that failed mid-stream: the partial text stays, the error line says the connection was interrupted and Try again regenerates the response in place.
+- `LongThread` — Six earlier turns about one workload that overflow the log: it opens on the newest response and its Sources list, stops following when the reader scrolls up, and the round Scroll to the latest message button above the composer brings them back; follow-up questions close the thread.
+- `Artifact` — An answer that produced a file: the message carries an `ArtifactPreview` of top-orders.sql and the `ArtifactCanvas` sits beside the conversation in a `Resizable` pane of the same chat shell (the `turn-end` and `canvas` slots of the chat) (a `Drawer` under the lg breakpoint) with its versions, Copy, Download and Close; a follow-up question is sent like in every other state. While a new version is written the canvas takes `streaming`, which locks its pager.
+- `Media` — A prompt with an attached image, then an answer with a chart tool result, two charts in an `ImageGallery`, a structured answer, a CSV in a `FilePreview` and an audio summary; the composer attaches files.
+- `Agent` — `AgentActivity` steps, a finished `SubagentCard` and a pending `AgentQuestion` that keeps its answer.
+- `ToolViews` — The app's own components inside an answer through the `tool` and `structured` slots: a `get_metrics` call keeps its `ToolCall` row and shows its result under it with the `AiChatMetricsView` part (four `StatTile`s with trends: requests, cache hit ratio, error rate and latency p95), a `purge_cache` call keeps only its row, and a structured diagnosis draws with the `AiChatStructuredFields` part as a `KeyValueList` with a `StatusIndicator` in place of its JSON.
+- `Generative` — The model draws its own answer with `GenerativeView`: a `render_ui` tool call's tree (stat tiles, a requests chart, a key-value list and a Purge the cache button) under its row and a structured answer whose data is a tree (a timeline of WAF events); the trees are read with `generativeTreeOf`, so a tree still streaming draws, and the button's action goes through the allow-list in `sampleGenerativeActions`, which sends Purge the cache of acme-store.
+
+Each variant is the same screen in another state: `get_block("ai/ai-chat", { variant })`, or the file under `blocks/ai/ai-chat/variants/`.

@@ -8,8 +8,6 @@
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DropdownMenuGroup`, `DropdownMenuItem`, [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Illustration](../../components/illustration.md), [Input](../../components/input.md), [Item](../../components/item.md), [Link](../../components/link.md), [ListState](../../components/list-state.md), [Popover](../../components/popover.md), [SearchTrigger](../../components/search-trigger.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-announcer`, `use-console-layout`
 - Skills: `azion-ui-layout`, `azion-ui-states`, `azion-ui-microcopy`
 
-On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Live on API v6](#live-on-api-v6) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
-
 ## Asked as
 
 home; home page; home dashboard; console home; usage overview; página inicial; início do console; first access; home empty state; new account home; welcome screen; first run; brand-new account; getting started home; primeiro acesso; tela de boas-vindas; home vazia; classic overview; overview dashboard; account summary; recent activity; monthly usage; visão geral; account landing overview
@@ -68,102 +66,19 @@ When the account owns nothing (every panel list is `[]`), the page becomes the f
 
 The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The default tile labels and hints and the panel headings come from the copy catalog (`home-copy.ts`, replaced key by key through `labels`), the units from `home-metrics.ts`; pass `tiles` to change the tiles.
 
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `userName` | `string` | The first name in the greeting. |
-| `greeting` | `string` | The time-of-day greeting before it; defaults to `Good morning`. |
-| `tiles` | `HomeDashboardTile[]` | The usage tiles, in order: `id`, `label`, `unit` and the `hint` sentence. Four or five; left out, the four default tiles. |
-| `metrics` | `HomeDashboardMetrics` | The value and delta of each usage tile, keyed by tile id; a tile left out reads as a dash. |
-| `workloads` | `HomeDashboardResource[] \| null` | The Workloads panel rows, each with its `href`; `null` hides the panel. |
-| `applications` | `HomeDashboardResource[] \| null` | The Applications panel rows; `null` hides the panel. |
-| `domains` | `HomeDashboardResource[] \| null` | The Domains panel rows; `null` hides the panel. |
-| `recents` | `HomeDashboardResource[] \| null` | The Recents panel rows, most recent first, each with its `typeLabel` and product `icon`; `null` hides the panel. |
-| `domainAvailability` | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field. |
-| `checkingDomain` | `boolean` | The domain check is in flight; the popover shows `Checking` even when an older answer matches. The block never answers itself. |
-| `labels` | `HomeDashboardLabels` | Copy that replaces the English defaults, key by key. |
-| `loading` | `boolean` | Home's data is loading: the tiles and the panels hold a `Skeleton`. |
-| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+Prop: `userName`, `greeting`, `tiles`, `metrics`, `workloads`, `applications`, `domains`, `recents`, `domainAvailability`, `checkingDomain`, `labels`, `loading`, `error`.
 
 Pass `[]` for all four lists on an account that owns nothing: the page becomes the first-access screen.
 
-| Slot | What it holds |
-| --- | --- |
-| `default` | One page section under the resource panels, such as `dashboard/dashboard-configurable` with `headingLevel` 2. Filled, the populated Home stops fitting the screen at `xl`: the panels take their rows' height and the root scrolls as one page. The first-access screen does not render it. |
+Slot: `default`.
 
-| Event | Payload | When |
-| --- | --- | --- |
-| `retry` | `(event)` | Retry in the page's error alert. |
-| `create-project` | `(event)` | Create project on the first-access screen. |
-| `check-domain` | `(event, name)` | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
-| `register-domain` | `(event, name)` | Register under an available domain. |
+Event: `retry`, `create-project`, `check-domain`, `register-domain`.
 
-Every row and panel heading is a link (`href`), so navigation needs no event. To go live, render the block from a page that owns the requests and pass what they return:
-
-```vue
-<script setup lang="ts">
-  import { ref } from 'vue'
-
-  import DashboardHome, { type HomeDashboardDomainAvailability } from './dashboard-home.vue'
-
-  const { data, pending, error, refresh } = useHome()
-  const availability = ref<HomeDashboardDomainAvailability>()
-  const checking = ref(false)
-  const checkDomain = async (_event: Event, name: string) => {
-    checking.value = true
-    availability.value = { name, registered: await isRegistered(name) }
-    checking.value = false
-  }
-</script>
-
-<template>
-  <DashboardHome
-    :user-name="data?.user.firstName"
-    :metrics="data?.usage"
-    :workloads="data?.workloads ?? []"
-    :applications="data?.applications ?? []"
-    :domains="data?.domains ?? []"
-    :recents="data?.recents ?? []"
-    :domain-availability="availability"
-    :checking-domain="checking"
-    :loading="pending"
-    :error="error ? 'Check your connection and retry.' : ''"
-    @retry="refresh"
-    @check-domain="checkDomain"
-  />
-</template>
-```
-
-Then delete `sample.ts` and its import.
+Every prop, event and type, with the go-live code: [dashboard-home/api.md](dashboard-home/api.md#data).
 
 ## Live on API v6
 
-This repository holds no pinned API v6 contract. Every mapping below is per the console review; a path written as not pinned yet waits on the roadmap item "pin the API v6 contract". What the API cannot supply is listed in the API v6 gaps list (`API_V6_GAPS.md` in the Azion UI repository).
-
-Home gathers several sources, and per the review only some of them are v6 REST resources: the usage figures come from GraphQL, and Domains is not a v6 resource.
-
-| Prop / event | Source (per the review) | Method |
-| --- | --- | --- |
-| `metrics` | the GraphQL metrics API, one query for the period | GraphQL query, not pinned yet |
-| `workloads` | the v6 workloads list, first page | `GET`, path not pinned yet |
-| `applications` | the v6 applications list, first page | `GET`, path not pinned yet |
-| `domains` | not a v6 resource | none: pass `null` |
-| `recents` | the app's own record of what the person opened | local only |
-| `userName` | the signed-in account; identity is not a v6 resource | the app's session, not pinned yet |
-| `check-domain` | a domain availability check | not pinned yet |
-| `register-domain` | a domain registration | not pinned yet |
-| `retry` | every request above again | as above |
-
-| Block field | Source | When there is no source |
-| --- | --- | --- |
-| `metrics[tile].value`, `.delta` | GraphQL | leave the tile out of `metrics`: it reads as a dash, never a zero |
-| `HomeDashboardResource.name`, `href` | the resource's `name` and its route | always present for a listed row |
-| `icon` | the resource's product | left out: the panel's product icon |
-| `typeLabel` (Recents) | the app's own record | local only |
-| Domains panel | none in v6 | pass `null`: the panel is hidden and the grid closes up; `[]` would claim No domains yet |
-
-**No v6 source: usage figures.** The figures are GraphQL, not v6. A tile the query cannot fill stays a dash with its `Hint`; while the query fails, the usage band and the remote panels show the unavailable band under the one Retry alert, and Recents stays on screen because it is local.
-
-First access reads only the lists that have a source: with `domains` passed as `null`, an account whose workloads, applications and recents are all empty opens the first-access screen.
+In full on the API page: [dashboard-home/api.md](dashboard-home/api.md#live-on-api-v6).
 
 ## Do
 

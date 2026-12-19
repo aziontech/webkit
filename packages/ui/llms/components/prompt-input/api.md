@@ -1,6 +1,54 @@
 # Prompt Input API
 
-> The API of each part of [Prompt Input](../prompt-input.md).
+> The sections of [Prompt Input](../prompt-input.md) this page holds in full: how it works, props, events and slots, the API of each part, Internationalization, Right-to-left, Responsive.
+
+On this page: [Overview](#overview) · [Props](#props) · [Events](#events) · [Slots](#slots) · [PromptInput.AttachButton](#promptinputattachbutton) · [PromptInput.DictateButton](#promptinputdictatebutton) · [PromptInputModelPicker](#promptinputmodelpicker) · [PromptInputContextPicker](#promptinputcontextpicker) · [PromptInputAccessPicker](#promptinputaccesspicker) · [PromptInputTools](#promptinputtools) · [Internationalization](#internationalization) · [Right-to-left](#right-to-left) · [Responsive](#responsive)
+
+## Overview
+
+Enter submits on a fine pointer; Shift+Enter adds a line; on a coarse pointer (a phone keyboard) Enter adds a line and Submit sends; an IME composition never submits. It is controlled: the owner holds the text and the files, receives `submit` with the trimmed prompt, its references and its files, and clears them. While `status` is `pending` or `streaming` the reader can keep typing the next prompt, but cannot submit it until the response ends or they press Stop. With `queueable` the owner keeps a queue of prompts to send after the response (TanStack AI `useChat` queues a `sendMessage` made while it streams): Submit then stays beside Stop, and Enter or Submit sends the next prompt into that queue while Stop still ends the response. The anatomy is composed by the app: the root draws the box, the text area, Submit / Stop / voice and the file tokens; the controls the app wants (attach, dictate, model, context, tools) are sub-components it places in the `actions`, `end` and `footer` slots. Each reads the composer through `provide` / `inject`, so the app wires nothing but its own values. At rest it is one floating bar (Attach `+`, the text, the `end` controls, Submit, voice or Stop) on a translucent raised surface with a shadow and a backdrop blur, so a thread can scroll under it. A second line, attached files or references, or an open shortcut menu stack it into two rows (text on its own row) until the prompt is cleared.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `placeholder` | `string` | `''` | Hint shown while empty, a suggested question with no end punctuation. Empty uses the locale catalog (`Ask a question`). |
+| `ariaLabel` | `string` | `''` | Accessible name of the text area; the input has no visible label. Empty uses the locale catalog (`Prompt`). |
+| `maxLength` | `number` | `0` | Character limit; an `n/max` counter shows from 80% of it and submit is blocked over it. `0` means no limit. |
+| `minRows` | `number` | `1` | Rows shown while empty. |
+| `maxRows` | `number` | `6` | Rows the text area grows to before it scrolls. |
+| `status` | `'ready' \| 'pending' \| 'streaming'` | `'ready'` | Request lifecycle: `pending` and `streaming` swap Submit for Stop and block another submit (unless `queueable`); typing stays allowed. |
+| `disabled` | `boolean` | `false` | Disables the submit control and every control in the slots' rows, and the text area too unless `disabledReason` is set (then the text area is `aria-disabled` and read-only). |
+| `disabledReason` | `string` | `''` | Why the composer is disabled, shown as a line under the box while `disabled` is `true`; the text area then stays focusable (`aria-disabled`, read-only) and is described by it. Empty keeps the text area natively disabled. |
+| `menus` | `PromptInputMenu[]` | `[]` | Shortcut menus opened by a trigger character at the start of a word: `/` for commands, `@` for things to reference. Choosing an option inserts `<trigger><label>` and adds it to `references`. |
+| `accept` | `string` | `''` | File filter in the native accept syntax (extensions, MIME types, wildcards) for picked, dropped and pasted files. Empty accepts every file. |
+| `maxFiles` | `number` | `0` | Most files attached at once; files past it are rejected. `0` means no limit. |
+| `maxFileSize` | `number` | `0` | Largest file in bytes; larger files are rejected. `0` means no limit. |
+| `voice` | `boolean` | `false` | Shows a Start voice conversation control in place of Submit while there is nothing to send; it emits `voice-start`. |
+| `voiceActive` | `boolean` | `false` | Marks a live voice conversation as active: swaps the voice control to End voice conversation (`voice-end`) and disables `PromptInput.DictateButton` with a muted microphone icon. |
+| `queueable` | `boolean` | `false` | While `status` is `pending` or `streaming`, keeps Submit beside Stop and lets Enter submit, so the owner queues the prompt for after the response. |
+
+Two-way values (`v-model`, `v-model:references`, `v-model:files`) are in [v-model](#v-model).
+
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `submit` | `(event: MouseEvent \| KeyboardEvent, payload: { value: string; references: PromptInputReference[]; files: PromptInputFile[] })` |  |
+| `stop` | `(event: MouseEvent)` |  |
+| `voice-start` | `(event: MouseEvent)` |  |
+| `voice-end` | `(event: MouseEvent)` |  |
+| `reject` | `(event: Event, payload: { files: File[]; reason: PromptInputRejectReason })` |  |
+
+## Slots
+
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `attachments` | — | Attached context the app draws itself, above the text, before the file tokens and the references. |
+| `actions` | — | Controls at the inline start of the bar (`PromptInput.AttachButton`); inside a `fieldset` disabled with the input. |
+| `end` | — | Controls at the inline end of the bar, before Submit (`PromptInput.ModelPicker`, `PromptInput.DictateButton`); disabled with the input. |
+| `footer` | — | A secondary row under the bar (`PromptInput.ContextPicker`, `PromptInput.Tools`, links); one line that never wraps and scrolls sideways with faded edges when its controls do not fit; disabled with the input. Optional: for the single-bar look, place the pickers in `actions` / `end` instead. |
+| `hint` | — | Constraint text under everything; referenced by `aria-describedby`. |
 
 Compound API through `index.ts` (`PromptInput.AttachButton`, `PromptInput.DictateButton`, `PromptInput.ModelPicker`, `PromptInput.ContextPicker`, `PromptInput.Tools`, `PromptInput.AccessPicker`); standalone entries `prompt-input-root`, `prompt-input-attach-button`, `prompt-input-dictate-button`, `prompt-input-model-picker`, `prompt-input-context-picker`, `prompt-input-tools`, `prompt-input-access-picker`. The root provides the composer context (`injection-key.ts`): `disabled`, `voiceActive`, `accept`, `maxFiles`, `maxFileSize`, `fileCount`, the text (read and write), `appendFiles`, `reject`, `setRejection`, `setDragging`, `registerAttach(handlers)`, `setChips(count)`, `focus`. `usePromptInputContext` throws outside a `PromptInput`; `./prompt-input` exports it and the `PromptInputContext` type, so an app can write its own control. Every part disables with the composer. The compound attaches the three pickers as async components, so `@aziontech/ui/prompt-input` does not carry `DropdownMenu` until a picker renders; their standalone paths are static.
 
@@ -120,3 +168,79 @@ the tools menu ("Plugins"): a ghost small `Button` (`az az-wrench`, `label` else
 | `tools` | `PromptInputMenuOption[]` | `[]` | The tools the reader can turn on for the next prompt, such as web search. |
 | `label` | `string` | `''` | Visible label of the menu control, such as `Plugins`. Empty uses the locale catalog (`Tools`). |
 | `modelValue` | `string[]` | `() => []` | Two-way value (`v-model`). |
+
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `promptInput.label` | `Prompt` | `ariaLabel` |
+| `promptInput.placeholder` | `Ask a question` | `placeholder` |
+| `promptInput.submit` | `Submit` | — |
+| `promptInput.stop` | `Stop generating` | — |
+| `promptInput.count` | `{count}/{max}` | — |
+| `promptInput.overLimit` | `{count} characters over the limit` | — |
+| `promptInput.menuResults` | `{count} suggestion(s)` (plural) | — |
+| `promptInput.noMatch` | `No matches` | — |
+| `promptInput.menuReferences` | `References` | — |
+| `promptInput.voice` | `Start voice conversation` | — |
+| `promptInput.voiceEnd` | `End voice conversation` | — |
+| `promptInput.attach` | `Attach files` | `ariaLabel` (AttachButton) |
+| `promptInput.drop` | `Drop files to attach` | — |
+| `promptInput.rejectedAccept` | `{count} file(s) not added: not an accepted type` (plural) | — |
+| `promptInput.rejectedSize` | `{count} file(s) not added: larger than {size}` (plural) | — |
+| `promptInput.rejectedCount` | `{count} file(s) not added: up to {max} files` (plural) | — |
+| `promptInput.dictate` | `Dictate` | `ariaLabel` (DictateButton) |
+| `promptInput.dictateStop` | `Stop dictation` | — |
+| `promptInput.listening` | `Listening` | — |
+| `promptInput.dictationEnded` | `Dictation stopped` | — |
+| `promptInput.dictationBlocked` | `Microphone access is blocked` | — |
+| `promptInput.dictationFailed` | `Dictation stopped. Try again` | — |
+| `promptInput.model` | `Model` | — |
+| `promptInput.mode` | `Mode` | `modeLabel` (ModelPicker) |
+| `promptInput.searchModels` | `Search models` | — |
+| `promptInput.providers` | `Providers` | — |
+| `promptInput.favorites` | `Favorites` | — |
+| `promptInput.addFavorite` | `Add to favorites` | — |
+| `promptInput.removeFavorite` | `Remove from favorites` | — |
+| `promptInput.addFavoriteFor` | `Add to favorites: {model}` | — |
+| `promptInput.removeFavoriteFor` | `Remove from favorites: {model}` | — |
+| `promptInput.favoriteAdded` | `{model} added to favorites` | — |
+| `promptInput.favoriteRemoved` | `{model} removed from favorites` | — |
+| `promptInput.modelTrigger` | `Model: {model}` | — |
+| `promptInput.modelTriggerMode` | `Model: {model}, {mode}` | — |
+| `promptInput.accessTrigger` | `{title}: {mode}` (`Permissions: Full access`) | — |
+| `promptInput.noFavorites` | `No favorites yet. Star a model to keep it here.` | — |
+| `promptInput.access` | `Permissions` | `title` (AccessPicker) |
+| `promptInput.context` | `Choose context` | `placeholder` (ContextPicker) |
+| `promptInput.contextRemove` | `Remove context` | — |
+| `promptInput.tools` | `Tools` | `label` (Tools) |
+| `promptInput.toolsEnabled` | `Enabled tools` | — |
+| `promptInput.addMenu` | `Add` | — |
+| `promptInput.camera` | `Camera` | — |
+| `promptInput.photos` | `Photos` | — |
+| `promptInput.files` | `Files` | — |
+
+- Borrowed from `FileTokenGroup`'s catalog by the files part: `fileTokenGroup.label` (`Files`), `fileTokenGroup.remove` (`Remove {name}`), `fileTokenGroup.cancelUpload` (`Cancel upload of {name}`) and `fileTokenGroup.uploadProgress` (`{percent}%`).
+- Names that join a label and a value (the model trigger, the access trigger, the star buttons, the favorites announcement) are message templates with placeholders, never a concatenation, so a language can order them as it needs.
+- Formatting: counts go through `Intl.NumberFormat` (the `t()` number formatting); the size limit through `formatFileSize` from `useLocale`.
+- Dictation listens in `lang`, else the provider locale.
+
+## Right-to-left
+
+- Layout: logical utilities; actions at the inline start, the end slot and Submit at the inline end (`ms-auto` when stacked); the footer row starts at the inline start.
+- Icons: the arrow-up, stop-fill, plus, microphone, microphone-off, audio-lines, folder, wrench, camera, image, paperclip and chevron glyphs are not mirrored.
+- Keyboard: arrows move in the shortcut menu only while it is open; vertical, so not mirrored. The context picker's and the tools' arrow keys come from `DropdownMenu`; the model panel is in `Tab` order.
+- User data: the text area follows the document direction; mixed prompts render with the browser's bidi. File names render in a `<bdi>` inside each file token. The scrolling rows fade on their logical edges (`to left` under `rtl`).
+
+## Responsive
+
+- Container queries: the root is the query container `@container/prompt-input` and the box `@container/prompt-input-box`. Below a 752 px composer (`@max-2xl/prompt-input`, the `2xl` container size) the toolbar folds into the stacked grid and the model picker turns into its icon-only trigger; from 752 px the toolbar is one row with the model picker at its inline end. The switch reads the composer's own width, not the viewport, so a composer in a drawer or a split pane gets the narrow layout on a desktop.
+- Footer row: never wraps. It is one row that scrolls sideways (no scrollbar) when its controls do not fit, and fades the edge that has more to show (`--prompt-input-fade-start`, `--prompt-input-fade-end`, measured on scroll and resize, at most 24 px each); so no width leaves a control, the model picker included, alone on a second row. Measured at every width from 320 to 1280 px in 20 px steps: one row. A row that scrolls sideways is hard to reach with a wheel alone, so the hidden controls are reached with `Tab` (the focused control scrolls into view) and by touch or trackpad scroll; the faded edge says there is more.
+- Narrow: Submit stays at the inline end; once the text wraps the composer stacks, so the text gets the full width. With `queueable` while busy, Stop and Submit stay together at the inline end and never wrap onto separate lines; each keeps the 44 px target on coarse pointers.
+- Files: one line of tokens that scrolls sideways with the same fading edges; names truncate instead of wrapping.
+- Shortcut menu (`/`, `@`): opens above the box, and below it when the space above the box in the visible viewport (the on-screen keyboard excluded) is shorter than the list and the space below is larger, so a composer at the top of a page or a panel never draws its list off-screen; the list carries `data-side="top|bottom"`.
+- Height: the text area measures its height again whenever its own width changes (a resize observer, released when the component unmounts), so a composer mounted in a pane that starts near zero width (a split view opening on a phone) settles to one row once the pane has its width.
+- Touch: `enterkeyhint="send"` on a fine pointer and `enterkeyhint="enter"` on a coarse pointer, where Enter adds a line so a multi-line prompt can be typed on a soft keyboard; targets 44 px on coarse pointers, shortcut menu rows included.
+- Narrow composer (below 752 px): the model picker is icon-only and opens a dialog; the switch is a CSS container query, so server and client HTML match.
+- Model list rows: the model name keeps its width and the muted description takes only the space left beside it (`flex-[100_100_0%]`, at most `max-w-36`), so the description truncates or disappears before the name does.
+- Reflow: no horizontal scroll at 320 px.

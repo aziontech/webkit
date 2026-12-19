@@ -8,11 +8,9 @@
 - Components: [Alert](../../components/alert.md), `claudeMark`, `codexMark`, `cursorMark`, `geminiMark`, `danielParkAvatar`, [Avatar](../../components/avatar.md), [Badge](../../components/badge.md), [Button](../../components/button.md), [Card](../../components/card.md), [Command](../../components/command.md), [ConsoleLayout](../../components/console-layout.md), `ConsoleLayoutRoot`, [ConversationHistory](../../components/conversation-history.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), [HelpPanel](../../components/help-panel.md), [HighlightButton](../../components/highlight-button.md), [HoverCard](../../components/hover-card.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Link](../../components/link.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Select](../../components/select.md), [StatusIndicator](../../components/status-indicator.md), `TableCellId`, `TableCellLink`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [ThemeSwitcher](../../components/theme-switcher.md), [ThirdPartyLogo](../../components/third-party-logo.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-announcer`, `use-color-mode`, `use-console-layout`, `use-locale`, `use-shortcuts`, `utils/clipboard`
 - Skills: `azion-ui-navigation`, `azion-ui-layout`
 
-On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
-
 ## Asked as
 
-platform shell; console shell; app shell; sidebar layout; navigation rail; dashboard layout; admin layout; app layout with sidebar; estrutura do console; layout com menu lateral; menu lateral; console; console layout; layout do console; notifications panel; notifications drawer; notification center; central de notificações; painel de notificações; switch account; account switcher; organization switcher; organization in the account menu; org navigation in profile menu; trocar organização no menu de perfil; change organization; trocar conta; trocar organização; selecionar conta; console layout component; ConsoleLayout; app layout with router view; layout do console com RouterView; account list failed to load; switch account error; erro ao carregar contas; page help; help panel; info link; contextual help; ajuda da página; painel de ajuda; agent chat history; agent conversation list; chat history sidebar; histórico de conversas; histórico do agente; plan usage; usage limits; plan limits in sidebar; sidebar usage card; upgrade plan card; set up coding agent button; copy agent setup prompt; copiar prompt de setup do agente; icon rail; collapsed sidebar; uso do plano; limites do plano; sidebar recolhida; sidebar collapsed settings; limits popover; popover de limites; activity bar; barra de atividades; AI panel; painel de IA; menu por grupo; group icons in sidebar; ícone por grupo; account at the foot of the navigation; no avatar in the header; profile in the sidebar; perfil no rodapé da navegação
+74 request phrases: [shell-console/api.md](shell-console/api.md#asked-as).
 
 The application shell every signed-in page renders inside. The user browses and moves laterally between modules, so the shell keeps the whole product one step away: the navigation (an icon bar with the symbol, one button per group and the account at its foot, beside the sidebar with the open group's rows under the header), one global header (breadcrumbs, search, the app's actions; never the account) and the ⌘K palette. All of that is one component, `ConsoleLayout`: this block is the app's `App.vue`, compose it once around `RouterView` and every console page is only the body rendered through its default slot. The body here is a stand-in for `view/view-table`.
 
@@ -51,21 +49,7 @@ What each part takes: [shell-console/api.md](shell-console/api.md#building-block
 
 ## Data
 
-`navigation`, `account`, `recents`, `activeKey` and `breadcrumbs` are props (`ShellConsoleProps`, `ShellConsoleRecent` are exported from `shell-console.vue`). Every data prop starts empty: left out, the rail has no rows, the rail's foot shows no account and no account menu, the palette lists no recents, and the AI panel, Plan usage, the agent setup button and the Organization row stay empty or hidden, so a copy shows only what the app passes and never sample content. The sample data lives in `sample.ts` as `sampleShellConsole` (the tree, Applications as the active row, the account, the recents, the chats with their `now`, the limits, the agent prompt, the account tree and the workspace), which the states bind with `v-bind`; the app passes its navigation file, its signed-in user and its own data instead. The states render the shell and fill its slots instead of copying it:
-
-Slot: default, `actions`, `sidebar-header`, `activity-panel`, `sidebar-secondary`, `header-leading`, `search`, `notifications`, `tools`.
-
-`v-model:activity-key` is the group open in the panel (`'ai'` for the chats) and `v-model:active-chat-key` the chat open in the AI panel; `chats` lists the AI panel's conversations and `now` (ISO 8601) is the time their ages count from (empty uses the nearest `ConfigProvider` now, then the clock). `v-model:tools-open` opens and closes the tools region, and `tools-label` names it. `v-model:navigation-open` is whether the rail is expanded; `false` collapses it to its icon rail (persist it in the app, it is the person's choice). `v-model:agent-setup` is whether Set up your coding agent shows; Dismiss sets it to `false`, so persist it to remove the button for good. `hierarchy` is the account tree behind the account menu's Organization row (empty, the default, hides the row) and `v-model:workspace-key` the id of the account in it the console works in.
-
-Prop: `activeKey`, `breadcrumbs`.
-
-`create-href`, `agent-href`, `create-items`, `account-items` and `docs-href` connect it to the app's routes (`ShellConsoleCreateItem` and `ShellConsoleAccountItem` are exported); `system-status` takes the status page's summary (`ShellConsoleSystemStatus`, or `null` for none); `limits` (`ShellConsoleLimit[]`) and `usage-href` feed Plan usage, and `agent-prompt` the agent setup button.
-
-Event: `sign-out`, `create`, `create-select`, `search-select`, `account-select`, `chat-create`, `upgrade`, `agent-prompt-copy`.
-
-Handle it where the session lives: clear the token (`sessionStorage.removeItem`, the in-memory ref) and route to sign-in (`router.push('/login')`). When this block is the app's `App.vue`, there is no parent to listen, so either mount it with the handler (`createApp(App, { onSignOut })`) or render it from a thin `App.vue` (`<ConsoleShell @sign-out="signOut" />`). Never leave Log out as a menu item that does nothing.
-
-Every prop, event and type, with the go-live code: [shell-console/api.md](shell-console/api.md#data).
+In full on the API page: [shell-console/api.md](shell-console/api.md#data).
 
 ## Do
 
@@ -101,15 +85,7 @@ Every prop, event and type, with the go-live code: [shell-console/api.md](shell-
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in `console-copy.ts`; pass `labels` with any key (`{ createApplication: 'Criar aplicação' }`) to replace it.
-- **Palette groups:** `Recents`, `Actions`; the layout's placeholder `Search pages and commands` and its empty line come from the locale catalog.
-- **Navigation and menu items:** nouns as the module pages are titled (`Your profile`, `Personal tokens`, `Activity history`, `Build and deployment`, `Account settings`); Azion product names keep theirs (`Edge DNS`, `Real-Time Metrics`). No ampersand.
-- **Status:** a short state, not a sentence: `All systems operational`.
-- **Load failure:** what failed, as a sentence: `The account list could not be loaded.`; the action is `Retry`, the word every block uses (auth included).
-- **Header actions:** `Create`, `Agent`.
-- **Agent setup:** `Set up your coding agent`, then `Prompt copied`; the tooltip says what a press does: `Copy the setup prompt`. The dismiss control is named `Dismiss agent setup`, its tooltip `Dismiss`.
-- **Plan usage:** `Plan usage`, `2 near limit`, `Upgrade plan`; a limit reads amount used, a slash, amount included (`88 GB / 100 GB`).
-- **Module create:** `Create` plus the entity: `Create application`.
+In full on the API page: [shell-console/api.md](shell-console/api.md#copy).
 
 ## Accessibility
 
@@ -138,32 +114,8 @@ Every prop, event and type, with the go-live code: [shell-console/api.md](shell-
 
 ## Variants
 
-- `ListPage` — primary (the files below)
-- `DetailPage` — A resource detail page rendered through `ConsoleLayout`: the page body sets its own trail with `ConsoleLayout.Breadcrumb` (Applications, the application) ending on its environment as a control crumb, a `Select` with `variant="ghost"` and `size="small"` that searches the environments, tags each with its deployment policy and offers Add environment at its foot; while compact the header hides the crumbs but keeps the environment `Select` in place of the brand, and below `md` the body repeats the rest of the trail in its own row (back to Applications, the application name); the default slot opens flush on a full-bleed `PageTabs` with the Overview, Deployments and Settings tabs and the outlined Deploy action, which stays in view while the tab content scrolls under it.
-- `Notifications` — The ListPage rendered through `ConsoleLayout` with a bell in its `actions` slot: the bell carries an unread `Badge` and toggles the layout's tools region (`v-model:tools-open`, titled Notifications, a drawer on a narrow screen), whose `tools` slot lists deploys, invitations and alerts with Mark all as read and Clear all and offers Edit and Redeploy on each deploy; a failed deploy also shows as a flash `Alert` in the `notifications` slot above the page, and an empty list reads You are all caught up through `EmptyState`.
-- `PageHelp` — The ListPage rendered through `ConsoleLayout` with page help: `ConsoleLayout.ToolsTrigger` first in the `PageHeader`'s `meta` slot puts the `Info` link right after the title, and it opens and closes the layout's tools region (`v-model:tools-open`, titled Help, a drawer on a narrow screen), whose `tools` slot holds the page's `HelpPanel` topic (what an application is, when to create one, a Learn more link). The link carries `aria-expanded` and `aria-controls`; the region's close button closes it too.
-- `AccountSwitch` — The ListPage rendered through `ConsoleLayout` with the account switcher in its `sidebar-header` slot, full width in the rail under the wordmark (square `Avatar`, the account name, a sort glyph; tooltip on the right; Ctrl+O or ⌘O), and in its `header-start` slot while compact (avatar and chevron only): a large `Dialog` with search over the organization, group and workspace `Table` tree (expand and collapse, type, ID and client ID), the current account (`v-model:activeKey`) marked, `choose` `(event, account)` for the app to switch and toast, the tree from `accounts` with `loading` and `error`, and Account settings in the footer.
-- `AccountSwitchError` — The AccountSwitch dialog when the account list fails to load: a danger `Alert`, The account list could not be loaded., with Retry replaces the account `Table` under the search; Retry loads the tree.
-- `AgentHistory` — The ListPage rendered through `ConsoleLayout` for the agent: the navigation is emptied (`:navigation="[]"`) and the `sidebar-header` slot holds the `AgentHistory` part, a `ConversationHistory` grouped by status with projects, a toolbar, times, New chat, New project and remove; pin, lock, archive, rename, move and remove update its `v-model:items` and `v-model:projects`, its search opens the layout's palette, New chat (and a project's new chat) emit `create` so the app routes to an empty chat, and New project, Share and a project's Settings emit `project-create`, `item-share` and `project-settings-open` for the app's own dialogs.
-- `NoAgent` — The ListPage of a console with no assistant and no status source: `agent-href` is empty, so the header holds Create alone (no Agent, compact or not), and `system-status` is null, so the account menu ends on Upgrade to Pro with no status foot. Nothing else moves.
-- `PlanUsageRail` — The ListPage with the sidebar collapsed, so only the icon bar shows: Plan usage stays the one icon item at the foot of the icon bar, above the toggle and the account avatar, with a warning dot while any limit is near; hovering or focusing it opens a `HoverCard` beside the bar with every limit, the near-limit `Tag` and Upgrade plan, and pressing it goes to the usage page; above it the agent setup is one `CopyButton` that copies the setup prompt.
-
-Each variant is the same screen in another state: `get_block("shell/shell-console", { variant })`, or the file under `blocks/shell/shell-console/variants/`.
+`ListPage` (primary) · `DetailPage` · `Notifications` · `PageHelp` · `AccountSwitch` · `AccountSwitchError` · `AgentHistory` · `NoAgent` · `PlanUsageRail`. What each one shows: [shell-console/api.md](shell-console/api.md#variants).
 
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add shell/shell-console`, or read every file on [shell-console/code.md](shell-console/code.md).
-
-- `blocks/shell/shell-console/shell-console.vue` (`ListPage`)
-- `blocks/shell/shell-console/sample.ts`
-- `blocks/shell/shell-console/console-copy.ts`
-- `blocks/shell/shell-console/parts/console-header-actions.vue`
-- `blocks/shell/shell-console/parts/console-account-menu.vue`
-- `blocks/shell/shell-console/parts/agent-history.vue`
-- `blocks/shell/shell-console/parts/console-sidebar-foot.vue`
-- `blocks/shell/shell-console/parts/sidebar-agent-setup.vue`
-- `blocks/shell/shell-console/parts/sidebar-limits.vue`
-- `blocks/shell/shell-console/parts/sidebar-limit-row.vue`
-- `blocks/shell/shell-console/parts/usage-gauge.vue`
-- `blocks/shell/shell-console/parts/organization-row.vue`
-- `blocks/shell/shell-console/parts/theme-row.vue`

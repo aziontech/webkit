@@ -17,8 +17,6 @@ json_url: https://design.azion.run/components/tree.json
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [tree.json](tree.json)
 
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Examples](#examples)
-
 ## Usage
 
 ```vue
@@ -105,42 +103,11 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## API
 
-### Props
+Props, events and slots, with their types and defaults: [tree/api.md](tree/api.md).
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `items` | `TreeItem[]` | `[]` | Nodes to render; each is `{ id: string; label: string; icon?: string; description?: string; disabled?: boolean; children?: TreeItem[] }`. A node with a non-empty `children` array is a parent. |
-| `selectable` | `boolean \| TreeSelectable` | `false` | Enables selection: `true` or `'single'` writes one id to `v-model:selected`; `'multiple'` writes ids to `v-model:selected-keys`. Every treeitem then carries `aria-selected`. |
-| `editable` | `boolean` | `false` | Lets the user rename a node in place with F2, or through the exposed `startRename(id)`; the result arrives as the `rename` event. |
-| `loading` | `boolean` | `false` | Renders Skeleton rows in place of the tree and sets `aria-busy`. |
-| `error` | `string` | `''` | Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`; below the nodes when the tree has nodes, in place of the tree when it has none. |
-| `moreRows` | `boolean` | `false` | More top-level nodes exist after the last one: a Load more button after the tree emits `load-more`. Lazy children of a node stay on `TreeItem.lazy`. |
-| `loadingMore` | `boolean` | `false` | The next top-level nodes are loading: a loading-more row replaces the Load more button, and the tree carries `aria-busy`. |
-| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | Row density: `small` is 24px rows, `medium` 32px, `large` 40px. Height, padding, type, glyph size and indentation step together. |
-| `emptyTitle` | `string` | `''` | Title of the default empty state shown when `items` is empty. Empty uses the locale catalog (`No items`). |
-| `emptyDescription` | `string` | `''` | Supporting line under the empty title. |
-| `noMatch` | `string` | `''` | Text shown when the app's filter leaves no nodes. Non-empty while `items` is empty shows the no-match state instead of the empty state, so set it only while a filter is applied. |
-| `ariaLabel` | `string` | `''` | Accessible name of the tree. Empty uses the locale catalog (`tree.label`, `Tree`), so the `tree` role always has a name. |
-
-Two-way values (`v-model:openKeys`, `v-model:selectedKey`, `v-model:selectedKeys`) are in [v-model](#v-model).
-
-### Events
-
-| Event | Payload | Notes |
-| --- | --- | --- |
-| `item-click` | `(event: MouseEvent \| KeyboardEvent, item: TreeItem)` | A node activated: click on its row, or Enter / Space on the focused node. `item` is the consumer's own node object. Fires after `update:selectedKey` when `selectable`. Not fired for a `disabled` node, nor for a click on the chevron, inside the `actions` region or in the rename field. With `selectable="multiple"`, Space toggles selection without firing it. |
-| `item-double-click` | `(event: MouseEvent, item: TreeItem)` | A row was double-clicked, to open or preview the node. Not fired for a `disabled` node, the chevron, the `actions` region or the rename field. The two clicks before it still fire `item-click`. |
-| `retry` | `(event: MouseEvent)` | Try again was pressed in the failed state (`error`); the app repeats the request that failed. |
-| `load-more` | `(event: MouseEvent)` | Load more was pressed after the tree (`moreRows`); the app fetches the next top-level nodes and appends them to `items`. Not fired while `loadingMore`. |
-| `rename` | `(event: KeyboardEvent \| FocusEvent, payload: TreeRenamePayload)` | An in-place rename was submitted (Enter, or the field losing focus) with a trimmed label that is non-empty and differs from `item.label`. `payload.item` is the consumer's node. Escape, an empty label or an unchanged one closes the field without emitting. |
-
-### Slots
-
-| Slot | Scope | Notes |
-| --- | --- | --- |
-| `item` | { item: TreeItem; level: number; expanded: boolean } | Replaces the label region of every row (glyph + label + description). The fallback inside the slot renders `item.icon`, `item.label` and `item.description`. `level` is 1 for top-level nodes; `expanded` is false for leaves. The chevron, indentation, row states and the `actions` region stay owned by the tree. |
-| `actions` | { item: TreeItem; level: number } | Trailing per-row controls, end-aligned in the row (e.g. an `IconButton` that opens a `dropdown`). Clicks and keys inside it do not activate the row nor move tree focus. No fallback; when unused, the region is not rendered. |
-| `empty` | — | Replaces the default empty state (not the no-match state). The fallback is `list-state`'s `EmptyState` titled by `emptyTitle` with `emptyDescription`. |
+- Props: `items`, `selectable`, `editable`, `loading`, `error`, `moreRows`, `loadingMore`, `size`, `emptyTitle`, `emptyDescription`, `noMatch`, `ariaLabel`, `openKeys`, `selectedKey`, `selectedKeys`
+- Events: `item-click`, `item-double-click`, `retry`, `load-more`, `rename`
+- Slots: `item`, `actions`, `empty`
 
 ## v-model
 
@@ -216,84 +183,4 @@ Two-way values (`v-model:openKeys`, `v-model:selectedKey`, `v-model:selectedKeys
 
 ## Examples
 
-Each example ships in `@aziontech/ui`: open its file for the code.
-
-### Default
-
-Use a tree for nested records such as the objects of a bucket: here a file tree three levels deep, with glyphs and size descriptions. Two folders are seeded in `v-model:open-keys`; the chevron and ArrowRight / ArrowLeft fold the rest.
-
-File: `examples/tree/default.vue`
-
-### Sizes
-
-#### Sizes
-
-The whole `size` scale side by side, which sets the row density: `small` (24px rows) for dense file explorers, `medium` (32px, the default) for most panels, `large` (40px) for touch or roomy panels. Height, padding, label type and indentation step together.
-
-File: `examples/tree/sizes.vue`
-
-### States
-
-#### Loading
-
-Set `loading` while the first listing loads: the tree renders Skeleton rows in its place and sets `aria-busy` on the root.
-
-File: `examples/tree/loading.vue`
-
-#### Empty
-
-Pass an empty `items` array when there is nothing to show yet: the tree shows the default `EmptyState`, titled by `emptyTitle` with `emptyDescription`. Pass the `empty` slot to replace it.
-
-File: `examples/tree/empty.vue`
-
-#### Error
-
-Pass the message of a failed load in `error`: the nodes give way to a danger state announced as an alert, never the empty state, with a Try again button that emits `retry` when the app listens to it.
-
-File: `examples/tree/error.vue`
-
-#### No match
-
-Set `noMatch` while the app's own filter of `items` leaves no folders: the text replaces the tree, through `ListState`, and is announced once. The filter here starts on a word no folder holds; clear it to bring the tree back.
-
-File: `examples/tree/no-match.vue`
-
-#### Load more
-
-Set `moreRows` when the listing has another page: a Load more button after the tree emits `load-more`, and `loadingMore` swaps it for a loading row. A failed page shows `error` with Try again (`retry`). Every state renders through `ListState` and is announced once.
-
-File: `examples/tree/load-more.vue`
-
-### Content
-
-#### Custom item
-
-Use the `item` slot to replace the label region of every row, here adding a status `Tag`, and the `actions` slot for an end-aligned `IconButton` per row that opens a `DropdownMenu` of row actions (Download, Copy path, Delete); the last one picked is shown under the tree. The chevron, indentation and row states stay owned by the tree.
-
-File: `examples/tree/custom-item.vue`
-
-### Behavior
-
-#### Selectable
-
-Use `selectable` when the person picks one node: activating it writes its id to `v-model:selected-key`, marks the row selected and sets `aria-selected`. The bound id is shown under the tree.
-
-File: `examples/tree/selectable.vue`
-
-#### Multi select
-
-Use `selectable="multiple"` when the person picks several nodes: ids go to `v-model:selected-keys` and the tree sets `aria-multiselectable`. Click selects one node, Ctrl or Cmd+click toggles, Shift+click selects the visible range, Space toggles the focused node, Shift+Arrow extends and Ctrl+A selects every visible node.
-
-File: `examples/tree/multi-select.vue`
-
-#### Lazy children
-
-Mark a node `lazy` when its children load on demand: it is a parent before they exist. The app listens to `update:openKeys`, sets `loading` on the node while it fetches the listing, then patches `children` in; while loading, the expanded node shows a loading row (Skeleton plus a polite status) and its group is `aria-busy`.
-
-File: `examples/tree/lazy-children.vue`
-
-#### Rename
-
-Use `editable` when people rename nodes in place: F2 on the focused node (or the exposed `startRename`, here wired to a per-row `IconButton` in the `actions` slot) turns the label into a field. Enter or blur submits and emits `rename` with `{ item, label }`; Escape cancels. A double-click on a row emits `item-double-click` to open it.
-
-File: `examples/tree/rename.vue`
+12 examples: Default, Sizes, Loading, Empty, Error, No match, Load more, Custom item, Selectable, Multi select, Lazy children, Rename. Each one with its summary and code: [tree/examples.md](tree/examples.md).

@@ -19,8 +19,6 @@ json_url: https://design.azion.run/components/message-thread.json
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - API as JSON: [message-thread.json](message-thread.json)
 
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Related](#related) · [API](#api) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
-
 ## Usage
 
 ```vue
@@ -152,66 +150,12 @@ Tree-shaking alternative: the standalone root and each part from its own entry:
 | --- | --- | --- |
 | `default` | — | The `MessageThread.Item` and `MessageThread.Group` children, oldest first. Not rendered while `loading`. |
 
-Compound API through `index.ts` (`MessageThread.Item`, `MessageThread.Group`); standalone entries `message-thread-root`, `message-thread-item`, `message-thread-group`. The root provides `{ timestampFormat }` (`injection-key.ts`, `MessageThreadInjectionKey`, type `MessageThreadContext`); `useMessageThreadContext` throws outside a `MessageThread`, so a part rendered loose fails loudly.
+### Parts
 
-The root is an `ol` (`role="list"`): every Item is an `li`, and a Group is an `li` holding a nested `ol` of its Items once open. The parts never read their slot vnodes.
+Props, events and slots of each part: [message-thread/api.md](message-thread/api.md).
 
-Exported types: `MessageThreadProps`, `MessageThreadItemProps`, `MessageThreadGroupProps`, `MessageThreadItemType` (`'reply' | 'note' | 'event'`), `MessageThreadFrom` (`'customer' | 'agent'`), `MessageThreadChannel` (`'email' | 'chat' | 'phone' | 'web' | 'api'`), `MessageThreadContext`; `timestampFormat` reuses `TimestampFormat` exported by `timestamp`. Composed DS components: `timestamp`, `avatar`, `icon-button`, `button`, `skeleton`.
-
-Exports: `./message-thread` > `index.ts`, `./message-thread-root` > `message-thread.vue`, `./message-thread-item`, `./message-thread-group` > their `.vue` files.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `type` | `'reply' \| 'note' \| 'event'` | `'reply'` | What the item is: a public reply, an internal note only agents read, or a system event line. |
-| `author` | `string` | `''` | Name of who wrote the message, shown in the header and read in the item's accessible name. |
-| `avatarSrc` | `string` | `''` | Image URL of the author's avatar. Empty shows the initials of `author`. |
-| `from` | `'customer' \| 'agent'` | `'customer'` | Whether the author is the customer or an agent; shown as the role beside the name. |
-| `channel` | `'email' \| 'chat' \| 'phone' \| 'web' \| 'api'` | `undefined` | How a reply came in or went out, shown as `via Email` with its glyph. Unset shows no channel. |
-| `timestamp` | `string \| number \| Date` | `undefined` | When the item was sent: an ISO string, an epoch in milliseconds or a `Date`, rendered by `Timestamp`. |
-| `to` | `string[]` | `[]` | Email addresses the reply was sent to, shown on the recipients line. |
-| `cc` | `string[]` | `[]` | Email addresses copied on the reply, shown on the recipients line. |
-
-### MessageThread.Item
-
-Import: `import MessageThreadItem from '@aziontech/ui/message-thread-item'`
-
-one item of the thread, an `li`.
-- `type="reply"` and `type="note"`: an `article` card. Header, three columns: the author's `Avatar` (`medium`, decorative, initials from `author` when `avatarSrc` is empty) at the inline start; in the middle a wrapping meta block of the identity (the name `__author`, the role `Customer` / `Agent` `__role`, the channel `via Email` with its glyph `__channel`, replies only) followed by the sent `Timestamp` (`__time`); and the `actions` slot (`__actions`) at the inline end, outside the meta block, so it never wraps away from the first line. Under the header, for a reply with recipients, a line `To: …` and `Cc: …` (`__recipients`, one `To` and one `Cc` line, the address list isolated). Then the body (`__content`, the default slot), the quoted-text toggle and region (`__quoted-toggle`, `__quoted`) when the `quoted` slot is given, and the `attachments` slot (`__attachments`).
-- `type="note"` adds a band across the top of the card (`__note`): a lock glyph and the words `Internal note`, on the warning fill. Channel and recipients are not shown on a note.
-- `type="event"`: no card, no article; one muted line (`__event`) with a history glyph, the default slot (the sentence) and the `Timestamp`. Author, avatar, role, channel, recipients, `quoted`, `attachments` and `actions` are not rendered.
-- Props: see the table below (`MessageThreadItemProps`).
-- v-model: `v-model:quotedOpen`: `boolean`, `defineModel('quotedOpen')`, default `false`, emits `update:quotedOpen`. The quoted-text toggle flips it.
-- Slots: `default`: the body (plain text keeps its line breaks, or composed content); `actions`: a Reply `IconButton` and a More `DropdownMenu` (Forward, …) at the end of the header; `attachments`: a read-only `FileTokenGroup` or `FilePreview`s under the body; `quoted`: the earlier messages an email quotes, hidden until the toggle opens it.
-- `data-testid` fallback `message-thread-item`; `data-slot="message-thread-item"`.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `type` | `'reply' \| 'note' \| 'event'` | `'reply'` | What the item is: a public reply, an internal note only agents read, or a system event line. |
-| `author` | `string` | `''` | Name of who wrote the message, shown in the header and read in the item's accessible name. |
-| `avatarSrc` | `string` | `''` | Image URL of the author's avatar. Empty shows the initials of the author. |
-| `from` | `'customer' \| 'agent'` | `'customer'` | Whether the author is the customer or an agent; shown as the role beside the name. |
-| `channel` | `'email' \| 'chat' \| 'phone' \| 'web' \| 'api'` | `undefined` | How a reply came in or went out, shown as "via Email" with its glyph. Unset shows no channel. |
-| `timestamp` | `string \| number \| Date` | `undefined` | When the item was sent: an ISO string, an epoch in milliseconds or a Date, rendered by Timestamp. |
-| `to` | `string[]` | `[]` | Email addresses the reply was sent to, shown on the recipients line. |
-| `cc` | `string[]` | `[]` | Email addresses copied on the reply, shown on the recipients line. |
-| `quotedOpen` | `boolean` | `false` | Two-way value (`v-model:quotedOpen`). |
-
-### MessageThread.Group
-
-Import: `import MessageThreadGroup from '@aziontech/ui/message-thread-group'`
-
-a run of items collapsed behind one button, an `li`.
-- Closed: a `Button` (`variant="outline"`, `size="small"`, `__toggle`) reading `Show {count} earlier messages`, centred between two hairlines. It reveals and is then replaced, like a load-more button, so it carries no `aria-expanded` or `aria-controls`; focus moves into what it revealed.
-- Open: a nested `ol` (`role="list"`, `__list`, named `Earlier messages`) holding the default slot. Opening moves focus to the first item's `article` (or `li` for an event) inside it, so a keyboard or screen reader user lands on the first revealed message.
-- Props: `count?: number` (default `0`: how many items the group holds, read in the button; `0` reads `Show earlier messages`).
-- v-model: `v-model:open`: `boolean`, `defineModel('open')`, default `false`, emits `update:open`.
-- Slots: `default`: the hidden `MessageThread.Item`s.
-- `data-testid` fallback `message-thread-group`; `data-slot="message-thread-group"`; `data-state="open|closed"`.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `count` | `number` | `0` | How many items the group holds, read in the button. 0 reads "Show earlier messages". |
-| `open` | `boolean` | `false` | Two-way value (`v-model:open`). |
+- `MessageThread.Item`: `@aziontech/ui/message-thread-item`
+- `MessageThread.Group`: `@aziontech/ui/message-thread-group`
 
 ## States
 
@@ -277,84 +221,4 @@ a run of items collapsed behind one button, an `li`.
 
 ## Examples
 
-Each example ships in `@aziontech/ui`: open its file for the code.
-
-### Default
-
-Use the thread for a support ticket: the customer's email with its recipients, an attachment and the quoted invoice behind the ellipsis toggle, a status event line, and the agent's reply with a Reply button and a More menu holding Forward.
-
-File: `examples/message-thread/default.vue`
-
-### Types
-
-#### Reply
-
-Use `type="reply"` (the default) for a public message the customer reads, here a customer reply that came in by chat.
-
-File: `examples/message-thread/reply.vue`
-
-#### Note
-
-Use `type="note"` for an internal note only agents read: it sits on a warning band labelled Internal note, and shows no channel.
-
-File: `examples/message-thread/note.vue`
-
-#### Event
-
-Use `type="event"` for a system event line, such as an assignment or a status change: one muted line with no card, author or avatar.
-
-File: `examples/message-thread/event.vue`
-
-### States
-
-#### Loading
-
-Use `loading` while the ticket loads: three placeholder messages show and the list is marked busy.
-
-File: `examples/message-thread/loading.vue`
-
-### Content
-
-#### Email
-
-Use `channel="email"` for a reply sent by email: it is written beside its glyph, with the To recipients under the header.
-
-File: `examples/message-thread/email.vue`
-
-#### Chat
-
-Use `channel="chat"` for a reply sent from the chat on the site, written beside its glyph.
-
-File: `examples/message-thread/chat.vue`
-
-#### Phone
-
-Use `channel="phone"` for an agent's call summary, written beside its glyph.
-
-File: `examples/message-thread/phone.vue`
-
-#### Web
-
-Use `channel="web"` for a message sent from a web form, such as the contact form, written beside its glyph.
-
-File: `examples/message-thread/web.vue`
-
-#### Via API
-
-Use `channel="api"` for a message created through the API, such as by a monitoring integration, written beside its glyph.
-
-File: `examples/message-thread/api.vue`
-
-#### Quoted text
-
-Use the `quoted` slot for the history an email reply quotes: it starts closed, bound with `v-model:quoted-open`, and the ellipsis toggle shows and hides it.
-
-File: `examples/message-thread/with-quoted-text.vue`
-
-### Behavior
-
-#### Earlier messages
-
-Use `MessageThread.Group` to fold the middle of a long thread: in a ten-message thread the middle six sit in a closed group, and Show 6 earlier messages reveals them and moves focus to the first.
-
-File: `examples/message-thread/with-earlier-messages.vue`
+12 examples: Default, Reply, Note, Event, Loading, Email, Chat, Phone, Web, Via API, Quoted text, Earlier messages. Each one with its summary and code: [message-thread/examples.md](message-thread/examples.md).

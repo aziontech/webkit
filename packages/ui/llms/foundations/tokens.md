@@ -2,8 +2,6 @@
 
 > Every visual decision comes from a token: the token groups, what to use and what lint blocks.
 
-On this page: [1. Foundations — design tokens](#1-foundations-design-tokens) · [The rule](#the-rule) · [Do](#do) · [Don't](#dont) · [Values and purposes](#values-and-purposes) · [Design intent](#design-intent) · [Which color token does which job](#which-color-token-does-which-job) · [Contrast: APCA and WCAG 2](#contrast-apca-and-wcag-2) · [Chart palettes](#chart-palettes) · [One outline per row](#one-outline-per-row) · [One height per toolbar row](#one-height-per-toolbar-row) · [Use a variant only when the component has it](#use-a-variant-only-when-the-component-has-it) · [Example](#example) · [Token groups](#token-groups) · [Semantic tokens](#semantic-tokens)
-
 ## 1. Foundations — design tokens
 
 **Every visual decision comes from a token.** Raw values are blocked; the token is always the answer, and using it is what makes light/dark theming work for free.
@@ -72,48 +70,11 @@ On its own page: [tokens/which-color-token-does-which-job.md](tokens/which-color
 
 ## Contrast: APCA and WCAG 2
 
-Every colour pair passes **both** WCAG 2.1 AA (4.5:1 text, 3:1 large text, icons and UI marks) and APCA (0.0.98G-4g, the `|Lc|` value):
-
-| What sits on the colour | APCA target | Examples |
-| --- | --- | --- |
-| Body text | Lc 75 | `--text-default` on the surfaces |
-| Other text (labels, captions, button text) | Lc 60 | `--text-muted`, links, `--text-danger`, every `-foreground` on its fill |
-| Icons | Lc 45 | a status icon standing on a surface in `--success-mark`, `--warning-mark`, `--danger-mark` (the Do / Don't check and cross); `-foreground` only on its own fill |
-| Solid marks (dots, bars, chart series) | Lc 30 | `--chart-series-*`, `--severity-*`, `--border-selected`, the ring |
-| Borders and dividers | Lc 15 | `--border-default`, `--border-muted`, `--border-input`, `--danger-border` (also WCAG 3:1, the invalid field outline) |
-
-The theme test `packages/theme/test/apca-contrast.test.mjs` computes Lc for these pairs on `--bg-canvas`, `--bg-surface` and `--bg-surface-raised` in light and dark, and fails a pair below its target unless it is listed here. A new token pair, or a value change, must pass before it ships.
-
-Exceptions (the one list; `accepted` means the owner chose the look, `open` waits for a decision):
-
-| Pair | Theme | Lc | Status | Reason |
-| --- | --- | --- | --- | --- |
-| `--primary-foreground` on `--primary` | light, dark | 46.6 | accepted | The black label on the logo orange `#F3652B` matches the logo (2026-11-14). WCAG 6.71:1 passes. |
-| `--border-default` on the surfaces | dark | 0 | accepted | Dark dividers keep the original `#2B2B2B` look (2026-11-16). Form outlines stay `--border-input` `#535353`. |
-| `--border-muted` on the surfaces | dark | 0 | accepted | Dark muted dividers keep the original `#242424` look (2026-11-16). |
-| `--border-muted` on `--bg-canvas` | light | 13.3 | accepted | Light muted divider on the page canvas, target Lc 15: kept as is. |
-| `--text-muted` on `--bg-surface-raised` | dark | 59.9 | accepted | Dark muted text in menus and popovers, target Lc 60: kept as is. |
-| `--border-input` on `--bg-surface-raised` | dark | 14.6 | accepted | Dark field outline inside a raised panel, target Lc 15: kept as is. |
-| `--primary` as brand text | light | — | accepted | The logo orange `#F3652B` as text on the `Eyebrow` label, the `Quote` name, the `CompetitorComparisonSection` category heads, the `HeroTitle` highlight, the `LinkDirectory` column titles, the `Stats` prefixes and a hovered linked `FeatureItem`, the earlier look: WCAG about 2.9–3.1:1 in light, 6.3:1 in dark. Only the selectors in `a11y-accepted.json`. |
-
-Do not "fix" an accepted pair; do not add a pair to this list without the design owner's decision.
+On its own page: [tokens/contrast-apca-and-wcag-2.md](tokens/contrast-apca-and-wcag-2.md).
 
 ## Chart palettes
 
-Azion UI ships **one** chart palette: the values of the `--chart-*` tokens. There are no alternate palettes in `@aziontech/theme`. An app that offers other palettes (the console API's palette picker) sets these variables on the dashboard's root element, and every chart inside re-colours:
-
-| A palette may set | A palette never sets |
-| --- | --- |
-| `--chart-series-1` … `--chart-series-8` | `--chart-series-other` (the grey a ninth series folds into) |
-| `--chart-sequential-1` (lowest) … `--chart-sequential-7` | `--chart-status-*` and `--severity-*` (they mean a state) |
-| `--chart-diverging-negative` (`-2`, `-3`), `--chart-diverging-neutral`, `--chart-diverging-positive` (`-3`, `-2`) | `--chart-grid`, `--chart-axis`, `--chart-label`, `--chart-crosshair`, `--chart-tooltip-*` (the chrome) |
-
-- **Gridlines are half a border.** `--chart-grid` (the lines behind the marks) sits halfway, in perceived lightness, between `--border-default` and `--bg-surface`: it keeps half the border's contrast, so the card edge reads before the grid and the grid never competes with the data. Light `#E5E5E5`, dark `#1A1A1A`. The axis baseline stays `--chart-axis`, at full border strength. The value is a primitive step, never `color-mix()` or an opacity: tokens resolve to a plain colour so canvas charts and the contrast tests can read them. If `--border-default` or `--bg-surface` changes, pick the new halfway step; `chart-role.test.mjs` fails until you do.
-- **Both themes.** A palette supplies a light and a dark value for every variable it sets (set the dark values under `[data-theme='dark']`); a half palette breaks the theme switch.
-- **Same checks as the default.** Every series value clears 3:1 (WCAG) and Lc 30 (APCA) on `--bg-surface`, `--bg-canvas` and `--chart-tooltip-bg` in its theme, the eight series are eight distinct colours, and a series keeps its hue family across the theme switch. These are the checks `packages/theme/test/chart-role.test.mjs` and `apca-contrast.test.mjs` run on the default.
-- **Diverging runs in three or seven steps.** Three: `--chart-diverging-negative`, `-neutral`, `-positive`. Seven, from the negative end to the positive end: `-negative`, `-negative-2`, `-negative-3`, `-neutral`, `-positive-3`, `-positive-2`, `-positive`. The intermediate steps keep the end's hue and lose chroma toward the neutral; every coloured step clears 3:1 and Lc 30 on the chart surfaces, and neighbours stay at least 0.05 apart in OKLab (`chart-role.test.mjs`). A palette that sets the diverging variables sets all seven.
-- **Eight series, then Other.** A palette has at most eight series; a chart with more folds the rest into `--chart-series-other`. A palette never adds `--chart-series-9`.
-- **Where.** On your own root element, or on an Azion UI tag as a static `style`, an object-literal `:style` or `[--chart-series-1:…]` classes; `azion-ui/no-style-override` allows exactly these variables (`CHART_PALETTE_VARIABLES` in `@aziontech/ui/eslint-plugin`) and nothing else.
+On its own page: [tokens/chart-palettes.md](tokens/chart-palettes.md).
 
 ## One outline per row
 
@@ -162,7 +123,7 @@ A token pair is not a variant. `--accent` and `--accent-foreground` exist, but `
 
 804 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
 
-On its own page: [tokens/token-groups.md](tokens/token-groups.md).
+One page per group:
 
 ## Semantic tokens
 

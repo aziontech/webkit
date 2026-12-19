@@ -8,8 +8,6 @@
 - Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), `johnSmithAvatar`, `taylorReedAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [DropdownMenu](../../components/dropdown-menu.md), [IconButton](../../components/icon-button.md), [KeyValueList](../../components/key-value-list.md), [LogViewer](../../components/log-viewer.md), [OutcomeIcon](../../components/outcome-icon.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), `TableCellLink`, [Tag](../../components/tag.md), [Timestamp](../../components/timestamp.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-announcer`, `use-locale`
 - Skills: `azion-ui-states`, `azion-ui-errors`, `azion-ui-layout`
 
-On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Create-flow card (InCreateFlow, InCreateFlowError)](#create-flow-card-increateflow-increateflowerror) · [Deployment page (DeploymentDetail, DeploymentError, DeploymentQueued)](#deployment-page-deploymentdetail-deploymenterror-deploymentqueued) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
-
 ## Asked as
 
 deployment logs; deploy logs; build logs; pipeline steps; log viewer; phased logs; logs do deploy; logs de build; etapas do pipeline; deployment progress; creation progress; deployment status; build pipeline; deploy failed; status da implantação; deploy flow; fluxo de deploy; first deploy; primeiro deploy; deployment detail; deployment failed; deployment queued; deployment page; página da implantação; implantação na fila
@@ -34,17 +32,11 @@ The user started a deployment and wants to know where it is, whether it went liv
 
 ## Building blocks
 
-### A. Steps — `LogViewer.Steps` (required)
+- A. Steps — `LogViewer.Steps` (required)
+- B. Toolbar row — `LogViewer.Steps` header slot, `StatusIndicator` (required)
+- C. Load states — `Skeleton`, `Alert` (required)
 
-`LogViewer.Steps` (`@aziontech/ui/log-viewer`, or `@aziontech/ui/log-viewer-steps` on its own) takes the steps in run order, each with its key, title, one sentence of outcome, status (`success`, `running`, `error`, `skipped`, `pending`), time and its own log lines. It draws a single collapsible `Accordion` with the status glyph, a visually hidden status word, the title, the sentence and the time per step, and a borderless `LogViewer` per open step. Only one step is open at a time: unbound, the running step opens, else the failed one; bind `v-model:open-step` to open the last step after a success. A failed step's sentence wraps in full in danger color; pending and skipped titles go muted; the running step's sentence shimmers only when motion is allowed. Put a step's status as a `StatusIndicator` (Failed, Skipped) in the `step-meta` slot and the skipped step's sentence in `step-empty`. Never rebuild this list by hand from `Accordion` and `LogViewer`.
-
-### B. Toolbar row — `LogViewer.Steps` header slot, `StatusIndicator` (required)
-
-The `header` slot starts the toolbar row with a level-2 "Deployment logs" heading (or "Logs" inside a card). While the run goes it holds the step count and the step in flight, computed from the steps, in a `role="status"` region that stays in place once the run settles, with `:view-switch="false"`, `:copyable="false"` and `progress` for the flush progress bar on the bottom edge. Once settled it holds the run status as a `StatusIndicator` (Completed, or "Failed:" and the failed step's title) and the total time, and the built-in Phased or Complete switch (`v-model:view`) ends the row; the Complete view shows every line printed as one `LogViewer`, nothing from steps that never ran.
-
-### C. Load states — `Skeleton`, `Alert` (required)
-
-While `loading` is set, the toolbar row keeps its level-2 heading over `Skeleton` lines in place of the steps; when `error` is set, it holds a danger `Alert` with the message and a Retry `Button` that emits `retry`. The sample steps never show in either state.
+What each part takes: [detail-deployment-logs/api.md](detail-deployment-logs/api.md#building-blocks).
 
 ## Create-flow card (InCreateFlow, InCreateFlowError)
 
@@ -81,33 +73,9 @@ The details card links every record it names: the page part takes them as `targe
 
 The block takes the run through props; it fetches nothing; the deployment page reports Redeploy and its menu through events. `DeploymentLogsStep` and `DeploymentLogsProps` are exported from `detail-deployment-logs.vue`, and `sample.ts` holds the sample runs (running, succeeded, failed) the block renders when `steps` is left out. Running or settled, the outcome, the counts, the open step and each step's `StatusIndicator` all follow from the step statuses.
 
-| Prop / model | Type | What it does |
-| --- | --- | --- |
-| `steps` | `DeploymentLogsStep[]` | The steps in run order, each with its status and lines. A `running` or `pending` step keeps the run in flight; an `error` step is where it failed. |
-| `duration` | `string` | How long the settled run took, shown as Deployed in or Failed after. Empty shows no time. |
-| `v-model:view` | `DeploymentLogsView` | `phased` (one log per step) or `complete` (every line as one log). Starts at `phased`. |
-| `v-model:open-step` | `string` | Key of the open step. Unbound, the running step opens, else the failed one, else the last. |
-| `loading` | `boolean` | The steps are loading: the heading over skeleton lines. |
-| `error` | `string` | Why the steps could not load: the heading over a danger `Alert` with Retry, which emits `retry`. |
+Prop / model: `steps`, `duration`, `v-model:view`, `v-model:open-step`, `loading`, `error`.
 
-To go live, pass the steps the deployment API streams and refresh them as lines arrive:
-
-```vue
-<script setup lang="ts">
-  import DetailDeploymentLogs from './detail-deployment-logs.vue'
-
-  const { data } = useDeploymentRun(deploymentId)
-</script>
-
-<template>
-  <DetailDeploymentLogs
-    :steps="data?.steps ?? []"
-    :duration="data?.duration ?? ''"
-  />
-</template>
-```
-
-Then delete `sample.ts` and its import.
+Every prop, event and type, with the go-live code: [detail-deployment-logs/api.md](detail-deployment-logs/api.md#data).
 
 ## Do
 
@@ -128,16 +96,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in `deployment-logs-copy.ts`; pass `labels` with any key (`{ title: 'Logs da implantação' }`) to replace it.
-- **Header:** "Deployment logs"; inside a card, "Logs" under a card titled "Deployment" or "Provisioning".
-- **Running status:** count and step, e.g. "3/8 steps", "Build"; the card indicator a progressive word, e.g. "Cloning", "Building".
-- **Run status:** a past-tense word, or the failure and its step, e.g. "Completed", "Failed: Routing rules".
-- **Run time:** past tense with the duration, e.g. "Deployed in 42s", "Failed after 42s".
-- **Step titles:** a short noun phrase in sentence case, keeping a product name as written, e.g. "Access token", "Install dependencies", "Routing rules"; descriptions state the outcome without a period, e.g. "478 packages installed".
-- **Skipped step:** the description is a fragment with a colon, e.g. "Not run: the deployment stopped at Routing rules"; the open step body says it in two sentences, never a dash, e.g. "Never ran. The deployment stopped at Routing rules."
-- **Shared deployment setting:** the Tag counts the workloads in words, e.g. "Shared by 3 workloads", never a typed dot; the Alert names the others, e.g. "This setting is shared, so a deploy with it also goes to acme-store and image-optimizer."
-- **Splash line:** names source and destination in fragments, e.g. "Cloning acme/web-app to acme".
-- Follow `skills/azion-ui-microcopy` and `skills/azion-ui-errors`: say what failed and why, no "please", no exclamation in console copy.
+In full on the API page: [detail-deployment-logs/api.md](detail-deployment-logs/api.md#copy).
 
 ## Accessibility
 
@@ -174,31 +133,8 @@ Then delete `sample.ts` and its import.
 
 ## Variants
 
-- `Running` — primary (the files below)
-- `Success` — A run that went live: every step checked, the last one open, a Completed StatusIndicator with Deployed in 42s and the view switch in the Logs row, and copy on every step log.
-- `Error` — A run whose routing rules were rejected: that step is open on its error output with a Failed StatusIndicator and the reason in full, the steps behind it read Skipped, and the Logs row names the failed step beside the view switch.
-- `ContinuousLog` — The Complete view of a finished run: every line the pipeline printed as one continuous LogViewer with its copy button.
-- `ContinuousLogError` — The Complete view of the failed run: the lines up to the error, as one LogViewer, nothing from the steps that never ran.
-- `InCreateFlow` — Deploy was just pressed in a create flow: the Deployment Card with a Cloning StatusIndicator in its header, opening on the cloning splash (the Git provider tile, a dashed connector marching toward a large destination tile, still under reduced motion) with one polite screen-reader line naming the repository and the scope; the steps replace the splash as the first one starts.
-- `InCreateFlowError` — The create-flow card after the routing rules were rejected: the Deployment header swaps the status for the Phased or Complete switch, the Logs row names the failed step, that step is open on its error output with a Failed StatusIndicator, the steps behind it read Skipped, and the card footer offers Edit (back to the form, values kept) and Redeploy.
-- `DeploymentDetail` — A deployment that went live: the success banner, the Deployment details card with every fact and its Deployment Settings band for Default, and the Deployment logs card with the run duration and the Phased or Complete switch over the steps.
-- `DeploymentError` — A deployment the rules rejected: the danger banner with Redeploy, Visit disabled until the deployment is live, and the Deployment logs card with the Error status, open on the failed step with the rest skipped.
-- `DeploymentQueued` — A deployment waiting for a runner: the info banner, Visit disabled until the deployment is live, the Deployment details card with Queued as its status and Not started as its duration, and the Deployment logs card with a Queued `StatusIndicator` in its header and the `LogViewer` loading state (Waiting for a runner…) in place of the steps, with no Phased or Complete switch.
-- `Loading` — The steps are loading: the Deployment logs heading over skeleton lines; the sample run never shows.
-- `LoadError` — The steps could not load: the Deployment logs heading over a danger Alert with Retry, which emits retry.
-
-Each variant is the same screen in another state: `get_block("detail/detail-deployment-logs", { variant })`, or the file under `blocks/detail/detail-deployment-logs/variants/`.
+`Running` (primary) · `Success` · `Error` · `ContinuousLog` · `ContinuousLogError` · `InCreateFlow` · `InCreateFlowError` · `DeploymentDetail` · `DeploymentError` · `DeploymentQueued` · `Loading` · `LoadError`. What each one shows: [detail-deployment-logs/api.md](detail-deployment-logs/api.md#variants).
 
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add detail/detail-deployment-logs`, or read every file on [detail-deployment-logs/code.md](detail-deployment-logs/code.md).
-
-- `blocks/detail/detail-deployment-logs/detail-deployment-logs.vue` (`Running`)
-- `blocks/detail/detail-deployment-logs/sample.ts`
-- `blocks/detail/detail-deployment-logs/deployment-logs-copy.ts`
-- `blocks/detail/detail-deployment-logs/parts/cloning-wire.vue`
-- `blocks/detail/detail-deployment-logs/parts/create-flow-card.vue`
-- `blocks/detail/detail-deployment-logs/parts/deployment-details-card.vue`
-- `blocks/detail/detail-deployment-logs/parts/deployment-logs-card.vue`
-- `blocks/detail/detail-deployment-logs/parts/deployment-page.vue`
-- `blocks/detail/detail-deployment-logs/parts/deployment-settings-band.vue`

@@ -18,8 +18,6 @@ json_url: https://design.azion.run/components/log-viewer.json
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [log-viewer.json](log-viewer.json)
 
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
-
 ## Usage
 
 ```vue
@@ -159,40 +157,14 @@ Two-way values (`v-model:search`, `v-model:level`) are in [v-model](#v-model).
 | --- | --- | --- |
 | `default` | — | Sub-components (LogViewerHeader, LogViewerContent, LogViewerFooter) composed in the desired order. |
 
-LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `LogViewer.Content`, `LogViewer.Footer`, `LogViewer.Steps`, via `index.ts`) and individually importable (each from its own `@aziontech/ui/log-viewer-*` entry); every sub-component reads the root's shared state through the injected context, so the consumer wires nothing. `./log-viewer` exports `useLogViewerContext` (it throws outside `LogViewer`) and the `LogViewerContext` type, so an app can write its own context-aware part. The root carries `data-slot="log-viewer"`.
+### Parts
 
-### LogViewer.Content
+Props, events and slots of each part: [log-viewer/api.md](log-viewer/api.md).
 
-Import: `import LogViewerContent from '@aziontech/ui/log-viewer-content'`
-
-Scrollable log body with per-`type` line rendering, search highlighting, `ScrollArea`'s `fade` on the log body (the edges that still have lines beyond them fade out), and, when no `LogViewer.Header` is composed, the copy-to-clipboard control (a `CopyButton` pinned top-right in a column of its own beside the log body, so no line runs under it, shown when `copyable` is set; while it shows, `data-copyable` keeps the body at least as tall as the button and its two insets, so a one-line log never pushes the button onto the frame's bottom rule). Its loading, failed, empty and no-match states are the shared part `ListState` (`size="medium"`, test id `log-viewer-content__state`), which takes the place of the log body: `loading` shows its loading row with the `loadingLabel` text; `error` shows its failed state (Couldn't load the logs, the message under it) with a Try again button that emits `retry`, shown while the page listens to it; an empty log shows its empty state ("No log lines yet.", `az az-align-left`); a search or a level filter that leaves no line shows its no-match state (no adornment): "No line matches “query”" with a secondary small Clear search button for a search, "No log lines match the current filters." for a level filter. Slot: `empty` (replaces the empty state of an empty log, not the no-match state).
-
-### LogViewer.Footer
-
-Import: `import LogViewerFooter from '@aziontech/ui/log-viewer-footer'`
-
-Optional footer region for actions (download, follow live, pagination). Slot: `default`.
-
-### LogViewer.Steps
-
-Import: `import LogViewerSteps from '@aziontech/ui/log-viewer-steps'`
-
-A run with known steps, standalone (it renders its own `LogViewer` per step and needs no parent `LogViewer`). An optional toolbar row (`__toolbar`, shown when the `header` slot is filled or `viewSwitch` is on) holds the `header` slot at the start and, with `viewSwitch`, a `ToggleGroup` (`__view-switch`, named `Log view`) switching **Phased** and **Complete** at the end. Phased renders an `Accordion` (`type="single"`, collapsible) with one item per step (`__step`, `data-status`): the trigger shows the status glyph (success: a success check; error: a danger cross; skipped: a muted minus; running: a `Spinner`; pending: a dashed circle), the status in words for assistive technology (`sr-only`), the title, the `step-meta` slot (it keeps its width, so a Tag there is never squeezed; the description truncates instead), the description (danger text on error, a shimmer while running) and the duration; the panel holds a borderless `LogViewer` + `LogViewer.Content` over the step's lines, loading with `Waiting to start…` while the step is pending, and the `step-empty` slot in place of the empty state (a skipped step defaults to `Never ran.`). Complete renders every step's lines as one borderless `LogViewer` (`__complete`; line ids are prefixed with the step id). With `progress`, a flush, small, flat `Progress` (`__progress`, named `Run progress`) sits on the bottom edge; its value is the share of steps that succeeded. Props: `steps?: LogViewerStep[]` (default `[]`), `copyable?: boolean` (default `true`, forwarded to each log), `viewSwitch?: boolean` (default `true`), `progress?: boolean` (default `false`). Models: `v-model:view` (`LogViewerStepsView` = `'phased' | 'complete'`, default `'phased'`), `v-model:open-step` (`string`, the id of the open step; unbound, the running step opens, else the one in error, else none). Slots: `header`, `step-meta({ step })`, `step-empty({ step })`. Test ids: `log-viewer-steps` (a consumer `data-testid` wins) and `__toolbar`, `__view-switch`, `__step`, `__complete`, `__progress` under it.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `steps` | `LogViewerStep[]` | `[]` | The steps of the run, in order, each with its own log lines. |
-| `copyable` | `boolean` | `true` | Shows the copy control on each step's log and on the complete log. |
-| `viewSwitch` | `boolean` | `true` | Shows the Phased or Complete switch at the end of the toolbar row. |
-| `progress` | `boolean` | `false` | Shows a flush progress bar on the bottom edge, valued by the share of steps done. |
-| `view` | `'phased' \| 'complete'` | `'phased'` | Two-way value (`v-model:view`). |
-| `openStep` | `string \| undefined` | `undefined` | Two-way value (`v-model:openStep`). |
-
-### LogViewer.Header
-
-Import: `import LogViewerHeader from '@aziontech/ui/log-viewer-header'`
-
-Default 48px toolbar: line count, the level filter and a search field. The level filter is one toggle per entry of `levels` (a dot in the level colour, the level name, its line count); with `levels` empty it offers the `warn` toggle alone while the log has a warning line, so the warnings shortcut is the same control, never a second one. Every toggle is the same native button: 28 px tall (`h-7`, the height of the small search and copy controls) with a 44 px hit area on coarse pointers, `.text-label-sm`, the count in tabular numbers; the line count uses the same font. The line count and the toggles sit on one row that scrolls sideways (no visible scrollbar) when it does not fit, so a phone never wraps them into a second row. When `copyable` is set and the log is neither loading nor in error, the copy control (a `CopyButton`, `__copy` under the root test id) sits at the end of the `end` row, beside the search, so the log body keeps its full width on a phone. While `loading`, the line count gives way to a `Skeleton` (`__line-count-loading`) in a box one label line tall, so the toolbar keeps its height, the level filter is hidden and the search is disabled, so the toolbar never describes lines the reader cannot see. Slots: `start`, `end`, `search`.
+- `LogViewer.Content`: `@aziontech/ui/log-viewer-content`
+- `LogViewer.Footer`: `@aziontech/ui/log-viewer-footer`
+- `LogViewer.Steps`: `@aziontech/ui/log-viewer-steps`
+- `LogViewer.Header`: `@aziontech/ui/log-viewer-header`
 
 ## v-model
 
@@ -268,84 +240,4 @@ Default 48px toolbar: line count, the level filter and a search field. The level
 
 ## Examples
 
-Each example ships in `@aziontech/ui`: open its file for the code.
-
-### Default
-
-A deploy or request log to read and search: `LogViewer.Header` over `LogViewer.Content`. Search filters the lines and highlights the matches in the body; with no `levels` set, the header offers the `warn` toggle alone, with its count, while the log has a warning.
-
-File: `examples/log-viewer/default.vue`
-
-### States
-
-#### Loading
-
-While the log loads: `loading` makes `LogViewer.Content` replace the log body with a centered spinner and the `loadingLabel` text, in the same box as Empty and Error.
-
-File: `examples/log-viewer/loading.vue`
-
-#### Empty
-
-A log with no lines yet shows the package empty state ("No log lines yet.").
-
-File: `examples/log-viewer/empty.vue`
-
-#### No match
-
-A search that matches nothing shows "No line matches …" with a Clear search action, instead of the empty state.
-
-File: `examples/log-viewer/no-match.vue`
-
-#### Error
-
-A log that failed to load shows a danger state with the message in place of the lines, never the empty state, in the same box as Loading and Empty. Try again shows because the page listens to `retry`; here it loads the lines.
-
-File: `examples/log-viewer/error.vue`
-
-#### Disabled
-
-A log that stays readable while its controls are off: `disabled` locks the search, the level toggles and the copy control.
-
-File: `examples/log-viewer/disabled.vue`
-
-### Layout
-
-#### Borderless
-
-A log inside a surface that already frames it, such as an accordion panel, a drawer or a card: `:bordered="false"` drops the shell’s own outline and corner radius so it sits flush. Internal dividers (the header and footer edges) stay. Left on, the two frames would nest and read as a box inside a box.
-
-File: `examples/log-viewer/borderless.vue`
-
-#### With footer
-
-A log that ends with a summary and an action: `LogViewer.Footer` closes the shell below the scrolling body.
-
-File: `examples/log-viewer/with-footer.vue`
-
-### Behavior
-
-#### Levels
-
-A log whose lines carry a level, such as a function’s test run: each line has a `level` and its run offset in `time`, and `levels` on the root puts one toggle per level in the header with the count of lines at that level. Pressing a toggle filters the log to that level (`v-model:level`); pressing it again shows every level. The line count and the toggles share one size and font, and on a phone the strip scrolls sideways instead of wrapping; `warn` and `error` rows are tinted and keep the level in text.
-
-File: `examples/log-viewer/levels.vue`
-
-### Compositions
-
-#### Step logs
-
-A deploy log split into its steps, the way GitHub Actions, Vercel and Netlify show a run. Still `LogViewer`, not a separate component: `LogViewer.Steps` makes each step a collapsible row with its status and its own log (Phased), or shows every line in one log (Complete). The `header` slot holds the title, the outcome and the time; `open-step` opens Build. For a wizard’s progress use `Stepper`, for request spans use `Trace`.
-
-File: `examples/log-viewer/step-logs.vue`
-
-#### Step logs running
-
-The same step logs mid-run: done steps, the running step with its spinner and shimmering description, and pending steps waiting to start. `progress` draws the flush bar valued by the share of steps done, and `:view-switch="false"` keeps the Phased / Complete switch out until the run settles.
-
-File: `examples/log-viewer/step-logs-running.vue`
-
-#### Step logs error
-
-The same step logs after a failure: the failed step opens on its own with the reason in danger text, and the step after it is skipped. `#step-meta` adds a Skipped `Tag`, and `#step-empty` says why it never ran.
-
-File: `examples/log-viewer/step-logs-error.vue`
+12 examples: Default, Loading, Empty, No match, Error, Disabled, Borderless, With footer, Levels, Step logs, Step logs running, Step logs error. Each one with its summary and code: [log-viewer/examples.md](log-viewer/examples.md).

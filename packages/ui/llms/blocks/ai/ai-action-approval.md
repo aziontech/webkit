@@ -9,8 +9,6 @@
 - Components: [AgentQuestion](../../components/agent-question.md), [Alert](../../components/alert.md), [Button](../../components/button.md), [ChatMessage](../../components/chat-message.md), [CodeBlock](../../components/code-block.md), [Conversation](../../components/conversation.md), [ImageGallery](../../components/image-gallery.md), `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, [PromptInput](../../components/prompt-input.md), [StreamingResponse](../../components/streaming-response.md), [ToolApproval](../../components/tool-approval.md), [ToolCall](../../components/tool-call.md), `use-locale`, `use-model-bindings`, `utils/ai-chat`
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-errors`
 
-On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
-
 ## Asked as
 
 ai action approval; approve ai action; user authorized action; agent asks permission; human in the loop; tool call approval; confirm agent command; allow tool; aprovar ação da ia; autorizar ação do agente; confirmar comando; aprobar acción de la ia; approve an agent action; tool approval in chat
@@ -71,82 +69,13 @@ The block draws a conversation in the message shape of TanStack AI: each message
 
 What TanStack AI does not carry, the app adds in `metadata`: `sources` (the documents the response cites, numbered in order), `reasoningSeconds` (left out, the block measures the thinking time) and `stopped` (the block also marks the response that Stop ended). A message's time is its `createdAt`, formatted in the reader's locale.
 
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `messages` | `AiChatMessage[]` | The conversation, oldest first, as `useChat` returns it. Left out, the sample deployment renders. |
-| `loading` | `boolean` | `isLoading` from `useChat`: the last response thinks, then streams, and the composer shows Stop. |
-| `error` | `string \| Error` | `error` from `useChat` shows the standard sentence on the last response with Try again; a string shows that sentence instead. |
-| `tools` | `Record<string, AiChatTool>` | How each tool reads, by name: `title` for the call, `question`, `description`, `approveLabel`, `variant`, `confirmationPhrase` and `editable` for its approval card. |
-| `interrupts` | `interrupts` of `useChat` | The pending approvals and questions; the approve button and Deny resolve the one whose `toolCallId` matches the call, a generic one asks its question, and an unbound one asks it for the app to route. |
-| `interruptErrors` | `interruptErrors` of `useChat` | Decisions that were not sent: an alert with the reason, and Retry when one is retryable. |
-| `attachable` | `boolean` | The Attach "+" at the start of the composer; `send` then hands over multimodal content. Default `true`. |
-| `voice` | `boolean` | An empty composer shows Start voice conversation in place of Send; it emits `voice-start`. Default `true`. |
-| `models` | `PromptInputMenuOption[]` | The models of the model picker; left out, the sample models. The choice is `v-model:modelKey`. |
-| `modes` | `PromptInputMenuOption[]` | The effort levels of the model picker; left out, the sample levels. The choice is `v-model:modeKey`. |
-| `contexts` | `PromptInputMenuOption[]` | The projects of the context picker; left out, the sample projects. The choice is `v-model:contextKey`. |
-| `toolOptions` | `PromptInputMenuOption[]` | The tools the "+" menu turns on; left out, the sample tools. The turned-on ones are `v-model:toolKeys`. |
+Prop: `messages`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `attachable`, `voice`, `models`, `modes`, `contexts`, `toolOptions`.
 
-| Event | Payload | When |
-| --- | --- | --- |
-| `send` | `(event, content)` | The composer: call `sendMessage(content)`. `content` is the text, or with attachments `{ content: parts }`. |
-| `stop` | `(event)` | Stop while the response streams: call `stop()`. The block marks the stopped response. |
-| `retry` | `(event, message)` | Try again or Regenerate response: call `reload()`. |
-| `approve` | `(event, call, input?)` | The approve button on an approval card; `input` is the edited arguments of an `editable` tool. The block already resolved the matching interrupt. |
-| `deny` | `(event, call)` | Deny on an approval card; the block already resolved the matching interrupt. |
-| `answer-interrupt` | `(event, interrupt, value)` | The reader answered an unbound interrupt: send `value` to whatever owns it. |
-| `retry-interrupts` | `(event)` | Retry on the alert of `interruptErrors`: call `retryInterrupts()`. |
-| `voice-start` | `(event)` | Start voice conversation on an empty composer: open the app's audio session (set `voice` to `false` when there is none). |
-
-To go live, install `@tanstack/ai`, `@tanstack/ai-vue` and the adapter of your model (`@tanstack/ai-anthropic`, `@tanstack/ai-openai`…), add a server route that streams the model, and bind `useChat` to the block:
-
-```ts chat.ts
-// server: POST /api/chat
-import { chat, chatParamsFromRequest, toServerSentEventsResponse } from '@tanstack/ai'
-
-export async function POST(request: Request) {
-  const params = await chatParamsFromRequest(request)
-  return toServerSentEventsResponse(chat({ adapter: yourModelAdapter, ...params, tools: [] }))
-}
-```
-
-```vue
-<script setup lang="ts">
-  import { fetchServerSentEvents, useChat } from '@tanstack/ai-vue'
-
-  import AiActionApproval from './ai-action-approval.vue'
-
-  const {
-    messages,
-    isLoading,
-    error,
-    interrupts,
-    interruptErrors,
-    sendMessage,
-    retryInterrupts,
-    stop,
-    reload
-  } = useChat({
-    connection: fetchServerSentEvents('/api/chat'),
-    threadId: 'assistant'
-  })
-</script>
-
-<template>
-  <AiActionApproval
-    :messages="messages"
-    :loading="isLoading"
-    :error="error"
-    :interrupts="interrupts"
-    :interrupt-errors="interruptErrors"
-    @send="(_event, content) => sendMessage(content)"
-    @retry-interrupts="retryInterrupts()"
-    @stop="stop()"
-    @retry="reload()"
-  />
-</template>
-```
+Event: `send`, `stop`, `retry`, `approve`, `deny`, `answer-interrupt`, `retry-interrupts`, `voice-start`.
 
 A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then delete `sample.ts` and its import. `apps/demos` runs this block on `useChat` with TanStack AI's `fakeText` model, no server and no key.
+
+Every prop, event and type, with the go-live code: [ai-action-approval/api.md](ai-action-approval/api.md#data).
 
 ## Do
 

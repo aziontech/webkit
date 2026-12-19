@@ -8,8 +8,6 @@
 - Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `AppHeaderAccount`, [Brand](../../components/brand.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfigProvider](../../components/config-provider.md), [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [IntegrationCard](../../components/integration-card.md), [Item](../../components/item.md), [Link](../../components/link.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [ScrollArea](../../components/scroll-area.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), `use-announcer`, `use-file-picker`, `use-locale`
 - Skills: `azion-ui-create-surface`, `azion-ui-states`, `azion-ui-microcopy`
 
-On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
-
 ## Asked as
 
 create hub; creation center; new project; start a project; import from github; import repository; start from template; template gallery; create from git; central de criação; novo projeto; importar repositório; começar de um template; create project; where to start; começar um projeto
@@ -66,72 +64,13 @@ A `ConfigProvider` at the page root passes `now` to the repositories' last-push 
 
 The block takes its accounts, repositories and templates through props and emits every action; it fetches nothing. `CreateHubAccount`, `CreateHubRepository`, `CreateHubTemplateSection` and `CreateHubProps` are exported from `create-hub.vue`, and `sample.ts` holds the sample repositories and templates. The block never imports it statically: only when `repositories` or `templates` is left out does it load the file with `import('./sample')` and render it (the repositories never while `loading` or `error` is set, and the list holds its skeleton until the file arrives), so a page that passes both ships no sample. The variants import the sample and pass it as props.
 
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `accounts` | `CreateHubAccount[]` | The connected GitHub accounts. `[]` (the default) shows the connect state. |
-| `repositories` | `CreateHubRepository[]` | The repositories of the selected scope, most recently pushed first. |
-| `templates` | `CreateHubTemplateSection[]` | The template sections, Recommended first. |
-| `connecting` | `boolean` | The GitHub authorization is in flight; Continue with GitHub spins. |
-| `connectError` | `string` | Why the connection failed, shown in the danger `Alert` under Continue with GitHub. |
-| `loading` | `boolean` | The repositories of the selected scope are loading; skeleton rows show. |
-| `error` | `string` | Why the repositories failed to load, shown in the danger `Alert` with Retry. |
-| `backHref` | `string` | Where Back leads: the page Create was opened from (`?from=`), `/home` by default. |
-| `accountName` | `string` | The signed-in account shown at the bar's end. |
-| `accountSrc` | `string` | Photo URL of the signed-in account; replaces the initials. |
-| `homeHref` | `string` | Where the `Brand` leads, `/home` by default. |
-| `providersHref` | `string` | Where connected Git providers are managed; left out, the link is not shown. |
-| `now` | `string \| number \| Date` | The time last-push dates count from; left out, the real time (the sample clock with the sample). |
-| `templateHref` | `(template) => string` | The link of a template card with no `href`; left out, `/create/templates/<slug>`. |
-| `labels` | `CreateHubLabels` | Copy that replaces the English defaults, key by key. |
-| `v-model:scope` | `string` | The selected account; empty, the first account is selected. |
+Prop: `accounts`, `repositories`, `templates`, `connecting`, `connectError`, `loading`, `error`, `backHref`, `accountName`, `accountSrc`, `homeHref`, `providersHref`, `now`, `templateHref`, `labels`, `v-model:scope`.
 
-| Event | Payload | When |
-| --- | --- | --- |
-| `back` | `(event, href)` | The back link in the header; `preventDefault` and route to `href` in-app. |
-| `connect` | `(event)` | Continue with GitHub, the first time and on a retry after an error. |
-| `update:scope` | `(value)` | Another account was selected in the scope `Select`; load its repositories. |
-| `retry` | `(event)` | Retry in the repositories error alert. |
-| `import` | `(event, repository)` | Import on a repository row. |
-| `upload` | `(event, files)` | A file or a folder was picked through the system picker. |
-
-To go live, render the block from a page that owns the GitHub requests and pass what they return:
-
-```vue
-<script setup lang="ts">
-  import CreateHub from './create-hub.vue'
-
-  const { accounts, connect, connecting, connectFailed } = useGitAccounts()
-  const scope = ref('')
-  const { data, pending, error, refresh } = useRepositories(scope)
-  const connectError =
-    "GitHub didn't connect. The authorization window closed before GitHub answered."
-  const loadError = "The repositories in this scope didn't load. GitHub didn't answer in time."
-</script>
-
-<template>
-  <CreateHub
-    v-model:scope="scope"
-    :accounts="accounts"
-    :connecting="connecting"
-    :connect-error="connectFailed ? connectError : ''"
-    :repositories="data ?? []"
-    :loading="pending"
-    :error="error ? loadError : ''"
-    @connect="connect"
-    @retry="refresh"
-    @import="(event, repository) => openImport(repository)"
-    @upload="(event, files) => startUpload(files)"
-    @back="
-      (event, href) => {
-        event.preventDefault()
-        router.push(href)
-      }
-    "
-  />
-</template>
-```
+Event: `back`, `connect`, `update:scope`, `retry`, `import`, `upload`.
 
 Pass both `repositories` and `templates` (from the template catalog) and the sample never loads; then delete `sample.ts`.
+
+Every prop, event and type, with the go-live code: [create-hub/api.md](create-hub/api.md#data).
 
 ## Do
 

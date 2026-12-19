@@ -8,8 +8,6 @@
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [CopyButton](../../components/copy-button.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [FileDropzone](../../components/file-dropzone.md), [Input](../../components/input.md), `InputGroupRoot`, `ItemList`, [Kbd](../../components/kbd.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [SaveBar](../../components/save-bar.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, [Tabs](../../components/tabs.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-collection`, `use-enter-from`, `use-file-picker`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-form`, `azion-ui-navigation`
 
-On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Importing a zone file](#importing-a-zone-file) · [Related](#related) · [Variants](#variants) · [Files](#files)
-
 ## Asked as
 
 dns zone; dns records; record table; zone detail; nameservers; dnssec; records list; zona dns; registros dns; tabela de registros; import zone file; zone file; bind import; import dns records; importar arquivo de zona; importar registros dns
@@ -85,66 +83,11 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The page takes the zone, its records and both requests' state through props and emits every action; it fetches nothing and fakes no save or refresh. `DnsZoneDetailZone`, `DnsZoneDetailRecord`, `DnsZoneDetailSettings` and `DnsZoneDetailProps` are exported from `detail-dns-zone.vue`, and `sample.ts` holds the sample zone and record the page renders when `zone` or `records` is left out (the records never while `loading` or `error` is set). The settings form keeps its own draft; `zone` is the baseline Discard returns to, and a new `zone` resets the form to it.
 
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `zone` | `DnsZoneDetailZone` | Name, domain, DNSSEC and Active for the form, plus the nameservers and the DNSSEC key values to copy. |
-| `records` | `DnsZoneDetailRecord[]` | The records table; the filter, the sort and the pages run on them in the browser. Pass `[]` for a zone with none. |
-| `loading` | `boolean` | The records request is in flight: Refresh spins and the table shows its loading state. |
-| `error` | `string` | Why the records failed to load, shown in a danger `Alert` with Retry in place of the table. |
-| `saving` | `boolean` | The save is in flight: the form locks and Save spins. |
-| `importable` | `boolean` | Shows Import zone file beside Add record in the Records heading. |
-| `createDisabledReason` | `string` | Why Add record is unavailable; set, Add record (heading and empty state) stays focusable, disabled, with this text as its reason. |
-| `editDisabledReason` | `string` | Why editing a record is unavailable; set, Edit in the row menu is disabled with this text as its reason. |
-| `v-model:tab` | `'main-settings' \| 'records'` | The open tab. |
+Prop: `zone`, `records`, `loading`, `error`, `saving`, `importable`, `createDisabledReason`, `editDisabledReason`, `v-model:tab`.
 
-| Event | Payload | When |
-| --- | --- | --- |
-| `submit` | `(event, values)` | Save with a valid draft; `values` is name, domain, DNSSEC and Active. |
-| `discard` | `(event)` | Discard; the draft is already back to `zone`. |
-| `create` | `(event)` | Add record, in the heading or the empty state. |
-| `import` | `(event)` | Import zone file, in the heading or the empty state. |
-| `refresh` | `(event)` | Refresh. |
-| `retry` | `(event)` | Retry in the error alert. |
-| `row-action` | `(event, { value, record })` | Edit or Delete in a row menu. |
+Event: `submit`, `discard`, `create`, `import`, `refresh`, `retry`, `row-action`.
 
-To go live, render the page from a route that owns the requests and pass what they return:
-
-```vue
-<script setup lang="ts">
-  import { ref } from 'vue'
-  import DetailDnsZone, { type DnsZoneDetailSettings } from './detail-dns-zone.vue'
-
-  const { zone, update } = useZone()
-  const { data: records, pending, error, refresh } = useZoneRecords()
-  const loadError = "Couldn't load the records. Check your connection and retry."
-  const saving = ref(false)
-
-  const save = async (_event: Event, values: DnsZoneDetailSettings) => {
-    saving.value = true
-    try {
-      await update(values)
-    } finally {
-      saving.value = false
-    }
-  }
-</script>
-
-<template>
-  <DetailDnsZone
-    v-if="zone"
-    :zone="zone"
-    :records="records ?? []"
-    :loading="pending"
-    :error="error ? loadError : ''"
-    :saving="saving"
-    @submit="save"
-    @refresh="refresh"
-    @retry="refresh"
-  />
-</template>
-```
-
-Then delete `sample.ts` and its import.
+Every prop, event and type, with the go-live code: [detail-dns-zone/api.md](detail-dns-zone/api.md#data).
 
 ## Do
 

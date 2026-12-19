@@ -20,8 +20,6 @@ json_url: https://design.azion.run/components/date-picker.json
 
 Date math uses the native `Date` API only: no date library; the trigger formats the value with `Intl` in `v-model:time-zone` (the local zone when empty), and the panel shows and edits it in that zone too: the grid, the date and time fields and the `min` / `max` bounds are wall-clock time there, and `v-model` stays the instant. Before 6.0 this component was `Calendar` and also picked ranges, periods and presets; every range (relative or absolute, with or without times) now belongs to `date-range-picker`, which reuses this component's month grid and fields as internal parts. The name follows Cloudscape DatePicker and the shadcn "Date Picker".
 
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Examples](#examples)
-
 ## Usage
 
 ```vue
@@ -141,15 +139,11 @@ Two-way values (`v-model`, `v-model:open`, `v-model:timeZone`) are in [v-model](
 | `trigger` | { open, value, displayValue } | Replaces the default trigger button; scope exposes the open state, raw value, and formatted label. |
 | `footer` | — | Custom footer content (e.g. `<DatePicker.Clear>`), on the date field's row at its trailing end, bottom-aligned with the field; it wraps below when the row has no room (with `showTime`). |
 
-Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `parts/date-picker-grid.vue` (the month grid; its caption reads `‹ Month ⌄ Year ⌄ ›`: the previous and next month arrows, and between them two ghost `Select`s, Month (the twelve month names, a month fully outside `min`/`max` disabled) and Year (from `min`'s year to `max`'s year, or ten years either side of today when unbounded, always including the shown year); picking a month or a year moves the grid there and emits `month-change`, a year that would land outside `min`/`max` keeps the month inside them), `parts/date-picker-fields.vue` (the date and time fields, a Start/End pair for a range; each time field is a `Combobox` with `allow-custom` that lists the day in 30-minute steps under the field (plus the current time when it is between two steps, so the list opens on it) shows a clock icon and takes any typed time), and the trigger shell both pickers render: `parts/date-picker-control.vue` (the bordered control box), `parts/date-picker-trigger.vue` (the trigger button: icon, value, chevron), `parts/date-picker-control-button.vue` (a button inside the control box, such as the clear and split buttons here and the Previous and Next buttons of `date-range-picker`) and `parts/date-picker-popover.vue` (the panel: placement, backdrop on small screens, focus trap, Escape and outside click close it). No part renders a native `select`. A private part lives in `parts/`, so it is not mistaken for a public `date-picker-<part>`.
+### Parts
 
-**Context export.** `./date-picker` also exports `useDatePickerContext` and the `DatePickerContext` type, so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<DatePicker>`.
+Props, events and slots of each part: [date-picker/api.md](date-picker/api.md).
 
-### DatePicker.Clear
-
-Import: `import DatePickerClear from '@aziontech/ui/date-picker-clear'`
-
-context-aware ghost button, at the picker's `size`, that clears the draft selection through injected context; disabled when there is no selection. Placed in the `footer` slot, which sits on the date field's row, bottom-aligned with the field, so Clear has the field's height and lines up with Apply below it.
+- `DatePicker.Clear`: `@aziontech/ui/date-picker-clear`
 
 ## v-model
 
@@ -199,68 +193,4 @@ context-aware ghost button, at the picker's `size`, that clears the draft select
 
 ## Examples
 
-Each example ships in `@aziontech/ui`: open its file for the code.
-
-### Default
-
-Use to pick one date in a form field: the trigger shows the picked day, the panel holds the month grid (Month and Year selects between its arrows jump straight to any month), a typed date field and Apply.
-
-File: `examples/date-picker/default.vue`
-
-### Sizes
-
-#### Sizes
-
-The whole trigger scale side by side: `small` (28px), `medium` (32px, the default) and `large` (40px), the heights of the text fields beside it.
-
-File: `examples/date-picker/sizes.vue`
-
-### States
-
-#### Disabled
-
-Use when the date cannot change right now: `disabled` locks the trigger and keeps the committed date visible.
-
-File: `examples/date-picker/disabled.vue`
-
-#### Invalid
-
-Use when a required date is missing or wrong: the enclosing `Field`'s `invalid` sets `aria-invalid` and the danger border on the trigger, and `Field.Error` says how to fix it.
-
-File: `examples/date-picker/invalid.vue`
-
-### Content
-
-#### With time
-
-Use when the value needs a time of day, such as a scheduled deploy: `show-time` adds a time field (type a time or pick one from the 30-minute list), and the trigger shows the time after the date.
-
-File: `examples/date-picker/with-time.vue`
-
-#### Clear part
-
-Use when the panel itself needs a way to empty the draft: `DatePicker.Clear` in the `footer` slot empties the draft date inside the panel. The slot sits on the date field's row, so Clear has the field's height and lines up with Apply below it.
-
-File: `examples/date-picker/clear-part.vue`
-
-### Layout
-
-#### Horizontal
-
-Use when the panel has room to grow sideways, such as a date with a time: `orientation="horizontal"` places the date and time fields and Apply beside the month grid, with a full-height divider.
-
-File: `examples/date-picker/horizontal.vue`
-
-### Behavior
-
-#### Min max
-
-Use when only a window of dates is valid: `min` and `max` disable the days outside a window two months either side of the reference day.
-
-File: `examples/date-picker/min-max.vue`
-
-#### Clearable
-
-Use when the date is optional: `clearable` adds a clear control on the trigger that empties the committed date.
-
-File: `examples/date-picker/clearable.vue`
+9 examples: Default, Sizes, Disabled, Invalid, With time, Clear part, Horizontal, Min max, Clearable. Each one with its summary and code: [date-picker/examples.md](date-picker/examples.md).

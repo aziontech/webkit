@@ -1,6 +1,49 @@
 # Chart API
 
-> The API of each part of [Chart](../chart.md).
+> The sections of [Chart](../chart.md) this page holds in full: props, events and slots, the API of each part.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `series` | `ChartSeries[]` | `[]` | Series to plot, each `{ id, name, values, color?, dashed? }`. The first eight take the fixed categorical slots in order; the rest fold into Other. |
+| `labels` | `ChartLabel[]` | `[]` | One category label per index: a string, a number, or a Date. |
+| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | Value axis direction. Horizontal lays categories down the side, for ordered bars. |
+| `labelScale` | `'category' \| 'linear'` | `'category'` | How categories sit along their axis. `linear` places numeric or Date labels by value, for scatter plots and uneven time buckets. |
+| `min` | `number` | `0` | Floor of the value axis. Marks grow from one baseline. |
+| `max` | `number` | `undefined` | Ceiling of the value axis. When absent, the nice ceiling of the visible data. |
+| `cap` | `number` | `8` | Series kept before the rest fold into Other. |
+| `otherLabel` | `string` | `''` | Name of the folded series. Empty uses the locale catalog (`Other`). |
+| `formatValue` | `(value: number) => string` | `formatCompact` | Formats ticks, tooltip values and legend totals. |
+| `formatLabel` | `(label: ChartLabel) => string` | `formatLabel` | Formats category labels on the axis and in the tooltip. |
+| `timeZone` | `string` | `''` | IANA time zone the default label format prints Date labels in. Empty prints UTC on the server and in the first client render, then the runtime's zone. |
+| `height` | `number` | `240` | Minimum plot height in pixels; the plot grows to fill a taller container. |
+| `loading` | `boolean` | `false` | Renders a Skeleton sized to the plot and suppresses interaction. |
+| `refetching` | `boolean` | `false` | Holds the previous render at reduced opacity while new data loads. |
+| `error` | `string` | `''` | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the marks. |
+| `emptyTitle` | `string` | `''` | Title of the empty state shown when no series has a value. Empty uses the locale catalog (`No data available`). |
+| `emptyDescription` | `string` | `''` | Supporting line under the empty title: why the range is empty, or what to do next. |
+| `tableView` | `boolean` | `false` | Shows the data table in place of the marks. The table is always present for assistive tech. |
+| `ariaLabel` | `string` | `''` | Accessible name of the chart when it is not inside a ChartCard with a title. |
+
+Two-way values (`v-model:activeIndex`, `v-model:hiddenSeries`, `v-model:range`) are in [v-model](#v-model).
+
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `point-click` | `(event: MouseEvent \| KeyboardEvent, point: ChartPoint)` | Click or tap on the plot, or Enter / Space on the focused chart, at the active index (a tap with no active index uses the point under the finger). A drag that selected a span with a `Chart.Brush` does not fire it, as Enter on a drafted span does not. `point` carries the index, the label and every visible series value. |
+| `legend-toggle` | `(event: MouseEvent, series: ChartSeries)` | A legend entry toggled; `series` is the consumer's own series object. |
+| `retry` | `(event: MouseEvent)` | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here. |
+
+## Slots
+
+| Slot | Scope | Notes |
+| --- | --- | --- |
+| `default` | — | The parts: Grid, Axis, Brush, Line, Area, Bar, Scatter, Reference, Crosshair, Tooltip, Legend, in paint order. |
+| `empty` | — | Replaces the label card of the empty placeholder. |
+| `empty-actions` | — | Actions on the label card of the empty placeholder, such as a Clear filters button or a setup link. Ignored when `empty` replaces it. |
+| `error` | — | Replaces the label card of the failed placeholder. |
 
 The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every SVG part, the tooltip and the hit layer stacked in one cell) and the legend row under it. It provides a context (`injection-key.ts` + `composables/use-chart-context.ts`) holding the normalized series (slot, color token, total, hidden flag), the labels, the measured plot box and its insets, the value scale and ticks, the category positions and bandwidth, `activeIndex`, the emphasized series, the `entered` flag that drives the entrance transitions, the formatters, and the functions `setActiveIndex`, `toggleSeries`, `setEmphasized`, `registerMark` and `registerAxis`. Every part throws a clear error when used outside `<Chart>`. The root carries `data-slot="chart"`, and `./chart` exports `useChartContext` (it throws outside `Chart`) and the `ChartContext` type, so an app can write its own context-aware part.
 

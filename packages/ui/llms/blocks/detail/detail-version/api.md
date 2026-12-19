@@ -1,8 +1,12 @@
 # DetailVersion API (`detail/detail-version`)
 
-> The sections of [DetailVersion](../detail-version.md) this page holds in full: Building blocks, Data, Live on API v6.
+> The sections of [DetailVersion](../detail-version.md) this page holds in full: Asked as, Building blocks, Data, Live on API v6, Copy, States, Variants.
 
-On this page: [Building blocks](#building-blocks) · [Data](#data) · [Live on API v6](#live-on-api-v6)
+On this page: [Asked as](#asked-as) · [Building blocks](#building-blocks) · [Data](#data) · [Live on API v6](#live-on-api-v6) · [Copy](#copy) · [States](#states) · [Variants](#variants)
+
+## Asked as
+
+version detail; resource version; draft version; version history; version switcher; versioned settings; detalhe da versão; histórico de versões; versão rascunho; revert version; rollback version; reverter versão; revertir versión; environment switcher; environment crumb; switch environment; seletor de ambiente; creating version; version not found; device groups; cache settings list; functions instances; version source files; criando versão; versão não encontrada; grupos de dispositivos; instâncias de função; version loading; version load error; carregando versão; erro ao carregar versão; read-only version; read-only settings; versão somente leitura; live version unknown; which version is deployed; no deployed version; versão em produção desconhecida; versión desplegada desconocida; building version; cancel build
 
 ## Building blocks
 
@@ -199,3 +203,61 @@ The ten state names and which lifecycle model a resource follows are not pinned 
 | `name`, `comment`, `author`, `createdAt` | not pinned yet; the app maps them in `toVersionDetailVersions` | empty text; the history shows no author |
 
 **No v6 source: version diff.** The revert dialog lists a diff against the deployed version, and v6 has none. Until it does, pass a `revertDiff` with no settings and no rules and a `rulesNote` that says the changes cannot be listed; Revert still asks for confirmation.
+
+## Copy
+
+- **Translate or reword through `labels`:** every string lives in `version-copy.ts`; pass `labels` with any key (`{ newVersion: 'Nova versão' }`) to replace it.
+- **Version states:** short, in a `StatusIndicator`, e.g. "Draft", "Building", "Build failed", "Ready", "Deploying", "Deployed", "Archived". The version bar's tag reads "Editable" or "Read-only".
+- **Version bar:** one sentence on what the user can do, e.g. "This version is open for editing. Deploy it when ready." or "Viewing a deployed version".
+- **Save actions:** verb first, three words or fewer: "Save and build" and "Save" on a draft, "Build and deploy" only under the `latest` policy. Never "Save and deploy".
+- **Built version actions:** "New version", "Redeploy", "Deploy", "Archive", "Delete version"; on an earlier version "Revert to <id>"; with no known live version "Deploy" behind a confirm.
+- **Revert:** bar "Viewing an earlier version"; dialog title "Revert to <id>?", description "Reverting deploys <id> to Production in place of <deployed>. <deployed> stays in the version history, so you can redeploy it later."; diff heading "What changes against <deployed>"; toasts "Reverting to <id>…" then "<id> is deployed.", actions "Edit" and "Redeploy".
+- **List tabs:** add actions name the object, e.g. "Add device group", "Add cache settings", "Add Functions Instance"; drawer titles "Add …" or "Edit …"; the drawer submit reads Add (Save when editing), so it never repeats the tab's Add trigger, and Remove sits in an edit drawer; the app's success toasts read "Device group \"mobile\" saved." with "The change is part of this draft until you deploy it."
+- **Building:** "Building <id>…", "The draft is read-only until the build ends.", "Cancel build".
+- **Creating and not found:** "Creating new version…", "Copying <id> into a new draft."; "Version not found" with "View versions".
+- **Version picker:** search placeholder "Search versions", no-match line `No versions match "<query>".`, footer "New version".
+- **Setting rows:** a noun title and one sentence with a period, e.g. "Active" with "When disabled, the resource stops serving traffic."
+- **History:** "Current version", an empty changes line, e.g. "No changes yet. Each change you save shows up here.", description placeholder "What changed in this version?".
+- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
+
+## States
+
+- Draft: the default render, a version with `state: 'draft'` on its Settings tab, with the Editable tag and the Save and build split button in the version bar.
+- Deployed: `version-id` on the version with `state: 'deployed'`, the read-only Settings tab and the version bar offering Redeploy with New version in its menu.
+- UnknownState: a version whose state the app could not map (`state: 'unknown'`) with a `readonly-reason`: the read-only Settings tab with that reason, a neutral Unknown state StatusIndicator and no action.
+- Revert: `version-id` on an earlier version with `state: 'ready'` and `history-open`, read-only, Revert to <id> in the bar and a confirmation with the `revertDiff`; `reverting` shows the run.
+- VersionHistory: `history-open` on the draft, the current version, the empty changes entry and the five newest earlier versions.
+- EnvironmentCrumb: `environments` set, for a resource that is deployed to several environments. The page's `ConsoleLayout.Breadcrumb` ends on two control crumbs, environment then version, each a small transparent `Select` with a search field (`Switch environment`, `Switch version`). Environments carry their deployment policy as a `Tag` and Add environment in the action row under the list (`actionLabel`); picking an environment moves the version crumb to the version live there, and each version option says where it is live (Live in Production). The environment always comes before the version, because a version is chosen within an environment.
+- Building: `building` on the draft: the settings read-only, a `Spinner`, Building ADA8FMMR… and Cancel build in the version bar.
+- Loading: `loading`, the resource page wire in one busy status region.
+- Error: `error`; 401 or 403 the permission state with the request ID, 404 not found, anything else the error with Retry.
+- Creating: `creating` on the deployed AEO25I38, the workspace as `Skeleton` wires and the version bar busy.
+- LiveUnknown: `live-unknown-reason` set and no deployed version; Deploy <id> behind a confirmation in place of Revert.
+- NotFound: a version that does not exist, a bordered `EmptyState` with View versions.
+- Loading: `loading` with no `versions` yet. The trail keeps Resources and the resource, and the resource page wire stands in for the workspace while the announcer reads "Loading version."; the sample never shows.
+- Error: `error` set to the failed request. The same trail, then the failure by status: no access for 401 or 403, not found for 404, otherwise the message with Retry, which emits `retry`; the parent sets `loading` and clears `error` while it fetches again.
+- Source: `tab="source"` with the built-in panel (or yours in the `#source` slot), the file list of the version bucket with its folder path and Open in Object Storage.
+- DeviceGroups: `tab="device-groups"` with the built-in panel (or yours in the `#device-groups` slot), the groups table and the add or edit drawer with the User-Agent expression.
+- CacheSettings: `tab="cache-settings"` with the built-in panel (or yours in the `#cache-settings` slot), the cache settings table and the add or edit drawer with Adaptive delivery and Device groups.
+- FunctionsInstances: `tab="functions-instances"` with the built-in panel (or yours in the `#functions-instances` slot), the instances table and the add or edit drawer with the function `Select` and its arguments.
+
+## Variants
+
+- `Draft` — primary (the files of the block page)
+- `Deployed` — The deployed version, read-only: the creation date beside the Deployed StatusIndicator, the Settings tab read-only (a Read-only `Tag`, an info `Alert` with the reason, the name as text and each switch as a `StatusIndicator`, no disabled controls), and the version bar reading Viewing a deployed version and Read-only with its description, New version and Redeploy.
+- `UnknownState` — A version whose state the app could not map (`state: 'unknown'`), with `readonly-reason`: the read-only Settings tab carries that reason in its notice, the StatusIndicator reads Unknown state, and the version bar offers no action.
+- `VersionHistory` — The draft with Version history open beside it: the current version with its description, author and the pencil that edits it in place, the empty changes entry, and the five newest earlier versions with Show older for the rest.
+- `Revert` — An earlier Ready version opened from Version history, read-only, the history pane open with the entry marked Viewing. The version bar reads Viewing an earlier version and offers New version and a primary Revert to AK7D0ZX4, which opens a `ConfirmDialog` with the diff against the deployed version: each changed setting from its old value to the new one, the rules added and removed, and that the deployed version stays in history. Confirm emits `revert` with the version; while the parent runs it, `reverting` puts Revert in its loading state and the bar reads Reverting to AK7D0ZX4…, and the parent reports the outcome with one toast that carries Edit and Redeploy.
+- `EnvironmentCrumb` — The same version page reached from an environment: the trail reads Resources, the resource, then two `Select` crumbs (the page's `ConsoleLayout.Breadcrumb` from md up, the body's own row below md). The environment crumb searches the environments, tags each with its deployment policy and offers Add environment at its foot; picking one moves the version crumb to the version that environment serves. The version crumb marks each version with the environments it is live in, beside its state `StatusIndicator`.
+- `Creating` — A new version being copied from the deployed AEO25I38: the workspace is drawn as `Skeleton` wires (a heading band, then sectioned cards of rows with a trailing switch) inside a polite busy status, and the version bar shows a `Spinner`, reads Creating new version… and Copying AEO25I38 into a new draft., with New version loading and Redeploy disabled.
+- `Building` — The draft while its build runs (`building`): the Settings tab read-only with the build notice, and the version bar shows a `Spinner`, reads Building ADA8FMMR… and The draft is read-only until the build ends., with Cancel build in place of the split button, which emits `cancel-build`.
+- `NotFound` — A version link that points nowhere: the trail ends on the missing version and the body is a bordered `EmptyState`, Version not found, saying the version may have been deleted, with View versions back to the Versions tab.
+- `Loading` — The first paint of a version page (`loading` with no `versions`): the trail keeps Resources and the resource, and the resource page wire (`Skeleton` tabs, a heading and a card of rows) stands in for the workspace while the announcer reads Loading version.; the sample never shows.
+- `Error` — A version that failed to load (`error`): the same trail, then the failure by status: You don't have access for 401 or 403, not found for 404, and otherwise the message with its request ID and Retry, which emits `retry`.
+- `Source` — The draft on its Source tab: a small Source heading with Upload files, the controls row (a `PropertyFilter` over the folder, Refresh, Download CSV, Columns and Open in Object Storage), a `Breadcrumb` of the folder path from the bucket, and the files table whose folders open in place and whose empty state offers Upload files and Open bucket.
+- `DeviceGroups` — The draft on its Device Groups tab: a small heading with Add device group, the controls row and the groups table (name, User-Agent match, last modified). A name opens the edit `Drawer`, the same one Add device group opens, with the Name and the User-Agent regular expression `Textarea`, validated on submit.
+- `CacheSettings` — The draft on its Cache Settings tab: the cache settings table (browser cache, edge cache, a tiered cache `Tag`, last modified) and the add or edit `Drawer` that holds the cache-settings rows of `edit/edit-resource`: Browser cache, Edge cache with stale, large file and tiered cache, and a collapsible Advanced cache key that ends on Adaptive delivery and a Device groups `MultiSelect`.
+- `FunctionsInstances` — The draft on its Functions Instances tab: the instances table with the runtime glyph and a link to each function, its arguments and status, and the add or edit `Drawer` with the Name, a function `Select` whose footer is Create function, and the arguments as a `SchemaForm` when the function declares a schema or a JSON `CodeEditor` when it does not.
+- `LiveUnknown` — The API cannot say which version serves (`liveUnknownReason`, no deployed version): a built version reads Viewing a built version with the reason, and offers Deploy behind a `ConfirmDialog`, never Revert or a Deployed StatusIndicator.
+
+Each variant is the same screen in another state: `get_block("detail/detail-version", { variant })`, or the file under `blocks/detail/detail-version/variants/`.

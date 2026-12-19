@@ -1,6 +1,66 @@
 # ViewEventsExplorer API (`view/view-events-explorer`)
 
-> The sections of [ViewEventsExplorer](../view-events-explorer.md) this page holds in full: Data.
+> The sections of [ViewEventsExplorer](../view-events-explorer.md) this page holds in full: Building blocks, Data, Copy.
+
+On this page: [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy)
+
+## Building blocks
+
+### A. Filter — `PropertyFilter` (required)
+
+One `PropertyFilter` named Filter events grows to fill the controls row. Its query is a view of three models: each value of `v-model:filters` is a `Field = value` token, each value of `v-model:exclusions` a `Field != value` token, and `v-model:search` a free-text token; adding or removing a token writes the models back, and the fields panel and the document write the same models, so their filters show here as tokens. It offers Source, Level and every field of the events with `=` and `!=` and up to 25 suggested values, and `/` focuses it (the filter's own shortcut, named on the field with `aria-keyshortcuts`). The block keeps matching the log itself. Period stays out of the filter: a bordered medium `Select` named Period (Last 15 minutes to Last 24 hours) sits in the action cluster, and a span brushed on the chart shows there as its custom range. Do not build a filter popover, its count badge or its value rows by hand.
+
+### B. Actions — `Select`, `Tooltip`, `IconButton` (required)
+
+After the filter, a cluster that never shrinks: the Period `Select`, the time zone, then outlined medium `IconButton`s for Refresh and Download CSV, each named by a `Tooltip` and an `aria-label` with the same words. A `Select` in this row is always bordered, never `ghost`, and inside the toolbar its outline is the toolbar border `--border-default`, the same as the buttons beside it (the `Select` does this itself), so the row keeps one outline colour.
+
+**The time zone is always visible in the toolbar.** Every time on this page (the log, the chart axis, the document) is in one zone, so the toolbar says which one, beside the time controls, at every width: `Times in UTC` as muted text with a globe glyph when the zone is fixed, or a `Select` named Time zone that reads `UTC−03:00, Sao Paulo` when the person can change it (Query variant). The `DateRangePicker` panel does not repeat it: the picker states the offset of an absolute range on its trigger and leaves the zone to the page. Use the same pattern on every page that shows metrics and logs together. The controls row wraps: when the filter (never under `--container-2xs`) leaves no room for the cluster, the cluster moves to a line of its own at the end, so the zone never sits under the filter.
+
+### C. Applied filters — `PropertyFilter` tokens (required)
+
+The applied fields, the exclusions and the search are the filter's tokens, inside the field, each removable on its own; there is no chip row under the controls. The tokens wrap; they never scroll sideways.
+
+### D. Fields panel — `Resizable.Pane`, `IconButton`, `Input`, `ScrollArea`, `Field`, `Checkbox`, `Popover`, `Item`, `Accordion`, `Tag` (optional)
+
+The start pane of the explorer's horizontal `Resizable`, named Fields: collapsible, 200 to 480 px, with a `Resizable.Handle` named Resize the fields panel, the same layout as the files pane of `detail/detail-source`. Its header holds the Fields heading, a small Hide the fields panel `IconButton` and its own Search fields `Input`; the field list scrolls in a `ScrollArea` under it. A toggle `IconButton` at the start of the summary row (`aria-pressed`, named Hide or Show the fields panel) opens and closes the pane. Core fields sit on top; the rest are grouped by category in an `Accordion`, each category trigger carrying a small `Tag` with its applied count. Each field has a `Checkbox` that shows or hides its column in the log, and a `Popover` of its top values, opened from the field's value count drawn as a framed target of at least 24 px with a hover fill, so it reads as a control and not a stray digit; each value is an option `Item` (`clickable`, `variant="option"`, `aria-pressed` while applied) with its count, that applies the value as a filter. The panel hides when the explorer is narrower than the panel plus the log.
+
+### E. Log — `Chart`, `Skeleton`, `DataTable`, `Tag`, `EmptyState`, `Alert` (required)
+
+Above the table, a summary `dl` of Events, Errors and Avg request time, and the stacked volume `Chart` by level (`Chart.Bar type="histogram" stacked`: solid columns that touch, one per time bucket, with `Chart.Brush`, bound to `v-model:range`). Each level wears its step of the severity ramp (Error `severity-critical`, Warning `severity-medium`, Info `severity-low`, Debug `severity-info`), a `Chart.Legend` under the bars names each level (so a touch reader, who never sees the tooltip, still reads the colours), and `Chart.Tooltip total` lists every level in the bucket with a Total row under them and a footer hint: Click to filter to this bucket, or drag to select a span. Dragging across the chart selects a span and filters the period to it; from the keyboard the arrow keys step through buckets, Shift with the arrows extends a span and Enter applies it. The primary and every variant (Query, Sessions, EventDocument included) use this same `Chart`; no variant draws its own bars. Below it the event `DataTable`, `paginated` at 25 rows, with a detail column first, Level as a small `Tag` in the level's severity, and the columns chosen in the fields panel. While the explorer is too narrow for the document pane, Time, Level and Source fold into the Event cell: Level `Tag`, the clock time and the source on top, the event message wrapped under them, so a phone or tablet reads what happened without scrolling sideways. Its empty slot shows a small `EmptyState` when there is no traffic yet; otherwise a medium `ListState` says there is no match for the filters (with a Clear filters `Button` that removes every token but the period) or nothing in the window; while no event matches, the pagination footer hides. When `error` is set it takes the place of the summary, the chart and the table, and the fields panel stays: a 401 or 403 shows a bordered `EmptyState` saying the role can't view events (no Retry, it would fail again), a 404 or 410 one saying the events are not found, and anything else a danger `Alert` with the message, the request ID when there is one, and Retry.
+
+### F. Event document — `Resizable`, `Tooltip`, `IconButton`, `Tag`, `Trace`, `CodeBlock` (required)
+
+Each row's detail cell is an `IconButton` named from what the reader sees, Open event: <message>, <time>, with `aria-expanded`, so a keyboard user opens an event with Tab and Enter; a row click does the same for a pointer. When the explorer is wide enough for the fields panel, the log and the document, the event opens in the end pane of a horizontal `Resizable` (`Resizable.Handle` named Resize the event panel, the pane 320 to 512 px, collapsed while no event is open), so the handle sits on the inner edge and dragging it inward widens the document. Opening it below 1440 px folds the fields panel, and closing it opens the panel again, so the Event column keeps its width; the Event column is the principal column and grows into every pixel the fixed columns leave, and Host stays at its content width. Its header holds the Event heading and a small Close `IconButton` in a `Tooltip`; the body shows the level and source as small `Tag`s, lists the fields and ends with the full event in a `CodeBlock` that copies it as JSON. When the event carries the `spans` of its request, a Trace section sits between the fields and the JSON: an unbordered `Trace` with `highlight-critical-path`, named Trace of request <request id>, so the reader goes from "this request was slow or failed" to the step that held it up without leaving the log.
+
+### G. Narrow document — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `Tag`, `Trace`, `CodeBlock` (required)
+
+Below that width the same document opens in a large right `Drawer` titled Event, with `PanelHeader`, `DrawerTitle` and the drawer's own close button. Crossing the breakpoint moves an open event between the pane and the drawer instead of closing it.
+
+The fields panel (D) is the `view-events-explorer#Fields` piece of the inventory; it lives in the primary and every variant, so it has no variant of its own.
+
+### H. Query bar — `Tooltip`, `IconButton` (optional)
+
+Variant Query only; it adds `PropertyFilter` (`mode="query"`), `DateRangePicker` and `Select` to the page, in the block's `toolbar` slot, in place of the filter and the Period `Select`.
+
+For people who type their questions. `DateRangePicker` replaces the Period field of the Filter popover: relative ranges (Last 15 minutes to Last 24 hours), an absolute range typed in the chosen time zone and bounded to the retained days, and Previous and Next, which move the window by its own length. Beside it a `Select` named Time zone shows the zone at all times (`UTC+00:00`, `UTC−03:00, Sao Paulo`) and changes it; the picker binds the same `v-model:time-zone`, so a typed range is read in that zone. The times in the log, the chart axis and the document follow that zone. `PropertyFilter` in query mode replaces both the Filter popover and the search field: one query string (`level = Error AND host = api.example.com`), suggestions for the word at the caret, the reason under the field when the query is invalid, and the match count. Enter applies it; a query that mixes AND and OR shows a message instead of guessing. A value picked in the fields panel adds or removes its `field = value` clause, so the panel and the query never disagree.
+
+### I. Saved and recent queries — `Popover`, `IconButton`, `Input`, `Item`, `Tooltip` (optional)
+
+Variant Query only.
+
+Two outlined `IconButton`s beside the bar open a `Popover` each. Saved queries lists name and query text, applies one on click, deletes one with a small Delete button, and saves the applied query under a typed name. Recent queries lists the last eight queries run, newest first, with Clear history. Applying an entry fills the bar and runs it.
+
+### J. Investigation tabs — `IconButton`, `Input`, `Tooltip` (optional)
+
+Variant Sessions only; it adds `Tabs` and `DropdownMenu` to the page.
+
+Above the controls row, one tab per open investigation; each keeps its own filters, search and period, and switching tabs closes the open document. New investigation (a transparent `IconButton`) adds a tab, up to five; past the limit a status line says to close one. The actions `DropdownMenu` renames, duplicates or closes the active tab. Rename opens an inline `Input` over the tab (also F2 or a double click on it): Enter keeps the name, Escape restores it. Each tab is `closable` while more than one is open: the × on the tab closes it with the pointer, and Delete on the focused tab closes it from the keyboard (the tab announces the shortcut through `aria-keyshortcuts`); focus moves to the tab before it. The last tab cannot be closed, and the disabled Close investigation says why (Keep at least one investigation open). `parts/investigation-tabs.vue` emits `create`, `duplicate` and `close` with the DOM event first and the tab's id second; `useInvestigationSessions({ sessions, active })` keeps the tabs from the investigations the app passes (`sampleInvestigations` in `sample.ts` for the variant). The × is not a separate focusable button: inside a `tablist` anything focusable that is not a tab fails `aria-required-children`, so the keyboard path is Delete, as in the WAI-ARIA tabs pattern, and the actions menu keeps Close investigation for discovery.
+
+### K. Document tools — `Input`, `IconButton`, `Tooltip` (optional)
+
+Variant EventDocument only; it adds `CopyButton` to the page and fills the block's `document-fields` slot.
+
+The document lists every field of the event. Search in this event narrows the list to fields whose name or value matches and highlights the match. Each filterable value has Filter by (keep only events with it) and Exclude (hide them) buttons that apply to the log; an exclusion shows as a `Host != legacy.example.com` token of the filter (the block draws one for any `v-model:exclusions`). Copy copies the fields shown as JSON; the full JSON document stays below.
 
 ## Data
 
@@ -99,3 +159,18 @@ const fields: EventsExplorerField[] = [
 ```
 
 The time zones the Query variant's Time zone `Select` offers come from `lib/time-zones.ts` (`defaultTimeZones`, `zoneLabel`), not from `sample.ts`; pass the console's own list through the `timeZones` prop of `parts/query-toolbar.vue`.
+
+## Copy
+
+- **Translate or reword through `labels`:** every string lives in `lib/events-explorer-copy.ts`; pass `labels` with any key (`{ filterAriaLabel: 'Filtrar eventos' }`) to replace it.
+- **Filter:** placeholder names what is filtered, e.g. "Filter events, hosts, paths or addresses"; `aria-label` "Filter events". No match: "No events match these filters", "Clear filters".
+- **Summary labels:** short nouns, e.g. "Events", "Errors", "Avg request time".
+- **Chart hint:** one instruction, e.g. "Drag across the chart, or hold Shift with the arrow keys and press Enter, to filter the log to a span."
+- **Empty log:** title states the fact and the description says what to do, e.g. "No events in this window" with "Widen the period or clear a filter to see more of the log."
+- **Fields panel:** controls name the panel, e.g. "Hide the fields panel", "Show the fields panel".
+- **Document:** drawer title "Event"; close button "Close the event document".
+- **Query bar:** `aria-label` "Query events"; placeholder with one real example; the range "Events time range".
+- **Saved queries:** "Name the current query", Save, "Delete <name>"; empty "No saved queries yet. Name the current query to keep it."
+- **Tabs:** "New investigation", "Actions for <name>", Rename, Duplicate, "Close investigation"; limit "Up to 5 investigations stay open. Close one to start another."
+- **Document tools:** "Search in this event", "Filter by <field> <value>", "Exclude <field> <value>", "Copy the fields shown as JSON"; no match "No field matches “<text>”."
+- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.

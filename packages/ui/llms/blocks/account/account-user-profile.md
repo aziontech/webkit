@@ -9,8 +9,6 @@
 - Components: [Alert](../../components/alert.md), `janeDoeAvatar`, [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [ContributionGraph](../../components/contribution-graph.md), [CopyButton](../../components/copy-button.md), [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [LanguageSelect](../../components/language-select.md), [ListState](../../components/list-state.md), [PageTabs](../../components/page-tabs.md), [PasswordInput](../../components/password-input.md), [PasswordRequirements](../../components/password-requirements.md), [PasswordRequirements](../../components/password-requirements.md), [PhoneInput](../../components/phone-input.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellLink`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [ThemePicker](../../components/theme-picker.md), [Timeline](../../components/timeline.md), [Timestamp](../../components/timestamp.md), [ToggleGroup](../../components/toggle-group.md), `use-enter-from`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-form`, `azion-ui-layout`, `azion-ui-states`, `azion-ui-data-viz`, `azion-ui-microcopy`
 
-On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
-
 ## Asked as
 
 user profile; my profile; profile settings; personal settings; contribution graph; platform contributions; notification preferences; security settings; perfil do usuário; configurações de perfil; contribuições na plataforma; preferências de notificação
@@ -77,21 +75,11 @@ Any edit in the Profile, Notifications or Preferences tab shows one `SaveBar` wi
 
 The block fetches nothing. It takes its data through props and hands edits back through events; `sample.ts` fills any record left out (and no activity while `loading`). The types live in `user-profile-model.ts`.
 
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `profile` | `UserProfileData` | Identity, contact and visibility. |
-| `years` | `UserProfileYearActivity[]` | Metrics, daily contributions and history per year, newest first. |
-| `securityPolicy` | `UserProfileSecurityPolicy` | SSO and SCIM management, multi-factor state and policy, token summary. |
-| `notifications` | `UserProfileNotificationSettings` | Notification email, digests, alerts and product news. |
-| `preferences` | `UserProfilePreferences` | Keyboard shortcuts and Reduce motion. |
-| `loading` | `boolean` | Skeletons in the header, metrics, graph, history and settings tabs. |
-| `error` | `ResourceErrorInput` | A danger `Alert` with Retry replaces the page. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
-| `labels` | `UserProfileLabels` | Copy that replaces the English defaults, key by key; the parts take the same `labels`. |
-| `v-model:active-tab` | `UserProfileTab` | The open tab. |
-| `v-model:selected-year` | `number` | The year of the overview; moves to the newest year when it has none. |
-| `v-model:theme` | `ThemePickerValue` | The console theme, applied on change and never part of Save. |
+Prop: `profile`, `years`, `securityPolicy`, `notifications`, `preferences`, `loading`, `error`, `labels`, `v-model:active-tab`, `v-model:selected-year`, `v-model:theme`.
 
 Events: `save` (profile, notifications and preferences), `change-password` (`event`, current and new password), `mfa-change` (on or off, after the confirmation), `retry`, `upload-avatar`, `remove-avatar`, `manage-tokens`, `view-watched`. To go live, pass the user's records from the Azion API, persist on `@save` and write every record you saved back to its prop (that tab resets and the `SaveBar` closes when nothing else is edited), update `securityPolicy.mfaEnabled` on `@mfa-change`, and delete `sample.ts`.
+
+Every prop, event and type, with the go-live code: [account-user-profile/api.md](account-user-profile/api.md#data).
 
 ## Do
 

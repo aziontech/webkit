@@ -20,8 +20,6 @@ json_url: https://design.azion.run/components/generative-view.json
 
 The view checks every node against the catalog's JSON Schema with the shared engine (`validateGenerativeTree`), draws what is valid, holds a placeholder for what is still streaming and puts a notice in place of what is not. A `Button` node with an `action` emits `action`; the view never runs anything. Unlike `site-page`, the tree is untrusted model output, holds content components rather than page sections, and carries actions; unlike `mcp-app-frame`, nothing the model sends is executed. Benchmarks: A2UI (a client-owned catalog, actions as events, incremental surfaces; it enters through `@aziontech/ui/utils/a2ui`), json-render (a schema per component, progressive render, named actions; not its Zod dependency or expression language), the Vercel AI SDK (a tool mapped to a component, our controlled level) and CopilotKit (approval before a sensitive action; not actions that run code). Threat model: the tree is hostile, since content the model read may have steered it. - **Components**: only catalog names, each through a loader the package ships; never an `import` built from the name, a global component or a native element. - **Props**: checked against the schema (`additionalProperties: false`). Whatever the catalog says, the view binds only plain camelCase prop names (`^[A-Za-z][A-Za-z0-9]*$`), so no Vue binding prefix (`.`, `^`, `:`, `@`) and no `-` or `:` attribute name gets through, and it never binds `class`, `style`, `ref`, `key`, `is`, `innerHTML`, `outerHTML`, `textContent`, `srcdoc`, `formaction`, `action`, `xlink:href` or any `on*` name in any case. - **Icons**: an `icon` or `*Icon` prop, at any depth, is bound as a class, so it must be an Azion icon name (`^$|^az az-[a-z0-9-]+$`) or the node is a notice; free text there could lay a transparent layer over the page. - **Text**: text nodes and props only, never `v-html`; a component name in a notice is text in `<bdi>`, cut to 64 characters. - **URLs**: `href`, `url`, `*Href`, `*Url` must pass `safeHref`; a media source (`src`, `poster`, `*Src`, at any depth, such as a caption's `src` or a gallery item's `src`) must be an `http(s)` URL that passes `safeWebUrl` or a path on the app (`/media/a.png`), as the catalog pattern allows; anything else makes the node a notice. - **Remote media**: a source is fetched as soon as it renders (`poster`, `preload="metadata"`, a `<track>`, an `<img>`), so a model could leak what it read in a URL, or send a GET with the reader's cookies to a path on the app. A node whose props hold any media source is therefore held: in its place an info `Alert` (`data-slot="generative-view-held"`, `${testId}__held`, `data-hosts`) names the component and every host it loads from (a path on the app reads as `this site`), and its `Load media` action draws the component. The choice holds for those hosts while the node lives; a source from a new host holds the node again. Which hosts may serve media at all is still the app's Content-Security-Policy (`img-src`, `media-src`). - **Size**: the engine's depth, node and text limits; a tree over a limit is one notice, never a partial tree. The view watches `tree` only as deep as the engine reads it, so a tree nested thousands of levels deep is a notice, not a stack overflow. - **Actions**: only an `actionable` entry may carry one; `action.args` is untrusted input to the tool it names. - **Failure isolation**: an error boundary per node. - Out of scope: the app's allow-list, argument checks and `tool-approval` for a sensitive action, and the trust of a catalog the app passes in.
 
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Related](#related) · [API](#api) · [Assets](#assets) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
-
 ## Usage
 
 ```vue
@@ -187,44 +185,4 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
 
 ## Examples
 
-Each example ships in `@aziontech/ui`: open its file for the code.
-
-### Default
-
-Use it to draw a tree of components a model wrote. A tree for acme-store: a StatTileGroup with three StatTiles and a KeyValueList of a workload's details, drawn with the real components and named with ariaLabel.
-
-File: `examples/generative-view/default.vue`
-
-### States
-
-#### Streaming
-
-Use `streaming` while the tree is still arriving: the first tiles are drawn, while a list item missing its required label and a cut-off last node hold placeholders.
-
-File: `examples/generative-view/streaming.vue`
-
-#### Invalid
-
-Use it to see what the reader gets when a model writes a bad node. A valid tile beside a tile whose value has the wrong type and a component the catalog does not list; each bad node becomes a small notice and the rest of the view still draws.
-
-File: `examples/generative-view/invalid.vue`
-
-#### With media
-
-Use it when a model's tree points at images or files on other hosts. A FilePreview from a path on this site and an ImageGallery from two other hosts: each is held behind an info notice that names its hosts until the reader selects Load media.
-
-File: `examples/generative-view/with-media.vue`
-
-### Behavior
-
-#### Actions
-
-Use it when the tree holds buttons that ask the app to act. Button nodes carry actions; the page checks each action name against its allow-list, runs the known one, ignores the unknown one and shows what ran.
-
-File: `examples/generative-view/actions.vue`
-
-#### With catalog
-
-Use `catalog` to narrow what a model may draw for one task. A catalog narrowed to StatTileGroup, StatTile and Button: the tiles draw, and the Chart the model also wrote becomes a notice because this catalog does not list it.
-
-File: `examples/generative-view/with-catalog.vue`
+6 examples: Default, Streaming, Invalid, With media, Actions, With catalog. Each one with its summary and code: [generative-view/examples.md](generative-view/examples.md).

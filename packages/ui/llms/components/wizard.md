@@ -20,8 +20,6 @@ json_url: https://design.azion.run/components/wizard.json
 
 Leaving the flow belongs to the page (the creation header's back control and `Escape`), so the wizard has no Cancel. On the last step, Next becomes the submit action. It owns the order, which steps can be reached and where focus goes. The consumer owns the fields, the validation and the request. It differs from its siblings by owning the **whole flow**. `stepper` is only the rail and leaves layout, actions and gating to the caller. `tabs` switches between peer views that have no order and no completion.
 
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Examples](#examples)
-
 ## Usage
 
 ```vue
@@ -163,50 +161,11 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 | `default` | — | The `Wizard.Step` children, in the order they are numbered and navigated. |
 | `header` | — | The page heading (a `PageHeader` naming the create), in the content column above the steps. It scrolls with them. |
 
-The root ships a **compound API**. An `index.ts` beside `wizard.vue` attaches the sub-component to the root, so `<Wizard.Step>` resolves from one import. The standalone imports remain the tree-shaking path. The wizard has no open/closed state, so it has no `Trigger` / `Content`. The anatomy name is `Step`, because that is what the part is.
+### Parts
 
-Shared state flows through `provide`/`inject` (`injection-key.ts` + `composables/use-wizard-context.ts`), so the consumer wires nothing. The root provides a context with the ordered step registry, the active index, the total, `loading`, and the functions `register`, `attach` and `unregister`. `useWizardContext()` throws a clear error when a `Wizard.Step` is rendered outside a `<Wizard>`. Steps are ordered by document position (the same `compareDocumentPosition` approach `stepper` uses), not by mount order, so a step inserted later still numbers correctly.
+Props, events and slots of each part: [wizard/api.md](wizard/api.md).
 
-The root composes, and does not re-implement:
-
-- `Stepper` + `Stepper.Step` (`@aziontech/ui/stepper`) for the rail. The root renders one `Stepper.Step` per registered `Wizard.Step` and passes:
-  - `value` = `String(index)`.
-  - `title` = the step's `title`.
-  - `state` = `'error'` for a step marked `invalid`; otherwise `'complete'` for every step before the furthest step reached, except the active one, and `'upcoming'` for the rest. The rail derives `current` itself.
-  - `disabled` = `true` for every step after the furthest step reached, and for every step while `loading`. The furthest step reached is the highest index the `v-model` has held since mount.
-  - `data-invalid` on the `Stepper.Step` root when the step is `invalid`. `Stepper.Step` draws the `error` state with the danger tokens and reads its error word (`stepper.error`, `Needs attention`) to screen readers.
-
-  An `optional` step passes the word `Optional` as the `Stepper.Step` description, so it sits directly under the title. The rail's `v-model` is the active index as a string, and a rail activation writes `Number(value)` back to the `v-model` index.
-
-- `ScrollArea` (`@aziontech/ui/scroll-area`) with `fade` for the content column, so the step scrolls on its own and fades the edge that has more content past it.
-
-- `Button` (`@aziontech/ui/button`) for the two footer actions, both `size="medium"` (32px), the size of a create page's actions:
-  - Previous is `variant="outline"`, at the start of the footer, so the filled primary action is the only filled button in the footer. It is not rendered (`v-if`, not hidden) on step 1.
-  - Next is `variant="primary"`, at the end (`ms-auto`). On the last step its label becomes `submitLabel`, it emits `submit` instead of `next`, and it carries `loading`.
-
-`./wizard` also exports `useWizardContext` and the `WizardContext`, `WizardStepHandle`, `WizardStepMeta` and `WizardStepRecord` types.
-
-### Wizard.Step
-
-Import: `import WizardStep from '@aziontech/ui/wizard-step'`
-
-one step: its header and its content. It registers itself with the root on mount and reads back its zero-based index, the total, and whether it is the active step. It always renders its own root (a `<div role="group">` labelled by its heading), so document-order registration works. When inactive, that root is `hidden` and its content is not mounted (`v-if`). When active, it renders:
-- The header: the counter `Step {n} of {N}` as a visually hidden paragraph (`sr-only`) with an id from `useId()`; the rail shows the position on screen, and the root's progress line does when the rail hides.
-- The title as an `<h2 tabindex="-1">` with `aria-describedby` pointing at the counter, followed by `Optional` when `optional` is set.
-- The `description` paragraph, only when non-empty.
-- Below the header, the default slot inside a `<Transition>` that fades it in.
-- When it becomes active after the initial render, it moves focus to its heading.
-- Props: `title?: string` (default `''`: what this step decides, in the reader's words; shown in the rail and as the step heading), `description?: string` (default `''`: one line under the heading saying what the step is for; omitted when empty), `optional?: boolean` (default `false`: marks the step as skippable: shows `Optional` beside the title in the rail and in the header), `invalid?: boolean` (default `false`: the step holds an error: the rail shows it in the error state and the step root carries `data-invalid`), `type?: WizardStepType` (default `'form'`; `'form' | 'choice'`: a `form` step shows its header and the Next action; a `choice` step is answered by picking, so its header is visually hidden (`sr-only`, still the group's name and the focus target), its content starts at the top, and the root hides the `header` slot and the primary action while it is on screen).
-- Slot: `default`: the step's content (fields, review summary).
-- `data-testid` fallback: `wizard-step` (consumer `data-testid` wins).
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `title` | `string` | `''` | What this step decides, in the reader's words; shown in the rail and as the step heading. |
-| `description` | `string` | `''` | One line under the heading saying what the step is for; omitted when empty. |
-| `optional` | `boolean` | `false` | Marks the step as skippable: shows Optional beside the title in the rail and in the header. |
-| `invalid` | `boolean` | `false` | The step holds an error: the rail shows it in the error state and the step root carries data-invalid. |
-| `type` | `'form' \| 'choice'` | `'form'` | The sort of step: `form` shows its heading and the Next action; `choice` is answered by picking, so its heading is read only by screen readers and the wizard hides the page heading and Next while it is on screen. |
+- `Wizard.Step`: `@aziontech/ui/wizard-step`
 
 ## v-model
 
@@ -277,38 +236,4 @@ The root is a row that fills its parent (`flex h-full min-h-0 w-full flex-1`): a
 
 ## Examples
 
-Each example ships in `@aziontech/ui`: open its file for the code.
-
-### Default
-
-Use it for a create flow of a few steps, here four steps that create a generic resource, in a box with a set height. The page title in the header slot sits above the steps, in the same column as the fields and the bar, and Previous and Next live in the bar fixed at the bottom, never over the step. Next advances and Previous goes back, and the rail jumps to any step already reached, back or forward. On Review the primary action reads the submit label.
-
-File: `examples/wizard/default.vue`
-
-### States
-
-#### Loading
-
-Use `loading` while the create request runs: the wizard is parked on the last step, the submit action shows its spinner, and Previous and every rail step are disabled.
-
-File: `examples/wizard/loading.vue`
-
-#### Validation
-
-Use it when a step needs an answer before the flow moves on. The first step requires a name: the `next` handler calls `event.preventDefault()` while the field is empty, so the wizard stays on the step, focus moves to the Name field, a `Field.Error` under it says what to fix (tied to the input through `aria-describedby`), and the rail marks the step invalid until the name is filled.
-
-File: `examples/wizard/validation.vue`
-
-### Behavior
-
-#### Optional
-
-Use it when a step can be skipped, here the middle one: the rail and the step header both show Optional beside its title, and Next moves past it without asking for anything.
-
-File: `examples/wizard/optional.vue`
-
-#### Choice
-
-Use it when a step is one choice: picking a region answers it and moves on, so the step shows only its list, with no Next and no step heading on screen. Previous comes back to it, and the picked row stays checked.
-
-File: `examples/wizard/choice.vue`
+5 examples: Default, Loading, Validation, Optional, Choice. Each one with its summary and code: [wizard/examples.md](wizard/examples.md).

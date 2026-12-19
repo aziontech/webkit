@@ -18,8 +18,6 @@ json_url: https://design.azion.run/components/chart.json
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [chart.json](chart.json)
 
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
-
 ## Usage
 
 ```vue
@@ -142,52 +140,13 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## API
 
-### Props
+Props, events and slots, with their types and defaults: [chart/api.md](chart/api.md).
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `series` | `ChartSeries[]` | `[]` | Series to plot, each `{ id, name, values, color?, dashed? }`. The first eight take the fixed categorical slots in order; the rest fold into Other. |
-| `labels` | `ChartLabel[]` | `[]` | One category label per index: a string, a number, or a Date. |
-| `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | Value axis direction. Horizontal lays categories down the side, for ordered bars. |
-| `labelScale` | `'category' \| 'linear'` | `'category'` | How categories sit along their axis. `linear` places numeric or Date labels by value, for scatter plots and uneven time buckets. |
-| `min` | `number` | `0` | Floor of the value axis. Marks grow from one baseline. |
-| `max` | `number` | `undefined` | Ceiling of the value axis. When absent, the nice ceiling of the visible data. |
-| `cap` | `number` | `8` | Series kept before the rest fold into Other. |
-| `otherLabel` | `string` | `''` | Name of the folded series. Empty uses the locale catalog (`Other`). |
-| `formatValue` | `(value: number) => string` | `formatCompact` | Formats ticks, tooltip values and legend totals. |
-| `formatLabel` | `(label: ChartLabel) => string` | `formatLabel` | Formats category labels on the axis and in the tooltip. |
-| `timeZone` | `string` | `''` | IANA time zone the default label format prints Date labels in. Empty prints UTC on the server and in the first client render, then the runtime's zone. |
-| `height` | `number` | `240` | Minimum plot height in pixels; the plot grows to fill a taller container. |
-| `loading` | `boolean` | `false` | Renders a Skeleton sized to the plot and suppresses interaction. |
-| `refetching` | `boolean` | `false` | Holds the previous render at reduced opacity while new data loads. |
-| `error` | `string` | `''` | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the marks. |
-| `emptyTitle` | `string` | `''` | Title of the empty state shown when no series has a value. Empty uses the locale catalog (`No data available`). |
-| `emptyDescription` | `string` | `''` | Supporting line under the empty title: why the range is empty, or what to do next. |
-| `tableView` | `boolean` | `false` | Shows the data table in place of the marks. The table is always present for assistive tech. |
-| `ariaLabel` | `string` | `''` | Accessible name of the chart when it is not inside a ChartCard with a title. |
-
-Two-way values (`v-model:activeIndex`, `v-model:hiddenSeries`, `v-model:range`) are in [v-model](#v-model).
-
-### Events
-
-| Event | Payload | Notes |
-| --- | --- | --- |
-| `point-click` | `(event: MouseEvent \| KeyboardEvent, point: ChartPoint)` | Click or tap on the plot, or Enter / Space on the focused chart, at the active index (a tap with no active index uses the point under the finger). A drag that selected a span with a `Chart.Brush` does not fire it, as Enter on a drafted span does not. `point` carries the index, the label and every visible series value. |
-| `legend-toggle` | `(event: MouseEvent, series: ChartSeries)` | A legend entry toggled; `series` is the consumer's own series object. |
-| `retry` | `(event: MouseEvent)` | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here. |
-
-### Slots
-
-| Slot | Scope | Notes |
-| --- | --- | --- |
-| `default` | — | The parts: Grid, Axis, Brush, Line, Area, Bar, Scatter, Reference, Crosshair, Tooltip, Legend, in paint order. |
-| `empty` | — | Replaces the label card of the empty placeholder. |
-| `empty-actions` | — | Actions on the label card of the empty placeholder, such as a Clear filters button or a setup link. Ignored when `empty` replaces it. |
-| `error` | — | Replaces the label card of the failed placeholder. |
+- Props: `series`, `labels`, `orientation`, `labelScale`, `min`, `max`, `cap`, `otherLabel`, `formatValue`, `formatLabel`, `timeZone`, `height`, `loading`, `refetching`, `error`, `emptyTitle`, `emptyDescription`, `tableView`, `ariaLabel`, `activeIndex`, `hiddenSeries`, `range`
+- Events: `point-click`, `legend-toggle`, `retry`
+- Slots: `default`, `empty`, `empty-actions`, `error`
 
 ### Parts
-
-Props, events and slots of each part: [chart/api.md](chart/api.md).
 
 - `Chart.Area`: `@aziontech/ui/chart-area`
 - `Chart.Axis`: `@aziontech/ui/chart-axis`

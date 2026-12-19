@@ -8,8 +8,6 @@
 - Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Link](../../components/link.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [SeverityTag](../../components/severity-tag.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
-On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
-
 ## Asked as
 
 security dashboard; waf dashboard; blocked requests; attack categories; threat origins; top attackers; painel de segurança; requisições bloqueadas; ataques; activity outcomes; requests and decisions; allowed vs blocked; policy decisions dashboard; request log dashboard; outcomes by actor; rule that decided each request; painel de atividades; decisões das regras; permitidos e bloqueados; waf traffic; firewall traffic
@@ -121,57 +119,13 @@ The primary action of the empty state, linking to the rules page.
 
 The block takes its records through props and emits every action; it fetches nothing. `SecuritySummary`, `SecurityMetric`, `SecurityMatchedRequests`, `SecuritySourceIp`, `SecurityAttentionEntry`, `SecurityCardChanges`, `SecurityPeriodRange`, `SecurityPeriod`, `SecurityCardId` and `SecurityDashboardProps` are exported from `dashboard-security.vue`, and `sample.ts` holds the sample figures, series, breakdowns, IPs and attention entries the block renders when a data prop is left out (and never while `loading` or `error` is set). Download CSV and Copy query run in the browser on the data the block holds. The ByActor variant is a separate page and keeps its own sample log.
 
-| Prop / model | Type | What it does |
-| --- | --- | --- |
-| `summary` | `SecuritySummary` | The three tiles: value, change and sparkline. A `null` value shows a dash. |
-| `matchedRequests` | `SecurityMatchedRequests` | The Blocked and Logged series with their labels. |
-| `categories` | `BarListItem[]` | Blocked requests by attack category. |
-| `countries` | `BarListItem[]` | Blocked requests by country. |
-| `sourceIps` | `SecuritySourceIp[]` | The Top source IPs rows; the search runs on them in the browser. |
-| `attention` | `SecurityAttentionEntry[]` | The Needs attention list, each with the link that resolves it. |
-| `changes` | `SecurityCardChanges` | Each card's change against the previous period, in percent; a rise is danger, a fall success. |
-| `range` | `SecurityPeriodRange` | The start and end of the period, written into the copied query. |
-| `loading` | `boolean` | The period is loading: tiles, charts and the table show Skeletons, the card actions disable. |
-| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
-| `v-model:period` | `SecurityPeriod` | The period the tiles compare against; refetch when it changes. Defaults to `24h`. |
-| `defaultSearch` | `string` | The Source IP search the dashboard opens with. |
+Prop / model: `summary`, `matchedRequests`, `categories`, `countries`, `sourceIps`, `attention`, `changes`, `range`, `loading`, `error`, `v-model:period`, `defaultSearch`.
 
 Every region empty (`[]` lists and no series) is the no-rule-set state: one `EmptyState` with `Add rule set` replaces the grid.
 
-| Event | Payload | When |
-| --- | --- | --- |
-| `retry` | `(event)` | Retry in the page's error alert. |
+Event: `retry`.
 
-To go live, render the block from a page that owns the request and pass what it returns:
-
-```vue
-<script setup lang="ts">
-  import { ref } from 'vue'
-  import DashboardSecurity, { type SecurityPeriod } from './dashboard-security.vue'
-
-  const period = ref<SecurityPeriod>('24h')
-  const { data, pending, error, refresh } = useSecurityMetrics(period)
-</script>
-
-<template>
-  <DashboardSecurity
-    v-model:period="period"
-    :summary="data?.summary"
-    :matched-requests="data?.matched"
-    :categories="data?.categories ?? []"
-    :countries="data?.countries ?? []"
-    :source-ips="data?.sourceIps ?? []"
-    :attention="data?.attention ?? []"
-    :changes="data?.changes"
-    :range="data?.range"
-    :loading="pending"
-    :error="error ? 'Check your connection and retry.' : ''"
-    @retry="refresh"
-  />
-</template>
-```
-
-Then delete `sample.ts` and its import.
+Every prop, event and type, with the go-live code: [dashboard-security/api.md](dashboard-security/api.md#data).
 
 ## Do
 

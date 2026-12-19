@@ -2,8 +2,6 @@
 
 > Start from a block, find a component, import it tree-shakeably, app-level setup and the quality checklist.
 
-On this page: [Overview](#overview) · [The build order](#the-build-order) · [Start here: one app layout, then each screen is a page body](#start-here-one-app-layout-then-each-screen-is-a-page-body) · [A screen begins from a demo flow or a block](#a-screen-begins-from-a-demo-flow-or-a-block) · [Headers and the docs home — never hand-build these](#headers-and-the-docs-home-never-hand-build-these) · [Read the pattern first](#read-the-pattern-first) · [Pick the component for the job](#pick-the-component-for-the-job) · [Imports](#imports) · [How to find a component](#how-to-find-a-component) · [App-level setup (`setup` in the catalog)](#app-level-setup-setup-in-the-catalog) · [Must Have](#must-have) · [Must Not Have](#must-not-have) · [Common Patterns](#common-patterns) · [Done](#done) · [Part B — using an Azion UI component in your project](#part-b-using-an-azion-ui-component-in-your-project)
-
 ## Overview
 
 `@aziontech/ui` is the Azion design system: a set of themed, accessible Vue 3 components. This project depends on it. When you build or review UI here, start from what already exists (a demo flow, then a block, then a component), import it with the flat path, and style with `@aziontech/theme` tokens. This skill is the paste-safe reference for doing that right.
@@ -31,38 +29,11 @@ Build in this order, every time. The `azion-ui` MCP server answers every lookup.
 
 ## Start here: one app layout, then each screen is a page body
 
-The chrome is composed **once**, in `App.vue` around `RouterView` (or in the one parent route component around the routes that share it, when sign-in or a focused create renders without it, as the `create --template app` starter's `console-shell-page.vue` does), from the layout of the surface:
-
-```vue App.vue
-<script setup>
-  import ConsoleLayoutRoot from '@aziontech/ui/console-layout-root'
-  import { navigation } from './navigation'
-</script>
-
-<template>
-  <ConsoleLayoutRoot
-    :navigation="navigation"
-    :breadcrumbs="$route.meta.breadcrumbs ?? []"
-    :account="{ name: 'Jane Doe', email: 'jane.doe@example.com' }"
-  >
-    <RouterView />
-  </ConsoleLayoutRoot>
-</template>
-```
-
-- **Console:** `ConsoleLayout`: navigation rows `{ id, label, icon, href }` (an in-app `href` is followed with the app's router, no `@navigate` wiring needed) and the active row follows the route; `actions`, `account-menu`, `search`, `header-leading`, `breadcrumbs`, `notifications` and `tools` slots. A page opens the shared palette with `useConsoleLayout().openSearch()` (`@aziontech/ui/use-console-layout`); a body that also renders on its own calls `useConsoleLayout({ optional: true })`, which returns `null` outside a layout. Bind `v-model:navigation-open` to persist the rail or to offer `Collapse sidebar` in the palette (`search` slot + `@search-select`). A page sets its own trail, control crumb included, with `ConsoleLayout.Breadcrumb`, and a full-height workspace puts `data-layout-fill` on its root (never `calc(100dvh - …)`).
-- **Site:** `SiteLayout`: `navigation` and `footer` are the `SiteHeaderSection` and `SiteFooterSection` data. The site is dark: `<html data-theme="dark">`. `SiteFooterSection` binds its language select (the compact `LanguageSelect`, round flag and language tag; `languages` are BCP 47 tags) with `v-model:language`; switch the locale from that value.
-- **Docs:** `DocLayout`: the docs tree, section links, `outline-groups`, and `actions`, `navigation-footer`, `aside`, `footer` slots. The document scrolls. The page feeds the "On this page" rail by itself: every `DocHeading` with an `anchor` (level 2 or 3) and every `DocChangelogEntry` registers with the layout, in document order, so App.vue passes nothing per page and a page never renders `DocLayout`; a page with no anchored heading (the docs home) shows no outline rail and no `aside`. A drill row (`type: 'drill'`) opens in place and the rail's Back reads `Back to Docs` (`rootLabel` renames it); never add a hand-made Back row.
-
-The shell blocks (`shell/shell-console`, `shell/shell-site`, `shell/shell-docs`) are these layouts with the real navigation. Keep the copy where `npx @aziontech/ui add shell/shell-console` writes it, and as it is (`check --strict` fails a moved or edited copy): render it once from `App.vue` (or from one parent route component), pass your navigation and account through its props, and put `<RouterView />` in its default slot. A demo flow already does this in its `console-shell-page.vue`. A page never renders its own `<main>`, `AppLayout`, `Sidebar`, `AppHeader`, `SiteHeaderSection`, `SiteFooterSection` or `Command`. Every platform block is a page body; the one exception is a screen with no rail: a create flow (`create/*`, headed by the `top-bar/top-bar-creation` bar) or a signed-out screen (`auth/auth-sign-in`): route it outside the layout (a route meta `App.vue` reads), and it keeps its own bar and `<main>` (`azion-ui-navigation`). An app with two surfaces (a marketing site and its docs) does the same: `App.vue` picks `SiteLayout` or `DocLayout` from a route meta (`meta: { layout: 'docs' }`) around one `RouterView`, and every page stays a body. The `shell/shell-docs` variants are such bodies: `azion-ui add shell/shell-docs --variant Article` copies the shell (your App.vue or docs layout) and the page side by side.
+On its own page: [usage/start-here-one-app-layout-then-each-screen-is-a-page-body.md](usage/start-here-one-app-layout-then-each-screen-is-a-page-body.md).
 
 ## A screen begins from a demo flow or a block
 
-Before composing anything, check whether the screen already runs in a demo flow: a set of screens wired together (onboarding, support, sign-in, the resources list to delete). Find it with the MCP `search_demos` (`npx @aziontech/ui add flow` lists the flows, `catalog/demos.json` holds them) and install it with `npx @aziontech/ui add flow/<name>`: its pages, block copies and glue, exactly as the demo runs them, and its routes (import it in the app router and spread it into `routes`; console pages sit inside the console shell with its 404). Take only some of its pages with `--page <route name>`; do not delete pages by hand. Files the app already has are kept, never overwritten without `--force`. The flow runs on sample data until you replace it: swap the sample imports and the demo store in the pages and glue for your own data, and leave the block copies as `add` wrote them.
-
-When no flow does it, check whether the screen exists as a block: `npx @aziontech/ui search <the screen in plain words>` ("login", "account settings", "delete confirmation"), or the `azion-ui` MCP `search_blocks`. Read the best one with `npx @aziontech/ui view <block-id>` (or `get_block`), then start the screen with `npx @aziontech/ui add <block-id>` (`--variant <state>` for another state, with only the files that state reaches): it copies the SFC into the views directory, checks its imports, records it in `azion-ui.blocks.json` and prints the route entry. `npx @aziontech/ui diff <block-id>` later shows what you changed against the canonical block (`--rehash` records a reviewed upstream change, so `check` stops reporting it), and `npx @aziontech/ui remove <block-id>` (`--dry-run` first) deletes a copy you no longer need with its `azion-ui.blocks.json` entry, then lists the imports left to remove. Before adapting it, read the guidelines (`view`, or the `guidelines` field `get_block` returns): when to use the screen and when another block fits better, what each building block (A, B, C…) is for, do and don't, the copy rules and the accessibility rules. If "When not to use" matches your case, switch to the block it names. Then change only its content, keeping to the guidelines: pass your data through its props and handle its events; never edit its markup or classes. Only when no block fits, compose from existing components, exactly as `get_component` documents them (below). When no component fits either, stop and report the missing piece.
-
-A block takes its data through props and emits its actions; it fetches nothing. `add` copies its data files beside it (`<name>.sample.ts`, and an API adapter when the block ships one) and its parts as kebab SFCs (`<name>-<part>.vue`). To go live, do not rewrite the block: render it from the routed page that owns the request and pass what the request returns (its `## Data` guidelines list the props and events): `<TableView :resources="rows" :loading="pending" :error="message" @refresh="load" @retry="load" />`. A data prop left out renders the sample; pass `[]` for none. Once real data flows, pass every data prop the `## Data` table lists from the page, so the sample never renders; the copy itself stays as `add` wrote it. `check --strict` fails a copy that differs from the canonical block: a change the block needs goes upstream, then `npx @aziontech/ui add <block-id> --force` copies it again. A state variant (`--variant Empty`) is the same block with other props, so it imports the primary instead of copying it. A marketing band is a page section, not a block (rule `azion-ui-sections`).
+On its own page: [usage/a-screen-begins-from-a-demo-flow-or-a-block.md](usage/a-screen-begins-from-a-demo-flow-or-a-block.md).
 
 ## Headers and the docs home — never hand-build these
 
@@ -75,7 +46,10 @@ On its own page: [usage/read-the-pattern-first.md](usage/read-the-pattern-first.
 
 ## Pick the component for the job
 
-On its own page: [usage/pick-the-component-for-the-job.md](usage/pick-the-component-for-the-job.md). It covers: Showing a value; Look-alikes: which one.
+One page per group:
+
+- [Showing a value](usage/pick-the-component-for-the-job-showing-a-value.md)
+- [Look-alikes: which one](usage/pick-the-component-for-the-job-look-alikes-which-one.md)
 
 ## Imports
 
@@ -105,48 +79,11 @@ Do not guess a component name or import path. Look it up.
 
 A few components need **one-time wiring in the app entry before first use**: the catalog entry (and `get_component` on the MCP) carries it in a `setup` field. When `setup` is non-null, apply it BEFORE emitting code that uses the component, and check whether the project already has it (do not duplicate).
 
-- **Toast**: fire-from-anywhere (`toast.success('Saved')`) only renders if a region is mounted. Wire the service once in the entry: `import { ToastPlugin } from '@aziontech/ui/toast'` and chain `.use(ToastPlugin)` onto `createApp()`; the plugin mounts the region automatically (options: `app.use(ToastPlugin, { duration: 6000 })`; leave `position` at its `bottom-end` default, where every app puts toasts). A manually mounted Toaster also counts: never add both blindly (the store keeps only the first region active, but one wiring is enough). `npx azion-ui doctor` flags toast usage with no wired region.
-
-- **Theme (light or dark)**: with no `data-theme` the theme follows the device (`prefers-color-scheme`). An app that is always dark sets `data-theme="dark"` on `<html>` in `index.html` (`<html lang="en" data-theme="dark">`), so the first paint is dark, and an app that is always light sets `data-theme="light"`; a toggle writes `document.documentElement.dataset.theme` (`'dark'` / `'light'`), and a `.dark` class on an ancestor works too. Every token switches with it: never add per-theme classes (`/azion-ui-theming-dark-mode`).
-
-- **ConfigProvider (languages)**: mount it once at the app root; pass `locale` when the user chose one, or leave it unset to follow the device locale (`en-US` on the server and until mount, then `navigator.language`). Every built-in string a component ships (close buttons, pagination, empty states, assistive labels) then reads from the locale's catalog, and dates, numbers, file sizes and plurals format with `Intl` for that locale; `dir` follows the locale (`ar`, `he`, `fa`, `ur` are right-to-left). English is built in; Portuguese and Spanish are opt-in: import them from `@aziontech/ui/locales/pt-BR` and `@aziontech/ui/locales/es` and pass them through `catalogs` (`{ 'pt-BR': ptBR, es }`), or the provider falls back to English and warns in development. With no provider every component formats for the device locale and reads English text. Only what people read follows the locale: send the `v-model` value to your server (DatePicker a `Date`, DateRangePicker ISO 8601 instants, TagEditor `key`/`value` pairs), never a printed label. A label prop you pass still wins over the catalog; `messages` renames a built-in string for the whole app. Import it as `import ConfigProvider from '@aziontech/ui/config-provider'`.
-
-```vue App.vue
-<!-- App.vue -->
-<script setup>
-  import { es } from '@aziontech/ui/locales/es'
-  import { ptBR } from '@aziontech/ui/locales/pt-BR'
-  import ConfigProvider from '@aziontech/ui/config-provider'
-
-  const catalogs = { 'pt-BR': ptBR, es }
-</script>
-
-<template>
-  <ConfigProvider
-    :locale="user.locale"
-    :catalogs="catalogs"
-  >
-    <RouterView />
-  </ConfigProvider>
-</template>
-```
-
-In your own components, `useLocale()` from `@aziontech/ui/use-locale` returns the active `locale`, `dir`, `t(key, params)` and the `Intl` helpers (`formatNumber`, `formatDate`, `formatRelativeTime`, `formatList`, `formatFileSize`, `plural`), so your numbers and dates match Azion UI's. `t` reads the provider's catalog; pass the English messages it should fall back to when no provider is mounted (`useLocale(en)`, with `en` from the same import).
+On its own page: [usage/app-level-setup-setup-in-the-catalog.md](usage/app-level-setup-setup-in-the-catalog.md).
 
 ## Must Have
 
-- ✅ Flat import: `import Button from '@aziontech/ui/button'`.
-- ✅ PascalCase binding matching the last path segment: `@aziontech/ui/icon-button` > `IconButton`.
-- ✅ One `ConfigProvider` at the app root with the user's locale and the catalogs of every language the app offers.
-- ✅ Color, spacing, radius, and typography from `@aziontech/theme` tokens (`var(--primary)`, `var(--spacing-md)`, `text-button-lg`).
-- ✅ `import './azion-ui.css'` (the theme, the fonts and `./azion-ui.sources.css`, as `azion-ui init` writes it) and `import '@aziontech/icons'` once near the app entry.
-- Without Vite, run `npx @aziontech/ui css` after adding or removing an Azion UI import.
-- ✅ The tree-shakeable `<name>-root` path (or specific sub-components) when you only need the root.
-- ✅ Icons via the `@aziontech/icons` font: side-effect import once (`import '@aziontech/icons'`) + the icon CSS classes.
-- ✅ Colour logos (`az-color az-<name>`) need no import: `./azion-ui.css` compiles the ones your sources name, so write the whole class in the code (`'az-color az-react'`, never `` `az-color az-${name}` ``). A logo named only in fetched data goes in `@source inline("az-react");` in `azion-ui.css`; the whole set (`import '@aziontech/icons/azionicons-color'`, about 85 KB gzip) is only for a page that shows every logo.
-- ✅ Artwork and icon names from the published lists: `node_modules/@aziontech/ui/llms/foundations/` (`illustrations.md`, `diagrams.md`, `brand-marks.md`, `icons.md`) or the MCP `list_assets` (`variant`, plus a `query` such as "ddos" or "delete"). Icon classes are `az az-<name>`, and `az-color az-<name>` for a colour logo; pick one by what it stands for (`list_assets` gives each icon's group, category and meaning, and a product icon names only that product). Azion UI 6 uses only the Azion set: write `az az-check`, never the removed `pi pi-check` set (the default `@aziontech/icons` entry no longer loads it; `azion-ui migrate v6` rewrites old classes).
-- ✅ An Azion UI component reused instead of a hand-rolled or third-party equivalent.
-- ✅ A control that matches the value's type: `DatePicker` (`show-time` for an instant) or `DateRangePicker` for dates and periods, a searchable picker for a reference to another resource, a `Select` or `RadioGroup` for an enum (`/azion-ui-form`, Pick the control from the kind of value; the lint rule `prefer-value-control` fails a typed date, and `prefer-date-picker` and `no-raw-id-input` warn on the text fields it cannot see).
+On its own page: [usage/must-have.md](usage/must-have.md).
 
 ## Must Not Have
 

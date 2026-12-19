@@ -19,8 +19,6 @@ json_url: https://design.azion.run/components/data-grid.json
 
 **Why a component of its own.** DataGrid is not an `editable` mode of `data-table` and is not composed from `table`'s parts, for three reasons. Table's parts render the **table** pattern (`role="table"`, `cell`, every link and button its own tab stop), while a grid needs `gridcell`s inside one roving tab stop with a cell cursor; switching the roles and the focus model inside the same parts would make every read-only table pay for it. In-cell editors must be borderless and fill the cell, so they are a bare `input` and `select` styled with the tokens, not the package's `Input` and `Select`, whose frames and overlays fight a 40 px cell. And DataGrid needs no sorting, filtering or paging engine: it loads no `@tanstack/vue-table` and no virtualization library, so an editing screen stays at about 9 KB. **The rows are the edited value.** Where `data-table` takes `data` and only emits `update:data` when rows are reordered, DataGrid's rows are what the person edits, so they are its `v-model`: every committed edit writes a new array with a copy of the edited row, and `change` reports the cell, the new value and the previous one. A paste is the same edit over many cells: one new array for the whole paste, one `change` per changed cell. Adding and deleting rows are hooks: the grid emits `row-add` and `row-remove` and the app changes the rows. Thousands of rows scroll natively inside `maxHeight`, each row is laid out lazily with CSS `content-visibility: auto`, and each row re-renders only when its cells, its cursor or its range change.
 
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
-
 ## Usage
 
 ```vue
@@ -133,35 +131,11 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## API
 
-### Props
+Props, events and slots, with their types and defaults: [data-grid/api.md](data-grid/api.md).
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `columns` | `DataGridColumn[]` | `[]` | Columns in order: `{ id, header, type?, options?, editable?, width?, minWidth?, align? }`; `type` picks the editor (default text). |
-| `rowKey` | `string` | `'id'` | Field used as the stable row id (cursor, selection and edits follow it). |
-| `selectable` | `boolean` | `false` | Adds a leading checkbox column with Select all. |
-| `frozenFirstColumn` | `boolean` | `false` | Pins the first data column to the inline start edge while the grid scrolls sideways. |
-| `readonly` | `boolean` | `false` | No cell can be edited; the cursor, range selection and copy still work. |
-| `maxHeight` | `string` | `''` | Max height (CSS length) of the scrolling viewport; the header stays on top. |
-| `ariaLabel` | `string` | `''` | Accessible name of the grid when no visible heading names it. |
-
-Two-way values (`v-model`, `v-model:selectedKeys`) are in [v-model](#v-model).
-
-### Events
-
-| Event | Payload | Notes |
-| --- | --- | --- |
-| `change` | `(event: Event, edit: DataGridCellEdit)` | A cell edit was committed (Enter, Tab, blur, a toggle), or once per changed cell of a paste (`event` is the `ClipboardEvent`); `edit` is `{ row, columnId, value, previous }`. |
-| `row-add` | `(event: Event)` | The `add` function of the toolbar slot ran; the app appends a row to the `v-model`. |
-| `row-remove` | `(event: Event, rows: TRow[])` | The `remove` function of the toolbar slot ran with rows selected; the app removes them from the `v-model`. |
-| `copy` | `(event: ClipboardEvent, text: string)` | Ctrl+C or Cmd+C copied the selected cell range as tab-separated text (rows by line), written to the clipboard through the `copy` event's `clipboardData`. |
-
-### Slots
-
-| Slot | Scope | Notes |
-| --- | --- | --- |
-| `toolbar` | { selectedRows: TRow[]; selectedCount: number; add: (event: Event) => void; remove: (event: Event) => void } | Action band above the grid (add and delete buttons); `add` and `remove` emit the row hooks. |
-| `empty` | — | Shown in place of the rows when there are none. Replaces `ListState`'s empty state. |
+- Props: `columns`, `rowKey`, `selectable`, `frozenFirstColumn`, `readonly`, `maxHeight`, `ariaLabel`, `modelValue`, `selectedKeys`
+- Events: `change`, `row-add`, `row-remove`, `copy`
+- Slots: `toolbar`, `empty`
 
 ## v-model
 
@@ -227,32 +201,4 @@ Two-way values (`v-model`, `v-model:selectedKeys`) are in [v-model](#v-model).
 
 ## Examples
 
-Each example ships in `@aziontech/ui`: open its file for the code.
-
-### Default
-
-Use it when people edit many records in place, like a spreadsheet. A customers grid with a text, a select, a number and a boolean column and a read-only ID, the first column frozen. Click a cell or move with the arrow keys, press Enter or start typing to edit, Enter to commit and move down, Escape to cancel; Space toggles Active; Shift with an arrow selects a range that Ctrl+C copies as tab-separated text, and Ctrl+V pastes it back from the top-left cell of another range (a block copied from a spreadsheet works the same way; one value fills the whole selected range).
-
-File: `examples/data-grid/default.vue`
-
-### States
-
-#### Readonly
-
-`readonly` while a save runs or for people who may not edit: no editor opens and every cell reads as read-only, while the cursor, the range selection and copy keep working.
-
-File: `examples/data-grid/readonly.vue`
-
-#### Empty
-
-When there are no rows yet: the header stays and the `empty` slot (a small empty state by default) shows under it, outside the grid's rows, so `aria-rowcount` stays exact.
-
-File: `examples/data-grid/empty.vue`
-
-### Behavior
-
-#### Row selection
-
-When people add rows or remove several at once. `selectable` adds a checkbox column with Select all, bound with `v-model:selected-keys`. The toolbar slot's `add` and `remove` emit `row-add` and `row-remove` with the selected rows, and the page writes the new rows to the `v-model`.
-
-File: `examples/data-grid/row-selection.vue`
+4 examples: Default, Readonly, Empty, Row selection. Each one with its summary and code: [data-grid/examples.md](data-grid/examples.md).

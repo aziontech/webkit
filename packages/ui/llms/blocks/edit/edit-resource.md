@@ -8,11 +8,9 @@
 - Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeBlock](../../components/code-block.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [Field](../../components/field.md), `FieldDescription`, `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [OutcomeIcon](../../components/outcome-icon.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PasswordInput](../../components/password-input.md), [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), `TableCellCategory`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-announcer`, `use-async-run`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`, `azion-ui-ux-heuristics`
 
-On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Live on API v6](#live-on-api-v6) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Settings that deploy](#settings-that-deploy) · [Related](#related) · [Variants](#variants) · [Files](#files)
-
 ## Asked as
 
-settings page; resource settings; settings of one resource; resource settings page; settings tab; application settings; workload settings; firewall settings; edit settings; página de configurações; configurações do recurso; aba de configurações; save bar; unsaved changes bar; sticky save bar; discard and save; commit bar; barra de salvar; alterações não salvas; salvar alterações; edit resource; editar recurso; data stream; data stream settings; log streaming; stream destination; sampling; log template; configurações do data stream; envio de logs; streaming de logs; stale record; changed elsewhere; overwrite changes; conflict on save; danger zone; delete resource; type the name to confirm; zona de perigo; excluir recurso; alterado em outro lugar; leave page guard; unsaved changes dialog; cache settings; cache policy; browser cache; edge cache; tiered cache; configurações de cache; protocol settings; https ports; http/3; tls version; mutual authentication; mtls; autenticação mútua; waf settings; waf rule set; threat sensitivity; configurações do waf
+60 request phrases: [edit-resource/api.md](edit-resource/api.md#asked-as).
 
 The settings page of one existing resource. The user comes here to change how the resource is named, what it runs with and whether it is active, review the change, and commit it or throw it away. Every field sits in a labeled section of the form column, and one save band appears only once something has changed, so the page reads as the resource's current state until the user edits it. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the resource breadcrumb, the ⌘K palette and the `main`; the save band sticks to the bottom of the layout's scrolling region.
 
@@ -101,18 +99,7 @@ In full on the API page: [edit-resource/api.md](edit-resource/api.md#live-on-api
 
 ## Copy
 
-- **Translate or reword through `labels`:** every string lives in `lib/resource-copy.ts`; pass `labels` with any key (`{ projectChanged: 'Configurações do projeto alteradas.' }`) to replace it.
-- **Heading:** "Settings", with one sentence ending in a period, e.g. "Core configuration for this project."
-- **Section titles:** short nouns, e.g. "General", "Modules", "Subscription modules", "Status".
-- **Row descriptions:** one sentence that says what the setting does, e.g. "When disabled, the project stops serving traffic."
-- **Save bar:** state what changed and when it applies, e.g. "Project settings changed." with the hint "Saving publishes them on the next deployment."; buttons "Discard" and "Save".
-- **Locked reason:** one sentence with the way out, e.g. "Upgrade to Pro to activate this module.", and the `Tag` "Upgrade to Pro" beside the title.
-- **Server error on a section:** what happened, then what was kept, e.g. "The endpoint did not answer the test record, so the stream was not saved. Your other changes are still here."; the field reason is one line, e.g. "The endpoint did not answer within 10 seconds."
-- **Leave dialog:** "Unsaved changes", "This page has changes you haven't saved. If you leave now, they're discarded." (with Save: "Save them before you leave, or discard them and continue."); buttons "Keep editing", "Discard changes", "Save changes". These are the built-in `unsavedChanges` messages in en, pt-BR and es.
-- **Changed elsewhere:** "Changed elsewhere." + "This project was saved by someone else after you opened it. …"; button "Reload"; dialog "Overwrite changes made elsewhere?" with "Go back" and "Overwrite and save"; after a reload "Edits discarded." with "Undo".
-- **Danger zone:** section "Danger zone" with "Actions that cannot be undone."; row "Delete this project"; dialog "Delete project", "Once confirmed, this action can't be reversed.", "Type <name> to confirm."; buttons "Cancel" and "Delete <name>" (the trigger reads "Delete project", so the two names differ). The noun and the sentence come from the catalog (`projectNoun`, `deleteAction(noun)`, `deleteConsequence(noun)`), so a translation writes each noun form once.
-- **Domains:** row action "Remove"; its confirmation "Delete domain" with "<domain> is removed from the form. Save to stop the resource answering on it."; the drawer "Add domain", "The resource answers on it once you save and deploy.", errors "Enter a domain.", "Enter a domain such as www.example.com.", "This resource already answers on this domain."
-- Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
+In full on the API page: [edit-resource/api.md](edit-resource/api.md#copy).
 
 ## Accessibility
 
@@ -171,62 +158,8 @@ Some settings only take effect once the resource is deployed (cache settings of 
 
 ## Variants
 
-- `ProjectSettings` — primary (the files below)
-- `DeployableSettings` — A deployable resource’s Settings tab, under the environment switcher the page sets as its control crumb with `ConsoleLayout.Breadcrumb` and the Deploy action in the tab bar: General, the Domains table with the environment, policy and certificate of each domain, part of the form (Add domain in a `Drawer` and Remove make it dirty and go out with the save), the collapsed Advanced settings band holding Deployment Settings, Protocol settings and Mutual authentication, and the Danger zone. The bar sits under the page here, outside the tab’s own scroll region.
-- `PolicySettings` — A security policy’s Settings tab, with the Documentation action in the heading: General, Modules with DDoS Protection locked on, Debug rules and Status.
-- `WafSettings` — A WAF rule set's Main settings tab: General with the Name, Status with Active and a Mode Select (Blocking or Learning), and a Threats section with one row per threat family, each a Sensitivity Select beside a Switch; turning a threat off disables its Sensitivity. Any change raises the SaveBar, and Save confirms in a toast.
-- `ResourceSettings` — The settings page of a first-level resource with no tabs, drawn from the same field list as its create page: here an access list at /access-lists/:id/settings, with its name under General and the type and entries under List settings. The entries field follows the selected type, and Save checks every field before it commits.
-- `UnsavedChanges` — The policy Settings tab after Debug rules was switched on: the bar is up and the Settings tab carries the unsaved-changes dot. Discard restores the record and the bar leaves, Save holds its loading state and then leaves. Switching tabs while dirty asks first, through `useLeaveGuard`: Keep editing, Discard changes, or Save changes and go.
-- `Saving` — While the save request is in flight: Save shows its loading state and Discard is disabled.
-- `DataStream` — The settings page of a data stream at /data-stream/:id/settings: General, Source (data source and the workloads it collects from), Sampling with its rate and the warning that sampling turns off the account's other streams, Template (a preset shown read-only in a CodeBlock, or a custom data set edited as JSON in a CodeEditor and checked on Save) and Destination, whose fields follow the connector (HTTP POST, Kafka, S3-compatible storage, log analytics). Save checks every field, then emits `submit` with the stream; the app sends one test record and saves, passing `loading` while the request runs and `error` when the destination refuses the record.
-- `DestinationError` — The data stream page after the destination refused the test record (`error`): a danger Alert above Destination says the stream was not saved and that the other changes are still here, with Send test record to try again, and the Destination URL turns invalid with the reason. After a Save the URL takes the focus; every other change stays.
-- `StaleRecord` — The record was saved by someone else after the form opened, and the form holds edits: a warning `Alert` above the sections says it changed elsewhere, with Reload. Save asks before it overwrites (Go back / Overwrite and save); Reload replaces the edits with the saved values and the notice turns into Edits discarded with Undo.
-- `DangerZone` — The settings page ending with the Danger zone band: a flush card row for Delete this project with a danger button. The confirmation dialog warns that it cannot be undone, links to the docs, reads Delete project on the title and the confirm button, and enables Delete only when the typed name matches exactly (`ConfirmDialog` `confirmation-phrase`), and Delete holds its loading state while the request runs.
-- `CacheSettings` — One cache setting of an application at /applications/:id/cache-settings/:name: General (the name rules pick it by), Browser cache and Edge cache (behavior `Select`, the maximum TTL `NumberInput` only while overriding, stale cache, large file optimization with its fragment size, tiered cache with its topology) and the collapsed Advanced cache key band (HTTP methods in a `MultiSelect`, query string and cookie behavior with their allowlist or denylist). Each dependent row is indented under its switch or behavior. An edge TTL under 60 seconds or an empty list marks the field invalid with its reason; Save deploys the application and reports through the state-async-submit toast with Edit and Redeploy.
-- `Protocols` — The protocol settings of a workload: Protocols (HTTP ports, HTTPS support with its ports, HTTP/3 support with its ports, minimum TLS version and cipher suite) and Mutual authentication (off and explained until HTTPS is on; then the Enforce or Permissive mode as `Field` choice cards, the trusted CA certificate picker, a searchable `Select` with expiry beside each certificate and Upload certificate at its foot, which opens a `Drawer` that validates the name and the PEM and picks the new certificate, and the revocation lists). HTTP/3 turns HTTPS on, turning HTTPS off turns HTTP/3 and mutual authentication off. Save checks that each protocol has a port and that mutual authentication has a CA, then deploys through the state-async-submit toast with Edit and Redeploy.
-
-Each variant is the same screen in another state: `get_block("edit/edit-resource", { variant })`, or the file under `blocks/edit/edit-resource/variants/`.
+`ProjectSettings` (primary) · `DeployableSettings` · `PolicySettings` · `WafSettings` · `ResourceSettings` · `UnsavedChanges` · `Saving` · `DataStream` · `DestinationError` · `StaleRecord` · `DangerZone` · `CacheSettings` · `Protocols`. What each one shows: [edit-resource/api.md](edit-resource/api.md#variants).
 
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add edit/edit-resource`, or read every file on [edit-resource/code.md](edit-resource/code.md).
-
-- `blocks/edit/edit-resource/edit-resource.vue` (`ProjectSettings`)
-- `blocks/edit/edit-resource/sample.ts`
-- `blocks/edit/edit-resource/use-settings-draft.ts`
-- `blocks/edit/edit-resource/use-deploy-on-save.ts`
-- `blocks/edit/edit-resource/parts/settings-save-bar.vue`
-- `blocks/edit/edit-resource/parts/settings-tab-page.vue`
-- `blocks/edit/edit-resource/parts/policy-groups.vue`
-- `blocks/edit/edit-resource/parts/policy-settings-page.vue`
-- `blocks/edit/edit-resource/parts/project-subscription-group.vue`
-- `blocks/edit/edit-resource/lib/data-stream-checks.ts`
-- `blocks/edit/edit-resource/lib/resource-copy.ts`
-- `blocks/edit/edit-resource/lib/option-label.ts`
-- `blocks/edit/edit-resource/lib/ttl-duration.ts`
-- `blocks/edit/edit-resource/parts/cache-key-group.vue`
-- `blocks/edit/edit-resource/parts/cache-settings-page.vue`
-- `blocks/edit/edit-resource/parts/data-stream-destination-group.vue`
-- `blocks/edit/edit-resource/parts/data-stream-input-row.vue`
-- `blocks/edit/edit-resource/parts/data-stream-page.vue`
-- `blocks/edit/edit-resource/parts/data-stream-sampling-group.vue`
-- `blocks/edit/edit-resource/parts/data-stream-source-group.vue`
-- `blocks/edit/edit-resource/parts/data-stream-template-group.vue`
-- `blocks/edit/edit-resource/parts/deployable-add-domain-drawer.vue`
-- `blocks/edit/edit-resource/parts/deployable-advanced-group.vue`
-- `blocks/edit/edit-resource/parts/deployable-domains-group.vue`
-- `blocks/edit/edit-resource/parts/deployable-environment-switcher.vue`
-- `blocks/edit/edit-resource/parts/deployable-mtls-group.vue`
-- `blocks/edit/edit-resource/parts/deployable-protocol-group.vue`
-- `blocks/edit/edit-resource/parts/deployable-settings-page.vue`
-- `blocks/edit/edit-resource/parts/protocols-mtls-group.vue`
-- `blocks/edit/edit-resource/parts/protocols-page.vue`
-- `blocks/edit/edit-resource/parts/protocols-upload-drawer.vue`
-- `blocks/edit/edit-resource/parts/resource-settings-page.vue`
-- `blocks/edit/edit-resource/parts/waf-settings-page.vue`
-- `blocks/edit/edit-resource/use-cache-settings.ts`
-- `blocks/edit/edit-resource/use-data-stream.ts`
-- `blocks/edit/edit-resource/azion-data-stream.ts`
-- `blocks/edit/edit-resource/use-deployable-settings.ts`
-- `blocks/edit/edit-resource/use-protocols-settings.ts`
-- `blocks/edit/edit-resource/parts/settings-leave-dialog.vue`

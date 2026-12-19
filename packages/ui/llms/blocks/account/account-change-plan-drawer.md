@@ -8,8 +8,6 @@
 - Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [ConfirmDialog](../../components/confirm-dialog.md), `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PaymentCardForm](../../components/payment-card-form.md), [PlanFeatureList](../../components/plan-feature-list.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), `use-leave-guard`, `use-shortcuts`
 - Skills: `azion-ui-navigation`, `azion-ui-microcopy`, `azion-ui-ux-heuristics`, `azion-ui-form`, `azion-ui-errors`
 
-On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
-
 ## Asked as
 
 change plan; plan selection; pricing plans drawer; choose plan; switch plan; monthly or yearly plans; compare plans; mudar plano; trocar plano; escolher plano; upgrade to pro; upgrade plan; plan upgrade; checkout; checkout drawer; upgrade drawer; purchase plan; fazer upgrade; assinar plano; finalizar compra; upgrade checkout; accept terms; checkout de upgrade; change my plan; upgrade plan drawer; change card at checkout; payment card form
@@ -125,55 +123,11 @@ A failure no section owns (the payment service did not answer) is `toast.error` 
 
 The block takes its plans and prices through props and emits the upgrade; it fetches nothing and charges nothing. `ChangePlanDrawerProps`, `ChangePlanDrawerPlan`, `ChangePlanDrawerCharges`, `ChangePlanDrawerAddress`, `ChangePlanDrawerCard` (the `PaymentCardFormValue` of `@aziontech/ui/payment-card-form`: number and code in digits, expiry as MM/YY, country as an ISO code) and `ChangePlanDrawerUpgrade` are exported from `account-change-plan-drawer.vue`, and `sample.ts` holds the sample tiers, the Pro allowance, the charges, the account address and the card on file the block renders when a prop is left out.
 
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `plans` | `ChangePlanDrawerPlan[]` | The tiers in the plan drawer, each with its price per billing period, its features and what its button does. |
-| `upgradeFeatures` | `ChangePlanDrawerFeature[]` | What's included in the upgrade drawer. |
-| `charges` | `Record<ChangePlanDrawerPeriod, ChangePlanDrawerCharges>` | The Summary rows, the Total and Due today per billing period. |
-| `accountAddress` | `ChangePlanDrawerAddress` | The account address the billing address starts from. |
-| `cardLast4` | `string` | The last four digits of the card on file. |
-| `open` | `boolean` (`v-model:open`) | The plan drawer. |
-| `upgradeOpen` | `boolean` (`v-model:upgrade-open`) | The upgrade drawer. |
-| `terms` | `boolean` | The checkout step: the charge card adds Due today and Upgrade requires the terms checkbox. |
-| `loading` | `boolean` | The upgrade request is in flight; when it ends with no `error` and no `declined`, both drawers close and the success toast shows. |
-| `declined` | `boolean` | The issuer declined the card: the danger alert over the card form, with focus on the card number. |
-| `showTrigger` | `boolean` | Renders the Change plan button (`true` by default); `false` when the app opens the drawer from its own control through `v-model:open`, or pass the `#trigger` slot, whose `open()` opens the plan drawer. |
-| `error` | `string` | Why the upgrade failed, in an error toast with Retry; the drawer stays open with the entries kept. |
+Prop: `plans`, `upgradeFeatures`, `charges`, `accountAddress`, `cardLast4`, `open`, `upgradeOpen`, `terms`, `loading`, `declined`, `showTrigger`, `error`.
 
-| Event | Payload | When |
-| --- | --- | --- |
-| `plan-select` | `(event, plan)` | A plan card's action; Continue with Pro also opens the upgrade drawer. |
-| `upgrade` | `(event, values)` | Upgrade passed validation: `{ period, card, address }`, `card` is `null` for the card on file. Retry in the error toast sends it again. |
+Event: `plan-select`, `upgrade`.
 
-To go live, render the block from a page that owns the request and pass what it returns:
-
-```vue
-<script setup lang="ts">
-  import AccountChangePlanDrawer, {
-    type ChangePlanDrawerUpgrade
-  } from './account-change-plan-drawer.vue'
-
-  const { data } = usePlans()
-  const { pending, declined, error, execute } = useUpgrade()
-  const upgrade = (event: Event, values: ChangePlanDrawerUpgrade) => execute(values)
-</script>
-
-<template>
-  <AccountChangePlanDrawer
-    :plans="data?.plans"
-    :upgrade-features="data?.proFeatures"
-    :charges="data?.charges"
-    :account-address="data?.address"
-    :card-last4="data?.cardLast4"
-    :loading="pending"
-    :declined="declined"
-    :error="error ? 'The payment service did not answer. Your entries are kept.' : ''"
-    @upgrade="upgrade"
-  />
-</template>
-```
-
-Then delete `sample.ts` and its import.
+Every prop, event and type, with the go-live code: [account-change-plan-drawer/api.md](account-change-plan-drawer/api.md#data).
 
 ## Do
 

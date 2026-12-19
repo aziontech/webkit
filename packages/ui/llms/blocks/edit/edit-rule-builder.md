@@ -8,8 +8,6 @@
 - Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DrawerTrigger`, [Field](../../components/field.md), `FieldDescription`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), `use-leave-guard`, `use-shortcuts`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-create-surface`
 
-On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
-
 ## Asked as
 
 rules engine; rule form; add rule; criteria and behaviors; if then rules; conditional rules; rule builder; motor de regras; criar regra; regras condicionais
@@ -71,46 +69,13 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes the rule it edits through props and emits the values on Save; it fetches nothing and saves nothing. `RuleBuilderRule`, `RuleBuilderCondition`, `RuleBuilderBehavior` and `RuleBuilderProps` are exported from `edit-rule-builder.vue`, and `sample.ts` holds the sample rule the Composed state edits and the option lists (policies, cache policies, services, network lists) the selects use when `sources` leaves them out.
 
-| Prop | Type | What it does |
-| --- | --- | --- |
-| `rule` | `RuleBuilderRule \| null` | The rule to edit: the drawer becomes Edit rule with the phase locked. Left out, the drawer adds a new rule. |
-| `loading` | `boolean` | The save is in flight: the form locks and Save spins. When it turns off with no `error`, the drawer closes. |
-| `error` | `string` | Why the save failed, in the danger `Alert` at the top of the drawer; the form is kept so Save retries. |
-| `defaultOpen` | `boolean` | The drawer starts open when `v-model:open` is not bound. |
-| `v-model:open` | `boolean` | Whether the drawer is open; a list opens it from a rule's name or Add rule without the trigger. |
-| `phases` | `RuleBuilderPhase[]` | The phases a rule can run in (`{ value, label, description }`); one phase is shown locked. Left out, Request and Response. |
-| `sources` | `RuleBuilderSources` | The option lists: `options` per select argument source (`cache-settings`, `services`), `policies`, `variables`, `phaseVariables` and `networkLists`. Each left out uses the sample list. |
-| `readonly` | `boolean` | Shows the rule without editing: every field locked, no Save or Delete rule, and Cancel reads Close. |
-| `trigger` | `boolean` | Renders the Add rule or Edit rule trigger (default `true`). |
-| `labels` | `RuleBuilderLabels` | Copy that replaces the English defaults, key by key. |
+Prop: `rule`, `loading`, `error`, `defaultOpen`, `v-model:open`, `phases`, `sources`, `readonly`, `trigger`, `labels`.
 
-| Event | Payload | When |
-| --- | --- | --- |
-| `submit` | `(event, values)` | Save passed validation; `values` is the whole rule, without internal ids. |
-| `delete` | `(event, rule)` | Delete rule on an edited rule; the page confirms, deletes and closes the drawer. |
-
-To go live, render the block from a page that owns the save request:
-
-```vue
-<script setup lang="ts">
-  import EditRuleBuilder, { type RuleBuilderRule } from './edit-rule-builder.vue'
-
-  const { rule } = useRule()
-  const { pending, error, run } = useSaveRule()
-  const save = (_event: Event, values: RuleBuilderRule) => run(values)
-</script>
-
-<template>
-  <EditRuleBuilder
-    :rule="rule"
-    :loading="pending"
-    :error="error ? 'Rule not saved. Check your connection and save again.' : ''"
-    @submit="save"
-  />
-</template>
-```
+Event: `submit`, `delete`.
 
 With no `loading` set during the `submit` handler the block treats the save as done at once and closes the drawer.
+
+Every prop, event and type, with the go-live code: [edit-rule-builder/api.md](edit-rule-builder/api.md#data).
 
 ## Do
 

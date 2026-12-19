@@ -18,9 +18,7 @@ json_url: https://design.azion.run/components/dropdown-menu.json
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [dropdown-menu.json](dropdown-menu.json)
 
-`DropdownMenu.Sub`, `DropdownMenu.SubTrigger` and `DropdownMenu.SubContent` nest a sub-menu that opens on hover or with `ArrowRight` and nests to any depth. Replaces and removes the legacy monolithic input `dropdown` and the previous `dropdown-menu` composition: there is one `DropdownMenu` in the project, in `navigation/`. **Positioning.** The panel is placed by the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning it is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback.
-
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Examples](#examples)
+How it works, in full: [dropdown-menu/api.md](dropdown-menu/api.md#overview).
 
 ## Usage
 
@@ -179,46 +177,13 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## API
 
-### Props
+Props, events and slots, with their types and defaults: [dropdown-menu/api.md](dropdown-menu/api.md).
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `side` | ``DropdownMenuSide \| 'auto'` (`'top' \| 'bottom' \| 'start' \| 'end'`)` | `'bottom'` | Side of the trigger the panel opens on, flipped when it does not fit; `'auto'` opens below, or above when there is no room below. |
-| `align` | ``DropdownMenuAlign` (`'start' \| 'center' \| 'end'`)` | `'start'` | Alignment along the trigger edge. |
-| `sideOffset` | `number` | `4` | Pixel gap between the trigger and the panel. |
-| `disabled` | `boolean` | `false` | Prevents the trigger from opening the panel and applies disabled tokens. |
-| `defaultOpen` | `boolean` | `false` | Initial open state when uncontrolled (`v-model:open` unbound). |
-| `items` | `DropdownMenuItemData[]` | `[]` | Menu actions rendered as items after any slotted parts; entries sharing a `group` sit under one labelled group. |
-| `loading` | `boolean` | `false` | The actions are loading: the panel shows the loading row and the menu is busy. |
-| `error` | `string` | `''` | Message of a failed load; non-empty shows it with a Try again button that emits `retry`. |
-| `moreRows` | `boolean` | `false` | More actions exist after the last one: a Load more button emits `load-more`. |
-| `loadingMore` | `boolean` | `false` | The next actions are loading: a loading-more row replaces the Load more button. |
-| `moreCount` | `number` | `0` | Actions the next load brings. Above zero Load more reads Load N more. |
-| `emptyTitle` | `string` | `''` | Text shown when the menu has no items; empty uses the locale catalog. |
-| `emptyDescription` | `string` | `''` | Supporting line under the empty title. |
-| `noMatch` | `string` | `''` | Text shown when a search narrows the items to none; set it only while a search is active. |
-
-Two-way values (`v-model:open`) are in [v-model](#v-model).
-
-### Events
-
-| Event | Payload | Notes |
-| --- | --- | --- |
-| `select` | `(event: MouseEvent \| KeyboardEvent, value: DropdownMenuItemValue)` | Fires when an enabled option is activated (click, `Enter`/`Space`, or a `command` shortcut). `event` is the activation event; `value` is the activated option's identifier. The panel closes automatically and focus returns to the trigger when activated from inside the open panel, except for `type="checkbox"` / `type="switch"` / `type="radio"` options, which keep it open. Options inside a sub-menu emit on the same root event. |
-| `retry` | `(event: MouseEvent)` | Fired by Try again in the failed state; load the actions again. |
-| `load-more` | `(event: MouseEvent)` | Fired by Load more while `moreRows` and not `loadingMore`; append the next actions to `items`. |
-
-### Slots
-
-| Slot | Scope | Notes |
-| --- | --- | --- |
-| `default` | — | Place `<DropdownMenu.Trigger>` followed by one or more `<DropdownMenu.Group>`; with `items`, only the trigger. |
-| `header` | — | Sticky region rendered above the scrollable group list (e.g. search input). |
-| `footer` | — | Sticky region rendered below the scrollable group list (e.g. footer action). |
+- Props: `side`, `align`, `sideOffset`, `disabled`, `defaultOpen`, `items`, `loading`, `error`, `moreRows`, `loadingMore`, `moreCount`, `emptyTitle`, `emptyDescription`, `noMatch`, `open`
+- Events: `select`, `retry`, `load-more`
+- Slots: `default`, `header`, `footer`
 
 ### Parts
-
-Props, events and slots of each part: [dropdown-menu/api.md](dropdown-menu/api.md).
 
 - `DropdownMenu.Trigger`: `@aziontech/ui/dropdown-menu-trigger`
 - `DropdownMenu.Group`: `@aziontech/ui/dropdown-menu-group`

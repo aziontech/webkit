@@ -19,8 +19,6 @@ json_url: https://design.azion.run/components/trace.json
 
 It reads a flat `spans` list with `parentId` links and never fetches anything. With `zoomable`, a minimap under the axis draws the whole run and a window the reader drags or resizes (or moves from the keyboard) to zoom the waterfall into part of it, through `v-model:range`. A span can carry `events` (moments inside it, drawn as markers on its bar and listed in its details) and `highlightSlowest` flags the span that took longest. `highlightCriticalPath` traces the critical path (the chain of work that set the run's end, walked back from the root's end through the child that finished last before each point) and draws a line under each bar along the stretches of that span that lie on it, so the reader sees which work to shorten to make the run faster. The details of a span with children show its self time (its duration less the time its children covered), and of a span on the critical path, its time on that path. The same spans read in three views the reader picks with a `ToggleGroup` in the toolbar, bound to `v-model:view`: `waterfall` (the default: the tree of spans with a bar per row on the run clock), `timeline` (bars only, on one shared time axis: each nesting level is a band, and spans of a level that do not overlap share a lane, so a whole run fits in a few lines) and `tree` (the nesting only, with the start and duration of each span as text instead of a bar). Search, selection and the details are shared by the three views; the zoom applies to the two views with a time axis.
 
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
-
 ## Usage
 
 ```vue
@@ -202,86 +200,4 @@ Two-way values (`v-model:selectedKey`, `v-model:range`, `v-model:view`) are in [
 
 ## Examples
 
-Each example ships in `@aziontech/ui`: open its file for the code.
-
-### Default
-
-A successful run of a function to inspect step by step: the root span, its steps indented under it and the origin fetch with its own children, each drawn as a bar against the run's clock. Search narrows the rows, a parent row expands and collapses, and selecting a row opens its details.
-
-File: `examples/trace/default.vue`
-
-### Statuses
-
-#### With error
-
-When a run failed: the span that timed out and the parents it failed are danger bars with an error icon, and the selected span shows its Failed tag and the one-line reason.
-
-File: `examples/trace/with-error.vue`
-
-### States
-
-#### Selected
-
-To show one span's details under the waterfall, bound with `v-model:selected-key`: service, start, duration, share of the run and its attributes (method, URL, status code).
-
-File: `examples/trace/selected.vue`
-
-#### Loading
-
-While the spans load: `loading` shows placeholder rows in a status region and disables the search until the spans arrive.
-
-File: `examples/trace/loading.vue`
-
-#### Empty
-
-When a trace has no spans: the package empty state. Searching for a name no span has shows the no-match state with a Clear search action.
-
-File: `examples/trace/empty.vue`
-
-#### Error
-
-When the load failed: a danger state with the message replaces the spans, never the empty state. The toolbar and the axis keep the frame, the search is disabled, and Try again shows because the page listens to `retry`; here it loads the spans.
-
-File: `examples/trace/error.vue`
-
-### Content
-
-#### Span events
-
-To mark moments inside a span (a cache miss, the connection opening, the first byte): each event is a marker on its bar, and the selected span lists its events with their times in the details.
-
-File: `examples/trace/span-events.vue`
-
-#### Slowest
-
-To point at the step to optimize first: `highlight-slowest` flags the span that took longest, other than the root, with a clock in its row and a Slowest tag in its details.
-
-File: `examples/trace/slowest.vue`
-
-#### Critical path
-
-To show which steps set the length of a request: a checkout request that fans out to three fetches in parallel, with its critical path drawn under the bars: verify-session, then the price fetch through its cache miss and origin call, then render. The longest fetch, fetch-recommendations, is off the path, so shortening it would not make the request faster. The selected price fetch shows its self time and its time on the path.
-
-File: `examples/trace/critical-path.vue`
-
-### Layout
-
-#### Views
-
-To keep the view the reader picked, bound with `v-model:view` so the page keeps the choice; here the checkout request in Timeline, which packs each nesting level into lanes of bars on one time axis. Waterfall (the default) draws the tree with a bar per row. The View switch in the toolbar changes it; search, selection and the details carry over.
-
-File: `examples/trace/views.vue`
-
-#### Tree
-
-To read the nesting as text: `view="tree"` lists the spans with start and duration as text, with no bars; the `zoomable` minimap does not show in this view.
-
-File: `examples/trace/tree.vue`
-
-### Behavior
-
-#### Zoom
-
-When a run's short steps are unreadable at full scale: a long export zoomed into its first 120 ms. Drag across the minimap to draw a window, drag its edges or move them with the arrow keys, drag the window to pan, and Reset zoom to see the whole run.
-
-File: `examples/trace/zoom.vue`
+12 examples: Default, With error, Selected, Loading, Empty, Error, Span events, Slowest, Critical path, Views, Tree, Zoom. Each one with its summary and code: [trace/examples.md](trace/examples.md).

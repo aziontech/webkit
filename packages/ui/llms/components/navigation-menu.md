@@ -18,8 +18,6 @@ json_url: https://design.azion.run/components/navigation-menu.json
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [navigation-menu.json](navigation-menu.json)
 
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Examples](#examples)
-
 ## Usage
 
 ```vue
@@ -151,96 +149,16 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 | --- | --- | --- |
 | `default` | — | — |
 
-Every part is attached to the compound (`NavigationMenu.List`, …) and importable on its own as `@aziontech/ui/navigation-menu-<part>`; `@aziontech/ui/navigation-menu-root` is the root file (`navigation-menu.vue`) alone.
+### Parts
 
-- `parts/`: private, not exported: `navigation-menu-portal.vue`, `navigation-menu-positioner.vue`, `navigation-menu-popover.vue`, `navigation-menu-arrow.vue`, `navigation-menu-backdrop.vue` and `navigation-menu-viewport-frame.vue`, the pieces the `Viewport` composes. A root list writes the position of its sliding highlight from a watcher, not from its render, so hovering a trigger or moving the active link never re-renders the list and its items.
+Props, events and slots of each part: [navigation-menu/api.md](navigation-menu/api.md).
 
-`./navigation-menu` also exports `useNavigationMenuContext` (with its `UseNavigationMenuContextReturn` type) and the `NavigationMenuContext` type, so an app can write its own part that opens, closes or reads the menu; the composable throws outside `<NavigationMenu>`. Triggers and plain links register with the shared item registry (`useItemRegistry`), which keeps the bar in document order for the arrow keys.
-
-### NavigationMenu.List
-
-Import: `import NavigationMenuList from '@aziontech/ui/navigation-menu-list'`
-
-Public sub-component `navigation-menu-list`; `show-highlight` (default `true`) shows the sliding highlight on the root horizontal list; the highlight measures its item again when the list resizes or the text direction of its subtree changes, so it stays on its item after a switch to right-to-left.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `label` | `string` | `undefined` | Group heading for column lists inside content panels. |
-| `prefix` | `string` | `''` | Optional marker rendered before the group heading. |
-| `href` | `string` | `''` | When set, the group heading is itself a link to the section's own page. |
-| `showHighlight` | `boolean` | `true` | Shows the sliding highlight on the root horizontal list. |
-
-### NavigationMenu.Item
-
-Import: `import NavigationMenuItem from '@aziontech/ui/navigation-menu-item'`
-
-Public sub-component `navigation-menu-item`. Its `value` is the item's key: the panel it opens, and the current page when it equals the root's `activeKey`; then its `Link` (a root item) or its own anchor (`layout="entry"`) gets `aria-current="page"` and `data-active`, as with `active`. Each item compares its own `value`, so moving `activeKey` re-renders only the item that loses the current page and the one that gets it. A `Content` hides the key of its item from the links inside it, so the links of a panel never take the current page from the panel's item.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `layout` | `'root' \| 'entry'` | `'root'` | Root submenu item vs panel entry row. |
-| `href` | `string` | `undefined` | Entry link URL when `layout="entry"`. |
-| `description` | `string` | `undefined` | Muted secondary line for entry rows. |
-| `featured` | `boolean` | `false` | Brand link styling for featured entries. |
-| `closeOnClick` | `boolean` | `false` | Closes the menu when the entry is clicked. |
-| `active` | `boolean` | `false` | Marks the entry as the current page. |
-| `value` | `string \| number` | `undefined` | Item key: the submenu it opens, and the page it links to when it matches the root `activeKey` (auto-generated when omitted). |
-
-### NavigationMenu.Trigger
-
-Import: `import NavigationMenuTrigger from '@aziontech/ui/navigation-menu-trigger'`
-
-Public sub-component `navigation-menu-trigger`. A panel trigger (no `href`) renders a trailing `az az-chevron-down` in an `aria-hidden` span (`__icon`) whose `data-state="open|closed"` follows its panel and turns 180° when open; a link trigger (`href`) has no chevron.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `href` | `string` | `''` | Renders as a plain link when set. |
-| `active` | `boolean` | `false` | Marks the link as the current page. |
-| `closeOnClick` | `boolean` | `false` | Closes the menu when the link is clicked. |
-
-### NavigationMenu.Content
-
-Import: `import NavigationMenuContent from '@aziontech/ui/navigation-menu-content'`
-
-Public sub-component `navigation-menu-content`.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `keepMounted` | `boolean` | `false` | Keeps content mounted when closed. |
-
-### NavigationMenu.Link
-
-Import: `import NavigationMenuLink from '@aziontech/ui/navigation-menu-link'`
-
-Public sub-component `navigation-menu-link`, reached as `NavigationMenu.Link`: a top-level link of the bar (`href`, `active`, `close-on-click`) that renders the same anchor as a trigger with an `href`. Attributes it does not declare still flow to the trigger it renders, so a `NavigationMenu.Link` written as a panel trigger keeps working.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `href` | `string` | `''` | Destination URL of the link. |
-| `active` | `boolean` | `false` | Marks the link as the current page. |
-| `closeOnClick` | `boolean` | `false` | Closes the menu when the link is clicked. |
-
-### NavigationMenu.Viewport
-
-Import: `import NavigationMenuViewport from '@aziontech/ui/navigation-menu-viewport'`
-
-Public sub-component `navigation-menu-viewport`, the one overlay that hosts every panel. It teleports (`container`, default `body`; `keep-mounted`, default `true`), places the popup on the active trigger and renders the popup surface with the shared panel frame. Props: `side?: NavigationMenuSide` (`top | bottom | start | end`, logical: `start`/`end` follow the reading direction; default `'bottom'`), `align?: NavigationMenuAlign` (`start | center | end`, default `'center'`; on `top`/`bottom`, `start`/`end` follow the reading direction too), `sideOffset?: number` (default `8`), `alignOffset?: number` (default `0`), `arrowPadding?: number` (default `8`), `collisionPadding?: NavigationMenuCollisionPadding` (default `8`), `sticky?: boolean` (default `false`), `trackAnchor?: boolean` (default `true`, keeps the popup on the active trigger), `kind?: NavigationMenuPopoverVariant` (`default | contrast`, default `'default'`, the popup surface), `arrow?: boolean` (default `false`, an arrow pointing at the trigger), `backdrop?: boolean` (default `false`, a dimmed layer behind the popup; a click on it closes the menu), `container?: object | string` (default `undefined`), `keepMounted?: boolean` (default `true`). Attributes it does not declare land on the popup.
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `side` | `'top' \| 'bottom' \| 'start' \| 'end'` | `'bottom'` | Preferred placement relative to the active trigger. |
-| `align` | `'start' \| 'center' \| 'end'` | `'center'` | Alignment along the anchor edge. |
-| `sideOffset` | `number` | `8` | Offset from the anchor on the side axis (px). |
-| `alignOffset` | `number` | `0` | Offset along the alignment axis (px). |
-| `arrowPadding` | `number` | `8` | Padding reserved for the arrow (px). |
-| `collisionPadding` | `NavigationMenuCollisionPadding` | `8` | Distance kept from the boundary edges (px); an object insets each axis on its own. |
-| `sticky` | `boolean` | `false` | Sticky positioning while scrolling. |
-| `trackAnchor` | `boolean` | `true` | Tracks the active trigger as the anchor; false keeps the popup where it first opened. |
-| `variant` | `'default' \| 'contrast'` | `'default'` | Surface treatment of the popup. |
-| `arrow` | `boolean` | `false` | Shows an arrow that points at the active trigger. |
-| `backdrop` | `boolean` | `false` | Dims the page behind the open popup; a click on it closes the menu. |
-| `container` | `object \| string` | `undefined` | Teleport container element or selector. |
-| `keepMounted` | `boolean` | `true` | Keeps the popup mounted while it is closed. |
+- `NavigationMenu.List`: `@aziontech/ui/navigation-menu-list`
+- `NavigationMenu.Item`: `@aziontech/ui/navigation-menu-item`
+- `NavigationMenu.Trigger`: `@aziontech/ui/navigation-menu-trigger`
+- `NavigationMenu.Content`: `@aziontech/ui/navigation-menu-content`
+- `NavigationMenu.Link`: `@aziontech/ui/navigation-menu-link`
+- `NavigationMenu.Viewport`: `@aziontech/ui/navigation-menu-viewport`
 
 ## v-model
 
@@ -273,26 +191,4 @@ Public sub-component `navigation-menu-viewport`, the one overlay that hosts ever
 
 ## Examples
 
-Each example ships in `@aziontech/ui`: open its file for the code.
-
-### Default
-
-Use it for the main navigation of a site, composed from the primitives in a site bar: "Solutions" and "Products" open their panels in the shared portal viewport, laid out in columns of entries with an icon, a title and a description, and "Pricing" and "Contact" are plain link triggers. Hover, tap or focus a trigger to open it; on a touch screen a tap opens the panel and a second tap closes it. Below the sm breakpoint (40rem) "Contact" moves from the bar into the "Products" panel, so the row never wraps and the link stays one tap away.
-
-File: `examples/navigation-menu/default.vue`
-
-### States
-
-#### Active page
-
-Use `active-key` on the root to mark the page you are on: "Pricing" carries `aria-current="page"` and the active look, with no `active` prop on its link. Moving `active-key` to "functions" would mark that entry inside the Products panel instead; each item compares its own value, so only the two items that change re-render.
-
-File: `examples/navigation-menu/active-page.vue`
-
-### Compositions
-
-#### From data
-
-Use it when the menu comes from data: an array of menus, each with a value, a label and its entries, and an array of plain links. A `v-for` renders each menu as an item with a trigger and a panel of entries, and each link as a link trigger, so adding an entry is a line in the array.
-
-File: `examples/navigation-menu/from-data.vue`
+3 examples: Default, Active page, From data. Each one with its summary and code: [navigation-menu/examples.md](navigation-menu/examples.md).

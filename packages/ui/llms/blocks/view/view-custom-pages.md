@@ -9,8 +9,6 @@
 - Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [ListState](../../components/list-state.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), `TableCellActions`, `TableCellId`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `use-collection`, `use-escape-to-cancel`, `use-leave-guard`, `utils/focus-invalid`, `utils/resource-definition`
 - Skills: `azion-ui-product-screens`, `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-states`
 
-On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Live on API v6](#live-on-api-v6) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Variants](#variants) · [Files](#files)
-
 ## Asked as
 
 custom pages; custom error pages; error pages; custom 404 page; custom 500 page; error page list; create custom page; custom page settings; branded error page; maintenance page; status code pages; páginas customizadas; páginas de erro; página de erro personalizada; página 404; criar página customizada; configurações da página de erro; páginas personalizadas; páginas de error; página de error personalizada; crear página personalizada; configuración de páginas de error
@@ -74,63 +72,19 @@ Fields turn invalid only after a save press: a `FieldError` under each field, th
 
 The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`, `ViewCustomPagesStatus` and `ViewCustomPagesProps`; `parts/custom-page-form.vue` exports `ViewCustomPagesFormValues`, `ViewCustomPagesEntry` and `ViewCustomPagesConnectorOption`. `sample.ts` holds the rows, the connector options and the saved custom page the variants show; a left-out prop renders them, never while `loading` or `error` is set. `lib/custom-page-resource.ts` holds `customPageResourceOf` (the resource, built from the copy), the status codes (`ERROR_CODES`), the checks (`customPageErrors`, `entryErrors`) and `blankCustomPage`.
 
-| List prop | Type | What it does |
-| --- | --- | --- |
-| `customPages` | `ViewCustomPagesRecord[]` | The rows, filtered, sorted and paged in the browser. `[]` is an account with none. |
-| `loading` | `boolean` | A request is in flight. |
-| `error` | `string` | Why the load failed; the danger `Alert` with Retry replaces the table. |
-| `defaultText` | `string` | Search text the filter starts with. |
-| `deleting` | `boolean` | The delete is in flight. |
-| `deleteError` | `string` | Why the delete was refused. |
-| `fetch` | `(params) => Promise<{ items, total }>` | Server mode, in place of `customPages`. |
+List prop: `customPages`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`.
 
-| List event | Payload | When |
-| --- | --- | --- |
-| `create` | `(event)` | Create custom page, in the heading or the empty card. |
-| `refresh` | `(event)` | Refresh. |
-| `retry` | `(event)` | Retry in the error alert. |
-| `row-action` | `(event, { value, customPage })` | Edit or Clone in the row menu, or Enter on a focused row. |
-| `delete` | `(event, customPage)` | The delete dialog was confirmed. |
+List event: `create`, `refresh`, `retry`, `row-action`, `delete`.
 
-| Form prop | Type | What it does |
-| --- | --- | --- |
-| `mode` | `'create' \| 'edit'` | The create page or the settings page. |
-| `customPage` | `ViewCustomPagesFormValues` | The saved page (edit) or the starting values (create). |
-| `customPageId` | `string` | The ID shown beside the title. |
-| `connectors` | `ViewCustomPagesConnectorOption[]` | The account's connectors, for the connector column. |
-| `loading` | `boolean` | The page is loading: skeleton bands. |
-| `error` | `string` | Why it could not load: a danger `Alert` with Retry. |
-| `saving` | `boolean` | The save is in flight: the fields lock and the primary action spins. |
-| `saveError` | `string` | Why the save failed, under the title with Retry. |
+Form prop: `mode`, `customPage`, `customPageId`, `connectors`, `loading`, `error`, `saving`, `saveError`.
 
 The form emits `submit(event, values)` only once the values pass `customPageErrors`, `cancel(event)` after the unsaved-changes guard lets the person leave, and `retry(event)` from the load error.
 
+Every prop, event and type, with the go-live code: [view-custom-pages/api.md](view-custom-pages/api.md#data).
+
 ## Live on API v6
 
-The review of the console against API v6 names no path for Custom Pages, and this repository holds no pinned v6 contract, so every path below is not pinned yet. Pin them from the contract before the screen goes live.
-
-| Block surface | Request | Path |
-| --- | --- | --- |
-| List (`customPages`, `fetch`) | List custom pages, paged on the server | not pinned yet |
-| Delete (`delete`) | Delete one custom page | not pinned yet |
-| Settings (`customPage`) | Read one custom page | not pinned yet |
-| Create (`submit`, `create`) | Create a custom page | not pinned yet |
-| Settings (`submit`, `edit`) | Update a custom page | not pinned yet |
-| Connectors (`connectors`) | List the account's connectors | not pinned yet |
-
-An adapter beside the page maps the API onto the block's shape. The field names in the second column are the workspace API's names before v6 and must be checked against the pinned contract.
-
-| Block field | API field (to confirm on v6) | When the API has no such field |
-| --- | --- | --- |
-| `id`, `name`, `active` → `status` | `id`, `name`, `active` | Required. |
-| `pages[].code` | `pages[].code` (`400` … `504`, `default`) | An unknown code prints the code; add it to `ERROR_CODES`. |
-| `pages[].connector` | `pages[].page.attributes.connector` | Required. |
-| `pages[].path` | `pages[].page.attributes.uri` | Required. |
-| `pages[].ttl`, `pages[].responseCode` | `pages[].page.attributes.ttl`, `custom_status_code` | Keep the column; record the gap. The block does not drop a column to match the API. |
-| `codes`, `connector`, `connectorId` (list) | derived from `pages[]` and the connector names | Derived in the adapter. |
-| `lastEditor`, `modifiedAt` | `last_editor`, `last_modified` | Show the muted dash of `TableCellTime`; do not hide the column. |
-
-The screen keeps its full standard when the API lacks a field: the gap is recorded for the API team, and the UI does not degrade to mirror it (owner rule).
+In full on the API page: [view-custom-pages/api.md](view-custom-pages/api.md#live-on-api-v6).
 
 ## Do
 

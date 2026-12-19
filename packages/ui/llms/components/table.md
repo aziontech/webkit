@@ -18,9 +18,7 @@ json_url: https://design.azion.run/components/table.json
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [table.json](table.json)
 
-The root is light: it frames the scroll viewport, the toolbar band (`title` / `toolbar` slots) and the `footer`, and loads no table engine. For repeated records pass `data` + `columns` to [`data-table`](data-table.md) instead: DataTable renders through these same parts, and the context-aware toolbar parts (`TableSearch`, `TableFilter`, `TableExportButton`, `TableRefreshButton`, `TableLiveButton`) and the cell presets (`TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellCategory`, `TableCellTags`, `TableCellTime`, `TableCellActions`) go in its slots. Inside a hand-composed `Table` the toolbar parts have no rows to act on. **What the compound carries.** `@aziontech/ui/table` attaches only the structural parts (`Header`, `Body`, `Footer`, `Caption`, `Row`, `HeadCell`, `Cell`, `SortButton`, `Toolbar`), so a hand-composed table costs what its parts cost. The toolbar controls and the cell presets compose `Tooltip`, `DropdownMenu`, `Popover`, `Input` and `CopyButton`; each is imported from its own entry (`@aziontech/ui/table-search`, `@aziontech/ui/table-cell-status`, …) and is not attached to the compound, so a screen pays only for the ones it renders. **Cell presets.** Seven presets render the cells every list repeats, each inside a cell (or a DataTable `#cell-<id>` slot): `TableCellLink` (a name or a fact value that opens something, in a cell, a `KeyValueList` or a summary card: an address, a route or, with `clickable`, a drawer, an editor or a picker; it reads as default text, never in the link colour; an optional muted leading glyph (`icon`) for the provider or resource type, a 12 px external mark on an address outside the app only (never on an in-app route), a tooltip naming the destination, default text with an underline on hover only (never at rest, in a table or outside one); optional `+N` overflow through `OverflowCount` and a copy button pinned to the end edge; `href` and a string `to` pass the shared `safeHref` check, so an unsafe scheme (`javascript:`, `data:`, any scheme but `http`, `https`, `mailto`, `tel`) or a protocol-relative `//host` renders the label as plain text with no link, tooltip or external mark), `TableCellId` (an identifier with its copy button), `TableCellStatus` (the row's state as one `StatusIndicator`, a dot and a word, a spinner while `loading`), `TableCellCategory` (which kind a row is, an environment, a type or a tier: one neutral `Tag` that takes no severity, so a category never competes with the row's status colour), `TableCellTags` (as many tags as fit, the rest behind `+N`), `TableCellTime` (avatar of the author plus a relative time that updates every minute, or counts from the nearest `ConfigProvider`'s `now`, the absolute time on the tooltip and for screen readers; with no provider `now`, a server render prints the UTC date and the cell switches to the relative time once mounted, so hydration never mismatches) and `TableCellActions` (the row menu named after the row). **Types** (declared in `injection-key.ts`, re-exported by `./table`): the column and slot types DataTable takes (`TableColumn`, `TableCellSlotProps`, `TableHeaderSlotProps`, `TableToolbarSlotProps`, `TableStateSnapshot`, `TableExposed`, `TableAppliedFilter`, `TableFilterField`, `TableDensity`), so a page can type its columns from the compound it already imports. Their shapes are documented in [`data-table`](data-table.md).
-
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
+How it works, in full: [table/api.md](table/api.md#overview).
 
 ## Usage
 
@@ -128,42 +126,13 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## API
 
-### Props
+Props, events and slots, with their types and defaults: [table/api.md](table/api.md).
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `maxHeight` | `string` | `''` | Max height (CSS length). The viewport scrolls dynamically: horizontal scroll appears automatically when columns overflow the width; vertical scroll appears only when `maxHeight` is set smaller than the content (under a frozen header). |
-| `bordered` | `boolean` | `false` | Draw the outer card border around the table. Off by default (the table is typically framed by a surrounding surface); the internal row dividers are unaffected. |
-| `density` | `'comfortable' \| 'compact'` | `'comfortable'` | Density of the body cells: `compact` shrinks them to a 36px minimum height with 4px of block padding (48px and 8px when `comfortable`). Set `density` on `Table.Header` for a compact header. |
-| `wrapLines` | `boolean` | `false` | Cell text wraps onto several lines instead of truncating. Identifiers stay on one line and truncate: `code`, `kbd`, `samp`, a `dir="ltr"` span (the `TableCellId` value) and code-typography text (`text-label-code-*`). |
-| `loading` | `boolean` | `false` | The rows are loading: a loading row shows under the body and the table sets aria-busy. |
-| `error` | `string` | `''` | Message of a failed load, shown under the header with a Try again button that emits `retry`. Empty shows the rows. |
-| `moreRows` | `boolean` | `false` | More rows exist after the last one: a Load more button under the rows emits `load-more`. |
-| `loadingMore` | `boolean` | `false` | The next rows are loading: a loading-more row replaces the Load more button. |
-| `emptyTitle` | `string` | `''` | Title shown when the body has no rows and no search narrows it. Empty uses the locale catalog. |
-| `emptyDescription` | `string` | `''` | Supporting line under the empty title. |
-| `noMatch` | `string` | `''` | Text shown when a search or filter leaves no rows. Empty uses the locale catalog. |
-| `filtered` | `boolean` | `false` | The app's search or filter narrows the rows, so an empty body reads as no match. |
-
-### Events
-
-| Event | Payload | Notes |
-| --- | --- | --- |
-| `retry` | `(event: MouseEvent)` |  |
-| `load-more` | `(event: MouseEvent)` |  |
-
-### Slots
-
-| Slot | Scope | Notes |
-| --- | --- | --- |
-| `default` | — | The scrollable region: `Table.Caption`, `Table.Header`, `Table.Body`. |
-| `title` | — | Title text shown at the start of the toolbar band, fixed above the scroll viewport. |
-| `toolbar` | — | Action band above the scroll viewport, end-aligned beside the title. |
-| `footer` | — | Footer region rendered below the scroll viewport (`Table.Footer` + `Pagination`), so it never scrolls with the body. |
+- Props: `maxHeight`, `bordered`, `density`, `wrapLines`, `loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`, `filtered`
+- Events: `retry`, `load-more`
+- Slots: `default`, `title`, `toolbar`, `footer`
 
 ### Parts
-
-Props, events and slots of each part: [table/api.md](table/api.md).
 
 - `Table.Header`: `@aziontech/ui/table-header`
 - `Table.Body`: `@aziontech/ui/table-body`
@@ -226,68 +195,8 @@ Props, events and slots of each part: [table/api.md](table/api.md).
 
 ## Internationalization
 
-| Key | English source | Override prop |
-| --- | --- | --- |
-| `listState.loading` / `listState.loadingMore` | `Loading` · `Loading more` | — |
-| `listState.errorTitle` / `listState.retry` | `Could not load the list` · `Try again` (the root's `error` message shows under it) | — |
-| `listState.emptyTitle` / `listState.noMatch` | `No items` · `No matches` | `emptyTitle`, `noMatch` |
-| `listState.loadMore`, `listState.count` | `Load more` · `{count} result` / `{count} results` (spoken) | — |
-| `tableHeadCell.sortBy`, `tableSortButton.ascending` / `descending` / `unsorted` | `Sort by` · `Sorted ascending` · `Sorted descending` · `Sort column` | — |
-| `tableSearch.placeholder` / `label` / `focusShortcut` | `Search` · `Search the table` · `Focus search` | `placeholder`, `aria-label` |
-| `tableExportButton.label`, `tableRefreshButton.label`, `tableLiveButton.label` | `Download CSV` · `Refresh` · `Live` | — |
-| `tableCellLink.open` / `openIn` / `openInNewTab` / `copy` | `Open {label}` · `Open {label} in {destination}` · `Open {label} in a new tab` · `Copy {label}` | — |
-| `tableCellId.copy` / `copyResource` | `Copy ID` · `Copy {resource} ID` (`resource` fills the blank) | — |
-| `tableCellTags.noun` | `tag` / `tags` (plural) | `noun` |
-| `tableCellTime.justNow` | `just now` | — |
-| `common.newTab` | `(opens in a new tab)`, after an external `TableCellLink` | — |
-| `tableCellActions.label` / `labelFor` | `Row actions` · `Actions for {name}` | `name` |
-
-- The list states of a hand-composed `Table` render through `ListState`, so they read the `listState` keys; the `table.*` keys (`Select all rows`, `No data yet`, `Could not load the data`, …) are read by `DataTable` and listed in [`data-table`](data-table.md).
-- The strings come from the locale catalog with the locale of the nearest `ConfigProvider`: `TableCellTime` reads them and its `Intl` formatters through `useLocale`, every other part through `useTranslate`. `TableCellStatus` and `TableCellCategory` render only the label the app passes and have no built-in strings.
-- Formatting: `TableCellTime` formats with `Intl.DateTimeFormat` and `Intl.RelativeTimeFormat`; `TableCellTags` counts its `+N` overflow with `Intl.PluralRules` through the catalog plural. No other part formats.
+In full on the API page: [table/api.md](table/api.md#internationalization).
 
 ## Examples
 
-Each example ships in `@aziontech/ui`: open its file for the code.
-
-### Default
-
-Use the compound API when a cell needs custom content: build the table by hand from `<Table.Header>` / `<Table.Row>` / `<Table.HeadCell>` / `<Table.Cell>`. The result is an ordinary table, the same as the data-driven API, but you control every cell. Otherwise prefer `:data` + `:columns`.
-
-File: `examples/table/default.vue`
-
-### States
-
-#### Loading
-
-Use `loading` while the rows load: it draws the shared loading row under the header and sets `aria-busy` on the table, so the page keeps its header while it waits.
-
-File: `examples/table/loading.vue`
-
-#### Empty
-
-Use `empty-title` and `empty-description` for a composed table with no rows: they render the shared no-data state under the header, in a row of the table body.
-
-File: `examples/table/empty.vue`
-
-#### Error
-
-Use `error` when the load failed: it shows the message with Try again under the header; the table emits `retry` and the app loads the rows again.
-
-File: `examples/table/error.vue`
-
-### Behavior
-
-#### Clickable names
-
-Use `TableCellLink` with `clickable` for a name that opens something on this screen (an editor, a drawer, a picker) rather than an address: it renders the name as a button that reads like the other names, default text with a muted glyph and an underline on hover, and emits `click`; `active` marks the one that is open with `aria-current`. Never `Button variant="link"` for a name in a table: the link colour is for an action inside running text.
-
-File: `examples/table/clickable-names.vue`
-
-### Compositions
-
-#### Cell presets
-
-Use these cell presets for every resource list, here a list of workloads: `TableCellLink` for a name that opens another screen (tooltip names the destination), for a repository with its provider glyph before the name (`icon="az az-github"`, muted and outside the link) and for a domain with its `+N` overflow and a copy button pinned to the end edge, `TableCellId` with a copy button, `TableCellStatus` (one semantic chip per row), `TableCellCategory` (the environment as one neutral chip that never takes a status colour, a dash when there is none), `TableCellTags` showing as many tags as fit, `TableCellTime` (avatar plus relative time counted from the `ConfigProvider`'s fixed `now`, the absolute time on the tooltip and for screen readers) and `TableCellActions` (the row menu named after the row).
-
-File: `examples/table/cell-presets.vue`
+6 examples: Default, Loading, Empty, Error, Clickable names, Cell presets. Each one with its summary and code: [table/examples.md](table/examples.md).
