@@ -1,8 +1,9 @@
 import { compileThemeVars, injectThemeCss } from '@aziontech/theme/theme-colors'
 import { fireEvent, render } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { commands } from 'vitest/browser'
-import { defineComponent, effectScope, nextTick } from 'vue'
+import { createSSRApp, defineComponent, effectScope, h, nextTick } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 import ThemeSwitcher from '../../components/input/theme-switcher/theme-switcher.vue'
 import { COLOR_MODE_STORAGE_KEY, colorModeScript, setColorMode, useColorMode } from './index'
@@ -61,6 +62,56 @@ describe('useColorMode', () => {
     await fireEvent.click(view.getByRole('radio', { name: 'Dark' }))
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
     expect(localStorage.getItem(COLOR_MODE_STORAGE_KEY)).toBe('dark')
+    view.unmount()
+  })
+
+  it('hydrates as system when another app already read the stored choice, then shows it', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const Settings = defineComponent({
+      setup() {
+        const { mode, resolved } = useColorMode()
+        return () =>
+          h('div', [h(ThemeSwitcher, { modelValue: mode.value }), h('output', resolved.value)])
+      }
+    })
+    const host = document.createElement('div')
+    document.body.append(host)
+    setColorMode('dark')
+    host.innerHTML = await renderToString(createSSRApp(Settings))
+    const checked = () => host.querySelector('[aria-checked="true"]')?.getAttribute('aria-label')
+    expect(checked()).toBe('System')
+    expect(host.querySelector('output')?.textContent).toBe('light')
+
+    const app = createSSRApp(Settings)
+    try {
+      app.mount(host)
+      await nextTick()
+      const messages = [...warn.mock.calls, ...error.mock.calls].map((call) => call.join(' '))
+      expect(messages.filter((message) => /hydration/i.test(message))).toEqual([])
+      expect(checked()).toBe('Dark')
+      expect(host.querySelector('output')?.textContent).toBe('dark')
+    } finally {
+      app.unmount()
+      host.remove()
+      warn.mockRestore()
+      error.mockRestore()
+    }
+  })
+
+  it('shows the known choice on the first client render', () => {
+    setColorMode('dark')
+    const seen: string[] = []
+    const view = render(
+      defineComponent({
+        setup: () => ({ mode: useColorMode().mode }),
+        render() {
+          seen.push(this.mode)
+          return null
+        }
+      })
+    )
+    expect(seen).toEqual(['dark'])
     view.unmount()
   })
 

@@ -1,5 +1,7 @@
-import { afterEach, beforeEach, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest'
 import { type Component, createSSRApp, nextTick } from 'vue'
+
+import { COLOR_MODE_STORAGE_KEY } from '../composables/use-color-mode'
 
 export const modules = {
   ...import.meta.glob<{ default: Component }>([
@@ -29,6 +31,8 @@ const summary = (message: string): string => {
 export function useHydrationHost() {
   const state = { messages: [] as string[], host: document.createElement('div') }
   const teleported: Node[] = []
+  beforeAll(() => localStorage.setItem(COLOR_MODE_STORAGE_KEY, 'dark'))
+  afterAll(() => localStorage.removeItem(COLOR_MODE_STORAGE_KEY))
   beforeEach(() => {
     state.messages = []
     const collect = (...args: unknown[]) => {

@@ -2,11 +2,12 @@ import {
   computed,
   getCurrentInstance,
   getCurrentScope,
+  inject,
   onMounted,
   onScopeDispose,
-  readonly,
   type Ref,
   ref,
+  ssrContextKey,
   type WritableComputedRef
 } from 'vue'
 
@@ -44,21 +45,19 @@ let media: MediaQueryList | null = null
 const isColorMode = (value: unknown): value is ColorMode =>
   value === 'system' || value === 'light' || value === 'dark'
 
-const readStored = (): ColorMode | null => {
+const readStored = (): string | null => {
   try {
-    const value = globalThis.localStorage?.getItem(COLOR_MODE_STORAGE_KEY)
-    return isColorMode(value) ? value : null
+    return globalThis.localStorage.getItem(COLOR_MODE_STORAGE_KEY)
   } catch {
     return null
   }
 }
 
-const writeStored = (value: ColorMode): boolean => {
+const writeStored = (value: ColorMode): void => {
   try {
-    globalThis.localStorage?.setItem(COLOR_MODE_STORAGE_KEY, value)
-    return true
+    globalThis.localStorage.setItem(COLOR_MODE_STORAGE_KEY, value)
   } catch {
-    return false
+    return
   }
 }
 
@@ -75,7 +74,7 @@ const listen = () => {
 }
 
 const unlisten = () => {
-  users = Math.max(0, users - 1)
+  users -= 1
   if (users > 0 || !media) return
   media.removeEventListener('change', onMediaChange)
   media = null
@@ -85,8 +84,9 @@ const hydrate = () => {
   listen()
   if (hydrated || typeof document === 'undefined') return
   hydrated = true
-  const attribute = document.documentElement.getAttribute('data-theme')
-  state.value = readStored() ?? (isColorMode(attribute) ? attribute : 'system')
+  state.value =
+    [readStored(), document.documentElement.getAttribute('data-theme')].find(isColorMode) ??
+    'system'
 }
 
 export function setColorMode(next: ColorMode): void {
@@ -97,13 +97,16 @@ export function setColorMode(next: ColorMode): void {
 }
 
 export function useColorMode(): UseColorModeReturn {
+  const instance = getCurrentInstance()
+  const ready = ref(!instance || (!instance.vnode.el && !inject(ssrContextKey, null)))
   let listening = false
   const start = () => {
     if (listening) return
     listening = true
+    ready.value = true
     hydrate()
   }
-  if (getCurrentInstance()) onMounted(start)
+  if (instance) onMounted(start)
   else start()
   if (getCurrentScope()) {
     onScopeDispose(() => {
@@ -112,12 +115,13 @@ export function useColorMode(): UseColorModeReturn {
   }
 
   const mode = computed<ColorMode>({
-    get: () => state.value,
-    set: (next) => setColorMode(next)
+    get: () => (ready.value ? state.value : 'system'),
+    set: setColorMode
   })
-  const resolved = computed<ResolvedColorMode>(() =>
-    state.value === 'system' ? (prefersDark.value ? 'dark' : 'light') : state.value
-  )
+  const resolved = computed<ResolvedColorMode>(() => {
+    if (mode.value !== 'system') return mode.value
+    return ready.value && prefersDark.value ? 'dark' : 'light'
+  })
 
-  return { mode, resolved: readonly(resolved), setMode: setColorMode }
+  return { mode, resolved, setMode: setColorMode }
 }

@@ -20,6 +20,7 @@ import PageHelp from '../../../../blocks/shell/shell-console/variants/page-help.
 import PlanUsageRail from '../../../../blocks/shell/shell-console/variants/plan-usage-rail.vue'
 import type { ConversationHistoryItem } from '../../../components/ai/conversation-history/conversation-history.vue'
 import { toast } from '../../../components/feedback/toast'
+import { COLOR_MODE_STORAGE_KEY, setColorMode } from '../../../composables/use-color-mode'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
@@ -28,6 +29,9 @@ useToastRegion()
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+  setColorMode('system')
+  localStorage.removeItem(COLOR_MODE_STORAGE_KEY)
+  document.documentElement.removeAttribute('data-theme')
 })
 
 const dialog = () =>

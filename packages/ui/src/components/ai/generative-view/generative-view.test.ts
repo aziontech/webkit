@@ -2,7 +2,8 @@ import userEvent from '@testing-library/user-event'
 import { cleanup, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { commands } from 'vitest/browser'
-import { h } from 'vue'
+import { createSSRApp, h, nextTick } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 import shipped from '../../../../catalog/generative.json'
 import ActionsExample from '../../../../examples/generative-view/actions.vue'
@@ -66,6 +67,32 @@ describe('GenerativeView', () => {
     ).toBeTruthy()
   })
 
+  it('renders on the server and hydrates as pending whatever loaded before, then draws', async () => {
+    const warmed = view({ tree: tiles, catalog })
+    await waitFor(() => expect(warmed.getByText('Requests')).toBeTruthy())
+    warmed.unmount()
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const host = document.body.appendChild(document.createElement('div'))
+    const server = createSSRApp(GenerativeView, { tree: tiles, catalog })
+    host.innerHTML = await renderToString(server)
+    expect(host.querySelector('[data-slot="generative-view-pending"]')).not.toBeNull()
+    expect(host.textContent).not.toContain('Requests')
+
+    const app = createSSRApp(GenerativeView, { tree: tiles, catalog })
+    onTestFinished(() => {
+      app.unmount()
+      host.remove()
+      vi.restoreAllMocks()
+    })
+    app.mount(host)
+    await nextTick()
+    const messages = [...warn.mock.calls, ...error.mock.calls].map((call) => call.join(' '))
+    expect(messages.filter((message) => /hydration/i.test(message))).toEqual([])
+    await waitFor(() => expect(host.textContent).toContain('Requests'))
+  })
+
   it('draws valid nodes with their nested children and no wrapper', async () => {
     const result = view({ tree: tiles, ariaLabel: 'Traffic for acme-store' })
     await waitFor(() => expect(result.getByText('Requests')).toBeTruthy())
@@ -96,7 +123,7 @@ describe('GenerativeView', () => {
     const result = view({ tree })
     await waitFor(() => expect(result.getByText('shop.example.com')).toBeTruthy())
     expect(result.getByText('Domain')).toBeTruthy()
-    expect(result.getByText('<b>acme-store</b>')).toBeTruthy()
+    await waitFor(() => expect(result.getByText('<b>acme-store</b>')).toBeTruthy())
     expect(result.container.querySelector('b')).toBeNull()
   })
 

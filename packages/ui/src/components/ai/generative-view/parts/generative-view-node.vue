@@ -1,5 +1,16 @@
 <script setup lang="ts">
-  import { type Component, computed, onErrorCaptured, ref, shallowRef, toRaw, watch } from 'vue'
+  import {
+    type Component,
+    computed,
+    getCurrentInstance,
+    inject,
+    onErrorCaptured,
+    ref,
+    shallowRef,
+    ssrContextKey,
+    toRaw,
+    watch
+  } from 'vue'
 
   import type { GenerativeAction, GenerativeNode } from '../../../../utils/generative'
   import Skeleton from '../../../feedback/skeleton/skeleton.vue'
@@ -30,6 +41,7 @@
     action: [event: MouseEvent | KeyboardEvent, action: GenerativeAction, node: GenerativeNode]
   }>()
 
+  const prerendered = Boolean(inject(ssrContextKey, null) ?? getCurrentInstance()?.vnode.el)
   const component = shallowRef<Component | null>(null)
   const loadFailed = ref(false)
   const renderFailed = ref(false)
@@ -55,9 +67,10 @@
 
   watch(
     () => (props.item.kind === 'component' ? props.item.name : ''),
-    (next) => {
+    (next, previous) => {
       loadFailed.value = false
-      const cached = next ? resolvedGenerativeComponent(next) : null
+      const matchServer = prerendered && previous === undefined
+      const cached = next && !matchServer ? resolvedGenerativeComponent(next) : null
       component.value = cached
       if (!next || cached) return
       loadGenerativeComponent(next).then(

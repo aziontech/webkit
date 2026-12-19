@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: aa928e6d2f330c9adf1778955f9882dd3492a8fa90c3af15850c1b1ea5246c0a
+checksum: f2a04e13385011eb7ae76f60a3d138bc304e030916d1b8de1bcf0e798687316d
 created: 2026-12-03
-last_updated: 2026-12-18
+last_updated: 2026-12-19
 ---
 
 # GenerativeView — Component Spec
@@ -138,6 +138,7 @@ _Nothing._
 - **Root**: a `div` with `v-bind="$attrs"`, the consumer `class` merged with `cn`, `data-slot="generative-view"` and the `data-testid` fallback `generative-view`; notices and placeholders carry their own `data-slot` and `${testId}__<part>` ids.
 - **Valid**: a node renders as its catalog component with its props, its string children as text and its node children in its default slot, recursively and without wrappers. It keys on a unique `key`, otherwise on its index.
 - **Pending** (`streaming` true): the engine runs with `{ partial: true }`. A node that passes the partial check but not the full one, and the last node in reading order whatever its issue, render a `Skeleton` sized per component in the view's `lib/` (2.5rem full width by default; `data-slot="generative-view-pending"`, `${testId}__pending`). A Skeleton fits here because the node names its component, so the shape that will render is known; a frame whose content is unknown until it loads (`mcp-app-frame`) shows a Spinner instead. The root carries `data-streaming` and `aria-busy="true"`. Any other issue shows its notice. When `streaming` turns false every node is valid or a notice.
+- **Loading a component**: a valid node shows the same `Skeleton` until its component has loaded. A server render and the first client render over it always hold it, whatever loaded before, so the two match; a later mount of a loaded component draws at once.
 - **Loading the catalog**, without `catalog`, every top-level node is pending until the shipped catalog loads, once per page.
 - **Catalog load failure**: one notice for the view (`generativeView.catalogErrorTitle`, `generativeView.catalogErrorIssue`), no node drawn; not cached, so the next mount or `tree` change retries.
 - **Invalid node**: an `Alert` in its place (`severity="warning"`, `size="small"`, `role="status"`, `data-slot="generative-view-issue"`, `${testId}__issue`) titled `{component} can't be shown`, with `generativeView.invalidIssue` (`Check {path}.`, the last prop segment of the issue's path; no text when there is none). The engine's English message goes on `data-issue` and, in development, to the console. Its children are not drawn; siblings render.
@@ -225,7 +226,7 @@ _None._
 
 ## Performance
 
-- Bundle budget: 12.75 KB gzip (`entryOnly`) for the `generative-view` entry in `.size-limit.json`, excluding Vue and every catalog component. The entry and its static imports measure 12.59 KB: the view's own entry chunk (the validation engine, the loader map, the guard and the view's locale strings, 10.37 KB), `use-translate` (0.98 KB), `Skeleton` (0.70 KB), `safe-href` (0.32 KB) and the bundler runtime (0.22 KB). `Alert` and every catalog component are lazy chunks and are not counted, so a valid tree never pulls `Alert` in.
+- Bundle budget: 12.75 KB gzip (`entryOnly`) for the `generative-view` entry in `.size-limit.json`, excluding Vue and every catalog component. The entry and its static imports measure 12.70 KB: the view's own entry chunk (the validation engine, the loader map, the guard and the view's locale strings, 10.48 KB), `use-translate` (0.99 KB), `Skeleton` (0.70 KB), `safe-href` (0.32 KB) and the bundler runtime (0.22 KB). `Alert` and every catalog component are lazy chunks and are not counted, so a valid tree never pulls `Alert` in.
 - Lazy parts: importing the view pulls in no catalog component. Each component is loaded by name the first time a tree names it, through the scene registry (`src/assets/scene-registry.ts`) where it already has a loader and through thunks the view adds the same way for the rest, cached per page; a component test fails when a catalog entry has no loader. The shipped catalog JSON is loaded on demand too, only when `catalog` is not passed.
 - Runtime budget: the tree is validated once per change; while `streaming`, at most once per animation frame. Validating and drawing a 200-node tree takes under 16 ms after its components have loaded.
 
