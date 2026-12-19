@@ -27,9 +27,7 @@
   }))
 
   const testLabel = (test: DemoRoute['tests'][number]) =>
-    test.kind === 'agent-task'
-      ? `Agent task ${'id' in test ? test.id : ''}`
-      : `Visual ${test.file.split('/').pop()}`
+    test.kind === 'agent-task' ? `Agent task ${test.id}` : `Visual ${test.id}`
 </script>
 
 <template>

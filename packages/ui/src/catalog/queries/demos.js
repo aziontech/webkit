@@ -16,8 +16,9 @@ const HOW_TO_USE =
   'Each match is a working page of the Azion UI demos: open `base` + `url` to see it, read the ' +
   'guidelines of its `blocks` (get_block), and start the app from the same pages with `starter`, ' +
   'or copy each block with `npx @aziontech/ui add <id>`. `files` are the page sources, relative ' +
-  'to the demos app and to the created app. `tests` name the agent task (steps by role and name, ' +
-  'the same steps as check_page) and the visual specs that cover the route.'
+  'to `sources` in the @aziontech/ui package and to the created app. `tests` name, by `id`, the ' +
+  'agent task (steps by role and name, the same steps as check_page) and the visual suites that ' +
+  'cover the route.'
 
 function routeText(route) {
   return normalize([route.title, route.name, route.path].filter(Boolean).join(' '))
@@ -60,7 +61,14 @@ export function searchDemos(catalog, query, { area } = {}) {
   const wanted = AREAS.includes(area) ? area : undefined
   const routes = index.routes.filter((route) => !wanted || route.area === wanted)
   const raw = String(query || '').trim()
-  const head = { ok: true, available: true, query: raw, base: index.base, howToUse: HOW_TO_USE }
+  const head = {
+    ok: true,
+    available: true,
+    query: raw,
+    base: index.base,
+    ...(index.sources ? { sources: index.sources } : {}),
+    howToUse: HOW_TO_USE
+  }
   if (wanted) head.area = wanted
   if (!raw)
     return {

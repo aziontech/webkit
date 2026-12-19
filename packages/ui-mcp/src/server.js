@@ -410,7 +410,7 @@ async function main() {
         'Find a working page of the Azion UI demos for a request ("resource list with delete", ' +
         '"ticket inbox", "pricing page", "tela de configuracoes"). Each match is a route of the ' +
         'demos (`base` + `url` opens it) with the blocks it is built from and their guidelines, ' +
-        'its page sources (`files`), the tests that cover it (agent task, visual specs) and the ' +
+        'its page sources (`files`), the tests that cover it (agent task, visual suites, by `id`) and the ' +
         '`starter` command (`npx @aziontech/ui create <name> --template app|site|docs`) that ' +
         'creates an app from the same pages. An empty query lists every route. Ranked by the ' +
         'block intents of search_blocks plus the route title and path.',
