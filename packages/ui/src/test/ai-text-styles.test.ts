@@ -14,6 +14,7 @@ import StreamingResponseDefault from '../../examples/streaming-response/default.
 import StreamingResponseWithCitations from '../../examples/streaming-response/with-citations.vue'
 import ToolApprovalIrreversible from '../../examples/tool-approval/irreversible.vue'
 import ToolCallPending from '../../examples/tool-call/pending.vue'
+import { parkPointerForTest } from './park-pointer'
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
 
@@ -90,6 +91,7 @@ describe('AI text styles (styled)', () => {
 
   it('draws the response actions as 32px buttons with larger muted icons', async () => {
     await page.viewport(1280, 900)
+    await parkPointerForTest()
     const view = await mount(ChatMessageActions)
     const share = view.getByTestId('chat-message-actions__share')
     expect(share.getBoundingClientRect().height).toBe(32)

@@ -19,13 +19,14 @@ import './reflow.css'
 import { render } from '@testing-library/vue'
 import axe from 'axe-core'
 import { afterAll, afterEach, beforeAll, describe, expect, it, onTestFinished } from 'vitest'
-import { commands, userEvent } from 'vitest/browser'
+import { commands } from 'vitest/browser'
 import type { Component, ComponentInternalInstance, VNode } from 'vue'
 import { defineComponent, getCurrentInstance, h, nextTick } from 'vue'
 
 import ACCEPTED from './a11y-accepted.json'
 import KNOWN from './a11y-known.json'
 import { withoutDescriptiveText } from './label-in-name'
+import { parkPointer } from './park-pointer'
 import { mountToastRegion } from './toast-region'
 
 export type A11yPass = 'light' | 'dark' | 'media'
@@ -114,19 +115,6 @@ function describeViolations(violations: axe.Result[]): string {
 }
 
 const REAL_TRANSITIONS = { global: { stubs: { 'transition-group': false } } }
-
-// The pointer stays where the previous suite or case left it, so a linked card mounted under it
-// was checked in its hover colours on one machine and not on another. It rests on a small layer in
-// a corner instead, above every case, for the whole suite.
-async function parkPointer(): Promise<() => void> {
-  const park = document.createElement('div')
-  park.setAttribute('aria-hidden', 'true')
-  park.dataset['a11yPointerPark'] = ''
-  park.style.cssText = 'position:fixed;right:0;bottom:0;width:4px;height:4px;z-index:2147483647'
-  document.body.appendChild(park)
-  await userEvent.hover(park)
-  return () => park.remove()
-}
 
 export function runA11ySuite(scope: A11yScope, pass: A11yPass): void {
   const files = Object.keys(modules[scope]).sort()

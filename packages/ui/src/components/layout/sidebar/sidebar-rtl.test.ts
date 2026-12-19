@@ -3,11 +3,13 @@ import '../../../test/reflow.css'
 import { render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import { parkPointerForTest } from '../../../test/park-pointer'
 import Sidebar from './sidebar.vue'
 
 describe('Sidebar', () => {
   describe('in a right-to-left subtree (styled)', () => {
     it('a collapsed rail and its expand affordance slide toward the inline start in right-to-left', async () => {
+      await parkPointerForTest()
       const host = document.createElement('div')
       host.setAttribute('dir', 'rtl')
       document.body.appendChild(host)

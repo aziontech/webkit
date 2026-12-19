@@ -7,6 +7,7 @@ import Default from '../../../../examples/hover-card/default.vue'
 import Disabled from '../../../../examples/hover-card/disabled.vue'
 import ResourcePreview from '../../../../examples/hover-card/resource-preview.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { parkPointer } from '../../../test/park-pointer'
 import { describeHoverCardPattern } from '../../../test/patterns'
 import { isPlaced } from '../../../test/placement'
 import Dialog from '../dialog'
@@ -30,14 +31,6 @@ async function advance(ms: number) {
 
 function fakeTimers() {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-}
-
-async function parkPointer() {
-  const parking = document.createElement('div')
-  parking.style.cssText = 'position:fixed;right:0;bottom:0;width:4px;height:4px'
-  document.body.append(parking)
-  await userEvent.hover(parking)
-  parking.remove()
 }
 
 const Host = defineComponent({
@@ -102,7 +95,8 @@ const EdgeHost = (dir: 'ltr' | 'rtl', edge: 'left' | 'right') =>
 describe('HoverCard', () => {
   afterEach(async () => {
     vi.useRealTimers()
-    await parkPointer()
+    const unpark = await parkPointer()
+    unpark()
   })
 
   it('resolves side=start to the right under rtl, so a trigger on the right edge flips to end', async () => {

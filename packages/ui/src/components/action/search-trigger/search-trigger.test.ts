@@ -3,8 +3,8 @@ import '../../../test/reflow.css'
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render } from '@testing-library/vue'
 import axe from 'axe-core'
-import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import { page, userEvent as pointer } from 'vitest/browser'
+import { describe, expect, it, vi } from 'vitest'
+import { page } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import CollapsibleExample from '../../../../examples/search-trigger/collapsible.vue'
@@ -13,6 +13,7 @@ import DisabledExample from '../../../../examples/search-trigger/disabled.vue'
 import DisabledReasonExample from '../../../../examples/search-trigger/disabled-reason.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
+import { parkPointerForTest } from '../../../test/park-pointer'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import Command from '../../overlay/command/command.vue'
 import IconButton from '../icon-button/icon-button.vue'
@@ -253,13 +254,7 @@ describe('SearchTrigger', () => {
     })
 
     it('draws the field outline on the field form and the button outline when folded (CR-ACT-2)', async () => {
-      const park = document.createElement('div')
-      park.dataset['testid'] = 'pointer-park'
-      park.style.cssText =
-        'position: fixed; right: 0; bottom: 0; width: 4px; height: 4px; z-index: 2147483647'
-      document.body.append(park)
-      onTestFinished(() => park.remove())
-      await pointer.hover(park)
+      await parkPointerForTest()
 
       const sentinels = '--border-input: rgb(255, 0, 3); --border-default: rgb(255, 0, 1)'
       const inContainer = (width: string, collapsible: boolean) =>
