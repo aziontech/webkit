@@ -997,12 +997,14 @@
   {
     "name": "tutorial-panel",
     "path": "src/components/content/tutorial-panel/index.ts",
-    "limit": "11 KB"
+    "limit": "12.2 KB",
+    "entryOnly": true
   },
   {
     "name": "tutorial-panel-root",
     "path": "src/components/content/tutorial-panel/tutorial-panel.vue",
-    "limit": "10.2 KB"
+    "limit": "11.4 KB",
+    "entryOnly": true
   },
   {
     "name": "tutorial-panel-provider",
@@ -2941,7 +2943,8 @@
   {
     "name": "shortcuts-dialog",
     "path": "src/components/overlay/shortcuts-dialog/shortcuts-dialog.vue",
-    "limit": "30 KB"
+    "limit": "31.05 KB",
+    "entryOnly": true
   },
   {
     "name": "countdown",

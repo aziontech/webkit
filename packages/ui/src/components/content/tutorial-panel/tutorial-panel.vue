@@ -4,7 +4,7 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
-  import EmptyState from '../../feedback/empty-state/empty-state.vue'
+  import ListState from '../../feedback/list-state/parts/list-state-lazy.vue'
   import HelpPanel from '../help-panel/help-panel.vue'
   import HelpPanelHeader from '../help-panel/help-panel-header/help-panel-header.vue'
   import Tag from '../tag/tag.vue'
@@ -144,14 +144,14 @@
         >
           {{ t('tutorialPanel.listLabel') }}
         </h3>
-        <EmptyState
-          v-if="context.tutorials.value.length === 0"
-          :title="t('tutorialPanel.emptyTitle')"
-          size="small"
-          :data-testid="`${testId}__empty`"
+        <ListState
+          size="medium"
+          :data-testid="`${testId}__state`"
+          :count="context.tutorials.value.length"
+          :empty-title="t('tutorialPanel.emptyTitle')"
         />
         <ul
-          v-else
+          v-if="context.tutorials.value.length > 0"
           :data-testid="`${testId}__list`"
           class="flex w-full flex-col gap-(--spacing-sm)"
         >

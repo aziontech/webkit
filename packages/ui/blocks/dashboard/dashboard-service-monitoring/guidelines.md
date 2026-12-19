@@ -73,10 +73,11 @@ labelled `Open alerts`: the threshold that tripped (`Status 5xx above 5%`), the 
 opened. The whole row is the link. The rail is a fixed-width column that scrolls
 independently; under the `xl` breakpoint it folds below the charts and the page scrolls as one.
 
-### K. Empty regions — `EmptyState` (required)
+### K. Empty regions — `ListState` (required)
 
 `No traffic yet` / `Latency appears here once a service serves requests.` in the charts, and
-`No open alerts` / `Alerts appear here when a service crosses a threshold.` in the rail.
+`No open alerts` / `Alerts appear here when a service crosses a threshold.` in the rail, drawn by the
+rail's `ListState`, which also holds its loading rows.
 
 ### L. Load failure — `Alert` (required)
 

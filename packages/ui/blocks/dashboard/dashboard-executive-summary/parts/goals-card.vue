@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
-  import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import Meter from '@aziontech/ui/meter'
   import Skeleton from '@aziontech/ui/skeleton'
   import StatusIndicator from '@aziontech/ui/status-indicator'
@@ -47,28 +47,7 @@
         class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
       />
       <ul
-        v-else-if="loading"
-        aria-busy="true"
-        class="flex flex-col gap-(--spacing-md)"
-      >
-        <li
-          v-for="index in 5"
-          :key="index"
-          class="flex flex-col gap-(--spacing-xs)"
-        >
-          <Skeleton
-            width="60%"
-            height="1rem"
-          />
-          <Skeleton height="0.5rem" />
-          <Skeleton
-            width="40%"
-            height="0.75rem"
-          />
-        </li>
-      </ul>
-      <ul
-        v-else-if="goals.length"
+        v-else-if="!loading && goals.length"
         class="flex flex-col gap-(--spacing-md)"
       >
         <li
@@ -112,13 +91,38 @@
           </div>
         </li>
       </ul>
-      <EmptyState
+      <ListState
         v-else
-        size="small"
-        icon="az az-flag"
-        :title="copy.goalsEmptyTitle(quarter)"
-        :description="copy.goalsEmptyDescription"
-      />
+        size="medium"
+        :loading="loading"
+        :count="goals.length"
+        empty-icon="az az-flag"
+        :empty-title="copy.goalsEmptyTitle(quarter)"
+        :empty-description="copy.goalsEmptyDescription"
+      >
+        <template #loading>
+          <ul
+            aria-busy="true"
+            class="flex flex-col gap-(--spacing-md)"
+          >
+            <li
+              v-for="index in 5"
+              :key="index"
+              class="flex flex-col gap-(--spacing-xs)"
+            >
+              <Skeleton
+                width="60%"
+                height="1rem"
+              />
+              <Skeleton height="0.5rem" />
+              <Skeleton
+                width="40%"
+                height="0.75rem"
+              />
+            </li>
+          </ul>
+        </template>
+      </ListState>
     </template>
   </Card>
 </template>

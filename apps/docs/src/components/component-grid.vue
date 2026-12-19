@@ -144,7 +144,6 @@
                 <Link
                   :href="item.to"
                   :label="item.label"
-                  icon="az az-chevron-right"
                   size="small"
                   class="min-w-0"
                 />
@@ -185,7 +184,6 @@
           <Link
             :href="block.to"
             :label="block.label"
-            icon="az az-chevron-right"
             size="small"
           />
         </li>

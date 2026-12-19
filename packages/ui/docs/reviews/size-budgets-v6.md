@@ -8525,3 +8525,13 @@ Budget-raise: combobox-load-more 6.8 KB → 6.85 KB (measured 6.81 KB): it bundl
 Budget-raise: multi-select-content 36.65 KB → 36.7 KB (measured 36.66 KB): it bundles ListState, whose medium failed, empty and no-match states now grow with a host that stretches them (F15-SP-1).
 
 Budget-raise: sidebar-menu-filter 45.05 KB → 45.1 KB (measured 45.06 KB): it bundles ListState, whose medium failed, empty and no-match states now grow with a host that stretches them (F15-SP-1).
+
+## ListState for every list (2026-12-19, F16 lane L2)
+
+TutorialPanel and ShortcutsDialog draw their empty list through ListState instead of a hand-placed EmptyState (the ListState mandate in `contributing/rules/component-states.md`). Both load ListState through its lazy part, so the entries now measure the entry and its static imports (`entryOnly`), like the other list hosts; the entry gains the `useListState` state machine and the announcer call.
+
+Budget-raise: tutorial-panel 11 KB → 12.2 KB (measured 12.19 KB, entry only): its empty step list is drawn by ListState, which brings `useListState` and the announcer into the entry (F16 ListState mandate).
+
+Budget-raise: tutorial-panel-root 10.2 KB → 11.4 KB (measured 11.37 KB, entry only): the same ListState empty state as tutorial-panel (F16 ListState mandate).
+
+Budget-raise: shortcuts-dialog 30 KB → 31.05 KB (measured 31.00 KB, entry only): its empty shortcut list is drawn by ListState, which brings `useListState` and the announcer into the entry (F16 ListState mandate).

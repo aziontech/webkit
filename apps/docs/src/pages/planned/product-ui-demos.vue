@@ -170,7 +170,6 @@
               :href="flow.href"
               :label="t.demosOpen"
               :aria-label="`${t.demosOpen}: ${flow.title}`"
-              icon="az az-arrow-right"
               class="self-start"
             />
           </div>

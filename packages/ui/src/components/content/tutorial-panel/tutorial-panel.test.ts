@@ -219,10 +219,10 @@ describe('TutorialPanel', () => {
     expect(getByTestId('state').textContent).toBe('|0|start:first-site,exit:first-site')
   })
 
-  it('shows the EmptyState with no tutorials', () => {
-    const { getByText, getByTestId } = render(Page, { props: { list: [] } })
-    expect(getByText('No tutorials yet.')).toBeTruthy()
-    expect(getByTestId('tutorial-panel__empty__title')).toMatchTextContent('No tutorials yet.')
+  it('shows the ListState empty state with no tutorials', async () => {
+    const { findByText, getByTestId } = render(Page, { props: { list: [] } })
+    expect(await findByText('No tutorials yet.')).toBeTruthy()
+    expect(getByTestId('tutorial-panel__state__empty')).toMatchTextContent('No tutorials yet.')
   })
 
   it('keeps the running tutorial and step locally when v-model is unbound', async () => {

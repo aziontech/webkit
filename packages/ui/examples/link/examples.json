@@ -20,12 +20,6 @@
       "file": "disabled.vue"
     },
     {
-      "name": "WithIcon",
-      "group": "Icons",
-      "summary": "Use `icon` to point at where a same-tab link goes, such as an arrow after View all. The icon trails the label and is hidden from assistive tech; with no `icon`, only a `_blank` link shows the external-link icon.",
-      "file": "with-icon.vue"
-    },
-    {
       "name": "Inline",
       "group": "Compositions",
       "summary": "Use `inline` for links inside a sentence: they take the paragraph's size, wrap with it and keep the underline at rest; the `_blank` one adds the external-link mark.",

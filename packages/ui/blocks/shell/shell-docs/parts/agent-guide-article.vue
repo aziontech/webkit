@@ -99,7 +99,6 @@
                 :href="link.href"
                 target="_blank"
                 size="small"
-                icon="az az-arrow-up-right"
                 :label="link.label"
               />
             </template>

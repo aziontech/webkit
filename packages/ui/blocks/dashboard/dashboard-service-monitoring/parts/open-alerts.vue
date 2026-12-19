@@ -1,6 +1,6 @@
 <script setup lang="ts">
-  import EmptyState from '@aziontech/ui/empty-state'
   import Item from '@aziontech/ui/item'
+  import ListState from '@aziontech/ui/list-state'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
@@ -95,19 +95,8 @@
         aria-hidden="true"
         class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
       />
-      <div
-        v-else-if="loading"
-        class="flex flex-col gap-(--spacing-lg)"
-      >
-        <Skeleton
-          v-for="row in 4"
-          :key="row"
-          width="100%"
-          height="3rem"
-        />
-      </div>
       <Item.Group
-        v-else-if="alerts.length"
+        v-else-if="!loading && alerts.length"
         :aria-label="copy.openAlerts"
       >
         <Item
@@ -130,14 +119,27 @@
           </Item.Actions>
         </Item>
       </Item.Group>
-      <EmptyState
-        :heading-level="3"
+      <ListState
         v-else
-        size="small"
-        icon="az az-circle-check"
-        :title="copy.noOpenAlertsTitle"
-        :description="copy.noOpenAlertsDescription"
-      />
+        size="medium"
+        :heading-level="3"
+        :loading="loading"
+        :count="alerts.length"
+        empty-icon="az az-circle-check"
+        :empty-title="copy.noOpenAlertsTitle"
+        :empty-description="copy.noOpenAlertsDescription"
+      >
+        <template #loading>
+          <div class="flex flex-col gap-(--spacing-lg)">
+            <Skeleton
+              v-for="row in 4"
+              :key="row"
+              width="100%"
+              height="3rem"
+            />
+          </div>
+        </template>
+      </ListState>
     </div>
   </aside>
 </template>

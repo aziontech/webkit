@@ -56,7 +56,7 @@ describe('dashboard/dashboard-service-monitoring', () => {
     expect(header.compareDocumentPosition(jump) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('renders the services and alerts it is given instead of the sample', () => {
+  it('renders the services and alerts it is given instead of the sample', async () => {
     const services: ServiceMonitoringService[] = [
       {
         id: 'checkout',
@@ -70,7 +70,7 @@ describe('dashboard/dashboard-service-monitoring', () => {
     const view = render(ServiceMonitoring, { props: { services, alerts: [] } })
     expect(view.container.textContent).toContain('acme-checkout')
     expect(view.container.textContent).not.toContain('web-app-prod')
-    expect(view.container.textContent).toContain('No open alerts')
+    await waitFor(() => expect(view.container.textContent).toContain('No open alerts'))
   })
 
   it('shows the error in every region and emits retry', async () => {

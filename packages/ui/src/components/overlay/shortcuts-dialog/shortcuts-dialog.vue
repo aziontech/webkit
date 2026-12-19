@@ -5,7 +5,7 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Kbd from '../../content/kbd/kbd.vue'
-  import EmptyState from '../../feedback/empty-state/empty-state.vue'
+  import ListState from '../../feedback/list-state/parts/list-state-lazy.vue'
   import Dialog from '../dialog/dialog.vue'
   import DialogContent from '../dialog/dialog-content.vue'
   import DialogTitle from '../dialog/dialog-title.vue'
@@ -87,14 +87,14 @@
         }}</DialogTitle>
       </PanelHeader>
       <PanelBody>
-        <EmptyState
-          v-if="!groups.length"
-          :data-testid="`${testId}__empty`"
-          :title="t('shortcutsDialog.emptyTitle')"
-          size="small"
+        <ListState
+          size="medium"
+          :data-testid="`${testId}__state`"
+          :count="groups.length"
+          :empty-title="t('shortcutsDialog.emptyTitle')"
         />
         <div
-          v-else
+          v-if="groups.length > 0"
           class="flex flex-col gap-(--spacing-lg)"
         >
           <div

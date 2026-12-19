@@ -495,6 +495,41 @@ test('font-weight-raw stays silent on typography classes and on the inherit rese
   }
 })
 
+test('disabled-pointer-events fires on pointer-events-none under a disabled variant', () => {
+  for (const content of [
+    'class="disabled:pointer-events-none disabled:cursor-not-allowed"',
+    'class="data-[disabled]:pointer-events-none"',
+    "'inline-flex data-disabled:pointer-events-none'",
+    'class="aria-disabled:pointer-events-none"',
+    'class="aria-[disabled=true]:pointer-events-none"',
+    'class="group-data-[disabled]/row:pointer-events-none"',
+    'class="peer-disabled:pointer-events-none"',
+    'class="md:disabled:hover:pointer-events-none"'
+  ]) {
+    assert.ok(
+      ids(content).includes('disabled-pointer-events'),
+      `expected disabled-pointer-events for: ${content}`
+    )
+  }
+})
+
+test('disabled-pointer-events stays silent on other pointer-events-none and on the disabled cursor', () => {
+  for (const content of [
+    'class="pointer-events-none absolute inset-0"',
+    'class="disabled:cursor-not-allowed disabled:text-(--text-disabled)"',
+    'class="data-[variant=overlay]:data-[state=idle]:pointer-events-none"',
+    'class="not-disabled:pointer-events-none"',
+    'class="data-[loading]:pointer-events-none"',
+    'class="disabled:pointer-events-auto"',
+    '<span class="pointer-events-none" :disabled="disabled">'
+  ]) {
+    assert.ok(
+      !ids(content).includes('disabled-pointer-events'),
+      `expected disabled-pointer-events silent for: ${content}`
+    )
+  }
+})
+
 test('tokenChecksFor runs only the wide checks over blocks, examples and given extra dirs', () => {
   const WIDE = [
     'font-weight-raw',
@@ -504,7 +539,8 @@ test('tokenChecksFor runs only the wide checks over blocks, examples and given e
     'off-brand-orange',
     'status-fill-as-text',
     'color-logo-interpolated',
-    'long-form-focus-ring'
+    'long-form-focus-ring',
+    'disabled-pointer-events'
   ]
   const idsFor = (rel, dirs) => tokenChecksFor(rel, dirs).map((c) => c.id)
   assert.ok(idsFor('packages/ui/src/components/action/button/button.vue').includes('hex-color'))

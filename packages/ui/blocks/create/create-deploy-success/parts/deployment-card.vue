@@ -70,7 +70,6 @@
             <Link
               :label="copy.addCustomDomain"
               size="small"
-              icon="az az-circle-plus"
               :href="deployment.addDomainHref"
             />
           </li>

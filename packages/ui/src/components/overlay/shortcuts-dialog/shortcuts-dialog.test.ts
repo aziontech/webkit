@@ -172,7 +172,9 @@ describe('ShortcutsDialog', () => {
   it('shows the empty state when nothing is registered', async () => {
     render(ShortcutsDialog, { props: { open: true, shortcut: '' } })
     await settle()
-    expect(byTestId('shortcuts-dialog__empty')!.textContent).toContain('No keyboard shortcuts here')
+    await expect
+      .poll(() => byTestId('shortcuts-dialog__state__empty')?.textContent ?? '')
+      .toContain('No keyboard shortcuts here')
   })
 
   it('honours a consumer data-testid and a title', async () => {

@@ -2,6 +2,7 @@
   import Card from '@aziontech/ui/card'
   import EmptyState from '@aziontech/ui/empty-state'
   import Item from '@aziontech/ui/item'
+  import ListState from '@aziontech/ui/list-state'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
@@ -42,40 +43,8 @@
         class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
       />
       <Item.List
-        v-else-if="loading"
-        key="item.list-1"
-        aria-busy="true"
-      >
-        <Item
-          v-for="index in 3"
-          :key="index"
-          size="small"
-          role="listitem"
-        >
-          <Item.Media>
-            <Skeleton
-              variant="rectangle"
-              width="2rem"
-              height="2rem"
-            />
-          </Item.Media>
-          <Item.Content>
-            <div class="flex flex-col gap-(--spacing-xs)">
-              <Skeleton
-                width="30%"
-                height="1rem"
-              />
-              <Skeleton
-                width="55%"
-                height="0.75rem"
-              />
-            </div>
-          </Item.Content>
-        </Item>
-      </Item.List>
-      <Item.List
         key="item.list-2"
-        v-else-if="incidents.length"
+        v-else-if="!loading && incidents.length"
       >
         <Item
           v-for="incident in incidents"
@@ -106,18 +75,59 @@
           </Item.Actions>
         </Item>
       </Item.List>
-      <div
+      <ListState
         v-else
-        class="p-(--spacing-md)"
+        size="medium"
+        :loading="loading"
+        :count="incidents.length"
+        :empty-title="copy.noOpenIncidents(phrase)"
       >
-        <EmptyState
-          :heading-level="3"
-          size="small"
-          icon="az az-circle-check"
-          :title="copy.noOpenIncidents(phrase)"
-          :description="copy.noOpenIncidentsDescription"
-        />
-      </div>
+        <template #loading>
+          <Item.List
+            key="item.list-1"
+            aria-busy="true"
+          >
+            <Item
+              v-for="index in 3"
+              :key="index"
+              size="small"
+              role="listitem"
+            >
+              <Item.Media>
+                <Skeleton
+                  variant="rectangle"
+                  width="2rem"
+                  height="2rem"
+                />
+              </Item.Media>
+              <Item.Content>
+                <div class="flex flex-col gap-(--spacing-xs)">
+                  <Skeleton
+                    width="30%"
+                    height="1rem"
+                  />
+                  <Skeleton
+                    width="55%"
+                    height="0.75rem"
+                  />
+                </div>
+              </Item.Content>
+            </Item>
+          </Item.List>
+        </template>
+        <template #empty>
+          <div class="p-(--spacing-md)">
+            <EmptyState
+              role="none"
+              :heading-level="3"
+              size="small"
+              icon="az az-circle-check"
+              :title="copy.noOpenIncidents(phrase)"
+              :description="copy.noOpenIncidentsDescription"
+            />
+          </div>
+        </template>
+      </ListState>
     </template>
   </Card>
 </template>

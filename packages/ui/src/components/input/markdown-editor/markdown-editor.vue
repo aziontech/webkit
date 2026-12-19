@@ -226,7 +226,7 @@
   const PREVIEW_CLASS =
     'min-h-[calc(var(--markdown-editor-preview-rows)*1lh+var(--spacing-sm)*2)] w-full min-w-0 rounded-(--shape-control) outline-none ' +
     'px-(--spacing-sm) py-(--spacing-sm) text-body-xs pointer-coarse:text-body-md text-(--text-default) ' +
-    'data-[disabled]:text-(--text-disabled)'
+    'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled)'
 </script>
 
 <template>

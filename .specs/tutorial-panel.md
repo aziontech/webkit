@@ -3,11 +3,11 @@ name: tutorial-panel
 category: content
 structure: composition
 status: implemented
-spec_version: 10
+spec_version: 11
 template: 2
-checksum: 8f63dc09f1d17d8770fa28c17ce833f53c717f0f11c1d5bd3657816a46a1b2e5
+checksum: 8f839241602697ac110d7aaa3d118c82d44cadddd1529282082d0753c408838d
 created: 2026-11-11
-last_updated: 2026-12-11
+last_updated: 2026-12-19
 ---
 
 # TutorialPanel — Component Spec
@@ -204,7 +204,7 @@ Exports:
 
 The compound `./tutorial-panel` also exports `useTutorialPanelContext` and the `TutorialPanelContext` and `TutorialPanelFlatStep` types (`CODE_QUALITY.md` § 3.5).
 
-Composed DS components (relative imports): `help-panel` (root, `Header`), `button`, `empty-state`, `tag`, `popover` (the hotspot's step).
+Composed DS components (relative imports): `help-panel` (root, `Header`), `button`, `list-state`, `tag`, `popover` (the hotspot's step).
 
 ## Props
 
@@ -227,7 +227,7 @@ _No events on the panel: every action goes through the provider, which emits `st
 
 ## States
 
-- Visual states: `list`, `running`, `complete`, `empty` (no tutorials, rendered by a small `EmptyState` titled with `tutorialPanel.emptyTitle`), `loading`
+- Visual states: `list`, `running`, `complete`, `empty` (no tutorials, rendered by the `ListState` empty state, test id `<testId>__state`, titled with `tutorialPanel.emptyTitle`), `loading`
 - `data-view` on the root: `list` | `running` | `complete`
 - `data-completed` on each list item mirrors the tutorial's `completed`
 - In `running`, each task's status is derived from the current step: `success` when every step of the task is behind it, `pending` otherwise; the task that holds the current step is `active`. The current step's row carries `aria-current="step"`.

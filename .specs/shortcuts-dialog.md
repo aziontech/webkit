@@ -3,11 +3,11 @@ name: shortcuts-dialog
 category: overlay
 structure: monolithic
 status: implemented
-spec_version: 2
+spec_version: 3
 template: 2
 created: 2026-11-20
-last_updated: 2026-12-04
-checksum: 221475c9ed96ace513e1b176fae43a1bb58e197eded00e84226b4065f5d78d2e
+last_updated: 2026-12-19
+checksum: 3c9b96d49272c30bba041e37fd70827c3a49fdab4149fb4e4d4be3f8d13a6dda
 ---
 
 # ShortcutsDialog — Component Spec
@@ -90,9 +90,9 @@ _none_: `update:open` is the `v-model:open` signal.
 
 - Visual states: `closed`, `open`
 - `data-state` on the root: `open` | `closed` (from `dialog`)
-- The list holds at least the dialog's own `shortcut` row (general group). Only with an empty `shortcut` and nothing registered is it empty: the body then shows `EmptyState` with the catalog text.
+- The list holds at least the dialog's own `shortcut` row (general group). Only with an empty `shortcut` and nothing registered is it empty: the body then shows the `ListState` empty state (test id `<testId>__state`) with the catalog text.
 - The dialog's `shortcut` entry follows the prop: when it changes, the old keys stop working and the new ones start.
-- Not applicable: `loading`, `error`, `disabled`, `readonly`, `invalid`. The list is read-only and has no async source; empty is the `EmptyState` case above.
+- Not applicable: `loading`, `error`, `disabled`, `readonly`, `invalid`. The list is read-only and has no async source; empty is the `ListState` case above.
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, `?` does not open the list and the list is empty; a trigger in the `trigger` slot still opens it, showing its empty state.
 
 ## Motion & Animations
