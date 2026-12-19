@@ -57,6 +57,8 @@ const EXAMPLE_LOADERS = 'virtual:docs-example-loaders'
 const EXAMPLES = 'virtual:docs-examples:'
 const BLOCK_LOADERS = 'virtual:docs-block-loaders'
 const BLOCK = 'virtual:docs-block-files:'
+const EXAMPLE_SOURCES = 'virtual:docs-example-sources:'
+const BLOCK_SOURCES = 'virtual:docs-block-sources:'
 const MARKDOWN_LOADERS = 'virtual:docs-markdown-loaders'
 const LOGO_FILE_EXPORTS = 'virtual:docs-logo-files'
 const RELEASES = 'virtual:docs-releases'
@@ -64,7 +66,6 @@ const LOGO_FILE_TARGET =
   /^\.\/src\/assets\/logos\/((?:clients|investors|partners)\/[^/]+\.(?:svg|png|webp))$/
 const EXAMPLES_DIR = packageContent(AZION_UI, 'examples')
 const BLOCKS_DIR = packageContent(AZION_UI, 'blocks')
-const HIGHLIGHT = '\0docs-highlight:'
 const MARKDOWN = '\0docs-markdown:'
 const GUIDELINES = '\0docs-guidelines:'
 
@@ -175,28 +176,52 @@ function watchExampleIndex(context: { addWatchFile(file: string): void }, dir: s
 
 const importDefault = (id: string) => `() => import(${JSON.stringify(id)}).then((m) => m.default)`
 
+const importSource = (id: string, name: string) =>
+  `() => import(${JSON.stringify(id)}).then((m) => m.default[${JSON.stringify(name)}])`
+
+function exampleSourceFiles(dir: string): [name: string, file: string][] {
+  return (exampleFiles().get(dir) ?? [])
+    .map((file): [string, string] => [relative(join(EXAMPLES_DIR, dir), file), file])
+    .filter(([name]) => name !== 'examples.json')
+}
+
+function sourcesModule(
+  context: { addWatchFile(file: string): void },
+  files: [name: string, file: string][]
+): string {
+  const sources = files.map(([name, file]): [string, string] => {
+    context.addWatchFile(file)
+    return [name, JSON.stringify({ code: readFileSync(file, 'utf8').trimEnd() })]
+  })
+  return `export default ${loaderMap(sources)}`
+}
+
 function examplesModule(dir: string): string {
-  const files = (exampleFiles().get(dir) ?? []).map((file) => [
-    relative(join(EXAMPLES_DIR, dir), file),
-    file
-  ])
+  const files = exampleSourceFiles(dir)
   const components = files.filter(([name]) => name.endsWith('.vue'))
+  const id = EXAMPLE_SOURCES + dir
   return [
     `export const components = ${loaderMap(components.map(([name, file]) => [name, importDefault(file)]))}`,
-    `export const sources = ${loaderMap(files.map(([name, file]) => [name, importDefault(`${file}?highlight`)]))}`
+    `export const sources = ${loaderMap(files.map(([name]) => [name, importSource(id, name)]))}`
   ].join('\n')
 }
 
 const indexedBlocks = oncePerBuild(() => buildIndex().blocks)
 
-function blockModule(dir: string): string {
+function blockStateFiles(dir: string): [name: string, file: string][] {
   const block = indexedBlocks().find((item) => item.dir === dir)
   const base = join(BLOCKS_DIR, dir)
-  const states = (block?.states ?? []).map((state) => [state.file, join(base, state.file)])
+  return (block?.states ?? []).map((state) => [state.file, join(base, state.file)])
+}
+
+function blockModule(dir: string): string {
+  const base = join(BLOCKS_DIR, dir)
+  const states = blockStateFiles(dir)
   const guidelines = join(base, 'guidelines.md')
+  const id = BLOCK_SOURCES + dir
   return [
     `export const components = ${loaderMap(states.map(([name, file]) => [name, importDefault(file)]))}`,
-    `export const sources = ${loaderMap(states.map(([name, file]) => [name, importDefault(`${file}?highlight`)]))}`,
+    `export const sources = ${loaderMap(states.map(([name]) => [name, importSource(id, name)]))}`,
     `export const manifest = ${importDefault(join(base, 'block.json'))}`,
     `export const guidelines = ${existsSync(guidelines) ? importDefault(`${guidelines}?guidelines`) : 'undefined'}`
   ].join('\n')
@@ -260,18 +285,19 @@ export function docsPlugin(): Plugin {
         id === RELEASES ||
         id.startsWith(COMPONENT) ||
         id.startsWith(EXAMPLES) ||
-        id.startsWith(BLOCK)
+        id.startsWith(BLOCK) ||
+        id.startsWith(EXAMPLE_SOURCES) ||
+        id.startsWith(BLOCK_SOURCES)
       ) {
         return `\0${id}`
       }
-      const query = id.match(/\?(highlight|markdown|guidelines)$/)
+      const query = id.match(/\?(markdown|guidelines)$/)
       if (query) {
         const resolved = await this.resolve(id.slice(0, -query[0].length), importer, {
           skipSelf: true
         })
         if (!resolved) return null
-        const prefix =
-          query[1] === 'highlight' ? HIGHLIGHT : query[1] === 'guidelines' ? GUIDELINES : MARKDOWN
+        const prefix = query[1] === 'guidelines' ? GUIDELINES : MARKDOWN
         return `${prefix}${resolved.id}.js`
       }
       return null
@@ -318,6 +344,12 @@ export function docsPlugin(): Plugin {
         for (const dir of dirs) watchExampleIndex(this, dir)
         return `export default ${loaderMap(dirs.map((dir) => [dir, `() => import(${JSON.stringify(EXAMPLES + dir)})`]))}`
       }
+      if (id.startsWith(`\0${EXAMPLE_SOURCES}`)) {
+        return sourcesModule(this, exampleSourceFiles(id.slice(EXAMPLE_SOURCES.length + 1)))
+      }
+      if (id.startsWith(`\0${BLOCK_SOURCES}`)) {
+        return sourcesModule(this, blockStateFiles(id.slice(BLOCK_SOURCES.length + 1)))
+      }
       if (id.startsWith(`\0${EXAMPLES}`)) {
         const dir = id.slice(EXAMPLES.length + 1)
         watchExampleIndex(this, dir)
@@ -342,12 +374,6 @@ export function docsPlugin(): Plugin {
         this.addWatchFile(CATALOG)
         const data = await buildComponent(id.slice(COMPONENT.length + 1), readCatalog())
         return `export default ${JSON.stringify(data)}`
-      }
-      if (id.startsWith(HIGHLIGHT)) {
-        const file = id.slice(HIGHLIGHT.length, -3)
-        this.addWatchFile(file)
-        const code = readFileSync(file, 'utf8').trimEnd()
-        return `export default ${JSON.stringify({ code })}`
       }
       if (id.startsWith(GUIDELINES)) {
         const file = id.slice(GUIDELINES.length, -3)

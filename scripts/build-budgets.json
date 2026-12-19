@@ -29,14 +29,16 @@
   },
   "sizes": {
     "docs-dist-mb": {
-      "goal": 283.2,
-      "limit": 339.8,
+      "goal": 269.7,
+      "limit": 323.6,
+      "measuredOn": "the shared host, 2026-12-19, after one source chunk per example folder and block and woff2-only KaTeX fonts",
       "unit": "MB",
       "checkedBy": "apps/docs/scripts/check-dist.mjs"
     },
     "docs-dist-files": {
-      "goal": 9594,
-      "limit": 11512,
+      "goal": 9105,
+      "limit": 10926,
+      "measuredOn": "the shared host, 2026-12-19, after one source chunk per example folder and block and woff2-only KaTeX fonts, with the split Markdown pages of LEAN-14",
       "unit": "files",
       "checkedBy": "apps/docs/scripts/check-dist.mjs"
     },

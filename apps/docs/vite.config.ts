@@ -10,6 +10,7 @@ import { writeContentSources } from './plugins/css-sources.ts'
 import { demosDevServer } from './plugins/demos.ts'
 import { docsPlugin } from './plugins/docs-plugin.ts'
 import { fontPreloadPlugin } from './plugins/font-preload.ts'
+import { woff2FontsPlugin } from './plugins/woff2-fonts.ts'
 
 writeContentSources()
 
@@ -32,6 +33,7 @@ export default defineConfig(({ isSsrBuild }) => ({
     chunkGraphPlugin(),
     split.plugin,
     fontPreloadPlugin(),
+    woff2FontsPlugin(),
     vue({ template: { transformAssetUrls: { includeAbsolute: false } } }),
     tailwindcss()
   ],
