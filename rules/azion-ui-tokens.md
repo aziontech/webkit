@@ -158,9 +158,11 @@ sets these variables on the dashboard's root element, and every chart inside re-
 
 Outlined controls side by side in one row (a header, a toolbar, a card header, a filter bar) share
 one border colour: the button outline `--border-default`, the outline of
-`IconButton variant="outline"`, `Button variant="outline"`, `SearchTrigger` and `ToggleGroup`.
+`IconButton variant="outline"`, `Button variant="outline"`, the folded `SearchTrigger` and `ToggleGroup`.
 `--border-input` is the form field outline; it belongs to a text field you type in and to a labelled
-field in a form, never to a button-like control beside outline buttons. A header language switch is
+field in a form, never to a button-like control beside outline buttons. The field form of
+`SearchTrigger` (the wide trigger with its label and ⌘K keycap) is a search field and keeps
+`--border-input`; folded to the magnifier it is a button and takes `--border-default` (decision CR-ACT-2). A header language switch is
 `LanguageSelect variant="ghost"`, not a field-sized `Select`; a switcher of any other kind in a row
 of buttons is `Select variant="ghost"`. An `InputGroup` frames a text field: a picker, a value or
 icon buttons without one sit in a plain row instead (`azion-ui/require-input-group-field`).

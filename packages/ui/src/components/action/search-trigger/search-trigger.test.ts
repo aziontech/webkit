@@ -252,6 +252,38 @@ describe('SearchTrigger', () => {
       expect(getComputedStyle(glyph).fontSize).toBe(getComputedStyle(neighbour).fontSize)
     })
 
+    it('draws the field outline on the field form and the button outline when folded (CR-ACT-2)', async () => {
+      const sentinels = '--border-input: rgb(255, 0, 3); --border-default: rgb(255, 0, 1)'
+      const inContainer = (width: string, collapsible: boolean) =>
+        render({
+          setup: () => () =>
+            h('div', { style: `container-type: inline-size; width: ${width}; ${sentinels}` }, [
+              h(SearchTrigger, { collapsible })
+            ])
+        })
+      const outline = (element: HTMLElement) => getComputedStyle(element).borderTopColor
+
+      const field = inContainer('320px', false)
+      await settle()
+      const wide = field.getByTestId('search-trigger')
+      expect(wide).not.toHaveAttribute('data-folded')
+      expect(outline(wide)).toBe('rgb(255, 0, 3)')
+      field.unmount()
+
+      const folding = inContainer('320px', true)
+      await settle()
+      const square = folding.getByTestId('search-trigger')
+      expect(square).toHaveAttribute('data-folded')
+      expect(outline(square)).toBe('rgb(255, 0, 1)')
+      folding.unmount()
+
+      const roomy = inContainer('960px', true)
+      await settle()
+      const unfolded = roomy.getByTestId('search-trigger')
+      expect(unfolded).not.toHaveAttribute('data-folded')
+      expect(outline(unfolded)).toBe('rgb(255, 0, 3)')
+    })
+
     it('shows the full field in the wide Collapsible row on a phone (A8-V-Action-1-1)', async () => {
       await page.viewport(390, 844)
       try {

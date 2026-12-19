@@ -30,6 +30,7 @@ export function findMixedRowOutlines(): MixedOutline[] {
   ]
     .map((selector) => `${selector}:not([readonly]):not([aria-readonly="true"])`)
     .join(', ')
+  const SEARCH_FIELD = '[data-slot="search-trigger"]:not([data-folded])'
   const FLOATING = '[role="listbox"], [role="menu"], [role="dialog"], [popover]'
   const FORM_ROWS = '[data-slot="field"], [data-slot="settings-row"]'
   const VISIBLE_LABELS =
@@ -115,7 +116,10 @@ export function findMixedRowOutlines(): MixedOutline[] {
   }
 
   const textEntry = (box: Element) =>
-    box.matches(TEXT_ENTRY) || Boolean(box.querySelector(TEXT_ENTRY))
+    box.matches(TEXT_ENTRY) ||
+    Boolean(box.querySelector(TEXT_ENTRY)) ||
+    box.matches(SEARCH_FIELD) ||
+    Boolean(box.querySelector(SEARCH_FIELD))
 
   const labelled = (box: Element) => {
     const row = box.closest(FORM_ROWS)
