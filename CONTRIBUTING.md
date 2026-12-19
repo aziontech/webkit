@@ -144,7 +144,6 @@ Edit an implemented spec in this order; there is no draft and approve round trip
 changes no spec section (a code-only bug fix, the spec already describes the right behavior)
 leaves the spec untouched: no `spec_version` bump, no new checksum. Go to step 6.
 
-
 1. Keep `status: implemented`. Never set it back to `draft` or `approved` (a `locked` spec is the
    one exception, below).
 2. Edit only the sections the change touches (Props, Events, States, Examples…), and write each
@@ -292,7 +291,7 @@ pnpm --filter @aziontech/ui check:change-scope               # derived files or 
 ```
 
 **Two profiles.** The branch profile skips the full `browser` gate (the browser tests of the files
-you touched still run), and its derived gates (catalog, llms, js-dts, exports, demos, size and the
+you touched still run), and its derived gates (catalog, llms, llms-size, js-dts, exports, demos, size and the
 advisory change-scope) print a warning instead of failing: `pnpm sync:base` settles them on the base
 after merge. Every gate runs with `GATES_PROFILE=branch`, so a ratchet does not ask the branch to
 prune an entry that got fixed or to lower an exact count (`MAX_ASSERTIONS`); a new violation or a
@@ -302,7 +301,7 @@ base.
 The list of gates is `GATES` in
 [`packages/ui/scripts/run-gates.mjs`](./packages/ui/scripts/run-gates.mjs); read it there
 rather than here. In short: the generated files in sync (catalog, llms, runtime `.d.ts`, typed
-exports), naming, migrations and the public API diff, the marketing inventory, blocks, the examples'
+exports), the per-page Markdown budget (`llms-size`), naming, migrations and the public API diff, the marketing inventory, blocks, the examples'
 consumer lint, cited names, the spec status, integrity and template, the authoring and authoring-docs
 ratchets, Do / Don't docs Markdown, a test per component, the bundle budget, `complete` (with the
 size ratchet), look-alikes, duplication, maintainability, type assertions, `lint:quality`, the hook

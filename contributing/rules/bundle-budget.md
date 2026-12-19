@@ -41,6 +41,24 @@ What it costs to build and ship the repository is budgeted the same way as what 
 - **Faster is recorded.** When a build gets faster or smaller, lower its goal and limit in the same PR, so the next regression is measured from the new figure.
 - **A raise names what grew**, with a `Budget-raise:` line in the PR body and a DECISIONS row, as for the bundle budgets above.
 
+## Markdown page budget
+
+The Markdown an agent reads is budgeted in characters (`String.length`), like a bundle is in bytes (decision LEAN-8). The limits follow the tools agents read with: Claude Code's web-fetch reads about 48,000 characters whole and WebFetch truncates at 100,000; a package page is read offline with `Read` or `cat`, or returned by the MCP into the agent's context.
+
+| Page                                                                                        | Target | Limit   |
+| ------------------------------------------------------------------------------------------- | ------ | ------- |
+| Package page (`llms/components/`, `llms/blocks/`, `llms/foundations/`, `llms/composables/`) | 20,000 | 40,000  |
+| Package `llms/llms.txt`                                                                     | 30,000 | 50,000  |
+| Site component or block page (the package page with its example and block code inlined)     | 40,000 | 48,000  |
+| Site split code page (`/components/<name>/examples.md`, `/blocks/<group>/<id>/code.md`)     | —      | 100,000 |
+| Package split page (`llms/components/<name>/api.md`, `llms/components/<name>/examples.md`)  | —      | 100,000 |
+
+- **Split the code, not the guidance.** A site page over its limit moves its inlined example or block code to its split page and keeps its guidance and API. The package page names the shipped files instead of repeating them, so code size never moves it.
+- **Shrink the outliers at the source.** Compact the sub-component tables, drop what the lean page leaves out, and move a type dump to a link to its file before splitting the API; a page over 20,000 opens with an "On this page" list of its H2s, and keeps its frontmatter, title, purpose, import and tag-class line in the first 2,000 characters.
+- **`llms-full.txt`, `llms-full-site.txt` and `catalog.json` are exempt**: they are bulk dumps, never fetched whole.
+- **The baseline only shrinks.** `scripts/llms-size-baseline.json` records each page over its limit today with its size. A new page over its limit fails; a recorded page fails when it grows more than 2% past its recorded size; a recorded page now under its limit, or gone, fails until its entry is removed. A raise needs a reason in the PR, like a `Budget-raise:` line. The target is a warning list, never a failure.
+- **`llms/` is derived**, so the gate only warns on a component or block branch (`--profile branch`) and blocks on the base and in integration (decision SRC-1).
+
 ## Hard prohibitions
 
 - Do not add a public export without a `size-limit` entry.
@@ -50,6 +68,7 @@ What it costs to build and ship the repository is budgeted the same way as what 
 - Do not break tree-shaking (e.g. a side-effect at module top level, or importing the compound `index.ts` from the root `.vue`).
 - Do not raise a build-time or build-size limit above 1.2 times its goal, or raise a goal without a measurement and a DECISIONS row.
 - Do not introduce a dependency to solve a problem CSS + tokens already solve (see [`dependencies.md`](./dependencies.md)).
+- Do not let an agent-read Markdown page pass its character limit, or add a page to `llms-size-baseline.json`; split its code or shrink it.
 
 ## Enforcement
 
@@ -59,6 +78,8 @@ What it costs to build and ship the repository is budgeted the same way as what 
 - **`sideEffects`** is declared once at the package root (`["**/*.css", "src/styles/katex.js"]`: a stylesheet, and the module that imports the KaTeX stylesheet for the lazy formula renderer) so bundlers can tree-shake (see [`compound-api.md`](./compound-api.md)).
 - **[`validate-references.mjs`](../hooks/validate-references.mjs)** blocks any forbidden positioning/animation dependency at write time.
 - **Build budgets**: `apps/docs/scripts/build.mjs` fails a docs build over a time limit; `scripts/timed.mjs` wraps the demos build; `run-gates.mjs` fails a full uncached run over `gates-total`, timed until the side-by-side gates end (the browser gate then runs alone and reports its own time); `check-dist.mjs` (`pnpm check:dist`) fails a docs `dist` over a size limit. [`build-budgets.test.mjs`](../../packages/ui/test/standards/build-budgets.test.mjs) (the `toolkit` tests) fails a limit over 1.2 times its goal.
+
+- **Markdown page budget**: [`check-llms-size.mjs`](../../packages/ui/scripts/check-llms-size.mjs) (`check:llms-size`, the derived `llms-size` gate and a step of the `toolkit` job, advisory on a pull request) measures every page of `packages/ui/llms/` and every site component and block page with its code inlined, from the library's inline build (`buildLlms(catalog, { inline: true })`, which `apps/docs/test/llms-pages.test.ts` holds byte for byte equal to what the docs plugin serves), and fails against [`llms-size-baseline.json`](../../packages/ui/scripts/llms-size-baseline.json) as above; `--targets` lists the pages over their target, `--prune` trims the baseline on the base. Pinned both ways in [`llms-size.test.mjs`](../../packages/ui/test/standards/llms-size.test.mjs).
 
 ## Why this rule exists
 

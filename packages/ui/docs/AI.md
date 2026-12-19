@@ -78,7 +78,10 @@ The pages of this site are the same Markdown files an agent reads:
 - **Blocks** (`node_modules/@aziontech/ui/blocks/`): whole screens with their states and
   guidelines, shown under [Blocks](/blocks) and copied with `npx @aziontech/ui add <id>`.
 - **llms.txt** (`node_modules/@aziontech/ui/llms/llms.txt`, also at [/llms.txt](/llms.txt)):
-  one Markdown page per component, block and foundation, for an agent with no MCP.
+  one Markdown page per component, block and foundation, for an agent with no MCP. The site serves the
+  same tree at its root, with each example's code inlined: `/components/<name>.md` (and `.json`),
+  `/blocks/<group>/<id>.md`, `/foundations/<slug>.md`, so every link in the package pages works on
+  the site too.
 
 ### Components inside an AI chat
 

@@ -77,6 +77,22 @@ The docs site renders `rules/*.md`, some `skills/*/SKILL.md` (the foundations pa
 
 The authoring guide with the shapes and examples is `apps/docs/README.md` § "Do and Don't".
 
+## Component pages — one lean page, two renderings
+
+Every component has one lean page (decision LEAN-1), rendered twice from the same files: the package Markdown that `build-llms.mjs` writes to `packages/ui/llms/components/<name>.md` (shipped in npm, read offline from `node_modules/@aziontech/ui/llms/`; an example is a file name, not code) and the docs site, which renders HTML at `/components/<name>` and serves the same Markdown with each example's code inlined at `/components/<name>.md`.
+
+- **The Markdown page reads in one order**: YAML frontmatter (`title`, `description`, `import`, `structure`, `stability`, `url`, `md_url`, `json_url`; no version in a package page, decision LEAN-4) → H1 → the purpose as a blockquote → the facts (Import, the tag-class line, the API as JSON) → `## Usage` → `## When to use` → `## When not to use` → `## Do` → `## Related` → `## API` (Props without a Required column, Events, Slots, sub-components) → Assets, Setup, Schema mapping or v-model when the component has them → `## States` (only what a consumer sees) → `## Accessibility` (the built-in guarantees dropped) → `## Right-to-left` and `## Responsive` (stock lines dropped, left out when empty) → `## Internationalization` (only with a key table) → `## Examples`.
+- **A compound leads with its dot-notation import** and gives the `-root` import as the tree-shakeable alternative, on the page and in the MCP `get_import` (decision LEAN-3).
+- **Every page carries one short tag-class line** next to Import (decision LEAN-2): classes on the tag are layout utilities only (margin, flex and grid placement, width, order, self-alignment) and the look comes from props; a style seam says it accepts any class. `llms-full.txt` states the long rule once.
+- **The HTML page keeps only** the header (title, the first sentence of the purpose, Copy for AI, "View full docs as Markdown"), the examples gallery, the API (props, events, slots, assets, sub-components, schema mapping) and the filtered States. The guidance lives in the Markdown the header links.
+
+## The site Markdown tree mirrors the package
+
+The site serves its Markdown at the root, in the same layout as the package's `llms/` folder, with no `/llms/` prefix anywhere (decision LEAN-5): `/llms.txt`, `/llms-full.txt`, `/llms-full-site.txt`, `/catalog.json`, `/components/<name>.md` and `.json`, `/blocks/<group>/<id>.md`, `/foundations/<slug>.md`, `/composables/<name>.md`, plus the site-only `/brand/<page>.md` and `/content/<page>.md`. Because the layout mirrors the package, every relative link in the package Markdown resolves on the site unchanged; an old `/llms/…` URL no longer exists. The one live host is `https://design.azion.run`, kept in one constant in `build-llms.mjs` and the MCP server (decision LEAN-6).
+
+- **No link 404s** (decision LEAN-7). Every internal link in the package `llms/` tree, and in the built site's `.md` and `.txt` pages, resolves to a page that exists; the link tests fail otherwise.
+- **Every page fits its character budget** (decision LEAN-8): [`bundle-budget.md`](./bundle-budget.md) § Markdown page budget.
+
 ## Hard prohibitions
 
 - Do not ship a skill/agent without conforming frontmatter (name == folder/filename, non-empty description, correct `scope`).
@@ -84,6 +100,7 @@ The authoring guide with the shapes and examples is `apps/docs/README.md` § "Do
 - Do not ship a consumer skill without an `azion-ui-` name prefix, a `status:`, and a `last_updated:`.
 - Do not ship a skill without a non-empty `enforced_by:`, and do not name an enforcer that does not resolve (a non-existent rule, the wrong population's rule, or anything other than `ui-verify` / `review`).
 - Do not label an example pair with anything but Do / Don't, colour its icon with a `-foreground` token on a surface, or put a task list in a page the docs site renders.
+- Do not put an `/llms/` prefix in a site Markdown URL, or link a page that does not exist from the package or site Markdown.
 - Do not name a component source file (`.vue`/`.ts`) as an example in a skill, or use `#exports` / a `../src/components/` climb as a component lookup; find components via the MCP/catalog.
 
 ## Enforcement
@@ -94,6 +111,8 @@ The authoring guide with the shapes and examples is `apps/docs/README.md` § "Do
 - The standard is registered in [`standards.mjs`](../hooks/lib/standards.mjs) (`authoring-docs`), paired to these gates, and the pairing is checked by [`invariant.test.mjs`](../../packages/ui/test/standards/invariant.test.mjs).
 - **Rendered docs**: [`check-docs-markdown.mjs`](../../packages/ui/scripts/check-docs-markdown.mjs) (engine `scripts/lib/docs-markdown.mjs`, the `docs-markdown` gate and the `toolkit` job of [`governance.yml`](../../.github/workflows/governance.yml), plus [`docs-markdown.test.mjs`](../../packages/ui/test/standards/docs-markdown.test.mjs) in the toolkit tests) fails a pair heading or list label other than Do / Don't in `rules/`, `skills/`, `.specs/` and block guidelines, and a task list in a rendered page; [`apps/docs/test/content.test.ts`](../../apps/docs/test/content.test.ts) (`pnpm test:docs`, same gate and job) proves the pipeline drops HTML comments, renders task lists plain and pairs only Do / Don't; the styled `visual` job ([`apps/visual/tests/do-dont.spec.ts`](../../apps/visual/tests/do-dont.spec.ts)) measures every Do / Don't card on every docs page in light and dark: WCAG 2.1 contrast for label, icon, text and code, and the icon in `--success-mark` / `--danger-mark`; [`apca-contrast.test.mjs`](../../packages/theme/test/apca-contrast.test.mjs) holds those marks to the icon target.
 - **`enforced_by` resolution** is enforced by that same [`invariant.test.mjs`](../../packages/ui/test/standards/invariant.test.mjs): it reads both rule populations (`contributing/rules/` and `rules/`), and fails the build if any skill's `enforced_by` entry is not a rule id of its own population, `ui-verify`, or `review`. Presence (`enforced-by-missing`) is caught earlier, write-time and in the ratchet, by the shared engine.
+
+- **Component pages and the Markdown tree**: `build-llms.mjs --check` (the derived `llms` gate) keeps `packages/ui/llms/` equal to what the generator writes, and the link tests in [`llms.test.mjs`](../../packages/ui/test/llms/llms.test.mjs) (package tree) and [`apps/docs/test/llms-pages.test.ts`](../../apps/docs/test/llms-pages.test.ts) (site pages) fail an internal link that does not resolve; the page budget is [`check-llms-size.mjs`](../../packages/ui/scripts/check-llms-size.mjs) ([`bundle-budget.md`](./bundle-budget.md)).
 
 ## Why this rule exists
 

@@ -27,7 +27,7 @@ the order of [`LAUNCH_OPS.md`](./LAUNCH_OPS.md), which keeps the hosting details
 8. The full cross-browser and visual run (the last step before the merge)
 9. Approve and squash-merge #1170 (L.4)
 10. The Release PR and the first publish (L.5)
-11. Docs site, demos and `design.azion.com` online (2.5, L.6)
+11. Docs site and demos online at `design.azion.run` (2.5, L.6)
 12. Verify as a new user (L.6)
 13. After the launch (L.7)
 
@@ -59,6 +59,7 @@ Who: a repository admin of `aziontech/webkit`. Where: GitHub, Settings of the re
    The ruleset keeps verified signatures, linear history, an up-to-date branch and two code-owner
    approvals. Check: `gh api repos/aziontech/webkit/rulesets` lists the `main` ruleset with these
    checks.
+
 5. Create the **`npm` environment** (audit-6 A6-295) with required reviewers and a deployment policy
    limited to `main` and the `v*` tags. `release-package.yml` runs in it, so every publish waits for
    a reviewer. Check: `gh api repos/aziontech/webkit/environments` lists `npm` with its reviewers.
@@ -217,7 +218,7 @@ version can be deprecated but never reused.
 Check: `npm view @aziontech/ui@6.0.0 version`, and the same for the other three packages, answer
 their versions; the GitHub Release carries the SBOMs, signature bundles and `SHA256SUMS`.
 
-## 11. Docs site, demos and `design.azion.com` online (2.5, L.6)
+## 11. Docs site and demos online at `design.azion.run` (2.5, L.6)
 
 Who: CI deploys; the owner points the domain. Where: `deploy-docs.yml`, Azion Console, the
 `azion.com` DNS zone.
@@ -225,11 +226,16 @@ Who: CI deploys; the owner points the domain. Where: `deploy-docs.yml`, Azion Co
 1. The push to `main` runs `deploy-docs.yml` (needs `AZION_PERSONAL_TOKEN`, step 2). The demos ship
    inside the docs workload at `/demos/`; the icons gallery deploys from
    `deploy-icons-gallery.yml`.
-2. The owner points `design.azion.com` at the `azion-design-docs` workload when the old Storybook
-   host is retired (row 2.5). The fonts ship inside `@aziontech/theme`; nothing to host.
+2. `https://design.azion.run` is the canonical host (decision LEAN-6): the package Markdown, the
+   MCP server and `llms.txt` link it from one constant (`SITE_URL` in
+   `packages/ui/scripts/build-llms.mjs` and the MCP server). If the owner later points
+   `design.azion.com` at the `azion-design-docs` workload (row 2.5), change that constant in the
+   same PR. The fonts ship inside `@aziontech/theme`; nothing to host.
 
-Check: `https://design.azion.run/` and later `https://design.azion.com/` show 6.0, and
-`https://design.azion.run/demos/` lists the demos.
+Check: `https://design.azion.run/` shows 6.0, `https://design.azion.run/demos/` lists the demos,
+and the agent Markdown answers at the root, with no `/llms/` prefix (decision LEAN-5):
+`curl -sf https://design.azion.run/llms.txt`, `/components/button.md`, `/components/button.json`
+and `/catalog.json` answer `200`.
 
 ## 12. Verify as a new user (L.6)
 

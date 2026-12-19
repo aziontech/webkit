@@ -220,7 +220,9 @@ No MCP? The package ships the same content as plain files for any agent or reade
 links one Markdown page per block, component and foundation (a block or component page names
 the shipped `blocks/` and `examples/` files that hold its code), a JSON API per component
 (`llms/components/<name>.json`), `llms-full.txt` holds the foundations, blocks and product
-components in one file and `llms-full-site.txt` the site and docs components.
+components in one file and `llms-full-site.txt` the site and docs components. The docs site serves the same
+tree at its root, with each example's code inlined: <https://design.azion.run/llms.txt>,
+`/components/<name>.md`, `/blocks/<group>/<id>.md`, `/foundations/<slug>.md`.
 
 The app's chrome is one layout, composed once in `App.vue` around `RouterView`: `ConsoleLayout`
 (console), `SiteLayout` (marketing site) or `DocLayout` (docs), started from its shell block
