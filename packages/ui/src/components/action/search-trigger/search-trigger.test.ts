@@ -3,7 +3,7 @@ import '../../../test/reflow.css'
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render } from '@testing-library/vue'
 import axe from 'axe-core'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
@@ -267,21 +267,21 @@ describe('SearchTrigger', () => {
       await settle()
       const wide = field.getByTestId('search-trigger')
       expect(wide).not.toHaveAttribute('data-folded')
-      expect(outline(wide)).toBe('rgb(255, 0, 3)')
+      await vi.waitFor(() => expect(outline(wide)).toBe('rgb(255, 0, 3)'))
       field.unmount()
 
       const folding = inContainer('320px', true)
       await settle()
       const square = folding.getByTestId('search-trigger')
       expect(square).toHaveAttribute('data-folded')
-      expect(outline(square)).toBe('rgb(255, 0, 1)')
+      await vi.waitFor(() => expect(outline(square)).toBe('rgb(255, 0, 1)'))
       folding.unmount()
 
       const roomy = inContainer('960px', true)
       await settle()
       const unfolded = roomy.getByTestId('search-trigger')
       expect(unfolded).not.toHaveAttribute('data-folded')
-      expect(outline(unfolded)).toBe('rgb(255, 0, 3)')
+      await vi.waitFor(() => expect(outline(unfolded)).toBe('rgb(255, 0, 3)'))
     })
 
     it('shows the full field in the wide Collapsible row on a phone (A8-V-Action-1-1)', async () => {

@@ -215,13 +215,10 @@ const TOKEN_CHECKS = [
     wide: true,
     regex: /(?<![\w-])transition-\[/g,
     message:
-      'An arbitrary transition property list (`transition-[…]`). Use the named utility that covers ' +
-      'every property the element animates: `transition-transform` (transform, translate, scale, ' +
-      'rotate), `transition-opacity`, `transition-colors`, `transition-shadow`, `transition` (all ' +
-      'of those plus filter) when it moves and fades, or `transition-all` on a box that only ' +
-      'changes its size (a 0fr to 1fr grid track, a measured height). A hand-written list drifts: ' +
-      '`transition-[transform]` never animates `translate-*` or `scale-*`, which Tailwind v4 ' +
-      'compiles to the standalone translate and scale properties (skills/azion-ui-motion-polish).'
+      'An arbitrary transition property list (`transition-[…]`). Use the named utility that covers every property the element animates: `transition-transform` (transform, translate, ' +
+      'scale, rotate), `transition-opacity`, `transition-colors`, `transition-shadow`, `transition` (all of those plus filter) when it moves and fades, or `transition-all` on a box ' +
+      'that only changes its size (a 0fr to 1fr grid track, a measured height). A hand-written list drifts: `transition-[transform]` never animates `translate-*` or `scale-*`, ' +
+      'which Tailwind v4 compiles to the standalone translate and scale properties (skills/azion-ui-motion-polish).'
   },
   {
     id: 'class-in-defineprops',
