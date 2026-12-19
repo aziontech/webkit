@@ -192,7 +192,7 @@ Each variant is the same screen in another state: `get_block("account/account-te
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add account/account-team-permissions`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add account/account-team-permissions`, or read every file on [account-team-permissions/code.md](account-team-permissions/code.md).
 
 - `blocks/account/account-team-permissions/account-team-permissions.vue` (`Default`)
 - `blocks/account/account-team-permissions/sample.ts`

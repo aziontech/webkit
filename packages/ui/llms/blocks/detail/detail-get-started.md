@@ -132,7 +132,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-get-
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add detail/detail-get-started`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add detail/detail-get-started`, or read every file on [detail-get-started/code.md](detail-get-started/code.md).
 
 - `blocks/detail/detail-get-started/detail-get-started.vue` (`Cli`)
 - `blocks/detail/detail-get-started/sample.ts`

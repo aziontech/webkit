@@ -200,7 +200,7 @@ Each variant is the same screen in another state: `get_block("state/state-first-
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add state/state-first-use`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add state/state-first-use`, or read every file on [state-first-use/code.md](state-first-use/code.md).
 
 - `blocks/state/state-first-use/state-first-use.vue` (`Default`)
 - `blocks/state/state-first-use/sample.ts`

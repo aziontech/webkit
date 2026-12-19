@@ -196,7 +196,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add settings/settings-form`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add settings/settings-form`, or read every file on [settings-form/code.md](settings-form/code.md).
 
 - `blocks/settings/settings-form/settings-form.vue` (`SaveAll`)
 - `blocks/settings/settings-form/sample.ts`

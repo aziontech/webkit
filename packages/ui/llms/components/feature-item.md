@@ -103,7 +103,7 @@ json_url: https://design.azion.run/components/feature-item.json
 
 ## Right-to-left
 
-- Icons: a same-site link closes on `az-arrow-right`, which the stylesheet mirrors under `rtl`; only a link given `target="_blank"` closes on the external `az-arrow-up-right`, which does not mirror. Either arrow's hover nudge moves toward the end edge (`rtl:` flips the `translate-x`).
+- Icons: a same-site link closes on `az-arrow-right`, which the stylesheet mirrors under `rtl`; only a link given `target="_blank"` closes on the external `az-arrow-up-right`, which the stylesheet mirrors too. Either arrow's hover nudge moves toward the end edge (`rtl:` flips the `translate-x`).
 
 ## Examples
 

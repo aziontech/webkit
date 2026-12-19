@@ -148,7 +148,7 @@ Two-way values (`v-model:activeIndex`, `v-model:hiddenSeries`) are in [v-model](
 - The active slice name, value and share are announced through the page's one polite live region (`useAnnouncer`).
 - A data table twin is always rendered, visually hidden unless `tableView`.
 - The ring SVG is `aria-hidden`; the legend names every slice with its value and share, so identity never rests on color.
-- Legend entries are buttons with `aria-pressed`, at least 24px tall; visible focus ring `focus-visible:ring-(--ring-color)`.
+- Legend entries are buttons with `aria-pressed`, at least 24px tall; visible focus ring (`focus-ring`).
 
 ## Examples
 

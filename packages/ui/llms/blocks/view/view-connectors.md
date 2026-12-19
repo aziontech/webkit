@@ -212,7 +212,7 @@ Each variant is the same screen in another state: `get_block("view/view-connecto
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add view/view-connectors`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add view/view-connectors`, or read every file on [view-connectors/code.md](view-connectors/code.md).
 
 - `blocks/view/view-connectors/view-connectors.vue` (`List`)
 - `blocks/view/view-connectors/sample.ts`

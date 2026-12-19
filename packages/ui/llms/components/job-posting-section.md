@@ -11,11 +11,15 @@ json_url: https://design.azion.run/components/job-posting-section.json
 
 # Job Posting Section
 
-> The body of a careers posting page, under the posting's title band: the description in rows, one per section of the posting (a heading, then its paragraphs and bullet lists), beside a sticky rail that restates the posting (its area, its title and its facets such as department, location and contract) with the link to the application; then the application form, and a dialog that confirms a sent application with a way back to the open positions. From the design sample's careers job page. It is a page section: the site places it from a `{ _id: 'job-posting-section', props }` entry and binds `props` straight onto it, and it composes `module`, `registration-frame`, `module-header`, `eyebrow`, `button`, `field`, `label`, `input`, `phone-input`, `file-dropzone`, `file-token-group`, `alert`, `dialog` and `panel`. It collects data, so it follows the forms exception of the page-section contract: it validates on submit only and emits `submit`; the site sends the application and hands the outcome back through `loading`, `submitted` and `failed`.
+> The body of a careers posting page, under the posting's title band: the description in rows, one per section of the posting (a heading, then its paragraphs and bullet lists), beside a sticky rail that restates the posting (its area, its title and its facets such as department, location and contract) with the link to the application; then the application form, and a dialog that confirms a sent application with a way back to the open positions.
 
 - Import: `import JobPostingSection from '@aziontech/ui/job-posting-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [job-posting-section.json](job-posting-section.json)
+
+From the design sample's careers job page. It is a page section: the site places it from a `{ _id: 'job-posting-section', props }` entry and binds `props` straight onto it, and it composes `module`, `registration-frame`, `module-header`, `eyebrow`, `button`, `field`, `label`, `input`, `phone-input`, `file-dropzone`, `file-token-group`, `alert`, `dialog` and `panel`. It collects data, so it follows the forms exception of the page-section contract: it validates on submit only and emits `submit`; the site sends the application and hands the outcome back through `loading`, `submitted` and `failed`.
+
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
 
 ## Usage
 
@@ -163,7 +167,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 - Container queries: none; the band follows the page breakpoints.
 - Narrow (below `lg`): the rail is a block above the description, ruled below instead of beside it and not sticky, so a phone still shows the area, the title, the facets and the apply link first; the description takes the full width under it. Below `sm` the form's fields stack in one column; from `sm` they sit two to a row, the file field across both.
-- Touch: targets ≥ 40 px; no hover-only affordance.
+- Touch: the fields and buttons extend to 44 px on a coarse pointer; no hover-only affordance.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; the description holds a reading measure and wraps.
 
 ## Internationalization

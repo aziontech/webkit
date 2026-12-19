@@ -195,7 +195,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add dashboard/dashboard-executive-summary`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add dashboard/dashboard-executive-summary`, or read every file on [dashboard-executive-summary/code.md](dashboard-executive-summary/code.md).
 
 - `blocks/dashboard/dashboard-executive-summary/dashboard-executive-summary.vue` (`Default`)
 - `blocks/dashboard/dashboard-executive-summary/sample.ts`

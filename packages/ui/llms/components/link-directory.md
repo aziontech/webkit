@@ -75,7 +75,7 @@ json_url: https://design.azion.run/components/link-directory.json
 
 ## Do
 
-- Name the block with `ariaLabel`. It is a `nav` landmark, and a page carrying more than one needs every one of them named.
+- Name the block with `aria-label`. It is a `nav` landmark, and a page carrying more than one needs every one of them named.
 - Let the grid draw the rules: a column paints the page canvas and the 1px gaps between columns are the hairlines, so a border added inside a column doubles them.
 - Keep the column count and the number of groups in step: four groups in a three-column block wrap the fourth onto a row of its own, beside two tracks of bare canvas.
 - Give every row in a column a `description`, or give none of them one; a single row without its line reads as a mistake rather than as brevity.

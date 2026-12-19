@@ -108,7 +108,7 @@ Each variant is the same screen in another state: `get_block("top-bar/top-bar-au
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add top-bar/top-bar-auth`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add top-bar/top-bar-auth`, or read every file on [top-bar-auth/code.md](top-bar-auth/code.md).
 
 - `blocks/top-bar/top-bar-auth/top-bar-auth.vue` (`Default`)
 - `blocks/top-bar/top-bar-auth/auth-copy.ts`

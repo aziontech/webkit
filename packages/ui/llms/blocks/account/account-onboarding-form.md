@@ -198,7 +198,7 @@ Each variant is the same screen in another state: `get_block("account/account-on
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add account/account-onboarding-form`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add account/account-onboarding-form`, or read every file on [account-onboarding-form/code.md](account-onboarding-form/code.md).
 
 - `blocks/account/account-onboarding-form/account-onboarding-form.vue` (`Organization`)
 - `blocks/account/account-onboarding-form/sample.ts`

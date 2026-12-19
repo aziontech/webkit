@@ -203,7 +203,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add dashboard/dashboard-alerts`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add dashboard/dashboard-alerts`, or read every file on [dashboard-alerts/code.md](dashboard-alerts/code.md).
 
 - `blocks/dashboard/dashboard-alerts/dashboard-alerts.vue` (`Default`)
 - `blocks/dashboard/dashboard-alerts/sample.ts`

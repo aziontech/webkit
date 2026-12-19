@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/input.json
 
 # Input
 
-> Single-line text input for forms and inline editing. Renders a bordered field with optional leading/trailing icon slots. Visual states (hover, focus, filled) are driven by native CSS pseudo-classes, not props. The component is the field only: labels, helper text, and error messages live in the wrapping form-field layer. Aligned with Figma frame `562:6774` (Azion UI / Input).
+> Single-line text input for forms and inline editing. Renders a bordered field with optional leading/trailing icon slots. Visual states (hover, focus, filled) are driven by native CSS pseudo-classes, not props. The component is the field only: labels, helper text, and error messages live in the wrapping form-field layer.
 
 - Import: `import Input from '@aziontech/ui/input'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
@@ -129,7 +129,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 
 ## Right-to-left
 
-- Icons: the icon slots are the consumer's and do not mirror.
+- Icons: the icon slots are the consumer's; a directional glyph there is mirrored under `dir="rtl"` by the stylesheet, and Input adds no mirror class of its own.
 - User data: the `<input>` renders `dir="auto"`; a `dir` attribute overrides it.
 
 ## Responsive

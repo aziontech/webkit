@@ -213,7 +213,7 @@ Each variant is the same screen in another state: `get_block("view/view-revocati
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add view/view-revocation-lists`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add view/view-revocation-lists`, or read every file on [view-revocation-lists/code.md](view-revocation-lists/code.md).
 
 - `blocks/view/view-revocation-lists/view-revocation-lists.vue` (`Default`)
 - `blocks/view/view-revocation-lists/composables/use-close-on-success.ts`

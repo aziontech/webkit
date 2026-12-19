@@ -188,7 +188,7 @@ Each variant is the same screen in another state: `get_block("account/account-hi
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add account/account-hierarchy`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add account/account-hierarchy`, or read every file on [account-hierarchy/code.md](account-hierarchy/code.md).
 
 - `blocks/account/account-hierarchy/account-hierarchy.vue` (`Default`)
 - `blocks/account/account-hierarchy/sample.ts`

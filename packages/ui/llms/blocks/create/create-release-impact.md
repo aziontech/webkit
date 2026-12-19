@@ -203,7 +203,7 @@ Each variant is the same screen in another state: `get_block("create/create-rele
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add create/create-release-impact`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add create/create-release-impact`, or read every file on [create-release-impact/code.md](create-release-impact/code.md).
 
 - `blocks/create/create-release-impact/create-release-impact.vue` (`Ready`)
 - `blocks/create/create-release-impact/sample.ts`

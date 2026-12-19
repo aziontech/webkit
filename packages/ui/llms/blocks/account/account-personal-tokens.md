@@ -221,7 +221,7 @@ Each variant is the same screen in another state: `get_block("account/account-pe
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add account/account-personal-tokens`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add account/account-personal-tokens`, or read every file on [account-personal-tokens/code.md](account-personal-tokens/code.md).
 
 - `blocks/account/account-personal-tokens/account-personal-tokens.vue` (`Default`)
 - `blocks/account/account-personal-tokens/sample.ts`

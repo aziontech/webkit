@@ -11,12 +11,14 @@ json_url: https://design.azion.run/components/prompt-input.json
 
 # Prompt Input
 
-> The composer of a generative AI chat (ChatGPT, Claude.ai and Gemini composers, AI Elements PromptInput, Cloudscape prompt input): a text area that grows with the prompt up to `maxRows`, a toolbar under it, files attached by a button, by dropping them on the box or by pasting them, a model and mode picker, dictation, a voice-conversation control that stands in for Submit while the prompt is empty, a Submit control that becomes Stop while a response is generated, a secondary row under the box (a context picker, tools, links), an optional character limit with a counter, and constraint text under it all. Enter submits on a fine pointer; Shift+Enter adds a line; on a coarse pointer (a phone keyboard) Enter adds a line and Submit sends; an IME composition never submits. It is controlled: the owner holds the text and the files, receives `submit` with the trimmed prompt, its references and its files, and clears them. While `status` is `pending` or `streaming` the reader can keep typing the next prompt, but cannot submit it until the response ends or they press Stop. With `queueable` the owner keeps a queue of prompts to send after the response (TanStack AI `useChat` queues a `sendMessage` made while it streams): Submit then stays beside Stop, and Enter or Submit sends the next prompt into that queue while Stop still ends the response. The anatomy is composed by the app: the root draws the box, the text area, Submit / Stop / voice and the file tokens; the controls the app wants (attach, dictate, model, context, tools) are sub-components it places in the `actions`, `end` and `footer` slots. Each reads the composer through `provide` / `inject`, so the app wires nothing but its own values. At rest it is one floating bar (Attach `+`, the text, the `end` controls, Submit, voice or Stop) on a translucent raised surface with a shadow and a backdrop blur, so a thread can scroll under it. A second line, attached files or references, or an open shortcut menu stack it into two rows (text on its own row) until the prompt is cleared.
+> The composer of a generative AI chat (ChatGPT, Claude.ai and Gemini composers, AI Elements PromptInput, Cloudscape prompt input): a text area that grows with the prompt up to `maxRows`, a toolbar under it, files attached by a button, by dropping them on the box or by pasting them, a model and mode picker, dictation, a voice-conversation control that stands in for Submit while the prompt is empty, a Submit control that becomes Stop while a response is generated, a secondary row under the box (a context picker, tools, links), an optional character limit with a counter, and constraint text under it all.
 
 - Import (dot notation): `import PromptInput from '@aziontech/ui/prompt-input'`
 - Root only (tree-shakeable): `import PromptInputRoot from '@aziontech/ui/prompt-input-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [prompt-input.json](prompt-input.json)
+
+Enter submits on a fine pointer; Shift+Enter adds a line; on a coarse pointer (a phone keyboard) Enter adds a line and Submit sends; an IME composition never submits. It is controlled: the owner holds the text and the files, receives `submit` with the trimmed prompt, its references and its files, and clears them. While `status` is `pending` or `streaming` the reader can keep typing the next prompt, but cannot submit it until the response ends or they press Stop. With `queueable` the owner keeps a queue of prompts to send after the response (TanStack AI `useChat` queues a `sendMessage` made while it streams): Submit then stays beside Stop, and Enter or Submit sends the next prompt into that queue while Stop still ends the response. The anatomy is composed by the app: the root draws the box, the text area, Submit / Stop / voice and the file tokens; the controls the app wants (attach, dictate, model, context, tools) are sub-components it places in the `actions`, `end` and `footer` slots. Each reads the composer through `provide` / `inject`, so the app wires nothing but its own values. At rest it is one floating bar (Attach `+`, the text, the `end` controls, Submit, voice or Stop) on a translucent raised surface with a shadow and a backdrop blur, so a thread can scroll under it. A second line, attached files or references, or an open shortcut menu stack it into two rows (text on its own row) until the prompt is cleared.
 
 On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
 
@@ -134,12 +136,12 @@ Tree-shaking alternative: the root and each part as standalone imports:
 - Placeholder is a suggested question with no end punctuation (`Ask a question`); never the only instruction.
 - Put the disclaimer and the shortcuts in `hint`, not in the placeholder. Say why the composer is disabled with `disabledReason`, not in the placeholder or `hint`.
 - Set `status` from the request so Submit turns into Stop; wire `stop` to abort it.
-- Set `queueable` only when the owner queues what is sent while a response runs, and shows the
+- Set `queueable` only when the owner queues what is sent while a response runs, and shows the queue (`PromptQueue` above the composer) so the reader can remove a prompt before it is sent.
 - Clear `v-model` and `v-model:files` in the `submit` handler and keep focus in the input.
-- Use `maxLength` only when the backend has a limit; the counter is the warning, and it stays hidden
+- Use `maxLength` only when the backend has a limit; the counter is the warning, and it stays hidden until the prompt reaches 80% of the limit, so a resting composer shows no number.
 - Default to the full composer in blocks and new AI surfaces (`PromptInput.AttachButton` in `actions`, `PromptInput.ModelPicker` and `PromptInput.DictateButton` in `end`, `voice`, `PromptInput.ContextPicker` in `footer`, the tools in one place only, the "+" menu (`PromptInput.AttachButton` with `tools`) or `PromptInput.Tools` in `footer`, never both, since each lists the enabled tools as chips, and the disclaimer in `hint`); omit a control only when the product explicitly does not offer that capability. Attach goes first at the inline start; model, dictate and Submit at the inline end, in that order; the secondary row holds what is not about this prompt (where the chat lives, the tools, a link to the desktop app).
 - Show the upload state on each file (`loading`, `progress`, `error`); Submit waits for them.
-- Set `voice` only when the product has a voice conversation; Submit replaces it as soon as there is
+- Set `voice` only when the product has a voice conversation; Submit replaces it as soon as there is something to send.
 
 ## Common mistakes
 
@@ -330,60 +332,4 @@ Props, events and slots of each part: [prompt-input/api.md](prompt-input/api.md)
 
 ## Examples
 
-Each example ships in `@aziontech/ui`: open its file for the code.
-
-### Default
-
-Use as the composer of a full assistant: attach files (pick, drop or paste), dictation, a voice-conversation control that becomes Submit once there is something to send, and a row under the box with a project picker, files, plugins, the access mode, a desktop-app link and the model picker. The model panel filters by provider or favorites from its rail, searches, stars a model (Ctrl+D or Cmd+D) and sets the effort and the switches; under 752px of width the composer stacks and the model picker opens as a dialog. The row scrolls instead of wrapping. Enter submits, Shift+Enter adds a line.
-
-File: `examples/prompt-input/default.vue`
-
-### Statuses
-
-#### Streaming
-
-Use `status="streaming"` while the response is generated: the Submit control becomes Stop, and the reader can keep typing but cannot send until it ends or they stop it. After a submit the composer is `pending` first, with the same Stop, until the first tokens arrive.
-
-File: `examples/prompt-input/streaming.vue`
-
-### States
-
-#### Disabled
-
-Use while the assistant is unavailable: `disabledReason` shows why under the box and keeps the text area focusable and described by it, while the voice control and every composed part are disabled.
-
-File: `examples/prompt-input/disabled.vue`
-
-### Content
-
-#### Attachments and actions
-
-Use when the reader may send files with the prompt: `v-model:files` with `accept`, `maxFiles` and `maxFileSize`. Picked, dropped or pasted files appear on one line as tokens with a thumbnail, a truncated name and the size or upload progress, and the line scrolls when it runs out of room. A failed upload shrinks to its icon with a danger border, keeps the message in its tooltip and accessible description, and blocks Submit until it is removed; files past the limits are refused with the reason under the box and through `reject`.
-
-File: `examples/prompt-input/attachments-and-actions.vue`
-
-#### Model picker
-
-Use `PromptInput.ModelPicker` with its `footer` slot when the model panel needs settings of its own: providers on the rail, a favorite, a description instead of a shortcut, a switch and `PromptInput.AccessPicker` with its own `title` in the footer. The composer starts at `minRows` 2 and grows to `maxRows` 6; its footer holds `PromptInput.ContextPicker` to choose the project.
-
-File: `examples/prompt-input/model-picker.vue`
-
-### Behavior
-
-#### Character limit
-
-Use `maxLength` when the model or the channel takes a limited prompt, here 280 characters: the counter appears once the prompt reaches 80% of it (224 characters) and shows how many are used, and over the limit the frame and counter turn danger and Submit disables. A short prompt shows no counter.
-
-File: `examples/prompt-input/character-limit.vue`
-
-#### Shortcut menus
-
-Use `menus` when the reader may run commands or point at resources, here `/` for commands and `@` for resources: typing a trigger at the start of a word opens a filtered list above the input (arrows, Enter or Tab, Escape); a choice inserts `@checkout-web` and adds it to `v-model:references`, shown as removable chips; `submit` receives the text and the references still in it.
-
-File: `examples/prompt-input/shortcut-menus.vue`
-
-#### Queue
-
-Use `queueable` when the reader may send more while a response streams: Stop and Submit sit side by side, and Enter or Submit adds the prompt to the `PromptQueue` above the composer, where the reader can remove it before it is sent.
-
-File: `examples/prompt-input/queue.vue`
+8 examples: Default, Streaming, Disabled, Attachments and actions, Model picker, Character limit, Shortcut menus, Queue. Each one with its summary and code: [prompt-input/examples.md](prompt-input/examples.md).

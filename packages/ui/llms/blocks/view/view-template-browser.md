@@ -179,7 +179,7 @@ Each variant is the same screen in another state: `get_block("view/view-template
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add view/view-template-browser`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add view/view-template-browser`, or read every file on [view-template-browser/code.md](view-template-browser/code.md).
 
 - `blocks/view/view-template-browser/view-template-browser.vue` (`Default`)
 - `blocks/view/view-template-browser/sample.ts`

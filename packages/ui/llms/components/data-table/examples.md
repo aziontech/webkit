@@ -4,6 +4,8 @@
 
 Each example ships in `@aziontech/ui`: open its file for the code.
 
+On this page: [Default](#default) · [Sizes](#sizes) · [States](#states) · [Layout](#layout) · [Behavior](#behavior) · [Compositions](#compositions)
+
 ## Default
 
 Start here for a console list of records. Pass `:data` and `:columns` and the engine renders sortable headers, status `Tag`s and per-row action menus; `DataTablePagination` in the `pagination` slot pages the rows. The table has no outer border by default; set `bordered` to draw one. A row click opens the same route as the linked name (shown in a route line where the console calls `router.push`), the row menu's View and Edit open the workload, Duplicate adds a copy and Delete asks in a `ConfirmDialog` before it removes the row.

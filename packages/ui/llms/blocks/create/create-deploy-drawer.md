@@ -277,7 +277,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add create/create-deploy-drawer`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add create/create-deploy-drawer`, or read every file on [create-deploy-drawer/code.md](create-deploy-drawer/code.md).
 
 - `blocks/create/create-deploy-drawer/create-deploy-drawer.vue` (`Service`)
 - `blocks/create/create-deploy-drawer/sample.ts`

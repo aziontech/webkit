@@ -195,7 +195,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-schema",
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add edit/edit-schema`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add edit/edit-schema`, or read every file on [edit-schema/code.md](edit-schema/code.md).
 
 - `blocks/edit/edit-schema/edit-schema.vue` (`CreateTable`)
 - `blocks/edit/edit-schema/sample.ts`

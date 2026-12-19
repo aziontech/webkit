@@ -153,7 +153,7 @@ Each variant is the same screen in another state: `get_block("account/account-pa
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add account/account-payment-method-card`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add account/account-payment-method-card`, or read every file on [account-payment-method-card/code.md](account-payment-method-card/code.md).
 
 - `blocks/account/account-payment-method-card/account-payment-method-card.vue` (`Default`)
 - `blocks/account/account-payment-method-card/sample.ts`

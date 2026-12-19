@@ -216,7 +216,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-action-appro
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add ai/ai-action-approval`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add ai/ai-action-approval`, or read every file on [ai-action-approval/code.md](ai-action-approval/code.md).
 
 - `blocks/ai/ai-action-approval/ai-action-approval.vue` (`Pending`)
 - `blocks/ai/ai-action-approval/sample.ts`

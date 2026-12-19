@@ -4,7 +4,7 @@ description: "PaginationButton is one segment of the pagination's numbers strip:
 import: "@aziontech/ui/pagination-button"
 structure: monolithic
 stability: ga
-url: https://design.azion.run/components/pagination
+url: https://design.azion.run/components/pagination#pagination-button
 md_url: https://design.azion.run/components/pagination-button.md
 json_url: https://design.azion.run/components/pagination-button.json
 ---

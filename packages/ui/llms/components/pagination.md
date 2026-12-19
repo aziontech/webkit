@@ -1,6 +1,6 @@
 ---
 title: Pagination
-description: "Pagination controls for tables and lists, pixel-perfect to Figma, in two modes."
+description: "Pagination controls for tables and lists, in two modes."
 import: "@aziontech/ui/pagination"
 structure: composition
 stability: ga
@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/pagination.json
 
 # Pagination
 
-> Pagination controls for tables and lists, pixel-perfect to Figma, in two modes. **Composition mode** (default): a three-region landmark, page-info text, navigation buttons (Previous / page numbers / overflow / Next), and a rows-per-page selector, wired by hand through slots, with the consumer owning the current page, total, and page-size state. **Data-driven mode**: pass `total` (and optionally `page` / `pageSize`) and the Pagination renders its own info text, Previous / windowed page numbers / overflow ellipsis / Next, and the rows-per-page selector, emitting `update:page` / `update:pageSize` so the consumer can bind state via `v-model`. This component owns markup, tokens, and a11y; the data engine is a small internal page-window calculation: **no external pagination library**. Pairs with the [`Table`](table.md) component.
+> Pagination controls for tables and lists, in two modes. **Composition mode** (default): a three-region landmark, page-info text, navigation buttons (Previous / page numbers / overflow / Next), and a rows-per-page selector, wired by hand through slots, with the consumer owning the current page, total, and page-size state. **Data-driven mode**: pass `total` (and optionally `page` / `pageSize`) and the Pagination renders its own info text, Previous / windowed page numbers / overflow ellipsis / Next, and the rows-per-page selector, emitting `update:page` / `update:pageSize` so the consumer can bind state via `v-model`. This component owns markup, tokens, and a11y; the data engine is a small internal page-window calculation: **no external pagination library**. Pairs with the [`Table`](table.md) component.
 
 - Import (dot notation): `import Pagination from '@aziontech/ui/pagination'`
 - Root only (tree-shakeable): `import PaginationRoot from '@aziontech/ui/pagination-root'`

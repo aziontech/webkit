@@ -122,7 +122,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 - One at a time: a tooltip that opens on hover, focus or long-press closes the one that was open, so tabbing or moving the pointer along a row of triggers never leaves two panels over the content. A tooltip the parent holds open through `v-model:open` or `defaultOpen` is not counted, so it stays open.
 - Nested overlays: while open, the tooltip joins the shared overlay layer stack (`useOverlayLayer`) as a transient layer (it never takes focus, so it does not pause a dialog's focus trap). Inside a `Dialog`, `Drawer` or `Popover`, the first `Escape` closes only the tooltip; the next one reaches the host.
 - ARIA: `role="tooltip"` on the panel; the slotted control references the panel via `aria-describedby` (merged into an Azion UI `Button` / `IconButton` or native control at render, otherwise forwarded onto the first focusable element in the slot after mount; on the wrapper only when the slot has none). The wrapper itself has no `role` and no tab stop. `aria-hidden="true"` when `data-state="closed"`.
-- Touch target ≥40×40 px on the trigger (the consumer's responsibility: flag in docs).
+- Touch target: the trigger is the consumer's control and keeps its own target.
 - Teleported content: the teleported `role="tooltip"` panel binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
 - WAI-ARIA patterns: `tooltip`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 

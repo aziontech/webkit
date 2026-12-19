@@ -18,6 +18,8 @@ json_url: https://design.azion.run/components/dialog.json
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [dialog.json](dialog.json)
 
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Examples](#examples)
+
 ## Usage
 
 The compound import leads: every part hangs off the root (`Dialog.Trigger`, `Dialog.Content`, …), and `Dialog.Header`, `Dialog.Body` and `Dialog.Footer` are the shared Panel regions, so one import builds the whole dialog.

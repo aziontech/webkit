@@ -90,7 +90,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | `size` | `'small' \| 'medium' \| 'large'` | `'large'` | Size token; affects height and typography. |
 | `disabled` | `boolean` | `false` | Disables interaction and applies disabled tokens. |
 | `loading` | `boolean` | `false` | Shows loading state and disables activation. |
-| `href` | `string` | `''` | When set to a safe URL, renders as a link (`<a>`); an unsafe URL is ignored, and a `download` attribute keeps `blob:` / `data:` (see Accessibility). |
+| `href` | `string` | `''` | When set to a safe URL, renders as a link (`<a>`); a `javascript:`, `data:` or other unsafe URL is ignored and the control stays a button. With a `download` attribute, `blob:` and `data:` URLs are kept. |
 | `target` | `'_blank' \| '_self'` | `'_self'` | Link target when `href` is set. |
 | `iconTransition` | `boolean` | `false` | Animates icon swaps with enter/leave transitions. |
 | `iconClass` | `string` | `''` | Extra classes applied to the icon glyph. |

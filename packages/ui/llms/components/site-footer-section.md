@@ -11,11 +11,13 @@ json_url: https://design.azion.run/components/site-footer-section.json
 
 # Site Footer Section
 
-> The footer under every marketing page: the link columns, then the social row beside the status indicator and the language select. It is a page section: the site places it from a `{ _id: 'site-footer-section', props }` entry and binds `props` straight onto it, and it composes `footer`, `brand`, `icon-button`, `status-indicator` and `language-select`. The bottom bar is one row, as azion.com draws it: the Azion mark (the footer's `brand` slot) and the small social icon buttons at the start, the status indicator (`status`) and the compact language switcher, a `LanguageSelect` with `variant="ghost"` (round flag and country code, `language`), at the end; below `md` it stacks, the mark and icons over the status and language. In the `site` placement the footer spans the page like `site-header-section`, opening on a full-width rule with a corner mark at each end, with no side rules. The layout is CSS only, so the server HTML and the hydrated page are the same tree. The language select keeps its own value unless the page binds `v-model:language`; its options are BCP 47 tags (`EN`, `PT-BR`, `ES`), each shown with its round flag and its name in its own language.
+> The footer under every marketing page: the link columns, then the social row beside the status indicator and the language select. It is a page section: the site places it from a `{ _id: 'site-footer-section', props }` entry and binds `props` straight onto it, and it composes `footer`, `brand`, `icon-button`, `status-indicator` and `language-select`.
 
 - Import: `import SiteFooterSection from '@aziontech/ui/site-footer-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [site-footer-section.json](site-footer-section.json)
+
+The bottom bar is one row, as azion.com draws it: the Azion mark (the footer's `brand` slot) and the small social icon buttons at the start, the status indicator (`status`) and the compact language switcher, a `LanguageSelect` with `variant="ghost"` (round flag and country code, `language`), at the end; below `md` it stacks, the mark and icons over the status and language. In the `site` placement the footer spans the page like `site-header-section`, opening on a full-width rule with a corner mark at each end, with no side rules. The layout is CSS only, so the server HTML and the hydrated page are the same tree. The language select keeps its own value unless the page binds `v-model:language`; its options are BCP 47 tags (`EN`, `PT-BR`, `ES`), each shown with its round flag and its name in its own language.
 
 ## Usage
 

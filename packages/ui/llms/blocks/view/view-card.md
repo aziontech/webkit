@@ -197,7 +197,7 @@ Each variant is the same screen in another state: `get_block("view/view-card", {
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add view/view-card`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add view/view-card`, or read every file on [view-card/code.md](view-card/code.md).
 
 - `blocks/view/view-card/view-card.vue` (`Default`)
 - `blocks/view/view-card/sample.ts`

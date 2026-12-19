@@ -11,11 +11,13 @@ json_url: https://design.azion.run/components/copy-prompt-button.json
 
 # Copy Prompt Button
 
-> The "Copy prompt" button of a docs or product home: one outline chip that copies a ready-made prompt for a coding agent and, before its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and Cursor by default), each in a small framed tile, the tiles overlapping. It has the look of the copy prompt in the console sidebar: the page's surface with a `--border-default` frame, the hover and pressed state layers of an outline `Button`, a press that shrinks the content slightly, and a copied state that blurs the label out and the check with `Copied` in, in the same place. It follows the page theme, so it sits beside a primary button as the quieter second action, and a tooltip says what it does. The marks are decorative: an agent given as an `az-color` icon glyph keeps its brand colours, and an agent given as a `logo` file is drawn by `ThirdPartyLogo` flattened to the label's ink; their names reach screen readers as the button's description ("Works with Claude, ChatGPT, Gemini, and Cursor", the names joined as a list in the locale with `Intl.ListFormat`). With `closable` a dismiss button sits inside the chip's end edge, shown on hover and focus, and dismissing removes the chip from the layout.
+> The "Copy prompt" button of a docs or product home: one outline chip that copies a ready-made prompt for a coding agent and, before its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and Cursor by default), each in a small framed tile, the tiles overlapping. It has the look of the copy prompt in the console sidebar: the page's surface with a `--border-default` frame, the hover and pressed state layers of an outline `Button`, a press that shrinks the content slightly, and a copied state that blurs the label out and the check with `Copied` in, in the same place.
 
 - Import: `import CopyPromptButton from '@aziontech/ui/copy-prompt-button'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [copy-prompt-button.json](copy-prompt-button.json)
+
+It follows the page theme, so it sits beside a primary button as the quieter second action, and a tooltip says what it does. The marks are decorative: an agent given as an `az-color` icon glyph keeps its brand colours, and an agent given as a `logo` file is drawn by `ThirdPartyLogo` flattened to the label's ink; their names reach screen readers as the button's description ("Works with Claude, ChatGPT, Gemini, and Cursor", the names joined as a list in the locale with `Intl.ListFormat`). With `closable` a dismiss button sits inside the chip's end edge, shown on hover and focus, and dismissing removes the chip from the layout.
 
 ## Usage
 

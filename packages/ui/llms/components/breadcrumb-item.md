@@ -4,7 +4,7 @@ description: "Single segment in a breadcrumb trail."
 import: "@aziontech/ui/breadcrumb-item"
 structure: monolithic
 stability: ga
-url: https://design.azion.run/components/breadcrumb
+url: https://design.azion.run/components/breadcrumb#breadcrumb-item
 md_url: https://design.azion.run/components/breadcrumb-item.md
 json_url: https://design.azion.run/components/breadcrumb-item.json
 ---

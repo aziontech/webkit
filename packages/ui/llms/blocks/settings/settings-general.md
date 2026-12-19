@@ -138,7 +138,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add settings/settings-general`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add settings/settings-general`, or read every file on [settings-general/code.md](settings-general/code.md).
 
 - `blocks/settings/settings-general/settings-general.vue` (`Saved`)
 - `blocks/settings/settings-general/sample.ts`

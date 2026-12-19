@@ -200,7 +200,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-tick
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add detail/detail-ticket`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add detail/detail-ticket`, or read every file on [detail-ticket/code.md](detail-ticket/code.md).
 
 - `blocks/detail/detail-ticket/detail-ticket.vue` (`Default`)
 - `blocks/detail/detail-ticket/sample.ts`

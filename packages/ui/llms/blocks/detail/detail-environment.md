@@ -198,7 +198,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-envi
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add detail/detail-environment`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add detail/detail-environment`, or read every file on [detail-environment/code.md](detail-environment/code.md).
 
 - `blocks/detail/detail-environment/detail-environment.vue` (`Default`)
 - `blocks/detail/detail-environment/composables/use-environment-draft.ts`

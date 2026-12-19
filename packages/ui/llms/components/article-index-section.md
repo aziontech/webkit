@@ -11,11 +11,15 @@ json_url: https://design.azion.run/components/article-index-section.json
 
 # Article Index Section
 
-> Every article or resource of a blog or a resource hub as one ruled list, with the controls to narrow it on one row. `filters` picks the filter bar: `category-search` draws a category picker and a search field (the blog), `facets` draws one dropdown per facet (content type, category, industry) that wraps when it runs out of room (a resource hub). Each entry is a row: its cover on the left, and on the right its overline, headline, a deck and, when it has them, its writers with the byline; the row is one link named by its headline, and from `lg` up a read cue rises into its end on hover or keyboard focus. The filters combine; a facet dropdown with more than seven options gains an option search; a load-more button reveals the next page, and when nothing matches an empty state offers to clear every filter. It is a page section: the site places it from a `{ _id: 'article-index-section', props }` entry and binds `props` straight onto it, and it composes `module`, `registration-frame`, `toggle-group`, `select`, `input`, `avatar`, `empty-state` and `button`; the selected category, the search term, the facet selections, each dropdown's option search and the page count are local state. A row without a cover draws its client's mark in one flat ink that follows the theme.
+> Every article or resource of a blog or a resource hub as one ruled list, with the controls to narrow it on one row. `filters` picks the filter bar: `category-search` draws a category picker and a search field (the blog), `facets` draws one dropdown per facet (content type, category, industry) that wraps when it runs out of room (a resource hub).
 
 - Import: `import ArticleIndexSection from '@aziontech/ui/article-index-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [article-index-section.json](article-index-section.json)
+
+Each entry is a row: its cover on the left, and on the right its overline, headline, a deck and, when it has them, its writers with the byline; the row is one link named by its headline, and from `lg` up a read cue rises into its end on hover or keyboard focus. The filters combine; a facet dropdown with more than seven options gains an option search; a load-more button reveals the next page, and when nothing matches an empty state offers to clear every filter. It is a page section: the site places it from a `{ _id: 'article-index-section', props }` entry and binds `props` straight onto it, and it composes `module`, `registration-frame`, `toggle-group`, `select`, `input`, `avatar`, `empty-state` and `button`; the selected category, the search term, the facet selections, each dropdown's option search and the page count are local state. A row without a cover draws its client's mark in one flat ink that follows the theme.
+
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
 
 ## Usage
 
@@ -163,7 +167,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## Right-to-left
 
-- Icons: the read cue's `az-arrow-up-right` and the search glyph do not mirror; client marks never mirror.
+- Icons: the read cue's `az-arrow-up-right` is mirrored under `dir="rtl"` by the stylesheet; the search glyph and client marks do not mirror.
 - Keyboard: the category picker and the dropdowns own their keyboard maps under `rtl`.
 
 ## Responsive

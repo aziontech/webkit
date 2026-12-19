@@ -230,7 +230,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add dashboard/dashboard-home`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add dashboard/dashboard-home`, or read every file on [dashboard-home/code.md](dashboard-home/code.md).
 
 - `blocks/dashboard/dashboard-home/dashboard-home.vue` (`Default`)
 - `blocks/dashboard/dashboard-home/sample.ts`

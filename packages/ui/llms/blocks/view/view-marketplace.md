@@ -257,7 +257,7 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add view/view-marketplace`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add view/view-marketplace`, or read every file on [view-marketplace/code.md](view-marketplace/code.md).
 
 - `blocks/view/view-marketplace/view-marketplace.vue` (`Default`)
 - `blocks/view/view-marketplace/sample.ts`

@@ -188,7 +188,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add dashboard/dashboard-configurable`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add dashboard/dashboard-configurable`, or read every file on [dashboard-configurable/code.md](dashboard-configurable/code.md).
 
 - `blocks/dashboard/dashboard-configurable/dashboard-configurable.vue` (`Default`)
 - `blocks/dashboard/dashboard-configurable/sample.ts`

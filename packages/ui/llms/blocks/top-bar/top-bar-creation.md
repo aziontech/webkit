@@ -154,7 +154,7 @@ Each variant is the same screen in another state: `get_block("top-bar/top-bar-cr
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add top-bar/top-bar-creation`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add top-bar/top-bar-creation`, or read every file on [top-bar-creation/code.md](top-bar-creation/code.md).
 
 - `blocks/top-bar/top-bar-creation/top-bar-creation.vue` (`Default`)
 - `blocks/top-bar/top-bar-creation/sample.ts`

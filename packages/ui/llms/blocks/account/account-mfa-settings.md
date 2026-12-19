@@ -153,7 +153,7 @@ Each variant is the same screen in another state: `get_block("account/account-mf
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add account/account-mfa-settings`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add account/account-mfa-settings`, or read every file on [account-mfa-settings/code.md](account-mfa-settings/code.md).
 
 - `blocks/account/account-mfa-settings/account-mfa-settings.vue` (`Default`)
 - `blocks/account/account-mfa-settings/parts/mfa-members-panel.vue`

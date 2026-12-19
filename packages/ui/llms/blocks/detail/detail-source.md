@@ -129,7 +129,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-sour
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add detail/detail-source`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add detail/detail-source`, or read every file on [detail-source/code.md](detail-source/code.md).
 
 - `blocks/detail/detail-source/detail-source.vue` (`Read`)
 - `blocks/detail/detail-source/sample.ts`

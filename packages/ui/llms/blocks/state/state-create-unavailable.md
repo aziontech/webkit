@@ -104,7 +104,7 @@ Each variant is the same screen in another state: `get_block("state/state-create
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add state/state-create-unavailable`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add state/state-create-unavailable`, or read every file on [state-create-unavailable/code.md](state-create-unavailable/code.md).
 
 - `blocks/state/state-create-unavailable/state-create-unavailable.vue` (`Default`)
 - `blocks/state/state-create-unavailable/create-unavailable-copy.ts`

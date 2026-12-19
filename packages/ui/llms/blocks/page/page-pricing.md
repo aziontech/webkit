@@ -81,7 +81,7 @@ Each variant is the same screen in another state: `get_block("page/page-pricing"
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add page/page-pricing`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add page/page-pricing`, or read every file on [page-pricing/code.md](page-pricing/code.md).
 
 - `blocks/page/page-pricing/page-pricing.vue` (`Default`)
 - `blocks/page/page-pricing/sample.ts`

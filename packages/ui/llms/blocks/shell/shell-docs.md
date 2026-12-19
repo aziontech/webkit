@@ -150,7 +150,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-docs",
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add shell/shell-docs`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add shell/shell-docs`, or read every file on [shell-docs/code.md](shell-docs/code.md).
 
 - `blocks/shell/shell-docs/shell-docs.vue` (`Default`)
 - `blocks/shell/shell-docs/injection-key.ts`

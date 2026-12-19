@@ -11,12 +11,14 @@ json_url: https://design.azion.run/components/sidebar.json
 
 # Sidebar
 
-> Helps users move between views or sections. Composable application sidebar with optional header and footer regions; navigation content scrolls inside a built-in `ScrollArea`. It also owns **the rail gesture**: sizing the sidebar by dragging its trailing edge, and collapsing it out of the layout entirely. That belongs here rather than in each shell: the interaction is not a small one (a pointer drag that crosses the collapse boundary continuously, a keyboard equivalent, token-derived bounds, a phase-aware transition, and an affordance that brings a collapsed rail back), and every app that has a sidebar wants the same one. Two shells re-implementing it is how the two drift apart. Both halves are **opt-in and independent**: `resizable` adds the drag, `collapsible` adds the collapse trigger and the edge affordance. `collapsible="icon"` collapses to an **icon rail** instead of leaving the layout, `collapsible="column"` narrows the sidebar to nothing beside a bar its host keeps, and `shortcut` adds the Ctrl+B / Cmd+B toggle. With neither set the component renders exactly as it always has, with the host owning the width: every existing consumer is unaffected.
+> Helps users move between views or sections. Composable application sidebar with optional header and footer regions; navigation content scrolls inside a built-in `ScrollArea`. It also owns **the rail gesture**: sizing the sidebar by dragging its trailing edge, and collapsing it out of the layout entirely.
 
 - Import (dot notation): `import Sidebar from '@aziontech/ui/sidebar'`
 - Root only (tree-shakeable): `import SidebarRoot from '@aziontech/ui/sidebar-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [sidebar.json](sidebar.json)
+
+That belongs here rather than in each shell: the interaction is not a small one (a pointer drag that crosses the collapse boundary continuously, a keyboard equivalent, token-derived bounds, a phase-aware transition, and an affordance that brings a collapsed rail back), and every app that has a sidebar wants the same one. Two shells re-implementing it is how the two drift apart. Both halves are **opt-in and independent**: `resizable` adds the drag, `collapsible` adds the collapse trigger and the edge affordance. `collapsible="icon"` collapses to an **icon rail** instead of leaving the layout, `collapsible="column"` narrows the sidebar to nothing beside a bar its host keeps, and `shortcut` adds the Ctrl+B / Cmd+B toggle. With neither set the component renders exactly as it always has, with the host owning the width: every existing consumer is unaffected.
 
 On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Examples](#examples)
 
@@ -348,7 +350,7 @@ Every model is inert unless `resizable` or `collapsible` is set. With neither, n
 ## Accessibility
 
 - Landmarks: the root is the `<nav>` landmark, named by `ariaLabel` (default `Sidebar`), so the header (brand, workspace switcher), the scrolling navigation, the footer (account, collapse) and the resize handle all sit inside one landmark and axe's `region` rule finds nothing outside it; the scroll region inside it (`__nav`) is a plain `div`. While an `offcanvas` rail is collapsed, the strip that brings it back is a `<nav>` with the same name (the rail itself is `inert` then, so only one is in the accessibility tree). The sidebar never adds an unnamed or duplicate `complementary` landmark.
-- Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable. The **scroll viewport is not a tab stop** (`tabindex="-1"` on the built-in `ScrollArea`): a scroll region needs one only when nothing inside it is focusable, and this one holds a `SidebarMenu` of rows, so `Tab` reaches the first row directly instead of the box around it. The region also keeps `var(--spacing-2xs)` of padding (and the same as `scroll-padding`) inside the clip, because the first row's focus ring (`ring-2` over `ring-offset-2`) reaches 4 px past the row and a viewport flush against it would cut the ring off. The **drag handle is a focusable `role="separator"`** with an inset focus ring (`focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color)`), inset because the rail clips anything drawn past its edge, so the gesture has a keyboard equivalent: `ArrowLeft` / `ArrowRight` nudge the width, `ArrowLeft` past the snap boundary collapses, and `ArrowRight` from the collapsed splitter brings the rail back. Pointer-wise that same collapsed splitter is click-to-restore as well as drag-to-size, so the edge is never a drag-only control. The same holds for an icon rail: a click on its handle expands the sidebar, and a press that moves less than 3px counts as that click, not as a drag. Right-to-left: the rail sits on the inline start, so in an `rtl` subtree the keys and the drag mirror (`ArrowLeft` and a leftward drag widen it, `ArrowRight` narrows it), the expand affordance slides in from the right, and its tooltip opens on the left.
+- Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable. The **scroll viewport is not a tab stop** (`tabindex="-1"` on the built-in `ScrollArea`): a scroll region needs one only when nothing inside it is focusable, and this one holds a `SidebarMenu` of rows, so `Tab` reaches the first row directly instead of the box around it. The region also keeps `var(--spacing-2xs)` of padding (and the same as `scroll-padding`) inside the clip, because the first row's focus ring (`ring-2` over `ring-offset-2`) reaches 4 px past the row and a viewport flush against it would cut the ring off. The **drag handle is a focusable `role="separator"`** with an inset focus ring (`focus-ring-inset`), inset because the rail clips anything drawn past its edge, so the gesture has a keyboard equivalent: `ArrowLeft` / `ArrowRight` nudge the width, `ArrowLeft` past the snap boundary collapses, and `ArrowRight` from the collapsed splitter brings the rail back. Pointer-wise that same collapsed splitter is click-to-restore as well as drag-to-size, so the edge is never a drag-only control. The same holds for an icon rail: a click on its handle expands the sidebar, and a press that moves less than 3px counts as that click, not as a drag. Right-to-left: the rail sits on the inline start, so in an `rtl` subtree the keys and the drag mirror (`ArrowLeft` and a leftward drag widen it, `ArrowRight` narrows it), the expand affordance slides in from the right, and its tooltip opens on the left.
 - **Shortcut** (`shortcut`): Ctrl+B / Cmd+B toggles `open` from anywhere on the page, except while focus is in an input, a textarea, a select or a contenteditable host, and not when another handler already called `preventDefault`. The collapse and expand triggers announce it with `aria-keyshortcuts="Control+B Meta+B"`.
 - **Icon rail** (`collapsible="icon"`): every row keeps its label as its accessible name (visually hidden, not removed) and shows it in a `Tooltip` on hover and focus, opening toward the inline end (`right`, `left` under `rtl`). Activating a drill row in the rail expands the sidebar first.
 - **Column** (`collapsible="column"`): the collapsed sidebar is `inert`, and the host's own toggle is the control that brings it back, so it carries the name and `aria-expanded`. With `resizable` the separator on the collapsed edge is focusable, named `Expand sidebar by dragging`, reports `aria-valuenow="0"`, and expands on `ArrowRight` or a press, so the pull is never drag-only.
@@ -371,38 +373,4 @@ Every model is inert unless `resizable` or `collapsible` is set. With neither, n
 
 ## Examples
 
-Each example ships in `@aziontech/ui`: open its file for the code.
-
-### Default
-
-Use for the navigation rail of a console: a header whose `SearchTrigger` opens a ⌘K palette, grouped navigation composed with `SidebarMenu`, and a footer carrying the account identity and its menu. The navigation scrolls inside the built-in `ScrollArea` while the header and footer stay put. `SidebarMenu` takes `role="presentation"` because the sidebar is already the `<nav>` landmark; it drops its accessible name with the role, so the region has exactly one name. Expand "Functions" for a level that opens in place behind the indent rail; activate "Settings" for a drill level that replaces the menu.
-
-File: `examples/sidebar/default.vue`
-
-### Content
-
-#### With secondary
-
-Use the `secondary` slot for content that must stay in view however long the menu is, such as a usage card with a progress bar and an upgrade action: it is pinned between the navigation and the footer band and does not scroll with the navigation. The slot receives `{ rail }`: in the icon rail the card gives way to one button whose tooltip carries the same figure. Collapse the sidebar (Ctrl+B or Cmd+B) to see the column narrow while the full layout fades out and the rail fades in.
-
-File: `examples/sidebar/with-secondary.vue`
-
-### Behavior
-
-#### Resizable
-
-Use `resizable` with `collapsible` when the reader should size the rail or hide it. Drag the trailing edge to size it between `--container-3xs` and `--container-sm`; keep pulling past the minimum and it drops out of the layout, keeping the width it had for when it comes back. The handle is a focusable separator that reports its position, so arrows nudge it and `ArrowLeft` past the boundary collapses; double-click does too. The collapse trigger sits at the bottom, trailing the account row so the two read as one footer. While collapsed the rail is `inert` and `aria-hidden` (it stays mounted so its width can animate), which is exactly why the way back is a sibling. Collapse it, then rest the pointer on the left edge: the rail previews itself back in to `--size-10` and the page morphs with it, with the grab bar and the expand button on top of the sliver. The zone grows to the sliver so it never slips out from under the pointer, and the sliver stays `inert`: it shows you the way back, the button takes it. The rail sits in `AppLayout`: when the layout is narrower than 768px it moves into a navigation drawer that the header's menu button opens, with the gesture off.
-
-File: `examples/sidebar/resizable.vue`
-
-#### Icon rail
-
-Use `collapsible="icon"` when a collapsed sidebar should stay in the layout as a `--size-14` icon rail instead of leaving it. Each row keeps its icon, its label moves into a `Tooltip` on hover and focus (and stays the accessible name), group labels and rows without an icon step aside, and the footer trigger turns into the expand button. `shortcut` lets Ctrl+B or Cmd+B toggle the rail; the slots receive `{ rail }` so the footer drops the account name while collapsed. The rail sits in `AppLayout`: when the layout is narrower than 768px it moves into a navigation drawer that the header's menu button opens, with the gesture off.
-
-File: `examples/sidebar/icon-rail.vue`
-
-#### Column
-
-Use `collapsible="column"` when the sidebar is the second level beside a bar its host keeps: collapsed, its column narrows to nothing while the content fades, and it renders no trigger and no edge preview of its own, so the host toggles `v-model:open` (here a button in the bar). With `resizable`, dragging the edge below the minimum keeps following the pointer while the content fades, past the threshold a release collapses it, and a separator stays on the collapsed edge: drag it to pull the sidebar back out, or press it, or `ArrowRight` on it, to expand. Give the sidebar a positioned wrapper (`relative`), which is where that separator sits.
-
-File: `examples/sidebar/column.vue`
+5 examples: Default, With secondary, Resizable, Icon rail, Column. Each one with its summary and code: [sidebar/examples.md](sidebar/examples.md).

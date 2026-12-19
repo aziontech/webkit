@@ -190,7 +190,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add account/account-users`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add account/account-users`, or read every file on [account-users/code.md](account-users/code.md).
 
 - `blocks/account/account-users/account-users.vue` (`Default`)
 - `blocks/account/account-users/sample.ts`

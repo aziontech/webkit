@@ -17,6 +17,8 @@ json_url: https://design.azion.run/components/plan-comparison-section.json
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [plan-comparison-section.json](plan-comparison-section.json)
 
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Related](#related) · [API](#api) · [States](#states) · [Accessibility](#accessibility) · [Examples](#examples)
+
 ## Usage
 
 ```vue

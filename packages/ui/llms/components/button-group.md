@@ -142,7 +142,7 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 ## Right-to-left
 
 - Layout: the row follows the inline direction; the overflow button is always last (inline end).
-- Icons: not mirrored (the consumer passes a directional icon when meaning depends on direction).
+- Icons: ButtonGroup adds no mirror class; a directional glyph in a slotted control is mirrored under `dir="rtl"` by the stylesheet.
 - Keyboard: arrows follow the visual order under `dir="rtl"`.
 
 ## Responsive

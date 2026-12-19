@@ -184,7 +184,7 @@ Each variant is the same screen in another state: `get_block("create/create-reso
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add create/create-resource-picker`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add create/create-resource-picker`, or read every file on [create-resource-picker/code.md](create-resource-picker/code.md).
 
 - `blocks/create/create-resource-picker/create-resource-picker.vue` (`Existing`)
 - `blocks/create/create-resource-picker/sample.ts`

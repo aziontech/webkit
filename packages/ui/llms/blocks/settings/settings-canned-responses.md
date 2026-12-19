@@ -257,7 +257,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add settings/settings-canned-responses`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add settings/settings-canned-responses`, or read every file on [settings-canned-responses/code.md](settings-canned-responses/code.md).
 
 - `blocks/settings/settings-canned-responses/settings-canned-responses.vue` (`Default`)
 - `blocks/settings/settings-canned-responses/sample.ts`

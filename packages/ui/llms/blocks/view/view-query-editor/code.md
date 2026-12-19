@@ -1,0 +1,6 @@
+# ViewQueryEditor code (`view/view-query-editor`)
+
+> Every file of [ViewQueryEditor](../view-query-editor.md), on 2 pages; each page holds whole files.
+
+- [Page 1](code-1.md): `view-query-editor.vue` (`Tables`), `sample.ts`, `lib/sidebar-frame.ts`, `lib/query-editor-copy.ts`, `parts/editor-toolbar.vue`, `parts/history-sidebar.vue`, `parts/query-results.vue`, `parts/table-data-view.vue`, `parts/table-definition.vue`, `parts/tables-sidebar.vue`, `parts/templates-drawer.vue`, `types.ts`, `parts/no-tables-state.vue`, `composables/use-query-editor-deletes.ts`, `composables/use-query-editor-history.ts`, `composables/use-query-editor-tables.ts`, `composables/use-import-drawer.ts`
+- [Page 2](code-2.md): `parts/import-csv-page.vue`, `lib/csv-import.ts`, `parts/import-preview.vue`, `parts/query-leave-dialog.vue`

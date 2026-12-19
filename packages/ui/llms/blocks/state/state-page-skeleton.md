@@ -141,7 +141,7 @@ Each variant is the same screen in another state: `get_block("state/state-page-s
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add state/state-page-skeleton`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add state/state-page-skeleton`, or read every file on [state-page-skeleton/code.md](state-page-skeleton/code.md).
 
 - `blocks/state/state-page-skeleton/state-page-skeleton.vue` (`Overview`)
 - `blocks/state/state-page-skeleton/parts/session-fields.vue`

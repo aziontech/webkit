@@ -214,7 +214,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-cust
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add detail/detail-customer`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add detail/detail-customer`, or read every file on [detail-customer/code.md](detail-customer/code.md).
 
 - `blocks/detail/detail-customer/detail-customer.vue` (`Tickets`)
 - `blocks/detail/detail-customer/sample.ts`

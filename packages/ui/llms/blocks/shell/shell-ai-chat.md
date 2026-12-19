@@ -117,7 +117,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-ai-cha
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add shell/shell-ai-chat`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add shell/shell-ai-chat`, or read every file on [shell-ai-chat/code.md](shell-ai-chat/code.md).
 
 - `blocks/shell/shell-ai-chat/shell-ai-chat.vue` (`Welcome`)
 - `blocks/shell/shell-ai-chat/sample.ts`

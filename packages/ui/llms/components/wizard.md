@@ -11,12 +11,14 @@ json_url: https://design.azion.run/components/wizard.json
 
 # Wizard
 
-> A multi-step create flow that fills the page below its creation header. It puts the step rail in a full-height column on the start side, and beside it a content column that scrolls on its own: the page heading (the `header` slot), the current step's header and fields, and an action row with Previous at the start and Next at the end in a bar fixed at the bottom of the view, the content fading into it as it scrolls. Leaving the flow belongs to the page (the creation header's back control and `Escape`), so the wizard has no Cancel. On the last step, Next becomes the submit action. It owns the order, which steps can be reached and where focus goes. The consumer owns the fields, the validation and the request. It differs from its siblings by owning the **whole flow**. `stepper` is only the rail and leaves layout, actions and gating to the caller. `tabs` switches between peer views that have no order and no completion.
+> A multi-step create flow that fills the page below its creation header. It puts the step rail in a full-height column on the start side, and beside it a content column that scrolls on its own: the page heading (the `header` slot), the current step's header and fields, and an action row with Previous at the start and Next at the end in a bar fixed at the bottom of the view, the content fading into it as it scrolls.
 
 - Import (dot notation): `import Wizard from '@aziontech/ui/wizard'`
 - Root only (tree-shakeable): `import WizardRoot from '@aziontech/ui/wizard-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [wizard.json](wizard.json)
+
+Leaving the flow belongs to the page (the creation header's back control and `Escape`), so the wizard has no Cancel. On the last step, Next becomes the submit action. It owns the order, which steps can be reached and where focus goes. The consumer owns the fields, the validation and the request. It differs from its siblings by owning the **whole flow**. `stepper` is only the rail and leaves layout, actions and gating to the caller. `tabs` switches between peer views that have no order and no completion.
 
 On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Examples](#examples)
 
@@ -93,33 +95,33 @@ Tree-shaking alternative: import the standalone root and the sub-component from 
 ## When to use
 
 - Use Wizard for any ordered multi-step create: Stepper + step content + Previous/Next footer; compose Stepper alone only when the footer and gating must be custom.
-- Creating a resource takes several ordered decisions, and showing them all at once would overwhelm the
+- Creating a resource takes several ordered decisions, and showing them all at once would overwhelm the reader (a create page split into Configure > Settings > Review).
 - The reader has to finish a step before moving on. Validation runs on Next and can stop the move.
-- The flow needs a review step before the final submit, and earlier steps must stay reachable to fix
+- The flow needs a review step before the final submit, and earlier steps must stay reachable to fix an answer.
 
 ## When not to use
 
-- A short form that fits one screen. A wizard adds clicks without adding clarity: use a plain form
+- A short form that fits one screen. A wizard adds clicks without adding clarity: use a plain form inside `drawer` or a create page.
 - A confirmation or a single decision: use `dialog`.
 - Peer views with no order and no completion: use `tabs`.
-- A custom multi-step layout where the caller needs its own actions or a different arrangement: compose
+- A custom multi-step layout where the caller needs its own actions or a different arrangement: compose `stepper` + `stepper-step` directly.
 - Numbered instructions inside documentation: use `doc-steps` (`DocSteps.Step`).
 
 ## Do
 
 - Make the wizard the flex child that fills the page below the creation header (a `flex h-dvh flex-col` page with the wizard in a `flex min-h-0 flex-1 flex-col` `main`): the rail runs the full height, the content column scrolls on its own, fading its edge when more of the step lies past it, and the footer bar stays fixed below it. In a box with a set height (a `Card`, a drawer body) it takes that height the same way; in a box with no set height it grows with its step and the footer bar follows the step.
-- Keep step state in the consumer (refs or a form store). Only the active step renders its content, so a
-- Validate in the `next` handler and call `event.preventDefault()` synchronously to block the move. For
-- Show why Next was blocked inside the step (an inline `alert` or the field's `invalid` +
-- The rail reaches every step the reader has already reached, forward too. A forward jump does not
-- Give every step a title that names the decision (`Settings`, `Review`) and keep it short. The same
-- Make the last step a review of the answers when the resource is costly to change after creation, and
-- Put the page heading (a `PageHeader` naming the create) in the `header` slot, so it sits in the
-- Leave the flow from the page: the creation header's back control and `Escape` (`useEscapeToCancel`),
-- Bind `loading` to the submit request. It disables Previous and the rail, so the handler needs no
+- Keep step state in the consumer (refs or a form store). Only the active step renders its content, so a field that lives only in the DOM is lost when the reader leaves its step.
+- Validate in the `next` handler and call `event.preventDefault()` synchronously to block the move. For async validation, prevent first, then set the `v-model` index yourself once the check passes.
+- Show why Next was blocked inside the step (an inline `alert` or the field's `invalid` + `helperText`), never only by not moving. Set `invalid` on the `Wizard.Step` while it holds an error, so the rail marks it too; clear it once the answer is fixed.
+- The rail reaches every step the reader has already reached, forward too. A forward jump does not fire `next`, so validate every step again on `submit` and mark the failing ones `invalid`.
+- Give every step a title that names the decision (`Settings`, `Review`) and keep it short. The same title reads in the rail and in the step header.
+- Make the last step a review of the answers when the resource is costly to change after creation, and set `submitLabel` to the verb the button does (`Create`, `Deploy`).
+- Put the page heading (a `PageHeader` naming the create) in the `header` slot, so it sits in the content column beside the rail and scrolls with the steps.
+- Leave the flow from the page: the creation header's back control and `Escape` (`useEscapeToCancel`), both behind the unsaved-changes guard. The wizard draws no Cancel.
+- Bind `loading` to the submit request. It disables Previous and the rail, so the handler needs no guard of its own.
 - Mark a step `optional` only when Next works with every field in it empty.
-- Always pass `ariaLabel` naming the task (`Create application`). Without it, the root is an
-- The wizard sets its own content width (`.layout-column-form` with the page's side inset). Place it
+- Always pass `aria-label` naming the task (`Create application`). Without it, the root is an unnamed region.
+- The wizard sets its own content width (`.layout-column-form` with the page's side inset). Place it straight in the page, never inside a width container, so the rail can reach the page edge.
 
 ## Common mistakes
 
@@ -129,7 +131,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## Related
 
-- [stepper](stepper.md): the rail this component composes. Reach for it alone when the footer and gating must be
+- [stepper](stepper.md): the rail this component composes. Reach for it alone when the footer and gating must be your own.
 - [tabs](tabs.md): unordered peer views with no completion state.
 - [dialog](dialog.md): a single, short decision on an overlay.
 - [drawer](drawer.md): a single-step create or edit form beside the page.
@@ -247,7 +249,6 @@ The root is a row that fills its parent (`flex h-full min-h-0 w-full flex-1`): a
 
 ## Accessibility
 
-focus-visible:ring-offset-(--bg-canvas)`. The step heading is a programmatic focus target (`tabindex="-1"`), not a control, so it is out of the Tab order and draws no ring.
 - Keyboard map:
   - `Tab` order: the enabled rail steps (every step up to the furthest one reached), then the `header` slot, the step content, then the footer (Previous, Next/submit).
   - `Enter` / `Space` on an enabled rail step jumps to it, back or forward.

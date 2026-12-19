@@ -11,11 +11,13 @@ json_url: https://design.azion.run/components/media-split-stack-section.json
 
 # Media Split Stack Section
 
-> A run of large media-split bands that pile up under the site header as the page scrolls, each a centered claim with a large, outlined "learn more" button beside its picture, the whole band linking through. An optional centered section title at the medium size opens the run, as the run headers of the live product pages do. It is a page section: the site places it from a `{ _id: 'media-split-stack-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `split-stack`, `media-split`, `illustration`, `console-mockup` and `button`. Every band has a picture, and it is a drawn asset: a registered `scene`, a `ConsoleMockup` console mock (`widget`, itself a registered scene), or a registry `illustration`. The band type is a union that requires one of them; request-flow diagrams and code do not go in a media band. Every band sets its picture at the closing end, so the run reads down one edge.
+> A run of large media-split bands that pile up under the site header as the page scrolls, each a centered claim with a large, outlined "learn more" button beside its picture, the whole band linking through. An optional centered section title at the medium size opens the run, as the run headers of the live product pages do.
 
 - Import: `import MediaSplitStackSection from '@aziontech/ui/media-split-stack-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [media-split-stack-section.json](media-split-stack-section.json)
+
+It is a page section: the site places it from a `{ _id: 'media-split-stack-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `split-stack`, `media-split`, `illustration`, `console-mockup` and `button`. Every band has a picture, and it is a drawn asset: a registered `scene`, a `ConsoleMockup` console mock (`widget`, itself a registered scene), or a registry `illustration`. The band type is a union that requires one of them; request-flow diagrams and code do not go in a media band. Every band sets its picture at the closing end, so the run reads down one edge.
 
 ## Usage
 

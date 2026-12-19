@@ -237,7 +237,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add edit/edit-variables`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add edit/edit-variables`, or read every file on [edit-variables/code.md](edit-variables/code.md).
 
 - `blocks/edit/edit-variables/edit-variables.vue` (`List`)
 - `blocks/edit/edit-variables/sample.ts`

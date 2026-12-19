@@ -11,11 +11,15 @@ json_url: https://design.azion.run/components/combobox.json
 
 # Combobox
 
-> A text field with a list of suggestions under it: typing filters the options, picking one fills the field, and a value that is not in the list is accepted as typed. It holds one string value, after the design sample's `ComboboxInput` and the ARIA 1.2 combobox pattern. It differs from `Select`, whose value must be one of its options and whose trigger is a button, and from `Command`, which runs commands from a palette instead of filling a form field. Naming: this is the ARIA 1.2 combobox (an editable field with suggestions, free text by default). In shadcn, `Combobox` is a searchable select whose value must come from the list; get that here with `allow-custom="false"` (or `Select` with a search field). `allowCustom` and `filter` default to `true` and are recorded as exceptions to the default-false rule: inverting them would break every consumer. The list states follow the shared list state contract (`ListState`, `size="small"`): `loading`, `error`, `emptyTitle`, `emptyDescription` and `noMatch` on the root, with `retry`; paging (`moreRows`, `loadingMore`, `moreCount`, `load-more`) is the companion part `ComboboxLoadMore` in the `load-more` slot, because the root is at the 20-prop limit, as `DataTableLoadMore` is for `DataTable`; `emptyTitle` is the no-data title and `noMatch` the text when the typed text matches nothing, the names every list uses.
+> A text field with a list of suggestions under it: typing filters the options, picking one fills the field, and a value that is not in the list is accepted as typed. It holds one string value, after the design sample's `ComboboxInput` and the ARIA 1.2 combobox pattern. It differs from `Select`, whose value must be one of its options and whose trigger is a button, and from `Command`, which runs commands from a palette instead of filling a form field.
 
 - Import: `import Combobox from '@aziontech/ui/combobox'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [combobox.json](combobox.json)
+
+Naming: this is the ARIA 1.2 combobox (an editable field with suggestions, free text by default). In shadcn, `Combobox` is a searchable select whose value must come from the list; get that here with `allow-custom="false"` (or `Select` with a search field). `allowCustom` and `filter` default to `true` and are recorded as exceptions to the default-false rule: inverting them would break every consumer. The list states follow the shared list state contract (`ListState`, `size="small"`): `loading`, `error`, `emptyTitle`, `emptyDescription` and `noMatch` on the root, with `retry`; paging (`moreRows`, `loadingMore`, `moreCount`, `load-more`) is the companion part `ComboboxLoadMore` in the `load-more` slot, because the root is at the 20-prop limit, as `DataTableLoadMore` is for `DataTable`; `emptyTitle` is the no-data title and `noMatch` the text when the typed text matches nothing, the names every list uses.
+
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [Assets](#assets) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
 
 ## Usage
 
@@ -65,7 +69,7 @@ json_url: https://design.azion.run/components/combobox.json
 
 ## Do
 
-- Put the Combobox in a `Field` so it gets a visible label; use `ariaLabel` only where no label can be shown.
+- Put the Combobox in a `Field` so it gets a visible label; use `aria-label` only where no label can be shown.
 - Keep `allowCustom` on only when a new value is genuinely valid; with it off, the field restores the last valid value when the typed text matches nothing.
 - Give options a `description` for what tells them apart (a scope, a count), not a second copy of the label.
 - For server data set `filter` to `false`, listen to `search` (debounce on your side), and drive `loading` from the request; on a failed request set `error` and repeat it on `retry`; for paged results place `ComboboxLoadMore` in the `load-more` slot, set its `more-rows` (and `more-count` when the next page size is known) and append the next page on its `load-more`.

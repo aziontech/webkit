@@ -103,7 +103,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | `iconPosition` | `'leading' \| 'trailing'` | `'leading'` | Which side of the label the icon sits on. `leading` is a glyph that names the action; `trailing` is a glyph that points at where it goes. |
 | `animated` | `boolean` | `false` | Nudges a trailing icon along its axis on hover. Off by default; marketing CTAs opt in. |
 | `inline` | `boolean` | `false` | With `variant="link"`, sets the action inside a sentence: it takes the sentence's size, underlined at rest, like an inline `Link`. |
-| `href` | `string` | `''` | When set to a safe URL, renders as a link (`<a>`); an unsafe URL is ignored, and a `download` attribute keeps `blob:` / `data:` (see Accessibility). |
+| `href` | `string` | `''` | When set to a safe URL, renders as a link (`<a>`); a `javascript:`, `data:` or other unsafe URL is ignored and the control stays a button. With a `download` attribute, `blob:` and `data:` URLs are kept. |
 | `target` | `'_blank' \| '_self'` | `'_self'` | Link target when `href` is set. |
 | `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Native button type. `submit` lets the control submit its form; `disabled` and `loading` still block it. Ignored when `href` is set. |
 | `disabledReason` | `string` | `''` | Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover. |

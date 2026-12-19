@@ -228,7 +228,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add account/account-change-plan-drawer`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add account/account-change-plan-drawer`, or read every file on [account-change-plan-drawer/code.md](account-change-plan-drawer/code.md).
 
 - `blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue` (`Default`)
 - `blocks/account/account-change-plan-drawer/sample.ts`

@@ -88,7 +88,7 @@ json_url: https://design.azion.run/components/investor-marks-section.json
 
 ## Right-to-left
 
-- Icons: the arrow-up-right glyph and the investor marks are not mirrored.
+- Icons: the `az-arrow-up-right` glyph is mirrored under `dir="rtl"` by the stylesheet; the investor marks are not mirrored.
 - User data: investor names render as given.
 
 ## Responsive

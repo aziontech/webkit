@@ -43,7 +43,7 @@ These pages describe `@aziontech/ui` 5.13.0. When they disagree with what you re
 - Put the band's title in the `header` slot when the controls belong on the title row; the controls then sit at the row's end. For a whole titled band of overline/title/text cards use the `card-carousel-section` section instead of composing one.
 - Keep a partial slide visible at the trailing edge on narrow screens; a peek is what tells a reader the track scrolls at all.
 - The track is dragged with the pointer as well as scrolled. A mouse gets a grab cursor and drags the row directly; touch and pen keep native scrolling and its momentum, which is already better than anything a handler would impose.
-- Always name the carousel with `ariaLabel`. "Customer stories" tells a screen-reader user what they are about to scroll through; an unnamed scroll region does not.
+- Always name the carousel with `aria-label`. "Customer stories" tells a screen-reader user what they are about to scroll through; an unnamed scroll region does not.
 - The track never advances on its own, and it must not be made to. Auto-advancing content needs a pause control under WCAG 2.2.2 and steals reading time from everyone.
 
 ## When not to use
@@ -4267,7 +4267,7 @@ Use `band`, the default, for the opening of a page that leads straight into cont
 
 ## Do
 
-- Name the block with `ariaLabel`. It is a `nav` landmark, and a page carrying more than one needs every one of them named.
+- Name the block with `aria-label`. It is a `nav` landmark, and a page carrying more than one needs every one of them named.
 - Let the grid draw the rules: a column paints the page canvas and the 1px gaps between columns are the hairlines, so a border added inside a column doubles them.
 - Keep the column count and the number of groups in step: four groups in a three-column block wrap the fourth onto a row of its own, beside two tracks of bare canvas.
 - Give every row in a column a `description`, or give none of them one; a single row without its line reads as a mistake rather than as brevity.

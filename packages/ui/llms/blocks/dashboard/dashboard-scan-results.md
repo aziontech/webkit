@@ -197,7 +197,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add dashboard/dashboard-scan-results`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add dashboard/dashboard-scan-results`, or read every file on [dashboard-scan-results/code.md](dashboard-scan-results/code.md).
 
 - `blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue` (`Default`)
 - `blocks/dashboard/dashboard-scan-results/sample.ts`

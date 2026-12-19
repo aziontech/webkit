@@ -45,7 +45,7 @@
   "A short titled preview of a longer listing on a marketing page: use `listing-table-section`.",
   "A feature-by-feature comparison of Azion with a competitor: use `competitor-comparison-section`.",
   "Rows of mixed content (media, title, description, actions) that do not share columns: use `item`.",
-  "A grid of selectable cards or options: use `radio-group` with `type=\"card\"`.",
+  "A grid of selectable cards or options: use `radio-group` with `variant=\"card\"`.",
   "The same records as a grid of cards: use `card-list` (same collection, card layout)."
  ],
  "related": [

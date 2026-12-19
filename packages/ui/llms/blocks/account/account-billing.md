@@ -230,7 +230,7 @@ Each variant is the same screen in another state: `get_block("account/account-bi
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add account/account-billing`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add account/account-billing`, or read every file on [account-billing/code.md](account-billing/code.md).
 
 - `blocks/account/account-billing/account-billing.vue` (`Default`)
 - `blocks/account/account-billing/billing-card.ts`

@@ -164,7 +164,7 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add view/view-ticket-inbox`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add view/view-ticket-inbox`, or read every file on [view-ticket-inbox/code.md](view-ticket-inbox/code.md).
 
 - `blocks/view/view-ticket-inbox/view-ticket-inbox.vue` (`Default`)
 - `blocks/view/view-ticket-inbox/sample.ts`

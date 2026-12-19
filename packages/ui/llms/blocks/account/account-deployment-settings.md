@@ -196,7 +196,7 @@ Each variant is the same screen in another state: `get_block("account/account-de
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add account/account-deployment-settings`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add account/account-deployment-settings`, or read every file on [account-deployment-settings/code.md](account-deployment-settings/code.md).
 
 - `blocks/account/account-deployment-settings/account-deployment-settings.vue` (`Default`)
 - `blocks/account/account-deployment-settings/sample.ts`

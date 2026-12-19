@@ -68,7 +68,7 @@ json_url: https://design.azion.run/components/highlight-button.json
 | `disabled` | `boolean` | `false` | Disables interaction and applies disabled tokens. |
 | `loading` | `boolean` | `false` | Shows loading state and disables activation. |
 | `icon` | `string` | `''` | Azion icon class for the leading icon. |
-| `href` | `string` | `''` | When set to a safe URL, renders as an anchor link; an unsafe URL is ignored (see Accessibility). |
+| `href` | `string` | `''` | When set to a safe URL, renders as an anchor link; a `javascript:`, `data:` or other unsafe URL is ignored and the control stays a button. |
 | `target` | `'_blank' \| '_self'` | `'_self'` | Link target when `href` is set. |
 | `disabledReason` | `string` | `''` | Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover. |
 

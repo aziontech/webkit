@@ -191,7 +191,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add create/create-deploy-template`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add create/create-deploy-template`, or read every file on [create-deploy-template/code.md](create-deploy-template/code.md).
 
 - `blocks/create/create-deploy-template/create-deploy-template.vue` (`ConnectGit`)
 - `blocks/create/create-deploy-template/sample.ts`

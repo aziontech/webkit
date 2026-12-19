@@ -201,7 +201,7 @@ Each variant is the same screen in another state: `get_block("view/view-custom-p
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add view/view-custom-pages`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add view/view-custom-pages`, or read every file on [view-custom-pages/code.md](view-custom-pages/code.md).
 
 - `blocks/view/view-custom-pages/view-custom-pages.vue` (`List`)
 - `blocks/view/view-custom-pages/sample.ts`

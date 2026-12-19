@@ -162,7 +162,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-doma
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add detail/detail-domains-card`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add detail/detail-domains-card`, or read every file on [detail-domains-card/code.md](detail-domains-card/code.md).
 
 - `blocks/detail/detail-domains-card/detail-domains-card.vue` (`Default`)
 - `blocks/detail/detail-domains-card/sample.ts`

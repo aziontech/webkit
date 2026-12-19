@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/link.json
 
 # Link
 
-> Helps users move between views or sections. Design source: [Azion UI, Link](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3548-578) (`Size` × `State` variants; hover handled in CSS).
+> Helps users move between views or sections. Hover and focus are handled in CSS.
 
 - Import: `import Link from '@aziontech/ui/link'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.

@@ -162,7 +162,7 @@ Each variant is the same screen in another state: `get_block("account/account-ac
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add account/account-activity-history`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add account/account-activity-history`, or read every file on [account-activity-history/code.md](account-activity-history/code.md).
 
 - `blocks/account/account-activity-history/account-activity-history.vue` (`Default`)
 - `blocks/account/account-activity-history/sample.ts`

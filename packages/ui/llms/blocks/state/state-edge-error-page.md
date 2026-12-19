@@ -147,7 +147,7 @@ Each variant is the same screen in another state: `get_block("state/state-edge-e
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add state/state-edge-error-page`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add state/state-edge-error-page`, or read every file on [state-edge-error-page/code.md](state-edge-error-page/code.md).
 
 - `blocks/state/state-edge-error-page/state-edge-error-page.vue` (`Default`)
 - `blocks/state/state-edge-error-page/edge-error-page-copy.ts`

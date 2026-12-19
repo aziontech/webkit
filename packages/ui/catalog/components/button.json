@@ -68,7 +68,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "When set to a safe URL, renders as a link (`<a>`); an unsafe URL is ignored, and a `download` attribute keeps `blob:` / `data:` (see Accessibility)."
+   "doc": "When set to a safe URL, renders as a link (`<a>`); a `javascript:`, `data:` or other unsafe URL is ignored and the control stays a button. With a `download` attribute, `blob:` and `data:` URLs are kept."
   },
   {
    "name": "target",

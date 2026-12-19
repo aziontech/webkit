@@ -161,7 +161,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add create/create-deploy-progress-dialog`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add create/create-deploy-progress-dialog`, or read every file on [create-deploy-progress-dialog/code.md](create-deploy-progress-dialog/code.md).
 
 - `blocks/create/create-deploy-progress-dialog/create-deploy-progress-dialog.vue` (`Running`)
 - `blocks/create/create-deploy-progress-dialog/sample.ts`

@@ -12975,7 +12975,7 @@ On the block page: [blocks/view/view-waf-tuning.md](blocks/view/view-waf-tuning.
 | `iconPosition` | `'leading' \| 'trailing'` | `'leading'` | Which side of the label the icon sits on. `leading` is a glyph that names the action; `trailing` is a glyph that points at where it goes. |
 | `animated` | `boolean` | `false` | Nudges a trailing icon along its axis on hover. Off by default; marketing CTAs opt in. |
 | `inline` | `boolean` | `false` | With `variant="link"`, sets the action inside a sentence: it takes the sentence's size, underlined at rest, like an inline `Link`. |
-| `href` | `string` | `''` | When set to a safe URL, renders as a link (`<a>`); an unsafe URL is ignored, and a `download` attribute keeps `blob:` / `data:` (see Accessibility). |
+| `href` | `string` | `''` | When set to a safe URL, renders as a link (`<a>`); a `javascript:`, `data:` or other unsafe URL is ignored and the control stays a button. With a `download` attribute, `blob:` and `data:` URLs are kept. |
 | `target` | `'_blank' \| '_self'` | `'_self'` | Link target when `href` is set. |
 | `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | Native button type. `submit` lets the control submit its form; `disabled` and `loading` still block it. Ignored when `href` is set. |
 | `disabledReason` | `string` | `''` | Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover. |
@@ -13441,7 +13441,7 @@ The outline chip beside the primary action of a docs home: the marks of the agen
 | `disabled` | `boolean` | `false` | Disables interaction and applies disabled tokens. |
 | `loading` | `boolean` | `false` | Shows loading state and disables activation. |
 | `icon` | `string` | `''` | Azion icon class for the leading icon. |
-| `href` | `string` | `''` | When set to a safe URL, renders as an anchor link; an unsafe URL is ignored (see Accessibility). |
+| `href` | `string` | `''` | When set to a safe URL, renders as an anchor link; a `javascript:`, `data:` or other unsafe URL is ignored and the control stays a button. |
 | `target` | `'_blank' \| '_self'` | `'_self'` | Link target when `href` is set. |
 | `disabledReason` | `string` | `''` | Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover. |
 
@@ -13543,7 +13543,7 @@ The one AI entry point of a screen, such as Ask Azion: `size="large"` with a lea
 | `size` | `'small' \| 'medium' \| 'large'` | `'large'` | Size token; affects height and typography. |
 | `disabled` | `boolean` | `false` | Disables interaction and applies disabled tokens. |
 | `loading` | `boolean` | `false` | Shows loading state and disables activation. |
-| `href` | `string` | `''` | When set to a safe URL, renders as a link (`<a>`); an unsafe URL is ignored, and a `download` attribute keeps `blob:` / `data:` (see Accessibility). |
+| `href` | `string` | `''` | When set to a safe URL, renders as a link (`<a>`); a `javascript:`, `data:` or other unsafe URL is ignored and the control stays a button. With a `download` attribute, `blob:` and `data:` URLs are kept. |
 | `target` | `'_blank' \| '_self'` | `'_self'` | Link target when `href` is set. |
 | `iconTransition` | `boolean` | `false` | Animates icon swaps with enter/leave transitions. |
 | `iconClass` | `string` | `''` | Extra classes applied to the icon glyph. |
@@ -15956,12 +15956,12 @@ Use it to show the widget an MCP tool returns as inline HTML. A plan picker star
 - Placeholder is a suggested question with no end punctuation (`Ask a question`); never the only instruction.
 - Put the disclaimer and the shortcuts in `hint`, not in the placeholder. Say why the composer is disabled with `disabledReason`, not in the placeholder or `hint`.
 - Set `status` from the request so Submit turns into Stop; wire `stop` to abort it.
-- Set `queueable` only when the owner queues what is sent while a response runs, and shows the
+- Set `queueable` only when the owner queues what is sent while a response runs, and shows the queue (`PromptQueue` above the composer) so the reader can remove a prompt before it is sent.
 - Clear `v-model` and `v-model:files` in the `submit` handler and keep focus in the input.
-- Use `maxLength` only when the backend has a limit; the counter is the warning, and it stays hidden
+- Use `maxLength` only when the backend has a limit; the counter is the warning, and it stays hidden until the prompt reaches 80% of the limit, so a resting composer shows no number.
 - Default to the full composer in blocks and new AI surfaces (`PromptInput.AttachButton` in `actions`, `PromptInput.ModelPicker` and `PromptInput.DictateButton` in `end`, `voice`, `PromptInput.ContextPicker` in `footer`, the tools in one place only, the "+" menu (`PromptInput.AttachButton` with `tools`) or `PromptInput.Tools` in `footer`, never both, since each lists the enabled tools as chips, and the disclaimer in `hint`); omit a control only when the product explicitly does not offer that capability. Attach goes first at the inline start; model, dictate and Submit at the inline end, in that order; the secondary row holds what is not about this prompt (where the chat lives, the tools, a link to the desktop app).
 - Show the upload state on each file (`loading`, `progress`, `error`); Submit waits for them.
-- Set `voice` only when the product has a voice conversation; Submit replaces it as soon as there is
+- Set `voice` only when the product has a voice conversation; Submit replaces it as soon as there is something to send.
 
 ## When not to use
 
@@ -17953,7 +17953,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 - The drag and resize handles draw 24 px but take pointer input over 40 px (a transparent `before:` hit area 8 px around them), 44 px on a coarse pointer (10 px around them).
 - Drag handle: a real `<button>` named "Move" plus the card title ("Move card" without a title), described by the arrow-key hint.
 - Resize handle: `role="separator"`, one tab stop, `aria-valuenow` / `aria-valuemin` / `aria-valuemax` on the span and `aria-valuetext` such as "6 of 12 columns, 552 pixels tall".
-- Both handles are at least 24px with a visible focus ring `focus-visible:ring-2 focus-visible:ring-(--ring-color)`.
+- Both handles are at least 24px with a visible focus ring (`focus-ring`).
 
 ## Examples
 
@@ -18238,7 +18238,7 @@ Start here to show daily activity over a year: a full year of daily Azion platfo
 - The active slice name, value and share are announced through the page's one polite live region (`useAnnouncer`).
 - A data table twin is always rendered, visually hidden unless `tableView`.
 - The ring SVG is `aria-hidden`; the legend names every slice with its value and share, so identity never rests on color.
-- Legend entries are buttons with `aria-pressed`, at least 24px tall; visible focus ring `focus-visible:ring-(--ring-color)`.
+- Legend entries are buttons with `aria-pressed`, at least 24px tall; visible focus ring (`focus-ring`).
 
 ## Examples
 
@@ -18838,7 +18838,7 @@ A metric with its change and its recent history, in `variant="mono"` (the defaul
 ## Do
 
 - Put only `StatTile`s in the default slot, in reading order.
-- Name the strip with `ariaLabel` when the page has more than one (`Usage`, `Traffic`).
+- Name the strip with `aria-label` when the page has more than one (`Usage`, `Traffic`).
 - Give every tile in a strip the same `variant` and the same period.
 - Prefer four cells: they fill one row on a desktop and two rows of two on a tablet.
 - Next to a taller card in a row (a dashboard's usage band beside a chart), let the row stretch the group: it fills the height and the cells grow with it. Do not pin a height. Inside a wrapper element, give the group `h-full` (or make the wrapper a flex column) so the stretch reaches it.
@@ -22685,7 +22685,7 @@ Use beside the last digits of a saved card, such as `Ending in 4242` in a billin
 
 - Keep each label to a few words in title case or sentence case, one capability per row; put the detail in `description`, not in the label.
 - Use `columns: 2` for six or more short labels in a wide card; it falls back to one column in a narrow box on its own.
-- Name the list with `ariaLabel` (for example "Pro plan features") when no visible heading right above it says what the features belong to.
+- Name the list with `aria-label` (for example "Pro plan features") when no visible heading right above it says what the features belong to.
 - Do not hand-write the list with your own check icons: the check colour and spacing are part of the component.
 
 ## When not to use
@@ -25309,7 +25309,7 @@ Use the data-driven default to draw a flow from data. It draws every field it is
 
 # Pagination
 
-> Pagination controls for tables and lists, pixel-perfect to Figma, in two modes. **Composition mode** (default): a three-region landmark, page-info text, navigation buttons (Previous / page numbers / overflow / Next), and a rows-per-page selector, wired by hand through slots, with the consumer owning the current page, total, and page-size state.
+> Pagination controls for tables and lists, in two modes. **Composition mode** (default): a three-region landmark, page-info text, navigation buttons (Previous / page numbers / overflow / Next), and a rows-per-page selector, wired by hand through slots, with the consumer owning the current page, total, and page-size state.
 
 - Import (dot notation): `import Pagination from '@aziontech/ui/pagination'`
 - Root only (tree-shakeable): `import PaginationRoot from '@aziontech/ui/pagination-root'`
@@ -25892,7 +25892,7 @@ Use it when a person picks rows in a table and needs actions for the picked set.
 - A short titled preview of a longer listing on a marketing page: use `listing-table-section`.
 - A feature-by-feature comparison of Azion with a competitor: use `competitor-comparison-section`.
 - Rows of mixed content (media, title, description, actions) that do not share columns: use `item`.
-- A grid of selectable cards or options: use `radio-group` with `type="card"`.
+- A grid of selectable cards or options: use `radio-group` with `variant="card"`.
 - The same records as a grid of cards: use `card-list` (same collection, card layout).
 
 ## Related
@@ -26564,10 +26564,10 @@ A neutral note the person should read, such as a finished deploy: `severity="inf
 
 ## When to use
 
-- A page or region with nothing in it yet and a first action that fills it ("No domains yet",
+- A page or region with nothing in it yet and a first action that fills it ("No domains yet", Create domain).
 - A page that cannot show what was asked for (a resource that was not found or was deleted).
-- A region that is not a list and has nothing to show: a chart box, a chat before its first
-- The `#empty` slot of a `table` or `data-table`, when the first-run empty needs its own call to
+- A region that is not a list and has nothing to show: a chart box, a chat before its first message, a panel waiting for a selection.
+- The `#empty` slot of a `table` or `data-table`, when the first-run empty needs its own call to action.
 
 ## Do
 
@@ -26579,8 +26579,8 @@ A neutral note the person should read, such as a finished deploy: `severity="inf
 
 ## When not to use
 
-- The loading, failed, empty or no-match state of a list (rows, cards, options, a feed, a sidebar
-- A list component of Azion UI (Select, Command, Tree, Table, DataTable, CardList,
+- The loading, failed, empty or no-match state of a list (rows, cards, options, a feed, a sidebar of chats), or a search or filter over a list that matched nothing: use `list-state`. ListState decides which state to show from the list's values, draws this block for you and announces the change; an EmptyState placed by hand around a list does neither.
+- A list component of Azion UI (Select, Command, Tree, Table, DataTable, CardList, ConversationHistory…): pass it `loading`, `error`, `emptyTitle` or `noMatch`; it renders ListState itself.
 - The data is still loading: use `skeleton` (inside a list, ListState's `loading` slot).
 - An inline warning or error about content that is present: use `alert`.
 
@@ -26836,25 +26836,25 @@ Wrap a region that can fail on its own, such as a card's list. Simulate a failur
 
 ## When to use
 
-- Inside a component that shows a list, below or in place of its rows, to render the list's
-- In an app's own list (a custom picker, a feed of cards, a sidebar of chats) that wants the same
-- Whenever the code around a list would otherwise branch on `loading`, `error`, `items.length === 0`
+- Inside a component that shows a list, below or in place of its rows, to render the list's loading, failed, empty, no-match and load-more states.
+- In an app's own list (a custom picker, a feed of cards, a sidebar of chats) that wants the same states, words and announcements as the library's lists.
+- Whenever the code around a list would otherwise branch on `loading`, `error`, `items.length === 0` or a search with no results: pass those values to ListState and let it pick the state.
 
 ## Do
 
-- Pass the contract props straight through from the component's own props; pass `count` as the
-- Use `size="small"` inside a picker panel (Select, Command, DropdownMenu): one line per state.
-- Give a no-match state its way out: a Clear search or Clear filters button in `no-match-actions`
+- Pass the contract props straight through from the component's own props; pass `count` as the number of rows on screen now, and `filtered` while a search or filter narrows them.
+- Use `size="small"` inside a picker panel (Select, Command, DropdownMenu): one line per state. Use `medium` for a table, a tree or a transfer list.
+- Give a no-match state its way out: a Clear search or Clear filters button in `no-match-actions` (`Button` `secondary` `small` at `medium`, `ghost` `small` at `small`); the host owns what it clears.
 - Keep `error` short and say what failed ("Could not load the regions."); Try again is added for you.
-- Place it outside an element with `role="listbox"` or `role="menu"`: its buttons are not options.
+- Place it outside an element with `role="listbox"` or `role="menu"`: its buttons are not options. A table places it after the `table` element, or in a `tr` with one `td` spanning every column.
 - Set `aria-busy` on the list element while `loading` or `loadingMore` is on.
-- A failed Load more is answered like a failed first load: `retry` repeats the request that failed
+- A failed Load more is answered like a failed first load: `retry` repeats the request that failed (the next page when rows are already shown).
 
 ## When not to use
 
-- A page or region with nothing in it that is not a list (a chart box, a chat before its first
+- A page or region with nothing in it that is not a list (a chart box, a chat before its first message, a not-found page), or a first-run empty page whose call to action sits outside the list frame: use `empty-state` directly.
 - An inline warning about content that is present: use `alert`.
-- A list component of Azion UI (Select, Command, Tree, Table, DataTable, CardList,
+- A list component of Azion UI (Select, Command, Tree, Table, DataTable, CardList, ConversationHistory…) already renders ListState: pass the list state props to it instead of placing a second one beside it.
 
 ## Related
 
@@ -27197,7 +27197,7 @@ The default `rectangle`, a rounded block with a shimmer. Use it in place of text
 
 - Its one prop is `ariaLabel`: size it with a `size-*` class (`size-3`, `size-4`) and color it through the inherited text color (it strokes `currentColor`).
 - `class` on its tag is its sizing API, not a restyle: the spec is a `style_seam`, so `azion-ui/no-style-override` accepts `<Spinner class="size-4" />`. Keep the class to a `size-*` and, when it must differ from the surrounding text, a text color token.
-- Without `ariaLabel` it is `aria-hidden`: announce the busy state on the surrounding element (`aria-busy`, a live region or visible text). A standalone Spinner that is the only sign of the wait sets `ariaLabel` (`aria-label="Loading"`); it then renders `role="status"` with that name, so the wait is announced. Do not set it inside a control that already announces its own busy state (a `loading` button).
+- Without `aria-label` it is `aria-hidden`: announce the busy state on the surrounding element (`aria-busy`, a live region or visible text). A standalone Spinner that is the only sign of the wait sets `aria-label` (`aria-label="Loading"`); it then renders `role="status"` with that name, so the wait is announced. Do not set it inside a control that already announces its own busy state (a `loading` button).
 - The spin stops under reduced motion, so pair it with text when the wait matters.
 
 ## When not to use
@@ -28145,7 +28145,7 @@ Use to pick one colour from a short fixed palette, such as an accent colour: eig
 
 ## Do
 
-- Put the Combobox in a `Field` so it gets a visible label; use `ariaLabel` only where no label can be shown.
+- Put the Combobox in a `Field` so it gets a visible label; use `aria-label` only where no label can be shown.
 - Keep `allowCustom` on only when a new value is genuinely valid; with it off, the field restores the last valid value when the typed text matches nothing.
 - Give options a `description` for what tells them apart (a scope, a count), not a second copy of the label.
 - For server data set `filter` to `false`, listen to `search` (debounce on your side), and drive `loading` from the request; on a failed request set `error` and repeat it on `retry`; for paged results place `ComboboxLoadMore` in the `load-more` slot, set its `more-rows` (and `more-count` when the next page size is known) and append the next page on its `load-more`.
@@ -28597,7 +28597,7 @@ Use for the time range of a page that queries recent data, such as an events or 
 ## When not to use
 
 - A control with no visible label inside a toolbar or a table cell: render the control alone with an `aria-label`.
-- A group of mutually exclusive cards with icons: use `radio-group` with `type="card"`.
+- A group of mutually exclusive cards with icons: use `radio-group` with `variant="card"`.
 - A static key/value read-out: use `key-value-list`.
 
 ## Related
@@ -29839,19 +29839,19 @@ Use it for a reply or a note that people write in Markdown. One box holds the te
 - `multi-select-trigger/multi-select-trigger.vue`: With the default `variant="summary"` and no `searchable`, a bordered trigger button; otherwise a bordered field (`min-h` of the size) whose start column holds the chips…
 - `multi-select-content/multi-select-content.vue`: Popover panel teleported to `body` and anchored with `useAnchoredPopover`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and…
 
-  | Prop               | Type      | Default | JSDoc                                                                                    |
-  | ------------------ | --------- | ------- | ---------------------------------------------------------------------------------------- |
-  | `loading`          | `boolean` | `false` | The options are loading: a loading row stands in for them.                               |
-  | `error`            | `string`  | `''`    | Message of a failed load; non-empty replaces the options with it and a Try again button. |
-  | `moreRows`         | `boolean` | `false` | More options exist after the last one: a Load more button emits `load-more`.             |
-  | `loadingMore`      | `boolean` | `false` | The next options are loading: a loading row replaces the Load more button.               |
-  | `moreCount`        | `number`  | `0`     | Options the next load brings. Above zero Load more reads Load N more.                    |
-  | `emptyTitle`       | `string`  | `''`    | Text shown when there are no options. Empty uses the locale catalog.                     |
-  | `emptyDescription` | `string`  | `''`    | Supporting line under the empty title.                                                   |
-  | `noMatch`          | `string`  | `''`    | Text shown when typed text leaves no options. Empty uses the locale catalog.             |
-  | `actionLabel`          | `string`  | `''`                  | Text of the footer action row, such as Create domain; non-empty renders the row, which emits `action`.                  |
-  | `actionIcon`           | `string`  | `'az az-circle-plus'` | Azion icon class drawn in the action row's leading column.                                                               |
-  | `actionDisabledReason` | `string`  | `''`                  | Why the footer action is unavailable; non-empty disables the row and shows the reason as its title.                      |
+  | Prop                   | Type      | Default               | JSDoc                                                                                                  |
+  | ---------------------- | --------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
+  | `loading`              | `boolean` | `false`               | The options are loading: a loading row stands in for them.                                             |
+  | `error`                | `string`  | `''`                  | Message of a failed load; non-empty replaces the options with it and a Try again button.               |
+  | `moreRows`             | `boolean` | `false`               | More options exist after the last one: a Load more button emits `load-more`.                           |
+  | `loadingMore`          | `boolean` | `false`               | The next options are loading: a loading row replaces the Load more button.                             |
+  | `moreCount`            | `number`  | `0`                   | Options the next load brings. Above zero Load more reads Load N more.                                  |
+  | `emptyTitle`           | `string`  | `''`                  | Text shown when there are no options. Empty uses the locale catalog.                                   |
+  | `emptyDescription`     | `string`  | `''`                  | Supporting line under the empty title.                                                                 |
+  | `noMatch`              | `string`  | `''`                  | Text shown when typed text leaves no options. Empty uses the locale catalog.                           |
+  | `actionLabel`          | `string`  | `''`                  | Text of the footer action row, such as Create domain; non-empty renders the row, which emits `action`. |
+  | `actionIcon`           | `string`  | `'az az-circle-plus'` | Azion icon class drawn in the action row's leading column.                                             |
+  | `actionDisabledReason` | `string`  | `''`                  | Why the footer action is unavailable; non-empty disables the row and shows the reason as its title.    |
 
   Content events: `retry` `(event: MouseEvent)`: the Try again button of the failed state; `load-more` `(event: MouseEvent)`: the Load more button. `action` `(event: MouseEvent | KeyboardEvent)`: the footer action row (`actionLabel`), on click, `Enter` or `Space`; the panel closes and focus returns to the field before it fires, so a handler can open a drawer.
 
@@ -31172,19 +31172,19 @@ Use to edit a function's arguments from its JSON schema: a text field with a def
 - `select-trigger/select-trigger.vue`: Bordered trigger field (its value text carries `data-slot="value"`, so a composing component can style it) with an optional `#leading` slot before the value and an optional `#trail…
 - `select-content/select-content.vue`: Popover panel teleported to `body` and anchored with `useAnchoredPopover`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and scrolls its…
 
-  | Prop               | Type      | Default | JSDoc                                                                                    |
-  | ------------------ | --------- | ------- | ---------------------------------------------------------------------------------------- |
-  | `loading`          | `boolean` | `false` | The options are loading: a loading row stands in for them.                               |
-  | `error`            | `string`  | `''`    | Message of a failed load; non-empty replaces the options with it and a Try again button. |
-  | `moreRows`         | `boolean` | `false` | More options exist after the last one: a Load more button emits `load-more`.             |
-  | `loadingMore`      | `boolean` | `false` | The next options are loading: a loading row replaces the Load more button.               |
-  | `moreCount`        | `number`  | `0`     | Options the next load brings. Above zero Load more reads Load N more.                    |
-  | `emptyTitle`       | `string`  | `''`    | Text shown when there are no options. Empty uses the locale catalog.                     |
-  | `emptyDescription` | `string`  | `''`    | Supporting line under the empty title.                                                   |
-  | `noMatch`          | `string`  | `''`    | Text shown when a search leaves no options. Empty uses the locale catalog.               |
-  | `actionLabel`          | `string`  | `''`                  | Text of the footer action row, such as Create domain; non-empty renders the row, which emits `action`.                  |
-  | `actionIcon`           | `string`  | `'az az-circle-plus'` | Azion icon class drawn in the action row's leading column.                                                               |
-  | `actionDisabledReason` | `string`  | `''`                  | Why the footer action is unavailable; non-empty disables the row and shows the reason as its title.                      |
+  | Prop                   | Type      | Default               | JSDoc                                                                                                  |
+  | ---------------------- | --------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
+  | `loading`              | `boolean` | `false`               | The options are loading: a loading row stands in for them.                                             |
+  | `error`                | `string`  | `''`                  | Message of a failed load; non-empty replaces the options with it and a Try again button.               |
+  | `moreRows`             | `boolean` | `false`               | More options exist after the last one: a Load more button emits `load-more`.                           |
+  | `loadingMore`          | `boolean` | `false`               | The next options are loading: a loading row replaces the Load more button.                             |
+  | `moreCount`            | `number`  | `0`                   | Options the next load brings. Above zero Load more reads Load N more.                                  |
+  | `emptyTitle`           | `string`  | `''`                  | Text shown when there are no options. Empty uses the locale catalog.                                   |
+  | `emptyDescription`     | `string`  | `''`                  | Supporting line under the empty title.                                                                 |
+  | `noMatch`              | `string`  | `''`                  | Text shown when a search leaves no options. Empty uses the locale catalog.                             |
+  | `actionLabel`          | `string`  | `''`                  | Text of the footer action row, such as Create domain; non-empty renders the row, which emits `action`. |
+  | `actionIcon`           | `string`  | `'az az-circle-plus'` | Azion icon class drawn in the action row's leading column.                                             |
+  | `actionDisabledReason` | `string`  | `''`                  | Why the footer action is unavailable; non-empty disables the row and shows the reason as its title.    |
 
   Content events: `retry` `(event: MouseEvent)`: the Try again button of the failed state; `load-more` `(event: MouseEvent)`: the Load more button. `action` `(event: MouseEvent | KeyboardEvent)`: the footer action row (`actionLabel`), on click, `Enter` or `Space`; the panel closes and focus returns to the field before it fires, so a handler can open a drawer.
 
@@ -31201,9 +31201,9 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
 | `v-model` | `TValue` | `undefined` | `update:modelValue` | The selection via `defineModel`: the one picked value. Its type flows to `displayValue` and `update:modelValue`. Fires when an option is selected. Uncontrolled when unbound. |
+| `v-model:open` | `boolean` | `undefined` | `update:open` | Open state of the dropdown via `defineModel`. Fires when the dropdown opens or closes. Unbound, the dropdown keeps its own state, seeded by `defaultOpen`. |
 
 **Empty value.** `undefined` and `null` mean no selection: the trigger shows the placeholder. `''` is a selection when an option has `value=""` (an `Auto` or `Any` choice): the trigger shows that option's label (or `displayValue('')`), `data-filled` is set and a named field submits `''`. With no such option, `''` means no selection, so a model seeded with `ref('')` still shows the placeholder.
-| `v-model:open` | `boolean` | `undefined` | `update:open` | Open state of the dropdown via `defineModel`. Fires when the dropdown opens or closes. Unbound, the dropdown keeps its own state, seeded by `defaultOpen`. |
 
 ## States
 
@@ -31962,7 +31962,7 @@ Use as the theme shortcut of the account menu: a Theme row in the menu that open
 
 # App Header
 
-> Application chrome for the top menubar: a fixed-height horizontal bar with three composable regions (start, center, end) and a dedicated brand slot for Azion logo variants.
+> Application chrome for the top menubar: a fixed-height horizontal bar with three composable regions (start, center, end) and a dedicated brand slot for Azion logo variants. It has symmetric horizontal padding, a hairline bottom border, the menu trigger and brand grouped at the start, a growing nav region in the center, and trailing actions (Create, Copilot, Feedback, help, avatar) at the end.
 
 - Import (dot notation): `import AppHeader from '@aziontech/ui/app-header'`
 - Root only (tree-shakeable): `import AppHeaderRoot from '@aziontech/ui/app-header-root'`
@@ -34352,7 +34352,7 @@ Every model is inert unless `resizable` or `collapsible` is set. With neither, n
 ## Accessibility
 
 - Landmarks: the root is the `<nav>` landmark, named by `ariaLabel` (default `Sidebar`), so the header (brand, workspace switcher), the scrolling navigation, the footer (account, collapse) and the resize handle all sit…
-- Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable. The **scroll viewport is not a tab stop** (`tabindex="-1"` on the built-in `ScrollArea`): a scroll region needs one only when nothing inside it is focusable, and this one holds a `SidebarMenu` of rows, so `Tab` reaches the first row directly instead of the box around it. The region also keeps `var(--spacing-2xs)` of padding (and the same as `scroll-padding`) inside the clip, because the first row's focus ring (`ring-2` over `ring-offset-2`) reaches 4 px past the row and a viewport flush against it would cut the ring off. The **drag handle is a focusable `role="separator"`** with an inset focus ring (`focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color)`), inset because the rail clips anything drawn past its edge, so the gesture has a keyboard equivalent: `ArrowLeft` / `ArrowRight` nudge the width, `ArrowLeft` past the snap boundary collapses, and `ArrowRight` from the collapsed splitter brings the rail back. Pointer-wise that same collapsed splitter is click-to-restore as well as drag-to-size, so the edge is never a drag-only control. The same holds for an icon rail: a click on its handle expands the sidebar, and a press that moves less than 3px counts as that click, not as a drag. Right-to-left: the rail sits on the inline start, so in an `rtl` subtree the keys and the drag mirror (`ArrowLeft` and a leftward drag widen it, `ArrowRight` narrows it), the expand affordance slides in from the right, and its tooltip opens on the left.
+- Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable. The **scroll viewport is not a tab stop** (`tabindex="-1"` on the built-in `ScrollArea`): a scroll region needs one only when nothing inside it is focusable, and this one holds a `SidebarMenu` of rows, so `Tab` reaches the first row directly instead of the box around it. The region also keeps `var(--spacing-2xs)` of padding (and the same as `scroll-padding`) inside the clip, because the first row's focus ring (`ring-2` over `ring-offset-2`) reaches 4 px past the row and a viewport flush against it would cut the ring off. The **drag handle is a focusable `role="separator"`** with an inset focus ring (`focus-ring-inset`), inset because the rail clips anything drawn past its edge, so the gesture has a keyboard equivalent: `ArrowLeft` / `ArrowRight` nudge the width, `ArrowLeft` past the snap boundary collapses, and `ArrowRight` from the collapsed splitter brings the rail back. Pointer-wise that same collapsed splitter is click-to-restore as well as drag-to-size, so the edge is never a drag-only control. The same holds for an icon rail: a click on its handle expands the sidebar, and a press that moves less than 3px counts as that click, not as a drag. Right-to-left: the rail sits on the inline start, so in an `rtl` subtree the keys and the drag mirror (`ArrowLeft` and a leftward drag widen it, `ArrowRight` narrows it), the expand affordance slides in from the right, and its tooltip opens on the left.
 - **Shortcut** (`shortcut`): Ctrl+B / Cmd+B toggles `open` from anywhere on the page, except while focus is in an input, a textarea, a select or a contenteditable host, and not when another handler already called `preventDefault`. The collapse and expand triggers announce it with `aria-keyshortcuts="Control+B Meta+B"`.
 - **Icon rail** (`collapsible="icon"`): every row keeps its label as its accessible name (visually hidden, not removed) and shows it in a `Tooltip` on hover and focus, opening toward the inline end (`right`, `left` under `rtl`). Activating a drill row in the rail expands the sidebar first.
 - **Column** (`collapsible="column"`): the collapsed sidebar is `inert`, and the host's own toggle is the control that brings it back, so it carries the name and `aria-expanded`. With `resizable` the separator on the collapsed edge is focusable, named `Expand sidebar by dragging`, reports `aria-valuenow="0"`, and expands on `ArrowRight` or a press, so the pull is never drag-only.
@@ -34899,7 +34899,7 @@ Use it for every ancestor of the current page in a trail: a link with a muted la
 
 # Context Menu
 
-> Menu of actions that opens at the pointer when the user right-clicks an area, presses `Shift+F10` or the context-menu key inside it, or long-presses it on touch. It is the right-click twin of `DropdownMenu`: the root `ContextMenu` owns open state, the pointer anchor, positioning (the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning the panel is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback) and focus return through the same internal menu core, `ContextMenu.Trigger` marks the area that listens, and the item parts are DropdownMenu's own (`Group`, `Item` with its checkbox and radio variants, `Sub`, `SubTrigger`, `SubContent`), attached to the compound so the two menus look and behave the same.
+> Menu of actions that opens at the pointer when the user right-clicks an area, presses `Shift+F10` or the context-menu key inside it, or long-presses it on touch.Trigger` marks the area that listens, and the item parts are DropdownMenu's own (`Group`, `Item` with its checkbox and radio variants, `Sub`, `SubTrigger`, `SubContent`), attached to the compound so the two menus look and behave the same.
 
 - Import (dot notation): `import ContextMenu from '@aziontech/ui/context-menu'`
 - Root only (tree-shakeable): `import ContextMenuRoot from '@aziontech/ui/context-menu-root'`
@@ -35310,7 +35310,7 @@ Use it for a short list of actions behind one trigger, such as an account menu: 
 
 # Link
 
-> Helps users move between views or sections.
+> Helps users move between views or sections. Hover and focus are handled in CSS.
 
 - Import: `import Link from '@aziontech/ui/link'`
 - Category: navigation · Surface: app · Structure: monolithic
@@ -36471,32 +36471,32 @@ Use it for a few views of one subject that share a page. The active tab is held 
 ## When to use
 
 - Use Wizard for any ordered multi-step create: Stepper + step content + Previous/Next footer; compose Stepper alone only when the footer and gating must be custom.
-- Creating a resource takes several ordered decisions, and showing them all at once would overwhelm the
+- Creating a resource takes several ordered decisions, and showing them all at once would overwhelm the reader (a create page split into Configure > Settings > Review).
 - The reader has to finish a step before moving on. Validation runs on Next and can stop the move.
-- The flow needs a review step before the final submit, and earlier steps must stay reachable to fix
+- The flow needs a review step before the final submit, and earlier steps must stay reachable to fix an answer.
 
 ## Do
 
 - Make the wizard the flex child that fills the page below the creation header (a `flex h-dvh flex-col` page with the wizard in a `flex min-h-0 flex-1 flex-col` `main`): the rail runs the full height, the content column scrolls on its own, fading its edge when more of the step lies past it, and the footer bar stays fixed below it. In a box with a set height (a `Card`, a drawer body) it takes that height the same way; in a box with no set height it grows with its step and the footer bar follows the step.
-- Keep step state in the consumer (refs or a form store). Only the active step renders its content, so a
-- Validate in the `next` handler and call `event.preventDefault()` synchronously to block the move. For
-- Show why Next was blocked inside the step (an inline `alert` or the field's `invalid` +
-- The rail reaches every step the reader has already reached, forward too. A forward jump does not
-- Give every step a title that names the decision (`Settings`, `Review`) and keep it short. The same
-- Make the last step a review of the answers when the resource is costly to change after creation, and
-- Put the page heading (a `PageHeader` naming the create) in the `header` slot, so it sits in the
-- Leave the flow from the page: the creation header's back control and `Escape` (`useEscapeToCancel`),
-- Bind `loading` to the submit request. It disables Previous and the rail, so the handler needs no
+- Keep step state in the consumer (refs or a form store). Only the active step renders its content, so a field that lives only in the DOM is lost when the reader leaves its step.
+- Validate in the `next` handler and call `event.preventDefault()` synchronously to block the move. For async validation, prevent first, then set the `v-model` index yourself once the check passes.
+- Show why Next was blocked inside the step (an inline `alert` or the field's `invalid` + `helperText`), never only by not moving. Set `invalid` on the `Wizard.Step` while it holds an error, so the rail marks it too; clear it once the answer is fixed.
+- The rail reaches every step the reader has already reached, forward too. A forward jump does not fire `next`, so validate every step again on `submit` and mark the failing ones `invalid`.
+- Give every step a title that names the decision (`Settings`, `Review`) and keep it short. The same title reads in the rail and in the step header.
+- Make the last step a review of the answers when the resource is costly to change after creation, and set `submitLabel` to the verb the button does (`Create`, `Deploy`).
+- Put the page heading (a `PageHeader` naming the create) in the `header` slot, so it sits in the content column beside the rail and scrolls with the steps.
+- Leave the flow from the page: the creation header's back control and `Escape` (`useEscapeToCancel`), both behind the unsaved-changes guard. The wizard draws no Cancel.
+- Bind `loading` to the submit request. It disables Previous and the rail, so the handler needs no guard of its own.
 - Mark a step `optional` only when Next works with every field in it empty.
-- Always pass `ariaLabel` naming the task (`Create application`). Without it, the root is an
-- The wizard sets its own content width (`.layout-column-form` with the page's side inset). Place it
+- Always pass `aria-label` naming the task (`Create application`). Without it, the root is an unnamed region.
+- The wizard sets its own content width (`.layout-column-form` with the page's side inset). Place it straight in the page, never inside a width container, so the rail can reach the page edge.
 
 ## When not to use
 
-- A short form that fits one screen. A wizard adds clicks without adding clarity: use a plain form
+- A short form that fits one screen. A wizard adds clicks without adding clarity: use a plain form inside `drawer` or a create page.
 - A confirmation or a single decision: use `dialog`.
 - Peer views with no order and no completion: use `tabs`.
-- A custom multi-step layout where the caller needs its own actions or a different arrangement: compose
+- A custom multi-step layout where the caller needs its own actions or a different arrangement: compose `stepper` + `stepper-step` directly.
 - Numbered instructions inside documentation: use `doc-steps` (`DocSteps.Step`).
 
 ## Related
@@ -36606,7 +36606,6 @@ The root is a row that fills its parent (`flex h-full min-h-0 w-full flex-1`): a
 
 ## Accessibility
 
-focus-visible:ring-offset-(--bg-canvas)`. The step heading is a programmatic focus target (`tabindex="-1"`), not a control, so it is out of the Tab order and draws no ring.
 - Keyboard map:
   - `Tab` order: the enabled rail steps (every step up to the furthest one reached), then the `header` slot, the step content, then the footer (Previous, Next/submit).
   - `Enter` / `Space` on an enabled rail step jumps to it, back or forward.
@@ -38013,7 +38012,7 @@ The root `Popover` owns open/closed state, anchoring/placement (exposing the com
   - Nested overlays: the popover joins the shared overlay layer stack (`useOverlayLayer`) while open, so only the top layer handles `Esc` and `Tab`. An outside press closes the whole chain of popovers nested in each other at once: a pointer-down outside every open popover closes them all, and one inside an outer panel closes only the popovers above that panel. Any other layer above a popover (a `Dialog` opened from its panel, a `DropdownMenu`) stops the chain, so the press is that layer's alone. A popover opened from a `Dialog` closes on `Esc` without closing the dialog. A `Select`, `MultiSelect`, `DropdownMenu`, `Combobox` or `Tooltip` opened inside the panel is a higher layer even though it teleports to `body`: a pointer-down inside its list never counts as outside the popover, and `Esc` closes that list first, the popover on the next `Esc`.
   - A text `<input>` or `<textarea>` as the trigger control keeps its textbox role and gets none of `aria-haspopup`, `aria-expanded` or `aria-controls`, which ARIA does not allow on a textbox (`aria-allowed-attr`); a field that opens suggestions should be a `Combobox`.
 - ARIA: the slotted control (or the wrapper, when the slot has none) exposes `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls`, with a single tab stop and in the server HTML; the floating panel (rendered by the root) uses `role="dialog"` with `aria-modal="false"`, `aria-labelledby` pointing at the `Popover.Title` id (without a title, at the trigger control's id, so the dialog always has a name, unless the consumer passes `aria-label` to `Popover.Content`) and `aria-describedby` pointing at the `Popover.Description` id (when present); `Popover.Close` is an `IconButton` with `aria-label="Close"`, or the `aria-label` the consumer passes.
-- Touch target ≥40×40 px on the trigger (consumer's element: flagged in docs); the close `IconButton` follows `IconButton`'s own target sizing.
+- Touch target: the trigger is the consumer's control and keeps its own target; the close `IconButton` follows `IconButton`'s own target sizing.
 - Teleported content: the teleported `role="dialog"` panel binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`.
 - `PopoverHeader` keeps its `header` tag with `role="none"`, so an open popover does not expose a `banner` landmark.
 - WAI-ARIA patterns: `popover` (a non-modal dialog).
@@ -38252,7 +38251,7 @@ Use it on any page with keyboard shortcuts, so a person can find them: a button 
 - One at a time: a tooltip that opens on hover, focus or long-press closes the one that was open, so tabbing or moving the pointer along a row of triggers never leaves two panels over the content.
 - Nested overlays: while open, the tooltip joins the shared overlay layer stack (`useOverlayLayer`) as a transient layer (it never takes focus, so it does not pause a dialog's focus trap).
 - ARIA: `role="tooltip"` on the panel; the slotted control references the panel via `aria-describedby` (merged into an Azion UI `Button` / `IconButton` or native control at render, otherwise forwarded onto the first foc…
-- Touch target ≥40×40 px on the trigger (the consumer's responsibility: flag in docs).
+- Touch target: the trigger is the consumer's control and keeps its own target.
 - Teleported content: the teleported `role="tooltip"` panel binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`.
 - WAI-ARIA patterns: `tooltip`.
 

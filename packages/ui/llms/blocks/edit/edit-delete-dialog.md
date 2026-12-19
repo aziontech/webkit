@@ -154,7 +154,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-delete-d
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add edit/edit-delete-dialog`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add edit/edit-delete-dialog`, or read every file on [edit-delete-dialog/code.md](edit-delete-dialog/code.md).
 
 - `blocks/edit/edit-delete-dialog/edit-delete-dialog.vue` (`Default`)
 - `blocks/edit/edit-delete-dialog/sample.ts`

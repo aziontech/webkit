@@ -226,7 +226,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-function
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add edit/edit-function`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add edit/edit-function`, or read every file on [edit-function/code.md](edit-function/code.md).
 
 - `blocks/edit/edit-function/edit-function.vue` (`Code`)
 - `blocks/edit/edit-function/sample.ts`

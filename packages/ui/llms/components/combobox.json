@@ -34,7 +34,7 @@
   "`property-filter`: token-based filtering with the same listbox look."
  ],
  "bestPractices": [
-  "Put the Combobox in a `Field` so it gets a visible label; use `ariaLabel` only where no label can be shown.",
+  "Put the Combobox in a `Field` so it gets a visible label; use `aria-label` only where no label can be shown.",
   "Keep `allowCustom` on only when a new value is genuinely valid; with it off, the field restores the last valid value when the typed text matches nothing.",
   "Give options a `description` for what tells them apart (a scope, a count), not a second copy of the label.",
   "For server data set `filter` to `false`, listen to `search` (debounce on your side), and drive `loading` from the request; on a failed request set `error` and repeat it on `retry`; for paged results place `ComboboxLoadMore` in the `load-more` slot, set its `more-rows` (and `more-count` when the next page size is known) and append the next page on its `load-more`.",

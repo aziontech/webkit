@@ -234,7 +234,7 @@ Each variant is the same screen in another state: `get_block("state/state-async-
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add state/state-async-submit`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add state/state-async-submit`, or read every file on [state-async-submit/code.md](state-async-submit/code.md).
 
 - `blocks/state/state-async-submit/state-async-submit.vue` (`Idle`)
 - `blocks/state/state-async-submit/sample.ts`

@@ -219,7 +219,7 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add state/state-form-validation`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add state/state-form-validation`, or read every file on [state-form-validation/code.md](state-form-validation/code.md).
 
 - `blocks/state/state-form-validation/state-form-validation.vue` (`Default`)
 - `blocks/state/state-form-validation/form-validation-copy.ts`

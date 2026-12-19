@@ -220,7 +220,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add settings/settings-api-key`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add settings/settings-api-key`, or read every file on [settings-api-key/code.md](settings-api-key/code.md).
 
 - `blocks/settings/settings-api-key/settings-api-key.vue` (`Saved`)
 - `blocks/settings/settings-api-key/sample.ts`

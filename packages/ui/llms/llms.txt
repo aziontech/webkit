@@ -19,11 +19,11 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [Right-to-left](foundations/right-to-left.md): Logical sides only, so every screen mirrors under dir="rtl"; what mirrors and what does not.
 - [Devices](foundations/devices.md): Viewport breakpoints for the shell, container queries for the content, touch targets and reflow at 320 px.
 - [Accessibility](foundations/accessibility.md): WCAG 2.1 AA rules every component and screen follows: names, focus, keyboard, contrast, motion.
-- [Keyboard](foundations/keyboard.md): The console keyboard contract: focus on open.
+- [Keyboard](foundations/keyboard.md): The console keyboard contract.
 - [Site pages (Web Design Guide)](foundations/site-pages.md): The Web Design Guide, SD-01 to SD-25 (SD-07 headline lines, SD-04 action labels).
 - [Using Azion UI in an app](foundations/usage.md): Start from a block, find a component, import it tree-shakeably, app-level setup and the quality checklist.
-- [Surfaces](foundations/surfaces.md): Where one component renders: a Vue app.
-- [Generative UI](foundations/generative-ui.md): A model answers with Azion UI components: the controlled.
+- [Surfaces](foundations/surfaces.md): Where one component renders.
+- [Generative UI](foundations/generative-ui.md): A model answers with Azion UI components.
 - [Generative UI: Controlled components](foundations/generative-ui-controlled.md): The model calls a tool and your app draws its own component with the result.
 - [Generative UI: Component trees](foundations/generative-ui-trees.md): The JSON tree a model writes, and what GenerativeView does with each node.
 - [Generative UI: Generative catalog](foundations/generative-ui-catalog.md): Which components and props a model may use, and how to narrow them for one app.
@@ -33,9 +33,9 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [Illustrations](foundations/illustrations.md): Deprecated: the product illustration scenes, drawn into the page as inline SVG and repainted from the theme.
 - [Diagrams](foundations/diagrams.md): The registered product architecture diagrams.
 - [Brand marks](foundations/brand-marks.md): Client, analyst, partner and framework marks drawn as theme-aware SVG.
-- [Product visuals](foundations/product-visuals.md): The official product visuals: small.
+- [Product visuals](foundations/product-visuals.md): The official product visuals.
 - [Scenes](foundations/scenes.md): The large, choreographed product compositions.
-- [Backdrops](foundations/backdrops.md): The ambient layers that sit behind content: the `Texture` patterns.
+- [Backdrops](foundations/backdrops.md): The ambient layers that sit behind content.
 - [Icons](foundations/icons.md): Every icon class of `@aziontech/icons`.
 
 ## Patterns
@@ -61,458 +61,40 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [Calling the Azion API](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-azion-api/SKILL.md): CORS, a dev proxy and an edge proxy, and where the personal token lives.
 - [Query explorer](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-query-explorer/SKILL.md): A Metrics and Events GraphQL explorer built from Azion UI components.
 
-## Blocks: Account
+## Blocks
 
-- [account/account-activity-history](blocks/account/account-activity-history.md): The account's audit log.
-- [account/account-billing](blocks/account/account-billing.md): What the account pays, what it paid and which card it is…
-- [account/account-change-plan-drawer](blocks/account/account-change-plan-drawer.md): The drawer the Billing page opens from its Subscription Plan…
-- [account/account-deployment-settings](blocks/account/account-deployment-settings.md): How every deploy in the account routes.
-- [account/account-hierarchy](blocks/account/account-hierarchy.md): Where an account admin arranges the account's hierarchy.
-- [account/account-mfa-settings](blocks/account/account-mfa-settings.md): Multi-factor authentication for a whole account.
-- [account/account-onboarding-form](blocks/account/account-onboarding-form.md): The `/signup/onboarding` screen, frame included.
-- [account/account-payment-method-card](blocks/account/account-payment-method-card.md): The Payment method card of the Upgrade to Pro drawer.
-- [account/account-personal-tokens](blocks/account/account-personal-tokens.md): The Personal tokens page of the account settings.
-- [account/account-team-permissions](blocks/account/account-team-permissions.md): Who can do what in the account.
-- [account/account-usage](blocks/account/account-usage.md): Preview. The Usage page of an organization.
-- [account/account-user-profile](blocks/account/account-user-profile.md): Preview. One page for an Azion user's profile and every personal setting.
-- [account/account-users](blocks/account/account-users.md): Who can sign in to the account.
+- [Every block, with what it is for](blocks.md): start every screen from a block, then fill gaps with components.
+- [Account](blocks.md#account): [account-activity-history](blocks/account/account-activity-history.md), [account-billing](blocks/account/account-billing.md), [account-change-plan-drawer](blocks/account/account-change-plan-drawer.md), [account-deployment-settings](blocks/account/account-deployment-settings.md), [account-hierarchy](blocks/account/account-hierarchy.md), [account-mfa-settings](blocks/account/account-mfa-settings.md), [account-onboarding-form](blocks/account/account-onboarding-form.md), [account-payment-method-card](blocks/account/account-payment-method-card.md), [account-personal-tokens](blocks/account/account-personal-tokens.md), [account-team-permissions](blocks/account/account-team-permissions.md), [account-usage](blocks/account/account-usage.md), [account-user-profile](blocks/account/account-user-profile.md), [account-users](blocks/account/account-users.md)
+- [Ai](blocks.md#ai): [ai-action-approval](blocks/ai/ai-action-approval.md), [ai-chat](blocks/ai/ai-chat.md), [ai-chat-drawer](blocks/ai/ai-chat-drawer.md)
+- [Auth](blocks.md#auth): [auth-sign-in](blocks/auth/auth-sign-in.md)
+- [Create](blocks.md#create): [create-deploy-drawer](blocks/create/create-deploy-drawer.md), [create-deploy-progress-dialog](blocks/create/create-deploy-progress-dialog.md), [create-deploy-success](blocks/create/create-deploy-success.md), [create-deploy-template](blocks/create/create-deploy-template.md), [create-drawer](blocks/create/create-drawer.md), [create-hub](blocks/create/create-hub.md), [create-page](blocks/create/create-page.md), [create-release-impact](blocks/create/create-release-impact.md), [create-resource-picker](blocks/create/create-resource-picker.md), [create-ticket](blocks/create/create-ticket.md), [create-wizard](blocks/create/create-wizard.md)
+- [Dashboard](blocks.md#dashboard): [dashboard-alerts](blocks/dashboard/dashboard-alerts.md), [dashboard-analytics](blocks/dashboard/dashboard-analytics.md), [dashboard-breakdown](blocks/dashboard/dashboard-breakdown.md), [dashboard-configurable](blocks/dashboard/dashboard-configurable.md), [dashboard-executive-summary](blocks/dashboard/dashboard-executive-summary.md), [dashboard-health-score](blocks/dashboard/dashboard-health-score.md), [dashboard-home](blocks/dashboard/dashboard-home.md), [dashboard-scan-results](blocks/dashboard/dashboard-scan-results.md), [dashboard-security](blocks/dashboard/dashboard-security.md), [dashboard-service-monitoring](blocks/dashboard/dashboard-service-monitoring.md), [dashboard-switcher](blocks/dashboard/dashboard-switcher.md)
+- [Detail](blocks.md#detail): [detail-customer](blocks/detail/detail-customer.md), [detail-deployment-logs](blocks/detail/detail-deployment-logs.md), [detail-dns-zone](blocks/detail/detail-dns-zone.md), [detail-domains-card](blocks/detail/detail-domains-card.md), [detail-environment](blocks/detail/detail-environment.md), [detail-get-started](blocks/detail/detail-get-started.md), [detail-invocations](blocks/detail/detail-invocations.md), [detail-production-checklist](blocks/detail/detail-production-checklist.md), [detail-resource](blocks/detail/detail-resource.md), [detail-source](blocks/detail/detail-source.md), [detail-ticket](blocks/detail/detail-ticket.md), [detail-version](blocks/detail/detail-version.md)
+- [Edit](blocks.md#edit): [edit-delete-dialog](blocks/edit/edit-delete-dialog.md), [edit-function](blocks/edit/edit-function.md), [edit-resource](blocks/edit/edit-resource.md), [edit-rule-builder](blocks/edit/edit-rule-builder.md), [edit-schema](blocks/edit/edit-schema.md), [edit-variables](blocks/edit/edit-variables.md)
+- [Page](blocks.md#page): [page-blog](blocks/page/page-blog.md), [page-contact](blocks/page/page-contact.md), [page-home](blocks/page/page-home.md), [page-pricing](blocks/page/page-pricing.md), [page-product](blocks/page/page-product.md)
+- [Settings](blocks.md#settings): [settings-api-key](blocks/settings/settings-api-key.md), [settings-canned-responses](blocks/settings/settings-canned-responses.md), [settings-form](blocks/settings/settings-form.md), [settings-general](blocks/settings/settings-general.md)
+- [Shell](blocks.md#shell): [shell-ai-chat](blocks/shell/shell-ai-chat.md), [shell-console](blocks/shell/shell-console.md), [shell-docs](blocks/shell/shell-docs.md), [shell-site](blocks/shell/shell-site.md)
+- [State](blocks.md#state): [state-async-submit](blocks/state/state-async-submit.md), [state-create-unavailable](blocks/state/state-create-unavailable.md), [state-edge-error-page](blocks/state/state-edge-error-page.md), [state-error-page](blocks/state/state-error-page.md), [state-first-use](blocks/state/state-first-use.md), [state-form-validation](blocks/state/state-form-validation.md), [state-page-skeleton](blocks/state/state-page-skeleton.md), [state-project-intake](blocks/state/state-project-intake.md)
+- [Top Bar](blocks.md#top-bar): [top-bar-auth](blocks/top-bar/top-bar-auth.md), [top-bar-creation](blocks/top-bar/top-bar-creation.md)
+- [View](blocks.md#view): [view-card](blocks/view/view-card.md), [view-connectors](blocks/view/view-connectors.md), [view-custom-pages](blocks/view/view-custom-pages.md), [view-events-explorer](blocks/view/view-events-explorer.md), [view-file-browser](blocks/view/view-file-browser.md), [view-marketplace](blocks/view/view-marketplace.md), [view-network-lists](blocks/view/view-network-lists.md), [view-query-editor](blocks/view/view-query-editor.md), [view-revocation-lists](blocks/view/view-revocation-lists.md), [view-rule-list](blocks/view/view-rule-list.md), [view-table](blocks/view/view-table.md), [view-template-browser](blocks/view/view-template-browser.md), [view-ticket-inbox](blocks/view/view-ticket-inbox.md), [view-waf-tuning](blocks/view/view-waf-tuning.md)
 
-## Blocks: Ai
+## Components
 
-- [ai/ai-action-approval](blocks/ai/ai-action-approval.md): Preview. The moment an assistant needs permission.
-- [ai/ai-chat](blocks/ai/ai-chat.md): Preview. A full page where a person talks with the generative AI…
-- [ai/ai-chat-drawer](blocks/ai/ai-chat-drawer.md): Preview. The generative AI assistant beside the work.
-
-## Blocks: Auth
-
-- [auth/auth-sign-in](blocks/auth/auth-sign-in.md): The signed-out screens of a platform app.
-
-## Blocks: Create
-
-- [create/create-deploy-drawer](blocks/create/create-deploy-drawer.md): The drawer a platform deploys from.
-- [create/create-deploy-progress-dialog](blocks/create/create-deploy-progress-dialog.md): The modal progress of one deploy that sends several Deployment…
-- [create/create-deploy-success](blocks/create/create-deploy-success.md): The screen a create flow ends on.
-- [create/create-deploy-template](blocks/create/create-deploy-template.md): A focused page, outside the console shell.
-- [create/create-drawer](blocks/create/create-drawer.md): The right-side drawer that adds or edits something that only…
-- [create/create-hub](blocks/create/create-hub.md): The Creation Center, where a new project starts.
-- [create/create-page](blocks/create/create-page.md): The page a first-level resource is created on when everything…
-- [create/create-release-impact](blocks/create/create-release-impact.md): The Review and deploy page of a release that carries several…
-- [create/create-resource-picker](blocks/create/create-resource-picker.md): The band a create flow uses when the resource being created…
-- [create/create-ticket](blocks/create/create-ticket.md): Preview. The page a support agent opens a ticket on.
-- [create/create-wizard](blocks/create/create-wizard.md): The page a first-level resource is created on one step at a…
-
-## Blocks: Dashboard
-
-- [dashboard/dashboard-alerts](blocks/dashboard/dashboard-alerts.md): The page a security or operations lead opens to triage.
-- [dashboard/dashboard-analytics](blocks/dashboard/dashboard-analytics.md): The page a developer or operator opens to see how much traffic…
-- [dashboard/dashboard-breakdown](blocks/dashboard/dashboard-breakdown.md): The page that answers "what is this total made of.
-- [dashboard/dashboard-configurable](blocks/dashboard/dashboard-configurable.md): A dashboard the reader arranges.
-- [dashboard/dashboard-executive-summary](blocks/dashboard/dashboard-executive-summary.md): The one page a lead reads to see how the quarter went.
-- [dashboard/dashboard-health-score](blocks/dashboard/dashboard-health-score.md): The page that answers "how well does this work for the people…
-- [dashboard/dashboard-home](blocks/dashboard/dashboard-home.md): The Console's Home page.
-- [dashboard/dashboard-scan-results](blocks/dashboard/dashboard-scan-results.md): The page for a pipeline that sends items.
-- [dashboard/dashboard-security](blocks/dashboard/dashboard-security.md): The page a reader opens to see what their security rules are…
-- [dashboard/dashboard-service-monitoring](blocks/dashboard/dashboard-service-monitoring.md): The page an on-call engineer keeps open.
-- [dashboard/dashboard-switcher](blocks/dashboard/dashboard-switcher.md): The dashboards hub.
-
-## Blocks: Detail
-
-- [detail/detail-customer](blocks/detail/detail-customer.md): Preview. The page a support agent opens to learn who is asking.
-- [detail/detail-deployment-logs](blocks/detail/detail-deployment-logs.md): The user started a deployment and wants to know where it is.
-- [detail/detail-dns-zone](blocks/detail/detail-dns-zone.md): The detail page of a resource that owns a long list of records.
-- [detail/detail-domains-card](blocks/detail/detail-domains-card.md): A short list of the things one resource is attached to.
-- [detail/detail-environment](blocks/detail/detail-environment.md): Preview. The page of one environment of a service.
-- [detail/detail-get-started](blocks/detail/detail-get-started.md): The first thing a user reads about a resource they created from…
-- [detail/detail-invocations](blocks/detail/detail-invocations.md): The page a user opens to understand one run of a function.
-- [detail/detail-production-checklist](blocks/detail/detail-production-checklist.md): A service that is live on its generated hostname is not yet…
-- [detail/detail-resource](blocks/detail/detail-resource.md): The second-level page of one resource.
-- [detail/detail-source](blocks/detail/detail-source.md): Preview. The source files of a version or a deployment.
-- [detail/detail-ticket](blocks/detail/detail-ticket.md): Preview. The support agent's view of one ticket.
-- [detail/detail-version](blocks/detail/detail-version.md): One version of a resource, opened from its Versions tab.
-
-## Blocks: Edit
-
-- [edit/edit-delete-dialog](blocks/edit/edit-delete-dialog.md): The last stop before a resource is gone for good.
-- [edit/edit-function](blocks/edit/edit-function.md): The editing page of a service whose behavior lives in source…
-- [edit/edit-resource](blocks/edit/edit-resource.md): The settings page of one existing resource.
-- [edit/edit-rule-builder](blocks/edit/edit-rule-builder.md): A drawer where the user writes one rule of a rules engine.
-- [edit/edit-schema](blocks/edit/edit-schema.md): The table schema of a SQL database.
-- [edit/edit-variables](blocks/edit/edit-variables.md): A list of key and value pairs and the drawer that edits them.
-
-## Blocks: Page
-
-- [page/page-blog](blocks/page/page-blog.md): The blog list: the featured articles.
-- [page/page-contact](blocks/page/page-contact.md): The contact page: the sales form.
-- [page/page-home](blocks/page/page-home.md): The site's home page: what Azion is, the solutions.
-- [page/page-pricing](blocks/page/page-pricing.md): The pricing page: the plans, how they compare.
-- [page/page-product](blocks/page/page-product.md): A product page, in the eight-band product pattern of rule…
-
-## Blocks: Settings
-
-- [settings/settings-api-key](blocks/settings/settings-api-key.md): The place a reader connects the external services the workspace…
-- [settings/settings-canned-responses](blocks/settings/settings-canned-responses.md): Preview. The admin page for the saved replies support agents insert into…
-- [settings/settings-form](blocks/settings/settings-form.md): The place the user goes to change how an account or a project…
-- [settings/settings-general](blocks/settings/settings-general.md): Preview. The general settings page of an organization.
-
-## Blocks: Shell
-
-- [shell/shell-ai-chat](blocks/shell/shell-ai-chat.md): Preview. The frame of a product whose main surface is a conversation…
-- [shell/shell-console](blocks/shell/shell-console.md): The application shell every signed-in page renders inside.
-- [shell/shell-docs](blocks/shell/shell-docs.md): The documentation shell.
-- [shell/shell-site](blocks/shell/shell-site.md): The marketing shell: one continuous frame: the site bar.
-
-## Blocks: State
-
-- [state/state-async-submit](blocks/state/state-async-submit.md): The async-action pattern, and the standard for every build and…
-- [state/state-create-unavailable](blocks/state/state-create-unavailable.md): Preview. What a create route shows when the resource cannot be created…
-- [state/state-edge-error-page](blocks/state/state-edge-error-page.md): The page Azion serves to a visitor of a customer's site when…
-- [state/state-error-page](blocks/state/state-error-page.md): The page Azion's own surfaces.
-- [state/state-first-use](blocks/state/state-first-use.md): What a first-level list shows before the account owns any…
-- [state/state-form-validation](blocks/state/state-form-validation.md): Every state a submit can land in, on one create form.
-- [state/state-page-skeleton](blocks/state/state-page-skeleton.md): The skeleton wires an app paints while a page is still arriving.
-- [state/state-project-intake](blocks/state/state-project-intake.md): The surfaces a project passes through when the user drops it on…
-
-## Blocks: Top Bar
-
-- [top-bar/top-bar-auth](blocks/top-bar/top-bar-auth.md): The top bar of every signed-out and first-run screen.
-- [top-bar/top-bar-creation](blocks/top-bar/top-bar-creation.md): The top bar of the focused creation shell.
-
-## Blocks: View
-
-- [view/view-card](blocks/view/view-card.md): The first-level index of one resource type.
-- [view/view-connectors](blocks/view/view-connectors.md): Preview. The Connectors screens of the console.
-- [view/view-custom-pages](blocks/view/view-custom-pages.md): Preview. The Custom Pages screens of the console.
-- [view/view-events-explorer](blocks/view/view-events-explorer.md): The events explorer.
-- [view/view-file-browser](blocks/view/view-file-browser.md): The contents of one storage resource.
-- [view/view-marketplace](blocks/view/view-marketplace.md): The page where people find something made by Azion or a partner…
-- [view/view-network-lists](blocks/view/view-network-lists.md): Preview. The network lists an account keeps for its firewall rules.
-- [view/view-query-editor](blocks/view/view-query-editor.md): The workspace of one SQL database.
-- [view/view-revocation-lists](blocks/view/view-revocation-lists.md): Preview. The list of certificate revocation lists.
-- [view/view-rule-list](blocks/view/view-rule-list.md): An ordered list of rules grouped by phase.
-- [view/view-table](blocks/view/view-table.md): The first-level index of one resource type, in rows.
-- [view/view-template-browser](blocks/view/view-template-browser.md): The catalog of templates a person starts a project from.
-- [view/view-ticket-inbox](blocks/view/view-ticket-inbox.md): Preview. The support agent's inbox.
-- [view/view-waf-tuning](blocks/view/view-waf-tuning.md): The Tuning tab of a WAF rule set.
-
-## Components: Actions
-
-- [Button](components/button.md): The labelled control that triggers an action.
-- [ButtonGroup](components/button-group.md): A toolbar of icon actions that belong to one surface.
-- [CopyButton](components/copy-button.md): Icon-only control that copies a string to the clipboard and…
-- [CopyPromptButton](components/copy-prompt-button.md): The "Copy prompt" button of a docs or product home.
-- [HighlightButton](components/highlight-button.md): Visually emphasized action trigger built on a violet gradient…
-- [IconButton](components/icon-button.md): A square control that triggers an action with a glyph and no…
-- [SearchTrigger](components/search-trigger.md): The field-shaped button in a top bar that opens search.
-- [SplitButton](components/split-button.md): A primary command button visually joined to a chevron toggle…
-- [ToggleGroup](components/toggle-group.md): ToggleGroup is a connected group of buttons that picks exactly…
-
-## Components: AI
-
-- [AgentActivity](components/agent-activity.md): Preview. Shows what an agent is doing while it works.
-- [AgentQuestion](components/agent-question.md): Preview. A question the agent asks the reader in the middle of a run.
-- [AgentSetupCard](components/agent-setup-card.md): Preview. The console card that connects the coding agent a person…
-- [ArtifactCanvas](components/artifact-canvas.md): Preview. The side panel that shows one generated artifact in full next…
-- [ArtifactPreview](components/artifact-preview.md): Preview. A card for something the assistant generated.
-- [ChatMessage](components/chat-message.md): Preview. One message in a generative AI conversation.
-- [Citation](components/citation.md): Preview. An inline reference in generated text.
-- [Conversation](components/conversation.md): Preview. The scrolling message log of a generative AI chat.
-- [ConversationHistory](components/conversation-history.md): The chat list of an assistant.
-- [FeedbackReasonDialog](components/feedback-reason-dialog.md): Preview. Asks why an assistant response was not helpful.
-- [GenerativeView](components/generative-view.md): Preview. Draws a view a model wrote as data.
-- [McpAppFrame](components/mcp-app-frame.md): Preview. The safe frame for an interactive widget a tool returns inside…
-- [PromptInput](components/prompt-input.md): The composer of a generative AI chat.
-- [PromptQueue](components/prompt-queue.md): Preview. Messages sent while a response is generating.
-- [Reasoning](components/reasoning.md): Preview. Shows the model's thinking before its response.
-- [ResponseBranches](components/response-branches.md): Preview. Pages through alternative versions of one assistant response or…
-- [ResponseLoading](components/response-loading.md): Preview. Use ResponseLoading only while a generative AI answer is being…
-- [Sources](components/sources.md): Preview. The sources a generative AI response drew on.
-- [StreamingResponse](components/streaming-response.md): Preview. Renders a model's Markdown as it streams in.
-- [SubagentCard](components/subagent-card.md): Preview. One helper agent the main agent handed part of the work to.
-- [SuggestionGroup](components/suggestion-group.md): Preview. A group of prompts the reader can send without typing.
-- [ToolApproval](components/tool-approval.md): Preview. A user-authorized action in a conversation.
-- [ToolCall](components/tool-call.md): Preview. One tool or command the agent invoked.
-
-## Components: Charts
-
-- [BarList](components/bar-list.md): Use BarList for a ranked top-N breakdown inside a chart card.
-- [Chart](components/chart.md): A cartesian chart (lines, areas, stacked areas, bars.
-- [ChartCard](components/chart-card.md): Use ChartCard as the frame of a chart on a dashboard.
-- [ContributionGraph](components/contribution-graph.md): Preview. Use ContributionGraph for a 52-week × 7-day calendar heatmap of…
-- [DonutChart](components/donut-chart.md): A part-to-whole chart drawn as a ring (donut) or a disc (pie).
-- [GaugeChart](components/gauge-chart.md): Use GaugeChart for one value against a known range with…
-- [MapChart](components/map-chart.md): Values by place on the dotted world map of `NetworkMap`.
-- [Meter](components/meter.md): Preview. Use Meter for one reading inside a known range.
-- [SparkChart](components/spark-chart.md): A word-sized chart: one series drawn as an area.
-- [StatTile](components/stat-tile.md): Use StatTile to show one headline metric.
-- [StatTileGroup](components/stat-tile-group.md): Use StatTileGroup for the strip of related metrics at the top…
-- [Tracker](components/tracker.md): Use Tracker for the history of a state across periods.
-
-## Components: Code
-
-- [CodeBlock](components/code-block.md): Use CodeBlock to show code.
-- [CodeEditor](components/code-editor.md): Use CodeEditor only when the person edits the code.
-- [LogViewer](components/log-viewer.md): Composition-based terminal log viewer for CI/deploy output.
-- [Trace](components/trace.md): A span waterfall: one row per span of a run.
-
-## Components: Content
-
-- [Accordion](components/accordion.md): A vertically stacked set of disclosure items.
-- [AudioPlayer](components/audio-player.md): A compact player for one audio clip.
-- [Avatar](components/avatar.md): Identifies a person, an account or an organization with a small…
-- [AvatarGroup](components/avatar-group.md): Shows the people behind one thing as a row of overlapping…
-- [Badge](components/badge.md): Use Badge only for a number attached to something else.
-- [Brand](components/brand.md): The Azion brand logo, rendered as an inline SVG lockup.
-- [BrowserFrame](components/browser-frame.md): A browser window that renders live Azion UI components inside a…
-- [Card](components/card.md): Use Card for one bordered box of related content in product UI.
-- [Carousel](components/carousel.md): A horizontally scrollable track of cards with snap points and a…
-- [ConsoleMockup](components/console-mockup.md): Draws one of the **official console widgets**.
-- [CopyText](components/copy-text.md): CopyText shows one code value.
-- [Countdown](components/countdown.md): Preview. Countdown shows the time left until a deadline as a compact tag.
-- [CurrencyAmount](components/currency-amount.md): Use CurrencyAmount to typeset one money amount anywhere.
-- [Embed](components/embed.md): A responsive `iframe` for third-party content.
-- [Eyebrow](components/eyebrow.md): Overline is the short uppercase label set above a headline to…
-- [FilePreview](components/file-preview.md): The preview of one stored file in a storage or object browser.
-- [FileSize](components/file-size.md): Preview. Shows a byte count as a short, readable size.
-- [HelpPanel](components/help-panel.md): The content of a help side region.
-- [Illustration](components/illustration.md): Renders an **official product illustration**.
-- [ImageGallery](components/image-gallery.md): The images of one response.
-- [IntegrationCard](components/integration-card.md): Use IntegrationCard for one tile of a catalog of integrations.
-- [Item](components/item.md): Use Item rows for a short list of mixed rows.
-- [Kbd](components/kbd.md): Kbd renders keyboard input.
-- [KeyValueList](components/key-value-list.md): Use KeyValueList to show read-only label/value facts about one…
-- [MessageThread](components/message-thread.md): Preview. The conversation of a support ticket, oldest first.
-- [NetworkMap](components/network-map.md): A decorative, full-bleed layer that draws the dotted world with…
-- [OverflowCount](components/overflow-count.md): Use OverflowCount for the '+N' that opens the hidden items of a…
-- [PaymentBrand](components/payment-brand.md): The card-brand plate shown beside a payment card.
-- [PlanFeatureList](components/plan-feature-list.md): Use PlanFeatureList only for what a plan includes.
-- [PricingCard](components/pricing-card.md): One tier of a pricing table.
-- [PriorityTag](components/priority-tag.md): Preview. Use PriorityTag only for the priority of a ticket.
-- [QrCode](components/qr-code.md): A QR code drawn as SVG from a string.
-- [SeverityTag](components/severity-tag.md): Use SeverityTag only for a level on the critical.
-- [StatusCode](components/status-code.md): Use StatusCode only for an HTTP status code or method.
-- [Tag](components/tag.md): Use Tag for a read-only category or outcome word on an item.
-- [Texture](components/texture.md): The one decorative surface every band in the system is painted…
-- [ThirdPartyLogo](components/third-party-logo.md): A third-party mark (a client, a competitor, an analyst firm.
-- [Timeline](components/timeline.md): Preview. Use Timeline for the history of one record.
-- [Timestamp](components/timestamp.md): Timestamp shows one moment.
-- [TutorialPanel](components/tutorial-panel.md): The guide that runs tutorials beside the real product.
-- [VideoPlayer](components/video-player.md): A native video player with play and pause, seek with time.
-
-## Components: Data
-
-- [CardList](components/card-list.md): Use CardList to show a collection of records as selectable…
-- [CollectionControls](components/collection-controls.md): Preview. The controls row above a collection.
-- [CollectionPreferences](components/collection-preferences.md): The preferences panel of a collection.
-- [DataGrid](components/data-grid.md): An editable, spreadsheet-like grid.
-- [DataTable](components/data-table.md): The data-driven table.
-- [FilterMenu](components/filter-menu.md): The list filter of a console list.
-- [FlowDiagram](components/flow-diagram.md): The one diagram of the library.
-- [Pagination](components/pagination.md): Pagination controls for tables and lists.
-- [PaginationButton](components/pagination-button.md): PaginationButton is one segment of the pagination's numbers…
-- [PropertyFilter](components/property-filter.md): One field that filters a collection by properties and free…
-- [SelectionBar](components/selection-bar.md): Preview. The bar that holds the bulk actions of a multiple selection in…
-- [Table](components/table.md): The table's parts and its markup-only root.
-- [TransferList](components/transfer-list.md): Dual-list transfer control.
-- [Tree](components/tree.md): A hierarchical list of nodes.
-
-## Components: Documentation
-
-- [DocAccordion](components/doc-accordion.md): One collapsible entry inside a `DocAccordionGroup`.
-- [DocAccordionGroup](components/doc-accordion-group.md): The FAQ and "expand for detail" block of a documentation page.
-- [DocAgentCard](components/doc-agent-card.md): The "Your AI agent, fluent in Azion" card that opens the first…
-- [DocCallToAction](components/doc-call-to-action.md): The closing offer of a documentation page.
-- [DocCallout](components/doc-callout.md): The admonition a documentation page interrupts itself with.
-- [DocCard](components/doc-card.md): One cell of the grid a documentation page scans across.
-- [DocCardGroup](components/doc-card-group.md): The framed, responsive grid a `DocCard` set sits in.
-- [DocChangelogEntry](components/doc-changelog-entry.md): One entry in a changelog.
-- [DocCodeGroup](components/doc-code-group.md): One or more code samples of the same thing in different…
-- [DocFrame](components/doc-frame.md): The bordered surface every screenshot.
-- [DocHeading](components/doc-heading.md): A documentation section heading that is also the link to itself.
-- [DocHero](components/doc-hero.md): The masthead of a documentation home.
-- [DocItem](components/doc-item.md): One row of the documentation's related-content list.
-- [DocLayout](components/doc-layout.md): The documentation chrome, composed once in the app.
-- [DocMarkdown](components/doc-markdown.md): Renders a documentation page written in Markdown with…
-- [DocPageHeader](components/doc-page-header.md): The masthead of a documentation page.
-- [DocPager](components/doc-pager.md): Preview. The compact previous / next pair for the header of a…
-- [DocPreviousNext](components/doc-previous-next.md): The previous / next pair that closes a documentation page.
-- [DocPrompt](components/doc-prompt.md): DocPrompt renders text the reader is meant to **run, not read**.
-- [DocProse](components/doc-prose.md): The typography contract every documentation page inherits.
-- [DocSteps](components/doc-steps.md): The ordered walkthrough from the docs frame.
-- [DocTableOfContents](components/doc-table-of-contents.md): The "On this page" rail.
-
-## Components: Feedback
-
-- [Alert](components/alert.md): Use Alert for a persistent message on a console page or section…
-- [EmptyState](components/empty-state.md): Centered placeholder shown when a page.
-- [ErrorBoundary](components/error-boundary.md): Guards one region of a page.
-- [ListState](components/list-state.md): Preview. The loading, empty, no-match and error rows every component…
-- [OutcomeIcon](components/outcome-icon.md): Use OutcomeIcon for the bare round glyph that says how one run…
-- [Progress](components/progress.md): Use Progress when the work has a measurable amount (value/max).
-- [Skeleton](components/skeleton.md): Use Skeleton when a region with a known shape.
-- [Spinner](components/spinner.md): Use Spinner only for an inline busy mark in a row.
-- [StatusIndicator](components/status-indicator.md): Use StatusIndicator for the current state of one resource.
-- [Toast](components/toast.md): Use Toast for a short confirmation after an action that…
-- [UploadProgress](components/upload-progress.md): Use UploadProgress for a floating card that tracks a background…
-
-## Components: Inputs
-
-- [AttributeEditor](components/attribute-editor.md): An editable list of rows with the same fields.
-- [Checkbox](components/checkbox.md): Binary selection control.
-- [Chip](components/chip.md): Use Chip when the person can remove or select the token.
-- [ColorSwatchPicker](components/color-swatch-picker.md): Preview. ColorSwatchPicker picks one colour from a short.
-- [Combobox](components/combobox.md): A text field with a list of suggestions under it.
-- [DatePicker](components/date-picker.md): DatePicker picks **one date**, optionally with a time.
-- [DateRangePicker](components/date-range-picker.md): A time range for queries over time.
-- [Field](components/field.md): One composable form field that wraps **any** control.
-- [FileDropzone](components/file-dropzone.md): A FileDropzone is the target a user drags files from the…
-- [FileTokenGroup](components/file-token-group.md): Use FileTokenGroup for the files picked in a form field.
-- [Hint](components/hint.md): Click-open note (a "toggletip") on a small muted.
-- [Input](components/input.md): Single-line text input for forms and inline editing.
-- [InputGroup](components/input-group.md): Composition container that joins an input primitive with any…
-- [LanguageSelect](components/language-select.md): A picker for the interface language.
-- [MarkdownEditor](components/markdown-editor.md): Preview. The text area of a reply composer.
-- [MultiSelect](components/multi-select.md): Select control specialised for choosing many options from a…
-- [NumberInput](components/number-input.md): Numeric input field with optional increment/decrement spinner…
-- [OtpInput](components/otp-input.md): The field for a one-time code.
-- [PasswordInput](components/password-input.md): Single-line password input for forms.
-- [PasswordRequirements](components/password-requirements.md): Live checklist of password rules shown under a `PasswordInput`.
-- [PaymentCardForm](components/payment-card-form.md): Preview. The fields a person fills to add or replace a payment card.
-- [PhoneInput](components/phone-input.md): International phone-number control.
-- [RadioGroup](components/radio-group.md): RadioGroup is the one "pick one of a few" component.
-- [Rating](components/rating.md): Preview. Rating is a row of stars that picks a whole score from 1 to…
-- [SchemaForm](components/schema-form.md): A form rendered from a JSON schema.
-- [Select](components/select.md): Select control for choosing exactly one option from a list.
-- [Slider](components/slider.md): Range control `Slider`.
-- [Switch](components/switch.md): Control-only pill toggle `Switch` (36×20 px).
-- [TagEditor](components/tag-editor.md): Key and value tags of one resource.
-- [Textarea](components/textarea.md): Collects multi-line free-form text from the user.
-- [ThemePicker](components/theme-picker.md): Preview. ThemePicker is the appearance choice of a settings page.
-- [ThemeSwitcher](components/theme-switcher.md): A compact segmented control drawn like `toggle-group`.
-
-## Components: Layout
-
-- [AppHeader](components/app-header.md): Application chrome for the top menubar.
-- [AppLayout](components/app-layout.md): The frame every signed-in product page renders inside.
-- [BentoGrid](components/bento-grid.md): A mosaic of unequal cells on one set of shared rules.
-- [CardGrid](components/card-grid.md): The responsive cell grid of the page language.
-- [ConfigProvider](components/config-provider.md): Sets the language, text direction, reference clock.
-- [ConsoleLayout](components/console-layout.md): The console chrome, composed once in the app.
-- [Container](components/container.md): The framed content column.
-- [DashboardGrid](components/dashboard-grid.md): A configurable dashboard grid.
-- [Footer](components/footer.md): Page footer for marketing, docs and console surfaces.
-- [Module](components/module.md): The brick of the page column.
-- [ModuleHeader](components/module-header.md): The framed header row that opens a page section.
-- [PageHeader](components/page-header.md): The heading that opens a console page.
-- [RegistrationFrame](components/registration-frame.md): The registration frame.
-- [Resizable](components/resizable.md): A group of adjacent regions whose shared edges the reader can…
-- [SaveBar](components/save-bar.md): The bar at the bottom of a settings or create page that holds…
-- [ScrollArea](components/scroll-area.md): Structural layout primitive for scrolling regions.
-- [Separator](components/separator.md): Thin separator line that visually splits content into groups.
-- [SettingsGroup](components/settings-group.md): A band of a settings page.
-- [SettingsRow](components/settings-row.md): One setting inside a flush `Card`.
-- [Sidebar](components/sidebar.md): Helps users move between views or sections.
-- [SiteLayout](components/site-layout.md): The marketing site's chrome, composed once in the app.
-- [Spacer](components/spacer.md): The empty registration frame that divides two page sections.
-- [SplitStack](components/split-stack.md): A run of framed bands that follow one another down the page.
-- [Subheader](components/subheader.md): The heading of one band inside a page.
-
-## Components: Marketing
-
-- [Backdrop](components/backdrop.md): The decorative backdrop a site, hub or docs band stands on.
-- [CallToAction](components/call-to-action.md): The closing ask of a marketing page.
-- [Diagram](components/diagram.md): A node-and-connector diagram for marketing pages.
-- [Faq](components/faq.md): The frequently-asked-questions band of a marketing page.
-- [FeatureItem](components/feature-item.md): One claim stated in three parts.
-- [Hero](components/hero.md): The opening band of a page.
-- [LinkDirectory](components/link-directory.md): A directory of destinations laid out in columns on one set of…
-- [LogoWall](components/logo-wall.md): The customer-proof band of a marketing page.
-- [Marquee](components/marquee.md): An endlessly looping row of brand marks.
-- [MediaScroll](components/media-scroll.md): A band that pins to the viewport and is read by scrolling…
-- [MediaSplit](components/media-split.md): A two-column band pairing a block of copy with a piece of media…
-- [MediaTabs](components/media-tabs.md): A band split in two: a stack of claims on one side.
-- [MediaTile](components/media-tile.md): One cell of a media band.
-- [Quote](components/quote.md): A single customer testimonial.
-- [QuoteTabs](components/quote-tabs.md): A testimonial band a reader browses by client.
-- [SitePage](components/site-page.md): The page renderer of the marketing site.
-- [Stats](components/stats.md): A band of headline figures.
-
-## Components: Navigation
-
-- [Breadcrumb](components/breadcrumb.md): Shows the page hierarchy so users can navigate back to parent…
-- [BreadcrumbItem](components/breadcrumb-item.md): Single segment in a breadcrumb trail.
-- [ContextMenu](components/context-menu.md): Menu of actions that opens at the pointer when the user…
-- [DropdownMenu](components/dropdown-menu.md): Overlay menu that opens from a consumer-supplied trigger and…
-- [Link](components/link.md): Helps users move between views or sections.
-- [NavigationMenu](components/navigation-menu.md): The top bar of a site.
-- [PageTabs](components/page-tabs.md): The second-level navigation strip of a resource detail page.
-- [SidebarMenu](components/sidebar-menu.md): A vertical, hierarchical navigation menu.
-- [SkipLink](components/skip-link.md): The first focusable element of a page.
-- [Stepper](components/stepper.md): A vertical rail that names the steps of one task.
-- [Tabs](components/tabs.md): Switches between peer views of one page or panel.
-- [Wizard](components/wizard.md): A multi-step create flow that fills the page below its creation…
-
-## Components: Overlay
-
-- [Command](components/command.md): Command Menu is a ⌘K command palette.
-- [ConfirmDialog](components/confirm-dialog.md): A small confirmation dialog.
-- [Dialog](components/dialog.md): Modal surface above the page, built on the shared Panel shell.
-- [Drawer](components/drawer.md): A panel that slides in from an edge of the screen and keeps the…
-- [HoverCard](components/hover-card.md): Rich preview that appears beside a link or name when the…
-- [Panel](components/panel.md): The shell inside an overlay.
-- [Popover](components/popover.md): Anchored, **non-modal** overlay that opens from a…
-- [ShortcutsDialog](components/shortcuts-dialog.md): The list of every keyboard shortcut the current screen offers.
-- [Tooltip](components/tooltip.md): Surfaces a short hint anchored to a trigger element when the…
-
-## Components: Website sections
-
-- [ArchitectureTabsSection](components/architecture-tabs-section.md): The architecture band of a product page.
-- [ArticleBodySection](components/article-body-section.md): The reading page of an article.
-- [ArticleCardsSection](components/article-cards-section.md): A titled row of three linked article cards on one hairline…
-- [ArticleHighlightSection](components/article-highlight-section.md): The band that opens a blog under its hero.
-- [ArticleIndexSection](components/article-index-section.md): Every article or resource of a blog or a resource hub as one…
-- [CapabilityGridSection](components/capability-grid-section.md): A framed grid of claims or links under an optional section title.
-- [CardCarouselSection](components/card-carousel-section.md): The titled card-carousel-section band of a product or solution…
-- [CliTerminalSection](components/cli-terminal-section.md): The Azion CLI band of a product page.
-- [ClientMosaicSection](components/client-mosaic-section.md): The client mosaic: a framed bento grid of customer cells where…
-- [ClientQuotesSection](components/client-quotes-section.md): The client-stories band.
-- [ClientStoryColumnsSection](components/client-story-columns-section.md): Three featured success stories side by side.
-- [ClosingCallToActionSection](components/closing-call-to-action-section.md): The last ask at the end of a landing page.
-- [CompetitorComparisonSection](components/competitor-comparison-section.md): The capability-by-capability comparison of Azion with one…
-- [ComplianceLogosSection](components/compliance-logos-section.md): The compliance band: a framed media split whose copy states the…
-- [ConnectorsSection](components/connectors-section.md): Preview. The "where we connect" band of a marketing page.
-- [ConsoleShowcaseSection](components/console-showcase-section.md): A full-width framed panel that presents a product scene.
-- [ContactHubSection](components/contact-hub-section.md): The band under the Contact title band.
-- [CopyCommandSection](components/copy-command-section.md): A command or agent prompt with a copy button.
-- [CustomerUseCasesSection](components/customer-use-cases-section.md): The "what teams use it for" band of a product page.
-- [FaqSection](components/faq-section.md): The frequently asked questions band near the end of a landing…
-- [FeatureScrollSection](components/feature-scroll-section.md): The walkthrough band of a product page.
-- [FeatureTabsSection](components/feature-tabs-section.md): The feature walkthrough band of a product page.
-- [FeatureTilesSection](components/feature-tiles-section.md): The reasons band of a marketing page.
-- [FeatureWidgetsSection](components/feature-widgets-section.md): The "three ways to start" band of a product page.
-- [HeroFormSection](components/hero-form-section.md): The opening band of a lead-capture page.
-- [HeroSection](components/hero-section.md): The opening band of a marketing page.
-- [InvestorMarksSection](components/investor-marks-section.md): The investors band: a centered section title over a two-column…
-- [JobPostingSection](components/job-posting-section.md): The body of a careers posting page.
-- [ListingIndexSection](components/listing-index-section.md): The full, browsable listing of a page such as the Careers jobs…
-- [ListingTableSection](components/listing-table-section.md): A titled preview of a longer listing.
-- [LogoWallSection](components/logo-wall-section.md): The customers band: a section title over a framed logo wall of…
-- [MediaSplitSection](components/media-split-section.md): One claim beside its picture, on its own frame.
-- [MediaSplitStackSection](components/media-split-stack-section.md): A run of large media-split bands that pile up under the site…
-- [NetworkSection](components/network-section.md): The infrastructure band of a marketing page.
-- [NewsletterSection](components/newsletter-section.md): The closing band whose ask is a newsletter sign-up.
-- [PhotoMarqueeSection](components/photo-marquee-section.md): The office band of the careers page.
-- [PlanComparisonSection](components/plan-comparison-section.md): The feature-by-feature matrix under the plan cards on Pricing.
-- [PlatformDirectorySection](components/platform-directory-section.md): A directory of Azion's products under a section title.
-- [PricingPlansSection](components/pricing-plans-section.md): The plan cards at the top of Pricing.
-- [ProcessScrollSection](components/process-scroll-section.md): The stages of a process as a row of numbered dark cards on a…
-- [RecognitionMarqueeSection](components/recognition-marquee-section.md): The analyst-recognition band.
-- [SiteFooterSection](components/site-footer-section.md): The footer under every marketing page.
-- [SiteHeaderSection](components/site-header-section.md): The marketing site's own navigation.
-- [StatsSection](components/stats-section.md): The proof-by-numbers band of a marketing page.
-- [StepsListSection](components/steps-list-section.md): Preview. The numbered-stages band of a marketing page.
-- [StoryIndexSection](components/story-index-section.md): Every success story of a company as one filterable library.
-- [SubjectGridSection](components/subject-grid-section.md): A library of learning subjects in a divider grid.
-- [TemplateGallerySection](components/template-gallery-section.md): The templates band of a solution page.
+- [Every component, with what it is for](components.md): import each from its own subpath, `@aziontech/ui/<name>`.
+- [Actions](components.md#actions): [Button](components/button.md), [ButtonGroup](components/button-group.md), [CopyButton](components/copy-button.md), [CopyPromptButton](components/copy-prompt-button.md), [HighlightButton](components/highlight-button.md), [IconButton](components/icon-button.md), [SearchTrigger](components/search-trigger.md), [SplitButton](components/split-button.md), [ToggleGroup](components/toggle-group.md)
+- [AI](components.md#ai): [AgentActivity](components/agent-activity.md), [AgentQuestion](components/agent-question.md), [AgentSetupCard](components/agent-setup-card.md), [ArtifactCanvas](components/artifact-canvas.md), [ArtifactPreview](components/artifact-preview.md), [ChatMessage](components/chat-message.md), [Citation](components/citation.md), [Conversation](components/conversation.md), [ConversationHistory](components/conversation-history.md), [FeedbackReasonDialog](components/feedback-reason-dialog.md), [GenerativeView](components/generative-view.md), [McpAppFrame](components/mcp-app-frame.md), [PromptInput](components/prompt-input.md), [PromptQueue](components/prompt-queue.md), [Reasoning](components/reasoning.md), [ResponseBranches](components/response-branches.md), [ResponseLoading](components/response-loading.md), [Sources](components/sources.md), [StreamingResponse](components/streaming-response.md), [SubagentCard](components/subagent-card.md), [SuggestionGroup](components/suggestion-group.md), [ToolApproval](components/tool-approval.md), [ToolCall](components/tool-call.md)
+- [Charts](components.md#charts): [BarList](components/bar-list.md), [Chart](components/chart.md), [ChartCard](components/chart-card.md), [ContributionGraph](components/contribution-graph.md), [DonutChart](components/donut-chart.md), [GaugeChart](components/gauge-chart.md), [MapChart](components/map-chart.md), [Meter](components/meter.md), [SparkChart](components/spark-chart.md), [StatTile](components/stat-tile.md), [StatTileGroup](components/stat-tile-group.md), [Tracker](components/tracker.md)
+- [Code](components.md#code): [CodeBlock](components/code-block.md), [CodeEditor](components/code-editor.md), [LogViewer](components/log-viewer.md), [Trace](components/trace.md)
+- [Content](components.md#content): [Accordion](components/accordion.md), [AudioPlayer](components/audio-player.md), [Avatar](components/avatar.md), [AvatarGroup](components/avatar-group.md), [Badge](components/badge.md), [Brand](components/brand.md), [BrowserFrame](components/browser-frame.md), [Card](components/card.md), [Carousel](components/carousel.md), [ConsoleMockup](components/console-mockup.md), [CopyText](components/copy-text.md), [Countdown](components/countdown.md), [CurrencyAmount](components/currency-amount.md), [Embed](components/embed.md), [Eyebrow](components/eyebrow.md), [FilePreview](components/file-preview.md), [FileSize](components/file-size.md), [HelpPanel](components/help-panel.md), [Illustration](components/illustration.md), [ImageGallery](components/image-gallery.md), [IntegrationCard](components/integration-card.md), [Item](components/item.md), [Kbd](components/kbd.md), [KeyValueList](components/key-value-list.md), [MessageThread](components/message-thread.md), [NetworkMap](components/network-map.md), [OverflowCount](components/overflow-count.md), [PaymentBrand](components/payment-brand.md), [PlanFeatureList](components/plan-feature-list.md), [PricingCard](components/pricing-card.md), [PriorityTag](components/priority-tag.md), [QrCode](components/qr-code.md), [SeverityTag](components/severity-tag.md), [StatusCode](components/status-code.md), [Tag](components/tag.md), [Texture](components/texture.md), [ThirdPartyLogo](components/third-party-logo.md), [Timeline](components/timeline.md), [Timestamp](components/timestamp.md), [TutorialPanel](components/tutorial-panel.md), [VideoPlayer](components/video-player.md)
+- [Data](components.md#data): [CardList](components/card-list.md), [CollectionControls](components/collection-controls.md), [CollectionPreferences](components/collection-preferences.md), [DataGrid](components/data-grid.md), [DataTable](components/data-table.md), [FilterMenu](components/filter-menu.md), [FlowDiagram](components/flow-diagram.md), [Pagination](components/pagination.md), [PaginationButton](components/pagination-button.md), [PropertyFilter](components/property-filter.md), [SelectionBar](components/selection-bar.md), [Table](components/table.md), [TransferList](components/transfer-list.md), [Tree](components/tree.md)
+- [Documentation](components.md#documentation): [DocAccordion](components/doc-accordion.md), [DocAccordionGroup](components/doc-accordion-group.md), [DocAgentCard](components/doc-agent-card.md), [DocCallToAction](components/doc-call-to-action.md), [DocCallout](components/doc-callout.md), [DocCard](components/doc-card.md), [DocCardGroup](components/doc-card-group.md), [DocChangelogEntry](components/doc-changelog-entry.md), [DocCodeGroup](components/doc-code-group.md), [DocFrame](components/doc-frame.md), [DocHeading](components/doc-heading.md), [DocHero](components/doc-hero.md), [DocItem](components/doc-item.md), [DocLayout](components/doc-layout.md), [DocMarkdown](components/doc-markdown.md), [DocPageHeader](components/doc-page-header.md), [DocPager](components/doc-pager.md), [DocPreviousNext](components/doc-previous-next.md), [DocPrompt](components/doc-prompt.md), [DocProse](components/doc-prose.md), [DocSteps](components/doc-steps.md), [DocTableOfContents](components/doc-table-of-contents.md)
+- [Feedback](components.md#feedback): [Alert](components/alert.md), [EmptyState](components/empty-state.md), [ErrorBoundary](components/error-boundary.md), [ListState](components/list-state.md), [OutcomeIcon](components/outcome-icon.md), [Progress](components/progress.md), [Skeleton](components/skeleton.md), [Spinner](components/spinner.md), [StatusIndicator](components/status-indicator.md), [Toast](components/toast.md), [UploadProgress](components/upload-progress.md)
+- [Inputs](components.md#inputs): [AttributeEditor](components/attribute-editor.md), [Checkbox](components/checkbox.md), [Chip](components/chip.md), [ColorSwatchPicker](components/color-swatch-picker.md), [Combobox](components/combobox.md), [DatePicker](components/date-picker.md), [DateRangePicker](components/date-range-picker.md), [Field](components/field.md), [FileDropzone](components/file-dropzone.md), [FileTokenGroup](components/file-token-group.md), [Hint](components/hint.md), [Input](components/input.md), [InputGroup](components/input-group.md), [LanguageSelect](components/language-select.md), [MarkdownEditor](components/markdown-editor.md), [MultiSelect](components/multi-select.md), [NumberInput](components/number-input.md), [OtpInput](components/otp-input.md), [PasswordInput](components/password-input.md), [PasswordRequirements](components/password-requirements.md), [PaymentCardForm](components/payment-card-form.md), [PhoneInput](components/phone-input.md), [RadioGroup](components/radio-group.md), [Rating](components/rating.md), [SchemaForm](components/schema-form.md), [Select](components/select.md), [Slider](components/slider.md), [Switch](components/switch.md), [TagEditor](components/tag-editor.md), [Textarea](components/textarea.md), [ThemePicker](components/theme-picker.md), [ThemeSwitcher](components/theme-switcher.md)
+- [Layout](components.md#layout): [AppHeader](components/app-header.md), [AppLayout](components/app-layout.md), [BentoGrid](components/bento-grid.md), [CardGrid](components/card-grid.md), [ConfigProvider](components/config-provider.md), [ConsoleLayout](components/console-layout.md), [Container](components/container.md), [DashboardGrid](components/dashboard-grid.md), [Footer](components/footer.md), [Module](components/module.md), [ModuleHeader](components/module-header.md), [PageHeader](components/page-header.md), [RegistrationFrame](components/registration-frame.md), [Resizable](components/resizable.md), [SaveBar](components/save-bar.md), [ScrollArea](components/scroll-area.md), [Separator](components/separator.md), [SettingsGroup](components/settings-group.md), [SettingsRow](components/settings-row.md), [Sidebar](components/sidebar.md), [SiteLayout](components/site-layout.md), [Spacer](components/spacer.md), [SplitStack](components/split-stack.md), [Subheader](components/subheader.md)
+- [Marketing](components.md#marketing): [Backdrop](components/backdrop.md), [CallToAction](components/call-to-action.md), [Diagram](components/diagram.md), [Faq](components/faq.md), [FeatureItem](components/feature-item.md), [Hero](components/hero.md), [LinkDirectory](components/link-directory.md), [LogoWall](components/logo-wall.md), [Marquee](components/marquee.md), [MediaScroll](components/media-scroll.md), [MediaSplit](components/media-split.md), [MediaTabs](components/media-tabs.md), [MediaTile](components/media-tile.md), [Quote](components/quote.md), [QuoteTabs](components/quote-tabs.md), [SitePage](components/site-page.md), [Stats](components/stats.md)
+- [Navigation](components.md#navigation): [Breadcrumb](components/breadcrumb.md), [BreadcrumbItem](components/breadcrumb-item.md), [ContextMenu](components/context-menu.md), [DropdownMenu](components/dropdown-menu.md), [Link](components/link.md), [NavigationMenu](components/navigation-menu.md), [PageTabs](components/page-tabs.md), [SidebarMenu](components/sidebar-menu.md), [SkipLink](components/skip-link.md), [Stepper](components/stepper.md), [Tabs](components/tabs.md), [Wizard](components/wizard.md)
+- [Overlay](components.md#overlay): [Command](components/command.md), [ConfirmDialog](components/confirm-dialog.md), [Dialog](components/dialog.md), [Drawer](components/drawer.md), [HoverCard](components/hover-card.md), [Panel](components/panel.md), [Popover](components/popover.md), [ShortcutsDialog](components/shortcuts-dialog.md), [Tooltip](components/tooltip.md)
+- [Website sections](components.md#website-sections): [ArchitectureTabsSection](components/architecture-tabs-section.md), [ArticleBodySection](components/article-body-section.md), [ArticleCardsSection](components/article-cards-section.md), [ArticleHighlightSection](components/article-highlight-section.md), [ArticleIndexSection](components/article-index-section.md), [CapabilityGridSection](components/capability-grid-section.md), [CardCarouselSection](components/card-carousel-section.md), [CliTerminalSection](components/cli-terminal-section.md), [ClientMosaicSection](components/client-mosaic-section.md), [ClientQuotesSection](components/client-quotes-section.md), [ClientStoryColumnsSection](components/client-story-columns-section.md), [ClosingCallToActionSection](components/closing-call-to-action-section.md), [CompetitorComparisonSection](components/competitor-comparison-section.md), [ComplianceLogosSection](components/compliance-logos-section.md), [ConnectorsSection](components/connectors-section.md), [ConsoleShowcaseSection](components/console-showcase-section.md), [ContactHubSection](components/contact-hub-section.md), [CopyCommandSection](components/copy-command-section.md), [CustomerUseCasesSection](components/customer-use-cases-section.md), [FaqSection](components/faq-section.md), [FeatureScrollSection](components/feature-scroll-section.md), [FeatureTabsSection](components/feature-tabs-section.md), [FeatureTilesSection](components/feature-tiles-section.md), [FeatureWidgetsSection](components/feature-widgets-section.md), [HeroFormSection](components/hero-form-section.md), [HeroSection](components/hero-section.md), [InvestorMarksSection](components/investor-marks-section.md), [JobPostingSection](components/job-posting-section.md), [ListingIndexSection](components/listing-index-section.md), [ListingTableSection](components/listing-table-section.md), [LogoWallSection](components/logo-wall-section.md), [MediaSplitSection](components/media-split-section.md), [MediaSplitStackSection](components/media-split-stack-section.md), [NetworkSection](components/network-section.md), [NewsletterSection](components/newsletter-section.md), [PhotoMarqueeSection](components/photo-marquee-section.md), [PlanComparisonSection](components/plan-comparison-section.md), [PlatformDirectorySection](components/platform-directory-section.md), [PricingPlansSection](components/pricing-plans-section.md), [ProcessScrollSection](components/process-scroll-section.md), [RecognitionMarqueeSection](components/recognition-marquee-section.md), [SiteFooterSection](components/site-footer-section.md), [SiteHeaderSection](components/site-header-section.md), [StatsSection](components/stats-section.md), [StepsListSection](components/steps-list-section.md), [StoryIndexSection](components/story-index-section.md), [SubjectGridSection](components/subject-grid-section.md), [TemplateGallerySection](components/template-gallery-section.md)
 
 ## Composables
 
@@ -547,6 +129,6 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 
 ## Optional
 
-- [llms-full.txt](llms-full.txt): 2635 KB. Every foundation, block and product (`app`) component in one file, cut short: block guidelines without their code, one example per component.
+- [llms-full.txt](llms-full.txt): 2638 KB. Every foundation, block and product (`app`) component in one file, cut short: block guidelines without their code, one example per component.
 - [llms-full-site.txt](llms-full-site.txt): 663 KB. The same cut for the site and docs components (surface `site` and `docs`).
 - [catalog.json](../catalog.json): the machine catalog the pages are generated from (exports, props, tokens, blocks).

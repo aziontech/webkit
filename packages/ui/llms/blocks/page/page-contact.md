@@ -82,7 +82,7 @@ Each variant is the same screen in another state: `get_block("page/page-contact"
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add page/page-contact`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add page/page-contact`, or read every file on [page-contact/code.md](page-contact/code.md).
 
 - `blocks/page/page-contact/page-contact.vue` (`Default`)
 - `blocks/page/page-contact/sample.ts`

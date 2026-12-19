@@ -101,7 +101,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## Right-to-left
 
-- Icons: a directional `icon` is the consumer's choice and does not mirror.
+- Icons: a directional glyph passed to `icon` (the `DIRECTIONAL_ICONS` set) is mirrored under `dir="rtl"` by the stylesheet; Tag adds no mirror class of its own.
 - Isolation: the label renders `dir="auto"`, so a value in another script (a domain, an ID) keeps its own direction inside right-to-left UI; a label with no letter (a count, `+10.5%`, `#1024`) renders `dir="ltr"`, so its sign and unit stay in order in every engine.
 
 ## Examples

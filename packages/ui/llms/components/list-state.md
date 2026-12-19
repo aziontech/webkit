@@ -11,12 +11,14 @@ json_url: https://design.azion.run/components/list-state.json
 
 # List State
 
-> The loading, empty, no-match and error rows every component showing a list shares: Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable. It is the one rendering of the list state contract. It takes the contract's props (`loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`, `noMatchDescription`) plus the number of rows the list shows (`count`) and whether a search narrows it (`filtered`), decides which one state to show, renders it and announces it through the page's one live region (`useAnnouncer`, through the shared `useListState` composable, delivered with this part: `useListState({ loading, error, count, filtered?, loadingMore?, messages })` returns a read-only `view` (`loading`, `error`, `empty`, `no-match` or `ready`) and speaks each change). It shows, in this order: the loading row, the failed row with Try again (`retry`), the no-data or no-match message (the no-match one with the host's way out, such as Clear search or Clear filters, in the `no-match-actions` slot), and after the rows the loading-more row or a Load more button (`load-more`). It fetches nothing: the app owns the data and answers the two events. Cloudscape gives every collection component the same `statusType` (`loading`, `error`, `finished`) with `loadingText`, `errorText`, `recoveryText` and `onLoadItems`; shadcn leaves the states to the app. ListState is the Cloudscape coverage with our prop names, in one part a component composes instead of a copy per component. What it replaces: the hand-made loading, error and empty rows of Combobox, MultiSelect, Select, Tree and TransferList, and `CommandEmpty`'s text, are rebuilt on it in the pickers lane of run R1. `DataTableStates` (failed and empty) is rebuilt on it in the table lane, and `DataTableEmpty`'s no-match block with Clear filters renders through it (run R2, `no-match-actions`); `DataTableLoadMore` keeps its scroll-triggered loading and its end line, which a click-only part does not cover, and is the one load-more part a virtual table uses.
+> The loading, empty, no-match and error rows every component showing a list shares: Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable. It is the one rendering of the list state contract. It takes the contract's props (`loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`, `noMatchDescription`) plus the number of rows the list shows (`count`) and whether a search narrows it (`filtered`), decides which one state to show, renders it and announces it through the page's one live region.
 
 - Import: `import ListState from '@aziontech/ui/list-state'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - API as JSON: [list-state.json](list-state.json)
+
+It shows, in this order: the loading row, the failed row with Try again (`retry`), the no-data or no-match message (the no-match one with the host's way out, such as Clear search or Clear filters, in the `no-match-actions` slot), and after the rows the loading-more row or a Load more button (`load-more`). It fetches nothing: the app owns the data and answers the two events. Cloudscape gives every collection component the same `statusType` (`loading`, `error`, `finished`) with `loadingText`, `errorText`, `recoveryText` and `onLoadItems`; shadcn leaves the states to the app. ListState is the Cloudscape coverage with our prop names, in one part a component composes instead of a copy per component. What it replaces: the hand-made loading, error and empty rows of Combobox, MultiSelect, Select, Tree and TransferList, and `CommandEmpty`'s text, are rebuilt on it in the pickers lane of run R1. `DataTableStates` (failed and empty) is rebuilt on it in the table lane, and `DataTableEmpty`'s no-match block with Clear filters renders through it (run R2, `no-match-actions`); `DataTableLoadMore` keeps its scroll-triggered loading and its end line, which a click-only part does not cover, and is the one load-more part a virtual table uses. **Logic.** The decision lives in the shared `useListState` composable, delivered with this part: `useListState({ loading, error, count, filtered?, loadingMore?, messages })` returns a read-only `view` (`loading`, `error`, `empty`, `no-match` or `ready`) and speaks each change through `useAnnouncer`.
 
 ## Usage
 
@@ -51,29 +53,29 @@ json_url: https://design.azion.run/components/list-state.json
 
 ## When to use
 
-- Inside a component that shows a list, below or in place of its rows, to render the list's
-- In an app's own list (a custom picker, a feed of cards, a sidebar of chats) that wants the same
-- Whenever the code around a list would otherwise branch on `loading`, `error`, `items.length === 0`
+- Inside a component that shows a list, below or in place of its rows, to render the list's loading, failed, empty, no-match and load-more states.
+- In an app's own list (a custom picker, a feed of cards, a sidebar of chats) that wants the same states, words and announcements as the library's lists.
+- Whenever the code around a list would otherwise branch on `loading`, `error`, `items.length === 0` or a search with no results: pass those values to ListState and let it pick the state.
 
 ## When not to use
 
-- A page or region with nothing in it that is not a list (a chart box, a chat before its first
+- A page or region with nothing in it that is not a list (a chart box, a chat before its first message, a not-found page), or a first-run empty page whose call to action sits outside the list frame: use `empty-state` directly.
 - An inline warning about content that is present: use `alert`.
-- A list component of Azion UI (Select, Command, Tree, Table, DataTable, CardList,
+- A list component of Azion UI (Select, Command, Tree, Table, DataTable, CardList, ConversationHistory…) already renders ListState: pass the list state props to it instead of placing a second one beside it.
 
 ## Do
 
-- Pass the contract props straight through from the component's own props; pass `count` as the
-- Use `size="small"` inside a picker panel (Select, Command, DropdownMenu): one line per state.
-- Give a no-match state its way out: a Clear search or Clear filters button in `no-match-actions`
+- Pass the contract props straight through from the component's own props; pass `count` as the number of rows on screen now, and `filtered` while a search or filter narrows them.
+- Use `size="small"` inside a picker panel (Select, Command, DropdownMenu): one line per state. Use `medium` for a table, a tree or a transfer list.
+- Give a no-match state its way out: a Clear search or Clear filters button in `no-match-actions` (`Button` `secondary` `small` at `medium`, `ghost` `small` at `small`); the host owns what it clears.
 - Keep `error` short and say what failed ("Could not load the regions."); Try again is added for you.
-- Place it outside an element with `role="listbox"` or `role="menu"`: its buttons are not options.
+- Place it outside an element with `role="listbox"` or `role="menu"`: its buttons are not options. A table places it after the `table` element, or in a `tr` with one `td` spanning every column.
 - Set `aria-busy` on the list element while `loading` or `loadingMore` is on.
-- A failed Load more is answered like a failed first load: `retry` repeats the request that failed
+- A failed Load more is answered like a failed first load: `retry` repeats the request that failed (the next page when rows are already shown).
 
 ## Related
 
-- [empty-state](empty-state.md): the block the `medium` size renders for no data, no match and failed loads; used
+- [empty-state](empty-state.md): the block the `medium` size renders for no data, no match and failed loads; used directly only outside a list.
 - [spinner](spinner.md): the loading and loading-more indicator.
 - [button](button.md): Try again and Load more.
 - [skeleton](skeleton.md): placeholder rows a table passes in the `loading` slot.

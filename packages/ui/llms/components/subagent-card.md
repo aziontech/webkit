@@ -11,12 +11,14 @@ json_url: https://design.azion.run/components/subagent-card.json
 
 # Subagent Card
 
-> One helper agent the main agent handed part of the work to, shown inside the conversation (TanStack AI `subagent` parts, AG-UI sub-agent runs; benchmarks: Vercel AI Elements Task, Cloudscape generative AI progressive steps). A card names the helper agent, says in plain words what it is doing, shows its status (`Waiting`, `Running`, `Completed`, `Failed`, `Stopped`) and how long it has been working, offers `Stop` while it runs, and opens to the helper's own messages. The component renders no messages itself: the owner puts the child run's messages (a `StreamingResponse`, a `ToolCall`, a nested `SubagentCard`) in the default slot. It is its own component, not new props on `tool-call`: a helper run carries its own message stream (the default slot), a stop action, an elapsed clock, a summary line and a `canceled` status, which would add three props, an event, a slot and a status value that a single tool call never uses.
+> One helper agent the main agent handed part of the work to, shown inside the conversation (TanStack AI `subagent` parts, AG-UI sub-agent runs; benchmarks: Vercel AI Elements Task, Cloudscape generative AI progressive steps). A card names the helper agent, says in plain words what it is doing, shows its status (`Waiting`, `Running`, `Completed`, `Failed`, `Stopped`) and how long it has been working, offers `Stop` while it runs, and opens to the helper's own messages.
 
 - Import: `import SubagentCard from '@aziontech/ui/subagent-card'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
 - API as JSON: [subagent-card.json](subagent-card.json)
+
+The component renders no messages itself: the owner puts the child run's messages (a `StreamingResponse`, a `ToolCall`, a nested `SubagentCard`) in the default slot. It is its own component, not new props on `tool-call`: a helper run carries its own message stream (the default slot), a stop action, an elapsed clock, a summary line and a `canceled` status, which would add three props, an event, a slot and a status value that a single tool call never uses.
 
 ## Usage
 

@@ -181,7 +181,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add dashboard/dashboard-switcher`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add dashboard/dashboard-switcher`, or read every file on [dashboard-switcher/code.md](dashboard-switcher/code.md).
 
 - `blocks/dashboard/dashboard-switcher/dashboard-switcher.vue` (`Default`)
 - `blocks/dashboard/dashboard-switcher/sample.ts`

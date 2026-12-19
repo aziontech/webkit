@@ -203,7 +203,7 @@ Each variant is the same screen in another state: `get_block("create/create-tick
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add create/create-ticket`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add create/create-ticket`, or read every file on [create-ticket/code.md](create-ticket/code.md).
 
 - `blocks/create/create-ticket/create-ticket.vue` (`Default`)
 - `blocks/create/create-ticket/sample.ts`

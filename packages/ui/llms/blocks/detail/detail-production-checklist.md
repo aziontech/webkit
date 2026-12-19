@@ -158,7 +158,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-prod
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add detail/detail-production-checklist`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add detail/detail-production-checklist`, or read every file on [detail-production-checklist/code.md](detail-production-checklist/code.md).
 
 - `blocks/detail/detail-production-checklist/detail-production-checklist.vue` (`Card`)
 - `blocks/detail/detail-production-checklist/sample.ts`

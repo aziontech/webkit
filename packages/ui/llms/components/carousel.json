@@ -40,7 +40,7 @@
   "Put the band's title in the `header` slot when the controls belong on the title row; the controls then sit at the row's end. For a whole titled band of overline/title/text cards use the `card-carousel-section` section instead of composing one.",
   "Keep a partial slide visible at the trailing edge on narrow screens; a peek is what tells a reader the track scrolls at all.",
   "The track is dragged with the pointer as well as scrolled. A mouse gets a grab cursor and drags the row directly; touch and pen keep native scrolling and its momentum, which is already better than anything a handler would impose.",
-  "Always name the carousel with `ariaLabel`. \"Customer stories\" tells a screen-reader user what they are about to scroll through; an unnamed scroll region does not.",
+  "Always name the carousel with `aria-label`. \"Customer stories\" tells a screen-reader user what they are about to scroll through; an unnamed scroll region does not.",
   "The track never advances on its own, and it must not be made to. Auto-advancing content needs a pause control under WCAG 2.2.2 and steals reading time from everyone."
  ],
  "props": [

@@ -84,7 +84,7 @@ Each variant is the same screen in another state: `get_block("page/page-product"
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add page/page-product`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add page/page-product`, or read every file on [page-product/code.md](page-product/code.md).
 
 - `blocks/page/page-product/page-product.vue` (`Default`)
 - `blocks/page/page-product/sample.ts`

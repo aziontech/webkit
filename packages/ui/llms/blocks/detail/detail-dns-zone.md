@@ -225,7 +225,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-dns-
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add detail/detail-dns-zone`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add detail/detail-dns-zone`, or read every file on [detail-dns-zone/code.md](detail-dns-zone/code.md).
 
 - `blocks/detail/detail-dns-zone/detail-dns-zone.vue` (`MainSettings`)
 - `blocks/detail/detail-dns-zone/sample.ts`

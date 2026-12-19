@@ -56,15 +56,15 @@ json_url: https://design.azion.run/components/empty-state.json
 
 ## When to use
 
-- A page or region with nothing in it yet and a first action that fills it ("No domains yet",
+- A page or region with nothing in it yet and a first action that fills it ("No domains yet", Create domain).
 - A page that cannot show what was asked for (a resource that was not found or was deleted).
-- A region that is not a list and has nothing to show: a chart box, a chat before its first
-- The `#empty` slot of a `table` or `data-table`, when the first-run empty needs its own call to
+- A region that is not a list and has nothing to show: a chart box, a chat before its first message, a panel waiting for a selection.
+- The `#empty` slot of a `table` or `data-table`, when the first-run empty needs its own call to action.
 
 ## When not to use
 
-- The loading, failed, empty or no-match state of a list (rows, cards, options, a feed, a sidebar
-- A list component of Azion UI (Select, Command, Tree, Table, DataTable, CardList,
+- The loading, failed, empty or no-match state of a list (rows, cards, options, a feed, a sidebar of chats), or a search or filter over a list that matched nothing: use `list-state`. ListState decides which state to show from the list's values, draws this block for you and announces the change; an EmptyState placed by hand around a list does neither.
+- A list component of Azion UI (Select, Command, Tree, Table, DataTable, CardList, ConversationHistory…): pass it `loading`, `error`, `emptyTitle` or `noMatch`; it renders ListState itself.
 - The data is still loading: use `skeleton` (inside a list, ListState's `loading` slot).
 - An inline warning or error about content that is present: use `alert`.
 
@@ -78,10 +78,10 @@ json_url: https://design.azion.run/components/empty-state.json
 
 ## Related
 
-- [list-state](list-state.md): the loading, failed, empty and no-match states of a list; it renders this block
+- [list-state](list-state.md): the loading, failed, empty and no-match states of a list; it renders this block at its `medium` size.
 - [skeleton](skeleton.md): the loading placeholder shown before the empty state is known.
 - [alert](alert.md): inline severity banner, not a zero-data block.
-- [table](table.md): renders its list states through ListState; its `empty` slot takes this block for a
+- [table](table.md): renders its list states through ListState; its `empty` slot takes this block for a first-run call to action.
 - [button](button.md): the usual content of the `actions` slot.
 
 ## API

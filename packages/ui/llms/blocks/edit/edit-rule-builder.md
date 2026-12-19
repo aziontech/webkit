@@ -178,7 +178,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add edit/edit-rule-builder`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add edit/edit-rule-builder`, or read every file on [edit-rule-builder/code.md](edit-rule-builder/code.md).
 
 - `blocks/edit/edit-rule-builder/edit-rule-builder.vue` (`Default`)
 - `blocks/edit/edit-rule-builder/lib/rule-builder-copy.ts`

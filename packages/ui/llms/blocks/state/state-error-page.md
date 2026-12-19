@@ -168,7 +168,7 @@ Each variant is the same screen in another state: `get_block("state/state-error-
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add state/state-error-page`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add state/state-error-page`, or read every file on [state-error-page/code.md](state-error-page/code.md).
 
 - `blocks/state/state-error-page/state-error-page.vue` (`Default`)
 - `blocks/state/state-error-page/error-page-copy.ts`

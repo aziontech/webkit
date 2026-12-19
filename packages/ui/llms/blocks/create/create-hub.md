@@ -199,7 +199,7 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add create/create-hub`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add create/create-hub`, or read every file on [create-hub/code.md](create-hub/code.md).
 
 - `blocks/create/create-hub/create-hub.vue` (`Default`)
 - `blocks/create/create-hub/sample.ts`

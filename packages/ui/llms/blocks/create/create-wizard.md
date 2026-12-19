@@ -237,7 +237,7 @@ Each variant is the same screen in another state: `get_block("create/create-wiza
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add create/create-wizard`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add create/create-wizard`, or read every file on [create-wizard/code.md](create-wizard/code.md).
 
 - `blocks/create/create-wizard/create-wizard.vue` (`WhereItRuns`)
 - `blocks/create/create-wizard/sample.ts`

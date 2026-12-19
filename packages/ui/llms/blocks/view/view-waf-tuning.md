@@ -174,7 +174,7 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add view/view-waf-tuning`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add view/view-waf-tuning`, or read every file on [view-waf-tuning/code.md](view-waf-tuning/code.md).
 
 - `blocks/view/view-waf-tuning/view-waf-tuning.vue` (`Default`)
 - `blocks/view/view-waf-tuning/sample.ts`

@@ -265,7 +265,7 @@ Each variant is the same screen in another state: `get_block("create/create-page
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add create/create-page`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add create/create-page`, or read every file on [create-page/code.md](create-page/code.md).
 
 - `blocks/create/create-page/create-page.vue` (`Default`)
 - `blocks/create/create-page/domain-validation.ts`

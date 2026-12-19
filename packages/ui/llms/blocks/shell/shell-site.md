@@ -112,7 +112,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-site",
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add shell/shell-site`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add shell/shell-site`, or read every file on [shell-site/code.md](shell-site/code.md).
 
 - `blocks/shell/shell-site/shell-site.vue` (`Default`)
 - `blocks/shell/shell-site/sample.ts`

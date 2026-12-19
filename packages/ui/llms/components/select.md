@@ -11,12 +11,14 @@ json_url: https://design.azion.run/components/select.json
 
 # Select
 
-> Select control for choosing exactly one option from a list; several values are `multi-select`. The trigger field mirrors `Input`'s visual API (size, hover/focus/filled/disabled/invalid/required states) so a Select sits next to a TextInput without visual drift. The dropdown panel is teleported to `body` and anchored to the trigger by the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning the panel is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback (no `@floating-ui` runtime). A selected option shows a trailing check (`az az-check`) (the shadcn pattern), optionally a leading slot/icon and a trailing tag. The trigger shows the selected option's label (each option records its text, as Radix `SelectValue` does), not its raw value. Search and "Create new" footer are exposed as slots on `<SelectContent>`. The options come either as `Select.Item` children or as an `options` data list the content renders through its own `Select.Item` and `Select.Group` parts; the content also owns the list states (loading, failed, no data, no match, load more) through the shared `ListState` part. Aligned with Figma frames `3714:10801` (trigger states) and `3899:29361` (options panel).
+> Select control for choosing exactly one option from a list; several values are `multi-select`. The trigger field mirrors `Input`'s visual API (size, hover/focus/filled/disabled/invalid/required states) so a Select sits next to a TextInput without visual drift. The dropdown panel is teleported to `body` and anchored to the trigger.
 
 - Import (dot notation): `import Select from '@aziontech/ui/select'`
 - Root only (tree-shakeable): `import SelectRoot from '@aziontech/ui/select-root'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [select.json](select.json)
+
+A selected option shows a trailing check (`az az-check`) (the shadcn pattern), optionally a leading slot/icon and a trailing tag. The trigger shows the selected option's label (each option records its text, as Radix `SelectValue` does), not its raw value. Search and "Create new" footer are exposed as slots on `<SelectContent>`. The options come either as `Select.Item` children or as an `options` data list the content renders through its own `Select.Item` and `Select.Group` parts; the content also owns the list states (loading, failed, no data, no match, load more) through the shared `ListState` part. **Positioning.** The panel is placed by the shared `useAnchoredPopover`: in a browser with the Popover API and CSS anchor positioning it is shown in the top layer (`popover="manual"`, so no `z-index` is needed) and placed by CSS (`position-anchor`, `position-area`, `position-try-fallbacks`), with the script placement of `usePlacement` as the fallback.
 
 On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Examples](#examples)
 
@@ -185,9 +187,9 @@ Selectable option row with a trailing check when selected, an optional `icon` (a
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
 | `v-model` | `TValue` | `undefined` | `update:modelValue` | The selection via `defineModel`: the one picked value. Its type flows to `displayValue` and `update:modelValue`. Fires when an option is selected. Uncontrolled when unbound. |
+| `v-model:open` | `boolean` | `undefined` | `update:open` | Open state of the dropdown via `defineModel`. Fires when the dropdown opens or closes. Unbound, the dropdown keeps its own state, seeded by `defaultOpen`. |
 
 **Empty value.** `undefined` and `null` mean no selection: the trigger shows the placeholder. `''` is a selection when an option has `value=""` (an `Auto` or `Any` choice): the trigger shows that option's label (or `displayValue('')`), `data-filled` is set and a named field submits `''`. With no such option, `''` means no selection, so a model seeded with `ref('')` still shows the placeholder.
-| `v-model:open` | `boolean` | `undefined` | `update:open` | Open state of the dropdown via `defineModel`. Fires when the dropdown opens or closes. Unbound, the dropdown keeps its own state, seeded by `defaultOpen`. |
 
 ## States
 
@@ -217,132 +219,4 @@ Selectable option row with a trailing check when selected, an optional `icon` (a
 
 ## Examples
 
-Each example ships in `@aziontech/ui`: open its file for the code.
-
-### Variants
-
-#### Default
-
-Use to pick exactly one value from a list, such as a region: `variant="outline"` (the default) with four flat options, here at `size="large"`. Each option shows a check when selected, choosing one closes the panel, and `modelValue` is one value. To pick several values use MultiSelect.
-
-File: `examples/select/default.vue`
-
-#### Ghost
-
-Use for a switcher inside a line of text, such as the environment that ends a resource's breadcrumb: `variant="ghost"` has no border or fill until hover, is sized to its value and set like a breadcrumb crumb. The panel keeps a readable minimum width instead of the trigger's.
-
-File: `examples/select/ghost.vue`
-
-### Sizes
-
-#### Sizes
-
-The whole scale side by side, sharing one bound value: `size` small (28px), medium (32px, the default) and large (40px), matching `Input`. Match it to the fields around it.
-
-File: `examples/select/sizes.vue`
-
-### States
-
-#### Filled
-
-Use when the form opens with a saved value: a pre-selected value shows the filled trigger treatment.
-
-File: `examples/select/filled.vue`
-
-#### Readonly
-
-Use when the person may see the value but cannot change it: `readonly` shows the selection, sets `aria-readonly`, and the list cannot open. The description says why.
-
-File: `examples/select/readonly.vue`
-
-#### Disabled
-
-Use when the choice is unavailable right now: the trigger is disabled and the list cannot open.
-
-File: `examples/select/disabled.vue`
-
-#### Invalid
-
-Use when the value fails a check inside a `Field`: the danger border and a `Field.Error` saying what to choose; both clear once a region is selected.
-
-File: `examples/select/invalid.vue`
-
-#### Required
-
-Use for a choice a form cannot submit without: inside a `Field`, the label carries the Required marker from the start and the border stays neutral. Press Submit with nothing selected: the field turns invalid with a `Field.Error`, which clears once a region is chosen.
-
-File: `examples/select/required.vue`
-
-#### Loading
-
-Use while the options load: `loading` on `Select.Content` shows the loading state in place of the options.
-
-File: `examples/select/loading.vue`
-
-#### Error
-
-Use when the options failed to load: `error` on `Select.Content` shows the message, and Try again emits `retry` so the app loads again.
-
-File: `examples/select/error.vue`
-
-#### Empty
-
-Use when there is nothing to pick yet: `empty-title` and `empty-description` on `Select.Content` say what is missing and how to add it.
-
-File: `examples/select/empty.vue`
-
-#### Load more
-
-Use when the options come in pages: `more-rows` on `Select.Content` adds Load more after the options, which emits `load-more`; `more-count` makes it read Load 3 more.
-
-File: `examples/select/load-more.vue`
-
-### Icons
-
-#### With icon
-
-Use when a glyph helps tell the options apart, such as origin types: the `icon` prop on `Select.Item` takes an Azion icon class. Every option of the list then shares one leading column.
-
-File: `examples/select/with-icon.vue`
-
-#### With leading
-
-Use when an option needs a picture rather than a glyph, such as a person: the `#leading` slot on `Select.Item` holds an `Avatar` in the leading column.
-
-File: `examples/select/with-leading.vue`
-
-### Content
-
-#### With tag
-
-Use to flag a few options, such as a recommended or new region: the trailing `#tag` slot on `Select.Item` holds a `Tag` after the label.
-
-File: `examples/select/with-tag.vue`
-
-#### Groups
-
-Use when the options fall into named sets: `<Select.Group label="…">` renders an uppercase heading above each set of options.
-
-File: `examples/select/groups.vue`
-
-#### With options
-
-Use when the options come as data: pass them through `options`; entries that share a `group` render under one heading, and `Select.Content` needs no item children.
-
-File: `examples/select/with-options.vue`
-
-### Layout
-
-#### Long list
-
-Use for a long option list: the panel caps its height and scrolls internally.
-
-File: `examples/select/long-list.vue`
-
-### Compositions
-
-#### With search and footer
-
-Use when the person may need to find or add an option: the `#search` slot and the footer action of `Select.Content` host a filter input and an Add region row (`action-label`, `@action`, start aligned with the options) that adds the searched name and selects it, unavailable through `action-disabled-reason`, with its reason, while the search is empty; the option list scrolls between them.
-
-File: `examples/select/with-search-and-footer.vue`
+19 examples: Default, Ghost, Sizes, Filled, Readonly, Disabled, Invalid, Required, Loading, Error, Empty, Load more, With icon, With leading, With tag, Groups, With options, Long list, With search and footer. Each one with its summary and code: [select/examples.md](select/examples.md).

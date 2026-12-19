@@ -83,7 +83,7 @@ Each variant is the same screen in another state: `get_block("page/page-home", {
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add page/page-home`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add page/page-home`, or read every file on [page-home/code.md](page-home/code.md).
 
 - `blocks/page/page-home/page-home.vue` (`Default`)
 - `blocks/page/page-home/sample.ts`

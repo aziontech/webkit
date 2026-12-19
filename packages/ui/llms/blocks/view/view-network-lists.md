@@ -140,7 +140,7 @@ Each variant is the same screen in another state: `get_block("view/view-network-
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add view/view-network-lists`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add view/view-network-lists`, or read every file on [view-network-lists/code.md](view-network-lists/code.md).
 
 - `blocks/view/view-network-lists/view-network-lists.vue` (`Default`)
 - `blocks/view/view-network-lists/lib/network-list-table.ts`

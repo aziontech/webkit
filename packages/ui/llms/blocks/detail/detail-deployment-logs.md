@@ -191,7 +191,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-depl
 
 ## Files
 
-The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add detail/detail-deployment-logs`.
+The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add detail/detail-deployment-logs`, or read every file on [detail-deployment-logs/code.md](detail-deployment-logs/code.md).
 
 - `blocks/detail/detail-deployment-logs/detail-deployment-logs.vue` (`Running`)
 - `blocks/detail/detail-deployment-logs/sample.ts`

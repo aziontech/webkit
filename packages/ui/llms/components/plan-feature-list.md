@@ -60,7 +60,7 @@ json_url: https://design.azion.run/components/plan-feature-list.json
 
 - Keep each label to a few words in title case or sentence case, one capability per row; put the detail in `description`, not in the label.
 - Use `columns: 2` for six or more short labels in a wide card; it falls back to one column in a narrow box on its own.
-- Name the list with `ariaLabel` (for example "Pro plan features") when no visible heading right above it says what the features belong to.
+- Name the list with `aria-label` (for example "Pro plan features") when no visible heading right above it says what the features belong to.
 - Do not hand-write the list with your own check icons: the check colour and spacing are part of the component.
 
 ## Related
