@@ -388,7 +388,7 @@
             >
           </div>
           <Button
-            variant="link"
+            variant="ghost"
             :label="
               panel.absoluteView === 'calendar'
                 ? t('dateRangePicker.enterDates')

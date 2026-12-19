@@ -644,7 +644,7 @@ describe('DateRangePicker', () => {
     expect(shown(within(popover).getByLabelText('Unit'))).toBe('Days')
   })
 
-  it('lists the twelve default quick ranges above the Custom range link', async () => {
+  it('lists the twelve default quick ranges above the Custom range row', async () => {
     const view = render(DateRangePicker, { props: { now: NOW } })
     const popover = await openRelative(view.getByTestId)
     expect(
@@ -914,7 +914,7 @@ describe('DateRangePicker', () => {
     expect(within(popover).getByRole('grid')).toBeTruthy()
   })
 
-  it('keeps the custom duration behind the Custom range link, with focus moved in and back', async () => {
+  it('keeps the custom duration behind the Custom range row, with focus moved in and back', async () => {
     const view = render(DateRangePicker, { props: { now: NOW } })
     const popover = await openRelative(view.getByTestId)
     await fireEvent.click(within(popover).getByRole('radio', { name: 'Last 7 days' }))
@@ -1217,7 +1217,7 @@ describe('DateRangePicker', () => {
     })
   })
 
-  describe('absolute views, Custom range link and footer refresh (RV-P2-1)', () => {
+  describe('absolute views, Custom range row and footer refresh (F16)', () => {
     const NOVEMBER = {
       type: 'absolute' as const,
       start: '2026-11-03T00:00:00.000Z',
@@ -1254,6 +1254,7 @@ describe('DateRangePicker', () => {
       await fireEvent.click(day('6'))
       const toFields = within(popover).getByRole('button', { name: 'Enter dates' })
       expect(toFields.tagName).toBe('BUTTON')
+      expect(toFields.getAttribute('data-variant')).toBe('ghost')
       await fireEvent.click(toFields)
       const bounds = await waitFor(() => within(popover).getByTestId(`${TEST_ID}__bounds`))
       const start = within(bounds).getByLabelText('Start') as HTMLInputElement
@@ -1350,15 +1351,22 @@ describe('DateRangePicker', () => {
       )
     })
 
-    it('shows Custom range as a link right under the quick ranges, with no divider', async () => {
+    it('shows Custom range as a row under a divider after the quick ranges, with no link controls', async () => {
       const view = render(DateRangePicker, { props: { now: NOW, timeZone: 'UTC' } })
       const popover = await openRelative(view.getByTestId)
-      const link = within(popover).getByRole('button', { name: 'Custom range' })
-      expect(link.getAttribute('data-variant')).toBe('link')
-      const row = link.parentElement as HTMLElement
-      expect(row.previousElementSibling).toBe(within(popover).getByTestId(`${TEST_ID}__quick`))
-      expect(row.className).not.toMatch(/\bborder-t\b/)
+      const row = within(popover).getByRole('button', { name: 'Custom range' })
+      expect(row.tagName).toBe('BUTTON')
+      expect(row.getAttribute('data-variant')).toBeNull()
+      expect(row.querySelector('.az-chevron-right')).toBeTruthy()
+      const divided = row.parentElement as HTMLElement
+      expect(divided.previousElementSibling).toBe(within(popover).getByTestId(`${TEST_ID}__quick`))
+      expect(divided.hasAttribute('data-divided')).toBe(true)
+      expect(popover.querySelector('[data-variant="link"]')).toBeNull()
       await openCustom(popover)
+      const back = within(popover).getByRole('button', { name: 'Back to quick ranges' })
+      expect(back.getAttribute('data-variant')).toBeNull()
+      expect(back.querySelector('.az-chevron-left')).toBeTruthy()
+      expect(popover.querySelector('[data-variant="link"]')).toBeNull()
       await fireEvent.update(within(popover).getByLabelText('Duration'), '3')
       await fireEvent.click(within(popover).getByRole('button', { name: 'Apply' }))
       expect(lastValue(view.emitted())).toEqual({ type: 'relative', amount: 3, unit: 'day' })

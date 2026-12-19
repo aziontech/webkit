@@ -330,31 +330,35 @@ describe('the quick ranges start on one inline edge', () => {
   })
 })
 
+const footerParts = async (width: number, dir: 'ltr' | 'rtl') => {
+  await atWidth(width)
+  const view = render(
+    defineComponent({
+      setup: () => () =>
+        h(
+          ConfigProvider,
+          { now: NOW, timeZone: 'UTC', locale: 'en-US', catalogs: LOCALES, dir },
+          { default: () => h(AutoRefresh) }
+        )
+    })
+  )
+  const panel = await openPanel(view, 'date-range-picker')
+  return {
+    refresh: within(panel)
+      .getByTestId('date-range-picker__refresh-interval')
+      .getBoundingClientRect(),
+    cancel: within(panel).getByRole('button', { name: 'Cancel' }).getBoundingClientRect(),
+    apply: within(panel).getByRole('button', { name: 'Apply' }).getBoundingClientRect(),
+    box: panel.getBoundingClientRect()
+  }
+}
+
 describe('Refresh every starts the footer and Apply ends it', () => {
   it.each([
-    [320, 'ltr'],
-    [390, 'ltr'],
     [1280, 'ltr'],
-    [390, 'rtl']
+    [1280, 'rtl']
   ] as const)('on one row at %ipx (%s)', async (width, dir) => {
-    await atWidth(width)
-    const view = render(
-      defineComponent({
-        setup: () => () =>
-          h(
-            ConfigProvider,
-            { now: NOW, timeZone: 'UTC', locale: 'en-US', catalogs: LOCALES, dir },
-            { default: () => h(AutoRefresh) }
-          )
-      })
-    )
-    const panel = await openPanel(view, 'date-range-picker')
-    const refresh = within(panel)
-      .getByTestId('date-range-picker__refresh-interval')
-      .getBoundingClientRect()
-    const cancel = within(panel).getByRole('button', { name: 'Cancel' }).getBoundingClientRect()
-    const apply = within(panel).getByRole('button', { name: 'Apply' }).getBoundingClientRect()
-    const box = panel.getBoundingClientRect()
+    const { refresh, cancel, apply, box } = await footerParts(width, dir)
     expect(refresh.width).toBeGreaterThan(0)
     expect(
       Math.abs(refresh.top + refresh.height / 2 - (apply.top + apply.height / 2))
@@ -367,5 +371,21 @@ describe('Refresh every starts the footer and Apply ends it', () => {
       expect(refresh.left).toBeGreaterThanOrEqual(cancel.right)
       expect(cancel.left).toBeGreaterThanOrEqual(apply.right)
     }
+  })
+
+  it.each([
+    [320, 'ltr'],
+    [390, 'ltr'],
+    [390, 'rtl']
+  ] as const)('stacked on a phone at %ipx, Cancel last (%s)', async (width, dir) => {
+    const { refresh, cancel, apply, box } = await footerParts(width, dir)
+    expect(refresh.width).toBeGreaterThan(0)
+    expect(refresh.bottom).toBeLessThanOrEqual(apply.top + 0.5)
+    expect(apply.bottom).toBeLessThanOrEqual(cancel.top + 0.5)
+    expect(Math.abs(apply.width - cancel.width)).toBeLessThanOrEqual(0.5)
+    expect(Math.abs(apply.left - cancel.left)).toBeLessThanOrEqual(0.5)
+    expect(apply.width).toBeGreaterThan(box.width - 48)
+    if (dir === 'ltr') expect(Math.abs(refresh.left - apply.left)).toBeLessThanOrEqual(1)
+    else expect(Math.abs(refresh.right - apply.right)).toBeLessThanOrEqual(1)
   })
 })
