@@ -411,7 +411,6 @@
   "map-chart::state:data-plain-ground",
   "markdown-editor::event:mention-select",
   "markdown-editor::prop:maxRows",
-  "markdown-editor::prop:minRows",
   "markdown-editor::state:data-loading",
   "marquee::key:Enter",
   "marquee::key:Space",

@@ -13,7 +13,13 @@
       '1. Reload the page',
       '2. Reply here if the error is back',
       '',
-      '> The old certificate is no longer served.'
+      '> The old certificate is no longer served.',
+      '',
+      '---',
+      '',
+      '```',
+      'curl -I https://app.example.com',
+      '```'
     ].join('\n')
   )
 </script>
