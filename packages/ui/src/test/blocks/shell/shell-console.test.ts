@@ -249,9 +249,7 @@ describe('shell/shell-console', () => {
 
   it('AccountSwitch: names are link buttons and the search gets a generated id', async () => {
     const view = render(AccountSwitch)
-    const trigger = view
-      .getAllByRole('button')
-      .find((b) => b.getAttribute('aria-label')?.startsWith('Account:')) as HTMLElement
+    const trigger = view.getByRole('button', { name: /^Account:/ })
     await fireEvent.click(trigger)
     const search = (await waitFor(() =>
       document.querySelector('input[aria-label="Search accounts"]')

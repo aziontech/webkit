@@ -207,17 +207,17 @@
     'rtl:group-data-[media-href]/split:group-hover/split:[&>a_[data-animated]]:-translate-x-0.5'
 
   const MEDIA_CLASS =
-    'group/media flex h-full min-w-0 items-center justify-center overflow-hidden ' +
+    'flex h-full min-w-0 items-center justify-center overflow-hidden ' +
     'group-data-[media-fill=surface]/split:bg-(--bg-surface) group-data-[media-fill=canvas]/split:bg-(--bg-canvas) ' +
     'group-data-[media-padded]/split:p-(--spacing-xl) group-data-[media-padded]/split:group-data-[size=large]/split:p-(--spacing-2xl) ' +
     'group-data-[media-padded]/split:group-data-[media]/split:group-data-[orientation=horizontal]/split:group-data-[size=large]/split:@min-[60rem]/media-split:@max-[72rem]/media-split:p-(--spacing-xl) ' +
-    `${LINKED_FILL_CLASS} group-data-[media-href]/split:group-hover/split:before:opacity-100 focus-visible:before:opacity-100 focus-ring-inset`
+    `${LINKED_FILL_CLASS} group-data-[media-href]/split:group-hover/split:before:opacity-100 has-[a:focus-visible]:before:opacity-100`
 
   const MEDIA_AFFORDANCE_CLASS =
-    'pointer-events-none absolute end-(--spacing-xl) bottom-(--spacing-xl) z-20 inline-flex h-7 min-w-7 translate-x-1 items-center justify-center rounded-(--shape-button) ' +
+    'pointer-events-none absolute end-(--spacing-xl) bottom-(--spacing-xl) inline-flex h-7 min-w-7 translate-x-1 items-center justify-center rounded-(--shape-button) ' +
     'bg-(--secondary) px-(--spacing-xs) text-button-md text-(--secondary-foreground) opacity-0 transition duration-moderate-02 ease-expressive-entrance ' +
-    'group-hover/split:translate-x-0 group-hover/split:opacity-100 group-focus-visible/media:translate-x-0 group-focus-visible/media:opacity-100 rtl:-translate-x-1 ' +
-    'rtl:group-hover/split:translate-x-0 rtl:group-focus-visible/media:translate-x-0 motion-reduce:transition-none ' +
+    'group-hover/split:translate-x-0 group-hover/split:opacity-100 group-focus-visible/media-link:translate-x-0 group-focus-visible/media-link:opacity-100 rtl:-translate-x-1 ' +
+    'rtl:group-hover/split:translate-x-0 rtl:group-focus-visible/media-link:translate-x-0 motion-reduce:transition-none ' +
     'group-data-[size=large]/split:end-(--spacing-2xl) group-data-[size=large]/split:bottom-(--spacing-2xl) ' +
     'group-data-[size=large]/split:h-10 group-data-[size=large]/split:min-w-10 group-data-[size=large]/split:text-button-lg ' +
     'group-data-[media]/split:group-data-[orientation=horizontal]/split:group-data-[size=large]/split:@min-[60rem]/media-split:@max-[72rem]/media-split:end-(--spacing-xl) ' +
@@ -305,11 +305,7 @@
           :data-testid="`${testId}__media-cell`"
           class="min-w-0"
         >
-          <component
-            :is="isMediaLink ? 'a' : 'div'"
-            :href="mediaLink ?? undefined"
-            :aria-label="isMediaLink ? title : undefined"
-            :tabindex="isMediaLink && actionRepeatsMedia ? -1 : undefined"
+          <div
             :data-testid="`${testId}__media`"
             :class="MEDIA_CLASS"
           >
@@ -334,15 +330,25 @@
               </slot>
             </div>
 
-            <span
+            <a
               v-if="isMediaLink"
-              aria-hidden="true"
-              :data-testid="`${testId}__media-affordance`"
-              :class="MEDIA_AFFORDANCE_CLASS"
+              :href="mediaLink ?? undefined"
+              :aria-label="title"
+              :tabindex="actionRepeatsMedia ? -1 : undefined"
+              :data-testid="`${testId}__media-link`"
+              class="group/media-link absolute inset-0 z-20 focus-ring-inset"
             >
-              <i class="az az-chevron-right text-[length:inherit] leading-none rtl:-scale-x-100" />
-            </span>
-          </component>
+              <span
+                aria-hidden="true"
+                :data-testid="`${testId}__media-affordance`"
+                :class="MEDIA_AFFORDANCE_CLASS"
+              >
+                <i
+                  class="az az-chevron-right text-[length:inherit] leading-none rtl:-scale-x-100"
+                />
+              </span>
+            </a>
+          </div>
         </component>
       </div>
     </component>

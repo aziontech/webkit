@@ -183,21 +183,24 @@
           <Item
             clickable
             variant="option"
-            :aria-label="copy.accountTrigger(currentAccount.name)"
             aria-haspopup="dialog"
             :aria-keyshortcuts="shortcutsEnabled ? 'Control+O Meta+O' : undefined"
             @click="openSwitch"
           >
             <Avatar
+              aria-hidden="true"
               :label="currentAccount.name"
               :pattern="currentAccount.type === 'organization' ? 'marble' : undefined"
               :colors="currentAccount.colors"
               size="small"
               variant="square"
             />
-            <span class="min-w-0 flex-1 truncate text-start text-label-sm text-(--text-default)">{{
-              currentAccount.name
-            }}</span>
+            <span class="sr-only">{{ copy.accountTrigger(currentAccount.name) }}</span>
+            <span
+              aria-hidden="true"
+              class="min-w-0 flex-1 truncate text-start text-label-sm text-(--text-default)"
+              >{{ currentAccount.name }}</span
+            >
             <i
               class="az az-sort shrink-0 text-body-xs text-(--text-muted)"
               aria-hidden="true"

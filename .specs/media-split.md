@@ -3,10 +3,10 @@ name: media-split
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 10
-checksum: f85d96273342c2f0763cbcda4e45920a05c36f46dc22f752ab835489d0b98ca8
+spec_version: 11
+checksum: ef756945f25435a7ab5f9fc35be7af096e51dc2458bac616cad064137db2a0ec
 created: 2026-09-22
-last_updated: 2026-12-17
+last_updated: 2026-12-20
 ---
 
 # Media Split — Component Spec
@@ -164,7 +164,7 @@ Whether the band ever splits is `orientation`'s call. `horizontal` is the band p
 - `data-media-fill` mirrors the `mediaFill` prop. `surface` paints the media cell `var(--bg-surface)`, so the asset sits on its own plate one step off the page; `canvas` paints it `var(--bg-canvas)` and, with `divided` off, the whole band sits on the page
 - `data-size` mirrors the `size` prop; `large` sets the headline at `heading-xl` and the description at `body-lg`, and pads the copy cell `var(--spacing-2xl)` on every side instead of `var(--spacing-xl)`, for a band whose copy cell holds only a headline and its actions. While a horizontal band is split but narrower than 72rem, its halves are too narrow for that padding, so the large copy cell pads `var(--spacing-xl)` there and the `heading-xl` headline keeps its width (a two-line headline stays two lines from the split up). The padding follows the type, so a call site never re-spaces a large band by hand
 - `data-align` mirrors the `align` prop; `start` spreads the copy column so the headline sits at the cell's top and the actions on its floor, `center` sets the stack on the cell's vertical middle and floors the actions all the same. The text stays flush with the leading edge either way
-- `data-media-href` is present when `mediaHref` is set, and is what turns the band into a link: the media cell is a single `<a>` named by the band's `title`, and a chevron affordance sits at its closing lower corner, inset by the copy cell's own padding (`var(--spacing-2xl)` when `size` is `large`) so it shares the floor of the actions, and grown to the large button's height and type (`text-button-lg`) on a `large` band so it reads as the same control: `opacity-0` at rest, revealed on `hover` anywhere on the band and on the cell's own `focus-visible`, so the keyboard reaches the same affordance the pointer does. The cell also takes the shared linked-cell fill (roadmap 2.13): one `var(--bg-hover)` layer behind its content rises on hover of the band and on the cell's own `focus-visible`, under the inset ring. The affordance is `aria-hidden` decoration, never a nested control: the cell is the link
+- `data-media-href` is present when `mediaHref` is set, and is what turns the band into a link: the media cell is covered by a single `<a>` (`__media-link`) named by the band's `title`, and a chevron affordance sits at its closing lower corner, inset by the copy cell's own padding (`var(--spacing-2xl)` when `size` is `large`) so it shares the floor of the actions, and grown to the large button's height and type (`text-button-lg`) on a `large` band so it reads as the same control: `opacity-0` at rest, revealed on `hover` anywhere on the band and on the cell's own `focus-visible`, so the keyboard reaches the same affordance the pointer does. The cell also takes the shared linked-cell fill (roadmap 2.13): one `var(--bg-hover)` layer behind its content rises on hover of the band and on the cell's own `focus-visible`, under the inset ring. The affordance is `aria-hidden` decoration, never a nested control: the cell is the link
 - An unsafe `mediaHref` (`javascript:`, `data:`, any non-web scheme, `//host`) counts as unset: no `data-media-href`, no link, and a click on the band follows nothing.
 - A band carrying `mediaHref` is clickable as a whole: the pointer turns to `cursor-pointer`, and a click anywhere outside a control follows the URL: in a new tab with `Cmd`/`Ctrl` held (opened with `noopener,noreferrer`), and not at all while the reader is selecting text or when a consumer's own `click` listener called `preventDefault()`. Links and buttons inside the band keep their own destinations. The keyboard path is the media cell's link, so the band adds no tab stop
 - Hovering a band carrying `mediaHref` lights every link in the `actions` slot as if it were hovered itself (its hover overlay shows and a trailing icon nudges forward) and pressing the band shows their active overlay, so the band and its action read as one target. Actions rendered as `<button>` are left alone
@@ -207,7 +207,7 @@ Whether the band ever splits is `orientation`'s call. `horizontal` is the band p
 
 - Visible focus: a media cell carrying `mediaHref` draws the inset ring (`focus-ring-inset`) over its `var(--bg-hover)` fill; the band itself takes no focus; controls composed into `actions` keep their own focus ring.
 - Keyboard map: none of its own, `Tab` reaches the controls placed in the `actions` slot, in DOM order, which is the copy column first at every width, then the media cell's link when `mediaHref` is set. When a link in the `actions` slot already points at `mediaHref`, the media cell's link takes `tabindex="-1"`, so one destination is one tab stop. The band-wide click is a pointer convenience over that link, not a second tab stop.
-- ARIA: the headline is a real `h2` and the band is a `<section>` labelled by it; the image carries `alt`, and an image given no `alt` is marked `aria-hidden` rather than announced as an unnamed graphic.
+- ARIA: the headline is a real `h2` and the band is a `<section>` labelled by it; the image carries `alt`, and an image given no `alt` is marked `aria-hidden` rather than announced as an unnamed graphic. With `mediaHref` the link is laid over the media, named by `title`, and the media stays readable beside it, so a scene keeps its own label and its text never joins the link's name.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the headline is `var(--text-default)` on `var(--bg-surface)`; the description uses `var(--text-muted)`, which clears AA on the dark canvas and is a known theme-level shortfall on the light one (see `stats`).
 - `motion-reduce:transition-none motion-reduce:transform-none`, not applicable, the band is static.
 - Touch target: the band composes no control of its own; the buttons its `actions` pattern calls for are the default 40 px size, which extends to 44 × 44 px on a coarse pointer (never `small`, 28 px, in a marketing band).

@@ -549,8 +549,9 @@ describe('MediaSplit', () => {
     const link = getByRole('link', { name: TITLE })
     expect(link.tagName).toBe('A')
     expect(link.getAttribute('href')).toBe('/site/docs')
-    expect(link).toBe(getByTestId(`${TESTID}__media`))
+    expect(link).toBe(getByTestId(`${TESTID}__media-link`))
     expect(getByTestId(TESTID).getAttribute('data-media-href')).toBe('true')
+    expect(getByRole('img', { name: ALT }).closest('a')).toBeNull()
   })
 
   it('takes the media link out of the tab order when an action repeats its destination', async () => {
@@ -560,7 +561,7 @@ describe('MediaSplit', () => {
     })
     await nextTick()
 
-    expect(getByTestId(`${TESTID}__media`).getAttribute('tabindex')).toBe('-1')
+    expect(getByTestId(`${TESTID}__media-link`).getAttribute('tabindex')).toBe('-1')
   })
 
   it('keeps the media link in the tab order when the action goes elsewhere', async () => {
@@ -570,7 +571,7 @@ describe('MediaSplit', () => {
     })
     await nextTick()
 
-    expect(getByTestId(`${TESTID}__media`).hasAttribute('tabindex')).toBe(false)
+    expect(getByTestId(`${TESTID}__media-link`).hasAttribute('tabindex')).toBe(false)
   })
 
   it('moves Tab from the actions to the media link, in DOM order', async () => {
@@ -584,7 +585,7 @@ describe('MediaSplit', () => {
     await user.tab()
     expect(document.activeElement).toBe(getByRole('link', { name: 'Pricing' }))
     await user.tab()
-    expect(document.activeElement).toBe(getByTestId(`${TESTID}__media`))
+    expect(document.activeElement).toBe(getByTestId(`${TESTID}__media-link`))
   })
 
   it('draws the chevron affordance as decoration inside that one link', () => {
@@ -594,7 +595,7 @@ describe('MediaSplit', () => {
 
     const affordance = getByTestId(`${TESTID}__media-affordance`)
     expect(affordance.getAttribute('aria-hidden')).toBe('true')
-    expect(affordance.closest('a')).toBe(getByTestId(`${TESTID}__media`))
+    expect(affordance.closest('a')).toBe(getByTestId(`${TESTID}__media-link`))
     expect(affordance.querySelector('button')).toBeNull()
   })
 
