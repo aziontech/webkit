@@ -108,7 +108,7 @@
   {
     "name": "data-table",
     "path": "src/components/data/data-table/data-table.vue",
-    "limit": "74.2 KB",
+    "limit": "74.6 KB",
     "entryOnly": true
   },
   {
@@ -306,7 +306,7 @@
   {
     "name": "doc-code-group",
     "path": "src/components/docs/doc-code-group/doc-code-group.vue",
-    "limit": "34.45 KB",
+    "limit": "34.5 KB",
     "entryOnly": true
   },
   {
@@ -508,7 +508,7 @@
   {
     "name": "console-application-scene",
     "path": "src/assets/scenes/console-application/console-application-scene.vue",
-    "limit": "137.15 KB",
+    "limit": "137.6 KB",
     "entryOnly": true
   },
   {
@@ -746,7 +746,7 @@
   {
     "name": "cli-terminal-section",
     "path": "src/components/section/cli-terminal-section/cli-terminal-section.vue",
-    "limit": "47.25 KB",
+    "limit": "47.3 KB",
     "entryOnly": true
   },
   {
@@ -1479,7 +1479,7 @@
   {
     "name": "agent-setup-card",
     "path": "src/components/ai/agent-setup-card/agent-setup-card.vue",
-    "limit": "54.5 KB",
+    "limit": "54.55 KB",
     "entryOnly": true
   },
   {

@@ -419,6 +419,7 @@
 @source "../node_modules/@aziontech/ui/src/components/code/code-block/composables/use-code-block-lines.ts";
 @source "../node_modules/@aziontech/ui/src/components/code/code-block/composables/use-code-block-motion.ts";
 @source "../node_modules/@aziontech/ui/src/components/code/code-block/lib/file-icon.ts";
+@source "../node_modules/@aziontech/ui/src/components/code/code-block/lib/final-newline.ts";
 @source "../node_modules/@aziontech/ui/src/components/code/code-block/lib/grammars/comments.ts";
 @source "../node_modules/@aziontech/ui/src/components/code/code-block/lib/grammars/css.ts";
 @source "../node_modules/@aziontech/ui/src/components/code/code-block/lib/grammars/graphql.ts";

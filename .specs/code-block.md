@@ -3,14 +3,14 @@ name: code-block
 category: code
 structure: monolithic
 status: implemented
-spec_version: 18
+spec_version: 19
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-33761
   node_id: 4567:33761
-checksum: 75f403af91b191a4c6551a35beca2d35b07dd5cd56c4527b4ecbfb861dedc7bf
+checksum: ec1ba0c0e74103cc7cf4806ba34ffa4c0ea72a2aaa168fee31b30f107b621ad8
 created: 2026-05-28
-last_updated: 2026-12-11
+last_updated: 2026-12-20
 ---
 
 # CodeBlock — Component Spec
@@ -173,7 +173,7 @@ Replace `tabs[n].code` (or `code`) or rebuild `tabs` when the source should upda
 | ----------------- | ----------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `label`           | `string`                | true     | Tab label (uppercase in UI via `.text-overline-sm`).                                                                                                                                                                                                                                                                                                                                               |
 | `value`           | `string`                | true     | Stable tab id for `v-model`.                                                                                                                                                                                                                                                                                                                                                                       |
-| `code`            | `string`                | true     | Raw source; split on `\n` for rendering.                                                                                                                                                                                                                                                                                                                                                           |
+| `code`            | `string`                | true     | Raw source; split on `\n` for rendering. Newlines at its end (and at the end of `original`) draw no row and are not copied.                                                                                                                                                                                                                                                                        |
 | `language`        | `string`                | false    | Drives syntax highlighting and default file icon when `fileIcon` is omitted.                                                                                                                                                                                                                                                                                                                       |
 | `fileName`        | `string`                | false    | When set on the active tab, renders the 40 px filename bar below the tab header (or as the top region when tabs are hidden). A long name stays on one line, ends in an ellipsis and reads whole in its `title`.                                                                                                                                                                                    |
 | `fileIcon`        | `string`                | false    | Icon for the filename bar and the tab (Azion icon class, e.g. `'az az-file'`). When omitted it follows the language, else the extension of `fileName` or of a label that names a file: `az-color az-vue`, `az-color az-typescript`, `az-color az-javascript`, `az az-json`, `az-color az-html`, `az az-terminal` for shell, and `az az-file` for a language without a glyph (Markdown, CSS, YAML). |

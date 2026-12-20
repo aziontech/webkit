@@ -8645,3 +8645,9 @@ Budget-raise: hover-card 9.8 KB → 10 KB (measured 9.95 KB): it bundles the anc
 Budget-raise: hover-card-root 8.15 KB → 8.35 KB (measured 8.33 KB): it bundles the anchored popover, which now caps a panel at the tallest room around its trigger, so Safari keeps the scroll position of a long list (BB-11).
 Budget-raise: popover 15.1 KB → 15.35 KB (measured 15.33 KB): it bundles the anchored popover, which now caps a panel at the tallest room around its trigger, so Safari keeps the scroll position of a long list (BB-11).
 Budget-raise: popover-root 8.8 KB → 9.05 KB (measured 9.00 KB): it bundles the anchored popover, which now caps a panel at the tallest room around its trigger, so Safari keeps the scroll position of a long list (BB-11).
+Budget-raise: data-table 74.2 KB → 74.6 KB (measured 74.54 KB, entry and its static imports): a column's `stackedLabel` puts its label above the value or hides it when the rows stack (BB-16).
+Budget-raise: console-application-scene 137.15 KB → 137.6 KB (measured 137.54 KB, entry and its static imports): it draws a DataTable, whose columns now take `stackedLabel` (BB-16).
+Budget-raise: css-console 29.25 KB → 29.35 KB (measured 29.30 KB): the DataTable emits the classes of a stacked line whose label is above or hidden, `stackedLabel` (BB-16).
+Budget-raise: doc-code-group 34.45 KB → 34.5 KB (measured 34.46 KB, entry and its static imports): it draws a CodeBlock, which now drops the newlines at the end of its code (BB-17).
+Budget-raise: cli-terminal-section 47.25 KB → 47.3 KB (measured 47.28 KB, entry and its static imports): it draws a CodeBlock, which now drops the newlines at the end of its code (BB-17).
+Budget-raise: agent-setup-card 54.5 KB → 54.55 KB (measured 54.51 KB, entry and its static imports): it draws a CodeBlock, which now drops the newlines at the end of its code (BB-17).

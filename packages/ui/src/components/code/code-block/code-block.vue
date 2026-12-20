@@ -9,6 +9,7 @@
   import { useCodeBlockLines } from './composables/use-code-block-lines'
   import { useCodeBlockMotion } from './composables/use-code-block-motion'
   import { languageIcon, resolveFileIcon } from './lib/file-icon'
+  import { withoutFinalNewline } from './lib/final-newline'
   import { languageName, stripShellPrompts } from './lib/language-name'
   import type { CodeBlockLineChange } from './lib/line-decorations'
   import CodeBlockLines from './parts/code-block-lines.vue'
@@ -112,12 +113,11 @@
   const panelId = `${uid}-panel`
 
   const normalizedTabs = computed<CodeBlockTab[]>(() => {
-    if (props.tabs.length === 0) {
-      return props.code
-        ? [{ label: '', value: 'code', code: props.code, language: props.language || undefined }]
-        : []
-    }
-    return props.tabs.filter((tab): tab is CodeBlockTab => Boolean(tab && tab.value && tab.code))
+    const tabs =
+      props.tabs.length > 0
+        ? props.tabs
+        : [{ label: '', value: 'code', code: props.code, language: props.language || undefined }]
+    return tabs.filter((tab) => Boolean(tab?.value && tab.code)).map(withoutFinalNewline)
   })
 
   const hasTab = (value: string | undefined) =>

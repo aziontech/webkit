@@ -79,6 +79,26 @@ describe('CodeBlock', () => {
     )
   })
 
+  it.each(['npm install', 'npm install\n', 'npm install\r\n', 'npm install\n\n'])(
+    'draws one line and copies no line break for one command (%j)',
+    async (code) => {
+      const writeText = stubClipboardResolved()
+      const view = render(CodeBlock, { props: { code, language: 'bash' } })
+      expect(view.getAllByTestId('code-block__line')).toHaveLength(1)
+      await fireEvent.click(within(view.getByTestId('code-block__copy')).getByRole('button'))
+      expect(writeText).toHaveBeenCalledWith('npm install')
+    }
+  )
+
+  it('keeps blank lines inside the code and drops the final newline of both sides of a diff', () => {
+    const inside = render(CodeBlock, { props: { code: 'a\n\nb\n' } })
+    expect(inside.getAllByTestId('code-block__line')).toHaveLength(3)
+    inside.unmount()
+    const tab = { label: 'Diff', value: 'diff', code: 'a\nb\n', original: 'a\nb' }
+    const diff = render(CodeBlock, { props: { tabs: [tab] } })
+    expect(diff.getAllByTestId('code-block__line')).toHaveLength(2)
+  })
+
   describe('rendering & testid', () => {
     it('renders with the default testid', () => {
       const { getByTestId } = render(CodeBlock, { props: { tabs: singleTab } })
