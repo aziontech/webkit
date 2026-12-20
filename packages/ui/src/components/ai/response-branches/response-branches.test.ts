@@ -122,9 +122,11 @@ describe('ResponseBranches', () => {
         return view.findByRole('menuitem', { name: 'Try again' })
       })())
     await userEvent.click(retry)
-    await new Promise((resolve) => setTimeout(resolve, 900))
-    await nextTick()
-    expect(view.getByTestId('response-branches__status')).toMatchTextContent('Version 4 of 4')
+    await waitFor(
+      () =>
+        expect(view.getByTestId('response-branches__status')).toMatchTextContent('Version 4 of 4'),
+      { timeout: 5000 }
+    )
   })
 
   it('renders the pager alone when given no slot, as in an action row', () => {
