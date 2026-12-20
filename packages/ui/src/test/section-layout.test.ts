@@ -87,7 +87,7 @@ describe('page section layouts (styled)', () => {
       expect(found).not.toBeNull()
       return found!
     })
-    const cell = art.closest<HTMLElement>('[class*="group/media"]')!
+    const cell = art.closest<HTMLElement>('[data-testid$="__media"]')!
     expect(box(art).right).toBeLessThanOrEqual(390)
     expect(box(cell).right - box(art).right).toBeGreaterThanOrEqual(8)
     expect(box(art).top - box(cell).top).toBeGreaterThanOrEqual(8)
@@ -102,7 +102,7 @@ describe('page section layouts (styled)', () => {
       expect(found.length).toBeGreaterThan(3)
       return found
     })
-    const cell = cards[0]!.closest<HTMLElement>('[class*="group/media"]')!
+    const cell = cards[0]!.closest<HTMLElement>('[data-testid$="__media"]')!
     await waitFor(() => {
       for (const card of cards) {
         expect(box(card).bottom, card.textContent ?? '').toBeLessThanOrEqual(box(cell).bottom)
