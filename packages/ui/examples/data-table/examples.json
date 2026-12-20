@@ -80,6 +80,12 @@
       "file": "stacked-rows.vue"
     },
     {
+      "name": "StackedLabels",
+      "group": "Layout",
+      "summary": "Use it when stacked rows hold long text. `stackedLabel` on a column puts its label `above` a full-width value, or leaves it `hidden` when the value reads without it, such as a type or a description; an empty value then takes no line.",
+      "file": "stacked-labels.vue"
+    },
+    {
       "name": "WithCheckboxes",
       "group": "Behavior",
       "summary": "Use it when people act on several rows at once. A leading selection column (`selectable`) gives each row a checkbox and the header a select-all box that reflects the all, none or indeterminate state. Selection is exposed via `v-model:selected-keys`.",

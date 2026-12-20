@@ -238,6 +238,8 @@ export interface TableColumn {
   hideable?: boolean
   /** Shows the column while the table is narrower than var(--container-sm) (defaults true); set false on a column whose value the principal cell already repeats there. */
   narrow?: boolean
+  /** Where the stacked layout draws this column's label: `leading` beside the value (default), `above` on its own line, `hidden` for none (an empty value then drops its line). */
+  stackedLabel?: 'leading' | 'above' | 'hidden'
   /** Opt this column into columnOrder serialization. */
   orderable?: boolean
 }

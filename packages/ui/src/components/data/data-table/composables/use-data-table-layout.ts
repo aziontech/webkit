@@ -17,7 +17,8 @@ import {
   gridVariablesOf,
   narrowSoleColumnOf,
   narrowSummaryLinesOf,
-  stackedClassOf
+  stackedClassOf,
+  stackedRowClassOf
 } from '../lib/column-view-classes'
 
 export interface DataTableLayoutOptions {
@@ -42,6 +43,7 @@ export interface UseDataTableLayoutReturn {
   cellStyleOf: (column: ColumnLike) => Record<string, string> | undefined
   columnViews: ComputedRef<Map<string, DataTableColumnView>>
   narrowSummaryLines: ComputedRef<number>
+  stackedRowClass: ComputedRef<string | undefined>
 }
 
 const frozenOffsets = (
@@ -256,9 +258,10 @@ export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayou
       frozen: meta.frozen,
       style,
       cellClass: stackable
-        ? [grid, stackedClassOf(stackedField, meta, style)].filter(Boolean).join(' ')
+        ? `${grid ? `${grid} ` : ''}${stackedClassOf(stackedField, o.headers.value, meta, style)}`
         : grid,
       stackedField,
+      stackedLabel: meta.stackedLabel ?? 'leading',
       principal: Boolean(meta.principal),
       divided: Boolean(meta.divided)
     }
@@ -279,6 +282,9 @@ export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayou
     columnViews: computed(
       () => new Map(o.headers.value.map((header) => [header.column.id, viewOf(header.column)]))
     ),
-    narrowSummaryLines: computed(() => narrowSummaryLinesOf(o.headers.value))
+    narrowSummaryLines: computed(() => narrowSummaryLinesOf(o.headers.value)),
+    stackedRowClass: computed(() =>
+      o.stackable() ? stackedRowClassOf(o.headers.value) : undefined
+    )
   }
 }

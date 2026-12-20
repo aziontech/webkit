@@ -28,5 +28,8 @@ export const FADE_END_HEAD_CLASS =
 export const STACKED_ROW_CLASS =
   '@max-lg/table:flex-wrap @max-lg/table:py-(--spacing-2xs) @max-lg/table:before:hidden'
 
+export const STACKED_LINES_ROW_CLASS =
+  '@max-lg/table:flex-wrap @max-lg/table:gap-y-(--spacing-xs) @max-lg/table:py-(--spacing-md) @max-lg/table:before:hidden'
+
 export const STACKED_CELL_CLASS =
   '@max-lg/table:static! @max-lg/table:shadow-none! @max-lg/table:before:hidden! @max-lg/table:after:hidden! @max-lg/table:[&>[data-slot=table-frozen-cue]]:hidden!'

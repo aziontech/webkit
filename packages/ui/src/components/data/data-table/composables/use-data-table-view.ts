@@ -294,6 +294,7 @@ const assembleView = (host: DataTableViewHost, parts: ViewParts) => {
     },
     columnViews: layout.columnViews,
     narrowSummaryLines: layout.narrowSummaryLines,
+    stackedRowClass: layout.stackedRowClass,
     viewOf: (id: string): DataTableColumnView => layout.columnViews.value.get(id) ?? EMPTY_VIEW,
     cellStyleOf: layout.cellStyleOf,
     sortDirectionOf: (header: DataTableHeader) => sortDirectionOf(header.column),

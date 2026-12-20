@@ -1,11 +1,20 @@
 import type { DataTableColumnView, DataTableHeader } from '../injection-key'
 import { metaOf, type TableColumnMeta } from './column-meta'
-import { STACKED_CELL_CLASS } from './data-table-classes'
+import {
+  STACKED_CELL_CLASS,
+  STACKED_LINES_ROW_CLASS,
+  STACKED_ROW_CLASS
+} from './data-table-classes'
 
 const STACKED_FIELD_CLASS =
   '@max-lg/table:order-1 @max-lg/table:basis-full! @max-lg/table:min-h-8! @max-lg/table:justify-start! ' +
   '@max-lg/table:text-start! @max-lg/table:whitespace-normal @max-lg/table:static! ' +
   '@max-lg/table:before:hidden! @max-lg/table:after:hidden!'
+const STACKED_LINE_CLASS =
+  '@max-lg/table:order-1 @max-lg/table:basis-full! @max-lg/table:min-h-0! @max-lg/table:max-w-none! @max-lg/table:flex-col ' +
+  '@max-lg/table:items-start @max-lg/table:gap-(--spacing-2xs) @max-lg/table:py-0! @max-lg/table:text-start! @max-lg/table:whitespace-normal ' +
+  '@max-lg/table:static! @max-lg/table:before:hidden! @max-lg/table:after:hidden! @max-lg/table:data-blank:sr-only!'
+const STACKED_LEAD_CLASS = '@max-lg/table:min-h-0! @max-lg/table:py-0!'
 const STACKED_PRINCIPAL_CLASS = `${STACKED_CELL_CLASS} @max-lg/table:max-w-none!`
 const GRID_CLASSES = {
   '--data-table-cell-flex': '@lg/table:flex-(--data-table-cell-flex)!',
@@ -41,15 +50,24 @@ export const narrowSoleColumnOf = (headers: DataTableHeader[]): string | null =>
   return hidesTheRest ? headers[index]!.column.id : null
 }
 
+const stacksLines = (headers: DataTableHeader[]): boolean =>
+  headers.some(({ column }) => (metaOf(column).stackedLabel ?? 'leading') !== 'leading')
+
+export const stackedRowClassOf = (headers: DataTableHeader[]): string =>
+  stacksLines(headers) ? STACKED_LINES_ROW_CLASS : STACKED_ROW_CLASS
+
 export const stackedClassOf = (
   stackedField: boolean,
+  headers: DataTableHeader[],
   meta: TableColumnMeta,
   style: Record<string, string> | undefined
 ): string => {
   const base = stackedField
-    ? STACKED_FIELD_CLASS
+    ? (meta.stackedLabel ?? 'leading') === 'leading'
+      ? STACKED_FIELD_CLASS
+      : STACKED_LINE_CLASS
     : meta.principal
-      ? STACKED_PRINCIPAL_CLASS
+      ? `${STACKED_PRINCIPAL_CLASS}${stacksLines(headers) ? ` ${STACKED_LEAD_CLASS}` : ''}`
       : STACKED_CELL_CLASS
   const grid = Object.entries(GRID_CLASSES)
     .filter(([variable]) => style?.[variable] != null)
@@ -78,6 +96,7 @@ export const EMPTY_VIEW: DataTableColumnView = {
   style: undefined,
   cellClass: undefined,
   stackedField: false,
+  stackedLabel: 'leading',
   principal: false,
   divided: false
 }

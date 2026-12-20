@@ -3,9 +3,12 @@ import '../../../test/reflow.css'
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { commands } from 'vitest/browser'
+import { h } from 'vue'
 
+import StackedLabels from '../../../../examples/data-table/stacked-labels.vue'
 import StackedRows from '../../../../examples/data-table/stacked-rows.vue'
 import { hostable } from '../../../test/hostable'
+import Tag from '../../content/tag/tag.vue'
 import DataTableRoot from './data-table.vue'
 
 const DataTable = hostable(DataTableRoot)
@@ -139,6 +142,74 @@ describe('DataTable', () => {
       const view = render(StackedRows, { container: hostOf(360) })
       expect(view.getAllByTestId('data-table__stacked-label').every(shown)).toBe(true)
       expect(headHidden(view.container)).toBe(true)
+    })
+
+    it('puts a label above its full-width value, hides it, and drops a hidden line with no value', () => {
+      const view = render(StackedLabels, { container: hostOf(360) })
+      const [first, , last] = bodyRowsOf(view.container)
+      const [name, type, description, scope] = within(first!).getAllByRole('cell')
+      const label = within(scope!).getByTestId('data-table__stacked-label')
+      expect(within(first!).getAllByTestId('data-table__stacked-label')).toEqual([label])
+      expect(label.textContent).toBe('Where it applies')
+      const value = label.nextElementSibling!
+      expect(value.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        label.getBoundingClientRect().bottom
+      )
+      expect(Math.round(value.getBoundingClientRect().left)).toBe(
+        Math.round(label.getBoundingClientRect().left)
+      )
+      const tops = [name, type, description, scope].map((cell) => cell!.getBoundingClientRect().top)
+      expect(tops).toEqual([...tops].sort((a, b) => a - b))
+      expect(new Set(tops).size).toBe(4)
+      const empty = last!.querySelectorAll('td')[2]!
+      expect(empty.hasAttribute('data-blank')).toBe(true)
+      expect(empty.getBoundingClientRect().height).toBeLessThanOrEqual(1)
+      expect(within(last!).getAllByRole('cell')).toHaveLength(4)
+      expect(view.getAllByRole('columnheader').map((cell) => cell.textContent?.trim())).toEqual([
+        'Setting',
+        'Type',
+        'Description',
+        'Where it applies'
+      ])
+    })
+
+    it('keeps the size of a tag in a line, and drops only a missing field, never a slot column', () => {
+      const view = render(DataTable, {
+        props: {
+          stackable: true,
+          data: [{ id: '1', name: 'Charlie', status: 'Active' }],
+          columns: [
+            columns[0],
+            { ...columns[1], stackedLabel: 'above' },
+            { accessorKey: 'note', header: 'Note', stackedLabel: 'hidden' },
+            { id: 'link', header: 'Link', stackedLabel: 'hidden' }
+          ]
+        },
+        slots: {
+          'cell-status': () => h(Tag, { label: 'Active' }),
+          'cell-link': () => 'Open'
+        },
+        container: hostOf(360)
+      })
+      expect(view.getByTestId('tag').getBoundingClientRect().width).toBeLessThan(120)
+      const cells = bodyRowsOf(view.container)[0]!.querySelectorAll('td')
+      expect([...cells].map((cell) => cell.hasAttribute('data-blank'))).toEqual([
+        false,
+        false,
+        true,
+        false
+      ])
+    })
+
+    it('keeps an empty value and no label in the grid whatever stackedLabel says', () => {
+      const view = mountIn(1024, {
+        stackable: true,
+        data: [{ id: '1', name: 'Charlie', status: '' }],
+        columns: [columns[0], { ...columns[1], stackedLabel: 'hidden' }]
+      })
+      const cell = bodyRowsOf(view.container)[0]!.querySelectorAll('td')[1]!
+      expect(shown(cell)).toBe(true)
+      expect(view.queryByTestId('data-table__stacked-label')).toBeNull()
     })
 
     it('serves cards in the server markup on a phone and the grid on a desktop', async () => {

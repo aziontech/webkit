@@ -90,6 +90,12 @@ Use it for a short list in a narrow box, such as a side panel. With `stackable` 
 
 File: `examples/data-table/stacked-rows.vue`
 
+### Stacked labels
+
+Use it when stacked rows hold long text. `stackedLabel` on a column puts its label `above` a full-width value, or leaves it `hidden` when the value reads without it, such as a type or a description; an empty value then takes no line.
+
+File: `examples/data-table/stacked-labels.vue`
+
 ## Behavior
 
 ### With checkboxes

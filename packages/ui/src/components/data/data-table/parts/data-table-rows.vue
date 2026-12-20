@@ -10,11 +10,7 @@
   import { useDataTableContext } from '../composables/use-data-table-context'
   import type { DataTableRow } from '../injection-key'
   import { principalIndexOf } from '../lib/column-meta'
-  import {
-    EXPAND_TOGGLE_CLASS,
-    STACKED_CELL_CLASS,
-    STACKED_ROW_CLASS
-  } from '../lib/data-table-classes'
+  import { EXPAND_TOGGLE_CLASS, STACKED_CELL_CLASS } from '../lib/data-table-classes'
   import DataTableRowCheckbox from './data-table-row-checkbox.vue'
 
   defineOptions({ name: 'DataTableRows' })
@@ -53,6 +49,7 @@
     selectionFrozen,
     selectionStyle,
     stackedLabelOf,
+    stackedRowClass,
     bodyTransition,
     onBodyEntered,
     onRowClick,
@@ -108,6 +105,12 @@
   const leadDivided = computed<boolean>(
     () => !view.stacked.value && [...columnViews.value.values()].some((column) => column.divided)
   )
+
+  const isBlankLine = ({ column, value }: RowEntry['cells'][number]): boolean => {
+    if (viewOf(column.id).stackedLabel !== 'hidden') return false
+    const readsField = 'accessorKey' in column.columnDef && Boolean(column.columnDef.accessorKey)
+    return value === '' || value === null || (value === undefined && readsField)
+  }
 
   const rowNameOf = (record: Record<string, unknown>, id: string): string => {
     const column = props.columns[principalIndexOf(props.columns)]
@@ -181,7 +184,7 @@
         :data-drop="dropOf(row.id)"
         :data-live-boundary="row.id === liveBoundaryId || undefined"
         :class="[
-          props.stackable ? STACKED_ROW_CLASS : undefined,
+          stackedRowClass,
           props.striped && (windowStart + index) % 2 === 1 ? STRIPE_CLASS : undefined,
           DATA_ROW_CLASS
         ]"
@@ -241,13 +244,18 @@
           :frozen="viewOf(cell.column.id).frozen"
           :type="viewOf(cell.column.id).type"
           :divided="isDivided(cell.column.id)"
+          :data-blank="isBlankLine(cell) || null"
           :class="viewOf(cell.column.id).cellClass"
         >
           <span
-            v-if="viewOf(cell.column.id).stackedField"
+            v-if="
+              viewOf(cell.column.id).stackedField &&
+              viewOf(cell.column.id).stackedLabel !== 'hidden'
+            "
             aria-hidden="true"
             :data-testid="`${testId}__stacked-label`"
-            class="hidden w-2/5 shrink-0 truncate text-label-sm text-(--text-muted) @max-lg/table:block"
+            :data-above="viewOf(cell.column.id).stackedLabel === 'above' || null"
+            class="hidden w-2/5 shrink-0 truncate text-label-sm text-(--text-muted) @max-lg/table:block data-above:w-full data-above:whitespace-normal data-above:text-body-xs"
             >{{ stackedLabelOf(cell.column) }}</span
           >
           <span

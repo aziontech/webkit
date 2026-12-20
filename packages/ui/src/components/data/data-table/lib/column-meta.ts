@@ -16,6 +16,7 @@ export type TableColumnMeta = Pick<
   | 'label'
   | 'principal'
   | 'narrow'
+  | 'stackedLabel'
 > & { fitsContent?: boolean }
 
 export type ColumnLike = { id: string; columnDef: { meta?: unknown; header?: unknown } }
@@ -88,6 +89,7 @@ export const toColumnDefs = (columns: TableColumn[], sortable: boolean): DataTab
       divided: col.divided,
       label: col.label,
       narrow: col.narrow,
+      stackedLabel: col.stackedLabel,
       principal: index === principal,
       fitsContent: fitsContentOf(col, index === principal)
     } satisfies TableColumnMeta

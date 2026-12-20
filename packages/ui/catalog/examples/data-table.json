@@ -91,6 +91,13 @@
    "file": "examples/data-table/stacked-rows.vue"
   },
   {
+   "name": "StackedLabels",
+   "title": "Stacked labels",
+   "group": "Layout",
+   "summary": "Use it when stacked rows hold long text. `stackedLabel` on a column puts its label `above` a full-width value, or leaves it `hidden` when the value reads without it, such as a type or a description; an empty value then takes no line.",
+   "file": "examples/data-table/stacked-labels.vue"
+  },
+  {
    "name": "WithCheckboxes",
    "title": "With checkboxes",
    "group": "Behavior",

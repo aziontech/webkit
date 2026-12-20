@@ -61,12 +61,12 @@ Full code: `default.vue` (`v-model:sorting`, `cell-<id>` slot, row actions, `Dat
 ## Do
 
 - Customize cells with `cell-<columnId>` / `header-<columnId>` slots, never hand-composed rows; key rows by a stable `row-key` (default `'id'`), which selection and `v-model:selected-keys` use.
-- Type `data` (`ref<Domain[]>([])` or a literal), never the slot scope (no annotation or `row as Domain` cast): `#cell-name="{ row, value }"` then types `row` as `Domain` (so `row.nmae` is a type error) and `value` as `Domain['name']`; keep a column's `id` equal to its `accessorKey`, or leave it out, so `value` is the field the cell shows.
+- Type `data` (`ref<Domain[]>([])` or a literal), never the slot scope (no annotation or `row as Domain` cast): `#cell-name="{ row, value }"` then types `row` as `Domain` and `value` as `Domain['name']`; keep a column's `id` equal to its `accessorKey`, or leave it out.
 - Columns: row actions `type: 'action'` (pinned to the trailing edge); chip or short-token columns `minWidth`, not `width`; numbers `align: 'end'`, no `grow`; text columns get the spare width.
-- Set `narrow: false` on a column the principal's phone summary line repeats (a status under the name): narrow, the table shows only the principal and actions, never a clipped sliver, and when every later column is `narrow: false` or actions the principal drops its half-width cap to reach the actions column or row edge.
+- Set `narrow: false` on a column the principal's phone summary line repeats (a status under the name): narrow, the table shows only the principal and actions, never a clipped sliver, and the principal drops its half-width cap when every later column is `narrow: false` or actions.
 - `TableCellTime` dates come from your data, as on [Table](table.md#do).
 - Loading is `loading`, never a spinner in the table's place. A first load of a few rows: `<DataTableSkeleton :rows="3" />` in the `loading` slot and `data` empty, never placeholder records.
-- A console list keeps its grid on a phone and scrolls sideways (default); `stackable` is only for a short list read one record at a time on a narrow, phone-first surface (a marketing listing, a side-panel summary), never a resource index, a log or a list compared across columns.
+- A console list keeps its grid on a phone and scrolls sideways (default); `stackable` is only for a short list read one record at a time on a narrow, phone-first surface (a marketing listing, a side-panel summary), never a resource index, a log or a list compared across columns. Stacked long text takes `stackedLabel: 'above'`, or `'hidden'` when it needs no name.
 - `TableSearch`, `TableFilter`, `CollectionPreferences`, `TableExportButton` and `TableRefreshButton` go in the `toolbar` slot unwired (they read its context), each from its own entry, never the `table` compound.
 
 ## Common mistakes
@@ -178,4 +178,4 @@ Props, events and slots, with their types and defaults: [data-table/api.md](data
 
 ## Examples
 
-28 examples: Default, Densities, Loading, Loading row count, Empty, No match, Error, Selected row, Fixed layout with column sizes, Column width floors, Column lines, Sticky column, Stacked rows, With checkboxes, Resizable columns, Movable columns, Reorderable rows, Reorderable frozen, Tree rows, Virtual rows, Infinite loading, Live tail, Refresh, Export, Serializable state, With collection, Property filter, Filter menu. Each one with its summary and code: [data-table/examples.md](data-table/examples.md).
+29 examples: Default, Densities, Loading, Loading row count, Empty, No match, Error, Selected row, Fixed layout with column sizes, Column width floors, Column lines, Sticky column, Stacked rows, Stacked labels, With checkboxes, Resizable columns, Movable columns, Reorderable rows, Reorderable frozen, Tree rows, Virtual rows, Infinite loading, Live tail, Refresh, Export, Serializable state, With collection, Property filter, Filter menu. Each one with its summary and code: [data-table/examples.md](data-table/examples.md).

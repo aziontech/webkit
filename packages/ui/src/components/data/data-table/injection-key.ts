@@ -70,6 +70,7 @@ export interface DataTableColumnView {
   style: Record<string, string> | undefined
   cellClass: string | undefined
   stackedField: boolean
+  stackedLabel: 'leading' | 'above' | 'hidden'
   principal: boolean
   divided: boolean
 }

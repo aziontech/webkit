@@ -6,7 +6,7 @@
   import TableCell from '../../table/table-cell/table-cell.vue'
   import TableRow from '../../table/table-row/table-row.vue'
   import { useDataTableContext } from '../composables/use-data-table-context'
-  import { STACKED_CELL_CLASS, STACKED_ROW_CLASS } from '../lib/data-table-classes'
+  import { STACKED_CELL_CLASS } from '../lib/data-table-classes'
 
   defineOptions({ name: 'DataTableSkeleton', inheritAttrs: false })
 
@@ -29,7 +29,8 @@
     viewOf,
     selectionFrozen,
     selectionStyle,
-    narrowSummaryLines
+    narrowSummaryLines,
+    stackedRowClass
   } = view
   const { active: reorderActive, frozen: reorderFrozen } = view.reorder
 
@@ -50,7 +51,7 @@
     <TableRow
       v-for="n in rowCount"
       :key="'sk-' + n"
-      :class="tableProps.stackable ? STACKED_ROW_CLASS : undefined"
+      :class="stackedRowClass"
     >
       <TableCell
         v-if="reorderActive"
