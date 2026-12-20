@@ -1775,6 +1775,7 @@ component pages): twelve sources were tightened to fit, each checked against the
 | 1   | The theme's reduced-motion rule gives every element a 0.01 ms transition, so in Safari a script that sets a size and reads it at once gets the old value (it stopped the Conversation short of its end; fixed there only). Limit the rule to elements that define a transition | Owner question |
 | 2   | Words that still disagree: interface errors mix "Could not" and "couldn't"; the errors skill's 409 row tells a visitor that an account exists, which the `auth/auth-sign-in` block never does ("Try again" is settled, BB-13)                                                  | Owner question |
 | 3   | `CI.md` EXT9 says a newly locked version is at least 7 days old and that `minimumReleaseAge` is set; it is not, so pnpm's default applies. Set 7 days or correct the row                                                                                                       | Owner question |
+| 4   | The docs smoke test runs axe on one route in eight, picked by position, so a new example shifts the sample and an old finding fails an unrelated push (2026-12-20: seven routes, all fixed after a scan of all 2,661). Scan every route each night, or in shards on the push   | Follow-up      |
 
 ## Blocks and demos standard pass (2026-12-19)
 
