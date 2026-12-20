@@ -1699,10 +1699,10 @@ cost in budget or time; ask the owner when a cost crosses 5%.
 
 F16 is on `feat/webkit-ai-ready` and live as `v5-20261219044748` (DECISIONS F16-1 to F16-17). Left:
 
-| #   | Item                                                                                                                        | Owner     |
-| --- | --------------------------------------------------------------------------------------------------------------------------- | --------- |
-| 1   | Sign the unsigned commits of the F15 and F16 lanes before the work goes into `main` (F16-17, git-workflow § Signed commits) | Owner     |
-| 3   | The docs deploy took 1,485 s against its 633 s limit (reported only, the network sets it)                                   | Follow-up |
+| #   | Item                                                                                                                            | Owner     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 1   | Sign the unsigned commits of the F15 and F16 lanes before the work goes into `main` (F16-17, git-workflow § Signed commits)     | Owner     |
+| 3   | The docs deploy took 1,545 s on 2026-12-20 (1,485 s on 2026-12-19) against its 633 s limit (reported only, the network sets it) | Follow-up |
 
 ## Open after the 2026-12-16 batch (2026-12-17)
 
