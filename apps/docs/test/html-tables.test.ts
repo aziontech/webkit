@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { splitTables } from '../src/lib/html-tables.ts'
@@ -27,4 +28,12 @@ test('a table outside a list splits the page and keeps its text as it is', () =>
 
 test('a table that ends its list leaves no empty list behind', () => {
   assert.deepEqual(htmlOf(`<ul><li>two${TABLE}</li></ul>`), ['<ul><li>two</li></ul>', 'TABLE'])
+})
+
+test('a table in the written docs waits for the viewport before it hydrates', () => {
+  const source = readFileSync(new URL('../src/components/doc-html.vue', import.meta.url), 'utf8')
+  assert.match(
+    source,
+    /loader: \(\) => import\('\.\/doc-table\.vue'\),\s*hydrate: hydrateOnVisible\(/
+  )
 })

@@ -1,10 +1,13 @@
 <script setup lang="ts">
-  import { computed, defineAsyncComponent } from 'vue'
+  import { computed, defineAsyncComponent, hydrateOnVisible } from 'vue'
 
   import { splitTables } from '../lib/html-tables'
   import RawHtml from './raw-html.vue'
 
-  const DocTable = defineAsyncComponent(() => import('./doc-table.vue'))
+  const DocTable = defineAsyncComponent({
+    loader: () => import('./doc-table.vue'),
+    hydrate: hydrateOnVisible({ rootMargin: '600px 0px' })
+  })
 
   const props = withDefaults(defineProps<{ html: string; tag?: string }>(), { tag: 'div' })
 
