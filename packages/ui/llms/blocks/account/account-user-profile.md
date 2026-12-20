@@ -122,7 +122,7 @@ Every prop, event and type, with the go-live code: [account-user-profile/api.md]
 - Preferences: the Preferences tab (`active-tab` is `preferences`).
 - Empty: a new user (`years` holds one year with no contributions); zero metrics, an empty graph and the Timeline's empty state for the history.
 - Loading: the first load (`loading`); skeletons in the header, the metrics, the graph and the history.
-- Error: the profile did not load (`error` is set); a danger Alert with Retry replaces the page.
+- Error: the profile did not load (`error` is set); a danger Alert with Try again replaces the page.
 
 ## Related
 
@@ -140,7 +140,7 @@ Every prop, event and type, with the go-live code: [account-user-profile/api.md]
 - `Preferences` — The Preferences tab: theme and the Keyboard shortcuts switch that hides every shortcut hint when off.
 - `Empty` — A new user with no contributions yet: zero metrics, an empty graph and the Timeline's empty state in place of the history.
 - `Loading` — The first load: Skeletons in the header, the metrics, the graph and the history.
-- `Error` — The profile failed to load: a danger Alert with Retry replaces the page.
+- `Error` — The profile failed to load: a danger Alert with Try again replaces the page.
 
 Each variant is the same screen in another state: `get_block("account/account-user-profile", { variant })`, or the file under `blocks/account/account-user-profile/variants/`.
 

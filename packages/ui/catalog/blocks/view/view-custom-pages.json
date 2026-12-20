@@ -7,7 +7,7 @@
   },
   {
    "name": "Error",
-   "summary": "The custom pages could not load: the heading and the disabled controls row stay, and a danger Alert with Retry takes the table's place.",
+   "summary": "The custom pages could not load: the heading and the disabled controls row stay, and a danger Alert with Try again takes the table's place.",
    "file": "blocks/view/view-custom-pages/variants/error.vue"
   },
   {
@@ -38,7 +38,7 @@
   },
   {
    "name": "SaveError",
-   "summary": "A create that failed: a danger Alert under the title says the custom page was not created, with Retry, and every row stays as typed.",
+   "summary": "A create that failed: a danger Alert under the title says the custom page was not created, with Try again, and every row stays as typed.",
    "file": "blocks/view/view-custom-pages/variants/save-error.vue"
   }
  ],

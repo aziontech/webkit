@@ -17,7 +17,7 @@ The block takes its records through props and emits every action; it fetches not
 | `changes` | `SecurityCardChanges` | Each card's change against the previous period, in percent; a rise is danger, a fall success. |
 | `range` | `SecurityPeriodRange` | The start and end of the period, written into the copied query. |
 | `loading` | `boolean` | The period is loading: tiles, charts and the table show Skeletons, the card actions disable. |
-| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
 | `v-model:period` | `SecurityPeriod` | The period the tiles compare against; refetch when it changes. Defaults to `24h`. |
 | `defaultSearch` | `string` | The Source IP search the dashboard opens with. |
 
@@ -25,7 +25,7 @@ Every region empty (`[]` lists and no series) is the no-rule-set state: one `Emp
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `retry` | `(event)` | Retry in the page's error alert. |
+| `retry` | `(event)` | Try again in the page's error alert. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 

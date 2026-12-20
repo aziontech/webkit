@@ -49,7 +49,7 @@ The table's `#empty` slot holds a `ListState` (`size="medium"`), `No matching to
 
 ### F. Load failure — `Alert` (conditional)
 
-When the list does not load, a danger `Alert` with Retry takes the table's place and the heading stays.
+When the list does not load, a danger `Alert` with Try again takes the table's place and the heading stays.
 
 ### G. Create drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `SettingsGroup`, `PanelFooter` (required)
 
@@ -136,7 +136,7 @@ Every prop, event and type, with the go-live code: [account-personal-tokens/api.
 - Default: `tokens` holds four tokens (active, expiring in 5 days, expired, revoked) with the property filter, Refresh, Download CSV, preferences, sorting, row menus, the create drawer, the reveal, revoke and delete wired.
 - Empty: no token (`tokens` is `[]`); the heading and a flush empty state with Create personal token.
 - Loading: the first load (`loading` with no `tokens`); controls row and the table's loading rows.
-- Error: the list did not load (`error` is set); a danger Alert with the message and Retry replaces the table.
+- Error: the list did not load (`error` is set); a danger Alert with the message and Try again replaces the table.
 - Created: the one-time reveal dialog open after Create (`secret` holds the returned token).
 - Create failed: `createError` is set while the drawer is open; a danger Alert tops the drawer and the entries stay.
 - ScopedCredentials: `scopeFields` holds Buckets and Permissions (required) and `revocable` is `false`; the drawer adds a Scope group and rows offer Delete only.
@@ -155,7 +155,7 @@ Every prop, event and type, with the go-live code: [account-personal-tokens/api.
 - `Empty` — No token yet: the heading stays and a flush card with an EmptyState and Create personal token replaces the controls row and the table.
 - `NoMatch` — A search that matches no token: the filter keeps the token, Create token stays, and the table's ListState says No matching tokens with Clear filters.
 - `Loading` — The first load: the controls row and the table shell with its loading rows, before the empty state can be decided.
-- `Error` — The list could not load: a danger Alert with Retry in place of the table; Retry loads the tokens.
+- `Error` — The list could not load: a danger Alert with Try again in place of the table; Try again loads the tokens.
 - `Created` — Right after Create: the one-time reveal Dialog with the warning, the masked secret with show and copy, and a confirmation that the token was copied.
 - `ScopedCredentials` — Storage-style credentials: the create drawer adds a Scope group with a MultiSelect for buckets and one for permissions, the values travel in `scopes`, and rows offer Delete only, no Revoke.
 

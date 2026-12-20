@@ -1,6 +1,6 @@
 # DetailTicket (`detail/detail-ticket`)
 
-> The support agent's view of one ticket, as in Zendesk Agent Workspace, a Freshdesk ticket or a Help Scout conversation. A `PageHeader` carries the subject as the h1, the ticket number, the status `StatusIndicator`, a `PriorityTag` and the next SLA as a `Countdown` (paused while Pending or On hold), and its actions: the teammates who have the ticket open (an `Avatar` with presence each and Sam Lee is viewing), Merge and a More menu (Copy link, Print, Mark as spam, Delete ticket). The main column is a `MessageThread` of the conversation (customer emails with attachments and quoted text, agent replies, internal notes, system events, the middle of a long thread collapsed behind Show N earlier messages) over the composer: a `ToggleGroup` of Reply and Internal note, the To line and a Cc `MultiSelect` for a reply, a warning-edged card that says Only your team can see internal notes for a note, a `MarkdownEditor` with @mentions of teammates, and in its footer Attach files, Insert response (saved replies), the attached files and a `SplitButton` Send with Send and set Pending and Send and set Solved (Add note for a note); files dropped on the composer attach through a `FileDropzone`. The side column, under the thread on narrow screens, holds the ticket's properties (`Field` and `Select` for status, priority, type, group and the assignee with their `Avatar`, and a `MultiSelect` of tags), the requester card (avatar, name, email, organization, other tickets and View customer profile) and the ticket's activity as a small `Timeline`. A failed load is a danger `Alert` with Retry; a failed send keeps the draft and shows an `Alert` with Retry in the composer; a solved ticket replaces the composer with Reopen. A page body for ConsoleLayout, rendered in its default slot.
+> The support agent's view of one ticket, as in Zendesk Agent Workspace, a Freshdesk ticket or a Help Scout conversation. A `PageHeader` carries the subject as the h1, the ticket number, the status `StatusIndicator`, a `PriorityTag` and the next SLA as a `Countdown` (paused while Pending or On hold), and its actions: the teammates who have the ticket open (an `Avatar` with presence each and Sam Lee is viewing), Merge and a More menu (Copy link, Print, Mark as spam, Delete ticket). The main column is a `MessageThread` of the conversation (customer emails with attachments and quoted text, agent replies, internal notes, system events, the middle of a long thread collapsed behind Show N earlier messages) over the composer: a `ToggleGroup` of Reply and Internal note, the To line and a Cc `MultiSelect` for a reply, a warning-edged card that says Only your team can see internal notes for a note, a `MarkdownEditor` with @mentions of teammates, and in its footer Attach files, Insert response (saved replies), the attached files and a `SplitButton` Send with Send and set Pending and Send and set Solved (Add note for a note); files dropped on the composer attach through a `FileDropzone`. The side column, under the thread on narrow screens, holds the ticket's properties (`Field` and `Select` for status, priority, type, group and the assignee with their `Avatar`, and a `MultiSelect` of tags), the requester card (avatar, name, email, organization, other tickets and View customer profile) and the ticket's activity as a small `Timeline`. A failed load is a danger `Alert` with Try again; a failed send keeps the draft and shows an `Alert` with Try again in the composer; a solved ticket replaces the composer with Reopen. A page body for ConsoleLayout, rendered in its default slot.
 
 - Surface: app
 - Source: `blocks/detail/detail-ticket/detail-ticket.vue` in `@aziontech/ui`
@@ -43,7 +43,7 @@ The support agent's view of one ticket. An agent reads the conversation with the
 
 ### D. Composer — `ToggleGroup`, `Field`, `MultiSelect`, `Alert`, `MarkdownEditor`, `FileDropzone`, `Button` (required)
 
-`parts/ticket-composer.vue` under the thread, in one bordered card with a hidden h2 that names the mode. A small `ToggleGroup` named Message type switches between Reply and Internal note. A reply shows `To: Alex Morgan <alex.morgan@example.com>` (the requester, fixed) and a Cc `Field` with a chips `MultiSelect` of teammates' addresses that also takes a typed address (`Add "…"`). An internal note hides the recipients, turns the card's edge to `--warning-border` and says `Only your team can see internal notes.` beside a lock glyph, in words, tied to the editor with `aria-describedby`. The `MarkdownEditor` holds the draft (the text over its formatting toolbar, @mentions of teammates), and the composer's attach, Insert response and send controls sit in its `footer` slot, on the toolbar row inside the box. Files dragged onto the card attach through an overlay `FileDropzone`. A failed send shows a small danger `Alert` with Retry above the editor and keeps the draft. A solved ticket shows `This ticket is solved. Reopen it to reply to the customer or add a note.` with an outline Reopen `Button` in place of the editor.
+`parts/ticket-composer.vue` under the thread, in one bordered card with a hidden h2 that names the mode. A small `ToggleGroup` named Message type switches between Reply and Internal note. A reply shows `To: Alex Morgan <alex.morgan@example.com>` (the requester, fixed) and a Cc `Field` with a chips `MultiSelect` of teammates' addresses that also takes a typed address (`Add "…"`). An internal note hides the recipients, turns the card's edge to `--warning-border` and says `Only your team can see internal notes.` beside a lock glyph, in words, tied to the editor with `aria-describedby`. The `MarkdownEditor` holds the draft (the text over its formatting toolbar, @mentions of teammates), and the composer's attach, Insert response and send controls sit in its `footer` slot, on the toolbar row inside the box. Files dragged onto the card attach through an overlay `FileDropzone`. A failed send shows a small danger `Alert` with Try again above the editor and keeps the draft. A solved ticket shows `This ticket is solved. Reopen it to reply to the customer or add a note.` with an outline Reopen `Button` in place of the editor.
 
 ### E. Composer footer — `FileTokenGroup`, `Tooltip`, `IconButton`, `DropdownMenuRoot`, `DropdownMenuTrigger`, `DropdownMenuItem`, `Button`, `SplitButton` (required)
 
@@ -63,7 +63,7 @@ The support agent's view of one ticket. An agent reads the conversation with the
 
 ### I. Load failure — `Alert` (conditional)
 
-A danger `Alert` with Retry takes the place of the page body; the header stays with the title `Ticket`.
+A danger `Alert` with Try again takes the place of the page body; the header stays with the title `Ticket`.
 
 ## Data
 
@@ -99,9 +99,9 @@ Every prop, event and type, with the go-live code: [detail-ticket/api.md](detail
 - **Statuses:** `New`, `Open`, `Pending`, `On hold`, `Solved`. **SLA:** `Next reply`.
 - **Viewers:** `Sam Lee is viewing`, `Sam Lee and 1 other are viewing`. **Actions:** `Merge`, `More ticket actions`, `Copy link`, `Print`, `Mark as spam`, `Delete ticket`.
 - **Composer:** `Reply`, `Internal note`, `To:`, `Cc`, `Add people to copy`, `Only your team can see internal notes.`, `Write a reply`, `Write a note for your team, @ to mention`, `Attach files`, `Drop files to attach them`, `Insert response`, `Send`, `Send and set Pending`, `Send and set Solved`, `Add note`, `Write the note first.`
-- **Send failure:** `The reply was not sent. Your draft is kept; try again.` with `Retry`. **Solved:** `This ticket is solved. Reopen it to reply to the customer or add a note.` with `Reopen`.
+- **Send failure:** `The reply was not sent. Your draft is kept; try again.` with `Try again`. **Solved:** `This ticket is solved. Reopen it to reply to the customer or add a note.` with `Reopen`.
 - **Side column:** `Properties`, `Status`, `Priority`, `Type`, `Group`, `Assignee`, `Unassigned`, `Tags`, `Add tags`; `Requester`, `4 other tickets`, `View customer profile`; `Activity`.
-- **Load failure:** `The ticket could not be loaded. Nothing was changed; try again.` with `Retry`.
+- **Load failure:** `The ticket could not be loaded. Nothing was changed; try again.` with `Try again`.
 - The components own `Show 5 earlier messages`, `Internal note` on a note, `Paused`, `Due in` and `Overdue by`; do not retype them. Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
 
 ## Accessibility
@@ -118,9 +118,9 @@ Every prop, event and type, with the go-live code: [detail-ticket/api.md](detail
 
 - Default: ticket #4812, Open and urgent with the Next reply countdown running, Sam Lee viewing, a ten-item thread with five earlier items collapsed, the composer on Reply, the sample clock fixed.
 - Loading: the ticket is loading (`loading`); skeletons in the header, the thread, the properties, the requester and the activity, and a disabled composer.
-- Error: the ticket did not load (`error` is set); a danger Alert with the message and Retry.
+- Error: the ticket did not load (`error` is set); a danger Alert with the message and Try again.
 - Sending: a reply is on its way (`sending` with a draft); Send spins and the editor is disabled, so the draft stays in place and cannot change.
-- SendError: the reply was not sent (`sendError` with a draft); the Alert with Retry above the kept draft.
+- SendError: the reply was not sent (`sendError` with a draft); the Alert with Try again above the kept draft.
 - Solved: the ticket is solved (`ticket.status` is Solved); no countdown, and Reopen in place of the composer.
 - InternalNote: the composer on Internal note (`draft.mode` is note) with a draft that mentions a teammate; the lock line and Add note.
 
@@ -134,9 +134,9 @@ Every prop, event and type, with the go-live code: [detail-ticket/api.md](detail
 
 - `Default` — primary (the files below)
 - `Loading` — The ticket is loading: the header shows Ticket with a placeholder line, the thread, the properties, the requester and the activity show their skeletons and the composer is disabled.
-- `Error` — The ticket could not load: the header stays and a danger Alert with Retry takes the page body's place.
+- `Error` — The ticket could not load: the header stays and a danger Alert with Try again takes the page body's place.
 - `Sending` — A reply is on its way: Send spins, the editor is read-only and the composer is marked busy, with the draft still in view.
-- `SendError` — The reply was not sent: the composer keeps the draft and shows a danger Alert with Retry above the editor.
+- `SendError` — The reply was not sent: the composer keeps the draft and shows a danger Alert with Try again above the editor.
 - `Solved` — A solved ticket: the status reads Solved, the SLA countdown is gone and the composer gives way to This ticket is solved with Reopen.
 - `InternalNote` — The composer on Internal note: the warning edge, the lock line Only your team can see internal notes, no recipients, a draft that mentions a teammate and Add note in place of Send.
 

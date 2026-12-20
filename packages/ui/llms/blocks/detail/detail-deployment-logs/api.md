@@ -14,7 +14,7 @@ The `header` slot starts the toolbar row with a level-2 "Deployment logs" headin
 
 ### C. Load states — `Skeleton`, `Alert` (required)
 
-While `loading` is set, the toolbar row keeps its level-2 heading over `Skeleton` lines in place of the steps; when `error` is set, it holds a danger `Alert` with the message and a Retry `Button` that emits `retry`. The sample steps never show in either state.
+While `loading` is set, the toolbar row keeps its level-2 heading over `Skeleton` lines in place of the steps; when `error` is set, it holds a danger `Alert` with the message and a Try again `Button` that emits `retry`. The sample steps never show in either state.
 
 ## Data
 
@@ -27,7 +27,7 @@ The block takes the run through props; it fetches nothing; the deployment page r
 | `v-model:view` | `DeploymentLogsView` | `phased` (one log per step) or `complete` (every line as one log). Starts at `phased`. |
 | `v-model:open-step` | `string` | Key of the open step. Unbound, the running step opens, else the failed one, else the last. |
 | `loading` | `boolean` | The steps are loading: the heading over skeleton lines. |
-| `error` | `string` | Why the steps could not load: the heading over a danger `Alert` with Retry, which emits `retry`. |
+| `error` | `string` | Why the steps could not load: the heading over a danger `Alert` with Try again, which emits `retry`. |
 
 To go live, pass the steps the deployment API streams and refresh them as lines arrive:
 
@@ -74,6 +74,6 @@ Then delete `sample.ts` and its import.
 - `DeploymentError` — A deployment the rules rejected: the danger banner with Redeploy, Visit disabled until the deployment is live, and the Deployment logs card with the Error status, open on the failed step with the rest skipped.
 - `DeploymentQueued` — A deployment waiting for a runner: the info banner, Visit disabled until the deployment is live, the Deployment details card with Queued as its status and Not started as its duration, and the Deployment logs card with a Queued `StatusIndicator` in its header and the `LogViewer` loading state (Waiting for a runner…) in place of the steps, with no Phased or Complete switch.
 - `Loading` — The steps are loading: the Deployment logs heading over skeleton lines; the sample run never shows.
-- `LoadError` — The steps could not load: the Deployment logs heading over a danger Alert with Retry, which emits retry.
+- `LoadError` — The steps could not load: the Deployment logs heading over a danger Alert with Try again, which emits retry.
 
 Each variant is the same screen in another state: `get_block("detail/detail-deployment-logs", { variant })`, or the file under `blocks/detail/detail-deployment-logs/variants/`.

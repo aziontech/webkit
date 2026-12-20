@@ -20,7 +20,7 @@ The block takes its figures and rows through props and emits every action; it fe
 | `checkingDomain` | `boolean` | The domain check is in flight; the popover shows `Checking` even when an older answer matches. The block never answers itself. |
 | `labels` | `HomeDashboardLabels` | Copy that replaces the English defaults, key by key. |
 | `loading` | `boolean` | Home's data is loading: the tiles and the panels hold a `Skeleton`. |
-| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
 
 Pass `[]` for all four lists on an account that owns nothing: the page becomes the first-access screen.
 
@@ -30,7 +30,7 @@ Pass `[]` for all four lists on an account that owns nothing: the page becomes t
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `retry` | `(event)` | Retry in the page's error alert. |
+| `retry` | `(event)` | Try again in the page's error alert. |
 | `create-project` | `(event)` | Create project on the first-access screen. |
 | `check-domain` | `(event, name)` | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
 | `register-domain` | `(event, name)` | Register under an available domain. |
@@ -99,6 +99,6 @@ Home gathers several sources, and per the review only some of them are v6 REST r
 | `typeLabel` (Recents) | the app's own record | local only |
 | Domains panel | none in v6 | pass `null`: the panel is hidden and the grid closes up; `[]` would claim No domains yet |
 
-**No v6 source: usage figures.** The figures are GraphQL, not v6. A tile the query cannot fill stays a dash with its `Hint`; while the query fails, the usage band and the remote panels show the unavailable band under the one Retry alert, and Recents stays on screen because it is local.
+**No v6 source: usage figures.** The figures are GraphQL, not v6. A tile the query cannot fill stays a dash with its `Hint`; while the query fails, the usage band and the remote panels show the unavailable band under the one Try again alert, and Recents stays on screen because it is local.
 
 First access reads only the lists that have a source: with `domains` passed as `null`, an account whose workloads, applications and recents are all empty opens the first-access screen.

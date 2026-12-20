@@ -95,7 +95,7 @@ Every prop, event and type, with the go-live code: [account-deployment-settings/
 - UnsavedChanges: opens on Service defaults (`tab`) with the binding policy changed (`defaultDraft`); the tab's unsaved dot and the SaveBar with Discard and Save.
 - Empty: no service yet (`services` is `[]` and `settings` holds only Default); the Services tab shows the `ListState` empty state and the table holds only Default.
 - Loading: the first load (`loading` with no `settings`); Skeletons and the table's loading rows.
-- Error: the page data failed to load (`loadError`); a danger `Alert` with the reason and Retry replaces the tabs, and a 403 or 404 shows its own `EmptyState`.
+- Error: the page data failed to load (`loadError`); a danger `Alert` with the reason and Try again replaces the tabs, and a 403 or 404 shows its own `EmptyState`.
 
 ## Related
 
@@ -110,7 +110,7 @@ Every prop, event and type, with the go-live code: [account-deployment-settings/
 - `UnsavedChanges` — Opens on Service defaults with the binding policy changed from Strict to Flexible: the tab shows its unsaved dot and the SaveBar says You have unsaved changes. with Discard and Save; Save confirms with a toast and Discard puts the saved value back.
 - `Empty` — An account with no service yet: the Services tab shows its `ListState` empty state and the Deployment Settings table holds only Default.
 - `Loading` — The first load: Skeletons in place of the default Selects and the services, and the table's loading rows.
-- `Error` — The page data did not load (`loadError`): a danger `Alert`, The deployment settings didn't load., with the reason and Retry (`retry`) replaces the tabs; a 403 shows the permission state and a 404 not found instead. No sample shows.
+- `Error` — The page data did not load (`loadError`): a danger `Alert`, The deployment settings didn't load., with the reason and Try again (`retry`) replaces the tabs; a 403 shows the permission state and a 404 not found instead. No sample shows.
 
 Each variant is the same screen in another state: `get_block("account/account-deployment-settings", { variant })`, or the file under `blocks/account/account-deployment-settings/variants/`.
 

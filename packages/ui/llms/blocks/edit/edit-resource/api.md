@@ -28,7 +28,7 @@ A setting the user cannot change here (a paid module, a module that is always on
 
 ### E. Save bar — `SaveBar`, `Button` (required)
 
-Hidden at rest. On the first edit a `SaveBar` slides up at the bottom of the scroll region (it is the sibling of the `layout-column-form` column, never inside it, so its border and fill span the region) with the unsaved-changes label, an optional muted hint, and an outlined Discard beside a primary Save, both medium (stacked under the label on small screens). While saving, every field is read-only (a control with no read-only state is disabled), Save shows its loading state and Discard is disabled. The bar leaves when Save lands or when Discard restores the record. In ProjectSettings a failed save (`error`) keeps the edits and raises a `toast` error, "The project settings weren't saved.", with Retry.
+Hidden at rest. On the first edit a `SaveBar` slides up at the bottom of the scroll region (it is the sibling of the `layout-column-form` column, never inside it, so its border and fill span the region) with the unsaved-changes label, an optional muted hint, and an outlined Discard beside a primary Save, both medium (stacked under the label on small screens). While saving, every field is read-only (a control with no read-only state is disabled), Save shows its loading state and Discard is disabled. The bar leaves when Save lands or when Discard restores the record. In ProjectSettings a failed save (`error`) keeps the edits and raises a `toast` error, "The project settings weren't saved.", with Try again.
 
 ### F. Conditional fields — `SettingsRow`, `Input`, `FieldError` (optional)
 
@@ -68,7 +68,7 @@ ProjectSettings takes the saved settings through props and emits the values on S
 | `defaultDraft` | `Partial<EditResourceProject>` | Unsaved edits the form opens with on top of `resource`, so the save bar is up. |
 | `stale` | `EditResourceProject` | The version saved elsewhere after the form opened: the Changed elsewhere notice, Reload with Undo, and the overwrite question on Save. |
 | `loading` | `boolean` | The save is in flight: the fields turn read-only, Discard disables and Save spins. When it turns off with no `error`, the bar leaves. |
-| `error` | `string` | Why the save failed, the description of the error toast with Retry; the edits stay. |
+| `error` | `string` | Why the save failed, the description of the error toast with Try again; the edits stay. |
 | `pageTabs` | `boolean` | Draws the resource's own tab bar and hidden `h1`; `false` renders the body alone inside the app's tabs. `true` by default. |
 | `labels` | `EditResourceLabels` | Copy that replaces the English defaults of every settings page, key by key. |
 | `v-model:tab` | `EditResourceTab` | The active page tab, `settings` by default; bind it to the route and open the overview page for any other tab. |

@@ -7,7 +7,7 @@
   },
   {
    "name": "Error",
-   "summary": "The connectors could not load: the heading and the disabled controls row stay, and a danger Alert with Retry takes the table's place.",
+   "summary": "The connectors could not load: the heading and the disabled controls row stay, and a danger Alert with Try again takes the table's place.",
    "file": "blocks/view/view-connectors/variants/error.vue"
   },
   {
@@ -44,7 +44,7 @@
   },
   {
    "name": "SaveError",
-   "summary": "A create that failed: a danger Alert under the title says the connector was not created, with Retry, and every value stays as typed.",
+   "summary": "A create that failed: a danger Alert under the title says the connector was not created, with Try again, and every value stays as typed.",
    "file": "blocks/view/view-connectors/variants/save-error.vue"
   }
  ],

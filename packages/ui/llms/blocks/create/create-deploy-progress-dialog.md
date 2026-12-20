@@ -1,6 +1,6 @@
 # CreateDeployProgressDialog (`create/create-deploy-progress-dialog`)
 
-> The modal progress of one deploy that sends several Deployment Settings live, each on its own, and the drop-to-deploy confirm that starts it. The `Dialog` is titled Deploying… 2 of 5 done while it runs, can be hidden at any time (Hide while running, Close once settled; the toast keeps reporting and Show progress reopens it); under the title the tally says how many succeeded and failed and that the ones that succeeded stay live. A `Progress` bar and Deploying <name> track the run, a `ToggleGroup` filters All, Remaining, Failed and Done with their counts, and each row names the settings and the environments and projects it reaches, with a `StatusIndicator` whose dot turns to a spinner while it deploys and an `OutcomeIcon` once it settles. When the run settles the header gains a large `OutcomeIcon` and the outcome reports through one toast of the package run store (`@aziontech/ui/use-async-run`) with Edit and Redeploy, as every async action does, raised only while the dialog is hidden and kept after the page unmounts so it never covers the dialog's footer; a failed row says why and the footer offers Retry failed. The toast stays the standard for deploys: this dialog is only for the drop-to-deploy and multi-settings path. Built from `Dialog`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Progress`, `ToggleGroup`, `StatusIndicator`, `Tag`, `OutcomeIcon`, `Button`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. The page behind it is a page body for ConsoleLayout.
+> The modal progress of one deploy that sends several Deployment Settings live, each on its own, and the drop-to-deploy confirm that starts it. The `Dialog` is titled Deploying… 2 of 5 done while it runs, can be hidden at any time (Hide while running, Close once settled; the toast keeps reporting and Show progress reopens it); under the title the tally says how many succeeded and failed and that the ones that succeeded stay live. A `Progress` bar and Deploying <name> track the run, a `ToggleGroup` filters All, Remaining, Failed and Done with their counts, and each row names the settings and the environments and projects it reaches, with a `StatusIndicator` whose dot turns to a spinner while it deploys and an `OutcomeIcon` once it settles. When the run settles the header gains a large `OutcomeIcon` and the outcome reports through one toast of the package run store (`@aziontech/ui/use-async-run`) with Edit and Redeploy, as every async action does, raised only while the dialog is hidden and kept after the page unmounts so it never covers the dialog's footer; a failed row says why and the footer offers Try failed again. The toast stays the standard for deploys: this dialog is only for the drop-to-deploy and multi-settings path. Built from `Dialog`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Progress`, `ToggleGroup`, `StatusIndicator`, `Tag`, `OutcomeIcon`, `Button`; its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. The page behind it is a page body for ConsoleLayout.
 
 - Surface: app
 - Source: `blocks/create/create-deploy-progress-dialog/create-deploy-progress-dialog.vue` in `@aziontech/ui`
@@ -51,7 +51,7 @@ An `Item.List` with one small `Item variant="outline"` per Deployment Setting: i
 
 ### F. Footer — `PanelFooter`, `Button` (required)
 
-Retry failed appears only when the run settled with failures, as a secondary button (never primary: a failure carries no orange button) after an outlined Close, so the footer ends on the action like every other footer of the block; otherwise the primary button reads Hide while the run goes on and Close once it settled; both close the dialog, and Show progress reopens it.
+Try failed again appears only when the run settled with failures, as a secondary button (never primary: a failure carries no orange button) after an outlined Close, so the footer ends on the action like every other footer of the block; otherwise the primary button reads Hide while the run goes on and Close once it settled; both close the dialog, and Show progress reopens it.
 
 ### Outcome toast — through `toast`
 
@@ -71,7 +71,7 @@ The block takes the run through props and emits every action; it runs no deploy 
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `retry` | `(event, items)` | Retry failed; `items` are the failed rows to deploy again. |
+| `retry` | `(event, items)` | Try failed again; `items` are the failed rows to deploy again. |
 | `redeploy` | `(event)` | Redeploy in the outcome toast; deploy every setting again. |
 
 | Slot | What it holds |
@@ -107,7 +107,7 @@ From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `h
 
 - Let each Deployment Setting settle on its own and keep the ones that succeeded live.
 - Say why a row failed on the row itself.
-- Offer Retry failed for the failed rows only.
+- Offer Try failed again for the failed rows only.
 - Report the run through the toast while the dialog is hidden, so the user can hide it and leave; never raise the toast over the open dialog.
 
 ## Don't
@@ -122,7 +122,7 @@ From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `h
 - **Drop:** "New production deployment", "Dropped files", "Deploy to production".
 - **Title:** "Deploying… 2 of 5 done", "Deployed 5 Deployment Settings", "Deployed 4 of 5 Deployment Settings".
 - **Tally:** "4 succeeded, 1 failed. Each Deployment Setting deploys on its own, and the ones that succeeded stay live."
-- **Status:** Queued, Deploying, Done, Failed. **Actions:** Retry failed, Hide (while running), Close.
+- **Status:** Queued, Deploying, Done, Failed. **Actions:** Try failed again, Hide (while running), Close.
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, the progressive verb with `…`.
 
 ## Accessibility
@@ -131,16 +131,16 @@ From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `h
 - The `Progress` bar is named; the outcome is announced once through the page announcer (`useAnnouncer`) when the run settles.
 - `OutcomeIcon` names its outcome; the `StatusIndicator` gives the state in words, glyphs are `aria-hidden`.
 - The dropped files list is a focusable scroll region with an `aria-label`; paths are `dir="ltr"`.
-- Keyboard: `Esc` hides the dialog like Hide, and the run keeps going. The dialog holds no form, so Hide, Retry failed and Redeploy carry no shortcut and no `Kbd` keycap (rule `azion-ui-keyboard`).
+- Keyboard: `Esc` hides the dialog like Hide, and the run keeps going. The dialog holds no form, so Hide, Try failed again and Redeploy carry no shortcut and no `Kbd` keycap (rule `azion-ui-keyboard`).
 - Motion: the marks honour reduced motion and the Deploying spinner stops under it.
 
 ## States
 
 - Running: `items` has two settled, one deploying and two queued; it advances as the page updates their `status`.
 - Drop: the confirm that starts a drop-to-deploy run.
-- PartialError: `items` settled with one failed row and its `message`; Retry failed. The dialog shows the outcome, so no toast covers it; the error toast appears only for a run that settles while the dialog is hidden.
+- PartialError: `items` settled with one failed row and its `message`; Try failed again. The dialog shows the outcome, so no toast covers it; the error toast appears only for a run that settles while the dialog is hidden.
 - Success: every row in `items` is done; the dialog shows the outcome, and the success toast appears only for a run that settles while the dialog is hidden.
-- Handoff: in preview, the three targets `create/create-deploy-drawer` handed off, with no status of their own; the page reports each through `statuses` and `messages`, the last fails on the first run and Retry failed sends it again.
+- Handoff: in preview, the three targets `create/create-deploy-drawer` handed off, with no status of their own; the page reports each through `statuses` and `messages`, the last fails on the first run and Try failed again sends it again.
 
 ## Related
 
@@ -153,9 +153,9 @@ From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `h
 
 - `Running` — primary (the files below)
 - `Drop` — The drop-to-deploy confirm: New production deployment, the service with a Production `Tag`, what the files replace, and the dropped folder with its file count, total size and a scrollable list of up to 100 paths (an 'and N more' line counts the rest) with sizes formatted by `Intl.NumberFormat`. Cancel closes; Deploy to production opens the progress dialog and starts the run.
-- `PartialError` — Settled with one failure: Deployed 4 of 5 Deployment Settings with a warning `OutcomeIcon`, staging-settings marked Failed with the reason, the bar at the 4 of 5 that succeeded, an outlined Close then Retry failed as the main action at the end of the footer, and no toast while the dialog shows the outcome; a run that settles while the dialog is hidden raises an error toast with Edit (reopens the dialog on the failed rows) and Redeploy.
+- `PartialError` — Settled with one failure: Deployed 4 of 5 Deployment Settings with a warning `OutcomeIcon`, staging-settings marked Failed with the reason, the bar at the 4 of 5 that succeeded, an outlined Close then Try failed again as the main action at the end of the footer, and no toast while the dialog shows the outcome; a run that settles while the dialog is hidden raises an error toast with Edit (reopens the dialog on the failed rows) and Redeploy.
 - `Success` — Every Deployment Setting deployed: a large animated success `OutcomeIcon` beside Deployed 5 Deployment Settings, every row Done, no filter (nothing to filter), Close enabled, and no toast while the dialog shows the outcome; a run that settles while the dialog is hidden raises a success toast with Edit and Redeploy.
-- `Handoff` — A multi-target deploy handed off by `create/create-deploy-drawer`: the three Deployment Settings arrive as the drawer emits them in `handoff`, with no status of their own, and the page reports each one through `statuses` and `messages`. They deploy one at a time, the last fails on the first run with its reason, and Retry failed sends it again until every row is Done.
+- `Handoff` — A multi-target deploy handed off by `create/create-deploy-drawer`: the three Deployment Settings arrive as the drawer emits them in `handoff`, with no status of their own, and the page reports each one through `statuses` and `messages`. They deploy one at a time, the last fails on the first run with its reason, and Try failed again sends it again until every row is Done.
 
 Each variant is the same screen in another state: `get_block("create/create-deploy-progress-dialog", { variant })`, or the file under `blocks/create/create-deploy-progress-dialog/variants/`.
 

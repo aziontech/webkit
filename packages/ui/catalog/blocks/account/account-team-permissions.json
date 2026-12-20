@@ -22,7 +22,7 @@
   },
   {
    "name": "Error",
-   "summary": "The teams did not load: a danger Alert with Retry replaces the table; Retry loads them.",
+   "summary": "The teams did not load: a danger Alert with Try again replaces the table; Try again loads them.",
    "file": "blocks/account/account-team-permissions/variants/error.vue"
   }
  ],

@@ -32,7 +32,7 @@
   },
   {
    "name": "LoadError",
-   "summary": "The deploy targets could not be loaded: a danger Alert says so in place of the sections, with an outlined Retry that reloads them as Skeletons; Deploy stays disabled.",
+   "summary": "The deploy targets could not be loaded: a danger Alert says so in place of the sections, with an outlined Try again that reloads them as Skeletons; Deploy stays disabled.",
    "file": "blocks/create/create-deploy-drawer/variants/load-error.vue"
   },
   {

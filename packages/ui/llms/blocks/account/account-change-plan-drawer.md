@@ -1,6 +1,6 @@
 # AccountChangePlanDrawer (`account/account-change-plan-drawer`)
 
-> The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s stacked one to a row, each headed by its plan name with the price in tabular figures, its feature list and one action (none on the current plan, which carries the Current plan tag), on an account that is on Free. Continue with Pro opens the Upgrade to Pro drawer on top of it (its title and toasts name the plans from `plans`, never a hard-coded tier; the Change plan button is the default `#trigger`, hidden with `showTrigger: false` when the app opens the drawer with `v-model:open`), with what is included as a `PlanFeatureList`, and Contact sales closes it. In the upgrade drawer Change opens a `PaymentCardForm` (card number, expiry and security code, name on card, country), checked before Update and Upgrade; a declined card lands in an `Alert` over it with focus on the number, and a payment-service failure raises an error toast with Retry. Built from `Drawer`, `PanelHeader`, `PanelBody`, `ToggleGroup`, `Card`, `Tag`, `PlanFeatureList`, `PaymentCardForm` and `Button`; a route change or a dismissal with typed entries asks first through `useLeaveGuard`.
+> The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s stacked one to a row, each headed by its plan name with the price in tabular figures, its feature list and one action (none on the current plan, which carries the Current plan tag), on an account that is on Free. Continue with Pro opens the Upgrade to Pro drawer on top of it (its title and toasts name the plans from `plans`, never a hard-coded tier; the Change plan button is the default `#trigger`, hidden with `showTrigger: false` when the app opens the drawer with `v-model:open`), with what is included as a `PlanFeatureList`, and Contact sales closes it. In the upgrade drawer Change opens a `PaymentCardForm` (card number, expiry and security code, name on card, country), checked before Update and Upgrade; a declined card lands in an `Alert` over it with focus on the number, and a payment-service failure raises an error toast with Try again. Built from `Drawer`, `PanelHeader`, `PanelBody`, `ToggleGroup`, `Card`, `Tag`, `PlanFeatureList`, `PaymentCardForm` and `Button`; a route change or a dismissal with typed entries asks first through `useLeaveGuard`.
 
 - Surface: app
 - Source: `blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue` in `@aziontech/ui`
@@ -117,7 +117,7 @@ After Change, the new card in the order people read a card: number; expiration d
 
 ### Toasts — through `toast`
 
-A failure no section owns (the payment service did not answer) is `toast.error` with Retry, and the drawer stays open with the entries kept; a successful upgrade closes both drawers and toasts `The account was upgraded to Pro.` This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+A failure no section owns (the payment service did not answer) is `toast.error` with Try again, and the drawer stays open with the entries kept; a successful upgrade closes both drawers and toasts `The account was upgraded to Pro.` This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
@@ -151,7 +151,7 @@ Every prop, event and type, with the go-live code: [account-change-plan-drawer/a
 - **Charge rows:** `Renews on <date>`, `Subtotal`, `Yearly discount`, `Total`.
 - **Card on file:** `Ending in 8888`.
 - **Declined card:** `The card was declined, so the account is still on <current plan>. Check the number or use another card, then select Upgrade again.`
-- **Unscoped failure:** a toast with Retry: `The upgrade failed. The account is still on <current plan>.` (the plan with `current: true`; Free in the sample), described by `The payment service did not answer. Your entries are kept.`
+- **Unscoped failure:** a toast with Try again: `The upgrade failed. The account is still on <current plan>.` (the plan with `current: true`; Free in the sample), described by `The payment service did not answer. Your entries are kept.`
 - **Success:** `The account was upgraded to <plan>.`, the plan whose Continue opened the upgrade (Pro in the sample). The upgrade drawer's title names it the same way. No plan name is written into the block.
 
 ## Accessibility

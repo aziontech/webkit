@@ -105,7 +105,7 @@ Seven outcome `StatTile`s in a `StatTileGroup` labelled `Outcomes` (one band tha
 
 ### R. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners. Expand and Download CSV disable.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners. Expand and Download CSV disable.
 
 ### S. Loading placeholders — `Skeleton` (required)
 
@@ -165,7 +165,7 @@ Every prop, event and type, with the go-live code: [dashboard-security/api.md](d
 - Loading: `loading`; every tile, chart and the table hold a `Skeleton`; Needs attention shows three placeholder rows.
 - Empty: no rule set yet (every list `[]`, tiles with `null` values); tiles read as dashes and one bordered `EmptyState` offers `Add rule set` instead of a grid of empty charts.
 - ByActor: request activity per actor with the rule that decided each request; NoMatch is a state of it.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 - SourceIpNoMatch: `defaultSearch="kubernetes"`, a source IP search that matches no address, network or attack; the other cards keep their figures and the table's `ListState` says No matching rows.
 
 ## Related
@@ -181,7 +181,7 @@ Every prop, event and type, with the go-live code: [dashboard-security/api.md](d
 - `Loading` — The first load: every tile, chart and the table hold a Skeleton, and Needs attention shows three placeholder rows.
 - `Empty` — No security rules set up yet: the tiles read as dashes, and one bordered EmptyState names the reason and offers Add rule set instead of a grid of empty charts.
 - `SourceIpNoMatch` — A search of the source IP table that matches no address, network or attack: every other card keeps its figures, and the table keeps its header and search over a ListState, No matching rows.
-- `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
+- `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
 - `ByActor` — Request activity per actor: a Time range Select and a Refresh IconButton in the header over a full-width PropertyFilter (free text, actor, outcome, category, destination); seven outcome StatTiles (requests, allowed, blocked, held, approved, denied, over budget), outcomes over time as stacked bars in status colors, three BarList breakdowns (actor, category, destination) and a request log DataTable with an outcome Tag, a SeverityTag and the rule that decided each request. A filter that matches nothing shows Clear filters.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-security", { variant })`, or the file under `blocks/dashboard/dashboard-security/variants/`.

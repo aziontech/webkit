@@ -24,7 +24,7 @@
   },
   {
    "name": "NestedDrawer",
-   "summary": "A create drawer whose select needs another item of the same resource that may not exist yet: the Custom pages page of the storefront resource opens a large Add page drawer, and the Create connector action row pinned to the foot of its Connector select opens `parts/nested-form-drawer.vue`, a reusable medium drawer stacked above it with its own form, footer, leave guard and Keep editing / Discard changes dialog. Page and connector both live inside the resource, so both create in drawers; a first-level resource such as a service is never created this way, it creates on a page. Saving the child closes it and selects the new connector back into the page; with `saving` set, Create spins first, and an `error` keeps the child open with Retry. Each drawer is its own scoped save, and each clears its fields and errors when it opens, so its content stays in place while it closes. Built from `PageHeader`, `SettingsGroup`, `SettingsRow`, `Button`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Input`, `Select`, `FieldError` and `Alert`. The page is a page body for ConsoleLayout.",
+   "summary": "A create drawer whose select needs another item of the same resource that may not exist yet: the Custom pages page of the storefront resource opens a large Add page drawer, and the Create connector action row pinned to the foot of its Connector select opens `parts/nested-form-drawer.vue`, a reusable medium drawer stacked above it with its own form, footer, leave guard and Keep editing / Discard changes dialog. Page and connector both live inside the resource, so both create in drawers; a first-level resource such as a service is never created this way, it creates on a page. Saving the child closes it and selects the new connector back into the page; with `saving` set, Create spins first, and an `error` keeps the child open with Try again. Each drawer is its own scoped save, and each clears its fields and errors when it opens, so its content stays in place while it closes. Built from `PageHeader`, `SettingsGroup`, `SettingsRow`, `Button`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Input`, `Select`, `FieldError` and `Alert`. The page is a page body for ConsoleLayout.",
    "file": "blocks/create/create-drawer/variants/nested-drawer.vue"
   },
   {
@@ -47,7 +47,7 @@
   },
   {
    "name": "FunctionInstance",
-   "summary": "Add or edit a function instance from a resource's instance list: a Function Select and a Name, then the function's arguments as a `SchemaForm` built from the schema it declares, with a Fields or JSON `ToggleGroup`; the JSON view is a `CodeEditor` whose edits update the fields and whose parse errors show as markers. Required arguments show their messages only after submit, and changing the function clears the arguments. A function with no schema properties takes JSON only. The drawer is controlled (`functions`, `saving`, `error` with Retry), and each row's Delete emits `delete`, confirmed here in a `ConfirmDialog` that names the instance and what deleting it does, with a danger Delete function instance and a toast naming it once deleted.",
+   "summary": "Add or edit a function instance from a resource's instance list: a Function Select and a Name, then the function's arguments as a `SchemaForm` built from the schema it declares, with a Fields or JSON `ToggleGroup`; the JSON view is a `CodeEditor` whose edits update the fields and whose parse errors show as markers. Required arguments show their messages only after submit, and changing the function clears the arguments. A function with no schema properties takes JSON only. The drawer is controlled (`functions`, `saving`, `error` with Try again), and each row's Delete emits `delete`, confirmed here in a `ConfirmDialog` that names the instance and what deleting it does, with a danger Delete function instance and a toast naming it once deleted.",
    "products": ["Functions"],
    "file": "blocks/create/create-drawer/variants/function-instance.vue"
   },
@@ -58,12 +58,12 @@
   },
   {
    "name": "InstanceError",
-   "summary": "Edit function instance after the instance failed to load (`instance-error`): a danger `Alert` titled Couldn't load resize-product-images with the reason and Retry replaces the form, Save stays disabled with its reason, and Retry emits `retry` with the instance; once the app clears the error and loading ends, the form fills from `instances`. A typed error picks the state by status: 401 or 403 says the person cannot edit it, 404 or 410 that it no longer exists, both without Retry.",
+   "summary": "Edit function instance after the instance failed to load (`instance-error`): a danger `Alert` titled Couldn't load resize-product-images with the reason and Try again replaces the form, Save stays disabled with its reason, and Try again emits `retry` with the instance; once the app clears the error and loading ends, the form fills from `instances`. A typed error picks the state by status: 401 or 403 says the person cannot edit it, 404 or 410 that it no longer exists, both without Try again.",
    "file": "blocks/create/create-drawer/variants/instance-error.vue"
   },
   {
    "name": "SaveError",
-   "summary": "Add domain after a failed save: the drawer stays open with acme-store and Production kept, the fieldset released, and a danger `Alert` above the footer says the domain was not added, with Retry.",
+   "summary": "Add domain after a failed save: the drawer stays open with acme-store and Production kept, the fieldset released, and a danger `Alert` above the footer says the domain was not added, with Try again.",
    "file": "blocks/create/create-drawer/variants/save-error.vue"
   }
  ],

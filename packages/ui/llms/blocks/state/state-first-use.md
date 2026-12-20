@@ -81,7 +81,7 @@ The list page decides which empty moment it is in from what the API says, never 
 | --- | --- |
 | has never had an item (the unfiltered total is 0) | this block, in place of the whole table and its bar |
 | has items, but the filter or search matches none | the table's own empty state, with Clear filters |
-| is still loading, or failed to load | the table's skeleton, or its error state with Retry |
+| is still loading, or failed to load | the table's skeleton, or its error state with Try again |
 
 So the page renders this block only when the unfiltered request returns 0 and nothing is filtered; `view/view-table` keeps its filter bar and draws its no-match row in every other empty case. The two never show together.
 

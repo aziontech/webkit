@@ -42,7 +42,7 @@ On the first load (`loading` with no `settings`), `Skeleton`s take the place of 
 
 ### Outcomes — through `toast`
 
-Saving defaults ends in a toast once `saving` turns off without `error`. With the sample, rebinding, creating, editing, cloning and deleting apply at once and toast (a rebind onto a shared setting is a warning). With your `settings`, a rebind only emits and the page toasts once its request resolves; create, edit, clone and delete emit and wait: the app persists the change, passes the new `settings` back and sets `pending` while it works; when `pending` turns off the page toasts the success, or, with `actionError`, a danger toast with the reason and Retry that sends the same action again. A created or cloned setting is emitted with an empty `id`; the app assigns it. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+Saving defaults ends in a toast once `saving` turns off without `error`. With the sample, rebinding, creating, editing, cloning and deleting apply at once and toast (a rebind onto a shared setting is a warning). With your `settings`, a rebind only emits and the page toasts once its request resolves; create, edit, clone and delete emit and wait: the app persists the change, passes the new `settings` back and sets `pending` while it works; when `pending` turns off the page toasts the success, or, with `actionError`, a danger toast with the reason and Try again that sends the same action again. A created or cloned setting is emitted with an empty `id`; the app assigns it. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ### J. Shortcut keycap — `Kbd` (optional)
 
@@ -61,10 +61,10 @@ The block takes its records through props and emits every action; it fetches not
 | `currentUser` | `string` | Who local edits are stamped with in Last modified. |
 | `loading` | `boolean` | The page data is loading. With no settings it is the first load (Skeletons, table loading rows); with settings Refresh spins. |
 | `saving` | `boolean` | The defaults save is in flight: Save spins and Discard locks. When it turns off without `error`, the defaults are kept and toasted. |
-| `error` | `string` | Why the defaults save failed, shown in a danger toast with Retry; the edits are kept. |
-| `loadError` | `ResourceErrorInput` | Why the page data could not load: a danger `Alert` with Retry (emits `retry`) replaces the tabs. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `error` | `string` | Why the defaults save failed, shown in a danger toast with Try again; the edits are kept. |
+| `loadError` | `ResourceErrorInput` | Why the page data could not load: a danger `Alert` with Try again (emits `retry`) replaces the tabs. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 | `pending` | `boolean` | The app is carrying out the last create, edit, clone or delete; when it turns off the page toasts the result. |
-| `actionError` | `string` | Why that action failed: a danger toast with Retry, which emits the same action again. |
+| `actionError` | `string` | Why that action failed: a danger toast with Try again, which emits the same action again. |
 | `labels` | `DeploymentSettingsLabels` | Copy that replaces the English defaults, key by key (`deployment-settings-copy.ts`). |
 
 | Event | Payload | When |
@@ -77,7 +77,7 @@ The block takes its records through props and emits every action; it fetches not
 | `update` | `(event, setting)` | The drawer saved an edited setting; with your data it shows once the app passes it back. |
 | `clone` | `(event, { source, copy })` | Clone in the row menu; with your data `copy.id` is empty and it shows once the app adds it. |
 | `delete` | `(event, setting)` | The delete dialog was confirmed; with the sample the row goes and its environments fall back to Default, with yours once the app removes it. |
-| `retry` | `(event)` | Retry in the load error `Alert`. |
+| `retry` | `(event)` | Try again in the load error `Alert`. |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 

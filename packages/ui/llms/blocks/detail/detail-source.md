@@ -54,7 +54,7 @@ The block takes its files through props and emits Save changes; it fetches nothi
 | `files` | `DetailSourceFile[]` | Every file by path, with its code and, for Diff, its `original`. |
 | `name` | `string` | The source root, first in the path and heading the files pane. |
 | `loading` | `boolean` | The files are loading: the tree and the body draw their loading state. |
-| `error` | `string` | Why the files failed to load; the tree shows it with Retry. |
+| `error` | `string` | Why the files failed to load; the tree shows it with Try again. |
 | `saving` | `boolean` | Save changes is running: the button loads, Cancel and the editor lock. |
 | `readonly` | `boolean` | The source cannot change: no Edit, the files read and compare only. |
 | `labels` | `DetailSourceLabels` | Copy that replaces the English defaults, key by key. |
@@ -65,7 +65,7 @@ The block takes its files through props and emits Save changes; it fetches nothi
 | Event | Payload | When |
 | --- | --- | --- |
 | `save` | `(event: MouseEvent, changes: DetailSourceChange[])` | Save changes, with every file whose draft differs. |
-| `retry` | `(event: MouseEvent)` | Retry in the tree's failed state. |
+| `retry` | `(event: MouseEvent)` | Try again in the tree's failed state. |
 
 ## Do
 
@@ -86,7 +86,7 @@ The block takes its files through props and emits Save changes; it fetches nothi
 - **Translate or reword through `labels`:** every string lives in `lib/source-copy.ts` (counts and summaries are functions); pass `labels` with any key (`{ saveChanges: 'Save files' }`) to replace it. The page hands the same `labels` to every part.
 - **Files pane:** the source name as the heading, "Changed files" in Diff; search placeholder "Go to file"; empty "No files" with "This version has no source files."; no match `No files match "<query>".`.
 - **Bar actions:** "View changes", "View files", "Edit", "Cancel", "Save changes", "Saving changes…" while `saving`; disabled reason "No changes to save"; toggle "Unified", "Split".
-- **After Save changes:** the app confirms through `toast` with the object and the outcome, e.g. "2 files saved.", and reports a failure with what to do next, e.g. "The files were not saved. Retry."
+- **After Save changes:** the app confirms through `toast` with the object and the outcome, e.g. "2 files saved.", and reports a failure with what to do next, e.g. "The files were not saved. Try again."
 - **Meta:** "<n> lines, <size>"; on a folder "<n> folders, <n> files"; in Diff "Modified: <n> additions, <n> deletions" or "Added: …", singular for one.
 - **Tree marks:** "Edited" for a draft; "+<added> −<removed>" in Diff.
 - **Folder list:** columns "Name", "Lines" ("Changes" in Diff), "Size"; a folder's size "<n> items"; the up row ".." with "Parent folder" under it.
@@ -110,7 +110,7 @@ The block takes its files through props and emits Save changes; it fetches nothi
 - Readonly: `readonly` with files that carry `original`, Read with Copy and View changes and no Edit.
 - Folder: a crumb or a folder clicked, the folder's entries in the list and its counts in the bar.
 - Loading: `loading`, the tree and the body draw their loading wires.
-- Error: `error` set, the tree shows the message with Retry and the body has no file.
+- Error: `error` set, the tree shows the message with Try again and the body has no file.
 
 ## Related
 

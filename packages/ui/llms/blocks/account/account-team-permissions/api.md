@@ -13,13 +13,13 @@ The list takes its teams through props and emits every action; it fetches nothin
 | --- | --- | --- |
 | `teams` | `TeamPermissionsTeam[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none. |
 | `loading` | `boolean` | A request is in flight. With no teams it is the first load (the table shows its loading rows); with teams Refresh spins. |
-| `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Try again that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 | `labels` | `TeamPermissionsLabels` | Copy that replaces the English defaults, key by key; the parts take the same `labels`. |
 
 | Event | Payload | When |
 | --- | --- | --- |
 | `refresh` | `(event)` | Refresh. |
-| `retry` | `(event)` | Retry in the error alert. |
+| `retry` | `(event)` | Try again in the error alert. |
 | `row-action` | `(event, { value, team })` | Edit or Duplicate in the row menu. |
 | `delete` | `(event, team)` | The delete dialog was confirmed; the row is already gone from the table. |
 

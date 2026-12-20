@@ -91,7 +91,7 @@ Variant RealUser only: the timings measured in the reader's browsers that such a
 
 ### O. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ## Data
 
@@ -105,13 +105,13 @@ The block takes its records through props and emits every action; it fetches not
 | `hourly` | `HealthScoreHourlyRow[]` | One tracker row per application with one block per hour. |
 | `incidents` | `HealthScoreIncident[]` | The incidents still open, each linking to its `href`. Pass `[]` for `No open incidents`. |
 | `loading` | `boolean` | The period is loading: every region shows its Skeleton. |
-| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
 | `v-model:period` | `HealthScorePeriod` | The period every region reads and the empty states name; refetch when it changes. Takes the keys `1h`, `24h` and `7d` (labels from the copy catalog); defaults to `24h`. |
 | `labels` | `HealthScoreDashboardLabels` | Copy that replaces the English defaults, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `retry` | `(event)` | Retry in the page's error alert. |
+| `retry` | `(event)` | Try again in the page's error alert. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
@@ -178,7 +178,7 @@ Then delete `sample.ts` and its import.
 - Loading: `loading`; the chart, rankings and trackers render their own `Skeleton`; incidents hold Skeleton rows.
 - Empty: a period with no samples (`overall.score: null`, every list `[]`); the score shows a dash with no band, and every region keeps its box with an empty state that names the period and says what fills it.
 - RealUser: the real-user monitoring page; the vitals and the trend tiles follow the Period select.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 
@@ -191,7 +191,7 @@ Then delete `sample.ts` and its import.
 - `Default` — primary (the files below)
 - `Loading` — While the period loads, the chart, the rankings and the trackers render their own Skeleton and the incidents hold Skeleton rows, so the page does not reflow when data arrives.
 - `Empty` — A period with no samples. The score shows a dash with no band, and every region keeps its box with an empty state that names the period and says what fills it.
-- `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
+- `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
 - `RealUser` — Real-user monitoring: a Period Select in the header drives four vitals StatTiles (page load time, largest contentful paint, interaction to next paint, sessions) that read a median value beside its unit with no delta and a Hint on the label, over a two-column grid of trend StatTiles with the latest value, a sparkline of the period and the period name in the aside.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-health-score", { variant })`, or the file under `blocks/dashboard/dashboard-health-score/variants/`.

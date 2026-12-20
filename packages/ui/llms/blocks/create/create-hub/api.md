@@ -14,7 +14,7 @@ The block takes its accounts, repositories and templates through props and emits
 | `connecting` | `boolean` | The GitHub authorization is in flight; Continue with GitHub spins. |
 | `connectError` | `string` | Why the connection failed, shown in the danger `Alert` under Continue with GitHub. |
 | `loading` | `boolean` | The repositories of the selected scope are loading; skeleton rows show. |
-| `error` | `string` | Why the repositories failed to load, shown in the danger `Alert` with Retry. |
+| `error` | `string` | Why the repositories failed to load, shown in the danger `Alert` with Try again. |
 | `backHref` | `string` | Where Back leads: the page Create was opened from (`?from=`), `/home` by default. |
 | `accountName` | `string` | The signed-in account shown at the bar's end. |
 | `accountSrc` | `string` | Photo URL of the signed-in account; replaces the initials. |
@@ -30,7 +30,7 @@ The block takes its accounts, repositories and templates through props and emits
 | `back` | `(event, href)` | The back link in the header; `preventDefault` and route to `href` in-app. |
 | `connect` | `(event)` | Continue with GitHub, the first time and on a retry after an error. |
 | `update:scope` | `(value)` | Another account was selected in the scope `Select`; load its repositories. |
-| `retry` | `(event)` | Retry in the repositories error alert. |
+| `retry` | `(event)` | Try again in the repositories error alert. |
 | `import` | `(event, repository)` | Import on a repository row. |
 | `upload` | `(event, files)` | A file or a folder was picked through the system picker. |
 

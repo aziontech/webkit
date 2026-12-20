@@ -14,7 +14,7 @@ The block fetches nothing. It takes its data through props and hands edits back 
 | `notifications` | `UserProfileNotificationSettings` | Notification email, digests, alerts and product news. |
 | `preferences` | `UserProfilePreferences` | Keyboard shortcuts and Reduce motion. |
 | `loading` | `boolean` | Skeletons in the header, metrics, graph, history and settings tabs. |
-| `error` | `ResourceErrorInput` | A danger `Alert` with Retry replaces the page. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `error` | `ResourceErrorInput` | A danger `Alert` with Try again replaces the page. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 | `labels` | `UserProfileLabels` | Copy that replaces the English defaults, key by key; the parts take the same `labels`. |
 | `v-model:active-tab` | `UserProfileTab` | The open tab. |
 | `v-model:selected-year` | `number` | The year of the overview; moves to the newest year when it has none. |

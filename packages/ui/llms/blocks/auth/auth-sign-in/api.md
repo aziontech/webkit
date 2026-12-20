@@ -35,11 +35,11 @@ One `Card` with `:padded="false"`, capped at `max-w-(--container-sm)` and centre
 The one place for every outcome no field can fix. It sits under the card heading and above the fields, always `size="small"`, always in the same slot:
 
 - **Session expired** (primary, `SessionExpired`): `severity="info"`, clears on the next action. Only for a person who had a session that ended: a 401 to a request that carried their token, or a server that reports the session cookie it received as ended. A first visit, or a cold load with no credential, opens the card with no notice.
-- **503** (`ServiceUnavailable`) and **no response** (`Timeout`): `warning`, with **Retry** in the `#actions` slot. Severity follows certainty: a timeout is an unknown.
-- **429** (`RateLimited`): `warning`, with **Retry**: the credentials are kept and the same request works after a minute.
-- **Locked account** (`Locked`): `danger`, no Retry, because retrying cannot work; the message says the two ways out (reset the password, or wait 30 minutes).
+- **503** (`ServiceUnavailable`) and **no response** (`Timeout`): `warning`, with **Try again** in the `#actions` slot. Severity follows certainty: a timeout is an unknown.
+- **429** (`RateLimited`): `warning`, with **Try again**: the credentials are kept and the same request works after a minute.
+- **Locked account** (`Locked`): `danger`, no Try again, because retrying cannot work; the message says the two ways out (reset the password, or wait 30 minutes).
 - **Expired reset link** (`LinkExpired`, `link-expired` notice): `warning` on the reset step, asking for the email so a new link goes out.
-- **500** (`ServerError`): `danger`, with **Retry**. Tied to no field, so where the console would toast, the card keeps it.
+- **500** (`ServerError`): `danger`, with **Try again**. Tied to no field, so where the console would toast, the card keeps it.
 - **409** (`EmailAlreadyRegistered`): no error on screen. The card answers with the same `success` Check your inbox notice as a new sign-up, so the form never tells anyone which addresses have an account (account enumeration); the server emails the owner how to sign in or reset the password.
 - **Success** (signed in, account created, password updated, link resent): `success`, no action. Sign up reads `Account created. We sent a verification link to jane.doe@example.com.`
 
@@ -99,13 +99,13 @@ Two bars of the provider buttons' height (`height="2.5rem"`) in a `role="status"
 
 For an app that signs in with an Azion personal token instead of an account. The card is its own file, `token-sign-in.vue`, and the three variants render it with props. One `Field` labelled `Personal token` over a `PasswordInput` with `monospace`, `autocomplete="off"`, `spellcheck="false"` and the show and hide toggle it ships, a `Field.Description` that links to how a token is created (a real Azion documentation link, `target="_blank"`), and a `Field.Error` for the client checks: empty (`Paste your personal token.`) and inner spaces (`A token has no spaces. Copy it again from Personal tokens.`). Under it a `Checkbox` `Remember for this tab`, off by default. The card has no Google or GitHub buttons and no steps.
 
-The card checks nothing against the API itself: it emits `sign-in` with `(event, token)`, the token trimmed, and the app answers with `loading` and then `error`. It stores nothing: the `remember` model only tells the app where to keep the token (on: `sessionStorage`, which lasts while the tab is open; off: memory, gone on reload; never `localStorage`; a cookie only when the app's own server holds the session and the browser never holds the Azion token, as `skills/azion-ui-azion-api` describes). Attaching it to requests is the app's job; see `skills/azion-ui-azion-api`. `rejected` (401) and `no-access` (403) go on the field: it is cleared, turns `invalid` with the reason in its `Field.Error` and takes focus, with no notice and no action (RejectedToken, NoAccessToken); `rate-limited` (429) and `unreachable` (no answer) are warning notices with Retry and the entry kept; any other text is a danger notice with Retry.
+The card checks nothing against the API itself: it emits `sign-in` with `(event, token)`, the token trimmed, and the app answers with `loading` and then `error`. It stores nothing: the `remember` model only tells the app where to keep the token (on: `sessionStorage`, which lasts while the tab is open; off: memory, gone on reload; never `localStorage`; a cookie only when the app's own server holds the session and the browser never holds the Azion token, as `skills/azion-ui-azion-api` describes). Attaching it to requests is the app's job; see `skills/azion-ui-azion-api`. `rejected` (401) and `no-access` (403) go on the field: it is cleared, turns `invalid` with the reason in its `Field.Error` and takes focus, with no notice and no action (RejectedToken, NoAccessToken); `rate-limited` (429) and `unreachable` (no answer) are warning notices with Try again and the entry kept; any other text is a danger notice with Try again.
 
 ### S. Invitation — `Input`, `PasswordInput` (Invite and InviteExpired)
 
 The page an invite link opens. The screen is its own file, `accept-invite.vue`, with the card in `parts/accept-invite-card.vue`; the two variants render it with props. The heading names the account (`Join Acme on Azion`) and its lead says who invited which address with which role. The form holds three fields: the invited address in a read-only `Input` with `autocomplete="username"`, so a password manager files the new password under the right account, and a `Field.Description` that says the invitation went to that address (a read-only field keeps the editable look, so its description says why it cannot change); `Full name` (`autocomplete="name"`); and a new password in the shared password field with `PasswordRequirements` (`autocomplete="new-password"`). Both editable fields are required and checked on Accept invitation only. Under the card sits the Already have an account? Sign in prompt and the terms line.
 
-The card checks nothing against a server: it emits `accept` with `(event, { name, password })`, the name trimmed, and the app answers with `loading`, then either navigates or sets `error` (any text, a danger notice with Retry that re-sends the same values). An expired invitation (`invitation.expired`) shows no form: a warning notice names who sent the invitation and to which address, so the person knows who to ask for a new link, and Return to sign in is the only action; the footer prompt is hidden.
+The card checks nothing against a server: it emits `accept` with `(event, { name, password })`, the name trimmed, and the app answers with `loading`, then either navigates or sets `error` (any text, a danger notice with Try again that re-sends the same values). An expired invitation (`invitation.expired`) shows no form: a warning notice names who sent the invitation and to which address, so the person knows who to ask for a new link, and Return to sign in is the only action; the footer prompt is hidden.
 
 ## Data
 
@@ -115,8 +115,8 @@ The block takes its starting values and the request state through props and emit
 | --- | --- | --- |
 | `step` (`v-model:step`) | `SignInStep` | The step the card shows, `email` by default. The card moves itself between email, password, reset, sent and new-password; bind it to move it from the page (after `password-reset`, set it to `password`). |
 | `defaultValues` | `Partial<SignInValues>` | The email (and, to repeat a request, the password) the fields open on, such as the address of an expired session. |
-| `loading` | `boolean` | A request is in flight: the step's fieldset disables, the form is `aria-busy` and the primary `Button` (and Retry) spin. |
-| `error` | `string` | Why the request failed. `bad-credentials` (401) puts its message on the password field; `service-unavailable` (503), `server-error` (500), `timeout`, `rate-limited` (429) and `locked` carry their own copy, severity and Retry rule; any other text shows as a danger notice with Retry. |
+| `loading` | `boolean` | A request is in flight: the step's fieldset disables, the form is `aria-busy` and the primary `Button` (and Try again) spin. |
+| `error` | `string` | Why the request failed. `bad-credentials` (401) puts its message on the password field; `service-unavailable` (503), `server-error` (500), `timeout`, `rate-limited` (429) and `locked` carry their own copy, severity and Try again rule; any other text shows as a danger notice with Try again. |
 | `notice` | `string` | A non-error outcome: `session-expired`, `signed-in`, `password-updated` or `link-expired` (a reset link that expired), or any text as an info notice. |
 | `providersLoading` | `boolean` | The identity providers are still loading; two `Skeleton` bars hold the place of Google and GitHub. |
 | `lastUsed` | `SignInMethod \| ''` | The method this browser signed in with last time (`email`, `google` or `github`); its button carries the `Last used` tag. Empty by default: no tag. |
@@ -126,7 +126,7 @@ The block takes its starting values and the request state through props and emit
 | --- | --- | --- |
 | `provider-click` | `(event, 'google' \| 'github')` | Continue with Google or Continue with GitHub. |
 | `continue` | `(event, email)` | Continue with email passed validation; the card moves to the password step. |
-| `submit` | `(event, { email, password })` | Sign in passed validation, or Retry in the notice re-sends the same credentials. |
+| `submit` | `(event, { email, password })` | Sign in passed validation, or Try again in the notice re-sends the same credentials. |
 | `reset-request` | `(event, email)` | Send reset link passed validation; the card moves to Check your inbox. |
 | `resend` | `(event, email)` | Resend email on the sent step; the card confirms the new link. |
 | `password-reset` | `(event, password)` | Reset password passed validation; set `step` to `password` and `notice` to `password-updated` when it lands. |
@@ -136,13 +136,13 @@ The token card, `token-sign-in.vue` (`TokenSignInProps` and `TokenSignInFailure`
 | Prop | Type | What it does |
 | --- | --- | --- |
 | `loading` | `boolean` | The token is being checked: the fieldset disables, the form is `aria-busy` and Sign in spins. |
-| `error` | `string` | Why the check failed. `rejected` (401) and `no-access` (403) show their reason on the field; `rate-limited` (429) and `unreachable` carry their own copy, severity and Retry; any other text is a danger notice with Retry. |
+| `error` | `string` | Why the check failed. `rejected` (401) and `no-access` (403) show their reason on the field; `rate-limited` (429) and `unreachable` carry their own copy, severity and Try again; any other text is a danger notice with Try again. |
 | `remember` (`v-model:remember`) | `boolean` | Remember for this tab, `false` by default. The block stores nothing; the app reads it to choose `sessionStorage` over memory. |
 | `homeHref`, `docsHref` | `string` | Where the product mark and Documentation lead. |
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `sign-in` | `(event, token)` | Sign in passed the client checks, or Retry in the notice re-sends the kept token. |
+| `sign-in` | `(event, token)` | Sign in passed the client checks, or Try again in the notice re-sends the kept token. |
 | `update:remember` | `(value)` | Remember for this tab changed. |
 
 The invite screen, `accept-invite.vue` (`AcceptInviteProps` and `AcceptInviteLabels` are exported from it; `AuthInvitation` and `AcceptInviteValues` from `parts/accept-invite-card.vue`). `sample.ts` holds the two invitations the variants show, `sampleInvitation` and `expiredInvitation`:
@@ -151,13 +151,13 @@ The invite screen, `accept-invite.vue` (`AcceptInviteProps` and `AcceptInviteLab
 | --- | --- | --- |
 | `invitation` | `AuthInvitation` | The invitation the link resolved to: `organization`, `inviter`, `email`, `role` and `expired`; left out, the screen shows `sampleInvitation`. Resolving the link is the app's job. |
 | `loading` | `boolean` | Accepting is in flight: the fieldset disables, the form is `aria-busy` and Accept invitation spins. |
-| `error` | `string` | Why accepting failed, as a danger notice with Retry; the name and password are kept. |
+| `error` | `string` | Why accepting failed, as a danger notice with Try again; the name and password are kept. |
 | `homeHref`, `docsHref`, `signInHref`, `termsHref`, `privacyHref` | `string` | Where the product mark, Documentation, Sign in (and Return to sign in) and the two terms links lead. |
 | `labels` | `AcceptInviteLabels` | Copy that replaces the locale's defaults, key by key, the frame and terms strings included. |
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `accept` | `(event, { name, password })` | Accept invitation passed validation, or Retry in the notice re-sends the same values. |
+| `accept` | `(event, { name, password })` | Accept invitation passed validation, or Try again in the notice re-sends the same values. |
 
 ```vue
 <script setup lang="ts">
@@ -222,7 +222,7 @@ The invite screen, `accept-invite.vue` (`AcceptInviteProps` and `AcceptInviteLab
     else if (response.status === 403) error.value = 'no-access'
     else if (response.status === 429) error.value = 'rate-limited'
     else if (response.ok) session.start(token, remember.value ? sessionStorage : null)
-    else error.value = 'Azion answered with an error. Retry in a moment.'
+    else error.value = 'Azion answered with an error. Try again in a moment.'
   }
 </script>
 
@@ -244,7 +244,7 @@ Multi-factor authentication: the MfaCode and MfaSetup cards are parts the app re
 | `setupKey` | `string` | MfaSetup only: the secret the API returns, shown as the setup key and encoded in the QR code. |
 | `recoveryCodes` | `string[]` | MfaSetup only: the one-time recovery codes the API returns with the secret, listed with Download and Copy. |
 | `continueHref`, `signInHref` | `string` | Where MfaSetup's Continue to Console (default `/home`) and MfaCode's Sign in with another account (default `/login`) lead. |
-| `verify` | `(code: string) => Promise<'accepted' \| 'rejected' \| 'unreachable'>` | Checks the code with the server. `rejected` clears the field with its reason; `unreachable` (or a rejected promise) shows the warning notice with Retry. Left out, a sample server answers: all zeros rejected, all nines unreachable. |
+| `verify` | `(code: string) => Promise<'accepted' \| 'rejected' \| 'unreachable'>` | Checks the code with the server. `rejected` clears the field with its reason; `unreachable` (or a rejected promise) shows the warning notice with Try again. Left out, a sample server answers: all zeros rejected, all nines unreachable. |
 | `verified` | `(code)` | The server accepted the code: MfaCode signs in (route on it), MfaSetup moves on to the recovery codes. |
 
 ```vue
@@ -308,7 +308,7 @@ To go live, render the block from the route that owns the session and pass what 
 - **409 on sign-up:** never said on screen, because it tells anyone which addresses have an account. The card answers exactly as for a new address, and the email sent to the owner explains how to sign in: `Check your inbox at jane.doe@example.com to finish. If this address already has an account, the email explains how to sign in instead.`
 - **Session expired:** `Your session expired. Sign in again to pick up where you left off.`
 - **Providers loading:** the status name says what is happening, no ellipsis: `Preparing sign-in providers`.
-- **Action in a notice:** `Retry`, never "Try again" (the console and assistant blocks use the same word).
+- **Action in a notice:** `Try again`, never "Retry" or "Reload" (the console and assistant blocks use the same word).
 - **Consent heading:** `Authorize Acme Deploy`; the lead names publisher and site: `Acme Deploy by Acme Inc. (deploy.example.com) wants to access your account.`
 - **Scope rows:** title starts with a verb (`Read your workloads`, `Deploy your applications`), the description says what is in and, when it matters, what is not: `Names, domains and status. Not their settings or secrets.`
 - **Consent actions:** `Deny` and `Allow`. Outcomes: `Access granted. Returning to Acme Deploy.` / `Access denied. Returning to Acme Deploy with no access to your account.`
@@ -326,21 +326,21 @@ To go live, render the block from the route that owns the session and pass what 
 - `Submitting` — Sign in in flight: the password step with the primary Button loading, the fieldset disabled and the form marked busy until the request answers.
 - `CheckInbox` — The /signup/verify screen: where the verification link went (`email`), the resend prompt (`resend` event, answered with `loading`), and a secondary Return to sign in action (`signInHref`).
 - `IncorrectCredentials` — 401 on Sign in, on the password step of the same two-step card: the message on the password field (`invalid`, `Field.Error`, neutral words that never say which half was wrong), the password cleared and focused, and no notice.
-- `ServiceUnavailable` — 503 on Sign in, on the password step: a warning message that keeps the credentials and carries Retry, the only move left.
-- `ServerError` — 500 on Sign in, on the password step: tied to no field, so where the console would toast, the card keeps a danger message with Retry.
-- `Timeout` — No response to Sign in, on the password step: the same message as the 500 but warning, because the request may still have gone through, with Retry.
-- `Locked` — Sign in to an account that too many failed attempts locked, on the password step: a danger message that says how to unlock it (reset the password, or wait 30 minutes) and no Retry, because retrying cannot work.
-- `RateLimited` — 429 on Sign in (too many attempts from this browser), on the password step: a warning message that asks to wait a minute, credentials kept, with Retry.
+- `ServiceUnavailable` — 503 on Sign in, on the password step: a warning message that keeps the credentials and carries Try again, the only move left.
+- `ServerError` — 500 on Sign in, on the password step: tied to no field, so where the console would toast, the card keeps a danger message with Try again.
+- `Timeout` — No response to Sign in, on the password step: the same message as the 500 but warning, because the request may still have gone through, with Try again.
+- `Locked` — Sign in to an account that too many failed attempts locked, on the password step: a danger message that says how to unlock it (reset the password, or wait 30 minutes) and no Try again, because retrying cannot work.
+- `RateLimited` — 429 on Sign in (too many attempts from this browser), on the password step: a warning message that asks to wait a minute, credentials kept, with Try again.
 - `LinkExpired` — A password reset link that expired or was already used (`notice="link-expired"`): the reset step, Reset your password, with a warning notice under the heading asking for the email so a new link goes out; the email field starts empty and Send reset link emits `reset-request`.
 - `EmailAlreadyRegistered` — 409 on Sign up (the address already has an account): the card answers exactly as for a new address, Check your inbox, so nobody can test which addresses are registered; the email to the owner explains how to sign in.
-- `MfaSetup` — Turn on multi-factor authentication: steps, the QR code with a copyable setup key, and a 6-digit OtpInput that emits `verify` `(event, code)` on complete. The app answers with `loading`, then `error` (`rejected` on the field, `unreachable` as a warning with Retry) or `verified` with its `recoveryCodes`, to download or copy and confirm saved before Continue.
+- `MfaSetup` — Turn on multi-factor authentication: steps, the QR code with a copyable setup key, and a 6-digit OtpInput that emits `verify` `(event, code)` on complete. The app answers with `loading`, then `error` (`rejected` on the field, `unreachable` as a warning with Try again) or `verified` with its `recoveryCodes`, to download or copy and confirm saved before Continue.
 - `MfaCode` — The sign-in MFA challenge: a 6-digit OtpInput, focused when the challenge opens, that emits `verify` `(event, { code, type })` when full, a recovery-code mode (8 characters, grouped), and Sign in with another account (`otherAccountHref`). The app answers with `loading`, then `error` (`rejected`, `unreachable` or a message) or `verified`.
-- `OauthConsent` — The OAuth authorize screen: the requesting app (`client`) with its publisher and site, the signed-in `account` with Switch account, the `scopes` it asks for as a list, where Allow sends you, and Deny / Allow, which emit `deny` and `allow` `(event, scopes)`. The app answers with `loading`, then `result` (`allowed` or `denied`, settled in the card's notice) or `error` with Retry.
+- `OauthConsent` — The OAuth authorize screen: the requesting app (`client`) with its publisher and site, the signed-in `account` with Switch account, the `scopes` it asks for as a list, where Allow sends you, and Deny / Allow, which emit `deny` and `allow` `(event, scopes)`. The app answers with `loading`, then `result` (`allowed` or `denied`, settled in the card's notice) or `error` with Try again.
 - `DeviceAuthorization` — Device or CLI authorization: the code the terminal printed (`request`), shown large to compare, the request details (application, device, IP address, time), the account and scopes, Cancel / Confirm (`cancel`, `confirm` `(event, code)`), and a typed code entry (8 characters, grouped by 4) that emits `verify` when the codes do not match. The app answers with `loading`, then `result` (`connected` or `canceled`) or `error`.
 - `PersonalToken` — Sign in with an Azion personal token, for an app with no accounts of its own. The card is `token-sign-in.vue`, driven by props: one masked, monospace `PasswordInput` with show and hide, a link to how tokens are created, required and no-spaces checks on the field, a Remember for this tab `Checkbox` (`v-model:remember`, off by default; the block stores nothing), and a `sign-in` event `(event, token)`. The app checks the token and answers with `loading`, then `error` (`rejected`, `no-access`, `rate-limited`, `unreachable` or a message).
 - `RejectedToken` — `error="rejected"` (a 401 on the personal token): the same card with the reason on the token field (`invalid`, `Field.Error`), the field cleared and focused for another paste, and no notice.
 - `NoAccessToken` — `error="no-access"` (a 403: the token is valid but lacks the permissions the app reads): the reason on the token field says to create a token with access, the field cleared and focused, and no notice.
-- `Invite` — Accept an invitation. The screen is `accept-invite.vue`, driven by props: the heading names the account, the lead who invited which address with which role, then the address read-only (the username for password managers), Full name and a new password with `PasswordRequirements`, and Accept invitation, which emits `accept` `(event, { name, password })`. The app answers with `loading`, then `error` (a danger notice with Retry) or its own redirect.
+- `Invite` — Accept an invitation. The screen is `accept-invite.vue`, driven by props: the heading names the account, the lead who invited which address with which role, then the address read-only (the username for password managers), Full name and a new password with `PasswordRequirements`, and Accept invitation, which emits `accept` `(event, { name, password })`. The app answers with `loading`, then `error` (a danger notice with Try again) or its own redirect.
 - `InviteExpired` — `invitation.expired`: the same screen with no form. A warning message names who sent the invitation and to which address, so the person knows who to ask for a new link, and Return to sign in is the one action.
 
 Each variant is the same screen in another state: `get_block("auth/auth-sign-in", { variant })`, or the file under `blocks/auth/auth-sign-in/variants/`.

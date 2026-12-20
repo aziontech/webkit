@@ -52,7 +52,7 @@ The parts of those screens report their controls instead of acting on their own:
 | `resource` | `ResourceDetailResource` | The summary: address, deployment and environment, status, creation, framework; its `name` builds the tab addresses. |
 | `v-model:tab` | `ResourceDetailTab` | The open tab (`overview` by default); a route-driven page binds it to the `tab` query. |
 | `loading` | `boolean` | The resource is loading: with no `resource` passed, the resource page wire (`parts/resource-page-skeleton.vue`, the ResourcePage wire of `state/state-page-skeleton`) stands in for the page, never the sample. |
-| `error` | `ResourceErrorInput` | The failed request (`@aziontech/ui/utils/resource-error`). 401 or 403: You don't have access, with the request ID; 404: Couldn't find, with View resources; anything else: Couldn't load with Retry. |
+| `error` | `ResourceErrorInput` | The failed request (`@aziontech/ui/utils/resource-error`). 401 or 403: You don't have access, with the request ID; 404: Couldn't find, with View resources; anything else: Couldn't load with Try again. |
 | `resourcesHref` | `string` | The address of the resource list, for View resources on the not-found state (default `/resources`). |
 | `tabHref` | `(tab: ResourceDetailTab) => string` | Builds the address the Open link of a tab with no slot content leads to. Left out, it is `/resources/<name>/<tab>`. |
 
@@ -69,7 +69,7 @@ The Versions, Build, Deployments and Settings tabs take their content from slots
 | --- | --- | --- |
 | `resource-action` | `(event, value)` | Copy URL (`copy-url`) or Settings (`settings`) in the menu. |
 | `connect-repository` | `(event)` | Connect Git repository under Source. |
-| `retry` | `(event)` | Retry in the error state. |
+| `retry` | `(event)` | Try again in the error state. |
 
 The Build pages (`parts/resource-build-page.vue` behind ResourceBuild and ResourceBuildConnected, `parts/application-build-page.vue` behind ApplicationBuild) report the repository's danger action:
 
@@ -187,7 +187,7 @@ Addresses: the block builds the tab addresses from `name` by default; a v6 page 
 - `ResourceBuildConnected` — The Build tab of a resource with a connected repository: the Git repository band holds the repository row (connected with its account) with Disconnect and the Production branch and Preview branch rows, each with how a branch matches (is, starts with, matches), then the Build configuration band, whose commands run the default until Override is on, and the Deployment band. Editing a branch or a command raises the save bar.
 - `ApplicationBuild` — An application page body with the Overview, Versions, Build, Deployments and Settings tabs and no topology: the Overview summary says every push to the production branch deploys and that a project can be dropped on the page; dragging files over the page raises the dashed state-project-intake drop target, and dropping them (or Deploy on the tab row) opens a deploy `Drawer` that names the source and runs through the state-async-submit toast with Edit and Redeploy. The Build tab edits the connected repository branches and the build commands behind a save bar, and leaving it with unsaved changes asks first in a `ConfirmDialog` (`useUnsavedChanges`).
 - `Loading` — The first paint of a resource page (`loading` with no `resource`): a full-page wire of the tab bar, the summary card and Get started as `Skeleton` shapes inside a busy status region, named for screen readers; the sample never shows.
-- `Error` — A resource that failed to load (`error` with a 503 status): the page shows Couldn't load with the reason, a Retry that emits `retry`, and the request ID with a copy button. A 401 or 403 reads You don't have access, and a 404 reads Couldn't find with View resources.
+- `Error` — A resource that failed to load (`error` with a 503 status): the page shows Couldn't load with the reason, a Try again that emits `retry`, and the request ID with a copy button. A 401 or 403 reads You don't have access, and a 404 reads Couldn't find with View resources.
 - `NotFound` — A resource link that points nowhere: the trail ends on the missing name and the body is the 404 error state, Couldn't find, saying it may have been deleted or the link may be out of date, with View resources back to the list.
 
 Each variant is the same screen in another state: `get_block("detail/detail-resource", { variant })`, or the file under `blocks/detail/detail-resource/variants/`.

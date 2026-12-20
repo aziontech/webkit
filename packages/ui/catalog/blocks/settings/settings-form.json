@@ -32,7 +32,7 @@
   },
   {
    "name": "Profile",
-   "summary": "The profile page of a signed-in account: a small page heading over seven stacked `SettingsGroup`s (General, Company information, Address information, Login settings, Source control, Appearance, Danger zone), each a flush `Card` of rows, with the `SaveBar` that rises once a saved field changes. Account name comes filled; Billing emails starts empty and is required; both are checked on Save. Requiring MFA lives in `account/account-mfa-settings`, linked from the Login settings row; source-control actions open the provider; Delete account asks in a `ConfirmDialog` that takes the account name typed. The page fetches nothing: `loading`/`error` drive the first load (Retry emits `retry`), `saving`/`saveError` the save (Save emits `submit`), and `deleting` the deletion (the dialog emits `delete`); a failed save raises an error toast with Retry and keeps the changes.",
+   "summary": "The profile page of a signed-in account: a small page heading over seven stacked `SettingsGroup`s (General, Company information, Address information, Login settings, Source control, Appearance, Danger zone), each a flush `Card` of rows, with the `SaveBar` that rises once a saved field changes. Account name comes filled; Billing emails starts empty and is required; both are checked on Save. Requiring MFA lives in `account/account-mfa-settings`, linked from the Login settings row; source-control actions open the provider; Delete account asks in a `ConfirmDialog` that takes the account name typed. The page fetches nothing: `loading`/`error` drive the first load (Try again emits `retry`), `saving`/`saveError` the save (Save emits `submit`), and `deleting` the deletion (the dialog emits `delete`); a failed save raises an error toast with Try again and keeps the changes.",
    "file": "blocks/settings/settings-form/variants/profile.vue"
   },
   {
@@ -42,7 +42,7 @@
   },
   {
    "name": "ProfileError",
-   "summary": "The account did not load: a danger Alert with Retry replaces the profile sections; Retry loads them.",
+   "summary": "The account did not load: a danger Alert with Try again replaces the profile sections; Try again loads them.",
    "file": "blocks/settings/settings-form/variants/profile-error.vue"
   }
  ],

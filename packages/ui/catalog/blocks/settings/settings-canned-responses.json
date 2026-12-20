@@ -12,7 +12,7 @@
   },
   {
    "name": "Error",
-   "summary": "The list could not load: a danger Alert with Retry replaces the search and the table.",
+   "summary": "The list could not load: a danger Alert with Try again replaces the search and the table.",
    "file": "blocks/settings/settings-canned-responses/variants/error.vue"
   },
   {

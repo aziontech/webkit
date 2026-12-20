@@ -32,27 +32,27 @@
   },
   {
    "name": "ServiceUnavailable",
-   "summary": "503 on Sign in, on the password step: a warning message that keeps the credentials and carries Retry, the only move left.",
+   "summary": "503 on Sign in, on the password step: a warning message that keeps the credentials and carries Try again, the only move left.",
    "file": "blocks/auth/auth-sign-in/variants/service-unavailable.vue"
   },
   {
    "name": "ServerError",
-   "summary": "500 on Sign in, on the password step: tied to no field, so where the console would toast, the card keeps a danger message with Retry.",
+   "summary": "500 on Sign in, on the password step: tied to no field, so where the console would toast, the card keeps a danger message with Try again.",
    "file": "blocks/auth/auth-sign-in/variants/server-error.vue"
   },
   {
    "name": "Timeout",
-   "summary": "No response to Sign in, on the password step: the same message as the 500 but warning, because the request may still have gone through, with Retry.",
+   "summary": "No response to Sign in, on the password step: the same message as the 500 but warning, because the request may still have gone through, with Try again.",
    "file": "blocks/auth/auth-sign-in/variants/timeout.vue"
   },
   {
    "name": "Locked",
-   "summary": "Sign in to an account that too many failed attempts locked, on the password step: a danger message that says how to unlock it (reset the password, or wait 30 minutes) and no Retry, because retrying cannot work.",
+   "summary": "Sign in to an account that too many failed attempts locked, on the password step: a danger message that says how to unlock it (reset the password, or wait 30 minutes) and no Try again, because retrying cannot work.",
    "file": "blocks/auth/auth-sign-in/variants/locked.vue"
   },
   {
    "name": "RateLimited",
-   "summary": "429 on Sign in (too many attempts from this browser), on the password step: a warning message that asks to wait a minute, credentials kept, with Retry.",
+   "summary": "429 on Sign in (too many attempts from this browser), on the password step: a warning message that asks to wait a minute, credentials kept, with Try again.",
    "file": "blocks/auth/auth-sign-in/variants/rate-limited.vue"
   },
   {
@@ -67,7 +67,7 @@
   },
   {
    "name": "MfaSetup",
-   "summary": "Turn on multi-factor authentication: steps, the QR code with a copyable setup key, and a 6-digit OtpInput that emits `verify` `(event, code)` on complete. The app answers with `loading`, then `error` (`rejected` on the field, `unreachable` as a warning with Retry) or `verified` with its `recoveryCodes`, to download or copy and confirm saved before Continue.",
+   "summary": "Turn on multi-factor authentication: steps, the QR code with a copyable setup key, and a 6-digit OtpInput that emits `verify` `(event, code)` on complete. The app answers with `loading`, then `error` (`rejected` on the field, `unreachable` as a warning with Try again) or `verified` with its `recoveryCodes`, to download or copy and confirm saved before Continue.",
    "file": "blocks/auth/auth-sign-in/variants/mfa-setup.vue"
   },
   {
@@ -77,7 +77,7 @@
   },
   {
    "name": "OauthConsent",
-   "summary": "The OAuth authorize screen: the requesting app (`client`) with its publisher and site, the signed-in `account` with Switch account, the `scopes` it asks for as a list, where Allow sends you, and Deny / Allow, which emit `deny` and `allow` `(event, scopes)`. The app answers with `loading`, then `result` (`allowed` or `denied`, settled in the card's notice) or `error` with Retry.",
+   "summary": "The OAuth authorize screen: the requesting app (`client`) with its publisher and site, the signed-in `account` with Switch account, the `scopes` it asks for as a list, where Allow sends you, and Deny / Allow, which emit `deny` and `allow` `(event, scopes)`. The app answers with `loading`, then `result` (`allowed` or `denied`, settled in the card's notice) or `error` with Try again.",
    "file": "blocks/auth/auth-sign-in/variants/oauth-consent.vue"
   },
   {
@@ -102,7 +102,7 @@
   },
   {
    "name": "Invite",
-   "summary": "Accept an invitation. The screen is `accept-invite.vue`, driven by props: the heading names the account, the lead who invited which address with which role, then the address read-only (the username for password managers), Full name and a new password with `PasswordRequirements`, and Accept invitation, which emits `accept` `(event, { name, password })`. The app answers with `loading`, then `error` (a danger notice with Retry) or its own redirect.",
+   "summary": "Accept an invitation. The screen is `accept-invite.vue`, driven by props: the heading names the account, the lead who invited which address with which role, then the address read-only (the username for password managers), Full name and a new password with `PasswordRequirements`, and Accept invitation, which emits `accept` `(event, { name, password })`. The app answers with `loading`, then `error` (a danger notice with Try again) or its own redirect.",
    "file": "blocks/auth/auth-sign-in/variants/invite.vue"
   },
   {

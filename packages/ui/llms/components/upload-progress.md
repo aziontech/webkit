@@ -17,7 +17,7 @@ json_url: https://design.azion.run/components/upload-progress.json
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [upload-progress.json](upload-progress.json)
 
-Its header says what is happening and how far it got (`Uploading 2 of 5 files`) over one overall bar; below it each file has its own bar, its state and a Cancel or Retry button. When every file has finished the header turns into the outcome (`5 files uploaded`, or `4 files uploaded, 1 failed` with Retry failed) and the card can be closed. It floats at the inline-end bottom corner by default, so it survives route changes in the console shell. Taken from the Console Kit's object storage progress card, extended with the per-file list the design sample's bucket browser needs.
+Its header says what is happening and how far it got (`Uploading 2 of 5 files`) over one overall bar; below it each file has its own bar, its state and a Cancel or Try again button. When every file has finished the header turns into the outcome (`5 files uploaded`, or `4 files uploaded, 1 failed` with Try failed again) and the card can be closed. It floats at the inline-end bottom corner by default, so it survives route changes in the console shell. Taken from the Console Kit's object storage progress card, extended with the per-file list the design sample's bucket browser needs.
 
 ## Usage
 
@@ -91,7 +91,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `cancel` | `(event: MouseEvent, id?: string)` | Cancel on one file (its `id`) or Cancel all (no `id`). The parent stops the transfer. |
-| `retry` | `(event: MouseEvent, id?: string)` | Retry on one failed file (its `id`) or Retry failed (no `id`). |
+| `retry` | `(event: MouseEvent, id?: string)` | Try again on one failed file (its `id`) or Try failed again (no `id`). |
 | `close` | `(event: MouseEvent)` | Close was pressed; offered only once every file has finished. |
 
 ### Slots
@@ -117,7 +117,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 - The card is a `section` named by the catalog (`File transfers`), a region landmark that screen-reader users can jump to.
 - Each change of the header text is spoken through the page announcer (`useAnnouncer`), so each file finishing and the final outcome are announced; percentages are not announced.
 - The overall bar is a `progressbar` named by the header text; each row bar is named `<file> progress`.
-- Keyboard map: Tab reaches the collapse toggle (`aria-expanded`, `aria-controls` the list), Cancel all or Retry failed and Close, then each row's Cancel or Retry. After Close the card unmounts in the parent; the parent returns focus to the control that started the transfer.
+- Keyboard map: Tab reaches the collapse toggle (`aria-expanded`, `aria-controls` the list), Cancel all or Try failed again and Close, then each row's Cancel or Try again. After Close the card unmounts in the parent; the parent returns focus to the control that started the transfer.
 - State is never colour alone: rows carry a status word (`Waiting`, `Done`, `Canceled`) or the error text, and an `OutcomeIcon` in the header when finished.
 
 ## Right-to-left
@@ -150,8 +150,8 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 | `uploadProgress.canceled` | Canceled | — |
 | `uploadProgress.cancelAll` | Cancel all | — |
 | `uploadProgress.cancelItem` | Cancel {name} | — |
-| `uploadProgress.retryItem` | Retry {name} | — |
-| `uploadProgress.retryFailed` | Retry failed | — |
+| `uploadProgress.retryItem` | Try {name} again | — |
+| `uploadProgress.retryFailed` | Try failed again | — |
 | `uploadProgress.close` | Close | — |
 | `uploadProgress.expand` | Show files | — |
 | `uploadProgress.collapse` | Hide files | — |
@@ -188,7 +188,7 @@ File: `examples/upload-progress/delete.vue`
 
 #### Finished
 
-Use it once every file has finished and one failed: the header states the outcome beside a danger mark, the failed row says why and offers Retry, Retry failed retries them all, and the `actions` slot adds Open folder beside Close.
+Use it once every file has finished and one failed: the header states the outcome beside a danger mark, the failed row says why and offers Try again, Try failed again retries them all, and the `actions` slot adds Open folder beside Close.
 
 File: `examples/upload-progress/finished.vue`
 

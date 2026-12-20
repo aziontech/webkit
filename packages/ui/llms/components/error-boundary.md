@@ -46,7 +46,7 @@ json_url: https://design.azion.run/components/error-boundary.json
 
 ## When not to use
 
-- A request that failed (a fetch, a mutation): that is data state, not a render error. Show it in the region with an `alert` and a Retry, as `state/state-form-validation` (SectionRejected) and `skills/azion-ui-states` describe.
+- A request that failed (a fetch, a mutation): that is data state, not a render error. Show it in the region with an `alert` and a Try again button, as `state/state-form-validation` (SectionRejected) and `skills/azion-ui-states` describe.
 - A whole page that cannot be shown (missing route, no access, server failure): use the `state/state-error-page` block.
 - A field that failed validation: use `field` with its error message.
 - Errors thrown in click or submit handlers you can catch yourself: catch them where you call the action and show the outcome with `toast` or `alert`.
@@ -55,7 +55,7 @@ json_url: https://design.azion.run/components/error-boundary.json
 
 - Wrap regions, not the whole app. One boundary per card, panel or route body keeps the blast radius small.
 - Report every error: listen to `error` and send it to your monitoring service. The boundary stops the error from reaching the app error handler unless `propagate` is set.
-- Make Retry mean something. Listen to `retry` and reset the state that broke the region (refetch, clear the bad value) before it mounts again; a retry that renders the same bad data fails again.
+- Make Try again mean something. Listen to `retry` and reset the state that broke the region (refetch, clear the bad value) before it mounts again; a retry that renders the same bad data fails again.
 - Pass `resetKey` when the region shows different content for different keys (route path, record id), so moving on from a failed record clears the fallback.
 - Keep the fallback the size of the region. In a card, use a small `EmptyState`; in a page body, the built-in `Alert` is right.
 
@@ -74,7 +74,7 @@ json_url: https://design.azion.run/components/error-boundary.json
 | --- | --- | --- | --- |
 | `title` | `string` | `''` | Heading of the built-in fallback. Empty uses the locale catalog (`This section failed to load`). |
 | `description` | `string` | `''` | Sentence under the heading of the built-in fallback. Empty uses the locale catalog. |
-| `retryLabel` | `string` | `''` | Label of the built-in Retry action. Empty uses the locale catalog (`Try again`). |
+| `retryLabel` | `string` | `''` | Label of the built-in Try again action. Empty uses the locale catalog (`Try again`). |
 | `resetKey` | `string \| number` | `undefined` | When this value changes while the fallback shows, the region is mounted again (pass the route path or the record id). |
 | `propagate` | `boolean` | `false` | When true, the error keeps travelling to the parent boundaries and the app error handler after this boundary handles it. |
 
@@ -83,7 +83,7 @@ json_url: https://design.azion.run/components/error-boundary.json
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `error` | `ErrorBoundaryErrorEvent` | Fires once per failure with `{ error, info }`: what was thrown and Vue's description of where. Report it from here. |
-| `retry` | `(event: Event)` | Fires when the region is mounted again (Retry, the slot's `retry`, or a `resetKey` change). Reset the broken state here. Carries the click event when the built-in Retry button (or a slot `retry(event)` call) triggered it, an `Event` of type `retry` when the slot calls `retry()` with no event, and an `Event` of type `reset` for a `resetKey` change. |
+| `retry` | `(event: Event)` | Fires when the region is mounted again (Try again, the slot's `retry`, or a `resetKey` change). Reset the broken state here. Carries the click event when the built-in Try again button (or a slot `retry(event)` call) triggered it, an `Event` of type `retry` when the slot calls `retry()` with no event, and an `Event` of type `reset` for a `resetKey` change. |
 
 ### Slots
 
@@ -101,7 +101,7 @@ json_url: https://design.azion.run/components/error-boundary.json
 
 ## Accessibility
 
-- Keyboard map: `Tab` reaches the Retry action in the fallback; `Enter` / `Space` runs it. No key handling of its own.
+- Keyboard map: `Tab` reaches the Try again action in the fallback; `Enter` / `Space` runs it. No key handling of its own.
 - Focus: when the region fails while focus was inside it, or focus falls to the document body or sits on a control the failure disabled, focus moves to the fallback `Alert`, which is announced; with a custom `fallback` it moves to the boundary's root, so the reader lands on the custom message and its actions. After a retry from inside the boundary, focus moves to the boundary's root so it is not lost to the body.
 - ARIA: the built-in fallback is an `Alert` with `role="alert"` (danger), so the failure is announced once when it appears. A custom fallback is responsible for its own announcement (`EmptyState` is `role="status"`).
 - No motion.
@@ -116,7 +116,7 @@ json_url: https://design.azion.run/components/error-boundary.json
 
 - Container queries: none of its own; the `Alert` is `@container/alert` and moves its action under the copy in a narrow region.
 - Narrow (≤ 640 px or a narrow container): the action wraps under the text (from `alert`).
-- Touch: the Retry button is 40 px; nothing depends on hover.
+- Touch: the Try again button is 40 px; nothing depends on hover.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization

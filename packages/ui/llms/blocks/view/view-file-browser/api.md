@@ -52,9 +52,9 @@ A second `FileDropzone variant="overlay"` sits inside the `section` that holds t
 
 Shown while `transfers` holds files; `transferOperation` says whether they upload or move.
 
-Every transfer (upload, move) runs in one floating `UploadProgress` at the inline-end bottom corner, so the person can keep browsing, change folder or open another resource while it runs. While it shows, the page reserves its height below the table (`use-transfer-space.ts` measures the card), so the pagination and the last rows are never under it, on a phone above all. The header counts finished files over one overall bar (`Uploading 2 of 5 files`), each row carries its bar, Cancel while it runs or waits (uploads only), Retry when it failed with the reason under the name; Cancel, Retry and Close emit `cancel-transfer`, `retry-transfer` and `close-transfer`, and the page updates `transfers`. Files land in the table as the page adds them to `entries`, not at the end. Close appears when everything finished and returns focus to Add to files (or to the toolbar, after a move). After an upload the card offers Open folder, which opens the `target` of the finished files.
+Every transfer (upload, move) runs in one floating `UploadProgress` at the inline-end bottom corner, so the person can keep browsing, change folder or open another resource while it runs. While it shows, the page reserves its height below the table (`use-transfer-space.ts` measures the card), so the pagination and the last rows are never under it, on a phone above all. The header counts finished files over one overall bar (`Uploading 2 of 5 files`), each row carries its bar, Cancel while it runs or waits (uploads only), Try again when it failed with the reason under the name; Cancel, Try again and Close emit `cancel-transfer`, `retry-transfer` and `close-transfer`, and the page updates `transfers`. Files land in the table as the page adds them to `entries`, not at the end. Close appears when everything finished and returns focus to Add to files (or to the toolbar, after a move). After an upload the card offers Open folder, which opens the `target` of the finished files.
 
-When a transfer finishes the page reports it with a toast as well as the card, because the card may be collapsed or the person may be elsewhere. Its actions fit the files, never a deploy action: after a clean upload or move, `Open folder` (sets `path` to the destination); after a partial upload, a danger toast `1 of 5 files weren't uploaded.` that says where the rest went and offers `Retry failed`. Storage objects are not deployed, so the state-async-submit Edit and Redeploy pair does not apply. Each of these toasts passes `position: 'top-end'` so it never covers the transfer card, whatever corner the app's region defaults to.
+When a transfer finishes the page reports it with a toast as well as the card, because the card may be collapsed or the person may be elsewhere. Its actions fit the files, never a deploy action: after a clean upload or move, `Open folder` (sets `path` to the destination); after a partial upload, a danger toast `1 of 5 files weren't uploaded.` that says where the rest went and offers `Try failed again`. Storage objects are not deployed, so the state-async-submit Edit and Redeploy pair does not apply. Each of these toasts passes `position: 'top-end'` so it never covers the transfer card, whatever corner the app's region defaults to.
 
 ### L. Selection and Move — `DataTable`, `SelectionBar`, `DropdownMenuItem`, `Field`, `Combobox` (optional)
 
@@ -76,7 +76,7 @@ The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`,
 | `v-model:path` | `string` | The open folder as a key prefix (`site/css/`, empty for the root). The block sets it; the page loads that folder. |
 | `entries` | `FileBrowserEntry[]` | The open folder's folders (name ending in `/`) and files (`bytes`, `modifiedAt`, `editor`). Pass `[]` for an empty one. |
 | `loading` | `boolean` | The listing is loading: the table shows its loading rows and Refresh spins. |
-| `error` | `string` | Why the folder could not load, shown in the danger `Alert` with Retry that replaces the table. |
+| `error` | `string` | Why the folder could not load, shown in the danger `Alert` with Try again that replaces the table. |
 | `destinations` | `string[]` | Every folder path the Move drawer offers; left out, the folders among `entries`. |
 | `movable` | `boolean` | Files can be selected and moved. |
 | `v-model:selected-keys` | `string[]` | The selected file names. |
@@ -97,9 +97,9 @@ The Buckets part takes `buckets` (`StorageBucket` from `lib/buckets.ts`: `name`,
 | `create-folder` | `(event, { name, path })` | Create folder in the New folder drawer, with a valid name. |
 | `move` | `(event, { entries, destination })` | Move in the Move drawer, with a valid destination. |
 | `refresh` | `(event)` | Refresh. |
-| `retry` | `(event)` | Retry in the error alert. |
+| `retry` | `(event)` | Try again in the error alert. |
 | `cancel-transfer` | `(event, id?)` | Cancel on one file, or on the whole card without an id. |
-| `retry-transfer` | `(event, id?)` | Retry on one file, or on the whole card without an id. |
+| `retry-transfer` | `(event, id?)` | Try again on one file, or on the whole card without an id. |
 | `close-transfer` | `(event)` | Close on the finished card; clear `transfers`. |
 
 A file's object key is `path + entry.name`. To go live on Azion Object Storage, the page fetches `GET /v6/workspace/storage/buckets/{bucket_name}/objects` with its own client and passes the entries:
@@ -200,5 +200,5 @@ The names inside a listing page (`results`, `continuation_token`, `key`, `size`,
 - **Drop overlay:** `Drop files to upload them to <folder>`, description `Up to 300 MB per file.`
 - **Move drawer:** title `Move <name>` or `Move 2 files`, field `Destination folder`, placeholder `/ (storage root)`, errors `Use letters, numbers, dots, hyphens and slashes only.`, `A destination cannot go up with "..". Type the full path.`, `The files are already in this folder. Pick another one.`
 - **New folder drawer:** title `New folder`, field `Folder name`, primary `Create folder`, errors `Enter a folder name.` and `A folder name can't contain a slash.`
-- **Toasts:** `5 files uploaded to acme-assets.` with Open folder; `1 of 5 files weren't uploaded.` with Retry failed; `2 files moved to logs/.` with Open folder.
+- **Toasts:** `5 files uploaded to acme-assets.` with Open folder; `1 of 5 files weren't uploaded.` with Try failed again; `2 files moved to logs/.` with Open folder.
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.

@@ -22,7 +22,7 @@
   },
   {
    "name": "Error",
-   "summary": "The environment could not load: a danger Alert with Retry under the tab bar.",
+   "summary": "The environment could not load: a danger Alert with Try again under the tab bar.",
    "file": "blocks/detail/detail-environment/variants/error.vue"
   },
   {

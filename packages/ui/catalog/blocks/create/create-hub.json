@@ -17,7 +17,7 @@
   },
   {
    "name": "LoadError",
-   "summary": "The repositories of the jane-doe scope failed to load: a danger Alert with Retry takes the place of the list, while the scope Select and the search stay usable.",
+   "summary": "The repositories of the jane-doe scope failed to load: a danger Alert with Try again takes the place of the list, while the scope Select and the search stay usable.",
    "file": "blocks/create/create-hub/variants/load-error.vue"
   }
  ],

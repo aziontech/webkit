@@ -11,7 +11,7 @@ The page takes the zone, its records and both requests' state through props and 
 | `zone` | `DnsZoneDetailZone` | Name, domain, DNSSEC and Active for the form, plus the nameservers and the DNSSEC key values to copy. |
 | `records` | `DnsZoneDetailRecord[]` | The records table; the filter, the sort and the pages run on them in the browser. Pass `[]` for a zone with none. |
 | `loading` | `boolean` | The records request is in flight: Refresh spins and the table shows its loading state. |
-| `error` | `string` | Why the records failed to load, shown in a danger `Alert` with Retry in place of the table. |
+| `error` | `string` | Why the records failed to load, shown in a danger `Alert` with Try again in place of the table. |
 | `saving` | `boolean` | The save is in flight: the form locks and Save spins. |
 | `importable` | `boolean` | Shows Import zone file beside Add record in the Records heading. |
 | `createDisabledReason` | `string` | Why Add record is unavailable; set, Add record (heading and empty state) stays focusable, disabled, with this text as its reason. |
@@ -25,7 +25,7 @@ The page takes the zone, its records and both requests' state through props and 
 | `create` | `(event)` | Add record, in the heading or the empty state. |
 | `import` | `(event)` | Import zone file, in the heading or the empty state. |
 | `refresh` | `(event)` | Refresh. |
-| `retry` | `(event)` | Retry in the error alert. |
+| `retry` | `(event)` | Try again in the error alert. |
 | `row-action` | `(event, { value, record })` | Edit or Delete in a row menu. |
 
 To go live, render the page from a route that owns the requests and pass what they return:

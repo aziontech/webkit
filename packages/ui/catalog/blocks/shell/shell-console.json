@@ -22,7 +22,7 @@
   },
   {
    "name": "AccountSwitchError",
-   "summary": "The AccountSwitch dialog when the account list fails to load: a danger `Alert`, The account list could not be loaded., with Retry replaces the account `Table` under the search; Retry loads the tree.",
+   "summary": "The AccountSwitch dialog when the account list fails to load: a danger `Alert`, The account list could not be loaded., with Try again replaces the account `Table` under the search; Try again loads the tree.",
    "file": "blocks/shell/shell-console/variants/account-switch-error.vue"
   },
   {

@@ -30,7 +30,7 @@ The block takes its records through props and emits every action; it calls no AP
 | --- | --- | --- |
 | `save` | `(event, values)` | Save or ⌘ S with a valid form; `values` is `EnvironmentSettings`. |
 | `delete` | `(event, environment)` | The delete confirmation was confirmed. |
-| `retry` | `(event)` | Retry in the error alert. |
+| `retry` | `(event)` | Try again in the error alert. |
 | `deploy` | `(event)` | Deploy in the empty Deployments card. |
 | `add-domain` | `(event)` | Add domain, in the band or its empty card. |
 | `deployment-click` | `(event, deployment)` | A deployment row was clicked or opened with Enter. |

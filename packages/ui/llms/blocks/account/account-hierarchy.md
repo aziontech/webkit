@@ -38,7 +38,7 @@ A `role="group"` row named `Resource actions`: Create group (outlined). At the e
 
 ### C. Resource tree — `PropertyFilter`, `Card`, `DataTable`, `TableCellActions`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `Avatar`, `Tag`, `DropdownMenu`, `Link` (required)
 
-A `PropertyFilter` named `Filter resources` sits above the tree: free text over name, ID, type and labels, and the Name, ID, Type and Label properties, as on every list. A match keeps its ancestors (so a workspace shows under its group and organization) and opens every branch while a filter is on; clearing it restores the branches the person had open. No match shows the no-match state of a medium `ListState` (`No matching resources`) with a secondary Clear filters in the card. Then a flush `Card` holding `DataTable` (tree rows, not paginated: a page of top-level rows would count organizations while every open row shows), with `:get-sub-rows="(row) => row.children"`, `v-model:open-keys` (the first organization and its first group open) and `v-model:selected-keys`. The table turns into a treegrid: chevrons in the Name column, one indent step per level, and `aria-level` and `aria-expanded` on rows. Name: each level has its own mark (`parts/hierarchy-resource-mark.vue`): an organization draws `Avatar pattern="marble"` seeded by its name in the `colors` picked at onboarding, the mark it has everywhere else in the console; a group a square `Avatar` with its initials; a workspace the folder glyph. The current workspace carries a neutral `Current` tag. A row click (or Enter on a row that does not expand) selects that row alone and opens the inspector. ID as `TableCellId` with copy for workspaces. Type as a `TableCellCategory` with the type glyph: a level is a category, so all three read in one neutral colour. Last accessed (`TableCellTime` over a `Date` or an ISO string), Status (`TableCellStatus`: Active, Pending, Suspended), Charges right-aligned in tabular figures with a help tooltip on the header (an empty charge is a muted dash through `data-empty`, never a class ternary), Labels as `TableCellTags` with `+N`, and `TableCellActions` (View details, Move, Edit labels, then Delete on its own). A dash stands in for any empty value. The `TableFooter` counts every resource in the tree, open branches or not (`11 resources`), never the top-level rows alone. Below the card, a `Link` to Resources pending deletion. While the resources fail to load, the danger `Alert` with Retry stands alone: no details panel and no pending-deletion link, since there is nothing to select.
+A `PropertyFilter` named `Filter resources` sits above the tree: free text over name, ID, type and labels, and the Name, ID, Type and Label properties, as on every list. A match keeps its ancestors (so a workspace shows under its group and organization) and opens every branch while a filter is on; clearing it restores the branches the person had open. No match shows the no-match state of a medium `ListState` (`No matching resources`) with a secondary Clear filters in the card. Then a flush `Card` holding `DataTable` (tree rows, not paginated: a page of top-level rows would count organizations while every open row shows), with `:get-sub-rows="(row) => row.children"`, `v-model:open-keys` (the first organization and its first group open) and `v-model:selected-keys`. The table turns into a treegrid: chevrons in the Name column, one indent step per level, and `aria-level` and `aria-expanded` on rows. Name: each level has its own mark (`parts/hierarchy-resource-mark.vue`): an organization draws `Avatar pattern="marble"` seeded by its name in the `colors` picked at onboarding, the mark it has everywhere else in the console; a group a square `Avatar` with its initials; a workspace the folder glyph. The current workspace carries a neutral `Current` tag. A row click (or Enter on a row that does not expand) selects that row alone and opens the inspector. ID as `TableCellId` with copy for workspaces. Type as a `TableCellCategory` with the type glyph: a level is a category, so all three read in one neutral colour. Last accessed (`TableCellTime` over a `Date` or an ISO string), Status (`TableCellStatus`: Active, Pending, Suspended), Charges right-aligned in tabular figures with a help tooltip on the header (an empty charge is a muted dash through `data-empty`, never a class ternary), Labels as `TableCellTags` with `+N`, and `TableCellActions` (View details, Move, Edit labels, then Delete on its own). A dash stands in for any empty value. The `TableFooter` counts every resource in the tree, open branches or not (`11 resources`), never the top-level rows alone. Below the card, a `Link` to Resources pending deletion. While the resources fail to load, the danger `Alert` with Try again stands alone: no details panel and no pending-deletion link, since there is nothing to select.
 
 The data stays flat (`parentId`) and the page builds the tree for the table, so a move only changes one field.
 
@@ -66,7 +66,7 @@ Title `Delete <name>` or `Delete 3 resources`. The description counts what is in
 
 ### H. Empty and failure — `EmptyState`, `Alert` (conditional)
 
-No resource: a flush `EmptyState` with Create workspace replaces the table. Load failure: a danger `Alert` with Retry takes the table's place; the heading and toolbar stay.
+No resource: a flush `EmptyState` with Create workspace replaces the table. Load failure: a danger `Alert` with Try again takes the table's place; the heading and toolbar stay.
 
 ### Outcomes — through `toast`
 
@@ -122,7 +122,7 @@ Every prop, event and type, with the go-live code: [account-hierarchy/api.md](ac
 - Selected: one workspace selected (`selectedKeys`); the inspector beside the table with its role bindings and where each is set.
 - Empty: no resource (`resources` is `[]`); an empty state with Create workspace.
 - Loading: the first load (`loading` with no `resources`); the table's loading rows.
-- Error: the hierarchy did not load (`error` is set); a danger Alert with the message and Retry.
+- Error: the hierarchy did not load (`error` is set); a danger Alert with the message and Try again.
 
 ## Related
 
@@ -137,7 +137,7 @@ Every prop, event and type, with the go-live code: [account-hierarchy/api.md](ac
 - `Selected` — One workspace selected: the inspector beside the table shows its path, ID, facts, labels and the role bindings that reach it, each with where it is set, and Move, Edit labels and Delete.
 - `Empty` — No resource yet: a flush EmptyState with Create workspace replaces the table; the toolbar keeps Create group and Refresh.
 - `Loading` — The first load: the table's loading rows under its headers.
-- `Error` — The hierarchy did not load: a danger Alert with Retry replaces the table; Retry loads it.
+- `Error` — The hierarchy did not load: a danger Alert with Try again replaces the table; Try again loads it.
 
 Each variant is the same screen in another state: `get_block("account/account-hierarchy", { variant })`, or the file under `blocks/account/account-hierarchy/variants/`.
 

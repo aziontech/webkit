@@ -47,7 +47,7 @@
   },
   {
    "name": "Error",
-   "summary": "A version that failed to load (`error`): the same trail, then the failure by status: You don't have access for 401 or 403, not found for 404, and otherwise the message with its request ID and Retry, which emits `retry`.",
+   "summary": "A version that failed to load (`error`): the same trail, then the failure by status: You don't have access for 401 or 403, not found for 404, and otherwise the message with its request ID and Try again, which emits `retry`.",
    "file": "blocks/detail/detail-version/variants/error.vue"
   },
   {

@@ -7,7 +7,7 @@
   },
   {
    "name": "UploadError",
-   "summary": "A file fails mid-upload: its `UploadProgress` row shows the reason and Retry, a danger `Alert` above the card says one file could not be uploaded with Retry, and the rest keep going.",
+   "summary": "A file fails mid-upload: its `UploadProgress` row shows the reason and Try again, a danger `Alert` above the card says one file could not be uploaded with Try again, and the rest keep going.",
    "file": "blocks/state/state-project-intake/variants/upload-error.vue"
   }
  ],

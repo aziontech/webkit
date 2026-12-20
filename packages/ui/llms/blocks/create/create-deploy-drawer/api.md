@@ -14,7 +14,7 @@ An outlined medium `Button` reading Deploy inside `DrawerTrigger`, on the servic
 
 ### C. Sections — `PanelBody`, `SettingsGroup`, `Skeleton`, `Alert`, `Spinner` (required)
 
-`PanelBody` holds one `fieldset` of `SettingsGroup` bands, each with a title and a `hint`: Resources, Project, Environment, Projects impacted on a service; Resources and Environment on a project. The order is the order of the decision: what, where, then what else it reaches. While the deploy targets load, `Skeleton` blocks stand in for Resources and Environment; a failed load is a danger `Alert` with Retry; a build in progress is one row with its version `Tag` and a `Spinner` in place of Resources.
+`PanelBody` holds one `fieldset` of `SettingsGroup` bands, each with a title and a `hint`: Resources, Project, Environment, Projects impacted on a service; Resources and Environment on a project. The order is the order of the decision: what, where, then what else it reaches. While the deploy targets load, `Skeleton` blocks stand in for Resources and Environment; a failed load is a danger `Alert` with Try again; a build in progress is one row with its version `Tag` and a `Spinner` in place of Resources.
 
 ### D. Resources card — `Card`, `Separator`, `Item`, `StatusIndicator`, `DropdownMenu`, `Input`, `Avatar`, `Button` (required)
 
@@ -57,7 +57,7 @@ The block takes the deploy targets through props and emits every action; it fetc
 | `defaultValues` | `Partial<DeployDrawerValues>` | The versions, project and environment every open resets to. |
 | `build` | `DeployDrawerBuild` | A build in progress: a Building row replaces Resources, the rest is inert, Deploy off. |
 | `loading` | `boolean` | The deploy targets are loading; `Skeleton` blocks, Deploy disabled. |
-| `error` | `string` | Why they failed to load, in a danger `Alert` with Retry; Deploy disabled. |
+| `error` | `string` | Why they failed to load, in a danger `Alert` with Try again; Deploy disabled. |
 | `v-model:open` | `boolean` | Whether the drawer shows; the trigger opens it and Deploy closes it. |
 | `dependenciesOpen` | `boolean` | Opens every Dependencies disclosure when the drawer opens. |
 | `dependenciesLoadingKeys` | `string[]` | Resources whose dependencies are reloading: `Skeleton` rows, a status line, Deploy waits. |
@@ -70,7 +70,7 @@ The block takes the deploy targets through props and emits every action; it fetc
 | Event | Payload | When |
 | --- | --- | --- |
 | `submit` | `(event, values)` | Deploy; `values` carry the picked version per resource, the project and the environment. |
-| `retry` | `(event)` | Retry in the load error. |
+| `retry` | `(event)` | Try again in the load error. |
 | `handoff` | `(event, targets)` | Deploy of a multi-target deploy (two or more `targets`), right after `submit`; the drawer closes. |
 
 The `environment-alerts` slot renders under the environment choices with `{ environment, project }`, for alerts about what the chosen environment changes. A dependency with `sharedWith` carries a Shared `Tag` in a `Tooltip` naming the other services, and one info `Alert` above the list says it deploys at one version; Projects impacted shows only when there are projects, with an environment heading and a count per group once they span more than one environment.
@@ -151,7 +151,7 @@ When the page already has its own Deploy button (a version page header, a save b
 - **Project modes:** "Use existing" and "Create new".
 - **Environment descriptions:** one sentence on how it serves, e.g. "Live traffic. One version serves the domain, and deploying replaces it."
 - **Footer summary:** "1 change goes live in Production." or "3 changes go live in Production."
-- **Load failure:** "The deploy targets for project-01 couldn't be loaded. Check your connection and try again." with "Retry".
+- **Load failure:** "The deploy targets for project-01 couldn't be loaded. Check your connection and try again." with "Try again".
 - **No environment:** "No environment on this project", one sentence on why there is no target, and "Add environment"; footer "Add an environment to deploy."
 - **Status:** one or two words in a `StatusIndicator`, e.g. "Ready", "No ready version", "Active".
 - **Tags:** one or two words, e.g. "Last used", "Selected", "New", "Shared".
@@ -169,7 +169,7 @@ When the page already has its own Deploy button (a version page header, a save b
 - `Environment` — The environment decision at its edges: Staging is locked by Strict Deployment Settings (a disabled choice card with a Strict tag and the reason), Preview is tagged Also deploys because Production's shared settings reach it, an info Alert says the deploy replaces legacy-web on the chosen project and a warning Alert says it goes live in two environments at once. Projects impacted are grouped per environment with a heading and a count, and switching environment reloads them with Skeleton rows, aria-busy and a status line. Deploy closes the drawer and reports through one toast that turns from Deploying… into the outcome with Edit and Redeploy.
 - `Dependencies` — The Dependencies disclosure open: each module and integration with its own version and Change version menu, auth-gateway tagged Shared with a Tooltip naming the services that also reference it and one info Alert saying a shared dependency deploys at one version, payments-api not versioned (a note instead of the menu), and geo-redirect with no ready version, which disables Deploy with the reason in the footer. Changing the service version reloads the dependencies with Skeleton rows, aria-busy and a status line; a second resource that references nothing says so. The first run fails and its toast carries Edit and Redeploy; Redeploy succeeds.
 - `Loading` — The drawer resolving what it deploys: Skeleton blocks stand in for the Resources card and the two environment choice cards under their real section titles, the region is aria-busy with one status line, and Deploy stays disabled until they land.
-- `LoadError` — The deploy targets could not be loaded: a danger Alert says so in place of the sections, with an outlined Retry that reloads them as Skeletons; Deploy stays disabled.
+- `LoadError` — The deploy targets could not be loaded: a danger Alert says so in place of the sections, with an outlined Try again that reloads them as Skeletons; Deploy stays disabled.
 - `NoEnvironment` — A project with nothing bound and no environment: the Resources card says nothing is bound yet, the Environment section is a bordered EmptyState with Add environment, and Deploy is disabled with the reason beside it in the footer.
 - `ResourceDeployments` — Deploying a resource to the deployments that use it: `target-label="Deployment"` with two deployments as the choice cards, and no Project section and no Projects impacted, because both are passed as empty lists.
 - `ProgressHandoff` — The drawer side of a multi-target deploy: Production goes live through three Deployment Settings, passed as `targets`, so Deploy emits `submit` and then `handoff` with them and closes; the page opens `create/create-deploy-progress-dialog` on those targets (its Handoff variant shows that side). Preview has one Deployment Setting, so its Deploy reports through the drawer's run toast instead.

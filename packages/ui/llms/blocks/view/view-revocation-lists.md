@@ -106,7 +106,7 @@ In full on the API page: [view-revocation-lists/api.md](view-revocation-lists/ap
 - Default: the sample lists, one of each status; the filter, sort, pages, Refresh, Download CSV and preferences work, and Create adds a sample row, Replace updates one and Delete removes one after the confirmation; with records or `fetch` passed, they only emit.
 - Empty: `revocationLists` is `[]`; the heading keeps Documentation and a flush card holds the empty state with Create revocation list.
 - Loading: the first load; the controls are disabled, Refresh spins and the table shows skeleton rows.
-- Error: the load failed; a danger `Alert` with Retry takes the table's place and the controls stay, disabled.
+- Error: the load failed; a danger `Alert` with Try again takes the table's place and the controls stay, disabled.
 - NoMatch: `defaultText="vendors"`; the token stays and the table says No matching revocation lists with Clear filters.
 - Create: the drawer open with a pasted PEM and its details read.
 - CreateError: the drawer with `saveError` above the footer and the values kept.
@@ -114,7 +114,7 @@ In full on the API page: [view-revocation-lists/api.md](view-revocation-lists/ap
 - Detail: the page of `devices-crl`, expiring in five days, with the warning notice, the facts, the revoked certificates and the Danger zone.
 - DetailExpired: the same list after its next update; Status reads Expired and the notice is danger.
 - DetailLoading: the actions are disabled and the facts and the table show skeletons.
-- DetailError: a danger `Alert` with Retry in place of the body.
+- DetailError: a danger `Alert` with Try again in place of the body.
 - DetailDelete: the delete confirmation open from the Danger zone.
 
 ## Related
@@ -130,7 +130,7 @@ In full on the API page: [view-revocation-lists/api.md](view-revocation-lists/ap
 - `Default` — primary (the files below)
 - `Empty` — No revocation list yet: the heading keeps Documentation and hides its Create, and a flush Card holds a medium EmptyState that says what a list does, with the primary Create revocation list.
 - `Loading` — The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
-- `Error` — The lists could not load: the heading and the disabled controls stay, and a danger Alert with Retry takes the table's place.
+- `Error` — The lists could not load: the heading and the disabled controls stay, and a danger Alert with Try again takes the table's place.
 - `NoMatch` — A search that matches no list: the filter keeps its token and the table says No matching revocation lists with Clear filters.
 - `Create` — The Create revocation list drawer with a pasted PEM: a Name field, the PEM with Upload file, and what the browser read from it (issuer, last and next update, CRL number, revoked count) before the list is sent.
 - `CreateError` — The save failed: the drawer keeps the name and the PEM, and a danger Alert above the footer says why.
@@ -138,7 +138,7 @@ In full on the API page: [view-revocation-lists/api.md](view-revocation-lists/ap
 - `Detail` — The detail page of a list that expires within seven days: the facts card with Expires in N days, a warning Alert with Replace list, the revoked certificates table and the Danger zone.
 - `DetailExpired` — The same list after its next update has passed: Status reads Expired and a danger Alert says certificates revoked since then are still accepted.
 - `DetailLoading` — The detail page while the list loads: the heading actions are disabled and the facts and table show their skeletons.
-- `DetailError` — The list could not load: a danger Alert with Retry takes the page body.
+- `DetailError` — The list could not load: a danger Alert with Try again takes the page body.
 - `DetailDelete` — Delete from the Danger zone: the ConfirmDialog names the workloads still using the list and asks for its name before Delete.
 
 Each variant is the same screen in another state: `get_block("view/view-revocation-lists", { variant })`, or the file under `blocks/view/view-revocation-lists/variants/`.

@@ -1,6 +1,6 @@
 # CreateTicket (`create/create-ticket`)
 
-> The page a support agent creates a ticket on, on behalf of a customer: the creation header with Back, the brand, Tickets › Create ticket and the account, then a centred form column with a small `PageHeader` and three `SettingsGroup` bands of `SettingsRow`s in flush `Card`s. Requester: a `Combobox` that searches contacts by name or email, each row an `Avatar` with the name and email, with Add new contact swapping it for Contact name and Contact email inputs, and CC as `MultiSelect` chips of email addresses. Request: Subject (`Input`), Description (`MarkdownEditor` with @mentions of agents and an attachments footer: Attach files and a `FileTokenGroup`), Channel, Type and Priority (`Select`, each priority a `PriorityTag`). Assignment: Group and Assignee (`Combobox`, the agents with `Avatar` presence and only those in the chosen group) and Tags (`MultiSelect` chips). Every field starts empty; Requester, Subject and Description carry the required mark. A raised `SaveBar` holds Cancel, Save and add another and Save (⌘ Enter). Fields turn invalid only after a create press, with a `FieldError` under each and focus on the first; there is no summary. A failed request opens a danger `Alert` with Retry under the page title, scrolled into view, and keeps every value; a created ticket raises a success `toast` with Open ticket and clears the form for the next one. Escape cancels, and a changed form asks before it is discarded (`ConfirmDialog`). The block fetches nothing: it emits `create` with the typed ticket and whether to add another, and the page passes back `submitting`, `error` or `created`.
+> The page a support agent creates a ticket on, on behalf of a customer: the creation header with Back, the brand, Tickets › Create ticket and the account, then a centred form column with a small `PageHeader` and three `SettingsGroup` bands of `SettingsRow`s in flush `Card`s. Requester: a `Combobox` that searches contacts by name or email, each row an `Avatar` with the name and email, with Add new contact swapping it for Contact name and Contact email inputs, and CC as `MultiSelect` chips of email addresses. Request: Subject (`Input`), Description (`MarkdownEditor` with @mentions of agents and an attachments footer: Attach files and a `FileTokenGroup`), Channel, Type and Priority (`Select`, each priority a `PriorityTag`). Assignment: Group and Assignee (`Combobox`, the agents with `Avatar` presence and only those in the chosen group) and Tags (`MultiSelect` chips). Every field starts empty; Requester, Subject and Description carry the required mark. A raised `SaveBar` holds Cancel, Save and add another and Save (⌘ Enter). Fields turn invalid only after a create press, with a `FieldError` under each and focus on the first; there is no summary. A failed request opens a danger `Alert` with Try again under the page title, scrolled into view, and keeps every value; a created ticket raises a success `toast` with Open ticket and clears the form for the next one. Escape cancels, and a changed form asks before it is discarded (`ConfirmDialog`). The block fetches nothing: it emits `create` with the typed ticket and whether to add another, and the page passes back `submitting`, `error` or `created`.
 
 - Surface: app
 - Source: `blocks/create/create-ticket/create-ticket.vue` in `@aziontech/ui`
@@ -60,7 +60,7 @@ The brand links to `homeHref` (default `/home`) and the Tickets crumb to `ticket
 
 ### G. Failure — `Alert` (conditional)
 
-A danger `Alert` under the page title, above the bands, scrolled into view when it appears, `The ticket wasn't created.` with the page's message and Retry, re-mounted on every failed attempt so it is announced again. Every value stays as entered.
+A danger `Alert` under the page title, above the bands, scrolled into view when it appears, `The ticket wasn't created.` with the page's message and Try again, re-mounted on every failed attempt so it is announced again. Every value stays as entered.
 
 ### H. Commit — `SaveBar`, `Button`, `Kbd` (required)
 
@@ -107,7 +107,7 @@ Every prop, event and type, with the go-live code: [create-ticket/api.md](create
 - **Placeholders:** `Select a channel`, `Select a type`, `Select a priority`, `Search groups`, `Search agents`; Assignee no match `No agent in this group matches.`
 - **Errors:** `Select the customer who asked, or add a new contact.`, `Enter the contact’s name.`, `Enter the contact’s email address.`, `Enter an email address such as name@example.com.`, `<entry> is not an email address. Fix it or remove it.`, `Enter a subject.`, `Describe what the customer needs.`
 - **Attachments:** `Attach files`; the list is named `Attachments`.
-- **Failure:** title `The ticket wasn't created.`, the page's message, `Retry`.
+- **Failure:** title `The ticket wasn't created.`, the page's message, `Try again`.
 - **Success:** `Ticket #4840 was created.`, the subject, `Open ticket`.
 - **Commit:** `Cancel`, `Save and add another`, `Save`. The discard dialog uses the built-in `useLeaveGuard` labels.
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
@@ -127,7 +127,7 @@ Every prop, event and type, with the go-live code: [create-ticket/api.md](create
 - ValidationErrors: `defaultSubmitted` with only a Subject and a CC entry that is not an address; Requester, Description and CC show their messages.
 - ContactError: `defaultSubmitted` on a new contact whose email has no domain ending; Contact email, Subject and Description show their messages.
 - Submitting: `submitting` on the filled sample ticket; Save spins and the form locks.
-- SubmitError: `error` on the filled sample ticket; the danger Alert with Retry, every value kept.
+- SubmitError: `error` on the filled sample ticket; the danger Alert with Try again, every value kept.
 - Success: `created` after Save and add another; the success toast with Open ticket and an empty form.
 - Loading: `loading`; skeleton bands and disabled create buttons.
 
@@ -144,7 +144,7 @@ Every prop, event and type, with the go-live code: [create-ticket/api.md](create
 - `ValidationErrors` — Save pressed with gaps: Requester and Description are empty and a CC entry is not an email address, so each turns invalid with its message under it and focus moves to Requester; the typed Subject stays.
 - `ContactError` — Add new contact chosen and Save pressed: Contact email holds an address with no domain ending and turns invalid, Subject and Description are empty and invalid too, and Search contacts goes back to the contact search.
 - `Submitting` — A filled ticket in flight: Save spins, every field, Cancel and Save and add another are disabled until the answer comes back.
-- `SubmitError` — The request failed: a danger Alert under the page title says the ticket wasn't created, with Retry, and every value stays as entered.
+- `SubmitError` — The request failed: a danger Alert under the page title says the ticket wasn't created, with Try again, and every value stays as entered.
 - `Success` — After Save and add another: a success toast names Ticket #4840 with Open ticket, and the form is empty again with focus on Requester.
 - `Loading` — The contacts, groups and agents are still arriving: skeleton rows hold the three bands and both create buttons are disabled.
 

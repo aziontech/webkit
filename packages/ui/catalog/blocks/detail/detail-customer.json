@@ -22,7 +22,7 @@
   },
   {
    "name": "Error",
-   "summary": "The customer failed to load: the Customer title with no actions and a danger `Alert` with Retry in place of the details and tabs.",
+   "summary": "The customer failed to load: the Customer title with no actions and a danger `Alert` with Try again in place of the details and tabs.",
    "file": "blocks/detail/detail-customer/variants/error.vue"
   }
  ],

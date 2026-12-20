@@ -7,7 +7,7 @@
   },
   {
    "name": "Error",
-   "summary": "The applications could not load: the heading and the disabled controls stay, and a danger Alert with Retry takes the cards' place.",
+   "summary": "The applications could not load: the heading and the disabled controls stay, and a danger Alert with Try again takes the cards' place.",
    "file": "blocks/view/view-card/variants/error.vue"
   },
   {

@@ -78,7 +78,7 @@ Variant Usage only: what the account's projects consumed in the period, against 
 
 ### R. Failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners. Expand and Download CSV disable.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners. Expand and Download CSV disable.
 
 ## Data
 
@@ -97,14 +97,14 @@ The block takes its figures through props and emits its actions; it fetches noth
 | `range` | `AnalyticsDashboardRange` | The period's window as ISO timestamps, written into the query each card menu copies. |
 | `defaultExpanded` | `AnalyticsDashboardCardId \| ''` | The card whose expanded dialog is open on first render. |
 | `loading` | `boolean` | The period is loading: every tile, chart and the table hold a `Skeleton`, Expand and Download CSV disable. |
-| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
 | `refetching` | `boolean` | The period is reloading over figures already shown: the data stays and every chart holds its previous render at reduced opacity. |
 | `defaultSearch` | `string` | The free-text filter token Top hosts opens with. |
 
 | Event | Payload | When |
 | --- | --- | --- |
 | `update:period` | `(value)` | The Period `Select` changed. |
-| `retry` | `(event)` | Retry in the page's error alert. |
+| `retry` | `(event)` | Try again in the page's error alert. |
 
 **Metrics (`parts/metrics-page.vue`).** The Metrics page takes its data the same way; `MetricsPageData`, `MetricsEventsFilters` and `useMetricsFigures` are exported from `metrics-figures.ts`, and the `Product` and `Period` shapes from `metrics-data.ts`. Left out, `products`, `periods` and `filterProperties` fall back to the sample and `data` to seeded sample figures (never while `loading` or `error` is set).
 
@@ -115,7 +115,7 @@ The block takes its figures through props and emits its actions; it fetches noth
 | `data` | `MetricsPageData` | What the page loaded for the product, dashboard and period on screen: `labels`, `tiles` (value, delta, trend per tile id), `panels` (`ChartSeries[]` per panel id), `breakdowns` (rows per breakdown id). A tile or panel left out reads as a dash or an empty chart. |
 | `filterProperties` | `FilteringProperty[]` | The fields of the filter bar; `[]` hides it. |
 | `customRange` | `boolean` | Adds `Custom range` to the Period `Select`. |
-| `loading`, `error` | `boolean`, `string` | Skeletons while the first figures load (a reload over `data` dims the charts instead); one danger `Alert` with Retry under the header. |
+| `loading`, `error` | `boolean`, `string` | Skeletons while the first figures load (a reload over `data` dims the charts instead); one danger `Alert` with Try again under the header. |
 | `v-model:product` | `string` | The product tab; `applications` by default. |
 | `v-model:view` | `string` | The product dashboard; back to `overview` when the product changes. |
 | `v-model:period` | `string` | The period key, `custom` for a custom range. |
@@ -125,7 +125,7 @@ The block takes its figures through props and emits its actions; it fetches noth
 | Event | Payload | When |
 | --- | --- | --- |
 | `view-events` | `(event, filters)` | View in Events; `filters` is a `MetricsEventsFilters` of the slice shown. |
-| `retry` | `(event)` | Retry in the page's error alert. |
+| `retry` | `(event)` | Try again in the page's error alert. |
 
 The queries the card menus copy run as-is against the Azion Real-Time Metrics API (`POST /v4/metrics/graphql`). What the API expects, so a live page asks for the right shapes:
 

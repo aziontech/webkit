@@ -49,7 +49,7 @@ A medium `ListState`, `No matching teams` with Clear filters, in the table's `#e
 
 ### F. Load failure — `Alert` (conditional)
 
-When the teams do not load, a danger `Alert` with Retry takes the table's place and the heading stays.
+When the teams do not load, a danger `Alert` with Try again takes the table's place and the heading stays.
 
 ### G. Members — `Button`, `Avatar`, `IconButton` (EditTeam)
 
@@ -136,7 +136,7 @@ Every prop, event and type, with the go-live code: [account-team-permissions/api
 - EditTeam: a page body in the console shell, a saved team with three members and six permissions; add and remove members, Discard, Save with a success toast, Delete team behind a `ConfirmDialog`.
 - Empty: no team yet (`teams` is `[]`); the heading and an empty state with Create team.
 - Loading: the first load (`loading` with no `teams`); the controls row and the table's loading rows.
-- Error: the teams did not load (`error` is set); a danger Alert with the message and Retry.
+- Error: the teams did not load (`error` is set); a danger Alert with the message and Try again.
 
 ## Related
 
@@ -153,7 +153,7 @@ Every prop, event and type, with the go-live code: [account-team-permissions/api
 - `EditTeam` — The Edit team page, a page body in the console shell (the trail Teams and permissions › the team, set with `ConsoleLayout.Breadcrumb`): the CreateTeam form filled with a saved team, a Members section (Add member `Combobox` over the account's users with Add, each member with Remove), Delete team behind a `ConfirmDialog`, its bands as flush `Card`s of `SettingsRow` and member `Item` rows, and a floating `SaveBar` with Discard and Save that appears only once something changed.
 - `Empty` — No team yet: the heading and a flush EmptyState with Create team replace the controls row and the table.
 - `Loading` — The first load: the controls row and the table's loading rows.
-- `Error` — The teams did not load: a danger Alert with Retry replaces the table; Retry loads them.
+- `Error` — The teams did not load: a danger Alert with Try again replaces the table; Try again loads them.
 
 Each variant is the same screen in another state: `get_block("account/account-team-permissions", { variant })`, or the file under `blocks/account/account-team-permissions/variants/`.
 

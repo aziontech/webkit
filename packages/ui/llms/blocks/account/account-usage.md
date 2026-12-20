@@ -1,6 +1,6 @@
 # AccountUsage (`account/account-usage`)
 
-> The Usage page of the organization settings, its own item in the settings menu beside Billing, laid out like the general settings page: a small `PageHeader` (Usage, the plan as a `Tag`, Change plan emitting `change-plan`) in the form column, then one `SettingsGroup` per product family (Build, Secure, Store, Observe) over a flush `Card` of `SettingsRow`s. Each row names the metered amount with the rate past the limit under it, and shows used of included with the share over a small rounded `Progress`: `info` (blue) inside the limit, `warning` (yellow) from 80%; a band with rows near the limit shows a warning `Tag` with the count in its info slot. Without a plan, a flush `EmptyState` offers Choose a plan; with no limits, a flush `EmptyState` says usage appears when the first cycle starts. The page fetches nothing: `loading` and `error` drive the first load (Retry emits `retry`). A page body for ConsoleLayout. Built from `PageHeader`, `Tag`, `Button`, `SettingsGroup`, `SettingsRow`, `Card`, `Item`, `Progress`, `EmptyState`, `Alert` and `Skeleton`.
+> The Usage page of the organization settings, its own item in the settings menu beside Billing, laid out like the general settings page: a small `PageHeader` (Usage, the plan as a `Tag`, Change plan emitting `change-plan`) in the form column, then one `SettingsGroup` per product family (Build, Secure, Store, Observe) over a flush `Card` of `SettingsRow`s. Each row names the metered amount with the rate past the limit under it, and shows used of included with the share over a small rounded `Progress`: `info` (blue) inside the limit, `warning` (yellow) from 80%; a band with rows near the limit shows a warning `Tag` with the count in its info slot. Without a plan, a flush `EmptyState` offers Choose a plan; with no limits, a flush `EmptyState` says usage appears when the first cycle starts. The page fetches nothing: `loading` and `error` drive the first load (Try again emits `retry`). A page body for ConsoleLayout. Built from `PageHeader`, `Tag`, `Button`, `SettingsGroup`, `SettingsRow`, `Card`, `Item`, `Progress`, `EmptyState`, `Alert` and `Skeleton`.
 
 - Surface: app
 - Source: `blocks/account/account-usage/account-usage.vue` in `@aziontech/ui`
@@ -46,7 +46,7 @@ With `plan` set to `null`, a flush `Card` holds an `EmptyState` with Choose a pl
 
 ### E. First load — `Skeleton`, `Alert` (Loading and Error)
 
-While `loading`, three cards of Skeleton rows replace the bands and Change plan is disabled. With `error`, a danger `Alert` with Retry replaces them; Retry emits `retry`.
+While `loading`, three cards of Skeleton rows replace the bands and Change plan is disabled. With `error`, a danger `Alert` with Try again replaces them; Try again emits `retry`.
 
 ## Data
 
@@ -57,13 +57,13 @@ The page takes the limits and the plan through props and emits every action; it 
 | `limits` | `UsageLimit[]` | What the plan includes and this cycle's usage, one row each, banded by `group`. |
 | `plan` | `string \| null` | The plan the limits belong to; `null` shows Choose a plan instead of the bands. |
 | `loading` | `boolean` | The first load is in flight: Skeleton cards replace the bands. |
-| `error` | `string` | Why the first load failed, in a danger Alert with Retry. |
+| `error` | `string` | Why the first load failed, in a danger Alert with Try again. |
 | `labels` | `AccountUsageLabels` | Copy that replaces the English defaults of `usage-copy.ts`, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
 | `change-plan` | `(event)` | Change plan in the heading, or Choose a plan with none. |
-| `retry` | `(event)` | Retry after a failed first load. |
+| `retry` | `(event)` | Try again after a failed first load. |
 
 To go live, render the page from a route that owns the request, send `change-plan` to the plan picker, and delete `sample.ts` and its import.
 
@@ -98,7 +98,7 @@ To go live, render the page from a route that owns the request, send `change-pla
 
 - Default: the Pro plan with six limits in four bands, two near the limit.
 - Loading: `loading`; Skeleton cards in place of the bands.
-- Error: `error`; a danger Alert with Retry in place of the bands.
+- Error: `error`; a danger Alert with Try again in place of the bands.
 - NoSubscription: `plan` is `null`; Choose a plan.
 - Empty: `limits` is `[]`; No usage yet.
 
@@ -112,7 +112,7 @@ To go live, render the page from a route that owns the request, send `change-pla
 
 - `Default` — primary (the files below)
 - `Loading` — The first load: three cards of Skeleton rows in place of the bands, the heading kept and Change plan disabled.
-- `Error` — The usage did not load: a danger Alert with Retry replaces the bands; Retry emits `retry`.
+- `Error` — The usage did not load: a danger Alert with Try again replaces the bands; Try again emits `retry`.
 - `NoSubscription` — An account with no plan: no plan Tag and no Change plan; a flush EmptyState offers Choose a plan, which emits `change-plan`.
 - `Empty` — A plan with no usage yet (`limits` is `[]`): a flush EmptyState says limits and usage appear when the first billing cycle starts.
 

@@ -1,6 +1,6 @@
 # DetailCustomer (`detail/detail-customer`)
 
-> The profile of one customer a support agent opens from a ticket or a search, as a page body for ConsoleLayout. A `PageHeader` names the customer with a square `Avatar`, their organization as the description, and the actions Edit, More actions (an `IconButton` with a `Tooltip` opening a `DropdownMenu`: Merge customer, Export data, Delete customer) and New ticket. Below it a details column (a `Card` with a `KeyValueList`: email and phone with a `CopyButton`, local time, language, the organization as a `TableCellLink`, the tags as `Tag`s and customer since, then a Satisfaction `Card` with a read-only `Rating` and the survey count) sits beside `Tabs`, and stacks above them in a narrow container. Tickets is a `DataTable` of the customer's tickets (subject `TableCellLink`, `TableCellStatus`, `PriorityTag`, the next-reply `Countdown`, `TableCellTime`) with an `EmptyState` for a customer with none; Activity is a `Timeline` grouped by day; Notes is a `MessageThread` of internal notes over a `Field` with a `Textarea` and Add note. Loading draws `Skeleton`s, the table's skeleton rows and the timeline and thread placeholders; a failed load shows a danger `Alert` with Retry. The sample renders under a `ConfigProvider` with a fixed clock.
+> The profile of one customer a support agent opens from a ticket or a search, as a page body for ConsoleLayout. A `PageHeader` names the customer with a square `Avatar`, their organization as the description, and the actions Edit, More actions (an `IconButton` with a `Tooltip` opening a `DropdownMenu`: Merge customer, Export data, Delete customer) and New ticket. Below it a details column (a `Card` with a `KeyValueList`: email and phone with a `CopyButton`, local time, language, the organization as a `TableCellLink`, the tags as `Tag`s and customer since, then a Satisfaction `Card` with a read-only `Rating` and the survey count) sits beside `Tabs`, and stacks above them in a narrow container. Tickets is a `DataTable` of the customer's tickets (subject `TableCellLink`, `TableCellStatus`, `PriorityTag`, the next-reply `Countdown`, `TableCellTime`) with an `EmptyState` for a customer with none; Activity is a `Timeline` grouped by day; Notes is a `MessageThread` of internal notes over a `Field` with a `Textarea` and Add note. Loading draws `Skeleton`s, the table's skeleton rows and the timeline and thread placeholders; a failed load shows a danger `Alert` with Try again. The sample renders under a `ConfigProvider` with a fixed clock.
 
 - Surface: app
 - Source: `blocks/detail/detail-customer/detail-customer.vue` in `@aziontech/ui`
@@ -40,7 +40,7 @@ The page body renders inside a `ConfigProvider` that inherits the app's own (its
 
 ### C. States — `Skeleton`, `Alert`
 
-While loading the title reads Customer, `Skeleton`s stand in for the avatar and the organization, and the actions are disabled. A failed load keeps the Customer title, drops the actions and puts a danger `Alert` titled "Couldn't load this customer" with Retry in place of the details and tabs.
+While loading the title reads Customer, `Skeleton`s stand in for the avatar and the organization, and the actions are disabled. A failed load keeps the Customer title, drops the actions and puts a danger `Alert` titled "Couldn't load this customer" with Try again in place of the details and tabs.
 
 ### D. Details — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Tag`
 
@@ -103,7 +103,7 @@ Every prop, event and type, with the go-live code: [detail-customer/api.md](deta
 - **Tickets:** caption "Tickets from Jane Doe"; columns "Subject", "Status", "Priority", "Next reply", "Updated"; statuses "Open", "Pending", "Solved", "Closed"; "No SLA running" for the screen reader; empty "No tickets yet" with "Alex Morgan has not contacted support yet." and "New ticket".
 - **Activity:** day labels as the long date ("November 24, 2026"); titles that name the ticket ("Opened ticket #4812", "Replied on ticket #4790", "Ticket #4793 merged into #4790", "Rated ticket #4755 with 5 out of 5", "Ticket #4755 solved", "Customer created"); empty "No activity yet".
 - **Notes:** "Add a note", "Only agents can read notes.", "Add note"; error "Write the note first."
-- **Error:** title "Couldn't load this customer", message "Check your connection and retry.", action "Retry".
+- **Error:** title "Couldn't load this customer", message "Check your connection and retry.", action "Try again".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash in copy, no "please", no exclamation marks.
 
 ## Accessibility
@@ -112,7 +112,7 @@ Every prop, event and type, with the go-live code: [detail-customer/api.md](deta
 - Focus order: Edit, More actions, New ticket; the copy buttons and the organization link; the tablist (one stop, arrow keys between tabs); the active panel: the ticket links, or the note field then Add note.
 - The tickets table has a caption naming the customer; each status and priority is a word; a ticket with no deadline running says "No SLA running" to the screen reader instead of the dash.
 - The read-only `Rating` is one image ("Rated 4.5 out of 5") followed by the count in text; the decorative avatar and glyphs are `aria-hidden`.
-- Loading sets `aria-busy` on the details list, the table, the timeline and the thread; the error `Alert` announces itself and Retry is a button in it.
+- Loading sets `aria-busy` on the details list, the table, the timeline and the thread; the error `Alert` announces itself and Try again is a button in it.
 - Names, emails, phone numbers, tags, subjects and note bodies are isolated (`bdi`, `dir="auto"`), so they read correctly in right-to-left; the email and the phone stay left-to-right.
 
 ## States
@@ -122,7 +122,7 @@ Every prop, event and type, with the go-live code: [detail-customer/api.md](deta
 - Notes: `tab="notes"`, two internal notes and the Add a note field.
 - NoTickets: a customer created today, no phone and no tags, No ratings yet, the No tickets yet empty state with New ticket and one activity event.
 - Loading: `loading`, the Customer title, skeletons in the heading and the details, skeleton rows in the table, the actions disabled.
-- Error: `error`, the Customer title and a danger Alert with Retry in place of the details and tabs.
+- Error: `error`, the Customer title and a danger Alert with Try again in place of the details and tabs.
 
 ## Related
 
@@ -139,7 +139,7 @@ Every prop, event and type, with the go-live code: [detail-customer/api.md](deta
 - `Notes` — The Notes tab: the internal notes agents left on the customer as a `MessageThread` of notes, oldest first, then the Add a note field and the Add note button.
 - `NoTickets` — A customer created today: no phone and no tags, No ratings yet, the Tickets tab showing the No tickets yet empty state with New ticket, and one activity event.
 - `Loading` — While the customer loads: the Customer title with skeletons for the avatar and organization, the actions disabled, skeleton values in the details, and skeleton rows in the tickets table.
-- `Error` — The customer failed to load: the Customer title with no actions and a danger `Alert` with Retry in place of the details and tabs.
+- `Error` — The customer failed to load: the Customer title with no actions and a danger `Alert` with Try again in place of the details and tabs.
 
 Each variant is the same screen in another state: `get_block("detail/detail-customer", { variant })`, or the file under `blocks/detail/detail-customer/variants/`.
 

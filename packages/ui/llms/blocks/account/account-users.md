@@ -58,7 +58,7 @@ A large right `Drawer` around a `form`: a description of what the invitation doe
 
 ### H. Only the owner, no match and load failure — `EmptyState`, `ListState`, `Alert` (conditional)
 
-With only the owner, a small `EmptyState` under the table invites the first teammate. A `ListState` (`size="medium"`), `No matching users` with Clear filters, sits in the table's `#empty` slot. When the list fails to load, a danger `Alert` with Retry takes the table's place.
+With only the owner, a small `EmptyState` under the table invites the first teammate. A `ListState` (`size="medium"`), `No matching users` with Clear filters, sits in the table's `#empty` slot. When the list fails to load, a danger `Alert` with Try again takes the table's place.
 
 ### Outcomes — through `toast`
 
@@ -119,7 +119,7 @@ Every prop, event and type, with the go-live code: [account-users/api.md](accoun
 - EditRole: the Edit role dialog open for Jordan Reyes (`defaultEditRoleId`).
 - OnlyOwner: the owner alone (`users` holds only the owner) and the invite empty state.
 - Loading: the first load (`loading` with no `users`).
-- Error: the list did not load (`error` is set); a danger Alert with the message and Retry.
+- Error: the list did not load (`error` is set); a danger Alert with the message and Try again.
 - NoMatch: a `defaultQuery` with the free text kubernetes, a search that matches no user; the table says No matching users with Clear filters.
 
 ## Related
@@ -137,7 +137,7 @@ Every prop, event and type, with the go-live code: [account-users/api.md](accoun
 - `OnlyOwner` — An account with only its owner: the owner's row, then a small EmptyState that invites the first teammate.
 - `NoMatch` — A search that matches no user: the filter keeps the token, Invite users stays, and the table's ListState says No matching users with Clear filters.
 - `Loading` — The first load: the controls row and the table's loading rows.
-- `Error` — The users did not load: a danger Alert with Retry replaces the table; Retry loads them.
+- `Error` — The users did not load: a danger Alert with Try again replaces the table; Try again loads them.
 
 Each variant is the same screen in another state: `get_block("account/account-users", { variant })`, or the file under `blocks/account/account-users/variants/`.
 

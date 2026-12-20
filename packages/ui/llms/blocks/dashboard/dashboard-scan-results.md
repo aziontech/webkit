@@ -93,7 +93,7 @@ The verdict of each row, a medium `Tag` in the same hue as its donut slice. A ve
 
 ### P. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ## Data
 
@@ -106,13 +106,13 @@ The block takes its records through props and emits every action; it fetches not
 | `sources` | `BarListItem[]` | One bar per source. `[]` shows `No items yet`. |
 | `submissions` | `ScanResultsSubmission[]` | The Submissions rows; the filter tokens run on them in the browser. `[]` shows `No items yet`. |
 | `loading` | `boolean` | The period is loading: every region shows its Skeleton. |
-| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
 | `defaultSearch` | `string` | The free-text filter token the Submissions table opens with. |
 
 | Event | Payload | When |
 | --- | --- | --- |
 | `refresh` | `(event)` | Refresh in the page heading. |
-| `retry` | `(event)` | Retry in the page's error alert. |
+| `retry` | `(event)` | Try again in the page's error alert. |
 | `view-held` | `(event)` | `Held deliveries` in the Held and flagged card. |
 | `view-alerts` | `(event)` | `Early delivery alerts` in the Held and flagged card. |
 
@@ -176,7 +176,7 @@ Then delete `sample.ts` and its import.
 - Default: results with verdicts, exceptions and the submissions table.
 - Loading: `loading`; tiles, donut and bar list render their own `Skeleton`, the summary card holds Skeleton lines and the table shows Skeleton rows.
 - Empty: nothing submitted yet (a zero `summary`, `[]` splits and `submissions`); tiles read zero, verdicts and sources keep their box with an `EmptyState`, and the Submissions card drops the filters and the table for one `EmptyState`.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 - SubmissionsNoMatch: `defaultSearch="kubernetes"`, a Submissions filter token that matches no item; the figures and charts stay and the table's `ListState` says No matching items.
 
 ## Related
@@ -191,7 +191,7 @@ Then delete `sample.ts` and its import.
 - `Loading` — While the results load, the tiles, the donut and the bar list render their own Skeleton, the summary holds Skeleton lines and the table shows Skeleton rows, so the page does not reflow when data arrives.
 - `Empty` — Nothing has been sent for analysis yet. The tiles read zero, the verdicts and sources keep their box with an EmptyState, and the Submissions card drops the filters and the table for one EmptyState that says what fills it.
 - `SubmissionsNoMatch` — A Submissions filter token that matches no item: the figures and charts keep the period, and the table keeps its PropertyFilter over a ListState that says No matching items.
-- `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
+- `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-scan-results", { variant })`, or the file under `blocks/dashboard/dashboard-scan-results/variants/`.
 

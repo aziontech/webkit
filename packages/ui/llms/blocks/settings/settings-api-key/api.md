@@ -14,7 +14,7 @@ The block takes the provider sections, the saved keys' masked tails and the save
 | `savedKeys` | `SettingsApiKeySavedKey[]` | One entry per provider with a saved key: masked tail, `addedAt`, and the last test's `status`; `[]` is empty. |
 | `loading` | `boolean` | A save is in flight: the key drawer locks and its submit button spins. |
 | `error` | `string` | Why the save failed, shown in the key drawer's `Alert`. |
-| `loadError` | `ResourceErrorInput` | Why the keys did not load: 403 the permission state, 404 not found, anything else an `Alert` with Retry; the sample does not render. |
+| `loadError` | `ResourceErrorInput` | Why the keys did not load: 403 the permission state, 404 not found, anything else an `Alert` with Try again; the sample does not render. |
 | `labels` | `SettingsApiKeyLabels` | Copy that replaces the English defaults from `api-key-copy.ts`, key by key. |
 | `storageNote` | `string` | Where keys are kept, under the key field. Match it to the app's actual storage (server-side encrypted store or browser-only storage). |
 
@@ -28,7 +28,7 @@ The block takes the provider sections, the saved keys' masked tails and the save
 | `save` | `(event, { provider, key })` | Save key or Replace key with a key typed; the key leaves the block here. |
 | `test` | `(event, provider)` | Test key in a row's menu; set the entry's `status` to `running`, then result. |
 | `remove` | `(event, provider)` | Remove key, after the confirmation. |
-| `retry` | `(event)` | Retry in the load failure `Alert`; load the keys again. |
+| `retry` | `(event)` | Try again in the load failure `Alert`; load the keys again. |
 
 To go live with a platform integration store, bind `groups`, `savedKeys` and the handlers to your API:
 

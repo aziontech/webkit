@@ -74,7 +74,7 @@ Every prop, event and type, with the go-live code: [view-marketplace/api.md](vie
 - Don't install from the tile in one click; the person opens the drawer, sees the permissions and picks the application.
 - Don't put the install in a form at the bottom of the drawer; it is the header's Install menu.
 - Don't point the outcome at a list of runs ("View installs", "View deployments"); the toast carries Configure or Edit and Reinstall.
-- Don't use "Retry" or "Try again" for a failed install; the action is Reinstall.
+- Don't use "Try again" or "Retry" for a failed install; the action is Reinstall.
 - Don't offer Install for an application that already runs the integration; it shows disabled in the menu, and Install leaves the header once every application runs it.
 - Don't badge every tile with more than one tag beside Installed; the publisher and the category are enough to compare.
 - Don't add a Templates tab or template tiles; link to `view/view-template-browser` instead.
@@ -91,7 +91,7 @@ Every prop, event and type, with the go-live code: [view-marketplace/api.md](vie
 - **Progress toast:** "Installing <name> on <application>…" / "It keeps running while you work elsewhere."
 - **Success:** toast "<name> is installed on <application>." / "It runs from the next request to the application.", actions "Configure" and "Open application"; the inline `Alert` says the same in one line.
 - **Failure:** toast "<name> wasn't installed on <application>." with the reason as a full sentence, actions "Edit" and "Reinstall"; the inline `Alert` is titled the same, carries the reason and "Reinstall".
-- **Load error:** the reason as a full sentence, action "Retry". **Empty:** "No integrations yet", "Integrations published for your account show up here, ready to install on your applications."
+- **Load error:** the reason as a full sentence, action "Try again". **Empty:** "No integrations yet", "Integrations published for your account show up here, ready to install on your applications."
 - **No match:** "No matching integrations", "No integration matches this search. Remove a filter to widen the results.", "Clear filters".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
@@ -115,7 +115,7 @@ Every prop, event and type, with the go-live code: [view-marketplace/api.md](vie
 - AlreadyInstalled: `activeKey="waiting-room"`; Waiting Room runs on storefront: the Installed tag, Configure and Install on another with storefront disabled.
 - InstallError: `error`, with `defaultApplication="checkout"`; the install on checkout failed; the danger Alert with the reason and Reinstall; once the drawer closes, the permanent toast with Edit and Reinstall.
 - NoMatch: `defaultText="kubernetes"`; the integration search "kubernetes" matches nothing; the Featured row hides and the empty state offers Clear filters.
-- Error: `loadError`; the catalog failed to load; the danger Alert with Retry replaces the catalog.
+- Error: `loadError`; the catalog failed to load; the danger Alert with Try again replaces the catalog.
 - Empty: `integrations` is `[]`; the EmptyState with Documentation replaces the catalog.
 - Loading: `loading`; the search is disabled and six `Skeleton` integration tiles hold the grid in a band that is `aria-busy`.
 - SolutionPage: Waiting Room as a page, storefront on 1.3.0 (Update available) and checkout on 1.4.0.
@@ -139,7 +139,7 @@ Every prop, event and type, with the go-live code: [view-marketplace/api.md](vie
 - `InstallError` — The install failed on checkout: the danger Alert with the reason and Reinstall at the top of the content, and the permanent toast with Edit and Reinstall once the drawer closes.
 - `NoMatch` — The Integrations tab with a search that matches no integration: the Featured row hides, the token stays and a medium ListState offers Clear filters.
 - `Loading` — The catalog is loading: the integration search is disabled and skeleton integration tiles hold the grid.
-- `Error` — The catalog could not load: the heading stays and a danger Alert with Retry takes the place of the Featured row, the filter and the tiles; Retry emits `retry`.
+- `Error` — The catalog could not load: the heading stays and a danger Alert with Try again takes the place of the Featured row, the filter and the tiles; Try again emits `retry`.
 - `Empty` — No integration is published for the account: the heading stays and a medium EmptyState with the marketplace glyph and Documentation takes the place of the Featured row, the filter and the tiles.
 - `SolutionPage` — The integration as a full page (Waiting Room): a Back to Marketplace `Link`, the `PageHeader`, `Tabs` for Overview, Usage, Changelog (version history, Latest marked) and Applications (a `Table` of the applications running it, `TableCellStatus` Up to date or Update available and an Update to <version> action), beside an install card whose Application `Select` marks each application Installed or Update available with a `StatusIndicator`. Install and Update are async runs that end in a toast with Configure and Open application.
 - `Configure` — The screen behind Configure: the integration's settings on one application (Queue visitors `Switch`, Capacity and Queue page title fields, Session length `Select`) as `SettingsRow`s in a flush `Card` per `SettingsGroup`, errors after Save with a summary `Alert`, and the floating `SaveBar` with Discard and Save; saving is not a deploy, so its toast has no Redeploy.

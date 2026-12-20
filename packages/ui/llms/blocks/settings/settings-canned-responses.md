@@ -1,6 +1,6 @@
 # SettingsCannedResponses (`settings/settings-canned-responses`)
 
-> The admin page for the saved replies support agents insert into a ticket (macros, canned responses, saved replies): a `PageHeader` with New response, a `PropertyFilter` that searches title and body and filters by folder and visibility, and a `DataTable` of responses (title with the first line of the reply, folder `Tag`, visibility Personal / Team / Everyone, last used with `TableCellTime`, usage count) with Edit, Duplicate and Delete in `TableCellActions`. A row opens a `Drawer` to edit: title, folder `Combobox` that takes a new folder, visibility `RadioGroup`, the reply in a `MarkdownEditor` with an Insert placeholder `DropdownMenu` that writes `{{ticket.requester.first_name}}` at the caret, and an optional ticket status `Select` applied when the reply is sent. Delete asks in a `ConfirmDialog`. The page owns loading, first-use empty, no match, a load error with Retry, saving and a save error that keeps the values. A page body for ConsoleLayout.
+> The admin page for the saved replies support agents insert into a ticket (macros, canned responses, saved replies): a `PageHeader` with New response, a `PropertyFilter` that searches title and body and filters by folder and visibility, and a `DataTable` of responses (title with the first line of the reply, folder `Tag`, visibility Personal / Team / Everyone, last used with `TableCellTime`, usage count) with Edit, Duplicate and Delete in `TableCellActions`. A row opens a `Drawer` to edit: title, folder `Combobox` that takes a new folder, visibility `RadioGroup`, the reply in a `MarkdownEditor` with an Insert placeholder `DropdownMenu` that writes `{{ticket.requester.first_name}}` at the caret, and an optional ticket status `Select` applied when the reply is sent. Delete asks in a `ConfirmDialog`. The page owns loading, first-use empty, no match, a load error with Try again, saving and a save error that keeps the values. A page body for ConsoleLayout.
 
 - Surface: app
 - Source: `blocks/settings/settings-canned-responses/settings-canned-responses.vue` in `@aziontech/ui`
@@ -75,7 +75,7 @@ Every prop, event and type, with the go-live code: [settings-canned-responses/ap
 - **Translate or reword through `labels`:** every string lives in `canned-responses-copy.ts`; pass `labels` with any key (`{ newResponse: 'Nova resposta' }`) to replace it.
 - **Title:** `Canned responses`; description `Saved replies agents insert into a ticket, with the requester's details filled in.`
 - **Load failure:** `You don't have access to canned responses` with `Ask an account owner to give your role access to the support settings.`; `Canned responses not found` with `This workspace has no canned responses library. Check the link or pick another workspace.`
-- **Actions:** `New response`, `Edit`, `Duplicate`, `Delete`, `Save response`, `Cancel`, `Insert placeholder`, `Retry`, `Clear filters`. Verb first, sentence case.
+- **Actions:** `New response`, `Edit`, `Duplicate`, `Delete`, `Save response`, `Cancel`, `Insert placeholder`, `Try again`, `Clear filters`. Verb first, sentence case.
 - **Drawer:** titles `New response`, `Edit response`; one sentence under the title that says where the response is used: `Agents insert it from the reply box of a ticket. Placeholders are filled in for each ticket.`
 - **Fields:** `Title`, `Folder`, `Visibility`, `Reply`, `Also set the ticket status to`. Each description says how to fill the field, in one sentence: Title `Agents search for it by title, so name what the reply answers.`; Folder `Pick a folder or type a new name to create one. Leave it empty for no folder.`; Reply `Markdown. A placeholder such as the requester's name is written in double braces.`; status `Applied when the agent sends the reply.`; each visibility option says who can insert it (below). Errors say what to do: `Enter a title.`, `A response with this title already exists. Use another title.`, `Write the reply agents insert.`
 - **Visibility:** `Personal` (Only you can insert it.), `Team` (Everyone in your team can insert it.), `Everyone` (Every agent of the account can insert it.).
@@ -104,7 +104,7 @@ Every prop, event and type, with the go-live code: [settings-canned-responses/ap
 - Default: six responses in four folders and three visibilities, sorted by use, with search, filters, row menus, the editor drawer, placeholders and delete wired.
 - Empty: first use (`responses` is `[]`); the explanation and New response replace the search and the table.
 - Loading: the first load (`loading` with no `responses`); the search row and the table's loading rows.
-- Error: the list did not load (`error` is set); a danger Alert with Retry replaces the table, or the permission or not-found state when `error` carries a 403 or 404 status.
+- Error: the list did not load (`error` is set); a danger Alert with Try again replaces the table, or the permission or not-found state when `error` carries a 403 or 404 status.
 - NoMatch: filters that match nothing (`defaultQuery` with folder Billing and visibility Personal); No matching responses with Clear filters.
 - Editing: the drawer open on one response (`editorOpen` with `editingKey`).
 - Saving: the drawer locked while the save runs (`saving`).
@@ -122,7 +122,7 @@ Every prop, event and type, with the go-live code: [settings-canned-responses/ap
 - `Default` — primary (the files below)
 - `Empty` — First use: no response yet. A flush card explains what canned responses are and offers New response in place of the search and the table.
 - `Loading` — The first load: the search row and the table's loading rows, before the empty state can be decided.
-- `Error` — The list could not load: a danger Alert with Retry replaces the search and the table.
+- `Error` — The list could not load: a danger Alert with Try again replaces the search and the table.
 - `NoMatch` — Filters that match nothing (folder Billing and visibility Personal): the table shows No matching responses with Clear filters.
 - `Editing` — The edit drawer open on Ask for the request ID: title, folder, visibility, the reply with Insert placeholder, and the status it sets.
 - `Saving` — Save response in flight: the drawer's fields lock and the submit button spins; the drawer closes when the save ends without an error.

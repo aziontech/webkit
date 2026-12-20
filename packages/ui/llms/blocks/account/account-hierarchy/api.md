@@ -13,13 +13,13 @@ The block takes its records through props and emits every action; it fetches not
 | `roleBindings` | `AccountHierarchyRoleBinding[]` | Role bindings, each with the `sourceId` of the resource it is set on; the inspector lists the ones that reach the selected resource and names where each is set. A binding without `sourceId` counts as set on the selection. |
 | `selectedKeys` | `string[]` (`v-model:selected-keys`) | The ids of the selected rows; load the role bindings of that resource and its ancestors when it holds one id. |
 | `loading` | `boolean` | A request is in flight. With no resources it is the first load (loading rows); with resources a refresh. |
-| `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Retry. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Try again. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 | `labels` | `AccountHierarchyLabels` | Copy that replaces the English defaults of `hierarchy-copy.ts`, key by key. |
 
 | Event | Payload | When |
 | --- | --- | --- |
 | `refresh` | `(event)` | Refresh. |
-| `retry` | `(event)` | Retry in the error alert. |
+| `retry` | `(event)` | Try again in the error alert. |
 | `move` | `(event, { resources, destination })` | Move was confirmed; the rows already sit under the new parent. |
 | `labels` | `(event, { resources, add, remove })` | Save labels was confirmed; the rows already show the new labels. |
 | `delete` | `(event, resources)` | Delete was confirmed; `resources` holds everything removed, what was inside included. |

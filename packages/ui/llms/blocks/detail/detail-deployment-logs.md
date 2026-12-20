@@ -111,7 +111,7 @@ In full on the API page: [detail-deployment-logs/api.md](detail-deployment-logs/
 ## States
 
 - Loading: `loading`; the heading over skeleton lines, no sample.
-- LoadError: `error`; the heading over a danger `Alert` with Retry, which emits `retry`.
+- LoadError: `error`; the heading over a danger `Alert` with Try again, which emits `retry`.
 - Running: the run is in flight (a step is `running` or `pending`); the toolbar shows 3/8 steps and Build, Build is open with the spinner and the progress bar runs along the bottom.
 - Success: every step checked (every `steps` status is `success`, `duration` set), the last one open, a Completed `StatusIndicator` with Deployed in 42s and the view switch, copy on every step log.
 - Error: a step has status `error`; the Routing rules step is open on its error output with a Failed `StatusIndicator`, the steps after it read Skipped and the toolbar names the failed step.

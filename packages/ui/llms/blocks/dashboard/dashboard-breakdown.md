@@ -95,7 +95,7 @@ Each contributor's share as a `Meter` (a reading out of 100, not a task in progr
 
 ### P. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ## Data
 
@@ -109,13 +109,13 @@ The block takes its figures and records through props and emits every action; it
 | `split` | `ChartSeries[]` | This month's spend by category, one value per series, for the donut. |
 | `contributors` | `BreakdownDashboardContributor[]` | The Top contributors rows. `[]` shows No spend in this range. |
 | `loading` | `boolean` | The period is loading; every tile, both charts and the table show their skeleton, and the exports disable. |
-| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
 | `labels` | `BreakdownDashboardLabels` | Copy that replaces the English defaults, key by key. |
 | `v-model:period` | `string` | The selected period (`12m`, `6m`, `ytd`); default `12m`. Refetch when it changes. |
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `retry` | `(event)` | Retry in the page's error alert. |
+| `retry` | `(event)` | Try again in the page's error alert. |
 | `export` | `(event, card)` | Download CSV in the header (`spend-by-category`) or a card menu; the block downloads the CSV of the data it shows. |
 | `update:period` | `(value)` | The reader picked another period. |
 
@@ -182,7 +182,7 @@ Then delete `sample.ts` and its import.
 - Default: the populated breakdown for the period (`v-model:period`).
 - Loading: `loading` is set; every tile, both charts and the table hold their place with a `Skeleton`.
 - Empty: nothing billed in the period (every kpi `0` and every list `[]`); tiles print `$0` with no delta or trend, the exports disable, and one page-level `EmptyState` replaces the stacked chart, the donut and the table.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 
@@ -196,7 +196,7 @@ Then delete `sample.ts` and its import.
 - `Default` — primary (the files below)
 - `Loading` — While the first response loads, every tile, both charts and the table hold their place with a Skeleton, so the grid does not reflow when data arrives.
 - `Empty` — Nothing was billed in the selected period. The tiles print $0 with no delta or trend, and one bordered page-level EmptyState, No spend in this period, replaces the stacked chart, the donut and the table.
-- `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
+- `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-breakdown", { variant })`, or the file under `blocks/dashboard/dashboard-breakdown/variants/`.
 

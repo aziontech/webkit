@@ -1,6 +1,6 @@
 # DetailEnvironment (`detail/detail-environment`)
 
-> The page of one environment of a service, such as production or staging: a visually hidden page heading with its name over sticky `PageTabs` (Overview, Settings; Settings carries the unsaved-changes dot while the form holds edits, and the edits survive switching tabs). Overview opens on a summary `Card`: the name, its description and a `StatusIndicator` (Serving the current version, or No deployment, with a second Deploying indicator and a spinner while a run builds), then a three-column `KeyValueList` with the service as a `TableCellLink` to its page, the deployment policy and the robots policy each with its one-line meaning, Access (Public, or the IP allowlist with its entries), Branch tracking, the Deployment Setting as a `TableCellLink`, the ID with copy and Created. Under it, Deployments (a `Subheader` with View all over a `DataTable` of the latest runs: version with a Current `Tag`, status with the duration, author and time) and Domains (a `Subheader` with Add domain over a `DataTable`: domain link, certificate, `TableCellStatus`), each with its own empty card and action. Settings edits the same fields in `SettingsGroup` bands of `SettingsRow`s: Name and Description; deployment policy and robots policy `Select`s with a warning `Alert` when the policy changes; an IP allowlist `Switch` that reveals a monospace `Textarea` checked for IPv4 addresses and CIDR ranges; a Branch tracking `Switch` that reveals the branch match and its pattern. A floating `SaveBar` with Discard and Save (⌘ S) appears while the form is dirty, a failed save keeps the edits with a danger Alert, and leaving with edits asks first through the shared leave guard (`useLeaveGuard`), or the exposed `confirmLeave()`. The Danger zone deletes the environment behind a `ConfirmDialog` with its name as the typed phrase and the domains that stop resolving, raises the deleted toast when it lands (`notify`), or explains with `disabledReason` why it cannot. Loading shows skeletons under the tabs, a failed load a danger Alert with Retry, and an unknown ID an Environment not found page. A page body for the default slot of ConsoleLayout.
+> The page of one environment of a service, such as production or staging: a visually hidden page heading with its name over sticky `PageTabs` (Overview, Settings; Settings carries the unsaved-changes dot while the form holds edits, and the edits survive switching tabs). Overview opens on a summary `Card`: the name, its description and a `StatusIndicator` (Serving the current version, or No deployment, with a second Deploying indicator and a spinner while a run builds), then a three-column `KeyValueList` with the service as a `TableCellLink` to its page, the deployment policy and the robots policy each with its one-line meaning, Access (Public, or the IP allowlist with its entries), Branch tracking, the Deployment Setting as a `TableCellLink`, the ID with copy and Created. Under it, Deployments (a `Subheader` with View all over a `DataTable` of the latest runs: version with a Current `Tag`, status with the duration, author and time) and Domains (a `Subheader` with Add domain over a `DataTable`: domain link, certificate, `TableCellStatus`), each with its own empty card and action. Settings edits the same fields in `SettingsGroup` bands of `SettingsRow`s: Name and Description; deployment policy and robots policy `Select`s with a warning `Alert` when the policy changes; an IP allowlist `Switch` that reveals a monospace `Textarea` checked for IPv4 addresses and CIDR ranges; a Branch tracking `Switch` that reveals the branch match and its pattern. A floating `SaveBar` with Discard and Save (⌘ S) appears while the form is dirty, a failed save keeps the edits with a danger Alert, and leaving with edits asks first through the shared leave guard (`useLeaveGuard`), or the exposed `confirmLeave()`. The Danger zone deletes the environment behind a `ConfirmDialog` with its name as the typed phrase and the domains that stop resolving, raises the deleted toast when it lands (`notify`), or explains with `disabledReason` why it cannot. Loading shows skeletons under the tabs, a failed load a danger Alert with Try again, and an unknown ID an Environment not found page. A page body for the default slot of ConsoleLayout.
 
 - Surface: app
 - Source: `blocks/detail/detail-environment/detail-environment.vue` in `@aziontech/ui`
@@ -38,7 +38,7 @@ A visually hidden `h1` with the environment name, then `parts/environment-tab-ba
 
 ### B. Failed load — `Alert` (required)
 
-When `error` is set, a danger `Alert` with the message and Retry takes the body under the tabs.
+When `error` is set, a danger `Alert` with the message and Try again takes the body under the tabs.
 
 ### C. Summary card — `Card`, `KeyValueList`, `StatusIndicator`, `TableCellLink`, `CopyText`, `Skeleton` (required)
 
@@ -137,7 +137,7 @@ In full on the API page: [detail-environment/api.md](detail-environment/api.md#l
 - SaveError: the Settings tab with unsaved edits, the policy warning, the SaveBar up and the save error at the top.
 - NoDeployments: a new environment with public access, no branch tracking and both empty cards.
 - Loading: skeletons under the tabs.
-- Error: a danger `Alert` with Retry under the tabs.
+- Error: a danger `Alert` with Try again under the tabs.
 - NotFound: the Environment not found page.
 - Delete: the delete confirmation open from the Danger zone.
 
@@ -156,7 +156,7 @@ In full on the API page: [detail-environment/api.md](detail-environment/api.md#l
 - `SaveError` — A save that failed: the edits (a new policy, with its warning, and a new allowlist range) stay, the SaveBar stays up and a danger Alert says why at the top of the form.
 - `NoDeployments` — A new environment: No deployment in the summary, Public access, branch tracking Off, and the Deployments and Domains cards each hold an empty state with Deploy and Add domain.
 - `Loading` — The tab bar stays; the summary list, the deployments and the domains show skeletons.
-- `Error` — The environment could not load: a danger Alert with Retry under the tab bar.
+- `Error` — The environment could not load: a danger Alert with Try again under the tab bar.
 - `NotFound` — No environment has the ID: an Environment not found page with the ID and Back to workloads.
 - `Delete` — The delete confirmation open from the Danger zone, naming the domains that stop resolving and asking for the environment's name.
 

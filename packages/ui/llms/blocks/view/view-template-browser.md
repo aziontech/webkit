@@ -1,6 +1,6 @@
 # ViewTemplateBrowser (`view/view-template-browser`)
 
-> The template catalog people start a project from: a medium page heading with the outlined Documentation action, one `PropertyFilter` that searches the name and the description and filters by Category and Framework, then one section per category (Frameworks, Starters, Functions) with a grid of template tiles. Each tile is an `IntegrationCard` with the framework mark, the name as a button that opens the preview, two lines of description and the framework as a badge; the whole tile is the target, and the grid follows the content width through container queries. The preview is a large right `Drawer`: the mark and the name in the header, the description, a `KeyValueList` of framework, category, repository and last update, and the template's README in a `Card` through `DocProse`; its footer holds View repository and the primary Deploy, which leads to the deploy template flow (`create/create-deploy-template`), where the deploy runs and reports by toast. The filter lives in the URL through `useCollection`. A search that matches nothing shows No matching templates with Clear filters; while the catalog loads the tiles are skeletons; a catalog that fails to load shows a danger `Alert` with Retry and an Import from Git way out. Built from `PageHeader`, `Button`, `PropertyFilter`, `Card`, `IntegrationCard`, `EmptyState`, `ListState`, `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter`, `KeyValueList` and `DocProse`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The template catalog people start a project from: a medium page heading with the outlined Documentation action, one `PropertyFilter` that searches the name and the description and filters by Category and Framework, then one section per category (Frameworks, Starters, Functions) with a grid of template tiles. Each tile is an `IntegrationCard` with the framework mark, the name as a button that opens the preview, two lines of description and the framework as a badge; the whole tile is the target, and the grid follows the content width through container queries. The preview is a large right `Drawer`: the mark and the name in the header, the description, a `KeyValueList` of framework, category, repository and last update, and the template's README in a `Card` through `DocProse`; its footer holds View repository and the primary Deploy, which leads to the deploy template flow (`create/create-deploy-template`), where the deploy runs and reports by toast. The filter lives in the URL through `useCollection`. A search that matches nothing shows No matching templates with Clear filters; while the catalog loads the tiles are skeletons; a catalog that fails to load shows a danger `Alert` with Try again and an Import from Git way out. Built from `PageHeader`, `Button`, `PropertyFilter`, `Card`, `IntegrationCard`, `EmptyState`, `ListState`, `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter`, `KeyValueList` and `DocProse`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/view/view-template-browser/view-template-browser.vue` in `@aziontech/ui`
@@ -68,7 +68,7 @@ While `loading` is set, the band is `aria-busy` and named Loading templates: the
 
 ### I. Failed catalog — `Alert`, `EmptyState`, `Button` (required)
 
-When `error` is set, the search stays, disabled, and the sections give way to a danger `Alert` with the message and Retry, and a medium `EmptyState`, "Templates are unavailable", whose secondary small Import from Git `Button` still starts a project.
+When `error` is set, the search stays, disabled, and the sections give way to a danger `Alert` with the message and Try again, and a medium `EmptyState`, "Templates are unavailable", whose secondary small Import from Git `Button` still starts a project.
 
 ## Data
 
@@ -78,14 +78,14 @@ The block takes its records through props and emits every action; it fetches not
 | --- | --- | --- |
 | `templates` | `TemplateBrowserTemplate[]` | The catalog; the search, the properties and the category sections run on it in the browser. |
 | `loading` | `boolean` | The catalog is loading: the filter disables and two sections of skeleton tiles hold the layout. |
-| `error` | `string` | Why the catalog failed to load, shown in the danger `Alert` with Retry over the Import from Git state. |
+| `error` | `string` | Why the catalog failed to load, shown in the danger `Alert` with Try again over the Import from Git state. |
 | `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
 | `defaultPreview` | `string` | Id of the template whose preview drawer starts open. |
 
 | Event | Payload | When |
 | --- | --- | --- |
 | `select` | `(event, template)` | A tile was activated; its preview opens. |
-| `retry` | `(event)` | Retry in the error alert. |
+| `retry` | `(event)` | Try again in the error alert. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
@@ -137,7 +137,7 @@ Then delete `sample.ts` and its import.
 - **Tile:** the template name as its owner writes it, e.g. "Next.js Starter"; a description of one sentence, under two lines.
 - **Drawer actions:** "View repository", "Deploy".
 - **No match:** "No matching templates", then "No template matches this search. Remove a filter to widen the results.", and "Clear filters".
-- **Failure:** "Couldn't load templates. Check your connection and retry." with "Retry"; the empty state "Templates are unavailable" with "Import from Git".
+- **Failure:** "Couldn't load templates. Check your connection and retry." with "Try again"; the empty state "Templates are unavailable" with "Import from Git".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
 ## Accessibility
@@ -149,7 +149,7 @@ Then delete `sample.ts` and its import.
 - The drawer traps focus, is named by `DrawerTitle`, closes on Escape and returns focus to the tile that opened it.
 - The `PropertyFilter` is named by its `aria-label` and announces the match count after each change.
 - `/` focuses the search from anywhere on the page, except while typing in a field.
-- The loading band is `aria-busy`; the failure `Alert` is announced and its Retry is a button.
+- The loading band is `aria-busy`; the failure `Alert` is announced and its Try again is a button.
 
 ## States
 
@@ -157,7 +157,7 @@ Then delete `sample.ts` and its import.
 - Preview: `defaultPreview="next-starter"`; the drawer is open on Next.js Starter with its details, the README, View repository and Deploy.
 - NoMatch: `defaultText="kubernetes"`; the search "kubernetes" matches nothing; the token stays and the empty state offers Clear filters.
 - Loading: `loading`; the filter is disabled and two sections of `Skeleton` tiles (mark, name, two lines, tag) hold the layout in a band that is `aria-busy` and named Loading templates.
-- Error: `error`; the catalog could not load; a danger `Alert` shows the message, e.g. Couldn't load templates with Retry, and a medium empty state offers Import from Git so a project can still start; the search stays, disabled. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
+- Error: `error`; the catalog could not load; a danger `Alert` shows the message, e.g. Couldn't load templates with Try again, and a medium empty state offers Import from Git so a project can still start; the search stays, disabled. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 
 ## Related
 
@@ -173,7 +173,7 @@ Then delete `sample.ts` and its import.
 - `Preview` — The preview drawer open on Next.js Starter: details, the README and the Deploy entry into the deploy template flow.
 - `NoMatch` — A search that matches no template: the filter keeps the token and a medium ListState offers Clear filters.
 - `Loading` — The catalog is loading: the filter is disabled and two sections of skeleton tiles hold the layout.
-- `Error` — The catalog failed to load: a danger Alert with Retry, and an EmptyState that points to Import from Git.
+- `Error` — The catalog failed to load: a danger Alert with Try again, and an EmptyState that points to Import from Git.
 
 Each variant is the same screen in another state: `get_block("view/view-template-browser", { variant })`, or the file under `blocks/view/view-template-browser/variants/`.
 

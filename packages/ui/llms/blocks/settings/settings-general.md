@@ -1,6 +1,6 @@
 # SettingsGeneral (`settings/settings-general`)
 
-> The general settings page of an organization, saved as one unit: a small page heading, then three `SettingsGroup`s of flush `Card`s of rows. Organization holds the required Organization name, the read-only Organization ID as a `CopyText`, an optional Website in an `InputGroup` with an `https://` addon, and the Accent color as a `ColorSwatchPicker` whose title carries an Upgrade to Pro `Tag`. Appearance holds the Theme as a `ThemePicker` (Light, Dark and System cards that preview the console in each theme) and Keyboard shortcuts as a `Switch`; both apply on change through `v-model:theme` and `v-model:keyboard-shortcuts` and are not part of Save. Language and region holds Language (`LanguageSelect`), Time zone, Date format and Week starts on (`Select`). The floating `SaveBar` with Discard and Save rises once a saved field changes, and leaving with edits asks first (`useLeaveGuard`); Save checks the name and the website, a successful save confirms with a `Settings saved.` toast, and a rejected one says the settings weren't saved in the bar beside Save, which retries. The page fetches nothing: `loading` and `error` drive the first load (Retry emits `retry`), `saving` and `saveError` the save (Save emits `submit`). A page body for ConsoleLayout. Built from `PageHeader`, `SettingsGroup`, `SettingsRow`, `Card`, `Item`, `Input`, `InputGroup`, `FieldError`, `CopyText`, `Tag`, `ColorSwatchPicker`, `ThemePicker`, `Switch`, `LanguageSelect`, `Select`, `SaveBar`, `Kbd`, `ConfirmDialog`, `Alert`, `Skeleton` and `Button`.
+> The general settings page of an organization, saved as one unit: a small page heading, then three `SettingsGroup`s of flush `Card`s of rows. Organization holds the required Organization name, the read-only Organization ID as a `CopyText`, an optional Website in an `InputGroup` with an `https://` addon, and the Accent color as a `ColorSwatchPicker` whose title carries an Upgrade to Pro `Tag`. Appearance holds the Theme as a `ThemePicker` (Light, Dark and System cards that preview the console in each theme) and Keyboard shortcuts as a `Switch`; both apply on change through `v-model:theme` and `v-model:keyboard-shortcuts` and are not part of Save. Language and region holds Language (`LanguageSelect`), Time zone, Date format and Week starts on (`Select`). The floating `SaveBar` with Discard and Save rises once a saved field changes, and leaving with edits asks first (`useLeaveGuard`); Save checks the name and the website, a successful save confirms with a `Settings saved.` toast, and a rejected one says the settings weren't saved in the bar beside Save, which retries. The page fetches nothing: `loading` and `error` drive the first load (Try again emits `retry`), `saving` and `saveError` the save (Save emits `submit`). A page body for ConsoleLayout. Built from `PageHeader`, `SettingsGroup`, `SettingsRow`, `Card`, `Item`, `Input`, `InputGroup`, `FieldError`, `CopyText`, `Tag`, `ColorSwatchPicker`, `ThemePicker`, `Switch`, `LanguageSelect`, `Select`, `SaveBar`, `Kbd`, `ConfirmDialog`, `Alert`, `Skeleton` and `Button`.
 
 - Surface: app
 - Source: `blocks/settings/settings-general/settings-general.vue` in `@aziontech/ui`
@@ -55,7 +55,7 @@ One floating `SaveBar` (its default variant) with an outlined Discard and the pr
 
 ### G. First load — `Skeleton`, `Alert` (Loading and Error)
 
-Loading puts three `Card`s of `Skeleton` rows in place of the groups (`aria-busy`); Error puts a danger `Alert` with Retry there. The heading stays in both.
+Loading puts three `Card`s of `Skeleton` rows in place of the groups (`aria-busy`); Error puts a danger `Alert` with Try again there. The heading stays in both.
 
 ### H. Unsaved changes — `ConfirmDialog` (required)
 
@@ -70,7 +70,7 @@ The page takes the saved settings and the requests' state through props and emit
 | `settings` | `GeneralSettings` | The saved values the form opens on and compares against; a new value resets the form to it. |
 | `defaultDraft` | `Partial<GeneralSettings>` | Unsaved edits the form opens with on top of `settings`, so it starts dirty. |
 | `loading` | `boolean` | The first load is in flight: Skeleton rows replace the groups. |
-| `error` | `string` | Why the first load failed, in a danger Alert with Retry. |
+| `error` | `string` | Why the first load failed, in a danger Alert with Try again. |
 | `saving` | `boolean` | The save is in flight: the fieldset and Discard disable and Save spins. When it ends with no `saveError`, the toast confirms. |
 | `saveError` | `string` | Why the save failed, in the save bar beside Save; the draft stays dirty. |
 | `theme` | `'light' \| 'dark' \| 'system'` | `v-model:theme`, the theme of this browser; default `system`. |
@@ -80,7 +80,7 @@ The page takes the saved settings and the requests' state through props and emit
 | Event | Payload | When |
 | --- | --- | --- |
 | `submit` | `(event, values)` | Save (also the retry after a failed save) with a valid draft. |
-| `retry` | `(event)` | Retry after a failed first load. |
+| `retry` | `(event)` | Try again after a failed first load. |
 | `discard` | `(event)` | Discard; the draft is already back to `settings`. |
 
 To go live, render the page from a route that owns the requests, bind `theme` and `keyboard-shortcuts` to the app's own preferences, and delete `sample.ts` and its import.
@@ -119,7 +119,7 @@ To go live, render the page from a route that owns the requests, bind `theme` an
 
 - Saved: the saved settings and no save bar; an edit raises the bar with Discard and Save, and while `saving` the fieldset and Discard disable and Save spins.
 - Loading: `loading`; Skeleton cards in place of the groups.
-- Error: `error`; a danger Alert with Retry in place of the groups.
+- Error: `error`; a danger Alert with Try again in place of the groups.
 - SaveError: `saveError` with an edited time zone (`defaultDraft`); the reason beside Save, which retries.
 
 ## Related
@@ -131,7 +131,7 @@ To go live, render the page from a route that owns the requests, bind `theme` an
 
 - `Saved` — primary (the files below)
 - `Loading` — The first load: three cards of Skeleton rows in place of the groups, the heading kept.
-- `Error` — The settings did not load: a danger Alert with Retry replaces the groups; Retry emits `retry`.
+- `Error` — The settings did not load: a danger Alert with Try again replaces the groups; Try again emits `retry`.
 - `SaveError` — The server rejects the save: the save bar says the settings weren't saved with the reason beside Save, which retries; the edited time zone stays in place.
 
 Each variant is the same screen in another state: `get_block("settings/settings-general", { variant })`, or the file under `blocks/settings/settings-general/variants/`.

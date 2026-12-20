@@ -19,12 +19,12 @@ The block takes its plans and prices through props and emits the upgrade; it fet
 | `loading` | `boolean` | The upgrade request is in flight; when it ends with no `error` and no `declined`, both drawers close and the success toast shows. |
 | `declined` | `boolean` | The issuer declined the card: the danger alert over the card form, with focus on the card number. |
 | `showTrigger` | `boolean` | Renders the Change plan button (`true` by default); `false` when the app opens the drawer from its own control through `v-model:open`, or pass the `#trigger` slot, whose `open()` opens the plan drawer. |
-| `error` | `string` | Why the upgrade failed, in an error toast with Retry; the drawer stays open with the entries kept. |
+| `error` | `string` | Why the upgrade failed, in an error toast with Try again; the drawer stays open with the entries kept. |
 
 | Event | Payload | When |
 | --- | --- | --- |
 | `plan-select` | `(event, plan)` | A plan card's action; Continue with Pro also opens the upgrade drawer. |
-| `upgrade` | `(event, values)` | Upgrade passed validation: `{ period, card, address }`, `card` is `null` for the card on file. Retry in the error toast sends it again. |
+| `upgrade` | `(event, values)` | Upgrade passed validation: `{ period, card, address }`, `card` is `null` for the card on file. Try again in the error toast sends it again. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 

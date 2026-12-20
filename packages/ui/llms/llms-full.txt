@@ -2514,7 +2514,7 @@ On the block page: [blocks/account/account-activity-history.md](blocks/account/a
 - Timeline: `view="timeline"` over 34 events; filling the height, grouped by day in a fading scroll area, the first 20 shown, an outlined Load more at the end of the list for the rest.
 - Empty: the period (`range`, the last 15 minutes) holds no event; a flush empty state offers the next longer period, the last hour.
 - Loading: the first load (`loading` with no `events`); the controls and the table's loading rows.
-- Error: the log did not load (`error` is set); a danger Alert with the message and Retry.
+- Error: the log did not load (`error` is set); a danger Alert with the message and Try again.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no event in the period; the table says No matching events with Clear filters.
 
 ## Related
@@ -2617,7 +2617,7 @@ On the block page: [blocks/account/account-billing.md](blocks/account/account-bi
 
 - Default: the Plan tab (`tab` is `plan`) with the Pro plan card and its Enterprise upgrade region; the Invoices tab (`tab` is `invoices`) holds twelve monthly invoices, with filter, refresh, export, preferences, sortin…
 - Loading: the first load (`loading`); skeletons in the plan card, and the invoices table's loading rows.
-- Error: the billing data did not load (`error` is set); a danger Alert with the message and Retry.
+- Error: the billing data did not load (`error` is set); a danger Alert with the message and Try again.
 - NoInvoices: no invoice yet (`invoices` is `[]`), on the Invoices tab; a flush empty state says when the first one appears.
 - NoMatch: a filter that matches no invoice (`defaultQuery` is Status = Overdue), on the Invoices tab; No matching invoices with Clear filters.
 - NoSubscription: data passed with `subscription` `null`; the plan card says so and offers Choose a plan.
@@ -2831,7 +2831,7 @@ On the block page: [blocks/account/account-deployment-settings.md](blocks/accoun
 - UnsavedChanges: opens on Service defaults (`tab`) with the binding policy changed (`defaultDraft`); the tab's unsaved dot and the SaveBar with Discard and Save.
 - Empty: no service yet (`services` is `[]` and `settings` holds only Default); the Services tab shows the `ListState` empty state and the table holds only Default.
 - Loading: the first load (`loading` with no `settings`); Skeletons and the table's loading rows.
-- Error: the page data failed to load (`loadError`); a danger `Alert` with the reason and Retry replaces the tabs, and a 403 or 404 shows its own `EmptyState`.
+- Error: the page data failed to load (`loadError`); a danger `Alert` with the reason and Try again replaces the tabs, and a 403 or 404 shows its own `EmptyState`.
 
 ## Related
 
@@ -2931,7 +2931,7 @@ On the block page: [blocks/account/account-hierarchy.md](blocks/account/account-
 - Selected: one workspace selected (`selectedKeys`); the inspector beside the table with its role bindings and where each is set.
 - Empty: no resource (`resources` is `[]`); an empty state with Create workspace.
 - Loading: the first load (`loading` with no `resources`); the table's loading rows.
-- Error: the hierarchy did not load (`error` is set); a danger Alert with the message and Retry.
+- Error: the hierarchy did not load (`error` is set); a danger Alert with the message and Try again.
 
 ## Related
 
@@ -3022,7 +3022,7 @@ On the block page: [blocks/account/account-mfa-settings.md](blocks/account/accou
 - Default: `members` holds five people, three with a factor, MFA optional, the warning shown.
 - Required: MFA required for the account (`required` is `true`); the Switch is on and the warning is gone.
 - Loading: the first load (`loading` with no `members`); the Switch is disabled and the table shows its loading rows.
-- Error: the list did not load (`error` is set); a danger Alert with the message and Retry, the Switch disabled.
+- Error: the list did not load (`error` is set); a danger Alert with the message and Try again, the Switch disabled.
 
 ## Related
 
@@ -3319,7 +3319,7 @@ On the block page: [blocks/account/account-personal-tokens.md](blocks/account/ac
 - Default: `tokens` holds four tokens (active, expiring in 5 days, expired, revoked) with the property filter, Refresh, Download CSV, preferences, sorting, row menus, the create drawer, the reveal, revoke and delete wired.
 - Empty: no token (`tokens` is `[]`); the heading and a flush empty state with Create personal token.
 - Loading: the first load (`loading` with no `tokens`); controls row and the table's loading rows.
-- Error: the list did not load (`error` is set); a danger Alert with the message and Retry replaces the table.
+- Error: the list did not load (`error` is set); a danger Alert with the message and Try again replaces the table.
 - Created: the one-time reveal dialog open after Create (`secret` holds the returned token).
 - Create failed: `createError` is set while the drawer is open; a danger Alert tops the drawer and the entries stay.
 - ScopedCredentials: `scopeFields` holds Buckets and Permissions (required) and `revocable` is `false`; the drawer adds a Scope group and rows offer Delete only.
@@ -3433,7 +3433,7 @@ On the block page: [blocks/account/account-team-permissions.md](blocks/account/a
 - EditTeam: a page body in the console shell, a saved team with three members and six permissions; add and remove members, Discard, Save with a success toast, Delete team behind a `ConfirmDialog`.
 - Empty: no team yet (`teams` is `[]`); the heading and an empty state with Create team.
 - Loading: the first load (`loading` with no `teams`); the controls row and the table's loading rows.
-- Error: the teams did not load (`error` is set); a danger Alert with the message and Retry.
+- Error: the teams did not load (`error` is set); a danger Alert with the message and Try again.
 
 ## Related
 
@@ -3523,7 +3523,7 @@ On the block page: [blocks/account/account-usage.md](blocks/account/account-usag
 
 - Default: the Pro plan with six limits in four bands, two near the limit.
 - Loading: `loading`; Skeleton cards in place of the bands.
-- Error: `error`; a danger Alert with Retry in place of the bands.
+- Error: `error`; a danger Alert with Try again in place of the bands.
 - NoSubscription: `plan` is `null`; Choose a plan.
 - Empty: `limits` is `[]`; No usage yet.
 
@@ -3630,7 +3630,7 @@ On the block page: [blocks/account/account-user-profile.md](blocks/account/accou
 - Preferences: the Preferences tab (`active-tab` is `preferences`).
 - Empty: a new user (`years` holds one year with no contributions); zero metrics, an empty graph and the Timeline's empty state for the history.
 - Loading: the first load (`loading`); skeletons in the header, the metrics, the graph and the history.
-- Error: the profile did not load (`error` is set); a danger Alert with Retry replaces the page.
+- Error: the profile did not load (`error` is set); a danger Alert with Try again replaces the page.
 
 ## Related
 
@@ -3735,7 +3735,7 @@ On the block page: [blocks/account/account-users.md](blocks/account/account-user
 - EditRole: the Edit role dialog open for Jordan Reyes (`defaultEditRoleId`).
 - OnlyOwner: the owner alone (`users` holds only the owner) and the invite empty state.
 - Loading: the first load (`loading` with no `users`).
-- Error: the list did not load (`error` is set); a danger Alert with the message and Retry.
+- Error: the list did not load (`error` is set); a danger Alert with the message and Try again.
 - NoMatch: a `defaultQuery` with the free text kubernetes, a search that matches no user; the table says No matching users with Clear filters.
 
 ## Related
@@ -3845,7 +3845,7 @@ On the block page: [blocks/ai/ai-action-approval.md](blocks/ai/ai-action-approva
 - Running: the call approved (`approval.approved: true`) and still running under the card, with `loading`, so the composer shows Stop.
 - Approved: the call `complete` with its output, and the assistant's report after it.
 - Denied: `approval.approved: false` and a `tool-result` with `outcome: 'denied'`; the card reads Denied, the call is recorded as denied and the assistant says nothing ran.
-- Questions and failed decisions: a generic or unbound interrupt asks its `AgentQuestion` after the conversation; `interruptErrors` shows the alert with Retry.
+- Questions and failed decisions: a generic or unbound interrupt asks its `AgentQuestion` after the conversation; `interruptErrors` shows the alert with Try again.
 - Error: the approved call in `error` with its `tool-result` error, and a report that says what failed and that `b-4790` still serves, with Deploy again.
 
 ## Related
@@ -4269,8 +4269,8 @@ What each prop and event does, and the go-live code: [blocks/auth/auth-sign-in.m
 - One card and one notice slot for the whole flow: swap the step body, not the page; a new outcome replaces the notice.
 - Validate on submit; clear a field's error as the user types.
 - Carry the email between steps (sign in to reset and back).
-- Keep the credentials after a 503, a 500 or a timeout; Retry re-sends the same request.
-- While a request is in flight: the primary `Button` `loading`, the step's `fieldset` disabled, the form `aria-busy`; release the lock on every outcome so Retry can run again.
+- Keep the credentials after a 503, a 500 or a timeout; Try again re-sends the same request.
+- While a request is in flight: the primary `Button` `loading`, the step's `fieldset` disabled, the form `aria-busy`; release the lock on every outcome so Try again can run again.
 - Motion: `animate-page-enter motion-reduce:animate-none` once on mount, on the `main` content zone, never the header; a step change through a Vue `Transition` (`mode="out-in"`, `animate-content-enter`, no `appear`); a `ResizeObserver` on the form sets the wrapper height, eased with `transition-all duration-moderate-02 ease-productive-entrance`, clipped only while it moves.
 - While the identity providers load, two `Skeleton` bars of the buttons' height hold their place in a `role="status"` region named `Preparing sign-in providers`; the email field stays visible and usable, and no spinner replaces the provider buttons.
 - Codes: one `OtpInput`, never separate inputs with hand-moved focus (autofill reads `autocomplete="one-time-code"`), submit on `complete`, keep a Verify button. Every QR code has a typed alternative: the setup key with a copy button.
@@ -4283,7 +4283,7 @@ What each prop and event does, and the go-live code: [blocks/auth/auth-sign-in.m
 
 - Don't toast: not an error, a success, the session-expired notice or a rejected code.
 - Don't show the session-expired notice to someone who never signed in: send `reason=expired` only when the 401 came on a request that carried a credential, or when the server says the session it received ended (a route guard cannot tell a first visit from an ended session, nor see an HttpOnly cookie).
-- After a 401, don't say which half of the pair was wrong (it confirms the address exists), don't offer Retry and don't raise a card notice: the password field is the retry.
+- After a 401, don't say which half of the pair was wrong (it confirms the address exists), don't offer Try again and don't raise a card notice: the password field is the retry.
 - Don't put client-side validation in the `Alert`; it belongs on the field.
 - Don't call a timeout a failure (`danger`) or say the account was not created; the request may have landed.
 - Don't keep a personal token in `localStorage`, a URL or a log, or echo it on the page after sign-in.
@@ -4316,18 +4316,18 @@ On the block page: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
 - ProvidersLoading: `providersLoading`, the provider placeholder above.
 - CheckInbox: the `/signup/verify` card: where the link went (`email`), the resend prompt, a secondary Return to sign in (`signInHref`).
 - IncorrectCredentials: `error="bad-credentials"`, a 401 on Sign in: the password field `invalid` with its `Field.Error`, cleared and focused; no notice, no action.
-- ServiceUnavailable: `error="service-unavailable"`, a 503: a warning notice with Retry.
-- ServerError: `error="server-error"`, a 500: a danger notice with Retry.
-- Timeout: `error="timeout"`, no response: the 500 notice in warning, with Retry.
+- ServiceUnavailable: `error="service-unavailable"`, a 503: a warning notice with Try again.
+- ServerError: `error="server-error"`, a 500: a danger notice with Try again.
+- Timeout: `error="timeout"`, no response: the 500 notice in warning, with Try again.
 - EmailAlreadyRegistered: a 409 on Sign up: the same Check your inbox notice as a new address, so it reveals nothing.
 - MfaSetup: three numbered steps: a `QrCode` of the `otpauth://` URI from `account` and `setupKey` (issuer, account, secret), the setup key with its `CopyButton`, then an `OtpInput` in a `Field`. The code submits on `complete` or Verify code and emits `verify` `(event, code)`; after `loading`, the `error` cases of MfaCode. On `verified` the app passes the `recoveryCodes` the API issues once: a success notice, the codes in a monospace list with Download and Copy, and an `I saved these codes` checkbox that Continue to Console (`continueHref`) waits for, so MfaCode's recovery path always has codes. The card decides nothing on its own.
 - MfaCode: the challenge after the password: a 6-digit `OtpInput`, focused when the challenge opens (not with `autofocus`); Use a recovery code (an 8-character alphanumeric `OtpInput` grouped by 4) and Sign in with anot…
-- OauthConsent: fed by `client`, `account` and `scopes`: the app (square `Avatar` with its initials), the account in an outlined `Item`, the redirect URL as a link and where to revoke (`authorizedAppsHref` links the Authorized apps page; pass it only when the app has that route; empty, the page is named in plain text), then Deny / Allow. Allow emits `allow` `(event, scopes)`, Deny `deny` `(event)`; with `loading` the pressed answer spins. The app records `result` (`allowed` a `success` notice, `denied` an `info` one) or sets `error`, a danger notice whose Retry resends the answer.
+- OauthConsent: fed by `client`, `account` and `scopes`: the app (square `Avatar` with its initials), the account in an outlined `Item`, the redirect URL as a link and where to revoke (`authorizedAppsHref` links the Authorized apps page; pass it only when the app has that route; empty, the page is named in plain text), then Deny / Allow. Allow emits `allow` `(event, scopes)`, Deny `deny` `(event)`; with `loading` the pressed answer spins. The app records `result` (`allowed` a `success` notice, `denied` an `info` one) or sets `error`, a danger notice whose Try again resends the answer.
 - DeviceAuthorization: fed by `request`, `account` and `scopes`: the code (`WDJB-MJHT`), the request details in a split `KeyValueList`, the account and the two scopes, then Cancel / Confirm (`cancel`, `confirm` `(event, code)`). `Code does not match? Enter the code` swaps to an 8-character alphanumeric `OtpInput` grouped by 4 that emits `verify` `(event, code)`, with `error` `rejected` and `unreachable` as in MfaCode; a check that ends without an error returns to the confirm step with the `request` the app passes back. `result`: `connected` reports `success`, `canceled` `info`.
 - PersonalToken: one masked monospace field with show and hide, a link to how tokens are made, required and no-spaces checks, Remember for this tab (off), then `sign-in` `(event, token)`, answered with `loading` and `er…
 - RejectedToken: `error="rejected"`, a 401: no notice; the cleared field `invalid` with the reason in its `Field.Error`, focused (section R).
-- Locked: `error="locked"` on the password step: a danger notice that says how to unlock it, no Retry, credentials kept.
-- RateLimited: `error="rate-limited"`, a 429 on Sign in: a warning notice with Retry, credentials kept.
+- Locked: `error="locked"` on the password step: a danger notice that says how to unlock it, no Try again, credentials kept.
+- RateLimited: `error="rate-limited"`, a 429 on Sign in: a warning notice with Try again, credentials kept.
 - LinkExpired: `step="reset"`, `notice="link-expired"`, a reset link that expired or was already used: a warning notice asks for the email so a new link goes out; the field starts empty, and Send reset link emits `reset…
 - Invite: section S on `sampleInvitation`: the heading names the account, the lead the inviter, address and role; the read-only address, Full name and a new password with its requirements; Accept invitation emits `accep…
 - InviteExpired: `expiredInvitation`, no form: the warning notice names who to ask, and Return to sign in is the one action; no footer prompt.
@@ -4433,7 +4433,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-deplo
 - When a choice changes what the deploy reaches, reload that section in place: `Skeleton` rows, `aria-busy` on the region and one announcement through the page announcer; never clear the whole drawer.
 - Tag a dependency other services reference as Shared, name them in a `Tooltip`, and say once that a shared dependency deploys at one version.
 - Resolve the drawer in place: while the resources and environments load, keep the section titles and render `Skeleton` blocks shaped like the Resources card and the environment cards, with `aria-busy` and one status line, and Deploy disabled.
-- When the targets fail to load, replace the sections with one danger `Alert` saying what failed and an outlined Retry; Deploy stays disabled.
+- When the targets fail to load, replace the sections with one danger `Alert` saying what failed and an outlined Try again; Deploy stays disabled.
 - When the project has no environment, show the Environment section as a bordered small `EmptyState` with Add environment, and say in the footer why Deploy is disabled. A Resources card with nothing bound says so in one line instead of disappearing.
 - When a dependency has no ready version, disable Deploy and say why in the footer, next to the button it disables.
 - After Deploy, follow `state/state-async-submit`: the drawer is the review, so it closes and the run starts in the package run store (`useAsyncRun().startRun` from `@aziontech/ui/use-async-run`); its one toast turns from Deploying… into the outcome, with exactly Edit (reopens the drawer with the same choices) and Redeploy, and keeps reporting after the page that opened the drawer unmounts. The user stays where they are. `composables/use-deploy-run.ts` wires it: pass the app's deploy request as `request`, which resolves with how the run ended; the variants pass a sample timer in its place.
@@ -4477,7 +4477,7 @@ On the block page: [blocks/create/create-deploy-drawer.md](blocks/create/create-
 - Project: deploying a project; its service and storage in Resources, Production and Preview, and a warning about other projects that share its storefront settings.
 - Environment: a locked Strict environment, an Also deploys tag, the replace and multi-environment `Alert`s, Projects impacted grouped per environment and reloaded on switch; the run ends in a success toast with Edit an…
 - Loading: the resources and environments resolving (`loading` on the Service drawer; this variant shows the project drawer); `Skeleton` blocks under the Resources and Environment titles, an `aria-busy` region with a st…
-- LoadError: the deploy targets failed to load (`error` on the Service drawer, with `retry`; this variant shows the project drawer); a danger `Alert` with Retry, which reloads them as Skeletons, and Deploy disabled.
+- LoadError: the deploy targets failed to load (`error` on the Service drawer, with `retry`; this variant shows the project drawer); a danger `Alert` with Try again, which reloads them as Skeletons, and Deploy disabled.
 - NoEnvironment: nothing bound and no environment; a one-line empty Resources card, an `EmptyState` with Add environment, and Deploy disabled with the reason in the footer.
 - ResourceDeployments: in preview, a resource deployed to the deployments that use it; `target-label="Deployment"`, two deployments as the choices, no Project and no Projects impacted.
 - ProgressHandoff: in preview, Production goes live through three Deployment Settings, so Deploy emits `submit` and `handoff` and closes; the progress dialog's Handoff variant shows what the page opens next.
@@ -4558,7 +4558,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-deplo
 
 - Let each Deployment Setting settle on its own and keep the ones that succeeded live.
 - Say why a row failed on the row itself.
-- Offer Retry failed for the failed rows only.
+- Offer Try failed again for the failed rows only.
 - Report the run through the toast while the dialog is hidden, so the user can hide it and leave; never raise the toast over the open dialog.
 
 ## Don't
@@ -4584,9 +4584,9 @@ On the block page: [blocks/create/create-deploy-progress-dialog.md](blocks/creat
 
 - Running: `items` has two settled, one deploying and two queued; it advances as the page updates their `status`.
 - Drop: the confirm that starts a drop-to-deploy run.
-- PartialError: `items` settled with one failed row and its `message`; Retry failed.
+- PartialError: `items` settled with one failed row and its `message`; Try failed again.
 - Success: every row in `items` is done; the dialog shows the outcome, and the success toast appears only for a run that settles while the dialog is hidden.
-- Handoff: in preview, the three targets `create/create-deploy-drawer` handed off, with no status of their own; the page reports each through `statuses` and `messages`, the last fails on the first run and Retry failed s…
+- Handoff: in preview, the three targets `create/create-deploy-drawer` handed off, with no status of their own; the page reports each through `statuses` and `messages`, the last fails on the first run and Try failed aga…
 
 ## Related
 
@@ -4868,7 +4868,7 @@ What each part takes: [blocks/create/create-drawer.md](blocks/create/create-draw
 
 The block takes its option lists, its starting values and the save state through props and emits the values; it fetches and saves nothing. `CreateDrawerProps`, `CreateDrawerValues`, `CreateDrawerEnvironment` and `CreateDrawerCertificate` are exported from `create-drawer.vue`, and `sample.ts` holds the environments and certificates the block renders when those props are left out.
 
-The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, DeploymentSettings, FunctionInstance) hold to the same contract: `v-model:open`, a `loading` prop for the save in flight (CreateEnvironment adds `environment-loading` and `v-model:environment-open` for its nested drawer, and takes `environments`; FunctionInstance takes `instances`, `functions`, `error` and `saving` in place of `loading`, and emits a `delete` `(event, record)` from each row that the app confirms), and a `submit` event with the form submit event first and the values second (`AddRecordValues`, `DeploymentSettingsValues`, a `FunctionInstanceRecord` whose `id` is empty for a new one; CreateEnvironment also emits `create-environment` with `(event, values)`). FunctionInstance also takes `v-model:edit-key` (the instance open for Edit), emits `edit` with the instance when a row opens it and `retry` after a failed load, and takes `instance-loading` (skeletons hold the form, Save disabled with its reason) and `instance-error`, a message or a typed error that picks its state by status (a danger `Alert` with Retry replaces the form; a 401 or 403 says the person cannot edit the instance and a 404 or 410 that it no longer exists, both without Retry); when `instance-loading` turns false the form fills from `instances`, so fetch an instance the list holds only as a summary before it can be edited, and never let a half-loaded form be saved. They never close themselves after a save or announce it: the app runs the request, closes the drawer, updates its records and shows the success toast; a failure leaves the drawer open with the values kept. The variant files simulate that request for the preview.
+The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, DeploymentSettings, FunctionInstance) hold to the same contract: `v-model:open`, a `loading` prop for the save in flight (CreateEnvironment adds `environment-loading` and `v-model:environment-open` for its nested drawer, and takes `environments`; FunctionInstance takes `instances`, `functions`, `error` and `saving` in place of `loading`, and emits a `delete` `(event, record)` from each row that the app confirms), and a `submit` event with the form submit event first and the values second (`AddRecordValues`, `DeploymentSettingsValues`, a `FunctionInstanceRecord` whose `id` is empty for a new one; CreateEnvironment also emits `create-environment` with `(event, values)`). FunctionInstance also takes `v-model:edit-key` (the instance open for Edit), emits `edit` with the instance when a row opens it and `retry` after a failed load, and takes `instance-loading` (skeletons hold the form, Save disabled with its reason) and `instance-error`, a message or a typed error that picks its state by status (a danger `Alert` with Try again replaces the form; a 401 or 403 says the person cannot edit the instance and a 404 or 410 that it no longer exists, both without Try again); when `instance-loading` turns false the form fills from `instances`, so fetch an instance the list holds only as a summary before it can be edited, and never let a half-loaded form be saved. They never close themselves after a save or announce it: the app runs the request, closes the drawer, updates its records and shows the success toast; a failure leaves the drawer open with the values kept. The variant files simulate that request for the preview.
 
 Prop: `environments`, `connectedEnvironments`, `certificates`, `defaultValues`, `title`, `description`, `submitLabel`, `mode`, `open` (`v-model:open`), `defaultOpen`, `environmentOpen` (`v-model:environment-open`), `loading`, `error`.
 
@@ -4891,7 +4891,7 @@ The drawer never lists the items it creates: the list lives on the screen the dr
 - Lock the `fieldset` and pass `:disabled` to every control from the same flag while saving; release it on success and on failure.
 - Validate on submit only: a required field shows the Required marker from the start, and turns `invalid` with a `Field.Error` only after Save is pressed with it empty.
 - Close the drawer on success and show the new item in the list behind it, with a toast that names it (every variant does).
-- On a failed save keep the drawer open with the values, release the fieldset and show a danger `Alert` with Retry above the footer (SaveError).
+- On a failed save keep the drawer open with the values, release the fieldset and show a danger `Alert` with Try again above the footer (SaveError).
 - Stack a second, medium drawer for a missing item of the same resource, such as a connector for a custom page item, through `parts/nested-form-drawer.vue`, and select the new one back into the parent.
 - Raise toasts with `toast` only; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so this page body never renders a `Toaster`.
 
@@ -4930,10 +4930,10 @@ On the block page: [blocks/create/create-drawer.md](blocks/create/create-drawer.
 - DeploymentSettings: the drawer that creates a Deployment Setting, with General and Routing and policy sections.
 - Certificate: Create certificate opened with shop.example.com pasted as a server certificate: the details panel reads Issued to shop.example.com, Issued by Example Test CA and the expiry with the days left; the private…
 - CreateEnvironment: Create environment with General, Settings, Protection and Branch tracking sections; the IP allowlist and Branch tracking switches each reveal their fields, a duplicate name or an invalid address is…
-- SaveError: Add domain after a failed save (`error` set, `defaultOpen`, `defaultValues`): the drawer stays open with acme-store and Production kept, the fieldset released, and a danger Alert with Retry above the footer.
+- SaveError: Add domain after a failed save (`error` set, `defaultOpen`, `defaultValues`): the drawer stays open with acme-store and Production kept, the fieldset released, and a danger Alert with Try again above the fo…
 - FunctionInstance: Add function instance (or Edit from a row) with a Function `Select` over `functions`, a Name, and the arguments as a `SchemaForm` built from the chosen function's args schema (its JSON schema `proper…
 - InstanceLoading: Edit function instance while the instance loads (`edit-key`, `instance-loading`): skeletons in a busy status region hold the form and Save is disabled with its reason.
-- InstanceError: the same drawer after the load failed (`instance-error`): a danger Alert with Retry replaces the form; Retry emits `retry`, and the form fills from `instances` once loading ends.
+- InstanceError: the same drawer after the load failed (`instance-error`): a danger Alert with Try again replaces the form; Try again emits `retry`, and the form fills from `instances` once loading ends.
 
 ## Related
 
@@ -5040,7 +5040,7 @@ On the block page: [blocks/create/create-hub.md](blocks/create/create-hub.md).
 - Connected: `accounts` is passed and jane-doe, the first, is the selected scope; its ten most recently pushed repositories are listed, with Load more for the rest.
 - RepositoriesLoading: a scope was just picked (`loading`); six skeleton rows stand in for the repositories.
 - ConnectError: the GitHub connection failed (`connectError` is set); a danger Alert under Continue with GitHub.
-- LoadError: the repositories failed to load (`error` is set); a danger Alert with Retry in place of the list.
+- LoadError: the repositories failed to load (`error` is set); a danger Alert with Try again in place of the list.
 
 ## Related
 
@@ -5103,7 +5103,7 @@ What each part takes: [blocks/create/create-page.md](blocks/create/create-page.m
 
 ## Data
 
-The block keeps the form as a local draft, validates it and emits `submit` with the values; it sends no request. `CreatePageValues` and `CreatePageProps` are exported from `create-page.vue`. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in a danger `Alert` with Retry under the page heading; on success the page lands on the new domain and toasts its name (After Create).
+The block keeps the form as a local draft, validates it and emits `submit` with the values; it sends no request. `CreatePageValues` and `CreatePageProps` are exported from `create-page.vue`. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in a danger `Alert` with Try again under the page heading; on success the page lands on the new domain and toasts its name (After Create).
 
 Prop: `defaultValues`, `loading`, `error`, `labels`, `title`, `description`, `breadcrumb`, `backLabel`, `account`, `homeHref`, `listHref`, `errorTitle`, `values`, `validate`.
 
@@ -5120,7 +5120,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-page.
 - **Land on the resource.** On success the page calls `router.replace` to the new resource's page (`/<product>/:id`, its first tab; a versioned resource opens its draft version, `/<product>/:id/versions/:versionId`), inside `leaveWithoutAsking` from `@aziontech/ui/use-leave-guard` so the leave guard does not ask about a form that was just saved. `replace`, so the browser Back never returns to the filled create form. Never `router.back()`.
 - **Name it in the toast.** One success toast, `"<name> created."`, raised after the navigation. It carries no Open action: the user is already on the resource.
 - **Cancel** goes to the page the flow came from when the list passed it as `?from=` (only a same-origin path that starts with `/` and not `//`), otherwise to the product list; with typed work the leave guard asks first.
-- **A failed create stays.** The values stay in the form, the `Alert` names the failure and Retry submits again.
+- **A failed create stays.** The values stay in the form, the `Alert` names the failure and Try again submits again.
 
 ## Live on API v6
 
@@ -5133,7 +5133,7 @@ On the block page: [blocks/create/create-page.md](blocks/create/create-page.md).
 - Give every control an `aria-label` that repeats its row title.
 - Keep Cancel and the submit in the same bar, submit last, and name the submit after what it does (Save, Purge, Deploy).
 - Lock the whole `fieldset` and every control with one `loading` flag while the request is in flight, and put `:loading` on the submit.
-- On success, replace the route with the new resource's page and raise one toast that names it (`"<name> created."`, no Open action); on failure, show the danger `Alert` of section H with Retry and keep the values (`skills/azion-ui-errors`). Every submit in this block models the request: Default, CreateZone, CreatePurge, CreateService and CreateOrganization.
+- On success, replace the route with the new resource's page and raise one toast that names it (`"<name> created."`, no Open action); on failure, show the danger `Alert` of section H with Try again and keep the values (`skills/azion-ui-errors`). Every submit in this block models the request: Default, CreateZone, CreatePurge, CreateService and CreateOrganization.
 
 ## Don't
 
@@ -5273,7 +5273,7 @@ On the block page: [blocks/create/create-release-impact.md](blocks/create/create
 - ChooseSettings: the step before the review; grouped checkbox choice cards with search, Select all and Clear, a loading workloads count, an inactive setting with its activate link, and Continue disabled until one is se…
 - Ready: `resources` all have a version and `impact` is computed; Tree view.
 - Loading: `loading` is set while the impact is computed.
-- Unavailable: `error` says the impact could not be read; Retry emits `retry`, and a truncated answer sets `truncated`.
+- Unavailable: `error` says the impact could not be read; Try again emits `retry`, and a truncated answer sets `truncated`.
 - MissingVersion: a resource in `resources` has no `versions`, which blocks the deploy.
 - Error: `deployError` says the last run was refused; the danger page `Alert` announces it with Edit and Redeploy, and no toast covers the bar.
 - PickResource: `resourceOptions` given, so a Resource `Select` sits under the page heading with web-app picked; it is bound with `v-model:resource` and locked while the release deploys.
@@ -5491,7 +5491,7 @@ On the block page: [blocks/create/create-ticket.md](blocks/create/create-ticket.
 - ValidationErrors: `defaultSubmitted` with only a Subject and a CC entry that is not an address; Requester, Description and CC show their messages.
 - ContactError: `defaultSubmitted` on a new contact whose email has no domain ending; Contact email, Subject and Description show their messages.
 - Submitting: `submitting` on the filled sample ticket; Save spins and the form locks.
-- SubmitError: `error` on the filled sample ticket; the danger Alert with Retry, every value kept.
+- SubmitError: `error` on the filled sample ticket; the danger Alert with Try again, every value kept.
 - Success: `created` after Save and add another; the success toast with Open ticket and an empty form.
 - Loading: `loading`; skeleton bands and disabled create buttons.
 
@@ -5558,7 +5558,7 @@ What each part takes: [blocks/create/create-wizard.md](blocks/create/create-wiza
 
 ## Data
 
-The block keeps the form as a local draft, validates each step and emits `submit` with the values; it sends no request. `CreateWizardPolicy`, `CreateWizardValues`, `CreateWizardSubmission` and `CreateWizardProps` are exported from `create-wizard.vue`, and `sample.ts` holds the sample policies the chooser lists when `policies` is left out. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in an error toast with Retry; on success the page shows the toast and opens the list.
+The block keeps the form as a local draft, validates each step and emits `submit` with the values; it sends no request. `CreateWizardPolicy`, `CreateWizardValues`, `CreateWizardSubmission` and `CreateWizardProps` are exported from `create-wizard.vue`, and `sample.ts` holds the sample policies the chooser lists when `policies` is left out. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in an error toast with Try again; on success the page shows the toast and opens the list.
 
 Prop: `policies`, `defaultStep`, `defaultPolicy`, `defaultValues`, `loading`, `error`, `stages`, `accountName`, `homeHref`, `leaveDescription`, `listHref`, `labels`.
 
@@ -5607,7 +5607,7 @@ On the block page: [blocks/create/create-wizard.md](blocks/create/create-wizard.
 - WhereItRuns: the first step (the default `defaultStep`); the chooser of policies with search, module tags and the two escape routes.
 - ModuleOff: acme-staging was chosen with IP filtering off (`defaultStep="module"`, `defaultPolicy="acme-staging"`), so the IP filtering step shows the warning, the switch card and the note.
 - ListSettings: the settings step (`defaultStep="settings"`, a `defaultPolicy` and a Name in `defaultValues`); Type as radio choice cards and the List textarea, with Previous and Next (Review follows).
-- Review: the last step (`defaultStep="review"` with a `defaultPolicy` and `defaultValues`), read-only, with the create action in the footer. Where it runs is one `Alert` whose severity says whether anything will read the resource; General and List settings list each value under its plain label (never the API property name) and shows long lists as their first five `Tag`s and a count; What can reference it names the consumers. Each band that maps to a step has an outlined Edit (`aria-label` names the band) that jumps back to that step. Create re-validates every step and, on a failure, opens the first step with an error; on success it emits `submit`, `loading` spins it and `error` raises the error toast with Retry.
+- Review: the last step (`defaultStep="review"` with a `defaultPolicy` and `defaultValues`), read-only, with the create action in the footer. Where it runs is one `Alert` whose severity says whether anything will read the resource; General and List settings list each value under its plain label (never the API property name) and shows long lists as their first five `Tag`s and a count; What can reference it names the consumers. Each band that maps to a step has an outlined Edit (`aria-label` names the band) that jumps back to that step. Create re-validates every step and, on a failure, opens the first step with an error; on success it emits `submit`, `loading` spins it and `error` raises the error toast with Try again.
 - Pipeline: Create access list pressed with `stages` set and `loading` on; Review lists the stages with one done, one running and one waiting.
 - CreateAndDeploy: Create service on its Project step with the paged project list; Next is gated on the project, and step two ends on Create and deploy with its loading state.
 
@@ -5730,7 +5730,7 @@ On the block page: [blocks/dashboard/dashboard-alerts.md](blocks/dashboard/dashb
 - Default: the populated page for the selected period (`v-model:period`).
 - Loading: `loading` is set; tiles, chart, bar list and both tables render their own `Skeleton`; Open by severity holds Skeleton rows.
 - Empty: a period with no alerts (`kpis` is `{}` and every list is `[]`); tiles show a dash with no delta, and every region keeps its box with an `EmptyState` that says why and what to do next.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 
@@ -5869,7 +5869,7 @@ On the block page: [blocks/dashboard/dashboard-analytics.md](blocks/dashboard/da
 - Expanded: `defaultExpanded="requests"`; the Requests over time card open in the large `Dialog`, with the Line or Bar choice and a 420px plot.
 - MetricsOverview: six cross-product tiles and six highlight cards, each with a footer link to its product dashboard.
 - Usage: the Data usage page, consumption per meter and per project against the previous period.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 - HostsNoMatch: `defaultSearch="kubernetes"`, a Top hosts free-text token that matches no host or service; the other cards keep their figures and the table's `ListState` says No matching rows.
 
 ## Related
@@ -5976,7 +5976,7 @@ On the block page: [blocks/dashboard/dashboard-breakdown.md](blocks/dashboard/da
 - Default: the populated breakdown for the period (`v-model:period`).
 - Loading: `loading` is set; every tile, both charts and the table hold their place with a `Skeleton`.
 - Empty: nothing billed in the period (every kpi `0` and every list `[]`); tiles print `$0` with no delta or trend, the exports disable, and one page-level `EmptyState` replaces the stacked chart, the donut and the table.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 
@@ -6081,7 +6081,7 @@ On the block page: [blocks/dashboard/dashboard-configurable.md](blocks/dashboard
 - Editing: `v-model:editing` is `true`; handles and resize corners on every card, span tags in the headers, help line visible.
 - Loading: `loading` is set; every chart renders its own `Skeleton` inside its card; the layout holds its shape.
 - Empty: nothing recorded yet (`series` is `{}`, `sources` is `[]`); one bordered page-level `EmptyState` (`No requests yet`, with Create application as the next step) replaces the grid and the layout controls, instead…
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 
@@ -6185,7 +6185,7 @@ On the block page: [blocks/dashboard/dashboard-executive-summary.md](blocks/dash
 - Default: the reported quarter (`v-model:quarter`).
 - Loading: `loading` is set; tiles and charts render their own `Skeleton`; goals and commentary hold Skeleton rows.
 - Empty: a quarter with nothing reported (`kpis` and `trends` are `{}`, `goals` and `notes` are `[]`); tiles show a dash with no delta, and one page-level `EmptyState` names the quarter and offers the next later one in…
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 
@@ -6292,7 +6292,7 @@ On the block page: [blocks/dashboard/dashboard-health-score.md](blocks/dashboard
 - Loading: `loading`; the chart, rankings and trackers render their own `Skeleton`; incidents hold Skeleton rows.
 - Empty: a period with no samples (`overall.score: null`, every list `[]`); the score shows a dash with no band, and every region keeps its box with an empty state that names the period and says what fills it.
 - RealUser: the real-user monitoring page; the vitals and the trend tiles follow the Period select.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 
@@ -6399,7 +6399,7 @@ On the block page: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dashboa
 ## States
 
 - Default: populated Home for an account that owns resources (`metrics`, `workloads`, `applications`, `domains`, `recents`): usage band, resource panels.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 - Empty: `workloads`, `applications`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, the two doors (create a project,…
 - Summary: the classic overview; metric tiles with the window caption, the resources and recent activity tables, and the aside with monthly usage and a featured marketplace template.
 - Loading: `loading`; the usage tiles and the panels hold a skeleton of their content at their loaded size.
@@ -6507,7 +6507,7 @@ On the block page: [blocks/dashboard/dashboard-scan-results.md](blocks/dashboard
 - Default: results with verdicts, exceptions and the submissions table.
 - Loading: `loading`; tiles, donut and bar list render their own `Skeleton`, the summary card holds Skeleton lines and the table shows Skeleton rows.
 - Empty: nothing submitted yet (a zero `summary`, `[]` splits and `submissions`); tiles read zero, verdicts and sources keep their box with an `EmptyState`, and the Submissions card drops the filters and the table for o…
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 - SubmissionsNoMatch: `defaultSearch="kubernetes"`, a Submissions filter token that matches no item; the figures and charts stay and the table's `ListState` says No matching items.
 
 ## Related
@@ -6621,7 +6621,7 @@ On the block page: [blocks/dashboard/dashboard-security.md](blocks/dashboard/das
 - Loading: `loading`; every tile, chart and the table hold a `Skeleton`; Needs attention shows three placeholder rows.
 - Empty: no rule set yet (every list `[]`, tiles with `null` values); tiles read as dashes and one bordered `EmptyState` offers `Add rule set` instead of a grid of empty charts.
 - ByActor: request activity per actor with the rule that decided each request; NoMatch is a state of it.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 - SourceIpNoMatch: `defaultSearch="kubernetes"`, a source IP search that matches no address, network or attack; the other cards keep their figures and the table's `ListState` says No matching rows.
 
 ## Related
@@ -6728,7 +6728,7 @@ On the block page: [blocks/dashboard/dashboard-service-monitoring.md](blocks/das
 - Default: services reporting, both charts populated, open alerts in the rail.
 - Loading: `loading`; every tile, both charts and the rail hold Skeletons; the window switch stays usable.
 - Empty: no traffic yet (`latency: null` per service, no series, `alerts: []`); tiles show a dash, both charts say metrics appear once a service serves requests, and the rail reads `No open alerts`.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 
@@ -6839,7 +6839,7 @@ On the block page: [blocks/dashboard/dashboard-switcher.md](blocks/dashboard/das
 - Default: Traffic over the last 24 hours.
 - OwnPeriod: `v-model:view` set to Executive summary; the shared Period `Select` is hidden and the quarter `ToggleGroup` shows.
 - Loading: `loading` with no `data`; tiles, chart and list render their Skeletons.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a `Couldn't load` band (each `StatTile` takes the `error`) and every re…
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a `Couldn't load` band (each `StatTile` takes the `error`) and ever…
 - Empty: `data` with no series and no bars; the tiles show dashes, the chart and the ranked list show their empty state (`No data in this period`).
 - Refetching: `loading` while `data` is shown, after a period change or Refresh; the chart holds the previous render at reduced opacity and Refresh shows its spinner.
 
@@ -6935,7 +6935,7 @@ On the block page: [blocks/detail/detail-customer.md](blocks/detail/detail-custo
 - Focus order: Edit, More actions, New ticket; the copy buttons and the organization link; the tablist (one stop, arrow keys between tabs); the active panel: the ticket links, or the note field then Add note.
 - The tickets table has a caption naming the customer; each status and priority is a word; a ticket with no deadline running says "No SLA running" to the screen reader instead of the dash.
 - The read-only `Rating` is one image ("Rated 4.5 out of 5") followed by the count in text; the decorative avatar and glyphs are `aria-hidden`.
-- Loading sets `aria-busy` on the details list, the table, the timeline and the thread; the error `Alert` announces itself and Retry is a button in it.
+- Loading sets `aria-busy` on the details list, the table, the timeline and the thread; the error `Alert` announces itself and Try again is a button in it.
 - Names, emails, phone numbers, tags, subjects and note bodies are isolated (`bdi`, `dir="auto"`), so they read correctly in right-to-left; the email and the phone stay left-to-right.
 
 ## States
@@ -6945,7 +6945,7 @@ On the block page: [blocks/detail/detail-customer.md](blocks/detail/detail-custo
 - Notes: `tab="notes"`, two internal notes and the Add a note field.
 - NoTickets: a customer created today, no phone and no tags, No ratings yet, the No tickets yet empty state with New ticket and one activity event.
 - Loading: `loading`, the Customer title, skeletons in the heading and the details, skeleton rows in the table, the actions disabled.
-- Error: `error`, the Customer title and a danger Alert with Retry in place of the details and tabs.
+- Error: `error`, the Customer title and a danger Alert with Try again in place of the details and tabs.
 
 ## Related
 
@@ -7072,7 +7072,7 @@ On the block page: [blocks/detail/detail-deployment-logs.md](blocks/detail/detai
 ## States
 
 - Loading: `loading`; the heading over skeleton lines, no sample.
-- LoadError: `error`; the heading over a danger `Alert` with Retry, which emits `retry`.
+- LoadError: `error`; the heading over a danger `Alert` with Try again, which emits `retry`.
 - Running: the run is in flight (a step is `running` or `pending`); the toolbar shows 3/8 steps and Build, Build is open with the spinner and the progress bar runs along the bottom.
 - Success: every step checked (every `steps` status is `success`, `duration` set), the last one open, a Completed `StatusIndicator` with Deployed in 42s and the view switch, copy on every step log.
 - Error: a step has status `error`; the Routing rules step is open on its error output with a Failed `StatusIndicator`, the steps after it read Skipped and the toolbar names the failed step.
@@ -7189,11 +7189,11 @@ On the block page: [blocks/detail/detail-dns-zone.md](blocks/detail/detail-dns-z
 ## States
 
 - MainSettings: the default `tab`, the Main settings tab with General, nameservers, DNSSEC and Status from `zone`; the save bar appears on the first edit and Save spins while `saving`.
-- Records: `tab="records"`, the Records tab with the zone's one A record from `records`, the ID column hidden by default; `loading` spins Refresh and loads the table, `error` swaps the table for a danger `Alert` with Re…
+- Records: `tab="records"`, the Records tab with the zone's one A record from `records`, the ID column hidden by default; `loading` spins Refresh and loads the table, `error` swaps the table for a danger `Alert` with Tr…
 - ImportZoneFile: `importable` puts Import zone file beside Add record; the page listens to `import` and opens a large `Drawer`.
 - Loading: `tab="records"` and `loading`; the heading stays, the controls disable, Refresh spins and the table shows its loading rows.
 - Empty: `tab="records"` and `records` is `[]`; the table says No records yet with Add record and Import zone file.
-- Error: `tab="records"` and `error` set; a danger `Alert` with Retry takes the table's place.
+- Error: `tab="records"` and `error` set; a danger `Alert` with Try again takes the table's place.
 
 ## Importing a zone file
 
@@ -7303,7 +7303,7 @@ On the block page: [blocks/detail/detail-domains-card.md](blocks/detail/detail-d
 - Default: three domains from `domains`, one generated by the platform with no row menu, two the user added with Edit and Delete, and the footer counting them beside Add domain; `loading` shows the table's loading state…
 - Loading: `loading`; the table shows its loading rows and the footer keeps Add domain.
 - Empty: `domains` is `[]`; the table's `#empty` slot holds a medium `EmptyState` ("No domains yet", "Add a domain so this resource answers on your own hostname.") and the footer counts 0 domains beside Add domain, the…
-- Error: `error` set; the table's failed state shows the message with Retry inside the card, and the footer keeps Add domain at its end with no count.
+- Error: `error` set; the table's failed state shows the message with Try again inside the card, and the footer keeps Add domain at its end with no count.
 
 ## Related
 
@@ -7417,7 +7417,7 @@ On the block page: [blocks/detail/detail-environment.md](blocks/detail/detail-en
 - SaveError: the Settings tab with unsaved edits, the policy warning, the SaveBar up and the save error at the top.
 - NoDeployments: a new environment with public access, no branch tracking and both empty cards.
 - Loading: skeletons under the tabs.
-- Error: a danger `Alert` with Retry under the tabs.
+- Error: a danger `Alert` with Try again under the tabs.
 - NotFound: the Environment not found page.
 - Delete: the delete confirmation open from the Danger zone.
 
@@ -7606,7 +7606,7 @@ On the block page: [blocks/detail/detail-invocations.md](blocks/detail/detail-in
 ## States
 
 - Loading: `loading`; skeletons under the heading, no sample.
-- LoadError: `error`; a danger `Alert` with Retry, which emits `retry`.
+- LoadError: `error`; a danger `Alert` with Try again, which emits `retry`.
 - Empty: `invocations` set to `[]`; an `EmptyState`, No invocations yet.
 
 - Completed: the open invocation (`invocation`, the first by default) is a run that served its response, every node tagged Active or Answered, the trace with no error and the logs ending on a success line.
@@ -7706,7 +7706,7 @@ On the block page: [blocks/detail/detail-production-checklist.md](blocks/detail/
 - Card: `steps` with some gates done; the card lists every gate with the count in its tag, and the expand button and every row open the drawer.
 - Success: `steps` with every gate done; the tag reads Ready for production and the rows are gone.
 - Loading: `loading`; skeleton rows in the card, no sample, no tag.
-- Error: `error`; a danger `Alert` with Retry in the card, which emits `retry`.
+- Error: `error`; a danger `Alert` with Try again in the card, which emits `retry`.
 - DrawerDetail: `defaultOpen`, as when the expand button opened the right-side drawer with every step, its description and its action or its Done tag and note, over a Done footer; a card row opens the same drawer.
 
 ## Related
@@ -7858,7 +7858,7 @@ Grouped by resource type; a deployment's page (DeploymentDetail, DeploymentError
 - ResourceOverview: a CLI-made resource's Overview (`resource`, `tab` is `overview`): the summary card then Get started; any other `tab` shows the Open link to its child route.
 - Resource: the summary card alone, resource shape.
 - Loading: `loading`, no `resource` yet: the resource page wire (tab bands over a heading and a card of rows) in one busy `role="status"` region, never the sample; with a `resource`, `loading` changes nothing.
-- Error: `error` set, the state-error-page look in the body: 401 or 403 You don't have access, with the request ID to quote; 404 Couldn't find, with View resources; else Couldn't load with Retry, which emits `retry` (th…
+- Error: `error` set, the state-error-page look in the body: 401 or 403 You don't have access, with the request ID to quote; 404 Couldn't find, with View resources; else Couldn't load with Try again, which emits `retry`…
 - NoDeployment: never deployed (`deploymentId: ''`): Not deployed yet in place of the address, None, None and Not deployed as muted values, no Visit.
 - FirstDeploy: the summary cards before and during the first deploy: Not deployed yet for the address, None, Not deployed and Not yet as muted values, no Visit, Connect Git repository and Project upload under Source; a…
 - ResourceVersions: a small Versions heading with New version over the controls row (`PropertyFilter`, Refresh, Download CSV, Columns) and the versions table.
@@ -7975,7 +7975,7 @@ On the block page: [blocks/detail/detail-source.md](blocks/detail/detail-source.
 - Readonly: `readonly` with files that carry `original`, Read with Copy and View changes and no Edit.
 - Folder: a crumb or a folder clicked, the folder's entries in the list and its counts in the bar.
 - Loading: `loading`, the tree and the body draw their loading wires.
-- Error: `error` set, the tree shows the message with Retry and the body has no file.
+- Error: `error` set, the tree shows the message with Try again and the body has no file.
 
 ## Related
 
@@ -8077,9 +8077,9 @@ On the block page: [blocks/detail/detail-ticket.md](blocks/detail/detail-ticket.
 
 - Default: ticket #4812, Open and urgent with the Next reply countdown running, Sam Lee viewing, a ten-item thread with five earlier items collapsed, the composer on Reply, the sample clock fixed.
 - Loading: the ticket is loading (`loading`); skeletons in the header, the thread, the properties, the requester and the activity, and a disabled composer.
-- Error: the ticket did not load (`error` is set); a danger Alert with the message and Retry.
+- Error: the ticket did not load (`error` is set); a danger Alert with the message and Try again.
 - Sending: a reply is on its way (`sending` with a draft); Send spins and the editor is disabled, so the draft stays in place and cannot change.
-- SendError: the reply was not sent (`sendError` with a draft); the Alert with Retry above the kept draft.
+- SendError: the reply was not sent (`sendError` with a draft); the Alert with Try again above the kept draft.
 - Solved: the ticket is solved (`ticket.status` is Solved); no countdown, and Reopen in place of the composer.
 - InternalNote: the composer on Internal note (`draft.mode` is note) with a draft that mentions a teammate; the lock line and Add note.
 
@@ -8231,7 +8231,7 @@ On the block page: [blocks/detail/detail-version.md](blocks/detail/detail-versio
 - LiveUnknown: `live-unknown-reason` and no deployed version: Deploy <id> behind a confirmation in place of Revert.
 - NotFound: a missing version, a bordered `EmptyState` with View versions.
 - Loading: `loading` with no `versions` yet: the trail keeps Resources and the resource, the resource page wire fills the workspace in one busy status region, the announcer reads "Loading version."; never the sample.
-- Error: `error`, same trail: You don't have access to the version with the request ID to quote (401, 403), the version can't be found (404), else the message with Retry (emits `retry`); the parent sets `loading` and cl…
+- Error: `error`, same trail: You don't have access to the version with the request ID to quote (401, 403), the version can't be found (404), else the message with Try again (emits `retry`); the parent sets `loading` an…
 - List tabs, the built-in panel or yours in the slot of the same name (`#source`, `#device-groups`, `#cache-settings`, `#functions-instances`):
   - Source: `tab="source"`, the version bucket's files with the folder path and Open in Object Storage.
   - DeviceGroups: `tab="device-groups"`, the table and the add or edit drawer with the User-Agent expression.
@@ -8448,7 +8448,7 @@ On the block page: [blocks/edit/edit-function.md](blocks/edit/edit-function.md).
 - TestRun: the Code document with a finished test run of image-optimizer under it, the origin fetch selected in the trace; Run test shows the running state.
 - Settings: `tab` `settings`: the Settings tab with General, Runtime, Execution environment and Status; editing raises the save bar.
 - Loading: `loading`: the service is loading; skeleton toolbar and code lines hold the Code tab (two skeleton settings groups on Settings), the `h1` reads Function, and no editor or save bar mounts.
-- LoadError: `error`: the service failed to load; a danger `Alert` with the message and Retry holds the open tab.
+- LoadError: `error`: the service failed to load; a danger `Alert` with the message and Try again holds the open tab.
 - Forbidden: `error` with status 403: the no-access `EmptyState` holds the open tab.
 - NotFound: `error` with status 404: the gone `EmptyState` holds the open tab.
 - Saving: `saving` with a `defaultDraft`: a change to the Code document is being saved; Save shows its loading state, Discard and the Settings fields are disabled and the editors are read-only.
@@ -8939,7 +8939,7 @@ On the block page: [blocks/edit/edit-variables.md](blocks/edit/edit-variables.md
 ## States
 
 - List: the variables list page with the controls row and table, from `variables` (the sample when left out); the drawer is closed.
-- Load failed: `error` is set; a danger `Alert` with Retry replaces the controls row and table.
+- Load failed: `error` is set; a danger `Alert` with Try again replaces the controls row and table.
 - First use: `variables` is `[]`; the card holds the state-first-use `EmptyState` with Create variable.
 - No match: the filter matches nothing; the table shows the no-match `ListState` with Clear filters.
 - Edit: a row's Edit opens the drawer on that variable; Save emits `save` with the variable and raises "<KEY> updated." once `saving` ends with no error.
@@ -9523,7 +9523,7 @@ On the block page: [blocks/settings/settings-canned-responses.md](blocks/setting
 - Default: six responses in four folders and three visibilities, sorted by use, with search, filters, row menus, the editor drawer, placeholders and delete wired.
 - Empty: first use (`responses` is `[]`); the explanation and New response replace the search and the table.
 - Loading: the first load (`loading` with no `responses`); the search row and the table's loading rows.
-- Error: the list did not load (`error` is set); a danger Alert with Retry replaces the table, or the permission or not-found state when `error` carries a 403 or 404 status.
+- Error: the list did not load (`error` is set); a danger Alert with Try again replaces the table, or the permission or not-found state when `error` carries a 403 or 404 status.
 - NoMatch: filters that match nothing (`defaultQuery` with folder Billing and visibility Personal); No matching responses with Clear filters.
 - Editing: the drawer open on one response (`editorOpen` with `editingKey`).
 - Saving: the drawer locked while the save runs (`saving`).
@@ -9586,7 +9586,7 @@ What each part takes: [blocks/settings/settings-form.md](blocks/settings/setting
 
 ## Data
 
-The SaveAll form takes the saved profile and the save request's state through props and emits the values; it fetches nothing and fakes no save. `SettingsFormProfile` and `SettingsFormProps` are exported from `settings-form.vue`, and `sample.ts` holds the sample profile the form opens on when `profile` is left out. The form keeps its own draft; `profile` is the baseline that Discard returns to, and a new `profile` resets the form to it. The SavePerGroup, SavePerCard and Profile variants work the same way: they fetch nothing and fake no save. SavePerGroup takes `general` and `notifications`, SavePerCard takes `previewToolbar` and `deploymentProtection`, each an object of that card's `values`, `defaultDraft`, `loading` and `error`, and both emit `submit(event, { group | card, values })`. Profile takes `profile`, `loading` and `error` for the first load (Retry emits `retry`), `saving` and `saveError` for the save (Save emits `submit(event, values)`), and `deleting` for Delete account (the confirmed dialog emits `delete` and closes when `deleting` ends). Its optional `countries` (`CountryOption[]`) replaces the Country choices. The SaveAll Timezone choices are named zones (Pacific Time, Eastern Time, Central European Time and so on) without fixed UTC offsets, which would be wrong for half the year. Profile guards leaving with `useLeaveGuard`: an app that calls `installLeaveGuard(router)` once gets the unsaved-changes dialog on every navigation, and Profile also exposes `confirmLeave()`, which, while the form holds edits, opens the unsaved-changes dialog (Keep editing, Discard) and resolves `true` when the page may be left, for a router the app guards by hand.
+The SaveAll form takes the saved profile and the save request's state through props and emits the values; it fetches nothing and fakes no save. `SettingsFormProfile` and `SettingsFormProps` are exported from `settings-form.vue`, and `sample.ts` holds the sample profile the form opens on when `profile` is left out. The form keeps its own draft; `profile` is the baseline that Discard returns to, and a new `profile` resets the form to it. The SavePerGroup, SavePerCard and Profile variants work the same way: they fetch nothing and fake no save. SavePerGroup takes `general` and `notifications`, SavePerCard takes `previewToolbar` and `deploymentProtection`, each an object of that card's `values`, `defaultDraft`, `loading` and `error`, and both emit `submit(event, { group | card, values })`. Profile takes `profile`, `loading` and `error` for the first load (Try again emits `retry`), `saving` and `saveError` for the save (Save emits `submit(event, values)`), and `deleting` for Delete account (the confirmed dialog emits `delete` and closes when `deleting` ends). Its optional `countries` (`CountryOption[]`) replaces the Country choices. The SaveAll Timezone choices are named zones (Pacific Time, Eastern Time, Central European Time and so on) without fixed UTC offsets, which would be wrong for half the year. Profile guards leaving with `useLeaveGuard`: an app that calls `installLeaveGuard(router)` once gets the unsaved-changes dialog on every navigation, and Profile also exposes `confirmLeave()`, which, while the form holds edits, opens the unsaved-changes dialog (Keep editing, Discard) and resolves `true` when the page may be left, for a router the app guards by hand.
 
 Prop: `profile`, `defaultDraft`, `loading`, `error`.
 
@@ -9639,7 +9639,7 @@ On the block page: [blocks/settings/settings-form.md](blocks/settings/settings-f
 - SavingOneCard: Preview Toolbar has an edit in flight, its selects disabled while Deployment Protection stays editable.
 - Profile: the profile filled from the account (Billing emails empty and required), save bar hidden until a saved field changes.
 - ProfileLoading: the first load; `Skeleton` cards in place of the sections.
-- ProfileError: the account did not load; a danger Alert with Retry.
+- ProfileError: the account did not load; a danger Alert with Try again.
 
 ## Related
 
@@ -9736,7 +9736,7 @@ On the block page: [blocks/settings/settings-general.md](blocks/settings/setting
 
 - Saved: the saved settings and no save bar; an edit raises the bar with Discard and Save, and while `saving` the fieldset and Discard disable and Save spins.
 - Loading: `loading`; Skeleton cards in place of the groups.
-- Error: `error`; a danger Alert with Retry in place of the groups.
+- Error: `error`; a danger Alert with Try again in place of the groups.
 - SaveError: `saveError` with an edited time zone (`defaultDraft`); the reason beside Save, which retries.
 
 ## Related
@@ -9933,7 +9933,7 @@ What each prop and event does, and the go-live code: [blocks/shell/shell-console
 - Don't leave a group without an `icon` or a row without one: the icon bar draws the group's button from it, and the sidebar lists the rows with theirs.
 - Don't show the plan limits in a plain tooltip on the icon bar; the `HoverCard` lists them where the pointer already is.
 - Don't render the account switcher in both `sidebar-header` and `header-leading` at once; pick by the slots' `compact`.
-- Don't leave an empty account table when the list fails to load; show the danger `Alert` with Retry in its place.
+- Don't leave an empty account table when the list fails to load; show the danger `Alert` with Try again in its place.
 - Don't open the notifications region as a popover over the page; it is the layout's tools region beside the content.
 - Don't open page help from a boxed `IconButton`, a typed `?` or a `Tooltip` beside the title; the page's `Info` link is the one way in.
 
@@ -10184,7 +10184,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 The run toast rides the app's one toast region, never the page's: the app installs `ToastPlugin` (`app.use(ToastPlugin, { position: 'bottom-end' })`) or mounts one `Toaster` near its root, beside `ConsoleLayout`, and this page body only reports through the run store. A `Toaster` inside a page body is a second region for the whole app: only the first `Toaster` to mount is active, and it gives that up when it unmounts, so a page's copy is either inert or, when it mounted first, stops every toast once the user leaves the page, the opposite of a run toast that follows the user. The docs preview mounts one region around the block the way an app root does, so its frames show the toasts; a copy of the page shows them wherever the app has mounted the region.
 
-The run and its toasts live in the package run store, `@aziontech/ui/use-async-run`: module-scope runs, one toast per run id, so each state replaces the last and a Redeploy turns the outcome back into progress. `startRun` raises the progress toast (no action); the outcome is the success toast (`closable`, the default duration) or the failure toast (permanent, `closable`), each with exactly **Edit** and **Redeploy** (Retry for a run that is not a deploy). The block reports the state it is given under its run id: the Running frame starts the run, Error and Success settle it. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the store dismisses the progress toast (`reportsInline`): a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`) or the user has left it, the store raises the outcome toast. Leaving the page never dismisses the run's toast: the run keeps reporting after the page unmounts. A page bound to `createAsyncSubmitRun` passes `:show-toasts="false"` and leaves the toasts to that run.
+The run and its toasts live in the package run store, `@aziontech/ui/use-async-run`: module-scope runs, one toast per run id, so each state replaces the last and a Redeploy turns the outcome back into progress. `startRun` raises the progress toast (no action); the outcome is the success toast (`closable`, the default duration) or the failure toast (permanent, `closable`), each with exactly **Edit** and **Redeploy** (Try again for a run that is not a deploy). The block reports the state it is given under its run id: the Running frame starts the run, Error and Success settle it. When the run ends while this page is on screen, the outcome `Alert` is the outcome and the store dismisses the progress toast (`reportsInline`): a toast repeating the Alert would cover the failed step on a phone. When the page is out of view (`document.visibilityState === 'hidden'`) or the user has left it, the store raises the outcome toast. Leaving the page never dismisses the run's toast: the run keeps reporting after the page unmounts. A page bound to `createAsyncSubmitRun` passes `:show-toasts="false"` and leaves the toasts to that run.
 
 ## When to use
 
@@ -10650,7 +10650,7 @@ The list page decides which empty moment it is in from what the API says, never 
 | --- | --- |
 | has never had an item (the unfiltered total is 0) | this block, in place of the whole table and its bar |
 | has items, but the filter or search matches none | the table's own empty state, with Clear filters |
-| is still loading, or failed to load | the table's skeleton, or its error state with Retry |
+| is still loading, or failed to load | the table's skeleton, or its error state with Try again |
 
 So the page renders this block only when the unfiltered request returns 0 and nothing is filtered; `view/view-table` keeps its filter bar and draws its no-match row in every other empty case. The two never show together.
 
@@ -10759,7 +10759,7 @@ This block is a page body for a create page: render it under the focused creatio
 | A value the user left empty or typed wrong (client-side) | On the field: `invalid`, its message in a `Field.Error` under the description, focus on the first field in error | ValidationErrors |
 | A value the server refused that one field owns (a key already in use) | On the field (`invalid` with its reason) and in a danger `Alert` above the fields of its section; never a toast | Conflict |
 | A rejection one section of a long form owns (a linked resource deleted) | A danger `Alert` under that section's heading with the recovery action, the field `invalid` with its own reason, the section scrolled into view and the field focused; never a toast | SectionRejected |
-| A failure no field or section owns (network, timeout, 500) | `toast.error` with Retry, every entry kept | ServerError |
+| A failure no field or section owns (network, timeout, 500) | `toast.error` with Try again, every entry kept | ServerError |
 | A save that went through | `toast.success` naming the new object, the form cleared | Saved |
 
 ## Building blocks
@@ -10821,7 +10821,7 @@ On the block page: [blocks/state/state-form-validation.md](blocks/state/state-fo
 - The loading region is `role="status"` with an accessible name (`Loading the form`).
 - On opening, focus lands in Key once the form has loaded (the first field in error when it opens submitted), and `Esc` cancels the task, as on every full-page create task (`rules/azion-ui-keyboard.md`); `Esc` does noth…
 - Focus moves to the first field in error, only after the lock is released, since a disabled control cannot take focus.
-- Toasts are announced by the app's `Toaster` region; the error toast keeps its Retry reachable by keyboard.
+- Toasts are announced by the app's `Toaster` region; the error toast keeps its Try again reachable by keyboard.
 - A section `Alert` sits in reading order before the fields it governs; its action is a real button reachable by keyboard.
 - In SectionRejected focus moves to the refused field with `preventScroll`, so the scroll to the section heading is the only movement; the reloading `Skeleton` has an accessible name.
 - In Section rejected, `⌘ S` (`Ctrl S` off Apple) submits the form, the same as Save, and stops the browser's own save; it does nothing while the form submits or a section reloads.
@@ -10832,7 +10832,7 @@ On the block page: [blocks/state/state-form-validation.md](blocks/state/state-fo
 - Default: no prop set; the empty Create variable form, idle.
 - ValidationErrors: `defaultValues` with a malformed key and `defaultSubmitted`, as after Create pressed with gaps; empty Value and Environment and the malformed Key take `invalid`, each with its own `Field.Error` under…
 - Submitting: `submitting`, the request is in flight; Create shows `loading`, the fields and Cancel are disabled.
-- ServerError: `error`, the request failed and no field owns it; an error toast with Retry, the lock released, every entry kept.
+- ServerError: `error`, the request failed and no field owns it; an error toast with Try again, the lock released, every entry kept.
 - Conflict: `takenKey`, the key is already in use; the danger `Alert` opens above the fields, Key takes `invalid` with its reason and focus, and nothing toasts.
 - Saved: `saved`, the save went through; a success toast names the variable and where it is available, and the form is cleared.
 - Loading: `loading`, the form data is still arriving; `Skeleton` rows hold the layout and Create is disabled.
@@ -11014,7 +11014,7 @@ What each prop and event does, and the go-live code: [blocks/state/state-project
 ## Don't
 
 - Don't use a percentage bar alone for a handful of files; the per-file rows say more.
-- Don't hide a failed file in the list; say it in the `Alert` and keep Retry on its row.
+- Don't hide a failed file in the list; say it in the `Alert` and keep Try again on its row.
 - Don't show the drop target on pages where a drop does nothing.
 - Don't keep the overlay up after the upload ends; hand over to the deploy's own progress.
 
@@ -11035,7 +11035,7 @@ On the block page: [blocks/state/state-project-intake.md](blocks/state/state-pro
 
 - DropZone: `uploads` left out; the drop target fills the page body with the drop message, Choose a folder and Choose files.
 - Initializing: `uploads` set; the overlay mid-upload, two files uploaded, the third uploading, two queued, each row with its status in words, path and size.
-- UploadError: `uploads` holds a file with `status: 'error'`; one file failed, its row shows the reason and Retry, and a danger `Alert` above the list sums it up with Retry.
+- UploadError: `uploads` holds a file with `status: 'error'`; one file failed, its row shows the reason and Try again, and a danger `Alert` above the list sums it up with Try again.
 
 ## Related
 
@@ -11325,7 +11325,7 @@ On the block page: [blocks/view/view-card.md](blocks/view/view-card.md).
 
 - Default: applications exist; the cards show them with the property filter, multi-select with Delete (n) behind its confirmation dialog, preferences and pagination wired, and filtering to nothing shows No matching appl…
 - Loading: the first load (`loading` with no `applications`); the heading stays, the filter, Delete and preferences are disabled, and `CardList` shows its placeholder cards (`loading`, `aria-busy`) in the shape of the c…
-- Error: the applications could not load (`error` is set); the heading and the disabled controls stay and a danger `Alert` with Retry takes the cards' place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
+- Error: the applications could not load (`error` is set); the heading and the disabled controls stay and a danger `Alert` with Try again takes the cards' place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - Empty: the account has no applications (`applications` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card holding a medium empty state with Create application replaces the cards.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no application; the heading and controls stay and the cards give way to No matching applications with Clear filters.
 
@@ -11436,14 +11436,14 @@ On the block page: [blocks/view/view-connectors.md](blocks/view/view-connectors.
 
 - List: the sample connectors, every status, with the filter, Refresh, Download CSV, preferences, sorting and pagination wired.
 - Loading: the first load; the heading stays, the controls are disabled, Refresh spins and the table shows its skeleton rows.
-- Error: the connectors could not load; the heading and the disabled controls stay, and a danger `Alert` with Retry takes the table's place.
+- Error: the connectors could not load; the heading and the disabled controls stay, and a danger `Alert` with Try again takes the table's place.
 - Empty: an account with no connectors (`[]`); a flush card with one `EmptyState` and the only Create connector.
 - NoMatch: `defaultText="kubernetes"`; the table's empty slot says No matching connectors with Clear filters.
 - Create: the blank HTTP connector with the persistent save bar.
 - Settings: the HTTP connector with three addresses and the load balancer on.
 - StorageSettings: the Object Storage connector with its bucket and prefix.
 - SettingsLoading: skeleton bands under the settings heading.
-- SaveError: a failed create with Retry and the values kept.
+- SaveError: a failed create with Try again and the values kept.
 
 ## Related
 
@@ -11551,13 +11551,13 @@ On the block page: [blocks/view/view-custom-pages.md](blocks/view/view-custom-pa
 
 - List: the sample custom pages, every status, with the filter, Refresh, Download CSV, preferences, sorting and pagination wired.
 - Loading: the first load; the heading stays, the controls are disabled, Refresh spins and the table shows its skeleton rows.
-- Error: the custom pages could not load; the heading and the disabled controls stay, and a danger `Alert` with Retry takes the table's place.
+- Error: the custom pages could not load; the heading and the disabled controls stay, and a danger `Alert` with Try again takes the table's place.
 - Empty: an account with no custom pages (`[]`); a flush card with one `EmptyState` and the only Create custom page.
 - NoMatch: `defaultText="kubernetes"`; the table's empty slot says No matching custom pages with Clear filters.
 - Create: a blank custom page with one page row and the persistent save bar.
 - Settings: a custom page with five error pages.
 - SettingsLoading: skeleton bands under the settings heading.
-- SaveError: a failed create with Retry and the values kept.
+- SaveError: a failed create with Try again and the values kept.
 
 ## Related
 
@@ -11686,7 +11686,7 @@ On the block page: [blocks/view/view-events-explorer.md](blocks/view/view-events
 - Loading: the first load (`loading` with no `events`); `Skeleton`s hold the summary values and the chart band and the table shows its loading rows.
 - Filtered: errors from the Security and Access Control sources (`v-model:filters` seeded with them); each applied value shows as a `Field = value` token of the filter.
 - Empty: a workspace with no traffic yet (`events` is `[]`); the summary reads zero, the chart is flat and the log shows No events yet.
-- Error: the event request failed (`error` is set); the fields panel stays and the log pane shows the permission or not-found `EmptyState` for a 401/403 or 404/410, else a danger `Alert` with the message and Retry, whic…
+- Error: the event request failed (`error` is set); the fields panel stays and the log pane shows the permission or not-found `EmptyState` for a 401/403 or 404/410, else a danger `Alert` with the message and Try again,…
 - Query: `level = Error AND host = api.example.com` over the last 24 hours, with two saved and two recent queries.
 - Sessions: three investigation tabs, API errors active; the tabs sit above the block, which each tab feeds through `v-model:filters` and `v-model:search`.
 - EventDocument: an error event's document open, with Host is not legacy.example.com applied.
@@ -11786,7 +11786,7 @@ On the block page: [blocks/view/view-file-browser.md](blocks/view/view-file-brow
 - Give every icon-only control a `Tooltip` and an `aria-label` with the same words.
 - Keep refused files in the upload drawer with their reason, and leave them out of the upload count.
 - Run every transfer in the one floating `UploadProgress` card and let the person keep working.
-- End every transfer with a toast whose action fits the files: Open folder or Retry failed.
+- End every transfer with a toast whose action fits the files: Open folder or Try failed again.
 - Raise toasts with `toast` only; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so this page body never renders a `Toaster`.
 
 ## Don't
@@ -11827,7 +11827,7 @@ On the block page: [blocks/view/view-file-browser.md](blocks/view/view-file-brow
 - InsideAFolder: `path` is a build folder; the crumb gains the folder, a `..` row leads back up and files show glyph, size, editor and age.
 - Uploading: `transfers` holds a running upload in the floating card; Add to files opens the upload drawer and the page drop overlay adds more.
 - Empty: `entries` is `[]` inside `assets/` of a build; the `..` row stays and the empty state offers Add to files.
-- Error: `error` is set; the path and the controls row (filter, Download CSV and the column settings disabled, Refresh live) stay, Add to files is disabled and a danger `Alert` with the message and Retry takes the table…
+- Error: `error` is set; the path and the controls row (filter, Download CSV and the column settings disabled, Refresh live) stay, Add to files is disabled and a danger `Alert` with the message and Try again takes the t…
 - MoveObject: `movable` with two files in `selectedKeys` and `defaultMoveOpen`; the Move drawer is open and Move emits `move`.
 - Loading: `loading` with no `entries`; the path and the controls row stay, Refresh spins and the table shows its loading rows.
 - New folder (any variant): New folder in Add to files opens the drawer; `creatingFolder` spins Create folder, `folderError` keeps it open with the reason under the name, and a clean end closes it.
@@ -11922,7 +11922,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-marketpla
 - Don't install from the tile in one click; the person opens the drawer, sees the permissions and picks the application.
 - Don't put the install in a form at the bottom of the drawer; it is the header's Install menu.
 - Don't point the outcome at a list of runs ("View installs", "View deployments"); the toast carries Configure or Edit and Reinstall.
-- Don't use "Retry" or "Try again" for a failed install; the action is Reinstall.
+- Don't use "Try again" or "Retry" for a failed install; the action is Reinstall.
 - Don't offer Install for an application that already runs the integration; it shows disabled in the menu, and Install leaves the header once every application runs it.
 - Don't badge every tile with more than one tag beside Installed; the publisher and the category are enough to compare.
 - Don't add a Templates tab or template tiles; link to `view/view-template-browser` instead.
@@ -11952,7 +11952,7 @@ On the block page: [blocks/view/view-marketplace.md](blocks/view/view-marketplac
 - AlreadyInstalled: `activeKey="waiting-room"`; Waiting Room runs on storefront: the Installed tag, Configure and Install on another with storefront disabled.
 - InstallError: `error`, with `defaultApplication="checkout"`; the install on checkout failed; the danger Alert with the reason and Reinstall; once the drawer closes, the permanent toast with Edit and Reinstall.
 - NoMatch: `defaultText="kubernetes"`; the integration search "kubernetes" matches nothing; the Featured row hides and the empty state offers Clear filters.
-- Error: `loadError`; the catalog failed to load; the danger Alert with Retry replaces the catalog.
+- Error: `loadError`; the catalog failed to load; the danger Alert with Try again replaces the catalog.
 - Empty: `integrations` is `[]`; the EmptyState with Documentation replaces the catalog.
 - Loading: `loading`; the search is disabled and six `Skeleton` integration tiles hold the grid in a band that is `aria-busy`.
 - SolutionPage: Waiting Room as a page, storefront on 1.3.0 (Update available) and checkout on 1.4.0.
@@ -12049,11 +12049,11 @@ On the block page: [blocks/view/view-network-lists.md](blocks/view/view-network-
 - Default: the sample lists of every type; the filter, sort, pages, Refresh, Download CSV and preferences work, and Delete removes a sample row after the confirmation; with records passed, it only emits.
 - Empty: `networkLists` is `[]`; the heading keeps Documentation and a flush card holds the empty state with Create network list.
 - Loading: the first load; the controls are disabled, Refresh spins and the table shows skeleton rows.
-- Error: the load failed; a danger `Alert` with Retry takes the table's place and the controls stay, disabled.
+- Error: the load failed; a danger `Alert` with Try again takes the table's place and the controls stay, disabled.
 - NoMatch: `defaultText="partner gateway"`; the token stays and the table says No matching network lists with Clear filters.
 - Detail: the page of Blocked scanners with its facts, its four entries and the Danger zone.
 - DetailLoading: the facts and the entries show skeletons.
-- DetailError: a danger `Alert` with Retry in place of the body.
+- DetailError: a danger `Alert` with Try again in place of the body.
 
 ## Related
 
@@ -12174,14 +12174,14 @@ On the block page: [blocks/view/view-query-editor.md](blocks/view/view-query-edi
 - Tables: the Tables tab with the tables listed in the side panel and the selected table's Data view in the pane (the sample, or `tables`).
 - Schema: `defaultTableView="definition"`, the Definition view of customers, with the Columns heading, Add column and a card of column name, type and constraints.
 - NoTables: `:tables="[]"`, a database with no tables; the side panel says so and the pane shows the Create table empty state.
-- TablesUnavailable: `tablesUnavailableReason` set, the tables cannot be listed; the side panel and the pane say Tables not available, the pane gives the reason with Open editor and Retry, and nothing offers Create table.
+- TablesUnavailable: `tablesUnavailableReason` set, the tables cannot be listed; the side panel and the pane say Tables not available, the pane gives the reason with Open editor and Try again, and nothing offers Create…
 - Query: `tab="editor"` with `sql`, `history` and `result`, the Editor tab after a query ran, with the history in the side panel, the statement in the editor and its rows in Results.
 - Templates: `tab="editor"` and `defaultTemplatesOpen`, the Editor tab before anything ran, with Results ready to execute and the SQL quick templates drawer open over it.
 - Loading: `loading`, the tables list and the selected table's rows are loading; `Skeleton` lines hold the side panel and the rows table shows its loading state.
 - TableData: `table="tbl-events"` and `defaultSelectedKeys`, the events table, 137 rows paged 25 at a time, with two rows selected and Delete 2 rows in the selection bar.
 - ImportCsv: the empty subscribers table with the import drawer open on a seven-row file: `plan_name` still on Skip (Insert asks to map `plan`), `referrer` skipped, three lines with errors (a non-boolean, an empty requi…
 - CreateDatabase: the create database page with its Name and Active fields; try `acme-store` for the name conflict and a name starting with `offline` for the failed request.
-- Error: `error`, the selected table's rows did not load; the Data view shows a danger `Alert` that names the table and offers Retry.
+- Error: `error`, the selected table's rows did not load; the Data view shows a danger `Alert` that names the table and offers Try again.
 - NoMatch: `defaultSearch="kubernetes"`, a table search that matches no table; the side panel says no tables match with Clear search and the pane keeps the selected table.
 - RowNoMatch: `table="tbl-events"` and `defaultRowFilter="refund"`, a row filter that matches no event; the Data toolbar keeps the filter and the rows table says No rows match with Clear filter.
 
@@ -12298,7 +12298,7 @@ On the block page: [blocks/view/view-revocation-lists.md](blocks/view/view-revoc
 - Default: the sample lists, one of each status; the filter, sort, pages, Refresh, Download CSV and preferences work, and Create adds a sample row, Replace updates one and Delete removes one after the confirmation; with…
 - Empty: `revocationLists` is `[]`; the heading keeps Documentation and a flush card holds the empty state with Create revocation list.
 - Loading: the first load; the controls are disabled, Refresh spins and the table shows skeleton rows.
-- Error: the load failed; a danger `Alert` with Retry takes the table's place and the controls stay, disabled.
+- Error: the load failed; a danger `Alert` with Try again takes the table's place and the controls stay, disabled.
 - NoMatch: `defaultText="vendors"`; the token stays and the table says No matching revocation lists with Clear filters.
 - Create: the drawer open with a pasted PEM and its details read.
 - CreateError: the drawer with `saveError` above the footer and the values kept.
@@ -12306,7 +12306,7 @@ On the block page: [blocks/view/view-revocation-lists.md](blocks/view/view-revoc
 - Detail: the page of `devices-crl`, expiring in five days, with the warning notice, the facts, the revoked certificates and the Danger zone.
 - DetailExpired: the same list after its next update; Status reads Expired and the notice is danger.
 - DetailLoading: the actions are disabled and the facts and the table show skeletons.
-- DetailError: a danger `Alert` with Retry in place of the body.
+- DetailError: a danger `Alert` with Try again in place of the body.
 - DetailDelete: the delete confirmation open from the Danger zone.
 
 ## Related
@@ -12441,7 +12441,7 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 - Searching: `defaultSearch` "cache": a free-text token: reordering off with its `Alert`, phases reading "n of total".
 - Empty: `subject="firewall"` and `rules` `[]`: the Request phase shows its `EmptyState`.
 - Loading: `loading`: skeleton rows in each phase, the filter and Add rule disabled.
-- LoadError: `error` set: a danger `Alert` with Retry replaces the phases.
+- LoadError: `error` set: a danger `Alert` with Try again replaces the phases.
 - EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite.
 - Readonly: `readonly` and `readonlyReason`, the rules of a version that cannot change; the Read-only tag and the info notice, no order controls, names as text and statuses as status dots.
 - NoStatus: an API with no `active` field and no locked rule: `show-status` `false` and the application rules with none locked. No Status column or switch, a description without the sentence about turning a rule off, no Default tag, and every rule movable, the first one included.
@@ -12513,7 +12513,7 @@ What each part takes: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 ## Data
 
-The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewRow`, `TableViewResource`, `TableViewNoun`, `TableViewLabels` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV, the Columns menu and View settings) is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`. `DeploymentsPage` takes the same contract: `deployments`, `loading`, `error` (the danger `Alert` with Retry), `promoting` and `promoteError` (the Promote dialog spins, shows the refusal, and closes when `promoting` ends with no error), and emits `refresh`, `retry`, `open`, `redeploy` and `promote` with the DOM event first and the run second; it queues, promotes and navigates nothing itself. Its status labels and the reasons Promote to production is unavailable (`disabledReason`) come from the copy catalog. The Deployments variant plays the app: it answers Refresh, Redeploy and Promote from the sample runs in memory and says so in a toast.
+The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewRow`, `TableViewResource`, `TableViewNoun`, `TableViewLabels` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV, the Columns menu and View settings) is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`. `DeploymentsPage` takes the same contract: `deployments`, `loading`, `error` (the danger `Alert` with Try again), `promoting` and `promoteError` (the Promote dialog spins, shows the refusal, and closes when `promoting` ends with no error), and emits `refresh`, `retry`, `open`, `redeploy` and `promote` with the DOM event first and the run second; it queues, promotes and navigates nothing itself. Its status labels and the reasons Promote to production is unavailable (`disabledReason`) come from the copy catalog. The Deployments variant plays the app: it answers Refresh, Redeploy and Promote from the sample runs in memory and says so in a toast.
 
 Prop: `resources`, `title`, `description`, `noun`, `plural`, `basePath`, `hrefFor`, `firstUse`, `docsHref`, `columns`, `properties`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `exportAll`, `filterableKeys`, `labels`.
 
@@ -12532,7 +12532,7 @@ On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 - Set `url: true` so the tokens, the sort and the page live in the query string and a filtered list can be shared or reloaded.
 - Give the list a `storageKey` of its own and lock the column that names the row.
 - Keep the Columns menu and View settings the last controls of the row (`preferences-type="menus"`), the columns grouped under General, Settings and Activity, and every control on the row medium.
-- Branch on `status`: `loading` shows the table's skeleton rows, `error` swaps the table for a danger `Alert` with Retry, `empty` swaps it for the empty listing, `no-match` fills the table's `#empty` slot with Clear filters.
+- Branch on `status`: `loading` shows the table's skeleton rows, `error` swaps the table for a danger `Alert` with Try again, `empty` swaps it for the empty listing, `no-match` fills the table's `#empty` slot with Clear filters.
 - Give every icon-only control a `Tooltip` and an `aria-label` with the same words.
 - Put Delete last in the row menu, in its own group, and always behind the confirmation dialog.
 
@@ -12568,9 +12568,9 @@ On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 - Default: resources exist; the table shows them with the property filter, refresh, export, the Columns menu, View settings, sorting and pagination wired, and filtering to nothing shows No matching resources with Clear…
 - Empty: a list with no first-use screen, such as a list tab or a module with one way to create (`resources` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card with Create resourc…
 - Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV, Columns and View settings are disabled, Refresh spins and the table shows its skeleton rows.
-- Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Retry takes the table's place.
+- Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Try again takes the table's place.
 - Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project lin…
-- Server: the same page fed by `fetch` and `exportAll` (here in-memory answers over the sample records, `lib/sample-fetch.ts`); the table shows the server's page and total, Refresh, Retry and a finished delete fetch aga…
+- Server: the same page fed by `fetch` and `exportAll` (here in-memory answers over the sample records, `lib/sample-fetch.ts`); the table shows the server's page and total, Refresh, Try again and a finished delete fetch…
 - NoExport: server mode with no `exportAll`; the button reads Download this page as CSV.
 - NoDomainFilter: server mode with `filterableKeys`; Domain leaves the filter and the note names what can filter.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no resource; the heading and the toolbar stay and the table's empty slot says No matching resources with Clear filters.
@@ -12677,7 +12677,7 @@ On the block page: [blocks/view/view-template-browser.md](blocks/view/view-templ
 - The drawer traps focus, is named by `DrawerTitle`, closes on Escape and returns focus to the tile that opened it.
 - The `PropertyFilter` is named by its `aria-label` and announces the match count after each change.
 - `/` focuses the search from anywhere on the page, except while typing in a field.
-- The loading band is `aria-busy`; the failure `Alert` is announced and its Retry is a button.
+- The loading band is `aria-busy`; the failure `Alert` is announced and its Try again is a button.
 
 ## States
 
@@ -12779,7 +12779,7 @@ On the block page: [blocks/view/view-ticket-inbox.md](blocks/view/view-ticket-in
 - Default: My open tickets with four tickets, one overdue, one paused, two unread, the sample clock fixed; views, filter, sorting, selection, bulk actions and paging wired.
 - Empty: My open tickets holds no ticket (`tickets` is `[]`); You're all caught up with Show all open tickets.
 - Loading: the first load (`loading` with no tickets); the disabled controls and the table's loading rows.
-- Error: the tickets did not load (`error` is set); a danger Alert with the message and Retry.
+- Error: the tickets did not load (`error` is set); a danger Alert with the message and Try again.
 - Filtered: `defaultQuery` filters My open tickets by Channel = Phone; No matching tickets with Clear filters.
 - Selected: `defaultSelectedKeys` selects three tickets; the bulk bar counts them.
 
@@ -12880,7 +12880,7 @@ On the block page: [blocks/view/view-waf-tuning.md](blocks/view/view-waf-tuning.
 - AllowError: the same dialog with `allowError` set and the submitted reason kept (`defaultReason`): the failure `Alert` and Try again.
 - Empty: `matches` is `[]`: no match in the range; the settings row stays, the empty state names the range and offers Show the last 7 days.
 - Loading: `loading`: settings disabled, skeleton rows.
-- LoadError: `error` set: a danger `Alert` with Retry takes the table's place and Download CSV is disabled.
+- LoadError: `error` set: a danger `Alert` with Try again takes the table's place and Download CSV is disabled.
 - NoMatch: `defaultSearch="kubernetes"`, a free-text filter that matches no rule, IP address, country or path; the settings and filter rows stay and the table says No matching rules with Clear filters.
 
 ## Related
@@ -26633,13 +26633,13 @@ Use it when a list or a page has nothing to show yet: the standardized featured-
 
 - Wrap regions, not the whole app. One boundary per card, panel or route body keeps the blast radius small.
 - Report every error: listen to `error` and send it to your monitoring service. The boundary stops the error from reaching the app error handler unless `propagate` is set.
-- Make Retry mean something. Listen to `retry` and reset the state that broke the region (refetch, clear the bad value) before it mounts again; a retry that renders the same bad data fails again.
+- Make Try again mean something. Listen to `retry` and reset the state that broke the region (refetch, clear the bad value) before it mounts again; a retry that renders the same bad data fails again.
 - Pass `resetKey` when the region shows different content for different keys (route path, record id), so moving on from a failed record clears the fallback.
 - Keep the fallback the size of the region. In a card, use a small `EmptyState`; in a page body, the built-in `Alert` is right.
 
 ## When not to use
 
-- A request that failed (a fetch, a mutation): that is data state, not a render error. Show it in the region with an `alert` and a Retry, as `state/state-form-validation` (SectionRejected) and `skills/azion-ui-states` describe.
+- A request that failed (a fetch, a mutation): that is data state, not a render error. Show it in the region with an `alert` and a Try again button, as `state/state-form-validation` (SectionRejected) and `skills/azion-ui-states` describe.
 - A whole page that cannot be shown (missing route, no access, server failure): use the `state/state-error-page` block.
 - A field that failed validation: use `field` with its error message.
 - Errors thrown in click or submit handlers you can catch yourself: catch them where you call the action and show the outcome with `toast` or `alert`.
@@ -26654,7 +26654,7 @@ Use it when a list or a page has nothing to show yet: the standardized featured-
 | --- | --- | --- | --- |
 | `title` | `string` | `''` | Heading of the built-in fallback. Empty uses the locale catalog (`This section failed to load`). |
 | `description` | `string` | `''` | Sentence under the heading of the built-in fallback. Empty uses the locale catalog. |
-| `retryLabel` | `string` | `''` | Label of the built-in Retry action. Empty uses the locale catalog (`Try again`). |
+| `retryLabel` | `string` | `''` | Label of the built-in Try again action. Empty uses the locale catalog (`Try again`). |
 | `resetKey` | `string \| number` | `undefined` | When this value changes while the fallback shows, the region is mounted again (pass the route path or the record id). |
 | `propagate` | `boolean` | `false` | When true, the error keeps travelling to the parent boundaries and the app error handler after this boundary handles it. |
 
@@ -26663,7 +26663,7 @@ Use it when a list or a page has nothing to show yet: the standardized featured-
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `error` | `ErrorBoundaryErrorEvent` | Fires once per failure with `{ error, info }`: what was thrown and Vue's description of where. Report it from here. |
-| `retry` | `(event: Event)` | Fires when the region is mounted again (Retry, the slot's `retry`, or a `resetKey` change). Reset the broken state here. Carries the click event when the built-in Retry button (or a slot `retry(event)` call) triggered it, an `Event` of type `retry` when the slot calls `retry()` with no event, and an `Event` of type `reset` for a `resetKey` change. |
+| `retry` | `(event: Event)` | Fires when the region is mounted again (Try again, the slot's `retry`, or a `resetKey` change). Reset the broken state here. Carries the click event when the built-in Try again button (or a slot `retry(event)` call) triggered it, an `Event` of type `retry` when the slot calls `retry()` with no event, and an `Event` of type `reset` for a `resetKey` change. |
 
 ## Slots
 
@@ -26681,7 +26681,7 @@ Use it when a list or a page has nothing to show yet: the standardized featured-
 
 ## Accessibility
 
-- Keyboard map: `Tab` reaches the Retry action in the fallback; `Enter` / `Space` runs it.
+- Keyboard map: `Tab` reaches the Try again action in the fallback; `Enter` / `Space` runs it.
 - Focus: when the region fails while focus was inside it, or focus falls to the document body or sits on a control the failure disabled, focus moves to the fallback `Alert`, which is announced; with a custom `fallback`…
 - ARIA: the built-in fallback is an `Alert` with `role="alert"` (danger), so the failure is announced once when it appears.
 - No motion.
@@ -27455,7 +27455,7 @@ A neutral toast with a title, a description and an inline Undo action, raised wi
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `cancel` | `(event: MouseEvent, id?: string)` | Cancel on one file (its `id`) or Cancel all (no `id`). The parent stops the transfer. |
-| `retry` | `(event: MouseEvent, id?: string)` | Retry on one failed file (its `id`) or Retry failed (no `id`). |
+| `retry` | `(event: MouseEvent, id?: string)` | Try again on one failed file (its `id`) or Try failed again (no `id`). |
 | `close` | `(event: MouseEvent)` | Close was pressed; offered only once every file has finished. |
 
 ## Slots
@@ -27481,7 +27481,7 @@ A neutral toast with a title, a description and an inline Undo action, raised wi
 - The card is a `section` named by the catalog (`File transfers`), a region landmark that screen-reader users can jump to.
 - Each change of the header text is spoken through the page announcer (`useAnnouncer`), so each file finishing and the final outcome are announced; percentages are not announced.
 - The overall bar is a `progressbar` named by the header text; each row bar is named `<file> progress`.
-- Keyboard map: Tab reaches the collapse toggle (`aria-expanded`, `aria-controls` the list), Cancel all or Retry failed and Close, then each row's Cancel or Retry.
+- Keyboard map: Tab reaches the collapse toggle (`aria-expanded`, `aria-controls` the list), Cancel all or Try failed again and Close, then each row's Cancel or Try again.
 - State is never colour alone: rows carry a status word (`Waiting`, `Done`, `Canceled`) or the error text, and an `OutcomeIcon` in the header when finished.
 
 ## Examples
@@ -36121,7 +36121,7 @@ The root ships a **compound API**: an `index.ts` (beside `stepper.vue`) attaches
 
 - `stepper-step/stepper-step.vue`: One dot, its title and description, and the connector down to the step below it.
   - Props: `value?: string` (default `''`: identity of this step; matches the root's `v-model` when it is the active one), `title?: string` (default `''`, what this step asks, in the reader's words), `description?: string` (default `''`, one line under the title saying what the step decides), `status?: 'pending' | 'running' | 'success' | 'error'` (default `'pending'`: what the owner knows about this step; the active step is derived from the root and is never set here), `disabled?: boolean` (default `false`: the step cannot be reached yet; not focusable and not clickable).
-  - Slot: `default`: optional body under the description, inside the rail. It renders after the step's `button`, in the same `li` and aligned with the title column, so interactive content (a link, a Retry button) is never nested inside the button.
+  - Slot: `default`: optional body under the description, inside the rail. It renders after the step's `button`, in the same `li` and aligned with the title column, so interactive content (a link, a Try again button) is never nested inside the button.
 
 `./stepper` and `./stepper-step` export the type `StepperStepStatus` (`'pending' | 'running' | 'success' | 'error'`), the type of `Stepper.Step`'s `status` prop, so an owner can type the status it derives.
 

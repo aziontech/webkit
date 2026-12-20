@@ -1,6 +1,6 @@
 # ViewCustomPages (`view/view-custom-pages`)
 
-> The Custom Pages screens of the console: the list page and the create and settings form, driven by one resource definition (`lib/custom-page-resource.ts`, checked by `defineResource`). The list is the `view/view-table` shape with its own columns: a medium `PageHeader` (Custom Pages, its one-line description, the outlined medium Documentation and the primary medium Create custom page), the `CollectionControls` row (its filter over Name, Status and Connector, Refresh, Download CSV and the preferences), and a flush `Card` holding a borderless `DataTable` on `useCollection`: Name as a `TableCellLink`, Status as `TableCellStatus`, the status codes each set replaces as `TableCellTags` with `+N`, the connector that serves them as a `TableCellLink` to Connectors, a hidden ID and Last modified as `TableCellTime`; the row menu from the definition (Edit, Clone, then Delete) and the typed `ConfirmDialog` with the definition's sentence of consequence. Loading, failed load with Retry, no match with Clear filters and the empty card with the only Create custom page follow `view/view-table`. The form (`parts/custom-page-form.vue`) is one page body in two modes: create, with a persistent centred `SaveBar` (Cancel and Create custom page, Escape cancels through the unsaved-changes guard), and settings, titled with the set's name, its status `StatusIndicator` and ID, where a floating `SaveBar` (Discard and Save, ⌘ S) mounts only once a field changes. Two `SettingsGroup` bands: General (Name and Active) and Pages, an `AttributeEditor` with one row per status code: the code (a `Select` of the error codes plus Any other error), the connector that serves the file (a `Select` of the account's connectors), the path, the edge cache TTL and an optional response code that replaces the one the visitor receives. A repeated code, a relative path or a missing connector turn the row invalid after a save press, with a `FieldError` under the band and focus on the first; the block emits `submit` with the typed values.
+> The Custom Pages screens of the console: the list page and the create and settings form, driven by one resource definition (`lib/custom-page-resource.ts`, checked by `defineResource`). The list is the `view/view-table` shape with its own columns: a medium `PageHeader` (Custom Pages, its one-line description, the outlined medium Documentation and the primary medium Create custom page), the `CollectionControls` row (its filter over Name, Status and Connector, Refresh, Download CSV and the preferences), and a flush `Card` holding a borderless `DataTable` on `useCollection`: Name as a `TableCellLink`, Status as `TableCellStatus`, the status codes each set replaces as `TableCellTags` with `+N`, the connector that serves them as a `TableCellLink` to Connectors, a hidden ID and Last modified as `TableCellTime`; the row menu from the definition (Edit, Clone, then Delete) and the typed `ConfirmDialog` with the definition's sentence of consequence. Loading, failed load with Try again, no match with Clear filters and the empty card with the only Create custom page follow `view/view-table`. The form (`parts/custom-page-form.vue`) is one page body in two modes: create, with a persistent centred `SaveBar` (Cancel and Create custom page, Escape cancels through the unsaved-changes guard), and settings, titled with the set's name, its status `StatusIndicator` and ID, where a floating `SaveBar` (Discard and Save, ⌘ S) mounts only once a field changes. Two `SettingsGroup` bands: General (Name and Active) and Pages, an `AttributeEditor` with one row per status code: the code (a `Select` of the error codes plus Any other error), the connector that serves the file (a `Select` of the account's connectors), the path, the edge cache TTL and an optional response code that replaces the one the visitor receives. A repeated code, a relative path or a missing connector turn the row invalid after a save press, with a `FieldError` under the band and focus on the first; the block emits `submit` with the typed values.
 
 - Surface: app
 - Source: `blocks/view/view-custom-pages/view-custom-pages.vue` in `@aziontech/ui`
@@ -50,7 +50,7 @@ Name links to `/custom-pages/:id`. Status reads its label and severity from the 
 
 ### F. List states — `Alert`, `Card`, `EmptyState`, `ListState`, `Button` (required)
 
-Loading keeps the heading and shows skeleton rows. A failed load swaps the table for a danger `Alert` with Retry. No match fills the table's empty slot with a no-match `ListState` (No matching custom pages) and Clear filters. No custom pages at all shows a flush `Card` with one medium `EmptyState` (the custom pages glyph) and Create custom page.
+Loading keeps the heading and shows skeleton rows. A failed load swaps the table for a danger `Alert` with Try again. No match fills the table's empty slot with a no-match `ListState` (No matching custom pages) and Clear filters. No custom pages at all shows a flush `Card` with one medium `EmptyState` (the custom pages glyph) and Create custom page.
 
 ### G. Create and settings form — `PageHeader`, `SettingsGroup`, `SettingsRow`, `SaveBar` (required)
 
@@ -66,7 +66,7 @@ Name and Active.
 
 ### J. Validation and save failure — `FieldError`, `Alert` (required)
 
-Fields turn invalid only after a save press: a `FieldError` under each field, the row cells marked in the `AttributeEditor`, focus on the first. A failed save shows a danger `Alert` under the title (The custom page was not created, or Your changes were not saved) with Retry, and keeps every value.
+Fields turn invalid only after a save press: a `FieldError` under each field, the row cells marked in the `AttributeEditor`, focus on the first. A failed save shows a danger `Alert` under the title (The custom page was not created, or Your changes were not saved) with Try again, and keeps every value.
 
 ## Data
 
@@ -105,7 +105,7 @@ In full on the API page: [view-custom-pages/api.md](view-custom-pages/api.md#liv
 ## Copy
 
 - **Title:** Custom Pages; description: one sentence with a period.
-- **Actions:** Create custom page, Add page, Documentation, Clear filters, Retry, Cancel, Discard, Save.
+- **Actions:** Create custom page, Add page, Documentation, Clear filters, Try again, Cancel, Discard, Save.
 - **Statuses:** Active, Inactive.
 - **Empty:** No custom pages yet, then one sentence on what a custom page does.
 - **Errors:** say what to enter: Enter a name., Select a connector., Start the path with a slash, such as /404.html.
@@ -125,13 +125,13 @@ In full on the API page: [view-custom-pages/api.md](view-custom-pages/api.md#liv
 
 - List: the sample custom pages, every status, with the filter, Refresh, Download CSV, preferences, sorting and pagination wired.
 - Loading: the first load; the heading stays, the controls are disabled, Refresh spins and the table shows its skeleton rows.
-- Error: the custom pages could not load; the heading and the disabled controls stay, and a danger `Alert` with Retry takes the table's place.
+- Error: the custom pages could not load; the heading and the disabled controls stay, and a danger `Alert` with Try again takes the table's place.
 - Empty: an account with no custom pages (`[]`); a flush card with one `EmptyState` and the only Create custom page.
 - NoMatch: `defaultText="kubernetes"`; the table's empty slot says No matching custom pages with Clear filters.
 - Create: a blank custom page with one page row and the persistent save bar.
 - Settings: a custom page with five error pages.
 - SettingsLoading: skeleton bands under the settings heading.
-- SaveError: a failed create with Retry and the values kept.
+- SaveError: a failed create with Try again and the values kept.
 
 ## Related
 
@@ -143,13 +143,13 @@ In full on the API page: [view-custom-pages/api.md](view-custom-pages/api.md#liv
 
 - `List` — primary (the files below)
 - `Loading` — The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
-- `Error` — The custom pages could not load: the heading and the disabled controls row stay, and a danger Alert with Retry takes the table's place.
+- `Error` — The custom pages could not load: the heading and the disabled controls row stay, and a danger Alert with Try again takes the table's place.
 - `Empty` — An account with no custom pages left: the heading keeps Documentation, and a flush Card with one medium EmptyState holds the only Create custom page.
 - `NoMatch` — A search that matches no custom page: the token stays in the filter and the table's empty slot says No matching custom pages with Clear filters.
 - `Create` — The create page body: Create custom page with a blank name and one 404 row, the persistent centred SaveBar with Cancel and Create custom page; a save press flags the empty Name and the row with no connector, and emits submit only once the form is valid.
 - `Settings` — A custom page set's settings, titled with its name, its Active tag and ID: five rows (404, 500, 502, 503 and 504) served from the site-assets connector, the 404 cached for 300 seconds and two codes answered as 503; Discard and Save appear only once a field changes.
 - `SettingsLoading` — The custom page set is still arriving: the settings heading stays and skeleton bands stand in for the form.
-- `SaveError` — A create that failed: a danger Alert under the title says the custom page was not created, with Retry, and every row stays as typed.
+- `SaveError` — A create that failed: a danger Alert under the title says the custom page was not created, with Try again, and every row stays as typed.
 
 Each variant is the same screen in another state: `get_block("view/view-custom-pages", { variant })`, or the file under `blocks/view/view-custom-pages/variants/`.
 

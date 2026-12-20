@@ -10,7 +10,7 @@ The block takes its tokens through props and emits every action; it fetches noth
 | --- | --- | --- |
 | `tokens` | `PersonalTokensToken[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none. |
 | `loading` | `boolean` | A request is in flight. With no tokens it is the first load (the table shows its loading rows); with tokens Refresh spins. |
-| `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Try again that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 | `creating` | `boolean` | The create request is in flight; the drawer's fields lock and its submit spins. |
 | `createError` | `string` | Why the create request failed: a danger `Alert` at the top of the drawer, which stays open with the entries kept. |
 | `scopeFields` | `PersonalTokensScopeField[]` | Fields of a Scope group in the drawer, one `MultiSelect` each (`{ id, label, options, placeholder?, description?, required? }`); their picks travel in `scopes`. |
@@ -23,7 +23,7 @@ The block takes its tokens through props and emits every action; it fetches noth
 | Event | Payload | When |
 | --- | --- | --- |
 | `refresh` | `(event)` | Refresh. |
-| `retry` | `(event)` | Retry in the error alert. |
+| `retry` | `(event)` | Try again in the error alert. |
 | `create` | `(event, { name, description, expiresInDays, expiresAt, scopes })` | The drawer passed validation and was submitted. |
 | `revoke` | `(event, token)` | The revoke dialog was confirmed; the row already reads Revoked. |
 | `delete` | `(event, token)` | The delete dialog was confirmed; the row is already gone from the table. |

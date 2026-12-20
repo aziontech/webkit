@@ -1,6 +1,6 @@
 # AccountActivityHistory (`account/account-activity-history`)
 
-> The account's audit log: a `PageHeader` with Documentation over one controls row (`PropertyFilter` on event, category, user and IP address; a `DateRangePicker` for the period, last 30 days by default; Refresh, Download CSV and `CollectionPreferences`) and a `DataTable` of events, newest first: Event, Date as `TableCellTime`, Category as a `TableCellCategory`, User, and IP address with a `CopyButton`. One `useCollection` holds filter, sort, page and saved preferences; the period narrows the items before it. An empty period offers a longer one, filters that match nothing offer Clear filters, and a failed load is a danger `Alert` with Retry. A page body for ConsoleLayout, rendered in its default slot.
+> The account's audit log: a `PageHeader` with Documentation over one controls row (`PropertyFilter` on event, category, user and IP address; a `DateRangePicker` for the period, last 30 days by default; Refresh, Download CSV and `CollectionPreferences`) and a `DataTable` of events, newest first: Event, Date as `TableCellTime`, Category as a `TableCellCategory`, User, and IP address with a `CopyButton`. One `useCollection` holds filter, sort, page and saved preferences; the period narrows the items before it. An empty period offers a longer one, filters that match nothing offer Clear filters, and a failed load is a danger `Alert` with Try again. A page body for ConsoleLayout, rendered in its default slot.
 
 - Surface: app
 - Source: `blocks/account/account-activity-history/account-activity-history.vue` in `@aziontech/ui`
@@ -57,7 +57,7 @@ Filters that hide every event fill the table's `#empty` slot with a `ListState` 
 
 ### G. Load failure — `Alert` (conditional)
 
-A danger `Alert` with Retry takes the table's place; the controls stay so the reader can change the period.
+A danger `Alert` with Try again takes the table's place; the controls stay so the reader can change the period.
 
 ## Data
 
@@ -69,14 +69,14 @@ The block takes its records through props and emits every action; it fetches not
 | `now` | `Date` | The moment relative periods count back from; pass the request time. |
 | `range` | `DateRangeValue` | The selected period, two-way with `v-model:range` (the last 30 days by default); fetch the period it names. |
 | `loading` | `boolean` | A request is in flight. With no events it is the first load (the table's loading rows); with events a refresh. |
-| `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Retry that replaces the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Try again that replaces the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 | `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
 | `view` | `'table' \| 'timeline'` | `table` (default) sorts and pages the events; `timeline` groups them by day with Load more. |
 
 | Event | Payload | When |
 | --- | --- | --- |
 | `refresh` | `(event)` | Refresh. |
-| `retry` | `(event)` | Retry in the error alert. |
+| `retry` | `(event)` | Try again in the error alert. |
 | `update:range` | `(range)` | The period changed in the picker or the widen button. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
@@ -140,7 +140,7 @@ Then delete `sample.ts` and its import.
 - Timeline: `view="timeline"` over 34 events; filling the height, grouped by day in a fading scroll area, the first 20 shown, an outlined Load more at the end of the list for the rest.
 - Empty: the period (`range`, the last 15 minutes) holds no event; a flush empty state offers the next longer period, the last hour.
 - Loading: the first load (`loading` with no `events`); the controls and the table's loading rows.
-- Error: the log did not load (`error` is set); a danger Alert with the message and Retry.
+- Error: the log did not load (`error` is set); a danger Alert with the message and Try again.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no event in the period; the table says No matching events with Clear filters.
 
 ## Related
@@ -156,7 +156,7 @@ Then delete `sample.ts` and its import.
 - `Empty` — No event in the selected period (the last 15 minutes): the controls stay, and a flush EmptyState offers the next longer period, Show the last hour.
 - `NoMatch` — A search that matches no event in the period: the filter keeps the token, the period and the toolbar stay, and the table's ListState says No matching events with Clear filters.
 - `Loading` — The first load: the controls and the table's loading rows.
-- `Error` — The log did not load: a danger Alert with Retry replaces the table; Retry loads the events.
+- `Error` — The log did not load: a danger Alert with Try again replaces the table; Try again loads the events.
 
 Each variant is the same screen in another state: `get_block("account/account-activity-history", { variant })`, or the file under `blocks/account/account-activity-history/variants/`.
 

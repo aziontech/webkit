@@ -22,7 +22,7 @@
   },
   {
    "name": "Error",
-   "summary": "The event log request failed: the fields panel stays, and the log pane shows a danger Alert that says the events did not load and offers Retry.",
+   "summary": "The event log request failed: the fields panel stays, and the log pane shows a danger Alert that says the events did not load and offers Try again.",
    "file": "blocks/view/view-events-explorer/variants/error.vue"
   },
   {

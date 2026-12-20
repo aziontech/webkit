@@ -10,7 +10,7 @@ The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`,
 | --- | --- | --- |
 | `customPages` | `ViewCustomPagesRecord[]` | The rows, filtered, sorted and paged in the browser. `[]` is an account with none. |
 | `loading` | `boolean` | A request is in flight. |
-| `error` | `string` | Why the load failed; the danger `Alert` with Retry replaces the table. |
+| `error` | `string` | Why the load failed; the danger `Alert` with Try again replaces the table. |
 | `defaultText` | `string` | Search text the filter starts with. |
 | `deleting` | `boolean` | The delete is in flight. |
 | `deleteError` | `string` | Why the delete was refused. |
@@ -20,7 +20,7 @@ The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`,
 | --- | --- | --- |
 | `create` | `(event)` | Create custom page, in the heading or the empty card. |
 | `refresh` | `(event)` | Refresh. |
-| `retry` | `(event)` | Retry in the error alert. |
+| `retry` | `(event)` | Try again in the error alert. |
 | `row-action` | `(event, { value, customPage })` | Edit or Clone in the row menu, or Enter on a focused row. |
 | `delete` | `(event, customPage)` | The delete dialog was confirmed. |
 
@@ -31,9 +31,9 @@ The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`,
 | `customPageId` | `string` | The ID shown beside the title. |
 | `connectors` | `ViewCustomPagesConnectorOption[]` | The account's connectors, for the connector column. |
 | `loading` | `boolean` | The page is loading: skeleton bands. |
-| `error` | `string` | Why it could not load: a danger `Alert` with Retry. |
+| `error` | `string` | Why it could not load: a danger `Alert` with Try again. |
 | `saving` | `boolean` | The save is in flight: the fields lock and the primary action spins. |
-| `saveError` | `string` | Why the save failed, under the title with Retry. |
+| `saveError` | `string` | Why the save failed, under the title with Try again. |
 
 The form emits `submit(event, values)` only once the values pass `customPageErrors`, `cancel(event)` after the unsaved-changes guard lets the person leave, and `retry(event)` from the load error.
 

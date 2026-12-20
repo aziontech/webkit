@@ -12,7 +12,7 @@
   },
   {
    "name": "ServerError",
-   "summary": "The request failed and no field owns the failure. An error Toast says what failed and carries Retry, the lock is released, and every entry stays as typed.",
+   "summary": "The request failed and no field owns the failure. An error Toast says what failed and carries Try again, the lock is released, and every entry stays as typed.",
    "file": "blocks/state/state-form-validation/variants/server-error.vue"
   },
   {

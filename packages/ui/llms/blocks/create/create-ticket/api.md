@@ -16,12 +16,12 @@ The block keeps the form as a local draft, validates it on submit and emits `cre
 | `defaultSubmitted` | `boolean` | Opens with the validation messages shown, as after a create press. |
 | `loading` | `boolean` | The pickers' data is arriving: skeleton bands, create buttons disabled. |
 | `submitting` | `boolean` | The create request is in flight: the pressed button spins and the form locks. |
-| `error` | `string` | Why the request failed, shown in the danger `Alert` with Retry. |
+| `error` | `string` | Why the request failed, shown in the danger `Alert` with Try again. |
 | `created` | `CreateTicketCreated` | The ticket the request created: the success toast names it and the form clears for the next. |
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `create` | `(event, { ticket, addAnother })` | Save (`addAnother` false) or Save and add another (true) on a valid form, and Retry. |
+| `create` | `(event, { ticket, addAnother })` | Save (`addAnother` false) or Save and add another (true) on a valid form, and Try again. |
 | `cancel` | `(event)` | Cancel, Back or Escape, once a changed form is confirmed. |
 | `open` | `(event, id)` | Open ticket in the success toast. |
 

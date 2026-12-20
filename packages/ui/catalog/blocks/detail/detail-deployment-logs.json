@@ -52,7 +52,7 @@
   },
   {
    "name": "LoadError",
-   "summary": "The steps could not load: the Deployment logs heading over a danger Alert with Retry, which emits retry.",
+   "summary": "The steps could not load: the Deployment logs heading over a danger Alert with Try again, which emits retry.",
    "file": "blocks/detail/detail-deployment-logs/variants/load-error.vue"
   }
  ],

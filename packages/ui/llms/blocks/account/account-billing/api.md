@@ -14,7 +14,7 @@ Title `Billing` and one sentence on what the page holds. Actions: the time of th
 
 ### C. Load failure — `Alert` (conditional)
 
-When the billing data fails to load, a danger `Alert` with Retry takes the tab's place and says that nothing was charged or changed.
+When the billing data fails to load, a danger `Alert` with Try again takes the tab's place and says that nothing was charged or changed.
 
 ### D. Plan card — `Card`, `Skeleton`, `Tag`, `KeyValueList`, `CurrencyAmount`, `PaymentBrand`, `Button` (required)
 
@@ -55,7 +55,7 @@ The first invalid field takes focus. With your data the drawer waits for `saving
 
 ### Outcomes — through `toast`
 
-With the sample, Set as default and Remove apply at once and end in a success toast that names the card. With your data they emit and wait: while the app's request runs it sets `pending`, and when `pending` drops the page shows a success toast that names the card, or, when `actionError` is set, an error toast with that message and Retry, which emits the same event again. The drawers' saves with your data only emit: the page toasts once its request resolves, so nothing claims success before the server does. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root), so the page never renders a `Toaster`.
+With the sample, Set as default and Remove apply at once and end in a success toast that names the card. With your data they emit and wait: while the app's request runs it sets `pending`, and when `pending` drops the page shows a success toast that names the card, or, when `actionError` is set, an error toast with that message and Try again, which emits the same event again. The drawers' saves with your data only emit: the page toasts once its request resolves, so nothing claims success before the server does. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root), so the page never renders a `Toaster`.
 
 ## Data
 
@@ -71,9 +71,9 @@ The block takes its records through props and emits every action; it fetches not
 | `defaultQuery` | `PropertyFilterQuery` | The filter the invoices open with. |
 | `tab` | `BillingTab` (`v-model:tab`) | The active tab, `plan`, `invoices` or `payment-methods`. |
 | `loading` | `boolean` | A request is in flight: skeletons in the plan card and the tables' loading rows. |
-| `error` | `ResourceErrorInput` | Why the billing data failed to load, shown in the danger `Alert` with Retry that replaces the tab. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `error` | `ResourceErrorInput` | Why the billing data failed to load, shown in the danger `Alert` with Try again that replaces the tab. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 | `pending` | `boolean` | A set-default or remove request is in flight; the toast waits for it to finish. |
-| `actionError` | `string` | Why the last set-default or remove failed; shown in the error toast with Retry. |
+| `actionError` | `string` | Why the last set-default or remove failed; shown in the error toast with Try again. |
 | `saving` | `boolean` | A drawer's save is in flight: its fields lock and its submit spins; the drawer closes when it ends with no `saveError`. |
 | `saveError` | `string` | Why the save failed, in a danger `Alert` in the open drawer, which stays open with the entries kept. |
 | `labels` | `BillingLabels` | Copy that replaces the English defaults, key by key (`billing-copy.ts`). |
@@ -81,7 +81,7 @@ The block takes its records through props and emits every action; it fetches not
 | Event | Payload | When |
 | --- | --- | --- |
 | `refresh` | `(event)` | Refresh, in the heading or the invoices controls. |
-| `retry` | `(event)` | Retry in the error alert. |
+| `retry` | `(event)` | Try again in the error alert. |
 | `set-default` | `(event, method)` | Set as default in a card's menu; with your data the app updates `paymentMethods`. |
 | `remove` | `(event, method)` | The remove dialog was confirmed; with your data the app drops the card. |
 | `change-plan` | `(event)` | Change plan, or Choose a plan with no subscription; open the plan drawer. |

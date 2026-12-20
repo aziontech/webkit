@@ -77,7 +77,7 @@ Each open alert is an `Item` with `href` to the alert's page (`/alerts/stage-5xx
 
 ### L. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ### M. Jump to the open alerts — `Link` (required below `xl`)
 
@@ -94,13 +94,13 @@ The block takes its records through props and emits every action; it fetches not
 | `errorRate` | `ServiceMonitoringSeriesData` | The `Status 4xx` and `Status 5xx` lines over the window. |
 | `alerts` | `ServiceMonitoringAlert[]` | The open alerts in the rail. Pass `[]` for `No open alerts`. |
 | `loading` | `boolean` | The window is loading: the tiles, both charts and the rail hold Skeletons; the window switch stays usable. |
-| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
 | `labels` | `ServiceMonitoringDashboardLabels` | Copy that replaces the English defaults, key by key (`service-monitoring-copy.ts`). |
 | `v-model:window` | `'1h' \| '6h' \| '24h'` | The window every tile and chart reads; refetch when it changes. Defaults to `24h`. |
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `retry` | `(event)` | Retry in the page's error alert. |
+| `retry` | `(event)` | Try again in the page's error alert. |
 
 Each alert row links to `/alerts/<id>`; point it at your alert page. To go live, render the block from a page that owns the request and pass what it returns:
 
@@ -169,7 +169,7 @@ Then delete `sample.ts` and its import.
 - Default: services reporting, both charts populated, open alerts in the rail.
 - Loading: `loading`; every tile, both charts and the rail hold Skeletons; the window switch stays usable.
 - Empty: no traffic yet (`latency: null` per service, no series, `alerts: []`); tiles show a dash, both charts say metrics appear once a service serves requests, and the rail reads `No open alerts`.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 
@@ -182,7 +182,7 @@ Then delete `sample.ts` and its import.
 - `Default` — primary (the files below)
 - `Loading` — The first load: every tile, both charts and the rail hold Skeletons, and the window switches stay usable.
 - `Empty` — No traffic yet: the tiles show a dash, both charts explain that metrics appear once a service serves requests, and the rail reads No open alerts.
-- `Error` — The request for the window failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
+- `Error` — The request for the window failed: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-service-monitoring", { variant })`, or the file under `blocks/dashboard/dashboard-service-monitoring/variants/`.
 

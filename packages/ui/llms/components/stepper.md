@@ -116,7 +116,7 @@ Import: `import StepperStep from '@aziontech/ui/stepper-step'`
 
 One dot, its title and description, and the connector down to the step below it. Registers itself with the root on mount and reads back both its ordinal and whether it is the last step (the last renders no connector). Renders an `<li>` holding a `<button type="button">` that sets the root's `v-model` to its own `value`.
 - Props: `value?: string` (default `''`: identity of this step; matches the root's `v-model` when it is the active one), `title?: string` (default `''`, what this step asks, in the reader's words), `description?: string` (default `''`, one line under the title saying what the step decides), `status?: 'pending' | 'running' | 'success' | 'error'` (default `'pending'`: what the owner knows about this step; the active step is derived from the root and is never set here), `disabled?: boolean` (default `false`: the step cannot be reached yet; not focusable and not clickable).
-- Slot: `default`: optional body under the description, inside the rail. It renders after the step's `button`, in the same `li` and aligned with the title column, so interactive content (a link, a Retry button) is never nested inside the button.
+- Slot: `default`: optional body under the description, inside the rail. It renders after the step's `button`, in the same `li` and aligned with the title column, so interactive content (a link, a Try again button) is never nested inside the button.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |

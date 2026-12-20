@@ -70,7 +70,7 @@ import { toast } from '@aziontech/ui/toast'
 
 const id = toast('Saved') // neutral severity
 toast.success('Deployed', { description: 'edge-01 live' }) // typed shortcut
-toast.error('Failed', { action: { label: 'Retry', onClick: () => retry() } })
+toast.error('Failed', { action: { label: 'Try again', onClick: () => retry() } })
 toast.error('Deploy failed', {
   actions: [
     { label: 'Edit', onClick: () => edit() },

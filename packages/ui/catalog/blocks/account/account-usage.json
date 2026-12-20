@@ -7,7 +7,7 @@
   },
   {
    "name": "Error",
-   "summary": "The usage did not load: a danger Alert with Retry replaces the bands; Retry emits `retry`.",
+   "summary": "The usage did not load: a danger Alert with Try again replaces the bands; Try again emits `retry`.",
    "file": "blocks/account/account-usage/variants/error.vue"
   },
   {

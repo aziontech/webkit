@@ -40,7 +40,7 @@ One `CollectionControls` bound to the `propertyFilterProps` and `preferencesProp
 
 ### C. Failed load — `Alert` (required)
 
-When `error` is set, a danger `Alert` with the message and Retry takes the table's place; the heading and the disabled controls stay. On the detail page it takes the page body.
+When `error` is set, a danger `Alert` with the message and Try again takes the table's place; the heading and the disabled controls stay. On the detail page it takes the page body.
 
 ### D. Empty listing — `Card`, `EmptyState` (required)
 
@@ -112,11 +112,11 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 - Default: the sample lists of every type; the filter, sort, pages, Refresh, Download CSV and preferences work, and Delete removes a sample row after the confirmation; with records passed, it only emits.
 - Empty: `networkLists` is `[]`; the heading keeps Documentation and a flush card holds the empty state with Create network list.
 - Loading: the first load; the controls are disabled, Refresh spins and the table shows skeleton rows.
-- Error: the load failed; a danger `Alert` with Retry takes the table's place and the controls stay, disabled.
+- Error: the load failed; a danger `Alert` with Try again takes the table's place and the controls stay, disabled.
 - NoMatch: `defaultText="partner gateway"`; the token stays and the table says No matching network lists with Clear filters.
 - Detail: the page of Blocked scanners with its facts, its four entries and the Danger zone.
 - DetailLoading: the facts and the entries show skeletons.
-- DetailError: a danger `Alert` with Retry in place of the body.
+- DetailError: a danger `Alert` with Try again in place of the body.
 
 ## Related
 
@@ -130,11 +130,11 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 - `Default` — primary (the files below)
 - `Empty` — No network list yet: the heading keeps Documentation and hides its Create, and a flush Card holds a medium EmptyState that says what a list does, with the primary Create network list.
 - `Loading` — The first load: the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
-- `Error` — The lists could not load: the heading and the disabled controls stay, and a danger Alert with Retry takes the table's place.
+- `Error` — The lists could not load: the heading and the disabled controls stay, and a danger Alert with Try again takes the table's place.
 - `NoMatch` — A search that matches no list: the filter keeps its token and the table says No matching network lists with Clear filters.
 - `Detail` — The page of one list: its name and type in the heading, the facts card (Type, Status, ID, Last modified), the entries table and the Danger zone.
 - `DetailLoading` — The detail page while the list loads: the facts and the entries show their skeletons.
-- `DetailError` — The list could not load: a danger Alert with Retry takes the page body.
+- `DetailError` — The list could not load: a danger Alert with Try again takes the page body.
 
 Each variant is the same screen in another state: `get_block("view/view-network-lists", { variant })`, or the file under `blocks/view/view-network-lists/variants/`.
 

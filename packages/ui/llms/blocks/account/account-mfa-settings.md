@@ -53,7 +53,7 @@ A `DataTable` with `v-bind="tableProps"` in a flush `Card`, paginated by `useCol
 
 ### G. Load failure and outcomes — `Alert` (required)
 
-When the list fails to load, a danger `Alert` with Retry takes the table's place. The page that runs the request ends require, optional, reset and reminder in a success toast; they are not deploys, so no toast carries Edit or Redeploy. The page calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+When the list fails to load, a danger `Alert` with Try again takes the table's place. The page that runs the request ends require, optional, reset and reminder in a success toast; they are not deploys, so no toast carries Edit or Redeploy. The page calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
@@ -63,14 +63,14 @@ The block takes its people through props and emits every action; it fetches noth
 | --- | --- | --- |
 | `members` | `MfaSettingsMember[]` | The rows; the filter, the sort and the pages run on them in the browser. |
 | `loading` | `boolean` | A request is in flight. With no people it is the first load (the Switch disables, the table shows loading rows); with people Refresh spins. |
-| `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table; the Switch disables. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `error` | `ResourceErrorInput` | Why the load failed, shown in the danger `Alert` with Try again that replaces the controls and the table; the Switch disables. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 | `required` | `boolean` | `v-model:required`: whether the account requires MFA; on hides the password-only warning. |
 
 | Event | Payload | When |
 | --- | --- | --- |
 | `update:required` | `boolean` | The require dialog was confirmed (`true`), or the stop dialog was confirmed (`false`). |
 | `refresh` | `(event)` | Refresh. |
-| `retry` | `(event)` | Retry in the error alert. |
+| `retry` | `(event)` | Try again in the error alert. |
 | `remind` | `(event, member)` | Send setup reminder in the row menu. |
 | `reset` | `(event, member)` | The reset dialog was confirmed; the row already reads Not set up. |
 
@@ -134,7 +134,7 @@ Then delete `sample.ts` and its import.
 - Default: `members` holds five people, three with a factor, MFA optional, the warning shown.
 - Required: MFA required for the account (`required` is `true`); the Switch is on and the warning is gone.
 - Loading: the first load (`loading` with no `members`); the Switch is disabled and the table shows its loading rows.
-- Error: the list did not load (`error` is set); a danger Alert with the message and Retry, the Switch disabled.
+- Error: the list did not load (`error` is set); a danger Alert with the message and Try again, the Switch disabled.
 
 ## Related
 
@@ -147,7 +147,7 @@ Then delete `sample.ts` and its import.
 - `Default` — primary (the files below)
 - `Required` — MFA required for the account: the Switch on, no password-only warning; people without MFA still listed as Not set up until their next sign-in.
 - `Loading` — The first load: the Switch disabled and the table's loading rows.
-- `Error` — The MFA status did not load: a danger Alert with Retry replaces the table and the Switch is disabled.
+- `Error` — The MFA status did not load: a danger Alert with Try again replaces the table and the Switch is disabled.
 
 Each variant is the same screen in another state: `get_block("account/account-mfa-settings", { variant })`, or the file under `blocks/account/account-mfa-settings/variants/`.
 

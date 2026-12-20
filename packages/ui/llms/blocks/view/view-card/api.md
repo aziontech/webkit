@@ -44,7 +44,7 @@ When `status` is `no-match`, the `#empty` slot of the `DataTable` or the `CardLi
 
 ### J. Empty listing and load failure — `Card`, `EmptyState`, `Alert`, `Button` (required)
 
-When `error` is set, a danger `Alert` with that message and Retry (which emits `retry`) takes the cards' place. When `status` is `empty`, the cards and the pagination give way to a flush `Card :padded="false"` holding a medium `EmptyState`, as view-table does, with the module glyph, one sentence, and the primary medium `Create <object>` with the heading's label. The heading and the controls row stay; the heading hides its own Create while the list is empty, so the empty state owns the only call to action.
+When `error` is set, a danger `Alert` with that message and Try again (which emits `retry`) takes the cards' place. When `status` is `empty`, the cards and the pagination give way to a flush `Card :padded="false"` holding a medium `EmptyState`, as view-table does, with the module glyph, one sentence, and the primary medium `Create <object>` with the heading's label. The heading and the controls row stay; the heading hides its own Create while the list is empty, so the empty state owns the only call to action.
 
 ## Data
 
@@ -54,7 +54,7 @@ The block takes its records through props and emits every action; it fetches not
 | --- | --- | --- |
 | `applications` | `CardViewApplication[]` | The cards; the filter, the selection and the pages run on them in the browser. Pass `[]` for an account with none. |
 | `loading` | `boolean` | A request is in flight. With no cards it is the first load (the controls disable, `CardList` shows placeholder cards); with cards a refresh. |
-| `error` | `string` | Why the load failed, shown in the danger `Alert` with Retry that replaces the cards. |
+| `error` | `string` | Why the load failed, shown in the danger `Alert` with Try again that replaces the cards. |
 | `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
 | `applicationHref` | `(application) => string` | Builds the address of an application's page; set, the name in every row and card is a link to it. |
 
@@ -63,7 +63,7 @@ Each `CardViewApplication` may carry `framework`, the preset it builds with (`ne
 | Event | Payload | When |
 | --- | --- | --- |
 | `create` | `(event)` | Create application, in the heading, or in the empty card while the list is empty. |
-| `retry` | `(event)` | Retry in the error alert. |
+| `retry` | `(event)` | Try again in the error alert. |
 | `delete` | `(event, applications)` | The delete dialog was confirmed; the selected cards are already gone from view. |
 
 To go live, render the block from a page that owns the request and pass what it returns:

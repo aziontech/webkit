@@ -20,19 +20,19 @@ The block takes its records through props and emits every action; it fetches, se
 | `draft` | `DetailTicketDraft` | The composer's mode, Cc, text and files, two-way with `v-model:draft`. |
 | `now` | `Date` | A fixed clock for a test or a server render. Leave it out in the app. |
 | `loading` | `boolean` | The ticket is loading. |
-| `error` | `string` | Why the ticket did not load, shown in the danger `Alert` with Retry. |
+| `error` | `string` | Why the ticket did not load, shown in the danger `Alert` with Try again. |
 | `sending` | `boolean` | The draft is being sent; the composer is busy. |
-| `sendError` | `string` | Why the last send failed, shown in the composer with Retry; the draft is kept. |
+| `sendError` | `string` | Why the last send failed, shown in the composer with Try again; the draft is kept. |
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `send` | `(event, { mode, cc, body, files, status })` | Send, a Send and set item (`status` Pending or Solved), Add note, or Retry after a failed send. |
+| `send` | `(event, { mode, cc, body, files, status })` | Send, a Send and set item (`status` Pending or Solved), Add note, or Try again after a failed send. |
 | `property-change` | `({ field, value })` | A property changed; `value` is a list for tags and empty for Unassigned. |
 | `open-customer` | `(event, requester)` | View customer profile; call `event.preventDefault()` to route it yourself. |
 | `merge` | `(event, ticket)` | Merge. |
 | `ticket-action` | `(event, action)` | A More menu action: `copy-link`, `print`, `spam` or `delete`. |
 | `reopen` | `(event, ticket)` | Reopen on a solved ticket. |
-| `retry` | `(event)` | Retry in the load error alert. |
+| `retry` | `(event)` | Try again in the load error alert. |
 | `update:draft` | `(draft)` | The agent changed the draft. |
 
 To go live, render the block from a page that owns the requests and pass what they return:

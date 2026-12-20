@@ -50,7 +50,7 @@ One run in the store.
 
 ## `AsyncRunKind`
 
-What a run does; a `deploy` restarts as Redeploy, everything else as Retry.
+What a run does; a `deploy` restarts as Redeploy, everything else as Try again.
 
 ```ts
 type AsyncRunKind = 'deploy' | 'build' | 'purge' | 'provision' | 'import' | 'task'
@@ -80,14 +80,14 @@ How a run is started and reported.
 | Field | Type | Description |
 | --- | --- | --- |
 | `id` | `string` | One toast per id: a restart and a second start with the same id update the same toast. Generated when left out. |
-| `kind` | `AsyncRunKind` | What the run does; picks the restart label (Redeploy for a deploy, Retry otherwise). |
+| `kind` | `AsyncRunKind` | What the run does; picks the restart label (Redeploy for a deploy, Try again otherwise). |
 | `label` | `string` | **Required.** The resource the run acts on, as people read it: `storefront`. Feeds the default toasts. |
 | `running` | `AsyncRunMessage` | The progress toast; defaults to `Deploying storefront…` (or Running for another kind). |
 | `success` | `AsyncRunMessage \| ((result: unknown) => AsyncRunMessage)` | The success toast, or a function of the value `work` resolved with. |
 | `failure` | `(error: unknown) => AsyncRunMessage` | The failure toast, from the error `work` rejected with. |
 | `href` | `string` | Where Edit goes, through the router given to `installAsyncRuns`. |
 | `onEdit` | `() => void` | What Edit does; wins over `href`. Without both, the outcome toast has no Edit. |
-| `onRestart` | `() => void` | What Redeploy or Retry does; defaults to running `work` again under the same id. |
+| `onRestart` | `() => void` | What Redeploy or Try again does; defaults to running `work` again under the same id. |
 | `reportsInline` | `() => boolean` | True while the page that started the run shows its outcome inline: the outcome toast is dismissed instead of raised. |
 
 ## `AsyncRunOutcome`

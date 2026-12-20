@@ -78,7 +78,7 @@ The block takes its versions and settings through props and emits every action; 
 | `lists` | `VersionDetailLists` | Records and `loading`, `saving`, `error` of the built-in list tabs; a list left out renders its sample. |
 | `now` | `string \| number \| Date` | A fixed reference time for the relative times in the history; left out, the real clock reads (the sample brings its own, so the server and the browser render the same text). |
 | `loading` | `boolean` | True while the versions load: with no `versions` yet, the resource page wire (`parts/resource-page-skeleton.vue`, the ResourcePage wire of `state/state-page-skeleton`) stands in for the workspace, never the sample. |
-| `error` | `ResourceErrorInput` | The failed request (`@aziontech/ui/utils/resource-error`). 401 or 403: You don't have access to the version, with the request ID; 404: not found; anything else: the error with Retry. |
+| `error` | `ResourceErrorInput` | The failed request (`@aziontech/ui/utils/resource-error`). 401 or 403: You don't have access to the version, with the request ID; 404: not found; anything else: the error with Try again. |
 | `labels` | `VersionDetailLabels` | Copy that replaces the English defaults of `version-copy.ts`, key by key; every part reads it. |
 | `readonlyReason` | `string` | Why the viewed version cannot change, in the read-only Settings notice; empty uses a line for its state. |
 | `liveUnknownReason` | `string` | Why the page cannot tell which version serves; a built version reads Viewing a built version with the reason and offers Deploy, behind a confirm, in place of Revert. |
@@ -100,7 +100,7 @@ The block takes its versions and settings through props and emits every action; 
 | `columns` | `(event, list)` | Columns in a built-in list tab's controls row. |
 | `version-change` | `(event, versionId)` | A version (or an environment serving another version) was picked; route to it. |
 | `save-description` | `(event, description)` | Save under the description editor in the history, or `⌘ Enter` in its field. |
-| `retry` | `(event)` | Retry in the error state. |
+| `retry` | `(event)` | Try again in the error state. |
 | `add-version` | `(event)` | New version in the bar or in the version picker footer. |
 | `add-environment` | `(event)` | Add environment in the environment picker footer. |
 | `redeploy` | `(event)` | Redeploy on a deployed version. |
@@ -234,7 +234,7 @@ The ten state names and which lifecycle model a resource follows are not pinned 
 - `Building` — The draft while its build runs (`building`): the Settings tab read-only with the build notice, and the version bar shows a `Spinner`, reads Building ADA8FMMR… and The draft is read-only until the build ends., with Cancel build in place of the split button, which emits `cancel-build`.
 - `NotFound` — A version link that points nowhere: the trail ends on the missing version and the body is a bordered `EmptyState`, Version not found, saying the version may have been deleted, with View versions back to the Versions tab.
 - `Loading` — The first paint of a version page (`loading` with no `versions`): the trail keeps Resources and the resource, and the resource page wire (`Skeleton` tabs, a heading and a card of rows) stands in for the workspace while the announcer reads Loading version.; the sample never shows.
-- `Error` — A version that failed to load (`error`): the same trail, then the failure by status: You don't have access for 401 or 403, not found for 404, and otherwise the message with its request ID and Retry, which emits `retry`.
+- `Error` — A version that failed to load (`error`): the same trail, then the failure by status: You don't have access for 401 or 403, not found for 404, and otherwise the message with its request ID and Try again, which emits `retry`.
 - `Source` — The draft on its Source tab: a small Source heading with Upload files, the controls row (a `PropertyFilter` over the folder, Refresh, Download CSV, Columns and Open in Object Storage), a `Breadcrumb` of the folder path from the bucket, and the files table whose folders open in place and whose empty state offers Upload files and Open bucket.
 - `DeviceGroups` — The draft on its Device Groups tab: a small heading with Add device group, the controls row and the groups table (name, User-Agent match, last modified). A name opens the edit `Drawer`, the same one Add device group opens, with the Name and the User-Agent regular expression `Textarea`, validated on submit.
 - `CacheSettings` — The draft on its Cache Settings tab: the cache settings table (browser cache, edge cache, a tiered cache `Tag`, last modified) and the add or edit `Drawer` that holds the cache-settings rows of `edit/edit-resource`: Browser cache, Edge cache with stale, large file and tiered cache, and a collapsible Advanced cache key that ends on Adaptive delivery and a Device groups `MultiSelect`.

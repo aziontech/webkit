@@ -52,7 +52,7 @@ With no variables at all, the card holds a state-first-use `EmptyState` (`No var
 
 The dialog of `edit/edit-delete-dialog`, titled Delete variable (`deleteAction(noun)` in the catalog): a warning `Alert`, one sentence on the consequence (`deleteConsequence(noun)`), and an `Input` where the user types the key. The danger Delete variable `Button` stays disabled until the trimmed value equals the key and spins while `deleting`; Cancel closes the dialog. A confirmation, never an edit form: every edit happens in the drawer.
 
-The list is controlled: the block never adds, changes or removes a row itself. A save or a delete runs while `saving` or `deleting` is set; when it ends with no error the drawer or dialog closes with a success toast ("API_KEY created." or "3 variables created.", "API_KEY updated.", "API_KEY deleted."), and the app passes the new `variables`. A failed delete keeps the dialog open with a danger `Alert` (`deleteError`) in place of the warning, and Delete variable runs again. Clone only emits `clone`; the app creates the copy, refreshes the list and raises its own toast. A list that fails to load (`error`) shows a danger `Alert` with Retry in the table's place.
+The list is controlled: the block never adds, changes or removes a row itself. A save or a delete runs while `saving` or `deleting` is set; when it ends with no error the drawer or dialog closes with a success toast ("API_KEY created." or "3 variables created.", "API_KEY updated.", "API_KEY deleted."), and the app passes the new `variables`. A failed delete keeps the dialog open with a danger `Alert` (`deleteError`) in place of the warning, and Delete variable runs again. Clone only emits `clone`; the app creates the copy, refreshes the list and raises its own toast. A list that fails to load (`error`) shows a danger `Alert` with Try again in the table's place.
 
 ### M. Network list drawer — `Drawer`, `SettingsGroup`, `ToggleGroup`, `Button`, `Textarea`, `FieldDescription`, `AttributeEditor`, `MultiSelect` (optional)
 
@@ -72,7 +72,7 @@ The block is a folder. `edit-variables.vue` is the wiring: the props, the list r
 | --- | --- | --- |
 | `variables` | `VariablesVariable[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none. |
 | `loading` | `boolean` | The list is loading or refreshing: Refresh spins; the table shows its loading state only while it has no rows, and keeps them on screen during a refresh. |
-| `error` | `string` | Why the list could not load; a danger `Alert` with Retry takes the table's place. |
+| `error` | `string` | Why the list could not load; a danger `Alert` with Try again takes the table's place. |
 | `saving` | `boolean` | The save is in flight: the drawer locks and Save spins. When it turns off with no `saveError`, the drawer closes. |
 | `saveError` | `string` | Why the save failed, in the danger `Alert` at the top of the drawer; every pair is kept so Save retries. |
 | `deleting` | `boolean` | The delete is in flight: Delete variable spins. When it turns off with no `deleteError`, the dialog closes. |
@@ -87,7 +87,7 @@ The block is a folder. `edit-variables.vue` is the wiring: the props, the list r
 | Event | Payload | When |
 | --- | --- | --- |
 | `refresh` | `(event)` | Refresh. |
-| `retry` | `(event)` | Retry in the load error `Alert`. |
+| `retry` | `(event)` | Try again in the load error `Alert`. |
 | `save` | `(event, { variable, values })` | Save passed validation; `variable` is the row being edited, or `null` when creating `values`. |
 | `clone` | `(event, variable)` | Clone in the row menu; the app creates the copy and passes the new list. |
 | `delete` | `(event, variable)` | The delete dialog was confirmed; set `deleting` while it runs, then pass the list without it. |

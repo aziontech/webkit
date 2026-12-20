@@ -7,7 +7,7 @@
   },
   {
    "name": "Error",
-   "summary": "The ticket could not load: the header stays and a danger Alert with Retry takes the page body's place.",
+   "summary": "The ticket could not load: the header stays and a danger Alert with Try again takes the page body's place.",
    "file": "blocks/detail/detail-ticket/variants/error.vue"
   },
   {
@@ -17,7 +17,7 @@
   },
   {
    "name": "SendError",
-   "summary": "The reply was not sent: the composer keeps the draft and shows a danger Alert with Retry above the editor.",
+   "summary": "The reply was not sent: the composer keeps the draft and shows a danger Alert with Try again above the editor.",
    "file": "blocks/detail/detail-ticket/variants/send-error.vue"
   },
   {

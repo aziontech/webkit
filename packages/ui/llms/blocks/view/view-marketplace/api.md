@@ -65,7 +65,7 @@ While `loading` is set, the Featured row and the heading of All integrations giv
 
 ### M. Failed and empty catalog — `Alert`, `EmptyState`, `Button` (required)
 
-When `loadError` is set, a danger `Alert` with the reason and Retry (emits `retry`) takes the place of the Featured row, the filter and the tiles; the heading stays. When the catalog is `[]`, a medium `EmptyState` (the marketplace glyph, "No integrations yet", one sentence, an outlined Documentation link) takes the same place, so no empty heading, filter or grid shows.
+When `loadError` is set, a danger `Alert` with the reason and Try again (emits `retry`) takes the place of the Featured row, the filter and the tiles; the heading stays. When the catalog is `[]`, a medium `EmptyState` (the marketplace glyph, "No integrations yet", one sentence, an outlined Documentation link) takes the same place, so no empty heading, filter or grid shows.
 
 ### Install toast — through `toast`
 
@@ -80,7 +80,7 @@ The block takes its records through props and emits every action; it fetches not
 | `integrations` | `MarketplaceIntegration[]` | The catalog; the search, the properties, Featured and the tiles run on it in the browser. |
 | `applications` | `string[]` | The applications an integration can be installed on; the Install menu lists them, the ones it runs on disabled. |
 | `loading` | `boolean` | The catalog is loading: the search disables and six skeleton tiles hold the grid. |
-| `loadError` | `string` | Why the catalog could not load: a danger `Alert` with Retry replaces the catalog. Pass `[]` for none at all. |
+| `loadError` | `string` | Why the catalog could not load: a danger `Alert` with Try again replaces the catalog. Pass `[]` for none at all. |
 | `installing` | `boolean` | The install request is in flight: Install spins, the header says Installing and the toast follows once the drawer closes. |
 | `error` | `string` | Why the last install failed: the danger `Alert` with Reinstall and the permanent failure toast. |
 | `installedApplication` | `string` | The application the last install succeeded on: the success `Alert`, the Installed tag and the success toast. |
@@ -94,7 +94,7 @@ The block takes its records through props and emits every action; it fetches not
 | `update:activeKey` | `string` | The drawer opens on an integration, or closes. |
 | `install` | `(event, { integration, application })` | An application chosen in the Install menu, or Reinstall. |
 | `open-application` | `(event, { integration, application })` | Open application in the success toast; the app navigates. |
-| `retry` | `(event)` | Retry in the catalog load-error `Alert`. |
+| `retry` | `(event)` | Try again in the catalog load-error `Alert`. |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 

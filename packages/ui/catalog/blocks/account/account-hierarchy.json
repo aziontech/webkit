@@ -17,7 +17,7 @@
   },
   {
    "name": "Error",
-   "summary": "The hierarchy did not load: a danger Alert with Retry replaces the table; Retry loads it.",
+   "summary": "The hierarchy did not load: a danger Alert with Try again replaces the table; Try again loads it.",
    "file": "blocks/account/account-hierarchy/variants/error.vue"
   }
  ],

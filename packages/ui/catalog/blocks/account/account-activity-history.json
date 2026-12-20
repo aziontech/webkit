@@ -22,7 +22,7 @@
   },
   {
    "name": "Error",
-   "summary": "The log did not load: a danger Alert with Retry replaces the table; Retry loads the events.",
+   "summary": "The log did not load: a danger Alert with Try again replaces the table; Try again loads the events.",
    "file": "blocks/account/account-activity-history/variants/error.vue"
   }
  ],

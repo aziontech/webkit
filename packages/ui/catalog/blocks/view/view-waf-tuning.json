@@ -22,7 +22,7 @@
   },
   {
    "name": "LoadError",
-   "summary": "The matched requests could not load: the heading and the settings stay, Download CSV is disabled, and a danger Alert with Retry takes the table's place.",
+   "summary": "The matched requests could not load: the heading and the settings stay, Download CSV is disabled, and a danger Alert with Try again takes the table's place.",
    "file": "blocks/view/view-waf-tuning/variants/load-error.vue"
   },
   {

@@ -36,7 +36,7 @@ A Tags band between the required fields and Advanced: a padded `Card` holding on
 
 ### H. Failed request — `Alert` (required)
 
-When the request fails, a danger `Alert` under the page heading, above the first section and scrolled into view, names what failed ("Could not create the domain."), says why, and carries Retry. It stays until the next request ends, and it is mounted again after each one, so a second identical failure is announced again. A failed create is reported only in this `Alert`, never in a toast: the values stay in the form and Retry submits them again.
+When the request fails, a danger `Alert` under the page heading, above the first section and scrolled into view, names what failed ("Could not create the domain."), says why, and carries Try again. It stays until the next request ends, and it is mounted again after each one, so a second identical failure is announced again. A failed create is reported only in this `Alert`, never in a toast: the values stay in the form and Try again submits them again.
 
 ### I. Leaving with typed work — `useLeaveGuard`, `ConfirmDialog` (required)
 
@@ -48,13 +48,13 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 ## Data
 
-The block keeps the form as a local draft, validates it and emits `submit` with the values; it sends no request. `CreatePageValues` and `CreatePageProps` are exported from `create-page.vue`. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in a danger `Alert` with Retry under the page heading; on success the page lands on the new domain and toasts its name (After Create).
+The block keeps the form as a local draft, validates it and emits `submit` with the values; it sends no request. `CreatePageValues` and `CreatePageProps` are exported from `create-page.vue`. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in a danger `Alert` with Try again under the page heading; on success the page lands on the new domain and toasts its name (After Create).
 
 | Prop | Type | What it does |
 | --- | --- | --- |
 | `defaultValues` | `Partial<CreatePageValues>` | The values the form starts from: Name and Domain name empty, DNSSEC off, Active on. |
 | `loading` | `boolean` | The create request is in flight; the `fieldset` locks and Save spins. |
-| `error` | `string` | Why the request failed, shown in the danger `Alert` with Retry under the heading. |
+| `error` | `string` | Why the request failed, shown in the danger `Alert` with Try again under the heading. |
 | `labels` | `CreatePageLabels` | Copy that replaces the English defaults of `lib/page-copy.ts`, key by key. |
 | `title`, `description` | `string` | The heading and the line under it (empty reads Create domain). The title also names the form, the fieldset and the submit shortcut. |
 | `breadcrumb` | `BreadcrumbItemData[]` | The trail beside the brand: the list, then the page title (left out, the module crumb at `listHref`, then the title). |
@@ -67,7 +67,7 @@ The block keeps the form as a local draft, validates it and emits `submit` with 
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `submit` | `(event, values)` | Save on a valid form, and Retry in the error `Alert`; `values` are trimmed. |
+| `submit` | `(event, values)` | Save on a valid form, and Try again in the error `Alert`; `values` are trimmed. |
 | `create` | `(event)` | Save on valid fields of the default slot; the app already holds their `values`. |
 | `cancel` | `(event)` | Cancel in the bar or the header Back, once the user confirms leaving a dirty form. |
 | `account` | `(event)` | The account avatar in the header is clicked. |

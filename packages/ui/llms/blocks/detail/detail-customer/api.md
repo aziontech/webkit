@@ -15,7 +15,7 @@ The block takes the customer and their history through props, owns the open tab 
 | `notes` | `DetailCustomerNote[]` | Internal notes, oldest first. |
 | `now` | `string \| number \| Date` | A fixed reference time; leave it out in an app so the countdowns read the real clock. |
 | `loading` | `boolean` | Skeletons in place of the data; the sample never shows. |
-| `error` | `string` | Why the load failed, shown in the Alert with Retry. |
+| `error` | `string` | Why the load failed, shown in the Alert with Try again. |
 | `saving` | `boolean` | A note is being saved; Add note shows its loading state. |
 | `editDisabledReason` | `string` | Why editing the customer is unavailable; set, Edit stays focusable, disabled, with this text as its reason. |
 | `mergeDisabledReason` | `string` | Why merging is unavailable; set, Merge in More actions is disabled with this text as its reason. |
@@ -30,7 +30,7 @@ The block takes the customer and their history through props, owns the open tab 
 | `edit` | `(event)` | Edit; open the customer's edit page. |
 | `customer-action` | `(event, value)` | A More actions item: `merge`, `export` or `delete`. Confirm `delete` with an `AlertDialog`. |
 | `add-note` | `(event, text)` | Add note (or `⌘ Enter` in the field) with a non-empty field; save it, append it to `notes` and clear the draft. |
-| `retry` | `(event)` | Retry in the error state; load the customer again. |
+| `retry` | `(event)` | Try again in the error state; load the customer again. |
 
 To go live, render the block from a page that owns the requests and the route:
 

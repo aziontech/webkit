@@ -17,7 +17,7 @@
   },
   {
    "name": "Error",
-   "summary": "The records could not load: the heading stays, the controls disable, and a danger Alert with Retry takes the table's place.",
+   "summary": "The records could not load: the heading stays, the controls disable, and a danger Alert with Try again takes the table's place.",
    "file": "blocks/detail/detail-dns-zone/variants/error.vue"
   },
   {

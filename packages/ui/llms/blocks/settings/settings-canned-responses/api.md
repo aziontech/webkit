@@ -14,7 +14,7 @@ A `PropertyFilter` bound with `v-bind="propertyFilterProps"`: free text searches
 
 ### C. Load failure — `Alert` (conditional)
 
-When the list does not load, the failure shows by status in place of the search row and the table; the heading and New response stay. A 401 or 403 shows a flush `Card` with a lock `EmptyState` (`You don't have access to canned responses`), a 404 or 410 a search `EmptyState` (`Canned responses not found`), and anything else a danger `Alert` with the message and a Retry action (`action-label`). Pass a message or a `ResourceError` (`{ status, message }`).
+When the list does not load, the failure shows by status in place of the search row and the table; the heading and New response stay. A 401 or 403 shows a flush `Card` with a lock `EmptyState` (`You don't have access to canned responses`), a 404 or 410 a search `EmptyState` (`Canned responses not found`), and anything else a danger `Alert` with the message and a Try again action (`action-label`). Pass a message or a `ResourceError` (`{ status, message }`).
 
 ### D. First use — `Card`, `EmptyState` (conditional)
 
@@ -60,7 +60,7 @@ The block takes its responses through props and emits every action; it fetches n
 | `responses` | `CannedResponsesResponse[]` | The rows; search, filters, sort and pages run on them in the browser. Pass `[]` for an account with none. |
 | `placeholders` | `CannedResponsesPlaceholder[]` | What Insert placeholder offers: `{ value, label, group }`, `value` being the path between the double braces. |
 | `loading` | `boolean` | A request is in flight. With no rows it is the first load; with rows Refresh spins. |
-| `error` | `ResourceErrorInput` | Why the load failed: 403 the permission state, 404 not found, anything else the danger `Alert` with Retry. |
+| `error` | `ResourceErrorInput` | Why the load failed: 403 the permission state, 404 not found, anything else the danger `Alert` with Try again. |
 | `saving` | `boolean` | The save request is in flight; the drawer locks. Back to false with no `saveError`, the drawer closes. |
 | `saveError` | `string` | Why the save failed, shown at the top of the drawer; the values stay. |
 | `now` | `Date` | The moment Last used counts from. |
@@ -75,7 +75,7 @@ The block takes its responses through props and emits every action; it fetches n
 | `duplicate` | `(event, response)` | Duplicate in the row menu. |
 | `remove` | `(event, response)` | The delete dialog was confirmed; the row is already gone. |
 | `refresh` | `(event)` | Refresh. |
-| `retry` | `(event)` | Retry in the error alert. |
+| `retry` | `(event)` | Try again in the error alert. |
 
 A folder typed in the Combobox that is not in the list arrives as `values.folder`; the server creates it. To go live, render the block from a page that owns the requests:
 
