@@ -1,8 +1,9 @@
 <script setup lang="ts">
+  import DataTable from '@aziontech/ui/data-table'
   import Field from '@aziontech/ui/field'
   import Kbd from '@aziontech/ui/kbd'
   import Switch from '@aziontech/ui/switch'
-  import Table from '@aziontech/ui/table'
+  import type { TableColumn } from '@aziontech/ui/table'
   import { computed } from 'vue'
 
   import { messages } from '../lib/i18n'
@@ -30,6 +31,12 @@
     { id: 'select', action: t.keySelect, apple: ['Space'], other: ['Space'] },
     { id: 'delete', action: t.keyDelete, apple: ['Delete'], other: ['Delete'] }
   ])
+
+  const columns: TableColumn[] = [
+    { accessorKey: 'action', header: t.keyAction, principal: true, grow: 3, resizable: false },
+    { accessorKey: 'apple', header: t.keyApple, sortable: false, resizable: false },
+    { accessorKey: 'other', header: t.keyOther, sortable: false, resizable: false }
+  ]
 </script>
 
 <template>
@@ -43,54 +50,34 @@
         <Field.Description>{{ t.keyShortcutsNote }}</Field.Description>
       </Field.Content>
     </Field>
-    <Table
+    <DataTable
+      :data="shortcuts"
+      :columns="columns"
       bordered
       wrap-lines
+      stackable
       :aria-label="t.keyTableTitle"
     >
-      <Table.Header>
-        <Table.Row>
-          <Table.HeadCell
-            principal
-            :grow="2"
-            >{{ t.keyAction }}</Table.HeadCell
+      <template #cell-apple="{ row }">
+        <span class="inline-flex items-center gap-(--spacing-2xs)">
+          <Kbd
+            v-for="key in row.apple"
+            :key="key"
+            size="small"
+            >{{ key }}</Kbd
           >
-          <Table.HeadCell>{{ t.keyApple }}</Table.HeadCell>
-          <Table.HeadCell>{{ t.keyOther }}</Table.HeadCell>
-        </Table.Row>
-      </Table.Header>
-      <Table.Body>
-        <Table.Row
-          v-for="shortcut in shortcuts"
-          :key="shortcut.id"
-        >
-          <Table.Cell
-            principal
-            :grow="2"
-            >{{ shortcut.action }}</Table.Cell
+        </span>
+      </template>
+      <template #cell-other="{ row }">
+        <span class="inline-flex items-center gap-(--spacing-2xs)">
+          <Kbd
+            v-for="key in row.other"
+            :key="key"
+            size="small"
+            >{{ key }}</Kbd
           >
-          <Table.Cell>
-            <span class="inline-flex items-center gap-(--spacing-2xs)">
-              <Kbd
-                v-for="key in shortcut.apple"
-                :key="key"
-                size="small"
-                >{{ key }}</Kbd
-              >
-            </span>
-          </Table.Cell>
-          <Table.Cell>
-            <span class="inline-flex items-center gap-(--spacing-2xs)">
-              <Kbd
-                v-for="key in shortcut.other"
-                :key="key"
-                size="small"
-                >{{ key }}</Kbd
-              >
-            </span>
-          </Table.Cell>
-        </Table.Row>
-      </Table.Body>
-    </Table>
+        </span>
+      </template>
+    </DataTable>
   </section>
 </template>

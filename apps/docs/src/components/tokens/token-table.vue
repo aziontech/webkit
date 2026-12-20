@@ -160,7 +160,7 @@
         bordered
         wrap-lines
         :aria-label="caption"
-        class="@max-xl/table:[&_div:has(>table)]:w-full"
+        class="@max-xl/table:[&_div:has(>table)]:w-full @max-xl/table:[&_td_:is(code,[dir=ltr],[class*=text-label-code])]:whitespace-normal!"
       >
         <Table.Header class="@max-xl/table:sr-only">
           <Table.Row>
@@ -327,7 +327,8 @@
                 key="usage"
                 v-if="withUsage"
                 :grow="3"
-                class="@max-xl/table:basis-full!"
+                :data-empty="!row.usage || null"
+                class="@max-xl/table:basis-full! @max-xl/table:data-empty:sr-only!"
               >
                 <span
                   v-if="row.usage"

@@ -103,6 +103,7 @@ const TASK_MARKER = /^\[[ xX]\]\s+/
 type MdTokenList = ReturnType<InstanceType<typeof MarkdownIt>['parse']>
 type CoreState = {
   tokens: MdTokenList
+  env?: object
   Token: new (type: string, tag: string, nesting: -1 | 0 | 1) => MdTokenList[number]
 }
 type InlineChildren = NonNullable<CoreState['tokens'][number]['children']>
@@ -209,6 +210,7 @@ function references(): Map<string, Reference> {
 }
 
 const REFERENCE_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/
+const SINGLE_WORD = /^[a-z][a-z0-9]*$/
 const PASCAL_NAME = /^[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*)*$/
 const NOT_A_COMPONENT_BEFORE =
   /\b(?:variant|value|values|type|prop|props|slot|event|mode|size|state|attribute|key|native|element|tag|html|role|class|token|look|axis)\s*$|[=:.]$/i
@@ -308,10 +310,20 @@ function headingText(state: CoreState): void {
   }
 }
 
-function linkReferences(self: string) {
+const isApiText = ({ env }: CoreState) => Boolean(env && 'api' in env && env.api)
+
+const API_TABLE = /\b(?:prop|props|event|events|slot|slots|model|option|field)\b/i
+
+function linkReferences(self: string, own: ReadonlySet<string>) {
   return (state: CoreState): void => {
     const known = references()
+    let apiTable = false
     state.tokens.forEach((token, at) => {
+      if (token.type === 'table_open')
+        apiTable = API_TABLE.test(
+          state.tokens.slice(at).find((next) => next.type === 'inline')?.content ?? ''
+        )
+      if (token.type === 'table_close') apiTable = false
       if (token.type !== 'inline' || !token.children) return
       if (state.tokens[at - 1]?.type === 'heading_open') return
       const children = token.children
@@ -330,6 +342,8 @@ function linkReferences(self: string) {
           !reference ||
           depth > 0 ||
           blocked ||
+          own.has(child.content) ||
+          ((apiTable || isApiText(state)) && SINGLE_WORD.test(child.content)) ||
           !(REFERENCE_ID.test(child.content) || PASCAL_NAME.test(child.content))
         ) {
           next.push(child)
@@ -350,7 +364,11 @@ function linkReferences(self: string) {
 
 export async function markdown(
   file = '',
-  { headingIds = false, linkNames = false } = {}
+  {
+    headingIds = false,
+    linkNames = false,
+    own = new Set<string>()
+  }: { headingIds?: boolean; linkNames?: boolean; own?: ReadonlySet<string> } = {}
 ): Promise<InstanceType<typeof MarkdownIt>> {
   const hl = await highlighter()
   const md = new MarkdownIt({
@@ -365,7 +383,11 @@ export async function markdown(
   if (headingIds) md.core.ruler.after('heading-ids', 'heading-anchors', headingAnchors)
   if (linkNames) md.core.ruler.after('drop-task-markers', 'heading-text', headingText)
   if (linkNames)
-    md.core.ruler.after('heading-text', 'link-references', linkReferences(basename(file, '.md')))
+    md.core.ruler.after(
+      'heading-text',
+      'link-references',
+      linkReferences(basename(file, '.md'), own)
+    )
   if (file) {
     const render = md.renderer.rules.link_open
     md.renderer.rules.link_open = (tokens, index, options, env, self) => {
@@ -944,17 +966,36 @@ export function waysIn(entry: CatalogEntry): (typeof WAYS_IN)[number][] {
   )
 }
 
+function apiWords(entry: CatalogEntry): Set<string> {
+  const lists = [entry.props, entry.events, entry.slots].filter(Array.isArray) as Record<
+    string,
+    string
+  >[][]
+  return new Set(
+    lists
+      .flat()
+      .flatMap((row) => [
+        row.name,
+        ...[...(row.type ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1])
+      ])
+  )
+}
+
 export async function buildComponent(name: string, catalog: Catalog = readCatalog()) {
-  const md = await markdown(join(SPECS, `${name.replace(/\//g, '-')}.md`), { linkNames: true })
-  const inline = (text: unknown) => (typeof text === 'string' ? md.renderInline(text) : '')
   const entry = (catalog.imports[name] ?? { import: `@aziontech/ui/${name}` }) as CatalogEntry
+  const md = await markdown(join(SPECS, `${name.replace(/\//g, '-')}.md`), {
+    linkNames: true,
+    own: apiWords(entry)
+  })
+  const inline = (text: unknown, api = false) =>
+    typeof text === 'string' ? md.renderInline(text, { api }) : ''
   const rows = (list: unknown) =>
     Array.isArray(list)
       ? list.map((row: Record<string, string>) =>
           Object.fromEntries(
             Object.entries(row).map(([key, value]) => [
               key,
-              ['doc', 'notes'].includes(key) ? inline(value) : value
+              ['doc', 'notes'].includes(key) ? inline(value, true) : value
             ])
           )
         )
@@ -981,10 +1022,14 @@ export async function buildComponent(name: string, catalog: Catalog = readCatalo
     structure: entry.structure ?? null,
     channels: waysIn(entry),
     purpose: inline(entry.purpose),
-    useWhen: ((entry.useWhen as string[]) ?? []).map(inline),
-    avoidWhen: ((entry.avoidWhen as string[]) ?? []).map(inline),
-    bestPractices: practices.filter((line) => !DONT_PRACTICE.test(line)).map(inline),
-    avoidPractices: practices.filter((line) => DONT_PRACTICE.test(line)).map(inline),
+    useWhen: ((entry.useWhen as string[]) ?? []).map((line) => inline(line)),
+    avoidWhen: ((entry.avoidWhen as string[]) ?? []).map((line) => inline(line)),
+    bestPractices: practices
+      .filter((line) => !DONT_PRACTICE.test(line))
+      .map((line) => inline(line)),
+    avoidPractices: practices
+      .filter((line) => DONT_PRACTICE.test(line))
+      .map((line) => inline(line)),
     props: rows(entry.props),
     events: rows(entry.events),
     slots: rows(entry.slots),

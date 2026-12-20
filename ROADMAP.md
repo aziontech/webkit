@@ -1775,7 +1775,6 @@ component pages): twelve sources were tightened to fit, each checked against the
 | 1   | The theme's reduced-motion rule gives every element a 0.01 ms transition, so in Safari a script that sets a size and reads it at once gets the old value (it stopped the Conversation short of its end; fixed there only). Limit the rule to elements that define a transition | Owner question |
 | 2   | Words that still disagree: interface errors mix "Could not" and "couldn't"; the errors skill's 409 row tells a visitor that an account exists, which the `auth/auth-sign-in` block never does ("Try again" is settled, BB-13)                                                  | Owner question |
 | 3   | `CI.md` EXT9 says a newly locked version is at least 7 days old and that `minimumReleaseAge` is set; it is not, so pnpm's default applies. Set 7 days or correct the row                                                                                                       | Owner question |
-| 5   | On a component page a long type in the Props table runs over the description (`ui: Record<string, SchemaFormUi>` on `/components/schema-form` at 1280 px): wrap it                                                                                                             | Follow-up      |
 
 ## Blocks and demos standard pass (2026-12-19)
 

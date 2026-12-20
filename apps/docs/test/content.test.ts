@@ -506,6 +506,22 @@ test('a component or block named in code becomes a link with its name, unless it
   assert.match(html, /here AttributeEditor\./)
 })
 
+test('a single word in API text is a value or a field, never a component link', async () => {
+  const button = JSON.stringify(await buildComponent('button'))
+  assert.match(button, /Visual variant\. <code>link<\/code> draws/)
+  assert.doesNotMatch(button, /Visual variant\. <a/)
+  const md = await markdown('/x/.specs/attribute-editor.md', { linkNames: true })
+  const table = (head: string) =>
+    md.render(
+      `| ${head} | Payload | When |\n| --- | --- | --- |\n| \`open\` | \`(event)\` | The \`table\` opens a \`date-picker\` or a \`Drawer\`. |`
+    )
+  const api = table('Event')
+  assert.match(api, /The <code>table<\/code> opens/)
+  assert.match(api, /<a href="\/components\/date-picker">/)
+  assert.match(api, /<a href="\/components\/drawer">/)
+  assert.match(table('Moment'), /The <a href="\/components\/table">/)
+})
+
 test('a component named in PascalCase links too, and its own name stays plain', async () => {
   const md = await markdown('/x/.specs/attribute-editor.md', { linkNames: true })
   const html = md.renderInline(

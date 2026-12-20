@@ -5,6 +5,7 @@
 
   import type { Row } from '../lib/types'
   import RawHtml from './raw-html.vue'
+  import TypeValue from './type-value.vue'
 
   type Column = { key: string; label: string; code?: boolean; html?: boolean }
 
@@ -35,7 +36,8 @@
       accessorKey: column.key,
       header: column.label,
       grow: 2,
-      resizable: false
+      resizable: false,
+      stackedLabel: 'hidden'
     })),
     ...(textColumn.value
       ? ([
@@ -44,28 +46,24 @@
             accessorKey: 'description',
             header: textColumn.value.label,
             grow: 3,
-            resizable: false
+            resizable: false,
+            stackedLabel: 'hidden'
           }
         ] satisfies TableColumn[])
       : [])
   ])
 
-  const value = (row: Row, key: string) => row[key] || '—'
+  const valueOf = (value?: string) => (value === '—' ? '' : (value ?? ''))
 
   const data = computed(() =>
     props.rows.map((row) => ({
-      ...row,
-      id: value(row, nameColumn.value.key),
-      name: value(row, nameColumn.value.key),
+      ...Object.fromEntries(Object.entries(row).map(([key, value]) => [key, valueOf(value)])),
+      id: row[nameColumn.value.key] || '—',
+      name: row[nameColumn.value.key] || '—',
       default: defaultColumn.value ? (row[defaultColumn.value.key] ?? '') : '',
-      description: textColumn.value ? value(row, textColumn.value.key) : ''
+      description: textColumn.value ? valueOf(row[textColumn.value.key]) : ''
     }))
   )
-
-  const members = (text: string) =>
-    text
-      .split(' | ')
-      .map((member, position, all) => (position < all.length - 1 ? `${member} |` : member))
 </script>
 
 <template>
@@ -78,20 +76,23 @@
     :aria-label="caption"
   >
     <template #cell-name="{ row }">
-      <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+      <span
+        class="flex min-w-0 flex-col gap-(--spacing-2xs) @max-lg/table:grow @max-lg/table:flex-row @max-lg/table:flex-wrap @max-lg/table:items-baseline @max-lg/table:justify-between @max-lg/table:gap-x-(--spacing-md)"
+      >
         <code
           dir="ltr"
-          class="text-label-code-sm [overflow-wrap:anywhere] text-(--text-default)"
+          class="text-label-code-sm [overflow-wrap:anywhere] text-(--text-default) @max-lg/table:text-label-code-md"
           >{{ row.name }}</code
         >
         <span
           v-if="defaultColumn && row.default"
-          class="flex min-w-0 flex-wrap items-baseline gap-x-(--spacing-xs)"
+          :data-none="row.default === '—' || null"
+          class="flex min-w-0 flex-wrap items-baseline gap-x-(--spacing-xs) @max-lg/table:data-none:hidden"
         >
           <span class="text-body-xs text-(--text-muted)">{{ defaultColumn.label }}</span>
           <code
             dir="ltr"
-            class="min-w-0 text-label-code-sm [overflow-wrap:anywhere] text-(--text-muted)"
+            class="min-w-0 text-label-code-sm [overflow-wrap:anywhere] text-(--text-muted) @max-lg/table:text-(--text-default)"
             >{{ row.default }}</code
           >
         </span>
@@ -100,29 +101,15 @@
     <template
       v-for="column in detailColumns"
       :key="column.key"
-      #[`cell-${column.key}`]="{ value: cell }"
+      #[`cell-${column.key}`]="{ value }"
     >
-      <span
-        dir="ltr"
-        class="min-w-0 text-body-code-sm text-(--text-default)"
-        ><template
-          v-for="(member, position) in members(String(cell || '—'))"
-          :key="position"
-          >{{ position ? ' ' : ''
-          }}<span
-            :data-atom="member.split(' ').length <= 2 || null"
-            class="[overflow-wrap:anywhere] data-atom:whitespace-nowrap"
-            >{{ member }}</span
-          ></template
-        ></span
-      >
+      <TypeValue :type="String(value || '—')" />
     </template>
     <template #cell-description="{ row }">
       <RawHtml
-        v-if="textColumn"
         tag="span"
-        class="text-body-sm text-(--text-default) [&_code]:rounded-(--shape-control) [&_code]:bg-(--bg-hover) [&_code]:px-(--spacing-2xs) [&_code]:text-label-code-sm [&_code]:text-(--text-default) [&_code]:inset-ring [&_code]:inset-ring-(--border-default) [&_code]:box-decoration-clone [&_code]:forced-colors:border"
-        :html="String(row.description)"
+        class="text-body-sm text-(--text-default) @max-lg/table:text-(--text-muted) [&_code]:rounded-(--shape-control) [&_code]:bg-(--bg-hover) [&_code]:px-(--spacing-2xs) [&_code]:text-label-code-sm [&_code]:text-(--text-default) [&_code]:inset-ring [&_code]:inset-ring-(--border-default) [&_code]:box-decoration-clone [&_code]:forced-colors:border @max-lg/table:[&_code]:bg-transparent @max-lg/table:[&_code]:px-0 @max-lg/table:[&_code]:inset-ring-0 @max-lg/table:[&_code]:forced-colors:border-0"
+        :html="String(row.description || '—')"
       />
     </template>
   </DataTable>
