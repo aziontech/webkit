@@ -180,11 +180,58 @@ await check(
 )
 
 await check(
-  'below xl the outline is a floating bar',
-  { width: 768, height: 900 },
+  'below xl the outline is a collapsed accordion in the page flow',
+  PHONE,
   async (page, open) => {
-    await open('/components/data-table')
-    if (!(await page.locator('[data-docs-toc-compact]').isVisible())) return 'no compact outline'
+    for (const path of [
+      '/components/data-table',
+      '/blocks/view/view-table',
+      '/foundations/motion',
+      '/patterns/tables',
+      '/ai',
+      '/product-ui'
+    ]) {
+      await open(path)
+      const outline = page.locator('[data-docs-toc-disclosure]')
+      if ((await outline.count()) !== 1) return `${path}: not one outline accordion`
+      const trigger = outline.getByRole('button', { name: 'On this page' })
+      if ((await trigger.getAttribute('aria-expanded')) !== 'false') return `${path}: starts open`
+      const placed = await outline.evaluate(
+        (el) =>
+          getComputedStyle(el).position === 'static' &&
+          el.parentElement?.children[1] === el &&
+          Boolean(el.previousElementSibling?.querySelector('h1'))
+      )
+      if (!placed) return `${path}: not in the flow right under the header`
+      await trigger.click()
+      const link = outline.getByRole('link').nth(1)
+      const id = decodeURIComponent((await link.getAttribute('href')).slice(1))
+      await link.click()
+      await page.waitForFunction(
+        (key) => document.activeElement === document.getElementById(key),
+        id
+      )
+      if ((await trigger.getAttribute('aria-expanded')) !== 'false') return `${path}: stays open`
+      if (
+        new URL(page.url()).hash !== `#${encodeURIComponent(id)}` &&
+        !page.url().endsWith(`#${id}`)
+      )
+        return `${path}: the hash is not #${id}`
+      await page.waitForTimeout(1800)
+      const rest = await page.evaluate((key) => {
+        const header = document.querySelector('header').getBoundingClientRect().bottom
+        const root = document.documentElement
+        const heading = document.getElementById(key)
+        const text =
+          heading.getBoundingClientRect().top + parseFloat(getComputedStyle(heading).paddingTop)
+        return {
+          gap: text - header,
+          end: scrollY >= root.scrollHeight - root.clientHeight - 2
+        }
+      }, id)
+      if (rest.gap < 0 || (rest.gap > 32 && !rest.end))
+        return `${path}: #${id} rests ${rest.gap}px from the sticky header`
+    }
   }
 )
 

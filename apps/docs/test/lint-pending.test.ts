@@ -29,8 +29,7 @@ const CEILING: Record<string, Record<string, number>> = {
     'src/pages/home-page.vue': 1
   },
   'azion-ui/no-unowned-element': {
-    'src/components/category-jump.vue': 1,
-    'src/components/table-of-contents.vue': 1
+    'src/components/category-jump.vue': 1
   },
   'azion-ui/require-tag-severity': { 'src/components/tokens/token-table.vue': 1 }
 }

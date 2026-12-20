@@ -183,7 +183,7 @@
   <NotFound v-if="!block" />
   <div
     v-else
-    class="flex w-full gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) max-xl:pb-[calc(var(--spacing-lg)+var(--size-14))] lg:px-(--spacing-xl)"
+    class="flex w-full gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
   >
     <article
       class="flex min-w-0 flex-1 flex-col gap-(--spacing-xl) xl:max-w-[calc(100%-var(--docs-toc-width)-var(--spacing-xl))]"
@@ -224,17 +224,17 @@
         </template>
       </DocPageHeader>
 
+      <TableOfContents
+        :items="toc"
+        compact
+      />
+
       <div class="max-w-3xl">
         <CodeBlock
           :tabs="installTabs"
           default-value="cli"
         />
       </div>
-
-      <TableOfContents
-        :items="toc"
-        compact
-      />
 
       <section class="flex scroll-mt-20 flex-col gap-(--spacing-md)">
         <DocHeading

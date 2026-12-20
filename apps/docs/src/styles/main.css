@@ -31,6 +31,15 @@ html:not([data-frame]) {
   text-rendering: optimizelegibility;
 }
 
+#main [data-slot='doc-heading'][id],
+#main [data-slot='doc-prose'] :is(h2, h3, h4, h5, h6)[id] {
+  scroll-margin-top: calc(var(--spacing-lg) + 3.5rem);
+}
+
+#main [data-slot='doc-prose'] :is(h2, h3)[id]:not(:first-child, :is(h1, h2) + *) {
+  scroll-margin-top: var(--spacing-lg);
+}
+
 .docs-html a:not([data-slot='doc-prose'] a) {
   border-radius: var(--shape-flat);
   color: var(--text-link);

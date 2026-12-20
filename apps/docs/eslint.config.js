@@ -23,10 +23,7 @@ export const PENDING_VISUAL_REVIEW = {
     'src/pages/brand-logo-page.vue',
     'src/pages/home-page.vue'
   ],
-  'azion-ui/no-unowned-element': [
-    'src/components/category-jump.vue',
-    'src/components/table-of-contents.vue'
-  ],
+  'azion-ui/no-unowned-element': ['src/components/category-jump.vue'],
   'azion-ui/require-tag-severity': ['src/components/tokens/token-table.vue']
 }
 

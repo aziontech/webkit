@@ -1,7 +1,7 @@
 <script setup lang="ts">
+  import Accordion from '@aziontech/ui/accordion'
   import DocTableOfContents from '@aziontech/ui/doc-table-of-contents'
-  import ScrollArea from '@aziontech/ui/scroll-area'
-  import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+  import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
   import { messages } from '../lib/i18n'
 
@@ -12,19 +12,12 @@
 
   const t = messages
   const active = ref('')
-  const open = ref(false)
-  const barEl = ref<HTMLElement | null>(null)
-  const toggleEl = ref<HTMLButtonElement | null>(null)
-  const panelEl = ref<HTMLElement | null>(null)
-  const panelId = useId()
+  const open = ref<string | null>(null)
+  const frameEl = ref<HTMLElement | null>(null)
   let observer: IntersectionObserver | null = null
   let scrolling = false
   let settle = 0
   let pending: { target: HTMLElement; smooth: boolean; corrections: number } | null = null
-
-  const activeText = computed(
-    () => props.items.find((item) => item.id === active.value)?.text ?? ''
-  )
 
   function observe() {
     observer?.disconnect()
@@ -41,10 +34,12 @@
     }
   }
 
-  function close(restoreFocus = false) {
+  async function collapse() {
     if (!open.value) return
-    open.value = false
-    if (restoreFocus) toggleEl.value?.focus()
+    open.value = null
+    await nextTick()
+    const panel = frameEl.value?.querySelector('[role="region"]')
+    await Promise.allSettled((panel?.getAnimations() ?? []).map((motion) => motion.finished))
   }
 
   function release() {
@@ -82,102 +77,52 @@
     target.focus({ preventScroll: true })
   }
 
-  function onSelect(event: MouseEvent, item: { id: string }) {
-    event.preventDefault()
+  async function onSelect(event: MouseEvent, item: { id: string }) {
     const target = document.getElementById(item.id)
     if (!target) return
+    event.preventDefault()
     release()
     scrolling = true
+    await collapse()
+    if (!target.isConnected) return release()
+    active.value = item.id
+    focusTarget(target)
     scrollToTarget(target, !window.matchMedia('(prefers-reduced-motion: reduce)').matches, 3)
     history.replaceState(history.state, '', `#${item.id}`)
-    active.value = item.id
-    close()
-    focusTarget(target)
   }
 
-  async function toggle() {
-    open.value = !open.value
-    if (!open.value) return
-    await nextTick()
-    panelEl.value?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })
-  }
-
-  function onKeydown(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || !open.value || event.defaultPrevented) return
-    close(true)
-  }
-
-  function onPointerdown(event: PointerEvent) {
-    if (open.value && barEl.value && !barEl.value.contains(event.target as Node)) close()
-  }
-
-  onMounted(() => {
-    observe()
-    if (!props.compact) return
-    document.addEventListener('keydown', onKeydown)
-    document.addEventListener('pointerdown', onPointerdown)
-  })
+  onMounted(observe)
   watch(() => props.items, observe, { flush: 'post' })
   onBeforeUnmount(() => {
     observer?.disconnect()
     release()
-    document.removeEventListener('keydown', onKeydown)
-    document.removeEventListener('pointerdown', onPointerdown)
   })
 </script>
 
 <template>
   <div
     v-if="compact && items.length > 1"
-    ref="barEl"
-    :data-state="open ? 'open' : 'closed'"
-    class="group/toc fixed inset-x-(--spacing-md) bottom-(--spacing-sm) z-30 mx-auto flex max-w-(--container-2xs) flex-col-reverse overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised) shadow-(--shadow-sm) xl:hidden"
-    data-docs-toc-compact
+    ref="frameEl"
+    class="w-full max-w-4xl rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-2xs) xl:hidden"
+    data-docs-toc-disclosure
   >
-    <button
-      ref="toggleEl"
-      type="button"
-      :aria-expanded="open"
-      :aria-controls="panelId"
-      class="flex min-h-9 w-full items-center gap-(--spacing-xs) px-(--spacing-xs) text-start pointer-coarse:min-h-11 focus-ring-inset"
-      @click="toggle"
+    <Accordion
+      v-model="open"
+      size="large"
     >
-      <i
-        class="az az-align-left shrink-0 text-label-sm text-(--text-muted)"
-        aria-hidden="true"
-      />
-      <span class="min-w-0 flex-1 truncate text-label-sm text-(--text-default)">
-        {{ activeText || t.onThisPage }}
-      </span>
-      <i
-        class="az az-chevron-up shrink-0 text-label-sm text-(--text-muted) transition-transform duration-fast-02 ease-productive-exit group-data-[state=open]/toc:rotate-180 group-data-[state=open]/toc:duration-moderate-01 group-data-[state=open]/toc:ease-productive-entrance motion-reduce:transition-none"
-        aria-hidden="true"
-      />
-    </button>
-    <div
-      :id="panelId"
-      ref="panelEl"
-      :inert="!open"
-      class="grid grid-rows-[0fr] transition-all duration-fast-02 ease-productive-exit group-data-[state=open]/toc:grid-rows-[1fr] group-data-[state=open]/toc:duration-moderate-01 group-data-[state=open]/toc:ease-productive-entrance motion-reduce:transition-none"
-    >
-      <div
-        class="min-h-0 translate-y-(--spacing-sm) overflow-hidden opacity-0 transition duration-fast-02 ease-productive-exit group-data-[state=open]/toc:translate-y-0 group-data-[state=open]/toc:opacity-100 group-data-[state=open]/toc:duration-moderate-01 group-data-[state=open]/toc:ease-productive-entrance motion-reduce:translate-y-0 motion-reduce:transition-none"
-      >
-        <ScrollArea
-          fade
-          class="max-h-[min(50vh,20rem)] min-h-24 border-b border-(--border-default)"
-        >
-          <div class="p-(--spacing-xs)">
-            <DocTableOfContents
-              :items="items"
-              :active-key="active"
-              :title="t.onThisPage"
-              @select="onSelect"
-            />
-          </div>
-        </ScrollArea>
-      </div>
-    </div>
+      <Accordion.Item value="outline">
+        <Accordion.Trigger :heading-level="2">{{ t.onThisPage }}</Accordion.Trigger>
+        <Accordion.Content>
+          <DocTableOfContents
+            :items="items"
+            :active-key="active"
+            :title="t.onThisPage"
+            class="[&_[data-toc-title]]:hidden"
+            @select="onSelect"
+          />
+        </Accordion.Content>
+      </Accordion.Item>
+    </Accordion>
   </div>
   <div
     v-else-if="!compact && items.length"
