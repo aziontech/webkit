@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import IconButton from '@aziontech/ui/icon-button'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
@@ -93,21 +92,14 @@
     class="flex flex-col [--block-frame-height:max(20rem,min(42rem,calc(100svh-16rem)))] md:[--block-frame-height:42rem]"
   >
     <div
-      class="flex flex-wrap items-center justify-between gap-(--spacing-sm) border-b-(length:--border-width-default) border-(--border-default) p-(--spacing-sm)"
+      class="flex items-center border-b-(length:--border-width-default) border-(--border-default) p-(--spacing-sm) max-md:hidden"
     >
       <InteractiveOnly
         ><ToggleGroup
           v-model="viewport"
           :options="VIEWPORTS"
           :aria-label="t.viewport"
-          size="small" />
-        <IconButton
-          icon="az az-external-link"
-          variant="outline"
-          size="small"
-          :aria-label="t.openInNewTab"
-          :href="src"
-          target="_blank" /><template #placeholder><div class="h-7" /></template
+          size="small" /><template #placeholder><div class="h-7" /></template
       ></InteractiveOnly>
     </div>
     <div

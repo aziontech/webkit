@@ -118,6 +118,7 @@ const en = {
   viewFullMarkdown: 'View full docs as Markdown',
   gallerySchemaMapping: 'Schema mapping',
   openDemo: 'Open the demo',
+  openBlock: 'Open the block',
   copied: 'Copied',
   install: 'Add to your project',
   states: 'States',

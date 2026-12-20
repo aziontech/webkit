@@ -1788,12 +1788,11 @@ copy, with a line saying when to use it; the HTML page and its Markdown say the 
 page budget (LEAN); the F16 rules hold in blocks too; blocking checks keep it from slipping back; a
 fresh agent picks the right block on the first try. Started 2026-12-19 (BB-15): BD-0
 is measured (330 of 510 variants are states of their own screen, 124 are another screen; 9 demo routes are
-placeholders); the pilot is next and stops for the owner.
+placeholders). The pilot and the new block page (BD-1, BD-2) are approved and done (BB-18, 2026-12-20);
+the rest follows it.
 
 | #    | Item                                                                                                                                                         | Owner |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
-| BD-1 | Pilot: `view/view-table`, `create/create-hub` and the console home flow, before and after side by side; the rest waits for the owner's approval of the pilot | Agent |
-| BD-2 | The block page in the component gallery layout (`block-page.vue` beside `component-gallery-page.vue`)                                                        | Agent |
 | BD-3 | Variant standard: 3 to 10 variants per block, one per real state, each named for its state with a one-line summary (the F12-GAL-2 rules for blocks)          | Agent |
 | BD-4 | Rewrite the block Markdown: a summary of about 300 characters, the detail in `guidelines.md`; the lean page, `code.md` and `api.md` keep the LEAN split      | Agent |
 | BD-5 | Demos: one docs page per flow (HTML and Markdown), replacing the planned Product UI › Demos page                                                             | Agent |

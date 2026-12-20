@@ -91,6 +91,8 @@
     { id: 'blocks', text: t.demoBlocks, depth: 2 }
   ])
 
+  const openHref = computed(() => (flow.value ? demoOpens(flow.value) : ''))
+
   const metaActions = computed(() => [
     { value: 'copy', label: t.copyForAi, icon: 'az az-copy', tip: t.demoCopyTip },
     {
@@ -98,13 +100,6 @@
       label: t.viewMarkdown,
       icon: 'az az-file',
       href: demoMarkdown(name.value),
-      target: '_blank' as const
-    },
-    {
-      value: 'demo',
-      label: t.openDemo,
-      icon: 'az az-app-window',
-      href: flow.value ? demoOpens(flow.value) : '',
       target: '_blank' as const
     }
   ])
@@ -187,7 +182,20 @@
         class="flex min-w-0 flex-col gap-(--spacing-md)"
         aria-labelledby="steps"
       >
-        <DocHeading anchor="steps">{{ t.demoStepsHeading }}</DocHeading>
+        <div class="flex min-w-0 flex-wrap items-center justify-between gap-(--spacing-sm)">
+          <DocHeading anchor="steps">{{ t.demoStepsHeading }}</DocHeading>
+          <Button
+            v-if="openHref"
+            :href="openHref"
+            :label="t.openDemo"
+            :aria-label="`${t.openDemo}: ${flow.title} ${t.newTab}`"
+            target="_blank"
+            icon="az az-arrow-up-right"
+            icon-position="trailing"
+            variant="outline"
+            size="medium"
+          />
+        </div>
         <DocSteps>
           <DocSteps.Step
             v-for="(step, at) in steps"
@@ -223,7 +231,7 @@
               </div>
               <div class="flex flex-wrap items-center gap-(--spacing-xs)">
                 <Button
-                  v-if="step.href"
+                  v-if="step.href && step.href !== openHref"
                   :href="step.href"
                   :label="t.demoOpenStep"
                   :aria-label="`${t.demoOpenStep}: ${step.title} ${t.newTab}`"

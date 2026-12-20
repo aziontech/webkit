@@ -19,6 +19,7 @@
 
   import BlockStateCard from '../components/block-state-card.vue'
   import DocHtml from '../components/doc-html.vue'
+  import Button from '@aziontech/ui/button'
   import CodeBlock from '../components/docs-code-block.vue'
   import DocPageHeader from '../components/docs-page-header.vue'
   import PreviewNote from '../components/preview-note.vue'
@@ -130,6 +131,12 @@
       : { previous: link(flat[at - 1]), next: link(flat[at + 1]) }
   })
 
+  const openHref = computed(() => {
+    const first = states.value[0]
+    if (block.value?.demo) return block.value.demo
+    return first ? `/frame/block/${id.value}/${first.slug}/` : ''
+  })
+
   const metaActions = computed(() => [
     { value: 'copy', label: t.copyForAi, icon: 'az az-copy', tip: t.copyBlockTip },
     ...(block.value?.llms
@@ -139,17 +146,6 @@
             label: t.viewFullMarkdown,
             icon: 'az az-file',
             href: block.value.llms,
-            target: '_blank' as const
-          }
-        ]
-      : []),
-    ...(block.value?.demo
-      ? [
-          {
-            value: 'demo',
-            label: t.openDemo,
-            icon: 'az az-app-window',
-            href: block.value.demo,
             target: '_blank' as const
           }
         ]
@@ -244,16 +240,26 @@
               count: block.states.length
             })
           }}</DocHeading>
-          <div
-            v-if="states.length > 1"
-            class="max-md:hidden"
-          >
+          <div class="flex items-center gap-(--spacing-xs)">
+            <Button
+              v-if="openHref"
+              :href="openHref"
+              :label="block.demo ? t.openDemo : t.openBlock"
+              :aria-label="`${block.demo ? t.openDemo : t.openBlock}: ${block.title} ${t.newTab}`"
+              target="_blank"
+              icon="az az-arrow-up-right"
+              icon-position="trailing"
+              variant="outline"
+              size="medium"
+            />
             <ToggleGroup
+              v-if="states.length > 1"
               v-model="columns"
               :options="columnOptions"
               :show-labels="false"
               size="medium"
               :aria-label="t.statesLayout"
+              class="max-md:hidden"
             />
           </div>
         </div>

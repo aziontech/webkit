@@ -62,3 +62,16 @@ test('the Related blocks and components are links on a block page, and a compone
     /LaterProse = defineAsyncComponent\(\{\s*loader: afterIdle\(\(\) => import\('@aziontech\/ui\/doc-prose'\)\)/
   )
 })
+
+test('a block or demo page opens its preview from one place, beside the preview heading', () => {
+  const frame = source('components/block-frame.vue')
+  assert.doesNotMatch(frame, /_blank|openInNewTab/)
+  assert.match(frame, /max-md:hidden/)
+  for (const file of ['pages/block-page.vue', 'pages/demo-page.vue']) {
+    const page = source(file)
+    assert.equal(page.match(/:href="openHref"/g)?.length, 1, file)
+    const actions = page.slice(page.indexOf('const metaActions'), page.indexOf('onMetaAction'))
+    assert.doesNotMatch(actions, /openDemo|openBlock/, `${file} repeats the link in its header`)
+  }
+  assert.match(source('pages/demo-page.vue'), /step\.href !== openHref/)
+})
