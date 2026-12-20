@@ -165,6 +165,23 @@ describe('McpAppFrame', () => {
     expect(emitted()['message']).toBeUndefined()
   })
 
+  it('loads an inline widget once, so it is never taken for one that navigated', async () => {
+    for (let run = 0; run < 12; run += 1) {
+      const { container, getByTestId, unmount } = render(McpAppFrame, {
+        props: { resource: widget(''), title }
+      })
+      const frame = frameOf(container)!
+      let loads = 0
+      frame.addEventListener('load', () => (loads += 1))
+      expect(frame).not.toHaveAttribute('loading')
+      await ready(getByTestId)
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      expect(loads).toBe(1)
+      expect(getByTestId('mcp-app-frame')).not.toHaveAttribute('data-error')
+      unmount()
+    }
+  })
+
   it('posts to the widget once it has spoken, and the widget can answer', async () => {
     const script = `
       addEventListener('message', (event) => {

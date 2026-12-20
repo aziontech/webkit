@@ -300,7 +300,7 @@
           sandbox="allow-scripts"
           referrerpolicy="no-referrer"
           allow=""
-          loading="lazy"
+          :loading="src ? 'lazy' : undefined"
           :srcdoc="srcdoc || undefined"
           :src="src || undefined"
           class="block h-full w-full border-0"
