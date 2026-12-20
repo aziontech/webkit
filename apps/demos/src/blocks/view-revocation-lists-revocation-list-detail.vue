@@ -31,7 +31,7 @@
     list?: RevocationListDetail
     /** The list is loading: the heading keeps its place and every value is a skeleton. */
     loading?: boolean
-    /** Why the list could not load; a danger alert with Retry replaces the page body. */
+    /** Why the list could not load; a danger alert with Try again replaces the page body. */
     error?: string
     /** The time the status is computed against. Left out, the sample clock with the sample, the current time otherwise. */
     now?: Date

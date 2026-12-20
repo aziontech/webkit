@@ -95,7 +95,7 @@ describe('Alert', () => {
     })
 
     it.each([
-      ['actionLabel', { label: 'x', actionLabel: 'Retry' }],
+      ['actionLabel', { label: 'x', actionLabel: 'Try again' }],
       ['closable', { label: 'x', closable: true }]
     ])('is set when %s is provided', (_name, props) => {
       const { getByTestId } = render(Alert, { props })
@@ -203,11 +203,11 @@ describe('Alert', () => {
   describe('action button', () => {
     it('renders the action button when actionLabel is set and emits "action" with the click event on click', async () => {
       const { getByTestId, emitted } = render(Alert, {
-        props: { label: 'Has action', actionLabel: 'Retry' }
+        props: { label: 'Has action', actionLabel: 'Try again' }
       })
 
       const action = getByTestId('alert__action')
-      expect(action.textContent).toContain('Retry')
+      expect(action.textContent).toContain('Try again')
 
       await fireEvent.click(action)
 

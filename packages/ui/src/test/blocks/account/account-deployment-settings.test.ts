@@ -231,7 +231,7 @@ describe('account/account-deployment-settings', () => {
     warning.mockRestore()
   })
 
-  it('toasts a failed row action with Retry, which sends the same action again', async () => {
+  it('toasts a failed row action with Try again, which sends the same action again', async () => {
     const view = render(BuildDeployment, {
       props: { settings: sampleSettings, services: sampleServices }
     })
@@ -253,11 +253,11 @@ describe('account/account-deployment-settings', () => {
     })
     await waitFor(() => expect(document.body.textContent).toContain('The API answered 409.'))
     expect(document.body.textContent).not.toContain('created from')
-    await fireEvent.click(buttonByText('Retry')!)
+    await fireEvent.click(buttonByText('Try again')!)
     expect(view.emitted('clone')).toHaveLength(2)
   })
 
-  it('replaces the groups with a danger alert and Retry when the page fails to load', async () => {
+  it('replaces the groups with a danger alert and Try again when the page fails to load', async () => {
     const view = render(LoadError)
     expect(view.getByText("The deployment settings didn't load.")).toBeTruthy()
     expect(view.container.textContent).not.toContain('legacy-rollout')
@@ -265,7 +265,7 @@ describe('account/account-deployment-settings', () => {
     await expectNoA11yViolations(view.container)
     view.unmount()
     const page = render(BuildDeployment, { props: { loadError: 'Timed out.' } })
-    await fireEvent.click(page.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(page.getByRole('button', { name: 'Try again' }))
     expect(page.emitted<unknown[]>('retry')).toHaveLength(1)
   })
 

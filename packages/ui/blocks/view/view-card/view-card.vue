@@ -45,7 +45,7 @@
     applications?: CardViewApplication[]
     /** A request is in flight: with no cards it is the first load, with cards a refresh. */
     loading?: boolean
-    /** Why the applications could not load; a danger alert with Retry replaces the cards. */
+    /** Why the applications could not load; a danger alert with Try again replaces the cards. */
     error?: string
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string

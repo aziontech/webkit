@@ -131,7 +131,7 @@
     defaultExpanded?: AnalyticsDashboardCardId | ''
     /** The figures for the period are loading; every tile, chart and the table hold a skeleton. */
     loading?: boolean
-    /** Why the period could not load; one danger alert under the heading shows it with Retry and every card shows a quiet band. */
+    /** Why the period could not load; one danger alert under the heading shows it with Try again and every card shows a quiet band. */
     error?: string
     /** The period is reloading over figures already shown: the data stays and every chart holds its previous render at reduced opacity. */
     refetching?: boolean

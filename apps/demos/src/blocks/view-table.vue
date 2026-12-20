@@ -117,7 +117,7 @@
     properties?: FilteringProperty[]
     /** A request is in flight: with no rows it is the first load, with rows a refresh. */
     loading?: boolean
-    /** Why the rows could not load: a message or a typed error. A 401 or 403 shows a permission state, a 404 a not-found state, anything else a danger alert with Retry. */
+    /** Why the rows could not load: a message or a typed error. A 401 or 403 shows a permission state, a 404 a not-found state, anything else a danger alert with Try again. */
     error?: ResourceErrorInput
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string

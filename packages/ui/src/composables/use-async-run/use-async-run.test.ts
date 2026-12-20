@@ -51,7 +51,7 @@ describe('useAsyncRun', () => {
     expect(toastStore.toasts.filter((item) => item.id === 'deploy-a')).toHaveLength(1)
   })
 
-  it('keeps a failure toast until closed, with Edit and Retry for another kind', async () => {
+  it('keeps a failure toast until closed, with Edit and Try again for another kind', async () => {
     const runs = setup()
     const work = deferred()
     runs.startRun(
@@ -63,7 +63,7 @@ describe('useAsyncRun', () => {
     const entry = toastOf('purge-a')!
     expect(entry).toMatchObject({ severity: 'danger', duration: 0, message: 'cache failed.' })
     expect(entry.description).toBe('The purge was refused.')
-    expect(entry.actions?.map((action) => action.label)).toEqual(['Edit', 'Retry'])
+    expect(entry.actions?.map((action) => action.label)).toEqual(['Edit', 'Try again'])
   })
 
   it('reports after the scope that started it stops', async () => {

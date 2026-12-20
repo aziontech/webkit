@@ -77,11 +77,11 @@ describe('view/view-template-browser block', () => {
     expect(emitted[0][1].id).toBe('acme-shop')
   })
 
-  it('shows the error alert with Retry and emits retry', async () => {
+  it('shows the error alert with Try again and emits retry', async () => {
     const view = render(ViewTemplateBrowser, { props: { error: "Couldn't load templates." } })
     expect(view.getByText("Couldn't load templates.")).toBeTruthy()
     expect(view.queryByRole('button', { name: 'Astro Blog' })).toBeNull()
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
 

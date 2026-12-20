@@ -1,8 +1,8 @@
 ---
 name: azion-ui-errors
-description: Where an error goes in a @aziontech/ui app, and what it carries when it gets there. One decision table covering all five cases — client-side validation on the field, a server rejection scoped to one field as an Alert in that section (plus the field's invalid state and a scroll anchor on a long form), an unscoped request failure as a toast with Retry, the signed-out screens where auth NEVER toasts (a credential the user retypes goes on its field, everything else in one card Alert), and the async failure that outlives its screen as a permanent closable toast. Use when building or reviewing any submit, any auth screen, or any long-running action. Built on @aziontech/ui/alert, /toast, /field.
+description: Where an error goes in a @aziontech/ui app, and what it carries when it gets there. One decision table covering all five cases — client-side validation on the field, a server rejection scoped to one field as an Alert in that section (plus the field's invalid state and a scroll anchor on a long form), an unscoped request failure as a toast with Try again, the signed-out screens where auth NEVER toasts (a credential the user retypes goes on its field, everything else in one card Alert), and the async failure that outlives its screen as a permanent closable toast. Use when building or reviewing any submit, any auth screen, or any long-running action. Built on @aziontech/ui/alert, /toast, /field.
 status: active
-last_updated: 2026-12-11
+last_updated: 2026-12-19
 scope: general
 enforced_by: [azion-ui-component-states, azion-ui-accessibility, ui-verify]
 ---
@@ -62,8 +62,8 @@ _recoverability_ and the user's _presence_ do.
 | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | **1.** Empty or malformed input, caught before any request       | the **field itself** — its red `invalid` state and a `FieldError`                             | nothing — the field is the recovery                |
 | **2.** Server rejection **scoped to one field**                  | a **`Alert`** inside **that field's own section**, + the field's `invalid` state              | the fix, in words; on a long form, a scroll anchor |
-| **3.** Request failed, tied to **no** field (5xx, network)       | **`toast.error`**                                                                             | **Retry**                                          |
-| **4.** Anything on a **signed-out** screen                       | the **field** the user retypes; anything else **one `Alert` in the card** — auth never toasts | Retry only if the user can't fix it                |
+| **3.** Request failed, tied to **no** field (5xx, network)       | **`toast.error`**                                                                             | **Try again**                                      |
+| **4.** Anything on a **signed-out** screen                       | the **field** the user retypes; anything else **one `Alert` in the card** — auth never toasts | Try again only if the user can't fix it            |
 | **5.** A failure that arrives **after the user left the screen** | a **permanent, closable toast** — the only global surface                                     | the ways out (retry + an escape)                   |
 
 **One rule under all five rows: the error goes on the thing the user has to change.** One field to
@@ -81,11 +81,11 @@ page itself is missing. The blocks that load a page or a list (the detail, view 
 take an `error` prop that is a message or a typed error, and decide the state from its status
 through `@aziontech/ui/utils/resource-error`:
 
-| `resourceErrorKind(error)` | Status        | The page shows                                           |
-| -------------------------- | ------------- | -------------------------------------------------------- |
-| `permission`               | 401, 403      | a neutral state: who can grant access, no Retry          |
-| `not-found`                | 404, 410      | a neutral state with the way back to the list, no Retry  |
-| `generic`                  | anything else | a danger `Alert` with the detail and **Retry** (`retry`) |
+| `resourceErrorKind(error)` | Status        | The page shows                                               |
+| -------------------------- | ------------- | ------------------------------------------------------------ |
+| `permission`               | 401, 403      | a neutral state: who can grant access, no Try again          |
+| `not-found`                | 404, 410      | a neutral state with the way back to the list, no Try again  |
+| `generic`                  | anything else | a danger `Alert` with the detail and **Try again** (`retry`) |
 
 Pass the API error as it came (`toResourceError` reads `status` or `statusCode`, `title`, `detail` or
 `message`, and `requestId` or `request_id`); `resourceErrorMessage` is the line to show.
@@ -136,7 +136,7 @@ try {
     // Unscoped → row 3.
     toast.error('Could not create the application.', {
       description: error?.message ?? 'Check your connection and try again.',
-      action: { label: 'Retry', onClick: () => submit() }
+      action: { label: 'Try again', onClick: () => submit() }
     })
   }
 } finally {
@@ -173,7 +173,7 @@ Three details that decide whether this works:
 - **Move the user only after the lock is released.** The scope is `:disabled` while submitting, and a
   disabled control cannot take focus.
 - **Compute the target container-relative** (`container.scrollTop + section.top - container.top -
-offset`), so it is correct wherever the section sits and however far the container is already
+  offset`), so it is correct wherever the section sits and however far the container is already
   scrolled.
 - **Re-assert once the message region has finished expanding.** At the first scroll the region is
   still collapsed, so the container is shorter than it will be: near the end of a long form that is
@@ -183,13 +183,13 @@ offset`), so it is correct wherever the section sits and however far the contain
 
 Focus is moved, not trapped: the rest of the form stays reachable by keyboard the whole time.
 
-## 3. Unscoped request failure → `toast.error` + Retry
+## 3. Unscoped request failure → `toast.error` + Try again
 
 A 5xx or a network failure that names no field has nowhere better to go: there is no control to
 attach it to, and blocking the whole form with a banner over-weights something a retry may fix.
 
 - Use the typed shortcut (`toast.error`), not a generic notification with a severity prop.
-- **Carry `Retry`**, and make sure the lock was released in `finally` so the action can actually re-run.
+- **Carry `Try again`**, and make sure the lock was released in `finally` so the action can actually re-run.
 - Say what failed and what to do next: see the words section below.
 
 The mechanics of the in-flight lock (one flag, trigger `:loading`, every field `:disabled`, released
@@ -215,9 +215,9 @@ saying the same thing, none of them near the fields.
 | signed in / account created       | 200           | `success`                     | nothing             |
 | credentials rejected              | 401           | the password field, `invalid` | nothing             |
 | MFA code or token rejected        | 401 / 403     | its field, `invalid`          | nothing             |
-| the service itself is down        | 503           | `warning`                     | Retry               |
-| request failed, tied to no field  | 500           | `danger`                      | Retry               |
-| no answer came back               | (no response) | `warning`                     | Retry               |
+| the service itself is down        | 503           | `warning`                     | Try again           |
+| request failed, tied to no field  | 500           | `danger`                      | Try again           |
+| no answer came back               | (no response) | `warning`                     | Try again           |
 | the address is already registered | 409           | `danger`                      | two exits, as links |
 
 With the placement settled, three decisions are left per outcome:
@@ -225,13 +225,13 @@ With the placement settled, three decisions are left per outcome:
 1. **A 401 goes on the password field, in neutral words.** Sign-in asks for the email first and the
    password on its own step, so the password is the only field on screen when it fails, and it is
    where the user acts: the password is cleared, the field turns `invalid` with `Incorrect email or
-password. Check both and try again.` and takes focus. What keeps the form from telling anyone which
+   password. Check both and try again.` and takes focus. What keeps the form from telling anyone which
    addresses have an account is the copy, never the placement: never "wrong password", never "no
    account with this email". A rejected MFA code or personal token goes on its field the same way, the
    help text kept and the reason under it.
 2. **Whether the outcome carries an action, decided by whether the user can fix it.** After a 401 the
    credentials are right there to retype, so a button would only repeat the form. A 503, a 500 and a
-   timeout are fixable by nobody, so the `Alert` carries the one move left (**Retry**) and stays
+   timeout are fixable by nobody, so the `Alert` carries the one move left (**Try again**) and stays
    until it works. A 409 _is_ fixable, but not only here, so it carries the two exits (sign in, reset
    your password) as links in the copy.
 3. **Severity follows certainty, not severity of tone.** A 500 is a failure: `danger`. A timeout is an
@@ -291,11 +291,11 @@ the block **`state/state-async-submit`**; every build and deploy screen follows 
   that may recover). Never dress an unknown as a failure; the copy must not claim an outcome the
   server never confirmed.
 - **Every error says what happened and what to do next**, in that order. `"Could not create the
-application. Check your connection and try again."` — not `"Error 500"`.
+  application. Check your connection and try again."` — not `"Error 500"`.
 - **The status code goes last**, if at all. It is for the support ticket, not the lede.
 - **Say what was _not_ lost.** On a rejected submit, `"Nothing else was lost"` is the sentence that
   stops a user from re-entering a six-section form.
-- **`Retry`**, never "Try again". Sentence case, no em dash. Full copy rules: **[Interface text](../azion-ui-microcopy/SKILL.md)**.
+- **`Try again`**, never "Retry" or "Reload". Sentence case, no em dash. Full copy rules: **[Interface text](../azion-ui-microcopy/SKILL.md)**.
 
 ## Hard rules
 
@@ -307,10 +307,10 @@ application. Check your connection and try again."` — not `"Error 500"`.
 - **Never auto-dismiss an error that names a required action.** `Alert`s stay until recovery;
   background-job error toasts are `duration: 0` **and** `closable`.
 - **An error never carries a primary (orange) button.** The recovery action in a danger `Alert`,
-  an error page, an `ErrorBoundary` fallback or a failed run is `secondary` (Retry, Redeploy, Go to
+  an error page, an `ErrorBoundary` fallback or a failed run is `secondary` (Try again, Redeploy, Go to
   home); the help beside it is `outline` or `ghost`. The `Alert` built-in action is already
   `secondary`.
-- **Release the lock in `finally`**, on success and failure alike: otherwise Retry cannot re-run.
+- **Release the lock in `finally`**, on success and failure alike: otherwise Try again cannot re-run.
 - **Move the user to the problem only after the lock is released**; a disabled control cannot take
   focus.
 - **Never scroll or focus without honouring `prefers-reduced-motion`.**
@@ -369,7 +369,7 @@ End with: `errors placed correctly` or `N gaps — fix before polish`.
   red `invalid` state, and say what was not lost.
 - On a long form, the erroring section is scroll-anchored and the field takes focus: after the
   lock is released, re-asserted after the message region expands, `prefers-reduced-motion` honoured.
-- Unscoped request failures use `toast.error` and carry `Retry`, with the lock released in
+- Unscoped request failures use `toast.error` and carry `Try again`, with the lock released in
   `finally`.
 - No signed-out screen toasts: every auth outcome is one `size="small"` `Alert` in the card, and
   only the outcomes the user cannot fix carry an action.

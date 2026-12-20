@@ -40,7 +40,7 @@
     members?: MfaSettingsMember[]
     /** A request is in flight: with no people it is the first load, with people a refresh. */
     loading?: boolean
-    /** Why the MFA status could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    /** Why the MFA status could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Try again. */
     error?: ResourceErrorInput
     /** Copy that replaces the English defaults, key by key. */
     labels?: MfaSettingsLabels

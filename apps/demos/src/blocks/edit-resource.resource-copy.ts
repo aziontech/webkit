@@ -16,7 +16,7 @@ export const RESOURCE_COPY = {
   nameTitle: 'Name',
   activeTitle: 'Active',
   requiredError: 'This field is required.',
-  retry: 'Retry',
+  retry: 'Try again',
   edit: 'Edit',
 
   projectFormLabel: 'Main settings',

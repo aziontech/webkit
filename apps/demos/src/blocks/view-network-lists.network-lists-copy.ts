@@ -5,7 +5,7 @@ export const NETWORK_LISTS_COPY = {
   documentationAriaLabel: 'Documentation (opens in a new tab)',
   createNetworkList: 'Create network list',
   filterNetworkLists: 'Filter network lists',
-  retry: 'Retry',
+  retry: 'Try again',
   listDestination: 'Network Lists',
   resourceNoun: 'network list',
   noMatchTitle: 'No matching network lists',

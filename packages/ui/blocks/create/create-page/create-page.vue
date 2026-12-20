@@ -45,7 +45,7 @@
     defaultValues?: Partial<CreatePageValues>
     /** The create request is in flight; the form locks and Save spins. */
     loading?: boolean
-    /** Why the create request failed, shown in an inline error with Retry under the page title. */
+    /** Why the create request failed, shown in an inline error with Try again under the page title. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: CreatePageLabels

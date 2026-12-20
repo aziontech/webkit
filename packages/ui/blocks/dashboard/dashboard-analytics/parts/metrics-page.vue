@@ -57,7 +57,7 @@
     customRange?: boolean
     /** The figures are loading: tiles, charts and tables hold a Skeleton. */
     loading?: boolean
-    /** Why the figures could not load; one danger Alert with Retry under the header. */
+    /** Why the figures could not load; one danger Alert with Try again under the header. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<AnalyticsCopy>

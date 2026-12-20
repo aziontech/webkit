@@ -63,7 +63,7 @@
     resource?: ResourceDetailResource
     /** True while the resource loads; with no resource yet, the resource page wire stands in for the page. */
     loading?: boolean
-    /** The failed request: 401 or 403 shows the permission state, 404 not found, anything else the error with Retry. Empty when the load did not fail. */
+    /** The failed request: 401 or 403 shows the permission state, 404 not found, anything else the error with Try again. Empty when the load did not fail. */
     error?: ResourceErrorInput
     /** The address of the resources list the not-found state links back to. */
     resourcesHref?: string

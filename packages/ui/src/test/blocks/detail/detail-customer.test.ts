@@ -151,7 +151,7 @@ describe('detail/detail-customer', () => {
     const failed = render(DetailCustomer, { props: { error: 'Check your connection and retry.' } })
     expect(screen.queryByText('Jane Doe')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull()
-    await fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(failed.emitted('retry')).toHaveLength(1)
   })
 

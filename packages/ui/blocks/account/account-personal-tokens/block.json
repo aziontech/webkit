@@ -69,7 +69,7 @@
     },
     {
       "name": "Error",
-      "summary": "The list could not load: a danger Alert with Retry in place of the table; Retry loads the tokens.",
+      "summary": "The list could not load: a danger Alert with Try again in place of the table; Try again loads the tokens.",
       "file": "variants/error.vue",
       "visual": true
     },

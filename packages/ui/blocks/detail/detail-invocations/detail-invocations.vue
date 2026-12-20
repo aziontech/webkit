@@ -93,7 +93,7 @@
     invocations?: InvocationsInvocation[]
     /** The invocations are loading: the page holds skeletons and the sample never shows. */
     loading?: boolean
-    /** Why the invocations could not load, shown in a danger alert with Retry. */
+    /** Why the invocations could not load, shown in a danger alert with Try again. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: InvocationsLabels

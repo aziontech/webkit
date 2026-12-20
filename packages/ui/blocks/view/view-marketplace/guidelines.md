@@ -80,7 +80,7 @@ While `loading` is set, the Featured row and the heading of All integrations giv
 
 ### M. Failed and empty catalog — `Alert`, `EmptyState`, `Button` (required)
 
-When `loadError` is set, a danger `Alert` with the reason and Retry (emits `retry`) takes the place of the Featured row, the filter and the tiles; the heading stays. When the catalog is `[]`, a medium `EmptyState` (the marketplace glyph, "No integrations yet", one sentence, an outlined Documentation link) takes the same place, so no empty heading, filter or grid shows.
+When `loadError` is set, a danger `Alert` with the reason and Try again (emits `retry`) takes the place of the Featured row, the filter and the tiles; the heading stays. When the catalog is `[]`, a medium `EmptyState` (the marketplace glyph, "No integrations yet", one sentence, an outlined Documentation link) takes the same place, so no empty heading, filter or grid shows.
 
 ### Install toast — through `toast`
 
@@ -95,7 +95,7 @@ The block takes its records through props and emits every action; it fetches not
 | `integrations`         | `MarketplaceIntegration[]` | The catalog; the search, the properties, Featured and the tiles run on it in the browser.                                 |
 | `applications`         | `string[]`                 | The applications an integration can be installed on; the Install menu lists them, the ones it runs on disabled.           |
 | `loading`              | `boolean`                  | The catalog is loading: the search disables and six skeleton tiles hold the grid.                                         |
-| `loadError`            | `string`                   | Why the catalog could not load: a danger `Alert` with Retry replaces the catalog. Pass `[]` for none at all.              |
+| `loadError`            | `string`                   | Why the catalog could not load: a danger `Alert` with Try again replaces the catalog. Pass `[]` for none at all.          |
 | `installing`           | `boolean`                  | The install request is in flight: Install spins, the header says Installing and the toast follows once the drawer closes. |
 | `error`                | `string`                   | Why the last install failed: the danger `Alert` with Reinstall and the permanent failure toast.                           |
 | `installedApplication` | `string`                   | The application the last install succeeded on: the success `Alert`, the Installed tag and the success toast.              |
@@ -109,7 +109,7 @@ The block takes its records through props and emits every action; it fetches not
 | `update:activeKey` | `string`                                | The drawer opens on an integration, or closes.                |
 | `install`          | `(event, { integration, application })` | An application chosen in the Install menu, or Reinstall.      |
 | `open-application` | `(event, { integration, application })` | Open application in the success toast; the app navigates.     |
-| `retry`            | `(event)`                               | Retry in the catalog load-error `Alert`.                      |
+| `retry`            | `(event)`                               | Try again in the catalog load-error `Alert`.                  |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 
@@ -169,7 +169,7 @@ Then delete `sample.ts` and its import.
 - Don't install from the tile in one click; the person opens the drawer, sees the permissions and picks the application.
 - Don't put the install in a form at the bottom of the drawer; it is the header's Install menu.
 - Don't point the outcome at a list of runs ("View installs", "View deployments"); the toast carries Configure or Edit and Reinstall.
-- Don't use "Retry" or "Try again" for a failed install; the action is Reinstall.
+- Don't use "Try again" or "Retry" for a failed install; the action is Reinstall.
 - Don't offer Install for an application that already runs the integration; it shows disabled in the menu, and Install leaves the header once every application runs it.
 - Don't badge every tile with more than one tag beside Installed; the publisher and the category are enough to compare.
 - Don't add a Templates tab or template tiles; link to `view/view-template-browser` instead.
@@ -186,7 +186,7 @@ Then delete `sample.ts` and its import.
 - **Progress toast:** "Installing <name> on <application>…" / "It keeps running while you work elsewhere."
 - **Success:** toast "<name> is installed on <application>." / "It runs from the next request to the application.", actions "Configure" and "Open application"; the inline `Alert` says the same in one line.
 - **Failure:** toast "<name> wasn't installed on <application>." with the reason as a full sentence, actions "Edit" and "Reinstall"; the inline `Alert` is titled the same, carries the reason and "Reinstall".
-- **Load error:** the reason as a full sentence, action "Retry". **Empty:** "No integrations yet", "Integrations published for your account show up here, ready to install on your applications."
+- **Load error:** the reason as a full sentence, action "Try again". **Empty:** "No integrations yet", "Integrations published for your account show up here, ready to install on your applications."
 - **No match:** "No matching integrations", "No integration matches this search. Remove a filter to widen the results.", "Clear filters".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
@@ -210,7 +210,7 @@ Then delete `sample.ts` and its import.
 - AlreadyInstalled: `activeKey="waiting-room"`; Waiting Room runs on storefront: the Installed tag, Configure and Install on another with storefront disabled.
 - InstallError: `error`, with `defaultApplication="checkout"`; the install on checkout failed; the danger Alert with the reason and Reinstall; once the drawer closes, the permanent toast with Edit and Reinstall.
 - NoMatch: `defaultText="kubernetes"`; the integration search "kubernetes" matches nothing; the Featured row hides and the empty state offers Clear filters.
-- Error: `loadError`; the catalog failed to load; the danger Alert with Retry replaces the catalog.
+- Error: `loadError`; the catalog failed to load; the danger Alert with Try again replaces the catalog.
 - Empty: `integrations` is `[]`; the EmptyState with Documentation replaces the catalog.
 - Loading: `loading`; the search is disabled and six `Skeleton` integration tiles hold the grid in a band that is `aria-busy`.
 - SolutionPage: Waiting Room as a page, storefront on 1.3.0 (Update available) and checkout on 1.4.0.

@@ -3,15 +3,15 @@ name: toast
 category: feedback
 structure: composition
 status: implemented
-spec_version: 20
+spec_version: 21
 template: 2
 setup: "One-time app-level wiring before the first toast() call — service (recommended): import { ToastPlugin } from '@aziontech/ui/toast' and chain .use(ToastPlugin) onto createApp() in the app entry; the plugin mounts the toast region automatically. Alternative: mount a Toaster component once near the app root. `azion-ui doctor` flags toast usage with no wired region."
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-938
   node_id: 478:938
-checksum: 3c1505bb62c0ecffdd2abeeb42482720454e008efdcf7cdda1ad099308c3ec3a
+checksum: 06c493a12033e980cfd6e9db9e0575b83d90b0766123e219c0b965de034e5ec1
 created: 2026-06-23
-last_updated: 2026-12-15
+last_updated: 2026-12-19
 ---
 
 # Toast — Component Spec
@@ -105,7 +105,7 @@ import { toast } from '@aziontech/ui/toast'
 
 const id = toast('Saved') // neutral severity
 toast.success('Deployed', { description: 'edge-01 live' }) // typed shortcut
-toast.error('Failed', { action: { label: 'Retry', onClick: () => retry() } })
+toast.error('Failed', { action: { label: 'Try again', onClick: () => retry() } })
 toast.error('Deploy failed', {
   actions: [
     { label: 'Edit', onClick: () => edit() },

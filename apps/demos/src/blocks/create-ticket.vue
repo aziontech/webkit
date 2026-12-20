@@ -133,7 +133,7 @@
     loading?: boolean
     /** The create request is in flight: the pressed button spins and the form locks. */
     submitting?: boolean
-    /** Why the create request failed, shown in a danger alert with Retry; every value is kept. */
+    /** Why the create request failed, shown in a danger alert with Try again; every value is kept. */
     error?: string
     /** The ticket the request created: the success toast names it and the form clears for the next one. */
     created?: CreateTicketCreated

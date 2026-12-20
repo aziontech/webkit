@@ -17,7 +17,7 @@ export const VARIABLES_COPY = {
   deleteWarning: "Once confirmed, this action can't be reversed.",
   deleteConsequence: (noun: string) =>
     `The selected ${noun} will be deleted, and services that read it stop on their next deployment.`,
-  retry: 'Retry',
+  retry: 'Try again',
 
   filterPlaceholder: 'Filter variables',
   columnKey: 'Key',

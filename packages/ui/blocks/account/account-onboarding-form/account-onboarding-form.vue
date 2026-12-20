@@ -132,7 +132,7 @@
     defaultValues?: OnboardingFormDraft
     /** The create request is in flight: the last step locks and Create organization spins. */
     loading?: boolean
-    /** Why the organization was not created, shown in the danger alert with Retry; the answers are kept. */
+    /** Why the organization was not created, shown in the danger alert with Try again; the answers are kept. */
     error?: string
     /** Focus the open step's first field when the screen mounts; turn off when the form is embedded in a longer page. */
     autofocus?: boolean

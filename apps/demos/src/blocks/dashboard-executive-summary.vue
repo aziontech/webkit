@@ -147,7 +147,7 @@
     quarters?: ExecutiveSummaryDashboardQuarter[]
     /** The quarter is loading: every region shows its skeleton. */
     loading?: boolean
-    /** Why the quarter could not load; one danger alert under the heading shows it with Retry and every card shows a quiet band. */
+    /** Why the quarter could not load; one danger alert under the heading shows it with Try again and every card shows a quiet band. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: ExecutiveSummaryDashboardLabels

@@ -66,7 +66,7 @@ describe('account/account-usage', () => {
     expect(empty.getByTestId('account-usage__empty').textContent).toContain('No usage yet')
   })
 
-  it('shows skeletons while loading and Retry after a failed load', async () => {
+  it('shows skeletons while loading and Try again after a failed load', async () => {
     const loading = render(Loading)
     expect(loading.getByRole('status', { name: 'Loading the usage' })).toBeTruthy()
     expect(loading.queryByTestId('usage-bands__band')).toBeNull()
@@ -76,7 +76,7 @@ describe('account/account-usage', () => {
     expect(failed.queryByTestId('usage-bands__band')).toBeNull()
     failed.unmount()
     const view = render(AccountUsage, { props: { error: 'Failed.' } })
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
   })
 })

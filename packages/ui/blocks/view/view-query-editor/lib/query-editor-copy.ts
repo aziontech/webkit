@@ -79,7 +79,7 @@ export const QUERY_EDITOR_COPY = {
   insert: 'Insert',
   rowActionsAriaLabel: 'Row actions',
   deleteSelectedRows: (count: number) => `Delete ${count} ${rows(count)}`,
-  retry: 'Retry',
+  retry: 'Try again',
   rowsOf: (table: string) => `Rows of ${table}`,
   primaryKey: 'Primary key',
   deleteRow: (id: string) => `Delete row ${id}`,

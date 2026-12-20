@@ -8,7 +8,7 @@ export const TABLE_COPY = {
   documentationAriaLabel: 'Documentation (opens in a new tab)',
   create: (noun: TableViewNoun) => `Create ${noun.singular}`,
   filter: (noun: TableViewNoun) => `Filter ${noun.plural}`,
-  retry: 'Retry',
+  retry: 'Try again',
   loadError: "The list didn't load.",
   requestId: (message: string, id: string) => `${message} Request ID ${id}.`,
   permissionTitle: (noun: TableViewNoun) => `You can't view these ${noun.plural}`,

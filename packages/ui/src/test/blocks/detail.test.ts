@@ -28,7 +28,7 @@ describe('the load states of the detail blocks', () => {
   )
 
   it.each([['detail-dns-zone', DnsZoneError, "Couldn't load the records."]])(
-    '%s shows a failed load as a danger alert with Retry, never as empty',
+    '%s shows a failed load as a danger alert with Try again, never as empty',
     async (_name, variant, copy) => {
       const view = render(variant)
       const alert = await waitFor(() => {
@@ -38,7 +38,7 @@ describe('the load states of the detail blocks', () => {
       })
       expect(
         Array.from(alert.querySelectorAll('button')).some(
-          (button) => button.textContent?.trim() === 'Retry'
+          (button) => button.textContent?.trim() === 'Try again'
         )
       ).toBe(true)
       expect(view.container.textContent).not.toContain('No records yet')

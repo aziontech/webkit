@@ -111,7 +111,7 @@
     now?: Date
     /** The period is loading: every region shows its skeleton. */
     loading?: boolean
-    /** Why the period could not load; one danger alert under the heading shows it with Retry and every region shows a quiet band. */
+    /** Why the period could not load; one danger alert under the heading shows it with Try again and every region shows a quiet band. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: AlertsDashboardLabels

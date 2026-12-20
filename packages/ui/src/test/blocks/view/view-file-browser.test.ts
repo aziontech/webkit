@@ -211,13 +211,13 @@ describe('view/view-file-browser block', () => {
     }
   })
 
-  it('shows the error message with Retry in place of the table', async () => {
+  it('shows the error message with Try again in place of the table', async () => {
     const view = render(ViewFileBrowser, {
       props: { error: "Couldn't load the files in this folder. Check your connection and retry." }
     })
     expect(view.getByText(/Couldn't load the files in this folder/)).toBeTruthy()
     expect(view.container.querySelector('tr')).toBeNull()
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
 
@@ -385,13 +385,13 @@ describe('view/view-file-browser bucket list (decision 21)', () => {
     expect(view.container.querySelector('table')).toBeNull()
   })
 
-  it('shows the error with Retry in place of the table and reads copy from labels', async () => {
+  it('shows the error with Try again in place of the table and reads copy from labels', async () => {
     const view = render(BucketList, {
       props: { error: "Couldn't load the buckets.", labels: { title: 'Armazenamento' } }
     })
     expect(view.getByText('Armazenamento')).toBeTruthy()
     expect(view.container.querySelector('tr')).toBeNull()
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
 })

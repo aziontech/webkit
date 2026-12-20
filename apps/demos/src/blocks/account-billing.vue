@@ -151,11 +151,11 @@
     defaultQuery?: PropertyFilterQuery
     /** A request is in flight: skeletons and loading rows. */
     loading?: boolean
-    /** Why the billing data could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    /** Why the billing data could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Try again. */
     error?: ResourceErrorInput
     /** The app is carrying out the last Set as default or Remove; its toast waits for it. */
     pending?: boolean
-    /** Why that change failed, shown in a danger toast with Retry. */
+    /** Why that change failed, shown in a danger toast with Try again. */
     actionError?: string
     /** A drawer's save is in flight: its fields lock and its submit spins; the drawer closes when it ends with no `saveError`. */
     saving?: boolean

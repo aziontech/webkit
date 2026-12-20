@@ -9,7 +9,7 @@ export const CONNECTORS_COPY = {
   createConnector: 'Create connector',
   filterConnectors: 'Filter connectors',
   loadError: "Couldn't load the connectors. Check your connection and retry.",
-  retry: 'Retry',
+  retry: 'Try again',
 
   propertyName: 'Name',
   propertyType: 'Type',

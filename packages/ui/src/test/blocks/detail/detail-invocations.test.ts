@@ -26,13 +26,13 @@ describe('invocations', () => {
     expect(view.container.textContent).not.toContain('inv_8f2c1a9d')
   })
 
-  it('shows the load error with Retry and emits retry', async () => {
+  it('shows the load error with Try again and emits retry', async () => {
     const view = render(DetailInvocations, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain(
       "Couldn't load the invocations. The API answered 503."
     )
     expect(view.container.textContent).not.toContain('inv_8f2c1a9d')
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
 

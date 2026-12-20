@@ -207,15 +207,15 @@ describe('edit-function#Loading', () => {
     expect(document.body.textContent).not.toContain('You have unsaved changes.')
   })
 
-  it('shows the load error with Retry and emits retry', async () => {
+  it('shows the load error with Try again and emits retry', async () => {
     const variant = render(FunctionEditorLoadError)
     expect(variant.getByText("Couldn't load the function")).toBeTruthy()
     expect(variant.getByText(/Couldn't load image-optimizer/)).toBeTruthy()
     variant.unmount()
     const view = render(EditFunction, { props: { error: { status: 500 } } })
     expect(view.queryByText('image-optimizer')).toBeNull()
-    expect(view.getByText('The function did not load. Retry to edit it.')).toBeTruthy()
-    await userEvent.click(view.getByRole('button', { name: 'Retry' }))
+    expect(view.getByText('The function did not load. Try again to edit it.')).toBeTruthy()
+    await userEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
 
@@ -223,13 +223,13 @@ describe('edit-function#Loading', () => {
     [FunctionEditorForbidden, 'permission', "You can't edit this function"],
     [FunctionEditorNotFound, 'not-found', 'This function no longer exists']
   ] as const)(
-    'fails by status with an empty state and no Retry (%#)',
+    'fails by status with an empty state and no Try again (%#)',
     async (Variant, kind, title) => {
       const view = render(Variant)
       const blocked = view.getByTestId('edit-function__blocked')
       expect(blocked.getAttribute('data-type')).toBe(kind)
       expect(view.getByRole('heading', { level: 2, name: title })).toBeTruthy()
-      expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+      expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
       expect(view.container.querySelector('[data-testid="code-editor"]')).toBeNull()
       expect(view.container.querySelector('h1')?.textContent).toBe('Function')
       await expectNoA11yViolations(view.container)

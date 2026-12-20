@@ -6,7 +6,7 @@
   "keyboard": {
     "entry": "field"
   },
-  "summary": "The signed-out screens of a platform app, frame included: a full-height page with the signed-out `AppHeader` (the product mark and a Documentation button) over a centred column that holds one `Card` and the prompt and terms under it. It serves /login, /signup and /signup/verify, and the signed-in hand-offs that share the frame: the OAuth authorize screen (scopes, Allow / Deny) and device or CLI authorization (compare the code, Confirm). A person who follows an invite link lands on the Invite screen (`accept-invite.vue`): who invited which address to which account and role, the address read-only for password managers with a description that says why it cannot change, a full name and a new password checked by `PasswordRequirements`, and an `accept` event the app answers with `loading` and `error`; an expired invitation swaps the form for a warning that names who to ask and Return to sign in. An app that signs in with an Azion personal token instead of an account uses the PersonalToken variant (`token-sign-in.vue`): one masked `PasswordInput` for the token, a link to where tokens are created, a Remember for this tab option, and a `sign-in` event that hands the token to the app, which answers with `loading` and `error`. The Google and GitHub buttons lead the card, over an “or” `Separator`. The card opens on a `PageHeader` and signs in in two steps: email, then password. Each field is a `Field` whose `Field.Label` sits over an `Input`, or over a `PasswordInput` with `PasswordRequirements`; a `FieldError` (email) or `Field.Error` (password) appears only after the primary action. While a request is in flight the primary `Button` shows its loading state and the step's fieldset is disabled. The rest is `Button`, `IconButton` in a `Tooltip`, a `Tag` and an `Alert`. Errors follow one rule: the error goes on the thing the user has to change, and auth never toasts. Each error story is the primary flow with one endpoint response, on the same two-step card's password step. A 401 goes on the password field (cleared, `invalid`, its `Field.Error` in neutral words, focused), because it is the one field on the step and the one the user retypes; an outcome no field can fix goes in the same small `Alert` under the heading, with Retry when nobody can fix it (503, 500, timeout, 429); a locked account says how to unlock it, with no Retry; and on sign-up a 409 (address already registered) answers exactly like a new address, so the screen never reveals which addresses have an account. In-page actions (Forgot your password?, Resend email, Set a new password) are `Button` with `variant=\"link\"`, never an anchor to `#`. Built from `PageHeader`, `AppHeader`, `Tag`, `Card`, `Alert`, `Input`, `Field`, `PasswordInput`, `PasswordRequirements`, `FieldError` and `Button`. The page content enters with `animate-page-enter` on mount, a step change plays `animate-content-enter` on the new step (none on first paint, none under reduced motion), and the card height eases between steps. A full page routed outside ConsoleLayout. The sign-in card's copy ships in English, Portuguese (Brazil) and Spanish and follows the app's Azion UI locale (`useLocale`), so the screen translates with Azion UI's own strings.",
+  "summary": "The signed-out screens of a platform app, frame included: a full-height page with the signed-out `AppHeader` (the product mark and a Documentation button) over a centred column that holds one `Card` and the prompt and terms under it. It serves /login, /signup and /signup/verify, and the signed-in hand-offs that share the frame: the OAuth authorize screen (scopes, Allow / Deny) and device or CLI authorization (compare the code, Confirm). A person who follows an invite link lands on the Invite screen (`accept-invite.vue`): who invited which address to which account and role, the address read-only for password managers with a description that says why it cannot change, a full name and a new password checked by `PasswordRequirements`, and an `accept` event the app answers with `loading` and `error`; an expired invitation swaps the form for a warning that names who to ask and Return to sign in. An app that signs in with an Azion personal token instead of an account uses the PersonalToken variant (`token-sign-in.vue`): one masked `PasswordInput` for the token, a link to where tokens are created, a Remember for this tab option, and a `sign-in` event that hands the token to the app, which answers with `loading` and `error`. The Google and GitHub buttons lead the card, over an “or” `Separator`. The card opens on a `PageHeader` and signs in in two steps: email, then password. Each field is a `Field` whose `Field.Label` sits over an `Input`, or over a `PasswordInput` with `PasswordRequirements`; a `FieldError` (email) or `Field.Error` (password) appears only after the primary action. While a request is in flight the primary `Button` shows its loading state and the step's fieldset is disabled. The rest is `Button`, `IconButton` in a `Tooltip`, a `Tag` and an `Alert`. Errors follow one rule: the error goes on the thing the user has to change, and auth never toasts. Each error story is the primary flow with one endpoint response, on the same two-step card's password step. A 401 goes on the password field (cleared, `invalid`, its `Field.Error` in neutral words, focused), because it is the one field on the step and the one the user retypes; an outcome no field can fix goes in the same small `Alert` under the heading, with Try again when nobody can fix it (503, 500, timeout, 429); a locked account says how to unlock it, with no Try again; and on sign-up a 409 (address already registered) answers exactly like a new address, so the screen never reveals which addresses have an account. In-page actions (Forgot your password?, Resend email, Set a new password) are `Button` with `variant=\"link\"`, never an anchor to `#`. Built from `PageHeader`, `AppHeader`, `Tag`, `Card`, `Alert`, `Input`, `Field`, `PasswordInput`, `PasswordRequirements`, `FieldError` and `Button`. The page content enters with `animate-page-enter` on mount, a step change plays `animate-content-enter` on the new step (none on first paint, none under reduced motion), and the card height eases between steps. A full page routed outside ConsoleLayout. The sign-in card's copy ships in English, Portuguese (Brazil) and Spanish and follows the app's Azion UI locale (`useLocale`), so the screen translates with Azion UI's own strings.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -194,32 +194,32 @@
     },
     {
       "name": "ServiceUnavailable",
-      "summary": "503 on Sign in, on the password step: a warning message that keeps the credentials and carries Retry, the only move left.",
+      "summary": "503 on Sign in, on the password step: a warning message that keeps the credentials and carries Try again, the only move left.",
       "file": "variants/service-unavailable.vue",
       "visual": true
     },
     {
       "name": "ServerError",
-      "summary": "500 on Sign in, on the password step: tied to no field, so where the console would toast, the card keeps a danger message with Retry.",
+      "summary": "500 on Sign in, on the password step: tied to no field, so where the console would toast, the card keeps a danger message with Try again.",
       "file": "variants/server-error.vue",
       "visual": true
     },
     {
       "name": "Timeout",
-      "summary": "No response to Sign in, on the password step: the same message as the 500 but warning, because the request may still have gone through, with Retry.",
+      "summary": "No response to Sign in, on the password step: the same message as the 500 but warning, because the request may still have gone through, with Try again.",
       "file": "variants/timeout.vue",
       "visual": true
     },
     {
       "name": "Locked",
-      "summary": "Sign in to an account that too many failed attempts locked, on the password step: a danger message that says how to unlock it (reset the password, or wait 30 minutes) and no Retry, because retrying cannot work.",
+      "summary": "Sign in to an account that too many failed attempts locked, on the password step: a danger message that says how to unlock it (reset the password, or wait 30 minutes) and no Try again, because retrying cannot work.",
       "file": "variants/locked.vue",
       "visual": true,
       "stability": "preview"
     },
     {
       "name": "RateLimited",
-      "summary": "429 on Sign in (too many attempts from this browser), on the password step: a warning message that asks to wait a minute, credentials kept, with Retry.",
+      "summary": "429 on Sign in (too many attempts from this browser), on the password step: a warning message that asks to wait a minute, credentials kept, with Try again.",
       "file": "variants/rate-limited.vue",
       "visual": true,
       "stability": "preview"
@@ -238,7 +238,7 @@
     },
     {
       "name": "MfaSetup",
-      "summary": "Turn on multi-factor authentication: steps, the QR code with a copyable setup key, and a 6-digit OtpInput that emits `verify` `(event, code)` on complete. The app answers with `loading`, then `error` (`rejected` on the field, `unreachable` as a warning with Retry) or `verified` with its `recoveryCodes`, to download or copy and confirm saved before Continue.",
+      "summary": "Turn on multi-factor authentication: steps, the QR code with a copyable setup key, and a 6-digit OtpInput that emits `verify` `(event, code)` on complete. The app answers with `loading`, then `error` (`rejected` on the field, `unreachable` as a warning with Try again) or `verified` with its `recoveryCodes`, to download or copy and confirm saved before Continue.",
       "file": "variants/mfa-setup.vue"
     },
     {
@@ -248,7 +248,7 @@
     },
     {
       "name": "OauthConsent",
-      "summary": "The OAuth authorize screen: the requesting app (`client`) with its publisher and site, the signed-in `account` with Switch account, the `scopes` it asks for as a list, where Allow sends you, and Deny / Allow, which emit `deny` and `allow` `(event, scopes)`. The app answers with `loading`, then `result` (`allowed` or `denied`, settled in the card's notice) or `error` with Retry.",
+      "summary": "The OAuth authorize screen: the requesting app (`client`) with its publisher and site, the signed-in `account` with Switch account, the `scopes` it asks for as a list, where Allow sends you, and Deny / Allow, which emit `deny` and `allow` `(event, scopes)`. The app answers with `loading`, then `result` (`allowed` or `denied`, settled in the card's notice) or `error` with Try again.",
       "file": "variants/oauth-consent.vue"
     },
     {
@@ -275,7 +275,7 @@
     },
     {
       "name": "Invite",
-      "summary": "Accept an invitation. The screen is `accept-invite.vue`, driven by props: the heading names the account, the lead who invited which address with which role, then the address read-only (the username for password managers), Full name and a new password with `PasswordRequirements`, and Accept invitation, which emits `accept` `(event, { name, password })`. The app answers with `loading`, then `error` (a danger notice with Retry) or its own redirect.",
+      "summary": "Accept an invitation. The screen is `accept-invite.vue`, driven by props: the heading names the account, the lead who invited which address with which role, then the address read-only (the username for password managers), Full name and a new password with `PasswordRequirements`, and Accept invitation, which emits `accept` `(event, { name, password })`. The app answers with `loading`, then `error` (a danger notice with Try again) or its own redirect.",
       "file": "variants/invite.vue",
       "visual": true,
       "stability": "preview"

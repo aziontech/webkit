@@ -33,7 +33,7 @@
     accounts?: Account[]
     /** The account list is loading: the table shows its loading rows. Load it when `open` turns true. */
     loading?: boolean
-    /** Why the account list failed to load; set, a danger alert with Retry replaces the table. */
+    /** Why the account list failed to load; set, a danger alert with Try again replaces the table. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ConsoleCopy>

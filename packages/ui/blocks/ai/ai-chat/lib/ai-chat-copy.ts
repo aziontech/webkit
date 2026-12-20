@@ -6,7 +6,7 @@ export const AI_CHAT_COPY = {
   connectionInterrupted: 'The connection was interrupted before the response finished.',
   followUps: 'Follow-up questions',
   answerNotSent: 'Your answer was not sent',
-  retry: 'Retry',
+  retry: 'Try again',
 
   startTitle: 'What can I help with?',
   disclaimer:

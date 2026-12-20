@@ -85,7 +85,7 @@ describe('shell/shell-console#AccountSwitch placement', () => {
 })
 
 describe('shell/shell-console#account-switch-error', () => {
-  it('replaces the account table with a danger alert and loads the list on Retry', async () => {
+  it('replaces the account table with a danger alert and loads the list on Try again', async () => {
     at(AccountSwitchError, 1280)
     const panel = await waitFor(() => {
       expect(dialog()?.textContent).toContain('Switch account')
@@ -97,7 +97,7 @@ describe('shell/shell-console#account-switch-error', () => {
     expect(within(panel).getByLabelText('Search accounts')).toBeTruthy()
     await expectNoA11yViolations(panel)
 
-    await fireEvent.click(within(panel).getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(within(panel).getByRole('button', { name: 'Try again' }))
 
     await waitFor(() => expect(within(panel).getByRole('table')).toBeTruthy())
     expect(panel.textContent).not.toContain('The account list could not be loaded.')

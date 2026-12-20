@@ -37,7 +37,7 @@ export interface UseSettingsDraftReturn<T> {
   dirty: ComputedRef<boolean>
   /** Validates, then hands the form to the app. */
   save: (event?: Event) => void
-  /** Hands the form to the app again without validating, as a Retry or Redeploy action does. */
+  /** Hands the form to the app again without validating, as a Try again or Redeploy action does. */
   commit: (event?: Event) => void
   /** Puts the last saved record back. */
   discard: () => void

@@ -187,7 +187,7 @@ describe('view/view-ticket-inbox block', () => {
     expect(failed.getByRole('combobox', { name: 'View' }).textContent?.trim()).not.toBe('')
     failed.unmount()
     const view = render(ViewTicketInbox, { props: { error: 'The API answered 503.' } })
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
 })

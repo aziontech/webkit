@@ -7,7 +7,7 @@ export const CARD_COPY = {
 
   filterAriaLabel: 'Filter applications',
   listAriaLabel: 'Applications',
-  retry: 'Retry',
+  retry: 'Try again',
 
   fieldName: 'Name',
   fieldStatus: 'Status',

@@ -3,10 +3,10 @@ name: stepper
 category: navigation
 structure: composition
 status: implemented
-spec_version: 8
-checksum: 886cdf8bb358cc129b5a2355021c9b9be276a26fa3cfc08d6c1891bbd00f5163
+spec_version: 9
+checksum: 6c4c3c38e2551595a6c1b089ed2307d79d0e60fdfe5479bb8d9de09bcac7ece3
 created: 2026-09-22
-last_updated: 2026-12-18
+last_updated: 2026-12-19
 ---
 
 # Stepper — Component Spec
@@ -91,7 +91,7 @@ The root ships a **compound API**: an `index.ts` (beside `stepper.vue`) attaches
 
 - `stepper-step/stepper-step.vue`: One dot, its title and description, and the connector down to the step below it. Registers itself with the root on mount and reads back both its ordinal and whether it is the last step (the last renders no connector). Renders an `<li>` holding a `<button type="button">` that sets the root's `v-model` to its own `value`.
   - Props: `value?: string` (default `''`: identity of this step; matches the root's `v-model` when it is the active one), `title?: string` (default `''`, what this step asks, in the reader's words), `description?: string` (default `''`, one line under the title saying what the step decides), `status?: 'pending' | 'running' | 'success' | 'error'` (default `'pending'`: what the owner knows about this step; the active step is derived from the root and is never set here), `disabled?: boolean` (default `false`: the step cannot be reached yet; not focusable and not clickable).
-  - Slot: `default`: optional body under the description, inside the rail. It renders after the step's `button`, in the same `li` and aligned with the title column, so interactive content (a link, a Retry button) is never nested inside the button.
+  - Slot: `default`: optional body under the description, inside the rail. It renders after the step's `button`, in the same `li` and aligned with the title column, so interactive content (a link, a Try again button) is never nested inside the button.
 
 Resulting layout (no per-component `package.json`; the root `packages/ui/package.json#exports` resolves every path, and `.d.ts` is generated at publish time):
 

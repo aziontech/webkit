@@ -43,7 +43,7 @@
     sources?: BarListItem[]
     /** The period is loading: every card shows its skeleton. */
     loading?: boolean
-    /** Why the period could not load; one danger alert under the heading shows it with Retry and every card shows a quiet band. */
+    /** Why the period could not load; one danger alert under the heading shows it with Try again and every card shows a quiet band. */
     error?: string
     /**
      * Level of the Traffic overview title. At 1 the dashboard is a page with its own boundary; at 2 it is a

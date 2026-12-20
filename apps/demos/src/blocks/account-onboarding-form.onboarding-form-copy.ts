@@ -17,7 +17,7 @@ export const ONBOARDING_FORM_COPY = {
   profileStepTitle: 'Tell us about your work',
   profileStepDescription:
     'Two answers, and they only shape what we recommend you next. Neither changes your plan or what you can do.',
-  retry: 'Retry',
+  retry: 'Try again',
   stepOf: (current: number, total: number) => `Step ${current} of ${total}`,
   back: 'Back',
   continue: 'Continue',

@@ -72,11 +72,11 @@
     connectors?: ViewCustomPagesConnectorOption[]
     /** The custom page is loading: the page shows its skeleton. */
     loading?: boolean
-    /** Why the custom page could not load: a danger alert with Retry replaces the form. */
+    /** Why the custom page could not load: a danger alert with Try again replaces the form. */
     error?: string
     /** The save is in flight: the fields lock and the primary action spins. */
     saving?: boolean
-    /** Why the last save failed, shown under the title with Retry; the values stay. */
+    /** Why the last save failed, shown under the title with Try again; the values stay. */
     saveError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<CustomPagesCopy>

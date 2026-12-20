@@ -37,7 +37,7 @@ A view with no tickets replaces the table with a flush `Card` holding `You're al
 
 ### F. Load failure — `Alert` (conditional)
 
-A danger `Alert` with Retry takes the table's place; the controls stay, disabled.
+A danger `Alert` with Try again takes the table's place; the controls stay, disabled.
 
 ## Data
 
@@ -51,7 +51,7 @@ The block takes its records through props and emits every action; it fetches not
 | `viewKey`             | `string`              | The active view, two-way with `v-model:view-key` (`my-open` by default); fetch the view it names.               |
 | `now`                 | `Date`                | A fixed clock for a test or a server render. Leave it out in the app.                                           |
 | `loading`             | `boolean`             | A request is in flight. With no tickets it is the first load; with tickets a refresh.                           |
-| `error`               | `string`              | Why the load failed, shown in the danger `Alert` with Retry.                                                    |
+| `error`               | `string`              | Why the load failed, shown in the danger `Alert` with Try again.                                                |
 | `defaultQuery`        | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the inbox already filtered.                               |
 | `defaultSelectedKeys` | `string[]`            | Ticket numbers selected on mount.                                                                               |
 
@@ -61,7 +61,7 @@ The block takes its records through props and emits every action; it fetches not
 | `open`           | `(event, ticket)`                     | A row click or Enter on a focused row.                                                                                  |
 | `bulk-action`    | `(event, { action, value, tickets })` | Assign (`value` the agent), Change status (`value` the status), Merge (`value` the number of the ticket kept) or Close. |
 | `refresh`        | `(event)`                             | Refresh.                                                                                                                |
-| `retry`          | `(event)`                             | Retry in the error alert.                                                                                               |
+| `retry`          | `(event)`                             | Try again in the error alert.                                                                                           |
 | `update:viewKey` | `(key)`                               | Another view was picked.                                                                                                |
 
 To go live, render the block from a page that owns the requests and pass what they return:
@@ -129,7 +129,7 @@ Then delete `sample.ts` and its import. A queue too large for the browser moves 
 - Default: My open tickets with four tickets, one overdue, one paused, two unread, the sample clock fixed; views, filter, sorting, selection, bulk actions and paging wired.
 - Empty: My open tickets holds no ticket (`tickets` is `[]`); You're all caught up with Show all open tickets.
 - Loading: the first load (`loading` with no tickets); the disabled controls and the table's loading rows.
-- Error: the tickets did not load (`error` is set); a danger Alert with the message and Retry.
+- Error: the tickets did not load (`error` is set); a danger Alert with the message and Try again.
 - Filtered: `defaultQuery` filters My open tickets by Channel = Phone; No matching tickets with Clear filters.
 - Selected: `defaultSelectedKeys` selects three tickets; the bulk bar counts them.
 

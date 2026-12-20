@@ -26,7 +26,7 @@ This block is a page body for a create page: render it under the focused creatio
 | A value the user left empty or typed wrong (client-side)                | On the field: `invalid`, its message in a `Field.Error` under the description, focus on the first field in error                                                                     | ValidationErrors |
 | A value the server refused that one field owns (a key already in use)   | On the field (`invalid` with its reason) and in a danger `Alert` above the fields of its section; never a toast                                                                      | Conflict         |
 | A rejection one section of a long form owns (a linked resource deleted) | A danger `Alert` under that section's heading with the recovery action, the field `invalid` with its own reason, the section scrolled into view and the field focused; never a toast | SectionRejected  |
-| A failure no field or section owns (network, timeout, 500)              | `toast.error` with Retry, every entry kept                                                                                                                                           | ServerError      |
+| A failure no field or section owns (network, timeout, 500)              | `toast.error` with Try again, every entry kept                                                                                                                                       | ServerError      |
 | A save that went through                                                | `toast.success` naming the new object, the form cleared                                                                                                                              | Saved            |
 
 ## Building blocks
@@ -73,7 +73,7 @@ The Section variants add `AppHeader`, `IconButton`, `Tooltip`, `Brand`, `Breadcr
 
 ### Result notices — through `toast`
 
-A toast shows the result of a save that no field owns: `toast.error` with **Retry** when the request failed and no field is to blame (row 3 of `skills/azion-ui-errors`), `toast.success` naming the new object when the save went through. Both use one `id`, and the previous result is dismissed when a new submit starts, so attempts never stack. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+A toast shows the result of a save that no field owns: `toast.error` with **Try again** when the request failed and no field is to blame (row 3 of `skills/azion-ui-errors`), `toast.success` naming the new object when the save went through. Both use one `id`, and the previous result is dismissed when a new submit starts, so attempts never stack. This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
@@ -83,16 +83,16 @@ The block fetches nothing and fakes no request: Create validates the draft, then
 | ------------------ | ------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `loading`          | `boolean`                       | The form's data is still arriving: `Skeleton` rows stand in for the fields and Create is disabled.    |
 | `submitting`       | `boolean`                       | The create request is in flight: Create spins, the fields and Cancel are disabled.                    |
-| `error`            | `string`                        | A failure no field owns, the description of the error toast with Retry; the entries are kept.         |
+| `error`            | `string`                        | A failure no field owns, the description of the error toast with Try again; the entries are kept.     |
 | `takenKey`         | `string`                        | A key the server reported as in use: Key turns `invalid`, the danger `Alert` opens, Key takes focus.  |
 | `saved`            | `FormValidationSaved`           | The variable the request created (`key`, `environment`): the success toast names it, the form clears. |
 | `defaultValues`    | `Partial<FormValidationValues>` | Entries the form opens with, such as a kept draft.                                                    |
 | `defaultSubmitted` | `boolean`                       | Opens with the validation messages shown, as after a press on Create.                                 |
 
-| Event    | Payload           | When                                                         |
-| -------- | ----------------- | ------------------------------------------------------------ |
-| `submit` | `(event, values)` | Create, or Retry in the error toast, with every field valid. |
-| `cancel` | `(event)`         | Cancel, or `Esc` on the page while it is not busy.           |
+| Event    | Payload           | When                                                             |
+| -------- | ----------------- | ---------------------------------------------------------------- |
+| `submit` | `(event, values)` | Create, or Try again in the error toast, with every field valid. |
+| `cancel` | `(event)`         | Cancel, or `Esc` on the page while it is not busy.               |
 
 The Section form takes `origins`, `originError`, `reloading` and `submitting`, and emits `submit` `(event, values)`, `cancel` `(event)` and `reload-origins` `(event)`. A chosen origin missing from a new `origins` list is cleared and flagged with Select an origin to continue.
 
@@ -148,10 +148,10 @@ Then delete `sample.ts` and its imports in the variants.
 - **Required message:** the one sentence every block uses: `This field is required.`; for a select, the action: `Select an environment.`
 - **Invalid message:** what is wrong and the rule: `Use uppercase letters, digits and underscores, starting with a letter.`
 - **Conflict message:** the fact, on the field: `A variable named API_TOKEN already exists.` The section `Alert` adds what happened and what to do: `A variable named API_TOKEN already exists in this account, so it wasn't created. Your entries are kept: change the key and press Create again.`
-- **Error toast:** what did not happen, then what was kept: title `The variable wasn't created.`, description `The request didn't reach the server. Your entries are kept.`, action `Retry`.
+- **Error toast:** what did not happen, then what was kept: title `The variable wasn't created.`, description `The request didn't reach the server. Your entries are kept.`, action `Try again`.
 - **Success toast:** past tense, names the object and where it applies: `API_TOKEN was created.` / `It is available in Production.`
 - **Section Alert:** the fact, the cause, what was not lost, what to do: `Origin "web-origin-prod" no longer exists. Another user deleted it while you were filling in this form, so the service wasn't created. Nothing else was lost: reload the origin list and select another one.` Field reasons: `This origin no longer exists.`, then `Select an origin to continue.`
-- **Actions:** `Cancel`, `Create`, `Retry`; on the long form `Cancel`, `Save`, `Reload origins`.
+- **Actions:** `Cancel`, `Create`, `Try again`; on the long form `Cancel`, `Save`, `Reload origins`.
 
 ## Accessibility
 
@@ -160,7 +160,7 @@ Then delete `sample.ts` and its imports in the variants.
 - The loading region is `role="status"` with an accessible name (`Loading the form`).
 - On opening, focus lands in Key once the form has loaded (the first field in error when it opens submitted), and `Esc` cancels the task, as on every full-page create task (`rules/azion-ui-keyboard.md`); `Esc` does nothing while the form loads or submits.
 - Focus moves to the first field in error, only after the lock is released, since a disabled control cannot take focus.
-- Toasts are announced by the app's `Toaster` region; the error toast keeps its Retry reachable by keyboard.
+- Toasts are announced by the app's `Toaster` region; the error toast keeps its Try again reachable by keyboard.
 - A section `Alert` sits in reading order before the fields it governs; its action is a real button reachable by keyboard.
 - In SectionRejected focus moves to the refused field with `preventScroll`, so the scroll to the section heading is the only movement; the reloading `Skeleton` has an accessible name.
 - In Section rejected, `⌘ S` (`Ctrl S` off Apple) submits the form, the same as Save, and stops the browser's own save; it does nothing while the form submits or a section reloads. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
@@ -171,7 +171,7 @@ Then delete `sample.ts` and its imports in the variants.
 - Default: no prop set; the empty Create variable form, idle.
 - ValidationErrors: `defaultValues` with a malformed key and `defaultSubmitted`, as after Create pressed with gaps; empty Value and Environment and the malformed Key take `invalid`, each with its own `Field.Error` under the kept description, and focus moves to Key.
 - Submitting: `submitting`, the request is in flight; Create shows `loading`, the fields and Cancel are disabled.
-- ServerError: `error`, the request failed and no field owns it; an error toast with Retry, the lock released, every entry kept.
+- ServerError: `error`, the request failed and no field owns it; an error toast with Try again, the lock released, every entry kept.
 - Conflict: `takenKey`, the key is already in use; the danger `Alert` opens above the fields, Key takes `invalid` with its reason and focus, and nothing toasts.
 - Saved: `saved`, the save went through; a success toast names the variable and where it is available, and the form is cleared.
 - Loading: `loading`, the form data is still arriving; `Skeleton` rows hold the layout and Create is disabled.

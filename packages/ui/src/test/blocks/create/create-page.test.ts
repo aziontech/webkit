@@ -101,7 +101,7 @@ describe('create-page', () => {
     expect(name.getAttribute('aria-invalid')).toBe('true')
   })
 
-  it('reports a failed create inline with Retry and announces a repeated failure again', async () => {
+  it('reports a failed create inline with Try again and announces a repeated failure again', async () => {
     const view = render(SinglePageCreate, {
       props: { defaultValues: { name: 'docs-site', domain: 'example.org' } }
     })
@@ -115,7 +115,7 @@ describe('create-page', () => {
     expect(first.textContent).toContain('Could not create the domain.')
     const name = screen.getByRole('textbox', { name: 'Name' })
     expect(first.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    await userEvent.click(within(first).getByRole('button', { name: 'Retry' }))
+    await userEvent.click(within(first).getByRole('button', { name: 'Try again' }))
     expect(view.emitted<unknown[]>('submit')).toHaveLength(1)
     await view.rerender({ loading: true })
     await view.rerender({ loading: false })
@@ -581,7 +581,7 @@ describe('create-page form parts data contract', () => {
     expect(screen.queryByText('web-app created.')).toBeNull()
   })
 
-  it('locks on loading and shows the error the app passes, with Retry', async () => {
+  it('locks on loading and shows the error the app passes, with Try again', async () => {
     const view = render(CreatePurgeForm, { props: { loading: true } })
     expect(screen.getByRole('button', { name: 'Purge' }).getAttribute('aria-busy')).toBe('true')
     await view.rerender({ loading: false, error: 'The purge queue is full.' })
@@ -589,7 +589,7 @@ describe('create-page form parts data contract', () => {
       '[data-testid="alert"]'
     ) as HTMLElement
     await fireEvent.update(screen.getByRole('textbox', { name: /list$/ }), 'example.com/a')
-    await fireEvent.click(within(alert).getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }))
     expect(view.emitted('submit')).toHaveLength(1)
   })
 

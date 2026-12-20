@@ -29,7 +29,7 @@ export const DEPLOY_PROGRESS_DIALOG_COPY = {
   listLabel: 'Deployment Settings',
   emptyFailed: 'Nothing failed.',
   emptyState: 'Nothing in this state.',
-  retryFailed: 'Retry failed',
+  retryFailed: 'Try failed again',
   hide: 'Hide',
   close: 'Close',
 

@@ -2,7 +2,7 @@
 name: azion-ui-microcopy
 description: The writing rules for Azion product interfaces (Console). Use whenever you author or review any interface string: page and section titles, field labels, helper text, buttons, menu and nav items, table headers, tags, tooltips, empty states, toasts, dialogs, validation messages. Fixes punctuation and capitalization (no em dash, no ampersand, no parentheses in labels, no bold in running text, sentence case with Azion product names capitalized), which surface each kind of copy belongs on (label names, description constrains, Alert explains impact, Popover defines, StatusIndicator states), one word per concept (Select not Pick, Include dependencies not Additional dependencies, Deployment topology not Composition, Review and deploy not Build and activate, Application not Edge Application, and no `edge` as a prefix or a location), navigation and IA naming, and copy that survives every breakpoint.
 status: active
-last_updated: 2026-12-05
+last_updated: 2026-12-19
 scope: general
 enforced_by: [ui-verify, azion-ui-component-states, azion-ui-prefer-over-custom, review]
 ---
@@ -49,21 +49,21 @@ them.
 
 ## 1. Mechanics: the hard bans
 
-| Ban                                        | Why                                                                                      | Instead                                                                             |
+| Ban                                        | Why                                                                                               | Instead                                                                                                                                                   |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Em dash and en dash** (`—`, `–`)         | Splices two thoughts into one unreadable line, and reads as unfinished editing           | A period, a comma, or a colon. Two sentences are two sentences                      |
+| **Em dash and en dash** (`—`, `–`)         | Splices two thoughts into one unreadable line, and reads as unfinished editing                    | A period, a comma, or a colon. Two sentences are two sentences                                                                                            |
 | **A typed separator** (`·`, a spaced `-`)  | A symbol between two facts says nothing about how they relate, and a screen reader reads it aloud | A colon for a subject and its detail (`CRM: slow DNS lookups`), a comma between separate facts (`Jane Doe, 2 hours ago`), a word (`Shared by 3 services`) |
-| **Ampersand** (`&`)                        | Not a word; noise in a label                                                             | `and`                                                                               |
-| **Parentheses in labels**                  | Flattens hierarchy: the aside competes with the name of the field                        | Move the aside to the field description, or to a `Alert` above the group            |
-| **Bold inside running text**               | Emphasis mid sentence fights the typography scale and reads as shouting                  | One idea per sentence. If it deserves prominence it deserves its own heading or tag |
-| **Feedback or consequence in a label**     | The reader has to parse a warning while looking for the field name                       | `Alert` before the inputs it governs                                                |
-| **Exclamation marks and decorative emoji** | Infrastructure product, technical register                                               | State the fact                                                                      |
-| **`please`, `sorry`, `oops`, `whoops`**    | Padding, and it apologizes instead of resolving                                          | Say what happened and what to do next                                               |
-| **`simply`, `just`, `easy`, `quick`**      | Tells the reader their difficulty is their fault                                         | Delete the word; the sentence is already shorter                                    |
-| **ALL CAPS for emphasis**                  | Only the overline token and acronyms are uppercase                                       | Sentence case                                                                       |
-| **A colon ending a field label**           | The input already shows where the value goes                                             | `Version`, never `Version:`                                                         |
-| **`...` (three periods)**                  | Not an ellipsis                                                                          | The single character `…`, and only for genuine in-progress state (`Deploying…`)     |
-| **Copy that names a layout position**      | The position changes at other widths, and in a drawer or bottom sheet it is simply false | Name the thing, not where it sits (`in Deployment settings`, not `on the right`)    |
+| **Ampersand** (`&`)                        | Not a word; noise in a label                                                                      | `and`                                                                                                                                                     |
+| **Parentheses in labels**                  | Flattens hierarchy: the aside competes with the name of the field                                 | Move the aside to the field description, or to a `Alert` above the group                                                                                  |
+| **Bold inside running text**               | Emphasis mid sentence fights the typography scale and reads as shouting                           | One idea per sentence. If it deserves prominence it deserves its own heading or tag                                                                       |
+| **Feedback or consequence in a label**     | The reader has to parse a warning while looking for the field name                                | `Alert` before the inputs it governs                                                                                                                      |
+| **Exclamation marks and decorative emoji** | Infrastructure product, technical register                                                        | State the fact                                                                                                                                            |
+| **`please`, `sorry`, `oops`, `whoops`**    | Padding, and it apologizes instead of resolving                                                   | Say what happened and what to do next                                                                                                                     |
+| **`simply`, `just`, `easy`, `quick`**      | Tells the reader their difficulty is their fault                                                  | Delete the word; the sentence is already shorter                                                                                                          |
+| **ALL CAPS for emphasis**                  | Only the overline token and acronyms are uppercase                                                | Sentence case                                                                                                                                             |
+| **A colon ending a field label**           | The input already shows where the value goes                                                      | `Version`, never `Version:`                                                                                                                               |
+| **`...` (three periods)**                  | Not an ellipsis                                                                                   | The single character `…`, and only for genuine in-progress state (`Deploying…`)                                                                           |
+| **Copy that names a layout position**      | The position changes at other widths, and in a drawer or bottom sheet it is simply false          | Name the thing, not where it sits (`in Deployment settings`, not `on the right`)                                                                          |
 
 Punctuation that stays: the hyphen inside compound words (`real-time`, `read-only`, `pre-selected`),
 the period at the end of a full sentence, the colon that introduces a list or a value.
@@ -150,7 +150,7 @@ section heading, table header, dialog title, button, toast, empty state.
 | `Save`              | `Apply`, `Confirm`, `Submit`, `OK`       | Persists edits to an existing object                          |
 | `Cancel`            | `Back`, `Nevermind`, `Close`             | Abandons a create flow or a dialog. Always exactly `Cancel`   |
 | `Discard`           | `Cancel`, `Reset`, `Revert`, `Undo`      | Settings save bar only: restores the saved record in place    |
-| `Retry`             | `Try again`, `Reload`                    | After a failed request                                        |
+| `Try again`         | `Retry`, `Reload`                        | After a failed request                                        |
 
 **Nouns.** `deployment`, `release`, `version`, `workload`, `application`, `firewall`, `connector`,
 `network list`, `custom page`, `function`, `dependency`, `variable`. A collection is plural

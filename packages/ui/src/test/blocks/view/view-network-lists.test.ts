@@ -50,11 +50,11 @@ describe('view/view-network-lists block', () => {
     expect(view.container.querySelector('[aria-busy="true"]')).not.toBeNull()
   })
 
-  it('replaces the table with a danger alert whose Retry emits retry', async () => {
+  it('replaces the table with a danger alert whose Try again emits retry', async () => {
     const view = render(ViewNetworkLists, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain('The API answered 503.')
     expect(view.container.querySelector('table, [role=grid]')).toBeNull()
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
 
@@ -141,10 +141,10 @@ describe('view/view-network-lists detail', () => {
     expect(view.emitted<[Event, { id: string }]>('delete')[0]![1].id).toBe('7412')
   })
 
-  it('replaces the body with a danger alert whose Retry emits retry', async () => {
+  it('replaces the body with a danger alert whose Try again emits retry', async () => {
     const view = render(NetworkListDetail, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain('The API answered 503.')
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
     const variant = render(DetailError)
     expect(variant.container.textContent).toContain("Couldn't load the network list.")

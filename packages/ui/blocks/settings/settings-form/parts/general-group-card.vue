@@ -27,7 +27,7 @@
     defaultDraft?: Partial<GeneralGroupValues>
     /** The save of this group is in flight: its rows lock and its Save spins. */
     loading?: boolean
-    /** Why the save failed, shown in the error toast with Retry; the edits are kept. */
+    /** Why the save failed, shown in the error toast with Try again; the edits are kept. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<FormCopy>

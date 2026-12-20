@@ -31,7 +31,7 @@ export const API_KEY_COPY = {
   removeDialogDescription: (provider: string) =>
     `Features and integrations that use ${provider} stop working until you add a new key.`,
 
-  retry: 'Retry',
+  retry: 'Try again',
   permissionTitle: "You don't have access to integration keys",
   permissionDescription: 'Ask an account owner to give your role access to integrations.',
   notFoundTitle: 'Integration keys not found',

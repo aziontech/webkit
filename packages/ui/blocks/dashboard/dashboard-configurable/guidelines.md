@@ -82,7 +82,7 @@ crosshair on every card. A legend with totals appears only when a card has more 
 
 ### J. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ### K. Move up and Move down — `IconButton` (required in edit mode on one column)
 
@@ -104,7 +104,7 @@ The block takes its series through props and emits every change; it fetches noth
 | `series`          | `ConfigurableDashboardSeries` | The series of each chart card, by card (`requests`, `regions`, `transfer`, `errors`, `latency`). A card left out shows its empty state. |
 | `sources`         | `BarListItem[]`               | The services ranked in Top sources. `[]` shows its empty state.                                                                         |
 | `loading`         | `boolean`                     | The period is loading; every card shows its skeleton.                                                                                   |
-| `error`           | `string`                      | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band         |
+| `error`           | `string`                      | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band     |
 | `headingLevel`    | `1 \| 2`                      | `1` (default) is a page: `PageHeader` and its own boundary. `2` is a section of the page that holds it: a `Subheader`, no boundary.     |
 | `v-model:layout`  | `DashboardGridLayoutItem[]`   | The order, span and height of the cards; defaults to the built-in layout, which Reset layout restores.                                  |
 | `labels`          | `ConfigurableDashboardLabels` | Copy that replaces the English defaults, key by key.                                                                                    |
@@ -112,7 +112,7 @@ The block takes its series through props and emits every change; it fetches noth
 
 | Event            | Payload   | When                                                               |
 | ---------------- | --------- | ------------------------------------------------------------------ |
-| `retry`          | `(event)` | Retry in the page's error alert.                                   |
+| `retry`          | `(event)` | Try again in the page's error alert.                               |
 | `update:layout`  | `(value)` | A card was moved or resized, or Reset layout restored the default. |
 | `update:editing` | `(value)` | Edit layout or Done.                                               |
 
@@ -184,7 +184,7 @@ Then delete `sample.ts` and its import.
 - Editing: `v-model:editing` is `true`; handles and resize corners on every card, span tags in the headers, help line visible.
 - Loading: `loading` is set; every chart renders its own `Skeleton` inside its card; the layout holds its shape.
 - Empty: nothing recorded yet (`series` is `{}`, `sources` is `[]`); one bordered page-level `EmptyState` (`No requests yet`, with Create application as the next step) replaces the grid and the layout controls, instead of the same empty state in every card. A card left empty while others have data keeps its place and size and shows its own empty state.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 

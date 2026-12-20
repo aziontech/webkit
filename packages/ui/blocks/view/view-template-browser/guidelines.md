@@ -56,24 +56,24 @@ While `loading` is set, the band is `aria-busy` and named Loading templates: the
 
 ### I. Failed catalog — `Alert`, `EmptyState`, `Button` (required)
 
-When `error` is set, the search stays, disabled, and the sections give way to a danger `Alert` with the message and Retry, and a medium `EmptyState`, "Templates are unavailable", whose secondary small Import from Git `Button` still starts a project.
+When `error` is set, the search stays, disabled, and the sections give way to a danger `Alert` with the message and Try again, and a medium `EmptyState`, "Templates are unavailable", whose secondary small Import from Git `Button` still starts a project.
 
 ## Data
 
 The block takes its records through props and emits every action; it fetches nothing. `TemplateBrowserTemplate` and `TemplateBrowserProps` are exported from `view-template-browser.vue`, and `sample.ts` holds the sample catalog the block renders when `templates` is left out (and never while `loading` or `error` is set).
 
-| Prop             | Type                        | What it does                                                                                           |
-| ---------------- | --------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `templates`      | `TemplateBrowserTemplate[]` | The catalog; the search, the properties and the category sections run on it in the browser.            |
-| `loading`        | `boolean`                   | The catalog is loading: the filter disables and two sections of skeleton tiles hold the layout.        |
-| `error`          | `string`                    | Why the catalog failed to load, shown in the danger `Alert` with Retry over the Import from Git state. |
-| `defaultText`    | `string`                    | Search text the filter starts with, shown as a free-text token.                                        |
-| `defaultPreview` | `string`                    | Id of the template whose preview drawer starts open.                                                   |
+| Prop             | Type                        | What it does                                                                                               |
+| ---------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `templates`      | `TemplateBrowserTemplate[]` | The catalog; the search, the properties and the category sections run on it in the browser.                |
+| `loading`        | `boolean`                   | The catalog is loading: the filter disables and two sections of skeleton tiles hold the layout.            |
+| `error`          | `string`                    | Why the catalog failed to load, shown in the danger `Alert` with Try again over the Import from Git state. |
+| `defaultText`    | `string`                    | Search text the filter starts with, shown as a free-text token.                                            |
+| `defaultPreview` | `string`                    | Id of the template whose preview drawer starts open.                                                       |
 
 | Event    | Payload             | When                                     |
 | -------- | ------------------- | ---------------------------------------- |
 | `select` | `(event, template)` | A tile was activated; its preview opens. |
-| `retry`  | `(event)`           | Retry in the error alert.                |
+| `retry`  | `(event)`           | Try again in the error alert.            |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
@@ -125,7 +125,7 @@ Then delete `sample.ts` and its import.
 - **Tile:** the template name as its owner writes it, e.g. "Next.js Starter"; a description of one sentence, under two lines.
 - **Drawer actions:** "View repository", "Deploy".
 - **No match:** "No matching templates", then "No template matches this search. Remove a filter to widen the results.", and "Clear filters".
-- **Failure:** "Couldn't load templates. Check your connection and retry." with "Retry"; the empty state "Templates are unavailable" with "Import from Git".
+- **Failure:** "Couldn't load templates. Check your connection and retry." with "Try again"; the empty state "Templates are unavailable" with "Import from Git".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
 ## Accessibility
@@ -137,7 +137,7 @@ Then delete `sample.ts` and its import.
 - The drawer traps focus, is named by `DrawerTitle`, closes on Escape and returns focus to the tile that opened it.
 - The `PropertyFilter` is named by its `aria-label` and announces the match count after each change.
 - `/` focuses the search from anywhere on the page, except while typing in a field.
-- The loading band is `aria-busy`; the failure `Alert` is announced and its Retry is a button.
+- The loading band is `aria-busy`; the failure `Alert` is announced and its Try again is a button.
 
 ## States
 
@@ -145,7 +145,7 @@ Then delete `sample.ts` and its import.
 - Preview: `defaultPreview="next-starter"`; the drawer is open on Next.js Starter with its details, the README, View repository and Deploy.
 - NoMatch: `defaultText="kubernetes"`; the search "kubernetes" matches nothing; the token stays and the empty state offers Clear filters.
 - Loading: `loading`; the filter is disabled and two sections of `Skeleton` tiles (mark, name, two lines, tag) hold the layout in a band that is `aria-busy` and named Loading templates.
-- Error: `error`; the catalog could not load; a danger `Alert` shows the message, e.g. Couldn't load templates with Retry, and a medium empty state offers Import from Git so a project can still start; the search stays, disabled. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
+- Error: `error`; the catalog could not load; a danger `Alert` shows the message, e.g. Couldn't load templates with Try again, and a medium empty state offers Import from Git so a project can still start; the search stays, disabled. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 
 ## Related
 

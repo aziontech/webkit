@@ -88,7 +88,7 @@
     },
     {
       "name": "Error",
-      "summary": "The profile failed to load: a danger Alert with Retry replaces the page.",
+      "summary": "The profile failed to load: a danger Alert with Try again replaces the page.",
       "file": "variants/error.vue",
       "visual": true
     }

@@ -29,7 +29,7 @@
     otherAccountHref?: string
     /** The app is checking the code: the field locks and Verify spins. */
     loading?: boolean
-    /** The app's answer: `rejected` (on the field), `unreachable` (a warning with Retry) or a message (a danger notice with Retry). */
+    /** The app's answer: `rejected` (on the field), `unreachable` (a warning with Try again) or a message (a danger notice with Try again). */
     error?: AuthCodeFailure | (string & {})
     /** The app accepted the code: the card shows Signed in and locks. */
     verified?: boolean

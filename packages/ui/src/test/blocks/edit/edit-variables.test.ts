@@ -363,7 +363,7 @@ describe('variables data contract', () => {
     expect(confirm.textContent).toContain('The selected secret will be deleted')
   })
 
-  it('takes its title, description and docs link, and shows a load error with Retry', async () => {
+  it('takes its title, description and docs link, and shows a load error with Try again', async () => {
     const { emitted } = render(VariablesList, {
       props: {
         title: 'Environment variables',
@@ -376,7 +376,7 @@ describe('variables data contract', () => {
     expect(document.body.textContent).toContain('Values your functions read.')
     expect(document.body.textContent).not.toContain('API_BASE_URL')
     expect(buttonIn(document, 'Documentation')).toBeUndefined()
-    await userEvent.click(buttonIn(document, 'Retry'))
+    await userEvent.click(buttonIn(document, 'Try again'))
     expect(emitted().retry).toHaveLength(1)
   })
 

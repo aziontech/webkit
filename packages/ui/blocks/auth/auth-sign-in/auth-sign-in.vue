@@ -28,7 +28,7 @@
   /** A way to sign in: the email form or an identity provider. */
   export type SignInMethod = 'email' | SignInProvider
 
-  /** A sign-in failure with its own copy, severity and Retry rule. */
+  /** A sign-in failure with its own copy, severity and Try again rule. */
   export type SignInFailure =
     | 'bad-credentials'
     | 'service-unavailable'
@@ -60,7 +60,7 @@
     defaultValues?: Partial<SignInValues>
     /** A request is in flight: the step locks, the form is busy and the primary action spins. */
     loading?: boolean
-    /** Why the last request failed: a failure kind with its own copy, or a message shown as a danger notice with Retry. */
+    /** Why the last request failed: a failure kind with its own copy, or a message shown as a danger notice with Try again. */
     error?: SignInFailure | (string & {})
     /** A non-error outcome for the notice: a notice kind with its own copy, or a message shown as info. */
     notice?: SignInNoticeKind | (string & {})

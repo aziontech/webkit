@@ -1,6 +1,6 @@
 export const USER_PROFILE_COPY = {
   loadErrorTitle: "Your profile didn't load",
-  retry: 'Retry',
+  retry: 'Try again',
   permissionTitle: "You can't view this profile",
   permissionDescription: "Ask an account owner for access to this user's profile.",
   notFoundTitle: 'Profile not found',

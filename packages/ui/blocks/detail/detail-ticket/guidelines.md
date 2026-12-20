@@ -30,7 +30,7 @@ The support agent's view of one ticket. An agent reads the conversation with the
 
 ### D. Composer — `ToggleGroup`, `Field`, `MultiSelect`, `Alert`, `MarkdownEditor`, `FileDropzone`, `Button` (required)
 
-`parts/ticket-composer.vue` under the thread, in one bordered card with a hidden h2 that names the mode. A small `ToggleGroup` named Message type switches between Reply and Internal note. A reply shows `To: Alex Morgan <alex.morgan@example.com>` (the requester, fixed) and a Cc `Field` with a chips `MultiSelect` of teammates' addresses that also takes a typed address (`Add "…"`). An internal note hides the recipients, turns the card's edge to `--warning-border` and says `Only your team can see internal notes.` beside a lock glyph, in words, tied to the editor with `aria-describedby`. The `MarkdownEditor` holds the draft (the text over its formatting toolbar, @mentions of teammates), and the composer's attach, Insert response and send controls sit in its `footer` slot, on the toolbar row inside the box. Files dragged onto the card attach through an overlay `FileDropzone`. A failed send shows a small danger `Alert` with Retry above the editor and keeps the draft. A solved ticket shows `This ticket is solved. Reopen it to reply to the customer or add a note.` with an outline Reopen `Button` in place of the editor.
+`parts/ticket-composer.vue` under the thread, in one bordered card with a hidden h2 that names the mode. A small `ToggleGroup` named Message type switches between Reply and Internal note. A reply shows `To: Alex Morgan <alex.morgan@example.com>` (the requester, fixed) and a Cc `Field` with a chips `MultiSelect` of teammates' addresses that also takes a typed address (`Add "…"`). An internal note hides the recipients, turns the card's edge to `--warning-border` and says `Only your team can see internal notes.` beside a lock glyph, in words, tied to the editor with `aria-describedby`. The `MarkdownEditor` holds the draft (the text over its formatting toolbar, @mentions of teammates), and the composer's attach, Insert response and send controls sit in its `footer` slot, on the toolbar row inside the box. Files dragged onto the card attach through an overlay `FileDropzone`. A failed send shows a small danger `Alert` with Try again above the editor and keeps the draft. A solved ticket shows `This ticket is solved. Reopen it to reply to the customer or add a note.` with an outline Reopen `Button` in place of the editor.
 
 ### E. Composer footer — `FileTokenGroup`, `Tooltip`, `IconButton`, `DropdownMenuRoot`, `DropdownMenuTrigger`, `DropdownMenuItem`, `Button`, `SplitButton` (required)
 
@@ -50,40 +50,40 @@ The support agent's view of one ticket. An agent reads the conversation with the
 
 ### I. Load failure — `Alert` (conditional)
 
-A danger `Alert` with Retry takes the place of the page body; the header stays with the title `Ticket`.
+A danger `Alert` with Try again takes the place of the page body; the header stays with the title `Ticket`.
 
 ## Data
 
 The block takes its records through props and emits every action; it fetches, sends and saves nothing. `DetailTicketTicket`, `DetailTicketMessage`, `DetailTicketRequester`, `DetailTicketActivity`, `DetailTicketAgent`, `DetailTicketResponse`, `DetailTicketDraft`, `DetailTicketSendPayload`, `DetailTicketPropertyChange` and `DetailTicketProps` are exported from `detail-ticket.vue`. `sample.ts` holds the sample ticket, conversation, requester, activity, agents, viewer, saved replies, groups, tags and clock the block renders when those props are left out (none of it while `loading` or `error` is set). `lib/ticket-fields.ts` holds the statuses, types, status colours and priorities.
 
-| Prop         | Type                     | What it does                                                                   |
-| ------------ | ------------------------ | ------------------------------------------------------------------------------ |
-| `ticket`     | `DetailTicketTicket`     | The ticket: subject, status, priority, type, group, assignee, tags, next SLA.  |
-| `messages`   | `DetailTicketMessage[]`  | The conversation, oldest first: replies, notes and events.                     |
-| `requester`  | `DetailTicketRequester`  | The customer who asked.                                                        |
-| `activity`   | `DetailTicketActivity[]` | The ticket's history, newest first, each with its day label.                   |
-| `agents`     | `DetailTicketAgent[]`    | The agents to assign, mention and copy, with presence.                         |
-| `viewers`    | `DetailTicketAgent[]`    | The other agents who have the ticket open now; `[]` hides the indicator.       |
-| `responses`  | `DetailTicketResponse[]` | The saved replies Insert response offers.                                      |
-| `groups`     | `string[]`               | The groups the ticket can move to.                                             |
-| `tagOptions` | `string[]`               | The tags the Tags field offers.                                                |
-| `draft`      | `DetailTicketDraft`      | The composer's mode, Cc, text and files, two-way with `v-model:draft`.         |
-| `now`        | `Date`                   | A fixed clock for a test or a server render. Leave it out in the app.          |
-| `loading`    | `boolean`                | The ticket is loading.                                                         |
-| `error`      | `string`                 | Why the ticket did not load, shown in the danger `Alert` with Retry.           |
-| `sending`    | `boolean`                | The draft is being sent; the composer is busy.                                 |
-| `sendError`  | `string`                 | Why the last send failed, shown in the composer with Retry; the draft is kept. |
+| Prop         | Type                     | What it does                                                                       |
+| ------------ | ------------------------ | ---------------------------------------------------------------------------------- |
+| `ticket`     | `DetailTicketTicket`     | The ticket: subject, status, priority, type, group, assignee, tags, next SLA.      |
+| `messages`   | `DetailTicketMessage[]`  | The conversation, oldest first: replies, notes and events.                         |
+| `requester`  | `DetailTicketRequester`  | The customer who asked.                                                            |
+| `activity`   | `DetailTicketActivity[]` | The ticket's history, newest first, each with its day label.                       |
+| `agents`     | `DetailTicketAgent[]`    | The agents to assign, mention and copy, with presence.                             |
+| `viewers`    | `DetailTicketAgent[]`    | The other agents who have the ticket open now; `[]` hides the indicator.           |
+| `responses`  | `DetailTicketResponse[]` | The saved replies Insert response offers.                                          |
+| `groups`     | `string[]`               | The groups the ticket can move to.                                                 |
+| `tagOptions` | `string[]`               | The tags the Tags field offers.                                                    |
+| `draft`      | `DetailTicketDraft`      | The composer's mode, Cc, text and files, two-way with `v-model:draft`.             |
+| `now`        | `Date`                   | A fixed clock for a test or a server render. Leave it out in the app.              |
+| `loading`    | `boolean`                | The ticket is loading.                                                             |
+| `error`      | `string`                 | Why the ticket did not load, shown in the danger `Alert` with Try again.           |
+| `sending`    | `boolean`                | The draft is being sent; the composer is busy.                                     |
+| `sendError`  | `string`                 | Why the last send failed, shown in the composer with Try again; the draft is kept. |
 
-| Event             | Payload                                      | When                                                                                            |
-| ----------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `send`            | `(event, { mode, cc, body, files, status })` | Send, a Send and set item (`status` Pending or Solved), Add note, or Retry after a failed send. |
-| `property-change` | `({ field, value })`                         | A property changed; `value` is a list for tags and empty for Unassigned.                        |
-| `open-customer`   | `(event, requester)`                         | View customer profile; call `event.preventDefault()` to route it yourself.                      |
-| `merge`           | `(event, ticket)`                            | Merge.                                                                                          |
-| `ticket-action`   | `(event, action)`                            | A More menu action: `copy-link`, `print`, `spam` or `delete`.                                   |
-| `reopen`          | `(event, ticket)`                            | Reopen on a solved ticket.                                                                      |
-| `retry`           | `(event)`                                    | Retry in the load error alert.                                                                  |
-| `update:draft`    | `(draft)`                                    | The agent changed the draft.                                                                    |
+| Event             | Payload                                      | When                                                                                                |
+| ----------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `send`            | `(event, { mode, cc, body, files, status })` | Send, a Send and set item (`status` Pending or Solved), Add note, or Try again after a failed send. |
+| `property-change` | `({ field, value })`                         | A property changed; `value` is a list for tags and empty for Unassigned.                            |
+| `open-customer`   | `(event, requester)`                         | View customer profile; call `event.preventDefault()` to route it yourself.                          |
+| `merge`           | `(event, ticket)`                            | Merge.                                                                                              |
+| `ticket-action`   | `(event, action)`                            | A More menu action: `copy-link`, `print`, `spam` or `delete`.                                       |
+| `reopen`          | `(event, ticket)`                            | Reopen on a solved ticket.                                                                          |
+| `retry`           | `(event)`                                    | Try again in the load error alert.                                                                  |
+| `update:draft`    | `(draft)`                                    | The agent changed the draft.                                                                        |
 
 To go live, render the block from a page that owns the requests and pass what they return:
 
@@ -140,9 +140,9 @@ After a send succeeds, clear the draft, append the message and confirm in a toas
 - **Statuses:** `New`, `Open`, `Pending`, `On hold`, `Solved`. **SLA:** `Next reply`.
 - **Viewers:** `Sam Lee is viewing`, `Sam Lee and 1 other are viewing`. **Actions:** `Merge`, `More ticket actions`, `Copy link`, `Print`, `Mark as spam`, `Delete ticket`.
 - **Composer:** `Reply`, `Internal note`, `To:`, `Cc`, `Add people to copy`, `Only your team can see internal notes.`, `Write a reply`, `Write a note for your team, @ to mention`, `Attach files`, `Drop files to attach them`, `Insert response`, `Send`, `Send and set Pending`, `Send and set Solved`, `Add note`, `Write the note first.`
-- **Send failure:** `The reply was not sent. Your draft is kept; try again.` with `Retry`. **Solved:** `This ticket is solved. Reopen it to reply to the customer or add a note.` with `Reopen`.
+- **Send failure:** `The reply was not sent. Your draft is kept; try again.` with `Try again`. **Solved:** `This ticket is solved. Reopen it to reply to the customer or add a note.` with `Reopen`.
 - **Side column:** `Properties`, `Status`, `Priority`, `Type`, `Group`, `Assignee`, `Unassigned`, `Tags`, `Add tags`; `Requester`, `4 other tickets`, `View customer profile`; `Activity`.
-- **Load failure:** `The ticket could not be loaded. Nothing was changed; try again.` with `Retry`.
+- **Load failure:** `The ticket could not be loaded. Nothing was changed; try again.` with `Try again`.
 - The components own `Show 5 earlier messages`, `Internal note` on a note, `Paused`, `Due in` and `Overdue by`; do not retype them. Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
 
 ## Accessibility
@@ -159,9 +159,9 @@ After a send succeeds, clear the draft, append the message and confirm in a toas
 
 - Default: ticket #4812, Open and urgent with the Next reply countdown running, Sam Lee viewing, a ten-item thread with five earlier items collapsed, the composer on Reply, the sample clock fixed.
 - Loading: the ticket is loading (`loading`); skeletons in the header, the thread, the properties, the requester and the activity, and a disabled composer.
-- Error: the ticket did not load (`error` is set); a danger Alert with the message and Retry.
+- Error: the ticket did not load (`error` is set); a danger Alert with the message and Try again.
 - Sending: a reply is on its way (`sending` with a draft); Send spins and the editor is disabled, so the draft stays in place and cannot change.
-- SendError: the reply was not sent (`sendError` with a draft); the Alert with Retry above the kept draft.
+- SendError: the reply was not sent (`sendError` with a draft); the Alert with Try again above the kept draft.
 - Solved: the ticket is solved (`ticket.status` is Solved); no countdown, and Reopen in place of the composer.
 - InternalNote: the composer on Internal note (`draft.mode` is note) with a draft that mentions a teammate; the lock line and Add note.
 

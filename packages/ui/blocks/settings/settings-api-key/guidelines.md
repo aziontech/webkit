@@ -35,7 +35,7 @@ Add key and Replace key open a medium `Drawer` at the end side (`parts/key-drawe
 
 ### E. Load failure — `Alert`, `Card`, `EmptyState` (when `loadError` is set)
 
-`loadError` replaces the sections and fails by status: a 401 or 403 shows a flush `Card` with a lock `EmptyState` (`You don't have access to integration keys`), a 404 or 410 a search `EmptyState` (`Integration keys not found`), and anything else a danger `Alert` with the message and Retry, which emits `retry`. Pass a message or a `ResourceError` (`{ status, message }`).
+`loadError` replaces the sections and fails by status: a 401 or 403 shows a flush `Card` with a lock `EmptyState` (`You don't have access to integration keys`), a 404 or 410 a search `EmptyState` (`Integration keys not found`), and anything else a danger `Alert` with the message and Try again, which emits `retry`. Pass a message or a `ResourceError` (`{ status, message }`).
 
 ### F. Remove confirmation — `ConfirmDialog` (required)
 
@@ -53,7 +53,7 @@ The block takes the provider sections, the saved keys' masked tails and the save
 | `savedKeys`   | `SettingsApiKeySavedKey[]` | One entry per provider with a saved key: masked tail, `addedAt`, and the last test's `status`; `[]` is empty.                                           |
 | `loading`     | `boolean`                  | A save is in flight: the key drawer locks and its submit button spins.                                                                                  |
 | `error`       | `string`                   | Why the save failed, shown in the key drawer's `Alert`.                                                                                                 |
-| `loadError`   | `ResourceErrorInput`       | Why the keys did not load: 403 the permission state, 404 not found, anything else an `Alert` with Retry; the sample does not render.                    |
+| `loadError`   | `ResourceErrorInput`       | Why the keys did not load: 403 the permission state, 404 not found, anything else an `Alert` with Try again; the sample does not render.                |
 | `labels`      | `SettingsApiKeyLabels`     | Copy that replaces the English defaults from `api-key-copy.ts`, key by key.                                                                             |
 | `storageNote` | `string`                   | Where keys are kept, under the key field. Match it to the app's actual storage (server-side encrypted store or browser-only storage).                   |
 
@@ -67,7 +67,7 @@ The block takes the provider sections, the saved keys' masked tails and the save
 | `save`   | `(event, { provider, key })` | Save key or Replace key with a key typed; the key leaves the block here.      |
 | `test`   | `(event, provider)`          | Test key in a row's menu; set the entry's `status` to `running`, then result. |
 | `remove` | `(event, provider)`          | Remove key, after the confirmation.                                           |
-| `retry`  | `(event)`                    | Retry in the load failure `Alert`; load the keys again.                       |
+| `retry`  | `(event)`                    | Try again in the load failure `Alert`; load the keys again.                   |
 
 To go live with a platform integration store, bind `groups`, `savedKeys` and the handlers to your API:
 
@@ -163,7 +163,7 @@ For browser-only AI bring-your-own-key (BYOK) with TanStack AI, wire the same ev
 - **Drawer:** `Add <provider> key` with `Paste a key you created in your <provider> account.`; `Replace <provider> key` with `The new key replaces ••••3f9a as soon as you save it.`; field `API key` with the storage note, by default `Encrypted and stored for your workspace; sent only with requests to this provider.`; `Cancel`, `Save key` / `Replace key`.
 - **Field error:** `Enter an API key.` **Save failure:** title `The key wasn't saved.` with the message.
 - **Remove:** title `Remove the <provider> key?`; description `Features and integrations that use <provider> stop working until you add a new key.`; confirm `Remove key`.
-- **Load failure:** `You don't have access to integration keys` with `Ask an account owner to give your role access to integrations.`; `Integration keys not found` with `This workspace has no integration settings. Check the link or pick another workspace.`; `Retry`.
+- **Load failure:** `You don't have access to integration keys` with `Ask an account owner to give your role access to integrations.`; `Integration keys not found` with `This workspace has no integration settings. Check the link or pick another workspace.`; `Try again`.
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
 
 ## Accessibility

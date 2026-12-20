@@ -37,7 +37,7 @@ Name is a `TableCellLink` to `/connectors/:id`. Type prints the definition's lab
 
 ### F. List states — `Alert`, `Card`, `EmptyState`, `ListState`, `Button` (required)
 
-Loading keeps the heading and shows skeleton rows with the controls disabled. A failed load swaps the table for a danger `Alert` with Retry. No match fills the table's empty slot with a no-match `ListState` (No matching connectors) and Clear filters. No connectors at all shows a flush `Card` with one medium `EmptyState` (the connectors glyph) and Create connector.
+Loading keeps the heading and shows skeleton rows with the controls disabled. A failed load swaps the table for a danger `Alert` with Try again. No match fills the table's empty slot with a no-match `ListState` (No matching connectors) and Clear filters. No connectors at all shows a flush `Card` with one medium `EmptyState` (the connectors glyph) and Create connector.
 
 ### G. Create and settings form — `PageHeader`, `SettingsGroup`, `SettingsRow`, `Card`, `SaveBar` (required)
 
@@ -57,7 +57,7 @@ The Advanced band, closed on load: transport policy (Preserve, HTTPS only, HTTP 
 
 ### K. Validation and save failure — `FieldError`, `Alert` (required)
 
-Fields turn invalid only after a save press: a `FieldError` under each, the address cells marked in the `AttributeEditor`, focus on the first. A failed save shows a danger `Alert` under the title (The connector was not created, or Your changes were not saved) with Retry, and keeps every value.
+Fields turn invalid only after a save press: a `FieldError` under each, the address cells marked in the `AttributeEditor`, focus on the first. A failed save shows a danger `Alert` under the title (The connector was not created, or Your changes were not saved) with Try again, and keeps every value.
 
 ## Data
 
@@ -67,7 +67,7 @@ The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `V
 | ------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `connectors`  | `ViewConnectorsRecord[]`                | The rows, filtered, sorted and paged in the browser. `[]` is an account with none.                  |
 | `loading`     | `boolean`                               | A request is in flight: with no rows the first load, with rows a refresh.                           |
-| `error`       | `string`                                | Why the load failed; the danger `Alert` with Retry replaces the table.                              |
+| `error`       | `string`                                | Why the load failed; the danger `Alert` with Try again replaces the table.                          |
 | `defaultText` | `string`                                | Search text the filter starts with.                                                                 |
 | `deleting`    | `boolean`                               | The delete is in flight; the dialog stays open and Delete spins.                                    |
 | `deleteError` | `string`                                | Why the delete was refused; the dialog stays open and the row stays.                                |
@@ -77,7 +77,7 @@ The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `V
 | ------------ | ------------------------------- | --------------------------------------------------------- |
 | `create`     | `(event)`                       | Create connector, in the heading or the empty card.       |
 | `refresh`    | `(event)`                       | Refresh.                                                  |
-| `retry`      | `(event)`                       | Retry in the error alert.                                 |
+| `retry`      | `(event)`                       | Try again in the error alert.                             |
 | `row-action` | `(event, { value, connector })` | Edit or Clone in the row menu, or Enter on a focused row. |
 | `delete`     | `(event, connector)`            | The delete dialog was confirmed.                          |
 
@@ -88,9 +88,9 @@ The block calls no API. `view-connectors.vue` exports `ViewConnectorsRecord`, `V
 | `connectorId` | `string`                   | The ID shown beside the title.                                                           |
 | `buckets`     | `string[]`                 | The account's buckets, for an Object Storage connector.                                  |
 | `loading`     | `boolean`                  | The connector is loading: skeleton bands.                                                |
-| `error`       | `string`                   | Why it could not load: a danger `Alert` with Retry.                                      |
+| `error`       | `string`                   | Why it could not load: a danger `Alert` with Try again.                                  |
 | `saving`      | `boolean`                  | The save is in flight: the fields lock and the primary action spins.                     |
-| `saveError`   | `string`                   | Why the save failed, under the title with Retry.                                         |
+| `saveError`   | `string`                   | Why the save failed, under the title with Try again.                                     |
 
 The form emits `submit(event, values)` only once the values pass `connectorErrors`, `cancel(event)` after the unsaved-changes guard lets the person leave, and `retry(event)` from the load error.
 
@@ -143,7 +143,7 @@ The screen keeps its full standard when the API lacks a field: the gap is record
 ## Copy
 
 - **Title:** Connectors; description: one sentence with a period.
-- **Actions:** Create connector, Documentation, Clear filters, Retry, Cancel, Discard, Save.
+- **Actions:** Create connector, Documentation, Clear filters, Try again, Cancel, Discard, Save.
 - **Types:** HTTP, Object Storage, Live Ingest. **Statuses:** Active, Inactive.
 - **Empty:** No connectors yet, then one sentence on what a connector does.
 - **Errors:** say what to enter: Enter a name., Enter a hostname or an IP address., Use a port from 1 to 65535.
@@ -163,14 +163,14 @@ The screen keeps its full standard when the API lacks a field: the gap is record
 
 - List: the sample connectors, every status, with the filter, Refresh, Download CSV, preferences, sorting and pagination wired.
 - Loading: the first load; the heading stays, the controls are disabled, Refresh spins and the table shows its skeleton rows.
-- Error: the connectors could not load; the heading and the disabled controls stay, and a danger `Alert` with Retry takes the table's place.
+- Error: the connectors could not load; the heading and the disabled controls stay, and a danger `Alert` with Try again takes the table's place.
 - Empty: an account with no connectors (`[]`); a flush card with one `EmptyState` and the only Create connector.
 - NoMatch: `defaultText="kubernetes"`; the table's empty slot says No matching connectors with Clear filters.
 - Create: the blank HTTP connector with the persistent save bar.
 - Settings: the HTTP connector with three addresses and the load balancer on.
 - StorageSettings: the Object Storage connector with its bucket and prefix.
 - SettingsLoading: skeleton bands under the settings heading.
-- SaveError: a failed create with Retry and the values kept.
+- SaveError: a failed create with Try again and the values kept.
 
 ## Related
 

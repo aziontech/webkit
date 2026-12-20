@@ -256,7 +256,7 @@ describe('create-drawer', () => {
     await expectNoA11yViolations(view.baseElement as HTMLElement)
   })
 
-  it('emits submit again from Retry in the error alert', async () => {
+  it('emits submit again from Try again in the error alert', async () => {
     const view = render(CreateInDrawer, {
       props: {
         defaultOpen: true,
@@ -265,7 +265,7 @@ describe('create-drawer', () => {
       }
     })
     const dialog = await screen.findByRole('dialog')
-    await fireEvent.click(within(dialog).getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Try again' }))
     const submits = view.emitted('submit') as [Event, { host: string }][]
     expect(submits).toHaveLength(1)
     expect(submits[0][1].host).toBe('acme-store.azion.app')
@@ -500,7 +500,7 @@ describe('create-drawer#FunctionInstance load states', () => {
     await expectNoA11yViolations(drawer)
   })
 
-  it('replaces the form with a danger alert and Retry when the instance fails to load', async () => {
+  it('replaces the form with a danger alert and Try again when the instance fails to load', async () => {
     render(InstanceError)
     const drawer = await waitFor(() => {
       expect(dialogs()).toHaveLength(1)
@@ -509,7 +509,7 @@ describe('create-drawer#FunctionInstance load states', () => {
     const panel = within(drawer)
     expect(panel.getByText("Couldn't load resize-product-images")).toBeTruthy()
     expect(panel.getByText(/The request timed out/)).toBeTruthy()
-    await fireEvent.click(panel.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(panel.getByRole('button', { name: 'Try again' }))
     expect(panel.getByRole('status', { name: 'Loading resize-product-images' })).toBeTruthy()
     await waitFor(
       () => expect((panel.getByLabelText(/Width/) as HTMLInputElement).value).toBe('800'),
@@ -539,7 +539,7 @@ describe('create-drawer#FunctionInstance load states', () => {
   it.each([
     [403, "You can't edit resize-product-images", 'permission'],
     [404, 'resize-product-images no longer exists', 'not-found']
-  ])('picks the failed load state by status %i, without Retry', async (status, title, kind) => {
+  ])('picks the failed load state by status %i, without Try again', async (status, title, kind) => {
     render(FunctionInstanceDrawer, {
       props: {
         open: true,
@@ -555,7 +555,7 @@ describe('create-drawer#FunctionInstance load states', () => {
     expect(panel.getByText(title)).toBeTruthy()
     const blocked = drawer.querySelector('[data-testid="function-instance-drawer__blocked"]')
     expect(blocked?.getAttribute('data-type')).toBe(kind)
-    expect(panel.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(panel.queryByRole('button', { name: 'Try again' })).toBeNull()
     const save = panel.getByRole('button', { name: /^Save/ })
     expect(save.getAttribute('aria-disabled')).toBe('true')
     expect(save.getAttribute('title')).toBe(title)

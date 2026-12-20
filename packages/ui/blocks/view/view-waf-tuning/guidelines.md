@@ -28,7 +28,7 @@ A wrapping settings row above the table: a bordered Time range `Select` (Last ho
 
 ### C. Matches table — `Card`, `DataTable`, `TableCellTags`, `ListState`, `Alert` (required)
 
-A flush `Card` with a data-driven `DataTable`: row selection, sorting (Hits high to low by default), `row-key` the rule id. Columns: Rule ID (principal, code font), Hits (tabular, grouped thousands, end-aligned so the digits line up; second, so a phone shows it without scrolling), Threat, Top IP addresses and Top paths (code font), Top countries; list cells are `TableCellTags`: as many values as fit, and a `+N` that opens the rest in a popover named by its noun (IP addresses, countries, paths). The list columns, Hits and Rule ID take a measured `minWidth` that also fits the header and its sort button, so a cell always holds one whole value (a full IPv4 address, country or path), no header is cut while the table loads, and the columns keep their width when the rows arrive; Threat is the one column that grows. The table is `stackable`: while it is narrower than `--container-lg` (a tablet or a phone) each rule becomes a card that lists its threat, top IP addresses, countries and paths, so the evidence an allow rests on is on screen before Allow selected, with no sideways scroll to find it. The `empty` slot is a `ListState` (`size="medium"`): with a filter set, No matching rules with a secondary Clear filters; otherwise it names the minimum and the range and says how to widen them. A rule set with no match in the range shows the same `ListState` in the card's place, with Show the last 7 days while a shorter range is set. When the matches fail to load, a danger `Alert` with Retry takes the card's place.
+A flush `Card` with a data-driven `DataTable`: row selection, sorting (Hits high to low by default), `row-key` the rule id. Columns: Rule ID (principal, code font), Hits (tabular, grouped thousands, end-aligned so the digits line up; second, so a phone shows it without scrolling), Threat, Top IP addresses and Top paths (code font), Top countries; list cells are `TableCellTags`: as many values as fit, and a `+N` that opens the rest in a popover named by its noun (IP addresses, countries, paths). The list columns, Hits and Rule ID take a measured `minWidth` that also fits the header and its sort button, so a cell always holds one whole value (a full IPv4 address, country or path), no header is cut while the table loads, and the columns keep their width when the rows arrive; Threat is the one column that grows. The table is `stackable`: while it is narrower than `--container-lg` (a tablet or a phone) each rule becomes a card that lists its threat, top IP addresses, countries and paths, so the evidence an allow rests on is on screen before Allow selected, with no sideways scroll to find it. The `empty` slot is a `ListState` (`size="medium"`): with a filter set, No matching rules with a secondary Clear filters; otherwise it names the minimum and the range and says how to widen them. A rule set with no match in the range shows the same `ListState` in the card's place, with Show the last 7 days while a shorter range is set. When the matches fail to load, a danger `Alert` with Try again takes the card's place.
 
 ### D. Allow dialog — `Dialog`, `DialogContent`, `DialogTitle`, `DialogDescription`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Alert`, `Field`, `Textarea`, `Button` (required)
 
@@ -47,7 +47,7 @@ The block takes its matches through props and emits every action; it fetches not
 | `matches`             | `WafTuningMatch[]`      | The matched rules for the range; the minimum hits and the filter narrow them in the browser. Pass `[]` for a rule set with no match in the range.              |
 | `v-model:range`       | `'1h' \| '24h' \| '7d'` | The time range; refetch the matches when it changes. Defaults to `24h`.                                                                                        |
 | `loading`             | `boolean`               | The matches are loading: the settings and actions disable and the table shows skeleton rows.                                                                   |
-| `error`               | `string`                | Why the matches failed to load, shown in the danger `Alert` with Retry that replaces the table.                                                                |
+| `error`               | `string`                | Why the matches failed to load, shown in the danger `Alert` with Try again that replaces the table.                                                            |
 | `defaultSelectedKeys` | `string[]`              | Rule ids checked when the block opens.                                                                                                                         |
 | `defaultOpen`         | `boolean`               | Opens the allow dialog on the checked rules.                                                                                                                   |
 | `defaultReason`       | `string`                | The reason the allow dialog opens with, as a failed submit keeps it.                                                                                           |
@@ -58,7 +58,7 @@ The block takes its matches through props and emits every action; it fetches not
 | Event          | Payload                        | When                               |
 | -------------- | ------------------------------ | ---------------------------------- |
 | `refresh`      | `(event)`                      | Refresh.                           |
-| `retry`        | `(event)`                      | Retry in the load error alert.     |
+| `retry`        | `(event)`                      | Try again in the load error alert. |
 | `allow`        | `(event, { matches, reason })` | Allow rules with a reason entered. |
 | `update:range` | `(range)`                      | A new time range was picked.       |
 
@@ -138,7 +138,7 @@ Then delete `sample.ts` and its import.
 - AllowError: the same dialog with `allowError` set and the submitted reason kept (`defaultReason`): the failure `Alert` and Try again.
 - Empty: `matches` is `[]`: no match in the range; the settings row stays, the empty state names the range and offers Show the last 7 days.
 - Loading: `loading`: settings disabled, skeleton rows.
-- LoadError: `error` set: a danger `Alert` with Retry takes the table's place and Download CSV is disabled.
+- LoadError: `error` set: a danger `Alert` with Try again takes the table's place and Download CSV is disabled.
 - NoMatch: `defaultSearch="kubernetes"`, a free-text filter that matches no rule, IP address, country or path; the settings and filter rows stay and the table says No matching rules with Clear filters.
 
 ## Related

@@ -32,13 +32,13 @@ describe('detail/detail-production-checklist', () => {
     expect(view.container.textContent).not.toContain('Enable a security policy')
   })
 
-  it('shows the load error with Retry in place of the rows and emits retry', async () => {
+  it('shows the load error with Try again in place of the rows and emits retry', async () => {
     const view = render(DetailProductionChecklist, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain(
       "Couldn't load the checklist. The API answered 503."
     )
     expect(view.container.textContent).not.toContain('Enable a security policy')
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
 

@@ -58,16 +58,16 @@ contract.
 A view that fetches, filters, submits, or paginates owns **all** of these. Declare each one; a view
 missing any is not done.
 
-| State                                    | When                                            | Render with                                                                               |
-| ---------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| **Loading** (first paint / route enter)  | data is arriving, nothing actionable yet        | `Skeleton` in the shape of the arriving content — reserve the layout so it doesn't reflow |
-| **Loading** (inline / a control is busy) | a button/section is working, the rest is usable | `Spinner` inside the control (or the button's own `loading` prop)                         |
-| **Empty** (no data at all)               | the collection is genuinely empty (first run)   | a list: `ListState` (`empty-title`); a whole page or a region: `EmptyState` + one action  |
-| **Empty** (no results for a filter)      | data exists, the current filter matches nothing | `ListState` with `filtered` and a Clear filters action — distinct copy from first-run empty |
-| **Partial**                              | some rows loaded, more paging in                | render what arrived + `ListState` `more-rows` (Load more, below); never blank the list    |
+| State                                    | When                                            | Render with                                                                                                   |
+| ---------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Loading** (first paint / route enter)  | data is arriving, nothing actionable yet        | `Skeleton` in the shape of the arriving content — reserve the layout so it doesn't reflow                     |
+| **Loading** (inline / a control is busy) | a button/section is working, the rest is usable | `Spinner` inside the control (or the button's own `loading` prop)                                             |
+| **Empty** (no data at all)               | the collection is genuinely empty (first run)   | a list: `ListState` (`empty-title`); a whole page or a region: `EmptyState` + one action                      |
+| **Empty** (no results for a filter)      | data exists, the current filter matches nothing | `ListState` with `filtered` and a Clear filters action — distinct copy from first-run empty                   |
+| **Partial**                              | some rows loaded, more paging in                | render what arrived + `ListState` `more-rows` (Load more, below); never blank the list                        |
 | **Error** (request failed)               | network / 5xx / 4xx not tied to one field       | a list: `ListState` `error` with `@retry`; a view: an `Alert` with a retry (a `toast` for a transient action) |
-| **Missing** (the page's own subject)     | unknown route, record 404, 403, a failed page   | a whole-page state, not an `Alert` with Retry (Whole-page states, below)                  |
-| **Success** (transient)                  | a mutation completed                            | optional toast; don't leave the user guessing whether it worked                           |
+| **Missing** (the page's own subject)     | unknown route, record 404, 403, a failed page   | a whole-page state, not an `Alert` with Try again (Whole-page states, below)                                  |
+| **Success** (transient)                  | a mutation completed                            | optional toast; don't leave the user guessing whether it worked                                               |
 
 **An empty state takes the height its content would.** On a list page or a tab whose main content is a
 table, the empty and no-match states fill the frame down to the bottom of the page, the state centred
@@ -92,7 +92,7 @@ to the field (see [Forms](../azion-ui-form/SKILL.md) and the toast-vs-field boun
 The matrix above is about a view inside a page that rendered. A different case is the page whose
 own subject is missing: the address matches nothing, the record behind the route does not exist,
 the person may not see it, or the server failed before the page had anything to show. That is never
-an `Alert` with Retry over an empty frame, and never the framework's default error screen. It is one
+an `Alert` with Try again over an empty frame, and never the framework's default error screen. It is one
 of the whole-page blocks:
 
 | What happened                                    | Status | Render                                                                                                             |
@@ -434,7 +434,7 @@ createApp(App).use(router).use(ToastPlugin).mount('#app')
       // Say what failed and how to recover — never just "Error".
       toast.error("Settings weren't saved.", {
         description: error?.message ?? 'Check your connection and try again.',
-        action: { label: 'Retry', onClick: () => saveSettings() }
+        action: { label: 'Try again', onClick: () => saveSettings() }
       })
     } finally {
       submitting.value = false // release the lock from the section above on failure too
@@ -469,8 +469,8 @@ Rules:
 - **Use the typed shortcut for the severity:** `toast.error` for failures, `toast.success` for the
   happy path, `toast.promise` to track a request end-to-end.
 - **The message is actionable.** State what failed and the recovery; attach an
-  `action: { label, onClick }` (e.g. "Retry") when the user can retry. Never a bare "Error".
-- **Release the lock on error** (the `finally` above) so the toast's Retry actually re-runs.
+  `action: { label, onClick }` (e.g. "Try again") when the user can retry. Never a bare "Error".
+- **Release the lock on error** (the `finally` above) so the toast's Try again actually re-runs.
 
 ### The toast-vs-inline-field boundary (do not cross it)
 
@@ -509,9 +509,9 @@ frees the user, and reports back wherever they are, on success and on failure.
   are disabled while it runs; the rest of the page and the app stay usable.
 - **Wherever the user is:** one toast per run, raised with one `id` so each state replaces the last.
   Progress is `toast.loading('Deploying web-app…', { id, description: 'acme/web-app. It keeps running
-if you leave.' })`, not closable, no action. The failure is `toast.error` with `duration: 0` and
+  if you leave.' })`, not closable, no action. The failure is `toast.error` with `duration: 0` and
   `closable: true`; the success is `toast.success`, closable, default duration.
-- **Both outcome toasts carry exactly two actions, Edit and Redeploy** (`Retry` for a run that is
+- **Both outcome toasts carry exactly two actions, Edit and Redeploy** (`Try again` for a run that is
   not a deploy); the run store raises them: `href` or `onEdit` gives Edit, the `work` function (or
   `onRestart`) gives Redeploy.
   **Edit** opens the item the run is about; **Redeploy** starts the run again from the same source and
@@ -557,7 +557,7 @@ For `/azion-ui-states <file>`, list gaps grouped by view / flow. Each:
 
 ✗ api.js:31  catch (e) { console.error(e) }
   behavior: Report request errors — the failure is silent; the user sees a spinner that never clears.
-  fix: toast.error("Request failed.", { description: e.message, action: { label: "Retry", onClick } }); release the lock in finally.
+  fix: toast.error("Request failed.", { description: e.message, action: { label: "Try again", onClick } }); release the lock in finally.
 
 ✗ DeployPage.vue:212  <Toaster position="bottom-end" /> in a page
   behavior: One toast region — a page's Toaster is inert, or silences every toast after the user leaves the page.
@@ -575,6 +575,6 @@ End with: `states + async sound` or `N gaps — fix before polish`.
 - An unknown address and a detail route with a deleted record each render `state/state-error-page` inside the shell, with the rail still usable and no tabs or actions of the missing record.
 - Every async action locks its scope off **one** flag: trigger `:loading`, every field `:disabled`.
 - The handler guards on the flag and releases it in `finally` (success **and** failure).
-- `<Toaster>` is mounted once, at the app root, and no page or view renders one; request/API errors raise `toast.error` / `toast.promise` with what failed + how to recover (Retry where it applies).
+- `<Toaster>` is mounted once, at the app root, and no page or view renders one; request/API errors raise `toast.error` / `toast.promise` with what failed + how to recover (Try again where it applies).
 - Field validation stays inline (`Field` + `Field.Error`): never a toast.
 - Every state component came from the MCP/catalog, not a guessed or borrowed path.

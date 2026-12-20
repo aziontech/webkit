@@ -43,7 +43,7 @@ export const RELEASE_IMPACT_COPY = {
   computingImpact: 'Computing impact…',
   computingImpactStatus: 'Computing impact',
   settingsSelected: (settings: string) => `${settings} selected`,
-  retry: 'Retry',
+  retry: 'Try again',
   settingsReached: 'Deployment Settings this release reaches',
   noProjectsDeploy: 'No projects deploy with these settings yet.',
   noProjectsYet: 'No projects yet',

@@ -30,7 +30,7 @@
   })
 
   const emit = defineEmits<{
-    /** Retry was pressed on a failed load. */
+    /** Try again was pressed on a failed load. */
     retry: [event: MouseEvent]
   }>()
 

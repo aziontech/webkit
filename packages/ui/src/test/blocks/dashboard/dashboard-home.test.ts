@@ -67,10 +67,10 @@ describe('dashboard/dashboard-home', () => {
     expect(usage.querySelectorAll('button').length).toBeGreaterThanOrEqual(4)
   })
 
-  it('shows one Retry alert for the page when Home fails', () => {
+  it('shows one Try again alert for the page when Home fails', () => {
     const view = render(HomeFailed)
     const retries = Array.from(view.container.querySelectorAll('button')).filter(
-      (button) => button.textContent?.trim() === 'Retry'
+      (button) => button.textContent?.trim() === 'Try again'
     )
     expect(retries.length).toBe(1)
     expect(view.queryByRole('link', { name: /marketing-site/ })).toBeNull()
@@ -238,7 +238,7 @@ describe('dashboard/dashboard-home data', () => {
     expect(view.container.textContent).toContain(
       "Couldn't load your usage and resources. The API answered 503."
     )
-    await fireEvent.click(view.getAllByRole('button', { name: 'Retry' })[0])
+    await fireEvent.click(view.getAllByRole('button', { name: 'Try again' })[0])
     expect(view.emitted('retry')).toHaveLength(1)
   })
 

@@ -22,7 +22,7 @@ export const WAF_TUNING_COPY = {
   filterPath: 'Path',
   refresh: 'Refresh',
   refreshAriaLabel: 'Refresh matched requests',
-  retry: 'Retry',
+  retry: 'Try again',
 
   columnRuleId: 'Rule ID',
   columnHits: 'Hits',

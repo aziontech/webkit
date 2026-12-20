@@ -80,7 +80,7 @@
     build?: DeployDrawerBuild
     /** The deploy targets are loading; skeletons stand in for the sections. */
     loading?: boolean
-    /** Why the deploy targets could not load; a danger alert with Retry replaces the sections. */
+    /** Why the deploy targets could not load; a danger alert with Try again replaces the sections. */
     error?: string
     /** Opens every Dependencies disclosure when the drawer opens. */
     dependenciesOpen?: boolean

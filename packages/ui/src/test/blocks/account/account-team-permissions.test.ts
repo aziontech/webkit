@@ -125,11 +125,11 @@ describe('account-team-permissions', () => {
     expect(view.emitted<unknown[]>('refresh')).toHaveLength(1)
   })
 
-  it('shows the error message with Retry in place of the table', async () => {
+  it('shows the error message with Try again in place of the table', async () => {
     const view = render(AccountTeamPermissions, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain('The API answered 503.')
     expect(view.queryByRole('button', { name: 'Refresh' })).toBeNull()
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
   })
 })

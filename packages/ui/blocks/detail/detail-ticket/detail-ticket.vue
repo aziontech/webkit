@@ -218,11 +218,11 @@
     now?: Date
     /** The ticket is loading. */
     loading?: boolean
-    /** Why the ticket could not load; a danger alert with Retry replaces the page body. */
+    /** Why the ticket could not load; a danger alert with Try again replaces the page body. */
     error?: string
     /** The draft is being sent; the composer is busy. */
     sending?: boolean
-    /** Why the last send failed; the composer keeps the draft and offers Retry. */
+    /** Why the last send failed; the composer keeps the draft and offers Try again. */
     sendError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DetailTicketLabels

@@ -24,7 +24,7 @@
     list?: NetworkList
     /** The list is loading: the heading keeps its place and every value is a skeleton. */
     loading?: boolean
-    /** Why the list could not load; a danger alert with Retry replaces the page body. */
+    /** Why the list could not load; a danger alert with Try again replaces the page body. */
     error?: string
     /** The delete request is in flight: the dialog stays open and Delete spins. */
     deleting?: boolean

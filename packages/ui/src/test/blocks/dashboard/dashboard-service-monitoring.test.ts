@@ -81,7 +81,7 @@ describe('dashboard/dashboard-service-monitoring', () => {
       "Couldn't load service monitoring. Check your connection and retry."
     )
     expect(view.container.textContent).not.toContain('web-app-prod')
-    await fireEvent.click(view.getAllByRole('button', { name: 'Retry' })[0])
+    await fireEvent.click(view.getAllByRole('button', { name: 'Try again' })[0])
     expect(view.emitted('retry')).toHaveLength(1)
   })
 

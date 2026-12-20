@@ -3,7 +3,7 @@
   "name": "EditFunction",
   "title": "Blocks/Edit/EditFunction",
   "surface": "app",
-  "summary": "The code editor page, a page body for ConsoleLayout (the layout's breadcrumb names the service): the Code and Settings tabs, an editor toolbar whose ToggleGroup switches between the Source document and the Arguments document, each a `CodeEditor` filling the pane with zero-padded line numbers and the Monaco loader from the code-editor spec. Arguments holds the service's default arguments as a JSON object (the API's `default_args`); text that is not a JSON object shows a `FieldError` on Save. On Settings the tab holds the General, Runtime, Execution environment and Status sections. One unsaved-changes bar commits everything: Save shows its loading state while Discard and the fields wait, a saved change raises a success toast (`notify` false leaves it to the page), and a failed save keeps the bar with a danger `Alert`; the `save-bar` slot swaps it for a version lifecycle bar. Unsaved edits register with the app-wide leave guard (`useLeaveGuard`), so a route change asks first. While the service loads, skeletons hold the open tab; a failed load fails by status: no access or gone show an `EmptyState`, anything else a danger `Alert` with Retry. Every string comes from `lib/function-copy.ts` and `labels` replaces any of them. Its page-level parts are `PageTabs`, `SettingsGroup`, `SettingsRow` and `SaveBar`.",
+  "summary": "The code editor page, a page body for ConsoleLayout (the layout's breadcrumb names the service): the Code and Settings tabs, an editor toolbar whose ToggleGroup switches between the Source document and the Arguments document, each a `CodeEditor` filling the pane with zero-padded line numbers and the Monaco loader from the code-editor spec. Arguments holds the service's default arguments as a JSON object (the API's `default_args`); text that is not a JSON object shows a `FieldError` on Save. On Settings the tab holds the General, Runtime, Execution environment and Status sections. One unsaved-changes bar commits everything: Save shows its loading state while Discard and the fields wait, a saved change raises a success toast (`notify` false leaves it to the page), and a failed save keeps the bar with a danger `Alert`; the `save-bar` slot swaps it for a version lifecycle bar. Unsaved edits register with the app-wide leave guard (`useLeaveGuard`), so a route change asks first. While the service loads, skeletons hold the open tab; a failed load fails by status: no access or gone show an `EmptyState`, anything else a danger `Alert` with Try again. Every string comes from `lib/function-copy.ts` and `labels` replaces any of them. Its page-level parts are `PageTabs`, `SettingsGroup`, `SettingsRow` and `SaveBar`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -93,21 +93,21 @@
     },
     {
       "name": "LoadError",
-      "summary": "The service failed to load for a reason other than access: a danger Alert titled Couldn't load the function, with the message and Retry, which emits retry, holds the open tab in the form column, under the tabs.",
+      "summary": "The service failed to load for a reason other than access: a danger Alert titled Couldn't load the function, with the message and Try again, which emits retry, holds the open tab in the form column, under the tabs.",
       "file": "variants/load-error.vue",
       "visual": true,
       "stability": "preview"
     },
     {
       "name": "Forbidden",
-      "summary": "The service answered 403: an `EmptyState` with a lock glyph, You can't edit this function, and who to ask for access, holds the open tab; no Retry, no editor and no save bar.",
+      "summary": "The service answered 403: an `EmptyState` with a lock glyph, You can't edit this function, and who to ask for access, holds the open tab; no Try again, no editor and no save bar.",
       "file": "variants/forbidden.vue",
       "visual": true,
       "stability": "preview"
     },
     {
       "name": "NotFound",
-      "summary": "The service answered 404: an `EmptyState` with a search glyph, This function no longer exists, and where to open it again, holds the open tab; no Retry, no editor and no save bar.",
+      "summary": "The service answered 404: an `EmptyState` with a search glyph, This function no longer exists, and where to open it again, holds the open tab; no Try again, no editor and no save bar.",
       "file": "variants/not-found.vue",
       "visual": true,
       "stability": "preview"

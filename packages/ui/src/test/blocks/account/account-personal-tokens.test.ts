@@ -179,11 +179,11 @@ describe('account/tokens', () => {
     expect(empty.container.textContent).toContain('No personal tokens yet')
   })
 
-  it('shows the error message with Retry and emits retry and refresh', async () => {
+  it('shows the error message with Try again and emits retry and refresh', async () => {
     const failed = render(Tokens, { props: { error: 'The API answered 503.' } })
     expect(failed.container.textContent).toContain('The API answered 503.')
     expect(failed.container.textContent).not.toContain('Local CLI')
-    await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(failed.getByRole('button', { name: 'Try again' }))
     expect(failed.emitted<unknown[]>('retry')).toHaveLength(1)
     failed.unmount()
     const view = render(Tokens)

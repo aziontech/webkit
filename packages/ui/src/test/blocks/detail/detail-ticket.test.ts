@@ -120,7 +120,7 @@ describe('detail/detail-ticket block', () => {
     expect(loading.container.querySelector('h1')?.textContent).toContain('Ticket')
     expect(loading.container.textContent).not.toContain('#4812')
     const failed = render(DetailTicketError)
-    expect(failed.getByRole('button', { name: 'Retry' })).toBeTruthy()
+    expect(failed.getByRole('button', { name: 'Try again' })).toBeTruthy()
     expect(failed.container.textContent).toContain('The ticket could not be loaded.')
   })
 
@@ -129,7 +129,7 @@ describe('detail/detail-ticket block', () => {
     expect(view.container.querySelector('[aria-busy="true"]')).toBeTruthy()
   })
 
-  it('keeps the draft after a failed send and offers Retry', () => {
+  it('keeps the draft after a failed send and offers Try again', () => {
     const view = render(DetailTicketSendError)
     expect(view.container.textContent).toContain('Your draft is kept')
     const field = view.getByRole('textbox', {

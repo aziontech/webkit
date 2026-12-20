@@ -60,7 +60,7 @@
     },
     {
       "name": "LoadError",
-      "summary": "The invocations could not load: under the heading, a danger Alert names the failure with Retry, which emits retry.",
+      "summary": "The invocations could not load: under the heading, a danger Alert names the failure with Try again, which emits retry.",
       "file": "variants/load-error.vue",
       "visual": true,
       "stability": "preview"

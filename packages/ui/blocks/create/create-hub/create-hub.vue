@@ -51,7 +51,7 @@
     connectError?: string
     /** The repositories of the selected scope are loading; skeleton rows show. */
     loading?: boolean
-    /** Why the repositories failed to load; a danger alert with Retry replaces the list. */
+    /** Why the repositories failed to load; a danger alert with Try again replaces the list. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: CreateHubLabels

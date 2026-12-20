@@ -30,7 +30,7 @@ The `header` slot starts the toolbar row with a level-2 "Deployment logs" headin
 
 ### C. Load states — `Skeleton`, `Alert` (required)
 
-While `loading` is set, the toolbar row keeps its level-2 heading over `Skeleton` lines in place of the steps; when `error` is set, it holds a danger `Alert` with the message and a Retry `Button` that emits `retry`. The sample steps never show in either state.
+While `loading` is set, the toolbar row keeps its level-2 heading over `Skeleton` lines in place of the steps; when `error` is set, it holds a danger `Alert` with the message and a Try again `Button` that emits `retry`. The sample steps never show in either state.
 
 ## Create-flow card (InCreateFlow, InCreateFlowError)
 
@@ -74,7 +74,7 @@ The block takes the run through props; it fetches nothing; the deployment page r
 | `v-model:view`      | `DeploymentLogsView`   | `phased` (one log per step) or `complete` (every line as one log). Starts at `phased`.                                                             |
 | `v-model:open-step` | `string`               | Key of the open step. Unbound, the running step opens, else the failed one, else the last.                                                         |
 | `loading`           | `boolean`              | The steps are loading: the heading over skeleton lines.                                                                                            |
-| `error`             | `string`               | Why the steps could not load: the heading over a danger `Alert` with Retry, which emits `retry`.                                                   |
+| `error`             | `string`               | Why the steps could not load: the heading over a danger `Alert` with Try again, which emits `retry`.                                               |
 
 To go live, pass the steps the deployment API streams and refresh them as lines arrive:
 
@@ -138,7 +138,7 @@ Then delete `sample.ts` and its import.
 ## States
 
 - Loading: `loading`; the heading over skeleton lines, no sample.
-- LoadError: `error`; the heading over a danger `Alert` with Retry, which emits `retry`.
+- LoadError: `error`; the heading over a danger `Alert` with Try again, which emits `retry`.
 - Running: the run is in flight (a step is `running` or `pending`); the toolbar shows 3/8 steps and Build, Build is open with the spinner and the progress bar runs along the bottom.
 - Success: every step checked (every `steps` status is `success`, `duration` set), the last one open, a Completed `StatusIndicator` with Deployed in 42s and the view switch, copy on every step log.
 - Error: a step has status `error`; the Routing rules step is open on its error output with a Failed `StatusIndicator`, the steps after it read Skipped and the toolbar names the failed step.

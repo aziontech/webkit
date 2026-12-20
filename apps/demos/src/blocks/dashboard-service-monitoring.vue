@@ -71,7 +71,7 @@
     alerts?: ServiceMonitoringAlert[]
     /** The metrics for the window are loading. */
     loading?: boolean
-    /** Why the metrics could not load; one danger alert under the heading shows it with Retry and every card shows a quiet band. */
+    /** Why the metrics could not load; one danger alert under the heading shows it with Try again and every card shows a quiet band. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: ServiceMonitoringDashboardLabels

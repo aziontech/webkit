@@ -108,7 +108,7 @@ describe('dashboard/dashboard-scan-results', () => {
       "Couldn't load the scan results. Check your connection and retry."
     )
     expect(view.container.textContent).not.toContain('quarterly-report.pdf')
-    await fireEvent.click(view.getAllByRole('button', { name: 'Retry' })[0])
+    await fireEvent.click(view.getAllByRole('button', { name: 'Try again' })[0])
     expect(view.emitted('retry')).toHaveLength(1)
   })
 

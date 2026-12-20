@@ -225,7 +225,7 @@ describe('auth/auth-sign-in#OauthConsent', () => {
     expect(view.getByText(/Access denied/)).toBeTruthy()
   })
 
-  it('shows a failed answer with Retry that sends the same answer again', async () => {
+  it('shows a failed answer with Try again that sends the same answer again', async () => {
     const view = render(OauthConsentCard, {
       props: {
         client: {
@@ -242,7 +242,7 @@ describe('auth/auth-sign-in#OauthConsent', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Deny' }))
     await view.rerender({ error: 'We could not record your answer.' })
     expect(view.getByText('We could not record your answer.')).toBeTruthy()
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('deny')).toHaveLength(2)
   })
 })
@@ -326,7 +326,7 @@ describe('auth/auth-sign-in#DeviceAuthorization', () => {
     expect(view.getByRole('button', { name: 'Confirm' })).toBeTruthy()
   })
 
-  it('shows an unanswered check as a warning with Retry', async () => {
+  it('shows an unanswered check as a warning with Try again', async () => {
     const view = render(DeviceAuthorizationCard, { props: { error: 'unreachable' } })
     expect(view.queryByText(/We could not check the code/)).toBeTruthy()
   })
@@ -366,14 +366,14 @@ describe('auth#MfaCode', () => {
     })
   })
 
-  it('shows Signed in only when the app accepts the code, and a failed check with Retry', async () => {
+  it('shows Signed in only when the app accepts the code, and a failed check with Try again', async () => {
     const view = render(MfaCode, { props: { account: 'sam.lee@example.com' } })
     expect(view.getByText(/shows for sam\.lee@example\.com/)).toBeTruthy()
     await typeCode(view.getByLabelText('Authentication code'), '482913')
     expect(view.queryByText('Signed in.')).toBeNull()
     await view.rerender({ error: 'unreachable' })
     expect(view.getByText(/We could not check the code/)).toBeTruthy()
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('verify')).toHaveLength(2)
     await view.rerender({ error: '', verified: true })
     expect(view.getByText('Signed in.')).toBeTruthy()
@@ -459,7 +459,7 @@ describe('auth/auth-sign-in', () => {
     await waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/^Password\b/)))
   })
 
-  it('shows a free error message with Retry and emits the provider and the links it is given', async () => {
+  it('shows a free error message with Try again and emits the provider and the links it is given', async () => {
     const view = render(Login, {
       props: {
         error: 'Azion did not accept this token.',
@@ -468,7 +468,7 @@ describe('auth/auth-sign-in', () => {
       }
     })
     expect(view.getByText('Azion did not accept this token.')).toBeTruthy()
-    expect(view.getByRole('button', { name: 'Retry' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Try again' })).toBeTruthy()
     expect(view.getByRole('link', { name: 'Sign up' }).getAttribute('href')).toBe(
       'https://example.com/join'
     )
@@ -509,10 +509,10 @@ describe('auth/auth-sign-in', () => {
     expect(view.getByText('Incorrect email or password. Check both and try again.')).toBeTruthy()
     expect(view.getByLabelText(/^Password\b/).getAttribute('aria-invalid')).toBe('true')
     expect(view.container.querySelector('[data-testid="alert"]')).toBeNull()
-    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
   })
 
-  it('ServerError: Retry re-sends the same credentials', async () => {
+  it('ServerError: Try again re-sends the same credentials', async () => {
     const view = render(Login, {
       props: {
         step: 'password',
@@ -521,7 +521,7 @@ describe('auth/auth-sign-in', () => {
       }
     })
     expect(view.getByText(/Sign-in failed on our side/)).toBeTruthy()
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted<unknown[]>('submit')?.[0]?.[1]).toEqual({
       email: 'jane.doe@example.com',
       password: 'correct-horse-battery'
@@ -535,10 +535,10 @@ describe('auth/auth-sign-in', () => {
     expect(view.getByText(/Sign-in failed on our side/)).toBeTruthy()
   })
 
-  it('ServerError: the variant opens on the 500 notice with Retry', () => {
+  it('ServerError: the variant opens on the 500 notice with Try again', () => {
     const view = render(ServerError)
     expect(view.getByText(/Sign-in failed on our side/)).toBeTruthy()
-    expect(view.getByRole('button', { name: 'Retry' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Try again' })).toBeTruthy()
   })
 
   it('EmailAlreadyRegistered: answers exactly like a new address, revealing nothing', async () => {
@@ -671,21 +671,21 @@ describe('auth/auth-sign-in#PersonalToken', () => {
     expect((view.getByLabelText(/^Personal token\b/) as HTMLInputElement).value).toBe('')
     expect(view.getByLabelText(/^Personal token\b/).getAttribute('aria-invalid')).toBe('true')
     expect(view.container.querySelector('[data-testid="alert"]')).toBeNull()
-    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
   })
 
   it.each([
     ['rate-limited', /limiting requests/],
     ['unreachable', /could not reach Azion/],
     ['The API answered 502.', /The API answered 502\./]
-  ])('keeps the entry and re-sends it from Retry on %s', async (error, copy) => {
+  ])('keeps the entry and re-sends it from Try again on %s', async (error, copy) => {
     const view = render(TokenSignIn)
     await fireEvent.update(view.getByLabelText(/^Personal token\b/), VALID)
     await view.rerender({ error })
 
     expect(view.getByText(copy)).toBeTruthy()
     expect((view.getByLabelText(/^Personal token\b/) as HTMLInputElement).value).toBe(VALID)
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     const calls = view.emitted()['sign-in'] as [Event, string][]
     expect(calls.at(-1)?.[1]).toBe(VALID)
   })
@@ -718,7 +718,7 @@ describe('auth/auth-sign-in#PersonalToken', () => {
     const view = render(NoAccessToken)
 
     expect(view.getByText(/valid but cannot read what this app needs/)).toBeTruthy()
-    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
     await waitFor(() =>
       expect(document.activeElement).toBe(view.getByLabelText(/^Personal token\b/))
     )
@@ -727,17 +727,17 @@ describe('auth/auth-sign-in#PersonalToken', () => {
 })
 
 describe('auth/auth-sign-in failures with their own copy', () => {
-  it('Locked: says how to unlock the account and offers no Retry', () => {
+  it('Locked: says how to unlock the account and offers no Try again', () => {
     const view = render(Locked)
     expect(view.getByText(/This account is locked after too many failed sign-ins/)).toBeTruthy()
-    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
     expect(view.getByRole('button', { name: 'Forgot your password?' })).toBeTruthy()
   })
 
-  it('RateLimited: a warning with Retry that re-sends the kept credentials', async () => {
+  it('RateLimited: a warning with Try again that re-sends the kept credentials', async () => {
     const view = render(RateLimited)
     expect(view.getByText(/Too many sign-in attempts from this browser/)).toBeTruthy()
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted<unknown[]>('submit')).toBeUndefined()
     const login = render(Login, {
       props: {
@@ -748,7 +748,7 @@ describe('auth/auth-sign-in failures with their own copy', () => {
     })
     const loginRoot = login.container
     if (!(loginRoot instanceof HTMLElement)) throw new Error('the sign-in page did not render')
-    await fireEvent.click(within(loginRoot).getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(within(loginRoot).getByRole('button', { name: 'Try again' }))
     expect(login.emitted<unknown[]>('submit')?.[0]?.[1]).toEqual({
       email: 'jane.doe@example.com',
       password: 'correct-horse-battery'
@@ -767,7 +767,7 @@ describe('auth/auth-sign-in failures with their own copy', () => {
       .getAllByRole('alert')
       .find((alert) => alert.textContent?.includes('This reset link expired or was already used'))
     expect(notice?.getAttribute('data-severity')).toBe('warning')
-    expect(within(notice as HTMLElement).queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(within(notice as HTMLElement).queryByRole('button', { name: 'Try again' })).toBeNull()
     const email = view.getByLabelText(/^Email\b/) as HTMLInputElement
     expect(email.value).toBe('')
     await expectNoA11yViolations(view.container)
@@ -840,7 +840,7 @@ describe('auth/auth-sign-in#Invite', () => {
     await view.rerender({ loading: false, error: 'We could not create your user.' })
     expect(view.getByText('We could not create your user.')).toBeTruthy()
     expect((view.getByLabelText(/^Full name\b/) as HTMLInputElement).value).toBe('  Sam Lee ')
-    const retry = view.getByRole('button', { name: 'Retry' })
+    const retry = view.getByRole('button', { name: 'Try again' })
     retry.focus()
     await fireEvent.click(retry)
     expect(view.emitted<unknown[]>('accept')?.[1]?.[1]).toEqual({
@@ -848,10 +848,10 @@ describe('auth/auth-sign-in#Invite', () => {
       password: 'Correct-horse-9!'
     })
     await view.rerender({ loading: true })
-    expect(view.getByRole('button', { name: 'Retry' })).toBe(retry)
+    expect(view.getByRole('button', { name: 'Try again' })).toBe(retry)
     expect(document.activeElement).toBe(retry)
     await view.rerender({ loading: false, error: '' })
-    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
   })
 
   it('InviteExpired: no form, says who to ask and offers Return to sign in', async () => {
@@ -866,7 +866,7 @@ describe('auth/auth-sign-in#Invite', () => {
       '/login'
     )
     expect(view.queryByText('Already have an account?')).toBeNull()
-    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
     await expectNoA11yViolations(view.container)
   })
 

@@ -110,7 +110,7 @@ A timing has no "previous period" the reader acts on here, so these tiles carry 
 
 ### O. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ## Data
 
@@ -124,13 +124,13 @@ The block takes its records through props and emits every action; it fetches not
 | `hourly`         | `HealthScoreHourlyRow[]`     | One tracker row per application with one block per hour.                                                                                                                 |
 | `incidents`      | `HealthScoreIncident[]`      | The incidents still open, each linking to its `href`. Pass `[]` for `No open incidents`.                                                                                 |
 | `loading`        | `boolean`                    | The period is loading: every region shows its Skeleton.                                                                                                                  |
-| `error`          | `string`                     | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band                                          |
+| `error`          | `string`                     | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band                                      |
 | `v-model:period` | `HealthScorePeriod`          | The period every region reads and the empty states name; refetch when it changes. Takes the keys `1h`, `24h` and `7d` (labels from the copy catalog); defaults to `24h`. |
 | `labels`         | `HealthScoreDashboardLabels` | Copy that replaces the English defaults, key by key.                                                                                                                     |
 
-| Event   | Payload   | When                             |
-| ------- | --------- | -------------------------------- |
-| `retry` | `(event)` | Retry in the page's error alert. |
+| Event   | Payload   | When                                 |
+| ------- | --------- | ------------------------------------ |
+| `retry` | `(event)` | Try again in the page's error alert. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
@@ -197,7 +197,7 @@ Then delete `sample.ts` and its import.
 - Loading: `loading`; the chart, rankings and trackers render their own `Skeleton`; incidents hold Skeleton rows.
 - Empty: a period with no samples (`overall.score: null`, every list `[]`); the score shows a dash with no band, and every region keeps its box with an empty state that names the period and says what fills it.
 - RealUser: the real-user monitoring page; the vitals and the trend tiles follow the Period select.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 

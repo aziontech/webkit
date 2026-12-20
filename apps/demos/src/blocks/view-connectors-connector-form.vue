@@ -93,11 +93,11 @@
     buckets?: string[]
     /** The connector is loading: the page shows its skeleton. */
     loading?: boolean
-    /** Why the connector could not load: a danger alert with Retry replaces the form. */
+    /** Why the connector could not load: a danger alert with Try again replaces the form. */
     error?: string
     /** The save is in flight: the fields lock and the primary action spins. */
     saving?: boolean
-    /** Why the last save failed, shown under the title with Retry; the values stay. */
+    /** Why the last save failed, shown under the title with Try again; the values stay. */
     saveError?: string
     /** Replaces any string of the form's copy, key by key. */
     labels?: Partial<ConnectorsCopy>

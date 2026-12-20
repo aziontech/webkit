@@ -40,7 +40,7 @@
     plan?: string | null
     /** The first load is in flight. */
     loading?: boolean
-    /** Why the usage failed to load; shown in a danger Alert with Retry. */
+    /** Why the usage failed to load; shown in a danger Alert with Try again. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: AccountUsageLabels

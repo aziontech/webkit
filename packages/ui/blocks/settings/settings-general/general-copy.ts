@@ -3,7 +3,7 @@ export const GENERAL_COPY = {
   description:
     'Name the organization, choose how the console looks, and set its language, time zone and date format.',
   loading: 'Loading the general settings',
-  retry: 'Retry',
+  retry: 'Try again',
   legend: 'General settings',
   unsavedChanges: 'You have unsaved changes.',
   settingsSaved: 'Settings saved.',

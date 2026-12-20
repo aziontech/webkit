@@ -848,7 +848,7 @@ export const es: Messages = {
     title: 'No se pudo cargar esta sección',
     description:
       'Algo salió mal al mostrar esta parte de la página. El resto de la página sigue funcionando.',
-    retry: 'Reintentar'
+    retry: 'Intentar de nuevo'
   },
   field: {
     required: 'Obligatorio'
@@ -1139,7 +1139,7 @@ export const es: Messages = {
     loading: 'Cargando',
     loadingMore: 'Cargando más',
     errorTitle: 'No se pudo cargar la lista',
-    retry: 'Reintentar',
+    retry: 'Intentar de nuevo',
     loadMore: 'Cargar más',
     loadMoreCount: 'Cargar {count} más',
     emptyTitle: 'Sin elementos',

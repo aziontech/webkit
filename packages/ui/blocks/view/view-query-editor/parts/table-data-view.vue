@@ -20,7 +20,7 @@
     table: QueryEditorTable
     /** The rows are loading: the table shows its loading state. */
     loading?: boolean
-    /** Why the rows could not load; a danger alert with Retry replaces them. */
+    /** Why the rows could not load; a danger alert with Try again replaces them. */
     error?: string
     /** The row filter the view opens with. */
     defaultFilter?: string

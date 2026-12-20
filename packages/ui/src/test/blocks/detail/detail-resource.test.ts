@@ -744,7 +744,7 @@ describe('useTopologyStaging deploy', () => {
     scope.stop()
   })
 
-  it('keeps the changes staged and offers Retry when the request fails', async () => {
+  it('keeps the changes staged and offers Try again when the request fails', async () => {
     const { scope, staging } = stage(() => Promise.reject(new Error('Quota reached')))
     staging.bind('firewall', 'edge-waf')
     await staging.deploy()
@@ -875,7 +875,7 @@ describe('detail-resource loading and errors', () => {
     expect(state.dataset['type']).toBe('permission')
     expect(state.textContent).toContain("You don't have access to this resource")
     expect(state.textContent).toContain('req_42')
-    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
   })
 
   it('renders not found for a 404', () => {
@@ -884,13 +884,13 @@ describe('detail-resource loading and errors', () => {
     expect(view.container.textContent).toContain("Couldn't find this resource")
   })
 
-  it('renders any other failure with Retry, emitted as retry', async () => {
+  it('renders any other failure with Try again, emitted as retry', async () => {
     const view = render(DetailsPage, { props: { error: 'The service is unavailable.' } })
     const state = view.getByTestId('resource-error-state')
     expect(state.dataset['type']).toBe('generic')
     expect(state.textContent).toContain('The service is unavailable.')
     expect(view.queryByText(/ID/)).toBeNull()
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     const [[event]] = view.emitted('retry') as [[MouseEvent]]
     expect(event).toBeInstanceOf(MouseEvent)
   })
@@ -904,7 +904,7 @@ describe('detail-resource fail by status', () => {
     expect(view.getByRole('link', { name: 'View resources' }).getAttribute('href')).toBe(
       '/app/resources'
     )
-    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
   })
 
   it('names the resource it asked for in the error title', () => {

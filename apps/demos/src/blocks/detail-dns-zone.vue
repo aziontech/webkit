@@ -76,7 +76,7 @@
     records?: DnsZoneDetailRecord[]
     /** The records request is in flight: Refresh spins and the table shows its loading state. */
     loading?: boolean
-    /** Why the records failed to load, shown in a danger alert with Retry in place of the table. */
+    /** Why the records failed to load, shown in a danger alert with Try again in place of the table. */
     error?: string
     /** The save is in flight: the form locks and Save spins. */
     saving?: boolean

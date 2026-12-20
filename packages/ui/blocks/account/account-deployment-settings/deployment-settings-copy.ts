@@ -39,7 +39,7 @@ export const DEPLOYMENT_SETTINGS_COPY = {
   statusInactive: 'Inactive',
 
   saveFailed: "The deployment defaults weren't saved.",
-  retry: 'Retry',
+  retry: 'Try again',
   defaultsSaved: 'Deployment defaults saved.',
   defaultsAppliedDescription: (count: number, binding: string) =>
     `${count} ${count === 1 ? 'setting now uses' : 'settings now use'} the ${binding} binding policy. Default is never changed.`,

@@ -25,7 +25,7 @@ A visually hidden `h1` with the environment name, then `parts/environment-tab-ba
 
 ### B. Failed load — `Alert` (required)
 
-When `error` is set, a danger `Alert` with the message and Retry takes the body under the tabs.
+When `error` is set, a danger `Alert` with the message and Try again takes the body under the tabs.
 
 ### C. Summary card — `Card`, `KeyValueList`, `StatusIndicator`, `TableCellLink`, `CopyText`, `Skeleton` (required)
 
@@ -90,7 +90,7 @@ The block takes its records through props and emits every action; it calls no AP
 | ------------------ | ---------------------- | ----------------------------------------------------------------- |
 | `save`             | `(event, values)`      | Save or ⌘ S with a valid form; `values` is `EnvironmentSettings`. |
 | `delete`           | `(event, environment)` | The delete confirmation was confirmed.                            |
-| `retry`            | `(event)`              | Retry in the error alert.                                         |
+| `retry`            | `(event)`              | Try again in the error alert.                                     |
 | `deploy`           | `(event)`              | Deploy in the empty Deployments card.                             |
 | `add-domain`       | `(event)`              | Add domain, in the band or its empty card.                        |
 | `deployment-click` | `(event, deployment)`  | A deployment row was clicked or opened with Enter.                |
@@ -156,7 +156,7 @@ The gaps (no environment path, no environment filter on deployments and domains)
 - SaveError: the Settings tab with unsaved edits, the policy warning, the SaveBar up and the save error at the top.
 - NoDeployments: a new environment with public access, no branch tracking and both empty cards.
 - Loading: skeletons under the tabs.
-- Error: a danger `Alert` with Retry under the tabs.
+- Error: a danger `Alert` with Try again under the tabs.
 - NotFound: the Environment not found page.
 - Delete: the delete confirmation open from the Danger zone.
 

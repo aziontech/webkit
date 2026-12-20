@@ -63,7 +63,7 @@ describe('ai', () => {
       props: { messages: sampleFailedMessages, tools: sampleTools }
     })
     expect(view.container.textContent).toContain('still serves the previous version')
-    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
     await fireEvent.click(await view.findByRole('button', { name: 'Deploy again' }))
     const [[event, message]] = view.emitted('retry') as [[Event, AiChatMessage]]
     expect(event).toBeInstanceOf(Event)
@@ -368,7 +368,7 @@ describe('ai', () => {
         document.querySelector('[role="status"][aria-label="Loading the conversation"]')
       ).not.toBeNull()
     )
-    await fireEvent.click(within(document.body).getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(within(document.body).getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry-interrupts')).toHaveLength(1)
     await view.rerender({
       attachable: true,
@@ -472,7 +472,7 @@ describe('ai', () => {
     expect(view.container.textContent).toContain('The structured answer failed')
     expect(view.container.textContent).toContain('No rows.')
     expect(view.container.textContent).toContain('Your decision was not sent')
-    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
     const call = view.container.querySelector<HTMLElement>('[data-testid="tool-call"]')!
     await fireEvent.click(within(call).getAllByRole('button')[0]!)
     await waitFor(() => expect(call.querySelector('[data-testid="image-gallery"]')).not.toBeNull())

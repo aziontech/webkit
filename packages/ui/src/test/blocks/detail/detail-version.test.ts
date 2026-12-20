@@ -450,12 +450,12 @@ describe('detail-version#Loading, Error and NotFound', () => {
     expect(view.queryByTestId('resource-page-skeleton')).toBeNull()
   })
 
-  it('shows a message error with Retry and emits retry', async () => {
+  it('shows a message error with Try again and emits retry', async () => {
     const view = render(DetailVersion, {
       props: { versionId: 'AEO25I38', resource: sampleResource, error: 'Could not load.' }
     })
     expect(view.getByText('Could not load.')).toBeTruthy()
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
 
@@ -654,14 +654,14 @@ describe('detail-version loading and errors', () => {
     expect(view.queryByTestId('version-detail-bar')).toBeNull()
   })
 
-  it('renders not found for a 404 and Retry for anything else', async () => {
+  it('renders not found for a 404 and Try again for anything else', async () => {
     const view = render(DetailVersion, { props: { error: { status: 404 } } })
     expect(view.getByTestId('resource-error-state').dataset['type']).toBe('not-found')
     await view.rerender({ error: { status: 500, title: 'The version did not load' } })
     expect(view.getByTestId('resource-error-state').textContent).toContain(
       'The version did not load'
     )
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
 })

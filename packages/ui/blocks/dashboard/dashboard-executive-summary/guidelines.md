@@ -98,7 +98,7 @@ The author's initials beside each note.
 
 ### O. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ## Data
 
@@ -112,14 +112,14 @@ The block takes its figures and records through props and emits every action; it
 | `trends`          | `ExecutiveSummaryDashboardTrends`    | Each trend card's monthly values and change tag, by metric. A metric left out shows the card's empty state.                                                               |
 | `notes`           | `ExecutiveSummaryDashboardNote[]`    | The notes from the leads, newest first. `[]` shows No notes.                                                                                                              |
 | `loading`         | `boolean`                            | The quarter is loading; tiles and charts show their skeleton, goals and commentary hold skeleton rows, Export disables.                                                   |
-| `error`           | `string`                             | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band                                           |
+| `error`           | `string`                             | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band                                       |
 | `labels`          | `ExecutiveSummaryDashboardLabels`    | Copy that replaces the English defaults, key by key (see Copy).                                                                                                           |
 | `v-model:quarter` | `string`                             | The key of the selected quarter (`2026-q3` down to `2025-q3`); default `2026-q3`. Refetch when it changes.                                                                |
 | `quarters`        | `ExecutiveSummaryDashboardQuarter[]` | The quarters the picker offers, newest first, each a `value` key and a translated `label`; the empty state offers the next later one. Left out, the sample quarters show. |
 
 | Event            | Payload   | When                                                                      |
 | ---------------- | --------- | ------------------------------------------------------------------------- |
-| `retry`          | `(event)` | Retry in the page's error alert.                                          |
+| `retry`          | `(event)` | Try again in the page's error alert.                                      |
 | `export`         | `(event)` | Export in the header; the block downloads the scorecard and goals as CSV. |
 | `update:quarter` | `(value)` | The reader picked another quarter.                                        |
 
@@ -185,7 +185,7 @@ Then delete `sample.ts` and its import.
 - Default: the reported quarter (`v-model:quarter`).
 - Loading: `loading` is set; tiles and charts render their own `Skeleton`; goals and commentary hold Skeleton rows.
 - Empty: a quarter with nothing reported (`kpis` and `trends` are `{}`, `goals` and `notes` are `[]`); tiles show a dash with no delta, and one page-level `EmptyState` names the quarter and offers the next later one in place of the trend cards, goals and commentary.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 

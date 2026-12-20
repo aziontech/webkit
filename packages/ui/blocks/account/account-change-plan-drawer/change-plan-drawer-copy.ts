@@ -12,7 +12,7 @@ export const CHANGE_PLAN_DRAWER_COPY = {
   shortcutGroup: 'Drawer',
   termsRequired: 'Accept the Terms of Service and the Privacy Policy to upgrade.',
   upgradeFailed: (current: string) => `The upgrade failed. The account is still on ${current}.`,
-  retry: 'Retry',
+  retry: 'Try again',
   upgraded: (target: string) => `The account was upgraded to ${target}.`,
 
   summary: 'Summary',

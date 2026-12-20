@@ -48,7 +48,7 @@ export const DNS_ZONE_COPY = {
   importZoneFile: 'Import zone file',
   addRecord: 'Add record',
   filterRecords: 'Filter records',
-  retry: 'Retry',
+  retry: 'Try again',
   edit: 'Edit',
   delete: 'Delete',
   noMatchTitle: 'No matching records',

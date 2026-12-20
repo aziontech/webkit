@@ -37,7 +37,7 @@ A medium `ListState`, `No matching teams` with Clear filters, in the table's `#e
 
 ### F. Load failure — `Alert` (conditional)
 
-When the teams do not load, a danger `Alert` with Retry takes the table's place and the heading stays.
+When the teams do not load, a danger `Alert` with Try again takes the table's place and the heading stays.
 
 ### G. Members — `Button`, `Avatar`, `IconButton` (EditTeam)
 
@@ -70,17 +70,17 @@ The list takes its teams through props and emits every action; it fetches nothin
 - CreateTeam takes `saving` (the request is in flight), `error` (set when it failed, so the unsaved-changes guard stays) and `homeHref` (where the product mark leads, default `/home`), and emits `submit` with `CreateTeamValues` (name, description, active, permissions); on success the app opens the new team.
 - EditTeam takes `team` (`EditTeamRecord`, the saved team; left out, `sampleEditedTeam`), `users` (`EditTeamUser[]`, the account users Add member lists; left out, `sampleAccountUsers`), `saving` and `deleting`. It emits `submit` with the edited `EditTeamRecord`: run the request, then pass the saved team back as `team`, which resets what Discard returns to. It emits `delete` once Delete team is confirmed: run the request and navigate back to the teams list; the dialog closes when `deleting` ends.
 
-| Prop      | Type                    | What it does                                                                                                                                                                                                                                                                  |
-| --------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `teams`   | `TeamPermissionsTeam[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                                                                                                                                                  |
-| `loading` | `boolean`               | A request is in flight. With no teams it is the first load (the table shows its loading rows); with teams Refresh spins.                                                                                                                                                      |
-| `error`   | `ResourceErrorInput`    | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Retry), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
-| `labels`  | `TeamPermissionsLabels` | Copy that replaces the English defaults, key by key; the parts take the same `labels`.                                                                                                                                                                                        |
+| Prop      | Type                    | What it does                                                                                                                                                                                                                                                                          |
+| --------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `teams`   | `TeamPermissionsTeam[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                                                                                                                                                          |
+| `loading` | `boolean`               | A request is in flight. With no teams it is the first load (the table shows its loading rows); with teams Refresh spins.                                                                                                                                                              |
+| `error`   | `ResourceErrorInput`    | Why the load failed, shown in the danger `Alert` with Try again that replaces the controls and the table. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
+| `labels`  | `TeamPermissionsLabels` | Copy that replaces the English defaults, key by key; the parts take the same `labels`.                                                                                                                                                                                                |
 
 | Event        | Payload                    | When                                                                     |
 | ------------ | -------------------------- | ------------------------------------------------------------------------ |
 | `refresh`    | `(event)`                  | Refresh.                                                                 |
-| `retry`      | `(event)`                  | Retry in the error alert.                                                |
+| `retry`      | `(event)`                  | Try again in the error alert.                                            |
 | `row-action` | `(event, { value, team })` | Edit or Duplicate in the row menu.                                       |
 | `delete`     | `(event, team)`            | The delete dialog was confirmed; the row is already gone from the table. |
 
@@ -155,7 +155,7 @@ Then delete `sample.ts` and its import.
 - EditTeam: a page body in the console shell, a saved team with three members and six permissions; add and remove members, Discard, Save with a success toast, Delete team behind a `ConfirmDialog`.
 - Empty: no team yet (`teams` is `[]`); the heading and an empty state with Create team.
 - Loading: the first load (`loading` with no `teams`); the controls row and the table's loading rows.
-- Error: the teams did not load (`error` is set); a danger Alert with the message and Retry.
+- Error: the teams did not load (`error` is set); a danger Alert with the message and Try again.
 
 ## Related
 

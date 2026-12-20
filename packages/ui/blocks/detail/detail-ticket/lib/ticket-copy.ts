@@ -1,6 +1,6 @@
 export const TICKET_COPY = {
   titleFallback: 'Ticket',
-  retry: 'Retry',
+  retry: 'Try again',
   detailsLabel: 'Ticket details',
 
   statusNew: 'New',

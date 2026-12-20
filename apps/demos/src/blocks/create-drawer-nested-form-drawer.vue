@@ -18,7 +18,7 @@
     defaultValues: V
     /** The save is in flight: the fieldset locks and the button spins; a clean end closes the drawer. */
     saving?: boolean
-    /** Why the save failed; set when the request ends, the drawer stays open with the values and Retry. */
+    /** Why the save failed; set when the request ends, the drawer stays open with the values and Try again. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DrawerCopy>
@@ -33,7 +33,7 @@
   })
 
   const emit = defineEmits<{
-    /** The footer button or Retry: validate the values, then save them; with no `saving`, close the drawer yourself. */
+    /** The footer button or Try again: validate the values, then save them; with no `saving`, close the drawer yourself. */
     submit: [event: Event, values: T]
   }>()
 

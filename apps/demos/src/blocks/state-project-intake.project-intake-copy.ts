@@ -13,9 +13,9 @@ export const PROJECT_INTAKE_COPY = {
     `Paused: ${uploaded} of ${total} uploaded, ${failed} failed`,
   failedFiles: (count: number, shown = String(count)) =>
     count === 1
-      ? '1 file could not be uploaded. Retry it, or remove it from the folder and drop the project again.'
-      : `${shown} files could not be uploaded. Retry them, or remove them from the folder and drop the project again.`,
-  retry: 'Retry',
+      ? '1 file could not be uploaded. Try it again, or remove it from the folder and drop the project again.'
+      : `${shown} files could not be uploaded. Try them again, or remove them from the folder and drop the project again.`,
+  retry: 'Try again',
   filesSummary: (count: number, size: string, shown = String(count)) =>
     count === 1 ? `1 file, ${size}` : `${shown} files, ${size}`
 }

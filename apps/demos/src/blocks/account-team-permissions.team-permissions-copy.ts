@@ -6,7 +6,7 @@ export const TEAM_PERMISSIONS_COPY = {
   documentationLabel: 'Documentation (opens in a new tab)',
   createTeam: 'Create team',
   filterLabel: 'Filter teams',
-  retry: 'Retry',
+  retry: 'Try again',
   permissionTitle: "You can't view teams",
   permissionDescription: 'Ask an account owner for access to team permissions.',
   notFoundTitle: 'Account not found',

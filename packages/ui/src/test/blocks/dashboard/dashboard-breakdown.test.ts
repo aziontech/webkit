@@ -71,7 +71,7 @@ describe('dashboard/dashboard-breakdown', () => {
     expect((view.getByRole('button', { name: 'Download CSV' }) as HTMLButtonElement).disabled).toBe(
       true
     )
-    await fireEvent.click(view.getAllByRole('button', { name: 'Retry' })[0])
+    await fireEvent.click(view.getAllByRole('button', { name: 'Try again' })[0])
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
   })
 

@@ -152,7 +152,7 @@
     loadingMore?: boolean
     /** A request is in flight: skeletons hold the numbers and the chart, and the table shows its loading rows. */
     loading?: boolean
-    /** Why the events could not load, a message or a typed API error: 401/403 shows a permission state, 404 a not-found state, anything else a danger alert with Retry in place of the log. */
+    /** Why the events could not load, a message or a typed API error: 401/403 shows a permission state, 404 a not-found state, anything else a danger alert with Try again in place of the log. */
     error?: ResourceErrorInput
     /** IANA time zone the times, the chart and the period are written in. */
     timeZone?: string

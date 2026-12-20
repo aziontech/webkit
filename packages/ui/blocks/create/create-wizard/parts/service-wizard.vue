@@ -41,7 +41,7 @@
     loadingMore?: ServiceWizardPickerList | ''
     /** The create request is in flight: the wizard locks and Create and deploy spins. */
     loading?: boolean
-    /** Why the create request failed, shown in an error toast with Retry. */
+    /** Why the create request failed, shown in an error toast with Try again. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<WizardCopy>

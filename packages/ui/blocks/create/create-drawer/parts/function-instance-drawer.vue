@@ -54,7 +54,7 @@
       functions?: FunctionInstanceFunction[]
       /** The save is in flight: the fieldset locks and the button spins. The app closes the drawer through `v-model:open` once it succeeds. */
       saving?: boolean
-      /** Why the save failed, in a danger alert with Retry above the footer; the drawer and its values stay. */
+      /** Why the save failed, in a danger alert with Try again above the footer; the drawer and its values stay. */
       error?: string
       /** The instance open for Edit is loading its arguments: skeletons hold the form and Save stays off. When it turns false, the form fills from `instances`. */
       instanceLoading?: boolean
@@ -81,7 +81,7 @@
     edit: [event: MouseEvent, instance: FunctionInstanceRecord]
     /** Delete on a row; the app confirms, deletes and updates `instances`. */
     delete: [event: MouseEvent, record: FunctionInstanceRecord]
-    /** Retry on a failed instance load. */
+    /** Try again on a failed instance load. */
     retry: [event: MouseEvent, instance: FunctionInstanceRecord]
   }>()
 

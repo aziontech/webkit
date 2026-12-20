@@ -57,7 +57,7 @@ describe('detail/detail-domains-card', () => {
     expect(view.emitted<unknown[]>('create')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 
-  it('shows the error with Retry instead of the sample', async () => {
+  it('shows the error with Try again instead of the sample', async () => {
     const view = render(DetailDomainsCard, {
       props: { error: "Couldn't load the domains." }
     })

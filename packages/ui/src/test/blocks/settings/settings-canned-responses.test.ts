@@ -75,11 +75,11 @@ describe('settings/settings-canned-responses block', () => {
     await waitFor(() => expect(none.container.textContent).toContain('No matching responses'))
   })
 
-  it('shows the load error with Retry and emits retry and refresh', async () => {
+  it('shows the load error with Try again and emits retry and refresh', async () => {
     const failed = render(SettingsCannedResponses, { props: { error: 'The API answered 503.' } })
     expect(failed.container.textContent).toContain('The API answered 503.')
     expect(failed.container.textContent).not.toContain('Welcome and first reply')
-    await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(failed.getByRole('button', { name: 'Try again' }))
     expect(failed.emitted<unknown[]>('retry')).toHaveLength(1)
     failed.unmount()
     const view = render(SettingsCannedResponses)
@@ -94,7 +94,7 @@ describe('settings/settings-canned-responses block', () => {
     const blocked = denied.getByTestId('settings-canned-responses__blocked')
     expect(blocked.getAttribute('data-type')).toBe('permission')
     expect(blocked.textContent).toContain("You don't have access to canned responses")
-    expect(denied.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(denied.queryByRole('button', { name: 'Try again' })).toBeNull()
     expect(denied.queryByRole('table')).toBeNull()
     denied.unmount()
     const missing = render(SettingsCannedResponses, {

@@ -190,6 +190,28 @@ test('misspelled-name fires on a wrongly cased name anywhere and stays silent on
     assert.deepEqual(copy(content, COMPONENT), [], content)
 })
 
+test('retry-label fires on a Retry button anywhere and stays silent on keys, events and prose', () => {
+  for (const content of [
+    "retry: 'Retry'",
+    '"retry": "Retry"',
+    "action: { label: 'Retry', onClick: submit }",
+    '<Button label="Retry" />',
+    '<Button>Retry</Button>',
+    "retryFailed: 'Retry failed'",
+    "retryItem: 'Retry {name}'"
+  ])
+    assert.deepEqual(copy(content, COMPONENT), ['retry-label'], content)
+  for (const content of [
+    "retry: 'Try again'",
+    "retryItem: 'Try {name} again'",
+    '<Chart @retry="load" />',
+    "title: 'Retry after in seconds'",
+    "headers: { 'Retry-After': '30' }",
+    'Use "Try again", never "Retry" or "Reload".'
+  ])
+    assert.deepEqual(copy(content, COMPONENT), [], content)
+})
+
 test('new-tab-unannounced fires on a raw new-tab link with no notice', () => {
   assert.deepEqual(copy('<a href="https://example.com" target="_blank" rel="noopener">Docs</a>'), [
     'new-tab-unannounced'

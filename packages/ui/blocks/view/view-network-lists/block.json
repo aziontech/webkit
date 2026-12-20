@@ -57,7 +57,7 @@
     },
     {
       "name": "Error",
-      "summary": "The lists could not load: the heading and the disabled controls stay, and a danger Alert with Retry takes the table's place.",
+      "summary": "The lists could not load: the heading and the disabled controls stay, and a danger Alert with Try again takes the table's place.",
       "file": "variants/error.vue",
       "visual": true
     },
@@ -80,7 +80,7 @@
     },
     {
       "name": "DetailError",
-      "summary": "The list could not load: a danger Alert with Retry takes the page body.",
+      "summary": "The list could not load: a danger Alert with Try again takes the page body.",
       "file": "variants/detail-error.vue",
       "visual": true
     }

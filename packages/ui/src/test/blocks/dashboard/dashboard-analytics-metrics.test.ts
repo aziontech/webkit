@@ -135,7 +135,7 @@ describe('dashboard/dashboard-analytics Metrics', () => {
   it('never shows the sample while loading or failed, and emits retry', async () => {
     const view = render(MetricsPage, { props: { error: 'The API answered 503.' } })
     expect(view.getByTestId('metrics-page__error').textContent).toContain('The API answered 503.')
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
 

@@ -5,7 +5,7 @@ export const EXECUTIVE_SUMMARY_COPY = {
   quarter: 'Quarter',
   export: 'Export',
   loadError: (error: string) => `Couldn't load the executive summary. ${error}`,
-  retry: 'Retry',
+  retry: 'Try again',
 
   scorecard: 'Scorecard',
   comparison: 'vs last quarter',

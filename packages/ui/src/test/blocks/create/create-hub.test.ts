@@ -74,13 +74,13 @@ describe('create-hub', () => {
     expect(view.container.textContent).toContain('Loading repositories')
   })
 
-  it('replaces the list with a Retry alert when the repositories fail to load', async () => {
+  it('replaces the list with a Try again alert when the repositories fail to load', async () => {
     const view = render(CreateHub, {
       props: { accounts: sampleAccounts, error: "The repositories didn't load." }
     })
     expect(screen.getByText("The repositories didn't load.")).toBeTruthy()
     expect(screen.queryByRole('list', { name: 'Repositories in jane-doe' })).toBeNull()
-    await fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(view.emitted<unknown[]>('retry')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 

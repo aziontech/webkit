@@ -24,7 +24,7 @@ export const RULE_LIST_COPY = {
   fieldDescription: 'Description',
   fieldAuthor: 'Author',
   fieldStatus: 'Status',
-  retry: 'Retry',
+  retry: 'Try again',
   searchingNotice:
     'Reordering is off while a filter narrows the list. Clear the filters to change the order rules run in.',
   phaseRequest: 'Request',

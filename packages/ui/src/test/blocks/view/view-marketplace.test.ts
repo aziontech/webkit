@@ -178,14 +178,14 @@ describe('view/view-marketplace block', () => {
     expect(payload.application).toBe('storefront')
   })
 
-  it('replaces the catalog with a danger alert whose Retry emits retry when it fails to load', async () => {
+  it('replaces the catalog with a danger alert whose Try again emits retry when it fails to load', async () => {
     const view = render(MarketplaceError)
     const alert = within(view.container as HTMLElement).getByRole('alert')
     expect(alert.textContent).toContain("Couldn't load the integrations.")
     expect(view.queryByRole('heading', { name: 'More integrations' })).toBeNull()
     expect(view.queryByRole('heading', { name: 'Featured' })).toBeNull()
     const page = render(ViewMarketplace, { props: { loadError: 'The API answered 503.' } })
-    const retry = within(page.container as HTMLElement).getByRole('button', { name: 'Retry' })
+    const retry = within(page.container as HTMLElement).getByRole('button', { name: 'Try again' })
     await fireEvent.click(retry)
     expect(page.emitted('retry')).toHaveLength(1)
   })

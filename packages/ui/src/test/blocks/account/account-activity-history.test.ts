@@ -74,7 +74,7 @@ describe('account/account-activity-history', () => {
     const view = render(AccountActivityHistory, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain('The API answered 503.')
     expect(view.container.textContent).not.toContain('grace.hall@example.com')
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     expect(view.emitted('retry')).toHaveLength(1)
     expect(view.emitted('refresh')).toHaveLength(1)

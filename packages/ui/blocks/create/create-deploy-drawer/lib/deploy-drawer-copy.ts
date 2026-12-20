@@ -4,7 +4,7 @@ export const DEPLOY_DRAWER_COPY = {
   cancel: 'Cancel',
   shortcutGroup: 'Drawer',
   deployTargets: 'Deploy targets',
-  retry: 'Retry',
+  retry: 'Try again',
   changeSummary: (count: number, environment: string) =>
     `${count} ${count === 1 ? 'change goes' : 'changes go'} live in ${environment}.`,
 

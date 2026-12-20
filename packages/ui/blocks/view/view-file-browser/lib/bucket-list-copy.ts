@@ -5,7 +5,7 @@ export const BUCKET_LIST_COPY = {
   documentationAriaLabel: 'Documentation (opens in a new tab)',
   createBucket: 'Create bucket',
   filterBuckets: 'Filter buckets',
-  retry: 'Retry',
+  retry: 'Try again',
 
   columnName: 'Name',
   columnSize: 'Size',

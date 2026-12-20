@@ -37,7 +37,7 @@ export const MFA_SETTINGS_COPY = {
   enabled: 'Enabled',
   notSetUp: 'Not set up',
   filterAriaLabel: 'Filter people',
-  retry: 'Retry',
+  retry: 'Try again',
   permissionTitle: "You can't view MFA status",
   permissionDescription: "Ask an account owner for access to the members' MFA settings.",
   notFoundTitle: 'Account not found',

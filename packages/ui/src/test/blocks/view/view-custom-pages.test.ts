@@ -36,7 +36,7 @@ describe('view/view-custom-pages block', () => {
     const failed = render(CustomPagesError)
     expect(failed.container.textContent).toContain("Couldn't load the custom pages.")
     await expectNoA11yViolations(failed.container as HTMLElement)
-    await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(failed.getByRole('button', { name: 'Try again' }))
     failed.unmount()
     const empty = render(CustomPagesEmpty)
     await waitFor(() => expect(empty.container.textContent).toContain('No custom pages yet'))

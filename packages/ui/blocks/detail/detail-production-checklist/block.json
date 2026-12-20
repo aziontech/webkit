@@ -36,7 +36,7 @@
     },
     {
       "name": "Error",
-      "summary": "The gates could not load: a danger Alert with Retry takes the place of the rows and emits retry.",
+      "summary": "The gates could not load: a danger Alert with Try again takes the place of the rows and emits retry.",
       "file": "variants/error.vue",
       "visual": true,
       "stability": "preview"

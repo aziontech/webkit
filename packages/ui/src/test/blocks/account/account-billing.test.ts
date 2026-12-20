@@ -154,7 +154,7 @@ describe('account/account-billing', () => {
     expect(visaRow().textContent).toContain('Default')
   })
 
-  it('removes a card only after confirmation, and toasts a failure with Retry', async () => {
+  it('removes a card only after confirmation, and toasts a failure with Try again', async () => {
     const view = render(AccountBilling, {
       props: { tab: 'payment-methods', paymentMethods: samplePaymentMethods }
     })
@@ -182,7 +182,7 @@ describe('account/account-billing', () => {
       expect(document.body.textContent).toContain('The card is on an open invoice.')
     )
     expect(document.body.textContent).not.toContain('removed.')
-    await fireEvent.click(buttonByText('Retry'))
+    await fireEvent.click(buttonByText('Try again'))
     expect(view.emitted<unknown[]>('remove')).toHaveLength(2)
   })
 
@@ -249,7 +249,7 @@ describe('account/account-billing', () => {
     const failed = render(AccountBilling, { props: { error: 'The billing API answered 503.' } })
     expect(failed.container.textContent).toContain('The billing API answered 503.')
     expect(failed.queryByRole('table', { name: 'Invoices' })).toBeNull()
-    await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(failed.getByRole('button', { name: 'Try again' }))
     expect(failed.emitted<unknown[]>('retry')).toHaveLength(1)
   })
 
@@ -305,7 +305,7 @@ describe('account/account-billing', () => {
     })
     expect(denied.getByTestId('account-billing__blocked').dataset['type']).toBe('permission')
     expect(denied.container.textContent).toContain("You can't view billing")
-    expect(denied.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(denied.queryByRole('button', { name: 'Try again' })).toBeNull()
     denied.unmount()
     const missing = render(AccountBilling, { props: { error: { status: 404 } } })
     expect(missing.getByTestId('account-billing__blocked').dataset['type']).toBe('not-found')
@@ -314,7 +314,7 @@ describe('account/account-billing', () => {
       props: { error: { status: 500, detail: 'The billing API answered 500.' } }
     })
     expect(failed.container.textContent).toContain('The billing API answered 500.')
-    await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(failed.getByRole('button', { name: 'Try again' }))
     expect(failed.emitted<unknown[]>('retry')).toHaveLength(1)
   })
   const field = (id: string) => document.getElementById(id) as HTMLInputElement

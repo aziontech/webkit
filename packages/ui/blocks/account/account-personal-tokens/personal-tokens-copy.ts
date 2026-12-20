@@ -6,7 +6,7 @@ export const PERSONAL_TOKENS_COPY = {
   documentationAriaLabel: 'Documentation (opens in a new tab)',
   createToken: 'Create personal token',
   filterAriaLabel: 'Filter tokens',
-  retry: 'Retry',
+  retry: 'Try again',
   permissionTitle: "You can't view tokens",
   permissionDescription: 'Ask an account owner for access to personal tokens.',
   notFoundTitle: 'Account not found',

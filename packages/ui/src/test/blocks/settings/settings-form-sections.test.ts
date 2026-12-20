@@ -24,7 +24,7 @@ const blockFiles = import.meta.glob('../../../../blocks/settings/settings-form/*
 const toastText = () => document.body.textContent ?? ''
 const retryButton = () =>
   Array.from(document.body.querySelectorAll('button')).find(
-    (button) => button.textContent?.trim() === 'Retry'
+    (button) => button.textContent?.trim() === 'Try again'
   ) as HTMLButtonElement | undefined
 
 describe('settings/settings-form · save per group and per card', () => {
@@ -78,7 +78,7 @@ describe('settings/settings-form · save per group and per card', () => {
     await waitFor(() => expect(save.disabled).toBe(true))
   })
 
-  it('keeps the edits and offers Retry in an error toast when the save fails', async () => {
+  it('keeps the edits and offers Try again in an error toast when the save fails', async () => {
     const view = render(PreviewToolbarCard, { props: { defaultDraft: { prod: 'enabled' } } })
     await fireEvent.click(view.getByRole('button', { name: 'Save' }))
     await view.rerender({ loading: true })

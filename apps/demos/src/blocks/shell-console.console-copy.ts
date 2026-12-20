@@ -57,7 +57,7 @@ export const CONSOLE_COPY = {
   switchAccountDescription:
     'Pick the account to work in. Search matches a name, an ID or a client ID.',
   searchAccounts: 'Search accounts',
-  retry: 'Retry',
+  retry: 'Try again',
   currentAccountLine: (id: string, clientId: string) => `Current, ID ${id}, Client ID ${clientId}`,
   alreadyOnAccount: (name: string) => `You are already on ${name}.`,
 

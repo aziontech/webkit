@@ -9,7 +9,7 @@ export const CUSTOM_PAGES_COPY = {
   createCustomPage: 'Create custom page',
   filterCustomPages: 'Filter custom pages',
   loadError: "Couldn't load the custom pages. Check your connection and retry.",
-  retry: 'Retry',
+  retry: 'Try again',
 
   propertyName: 'Name',
   propertyStatus: 'Status',

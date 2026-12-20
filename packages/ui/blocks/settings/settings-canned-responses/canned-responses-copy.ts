@@ -4,7 +4,7 @@ export const CANNED_RESPONSES_COPY = {
   newResponse: 'New response',
   searchResponses: 'Search responses',
   refresh: 'Refresh',
-  retry: 'Retry',
+  retry: 'Try again',
   permissionTitle: "You don't have access to canned responses",
   permissionDescription: 'Ask an account owner to give your role access to the support settings.',
   notFoundTitle: 'Canned responses not found',

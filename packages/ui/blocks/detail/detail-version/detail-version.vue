@@ -98,7 +98,7 @@
     now?: string | number | Date
     /** True while the versions load: with none yet, the resource page wire stands in for the workspace, never the sample. */
     loading?: boolean
-    /** The failed request: 401 or 403 shows the permission state, 404 not found, anything else the error with Retry. */
+    /** The failed request: 401 or 403 shows the permission state, 404 not found, anything else the error with Try again. */
     error?: ResourceErrorInput
     /** Copy that replaces the English defaults, key by key. */
     labels?: VersionDetailLabels

@@ -57,16 +57,16 @@ describe('create-deploy-progress-dialog', () => {
     expect(
       within(dialog).getByRole('heading', { name: 'Deployed 4 of 5 Deployment Settings' })
     ).toBeTruthy()
-    await fireEvent.click(within(dialog).getByRole('button', { name: 'Retry failed' }))
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Try failed again' }))
     const [event, failed] = view.emitted<unknown[]>('retry')?.[0] ?? []
     expect(event).toBeInstanceOf(MouseEvent)
     expect(failed).toEqual(samplePartialItems.filter((item) => item.status === 'failed'))
   })
 
-  it('ends a partial failure footer with Retry failed after Close and drops the bar once the run is over', async () => {
+  it('ends a partial failure footer with Try failed again after Close and drops the bar once the run is over', async () => {
     render(CreateDeployProgressDialog, { props: { items: samplePartialItems } })
     const dialog = await screen.findByRole('dialog')
-    const retry = within(dialog).getByRole('button', { name: 'Retry failed' })
+    const retry = within(dialog).getByRole('button', { name: 'Try failed again' })
     const close = footerButton(dialog, 'Close')
     expect(retry.getAttribute('data-variant')).toBe('secondary')
     expect(close.getAttribute('data-variant')).toBe('outline')
@@ -184,7 +184,7 @@ describe('create-deploy-progress-dialog target list and statuses', () => {
     expect(within(dialog).getByRole('heading', { name: 'Deploying… 0 of 3 done' })).toBeTruthy()
     const retry = await within(dialog).findByRole(
       'button',
-      { name: 'Retry failed' },
+      { name: 'Try failed again' },
       { timeout: 8000 }
     )
     expect(

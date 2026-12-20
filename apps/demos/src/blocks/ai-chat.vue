@@ -64,7 +64,7 @@
     tools?: Record<string, AiChatTool>
     /** Pending requests, as `useChat` returns `interrupts`; Approve and Deny resolve the matching approval, a generic one asks its question, and an unbound one asks it for the app to route. */
     interrupts?: ReadonlyArray<AiChatInterrupt>
-    /** Why the answers to pending requests were not sent, as `useChat` returns `interruptErrors`; a retryable one offers Retry. */
+    /** Why the answers to pending requests were not sent, as `useChat` returns `interruptErrors`; a retryable one offers Try again. */
     interruptErrors?: ReadonlyArray<AiChatInterruptError>
     /** Messages waiting to be sent, as `useChat` returns `queue`; given, the composer sends while a response runs. */
     queue?: ReadonlyArray<AiChatQueuedMessage>

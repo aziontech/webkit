@@ -20,7 +20,7 @@
     buckets?: StorageBucket[]
     /** A request is in flight: with no buckets it is the first load, with buckets a refresh. */
     loading?: boolean
-    /** Why the buckets could not load; a danger alert with Retry replaces the table. */
+    /** Why the buckets could not load; a danger alert with Try again replaces the table. */
     error?: string
     /** The delete request is in flight: Delete spins and the dialog stays open. */
     deleting?: boolean

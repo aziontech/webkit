@@ -3,7 +3,7 @@
   "name": "AccountActivityHistory",
   "title": "Blocks/Account/AccountActivityHistory",
   "surface": "app",
-  "summary": "The account's audit log: a `PageHeader` with Documentation over one controls row (`PropertyFilter` on event, category, user and IP address; a `DateRangePicker` for the period, last 30 days by default; Refresh, Download CSV and `CollectionPreferences`) and a `DataTable` of events, newest first: Event, Date as `TableCellTime`, Category as a `TableCellCategory`, User, and IP address with a `CopyButton`. One `useCollection` holds filter, sort, page and saved preferences; the period narrows the items before it. An empty period offers a longer one, filters that match nothing offer Clear filters, and a failed load is a danger `Alert` with Retry. A page body for ConsoleLayout, rendered in its default slot.",
+  "summary": "The account's audit log: a `PageHeader` with Documentation over one controls row (`PropertyFilter` on event, category, user and IP address; a `DateRangePicker` for the period, last 30 days by default; Refresh, Download CSV and `CollectionPreferences`) and a `DataTable` of events, newest first: Event, Date as `TableCellTime`, Category as a `TableCellCategory`, User, and IP address with a `CopyButton`. One `useCollection` holds filter, sort, page and saved preferences; the period narrows the items before it. An empty period offers a longer one, filters that match nothing offer Clear filters, and a failed load is a danger `Alert` with Try again. A page body for ConsoleLayout, rendered in its default slot.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -64,7 +64,7 @@
     },
     {
       "name": "Error",
-      "summary": "The log did not load: a danger Alert with Retry replaces the table; Retry loads the events.",
+      "summary": "The log did not load: a danger Alert with Try again replaces the table; Try again loads the events.",
       "file": "variants/error.vue",
       "visual": true
     }

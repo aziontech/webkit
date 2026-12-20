@@ -30,7 +30,7 @@
     title?: string
     /** Sentence under the heading of the built-in fallback. Empty uses the locale catalog. */
     description?: string
-    /** Label of the built-in Retry action. Empty uses the locale catalog (`Try again`). */
+    /** Label of the built-in Try again action. Empty uses the locale catalog (`Try again`). */
     retryLabel?: string
     /** When this value changes while the fallback shows, the region is mounted again (pass the route path or the record id). */
     resetKey?: string | number
@@ -48,7 +48,7 @@
 
   const emit = defineEmits<{
     error: [event: ErrorBoundaryErrorEvent]
-    /** The region mounts again; carries the Retry click, the event the slot passed, a `retry` Event when the slot passed none, or a `reset` Event for a `resetKey` change. */
+    /** The region mounts again; carries the Try again click, the event the slot passed, a `retry` Event when the slot passed none, or a `reset` Event for a `resetKey` change. */
     retry: [event: Event]
   }>()
 

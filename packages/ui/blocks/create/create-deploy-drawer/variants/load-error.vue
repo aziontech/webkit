@@ -28,7 +28,7 @@
           label="The deploy targets for project-01 couldn't be loaded. Check your connection and try again."
         />
         <Button
-          label="Retry"
+          label="Try again"
           variant="outline"
           size="small"
           icon="az az-refresh"

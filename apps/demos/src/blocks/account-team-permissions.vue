@@ -52,7 +52,7 @@
     teams?: TeamPermissionsTeam[]
     /** A request is in flight: with no teams it is the first load, with teams a refresh. */
     loading?: boolean
-    /** Why the teams could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    /** Why the teams could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Try again. */
     error?: ResourceErrorInput
     /** Copy that replaces the English defaults, key by key. */
     labels?: TeamPermissionsLabels

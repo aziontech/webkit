@@ -242,14 +242,14 @@ describe('view/view-events-explorer block', () => {
     await waitFor(() => expect(document.activeElement).toBe(field))
   })
 
-  it('replaces the log with a danger alert whose Retry emits retry', async () => {
+  it('replaces the log with a danger alert whose Try again emits retry', async () => {
     const failed = render(EventsExplorerFailed)
     expect(failed.container.textContent).toContain("Couldn't load events.")
     failed.unmount()
     const view = render(ViewEventsExplorer, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain('The API answered 503.')
     expect(view.container.textContent).not.toContain('Delivered from cache')
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
 
@@ -259,7 +259,7 @@ describe('view/view-events-explorer block', () => {
     })
     expect(denied.getByTestId('events-error').dataset.type).toBe('permission')
     expect(denied.container.textContent).toContain("You can't view these events")
-    expect(denied.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(denied.queryByRole('button', { name: 'Try again' })).toBeNull()
     denied.unmount()
     const missing = render(ViewEventsExplorer, { props: { events: [], error: { status: 404 } } })
     expect(missing.container.textContent).toContain('Events not found')
@@ -271,7 +271,7 @@ describe('view/view-events-explorer block', () => {
       }
     })
     expect(failed.container.textContent).toContain('The API answered 500. Request ID r1.')
-    await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(failed.getByRole('button', { name: 'Try again' }))
     expect(failed.emitted('retry')).toHaveLength(1)
   })
 

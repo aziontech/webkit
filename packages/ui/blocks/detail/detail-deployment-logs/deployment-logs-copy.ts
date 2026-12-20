@@ -10,7 +10,7 @@ export const DEPLOYMENT_LOGS_COPY = {
   neverRan: (step: string) => `Never ran. The deployment stopped at ${step}.`,
   noLines: 'No log lines yet.',
   loadError: (error: string) => `Couldn't load the deployment logs. ${error}`,
-  retry: 'Retry',
+  retry: 'Try again',
 
   logView: 'Log view',
   viewPhased: 'Phased',

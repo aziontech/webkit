@@ -24,7 +24,7 @@
     duration?: string
     /** The steps are loading: skeleton lines stand in for the log and the sample never shows. */
     loading?: boolean
-    /** Why the steps could not load, shown in a danger alert with Retry. */
+    /** Why the steps could not load, shown in a danger alert with Try again. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DeploymentLogsLabels

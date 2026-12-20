@@ -3,11 +3,11 @@ name: upload-progress
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: b54ed8c1db658c3ddf59d8a94a1e167341978b523f30ded9a209c0e239c6d892
+checksum: 6afdcc25a25cf08eb04326531911ed50e7540b84b97bcaece55ab528c067043b
 created: 2026-11-11
-last_updated: 2026-12-11
+last_updated: 2026-12-19
 ---
 
 # UploadProgress — Component Spec
@@ -16,7 +16,7 @@ last_updated: 2026-12-11
 
 Use UploadProgress for a floating card that tracks a background transfer while the person keeps working; the files picked in a form field are a FileTokenGroup, and one measurable task in place is a Progress.
 
-A card that follows a file transfer to its end while the person keeps working: uploading files into a bucket, moving objects between folders or deleting them. Its header says what is happening and how far it got (`Uploading 2 of 5 files`) over one overall bar; below it each file has its own bar, its state and a Cancel or Retry button. When every file has finished the header turns into the outcome (`5 files uploaded`, or `4 files uploaded, 1 failed` with Retry failed) and the card can be closed. It floats at the inline-end bottom corner by default, so it survives route changes in the console shell. Taken from the Console Kit's object storage progress card, extended with the per-file list the design sample's bucket browser needs.
+A card that follows a file transfer to its end while the person keeps working: uploading files into a bucket, moving objects between folders or deleting them. Its header says what is happening and how far it got (`Uploading 2 of 5 files`) over one overall bar; below it each file has its own bar, its state and a Cancel or Try again button. When every file has finished the header turns into the outcome (`5 files uploaded`, or `4 files uploaded, 1 failed` with Try failed again) and the card can be closed. It floats at the inline-end bottom corner by default, so it survives route changes in the console shell. Taken from the Console Kit's object storage progress card, extended with the per-file list the design sample's bucket browser needs.
 
 ## When to use
 
@@ -87,7 +87,7 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 | Event    | Payload                            | Notes                                                                                 |
 | -------- | ---------------------------------- | ------------------------------------------------------------------------------------- |
 | `cancel` | `(event: MouseEvent, id?: string)` | Cancel on one file (its `id`) or Cancel all (no `id`). The parent stops the transfer. |
-| `retry`  | `(event: MouseEvent, id?: string)` | Retry on one failed file (its `id`) or Retry failed (no `id`).                        |
+| `retry`  | `(event: MouseEvent, id?: string)` | Try again on one failed file (its `id`) or Try failed again (no `id`).                |
 | `close`  | `(event: MouseEvent)`              | Close was pressed; offered only once every file has finished.                         |
 
 ## Slots
@@ -107,7 +107,7 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 | Trigger        | Animation / Transition                                                                                                       | Token                  | Reduced-motion fallback      |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------------- |
 | card appears   | `animate-fade-in` (in place; the consumer that unmounts the card owns its exit, with a Vue `<Transition>` that fades it out) | `fade-in`              | `motion-reduce:animate-none` |
-| progress moves | inherited from `progress` (`transition-all`)                                                                             | duration `moderate-02` | inherited                    |
+| progress moves | inherited from `progress` (`transition-all`)                                                                                 | duration `moderate-02` | inherited                    |
 | finished mark  | `OutcomeIcon` `animated`                                                                                                     | as in `outcome-icon`   | static under reduced motion  |
 
 ## Tokens
@@ -129,7 +129,7 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 - The card is a `section` named by the catalog (`File transfers`), a region landmark that screen-reader users can jump to.
 - Each change of the header text is spoken through the page announcer (`useAnnouncer`), so each file finishing and the final outcome are announced; percentages are not announced.
 - The overall bar is a `progressbar` named by the header text; each row bar is named `<file> progress`.
-- Keyboard map: Tab reaches the collapse toggle (`aria-expanded`, `aria-controls` the list), Cancel all or Retry failed and Close, then each row's Cancel or Retry. After Close the card unmounts in the parent; the parent returns focus to the control that started the transfer.
+- Keyboard map: Tab reaches the collapse toggle (`aria-expanded`, `aria-controls` the list), Cancel all or Try failed again and Close, then each row's Cancel or Try again. After Close the card unmounts in the parent; the parent returns focus to the control that started the transfer.
 - State is never colour alone: rows carry a status word (`Waiting`, `Done`, `Canceled`) or the error text, and an `OutcomeIcon` in the header when finished.
 - Contrast: text ≥ 4.5:1 on `--bg-surface-raised` in both themes.
 
@@ -150,8 +150,8 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 | `uploadProgress.canceled`            | Canceled                                       | —             |
 | `uploadProgress.cancelAll`           | Cancel all                                     | —             |
 | `uploadProgress.cancelItem`          | Cancel {name}                                  | —             |
-| `uploadProgress.retryItem`           | Retry {name}                                   | —             |
-| `uploadProgress.retryFailed`         | Retry failed                                   | —             |
+| `uploadProgress.retryItem`           | Try {name} again                               | —             |
+| `uploadProgress.retryFailed`         | Try failed again                               | —             |
 | `uploadProgress.close`               | Close                                          | —             |
 | `uploadProgress.expand`              | Show files                                     | —             |
 | `uploadProgress.collapse`            | Hide files                                     | —             |
@@ -185,7 +185,7 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 - Default: an upload in progress: one done, one running, one waiting.
 - Move: justified: a move operation rendered in the flow (`floating=false`), collapsed.
 - Delete: `operation="delete"` for files being deleted: the header says Deleting and the glyph is a trash can.
-- Finished: justified: the failed outcome with Retry failed and an `actions` slot button.
+- Finished: justified: the failed outcome with Try failed again and an `actions` slot button.
 - Collapsed: `v-model:open` set to `false` hides the file list so only the header and the overall bar show.
 
 ## Constraints — DO NOT

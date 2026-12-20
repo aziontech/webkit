@@ -26,7 +26,7 @@
     invitation?: AuthInvitation
     /** Accepting is in flight: the fieldset locks, the form is busy and Accept invitation spins. */
     loading?: boolean
-    /** Why accepting failed, shown as a danger notice with Retry; empty shows none. */
+    /** Why accepting failed, shown as a danger notice with Try again; empty shows none. */
     error?: string
     /** Where the product mark leads. */
     homeHref?: string

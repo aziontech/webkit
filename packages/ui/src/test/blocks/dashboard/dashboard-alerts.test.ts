@@ -125,7 +125,7 @@ describe('dashboard/dashboard-alerts', () => {
     const view = render(DashboardAlerts, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain("Couldn't load the alerts. The API answered 503.")
     expect(view.container.textContent).not.toContain('ava.wilson')
-    await fireEvent.click(view.getAllByRole('button', { name: 'Retry' })[0])
+    await fireEvent.click(view.getAllByRole('button', { name: 'Try again' })[0])
     expect(view.emitted('retry')).toHaveLength(1)
   })
 

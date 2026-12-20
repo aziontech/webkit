@@ -52,7 +52,7 @@
   const emit = defineEmits<{
     /** Cancel on one file (its `id`) or Cancel all (no `id`). The parent stops the transfer. */
     cancel: [event: MouseEvent, id?: string]
-    /** Retry on one failed file (its `id`) or Retry failed (no `id`). */
+    /** Try again on one failed file (its `id`) or Try failed again (no `id`). */
     retry: [event: MouseEvent, id?: string]
     /** Close was pressed; offered only once every file has finished. */
     close: [event: MouseEvent]

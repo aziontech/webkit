@@ -136,7 +136,7 @@
     now?: string | number | Date
     /** The customer is loading; skeletons stand in for the data. */
     loading?: boolean
-    /** Why the customer failed to load, shown with Retry; empty shows the page. */
+    /** Why the customer failed to load, shown with Try again; empty shows the page. */
     error?: string
     /** A note is being saved; Add note shows its loading state. */
     saving?: boolean

@@ -3,7 +3,7 @@ export const ACTIVITY_HISTORY_COPY = {
   description: 'Who did what in this account, from where and when. Events are kept for 90 days.',
   documentation: 'Documentation',
   documentationAriaLabel: 'Documentation (opens in a new tab)',
-  retry: 'Retry',
+  retry: 'Try again',
   permissionTitle: "You can't view activity",
   permissionDescription: 'Ask an account owner for access to the activity history.',
   notFoundTitle: 'Account not found',

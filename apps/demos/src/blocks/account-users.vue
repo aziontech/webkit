@@ -83,7 +83,7 @@
     teams?: UsersTeam[]
     /** A request is in flight: with no rows it is the first load, with rows a refresh. */
     loading?: boolean
-    /** Why the users could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    /** Why the users could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Try again. */
     error?: ResourceErrorInput
     /** The team values an invitation starts with; left out, the sample's Developers team, or none when `teams` is set. */
     inviteTeams?: string[]

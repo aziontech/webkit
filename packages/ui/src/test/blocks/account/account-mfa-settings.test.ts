@@ -98,12 +98,12 @@ describe('account/account-mfa-settings', () => {
     )
   })
 
-  it('disables the Switch and shows the error with Retry when the load failed', async () => {
+  it('disables the Switch and shows the error with Try again when the load failed', async () => {
     const view = render(MfaManagement, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain('The API answered 503.')
     expect(view.getByRole('switch', { name: 'Require MFA' })).toBeDisabled()
     expect(view.container.textContent).not.toContain('Avery Stone')
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
   })
 

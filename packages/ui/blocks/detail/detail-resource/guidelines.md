@@ -85,7 +85,7 @@ The parts of those screens report their controls instead of acting on their own:
 | `resource`      | `ResourceDetailResource`             | The summary: address, deployment and environment, status, creation, framework; its `name` builds the tab addresses.                                                                                             |
 | `v-model:tab`   | `ResourceDetailTab`                  | The open tab (`overview` by default); a route-driven page binds it to the `tab` query.                                                                                                                          |
 | `loading`       | `boolean`                            | The resource is loading: with no `resource` passed, the resource page wire (`parts/resource-page-skeleton.vue`, the ResourcePage wire of `state/state-page-skeleton`) stands in for the page, never the sample. |
-| `error`         | `ResourceErrorInput`                 | The failed request (`@aziontech/ui/utils/resource-error`). 401 or 403: You don't have access, with the request ID; 404: Couldn't find, with View resources; anything else: Couldn't load with Retry.            |
+| `error`         | `ResourceErrorInput`                 | The failed request (`@aziontech/ui/utils/resource-error`). 401 or 403: You don't have access, with the request ID; 404: Couldn't find, with View resources; anything else: Couldn't load with Try again.        |
 | `resourcesHref` | `string`                             | The address of the resource list, for View resources on the not-found state (default `/resources`).                                                                                                             |
 | `tabHref`       | `(tab: ResourceDetailTab) => string` | Builds the address the Open link of a tab with no slot content leads to. Left out, it is `/resources/<name>/<tab>`.                                                                                             |
 
@@ -102,7 +102,7 @@ The Versions, Build, Deployments and Settings tabs take their content from slots
 | -------------------- | ---------------- | ----------------------------------------------------------- |
 | `resource-action`    | `(event, value)` | Copy URL (`copy-url`) or Settings (`settings`) in the menu. |
 | `connect-repository` | `(event)`        | Connect Git repository under Source.                        |
-| `retry`              | `(event)`        | Retry in the error state.                                   |
+| `retry`              | `(event)`        | Try again in the error state.                               |
 
 The Build pages (`parts/resource-build-page.vue` behind ResourceBuild and ResourceBuildConnected, `parts/application-build-page.vue` behind ApplicationBuild) report the repository's danger action:
 
@@ -248,7 +248,7 @@ Grouped by resource type; a deployment's page (DeploymentDetail, DeploymentError
 - ResourceOverview: a CLI-made resource's Overview (`resource`, `tab` is `overview`): the summary card then Get started; any other `tab` shows the Open link to its child route.
 - Resource: the summary card alone, resource shape.
 - Loading: `loading`, no `resource` yet: the resource page wire (tab bands over a heading and a card of rows) in one busy `role="status"` region, never the sample; with a `resource`, `loading` changes nothing.
-- Error: `error` set, the state-error-page look in the body: 401 or 403 You don't have access, with the request ID to quote; 404 Couldn't find, with View resources; else Couldn't load with Retry, which emits `retry` (the parent sets `loading` and clears `error` while refetching).
+- Error: `error` set, the state-error-page look in the body: 401 or 403 You don't have access, with the request ID to quote; 404 Couldn't find, with View resources; else Couldn't load with Try again, which emits `retry` (the parent sets `loading` and clears `error` while refetching).
 - NoDeployment: never deployed (`deploymentId: ''`): Not deployed yet in place of the address, None, None and Not deployed as muted values, no Visit.
 - FirstDeploy: the summary cards before and during the first deploy: Not deployed yet for the address, None, Not deployed and Not yet as muted values, no Visit, Connect Git repository and Project upload under Source; a deploying service reads Deploying: Build (loading `StatusIndicator`), one serving nothing Inactive.
 - ResourceVersions: a small Versions heading with New version over the controls row (`PropertyFilter`, Refresh, Download CSV, Columns) and the versions table.

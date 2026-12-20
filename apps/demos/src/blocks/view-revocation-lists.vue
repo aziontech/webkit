@@ -113,7 +113,7 @@
     revocationLists?: RevocationList[]
     /** A request is in flight: with no rows it is the first load, with rows a refresh. */
     loading?: boolean
-    /** Why the lists could not load; a danger alert with Retry replaces the table. */
+    /** Why the lists could not load; a danger alert with Try again replaces the table. */
     error?: string
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string

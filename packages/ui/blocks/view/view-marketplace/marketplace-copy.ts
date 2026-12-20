@@ -13,7 +13,7 @@ export const MARKETPLACE_COPY = {
   noMatchTitle: 'No matching integrations',
   noMatchDescription: 'No integration matches this search. Remove a filter to widen the results.',
   clearFilters: 'Clear filters',
-  retry: 'Retry',
+  retry: 'Try again',
   emptyTitle: 'No integrations yet',
   emptyDescription:
     'Integrations published for your account show up here, ready to install on your applications.',

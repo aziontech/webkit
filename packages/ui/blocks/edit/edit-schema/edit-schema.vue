@@ -105,7 +105,7 @@
     database?: string
     /** A change is in flight: the open drawer or dialog locks and its submit spins. When it turns off with no error, the change is applied and the success toast shows. */
     loading?: boolean
-    /** Why the change failed. Create table shows it on the Name field and in an Alert; the other changes show a danger toast with Retry. */
+    /** Why the change failed. Create table shows it on the Name field and in an Alert; the other changes show a danger toast with Try again. */
     error?: string
     /** The Create table name and foreign keys the drawer opens with. */
     defaultDraft?: { name?: string; relations?: SchemaEditorRelation[] }

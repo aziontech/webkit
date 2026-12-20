@@ -39,7 +39,7 @@
     scopes?: AuthScope[]
     /** The app is recording the answer: the pressed button spins and the other locks. */
     loading?: boolean
-    /** Why the answer could not be recorded, shown as a danger notice with Retry. */
+    /** Why the answer could not be recorded, shown as a danger notice with Try again. */
     error?: string
     /** The answer the app recorded; both buttons stay locked once it is set. */
     result?: OauthConsentResult

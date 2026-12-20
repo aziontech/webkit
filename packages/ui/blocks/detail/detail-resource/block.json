@@ -199,7 +199,7 @@
     },
     {
       "name": "Error",
-      "summary": "A resource that failed to load (`error` with a 503 status): the page shows Couldn't load with the reason, a Retry that emits `retry`, and the request ID with a copy button. A 401 or 403 reads You don't have access, and a 404 reads Couldn't find with View resources.",
+      "summary": "A resource that failed to load (`error` with a 503 status): the page shows Couldn't load with the reason, a Try again that emits `retry`, and the request ID with a copy button. A 401 or 403 reads You don't have access, and a 404 reads Couldn't find with View resources.",
       "file": "variants/error.vue",
       "visual": true,
       "stability": "preview"

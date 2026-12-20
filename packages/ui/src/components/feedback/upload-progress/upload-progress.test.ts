@@ -66,8 +66,8 @@ describe('UploadProgress', () => {
     )
     expect(view.getByRole('img', { name: 'Failed' })).toBeTruthy()
     expect(view.getByText('Connection lost')).toBeTruthy()
-    expect(view.getByRole('button', { name: 'Retry intro.mp4' })).toBeTruthy()
-    expect(view.getByRole('button', { name: 'Retry failed' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Try intro.mp4 again' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Try failed again' })).toBeTruthy()
     expect(view.getByRole('button', { name: 'Open folder' })).toBeTruthy()
     expect(view.getByRole('button', { name: 'Close' })).toBeTruthy()
     expect(view.queryByRole('button', { name: 'Cancel all' })).toBeNull()
@@ -107,8 +107,8 @@ describe('UploadProgress', () => {
       { id: 'x', name: 'x.bin', status: 'error', error: 'Connection lost' }
     ]
     const view = render(UploadProgress, { props: { items, floating: false } })
-    await fireEvent.click(view.getByRole('button', { name: 'Retry x.bin' }))
-    await fireEvent.click(view.getByRole('button', { name: 'Retry failed' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try x.bin again' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try failed again' }))
     await fireEvent.click(view.getByRole('button', { name: 'Close' }))
     const retries = view.emitted('retry') as [Event, string?][]
     expect(retries).toHaveLength(2)

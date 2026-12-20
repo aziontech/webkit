@@ -325,7 +325,7 @@ describe('edit-resource data contract', () => {
     )
   })
 
-  it('raises the error toast with Retry when the save ends with an error', async () => {
+  it('raises the error toast with Try again when the save ends with an error', async () => {
     const { rerender } = render(EditResource, { props: { resource: given, loading: true } })
     await rerender({ resource: given, loading: false, error: 'Check your connection.' })
     await waitFor(

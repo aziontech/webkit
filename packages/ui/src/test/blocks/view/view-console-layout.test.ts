@@ -194,7 +194,7 @@ describe('view blocks — states', () => {
   it('view/view-query-editor shows both unavailable actions in full', async () => {
     const view = render(TablesUnavailable)
     await settle()
-    for (const name of ['Open editor', 'Retry']) {
+    for (const name of ['Open editor', 'Try again']) {
       const button = view.getByRole('button', { name })
       const label = [...button.querySelectorAll<HTMLElement>('*')].find(
         (el) => el.children.length === 0 && el.textContent?.trim() === name

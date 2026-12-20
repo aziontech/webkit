@@ -44,7 +44,7 @@ The right column, sticky from `xl`. The `Card` header has the title Impact and, 
 - **Tree**: a nested list: each Deployment Setting with its domain count, its environments with their project count, and the projects with theirs. Rails are drawn with logical borders, so they mirror under RTL. It is a static read-out, not `Tree`: `Tree` is an interactive `role="tree"` (arrow keys, expand and select), and a tree role with nothing to operate would announce controls that do nothing. Use `Tree` once the impact becomes navigable.
 - **Flow**: the same data left to right: the setting as a raised card, an arrow, then one card per environment listing its projects. It is plain lists and cards, not `FlowDiagram`: `FlowDiagram` still carries `aria-required-parent` and `aria-required-children` findings, and this view has nothing to connect beyond one level.
 - **Loading**: Computing impact… with a `Spinner` and three `Skeleton` lines; the region is `aria-busy` and the page announcer (`useAnnouncer`) reads it once.
-- **Unavailable**: a warning `Alert` saying the impact is unknown, how many settings are selected, and Retry. Deploying stays possible.
+- **Unavailable**: a warning `Alert` saying the impact is unknown, how many settings are selected, and Try again. Deploying stays possible.
 - **Partial**: the list was truncated: a warning `Alert` above the tree.
 
 The `Card` footer sums the reach in one sentence: projects, environments and Deployment Settings.
@@ -70,7 +70,7 @@ The block takes the release and its impact through props and emits every action;
 | `resources`        | `ReleaseImpactResource[]`       | The resource cards; a resource with no `versions` blocks the deploy.                                         |
 | `impact`           | `ReleaseImpactSettings[]`       | The Deployment Settings the release reaches, with their environments and projects (Tree and Flow).           |
 | `loading`          | `boolean`                       | The impact is being computed: the Impact card shows its skeleton and the footer says Computing impact….      |
-| `error`            | `string`                        | Why the impact could not be read, shown in the warning alert with Retry. The release can still deploy.       |
+| `error`            | `string`                        | Why the impact could not be read, shown in the warning alert with Try again. The release can still deploy.   |
 | `truncated`        | `boolean`                       | The projects list came back truncated; a warning sits above the tree.                                        |
 | `deploying`        | `boolean`                       | The run is in flight: Deploy release spins, the switches lock and the loading toast shows.                   |
 | `deployed`         | `boolean`                       | The last run deployed: the success `Alert` with Edit and Redeploy.                                           |
@@ -84,7 +84,7 @@ The block takes the release and its impact through props and emits every action;
 | Event    | Payload              | When                                                                          |
 | -------- | -------------------- | ----------------------------------------------------------------------------- |
 | `deploy` | `(event, resources)` | The confirm dialog was accepted, or Redeploy pressed; the included resources. |
-| `retry`  | `(event)`            | Retry in the unavailable impact alert.                                        |
+| `retry`  | `(event)`            | Try again in the unavailable impact alert.                                    |
 | `edit`   | `(event)`            | Edit in the outcome alert; the alert closes and focus moves to Resources.     |
 | `cancel` | `(event)`            | Cancel in the footer; the app goes back to where the release started.         |
 
@@ -100,7 +100,7 @@ To go live, render the block from a page that owns the release, the impact reque
   const { data: impact, pending, error, refresh } = useReleaseImpact(release)
   const { run, running, done, failure } = useDeployRelease()
   const impactError =
-    'The projects that deploy with these settings could not be read, so the impact is unknown. Retry, or deploy without the preview.'
+    'The projects that deploy with these settings could not be read, so the impact is unknown. Try again, or deploy without the preview.'
 </script>
 
 <template>
@@ -163,7 +163,7 @@ Then delete `sample.ts` and its import.
 - ChooseSettings: the step before the review; grouped checkbox choice cards with search, Select all and Clear, a loading workloads count, an inactive setting with its activate link, and Continue disabled until one is selected.
 - Ready: `resources` all have a version and `impact` is computed; Tree view.
 - Loading: `loading` is set while the impact is computed.
-- Unavailable: `error` says the impact could not be read; Retry emits `retry`, and a truncated answer sets `truncated`.
+- Unavailable: `error` says the impact could not be read; Try again emits `retry`, and a truncated answer sets `truncated`.
 - MissingVersion: a resource in `resources` has no `versions`, which blocks the deploy.
 - Error: `deployError` says the last run was refused; the danger page `Alert` announces it with Edit and Redeploy, and no toast covers the bar. With `failedResource` the refused card's Version field shows `failedReason` under it, and Edit moves focus to that field.
 - PickResource: `resourceOptions` given, so a Resource `Select` sits under the page heading with web-app picked; it is bound with `v-model:resource` and locked while the release deploys. The picker and this state are preview (new in 6.0): their API may change in a minor release.

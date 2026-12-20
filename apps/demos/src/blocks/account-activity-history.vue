@@ -54,7 +54,7 @@
     now?: Date
     /** A request is in flight: with no events it is the first load, with events a refresh. */
     loading?: boolean
-    /** Why the events could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    /** Why the events could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Try again. */
     error?: ResourceErrorInput
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string

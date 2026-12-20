@@ -118,7 +118,7 @@ describe('settings/settings-form · Profile', () => {
     expect(name.value).toBe('Acme')
   })
 
-  it('shows skeleton sections in the shape of the settings rows while loading and a Retry alert when it fails', async () => {
+  it('shows skeleton sections in the shape of the settings rows while loading and a Try again alert when it fails', async () => {
     const loading = render(Loading)
     const busy = loading.getByLabelText('Loading the profile')
     expect(busy.getAttribute('aria-busy')).toBe('true')
@@ -138,7 +138,7 @@ describe('settings/settings-form · Profile', () => {
     expect(failed.container.textContent).toContain('The profile could not be loaded.')
     failed.unmount()
     const page = render(ProfilePage, { props: { error: 'The profile could not be loaded.' } })
-    await fireEvent.click(page.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(page.getByRole('button', { name: 'Try again' }))
     expect(page.emitted<unknown[]>('retry')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
     await page.rerender({ error: '' })
     expect(page.getByRole('textbox', { name: 'Account name' })).toBeTruthy()

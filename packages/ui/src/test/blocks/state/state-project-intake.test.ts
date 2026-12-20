@@ -40,15 +40,15 @@ describe('state/state-project-intake', () => {
     expect(view.container.querySelector('[aria-live="polite"]:not([data-testid])')).toBeNull()
   })
 
-  it('UploadError: Retry clears the failure and emits retry for every failed file', async () => {
+  it('UploadError: Try again clears the failure and emits retry for every failed file', async () => {
     const view = render(StateProjectIntake, { props: { uploads: sampleFailedUploads } })
     expect(view.container.textContent).toContain('1 file could not be uploaded')
     expect(view.getByRole('heading', { level: 1 }).textContent?.trim()).toBe('Upload paused')
     expect(view.container.textContent).not.toContain('Setting up your deployment')
     const alertRetry = Array.from(
       view.container.querySelectorAll('[role="alert"] button, [role="status"] button')
-    ).find((b) => b.textContent?.trim() === 'Retry') as HTMLButtonElement
-    await fireEvent.click(alertRetry ?? (buttonByText('Retry') as HTMLButtonElement))
+    ).find((b) => b.textContent?.trim() === 'Try again') as HTMLButtonElement
+    await fireEvent.click(alertRetry ?? (buttonByText('Try again') as HTMLButtonElement))
     await waitFor(() =>
       expect(view.container.textContent).not.toContain('1 file could not be uploaded')
     )

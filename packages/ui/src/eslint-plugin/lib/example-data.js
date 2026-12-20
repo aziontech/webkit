@@ -120,6 +120,10 @@ export const EXAMPLE_DATA_MESSAGES = {
   'misspelled-name':
     'A product or language name in the wrong case (Javascript, Typescript, Github, Nodejs, ' +
     'Postgresql…). Write JavaScript, TypeScript, GitHub, Node.js, PostgreSQL.',
+  'retry-label':
+    'A button or accessible name that reads Retry. The button that repeats a failed request reads ' +
+    'Try again (Try {name} again when it names its subject); Retry stays in event and key names ' +
+    '(skills/azion-ui-microcopy).',
   'autocomplete-token':
     'An autocomplete value that is not an HTML autofill token (off, on, email, username, ' +
     'new-password, current-password, one-time-code, tel, postal-code, cc-number…). The browser ' +
@@ -190,6 +194,9 @@ const PLACEHOLDER = /\b(?:lorem|ipsum|TODO|TBD|FIXME|asdf|foo|foobar)\b/g
 const MISSPELLED =
   /\b(?:Javascript|Typescript|Github|Gitlab|Nodejs|Vuejs|Postgresql|Mysql|Graphql)\b/g
 
+const RETRY_LABEL =
+  /(?<=[:=?]\s*)(["'`])Retry(?: failed| \$?\{[^}]*\})?\1|>\s*Retry(?: failed)?\s*<\//g
+
 const REQUIRED_SUFFIX = /\(\s*required\s*\)/gi
 
 const RAW_NEW_TAB = /<a\b(?=[^>]*\btarget=(?:"_blank"|'_blank'))[^>]*>([\s\S]*?)<\/a>/g
@@ -241,7 +248,10 @@ const SANDBOX_ESCAPE =
 const count = (content, regex, id) => [...content.matchAll(regex)].map(() => id)
 
 function scanAnywhere(content, rel) {
-  const found = count(content, MISSPELLED, 'misspelled-name')
+  const found = [
+    ...count(content, MISSPELLED, 'misspelled-name'),
+    ...count(content, RETRY_LABEL, 'retry-label')
+  ]
   if (/\.(vue|ts|js)$/.test(rel)) found.push(...count(content, SANDBOX_ESCAPE, 'sandbox-escape'))
   if (rel.endsWith('.vue'))
     for (const match of content.matchAll(AUTOCOMPLETE))

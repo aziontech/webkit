@@ -60,11 +60,11 @@ describe('view/view-revocation-lists block', () => {
     expect(view.getByRole('button', { name: 'Download CSV' }).hasAttribute('disabled')).toBe(true)
   })
 
-  it('replaces the table with a danger alert whose Retry emits retry', async () => {
+  it('replaces the table with a danger alert whose Try again emits retry', async () => {
     const view = render(ViewRevocationLists, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain('The API answered 503.')
     expect(view.container.querySelector('table, [role=grid]')).toBeNull()
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
 
@@ -219,7 +219,7 @@ describe('view/view-revocation-lists detail', () => {
 
   it('emits retry, download and delete', async () => {
     const failed = render(RevocationListDetail, { props: { error: 'The API answered 503.' } })
-    await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(failed.getByRole('button', { name: 'Try again' }))
     expect(failed.emitted('retry')).toHaveLength(1)
     failed.unmount()
     const view = render(RevocationListDetail, {

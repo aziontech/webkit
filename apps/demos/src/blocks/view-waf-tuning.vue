@@ -60,7 +60,7 @@
     matches?: WafTuningMatch[]
     /** The matches are loading: the settings and actions disable and the table shows skeleton rows. */
     loading?: boolean
-    /** Why the matches could not load; a danger alert with Retry takes the table's place. */
+    /** Why the matches could not load; a danger alert with Try again takes the table's place. */
     error?: string
     /** Rule ids checked when the block opens. */
     defaultSelectedKeys?: string[]

@@ -24,7 +24,7 @@ export const HUB_COPY = {
   searchRepositories: 'Search repositories or paste a repository URL',
   searchRepositoriesPlaceholder: 'Search or paste a URL',
 
-  retry: 'Retry',
+  retry: 'Try again',
   loadingRepositories: 'Loading repositories',
   repositoriesIn: (scope: string) => `Repositories in ${scope}`,
   import: 'Import',

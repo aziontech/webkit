@@ -27,7 +27,7 @@ One `CollectionControls` bound to the `propertyFilterProps` and `preferencesProp
 
 ### C. Failed load — `Alert` (required)
 
-When `error` is set, a danger `Alert` with the message and Retry takes the table's place; the heading and the disabled controls stay. On the detail page it takes the page body.
+When `error` is set, a danger `Alert` with the message and Try again takes the table's place; the heading and the disabled controls stay. On the detail page it takes the page body.
 
 ### D. Empty listing — `Card`, `EmptyState` (required)
 
@@ -99,11 +99,11 @@ The last band of the detail page: a "Danger zone" `SettingsGroup` with one `Sett
 - Default: the sample lists of every type; the filter, sort, pages, Refresh, Download CSV and preferences work, and Delete removes a sample row after the confirmation; with records passed, it only emits.
 - Empty: `networkLists` is `[]`; the heading keeps Documentation and a flush card holds the empty state with Create network list.
 - Loading: the first load; the controls are disabled, Refresh spins and the table shows skeleton rows.
-- Error: the load failed; a danger `Alert` with Retry takes the table's place and the controls stay, disabled.
+- Error: the load failed; a danger `Alert` with Try again takes the table's place and the controls stay, disabled.
 - NoMatch: `defaultText="partner gateway"`; the token stays and the table says No matching network lists with Clear filters.
 - Detail: the page of Blocked scanners with its facts, its four entries and the Danger zone.
 - DetailLoading: the facts and the entries show skeletons.
-- DetailError: a danger `Alert` with Retry in place of the body.
+- DetailError: a danger `Alert` with Try again in place of the body.
 
 ## Related
 

@@ -1,5 +1,5 @@
 export const EVENTS_EXPLORER_COPY = {
-  retry: 'Retry',
+  retry: 'Try again',
   loadError: "The events didn't load.",
   requestId: (message: string, id: string) => `${message} Request ID ${id}.`,
   permissionTitle: "You can't view these events",

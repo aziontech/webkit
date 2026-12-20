@@ -6,7 +6,7 @@ export const SERVICE_MONITORING_COPY = {
   window6h: '6h',
   window24h: '24h',
   loadError: (reason: string) => `Couldn't load service monitoring. ${reason}`,
-  retry: 'Retry',
+  retry: 'Try again',
   openAlertsLink: (count: number) => (count === 1 ? '1 open alert' : `${count} open alerts`),
 
   deltaLabel1h: 'p95 latency vs previous hour',

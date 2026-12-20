@@ -15,7 +15,7 @@
   export interface FunctionInstanceLoadStateProps {
     /** The instance name, read in the busy region and the failure. */
     name: string
-    /** Why the instance could not load: no access on 401 or 403, gone on 404 or 410, otherwise a danger alert with Retry. */
+    /** Why the instance could not load: no access on 401 or 403, gone on 404 or 410, otherwise a danger alert with Try again. */
     error?: ResourceErrorInput
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<DrawerCopy>

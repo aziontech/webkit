@@ -39,7 +39,7 @@ A large right-side `Drawer` that the expand button and every row open. `PanelHea
 
 ### F. Load states — `Skeleton`, `Alert` (required)
 
-While `loading` is set, the card keeps its title over `Skeleton` rows, with no progress tag and no expand button; when `error` is set, a danger `Alert` with the message and a Retry `Button` (it emits `retry`) takes the place of the rows. The sample gates never show in either state.
+While `loading` is set, the card keeps its title over `Skeleton` rows, with no progress tag and no expand button; when `error` is set, a danger `Alert` with the message and a Try again `Button` (it emits `retry`) takes the place of the rows. The sample gates never show in either state.
 
 ## Data
 
@@ -51,13 +51,13 @@ The block takes its gates through props and emits every action; it fetches nothi
 | `defaultOpen`  | `boolean`                   | Opens the drawer on mount, as the expand button or a row does.                                                     |
 | `v-model:open` | `boolean`                   | Whether the drawer is open; bind it to open or close the drawer from the page (a route flag, after `step-action`). |
 | `loading`      | `boolean`                   | The gates are loading: the card holds skeleton rows, without the tag or the expand button.                         |
-| `error`        | `string`                    | Why the gates could not load: a danger `Alert` with Retry in place of the rows.                                    |
+| `error`        | `string`                    | Why the gates could not load: a danger `Alert` with Try again in place of the rows.                                |
 
 | Event         | Payload         | When                                                                             |
 | ------------- | --------------- | -------------------------------------------------------------------------------- |
 | `step-action` | `(event, step)` | A gate's action in the drawer (Add domain, Attach policy...); the drawer closes. |
 | `done`        | `(event)`       | The drawer's Done button; the drawer closes.                                     |
-| `retry`       | `(event)`       | Retry in the load error alert; fetch the gates again.                            |
+| `retry`       | `(event)`       | Try again in the load error alert; fetch the gates again.                        |
 | `update:open` | `(open)`        | The drawer opened or closed.                                                     |
 
 To go live, render the block from the Overview tab that knows which gates are done:
@@ -124,7 +124,7 @@ Then delete `sample.ts` and its import.
 - Card: `steps` with some gates done; the card lists every gate with the count in its tag, and the expand button and every row open the drawer.
 - Success: `steps` with every gate done; the tag reads Ready for production and the rows are gone.
 - Loading: `loading`; skeleton rows in the card, no sample, no tag.
-- Error: `error`; a danger `Alert` with Retry in the card, which emits `retry`.
+- Error: `error`; a danger `Alert` with Try again in the card, which emits `retry`.
 - DrawerDetail: `defaultOpen`, as when the expand button opened the right-side drawer with every step, its description and its action or its Done tag and note, over a Done footer; a card row opens the same drawer.
 
 ## Related

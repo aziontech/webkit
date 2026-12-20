@@ -117,7 +117,7 @@ describe('dashboard/dashboard-executive-summary', () => {
     expect(view.container.textContent).toContain(
       "Couldn't load the executive summary. The API answered 503."
     )
-    await fireEvent.click(view.getAllByRole('button', { name: 'Retry' })[0])
+    await fireEvent.click(view.getAllByRole('button', { name: 'Try again' })[0])
     expect(view.emitted('retry')).toHaveLength(1)
   })
 

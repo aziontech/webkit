@@ -3,7 +3,7 @@ export const SWITCHER_COPY = {
   description:
     'Traffic, security and business views across every workload, plus a layout of your own.',
   loadError: (reason: string) => `Couldn't load the dashboard. ${reason}`,
-  retry: 'Retry',
+  retry: 'Try again',
 
   controls: 'Dashboard controls',
   dashboard: 'Dashboard',

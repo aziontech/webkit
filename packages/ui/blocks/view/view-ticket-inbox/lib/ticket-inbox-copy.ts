@@ -39,7 +39,7 @@ export const TICKET_INBOX_COPY = {
   ticketDestination: 'Tickets',
   unassigned: 'Unassigned',
 
-  retry: 'Retry',
+  retry: 'Try again',
   emptyTitle: "You're all caught up",
   emptyDescription: (view: string) => `No tickets in ${view}.`,
   emptyThisView: 'this view',

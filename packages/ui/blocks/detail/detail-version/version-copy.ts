@@ -41,7 +41,7 @@ export const VERSION_COPY = {
   copyRequestId: 'Copy the request ID',
   requestIdCopied: 'Request ID copied',
   creatingFrom: (name: string) => `Creating a new version from ${name}.`,
-  retry: 'Retry',
+  retry: 'Try again',
 
   notFoundTitle: 'Version not found',
   notFoundDescription: (resource: string, id: string) =>

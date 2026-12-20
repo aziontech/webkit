@@ -39,7 +39,7 @@ An error says what happened, then what to do next, in that order.
 - **Claim only what you know.** After a timeout the request may have worked. Say that the request timed out, not that the action failed.
 - **Keep sign-in errors neutral.** Never say which part was wrong, or whether an email address has an account.
 - **Put the code last.** An error code or a request ID helps support, so it goes at the end or in a block the reader can copy.
-- **Label the button "Retry".** Use it on the buttons you write, and offer it only when another attempt can help, not when the reader has to change a value.
+- **Label the button "Try again".** Never "Retry" or "Reload". Use it on the buttons you write, and offer it only when another attempt can help, not when the reader has to change a value.
 - **No permission, or not found.** Say who can grant access, or give the way back to the list.
 
 ## Empty states

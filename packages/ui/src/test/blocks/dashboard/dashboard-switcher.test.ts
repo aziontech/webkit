@@ -46,10 +46,10 @@ describe('dashboard/dashboard-switcher', () => {
     expect(view.getByRole('radiogroup', { name: 'Quarter' })).toBeTruthy()
   })
 
-  it('shows one Retry alert for the page when the body fails', () => {
+  it('shows one Try again alert for the page when the body fails', () => {
     const view = render(SwitcherFailed)
     const retries = Array.from(view.container.querySelectorAll('button')).filter(
-      (button) => button.textContent?.trim() === 'Retry'
+      (button) => button.textContent?.trim() === 'Try again'
     )
     expect(retries.length).toBe(1)
     expect(view.container.textContent).toContain("Couldn't load")
@@ -58,7 +58,7 @@ describe('dashboard/dashboard-switcher', () => {
   it('shows the empty state of the period when there is no data', () => {
     const view = render(SwitcherEmpty)
     expect(view.container.textContent).toContain('No data in this period')
-    expect(buttonByText('Retry', view.container as HTMLElement)).toBeUndefined()
+    expect(buttonByText('Try again', view.container as HTMLElement)).toBeUndefined()
   })
 
   it('renders the views and data it is given instead of the sample', () => {
@@ -98,7 +98,7 @@ describe('dashboard/dashboard-switcher', () => {
     const view = render(Switcher, { props: { error: 'Check your connection and retry.' } })
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     expect(view.emitted<unknown[]>('refresh')).toHaveLength(1)
-    await fireEvent.click(buttonByText('Retry', view.container as HTMLElement)!)
+    await fireEvent.click(buttonByText('Try again', view.container as HTMLElement)!)
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
     expect(view.container.textContent).toContain(
       "Couldn't load the dashboard. Check your connection and retry."

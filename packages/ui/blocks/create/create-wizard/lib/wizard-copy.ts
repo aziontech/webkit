@@ -6,7 +6,7 @@ export const WIZARD_COPY = {
   shortcutGroup: 'Page',
   nextStep: 'Next step',
   required: 'This field is required.',
-  retry: 'Retry',
+  retry: 'Try again',
   edit: 'Edit',
 
   accessLists: 'Access Lists',

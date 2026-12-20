@@ -9,7 +9,7 @@ export const BREAKDOWN_COPY = {
   periodFallback: 'period',
   exportCsv: 'Download CSV',
   loadError: (error: string) => `Couldn't load the cost breakdown. ${error}`,
-  retry: 'Retry',
+  retry: 'Try again',
   exported: 'CSV exported.',
   exportFailed: 'The CSV could not be exported.',
   exportFailedDescription: 'Try again in a moment.',

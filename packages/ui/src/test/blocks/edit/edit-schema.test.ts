@@ -161,7 +161,7 @@ describe('edit/edit-schema data contract', () => {
     expect(container.textContent).toContain('phone')
   })
 
-  it('keeps the drawer and raises Retry when the change fails', async () => {
+  it('keeps the drawer and raises Try again when the change fails', async () => {
     const { emitted, rerender } = render(EditSchema, {
       props: { tables: [invoices], dialog: 'column', defaultColumn: { name: 'phone' } }
     })
@@ -172,7 +172,7 @@ describe('edit/edit-schema data contract', () => {
     await waitFor(() => expect(document.body.textContent).toContain("The column wasn't added."))
     expect(drawer()).not.toBeNull()
     const retry = Array.from(document.querySelectorAll('button')).find(
-      (button) => button.textContent?.trim() === 'Retry'
+      (button) => button.textContent?.trim() === 'Try again'
     )!
     await fireEvent.click(retry)
     expect(emitted('add-column')).toHaveLength(2)

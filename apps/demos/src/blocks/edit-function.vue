@@ -75,7 +75,7 @@
     defaultDraft?: Partial<FunctionEditorService>
     /** The service is loading: skeleton lines hold the open tab, and no editor or save bar mounts. */
     loading?: boolean
-    /** Why the service could not load: no access on 401 or 403, gone on 404 or 410, otherwise a danger alert with Retry. */
+    /** Why the service could not load: no access on 401 or 403, gone on 404 or 410, otherwise a danger alert with Try again. */
     error?: ResourceErrorInput
     /** The save is in flight: the save bar stays, Save spins, Discard and the editors lock. */
     saving?: boolean

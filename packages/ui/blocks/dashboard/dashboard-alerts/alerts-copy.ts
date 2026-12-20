@@ -11,7 +11,7 @@ export const ALERTS_COPY = {
   thisPeriod: 'this period',
   comparison: 'vs previous period',
   loadError: (error: string) => `Couldn't load the alerts. ${error}`,
-  retry: 'Retry',
+  retry: 'Try again',
 
   summary: 'Summary',
   open: 'Open',

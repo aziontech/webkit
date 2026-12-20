@@ -63,7 +63,7 @@ Two steps, Project then Domain and deployment, with the last action reading "Cre
 - **Project.** The `create/create-resource-picker` band, copied from that block (the source of truth for the paged picker; change it there first): a flush `Card` titled Project, a lead sentence, a large fluid `ToggleGroup` of Existing project and New project, then either a searchable `Item` list paged five at a time with `Skeleton` rows and a small `ListState` under it for Load more and the no-match line, or a Name `Field`. In New mode the project is configured in place: a Cache Settings `Card` whose policy `Switch`es open their fields, and an Add an origin `SettingsRow` whose `Switch` opens a `RadioGroup variant="card"` of origin types and the type's fields. Each opened field is required only while its switch is on.
 - **Domain and deployment.** A read-back `Item` of the bound project with a transparent Change `Button` back to step one (the answer is kept); a Domain `Card` with a `ToggleGroup` of Free platform domain and Your own domain and a preview line of the address traffic arrives on; Environment as a `RadioGroup variant="card"` and Certificate as a `Select`; a Deployment `Card` with Create one or Use existing (the paged picker again); and a collapsed `SettingsGroup` titled Advanced holding only fields that have defaults.
 - **Options.** `ServiceWizard` takes `projects` and `deployments`; each picker reads them reactively, so a list that arrives or changes after mount re-renders, keeps the chosen row in view and drops a choice that is no longer offered.
-- **After submit.** `ServiceWizard` sends no request: it emits `submit` (`event`, `ServiceWizardValues`) and takes `loading` and `error` (an error toast with Retry), as the access-list page does. Create and deploy shows its loading state while `loading` is on; the consumer then hands the column to `detail/detail-deployment-logs` (InCreateFlow) and ends on `create/create-deploy-success`.
+- **After submit.** `ServiceWizard` sends no request: it emits `submit` (`event`, `ServiceWizardValues`) and takes `loading` and `error` (an error toast with Try again), as the access-list page does. Create and deploy shows its loading state while `loading` is on; the consumer then hands the column to `detail/detail-deployment-logs` (InCreateFlow) and ends on `create/create-deploy-success`.
 - **Header and leave dialog.** `ServiceWizard` takes `accountName`, `homeHref` and `leaveDescription` like the access-list page.
 - **Paged lists.** `projects` and `deployments` replace the sample lists. Load more emits `load-more` (`event`, `'projects' | 'deployments'`); while `loadingMore` names that list its placeholder rows show, and the next five rows appear when it clears.
 
@@ -79,7 +79,7 @@ New in 6.0 and preview: its API may change in a minor release. When `stages` is 
 
 ## Data
 
-The block keeps the form as a local draft, validates each step and emits `submit` with the values; it sends no request. `CreateWizardPolicy`, `CreateWizardValues`, `CreateWizardSubmission` and `CreateWizardProps` are exported from `create-wizard.vue`, and `sample.ts` holds the sample policies the chooser lists when `policies` is left out. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in an error toast with Retry; on success the page shows the toast and opens the list.
+The block keeps the form as a local draft, validates each step and emits `submit` with the values; it sends no request. `CreateWizardPolicy`, `CreateWizardValues`, `CreateWizardSubmission` and `CreateWizardProps` are exported from `create-wizard.vue`, and `sample.ts` holds the sample policies the chooser lists when `policies` is left out. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in an error toast with Try again; on success the page shows the toast and opens the list.
 
 | Prop               | Type                          | What it does                                                                         |
 | ------------------ | ----------------------------- | ------------------------------------------------------------------------------------ |
@@ -88,7 +88,7 @@ The block keeps the form as a local draft, validates each step and emits `submit
 | `defaultPolicy`    | `string`                      | The policy already picked; empty, Where it runs waits for an answer.                 |
 | `defaultValues`    | `Partial<CreateWizardValues>` | The Name, Type and List the form starts from.                                        |
 | `loading`          | `boolean`                     | The create request is in flight; Create access list spins and the wizard locks.      |
-| `error`            | `string`                      | Why the request failed, the description of the error toast with Retry.               |
+| `error`            | `string`                      | Why the request failed, the description of the error toast with Try again.           |
 | `stages`           | `CreateWizardStage[]`         | The provisioning stages `{ id, label, status, detail? }`; shown on Review while set. |
 | `accountName`      | `string`                      | The account in the header; left out, the catalog's sample account.                   |
 | `homeHref`         | `string`                      | Where the brand links; `/home` by default.                                           |
@@ -96,11 +96,11 @@ The block keeps the form as a local draft, validates each step and emits `submit
 | `listHref`         | `string`                      | Where the list crumb links; `/access-lists` by default.                              |
 | `labels`           | `CreateWizardLabels`          | Copy that replaces the English defaults, key by key.                                 |
 
-| Event           | Payload           | When                                                                                                             |
-| --------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `submit`        | `(event, values)` | Create access list on a valid form, and Retry in the error toast; `values` adds the `policy` and `enableModule`. |
-| `cancel`        | `(event)`         | The header Back or Escape, once the user confirms leaving a dirty form.                                          |
-| `create-policy` | `(event)`         | The Create policy row of Where it runs; the page opens policy creation, in a drawer or a new tab.                |
+| Event           | Payload           | When                                                                                                                 |
+| --------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `submit`        | `(event, values)` | Create access list on a valid form, and Try again in the error toast; `values` adds the `policy` and `enableModule`. |
+| `cancel`        | `(event)`         | The header Back or Escape, once the user confirms leaving a dirty form.                                              |
+| `create-policy` | `(event)`         | The Create policy row of Where it runs; the page opens policy creation, in a drawer or a new tab.                    |
 
 To go live, render the block from a page that owns the policies and the request:
 
@@ -180,7 +180,7 @@ Then delete `sample.ts` and its import.
 - WhereItRuns: the first step (the default `defaultStep`); the chooser of policies with search, module tags and the two escape routes.
 - ModuleOff: acme-staging was chosen with IP filtering off (`defaultStep="module"`, `defaultPolicy="acme-staging"`), so the IP filtering step shows the warning, the switch card and the note.
 - ListSettings: the settings step (`defaultStep="settings"`, a `defaultPolicy` and a Name in `defaultValues`); Type as radio choice cards and the List textarea, with Previous and Next (Review follows). Next with an empty list stays and shows the message.
-- Review: the last step (`defaultStep="review"` with a `defaultPolicy` and `defaultValues`), read-only, with the create action in the footer. Where it runs is one `Alert` whose severity says whether anything will read the resource; General and List settings list each value under its plain label (never the API property name) and shows long lists as their first five `Tag`s and a count; What can reference it names the consumers. Each band that maps to a step has an outlined Edit (`aria-label` names the band) that jumps back to that step. Create re-validates every step and, on a failure, opens the first step with an error; on success it emits `submit`, `loading` spins it and `error` raises the error toast with Retry.
+- Review: the last step (`defaultStep="review"` with a `defaultPolicy` and `defaultValues`), read-only, with the create action in the footer. Where it runs is one `Alert` whose severity says whether anything will read the resource; General and List settings list each value under its plain label (never the API property name) and shows long lists as their first five `Tag`s and a count; What can reference it names the consumers. Each band that maps to a step has an outlined Edit (`aria-label` names the band) that jumps back to that step. Create re-validates every step and, on a failure, opens the first step with an error; on success it emits `submit`, `loading` spins it and `error` raises the error toast with Try again.
 - Pipeline: Create access list pressed with `stages` set and `loading` on; Review lists the stages with one done, one running and one waiting.
 - CreateAndDeploy: Create service on its Project step with the paged project list; Next is gated on the project, and step two ends on Create and deploy with its loading state. Back to services and Escape emit `cancel`, asking first once anything is answered.
 

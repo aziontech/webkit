@@ -9,7 +9,7 @@ export const TICKET_COPY = {
   title: 'Create ticket',
   description: 'Log a request on behalf of a customer. They get an email with the ticket number.',
   errorTitle: "The ticket wasn't created.",
-  retry: 'Retry',
+  retry: 'Try again',
   loading: 'Loading contacts and agents',
   createdToast: (id: string) => `Ticket #${id} was created.`,
   openTicket: 'Open ticket',

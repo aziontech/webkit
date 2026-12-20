@@ -44,7 +44,7 @@
     stale?: EditResourceProject
     /** The save is in flight: the fields turn read-only, Discard locks and Save spins. */
     loading?: boolean
-    /** Why the save failed, shown in the error toast with Retry; the edits are kept. */
+    /** Why the save failed, shown in the error toast with Try again; the edits are kept. */
     error?: string
     /** Draws the resource's own tab bar and its hidden h1; false renders the page body alone, inside the app's own tabs. */
     pageTabs?: boolean

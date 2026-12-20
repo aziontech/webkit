@@ -102,7 +102,7 @@ The block takes its versions and settings through props and emits every action; 
 | `lists`                | `VersionDetailLists`         | Records and `loading`, `saving`, `error` of the built-in list tabs; a list left out renders its sample.                                                                                                                |
 | `now`                  | `string \| number \| Date`   | A fixed reference time for the relative times in the history; left out, the real clock reads (the sample brings its own, so the server and the browser render the same text).                                          |
 | `loading`              | `boolean`                    | True while the versions load: with no `versions` yet, the resource page wire (`parts/resource-page-skeleton.vue`, the ResourcePage wire of `state/state-page-skeleton`) stands in for the workspace, never the sample. |
-| `error`                | `ResourceErrorInput`         | The failed request (`@aziontech/ui/utils/resource-error`). 401 or 403: You don't have access to the version, with the request ID; 404: not found; anything else: the error with Retry.                                 |
+| `error`                | `ResourceErrorInput`         | The failed request (`@aziontech/ui/utils/resource-error`). 401 or 403: You don't have access to the version, with the request ID; 404: not found; anything else: the error with Try again.                             |
 | `labels`               | `VersionDetailLabels`        | Copy that replaces the English defaults of `version-copy.ts`, key by key; every part reads it.                                                                                                                         |
 | `readonlyReason`       | `string`                     | Why the viewed version cannot change, in the read-only Settings notice; empty uses a line for its state.                                                                                                               |
 | `liveUnknownReason`    | `string`                     | Why the page cannot tell which version serves; a built version reads Viewing a built version with the reason and offers Deploy, behind a confirm, in place of Revert.                                                  |
@@ -124,7 +124,7 @@ The block takes its versions and settings through props and emits every action; 
 | `columns`          | `(event, list)`                  | Columns in a built-in list tab's controls row.                                                            |
 | `version-change`   | `(event, versionId)`             | A version (or an environment serving another version) was picked; route to it.                            |
 | `save-description` | `(event, description)`           | Save under the description editor in the history, or `⌘ Enter` in its field.                              |
-| `retry`            | `(event)`                        | Retry in the error state.                                                                                 |
+| `retry`            | `(event)`                        | Try again in the error state.                                                                             |
 | `add-version`      | `(event)`                        | New version in the bar or in the version picker footer.                                                   |
 | `add-environment`  | `(event)`                        | Add environment in the environment picker footer.                                                         |
 | `redeploy`         | `(event)`                        | Redeploy on a deployed version.                                                                           |
@@ -310,7 +310,7 @@ that says the changes cannot be listed; Revert still asks for confirmation.
 - LiveUnknown: `live-unknown-reason` and no deployed version: Deploy <id> behind a confirmation in place of Revert.
 - NotFound: a missing version, a bordered `EmptyState` with View versions.
 - Loading: `loading` with no `versions` yet: the trail keeps Resources and the resource, the resource page wire fills the workspace in one busy status region, the announcer reads "Loading version."; never the sample.
-- Error: `error`, same trail: You don't have access to the version with the request ID to quote (401, 403), the version can't be found (404), else the message with Retry (emits `retry`); the parent sets `loading` and clears `error` while it refetches.
+- Error: `error`, same trail: You don't have access to the version with the request ID to quote (401, 403), the version can't be found (404), else the message with Try again (emits `retry`); the parent sets `loading` and clears `error` while it refetches.
 - List tabs, the built-in panel or yours in the slot of the same name (`#source`, `#device-groups`, `#cache-settings`, `#functions-instances`):
   - Source: `tab="source"`, the version bucket's files with the folder path and Open in Object Storage.
   - DeviceGroups: `tab="device-groups"`, the table and the add or edit drawer with the User-Agent expression.

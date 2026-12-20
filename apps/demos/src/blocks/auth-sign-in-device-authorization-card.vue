@@ -46,7 +46,7 @@
     scopes?: AuthScope[]
     /** The app is answering the last action: the pressed button spins and the rest locks. */
     loading?: boolean
-    /** The app's answer: `rejected` (a typed code, on the field), `unreachable` (a warning with Retry) or a message (a danger notice with Retry). */
+    /** The app's answer: `rejected` (a typed code, on the field), `unreachable` (a warning with Try again) or a message (a danger notice with Try again). */
     error?: AuthCodeFailure | (string & {})
     /** The answer the app recorded; both buttons stay locked once it is set. */
     result?: DeviceAuthorizationResult

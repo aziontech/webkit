@@ -82,13 +82,13 @@ describe('view/view-waf-tuning block', () => {
     expect(allow.hasAttribute('disabled')).toBe(true)
   })
 
-  it('shows a danger alert when the matches fail to load and Retry emits retry', async () => {
+  it('shows a danger alert when the matches fail to load and Try again emits retry', async () => {
     const view = render(ViewWafTuning, {
       props: { error: "Couldn't load the matched requests. Check your connection and retry." }
     })
     expect(view.container.textContent).toContain("Couldn't load the matched requests.")
     expect(view.queryByText('SQL injection')).toBeNull()
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     const [event] = view.emitted('retry')![0] as [MouseEvent]
     expect(event).toBeInstanceOf(MouseEvent)
   })

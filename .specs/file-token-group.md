@@ -3,11 +3,11 @@ name: file-token-group
 category: input
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: b197381c66db5542e525ab55b83fa0897caca11bbfac0378e415ab1ff0a7b93e
+checksum: ef540e9588cbc2a16dd77e512fa70100db779c21743039ac2d94e7b9da7620b9
 created: 2026-11-11
-last_updated: 2026-12-17
+last_updated: 2026-12-19
 ---
 
 # FileTokenGroup — Component Spec
@@ -33,7 +33,7 @@ The files a person picked for upload, shown as removable tokens before or while 
 ## Related
 
 - `file-dropzone`: receives dropped files; the group lists them.
-- `upload-progress`: the floating card for transfers that keep running after the dialog closes. Split: FileTokenGroup lists the files picked in a form, before and while they are sent, and dies with the form; UploadProgress tracks transfers that outlive the dialog, with Cancel and Retry. Both draw a file row with a progress bar; when a transfer must survive navigation, hand it to UploadProgress instead of keeping the token.
+- `upload-progress`: the floating card for transfers that keep running after the dialog closes. Split: FileTokenGroup lists the files picked in a form, before and while they are sent, and dies with the form; UploadProgress tracks transfers that outlive the dialog, with Cancel and Try again. Both draw a file row with a progress bar; when a transfer must survive navigation, hand it to UploadProgress instead of keeping the token.
 - `chip`: a removable label without file details.
 
 ## Best practices
@@ -102,7 +102,7 @@ _none_
 | Trigger         | Animation / Transition                                        | Token                                           | Reduced-motion fallback         |
 | --------------- | ------------------------------------------------------------- | ----------------------------------------------- | ------------------------------- |
 | token hover     | `transition-colors duration-fast-02 ease-productive-entrance` | duration `fast-02`, curve `productive-entrance` | `motion-reduce:transition-none` |
-| progress change | inherited from `progress` (`transition-all`)              | duration `moderate-02`                          | inherited                       |
+| progress change | inherited from `progress` (`transition-all`)                  | duration `moderate-02`                          | inherited                       |
 
 ## Tokens
 

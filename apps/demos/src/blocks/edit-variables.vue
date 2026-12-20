@@ -61,7 +61,7 @@
     variables?: VariablesVariable[]
     /** The list is loading or refreshing: Refresh spins and the table shows its loading state. */
     loading?: boolean
-    /** Why the list could not load; a danger alert with Retry takes the table's place. */
+    /** Why the list could not load; a danger alert with Try again takes the table's place. */
     error?: string
     /** The save is in flight: the drawer locks and Save spins; when it ends with no saveError the drawer closes. */
     saving?: boolean

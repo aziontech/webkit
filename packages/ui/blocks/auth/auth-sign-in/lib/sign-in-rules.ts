@@ -10,7 +10,7 @@ export interface CardNotice {
   severity: AlertSeverity
   /** What the notice says. */
   label: string
-  /** The notice offers Retry. */
+  /** The notice offers Try again. */
   retry?: boolean
 }
 

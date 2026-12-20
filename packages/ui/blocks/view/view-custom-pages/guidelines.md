@@ -37,7 +37,7 @@ Name links to `/custom-pages/:id`. Status reads its label and severity from the 
 
 ### F. List states — `Alert`, `Card`, `EmptyState`, `ListState`, `Button` (required)
 
-Loading keeps the heading and shows skeleton rows. A failed load swaps the table for a danger `Alert` with Retry. No match fills the table's empty slot with a no-match `ListState` (No matching custom pages) and Clear filters. No custom pages at all shows a flush `Card` with one medium `EmptyState` (the custom pages glyph) and Create custom page.
+Loading keeps the heading and shows skeleton rows. A failed load swaps the table for a danger `Alert` with Try again. No match fills the table's empty slot with a no-match `ListState` (No matching custom pages) and Clear filters. No custom pages at all shows a flush `Card` with one medium `EmptyState` (the custom pages glyph) and Create custom page.
 
 ### G. Create and settings form — `PageHeader`, `SettingsGroup`, `SettingsRow`, `SaveBar` (required)
 
@@ -53,7 +53,7 @@ Name and Active.
 
 ### J. Validation and save failure — `FieldError`, `Alert` (required)
 
-Fields turn invalid only after a save press: a `FieldError` under each field, the row cells marked in the `AttributeEditor`, focus on the first. A failed save shows a danger `Alert` under the title (The custom page was not created, or Your changes were not saved) with Retry, and keeps every value.
+Fields turn invalid only after a save press: a `FieldError` under each field, the row cells marked in the `AttributeEditor`, focus on the first. A failed save shows a danger `Alert` under the title (The custom page was not created, or Your changes were not saved) with Try again, and keeps every value.
 
 ## Data
 
@@ -63,7 +63,7 @@ The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`,
 | ------------- | --------------------------------------- | ---------------------------------------------------------------------------------- |
 | `customPages` | `ViewCustomPagesRecord[]`               | The rows, filtered, sorted and paged in the browser. `[]` is an account with none. |
 | `loading`     | `boolean`                               | A request is in flight.                                                            |
-| `error`       | `string`                                | Why the load failed; the danger `Alert` with Retry replaces the table.             |
+| `error`       | `string`                                | Why the load failed; the danger `Alert` with Try again replaces the table.         |
 | `defaultText` | `string`                                | Search text the filter starts with.                                                |
 | `deleting`    | `boolean`                               | The delete is in flight.                                                           |
 | `deleteError` | `string`                                | Why the delete was refused.                                                        |
@@ -73,7 +73,7 @@ The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`,
 | ------------ | -------------------------------- | --------------------------------------------------------- |
 | `create`     | `(event)`                        | Create custom page, in the heading or the empty card.     |
 | `refresh`    | `(event)`                        | Refresh.                                                  |
-| `retry`      | `(event)`                        | Retry in the error alert.                                 |
+| `retry`      | `(event)`                        | Try again in the error alert.                             |
 | `row-action` | `(event, { value, customPage })` | Edit or Clone in the row menu, or Enter on a focused row. |
 | `delete`     | `(event, customPage)`            | The delete dialog was confirmed.                          |
 
@@ -84,9 +84,9 @@ The block calls no API. `view-custom-pages.vue` exports `ViewCustomPagesRecord`,
 | `customPageId` | `string`                           | The ID shown beside the title.                                       |
 | `connectors`   | `ViewCustomPagesConnectorOption[]` | The account's connectors, for the connector column.                  |
 | `loading`      | `boolean`                          | The page is loading: skeleton bands.                                 |
-| `error`        | `string`                           | Why it could not load: a danger `Alert` with Retry.                  |
+| `error`        | `string`                           | Why it could not load: a danger `Alert` with Try again.              |
 | `saving`       | `boolean`                          | The save is in flight: the fields lock and the primary action spins. |
-| `saveError`    | `string`                           | Why the save failed, under the title with Retry.                     |
+| `saveError`    | `string`                           | Why the save failed, under the title with Try again.                 |
 
 The form emits `submit(event, values)` only once the values pass `customPageErrors`, `cancel(event)` after the unsaved-changes guard lets the person leave, and `retry(event)` from the load error.
 
@@ -136,7 +136,7 @@ The screen keeps its full standard when the API lacks a field: the gap is record
 ## Copy
 
 - **Title:** Custom Pages; description: one sentence with a period.
-- **Actions:** Create custom page, Add page, Documentation, Clear filters, Retry, Cancel, Discard, Save.
+- **Actions:** Create custom page, Add page, Documentation, Clear filters, Try again, Cancel, Discard, Save.
 - **Statuses:** Active, Inactive.
 - **Empty:** No custom pages yet, then one sentence on what a custom page does.
 - **Errors:** say what to enter: Enter a name., Select a connector., Start the path with a slash, such as /404.html.
@@ -156,13 +156,13 @@ The screen keeps its full standard when the API lacks a field: the gap is record
 
 - List: the sample custom pages, every status, with the filter, Refresh, Download CSV, preferences, sorting and pagination wired.
 - Loading: the first load; the heading stays, the controls are disabled, Refresh spins and the table shows its skeleton rows.
-- Error: the custom pages could not load; the heading and the disabled controls stay, and a danger `Alert` with Retry takes the table's place.
+- Error: the custom pages could not load; the heading and the disabled controls stay, and a danger `Alert` with Try again takes the table's place.
 - Empty: an account with no custom pages (`[]`); a flush card with one `EmptyState` and the only Create custom page.
 - NoMatch: `defaultText="kubernetes"`; the table's empty slot says No matching custom pages with Clear filters.
 - Create: a blank custom page with one page row and the persistent save bar.
 - Settings: a custom page with five error pages.
 - SettingsLoading: skeleton bands under the settings heading.
-- SaveError: a failed create with Retry and the values kept.
+- SaveError: a failed create with Try again and the values kept.
 
 ## Related
 

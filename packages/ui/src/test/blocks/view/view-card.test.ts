@@ -65,7 +65,7 @@ describe('view/view-card block', () => {
     expect(JSON.parse(window.localStorage.getItem('applications') ?? '{}').view).toBe('cards')
   })
 
-  it('shows placeholder cards while loading and a Retry alert when loading fails', async () => {
+  it('shows placeholder cards while loading and a Try again alert when loading fails', async () => {
     const loading = render(CardViewLoading)
     expect(loading.container.querySelector('[aria-busy="true"]')).not.toBeNull()
     expect(loading.container.textContent).not.toContain('storefront')
@@ -76,7 +76,7 @@ describe('view/view-card block', () => {
     const view = render(ViewCard, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain('The API answered 503.')
     expect(view.container.textContent).not.toContain('storefront')
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
 

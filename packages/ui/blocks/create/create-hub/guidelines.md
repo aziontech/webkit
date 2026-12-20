@@ -38,7 +38,7 @@ A large `Select` of the connected scopes with the provider glyph in the trigger 
 
 ### E. Repository list — `Card`, `Item`, `Button`, `Skeleton`, `Alert`, `ListState` (required once connected)
 
-A flush `Card` with an `Item` list, one small row per repository: glyph, name, its last push as the description and a small secondary Import `Button` named after the repository. Repositories are ordered most recently pushed first; the ten most recent show, and the Load more of a small `ListState` under the list adds ten at a time. While a scope loads, six `Skeleton` rows in the shape of the `Item` stand in, hidden from assistive technology, under an `aria-busy` region, and the wait is announced once through the page announcer. A failed load replaces the list with a danger `Alert` and a Retry action; a search with no match shows the no-match line of the same `ListState`, with the scope and the search in its description and Clear search beside it.
+A flush `Card` with an `Item` list, one small row per repository: glyph, name, its last push as the description and a small secondary Import `Button` named after the repository. Repositories are ordered most recently pushed first; the ten most recent show, and the Load more of a small `ListState` under the list adds ten at a time. While a scope loads, six `Skeleton` rows in the shape of the `Item` stand in, hidden from assistive technology, under an `aria-busy` region, and the wait is announced once through the page announcer. A failed load replaces the list with a danger `Alert` and a Try again action; a search with no match shows the no-match line of the same `ListState`, with the scope and the search in its description and Clear search beside it.
 
 ### F. Template gallery — `Input`, `ScrollArea`, `Card`, `IntegrationCard`, `ListState` (required)
 
@@ -60,7 +60,7 @@ The block takes its accounts, repositories and templates through props and emits
 | `connecting`    | `boolean`                    | The GitHub authorization is in flight; Continue with GitHub spins.                               |
 | `connectError`  | `string`                     | Why the connection failed, shown in the danger `Alert` under Continue with GitHub.               |
 | `loading`       | `boolean`                    | The repositories of the selected scope are loading; skeleton rows show.                          |
-| `error`         | `string`                     | Why the repositories failed to load, shown in the danger `Alert` with Retry.                     |
+| `error`         | `string`                     | Why the repositories failed to load, shown in the danger `Alert` with Try again.                 |
 | `backHref`      | `string`                     | Where Back leads: the page Create was opened from (`?from=`), `/home` by default.                |
 | `accountName`   | `string`                     | The signed-in account shown at the bar's end.                                                    |
 | `accountSrc`    | `string`                     | Photo URL of the signed-in account; replaces the initials.                                       |
@@ -76,7 +76,7 @@ The block takes its accounts, repositories and templates through props and emits
 | `back`         | `(event, href)`       | The back link in the header; `preventDefault` and route to `href` in-app.  |
 | `connect`      | `(event)`             | Continue with GitHub, the first time and on a retry after an error.        |
 | `update:scope` | `(value)`             | Another account was selected in the scope `Select`; load its repositories. |
-| `retry`        | `(event)`             | Retry in the repositories error alert.                                     |
+| `retry`        | `(event)`             | Try again in the repositories error alert.                                 |
 | `import`       | `(event, repository)` | Import on a repository row.                                                |
 | `upload`       | `(event, files)`      | A file or a folder was picked through the system picker.                   |
 
@@ -164,7 +164,7 @@ Pass both `repositories` and `templates` (from the template catalog) and the sam
 - Connected: `accounts` is passed and jane-doe, the first, is the selected scope; its ten most recently pushed repositories are listed, with Load more for the rest.
 - RepositoriesLoading: a scope was just picked (`loading`); six skeleton rows stand in for the repositories.
 - ConnectError: the GitHub connection failed (`connectError` is set); a danger Alert under Continue with GitHub.
-- LoadError: the repositories failed to load (`error` is set); a danger Alert with Retry in place of the list.
+- LoadError: the repositories failed to load (`error` is set); a danger Alert with Try again in place of the list.
 
 ## Related
 

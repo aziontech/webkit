@@ -47,7 +47,7 @@ The brand links to `homeHref` (default `/home`) and the Tickets crumb to `ticket
 
 ### G. Failure — `Alert` (conditional)
 
-A danger `Alert` under the page title, above the bands, scrolled into view when it appears, `The ticket wasn't created.` with the page's message and Retry, re-mounted on every failed attempt so it is announced again. Every value stays as entered.
+A danger `Alert` under the page title, above the bands, scrolled into view when it appears, `The ticket wasn't created.` with the page's message and Try again, re-mounted on every failed attempt so it is announced again. Every value stays as entered.
 
 ### H. Commit — `SaveBar`, `Button`, `Kbd` (required)
 
@@ -75,14 +75,14 @@ The block keeps the form as a local draft, validates it on submit and emits `cre
 | `defaultSubmitted` | `boolean`                     | Opens with the validation messages shown, as after a create press.                           |
 | `loading`          | `boolean`                     | The pickers' data is arriving: skeleton bands, create buttons disabled.                      |
 | `submitting`       | `boolean`                     | The create request is in flight: the pressed button spins and the form locks.                |
-| `error`            | `string`                      | Why the request failed, shown in the danger `Alert` with Retry.                              |
+| `error`            | `string`                      | Why the request failed, shown in the danger `Alert` with Try again.                          |
 | `created`          | `CreateTicketCreated`         | The ticket the request created: the success toast names it and the form clears for the next. |
 
-| Event    | Payload                           | When                                                                                 |
-| -------- | --------------------------------- | ------------------------------------------------------------------------------------ |
-| `create` | `(event, { ticket, addAnother })` | Save (`addAnother` false) or Save and add another (true) on a valid form, and Retry. |
-| `cancel` | `(event)`                         | Cancel, Back or Escape, once a changed form is confirmed.                            |
-| `open`   | `(event, id)`                     | Open ticket in the success toast.                                                    |
+| Event    | Payload                           | When                                                                                     |
+| -------- | --------------------------------- | ---------------------------------------------------------------------------------------- |
+| `create` | `(event, { ticket, addAnother })` | Save (`addAnother` false) or Save and add another (true) on a valid form, and Try again. |
+| `cancel` | `(event)`                         | Cancel, Back or Escape, once a changed form is confirmed.                                |
+| `open`   | `(event, id)`                     | Open ticket in the success toast.                                                        |
 
 `ticket.requester` with an empty `id` is a new contact to save with the ticket. To go live, render the block from the page that owns the request:
 
@@ -143,7 +143,7 @@ Then delete `sample.ts` and its import. A large contact list moves to server sea
 - **Placeholders:** `Select a channel`, `Select a type`, `Select a priority`, `Search groups`, `Search agents`; Assignee no match `No agent in this group matches.`
 - **Errors:** `Select the customer who asked, or add a new contact.`, `Enter the contact’s name.`, `Enter the contact’s email address.`, `Enter an email address such as name@example.com.`, `<entry> is not an email address. Fix it or remove it.`, `Enter a subject.`, `Describe what the customer needs.`
 - **Attachments:** `Attach files`; the list is named `Attachments`.
-- **Failure:** title `The ticket wasn't created.`, the page's message, `Retry`.
+- **Failure:** title `The ticket wasn't created.`, the page's message, `Try again`.
 - **Success:** `Ticket #4840 was created.`, the subject, `Open ticket`.
 - **Commit:** `Cancel`, `Save and add another`, `Save`. The discard dialog uses the built-in `useLeaveGuard` labels.
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
@@ -163,7 +163,7 @@ Then delete `sample.ts` and its import. A large contact list moves to server sea
 - ValidationErrors: `defaultSubmitted` with only a Subject and a CC entry that is not an address; Requester, Description and CC show their messages.
 - ContactError: `defaultSubmitted` on a new contact whose email has no domain ending; Contact email, Subject and Description show their messages.
 - Submitting: `submitting` on the filled sample ticket; Save spins and the form locks.
-- SubmitError: `error` on the filled sample ticket; the danger Alert with Retry, every value kept.
+- SubmitError: `error` on the filled sample ticket; the danger Alert with Try again, every value kept.
 - Success: `created` after Save and add another; the success toast with Open ticket and an empty form.
 - Loading: `loading`; skeleton bands and disabled create buttons.
 

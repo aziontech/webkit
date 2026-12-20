@@ -4,7 +4,7 @@ export const USAGE_COPY = {
   planTag: (plan: string) => `${plan} plan`,
   changePlan: 'Change plan',
   loading: 'Loading the usage',
-  retry: 'Retry',
+  retry: 'Try again',
   noPlanTitle: 'No plan yet',
   noPlanDescription:
     'Choose a plan to see what it includes each month and how much the account used.',

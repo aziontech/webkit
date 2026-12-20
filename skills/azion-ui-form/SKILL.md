@@ -157,7 +157,7 @@ only at submit and loses the keyboard, locale and time zone handling the real co
 | One colour from a short, fixed set (an accent, a label)                | `ColorSwatchPicker`                                                                                                                                                                            |
 | A schema known only at run time (function, template arguments)         | `SchemaForm` (its limits are below)                                                                                                                                                            | the value object                                                      | a resource's create page, settings tab or rule drawer                |
 | A score on a fixed scale (satisfaction, 1 to 5 stars)                  | `Rating`                                                                                                                                                                                       | `number`                                                              | a `RadioGroup` of numbers                                            |
-| A reply or note with formatting and @mentions                          | `MarkdownEditor` (toolbar under the text)                                                                                                                                                           | a Markdown `string`                                                   | a `Textarea` with hand-made toolbar buttons                          |
+| A reply or note with formatting and @mentions                          | `MarkdownEditor` (toolbar under the text)                                                                                                                                                      | a Markdown `string`                                                   | a `Textarea` with hand-made toolbar buttons                          |
 | One line of free text, an e-mail, a name, a slug                       | `Input`                                                                                                                                                                                        | `string`                                                              | —                                                                    |
 
 - **The model is the typed value, not its text.** A date field binds a `Date` (or `null` while empty)
@@ -1492,7 +1492,7 @@ const submit = async () => {
   } catch (error) {
     toast.error('Could not save.', {
       description: error?.message,
-      action: { label: 'Retry', onClick: submit }
+      action: { label: 'Try again', onClick: submit }
     })
   } finally {
     submitting.value = false
@@ -1592,7 +1592,7 @@ Rules:
   [Loading, empty and error states](../azion-ui-states/SKILL.md) Pattern 1: the fieldset is the native lock, the per-control
   `:disabled` is what makes Azion UI `Select`/`Switch`/`Input` show the disabled visual).
 - **Report the request result where the user is looking**: `toast.success` on the happy path,
-  `toast.error` with a Retry on failure. Field errors stay inline.
+  `toast.error` with a Try again action on failure. Field errors stay inline.
 
 ### Form errors — the server rejects one section (`state/state-form-validation`, SectionRejected)
 

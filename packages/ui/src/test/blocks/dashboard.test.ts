@@ -136,7 +136,7 @@ describe('dashboard/dashboard-analytics data', () => {
   it('shows the error once for the page and emits retry', async () => {
     const view = render(Analytics, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain("Couldn't load analytics. The API answered 503.")
-    const retries = view.getAllByRole('button', { name: 'Retry' })
+    const retries = view.getAllByRole('button', { name: 'Try again' })
     expect(retries).toHaveLength(1)
     await fireEvent.click(retries[0])
     expect(view.emitted('retry')).toHaveLength(1)

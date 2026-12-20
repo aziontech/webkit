@@ -287,7 +287,7 @@ describe('account/account-onboarding-form', () => {
     expect(view.emitted('cancel')).toBeUndefined()
   })
 
-  it('shows the error it is given with Retry', async () => {
+  it('shows the error it is given with Try again', async () => {
     const view = render(AccountOnboardingForm, {
       props: {
         step: 2,
@@ -296,7 +296,7 @@ describe('account/account-onboarding-form', () => {
       }
     })
     expect(await view.findByText('The API answered 503.')).toBeTruthy()
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('submit')).toHaveLength(1)
   })
 

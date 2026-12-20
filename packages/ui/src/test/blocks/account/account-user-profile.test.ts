@@ -327,7 +327,7 @@ describe('account/account-user-profile', () => {
   it('replaces the page with a danger alert that retries', async () => {
     const view = render(UserProfile, { props: { error: 'The profile service timed out.' } })
     expect(view.queryByRole('tab')).toBeNull()
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
 

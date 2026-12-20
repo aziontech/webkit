@@ -4,7 +4,7 @@ export const ACTION_APPROVAL_COPY = {
   connectionInterrupted: 'The connection was interrupted before the response finished.',
   runTool: (name: string) => `Run ${name}?`,
   actionAgain: (verb: string) => `${verb} again`,
-  retry: 'Retry',
+  retry: 'Try again',
   structuredFailed: 'The structured answer failed',
   structuredMismatch: 'The answer did not match the expected format.',
   decisionNotSent: 'Your decision was not sent',

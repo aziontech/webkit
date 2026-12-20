@@ -192,7 +192,7 @@ describe('account/account-users', () => {
     const view = render(AccountUsers, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain('The API answered 503.')
     expect(view.queryByRole('table')).toBeNull()
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
     view.unmount()
     const list = render(AccountUsers)
@@ -246,12 +246,12 @@ describe('account/account-users', () => {
     expect(cells.some((cell) => cell.getAttribute('dir') === 'auto')).toBe(true)
   })
 
-  it('shows the permission state for a 403 instead of the table, without Retry', () => {
+  it('shows the permission state for a 403 instead of the table, without Try again', () => {
     const view = render(AccountUsers, { props: { error: { status: 403, title: 'Forbidden' } } })
     expect(view.getByTestId('account-users__blocked').dataset['type']).toBe('permission')
     expect(view.container.textContent).toContain("You can't view users")
     expect(view.queryByRole('table')).toBeNull()
-    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
   })
 
   it('asks before Cancel discards a filled invitation', async () => {

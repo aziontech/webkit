@@ -61,7 +61,7 @@ The table's `#empty` slot tells the two cases apart through `useCollection`'s `s
 
 ### K. Load failure — `Alert` (optional)
 
-When `error` is set, a danger `Alert` with Retry takes the records table's place; the heading and the controls row stay, the controls disabled.
+When `error` is set, a danger `Alert` with Try again takes the records table's place; the heading and the controls row stay, the controls disabled.
 
 ### L. Shortcut keycap — `Kbd` (optional)
 
@@ -76,7 +76,7 @@ The page takes the zone, its records and both requests' state through props and 
 | `zone`                 | `DnsZoneDetailZone`            | Name, domain, DNSSEC and Active for the form, plus the nameservers and the DNSSEC key values to copy.                             |
 | `records`              | `DnsZoneDetailRecord[]`        | The records table; the filter, the sort and the pages run on them in the browser. Pass `[]` for a zone with none.                 |
 | `loading`              | `boolean`                      | The records request is in flight: Refresh spins and the table shows its loading state.                                            |
-| `error`                | `string`                       | Why the records failed to load, shown in a danger `Alert` with Retry in place of the table.                                       |
+| `error`                | `string`                       | Why the records failed to load, shown in a danger `Alert` with Try again in place of the table.                                   |
 | `saving`               | `boolean`                      | The save is in flight: the form locks and Save spins.                                                                             |
 | `importable`           | `boolean`                      | Shows Import zone file beside Add record in the Records heading.                                                                  |
 | `createDisabledReason` | `string`                       | Why Add record is unavailable; set, Add record (heading and empty state) stays focusable, disabled, with this text as its reason. |
@@ -90,7 +90,7 @@ The page takes the zone, its records and both requests' state through props and 
 | `create`     | `(event)`                    | Add record, in the heading or the empty state.                        |
 | `import`     | `(event)`                    | Import zone file, in the heading or the empty state.                  |
 | `refresh`    | `(event)`                    | Refresh.                                                              |
-| `retry`      | `(event)`                    | Retry in the error alert.                                             |
+| `retry`      | `(event)`                    | Try again in the error alert.                                         |
 | `row-action` | `(event, { value, record })` | Edit or Delete in a row menu.                                         |
 
 To go live, render the page from a route that owns the requests and pass what they return:
@@ -177,11 +177,11 @@ Then delete `sample.ts` and its import.
 ## States
 
 - MainSettings: the default `tab`, the Main settings tab with General, nameservers, DNSSEC and Status from `zone`; the save bar appears on the first edit and Save spins while `saving`.
-- Records: `tab="records"`, the Records tab with the zone's one A record from `records`, the ID column hidden by default; `loading` spins Refresh and loads the table, `error` swaps the table for a danger `Alert` with Retry, and `[]` shows No records yet.
+- Records: `tab="records"`, the Records tab with the zone's one A record from `records`, the ID column hidden by default; `loading` spins Refresh and loads the table, `error` swaps the table for a danger `Alert` with Try again, and `[]` shows No records yet.
 - ImportZoneFile: `importable` puts Import zone file beside Add record; the page listens to `import` and opens a large `Drawer`. The file comes from a `FileDropzone` (one `.zone`, `.txt` or `.db` file; a rejected or empty file shows an invalid `FieldError` under it) or is pasted into a `Textarea`. Every line is previewed in a `DataTable` paginated at ten lines: line number, name relative to the origin, type, value and a Ready, Skipped or Error `StatusIndicator`, with the reason under the value. The counts sit in a polite status line, errors add a danger `Alert` above the preview, and Import N records (disabled at zero) adds only the ready lines, then a toast says how many were imported and how many lines were left out.
 - Loading: `tab="records"` and `loading`; the heading stays, the controls disable, Refresh spins and the table shows its loading rows.
 - Empty: `tab="records"` and `records` is `[]`; the table says No records yet with Add record and Import zone file.
-- Error: `tab="records"` and `error` set; a danger `Alert` with Retry takes the table's place.
+- Error: `tab="records"` and `error` set; a danger `Alert` with Try again takes the table's place.
 
 ## Importing a zone file
 

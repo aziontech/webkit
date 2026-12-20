@@ -50,7 +50,7 @@
     impact?: ReleaseImpactSettings[]
     /** The impact is being computed. */
     loading?: boolean
-    /** Why the impact could not be read, shown in the warning alert with Retry. */
+    /** Why the impact could not be read, shown in the warning alert with Try again. */
     error?: string
     /** The projects list came back truncated, so the impact may be incomplete. */
     truncated?: boolean
@@ -93,7 +93,7 @@
   const emit = defineEmits<{
     /** Deploy release was confirmed, or Redeploy pressed; carries the included resources at their versions. */
     deploy: [event: MouseEvent, resources: ReleaseImpactResource[]]
-    /** Retry in the unavailable impact alert. */
+    /** Try again in the unavailable impact alert. */
     retry: [event: MouseEvent]
     /** Edit in the outcome alert; focus moves to the resources. */
     edit: [event: MouseEvent]

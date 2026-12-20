@@ -79,7 +79,7 @@ describe('create-deploy-drawer', () => {
     expect(within(dialog).getByRole('button', { name: 'Deploy' }).hasAttribute('disabled')).toBe(
       true
     )
-    await fireEvent.click(within(dialog).getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Try again' }))
     expect(view.emitted<unknown[]>('retry')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 

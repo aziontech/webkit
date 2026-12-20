@@ -48,7 +48,7 @@
     defaultOpen?: boolean
     /** The gates are loading: the card holds skeleton rows and the sample never shows. */
     loading?: boolean
-    /** Why the gates could not load, shown in a danger alert with Retry in place of the rows. */
+    /** Why the gates could not load, shown in a danger alert with Try again in place of the rows. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: ProductionChecklistLabels
@@ -67,7 +67,7 @@
     'step-action': [event: MouseEvent, step: ProductionChecklistStep]
     /** The drawer Done button was pressed. */
     done: [event: MouseEvent]
-    /** Retry in the load error alert was pressed. */
+    /** Try again in the load error alert was pressed. */
     retry: [event: MouseEvent]
   }>()
 

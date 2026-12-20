@@ -67,7 +67,7 @@
     loading?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: UserProfileLabels
-    /** Why the profile could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger Alert with Retry. */
+    /** Why the profile could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger Alert with Try again. */
     error?: ResourceErrorInput
   }
 

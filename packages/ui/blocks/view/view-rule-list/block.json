@@ -103,7 +103,7 @@
     },
     {
       "name": "LoadError",
-      "summary": "The rules could not load: the heading and the disabled filter stay, Add rule is disabled, and a danger Alert with Retry takes the phases' place.",
+      "summary": "The rules could not load: the heading and the disabled filter stay, Add rule is disabled, and a danger Alert with Try again takes the phases' place.",
       "file": "variants/load-error.vue",
       "visual": true
     },

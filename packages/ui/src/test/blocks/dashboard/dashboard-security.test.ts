@@ -120,7 +120,7 @@ describe('dashboard/dashboard-security', () => {
     expect(view.container.textContent).toContain(
       "Couldn't load security data. Check your connection and retry."
     )
-    await fireEvent.click(view.getAllByRole('button', { name: 'Retry' })[0])
+    await fireEvent.click(view.getAllByRole('button', { name: 'Try again' })[0])
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
   })
 })

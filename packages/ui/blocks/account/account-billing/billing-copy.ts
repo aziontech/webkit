@@ -9,7 +9,7 @@ export const BILLING_COPY = {
   tabPlan: 'Plan',
   tabInvoices: 'Invoices',
   tabPaymentMethods: 'Payment methods',
-  retry: 'Retry',
+  retry: 'Try again',
   permissionTitle: "You can't view billing",
   permissionDescription: 'Ask an account owner for access to billing.',
   notFoundTitle: 'Billing not found',

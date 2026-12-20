@@ -31,7 +31,7 @@ describe('view/view-connectors block', () => {
     await expectNoA11yViolations(view.container as HTMLElement)
   })
 
-  it('keeps the heading on loading and shows the error alert with Retry', async () => {
+  it('keeps the heading on loading and shows the error alert with Try again', async () => {
     const loading = render(ConnectorsLoading)
     expect(loading.container.querySelector('[aria-busy="true"]')).not.toBeNull()
     await expectNoA11yViolations(loading.container as HTMLElement)
@@ -41,7 +41,7 @@ describe('view/view-connectors block', () => {
     await expectNoA11yViolations(failed.container as HTMLElement)
     failed.unmount()
     const view = render(ViewConnectors, { props: { error: 'The API answered 503.' } })
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
 

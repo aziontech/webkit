@@ -31,7 +31,7 @@
   export interface CreatePurgeFormProps {
     /** The purge request is in flight: the form locks and Purge spins. */
     loading?: boolean
-    /** Why the purge request failed, shown in an inline error with Retry under the page title. */
+    /** Why the purge request failed, shown in an inline error with Try again under the page title. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<PageCopy>

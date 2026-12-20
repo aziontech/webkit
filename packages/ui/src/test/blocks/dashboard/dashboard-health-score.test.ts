@@ -129,7 +129,7 @@ describe('dashboard/dashboard-health-score', () => {
       "Couldn't load the experience score. Check your connection and retry."
     )
     expect(view.container.textContent).not.toContain('Top cause')
-    await fireEvent.click(view.getAllByRole('button', { name: 'Retry' })[0])
+    await fireEvent.click(view.getAllByRole('button', { name: 'Try again' })[0])
     expect(view.emitted('retry')).toHaveLength(1)
   })
 })

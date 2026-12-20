@@ -6,7 +6,7 @@ export const USERS_COPY = {
   documentationAriaLabel: 'Documentation (opens in a new tab)',
   inviteUser: 'Invite user',
   filterAriaLabel: 'Filter users',
-  retry: 'Retry',
+  retry: 'Try again',
   permissionTitle: "You can't view users",
   permissionDescription: 'Ask an account owner for access to user management.',
   notFoundTitle: 'Account not found',

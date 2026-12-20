@@ -54,7 +54,7 @@ describe('ErrorBoundary', () => {
     expect(typeof events[0][0].info).toBe('string')
   })
 
-  it('mounts the region again on Retry and emits retry', async () => {
+  it('mounts the region again on Try again and emits retry', async () => {
     reset()
     const { getByRole, getByTestId, emitted } = render(ErrorBoundary, {
       slots: { default: Region }
@@ -152,7 +152,7 @@ describe('ErrorBoundary', () => {
   })
 
   describe('keyboard and focus', () => {
-    it('moves focus to the fallback when focus was inside the region, then back to the root after Retry', async () => {
+    it('moves focus to the fallback when focus was inside the region, then back to the root after Try again', async () => {
       reset()
       const { getByRole, getByTestId } = render(ErrorBoundary, { slots: { default: Region } })
       getByTestId('region').focus()

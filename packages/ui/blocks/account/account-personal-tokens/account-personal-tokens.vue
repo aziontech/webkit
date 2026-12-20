@@ -99,7 +99,7 @@
     tokens?: PersonalTokensToken[]
     /** A request is in flight: with no tokens it is the first load, with tokens a refresh. */
     loading?: boolean
-    /** Why the tokens could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    /** Why the tokens could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Try again. */
     error?: ResourceErrorInput
     /** The create request is in flight; the drawer's fields lock and its submit spins. */
     creating?: boolean

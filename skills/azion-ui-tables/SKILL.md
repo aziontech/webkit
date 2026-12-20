@@ -2,7 +2,7 @@
 name: azion-ui-tables
 description: Data tables on @aziontech/ui — one data-driven <DataTable> bound to `useCollection` (`v-bind="tableProps"`, client or server mode) or given :data :columns row-key directly, with virtual rows for thousands of records, reorderable rows (drag or keyboard, `v-model:data`) when the order is the data, and the density / wrap / stripe preferences, with a column model (principal, grow, sortable, type:'action', hideable), a fixed toolbar (Filter · Search · RefreshButton · Export · CollectionPreferences) + FilterMenu.ChipGroup and the refresh pattern (keep rows while refreshing, an Updated time, auto-refresh rules), scrolling its body internally via the h-full/min-h-0 chain. Ships the cell presets every table shares — TableCellLink (cross-resource link with its destination tooltip; the domain cell with `+N` OverflowCount and an end-pinned copy button), TableCellId, TableCellStatus (the state as a StatusIndicator dot and word; a result or a category is a Tag), TableCellTags, TableCellTime (avatar + relative time) and TableCellActions (row menu named after the row). The tabular companion to /azion-ui-form and /azion-ui-states.
 status: active
-last_updated: 2026-12-10
+last_updated: 2026-12-19
 scope: general
 enforced_by: [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-tokens, ui-verify]
 ---
@@ -383,7 +383,7 @@ refresh, says when it last loaded, and only refreshes by itself when the reader 
 5. **Refresh once after the reader's own change** (create, delete, a bulk action), then fall back to
    the rules above.
 6. **A failed refresh keeps the stale rows** and says so in an `Alert` above the table
-   (`Couldn't refresh. Showing data from 2 minutes ago.`) with **Retry**; auto-refresh stops until a
+   (`Couldn't refresh. Showing data from 2 minutes ago.`) with **Try again**; auto-refresh stops until a
    refresh succeeds. A failure is the only refresh outcome a screen reader hears.
 
 `examples/data-table/refresh.vue` is the reference.

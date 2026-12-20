@@ -42,7 +42,7 @@
     },
     {
       "name": "Error",
-      "summary": "The MFA status did not load: a danger Alert with Retry replaces the table and the Switch is disabled.",
+      "summary": "The MFA status did not load: a danger Alert with Try again replaces the table and the Switch is disabled.",
       "file": "variants/error.vue",
       "visual": true
     }

@@ -53,7 +53,7 @@
     },
     {
       "name": "Unavailable",
-      "summary": "The projects behind the Deployment Settings could not be read: a warning `Alert` says the impact is unknown and that the release can still deploy, the count of settings selected and Retry. Retry emits `retry`; a list that comes back truncated (`truncated`) shows its own warning above the tree.",
+      "summary": "The projects behind the Deployment Settings could not be read: a warning `Alert` says the impact is unknown and that the release can still deploy, the count of settings selected and Try again. Try again emits `retry`; a list that comes back truncated (`truncated`) shows its own warning above the tree.",
       "file": "variants/unavailable.vue",
       "visual": true
     },

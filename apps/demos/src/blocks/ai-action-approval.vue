@@ -60,7 +60,7 @@
     tools?: Record<string, AiChatTool>
     /** Pending requests, as `useChat` returns `interrupts`; the approve button and Deny resolve the matching one, a generic one asks its question, and an unbound one asks it for the app to route. */
     interrupts?: ReadonlyArray<AiChatInterrupt>
-    /** Why the decisions were not sent, as `useChat` returns `interruptErrors`; a retryable one offers Retry. */
+    /** Why the decisions were not sent, as `useChat` returns `interruptErrors`; a retryable one offers Try again. */
     interruptErrors?: ReadonlyArray<AiChatInterruptError>
     /** The reader may attach images and PDFs (up to 4, 10 MB each) from the Attach control at the start of the composer; `send` then hands over the multimodal content `sendMessage` takes. */
     attachable?: boolean

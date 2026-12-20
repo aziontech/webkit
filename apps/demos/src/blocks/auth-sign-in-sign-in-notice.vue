@@ -7,9 +7,9 @@
   export interface SignInNoticeProps {
     /** What the notice shows. */
     notice: CardNotice
-    /** The label of the Retry action. */
+    /** The label of the Try again action. */
     retryLabel: string
-    /** A request is in flight: Retry spins. */
+    /** A request is in flight: Try again spins. */
     loading: boolean
   }
 

@@ -28,7 +28,7 @@ export const FORM_VALIDATION_COPY = {
     `A variable named ${key} already exists in this account, so it wasn't created. Your entries are kept: change the key and press Create again.`,
 
   failedTitle: "The variable wasn't created.",
-  retry: 'Retry',
+  retry: 'Try again',
   savedTitle: (key: string) => `${key} was created.`,
   savedDescription: (environment: string) => `It is available in ${environment}.`,
 

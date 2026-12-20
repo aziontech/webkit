@@ -29,7 +29,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ### C. Failed load — `Alert` (required)
 
-When `error` is set or the server fetch rejects, a danger `Alert` with the message and Retry takes the table's place; the heading and the disabled controls stay. On the detail page it takes the page body.
+When `error` is set or the server fetch rejects, a danger `Alert` with the message and Try again takes the table's place; the heading and the disabled controls stay. On the detail page it takes the page body.
 
 ### D. Empty listing — `Card`, `EmptyState` (required)
 
@@ -75,7 +75,7 @@ The block takes its records through props and emits every action; it calls no AP
 | ----------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `revocationLists` | `RevocationList[]`                      | The rows, filtered, sorted and paged in the browser. `[]` is an account with none.                                                                                        |
 | `loading`         | `boolean`                               | With no rows, the first load (skeleton rows, disabled controls); with rows, a refresh.                                                                                    |
-| `error`           | `string`                                | Why the load failed, in the danger `Alert` with Retry.                                                                                                                    |
+| `error`           | `string`                                | Why the load failed, in the danger `Alert` with Try again.                                                                                                                |
 | `defaultText`     | `string`                                | Search text the filter starts with.                                                                                                                                       |
 | `now`             | `Date`                                  | The time statuses are computed against. Left out, the page reads the clock once it mounts (the sample uses its fixed clock); pass it when the page renders on the server. |
 | `saving`          | `boolean`                               | The create or replace request is in flight; the drawer locks and closes when it ends with no `saveError`.                                                                 |
@@ -83,7 +83,7 @@ The block takes its records through props and emits every action; it calls no AP
 | `deleting`        | `boolean`                               | The delete request is in flight; the dialog closes when it ends with no `deleteError`.                                                                                    |
 | `deleteError`     | `string`                                | Why the delete was refused.                                                                                                                                               |
 | `defaultPem`      | `string`                                | The PEM the drawer opens with.                                                                                                                                            |
-| `fetch`           | `(params) => Promise<{ items, total }>` | Server mode, in place of `revocationLists`; Refresh, Retry and a finished delete call it again.                                                                           |
+| `fetch`           | `(params) => Promise<{ items, total }>` | Server mode, in place of `revocationLists`; Refresh, Try again and a finished delete call it again.                                                                       |
 | `labels`          | `ViewRevocationListsLabels`             | Copy that replaces the English defaults of `lib/revocation-lists-copy.ts`, key by key; the detail part takes the same prop.                                               |
 
 | Model                | Type             | What it holds                                    |
@@ -97,7 +97,7 @@ The block takes its records through props and emits every action; it calls no AP
 | `replace`    | `(event, { list, values })` | The drawer was submitted for a row.                                                |
 | `delete`     | `(event, list)`             | The delete dialog was confirmed.                                                   |
 | `refresh`    | `(event)`                   | Refresh.                                                                           |
-| `retry`      | `(event)`                   | Retry in the error alert.                                                          |
+| `retry`      | `(event)`                   | Try again in the error alert.                                                      |
 | `row-action` | `(event, { value, list })`  | View details or Download in a row menu, or Enter on a row (`value` is `view`).     |
 
 The detail part takes `list`, `loading`, `error`, `now`, `saving`, `saveError`, `deleting`, `deleteError` and `defaultPem`, the models `replaceOpen` and `deleteOpen`, and emits `replace`, `delete`, `download` and `retry`. Parse a PEM in the app the same way with `parsePemRevocationList` from `@aziontech/ui/utils/pem`, which the drawer uses.
@@ -159,7 +159,7 @@ The drawer checks the name only against the rows it has loaded, and the issuer b
 - Default: the sample lists, one of each status; the filter, sort, pages, Refresh, Download CSV and preferences work, and Create adds a sample row, Replace updates one and Delete removes one after the confirmation; with records or `fetch` passed, they only emit.
 - Empty: `revocationLists` is `[]`; the heading keeps Documentation and a flush card holds the empty state with Create revocation list.
 - Loading: the first load; the controls are disabled, Refresh spins and the table shows skeleton rows.
-- Error: the load failed; a danger `Alert` with Retry takes the table's place and the controls stay, disabled.
+- Error: the load failed; a danger `Alert` with Try again takes the table's place and the controls stay, disabled.
 - NoMatch: `defaultText="vendors"`; the token stays and the table says No matching revocation lists with Clear filters.
 - Create: the drawer open with a pasted PEM and its details read.
 - CreateError: the drawer with `saveError` above the footer and the values kept.
@@ -167,7 +167,7 @@ The drawer checks the name only against the rows it has loaded, and the issuer b
 - Detail: the page of `devices-crl`, expiring in five days, with the warning notice, the facts, the revoked certificates and the Danger zone.
 - DetailExpired: the same list after its next update; Status reads Expired and the notice is danger.
 - DetailLoading: the actions are disabled and the facts and the table show skeletons.
-- DetailError: a danger `Alert` with Retry in place of the body.
+- DetailError: a danger `Alert` with Try again in place of the body.
 - DetailDelete: the delete confirmation open from the Danger zone.
 
 ## Related

@@ -33,7 +33,7 @@
     "continueWithEmail": "Continuar con correo",
     "resent": "Enviamos otro enlace a {email}.",
     "form": "Inicia sesión en tu cuenta",
-    "retry": "Reintentar",
+    "retry": "Intentar de nuevo",
     "preparingProviders": "Preparando los proveedores de inicio de sesión",
     "continueWithGoogle": "Continuar con Google",
     "continueWithGithub": "Continuar con GitHub",
@@ -159,7 +159,7 @@
     "passwordRequired": "Ingresa una contraseña.",
     "weakPassword": "La contraseña no cumple los requisitos.",
     "accept": "Aceptar invitación",
-    "retry": "Reintentar",
+    "retry": "Intentar de nuevo",
     "returnToSignIn": "Volver a iniciar sesión",
     "haveAccount": "¿Ya tienes una cuenta?",
     "signIn": "Iniciar sesión"

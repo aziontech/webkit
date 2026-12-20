@@ -121,7 +121,7 @@
     environmentNames?: string[]
     /** The environment is loading: the tab bar stays and the body shows skeletons. */
     loading?: boolean
-    /** Why it could not load; a danger alert with Retry takes the body. */
+    /** Why it could not load; a danger alert with Try again takes the body. */
     error?: string
     /** No environment has this ID: the page says so with a way back. */
     notFound?: boolean

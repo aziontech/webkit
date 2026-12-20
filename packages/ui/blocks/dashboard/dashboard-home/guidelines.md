@@ -48,7 +48,7 @@ for Recents), the same `ListState` that holds the panel's loading rows.
 
 ### C. Failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ### D. Classic summary — `StatTile`, `Card`, `IconButton`, `Tooltip` (optional)
 
@@ -95,21 +95,21 @@ opens a `Popover` under it with a `Spinner` and `Checking <domain>...` until the
 
 The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The default tile labels and hints and the panel headings come from the copy catalog (`home-copy.ts`, replaced key by key through `labels`), the units from `home-metrics.ts`; pass `tiles` to change the tiles.
 
-| Prop                 | Type                              | What it does                                                                                                                    |
-| -------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `userName`           | `string`                          | The first name in the greeting.                                                                                                 |
-| `greeting`           | `string`                          | The time-of-day greeting before it; defaults to `Good morning`.                                                                 |
-| `tiles`              | `HomeDashboardTile[]`             | The usage tiles, in order: `id`, `label`, `unit` and the `hint` sentence. Four or five; left out, the four default tiles.       |
-| `metrics`            | `HomeDashboardMetrics`            | The value and delta of each usage tile, keyed by tile id; a tile left out reads as a dash.                                      |
-| `workloads`          | `HomeDashboardResource[] \| null` | The Workloads panel rows, each with its `href`; `null` hides the panel.                                                         |
-| `applications`       | `HomeDashboardResource[] \| null` | The Applications panel rows; `null` hides the panel.                                                                            |
-| `domains`            | `HomeDashboardResource[] \| null` | The Domains panel rows; `null` hides the panel.                                                                                 |
-| `recents`            | `HomeDashboardResource[] \| null` | The Recents panel rows, most recent first, each with its `typeLabel` and product `icon`; `null` hides the panel.                |
-| `domainAvailability` | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field.                         |
-| `checkingDomain`     | `boolean`                         | The domain check is in flight; the popover shows `Checking` even when an older answer matches. The block never answers itself.  |
-| `labels`             | `HomeDashboardLabels`             | Copy that replaces the English defaults, key by key.                                                                            |
-| `loading`            | `boolean`                         | Home's data is loading: the tiles and the panels hold a `Skeleton`.                                                             |
-| `error`              | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band |
+| Prop                 | Type                              | What it does                                                                                                                        |
+| -------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `userName`           | `string`                          | The first name in the greeting.                                                                                                     |
+| `greeting`           | `string`                          | The time-of-day greeting before it; defaults to `Good morning`.                                                                     |
+| `tiles`              | `HomeDashboardTile[]`             | The usage tiles, in order: `id`, `label`, `unit` and the `hint` sentence. Four or five; left out, the four default tiles.           |
+| `metrics`            | `HomeDashboardMetrics`            | The value and delta of each usage tile, keyed by tile id; a tile left out reads as a dash.                                          |
+| `workloads`          | `HomeDashboardResource[] \| null` | The Workloads panel rows, each with its `href`; `null` hides the panel.                                                             |
+| `applications`       | `HomeDashboardResource[] \| null` | The Applications panel rows; `null` hides the panel.                                                                                |
+| `domains`            | `HomeDashboardResource[] \| null` | The Domains panel rows; `null` hides the panel.                                                                                     |
+| `recents`            | `HomeDashboardResource[] \| null` | The Recents panel rows, most recent first, each with its `typeLabel` and product `icon`; `null` hides the panel.                    |
+| `domainAvailability` | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field.                             |
+| `checkingDomain`     | `boolean`                         | The domain check is in flight; the popover shows `Checking` even when an older answer matches. The block never answers itself.      |
+| `labels`             | `HomeDashboardLabels`             | Copy that replaces the English defaults, key by key.                                                                                |
+| `loading`            | `boolean`                         | Home's data is loading: the tiles and the panels hold a `Skeleton`.                                                                 |
+| `error`              | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
 
 Pass `[]` for all four lists on an account that owns nothing: the page becomes the first-access screen.
 
@@ -119,7 +119,7 @@ Pass `[]` for all four lists on an account that owns nothing: the page becomes t
 
 | Event             | Payload         | When                                                                             |
 | ----------------- | --------------- | -------------------------------------------------------------------------------- |
-| `retry`           | `(event)`       | Retry in the page's error alert.                                                 |
+| `retry`           | `(event)`       | Try again in the page's error alert.                                             |
 | `create-project`  | `(event)`       | Create project on the first-access screen.                                       |
 | `check-domain`    | `(event, name)` | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
 | `register-domain` | `(event, name)` | Register under an available domain.                                              |
@@ -193,7 +193,7 @@ usage figures come from GraphQL, and Domains is not a v6 resource.
 
 **No v6 source: usage figures.** The figures are GraphQL, not v6. A tile the query cannot fill
 stays a dash with its `Hint`; while the query fails, the usage band and the remote panels show
-the unavailable band under the one Retry alert, and Recents stays on screen because it is local.
+the unavailable band under the one Try again alert, and Recents stays on screen because it is local.
 
 First access reads only the lists that have a source: with `domains` passed as `null`, an account
 whose workloads, applications and recents are all empty opens the first-access screen.
@@ -223,7 +223,7 @@ whose workloads, applications and recents are all empty opens the first-access s
 - **Tile labels:** the metric in sentence case. `Data transferred`, `Requests per second`.
 - **Tile tooltips:** one sentence with a period. `Total bytes delivered across all your resources.`
 - **Empty panel:** `No <things> yet` with one sentence (`Domains you create show up here.`); Recents: `Nothing opened yet`.
-- **Failure:** `Couldn't load <thing>. Check your connection and retry.` with Retry.
+- **Failure:** `Couldn't load <thing>. Check your connection and retry.` with Try again.
 - **Prompt label:** `Search resources, pages and commands`.
 - **Summary:** section headings `Metrics`, `Resources`, `Recent activity`; card titles `Monthly usage`, `Marketplace trends`; footer links `View all <thing>` in sentence case (`View all DNS zones`).
 
@@ -238,7 +238,7 @@ whose workloads, applications and recents are all empty opens the first-access s
 ## States
 
 - Default: populated Home for an account that owns resources (`metrics`, `workloads`, `applications`, `domains`, `recents`): usage band, resource panels.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 - Empty: `workloads`, `applications`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, the two doors (create a project, add a domain with an availability check).
 - Summary: the classic overview; metric tiles with the window caption, the resources and recent activity tables, and the aside with monthly usage and a featured marketplace template.
 - Loading: `loading`; the usage tiles and the panels hold a skeleton of their content at their loaded size.

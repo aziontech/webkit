@@ -65,7 +65,7 @@
     applications?: string[]
     /** The catalog is loading: the search disables and skeleton tiles hold the grid. */
     loading?: boolean
-    /** Why the catalog could not load; a danger alert with Retry replaces the catalog. */
+    /** Why the catalog could not load; a danger alert with Try again replaces the catalog. */
     loadError?: string
     /** The install request is in flight: Install spins in the drawer and the progress toast follows once it closes. */
     installing?: boolean

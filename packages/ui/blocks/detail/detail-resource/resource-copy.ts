@@ -9,7 +9,7 @@ export const RESOURCE_COPY = {
   tabSettings: 'Settings',
   tabLoadsOnOpen: (tab: string) => `${tab} loads when you open its tab.`,
   openTab: (tab: string) => `Open ${tab}`,
-  retry: 'Retry',
+  retry: 'Try again',
   loadingResource: 'Loading the resource.',
 
   resourceActions: 'Resource actions',

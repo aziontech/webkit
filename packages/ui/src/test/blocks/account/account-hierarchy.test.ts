@@ -248,7 +248,7 @@ describe('account/account-hierarchy', () => {
     const view = render(ManageResources, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain('The API answered 503.')
     expect(view.container.textContent).not.toContain('Storefront')
-    await userEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await userEvent.click(view.getByRole('button', { name: 'Try again' }))
     await userEvent.click(view.getByRole('button', { name: 'Refresh resources' }))
     expect(view.emitted('retry')).toHaveLength(1)
     expect(view.emitted('refresh')).toHaveLength(1)

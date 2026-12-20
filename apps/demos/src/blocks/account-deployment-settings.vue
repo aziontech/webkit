@@ -125,7 +125,7 @@
     currentUser?: string
     /** The page data is loading: with no settings it is the first load, with settings a refresh. */
     loading?: boolean
-    /** Why the page data could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    /** Why the page data could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Try again. */
     loadError?: ResourceErrorInput
     /** The defaults save is in flight: Save spins and Discard locks. */
     saving?: boolean
@@ -133,7 +133,7 @@
     error?: string
     /** The app is carrying out the last create, edit, clone or delete; its toast waits for it. */
     pending?: boolean
-    /** Why the last create, edit, clone or delete failed, shown in a danger toast with Retry. */
+    /** Why the last create, edit, clone or delete failed, shown in a danger toast with Try again. */
     actionError?: string
     /** The address of a service's page; without it the service name is plain text. */
     serviceHref?: (service: DeploymentSettingsService) => string

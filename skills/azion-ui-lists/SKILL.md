@@ -292,7 +292,7 @@ what the server applies.
   no rows yet (`:loading="loading && !items.length"` after the `v-bind`) and spin the Refresh
   button on the others. Do not swap the table for a skeleton on `status === 'loading'`.
 - **A failed fetch keeps the last rows.** `error` is set, `status` is `'error'`, and the rows of the
-  last good answer are still in `tableProps.data`. With no rows, the danger `Alert` with Retry
+  last good answer are still in `tableProps.data`. With no rows, the danger `Alert` with Try again
   takes the table's place; with rows on screen, the `Alert` sits above the table and the rows stay
   (Tables, Refresh, rule 6).
 - **Empty and no-match come from `total` and the filter.** `total: 0` with no token and no text is
@@ -380,7 +380,7 @@ Bind `totalCount` (it comes in `propertyFilterProps`) so the count is announced 
   `filtered` bound to `filtersActive` and a **Clear filters** button bound to `clearFilters` in its
   `#no-match-actions` slot; a list that is not a table places the same `ListState` under its rows.
   Never an `EmptyState` placed by hand for it.
-- **`error`**: with no rows, a danger `Alert` with Retry bound to `refresh` in the table's place,
+- **`error`**: with no rows, a danger `Alert` with Try again bound to `refresh` in the table's place,
   the heading and the controls kept; with rows on screen, the `Alert` above the table and the rows
   kept ([Loading, empty and error states](../azion-ui-states/SKILL.md)).
 

@@ -159,7 +159,7 @@
     loading?: boolean
     /** The card was declined; the card fields open under the declined alert, with focus on the number. */
     declined?: boolean
-    /** Why the upgrade failed; shown in an error toast with Retry. */
+    /** Why the upgrade failed; shown in an error toast with Try again. */
     error?: string
     /** Shows the block's own Change plan button; hide it when the page opens the drawer from its own control through v-model:open. */
     showTrigger?: boolean

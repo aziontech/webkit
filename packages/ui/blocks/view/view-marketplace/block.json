@@ -82,7 +82,7 @@
     },
     {
       "name": "Error",
-      "summary": "The catalog could not load: the heading stays and a danger Alert with Retry takes the place of the Featured row, the filter and the tiles; Retry emits `retry`.",
+      "summary": "The catalog could not load: the heading stays and a danger Alert with Try again takes the place of the Featured row, the filter and the tiles; Try again emits `retry`.",
       "file": "variants/error.vue",
       "visual": true
     },

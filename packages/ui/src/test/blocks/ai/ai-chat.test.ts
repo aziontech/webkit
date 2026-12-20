@@ -1312,13 +1312,13 @@ describe('ai/ai-chat', () => {
     })
     expect(view.container.textContent).toContain('Your answer was not sent')
     expect(view.container.textContent).toContain('The server did not answer.')
-    await userEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await userEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry-interrupts')).toHaveLength(1)
     await view.rerender({
       messages: thread,
       interruptErrors: [{ message: 'The request expired.', retryable: false }]
     })
-    expect(view.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
   })
 
   it('asks an unbound interrupt and hands the answer to the app', async () => {

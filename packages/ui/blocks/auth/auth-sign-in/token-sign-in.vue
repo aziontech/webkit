@@ -12,7 +12,7 @@
   import { TOKEN_SIGN_IN_COPY, type TokenSignInCopy } from './lib/token-sign-in-copy'
   import SignInFrame from './parts/sign-in-frame.vue'
 
-  /** Why the API did not let the token in, each with its own copy, severity and Retry rule. */
+  /** Why the API did not let the token in, each with its own copy, severity and Try again rule. */
   export type TokenSignInFailure = 'rejected' | 'no-access' | 'rate-limited' | 'unreachable'
 
   /** The screen's copy; pass any key to translate or reword it. */
@@ -21,7 +21,7 @@
   export interface TokenSignInProps {
     /** The token is being checked against the API: the field locks and Sign in spins. */
     loading?: boolean
-    /** Why the last check failed: a failure kind with its own copy, or a message shown as a danger notice with Retry. */
+    /** Why the last check failed: a failure kind with its own copy, or a message shown as a danger notice with Try again. */
     error?: TokenSignInFailure | (string & {})
     /** Where the product mark leads. */
     homeHref?: string

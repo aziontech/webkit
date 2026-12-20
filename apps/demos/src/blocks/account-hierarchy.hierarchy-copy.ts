@@ -31,7 +31,7 @@ export const HIERARCHY_COPY = {
 
   resources: 'Resources',
   clearSelection: 'Clear selection',
-  retry: 'Retry',
+  retry: 'Try again',
   permissionTitle: "You can't view resources",
   permissionDescription: 'Ask an account owner for access to the account hierarchy.',
   notFoundTitle: 'Account not found',

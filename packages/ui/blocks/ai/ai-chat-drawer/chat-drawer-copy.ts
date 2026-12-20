@@ -7,7 +7,7 @@ export const CHAT_DRAWER_COPY = {
   connectionInterrupted: 'The connection was interrupted before the response finished.',
   followUps: 'Follow-up questions',
   answerNotSent: 'Your answer was not sent',
-  retry: 'Retry',
+  retry: 'Try again',
 
   askAbout: (workload: string) => `Ask about ${workload}`,
   askAnything: 'Ask the AI assistant',

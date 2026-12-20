@@ -1421,7 +1421,7 @@ Test ids: the state rows are `ListState`'s, under the host's own id: `combobox__
 `list-state__empty` (the live region is gone); `multi-select-content__loading`, `__error`, `__empty`
 and `__status` become `multi-select-content__list-state__loading`, `__error`, `__no-match` /
 `__empty`; TransferList's `<list>__loading` / `__empty` become `<list>__state__loading` /
-`__state__empty`, and Tree's states are under `tree__state`. Retry and Load more are
+`__state__empty`, and Tree's states are under `tree__state`. Try again and Load more are
 `…__retry` and `…__load-more`.
 
 `DropdownMenu.Item` and `Command.Item` take `disabled-reason`: a disabled item with a reason stays

@@ -8,7 +8,7 @@ export const FILE_BROWSER_COPY = {
   uploadFolder: 'Upload folder',
   addFolder: 'New folder',
   folderPath: 'Folder path',
-  retry: 'Retry',
+  retry: 'Try again',
   filterAriaLabel: 'Filter files',
   parentFolder: 'Parent folder',
   filesTable: 'Files',

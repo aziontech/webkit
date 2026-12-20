@@ -269,7 +269,7 @@ describe('detail/detail-environment block', () => {
     )
     reloading.unmount()
     const failed = render(DetailEnvironment, { props: { error: 'The API answered 503.' } })
-    await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(failed.getByRole('button', { name: 'Try again' }))
     expect(failed.emitted('retry')).toHaveLength(1)
     failed.unmount()
     const missing = render(NotFound)

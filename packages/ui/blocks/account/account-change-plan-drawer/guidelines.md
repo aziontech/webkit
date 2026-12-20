@@ -105,7 +105,7 @@ After Change, the new card in the order people read a card: number; expiration d
 
 ### Toasts — through `toast`
 
-A failure no section owns (the payment service did not answer) is `toast.error` with Retry, and the drawer stays open with the entries kept; a successful upgrade closes both drawers and toasts `The account was upgraded to Pro.` This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
+A failure no section owns (the payment service did not answer) is `toast.error` with Try again, and the drawer stays open with the entries kept; a successful upgrade closes both drawers and toasts `The account was upgraded to Pro.` This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
 
 ## Data
 
@@ -124,12 +124,12 @@ The block takes its plans and prices through props and emits the upgrade; it fet
 | `loading`         | `boolean`                                                 | The upgrade request is in flight; when it ends with no `error` and no `declined`, both drawers close and the success toast shows.                                                                         |
 | `declined`        | `boolean`                                                 | The issuer declined the card: the danger alert over the card form, with focus on the card number.                                                                                                         |
 | `showTrigger`     | `boolean`                                                 | Renders the Change plan button (`true` by default); `false` when the app opens the drawer from its own control through `v-model:open`, or pass the `#trigger` slot, whose `open()` opens the plan drawer. |
-| `error`           | `string`                                                  | Why the upgrade failed, in an error toast with Retry; the drawer stays open with the entries kept.                                                                                                        |
+| `error`           | `string`                                                  | Why the upgrade failed, in an error toast with Try again; the drawer stays open with the entries kept.                                                                                                    |
 
-| Event         | Payload           | When                                                                                                                                    |
-| ------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `plan-select` | `(event, plan)`   | A plan card's action; Continue with Pro also opens the upgrade drawer.                                                                  |
-| `upgrade`     | `(event, values)` | Upgrade passed validation: `{ period, card, address }`, `card` is `null` for the card on file. Retry in the error toast sends it again. |
+| Event         | Payload           | When                                                                                                                                        |
+| ------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plan-select` | `(event, plan)`   | A plan card's action; Continue with Pro also opens the upgrade drawer.                                                                      |
+| `upgrade`     | `(event, values)` | Upgrade passed validation: `{ period, card, address }`, `card` is `null` for the card on file. Try again in the error toast sends it again. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
@@ -183,7 +183,7 @@ Then delete `sample.ts` and its import.
 - **Charge rows:** `Renews on <date>`, `Subtotal`, `Yearly discount`, `Total`.
 - **Card on file:** `Ending in 8888`.
 - **Declined card:** `The card was declined, so the account is still on <current plan>. Check the number or use another card, then select Upgrade again.`
-- **Unscoped failure:** a toast with Retry: `The upgrade failed. The account is still on <current plan>.` (the plan with `current: true`; Free in the sample), described by `The payment service did not answer. Your entries are kept.`
+- **Unscoped failure:** a toast with Try again: `The upgrade failed. The account is still on <current plan>.` (the plan with `current: true`; Free in the sample), described by `The payment service did not answer. Your entries are kept.`
 - **Success:** `The account was upgraded to <plan>.`, the plan whose Continue opened the upgrade (Pro in the sample). The upgrade drawer's title names it the same way. No plan name is written into the block.
 
 ## Accessibility

@@ -49,7 +49,7 @@
     loading?: boolean
     /** The create request is in flight: Create spins and the fields and Cancel are disabled. */
     submitting?: boolean
-    /** Why the request failed when no field owns it, shown in the error toast with Retry; the entries are kept. */
+    /** Why the request failed when no field owns it, shown in the error toast with Try again; the entries are kept. */
     error?: string
     /** A key the server reported as already in use: Key turns invalid and the danger Alert opens above the fields. */
     takenKey?: string

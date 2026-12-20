@@ -60,7 +60,7 @@
     loading?: boolean
     /** A query is in flight: Run query spins, the editor locks and Results shows skeleton lines. */
     running?: boolean
-    /** Why the selected table's rows could not load; a danger alert with Retry replaces the rows. */
+    /** Why the selected table's rows could not load; a danger alert with Try again replaces the rows. */
     error?: string
     /** Why the tables cannot be listed (no schema catalog answer); set, the Tables tab says they are not available, never that none exist. */
     tablesUnavailableReason?: string

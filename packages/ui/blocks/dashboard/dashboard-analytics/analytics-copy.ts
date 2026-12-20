@@ -2,7 +2,7 @@ export const ANALYTICS_COPY = {
   title: 'Analytics',
   description: 'Requests, data transferred and errors your services handled in the period.',
   loadError: (error: string) => `Couldn't load analytics. ${error}`,
-  retry: 'Retry',
+  retry: 'Try again',
   keyFigures: 'Key figures',
   emptyTitle: 'No traffic yet',
   emptyDescription: 'Metrics appear here once a service serves requests.',

@@ -57,7 +57,7 @@
     templates?: TemplateBrowserTemplate[]
     /** The catalog is loading: the filter disables and skeleton tiles hold the layout. */
     loading?: boolean
-    /** Why the catalog could not load, shown in the danger alert with Retry. */
+    /** Why the catalog could not load, shown in the danger alert with Try again. */
     error?: string
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string

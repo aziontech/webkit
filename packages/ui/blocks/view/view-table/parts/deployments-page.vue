@@ -21,7 +21,7 @@
     deployments?: Deployment[]
     /** A request is in flight: with no runs it is the first load, with runs a refresh. */
     loading?: boolean
-    /** Why the runs could not load; a danger alert with Retry replaces the table. */
+    /** Why the runs could not load; a danger alert with Try again replaces the table. */
     error?: string
     /** The promote request is in flight: the dialog stays open and Promote spins; when it ends with no `promoteError`, the dialog closes. */
     promoting?: boolean

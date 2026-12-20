@@ -37,7 +37,7 @@
     domains?: DomainsCardDomain[]
     /** The domains request is in flight: the table shows its loading state. */
     loading?: boolean
-    /** Why the domains failed to load, shown with Retry in the table's failed state. */
+    /** Why the domains failed to load, shown with Try again in the table's failed state. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DomainsCardLabels

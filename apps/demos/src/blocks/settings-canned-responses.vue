@@ -86,7 +86,7 @@
     placeholders?: CannedResponsesPlaceholder[]
     /** A request is in flight: with no responses it is the first load, with responses a refresh. */
     loading?: boolean
-    /** Why the responses could not load: a 403 shows the permission state, a 404 not found, anything else a danger alert with Retry. */
+    /** Why the responses could not load: a 403 shows the permission state, a 404 not found, anything else a danger alert with Try again. */
     error?: ResourceErrorInput
     /** The save request is in flight; the drawer's fields lock and Save response spins. */
     saving?: boolean

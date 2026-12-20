@@ -3,7 +3,7 @@ export const SECURITY_COPY = {
   description: 'Requests your rules blocked and inspected, and the settings that need a decision.',
   period: 'Period',
   loadError: (error: string) => `Couldn't load security data. ${error}`,
-  retry: 'Retry',
+  retry: 'Try again',
 
   lastHour: 'Last hour',
   lastHourComparison: 'vs previous hour',

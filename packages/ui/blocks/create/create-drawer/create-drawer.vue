@@ -84,7 +84,7 @@
     certificates?: CreateDrawerCertificate[]
     /** The save is in flight: the fieldset locks and the button spins. */
     loading?: boolean
-    /** Why the save failed, shown in a danger alert with Retry above the footer. */
+    /** Why the save failed, shown in a danger alert with Try again above the footer. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: CreateDrawerLabels

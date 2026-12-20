@@ -2,7 +2,7 @@ export const CONFIGURABLE_COPY = {
   title: 'Traffic overview',
   description: 'Requests, regions, errors and response time for the period, in the layout you set.',
   loadError: (error: string) => `Couldn't load the traffic overview. ${error}`,
-  retry: 'Retry',
+  retry: 'Try again',
   gridLabel: 'Traffic overview cards',
 
   emptyTitle: 'No requests yet',

@@ -84,7 +84,7 @@
     loading?: boolean
     /** Why the last save failed, shown in the key drawer. */
     error?: string
-    /** Why the keys did not load: a 403 shows the permission state, a 404 not found, anything else a danger alert with Retry. */
+    /** Why the keys did not load: a 403 shows the permission state, a 404 not found, anything else a danger alert with Try again. */
     loadError?: ResourceErrorInput
     /** Where keys are kept, shown under the key field. */
     storageNote?: string

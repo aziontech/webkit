@@ -1,7 +1,7 @@
 export const FORM_COPY = {
   save: 'Save',
   discard: 'Discard',
-  retry: 'Retry',
+  retry: 'Try again',
   fieldRequired: 'This field is required.',
 
   title: 'Profile',

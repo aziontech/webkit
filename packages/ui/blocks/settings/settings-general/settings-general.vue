@@ -57,7 +57,7 @@
     defaultDraft?: Partial<GeneralSettings>
     /** The first load is in flight: Skeleton rows stand in for the groups. */
     loading?: boolean
-    /** Why the first load failed, shown in a danger Alert with Retry in place of the groups. */
+    /** Why the first load failed, shown in a danger Alert with Try again in place of the groups. */
     error?: string
     /** The save is in flight: the fieldset and Discard lock and Save spins. */
     saving?: boolean

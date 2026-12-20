@@ -70,7 +70,7 @@ describe('view/view-table block', () => {
       }
     })
     expect(denied.container.textContent).toContain("You can't view these DNS zones")
-    expect(denied.queryByRole('button', { name: 'Retry' })).toBeNull()
+    expect(denied.queryByRole('button', { name: 'Try again' })).toBeNull()
     denied.unmount()
     const gone = render(ViewTable, { props: { error: { status: 404 } } })
     expect(gone.container.textContent).toContain('Resources not found')
@@ -79,7 +79,7 @@ describe('view/view-table block', () => {
       props: { error: { status: 500, detail: 'The API answered 500.', requestId: 'req_1' } }
     })
     expect(failed.container.textContent).toContain('The API answered 500. Request ID req_1.')
-    await fireEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(failed.getByRole('button', { name: 'Try again' }))
     expect(failed.emitted('retry')).toHaveLength(1)
   })
 
@@ -235,7 +235,7 @@ describe('view/view-table block', () => {
     ).toBe(true)
   })
 
-  it('replaces the table with a danger alert whose Retry emits retry', async () => {
+  it('replaces the table with a danger alert whose Try again emits retry', async () => {
     const failed = render(TableViewFailed)
     expect(failed.container.textContent).toContain("Couldn't load the resources.")
     expect(failed.container.querySelector('table, [role=grid]')).toBeNull()
@@ -243,7 +243,7 @@ describe('view/view-table block', () => {
     const view = render(ViewTable, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain('The API answered 503.')
     expect(view.container.textContent).not.toContain('resource-01')
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
   })
 
@@ -453,7 +453,7 @@ describe('view/view-table DeploymentsPage data contract (A8-B04-1)', () => {
     const view = render(DeploymentsPage, { props: { error: 'The deployments could not load.' } })
     const alert = within(view.container as HTMLElement).getByRole('alert')
     expect(alert.textContent).toContain('The deployments could not load.')
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
     await view.rerender({ error: '', deployments: sampleDeployments })
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
@@ -610,7 +610,7 @@ describe('view/view-table#Server', () => {
     )
   })
 
-  it('shows the error alert when fetch rejects, and Retry fetches again', async () => {
+  it('shows the error alert when fetch rejects, and Try again fetches again', async () => {
     let attempts = 0
     const fetch = async () => {
       attempts += 1
@@ -618,7 +618,7 @@ describe('view/view-table#Server', () => {
     }
     const view = render(ViewTable, { props: { fetch } })
     await waitFor(() => expect(view.container.textContent).toContain("The list didn't load."))
-    await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     await waitFor(() => expect(attempts).toBe(2))
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
   })

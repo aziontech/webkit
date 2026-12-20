@@ -7,7 +7,7 @@ import {
 import * as en from '../../locales/en'
 import { useTranslate } from '../use-translate'
 
-/** What a run does; a `deploy` restarts as Redeploy, everything else as Retry. */
+/** What a run does; a `deploy` restarts as Redeploy, everything else as Try again. */
 export type AsyncRunKind = 'deploy' | 'build' | 'purge' | 'provision' | 'import' | 'task'
 
 /** Where a run stands. */
@@ -25,7 +25,7 @@ export interface AsyncRunMessage {
 export interface AsyncRunOptions {
   /** One toast per id: a restart and a second start with the same id update the same toast. Generated when left out. */
   id?: string
-  /** What the run does; picks the restart label (Redeploy for a deploy, Retry otherwise). */
+  /** What the run does; picks the restart label (Redeploy for a deploy, Try again otherwise). */
   kind?: AsyncRunKind
   /** The resource the run acts on, as people read it: `storefront`. Feeds the default toasts. */
   label: string
@@ -39,7 +39,7 @@ export interface AsyncRunOptions {
   href?: string
   /** What Edit does; wins over `href`. Without both, the outcome toast has no Edit. */
   onEdit?: () => void
-  /** What Redeploy or Retry does; defaults to running `work` again under the same id. */
+  /** What Redeploy or Try again does; defaults to running `work` again under the same id. */
   onRestart?: () => void
   /** True while the page that started the run shows its outcome inline: the outcome toast is dismissed instead of raised. */
   reportsInline?: () => boolean

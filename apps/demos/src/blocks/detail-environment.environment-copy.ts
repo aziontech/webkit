@@ -1,7 +1,7 @@
 export const ENVIRONMENT_COPY = {
   pageHeading: 'Environment',
   fallbackName: 'this environment',
-  retry: 'Retry',
+  retry: 'Try again',
   tabOverview: 'Overview',
   tabSettings: 'Settings',
   policy: {

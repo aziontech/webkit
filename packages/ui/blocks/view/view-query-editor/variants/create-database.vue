@@ -26,7 +26,7 @@
         toast.error("The database wasn't created.", {
           id: CREATE_TOAST,
           description: error.value,
-          action: { label: 'Retry', onClick: () => onSubmit(values) }
+          action: { label: 'Try again', onClick: () => onSubmit(values) }
         })
       } else
         toast.success(`Database ${name} created.`, {

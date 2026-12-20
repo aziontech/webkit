@@ -45,7 +45,7 @@ describe('dashboard/dashboard-configurable', () => {
     ])
   })
 
-  it('shows one page alert with one Retry when the period fails, and quiet cards', async () => {
+  it('shows one page alert with one Try again when the period fails, and quiet cards', async () => {
     const view = render(DashboardConfigurable, { props: { error: 'The API answered 503.' } })
     expect(view.getAllByRole('alert')).toHaveLength(1)
     expect(view.getByRole('alert').textContent).toContain(
@@ -56,7 +56,7 @@ describe('dashboard/dashboard-configurable', () => {
     const bands = view.container.querySelectorAll('[data-slot="unavailable-band"]')
     expect(bands.length).toBeGreaterThan(1)
     for (const band of bands) expect(band.getAttribute('aria-hidden')).toBe('true')
-    const retries = view.getAllByRole('button', { name: 'Retry' })
+    const retries = view.getAllByRole('button', { name: 'Try again' })
     expect(retries).toHaveLength(1)
     await fireEvent.click(retries[0]!)
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)

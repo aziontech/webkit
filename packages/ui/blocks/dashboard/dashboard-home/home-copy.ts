@@ -28,7 +28,7 @@ export const HOME_COPY = {
   recentsEmptyTitle: 'Nothing opened yet',
   recentsEmptyDescription: 'Resources you open show up here.',
   loadError: (error: string) => `Couldn't load your usage and resources. ${error}`,
-  retry: 'Retry',
+  retry: 'Try again',
 
   firstAccessTitle: "Let's build something new.",
   searchLabel: 'Search resources, pages and commands',

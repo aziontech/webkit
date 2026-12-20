@@ -29,7 +29,7 @@
     submitLabel: string
     /** The request is in flight: the fieldset locks. */
     submitting: boolean
-    /** Why the last request failed, shown inline with Retry under the page title. */
+    /** Why the last request failed, shown inline with Try again under the page title. */
     failure?: string
     /** The title of that inline error. */
     failureTitle?: string

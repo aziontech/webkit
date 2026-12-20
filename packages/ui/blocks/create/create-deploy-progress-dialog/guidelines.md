@@ -39,7 +39,7 @@ An `Item.List` with one small `Item variant="outline"` per Deployment Setting: i
 
 ### F. Footer — `PanelFooter`, `Button` (required)
 
-Retry failed appears only when the run settled with failures, as a secondary button (never primary: a failure carries no orange button) after an outlined Close, so the footer ends on the action like every other footer of the block; otherwise the primary button reads Hide while the run goes on and Close once it settled; both close the dialog, and Show progress reopens it.
+Try failed again appears only when the run settled with failures, as a secondary button (never primary: a failure carries no orange button) after an outlined Close, so the footer ends on the action like every other footer of the block; otherwise the primary button reads Hide while the run goes on and Close once it settled; both close the dialog, and Show progress reopens it.
 
 ### Outcome toast — through `toast`
 
@@ -57,10 +57,10 @@ The block takes the run through props and emits every action; it runs no deploy 
 | `resourceName` | `string`                                     | The resource being deployed, the page heading and the toast description.                                                                 |
 | `v-model:open` | `boolean`                                    | Whether the dialog shows; `true` by default, Hide and Close set it to `false`.                                                           |
 
-| Event      | Payload          | When                                                       |
-| ---------- | ---------------- | ---------------------------------------------------------- |
-| `retry`    | `(event, items)` | Retry failed; `items` are the failed rows to deploy again. |
-| `redeploy` | `(event)`        | Redeploy in the outcome toast; deploy every setting again. |
+| Event      | Payload          | When                                                           |
+| ---------- | ---------------- | -------------------------------------------------------------- |
+| `retry`    | `(event, items)` | Try failed again; `items` are the failed rows to deploy again. |
+| `redeploy` | `(event)`        | Redeploy in the outcome toast; deploy every setting again.     |
 
 | Slot      | What it holds                                                                                           |
 | --------- | ------------------------------------------------------------------------------------------------------- |
@@ -95,7 +95,7 @@ From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `h
 
 - Let each Deployment Setting settle on its own and keep the ones that succeeded live.
 - Say why a row failed on the row itself.
-- Offer Retry failed for the failed rows only.
+- Offer Try failed again for the failed rows only.
 - Report the run through the toast while the dialog is hidden, so the user can hide it and leave; never raise the toast over the open dialog.
 
 ## Don't
@@ -110,7 +110,7 @@ From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `h
 - **Drop:** "New production deployment", "Dropped files", "Deploy to production".
 - **Title:** "Deploying… 2 of 5 done", "Deployed 5 Deployment Settings", "Deployed 4 of 5 Deployment Settings".
 - **Tally:** "4 succeeded, 1 failed. Each Deployment Setting deploys on its own, and the ones that succeeded stay live."
-- **Status:** Queued, Deploying, Done, Failed. **Actions:** Retry failed, Hide (while running), Close.
+- **Status:** Queued, Deploying, Done, Failed. **Actions:** Try failed again, Hide (while running), Close.
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, the progressive verb with `…`.
 
 ## Accessibility
@@ -119,16 +119,16 @@ From `create/create-deploy-drawer`, a deploy with two or more `targets` emits `h
 - The `Progress` bar is named; the outcome is announced once through the page announcer (`useAnnouncer`) when the run settles.
 - `OutcomeIcon` names its outcome; the `StatusIndicator` gives the state in words, glyphs are `aria-hidden`.
 - The dropped files list is a focusable scroll region with an `aria-label`; paths are `dir="ltr"`.
-- Keyboard: `Esc` hides the dialog like Hide, and the run keeps going. The dialog holds no form, so Hide, Retry failed and Redeploy carry no shortcut and no `Kbd` keycap (rule `azion-ui-keyboard`, R1-GKBD-2).
+- Keyboard: `Esc` hides the dialog like Hide, and the run keeps going. The dialog holds no form, so Hide, Try failed again and Redeploy carry no shortcut and no `Kbd` keycap (rule `azion-ui-keyboard`, R1-GKBD-2).
 - Motion: the marks honour reduced motion and the Deploying spinner stops under it.
 
 ## States
 
 - Running: `items` has two settled, one deploying and two queued; it advances as the page updates their `status`.
 - Drop: the confirm that starts a drop-to-deploy run.
-- PartialError: `items` settled with one failed row and its `message`; Retry failed. The dialog shows the outcome, so no toast covers it; the error toast appears only for a run that settles while the dialog is hidden.
+- PartialError: `items` settled with one failed row and its `message`; Try failed again. The dialog shows the outcome, so no toast covers it; the error toast appears only for a run that settles while the dialog is hidden.
 - Success: every row in `items` is done; the dialog shows the outcome, and the success toast appears only for a run that settles while the dialog is hidden.
-- Handoff: in preview, the three targets `create/create-deploy-drawer` handed off, with no status of their own; the page reports each through `statuses` and `messages`, the last fails on the first run and Retry failed sends it again.
+- Handoff: in preview, the three targets `create/create-deploy-drawer` handed off, with no status of their own; the page reports each through `statuses` and `messages`, the last fails on the first run and Try failed again sends it again.
 
 ## Related
 

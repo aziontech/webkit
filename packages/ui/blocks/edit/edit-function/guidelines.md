@@ -63,9 +63,9 @@ While the service loads (`loading`), the `PageTabs` stay so the page keeps its f
 
 A failed load (`error`) fails by status, read with `resourceErrorKind` from `@aziontech/ui/utils/resource-error`, in the form column instead of the tab:
 
-- **No access** (401, 403): a small bordered `EmptyState` with a lock glyph, "You can't edit this function", and who to ask. No Retry: trying again changes nothing.
+- **No access** (401, 403): a small bordered `EmptyState` with a lock glyph, "You can't edit this function", and who to ask. No Try again: trying again changes nothing.
 - **Gone** (404, 410): the same `EmptyState` with a search glyph, "This function no longer exists", and where to open it again.
-- **Anything else** (a message, or another status): a danger `Alert` titled "Couldn't load the function" with the message (or a default line) and Retry, which emits `retry`.
+- **Anything else** (a message, or another status): a danger `Alert` titled "Couldn't load the function" with the message (or a default line) and Try again, which emits `retry`.
 
 The page's one `h1` is visually hidden at the top of the page body, above the tabs: the tabs head the page and the layout's breadcrumb already shows the name. It reads the service name, and "Function" while the service loads or failed, so the heading never names the sample or a blank.
 
@@ -84,7 +84,7 @@ The block takes the saved service and the request states through props and emits
 | `v-model:tab`      | `'code' \| 'settings'`           | The active tab, `code` by default; pass `tab` alone to open on a tab.                                    |
 | `v-model:document` | `'code' \| 'arguments'`          | The document of the Code tab, `code` by default; pass `document` alone to open on one.                   |
 | `loading`          | `boolean`                        | The service is loading: skeletons hold the open tab, and no editor or save bar mounts.                   |
-| `error`            | `string \| ResourceError`        | Why the service failed to load; fails by status (no access, gone, or an `Alert` with Retry).             |
+| `error`            | `string \| ResourceError`        | Why the service failed to load; fails by status (no access, gone, or an `Alert` with Try again).         |
 | `saving`           | `boolean`                        | The save is in flight; when it ends with no `saveError` the editor takes the draft as saved and toasts.  |
 | `saveError`        | `string`                         | Why the save failed, shown in the danger `Alert` of the save bar.                                        |
 | `notify`           | `boolean`                        | Raises the saved toast, `true` by default; pass `false` when the page raises its own.                    |
@@ -94,7 +94,7 @@ The block takes the saved service and the request states through props and emits
 | -------------- | ----------------- | -------------------------------------------------------------------------------------------------------- |
 | `submit`       | `(event, values)` | Save, once Name and Code are filled and the arguments are a JSON object; `values.defaultArgs` is parsed. |
 | `discard`      | `(event)`         | Discard; the draft is already back to the saved props.                                                   |
-| `retry`        | `(event)`         | Retry in the load failure alert.                                                                         |
+| `retry`        | `(event)`         | Try again in the load failure alert.                                                                     |
 | `editor-ready` | `(editor)`        | The Code document's Monaco editor mounted; add commands to it, such as Run on ⌘ Enter.                   |
 
 | Slot             | What it holds                                                                                                                    |
@@ -180,7 +180,7 @@ Then delete `sample.ts` and its import.
 - TestRun: the Code document with a finished test run of image-optimizer under it, the origin fetch selected in the trace; Run test shows the running state.
 - Settings: `tab` `settings`: the Settings tab with General, Runtime, Execution environment and Status; editing raises the save bar.
 - Loading: `loading`: the service is loading; skeleton toolbar and code lines hold the Code tab (two skeleton settings groups on Settings), the `h1` reads Function, and no editor or save bar mounts.
-- LoadError: `error`: the service failed to load; a danger `Alert` with the message and Retry holds the open tab.
+- LoadError: `error`: the service failed to load; a danger `Alert` with the message and Try again holds the open tab.
 - Forbidden: `error` with status 403: the no-access `EmptyState` holds the open tab.
 - NotFound: `error` with status 404: the gone `EmptyState` holds the open tab.
 - Saving: `saving` with a `defaultDraft`: a change to the Code document is being saved; Save shows its loading state, Discard and the Settings fields are disabled and the editors are read-only.

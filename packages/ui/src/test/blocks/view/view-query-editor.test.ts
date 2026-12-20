@@ -389,12 +389,12 @@ describe('view/view-query-editor data contract', () => {
     expect(sql).toBe('SELECT 1;')
   })
 
-  it('shows the error with Retry and emits retry', async () => {
+  it('shows the error with Try again and emits retry', async () => {
     const view = render(ViewQueryEditor, {
       props: { tables: [ledger], error: "Couldn't load the rows of ledger." }
     })
     expect(view.container.textContent).toContain("Couldn't load the rows of ledger.")
-    await userEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await userEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
   it('says the tables are not available instead of claiming none exist', async () => {
@@ -408,7 +408,7 @@ describe('view/view-query-editor data contract', () => {
     expect(view.queryByRole('button', { name: 'Create table' })).toBeNull()
     expect(view.getByRole('textbox', { name: 'Search tables' }).hasAttribute('disabled')).toBe(true)
     await expectNoA11yViolations(view.container)
-    await userEvent.click(view.getByRole('button', { name: 'Retry' }))
+    await userEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('refresh-tables')).toHaveLength(1)
     await userEvent.click(view.getByRole('button', { name: 'Open editor' }))
     expect(view.emitted('update:tab')).toEqual([['editor']])

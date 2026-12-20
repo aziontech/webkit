@@ -93,7 +93,7 @@
     destinations?: string[]
     /** The listing is loading: the table shows its loading rows and Refresh spins. */
     loading?: boolean
-    /** Why the folder could not load; a danger alert with Retry replaces the table. */
+    /** Why the folder could not load; a danger alert with Try again replaces the table. */
     error?: string
     /** Files can be selected and moved: a checkbox column, a selection bar and Move in the row menu. */
     movable?: boolean

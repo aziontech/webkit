@@ -101,7 +101,7 @@ describe('settings/settings-general', () => {
     await expectNoA11yViolations(variant.container)
   })
 
-  it('shows Skeleton cards while loading and an Alert with Retry on a load failure', async () => {
+  it('shows Skeleton cards while loading and an Alert with Try again on a load failure', async () => {
     const loading = render(Loading)
     expect(loading.getByRole('status', { name: 'Loading the general settings' })).toBeTruthy()
     expect(loading.queryByRole('textbox', { name: 'Organization name' })).toBeNull()
@@ -110,12 +110,12 @@ describe('settings/settings-general', () => {
     const failed = render(SettingsGeneral, {
       props: { error: 'The settings could not be loaded.' }
     })
-    await userEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    await userEvent.click(failed.getByRole('button', { name: 'Try again' }))
     expect(failed.emitted('retry')).toHaveLength(1)
     failed.unmount()
 
     const variant = render(ErrorVariant)
-    expect(variant.getByRole('button', { name: 'Retry' })).toBeTruthy()
+    expect(variant.getByRole('button', { name: 'Try again' })).toBeTruthy()
     await expectNoA11yViolations(variant.container)
   })
 

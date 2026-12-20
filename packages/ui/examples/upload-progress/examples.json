@@ -23,7 +23,7 @@
     {
       "name": "Finished",
       "group": "States",
-      "summary": "Use it once every file has finished and one failed: the header states the outcome beside a danger mark, the failed row says why and offers Retry, Retry failed retries them all, and the `actions` slot adds Open folder beside Close.",
+      "summary": "Use it once every file has finished and one failed: the header states the outcome beside a danger mark, the failed row says why and offers Try again, Try failed again retries them all, and the `actions` slot adds Open folder beside Close.",
       "file": "finished.vue"
     },
     {

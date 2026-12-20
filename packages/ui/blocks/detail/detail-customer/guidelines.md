@@ -27,7 +27,7 @@ The page body renders inside a `ConfigProvider` that inherits the app's own (its
 
 ### C. States — `Skeleton`, `Alert`
 
-While loading the title reads Customer, `Skeleton`s stand in for the avatar and the organization, and the actions are disabled. A failed load keeps the Customer title, drops the actions and puts a danger `Alert` titled "Couldn't load this customer" with Retry in place of the details and tabs.
+While loading the title reads Customer, `Skeleton`s stand in for the avatar and the organization, and the actions are disabled. A failed load keeps the Customer title, drops the actions and puts a danger `Alert` titled "Couldn't load this customer" with Try again in place of the details and tabs.
 
 ### D. Details — `Card`, `KeyValueList`, `CopyButton`, `TableCellLink`, `Tag`
 
@@ -66,7 +66,7 @@ The block takes the customer and their history through props, owns the open tab 
 | `notes`                | `DetailCustomerNote[]`               | Internal notes, oldest first.                                                                               |
 | `now`                  | `string \| number \| Date`           | A fixed reference time; leave it out in an app so the countdowns read the real clock.                       |
 | `loading`              | `boolean`                            | Skeletons in place of the data; the sample never shows.                                                     |
-| `error`                | `string`                             | Why the load failed, shown in the Alert with Retry.                                                         |
+| `error`                | `string`                             | Why the load failed, shown in the Alert with Try again.                                                     |
 | `saving`               | `boolean`                            | A note is being saved; Add note shows its loading state.                                                    |
 | `editDisabledReason`   | `string`                             | Why editing the customer is unavailable; set, Edit stays focusable, disabled, with this text as its reason. |
 | `mergeDisabledReason`  | `string`                             | Why merging is unavailable; set, Merge in More actions is disabled with this text as its reason.            |
@@ -81,7 +81,7 @@ The block takes the customer and their history through props, owns the open tab 
 | `edit`            | `(event)`         | Edit; open the customer's edit page.                                                                            |
 | `customer-action` | `(event, value)`  | A More actions item: `merge`, `export` or `delete`. Confirm `delete` with an `AlertDialog`.                     |
 | `add-note`        | `(event, text)`   | Add note (or `⌘ Enter` in the field) with a non-empty field; save it, append it to `notes` and clear the draft. |
-| `retry`           | `(event)`         | Retry in the error state; load the customer again.                                                              |
+| `retry`           | `(event)`         | Try again in the error state; load the customer again.                                                          |
 
 To go live, render the block from a page that owns the requests and the route:
 
@@ -157,7 +157,7 @@ Then delete `sample.ts`, its import, and `parts/customer-clock.vue` if the app n
 - **Tickets:** caption "Tickets from Jane Doe"; columns "Subject", "Status", "Priority", "Next reply", "Updated"; statuses "Open", "Pending", "Solved", "Closed"; "No SLA running" for the screen reader; empty "No tickets yet" with "Alex Morgan has not contacted support yet." and "New ticket".
 - **Activity:** day labels as the long date ("November 24, 2026"); titles that name the ticket ("Opened ticket #4812", "Replied on ticket #4790", "Ticket #4793 merged into #4790", "Rated ticket #4755 with 5 out of 5", "Ticket #4755 solved", "Customer created"); empty "No activity yet".
 - **Notes:** "Add a note", "Only agents can read notes.", "Add note"; error "Write the note first."
-- **Error:** title "Couldn't load this customer", message "Check your connection and retry.", action "Retry".
+- **Error:** title "Couldn't load this customer", message "Check your connection and retry.", action "Try again".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash in copy, no "please", no exclamation marks.
 
 ## Accessibility
@@ -166,7 +166,7 @@ Then delete `sample.ts`, its import, and `parts/customer-clock.vue` if the app n
 - Focus order: Edit, More actions, New ticket; the copy buttons and the organization link; the tablist (one stop, arrow keys between tabs); the active panel: the ticket links, or the note field then Add note.
 - The tickets table has a caption naming the customer; each status and priority is a word; a ticket with no deadline running says "No SLA running" to the screen reader instead of the dash.
 - The read-only `Rating` is one image ("Rated 4.5 out of 5") followed by the count in text; the decorative avatar and glyphs are `aria-hidden`.
-- Loading sets `aria-busy` on the details list, the table, the timeline and the thread; the error `Alert` announces itself and Retry is a button in it.
+- Loading sets `aria-busy` on the details list, the table, the timeline and the thread; the error `Alert` announces itself and Try again is a button in it.
 - Names, emails, phone numbers, tags, subjects and note bodies are isolated (`bdi`, `dir="auto"`), so they read correctly in right-to-left; the email and the phone stay left-to-right.
 
 ## States
@@ -176,7 +176,7 @@ Then delete `sample.ts`, its import, and `parts/customer-clock.vue` if the app n
 - Notes: `tab="notes"`, two internal notes and the Add a note field.
 - NoTickets: a customer created today, no phone and no tags, No ratings yet, the No tickets yet empty state with New ticket and one activity event.
 - Loading: `loading`, the Customer title, skeletons in the heading and the details, skeleton rows in the table, the actions disabled.
-- Error: `error`, the Customer title and a danger Alert with Retry in place of the details and tabs.
+- Error: `error`, the Customer title and a danger Alert with Try again in place of the details and tabs.
 
 ## Related
 

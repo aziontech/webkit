@@ -33,11 +33,11 @@
     profile?: ProfileAccountForm
     /** The first load is in flight: Skeleton rows stand in for the sections. */
     loading?: boolean
-    /** Why the first load failed, shown in a danger Alert with Retry in place of the sections. */
+    /** Why the first load failed, shown in a danger Alert with Try again in place of the sections. */
     error?: string
     /** The save is in flight: the fieldset and Discard lock and Save spins. */
     saving?: boolean
-    /** Why the save failed, shown in the error toast with Retry; the edits are kept. */
+    /** Why the save failed, shown in the error toast with Try again; the edits are kept. */
     saveError?: string
     /** The account deletion is in flight; the dialog closes when it ends. */
     deleting?: boolean

@@ -33,7 +33,7 @@ With `plan` set to `null`, a flush `Card` holds an `EmptyState` with Choose a pl
 
 ### E. First load — `Skeleton`, `Alert` (Loading and Error)
 
-While `loading`, three cards of Skeleton rows replace the bands and Change plan is disabled. With `error`, a danger `Alert` with Retry replaces them; Retry emits `retry`.
+While `loading`, three cards of Skeleton rows replace the bands and Change plan is disabled. With `error`, a danger `Alert` with Try again replaces them; Try again emits `retry`.
 
 ## Data
 
@@ -44,13 +44,13 @@ The page takes the limits and the plan through props and emits every action; it 
 | `limits`  | `UsageLimit[]`       | What the plan includes and this cycle's usage, one row each, banded by `group`. |
 | `plan`    | `string \| null`     | The plan the limits belong to; `null` shows Choose a plan instead of the bands. |
 | `loading` | `boolean`            | The first load is in flight: Skeleton cards replace the bands.                  |
-| `error`   | `string`             | Why the first load failed, in a danger Alert with Retry.                        |
+| `error`   | `string`             | Why the first load failed, in a danger Alert with Try again.                    |
 | `labels`  | `AccountUsageLabels` | Copy that replaces the English defaults of `usage-copy.ts`, key by key.         |
 
 | Event         | Payload   | When                                                    |
 | ------------- | --------- | ------------------------------------------------------- |
 | `change-plan` | `(event)` | Change plan in the heading, or Choose a plan with none. |
-| `retry`       | `(event)` | Retry after a failed first load.                        |
+| `retry`       | `(event)` | Try again after a failed first load.                    |
 
 To go live, render the page from a route that owns the request, send `change-plan` to the plan picker, and delete `sample.ts` and its import.
 
@@ -85,7 +85,7 @@ To go live, render the page from a route that owns the request, send `change-pla
 
 - Default: the Pro plan with six limits in four bands, two near the limit.
 - Loading: `loading`; Skeleton cards in place of the bands.
-- Error: `error`; a danger Alert with Retry in place of the bands.
+- Error: `error`; a danger Alert with Try again in place of the bands.
 - NoSubscription: `plan` is `null`; Choose a plan.
 - Empty: `limits` is `[]`; No usage yet.
 

@@ -68,7 +68,7 @@
     roleBindings?: AccountHierarchyRoleBinding[]
     /** A request is in flight: with no resources it is the first load, with resources a refresh. */
     loading?: boolean
-    /** Why the resources could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Retry. */
+    /** Why the resources could not load, as a message or a `ResourceError`: 403 shows the permission state, 404 not found, others a danger alert with Try again. */
     error?: ResourceErrorInput
     /** Copy that replaces the English defaults, key by key. */
     labels?: AccountHierarchyLabels

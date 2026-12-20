@@ -6,7 +6,7 @@ export const REVOCATION_LISTS_COPY = {
   createRevocationList: 'Create revocation list',
   filterRevocationLists: 'Filter revocation lists',
   loadError: "Couldn't load the revocation lists.",
-  retry: 'Retry',
+  retry: 'Try again',
   listDestination: 'Certificate Revocation Lists',
   resourceNoun: 'revocation list',
   notInUse: 'Not in use',

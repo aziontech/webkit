@@ -75,7 +75,7 @@
     rules?: RuleListRule[]
     /** The rules are loading: each phase shows skeleton rows and the search and Add rule disable. */
     loading?: boolean
-    /** Why the rules could not load; a danger alert with Retry takes the phases' place. */
+    /** Why the rules could not load; a danger alert with Try again takes the phases' place. */
     error?: string
     /** Unsaved moves and switches the list opens with, so the save bar shows. */
     defaultEdits?: RuleListEdit[]

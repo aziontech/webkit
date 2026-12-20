@@ -4,7 +4,7 @@ export const SCAN_RESULTS_COPY = {
     'Items sent for analysis inline and through the API, their verdicts, the deliveries held for a verdict and the items delivered before they were flagged.',
   refresh: 'Refresh',
   loadError: (error: string) => `Couldn't load the scan results. ${error}`,
-  retry: 'Retry',
+  retry: 'Try again',
   summary: 'Summary',
 
   submitted: 'Submitted',

@@ -244,7 +244,7 @@ describe('settings/settings-api-key', () => {
     expect(view.emitted('save')).toBeUndefined()
   })
 
-  it('fails by status: 403 shows the permission state, 404 not found, others an alert with Retry', async () => {
+  it('fails by status: 403 shows the permission state, 404 not found, others an alert with Try again', async () => {
     const view = render(NoAccess)
     const blocked = view.getByTestId('settings-api-key__blocked')
     expect(blocked.getAttribute('data-type')).toBe('permission')
@@ -260,7 +260,7 @@ describe('settings/settings-api-key', () => {
     const failed = render(SettingsApiKey, { props: { loadError: 'The keys could not load.' } })
     expect(failed.queryByTestId('settings-api-key__blocked')).toBeNull()
     expect(failed.container.textContent).toContain('The keys could not load.')
-    await userEvent.click(failed.getByRole('button', { name: 'Retry' }))
+    await userEvent.click(failed.getByRole('button', { name: 'Try again' }))
     expect(failed.emitted('retry')).toHaveLength(1)
   })
 

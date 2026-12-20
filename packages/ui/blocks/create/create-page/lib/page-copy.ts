@@ -6,7 +6,7 @@ export const PAGE_COPY = {
   shortcutGroup: 'Page',
   cancel: 'Cancel',
   save: 'Save',
-  retry: 'Retry',
+  retry: 'Try again',
   undo: 'Undo',
   required: 'This field is required.',
   requestFailed: 'The service did not answer. Check your connection and try again.',

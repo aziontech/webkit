@@ -8,5 +8,5 @@ export const asyncRun = {
   failed: '{label} failed.',
   edit: 'Edit',
   redeploy: 'Redeploy',
-  retry: 'Retry'
+  retry: 'Try again'
 } as const

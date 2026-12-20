@@ -186,12 +186,12 @@ describe('create-ticket', () => {
     )
   })
 
-  it('reports a failed request in an alert with Retry and keeps the values', async () => {
+  it('reports a failed request in an alert with Try again and keeps the values', async () => {
     const view = render(SubmitError)
     const alert = (await screen.findByText(/The ticket wasn't created/)).closest(
       '[role="alert"]'
     ) as HTMLElement
-    expect(within(alert).getByRole('button', { name: 'Retry' })).toBeTruthy()
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toBeTruthy()
     const requester = screen.getByRole('combobox', { name: 'Requester' })
     expect(alert.compareDocumentPosition(requester) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect((screen.getByRole('textbox', { name: 'Subject' }) as HTMLInputElement).value).toBe(

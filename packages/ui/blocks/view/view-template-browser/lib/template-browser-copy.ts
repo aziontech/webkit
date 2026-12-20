@@ -15,7 +15,7 @@ export const TEMPLATE_BROWSER_COPY = {
   categoryStarters: 'Starters',
   categoryFunctions: 'Functions',
 
-  retry: 'Retry',
+  retry: 'Try again',
   unavailableTitle: 'Templates are unavailable',
   unavailableDescription:
     'The catalog shows here once it loads. You can still deploy from your own repository.',

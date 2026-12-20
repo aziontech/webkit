@@ -131,7 +131,7 @@
     now?: Date
     /** A request is in flight: with no tickets it is the first load, with tickets a refresh. */
     loading?: boolean
-    /** Why the tickets could not load; a danger alert with Retry replaces the table. */
+    /** Why the tickets could not load; a danger alert with Try again replaces the table. */
     error?: string
     /** Filter tokens applied on mount, for a link that opens the inbox already filtered. */
     defaultQuery?: PropertyFilterQuery
