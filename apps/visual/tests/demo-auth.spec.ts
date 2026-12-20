@@ -37,33 +37,33 @@ test.describe('demo sign-in flow', () => {
     ).toBeVisible()
     await expect(password).toHaveValue('')
     await expect(password).toBeFocused()
-    await expect(page.getByRole('button', { name: 'Retry' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0)
   })
 
-  test('a locked account explains how to unlock and offers no Retry', async ({ page }) => {
+  test('a locked account explains how to unlock and offers no Try again', async ({ page }) => {
     await signIn(page, 'locked@example.com', 'correct-horse')
     await expect(
       page.getByRole('alert').filter({ hasText: 'This account is locked' })
     ).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Retry' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Forgot your password?' }).click()
     await expect(page).toHaveURL(/\/console\/auth\/forgot-password$/)
     await expect(page.getByRole('textbox', { name: 'Email' })).toHaveValue('locked@example.com')
   })
 
-  test('a rate limit is a warning with Retry that keeps the entry', async ({ page }) => {
+  test('a rate limit is a warning with Try again that keeps the entry', async ({ page }) => {
     await signIn(page, 'limited@example.com', 'correct-horse')
     await expect(
       page.getByRole('alert').filter({ hasText: 'Too many sign-in attempts' })
     ).toBeVisible()
     await expect(page.getByRole('textbox', { name: 'Password' })).toHaveValue('correct-horse')
-    await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
   })
 
-  test('a server error keeps the card, the entry and Retry', async ({ page }) => {
+  test('a server error keeps the card, the entry and Try again', async ({ page }) => {
     await signIn(page, 'error@example.com', 'correct-horse')
     await expect(page.getByRole('alert').filter({ hasText: 'Error 500.' })).toBeVisible()
-    await page.getByRole('button', { name: 'Retry' }).click()
+    await page.getByRole('button', { name: 'Try again' }).click()
     await expect(page.getByRole('alert').filter({ hasText: 'Error 500.' })).toBeVisible()
     await expect(page.getByRole('textbox', { name: 'Password' })).toHaveValue('correct-horse')
   })
