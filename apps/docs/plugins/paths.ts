@@ -104,7 +104,7 @@ export function walk(dir: string, match: (name: string) => boolean, out: string[
   return out
 }
 
-export type BlockVariant = { name: string; file: string; slug: string }
+export type BlockVariant = { name: string; file: string; slug: string; summary?: string }
 export type BlockManifest = {
   id: string
   name: string
@@ -112,8 +112,8 @@ export type BlockManifest = {
   surface?: string
   summary?: string
   intents?: string[]
-  primary: { name: string; file: string }
-  variants?: { name: string; file: string }[]
+  primary: { name: string; file: string; summary?: string }
+  variants?: { name: string; file: string; summary?: string }[]
   preview?: { layout?: string; background?: string; frame?: string }
 }
 

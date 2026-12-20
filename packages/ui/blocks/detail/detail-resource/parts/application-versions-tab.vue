@@ -3,8 +3,8 @@
   import Card from '@aziontech/ui/card'
   import type { TableColumn } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
+  import DataTableEmpty from '@aziontech/ui/data-table-empty'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import EmptyState from '@aziontech/ui/empty-state'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Subheader from '@aziontech/ui/subheader'
   import TableCellTime from '@aziontech/ui/table-cell-time'
@@ -118,11 +118,9 @@
             />
           </template>
           <template #empty>
-            <EmptyState
-              size="medium"
-              icon="az az-history"
-              :title="copy.noVersionsTitle"
-              :description="copy.noVersionsDescription"
+            <DataTableEmpty
+              :empty-title="copy.noVersionsTitle"
+              :empty-description="copy.noVersionsDescription"
             />
           </template>
           <template #pagination>

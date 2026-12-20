@@ -102,7 +102,7 @@
           v-if="row.duration"
           class="shrink-0 tabular-nums text-body-xs text-(--text-muted)"
         >
-          {{ row.duration }}
+          <bdi>{{ row.duration }}</bdi>
         </span>
       </span>
     </template>

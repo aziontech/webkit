@@ -2,7 +2,7 @@
 name: azion-ui-lists
 description: The list page — the one shape every resource index takes on @aziontech/ui, and the collection model behind it. Every list runs on `useCollection` (`@aziontech/ui/use-collection`), in client mode (in-memory items) or server mode (a `fetch` that returns one page and the total) — it owns the text and property filters, sorting, pagination, selection across pages, the empty vs no-match states, the filter, sort and page in the URL and the saved preferences, and hands back props to bind on `Table`, `Pagination`, `PropertyFilter`, `CollectionPreferences` and `CardList`. Fixes the page skeleton (shell → page heading carrying the create action → controls row with the PropertyFilter and CollectionPreferences → card-wrapped Table, or CardList), which columns become filter properties, and the two empty states. Use when building or reviewing any resource index, list, card view or "all X" page. The page-level companion to /azion-ui-tables (which owns the Table and its cell recipes).
 status: active
-last_updated: 2026-12-19
+last_updated: 2026-12-20
 scope: general
 enforced_by: [azion-ui-prefer-over-custom, azion-ui-component-states, azion-ui-styling, ui-verify, review]
 ---
@@ -292,9 +292,9 @@ what the server applies.
   no rows yet (`:loading="loading && !items.length"` after the `v-bind`) and spin the Refresh
   button on the others. Do not swap the table for a skeleton on `status === 'loading'`.
 - **A failed fetch keeps the last rows.** `error` is set, `status` is `'error'`, and the rows of the
-  last good answer are still in `tableProps.data`. With no rows, the danger `Alert` with Try again
-  takes the table's place; with rows on screen, the `Alert` sits above the table and the rows stay
-  (Tables, Refresh, rule 6).
+  last good answer are still in `tableProps.data`. With no rows, a `ListState` with `error` takes the
+  table's place and draws Try again; with rows on screen, a danger `Alert` sits above the table and
+  the rows stay (Tables, Refresh, rule 6).
 - **Empty and no-match come from `total` and the filter.** `total: 0` with no token and no text is
   `'empty'` (first use or the empty card, section 4); `total: 0` with a filter is `'no-match'`
   (Clear filters). An
@@ -380,9 +380,9 @@ Bind `totalCount` (it comes in `propertyFilterProps`) so the count is announced 
   `filtered` bound to `filtersActive` and a **Clear filters** button bound to `clearFilters` in its
   `#no-match-actions` slot; a list that is not a table places the same `ListState` under its rows.
   Never an `EmptyState` placed by hand for it.
-- **`error`**: with no rows, a danger `Alert` with Try again bound to `refresh` in the table's place,
-  the heading and the controls kept; with rows on screen, the `Alert` above the table and the rows
-  kept ([Loading, empty and error states](../azion-ui-states/SKILL.md)).
+- **`error`**: with no rows, a `ListState` with `error` in the table's place, its `retry` bound to
+  `refresh`, the heading and the controls kept; with rows on screen, a danger `Alert` above the table
+  and the rows kept ([Loading, empty and error states](../azion-ui-states/SKILL.md)).
 
 ---
 

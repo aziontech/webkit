@@ -412,7 +412,8 @@ async function main() {
         'demos (`base` + `url` opens it) with the blocks it is built from and their guidelines, ' +
         'its page sources (`files`), the tests that cover it (agent task, visual suites, by `id`) and the ' +
         '`starter` command (`npx @aziontech/ui create <name> --template app|site|docs`) that ' +
-        'creates an app from the same pages. An empty query lists every route. Ranked by the ' +
+        'creates an app from the same pages. `flow`, `guide` and `add` name the demo flow of the page, ' +
+        'its guide and the command that copies every page of it. An empty query lists every route. Ranked by the ' +
         'block intents of search_blocks plus the route title and path.',
       inputSchema: {
         query: z.string().describe('The page or flow you need, in plain words (en, pt-BR or es).'),

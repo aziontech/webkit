@@ -11,8 +11,8 @@
   import type { CreateHubTemplate, CreateHubTemplateSection } from './create-hub.types'
 
   export interface TemplateGalleryProps {
-    /** The template sections. */
-    sections: CreateHubTemplateSection[]
+    /** The template sections; undefined until they arrive, so no empty state shows. */
+    sections: CreateHubTemplateSection[] | undefined
     /** The link of a template card that has no href of its own; left out, the create templates route and the slug. */
     templateHref?: (template: CreateHubTemplate) => string
     /** Copy that replaces the English defaults, key by key. */
@@ -32,9 +32,10 @@
     item.title.toLowerCase().includes(query) || item.description.toLowerCase().includes(query)
 
   const filteredSections = computed(() => {
+    const sections = props.sections ?? []
     const q = templateSearch.value.trim().toLowerCase()
-    if (!q) return props.sections
-    return props.sections
+    if (!q) return sections
+    return sections
       .map((section) => ({
         ...section,
         items: section.items.filter((item) => templateMatches(item, q))
@@ -89,7 +90,7 @@
         >
           <div class="pb-(--spacing-2xs) pe-(--spacing-2xs)">
             <ListState
-              v-if="!filteredSections.length"
+              v-if="sections && !filteredSections.length"
               size="medium"
               :count="filteredSections.length"
               :filtered="templateSearch.trim() !== ''"

@@ -1,12 +1,11 @@
 import type { Component } from 'vue'
 
-import type { GuidelinesDoc, Highlighted } from '../types'
+import type { BlockDoc, Highlighted } from '../types'
 
 export type BlockFiles = {
   components: Record<string, () => Promise<Component>>
-  sources: Record<string, () => Promise<Highlighted>>
-  manifest: () => Promise<Record<string, unknown>>
-  guidelines: (() => Promise<GuidelinesDoc>) | undefined
+  sources: () => Promise<Record<string, Highlighted>>
+  doc: () => Promise<BlockDoc>
 }
 
 declare const loaders: Record<string, () => Promise<BlockFiles>>

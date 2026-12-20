@@ -105,6 +105,17 @@ The store is in memory, so a session can delete the seeded resource the resource
 links open (`1020655`): the Flows menu and the index then open the first resource left, or the
 list when none is left (`liveResourcePath` in `src/lib/store.ts`), and a reload seeds it again.
 
+### The content file of a flow
+
+`flows/<flow>.md` holds what a script cannot know about a flow: its purpose, when to use it and when
+not, one step per route, the states to open and how to adapt it. `build:catalog` copies it into
+`catalog/demos.json` as the flow's `guide`, and from it come the docs page
+`/product-ui/demos/<flow>`, its Markdown and the States menu of the demo bar. Only `home` has one
+today (pilot BD-1); the other flows stay in the index at `/product-ui/demos`.
+
+A state opens by its address: `/console?state=loading`, `empty` or `error`
+(`src/lib/demo-state.ts`).
+
 ## The demos gate
 
 `pnpm --filter @aziontech/ui check:demos` (gate `demos`, run in CI and before every push) fails:
@@ -121,6 +132,8 @@ list when none is left (`liveResourcePath` in `src/lib/store.ts`), and a reload 
 - a CSS variable or an import a block copy takes from the demos app (`--demo-viewport-height`,
   `../router`): a block reads only theme and Azion UI tokens.
 - a stale `catalog/demos.json`, a flow route that does not exist and a route in no flow.
+- a content file that names no flow, misses a section, misses a step for a route or names an unknown
+  route, opens a state outside the flow's routes, or is over 3,000 characters.
 - a link that lands on not-found: every `to`, `href`, `router.push`, route `example` and path
   constant in `src` resolves against the real route table, and a param must be an id the seed
   lookups in `demos-allowed.json` know. `apps/visual/tests/demo-links.spec.ts` crawls every in-app

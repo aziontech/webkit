@@ -81,7 +81,7 @@ for (const flow of flows) {
       }
       const manifest = JSON.parse(readFileSync(join(dir, 'azion-ui.blocks.json'), 'utf8'))
       assert.deepEqual(manifest.blocks, demoEntries(resolved.blockFiles))
-      assert.deepEqual(Object.keys(manifest.blocks).sort(), [...flow.blocks].sort())
+      assert.deepEqual(Object.keys(manifest.blocks).sort(), [...flow.installBlocks].sort())
       assert.deepEqual(
         run.json.routes.map((route) => route.path),
         flow.routes

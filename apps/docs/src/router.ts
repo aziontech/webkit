@@ -3,6 +3,7 @@ import type { RouteRecordRaw } from 'vue-router'
 import {
   AREA_PAGES,
   assetsTarget,
+  DEMOS_PATH,
   MOVED,
   PLANNED_PAGES,
   RELEASES_PATH,
@@ -89,6 +90,16 @@ export const routes: RouteRecordRaw[] = [
     path: '/marketing/assets/product-visuals/:category',
     name: 'asset-category',
     component: () => import('./pages/assets-page.vue')
+  },
+  {
+    path: DEMOS_PATH,
+    name: 'demos',
+    component: () => import('./pages/demos-page.vue')
+  },
+  {
+    path: `${DEMOS_PATH}/:flow`,
+    name: 'demo',
+    component: () => import('./pages/demo-page.vue')
   },
   {
     path: RELEASES_PATH,

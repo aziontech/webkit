@@ -12,3 +12,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/create/create-hub/parts/template-gallery.vue`
 - `blocks/create/create-hub/types.ts`
 - `blocks/create/create-hub/hub-copy.ts`
+- `blocks/create/create-hub/repository-search.ts`

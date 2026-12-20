@@ -60,9 +60,9 @@ The Versions, Build, Deployments and Settings tabs take their content from slots
 
 | Slot | Scope | What goes in it |
 | --- | --- | --- |
-| `versions` | `{ resource }` | The Versions tab: a small Versions heading over `parts/resource-versions-table.vue`, as ResourceVersions draws it. |
-| `build` | `{ resource }` | The Build tab: the repository, build configuration and token bands. |
-| `deployments` | `{ resource }` | The Deployments tab: the controls row over the deployments table, scoped to the resource. |
+| `versions` | `{ resource }` | The Versions tab: `parts/resource-versions-tab.vue`, a small Versions heading with New version over `parts/resource-versions-table.vue`. |
+| `build` | `{ resource }` | The Build tab: `parts/resource-build-tab.vue`, the repository, build configuration and token bands with their save bar. |
+| `deployments` | `{ resource }` | The Deployments tab: `parts/application-deployments-tab.vue` inside a `layout-column layout-boundary` column, with the deployments of this resource. `deploymentHref` makes each id a link. |
 | `settings` | `{ resource }` | The Settings tab, for an app that keeps it on this page instead of the `edit/edit-resource` route. |
 
 | Event | Payload | When |
@@ -70,6 +70,8 @@ The Versions, Build, Deployments and Settings tabs take their content from slots
 | `resource-action` | `(event, value)` | Copy URL (`copy-url`) or Settings (`settings`) in the menu. |
 | `connect-repository` | `(event)` | Connect Git repository under Source. |
 | `retry` | `(event)` | Try again in the error state. |
+
+`parts/resource-build-tab.vue` draws no tab bar, so it fits the `build` slot; `parts/resource-build-page.vue` is the same tab under its own tab bar. The tab takes `connected`, `saving`, `providersHref` (where Manage connected providers leads; empty hides it) and the stored `settings`, which may arrive after the tab mounts, and emits `connect`, `disconnect`, `deploy` and `save` with the settings.
 
 The Build pages (`parts/resource-build-page.vue` behind ResourceBuild and ResourceBuildConnected, `parts/application-build-page.vue` behind ApplicationBuild) report the repository's danger action:
 
@@ -79,7 +81,7 @@ The Build pages (`parts/resource-build-page.vue` behind ResourceBuild and Resour
 
 `parts/application-build-page.vue` also takes `saving`, `saveError` and `deploying` and binds `v-model:tab`; it sends no request and runs no timer. It emits `save` with the event and the build settings (they count as saved, and the leave guard lets go, when `saving` turns false with no `saveError`, or at once when the `save` handler sets no `saving`) and `deploy` with the event and the source the drawer names; the app runs the deploy and raises its toasts, as ApplicationBuild does with sample timings.
 
-- The Versions table (`parts/resource-versions-table.vue`) takes `versions` (`ResourceVersionRow[]`, newest first), falling back to the sample only when they are left out and nothing loads. `states` maps a state key to its `StatusIndicator` (Deployed, Ready and Archived by default), `latestId` marks Latest (the first row by default), `deployableStates` decides where Deploy is enabled, `loading` shows loading rows and `versionHref` builds each name's `TableCellLink`; left out, the name is a link-style button that emits `open` when `openable` is set, plain text otherwise. A `PropertyFilter` filters by free text, Version, Description, Status (the states) and Created; Columns is a checkbox menu that hides Description, Status or Created; Download CSV exports the rows shown. It emits `refresh` `(event)`, `open` `(event, version)` from a name or Open configuration, and `deploy` `(event, version)`; it fetches nothing and fakes no reload.
+- The Versions table (`parts/resource-versions-table.vue`) takes `versions` (`ResourceVersionRow[]`, newest first), falling back to the sample only when they are left out and nothing loads. `states` maps a state key to its `StatusIndicator` (Deployed, Ready and Archived by default), `latestId` marks Latest (the first row by default), `deployableStates` decides where Deploy is enabled, `loading` shows loading rows and `versionHref` builds each name's `TableCellLink` and the link of Open configuration; left out, both emit `open` when `openable` is set, otherwise the name is plain text and the row menu holds Deploy alone. A `PropertyFilter` filters by free text, Version, Description, Status (the states) and Created; Columns is a checkbox menu that hides Description, Status or Created; Download CSV exports the rows shown. It emits `refresh` `(event)`, `open` `(event, version)` from a name or Open configuration when `openable` is set, and `deploy` `(event, version)`; it fetches nothing and fakes no reload.
 
 The tab row's Deploy is `parts/deploy-action.vue`; its `label` prop (default `Deploy`) reads `Build and deploy` when the resource follows the `latest` version policy, so one action builds the draft and deploys it.
 

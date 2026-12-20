@@ -18,6 +18,7 @@
   import { HUB_COPY, type HubCopy } from './hub-copy'
   import RepositoryList from './parts/repository-list.vue'
   import TemplateGallery from './parts/template-gallery.vue'
+  import { searchRepositories } from './repository-search'
   import type {
     CreateHubAccount,
     CreateHubRepository,
@@ -51,8 +52,10 @@
     connectError?: string
     /** The repositories of the selected scope are loading; skeleton rows show. */
     loading?: boolean
-    /** Why the repositories failed to load; a danger alert with Try again replaces the list. */
+    /** Why the repositories failed to load; the failed state with Try again replaces the list. */
     error?: string
+    /** The repository search the page opens with. */
+    defaultSearch?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: CreateHubLabels
     /** Where Back leads: the page Create was opened from, else Home. */
@@ -78,6 +81,7 @@
     connectError: '',
     loading: false,
     error: '',
+    defaultSearch: '',
     labels: () => ({}),
     backHref: '/home',
     homeHref: '/home',
@@ -90,6 +94,7 @@
   const emit = defineEmits<{
     back: [event: MouseEvent, href: string]
     connect: [event: MouseEvent]
+    'add-account': [event: MouseEvent | KeyboardEvent]
     retry: [event: MouseEvent]
     import: [event: MouseEvent, repository: CreateHubRepository]
     upload: [event: Event, files: File[]]
@@ -101,7 +106,7 @@
 
   const breadcrumb = computed(() => [{ label: copy.value.breadcrumb, active: true }])
 
-  const search = ref('')
+  const search = ref(props.defaultSearch)
   const filePicker = useFilePicker({ multiple: true })
   const folderPicker = useFilePicker({ directory: true })
 
@@ -123,20 +128,21 @@
   const clock = computed(
     () => props.now ?? (sampleRepos.value ? sample.value?.sampleNow : undefined)
   )
-  const sections = computed<CreateHubTemplateSection[]>(
-    () => props.templates ?? sample.value?.sampleTemplates ?? []
+  const sections = computed<CreateHubTemplateSection[] | undefined>(
+    () => props.templates ?? sample.value?.sampleTemplates
   )
 
   const onSelectScope = (value: string) => {
-    if (!value || value === '__add-account__' || value === activeScope.value) return
+    if (!value || value === activeScope.value) return
     scope.value = value
   }
 
-  const filteredRepos = computed(() => {
-    const q = search.value.trim().toLowerCase()
-    if (!q) return repos.value
-    return repos.value.filter((repo) => repo.name.toLowerCase().includes(q))
-  })
+  const activeAccount = computed(() =>
+    props.accounts.find((account) => account.value === activeScope.value)
+  )
+  const filteredRepos = computed(() =>
+    searchRepositories(repos.value, search.value, activeAccount.value)
+  )
   const clearSearch = () => {
     search.value = ''
   }
@@ -313,19 +319,19 @@
                               />
                             </template>
                           </Select.Trigger>
-                          <Select.Content>
+                          <Select.Content
+                            :action-label="copy.addAccount"
+                            action-icon="az az-circle-plus"
+                            @action="
+                              (event: MouseEvent | KeyboardEvent) => emit('add-account', event)
+                            "
+                          >
                             <Select.Item
                               v-for="account in accounts"
                               :key="account.value"
                               :value="account.value"
                             >
                               {{ account.label }}
-                            </Select.Item>
-                            <Select.Item
-                              value="__add-account__"
-                              icon="az az-circle-plus"
-                            >
-                              {{ copy.addAccount }}
                             </Select.Item>
                           </Select.Content>
                         </Select>

@@ -29,8 +29,8 @@ import {
   areaPageCrumbs,
   assetCrumbs,
   componentCrumbs,
-  type Crumb,
   createNav,
+  type Crumb,
   websiteIndexCrumbs
 } from '../src/lib/nav-build.ts'
 import { PATTERN_REFERENCES, PATTERN_SLUGS, patternHref } from '../src/lib/patterns.ts'

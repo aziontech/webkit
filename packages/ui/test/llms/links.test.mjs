@@ -4,6 +4,7 @@ import { join, posix, relative } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { pathPattern } from '../../src/cli/demos.js'
 import { SITE_URL } from '../../scripts/build-llms.mjs'
 
 const PKG = fileURLToPath(new URL('../../', import.meta.url))
@@ -41,8 +42,17 @@ const SITE_PATHS = [
   /^\/foundations\/[a-z0-9-]+(?:\.md)?$/,
   /^\/composables\/[a-z0-9-]+(?:\.md)?$/,
   /^\/(?:brand|content)\/[a-z0-9<>-]+(?:\.md)?$/,
+  /^\/product-ui\/demos(?:\/[a-z0-9-]+)?\.md$/,
   /^\/(?:ai|patterns|product-ui|foundations|components|blocks)(?:\/[a-z0-9-]+)*$/
 ]
+
+const DEMO_ROUTES = JSON.parse(readFileSync(join(PKG, 'catalog/demos.json'), 'utf8')).routes.map(
+  (route) => pathPattern(route.path)
+)
+
+const opensDemo = (path) =>
+  path === '/demos' ||
+  (path.startsWith('/demos/') && DEMO_ROUTES.some((re) => re.test(path.slice('/demos'.length))))
 
 const REPO = join(PKG, '../..')
 const pkgFiles = JSON.parse(readFileSync(join(PKG, 'package.json'), 'utf8')).files
@@ -79,11 +89,12 @@ test('the live site is design.azion.run, and every link to it has a path the sit
   const bad = []
   for (const [file, text] of Object.entries(files)) {
     for (const m of text.matchAll(/https?:\/\/design\.azion\.(?:run|com)(\/[^\s)`"'>]*)?/g)) {
-      const path = (m[1] ?? '/').split('#')[0].replace(/[.,;:]+$/, '')
+      const path = (m[1] ?? '/').split(/[?#]/)[0].replace(/[.,;:]+$/, '')
       if (m[0].includes('design.azion.com')) bad.push(`${file}: ${m[0]} (old host)`)
       else if (path.startsWith('/llms/'))
         bad.push(`${file}: ${m[0]} (no /llms/ prefix on the site)`)
-      else if (!SITE_PATHS.some((re) => re.test(path))) bad.push(`${file}: ${m[0]}`)
+      else if (!SITE_PATHS.some((re) => re.test(path)) && !opensDemo(path))
+        bad.push(`${file}: ${m[0]}`)
     }
   }
   assert.deepEqual(bad, [])

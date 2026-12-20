@@ -10,11 +10,15 @@
     type EditResourceProject,
     type EditResourceTab
   } from '../blocks/edit-resource.vue'
-  import { findResource, updateResource } from '../lib/store'
+  import { findProjectRecord } from '../lib/resource-tabs'
+  import { ensureResource, findResource, updateResource } from '../lib/store'
 
   const route = useRoute()
   const router = useRouter()
-  const record = findResource(route.params.id)
+  const isProject = route.name === 'project-settings'
+  const found = isProject ? findProjectRecord(route.params.id) : findResource(route.params.id)
+  const record = found && ensureResource(found)
+  const path = `/console/${isProject ? 'projects' : 'resources'}/${record?.id ?? ''}`
   const saving = ref(false)
   const saved = ref(false)
   const pageEl = ref<InstanceType<typeof EditResource> | null>(null)
@@ -31,15 +35,15 @@
     get: (): EditResourceTab => 'settings',
     set: (value: EditResourceTab) => {
       if (value === 'settings' || !record) return
-      router.push(`/console/resources/${record.id}${value === 'overview' ? '' : `/${value}`}`)
+      router.push(value === 'overview' ? path : `${path}/${value}`)
     }
   })
 
   const breadcrumb = computed(() => [
-    { label: 'Resources', href: '/console/resources' },
-    record
-      ? { label: record.name, href: `/console/resources/${record.id}` }
-      : { label: 'Not found' }
+    isProject
+      ? { label: 'Home', href: '/console' }
+      : { label: 'Resources', href: '/console/resources' },
+    record ? { label: record.name, href: path } : { label: 'Not found' }
   ])
 
   const onSubmit = (_event: Event, values: EditResourceProject) => {
@@ -54,7 +58,7 @@
         status: values.active ? 'Live' : 'Inactive'
       })
       toast.success(`${values.name.trim()} saved.`, { closable: true })
-      router.push(`/console/resources/${record.id}`)
+      router.push(path)
     }, 900)
   }
 </script>

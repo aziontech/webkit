@@ -203,7 +203,9 @@ test('add copies the block data files beside the SFC and points every local impo
     const r = cli(dir, 'add', id, '--variant', 'Empty')
     assert.equal(r.code, 0, r.stderr)
     const primary = readFileSync(join(dir, 'src/views/view-table.vue'), 'utf8')
-    assert.match(primary, /from '\.\/view-table\.sample'/)
+    assert.match(primary, /from '\.\/view-table\.use-sample'/)
+    const loader = readFileSync(join(dir, 'src/views/view-table.use-sample.ts'), 'utf8')
+    assert.match(loader, /import\('\.\/view-table\.sample'\)/)
     assert.equal(primary, expectedContent(id, 'view-table.vue', { variant: 'Empty' }))
     const variant = readFileSync(join(dir, 'src/views/view-table-empty.vue'), 'utf8')
     assert.match(variant, /import ViewTable from '\.\/view-table\.vue'/)
@@ -238,7 +240,8 @@ test('add renames the data files after a --dest name', () => {
       assert.deepEqual(file.imports ?? {}, expectedImports(id, source, file.path, expected))
     }
     assert.ok(r.json.files.some((f) => f.path === 'src/screens/Resources.sample.ts'))
-    assert.equal(r.json.files[0].imports['./sample'], './Resources.sample')
+    const loader = r.json.files.find((f) => f.path.endsWith('Resources.use-sample.ts'))
+    assert.equal(loader.imports['../sample'], './Resources.sample')
     const sample = r.json.files.find((f) => f.path.endsWith('Resources.sample.ts'))
     assert.equal(sample.imports['./view-table.vue'], './Resources.vue')
   } finally {

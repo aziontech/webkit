@@ -130,6 +130,8 @@ export const RESOURCE_COPY = {
   pushTab: 'Push',
 
   versions: 'Versions',
+  versionsDescription:
+    "Each version is an isolated snapshot of this resource's configuration. Open one to view it, or deploy a Ready version.",
   version: 'Version',
   description: 'Description',
   deployments: 'Deployments',

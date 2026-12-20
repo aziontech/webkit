@@ -14,6 +14,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { scanMarkdown } from '../../../packages/ui/scripts/lib/docs-markdown.mjs'
+import { blockLead, buildBlock } from '../plugins/block-doc.ts'
 import {
   buildComponent,
   buildTokens,
@@ -23,7 +24,6 @@ import {
   markdown,
   markdownParts,
   pairWord,
-  renderGuidelinesFile,
   renderMarkdownFile,
   splitLead,
   stripReviewerNotes,
@@ -199,10 +199,6 @@ function repeats(source: string): string[] {
   ]
 }
 
-function openingWords(text: string, count = 8): string {
-  return plainText(text).split(' ').slice(0, count).join(' ')
-}
-
 test('no page source the docs render repeats a heading or a paragraph', () => {
   const pages = readFileSync(new URL('apps/docs/src/lib/foundations.ts', REPO_URL), 'utf8')
   const files = [
@@ -216,18 +212,38 @@ test('no page source the docs render repeats a heading or a paragraph', () => {
   assert.deepEqual(findings, [])
 })
 
-test('a block page header carries the guidelines lead, and the body goes on after it', async () => {
+test('every block page opens with one short lead and lists each state once', async () => {
   const findings: string[] = []
   for (const block of readBlocks()) {
-    const file = fileURLToPath(new URL(`packages/ui/blocks/${block.dir}/guidelines.md`, REPO_URL))
-    if (!existsSync(file)) continue
-    const doc = await renderGuidelinesFile(file)
-    if (!doc.lead) findings.push(`${block.dir}: no lead sentence`)
-    const body = doc.intro.replace(/<[^>]+>/g, '')
-    if (doc.lead && openingWords(body) === openingWords(doc.lead))
-      findings.push(`${block.dir}: the intro repeats the header sentence`)
+    const doc = await buildBlock(block.dir)
+    if (!doc.lead || doc.lead.length > 300)
+      findings.push(`${block.dir}: the lead has ${doc.lead.length} characters`)
+    if (doc.states.length !== block.states.length)
+      findings.push(`${block.dir}: ${doc.states.length} of ${block.states.length} states`)
+    if (new Set(doc.states.map((state) => state.slug)).size !== doc.states.length)
+      findings.push(`${block.dir}: two states share an anchor`)
+    if (doc.files[0] !== block.primary.file)
+      findings.push(`${block.dir}: the page file is not the first source`)
   }
   assert.deepEqual(findings, [])
+})
+
+test('a short block summary is the lead whole, a long one is cut at its first sentence', () => {
+  assert.equal(blockLead('One `table`. Two lines.'), 'One table. Two lines.')
+  assert.equal(
+    blockLead(`A list of records. ${'More words here. '.repeat(30)}`),
+    'A list of records.'
+  )
+  assert.equal(blockLead('Rows. Cards: `view/view-card`.'), 'Rows. Cards: View Card.')
+})
+
+test('a state card keeps inline code, and the state notes use the titles of the cards', async () => {
+  const table = await buildBlock('view/view-table')
+  const server = table.states.find((state) => state.name === 'Server')
+  assert.match(server?.lead ?? '', /<code>/)
+  assert.ok(table.states[0]?.lead)
+  assert.match(table.notes, />No match:/)
+  assert.doesNotMatch(table.notes, /NoMatch:|Building blocks/)
 })
 
 test('the header sentence is the first sentence of the purpose', () => {
@@ -548,16 +564,4 @@ test('a fence names its file after the language, bare or as a title', () => {
   assert.deepEqual(fenceFile('ts title="vite.config.ts"'), { lang: 'ts', file: 'vite.config.ts' })
   assert.deepEqual(fenceFile('bash'), { lang: 'bash' })
   assert.deepEqual(fenceFile(''), { lang: 'txt' })
-})
-
-test('a block guideline snippet that renders the block is named after its page', async () => {
-  const file = fileURLToPath(
-    new URL('packages/ui/blocks/account/account-billing/guidelines.md', REPO_URL)
-  )
-  const doc = await renderGuidelinesFile(file)
-  const files = doc.sections
-    .flatMap((section) => section.parts)
-    .flatMap((part) => ('code' in part && part.code.lang === 'vue' ? [part.code.file] : []))
-  assert.ok(files.length > 0)
-  assert.deepEqual([...new Set(files)], ['billing-page.vue'])
 })

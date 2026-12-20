@@ -54,6 +54,7 @@
         :value="metric.value"
         :unit="metric.unit"
         :delta="metric.delta"
+        :inverse="metric.inverse"
         :delta-label="comparison"
         :loading="loading"
         :error="error"

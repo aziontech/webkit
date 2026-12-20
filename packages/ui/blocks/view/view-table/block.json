@@ -3,7 +3,7 @@
   "name": "ViewTable",
   "title": "Blocks/View/ViewTable",
   "surface": "app",
-  "summary": "The canonical first-level list page: a medium page heading with the resource name and its one-line description, the outlined medium Documentation action (when `docsHref` is set) and a primary medium Create resource at the same height (on a phone they stack below the copy, each at full width), then the controls row and the resource table, laid out with the console page column and section rhythm. The whole list runs on `useCollection` in client mode: the `CollectionControls` row, whose filter grows to fill it, turns Name, Author, Status, Domain or free text into removable tokens (Match all or Match any, Clear filters, the match count), the sortable headers sort, the footer pages, and the filter, the sort and the page live in the URL so a filtered list can be shared. Beside the filter sit Refresh (the table’s loading state), Download CSV (every matching row; the loaded page in server mode), the Columns menu (checkbox items grouped under General, Settings and Activity; Name always shows) and View settings (density, column lines, row stripes, wrap lines, resizable and movable columns, Reset columns), each applied at once and saved in localStorage; the page size sits in the pagination footer. Any resource index takes this shape with its own columns and properties: the block is generic over its row (an `id` and a `name`; status, owner, last modified and domains show only when the rows carry them), and `title`, `description`, `noun` (a noun object, or a string with `plural`), `basePath` (row and Create hrefs), `hrefFor`, `columns` and `properties` replace the resource copy and the default columns; `docsHref` shows Documentation, and the `#first-use` slot takes `state/state-first-use` for a collection that has never had an item. A 401 or 403 error shows a permission state and a 404 a not-found state, each in a flush Card; any other failure shows the danger Alert with Try again. The row menu's Delete opens a `ConfirmDialog` (the edit-delete-dialog pattern: a warning `Alert` and its typed confirmation phrase, the resource name). A filter that matches nothing shows a No matching resources `ListState` with Clear filters inside the table; when the account has no resources left, the page keeps its heading and the controls row, and the table, without its header and footer, gives way to a flush `Card` holding only a medium `EmptyState` (the resource glyph, then the primary Create resource, the page's only Create while the heading hides its own), so the list survives its last row being deleted. Laid out with the theme’s `layout-boundary`, `layout-column` and `layout-section-start` utilities carrying the inset, the measure and the vertical rhythm. Its page-level parts are `PageHeader`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.",
+  "summary": "The list page of one resource type, in rows. People find a resource with one filter, sort and page the table, choose its columns, and open, deploy, clone or delete a row. Use it for any first-level list whose items are compared by the same fields; for items known by sight use `view/view-card`.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -79,10 +79,12 @@
   "skills": ["azion-ui-lists", "azion-ui-tables", "azion-ui-states"],
   "primary": {
     "name": "Default",
+    "summary": "The list with its rows. Start here for any resource.",
     "file": "view-table.vue"
   },
   "files": [
     "composables/use-row-delete.ts",
+    "composables/use-sample.ts",
     "lib/deployments.ts",
     "lib/resource-table.ts",
     "lib/sample-fetch.ts",
@@ -91,55 +93,52 @@
     "parts/deployments-table.vue",
     "parts/resource-delete-dialog.vue",
     "parts/resource-row-actions.vue",
-    "parts/table-view-empty.vue",
     "parts/table-view-error.vue",
+    "parts/table-view-state.vue",
     "sample.ts"
   ],
   "variants": [
     {
-      "name": "Empty",
-      "summary": "Every resource deleted on an account that is not new: `useCollection` reports `empty` (not `no-match`), so the page keeps its heading and controls, and the table, without its header or footer, gives way to a flush Card that holds only a medium EmptyState led by the resource glyph, with the primary Create resource; the heading hides its own Create and keeps Documentation, so neither action appears twice.",
-      "file": "variants/empty.vue",
-      "visual": true
-    },
-    {
       "name": "Loading",
-      "summary": "The first load: the heading stays, the PropertyFilter, Download CSV, Columns and View settings are disabled, Refresh spins and the table shows its skeleton rows under the column header.",
+      "summary": "Use while the first request runs: pass `loading` with no rows. A refresh keeps the rows on screen.",
       "file": "variants/loading.vue",
       "visual": true
     },
     {
-      "name": "Error",
-      "summary": "The resources could not load: the heading and the disabled controls row stay, and a danger Alert with Try again takes the table's place, as the primary does when `useCollection` reports `error`.",
-      "file": "variants/error.vue",
+      "name": "Empty",
+      "summary": "Use when the account has no resources: pass `[]`. The list keeps its heading and offers the one Create.",
+      "file": "variants/empty.vue",
       "visual": true
     },
     {
       "name": "NoMatch",
-      "summary": "A search that matches no resource: the filter keeps the token, the toolbar stays, and the table's empty slot says No matching resources with Clear filters.",
+      "summary": "Use to check a filter that hides every row: the filter stays and Clear filters brings the rows back.",
       "file": "variants/no-match.vue",
       "visual": true
     },
     {
-      "name": "Deployments",
-      "summary": "The deployments list, the same page with its own columns: a PropertyFilter over Version, Status, Project, Environment and Author with Refresh, Download CSV, the grouped Columns menu and View settings; Version with a Current `Tag`, a hidden ID, Status as a `StatusIndicator` (a spinner while Building) with the run's duration, the project as a `TableCellLink`, the environment as a neutral `Tag` and the author avatar with the relative time. Clicking a row opens the deployment; its menu holds View details, Redeploy and Promote to production (disabled, with its reason, unless the run is Ready and not already in Production). The part emits `refresh`, `retry`, `open`, `redeploy` and `promote` and takes `deployments`, `loading`, `error`, `promoting` and `promoteError`; the variant plays the app: Redeploy queues a new run at the top and says so in a toast, and Promote to production asks in a `ConfirmDialog`, spins, then makes the run the Current production deployment of its project. Refresh shows the table's loading state, a failed load shows the danger Alert with Try again, a filter with no match shows No matching deployments, and an account with no deployments shows the flush empty card. The detail-resource Deployments tabs reuse this table without the page heading.",
-      "file": "variants/deployments.vue",
-      "products": ["Deployments"]
+      "name": "Error",
+      "summary": "Use when the list could not load: pass the message in `error`, and answer `retry`.",
+      "file": "variants/error.vue",
+      "visual": true
+    },
+    {
+      "name": "Forbidden",
+      "summary": "Use when the API answers 401 or 403: pass the typed error, and the page says who can give access.",
+      "file": "variants/forbidden.vue",
+      "visual": true,
+      "stability": "preview"
     },
     {
       "name": "Server",
-      "summary": "The same page in server mode: the app passes `fetch` in place of `resources` and `exportAll` for Download CSV, so `useCollection` asks for one page at a time with the filter, the sort and the page, the table counts the server's total, Refresh and Try again call the fetch again and a finished delete reloads the page, Download CSV writes every matching resource; a rejected fetch shows the danger Alert with Try again. The variant answers from the sample records in memory; a console passes its API call.",
+      "summary": "Use for a list too large for the browser: pass `fetch`, and the server filters, sorts and pages.",
       "file": "variants/server.vue"
     },
     {
-      "name": "NoExport",
-      "summary": "Server mode with no `exportAll`: the download button says Download this page as CSV and writes only the loaded page, so it never passes one page off as the whole list.",
-      "file": "variants/no-export.vue"
-    },
-    {
-      "name": "NoDomainFilter",
-      "summary": "Server mode with `filterableKeys` Name, Author and Status: Domain leaves the filter, its column stays, and a muted line under the controls says filtering by Domain is not available.",
-      "file": "variants/no-domain-filter.vue"
+      "name": "Deployments",
+      "summary": "Use for the deployments of a project: the same list with run status, Redeploy and Promote to production.",
+      "file": "variants/deployments.vue",
+      "products": ["Deployments"]
     }
   ]
 }

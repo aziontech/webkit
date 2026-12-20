@@ -10,6 +10,7 @@ const ACRONYMS: Record<string, string> = {
   ip: 'IP',
   json: 'JSON',
   mfa: 'MFA',
+  oauth: 'OAuth',
   rtl: 'RTL',
   sql: 'SQL',
   ssl: 'SSL',

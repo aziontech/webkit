@@ -2,7 +2,7 @@
 name: azion-ui-errors
 description: Where an error goes in a @aziontech/ui app, and what it carries when it gets there. One decision table covering all five cases — client-side validation on the field, a server rejection scoped to one field as an Alert in that section (plus the field's invalid state and a scroll anchor on a long form), an unscoped request failure as a toast with Try again, the signed-out screens where auth NEVER toasts (a credential the user retypes goes on its field, everything else in one card Alert), and the async failure that outlives its screen as a permanent closable toast. Use when building or reviewing any submit, any auth screen, or any long-running action. Built on @aziontech/ui/alert, /toast, /field.
 status: active
-last_updated: 2026-12-19
+last_updated: 2026-12-20
 scope: general
 enforced_by: [azion-ui-component-states, azion-ui-accessibility, ui-verify]
 ---
@@ -81,11 +81,11 @@ page itself is missing. The blocks that load a page or a list (the detail, view 
 take an `error` prop that is a message or a typed error, and decide the state from its status
 through `@aziontech/ui/utils/resource-error`:
 
-| `resourceErrorKind(error)` | Status        | The page shows                                               |
-| -------------------------- | ------------- | ------------------------------------------------------------ |
-| `permission`               | 401, 403      | a neutral state: who can grant access, no Try again          |
-| `not-found`                | 404, 410      | a neutral state with the way back to the list, no Try again  |
-| `generic`                  | anything else | a danger `Alert` with the detail and **Try again** (`retry`) |
+| `resourceErrorKind(error)` | Status        | The page shows                                                                                                                                        |
+| -------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `permission`               | 401, 403      | a neutral state: who can grant access, no Try again                                                                                                   |
+| `not-found`                | 404, 410      | a neutral state with the way back to the list, no Try again                                                                                           |
+| `generic`                  | anything else | a list: a `ListState` with `error`, which draws **Try again** (`retry`); any other page: a danger `Alert` with the detail and **Try again** (`retry`) |
 
 Pass the API error as it came (`toResourceError` reads `status` or `statusCode`, `title`, `detail` or
 `message`, and `requestId` or `request_id`); `resourceErrorMessage` is the line to show.

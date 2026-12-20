@@ -13,8 +13,8 @@ async function check(name, viewport, run, options = {}) {
   const context = await browser.newContext({ viewport, reducedMotion: 'reduce', ...options })
   await context.addInitScript({ content: probeScript })
   const page = await context.newPage()
-  const open = async (path) => {
-    await page.goto(origin + path, { waitUntil: 'networkidle' })
+  const open = async (path, waitUntil = 'networkidle') => {
+    await page.goto(origin + path, { waitUntil })
     await page.waitForTimeout(1200)
   }
   try {
@@ -132,10 +132,30 @@ await check('the sidebar shows the page you are on', DESKTOP, async (page, open)
   if (!box || box.y < 0 || box.y + box.height > DESKTOP.height) return `active item at y=${box?.y}`
 })
 
-await check('a block page opens on its preview', DESKTOP, async (page, open) => {
-  await open('/blocks/dashboard/dashboard-alerts')
-  const box = await page.locator('#preview').boundingBox()
-  if (!box || box.y > DESKTOP.height) return `preview starts at y=${box?.y}`
+await check('a block page opens on its states', DESKTOP, async (page, open) => {
+  await open('/blocks/dashboard/dashboard-alerts', 'load')
+  await page.locator('#main iframe').waitFor()
+  const box = await page.locator('#states').boundingBox()
+  if (!box || box.y > DESKTOP.height) return `states start at y=${box?.y}`
+})
+
+await check('a block page is as wide as a component page', DESKTOP, async (page, open) => {
+  const widths = []
+  for (const path of ['/blocks/view/view-table', '/components/button']) {
+    await open(path, 'load')
+    await page.waitForTimeout(1500)
+    widths.push(Math.round((await page.locator('#main article').first().boundingBox()).width))
+  }
+  if (widths[0] !== widths[1]) return `block ${widths[0]}px, component ${widths[1]}px`
+})
+
+await check('Show live keeps its button on screen on a phone', PHONE, async (page, open) => {
+  await open('/blocks/view/view-table', 'load')
+  const toggle = page.locator('[data-state-live]').first()
+  await toggle.click()
+  await page.waitForTimeout(800)
+  const box = await toggle.boundingBox()
+  if (!box || box.y < 0 || box.y + box.height > PHONE.height) return `button at y=${box?.y}`
 })
 
 await check('an example card leaves its summary to View code', DESKTOP, async (page, open) => {
@@ -191,7 +211,7 @@ await check(
       '/ai',
       '/product-ui'
     ]) {
-      await open(path)
+      await open(path, path.startsWith('/blocks/') ? 'load' : 'networkidle')
       const outline = page.locator('[data-docs-toc-disclosure]')
       if ((await outline.count()) !== 1) return `${path}: not one outline accordion`
       const trigger = outline.getByRole('button', { name: 'On this page' })

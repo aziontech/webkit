@@ -1,159 +1,142 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import DocHeading from '@aziontech/ui/doc-heading'
-  import DocProse from '@aziontech/ui/doc-prose'
+  import DocPager from '@aziontech/ui/doc-pager'
+  import DocPreviousNext from '@aziontech/ui/doc-previous-next'
   import Link from '@aziontech/ui/link'
-  import Select from '@aziontech/ui/select'
   import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { useHead } from '@unhead/vue'
-  import { computed, ref, useId, watch } from 'vue'
+  import {
+    computed,
+    defineAsyncComponent,
+    hydrateOnIdle,
+    nextTick,
+    onMounted,
+    ref,
+    watch
+  } from 'vue'
   import { useRoute } from 'vue-router'
 
-  import BlockFrame from '../components/block-frame.vue'
-  import DoDont from '../components/do-dont.vue'
+  import BlockStateCard from '../components/block-state-card.vue'
   import DocHtml from '../components/doc-html.vue'
   import CodeBlock from '../components/docs-code-block.vue'
   import DocPageHeader from '../components/docs-page-header.vue'
-  import InteractiveOnly from '../components/interactive-only.vue'
-  import MarkdownParts from '../components/markdown-parts.vue'
   import PreviewNote from '../components/preview-note.vue'
-  import RawHtml from '../components/raw-html.vue'
   import TableOfContents from '../components/table-of-contents.vue'
+  import { afterIdle } from '../lib/after-idle'
+  import { blockApiTables } from '../lib/block-api-tables'
+  import { blockInstallTabs } from '../lib/block-install'
   import { blockMarkdown, copyText } from '../lib/copy'
   import { cached, findBlock, index, keys } from '../lib/data'
   import { format, messages, pageTitle } from '../lib/i18n'
-  import { groupLabel } from '../lib/nav'
-  import type { GuidelinesDoc, Highlighted } from '../lib/types'
+  import { blockGroups, groupLabel } from '../lib/nav'
+  import { loadBlockSources } from '../lib/route-data'
+  import type { BlockDoc } from '../lib/types'
   import { sentenceTitle } from '../lib/words'
   import NotFound from './not-found-page.vue'
 
+  const ApiTable = defineAsyncComponent({
+    loader: afterIdle(() => import('../components/api-table.vue')),
+    hydrate: hydrateOnIdle()
+  })
+  const LaterProse = defineAsyncComponent({
+    loader: afterIdle(() => import('@aziontech/ui/doc-prose')),
+    hydrate: hydrateOnIdle()
+  })
+  const AsideTableOfContents = defineAsyncComponent({
+    loader: afterIdle(() => import('../components/table-of-contents.vue')),
+    hydrate: hydrateOnIdle()
+  })
+  const LaterBlockStateCard = defineAsyncComponent({
+    loader: afterIdle(async () => BlockStateCard),
+    hydrate: hydrateOnIdle()
+  })
+  const BlockCodeDrawer = defineAsyncComponent({
+    loader: afterIdle(() => import('../components/block-code-drawer.vue')),
+    hydrate: hydrateOnIdle()
+  })
+
   const route = useRoute()
   const t = messages
-  const statesLabelId = useId()
 
   const id = computed(() => {
     const value = route.params.id
     return (Array.isArray(value) ? value.join('/') : String(value ?? '')).replace(/\/+$/, '')
   })
   const block = computed(() => findBlock(id.value))
-  const manifest = computed(() =>
-    block.value
-      ? cached<{
-          summary?: string
-          primary?: { file: string }
-          variants?: { file: string; summary?: string }[]
-        }>(keys.blockManifest(block.value.dir))
-      : undefined
+  const doc = computed(() =>
+    block.value ? cached<BlockDoc>(keys.blockDoc(block.value.dir)) : undefined
   )
-  const guidelines = computed(() =>
-    block.value ? cached<GuidelinesDoc>(keys.blockGuidelines(block.value.dir)) : undefined
-  )
-
-  const KNOWN = [
-    'When to use',
-    'When not to use',
-    'Building blocks',
-    'Do',
-    "Don't",
-    'Copy',
-    'States',
-    'Accessibility',
-    'Related'
-  ]
-  const section = (heading: string) =>
-    guidelines.value?.sections.find((entry) => entry.heading === heading)?.html ?? ''
-  const slug = (value: string) => value.replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase()
-  const extra = computed(() =>
-    (guidelines.value?.sections ?? [])
-      .filter((entry) => !KNOWN.includes(entry.heading))
-      .map((entry) => ({ ...entry, id: `guide-${slug(entry.heading)}` }))
-  )
-  const useWhen = computed(() => section('When to use'))
-  const avoidWhen = computed(() => section('When not to use'))
-  const related = computed(() => section('Related'))
-  const anatomy = computed(() => section('Building blocks'))
-  const doList = computed(() => section('Do'))
-  const dontList = computed(() => section("Don't"))
-  const writing = computed(() => section('Copy'))
-  const statesGuide = computed(() => section('States'))
-  const accessibility = computed(() => section('Accessibility'))
-
-  const stateSlug = ref('')
-  watch(
-    block,
-    (value) => {
-      stateSlug.value = value?.states[0]?.slug ?? ''
-    },
-    { immediate: true }
-  )
-  const state = computed(() => block.value?.states.find((entry) => entry.slug === stateSlug.value))
-  const stateSummary = computed(() =>
-    state.value && state.value.file !== manifest.value?.primary?.file
-      ? (manifest.value?.variants?.find((entry) => entry.file === state.value?.file)?.summary ?? '')
-      : ''
-  )
-  const source = computed(() =>
-    block.value && state.value
-      ? cached<Highlighted>(keys.blockSource(block.value.dir, state.value.file))
-      : undefined
-  )
-
-  const uses = computed(() =>
-    (block.value?.uses ?? []).map((name) => ({
-      name,
-      title: index.components.find((item) => item.name === name)?.title ?? name,
-      linked: index.components.some((item) => item.name === name)
-    }))
-  )
-
-  const installTabs = computed(() => [
-    {
-      label: 'CLI',
-      value: 'cli',
-      language: 'bash',
-      code: `npx @aziontech/ui add ${block.value?.id ?? ''}`
-    }
-  ])
 
   useHead({
     title: computed(() => (block.value ? pageTitle(block.value.title) : pageTitle())),
-    meta: [{ name: 'description', content: computed(() => block.value?.summary ?? '') }],
+    meta: [{ name: 'description', content: computed(() => doc.value?.lead ?? '') }],
     link: computed(() =>
       block.value?.llms ? [{ rel: 'alternate', type: 'text/markdown', href: block.value.llms }] : []
     )
   })
 
+  const codeOpen = ref(false)
+  const codeSlug = ref('')
+  const columns = ref<'two' | 'one'>('two')
+  const columnOptions = [
+    { label: t.galleryTwoColumns, value: 'two', icon: 'az az-layout-grid' },
+    { label: t.galleryOneColumn, value: 'one', icon: 'az az-list' }
+  ]
+  watch(id, () => {
+    columns.value = 'two'
+    codeOpen.value = false
+    codeSlug.value = ''
+  })
+
+  const states = computed(() => doc.value?.states ?? [])
+  const codeState = computed(
+    () => states.value.find((state) => state.slug === codeSlug.value) ?? null
+  )
+  const stateAnchor = (slug: string) => `state-${slug}`
+
+  function onViewCode(_event: MouseEvent, slug: string) {
+    codeSlug.value = slug
+    codeOpen.value = true
+  }
+
+  const apiTables = computed(() => blockApiTables(doc.value?.api))
+
+  const related = computed(() =>
+    (doc.value?.related ?? []).flatMap((href) => {
+      const title = href.startsWith('/blocks/')
+        ? index.blocks.find((entry) => `/blocks/${entry.id}` === href)?.title
+        : index.components.find((entry) => `/components/${entry.name}` === href)?.title
+      return title ? [{ href, title }] : []
+    })
+  )
+
   const toc = computed(() => {
-    const items = [{ id: 'preview', text: t.preview, depth: 2 }]
-    items.push({ id: 'usage', text: t.usage, depth: 2 })
-    items.push({ id: 'code', text: t.code, depth: 2 })
-    if (uses.value.length || anatomy.value) items.push({ id: 'anatomy', text: t.anatomy, depth: 2 })
-    for (const entry of extra.value) items.push({ id: entry.id, text: entry.heading, depth: 2 })
-    if (doList.value || dontList.value)
-      items.push({
-        id: 'do-dont',
-        text: `${t.do} / ${t.dont}`,
-        depth: 2
-      })
-    if (writing.value) items.push({ id: 'writing', text: t.writing, depth: 2 })
-    if (statesGuide.value) items.push({ id: 'states', text: t.states, depth: 2 })
-    if (accessibility.value) items.push({ id: 'accessibility', text: t.accessibility, depth: 2 })
+    const items = [{ id: 'states', text: t.states, depth: 2 }]
+    for (const state of states.value)
+      items.push({ id: stateAnchor(state.slug), text: sentenceTitle(state.name), depth: 3 })
+    if (apiTables.value.length) items.push({ id: 'api', text: t.api, depth: 2 })
+    if (related.value.length) items.push({ id: 'related', text: t.related, depth: 2 })
     return items
   })
 
+  const neighbours = computed(() => {
+    const flat = blockGroups().flatMap((group) => group.items)
+    const at = flat.findIndex((entry) => entry.to === `/blocks/${id.value}`)
+    const link = (entry: (typeof flat)[number] | undefined) =>
+      entry?.to ? { label: entry.label, href: entry.to } : null
+    return at === -1
+      ? { previous: null, next: null }
+      : { previous: link(flat[at - 1]), next: link(flat[at + 1]) }
+  })
+
   const metaActions = computed(() => [
-    {
-      value: 'copy',
-      label: t.copyForAi,
-      icon: 'az az-copy',
-      tip: t.copyBlockTip
-    },
+    { value: 'copy', label: t.copyForAi, icon: 'az az-copy', tip: t.copyBlockTip },
     ...(block.value?.llms
       ? [
           {
             value: 'markdown',
-            label: t.viewMarkdown,
+            label: t.viewFullMarkdown,
             icon: 'az az-file',
             href: block.value.llms,
             target: '_blank' as const
@@ -174,51 +157,66 @@
   ])
 
   async function onMetaAction(_event: MouseEvent, action: { value?: string }) {
-    if (action.value !== 'copy' || !block.value) return
-    await copyText(blockMarkdown(block.value, manifest.value?.summary ?? ''), block.value.llms)
+    const item = block.value
+    if (action.value !== 'copy' || !item) return
+    await copyText(
+      async () => blockMarkdown(item, item.summary, await loadBlockSources(item.dir)),
+      item.llms
+    )
   }
+
+  onMounted(async () => {
+    if (!route.hash) return
+    await nextTick()
+    requestAnimationFrame(() => document.querySelector(route.hash)?.scrollIntoView())
+  })
 </script>
 
 <template>
-  <NotFound v-if="!block" />
+  <NotFound v-if="!block || !doc" />
   <div
     v-else
     class="flex w-full gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
   >
     <article
-      class="flex min-w-0 flex-1 flex-col gap-(--spacing-xl) xl:max-w-[calc(100%-var(--docs-toc-width)-var(--spacing-xl))]"
+      class="flex min-w-0 flex-1 flex-col gap-(--layout-section-gap) xl:max-w-[calc(100%-var(--docs-toc-width)-var(--spacing-xl))]"
     >
       <DocPageHeader
         :title="block.title"
-        :description="guidelines?.lead || block.summary"
+        :description="doc.lead"
         :breadcrumbs="[{ label: t.blocks, href: '/blocks' }, { label: groupLabel(block.group) }]"
         :meta-actions="metaActions"
         @action-click="onMetaAction"
       >
+        <template #title-trailing>
+          <span class="flex flex-wrap items-center gap-(--spacing-xs)">
+            <Tag
+              v-if="block.stability === 'preview'"
+              :label="t.stabilityPreview"
+              severity="info"
+              size="small"
+            />
+            <Tag
+              :label="block.surface"
+              severity="neutral"
+              size="small"
+            />
+          </span>
+        </template>
+        <template #actions>
+          <DocPager
+            :previous="neighbours.previous"
+            :next="neighbours.next"
+          />
+        </template>
         <template #details>
           <div class="flex flex-col gap-(--spacing-xs)">
-            <div class="flex flex-wrap items-center gap-(--spacing-xs)">
-              <Tag
-                v-if="block.stability === 'preview'"
-                :label="t.stabilityPreview"
-                severity="info"
-                size="small"
-              />
-              <Tag
-                :label="block.surface"
-                severity="neutral"
-                size="small"
-              />
-              <Tag
-                :label="
-                  format(block.states.length === 1 ? t.stateCountOne : t.stateCount, {
-                    count: block.states.length
-                  })
-                "
-                severity="neutral"
-                size="small"
-              />
-            </div>
+            <p
+              v-if="block.llms"
+              class="text-body-sm text-(--text-muted)"
+            >
+              {{ t.blockGuidance }}
+            </p>
             <PreviewNote v-if="block.stability === 'preview'" />
           </div>
         </template>
@@ -231,243 +229,109 @@
 
       <div class="max-w-3xl">
         <CodeBlock
-          :tabs="installTabs"
+          :tabs="blockInstallTabs(block.id)"
           default-value="cli"
         />
       </div>
 
-      <section class="flex scroll-mt-20 flex-col gap-(--spacing-md)">
-        <DocHeading
-          anchor="preview"
-          class="text-heading-md"
-          >{{ t.preview }}</DocHeading
-        >
-        <div
-          v-if="block.states.length > 5"
-          class="flex max-w-full items-center gap-(--spacing-xs)"
-        >
-          <InteractiveOnly>
-            <span
-              :id="statesLabelId"
-              class="shrink-0 text-label-sm text-(--text-muted)"
-              >{{ t.states }}</span
-            >
-            <Select
-              v-model="stateSlug"
-              :aria-labelledby="statesLabelId"
+      <section
+        class="flex min-w-0 scroll-mt-20 flex-col gap-(--layout-group-gap)"
+        aria-labelledby="states"
+      >
+        <div class="flex min-w-0 flex-wrap items-center justify-between gap-(--spacing-sm)">
+          <DocHeading anchor="states">{{
+            format(block.states.length === 1 ? t.stateCountOne : t.stateCount, {
+              count: block.states.length
+            })
+          }}</DocHeading>
+          <div
+            v-if="states.length > 1"
+            class="max-md:hidden"
+          >
+            <ToggleGroup
+              v-model="columns"
+              :options="columnOptions"
+              :show-labels="false"
               size="medium"
-              class="w-full max-w-(--container-3xs)"
-            >
-              <Select.Trigger />
-              <Select.Content>
-                <Select.Item
-                  v-for="entry in block.states"
-                  :key="entry.slug"
-                  :value="entry.slug"
-                  >{{ sentenceTitle(entry.name) }}</Select.Item
-                >
-              </Select.Content> </Select
-            ><template #placeholder><div class="h-8" /></template
-          ></InteractiveOnly>
+              :aria-label="t.statesLayout"
+            />
+          </div>
         </div>
         <div
-          v-else-if="block.states.length > 1"
-          class="max-w-full overflow-x-auto"
+          :data-columns="columns"
+          class="grid min-w-0 grid-cols-1 gap-(--layout-group-gap) md:data-[columns=two]:grid-cols-2"
         >
-          <InteractiveOnly
-            ><ToggleGroup
-              v-model="stateSlug"
-              :options="
-                block.states.map((entry) => ({
-                  label: sentenceTitle(entry.name),
-                  value: entry.slug
-                }))
-              "
-              :aria-label="t.states"
-              size="small" /><template #placeholder><div class="h-7" /></template
-          ></InteractiveOnly>
+          <component
+            :is="position === 0 ? BlockStateCard : LaterBlockStateCard"
+            v-for="(state, position) in states"
+            :key="`${block.id}/${state.slug}`"
+            :block="block.id"
+            :block-title="block.title"
+            :state="state"
+            :anchor="stateAnchor(state.slug)"
+            :always-live="position === 0"
+            @view-code="onViewCode"
+          />
         </div>
-        <RawHtml
-          v-if="stateSummary"
-          tag="p"
-          :html="stateSummary"
-          class="text-body-sm text-(--text-muted)"
-        />
-        <BlockFrame
-          v-if="state"
-          :src="`/frame/block/${block.id}/${state.slug}/`"
-          :title="`${block.title}: ${sentenceTitle(state.name)}`"
-        />
-      </section>
-
-      <section class="flex scroll-mt-20 flex-col gap-(--spacing-md)">
-        <DocHeading
-          anchor="usage"
-          class="text-heading-md"
-          >{{ t.usage }}</DocHeading
-        >
-        <DocProse v-if="guidelines?.intro">
-          <DocHtml :html="guidelines.intro" />
-        </DocProse>
-        <DoDont
-          type="usage"
-          :level="3"
-          do-id="usage-do"
-          dont-id="usage-dont"
-          :do-html="useWhen"
-          :dont-html="avoidWhen"
-        />
-        <div
-          v-if="related"
-          class="flex flex-col gap-(--spacing-xs)"
-        >
-          <h3 class="text-heading-sm">{{ t.related }}</h3>
-          <DocProse>
-            <DocHtml :html="related" />
-          </DocProse>
-        </div>
-      </section>
-
-      <section class="flex scroll-mt-20 flex-col gap-(--spacing-md)">
-        <DocHeading
-          anchor="code"
-          class="text-heading-md"
-          >{{ t.code }}</DocHeading
-        >
-        <CodeBlock
-          v-if="source && state"
-          :tabs="[
-            {
-              label: state.file,
-              value: 'source',
-              code: source.code,
-              language: 'vue',
-              fileName: `blocks/${block.dir}/${state.file}`,
-              fileIcon: 'az-color az-vue'
-            }
-          ]"
-          default-value="source"
-          class="[--code-block-max-height:40rem]"
-        />
-      </section>
-
-      <section
-        v-if="uses.length || anatomy"
-        class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
-      >
-        <DocHeading
-          anchor="anatomy"
-          class="text-heading-md"
-          >{{ t.anatomy }}</DocHeading
-        >
-        <template v-if="uses.length">
-          <h3 class="text-heading-sm">{{ t.usedComponents }}</h3>
-          <ul class="flex flex-wrap items-center gap-(--spacing-xs)">
-            <li
-              v-for="item in uses"
-              :key="item.name"
-            >
-              <InteractiveOnly v-if="item.linked">
-                <Button
-                  :href="`/components/${item.name}`"
-                  :label="item.title"
-                  variant="outline"
-                  size="small"
-                />
-                <template #placeholder>
-                  <span class="inline-flex h-7 items-center"
-                    ><Link
-                      :href="`/components/${item.name}`"
-                      :label="item.title"
-                  /></span>
-                </template>
-              </InteractiveOnly>
-              <Tag
-                v-else
-                :label="item.title"
-                severity="neutral"
-              />
-            </li>
-          </ul>
+        <template v-if="doc.notes">
+          <h3 class="text-title-sm">{{ t.stateNotes }}</h3>
+          <LaterProse class="max-w-3xl">
+            <DocHtml :html="doc.notes" />
+          </LaterProse>
         </template>
-        <DocProse v-if="anatomy">
-          <DocHtml :html="anatomy" />
-        </DocProse>
       </section>
 
       <section
-        v-for="entry in extra"
-        :key="entry.id"
-        class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
+        v-if="apiTables.length"
+        class="flex min-w-0 scroll-mt-20 flex-col gap-(--spacing-md)"
+        aria-labelledby="api"
       >
-        <DocHeading
-          :anchor="entry.id"
-          class="text-heading-md"
-          >{{ entry.heading }}</DocHeading
+        <DocHeading anchor="api">{{ t.api }}</DocHeading>
+        <template
+          v-for="table in apiTables"
+          :key="table.title"
         >
-        <MarkdownParts :parts="entry.parts" />
+          <h3 class="text-title-sm">{{ table.title }}</h3>
+          <ApiTable
+            :caption="`${block.title} ${table.title}`"
+            :rows="table.rows"
+            :columns="table.columns"
+          />
+        </template>
       </section>
 
       <section
-        v-if="doList || dontList"
-        class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
+        v-if="related.length"
+        class="flex min-w-0 scroll-mt-20 flex-col gap-(--spacing-md)"
+        aria-labelledby="related"
       >
-        <DocHeading
-          anchor="do-dont"
-          class="text-heading-md"
-          >{{ t.do }} / {{ t.dont }}</DocHeading
-        >
-        <DoDont
-          :level="3"
-          do-id="do-dont-do"
-          dont-id="do-dont-dont"
-          :do-html="doList"
-          :dont-html="dontList"
-        />
+        <DocHeading anchor="related">{{ t.related }}</DocHeading>
+        <ul class="flex flex-wrap gap-x-(--spacing-md)">
+          <li
+            v-for="entry in related"
+            :key="entry.href"
+          >
+            <Link
+              :href="entry.href"
+              :label="entry.title"
+            />
+          </li>
+        </ul>
       </section>
 
-      <section
-        v-if="writing"
-        class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
-      >
-        <DocHeading
-          anchor="writing"
-          class="text-heading-md"
-          >{{ t.writing }}</DocHeading
-        >
-        <DocProse>
-          <DocHtml :html="writing" />
-        </DocProse>
-      </section>
-
-      <section
-        v-if="statesGuide"
-        class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
-      >
-        <DocHeading
-          anchor="states"
-          class="text-heading-md"
-          >{{ t.states }}</DocHeading
-        >
-        <DocProse>
-          <DocHtml :html="statesGuide" />
-        </DocProse>
-      </section>
-
-      <section
-        v-if="accessibility"
-        class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
-      >
-        <DocHeading
-          anchor="accessibility"
-          class="text-heading-md"
-          >{{ t.accessibility }}</DocHeading
-        >
-        <DocProse>
-          <DocHtml :html="accessibility" />
-        </DocProse>
-      </section>
+      <DocPreviousNext
+        :previous="neighbours.previous"
+        :next="neighbours.next"
+      />
     </article>
-    <TableOfContents :items="toc" />
+    <AsideTableOfContents :items="toc" />
+
+    <BlockCodeDrawer
+      v-if="codeState"
+      v-model:open="codeOpen"
+      :block="block"
+      :doc="doc"
+      :state="codeState"
+    />
   </div>
 </template>

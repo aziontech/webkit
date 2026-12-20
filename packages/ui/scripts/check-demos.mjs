@@ -16,6 +16,7 @@ const RULES = {
   css: 'Block copies use no demos-only CSS variable or file',
   catalog: 'catalog/demos.json and apps/demos/flows.json are in sync',
   flow: 'Every flow installs only pages, block copies and listed glue',
+  guide: 'Every content file (apps/demos/flows/<flow>.md) describes the routes of its flow',
   link: 'Every link opens a real page with seeded data',
   exceptions: `No exception list (${EXCEPTIONS_FILE} must not exist)`
 }

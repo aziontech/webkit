@@ -2,10 +2,11 @@
   import Card from '@aziontech/ui/card'
   import type { TableColumn } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
+  import DataTableEmpty from '@aziontech/ui/data-table-empty'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import EmptyState from '@aziontech/ui/empty-state'
   import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import Subheader from '@aziontech/ui/subheader'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import { computed } from 'vue'
 
@@ -30,11 +31,16 @@
     deployments: ApplicationDeploymentRow[]
     /** The status color, by status label. */
     severity: Record<string, StatusIndicatorSeverity>
+    /** The link of a deployment's page; left out, the id is text. */
+    deploymentHref?: (deployment: ApplicationDeploymentRow) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
-  const props = withDefaults(defineProps<ApplicationDeploymentsTabProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ApplicationDeploymentsTabProps>(), {
+    deploymentHref: undefined,
+    labels: () => ({})
+  })
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
   const empty = computed<boolean>(() => props.deployments.length === 0)
@@ -69,6 +75,12 @@
           :bordered="false"
           :aria-label="copy.deployments"
         >
+          <template #cell-id="{ value, row }">
+            <TableCellLink
+              :label="value"
+              :href="deploymentHref?.(row)"
+            />
+          </template>
           <template #cell-createdAt="{ value }">
             <TableCellTime :value="value" />
           </template>
@@ -79,11 +91,9 @@
             />
           </template>
           <template #empty>
-            <EmptyState
-              size="medium"
-              icon="az az-cloud-upload"
-              :title="copy.noDeploymentsTitle"
-              :description="copy.noDeploymentsDescription"
+            <DataTableEmpty
+              :empty-title="copy.noDeploymentsTitle"
+              :empty-description="copy.noDeploymentsDescription"
             />
           </template>
           <template #pagination>

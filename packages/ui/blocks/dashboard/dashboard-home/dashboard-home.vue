@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
-  import { computed } from 'vue'
+  import { computed, nextTick, ref, watch } from 'vue'
 
   import { HOME_COPY, type HomeCopy } from './home-copy'
   import { homeMetricTiles, MAX_HOME_TILES } from './home-metrics'
@@ -34,6 +34,8 @@
     unit: string
     /** One sentence that defines the figure, shown in the tile's Hint. */
     hint: string
+    /** A rise is bad for this metric, such as an error rate: an up delta reads as danger. */
+    inverse?: boolean
   }
 
   /** The measured part of one usage tile. */
@@ -184,6 +186,15 @@
       panels.value.length > 0 &&
       panels.value.every((panel) => panel.resources.length === 0)
   )
+
+  const headingEl = ref<HTMLHeadingElement | null>(null)
+  const alertEl = ref<InstanceType<typeof Alert> | null>(null)
+  watch(failed, async (now) => {
+    const root: unknown = alertEl.value?.$el
+    if (now || !(root instanceof Element) || !root.contains(document.activeElement)) return
+    await nextTick()
+    headingEl.value?.focus()
+  })
 </script>
 
 <template>
@@ -194,18 +205,23 @@
     class="@container/dashboard layout-column layout-boundary relative flex h-dvh flex-col justify-center-safe overflow-y-auto xl:justify-start"
   >
     <header class="flex items-center">
-      <h1 class="text-title-md text-(--text-muted)">
+      <h1
+        ref="headingEl"
+        tabindex="-1"
+        class="text-title-md text-(--text-muted) focus-visible:outline-none"
+      >
         {{ greetingText }},
         <span class="text-(--text-default)">{{ name }}</span>
       </h1>
     </header>
     <Alert
       v-if="error"
+      ref="alertEl"
       severity="danger"
       :label="copy.loadError(error)"
       :action-label="copy.retry"
       data-testid="dashboard-home__error"
-      class="mt-(--layout-group-gap)"
+      class="mt-(--layout-group-gap) shrink-0"
       @action="(event: MouseEvent) => emit('retry', event)"
     />
 

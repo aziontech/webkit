@@ -4,6 +4,8 @@
   "hide": "Hide demo controls",
   "flows": "Flows",
   "index": "All demos",
+  "states": "States",
+  "ready": "With data",
   "light": "Switch to light theme",
   "dark": "Switch to dark theme",
   "rtl": "Switch to right-to-left",

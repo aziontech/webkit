@@ -4,13 +4,14 @@
     {
       "name": "home",
       "title": "Console home",
-      "description": "The console home: usage, projects, resources, domains and recents, and a project's page.",
+      "description": "The console home: usage, workloads, applications, domains and recents, and a project's page.",
       "routes": [
         "/console",
         "/console/projects/:id",
         "/console/projects/:id/versions",
         "/console/projects/:id/build",
-        "/console/projects/:id/deployments"
+        "/console/projects/:id/deployments",
+        "/console/projects/:id/settings"
       ],
       "labels": {
         "/console/projects/:id": "A project"

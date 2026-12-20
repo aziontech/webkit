@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 
@@ -140,6 +140,28 @@ test('catalog/demos.json is the index of the demo routes', () => {
   }
 })
 
+test('a flow names the blocks its pages draw, what its command writes and its content file', () => {
+  const { flows, routes } = buildDemosIndex()
+  const home = flows.find((flow) => flow.name === 'home')
+  const drawn = routes
+    .filter((route) => route.flow === 'home')
+    .flatMap((route) => route.blocks.map((block) => block.id))
+  assert.deepEqual([...home.blocks].sort(), [...new Set(drawn)].sort())
+  assert.ok(home.blocks.every((id) => home.installBlocks.includes(id)))
+  assert.ok(home.installBlocks.length > home.blocks.length)
+  assert.ok(home.shared.length > 0 && home.fileCount > home.pages.length + home.shared.length)
+  assert.deepEqual(
+    home.guide.steps.map((step) => step.path),
+    home.routes
+  )
+  assert.equal(flows.find((flow) => flow.name === 'observe').guide, undefined)
+  for (const route of routes) {
+    assert.equal(new Set(route.files).size, route.files.length, `${route.path} repeats a file`)
+  }
+  const tests = routes.find((route) => route.path === '/console').tests.map((entry) => entry.kind)
+  assert.ok(tests.includes('agent-task') && tests.includes('visual'))
+})
+
 test('searchDemos ranks the demo page for a request and lists the starter', () => {
   const catalog = loadCatalog(PKG_ROOT)
   const answer = searchDemos(catalog, 'delete dialog')
@@ -152,7 +174,14 @@ test('searchDemos ranks the demo page for a request and lists the starter', () =
       (block) => block.guidelines === `blocks/${block.id}/guidelines.md`
     )
   )
+  const home = searchDemos(catalog, 'console home').matches.find(
+    (match) => match.path === '/console'
+  )
+  assert.equal(home.flow, 'home')
+  assert.equal(home.add, 'npx @aziontech/ui add flow/home')
+  assert.ok(existsSync(join(PKG_ROOT, home.guide)), home.guide)
   const all = searchDemos(catalog, '', { area: 'app' })
+  assert.ok(all.matches.every((match) => match.add === `npx @aziontech/ui add flow/${match.flow}`))
   assert.equal(all.count, all.matches.length)
   assert.ok(all.matches.every((match) => match.area === 'app'))
 })

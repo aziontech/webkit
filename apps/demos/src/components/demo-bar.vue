@@ -26,6 +26,21 @@
     items: flow.items
   }))
 
+  interface FlowState {
+    address: string
+    name: string
+  }
+
+  const guides: { name: string; guide?: { states: FlowState[] } }[] = index.flows
+  const states = computed(() => {
+    const flow = guides.find((entry) => entry.name === flowOf(route))
+    const own = flow?.guide?.states ?? []
+    const first = index.flows.find((entry) => entry.name === flow?.name)?.items[0]
+    return own.length && first ? [{ address: first.url, name: t.value.ready }, ...own] : []
+  })
+
+  const onState = (_event: unknown, value: unknown) => void router.push(String(value))
+
   const onFlow = (_event: unknown, value: unknown) => {
     const target = String(value)
     if (target === '/' && servedByDocs) window.location.assign(docsDemosHref(flowOf(route)))
@@ -96,6 +111,31 @@
             :key="item.url"
             :value="item.url"
             :label="item.label"
+          />
+        </DropdownMenu.Group>
+      </DropdownMenu>
+      <DropdownMenu
+        v-if="states.length"
+        side="top"
+        align="start"
+        @select="onState"
+      >
+        <DropdownMenu.Trigger>
+          <Tooltip :content="t.states">
+            <IconButton
+              icon="az az-layers"
+              variant="outline"
+              size="medium"
+              :aria-label="t.states"
+            />
+          </Tooltip>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Group>
+          <DropdownMenu.Item
+            v-for="item in states"
+            :key="item.address"
+            :value="item.address"
+            :label="item.name"
           />
         </DropdownMenu.Group>
       </DropdownMenu>

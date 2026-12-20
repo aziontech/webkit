@@ -7,6 +7,8 @@ const TICKET = '4812'
 const CUSTOMER = 'cus_1042'
 
 const ROUTES = [
+  { name: 'home', path: '/console' },
+  { name: 'project', path: '/console/projects/4410203040' },
   { name: 'resources', path: '/console/resources' },
   { name: 'resource-create', path: '/console/resources/new' },
   { name: 'resource-detail', path: `/console/resources/${FIRST}` },

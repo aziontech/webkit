@@ -11,6 +11,9 @@ import {
   ASSET_KINDS,
   type AssetKind,
   assetKindPath,
+  demoCardPath,
+  demoPagePath,
+  DEMOS_PATH,
   FOUNDATIONS_CONTENT,
   isWebsiteCategory,
   type MenuArea,
@@ -177,6 +180,10 @@ const FIXED_CARDS: Record<string, (t: AreaLabels) => Omit<AreaCard, 'to'>> = {
     text: t.planned.contentVoice.summary
   }),
   '/product-ui': (t) => ({ title: t.getStarted, text: t.productUiIntro }),
+  [DEMOS_PATH]: (t) => ({
+    title: t.planned.productUiDemos.title,
+    text: t.planned.productUiDemos.summary
+  }),
   [RELEASES_PATH]: (t) => ({
     title: t.planned.productUiReleases.title,
     text: t.planned.productUiReleases.summary
@@ -307,6 +314,24 @@ function blockGroups(index: NavIndex): NavGroup[] {
   }))
 }
 
+const DEMO_GROUPS = [
+  { surface: 'app', label: 'demosConsole' },
+  { surface: 'site', label: 'demosSite' },
+  { surface: 'docs', label: 'demosDocs' }
+] as const
+
+function demoGroups(index: NavIndex, t: AreaLabels): NavGroup[] {
+  return DEMO_GROUPS.map(({ surface, label }) => ({
+    label: t[label],
+    items: index.demos
+      .filter((flow) => flow.surface === surface)
+      .map((flow) => ({
+        label: flow.title,
+        to: flow.guide ? demoPagePath(flow.name) : demoCardPath(flow.name)
+      }))
+  })).filter((group) => group.items.length > 0)
+}
+
 export function foundationGroups(t: AreaLabels): NavGroup[] {
   const pages = FOUNDATIONS.map((page) => ({
     label: page.title,
@@ -347,11 +372,13 @@ export type Nav = {
   websiteComponents: (view: WebsiteIndex) => NavItem[]
   websiteBlocks: (view: WebsiteIndex) => NavItem[]
   blockGroups: () => NavGroup[]
+  demoGroups: (t: AreaLabels) => NavGroup[]
 }
 
 export const createNav = (index: NavIndex): Nav => ({
   componentGroups: (scope) => componentGroups(index, scope),
   websiteComponents: (view) => websiteComponents(index, view),
   websiteBlocks: (view) => websiteBlocks(index, view),
-  blockGroups: () => blockGroups(index)
+  blockGroups: () => blockGroups(index),
+  demoGroups: (t) => demoGroups(index, t)
 })

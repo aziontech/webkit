@@ -24,11 +24,14 @@ export const HUB_COPY = {
   searchRepositories: 'Search repositories or paste a repository URL',
   searchRepositoriesPlaceholder: 'Search or paste a URL',
 
-  retry: 'Try again',
   loadingRepositories: 'Loading repositories',
   repositoriesIn: (scope: string) => `Repositories in ${scope}`,
   import: 'Import',
   importRepository: (name: string) => `Import ${name}`,
+  repositoriesError: "Couldn't load the repositories",
+  emptyRepositories: 'No repositories yet',
+  emptyRepositoriesDescription: (scope: string) =>
+    `${scope} has no repositories to import. Select another account, start from a template, or upload a file or a folder.`,
   noRepositories: 'No repositories match',
   noRepositoriesDescription: (scope: string, query: string) =>
     `Nothing in ${scope} is named like “${query}”.`,

@@ -12,6 +12,7 @@ import {
   resolveImport
 } from '../../src/cli/demos.js'
 import { resolveAzionUi } from '../../src/cli/source.js'
+import { readGuideProblems } from './demo-guides.mjs'
 import { buildDemosIndex, DEMOS_FILE } from './demos-index.mjs'
 import {
   linkTargets,
@@ -412,6 +413,12 @@ function catalogFindings(repo, pkg, demosRoot) {
   return { findings, flows: fresh.flows }
 }
 
+function guideFindings(demosRoot) {
+  return readGuideProblems(demosRoot, readFlowDeclarations(demosRoot)).map(({ file, problem }) =>
+    finding('guide', `guide:${file}:${problem}`, file, `${file} ${problem}.`)
+  )
+}
+
 function flowGlueFindings(demosRoot, config) {
   const findings = []
   const allowed = new Set([...config.glue, ...config.chrome])
@@ -505,6 +512,7 @@ export async function runDemosGate({ repo, pkg, links = true } = {}) {
     }),
     ...cssVariableFindings(demosRoot, repo, copies.recorded),
     ...catalog.findings,
+    ...guideFindings(demosRoot),
     ...flowGlueFindings(demosRoot, config),
     ...(links ? await linkFindings(demosRoot, config) : [])
   ]

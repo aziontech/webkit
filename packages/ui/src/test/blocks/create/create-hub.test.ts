@@ -1,12 +1,29 @@
+import userEvent from '@testing-library/user-event'
 import { fireEvent, render, screen, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 
 import CreateHub from '../../../../blocks/create/create-hub/create-hub.vue'
-import { sampleAccounts } from '../../../../blocks/create/create-hub/sample'
+import { sampleAccounts, sampleRepositories } from '../../../../blocks/create/create-hub/sample'
 import CreateHubConnected from '../../../../blocks/create/create-hub/variants/connected.vue'
+import CreateHubConnecting from '../../../../blocks/create/create-hub/variants/connecting.vue'
+import CreateHubNoMatch from '../../../../blocks/create/create-hub/variants/no-match.vue'
+import CreateHubRepositoriesEmpty from '../../../../blocks/create/create-hub/variants/repositories-empty.vue'
+import CreateHubRepositoriesError from '../../../../blocks/create/create-hub/variants/repositories-error.vue'
 import CreateHubLoading from '../../../../blocks/create/create-hub/variants/repositories-loading.vue'
 import { announced } from '../../announcer'
 import { expectNoA11yViolations } from '../../axe'
+
+const SEARCH = 'Search repositories or paste a repository URL'
+
+const listStates = (container: Element) =>
+  [...container.querySelectorAll('[data-slot="list-state"]')].map((state) =>
+    state.getAttribute('data-type')
+  )
+
+const importNames = () =>
+  screen
+    .queryAllByRole('button', { name: /^Import / })
+    .map((button) => button.getAttribute('aria-label'))
 
 describe('create-hub', () => {
   it('links every template tile and keeps the heading outline, with no button roles', async () => {
@@ -54,34 +71,159 @@ describe('create-hub', () => {
 
   it('renders the no-match ListState with Clear search for the repository search', async () => {
     render(CreateHubConnected)
-    const search = screen.getByRole('textbox', {
-      name: 'Search repositories or paste a repository URL'
-    })
+    const search = screen.getByRole('textbox', { name: SEARCH })
     expect(search.getAttribute('placeholder')).toBe('Search or paste a URL')
     await fireEvent.update(search, 'nothing-like-this')
     const state = document.querySelector('[data-slot="list-state"]') as HTMLElement
     expect(state).toHaveAttribute('data-type', 'no-match')
-    expect(state.textContent).toContain('No repositories match')
+    expect(await within(state).findByText('No repositories match')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull()
     await fireEvent.click(screen.getByRole('button', { name: 'Clear search' }))
     expect(screen.getByRole('button', { name: 'Import docs-site' })).toBeTruthy()
+  })
+
+  it.each([
+    'https://github.com/jane-doe/docs-site',
+    'https://github.com/jane-doe/docs-site.git',
+    'https://github.com/jane-doe/docs-site/tree/main/apps?tab=readme',
+    'HTTPS://GitHub.com/Jane-Doe/Docs-Site/',
+    'github.com/jane-doe/docs-site',
+    'git@github.com:jane-doe/docs-site.git',
+    'ssh://git@github.com/jane-doe/docs-site.git',
+    'ssh://git@ssh.github.com:443/jane-doe/docs-site.git',
+    'git+https://github.com/jane-doe/docs-site.git',
+    'git+ssh://git@github.com/jane-doe/docs-site.git',
+    'jane-doe/docs-site',
+    'git clone https://github.com/jane-doe/docs-site.git',
+    'git clone git@github.com:jane-doe/docs-site.git my-folder',
+    'gh repo clone jane-doe/docs-site',
+    '<https://github.com/jane-doe/docs-site>',
+    '"https://github.com/jane-doe/docs-site",',
+    'https://github.com/jane-doe/docs-site.'
+  ])('finds the repository of a pasted address: %s', async (address) => {
+    render(CreateHubConnected)
+    await userEvent.click(screen.getByRole('textbox', { name: SEARCH }))
+    await userEvent.paste(`  ${address} `)
+    expect(importNames()).toEqual(['Import docs-site'])
+  })
+
+  it.each(['https://github.com/somebody-else/docs-site', 'somebody-else/docs-site'])(
+    'does not offer a repository of the same name from another owner: %s',
+    async (address) => {
+      render(CreateHubConnected)
+      await fireEvent.update(screen.getByRole('textbox', { name: SEARCH }), address)
+      expect(importNames()).toEqual([])
+      expect(screen.getByText('No repositories match')).toBeTruthy()
+    }
+  )
+
+  it('matches the whole name and the owner of a pasted address', async () => {
+    const pushedAt = '2026-11-10T11:00:00Z'
+    render(CreateHub, {
+      props: {
+        accounts: sampleAccounts,
+        templates: [],
+        repositories: [
+          { name: 'docs', owner: 'acme', pushedAt, icon: 'az az-code' },
+          { name: 'docs-site', owner: 'jane-doe', pushedAt, icon: 'az az-code' }
+        ]
+      }
+    })
+    const search = screen.getByRole('textbox', { name: SEARCH })
+    await fireEvent.update(search, 'https://github.com/acme/docs')
+    expect(importNames()).toEqual(['Import docs'])
+    await fireEvent.update(search, 'https://github.com/acme/docs-site')
+    expect(importNames()).toEqual([])
+    expect(screen.getByText('No repositories match')).toBeTruthy()
+    await fireEvent.update(search, 'docs')
+    expect(importNames()).toEqual(['Import docs', 'Import docs-site'])
+  })
+
+  it.each(['click', 'keyboard'])(
+    'emits add-account from Add GitHub account by %s and keeps the selected account',
+    async (how) => {
+      const view = render(CreateHub, {
+        props: { accounts: sampleAccounts, repositories: sampleRepositories, templates: [] }
+      })
+      const trigger = screen.getByRole('combobox', { name: 'Git account scope' })
+      await userEvent.click(trigger)
+      const action = await screen.findByRole('button', { name: 'Add GitHub account' })
+      expect(screen.getAllByRole('option')).toHaveLength(sampleAccounts.length)
+      if (how === 'click') await userEvent.click(action)
+      else {
+        action.focus()
+        await userEvent.keyboard('{Enter}')
+      }
+      await vi.waitFor(() => expect(view.emitted<unknown[]>('add-account')).toHaveLength(1))
+      expect(view.emitted<unknown[]>('add-account')?.[0]?.[0]).toBeInstanceOf(Event)
+      expect(view.emitted('update:scope')).toBeUndefined()
+      expect(trigger.textContent).toContain('jane-doe')
+    }
+  )
+
+  it('never shows the no-templates state while the sample templates load', async () => {
+    const view = render(CreateHub)
+    expect(listStates(view.container)).toEqual([])
+    const seen: (string | null)[] = []
+    const observer = new MutationObserver(() => seen.push(...listStates(view.container)))
+    observer.observe(view.container, { childList: true, subtree: true })
+    expect(await screen.findByRole('link', { name: 'Static Site' })).toBeTruthy()
+    observer.disconnect()
+    expect(seen).toEqual([])
   })
 
   it('announces loading through the page announcer and hides the skeletons', () => {
     const view = render(CreateHubLoading)
     expect(announced()).toContain('Loading repositories')
     expect(view.container.querySelector('[role="status"]')).toBeNull()
-    expect(view.container.textContent).toContain('Loading repositories')
+    expect(listStates(view.container)).toEqual(['loading'])
+    expect(view.container.querySelectorAll('[aria-hidden="true"] [data-slot="item"]')).toHaveLength(
+      6
+    )
+    expect(screen.queryByRole('list', { name: 'Repositories in jane-doe' })).toBeNull()
   })
 
-  it('replaces the list with a Try again alert when the repositories fail to load', async () => {
+  it('shows the reason and Try again in the list when the repositories fail to load', async () => {
     const view = render(CreateHub, {
-      props: { accounts: sampleAccounts, error: "The repositories didn't load." }
+      props: { accounts: sampleAccounts, templates: [], error: "The repositories didn't load." }
     })
-    expect(screen.getByText("The repositories didn't load.")).toBeTruthy()
+    const state = view.container.querySelector('[data-type="error"]') as HTMLElement
+    expect(await within(state).findByText("The repositories didn't load.")).toBeTruthy()
+    expect(within(state).getByText("Couldn't load the repositories")).toBeTruthy()
     expect(screen.queryByRole('list', { name: 'Repositories in jane-doe' })).toBeNull()
-    await fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(screen.getByRole('textbox', { name: SEARCH })).not.toBeDisabled()
+    await fireEvent.click(within(state).getByRole('button', { name: 'Try again' }))
     expect(view.emitted<unknown[]>('retry')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it('names the empty account and the other ways to start', async () => {
+    const view = render(CreateHubRepositoriesEmpty)
+    expect(listStates(view.container)).toEqual(['empty'])
+    expect(await screen.findByText('No repositories yet')).toBeTruthy()
+    expect(view.container.textContent).toContain('acme-labs has no repositories to import.')
+    await expectNoA11yViolations(view.container as HTMLElement)
+  })
+
+  it('opens with the search it is given and brings the list back with Clear search', async () => {
+    const view = render(CreateHubNoMatch)
+    expect(screen.getByRole('textbox', { name: SEARCH })).toHaveValue('mobile-app')
+    expect(listStates(view.container)).toEqual(['no-match'])
+    await fireEvent.click(await screen.findByRole('button', { name: 'Clear search' }))
+    expect(screen.getByRole('textbox', { name: SEARCH })).toHaveValue('')
+    expect(screen.getByRole('button', { name: 'Import docs-site' })).toBeTruthy()
+  })
+
+  it('marks Continue with GitHub busy while connecting', () => {
+    render(CreateHubConnecting)
+    expect(
+      screen.getByRole('button', { name: /Continue with GitHub/ }).getAttribute('aria-busy')
+    ).toBe('true')
+  })
+
+  it('has no accessibility violations in the failed list', async () => {
+    const view = render(CreateHubRepositoriesError)
+    expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy()
+    await expectNoA11yViolations(view.container as HTMLElement)
   })
 
   it('holds the skeleton until the sample loads, then lists the sample repositories', async () => {

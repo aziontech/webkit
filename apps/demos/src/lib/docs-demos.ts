@@ -10,5 +10,11 @@ export function flowOf(route: RouteLocationNormalizedLoaded): string | undefined
   return index.routes.find((entry) => entry.path === path)?.flow
 }
 
-export const docsDemosHref = (flow?: string) =>
-  flow ? `${DOCS_DEMOS_PAGE}#flow-${flow}` : DOCS_DEMOS_PAGE
+const flowsWithPage = new Set(
+  index.flows.filter((flow) => 'guide' in flow).map((flow) => flow.name)
+)
+
+export function docsDemosHref(flow?: string): string {
+  if (!flow) return DOCS_DEMOS_PAGE
+  return flowsWithPage.has(flow) ? `${DOCS_DEMOS_PAGE}/${flow}` : `${DOCS_DEMOS_PAGE}#flow-${flow}`
+}

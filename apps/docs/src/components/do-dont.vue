@@ -19,6 +19,7 @@
       dontItems?: string[]
       doId?: string
       dontId?: string
+      compact?: boolean
     }>(),
     {
       type: 'guidance',
@@ -28,7 +29,8 @@
       doItems: () => [],
       dontItems: () => [],
       doId: '',
-      dontId: ''
+      dontId: '',
+      compact: false
     }
   )
 
@@ -92,7 +94,8 @@
           :is="heading"
           :id="column.id || undefined"
           :data-level="level"
-          class="flex scroll-mt-20 items-center gap-(--spacing-xs) text-label-md text-(--text-default) data-[level=2]:text-heading-sm data-[level=3]:text-heading-sm"
+          :data-compact="compact || null"
+          class="flex scroll-mt-20 items-center gap-(--spacing-xs) text-label-md text-(--text-default) data-[level=2]:text-heading-sm data-[level=3]:text-heading-sm data-compact:text-heading-xs!"
         >
           <i
             v-if="type !== 'usage'"

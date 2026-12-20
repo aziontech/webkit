@@ -5,6 +5,7 @@ import {
   type AreaId,
   AREAS,
   assetKindPath,
+  DEMOS_PATH,
   type MenuArea,
   OPENS_ITS_PAGE,
   SCENE_PAGES,
@@ -131,7 +132,8 @@ function levelsOf(t: Messages, nav: Nav, area: AreaId | ''): Map<string, Sidebar
     return new Map([
       ['/components', toGroups(t, nav.componentGroups('product-ui'))],
       ['/blocks', toGroups(t, nav.blockGroups())],
-      ['/patterns', toGroups(t, patternGroups(t.patternGroups))]
+      ['/patterns', toGroups(t, patternGroups(t.patternGroups))],
+      [DEMOS_PATH, toGroups(t, nav.demoGroups(t))]
     ])
   if (area === 'marketing')
     return new Map([

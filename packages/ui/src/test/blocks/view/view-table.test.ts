@@ -3,15 +3,14 @@ import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
-import { sampleFetch } from '../../../../blocks/view/view-table/lib/sample-fetch'
+import { sampleExportAll, sampleFetch } from '../../../../blocks/view/view-table/lib/sample-fetch'
 import DeploymentsPage from '../../../../blocks/view/view-table/parts/deployments-page.vue'
 import { sampleDeployments, sampleResources } from '../../../../blocks/view/view-table/sample'
 import TableViewDeployments from '../../../../blocks/view/view-table/variants/deployments.vue'
 import TableViewEmpty from '../../../../blocks/view/view-table/variants/empty.vue'
 import TableViewFailed from '../../../../blocks/view/view-table/variants/error.vue'
+import TableViewForbidden from '../../../../blocks/view/view-table/variants/forbidden.vue'
 import TableViewLoading from '../../../../blocks/view/view-table/variants/loading.vue'
-import TableViewNoDomainFilter from '../../../../blocks/view/view-table/variants/no-domain-filter.vue'
-import TableViewNoExport from '../../../../blocks/view/view-table/variants/no-export.vue'
 import TableViewServer from '../../../../blocks/view/view-table/variants/server.vue'
 import ViewTable from '../../../../blocks/view/view-table/view-table.vue'
 import type {
@@ -78,8 +77,11 @@ describe('view/view-table block', () => {
     const failed = render(ViewTable, {
       props: { error: { status: 500, detail: 'The API answered 500.', requestId: 'req_1' } }
     })
-    expect(failed.container.textContent).toContain('The API answered 500. Request ID req_1.')
-    await fireEvent.click(failed.getByRole('button', { name: 'Try again' }))
+    await waitFor(() =>
+      expect(failed.container.textContent).toContain('The API answered 500. Request ID req_1.')
+    )
+    expect(failed.container.textContent).toContain("Couldn't load the resources")
+    await fireEvent.click(await failed.findByRole('button', { name: 'Try again' }))
     expect(failed.emitted('retry')).toHaveLength(1)
   })
 
@@ -196,6 +198,7 @@ describe('view/view-table block', () => {
 
   it('sorts Last modified on the timestamp, not on a relative string', async () => {
     const view = render(ViewTable)
+    await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
     const head = Array.from(view.container.querySelectorAll('th')).find((th) =>
       th.textContent?.includes('Last modified')
     )
@@ -223,6 +226,40 @@ describe('view/view-table block', () => {
     expect(download.getAttribute('title')).toBe('Available once the list loads.')
   })
 
+  it('loads its sample only when no rows are passed, and holds the loading state until then', async () => {
+    const view = render(ViewTable)
+    expect(view.container.querySelector('[aria-busy="true"]')).not.toBeNull()
+    expect(view.container.textContent).not.toContain('No resources yet')
+    await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
+    view.unmount()
+    const failed = render(ViewTable, { props: { error: 'The API answered 503.' } })
+    await waitFor(() => expect(failed.container.textContent).toContain('The API answered 503.'))
+    expect(resourceNames(failed.container as HTMLElement)).toEqual([])
+  })
+
+  it('announces a failure and an emptied list when they happen after the rows', async () => {
+    const said = () => document.querySelector('[aria-live="polite"]')?.textContent
+    const resources = sampleResources.slice(0, 1)
+    const view = render(ViewTable, { props: { resources } })
+    await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(1))
+    await view.rerender({ resources, error: 'The API answered 503.' })
+    await waitFor(() => expect(said()).toContain('The API answered 503.'))
+    await view.rerender({ resources: [], error: '' })
+    await waitFor(() => expect(said()).toContain('No resources yet'))
+  })
+
+  it('Forbidden says who can give access, keeps the heading and offers no Try again', async () => {
+    const view = render(TableViewForbidden)
+    expect(view.getByRole('heading', { name: 'Resources' })).toBeTruthy()
+    expect(view.container.textContent).toContain("You can't view these resources")
+    expect(view.container.textContent).toContain('Ask an account owner for access.')
+    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
+    expect(view.getByRole('button', { name: 'Download CSV' }).getAttribute('aria-disabled')).toBe(
+      'true'
+    )
+    await expectNoA11yViolations(view.container)
+  })
+
   it('keeps the rows on screen while a refresh loads, and spins only the Refresh button', async () => {
     const view = render(ViewTable, { props: { resources: sampleResources, loading: true } })
     await waitFor(() =>
@@ -235,15 +272,19 @@ describe('view/view-table block', () => {
     ).toBe(true)
   })
 
-  it('replaces the table with a danger alert whose Try again emits retry', async () => {
+  it('replaces the table with the failed list state whose Try again emits retry', async () => {
     const failed = render(TableViewFailed)
-    expect(failed.container.textContent).toContain("Couldn't load the resources.")
+    await waitFor(() =>
+      expect(failed.container.textContent).toContain("Couldn't load the resources")
+    )
+    const state = failed.container.querySelector('[data-slot="list-state"]')
+    expect(state?.getAttribute('data-type')).toBe('error')
     expect(failed.container.querySelector('table, [role=grid]')).toBeNull()
     failed.unmount()
     const view = render(ViewTable, { props: { error: 'The API answered 503.' } })
-    expect(view.container.textContent).toContain('The API answered 503.')
+    await waitFor(() => expect(view.container.textContent).toContain('The API answered 503.'))
     expect(view.container.textContent).not.toContain('resource-01')
-    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+    await fireEvent.click(await view.findByRole('button', { name: 'Try again' }))
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
   })
 
@@ -277,6 +318,7 @@ describe('view/view-table block', () => {
 
   it('emits create, refresh and the row actions instead of faking them', async () => {
     const view = render(ViewTable)
+    await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
     const create = view.getByRole('link', { name: 'Create resource' })
     expect(create.getAttribute('href')).toBe('/resources/create')
     create.addEventListener('click', (event) => event.preventDefault())
@@ -357,7 +399,7 @@ describe('view/view-table block', () => {
 
     it('focuses the filter on / and types / while in it', async () => {
       const view = render(ViewTable)
-      await nextTick()
+      await waitFor(() => expect(bodyRows().length).toBeGreaterThan(0))
       const field = view.getByRole('combobox', { name: 'Filter resources' })
       key(document.body, { key: '/' })
       await waitFor(() => expect(document.activeElement).toBe(field))
@@ -442,6 +484,17 @@ describe('view/view-table DeploymentsPage data contract (A8-B04-1)', () => {
     expect(document.body.textContent).not.toContain('queued for redeploy')
   })
 
+  it('shows Documentation only with docsHref, and the empty state for no runs', async () => {
+    const view = render(DeploymentsPage, { props: { deployments: [] } })
+    const docs = { name: 'Documentation (opens in a new tab)' }
+    await waitFor(() => expect(view.container.textContent).toContain('No deployments yet'))
+    expect(view.queryByRole('link', docs)).toBeNull()
+    await view.rerender({ deployments: [], docsHref: 'https://example.com/docs/deployments' })
+    expect(view.getAllByRole('link', docs)[0]!.getAttribute('href')).toBe(
+      'https://example.com/docs/deployments'
+    )
+  })
+
   it('emits open from View details instead of navigating', async () => {
     const view = render(DeploymentsPage, { props: { deployments: sampleDeployments } })
     await waitFor(() => expect(runs()).toHaveLength(1))
@@ -449,11 +502,16 @@ describe('view/view-table DeploymentsPage data contract (A8-B04-1)', () => {
     expect(view.emitted('open')).toHaveLength(1)
   })
 
-  it('refresh and retry emit; a load error shows the danger alert in place of the table', async () => {
+  it('refresh and retry emit; a load error shows the failed list state in place of the table', async () => {
     const view = render(DeploymentsPage, { props: { error: 'The deployments could not load.' } })
-    const alert = within(view.container as HTMLElement).getByRole('alert')
-    expect(alert.textContent).toContain('The deployments could not load.')
-    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+    await waitFor(() =>
+      expect(view.container.textContent).toContain('The deployments could not load.')
+    )
+    const state = view.container.querySelector('[data-slot="list-state"]')
+    expect(state?.getAttribute('data-type')).toBe('error')
+    expect(state?.textContent).toContain("Couldn't load the deployments")
+    expect(view.container.querySelector('table, [role=grid]')).toBeNull()
+    await fireEvent.click(await view.findByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
     await view.rerender({ error: '', deployments: sampleDeployments })
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
@@ -610,17 +668,42 @@ describe('view/view-table#Server', () => {
     )
   })
 
-  it('shows the error alert when fetch rejects, and Try again fetches again', async () => {
+  it('shows the failed state when fetch rejects, and Try again fetches again', async () => {
     let attempts = 0
     const fetch = async () => {
       attempts += 1
       throw new Error('503')
     }
     const view = render(ViewTable, { props: { fetch } })
-    await waitFor(() => expect(view.container.textContent).toContain("The list didn't load."))
-    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+    await waitFor(() => expect(view.container.textContent).toContain("Couldn't load the resources"))
+    await fireEvent.click(await view.findByRole('button', { name: 'Try again' }))
     await waitFor(() => expect(attempts).toBe(2))
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
+  })
+
+  it.each([
+    [403, "You can't view these resources"],
+    [404, 'Resources not found']
+  ])(
+    'reads a fetch rejected with %i as its own state, with no Try again',
+    async (status, title) => {
+      const fetch = async () => {
+        throw Object.assign(new Error('Refused'), { status })
+      }
+      const view = render(ViewTable, { props: { fetch } })
+      expect(await view.findByText(title)).toBeTruthy()
+      expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
+    }
+  )
+
+  it('keeps the message and the request ID a rejected fetch carries', async () => {
+    const fetch = async () => {
+      throw Object.assign(new Error('The API is down.'), { status: 503, requestId: 'req-42' })
+    }
+    const view = render(ViewTable, { props: { fetch } })
+    await waitFor(() => expect(view.container.textContent).toContain('The API is down.'))
+    expect(view.container.textContent).toContain('req-42')
+    expect(view.getByRole('button', { name: 'Try again' })).toBeTruthy()
   })
 })
 
@@ -640,8 +723,8 @@ describe('view/view-table server-mode reduced states', () => {
     expect(calls[0]).toMatchObject({ scope: 'filtered' })
   })
 
-  it('NoExport offers the loaded page only, and says so', async () => {
-    const view = render(TableViewNoExport)
+  it('a server list without exportAll offers the loaded page only, and says so', async () => {
+    const view = render(ViewTable, { props: { fetch: sampleFetch(sampleResources) } })
     await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
     expect(view.queryByRole('button', { name: 'Download CSV' })).toBeNull()
     const download = view.getByRole('button', { name: 'Download this page as CSV' })
@@ -649,8 +732,14 @@ describe('view/view-table server-mode reduced states', () => {
     await expectNoA11yViolations(view.container)
   })
 
-  it('NoDomainFilter leaves Domain out of the filter, keeps the column and names what can filter', async () => {
-    const view = render(TableViewNoDomainFilter)
+  it('filterableKeys leaves Domain out of the filter, keeps the column and names what can filter', async () => {
+    const view = render(ViewTable, {
+      props: {
+        fetch: sampleFetch(sampleResources),
+        exportAll: sampleExportAll(sampleResources),
+        filterableKeys: ['name', 'owner', 'status']
+      }
+    })
     await waitFor(() => expect(resourceNames(view.container as HTMLElement)).toHaveLength(10))
     const note = view.getByTestId('collection-controls__note')
     expect(note.textContent).toContain('Filtering by Domain is not available for this list.')

@@ -51,9 +51,9 @@
     loading?: boolean
     /** Name of the Download CSV file. */
     exportName?: string
-    /** The link of a version's page; left out, the name is a button when `openable`, otherwise text. */
+    /** The link of a version's page, for its name and Open configuration; left out, both emit `open` when `openable`, otherwise the name is text and the menu holds Deploy alone. */
     versionHref?: (version: ResourceVersionRow) => string
-    /** With no `versionHref`, the name is a button that emits `open`. */
+    /** With no `versionHref`, the name and Open configuration emit `open`. */
     openable?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
@@ -74,7 +74,7 @@
   const emit = defineEmits<{
     /** Refresh was pressed; the parent reloads the versions and sets loading. */
     refresh: [event: MouseEvent]
-    /** The name or Open configuration was activated. */
+    /** The name or Open configuration was activated, with `openable` and no `versionHref`. */
     open: [event: MouseEvent | KeyboardEvent, version: ResourceVersionRow]
     /** Deploy was picked on a row a version can be deployed from. */
     deploy: [event: MouseEvent | KeyboardEvent, version: ResourceVersionRow]
@@ -149,7 +149,10 @@
     event: MouseEvent | KeyboardEvent,
     value: string | number,
     row: ResourceVersionRow
-  ) => (value === 'deploy' ? emit('deploy', event, row) : emit('open', event, row))
+  ) => {
+    if (value === 'deploy') emit('deploy', event, row)
+    else if (!props.versionHref) emit('open', event, row)
+  }
 </script>
 
 <template>
@@ -257,8 +260,10 @@
               </DropdownMenu.Trigger>
               <DropdownMenu.Group>
                 <DropdownMenu.Item
+                  v-if="versionHref || openable"
                   value="open"
                   :label="copy.openConfiguration"
+                  :href="versionHref?.(row)"
                 >
                   <template #leading>
                     <i

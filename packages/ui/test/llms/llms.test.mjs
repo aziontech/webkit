@@ -272,6 +272,7 @@ test('llms-full.txt and llms-full-site.txt hold every page between them, split b
   }
   const splitPage = (f) =>
     !f.includes('/') ||
+    f === 'product-ui/demos.md' ||
     /^(?:components|foundations)\/[^/]+\/[^/]+\.md$/.test(f) ||
     /^blocks\/[^/]+\/[^/]+\/[^/]+\.md$/.test(f)
   for (const file of Object.keys(files).filter((f) => f.endsWith('.md') && !splitPage(f))) {
@@ -535,5 +536,36 @@ test('a split page keeps its guidance and the names of the API it moves', () => 
     const api = JSON.parse(files[`components/${name}.json`])
     for (const prop of api.props)
       assert.ok(text.includes(`\`${prop.name}\``), `${file} ${prop.name}`)
+  }
+})
+
+test('a demo flow with a content file has a page, and the index lists every flow', () => {
+  const demos = JSON.parse(
+    readFileSync(new URL('../../catalog/demos.json', import.meta.url), 'utf-8')
+  )
+  const index = files['product-ui/demos.md']
+  for (const flow of demos.flows) assert.ok(index.includes(`add flow/${flow.name}\``), flow.name)
+  assert.match(files['llms.txt'], /^- \[Every demo flow[^\]]*\]\(product-ui\/demos\.md\): /m)
+  const written = demos.flows.filter((flow) => flow.guide)
+  assert.ok(written.some((flow) => flow.name === 'home'))
+  assert.equal(
+    Object.keys(files).filter((file) => file.startsWith('product-ui/demos/')).length,
+    written.length
+  )
+  for (const flow of written) {
+    const page = files[`product-ui/demos/${flow.name}.md`]
+    const headings = [...page.matchAll(/^## (.+)$/gm)].map((match) => match[1])
+    assert.deepEqual(headings, [
+      'When to use',
+      'When not to use',
+      'Steps',
+      'States',
+      'Adapt it',
+      'Blocks',
+      'Files'
+    ])
+    for (const step of flow.guide.steps) assert.ok(page.includes(step.text), step.path)
+    for (const line of flow.guide.adapt) assert.ok(page.includes(line), line)
+    for (const file of [...flow.pages, ...flow.shared]) assert.ok(page.includes(file), file)
   }
 })

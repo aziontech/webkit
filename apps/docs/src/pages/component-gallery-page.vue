@@ -295,7 +295,7 @@
       >
         <DocHeading anchor="api">{{ t.api }}</DocHeading>
         <template v-if="doc.props.length">
-          <h3 class="text-heading-sm">{{ t.props }}</h3>
+          <h3 class="text-title-sm">{{ t.props }}</h3>
           <ApiTable
             :caption="`${item.title} ${t.props}`"
             :rows="doc.props"
@@ -303,7 +303,7 @@
           />
         </template>
         <template v-if="doc.events.length">
-          <h3 class="text-heading-sm">{{ t.events }}</h3>
+          <h3 class="text-title-sm">{{ t.events }}</h3>
           <ApiTable
             :caption="`${item.title} ${t.events}`"
             :rows="doc.events"
@@ -315,7 +315,7 @@
           />
         </template>
         <template v-if="doc.slots.length">
-          <h3 class="text-heading-sm">{{ t.slots }}</h3>
+          <h3 class="text-title-sm">{{ t.slots }}</h3>
           <ApiTable
             :caption="`${item.title} ${t.slots}`"
             :rows="doc.slots"
@@ -327,7 +327,7 @@
           />
         </template>
         <template v-if="usesIcons">
-          <h3 class="text-heading-sm">{{ t.galleryAssets }}</h3>
+          <h3 class="text-title-sm">{{ t.galleryAssets }}</h3>
           <LaterProse class="max-w-3xl">
             <RawHtml
               tag="p"
@@ -336,13 +336,13 @@
           </LaterProse>
         </template>
         <template v-if="doc.schemaMapping">
-          <h3 class="text-heading-sm">{{ t.gallerySchemaMapping }}</h3>
+          <h3 class="text-title-sm">{{ t.gallerySchemaMapping }}</h3>
           <LaterProse class="max-w-3xl">
             <DocHtml :html="doc.schemaMapping" />
           </LaterProse>
         </template>
         <template v-if="doc.subcomponents.length">
-          <h3 class="text-heading-sm">{{ t.subcomponents }}</h3>
+          <h3 class="text-title-sm">{{ t.subcomponents }}</h3>
           <ul class="flex flex-wrap gap-(--spacing-xs)">
             <li
               v-for="sub in doc.subcomponents"

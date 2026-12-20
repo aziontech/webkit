@@ -17,6 +17,7 @@ import { ASSETS_HASH_TARGETS, assetsTarget, MOVED, WEBSITE_CATEGORIES } from '..
 import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
 import { MOVED_FROM_FOUNDATIONS } from '../src/lib/patterns.ts'
 import type { DocsLogoFile } from '../src/lib/types.ts'
+import { blockSourceFiles, buildBlock } from './block-doc.ts'
 import { cacheSourceReads, oncePerBuild } from './build-cache.ts'
 import {
   buildAssets,
@@ -25,7 +26,6 @@ import {
   buildTokens,
   MARKDOWN_PAGES,
   navIndex,
-  renderGuidelinesFile,
   renderMarkdownFile
 } from './content.ts'
 import { brandContentLlms, siteMarkdown, siteMarkdownPaths } from './llms-pages.ts'
@@ -59,6 +59,7 @@ const BLOCK_LOADERS = 'virtual:docs-block-loaders'
 const BLOCK = 'virtual:docs-block-files:'
 const EXAMPLE_SOURCES = 'virtual:docs-example-sources:'
 const BLOCK_SOURCES = 'virtual:docs-block-sources:'
+const BLOCK_DOC = 'virtual:docs-block-doc:'
 const MARKDOWN_LOADERS = 'virtual:docs-markdown-loaders'
 const LOGO_FILE_EXPORTS = 'virtual:docs-logo-files'
 const RELEASES = 'virtual:docs-releases'
@@ -67,7 +68,6 @@ const LOGO_FILE_TARGET =
 const EXAMPLES_DIR = packageContent(AZION_UI, 'examples')
 const BLOCKS_DIR = packageContent(AZION_UI, 'blocks')
 const MARKDOWN = '\0docs-markdown:'
-const GUIDELINES = '\0docs-guidelines:'
 
 const LOGO_FILES = join(DOCS_CONTENT, 'brand/logo-files')
 const LOGO_FILE = /^azion-logo-[a-z-]+\.svg$/
@@ -214,16 +214,16 @@ function blockStateFiles(dir: string): [name: string, file: string][] {
   return (block?.states ?? []).map((state) => [state.file, join(base, state.file)])
 }
 
+function blockSources(dir: string): [name: string, file: string][] {
+  const names = [...blockStateFiles(dir).map(([name]) => name), ...blockSourceFiles(dir)]
+  return [...new Set(names)].map((name) => [name, join(BLOCKS_DIR, dir, name)])
+}
+
 function blockModule(dir: string): string {
-  const base = join(BLOCKS_DIR, dir)
-  const states = blockStateFiles(dir)
-  const guidelines = join(base, 'guidelines.md')
-  const id = BLOCK_SOURCES + dir
   return [
-    `export const components = ${loaderMap(states.map(([name, file]) => [name, importDefault(file)]))}`,
-    `export const sources = ${loaderMap(states.map(([name]) => [name, importSource(id, name)]))}`,
-    `export const manifest = ${importDefault(join(base, 'block.json'))}`,
-    `export const guidelines = ${existsSync(guidelines) ? importDefault(`${guidelines}?guidelines`) : 'undefined'}`
+    `export const components = ${loaderMap(blockStateFiles(dir).map(([name, file]) => [name, importDefault(file)]))}`,
+    `export const sources = ${importDefault(BLOCK_SOURCES + dir)}`,
+    `export const doc = ${importDefault(BLOCK_DOC + dir)}`
   ].join('\n')
 }
 
@@ -287,18 +287,18 @@ export function docsPlugin(): Plugin {
         id.startsWith(EXAMPLES) ||
         id.startsWith(BLOCK) ||
         id.startsWith(EXAMPLE_SOURCES) ||
-        id.startsWith(BLOCK_SOURCES)
+        id.startsWith(BLOCK_SOURCES) ||
+        id.startsWith(BLOCK_DOC)
       ) {
         return `\0${id}`
       }
-      const query = id.match(/\?(markdown|guidelines)$/)
+      const query = id.match(/\?markdown$/)
       if (query) {
         const resolved = await this.resolve(id.slice(0, -query[0].length), importer, {
           skipSelf: true
         })
         if (!resolved) return null
-        const prefix = query[1] === 'guidelines' ? GUIDELINES : MARKDOWN
-        return `${prefix}${resolved.id}.js`
+        return `${MARKDOWN}${resolved.id}.js`
       }
       return null
     },
@@ -348,7 +348,7 @@ export function docsPlugin(): Plugin {
         return sourcesModule(this, exampleSourceFiles(id.slice(EXAMPLE_SOURCES.length + 1)))
       }
       if (id.startsWith(`\0${BLOCK_SOURCES}`)) {
-        return sourcesModule(this, blockStateFiles(id.slice(BLOCK_SOURCES.length + 1)))
+        return sourcesModule(this, blockSources(id.slice(BLOCK_SOURCES.length + 1)))
       }
       if (id.startsWith(`\0${EXAMPLES}`)) {
         const dir = id.slice(EXAMPLES.length + 1)
@@ -365,6 +365,12 @@ export function docsPlugin(): Plugin {
         this.addWatchFile(RELEASES_DIR)
         return `export default ${JSON.stringify(await buildReleases())}`
       }
+      if (id.startsWith(`\0${BLOCK_DOC}`)) {
+        const dir = id.slice(BLOCK_DOC.length + 1)
+        for (const name of ['block.json', 'guidelines.md', ...blockSourceFiles(dir)])
+          this.addWatchFile(join(BLOCKS_DIR, dir, name))
+        return `export default ${JSON.stringify(await buildBlock(dir))}`
+      }
       if (id.startsWith(`\0${BLOCK}`)) {
         const dir = id.slice(BLOCK.length + 1)
         this.addWatchFile(join(BLOCKS_DIR, dir, 'block.json'))
@@ -374,11 +380,6 @@ export function docsPlugin(): Plugin {
         this.addWatchFile(CATALOG)
         const data = await buildComponent(id.slice(COMPONENT.length + 1), readCatalog())
         return `export default ${JSON.stringify(data)}`
-      }
-      if (id.startsWith(GUIDELINES)) {
-        const file = id.slice(GUIDELINES.length, -3)
-        this.addWatchFile(file)
-        return `export default ${JSON.stringify(await renderGuidelinesFile(file))}`
       }
       if (id.startsWith(MARKDOWN)) {
         const file = id.slice(MARKDOWN.length, -3)

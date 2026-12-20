@@ -15,7 +15,9 @@ const NO_DEMOS = {
 const HOW_TO_USE =
   'Each match is a working page of the Azion UI demos: open `base` + `url` to see it, read the ' +
   'guidelines of its `blocks` (get_block), and start the app from the same pages with `starter`, ' +
-  'or copy each block with `npx @aziontech/ui add <id>`. `files` are the page sources, relative ' +
+  'or copy each block with `npx @aziontech/ui add <id>`. A match with a `flow` belongs to a demo ' +
+  'flow: read its `guide` (relative to the @aziontech/ui package) and copy every page with its ' +
+  '`add` command. `files` are the page sources, relative ' +
   'to `sources` in the @aziontech/ui package and to the created app. `tests` name, by `id`, the ' +
   'agent task (steps by role and name, the same steps as check_page) and the visual suites that ' +
   'cover the route.'
@@ -36,12 +38,23 @@ function scoreRoute(catalog, route, expanded) {
   return Math.round(Math.max(0, ...blockScores) + words + phrase)
 }
 
+function flowOf(index, route) {
+  if (!route.flow) return {}
+  const flow = (index.flows ?? []).find((entry) => entry.name === route.flow)
+  return {
+    flow: route.flow,
+    ...(flow?.guide ? { guide: `llms/product-ui/demos/${route.flow}.md` } : {}),
+    add: `npx @aziontech/ui add flow/${route.flow}`
+  }
+}
+
 function card(catalog, index, route, score) {
   return {
     path: route.path,
     title: route.title,
     area: route.area,
     url: route.url,
+    ...flowOf(index, route),
     blocks: route.blocks.map((block) =>
       catalog.blocks?.[block.id]?.guidelinesSummary
         ? { ...block, guidelines: `blocks/${block.id}/guidelines.md` }

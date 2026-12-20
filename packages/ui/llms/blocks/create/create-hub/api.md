@@ -4,17 +4,18 @@
 
 ## Data
 
-The block takes its accounts, repositories and templates through props and emits every action; it fetches nothing. `CreateHubAccount`, `CreateHubRepository`, `CreateHubTemplateSection` and `CreateHubProps` are exported from `create-hub.vue`, and `sample.ts` holds the sample repositories and templates. The block never imports it statically: only when `repositories` or `templates` is left out does it load the file with `import('./sample')` and render it (the repositories never while `loading` or `error` is set, and the list holds its skeleton until the file arrives), so a page that passes both ships no sample. The variants import the sample and pass it as props.
+The block takes its accounts, repositories and templates through props and emits every action; it fetches nothing. `CreateHubAccount`, `CreateHubRepository`, `CreateHubTemplateSection` and `CreateHubProps` are exported from `create-hub.vue`, and `sample.ts` holds the sample repositories and templates. The block never imports it statically: only when `repositories` or `templates` is left out does it load the file with `import('./sample')` and render it (the repositories never while `loading` or `error` is set; until the file arrives the list holds its skeleton and the gallery stays blank), so a page that passes both ships no sample. The variants import the sample and pass it as props.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
 | `accounts` | `CreateHubAccount[]` | The connected GitHub accounts. `[]` (the default) shows the connect state. |
-| `repositories` | `CreateHubRepository[]` | The repositories of the selected scope, most recently pushed first. |
+| `repositories` | `CreateHubRepository[]` | The repositories of the selected scope, most recently pushed first. `owner` is optional: left out, the selected account owns it. |
 | `templates` | `CreateHubTemplateSection[]` | The template sections, Recommended first. |
 | `connecting` | `boolean` | The GitHub authorization is in flight; Continue with GitHub spins. |
 | `connectError` | `string` | Why the connection failed, shown in the danger `Alert` under Continue with GitHub. |
 | `loading` | `boolean` | The repositories of the selected scope are loading; skeleton rows show. |
-| `error` | `string` | Why the repositories failed to load, shown in the danger `Alert` with Try again. |
+| `error` | `string` | Why the repositories failed to load, shown in the failed state of the list with Try again. |
+| `defaultSearch` | `string` | The repository search the page opens with. |
 | `backHref` | `string` | Where Back leads: the page Create was opened from (`?from=`), `/home` by default. |
 | `accountName` | `string` | The signed-in account shown at the bar's end. |
 | `accountSrc` | `string` | Photo URL of the signed-in account; replaces the initials. |
@@ -29,8 +30,9 @@ The block takes its accounts, repositories and templates through props and emits
 | --- | --- | --- |
 | `back` | `(event, href)` | The back link in the header; `preventDefault` and route to `href` in-app. |
 | `connect` | `(event)` | Continue with GitHub, the first time and on a retry after an error. |
+| `add-account` | `(event)` | Add GitHub account in the scope `Select`; the selected account stays. |
 | `update:scope` | `(value)` | Another account was selected in the scope `Select`; load its repositories. |
-| `retry` | `(event)` | Try again in the repositories error alert. |
+| `retry` | `(event)` | Try again in the failed state of the repository list. |
 | `import` | `(event, repository)` | Import on a repository row. |
 | `upload` | `(event, files)` | A file or a folder was picked through the system picker. |
 
@@ -45,7 +47,7 @@ To go live, render the block from a page that owns the GitHub requests and pass 
   const { data, pending, error, refresh } = useRepositories(scope)
   const connectError =
     "GitHub didn't connect. The authorization window closed before GitHub answered."
-  const loadError = "The repositories in this scope didn't load. GitHub didn't answer in time."
+  const loadError = "GitHub didn't answer in time."
 </script>
 
 <template>
@@ -58,6 +60,7 @@ To go live, render the block from a page that owns the GitHub requests and pass 
     :loading="pending"
     :error="error ? loadError : ''"
     @connect="connect"
+    @add-account="connect"
     @retry="refresh"
     @import="(event, repository) => openImport(repository)"
     @upload="(event, files) => startUpload(files)"

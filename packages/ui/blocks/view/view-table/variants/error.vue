@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <ViewTable error="Couldn't load the resources. Check your connection and retry." />
+  <ViewTable error="Check your connection and try again." />
 </template>

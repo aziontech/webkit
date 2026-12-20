@@ -24,6 +24,7 @@
 <template>
   <ResourceBuildPage
     :saving="saving"
+    providers-href="https://example.com/settings/integrations"
     @save="save"
     @deploy="(event) => emit('deploy', event)"
     @connect="(event) => emit('connect', event)"

@@ -22,24 +22,27 @@
     type FilteringProperty,
     useCollection
   } from '@aziontech/ui/use-collection'
-  import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
+  import { type ResourceErrorInput, resourceErrorKind } from '@aziontech/ui/utils/resource-error'
   import { computed, type Ref, ref, watch } from 'vue'
 
   import { useRowDelete } from './composables/use-row-delete'
+  import { useSample } from './composables/use-sample'
   import {
     columnGroupsOf,
+    fetchFailureOf,
     hasDomains,
+    moreDomains,
     nounKey,
     resolveNoun,
     resourceColumnsOf,
-    resourcePropertiesOf
+    resourcePropertiesOf,
+    severityOf
   } from './lib/resource-table'
   import { TABLE_COPY, type TableCopy } from './lib/table-copy'
   import ResourceDeleteDialog from './parts/resource-delete-dialog.vue'
   import ResourceRowActions from './parts/resource-row-actions.vue'
-  import TableViewEmpty from './parts/table-view-empty.vue'
   import TableViewError from './parts/table-view-error.vue'
-  import { sampleResources } from './sample'
+  import TableViewState from './parts/table-view-state.vue'
 
   /** One row: an id and a name; the other fields show only when the rows carry them. */
   export interface TableViewRow {
@@ -90,7 +93,7 @@
   export type TableViewLabels = Partial<TableCopy>
 
   export interface TableViewProps<Row extends TableViewRow = TableViewRow> {
-    /** The rows to list; filtered, sorted and paged in the browser. Left out, the sample renders. */
+    /** The rows to list; filtered, sorted and paged in the browser. Left out, the sample loads and renders. */
     resources?: Row[]
     /** The page title; also the not-found title and the link destination. Empty, the catalog's `title`. */
     title?: string
@@ -117,7 +120,7 @@
     properties?: FilteringProperty[]
     /** A request is in flight: with no rows it is the first load, with rows a refresh. */
     loading?: boolean
-    /** Why the rows could not load: a message or a typed error. A 401 or 403 shows a permission state, a 404 a not-found state, anything else a danger alert with Try again. */
+    /** Why the rows could not load: a message or a typed error. A 401 or 403 shows a permission state, a 404 a not-found state, anything else the failed state of the list with Try again. */
     error?: ResourceErrorInput
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
@@ -125,7 +128,7 @@
     deleting?: boolean
     /** Why the delete was refused, shown in a danger alert in place of the warning; the dialog stays open and the row stays. */
     deleteError?: string
-    /** Server mode: loads one page for the filter, sort and page, in place of `resources`; a rejected promise shows the error alert. */
+    /** Server mode: loads one page for the filter, sort and page, in place of `resources`; a rejection that carries a `status` is read like `error`, any other shows the failed state. */
     fetch?: (params: CollectionFetchParams) => Promise<CollectionFetchResult<Row>>
     /** Server mode: loads every row that matches the filter for Download CSV; left out, Download CSV writes only the loaded page. */
     exportAll?: (params: CollectionExportParams) => Promise<Row[]>
@@ -175,11 +178,12 @@
   const pageTitle = computed(() => props.title || copy.value.title)
   const noun = computed(() => resolveNoun(props.noun ?? copy.value.noun, props.plural))
 
-  const source = computed<TRow[]>(
-    () =>
-      props.resources ??
-      (props.fetch || props.loading || props.error ? [] : (sampleResources as TRow[]))
+  const { sample, pending: samplePending } = useSample(
+    () => !props.resources && !props.fetch && !props.loading && !props.error
   )
+  const waiting = computed(() => props.loading || samplePending.value)
+  const samples = computed(() => (sample.value?.sampleResources ?? []) as TRow[])
+  const source = computed<TRow[]>(() => props.resources ?? samples.value)
   const items = ref([]) as Ref<TRow[]>
   watch(
     source,
@@ -189,7 +193,7 @@
     { immediate: true }
   )
 
-  const shape = computed(() => (props.fetch ? undefined : source.value))
+  const shape = computed(() => (props.fetch || samplePending.value ? undefined : source.value))
   const domains = computed(() => hasDomains(shape.value))
   const columns = computed(() => props.columns ?? resourceColumnsOf(copy.value, shape.value))
   const columnGroups = computed(() => columnGroupsOf(copy.value, columns.value))
@@ -198,10 +202,6 @@
       props.properties ?? resourcePropertiesOf(copy.value, props.fetch ? undefined : items.value)
   )
   const rowHref = (row: TRow) => props.hrefFor?.(row) ?? `${props.basePath}/${row.id}`
-  const moreDomains = (row: TRow) =>
-    (row.domains ?? []).slice(1).map((label) => ({ label, href: `https://${label}` }))
-  const severityOf = (row: TRow): TagSeverity =>
-    row.statusSeverity ?? (row.status === 'Live' ? 'success' : 'neutral')
 
   const {
     paginationProps,
@@ -237,20 +237,19 @@
   const downloadScope = computed(() => (props.fetch && !props.exportAll ? 'page' : 'filtered'))
 
   const failure = computed<ResourceErrorInput>(
-    () => props.error || (fetchError.value ? copy.value.loadError : '')
+    () => props.error || fetchFailureOf(fetchError.value, copy.value.loadError)
   )
+  const reachable = computed(() => !failure.value || resourceErrorKind(failure.value) === 'generic')
   const firstLoad = computed(
     () =>
-      (props.loading && items.value.length === 0) ||
+      (waiting.value && items.value.length === 0) ||
       (fetching.value && !tableProps.value.data.length)
   )
   const blocked = computed(() => firstLoad.value || !!failure.value)
-  const emptyList = computed(() => status.value === 'empty' && !props.loading)
+  const emptyList = computed(() => status.value === 'empty' && !waiting.value)
   const showFirstUse = computed(() => props.firstUse ?? emptyList.value)
   const showEmpty = computed(() => showFirstUse.value || emptyList.value)
-  const empty = computed<boolean>(
-    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
-  )
+  const noMatch = computed(() => status.value === 'no-match' && !waiting.value)
 
   const reload = (event: MouseEvent, name: 'refresh' | 'retry') => {
     if (props.fetch) void refresh()
@@ -285,11 +284,8 @@
   }
 
   const onRowAction = (event: Event, value: DropdownMenuItemValue, row: TRow) => {
-    if (value !== 'delete') {
-      emit('row-action', event, { value, resource: row })
-      return
-    }
-    askDelete(row)
+    if (value === 'delete') askDelete(row)
+    else emit('row-action', event, { value, resource: row })
   }
 </script>
 
@@ -316,7 +312,7 @@
             target="_blank"
           />
           <Button
-            v-if="failure || loading || status !== 'empty'"
+            v-if="failure || waiting || status !== 'empty'"
             key="create"
             :label="copy.create(noun)"
             icon="az az-plus"
@@ -334,7 +330,7 @@
             :preferences-props="preferencesProps"
             :show-clear="false"
             :label="copy.filter(noun)"
-            :loading="loading || fetching"
+            :loading="waiting || fetching"
             :disabled="blocked"
             :download-scope="downloadScope"
             :filterable-keys="filterableKeys"
@@ -344,38 +340,40 @@
             @download="exportCsv"
           />
           <section
-            :data-empty="empty || (!!failure && !fetching) || undefined"
+            :data-empty="emptyList || noMatch || (!!failure && !fetching) || undefined"
             class="flex min-h-0 flex-col data-[empty]:flex-1"
           >
             <TableViewError
-              v-if="failure"
+              v-if="!reachable"
               :error="failure"
               :noun="noun"
               :title="pageTitle"
               :labels="labels"
-              @retry="(event: MouseEvent) => reload(event, 'retry')"
             />
             <slot
-              v-else-if="showFirstUse && $slots['first-use']"
+              v-else-if="!failure && showFirstUse && $slots['first-use']"
               name="first-use"
-            />
-            <TableViewEmpty
-              v-else-if="showEmpty"
-              :noun="noun"
-              :domains="domains"
-              :create-href="`${basePath}/create`"
-              :labels="labels"
-              @create="(event: MouseEvent) => emit('create', event)"
             />
             <Card
               v-else
               :padded="false"
               class="flex-1"
             >
+              <TableViewState
+                :error="failure"
+                :empty="showEmpty"
+                :noun="noun"
+                :domains="domains"
+                :create-href="`${basePath}/create`"
+                :labels="labels"
+                @create="(event: MouseEvent) => emit('create', event)"
+                @retry="(event: MouseEvent) => reload(event, 'retry')"
+              />
               <DataTable
+                v-if="!failure && !showEmpty"
                 ref="resourcesTableEl"
                 v-bind="tableProps"
-                :loading="(loading || fetching) && items.length === 0"
+                :loading="(waiting || fetching) && items.length === 0"
                 sortable
                 :bordered="false"
                 @row-click="onRowOpen"

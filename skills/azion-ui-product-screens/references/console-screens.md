@@ -48,7 +48,7 @@ Any first-level resource without a row of its own below takes these four.
 
 | Console screen                               | Block and variant                                                                                      | Names the product |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------- |
-| A first-level list                           | `view/view-table` with `Loading`, `Error`, `NoMatch`, `Empty`; cards instead of rows: `view/view-card` | generic           |
+| A first-level list                           | `view/view-table` with `Loading`, `Error`, `Forbidden`, `NoMatch`, `Empty`, `Server` for a list the API pages; cards instead of rows: `view/view-card` | generic           |
 | The same list before the first resource      | `state/state-first-use`                                                                                | generic           |
 | A create page                                | `create/create-page`, headed by `top-bar/top-bar-creation`, outside the console layout                 | generic           |
 | A resource page with tabs                    | `detail/detail-resource` `Resource` for the Overview tab                                               | generic           |

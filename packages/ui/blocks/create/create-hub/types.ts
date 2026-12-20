@@ -10,6 +10,8 @@ export interface CreateHubAccount {
 export interface CreateHubRepository {
   /** The repository name. */
   name: string
+  /** The account that owns it, which a pasted address has to name; left out, the selected account. */
+  owner?: string
   /** When it was last pushed, as an ISO 8601 string. */
   pushedAt: string
   /** The framework or kind glyph, an icon class. */

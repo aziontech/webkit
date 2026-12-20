@@ -37,7 +37,8 @@ test('every element that opens a new tab says so in its accessible name', () => 
   for (const file of vueFiles('')) {
     const text = read(file)
     for (const match of text.matchAll(/<[A-Za-z][^>]*?target="_blank"[^>]*>/gs)) {
-      if (!match[0].startsWith('<Link') && !/newTab|openInNewTab/.test(match[0])) missing.push(file)
+      if (!/^<(Link|DocCard)\b/.test(match[0]) && !/newTab|openInNewTab/.test(match[0]))
+        missing.push(file)
     }
   }
   assert.deepEqual(missing, [])
@@ -71,6 +72,23 @@ test('a component page keeps the header, examples, API and States, and links its
   assert.match(page, /rel: 'alternate', type: 'text\/markdown', href: item\.value\.llms/)
   for (const other of ['block-page', 'foundation-page', 'pattern-page', 'area-doc-page'])
     assert.match(read(`pages/${other}.vue`), /rel: 'alternate', type: 'text\/markdown'/, other)
+})
+
+test('a block page keeps the header, states, API and Related, and links its full Markdown', () => {
+  const page = read('pages/block-page.vue')
+  for (const gone of [
+    'anchor="usage"',
+    'anchor="anatomy"',
+    'anchor="code"',
+    'DoDont',
+    'BlockFrame'
+  ])
+    assert.ok(!page.includes(gone), gone)
+  for (const kept of ['anchor="states"', 'anchor="api"', 'anchor="related"'])
+    assert.ok(page.includes(kept), kept)
+  assert.match(page, /label: t\.viewFullMarkdown/)
+  assert.match(page, /<TableOfContents\s+:items="toc"\s+compact\s*\/>/)
+  assert.match(page, /:always-live="position === 0"/)
 })
 
 test('the not-found page offers search and the site areas, not only the start', () => {
@@ -130,7 +148,7 @@ test('a page still being written takes every word from the catalog', () => {
     'pages/releases-page.vue',
     ...vueFiles('pages/planned/')
   ]
-  assert.ok(files.length >= 9)
+  assert.ok(files.length >= 8)
   for (const file of files) {
     const template = read(file).split('<template>')[1] ?? ''
     assert.doesNotMatch(template, />\s*[A-Za-z][^<{]*</, file)

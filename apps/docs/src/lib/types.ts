@@ -13,12 +13,6 @@ export type DocPart = { html: string } | { pair: DocPair } | { code: DocCode }
 export type DocHeading = { id: string; text: string; depth: number }
 export type MarkdownDoc = { parts: DocPart[]; title: string; toc?: DocHeading[] }
 export type ReleaseNotes = { version: string; date: string; parts: DocPart[] }
-export type GuidelinesDoc = {
-  title: string
-  lead: string
-  intro: string
-  sections: { heading: string; html: string; parts: DocPart[] }[]
-}
 export type Row = Record<string, string>
 
 export type ComponentChannel = 'app' | 'docs' | 'site' | 'chat'
@@ -86,12 +80,34 @@ export type BlockIndexItem = {
   demo: string | null
 }
 
+export type BlockStateDoc = {
+  name: string
+  slug: string
+  file: string
+  lead: string
+  summary: string
+  picture: boolean
+}
+
+export type BlockDoc = {
+  lead: string
+  page: string
+  states: BlockStateDoc[]
+  files: string[]
+  api: { props: Row[]; models: Row[]; events: Row[]; slots: Row[] }
+  notes: string
+  related: string[]
+}
+
+export type DemoFlowItem = { name: string; title: string; surface: string; guide: boolean }
+
 export type NavIndex = {
   components: Pick<
     ComponentIndexItem,
     'name' | 'title' | 'category' | 'stability' | 'exampleCount'
   >[]
   blocks: Pick<BlockIndexItem, 'id' | 'title' | 'group' | 'stability'>[]
+  demos: DemoFlowItem[]
   version: string
 }
 

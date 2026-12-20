@@ -76,7 +76,7 @@
                 class="flex flex-1 flex-col gap-(--spacing-md) px-(--spacing-sm) pb-(--spacing-sm) pt-(--spacing-md)"
               >
                 <div class="flex flex-1 flex-col gap-(--spacing-xs)">
-                  <h3 class="text-label-md text-(--text-default)">{{ copy.shipTitle }}</h3>
+                  <h2 class="text-label-md text-(--text-default)">{{ copy.shipTitle }}</h2>
                   <p class="text-pretty text-body-sm text-(--text-muted)">
                     {{ copy.shipDescription }}
                   </p>
@@ -106,7 +106,7 @@
                 class="flex flex-1 flex-col gap-(--spacing-md) px-(--spacing-sm) pb-(--spacing-sm) pt-(--spacing-md)"
               >
                 <div class="flex flex-1 flex-col gap-(--spacing-xs)">
-                  <h3 class="text-label-md text-(--text-default)">{{ copy.domainTitle }}</h3>
+                  <h2 class="text-label-md text-(--text-default)">{{ copy.domainTitle }}</h2>
                   <p class="text-pretty text-body-sm text-(--text-muted)">
                     {{ copy.domainDescription }}
                   </p>

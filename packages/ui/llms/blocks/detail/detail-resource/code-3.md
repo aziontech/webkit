@@ -6,6 +6,7 @@
 
 The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add detail/detail-resource`.
 
+- `blocks/detail/detail-resource/parts/resource-versions-tab.vue`
 - `blocks/detail/detail-resource/parts/resource-versions-table.vue`
 - `blocks/detail/detail-resource/parts/service-environment-switch.vue`
 - `blocks/detail/detail-resource/parts/topology-changes.vue`

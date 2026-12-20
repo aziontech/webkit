@@ -9,6 +9,8 @@ import { parseSpecFile } from '../../../contributing/hooks/lib/spec.mjs'
 import { hydratePart } from '../src/catalog/catalog.js'
 import { composableExports } from './lib/composable-docs.mjs'
 import { compoundParts } from './lib/compound-parts.mjs'
+import { demoPages, demosIndexLine } from './lib/demo-pages.mjs'
+import { buildDemosIndex } from './lib/demos-index.mjs'
 import {
   apiNames,
   commonMistakes,
@@ -2441,6 +2443,9 @@ export function buildLlms(catalog = loadCatalog(), { inline = false } = {}) {
     ''
   )
 
+  const demos = buildDemosIndex()
+  index.push('## Demos', '', demosIndexLine(demos), '')
+
   const names = componentNames(catalog)
   const byCategory = {}
   for (const n of names) (byCategory[catalog.imports[n].category ?? 'other'] ||= []).push(n)
@@ -2503,11 +2508,16 @@ export function buildLlms(catalog = loadCatalog(), { inline = false } = {}) {
   files['llms-full-site.txt'] = joinParts(siteParts)
   for (const [file, text] of Object.entries(files))
     if (/\.(?:md|txt)$/.test(file)) files[file] = compactTables(stripInternal(text))
+  for (const [file, page] of Object.entries(demoPages(demos, catalog.blocks))) {
+    files[file] = page
+    if (file.startsWith('product-ui/demos/'))
+      files['llms-full.txt'] += `\n---\n\n<!-- ${file} -->\n\n${page.replaceAll('](../../', '](')}`
+  }
   const size = (file) => `${Math.round(Buffer.byteLength(files[file]) / 1024)} KB`
   index.push(
     '## Optional',
     '',
-    `- [llms-full.txt](llms-full.txt): ${size('llms-full.txt')}. Every foundation, block and product (\`app\`) component in one file, cut short: block guidelines without their code, one example per component.`,
+    `- [llms-full.txt](llms-full.txt): ${size('llms-full.txt')}. Every foundation, block, product (\`app\`) component and demo flow page in one file, cut short: block guidelines without their code, one example per component.`,
     `- [llms-full-site.txt](llms-full-site.txt): ${size('llms-full-site.txt')}. The same cut for the site and docs components (surface \`site\` and \`docs\`).`,
     '- [catalog.json](../catalog.json): the machine catalog the pages are generated from (exports, props, tokens, blocks).',
     ''
@@ -2560,7 +2570,7 @@ export function writeLlms(files = buildLlms()) {
 export function summary(files) {
   const count = (re) => Object.keys(files).filter((f) => re.test(f)).length
   const kb = (f) => Math.round(Buffer.byteLength(files[f]) / 1024)
-  return `llms/ written: llms.txt (${kb('llms.txt')} KB), llms-full.txt (${kb('llms-full.txt')} KB), llms-full-site.txt (${kb('llms-full-site.txt')} KB), ${count(/^components\/.*\.md$/)} component pages + ${count(/\.json$/)} JSON, ${count(/^blocks\//)} block pages, ${count(/^foundations\//)} foundation pages, ${count(/^composables\//)} composable pages`
+  return `llms/ written: llms.txt (${kb('llms.txt')} KB), llms-full.txt (${kb('llms-full.txt')} KB), llms-full-site.txt (${kb('llms-full-site.txt')} KB), ${count(/^components\/.*\.md$/)} component pages + ${count(/\.json$/)} JSON, ${count(/^blocks\//)} block pages, ${count(/^foundations\//)} foundation pages, ${count(/^composables\//)} composable pages, ${count(/^product-ui\//)} demo pages`
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

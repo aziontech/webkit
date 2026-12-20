@@ -6,6 +6,7 @@ import test from 'node:test'
 
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import { guideProblems } from '../../scripts/lib/demo-guides.mjs'
 import {
   boundaryFindings,
   copyFindings,
@@ -200,4 +201,61 @@ test('boundaryFindings fails an import outside the demos and an unknown route fi
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+const GUIDE = `---
+flow: items
+---
+
+The list of items.
+
+## When to use
+
+- An app lists items.
+
+## When not to use
+
+- It lists nothing.
+
+## Steps
+
+### /app/items
+
+Filter the list.
+
+### /app/items/:id
+
+Read one item.
+
+## States
+
+- \`/app/items?state=empty\`: Empty. The list has no items.
+
+## Adapt it
+
+- Replace the store.
+`
+const GUIDE_FLOWS = [{ name: 'items', routes: ['/app/items', '/app/items/:id'] }]
+
+test('guideProblems passes a content file that matches its flow', () => {
+  assert.deepEqual(guideProblems('items', GUIDE, GUIDE_FLOWS), [])
+})
+
+test('guideProblems fails a content file that drifts from its flow', () => {
+  const problems = (source, name = 'items') => guideProblems(name, source, GUIDE_FLOWS).join('\n')
+  assert.match(problems(GUIDE, 'other'), /names no flow/)
+  assert.match(problems(GUIDE.replace('flow: items', 'flow: other')), /the file is named items/)
+  assert.match(problems(GUIDE.replace('The list of items.', '')), /no purpose/)
+  assert.match(problems(GUIDE.replace('## Adapt it', '## Notes')), /no "## Adapt it" section/)
+  assert.match(
+    problems(GUIDE.replace('### /app/items/:id', '### /app/gone')),
+    /has no step for \/app\/items\/:id[\s\S]*\/app\/gone, which is not a route/
+  )
+  assert.match(problems(GUIDE.replace('Read one item.', '')), /says nothing under the step/)
+  assert.match(
+    problems(GUIDE.replace('/app/items?state=empty', '/app/gone?state=empty')),
+    /opens the state Empty at \/app\/gone/
+  )
+  assert.match(problems(GUIDE.replace('`/app/items?state=empty`: ', '')), /no address/)
+  assert.match(problems(GUIDE + 'x'.repeat(3000)), /characters long/)
 })

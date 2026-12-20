@@ -56,9 +56,10 @@ export const promoteBlockedReason = (copy: TableCopy, row: Deployment) => {
   return row.status === 'Ready' ? '' : copy.promoteNotReady
 }
 
-const authors = ['Jane Doe', 'John Smith', 'Alex Morgan', 'Sam Lee', 'Priya Patel']
-
-export const deploymentPropertiesOf = (copy: TableCopy): FilteringProperty[] => [
+export const deploymentPropertiesOf = (
+  copy: TableCopy,
+  rows: readonly Deployment[]
+): FilteringProperty[] => [
   { key: 'version', label: copy.propertyVersion },
   {
     key: 'status',
@@ -74,7 +75,11 @@ export const deploymentPropertiesOf = (copy: TableCopy): FilteringProperty[] => 
     label: copy.propertyEnvironment,
     options: [{ value: 'Production' }, { value: 'Staging' }, { value: 'Preview' }]
   },
-  { key: 'author', label: copy.propertyAuthor, options: authors.map((value) => ({ value })) }
+  {
+    key: 'author',
+    label: copy.propertyAuthor,
+    options: [...new Set(rows.map((row) => row.author))].map((value) => ({ value }))
+  }
 ]
 
 export const deploymentColumnsOf = (copy: TableCopy): TableColumn[] => [

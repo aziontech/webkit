@@ -62,6 +62,7 @@
 
 <template>
   <DeploymentsPage
+    docs-href="https://example.com/docs/deployments"
     :deployments="deployments"
     :loading="loading"
     :promoting="promoting"

@@ -102,12 +102,8 @@ async function templateTitle(route: RouteLocationNormalized): Promise<string> {
 }
 
 async function projectTitle(route: RouteLocationNormalized): Promise<string> {
-  const { findProject } = await import('../lib/create')
-  const { findProjectDeployment } = await import('../lib/products')
-  const name =
-    findProject(route.params.id)?.name ??
-    findResource(route.params.id)?.name ??
-    findProjectDeployment(route.params.id)?.project
+  const { findProjectRecord } = await import('../lib/resource-tabs')
+  const name = findProjectRecord(route.params.id)?.name
   return [name ?? String(route.params.id ?? ''), 'Projects'].filter(Boolean).join(' - ')
 }
 
@@ -802,6 +798,16 @@ const routes: RouteRecordRaw[] = [
         }
       },
       { path: 'projects', redirect: '/console/resources' },
+      {
+        path: 'projects/:id/settings',
+        name: 'project-settings',
+        component: () => import('../pages/edit-resource-page.vue'),
+        meta: {
+          title: projectTitle,
+          indexTitle: 'Project settings - Projects',
+          example: '/console/projects/4410203040/settings'
+        }
+      },
       {
         path: 'projects/:id',
         component: () => import('../pages/project-page.vue'),

@@ -6,7 +6,7 @@ import type { RouteLocationNormalized } from 'vue-router'
 
 import { AREA_PAGES, pageSource } from './areas'
 import { findPattern } from './patterns'
-import type { ComponentDoc } from './types'
+import type { ComponentDoc, Highlighted } from './types'
 
 const markdownLoaders = () => import('virtual:docs-markdown-loaders')
 
@@ -26,9 +26,8 @@ export const keys = {
   example: (dir: string, file: string) => `example:${dir}/${file}`,
   exampleSource: (dir: string, file: string) => `example-source:${dir}/${file}`,
   block: (dir: string, file: string) => `block:${dir}/${file}`,
-  blockSource: (dir: string, file: string) => `block-source:${dir}/${file}`,
-  blockManifest: (dir: string) => `block-manifest:${dir}`,
-  blockGuidelines: (dir: string) => `block-guidelines:${dir}`,
+  blockSources: (dir: string) => `block-sources:${dir}`,
+  blockDoc: (dir: string) => `block-doc:${dir}`,
   markdown: (path: string) => `markdown:${path}`
 }
 
@@ -70,25 +69,30 @@ export async function preloadExample(dir: string, example: string) {
   await remember(keys.example(dir, file), files?.components[file])
 }
 
-async function preloadBlock(id: string, withCode = true) {
+async function preloadBlock(id: string) {
   const block = await findBlockLazy(id)
   if (!block) return
   const files = await blockLoaders[block.dir]?.()
+  await remember(keys.blockDoc(block.dir), files?.doc)
+}
+
+async function preloadBlockFrame(id: string, slug: string) {
+  const block = await findBlockLazy(id)
+  const state = block?.states.find((entry) => entry.slug === slug)
+  if (!block || !state) return
+  const files = await blockLoaders[block.dir]?.()
   if (!files) return
-  await Promise.all([
-    ...block.states.map((state) =>
-      remember(keys.block(block.dir, state.file), files.components[state.file])
-    ),
-    ...(withCode
-      ? [
-          ...block.states.map((state) =>
-            remember(keys.blockSource(block.dir, state.file), files.sources[state.file])
-          ),
-          remember(keys.blockManifest(block.dir), files.manifest),
-          remember(keys.blockGuidelines(block.dir), files.guidelines)
-        ]
-      : [])
-  ])
+  await Promise.all(
+    [...new Set([state.file, block.shell ?? state.file])].map((file) =>
+      remember(keys.block(block.dir, file), files.components[file])
+    )
+  )
+}
+
+export async function loadBlockSources(dir: string): Promise<Record<string, Highlighted>> {
+  const files = await blockLoaders[dir]?.()
+  await remember(keys.blockSources(dir), files?.sources)
+  return cached<Record<string, Highlighted>>(keys.blockSources(dir)) ?? {}
 }
 
 async function preloadMarkdown(path: string) {
@@ -103,7 +107,7 @@ export async function preloadRoute(route: RouteLocationNormalized) {
   }
   if (route.name === 'component') await preloadComponent(param('name'))
   else if (route.name === 'block') await preloadBlock(param('id'))
-  else if (route.name === 'block-frame') await preloadBlock(param('id'), false)
+  else if (route.name === 'block-frame') await preloadBlockFrame(param('id'), param('state'))
   else if (route.name === 'example-frame') {
     const segments = param('path').split('/').filter(Boolean)
     if (segments.length > 1)

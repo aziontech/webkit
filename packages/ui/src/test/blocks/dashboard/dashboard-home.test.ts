@@ -242,6 +242,45 @@ describe('dashboard/dashboard-home data', () => {
     expect(view.emitted('retry')).toHaveLength(1)
   })
 
+  it('moves focus to the heading when Try again removes the alert', async () => {
+    const view = render(Home, { props: { error: 'The API answered 503.' } })
+    view.getAllByRole('button', { name: 'Try again' })[0]!.focus()
+    await view.rerender({ error: '', loading: true })
+    await waitFor(() =>
+      expect(document.activeElement).toBe(view.getByRole('heading', { level: 1 }))
+    )
+  })
+
+  it('leaves focus alone when the error clears while it is elsewhere', async () => {
+    const view = render(Home, { props: { error: 'The API answered 503.' } })
+    const link = view.getByRole('link', { name: 'View all workloads' })
+    link.focus()
+    await view.rerender({ error: '' })
+    expect(document.activeElement).toBe(link)
+  })
+
+  it('reads a rise as bad on an inverse tile', () => {
+    const tile = { id: 'errors', label: 'Server errors', unit: '%', hint: 'Responses with a 5xx.' }
+    const metrics = { errors: { value: 2, delta: 12 } }
+    const severityOf = (inverse: boolean) => {
+      const view = render(Home, { props: { tiles: [{ ...tile, inverse }], metrics } })
+      const severity = view.container
+        .querySelector('[data-testid="stat-tile"] [data-severity]')
+        ?.getAttribute('data-severity')
+      view.unmount()
+      return severity
+    }
+    expect(severityOf(true)).toBe('danger')
+    expect(severityOf(false)).toBe('success')
+  })
+
+  it('heads the two first-access cards at level 2', () => {
+    const none = { workloads: [], applications: [], domains: [], recents: [] }
+    const view = render(Home, { props: none })
+    expect(view.getAllByRole('heading', { level: 2 })).toHaveLength(2)
+    expect(view.queryByRole('heading', { level: 3 })).toBeNull()
+  })
+
   it('marks its root for check --url', () => {
     const view = render(Home)
     expect(view.container.querySelector('[data-block="dashboard/dashboard-home"]')).toBeTruthy()

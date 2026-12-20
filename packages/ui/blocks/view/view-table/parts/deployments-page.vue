@@ -6,23 +6,26 @@
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import type { DropdownMenuItemValue } from '@aziontech/ui/data-table'
   import EmptyState from '@aziontech/ui/empty-state'
+  import ListState from '@aziontech/ui/list-state'
   import PageHeader from '@aziontech/ui/page-header'
   import { useCollection } from '@aziontech/ui/use-collection'
   import { computed, nextTick, ref, watch } from 'vue'
 
+  import { useSample } from '../composables/use-sample'
   import { type Deployment, deploymentColumnsOf, deploymentPropertiesOf } from '../lib/deployments'
   import { columnGroupsOf } from '../lib/resource-table'
   import { TABLE_COPY, type TableCopy } from '../lib/table-copy'
-  import { sampleDeployments } from '../sample'
   import DeploymentsTable from './deployments-table.vue'
 
   export interface DeploymentsPageProps {
-    /** The runs to list, newest first; filtered, sorted and paged in the browser. Left out, the sample renders. */
+    /** The runs to list, newest first; filtered, sorted and paged in the browser. Left out, the sample loads and renders. */
     deployments?: Deployment[]
     /** A request is in flight: with no runs it is the first load, with runs a refresh. */
     loading?: boolean
-    /** Why the runs could not load; a danger alert with Try again replaces the table. */
+    /** Why the runs could not load; the failed state of the list, with Try again, replaces the table. */
     error?: string
+    /** The Documentation link; empty hides it. */
+    docsHref?: string
     /** The promote request is in flight: the dialog stays open and Promote spins; when it ends with no `promoteError`, the dialog closes. */
     promoting?: boolean
     /** Why the promotion was refused, shown in a danger alert in the dialog, which stays open. */
@@ -35,6 +38,7 @@
     deployments: undefined,
     loading: false,
     error: '',
+    docsHref: '',
     promoting: false,
     promoteError: '',
     labels: () => ({})
@@ -52,8 +56,12 @@
   const columns = computed(() => deploymentColumnsOf(copy.value))
   const columnGroups = computed(() => columnGroupsOf(copy.value, columns.value))
 
+  const { sample, pending: samplePending } = useSample(
+    () => !props.deployments && !props.loading && !props.error
+  )
+  const waiting = computed(() => props.loading || samplePending.value)
   const items = computed<Deployment[]>(
-    () => props.deployments ?? (props.loading || props.error ? [] : sampleDeployments)
+    () => props.deployments ?? sample.value?.sampleDeployments ?? []
   )
 
   const {
@@ -69,7 +77,7 @@
     items,
     columns,
     filtering: { fields: ['version', 'id', 'project', 'environment', 'author', 'status'] },
-    propertyFiltering: { properties: () => deploymentPropertiesOf(copy.value) },
+    propertyFiltering: { properties: () => deploymentPropertiesOf(copy.value, items.value) },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: {
       storageKey: 'deployments-table',
@@ -78,11 +86,12 @@
     url: true
   })
 
-  const firstLoad = computed(() => props.loading && items.value.length === 0)
+  const firstLoad = computed(() => waiting.value && items.value.length === 0)
   const blocked = computed(() => firstLoad.value || props.error !== '')
   const empty = computed<boolean>(
-    () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
+    () => !waiting.value && (status.value === 'empty' || status.value === 'no-match')
   )
+  const noRuns = computed(() => status.value === 'empty' && !waiting.value)
 
   const deploymentsTableEl = ref<InstanceType<typeof DeploymentsTable> | null>(null)
   const exportCsv = () => deploymentsTableEl.value?.exportCsv('deployments.csv')
@@ -128,12 +137,13 @@
       >
         <template #actions>
           <Button
+            v-if="docsHref"
             :label="copy.documentation"
             :aria-label="copy.documentationAriaLabel"
             icon="az az-book"
             variant="outline"
             size="medium"
-            href="https://example.com/docs/deployments"
+            :href="docsHref"
             target="_blank"
           />
         </template>
@@ -145,7 +155,7 @@
             :preferences-props="preferencesProps"
             :show-clear="false"
             :label="copy.filterDeployments"
-            :loading="loading || fetching"
+            :loading="waiting || fetching"
             :disabled="blocked"
             preferences-type="menus"
             :column-groups="columnGroups"
@@ -153,63 +163,59 @@
             @download="exportCsv"
           />
           <section
-            :data-empty="empty || undefined"
+            :data-empty="empty || error !== '' || undefined"
             class="flex min-h-0 flex-col data-[empty]:flex-1"
           >
-            <Alert
-              v-if="error"
-              severity="danger"
-              :label="error"
-              :action-label="copy.retry"
-              @action="(event: MouseEvent) => emit('retry', event)"
-            />
             <Card
-              key="card-1"
-              v-else-if="status === 'empty' && !loading"
               :padded="false"
               class="flex-1"
             >
-              <template #default>
-                <EmptyState
-                  size="medium"
-                  class="flex-1"
-                  icon="az az-cloud-upload"
-                  :title="copy.deploymentsEmptyTitle"
-                  :description="copy.deploymentsEmptyDescription"
-                >
-                  <template #actions>
-                    <Button
-                      :label="copy.documentation"
-                      :aria-label="copy.documentationAriaLabel"
-                      icon="az az-book"
-                      variant="outline"
-                      size="small"
-                      href="https://example.com/docs/deployments"
-                      target="_blank"
-                    />
-                  </template>
-                </EmptyState>
-              </template>
-            </Card>
-            <Card
-              key="card-2"
-              v-else
-              :padded="false"
-              class="flex-1"
-            >
-              <template #default>
-                <DeploymentsTable
-                  ref="deploymentsTableEl"
-                  :table-props="tableProps"
-                  :pagination-props="paginationProps"
-                  :loading="firstLoad || (fetching && items.length === 0)"
-                  :filtered="filtersActive"
-                  :labels="labels"
-                  @open="(event, row) => emit('open', event, row)"
-                  @action="(event, { value, row }) => onRowAction(event, value, row)"
-                  @clear-filters="clearFilters"
-                />
-              </template>
+              <ListState
+                class="flex-1"
+                :error="error"
+                :error-title="copy.deploymentsErrorTitle"
+                :count="noRuns ? 0 : 1"
+                :empty-title="copy.deploymentsEmptyTitle"
+                @retry="(event: MouseEvent) => emit('retry', event)"
+              >
+                <template #empty>
+                  <EmptyState
+                    role="none"
+                    size="medium"
+                    class="flex-1"
+                    icon="az az-cloud-upload"
+                    :title="copy.deploymentsEmptyTitle"
+                    :description="copy.deploymentsEmptyDescription"
+                  >
+                    <template
+                      v-if="docsHref"
+                      #actions
+                    >
+                      <Button
+                        :label="copy.documentation"
+                        :aria-label="copy.documentationAriaLabel"
+                        icon="az az-book"
+                        variant="outline"
+                        size="small"
+                        :href="docsHref"
+                        target="_blank"
+                      />
+                    </template>
+                  </EmptyState>
+                </template>
+              </ListState>
+              <DeploymentsTable
+                v-if="!error && !noRuns"
+                ref="deploymentsTableEl"
+                :table-props="tableProps"
+                :pagination-props="paginationProps"
+                :loading="firstLoad || (fetching && items.length === 0)"
+                :filtered="filtersActive"
+                :labels="labels"
+                @open="(event, row) => emit('open', event, row)"
+                @action="(event, { value, row }) => onRowAction(event, value, row)"
+                @clear-filters="clearFilters"
+              />
             </Card>
           </section>
         </section>

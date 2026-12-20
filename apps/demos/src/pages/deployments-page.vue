@@ -31,6 +31,7 @@
 
 <template>
   <TableViewDeploymentsPage
+    docs-href="https://example.com/docs/deployments"
     :deployments="listDeployments()"
     :loading="refreshing.loading.value"
     :promoting="promoting.loading.value"

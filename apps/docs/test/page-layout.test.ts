@@ -51,11 +51,11 @@ test('a clamped text keeps its padding on a wrapper, so the clamp clips at the t
   }
 })
 
-test('the Related list of a block page renders through prose, and a component page has none', () => {
+test('the Related blocks and components are links on a block page, and a component page has none', () => {
   const markup = source('pages/block-page.vue')
   const start = markup.indexOf('{{ t.related }}')
   assert.ok(start > 0, 'the block page has no Related heading')
-  assert.match(markup.slice(start, markup.indexOf('</div>', start)), /<DocProse\b/)
+  assert.match(markup.slice(start, markup.indexOf('</section>', start)), /<Link\b/)
   assert.ok(!source('pages/component-gallery-page.vue').includes('t.related'))
   assert.match(
     source('pages/component-gallery-page.vue'),

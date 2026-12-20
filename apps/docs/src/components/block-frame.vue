@@ -3,6 +3,7 @@
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+  import { useInteractive } from '../composables/use-interactive'
   import { messages } from '../lib/i18n'
   import { resolvedTheme, settings } from '../lib/settings'
   import InteractiveOnly from './interactive-only.vue'
@@ -30,7 +31,7 @@
       : 1
   )
   const sizerStyle = computed(() =>
-    scale.value < 1 ? { height: `calc(42rem * ${scale.value})` } : undefined
+    scale.value < 1 ? { height: `calc(var(--block-frame-height) * ${scale.value})` } : undefined
   )
   const frameStyle = computed(() => {
     if (!preset.value) return { width: '100%' }
@@ -63,7 +64,8 @@
       `?theme=${resolvedTheme(settings.theme)}&dir=${settings.dir}&shortcuts=${settings.shortcuts ? 'on' : 'off'}`
   )
 
-  const initialSrc = ref(props.src)
+  const prerendered = !useInteractive().value
+  const initialSrc = ref(prerendered ? props.src : props.src + query.value)
 
   function post() {
     frameEl.value?.contentWindow?.postMessage(
@@ -87,8 +89,12 @@
 </script>
 
 <template>
-  <div class="flex flex-col gap-(--spacing-sm)">
-    <div class="flex flex-wrap items-center justify-between gap-(--spacing-sm)">
+  <div
+    class="flex flex-col [--block-frame-height:max(20rem,min(42rem,calc(100svh-16rem)))] md:[--block-frame-height:42rem]"
+  >
+    <div
+      class="flex flex-wrap items-center justify-between gap-(--spacing-sm) border-b-(length:--border-width-default) border-(--border-default) p-(--spacing-sm)"
+    >
       <InteractiveOnly
         ><ToggleGroup
           v-model="viewport"
@@ -106,7 +112,7 @@
     </div>
     <div
       ref="boxEl"
-      class="overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-canvas)"
+      class="overflow-hidden bg-(--bg-canvas)"
     >
       <div
         class="relative"
@@ -121,7 +127,7 @@
             :src="initialSrc"
             :title="title"
             loading="lazy"
-            class="block h-[42rem] w-full border-0"
+            class="block h-(--block-frame-height) w-full border-0"
             @load="post"
           />
         </div>

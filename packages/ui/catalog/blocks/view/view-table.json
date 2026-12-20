@@ -1,48 +1,43 @@
 {
  "variants": [
   {
-   "name": "Empty",
-   "summary": "Every resource deleted on an account that is not new: `useCollection` reports `empty` (not `no-match`), so the page keeps its heading and controls, and the table, without its header or footer, gives way to a flush Card that holds only a medium EmptyState led by the resource glyph, with the primary Create resource; the heading hides its own Create and keeps Documentation, so neither action appears twice.",
-   "file": "blocks/view/view-table/variants/empty.vue"
-  },
-  {
    "name": "Loading",
-   "summary": "The first load: the heading stays, the PropertyFilter, Download CSV, Columns and View settings are disabled, Refresh spins and the table shows its skeleton rows under the column header.",
+   "summary": "Use while the first request runs: pass `loading` with no rows. A refresh keeps the rows on screen.",
    "file": "blocks/view/view-table/variants/loading.vue"
   },
   {
-   "name": "Error",
-   "summary": "The resources could not load: the heading and the disabled controls row stay, and a danger Alert with Try again takes the table's place, as the primary does when `useCollection` reports `error`.",
-   "file": "blocks/view/view-table/variants/error.vue"
+   "name": "Empty",
+   "summary": "Use when the account has no resources: pass `[]`. The list keeps its heading and offers the one Create.",
+   "file": "blocks/view/view-table/variants/empty.vue"
   },
   {
    "name": "NoMatch",
-   "summary": "A search that matches no resource: the filter keeps the token, the toolbar stays, and the table's empty slot says No matching resources with Clear filters.",
+   "summary": "Use to check a filter that hides every row: the filter stays and Clear filters brings the rows back.",
    "file": "blocks/view/view-table/variants/no-match.vue"
   },
   {
-   "name": "Deployments",
-   "summary": "The deployments list, the same page with its own columns: a PropertyFilter over Version, Status, Project, Environment and Author with Refresh, Download CSV, the grouped Columns menu and View settings; Version with a Current `Tag`, a hidden ID, Status as a `StatusIndicator` (a spinner while Building) with the run's duration, the project as a `TableCellLink`, the environment as a neutral `Tag` and the author avatar with the relative time. Clicking a row opens the deployment; its menu holds View details, Redeploy and Promote to production (disabled, with its reason, unless the run is Ready and not already in Production). The part emits `refresh`, `retry`, `open`, `redeploy` and `promote` and takes `deployments`, `loading`, `error`, `promoting` and `promoteError`; the variant plays the app: Redeploy queues a new run at the top and says so in a toast, and Promote to production asks in a `ConfirmDialog`, spins, then makes the run the Current production deployment of its project. Refresh shows the table's loading state, a failed load shows the danger Alert with Try again, a filter with no match shows No matching deployments, and an account with no deployments shows the flush empty card. The detail-resource Deployments tabs reuse this table without the page heading.",
-   "products": ["Deployments"],
-   "file": "blocks/view/view-table/variants/deployments.vue"
+   "name": "Error",
+   "summary": "Use when the list could not load: pass the message in `error`, and answer `retry`.",
+   "file": "blocks/view/view-table/variants/error.vue"
+  },
+  {
+   "name": "Forbidden",
+   "summary": "Use when the API answers 401 or 403: pass the typed error, and the page says who can give access.",
+   "file": "blocks/view/view-table/variants/forbidden.vue"
   },
   {
    "name": "Server",
-   "summary": "The same page in server mode: the app passes `fetch` in place of `resources` and `exportAll` for Download CSV, so `useCollection` asks for one page at a time with the filter, the sort and the page, the table counts the server's total, Refresh and Try again call the fetch again and a finished delete reloads the page, Download CSV writes every matching resource; a rejected fetch shows the danger Alert with Try again. The variant answers from the sample records in memory; a console passes its API call.",
+   "summary": "Use for a list too large for the browser: pass `fetch`, and the server filters, sorts and pages.",
    "file": "blocks/view/view-table/variants/server.vue"
   },
   {
-   "name": "NoExport",
-   "summary": "Server mode with no `exportAll`: the download button says Download this page as CSV and writes only the loaded page, so it never passes one page off as the whole list.",
-   "file": "blocks/view/view-table/variants/no-export.vue"
-  },
-  {
-   "name": "NoDomainFilter",
-   "summary": "Server mode with `filterableKeys` Name, Author and Status: Domain leaves the filter, its column stays, and a muted line under the controls says filtering by Domain is not available.",
-   "file": "blocks/view/view-table/variants/no-domain-filter.vue"
+   "name": "Deployments",
+   "summary": "Use for the deployments of a project: the same list with run status, Redeploy and Promote to production.",
+   "products": ["Deployments"],
+   "file": "blocks/view/view-table/variants/deployments.vue"
   }
  ],
  "sfcFile": "blocks/view/view-table/view-table.vue",
  "guidelinesFile": "blocks/view/view-table/guidelines.md",
- "fileSources": ["composables/use-row-delete.ts","lib/deployments.ts","lib/resource-table.ts","lib/sample-fetch.ts","lib/table-copy.ts","parts/deployments-page.vue","parts/deployments-table.vue","parts/resource-delete-dialog.vue","parts/resource-row-actions.vue","parts/table-view-empty.vue","parts/table-view-error.vue","sample.ts"]
+ "fileSources": ["composables/use-row-delete.ts","composables/use-sample.ts","lib/deployments.ts","lib/resource-table.ts","lib/sample-fetch.ts","lib/table-copy.ts","parts/deployments-page.vue","parts/deployments-table.vue","parts/resource-delete-dialog.vue","parts/resource-row-actions.vue","parts/table-view-error.vue","parts/table-view-state.vue","sample.ts"]
 }

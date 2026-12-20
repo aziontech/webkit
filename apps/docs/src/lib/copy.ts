@@ -99,7 +99,11 @@ export function componentMarkdown(item: ComponentIndexItem, doc: ComponentDoc): 
   return parts.filter(Boolean).join('\n\n') + '\n'
 }
 
-export function blockMarkdown(block: BlockIndexItem, summary: string): string {
+export function blockMarkdown(
+  block: BlockIndexItem,
+  summary: string,
+  sources: Record<string, Highlighted>
+): string {
   const parts = [
     `# ${block.title}`,
     summary,
@@ -107,19 +111,22 @@ export function blockMarkdown(block: BlockIndexItem, summary: string): string {
     '```bash\n' + `npx @aziontech/ui add ${block.id}` + '\n```'
   ]
   for (const state of block.states) {
-    const source = cached<Highlighted>(keys.blockSource(block.dir, state.file))
+    const source = sources[state.file]
     if (source) parts.push(`## ${state.name}\n\n\`\`\`vue\n${source.code}\n\`\`\``)
   }
   return parts.join('\n\n') + '\n'
 }
 
-export async function copyText(value: string, llms: string | null): Promise<boolean> {
-  let content = value
+export async function copyText(
+  value: string | (() => Promise<string>),
+  llms: string | null
+): Promise<boolean> {
+  let content = ''
   if (llms) {
     try {
       const response = await fetch(llms)
       if (response.ok) content = await response.text()
     } catch {}
   }
-  return writeClipboard(content)
+  return writeClipboard(content || (typeof value === 'string' ? value : await value()))
 }

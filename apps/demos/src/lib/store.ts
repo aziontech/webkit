@@ -1,4 +1,4 @@
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 
 import { sampleApplications, sampleWorkloads } from '../blocks/dashboard-home.sample'
 import { serviceTopology, webAppResource } from '../blocks/detail-resource.sample'
@@ -10,6 +10,7 @@ export type Resource = TableViewResource & {
   createdAt: Date
   dnssec: boolean
   deployed: boolean
+  workload: boolean
 }
 
 export const account = reactive({ name: 'Amy Chen', email: 'amy.chen@example.com' })
@@ -26,8 +27,11 @@ const topologyResource: Resource = {
   modifiedAt: webAppResource.createdAt,
   createdAt: webAppResource.createdAt,
   dnssec: false,
-  deployed: true
+  deployed: true,
+  workload: false
 }
+
+const WORKLOAD_IDS = new Set(sampleWorkloads.map((workload) => workload.id))
 
 const seeded: Resource[] = [
   ...sampleResources.map((resource, index) => ({
@@ -35,7 +39,8 @@ const seeded: Resource[] = [
     domains: [...resource.domains],
     createdAt: resource.modifiedAt,
     dnssec: index % 2 === 1,
-    deployed: true
+    deployed: true,
+    workload: WORKLOAD_IDS.has(resource.id)
   })),
   topologyResource
 ]
@@ -50,7 +55,8 @@ const homeResource = (id: string, name: string): Resource => ({
   modifiedAt: webAppResource.createdAt,
   createdAt: webAppResource.createdAt,
   dnssec: false,
-  deployed: true
+  deployed: true,
+  workload: WORKLOAD_IDS.has(id)
 })
 
 const homeRecords = [
@@ -65,6 +71,8 @@ export const resources = ref<Resource[]>([
     .filter((record) => !seeded.some((item) => item.id === record.id))
     .map((record) => homeResource(record.id, record.name))
 ])
+
+export const workloads = computed(() => resources.value.filter((item) => item.workload))
 
 const SEEDED_IDS = new Set(resources.value.map((item) => item.id))
 
@@ -118,7 +126,8 @@ export function createResource(input: { name: string; domain: string; dnssec: bo
     createdAt: now,
     modifiedAt: now,
     dnssec: input.dnssec,
-    deployed: false
+    deployed: false,
+    workload: true
   }
   resources.value = [resource, ...resources.value]
   return resource

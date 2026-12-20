@@ -7,12 +7,16 @@ import { type Component, defineComponent, effectScope, h, nextTick, ref } from '
 import DetailsPage from '../../../../blocks/detail/detail-resource/detail-resource.vue'
 import ApplicationBuildForm from '../../../../blocks/detail/detail-resource/parts/application-build-form.vue'
 import ApplicationBuildPage from '../../../../blocks/detail/detail-resource/parts/application-build-page.vue'
+import ApplicationDeploymentsTab from '../../../../blocks/detail/detail-resource/parts/application-deployments-tab.vue'
 import ApplicationVersionsTab from '../../../../blocks/detail/detail-resource/parts/application-versions-tab.vue'
 import DeployAction from '../../../../blocks/detail/detail-resource/parts/deploy-action.vue'
 import ResourceBuildPage from '../../../../blocks/detail/detail-resource/parts/resource-build-page.vue'
+import ResourceBuildTab from '../../../../blocks/detail/detail-resource/parts/resource-build-tab.vue'
 import ResourceNotFoundPart from '../../../../blocks/detail/detail-resource/parts/resource-not-found.vue'
+import ResourceVersionsTab from '../../../../blocks/detail/detail-resource/parts/resource-versions-tab.vue'
 import ResourceVersionsTable from '../../../../blocks/detail/detail-resource/parts/resource-versions-table.vue'
 import ServiceSummaryCard from '../../../../blocks/detail/detail-resource/parts/service-summary-card.vue'
+import TabRouteEmpty from '../../../../blocks/detail/detail-resource/parts/tab-route-empty.vue'
 import { useTopologyStaging } from '../../../../blocks/detail/detail-resource/use-topology-staging'
 import Application from '../../../../blocks/detail/detail-resource/variants/application.vue'
 import ApplicationBuild from '../../../../blocks/detail/detail-resource/variants/application-build.vue'
@@ -410,6 +414,30 @@ describe('detail-resource ResourceVersionsTable', () => {
     expect(opened[0]?.[1].id).toBe('V2')
   })
 
+  it('offers Open configuration only when it leads somewhere', async () => {
+    const openMenu = async (view: { getAllByRole: typeof screen.getAllByRole }) => {
+      await fireEvent.click(view.getAllByRole('button', { name: 'Version actions' })[0]!)
+      await menuRow('Deploy')
+    }
+    const plain = render(ResourceVersionsTable, { props: { versions: rows } })
+    await openMenu(plain)
+    expect(screen.queryByRole('menuitem', { name: 'Open configuration' })).toBeNull()
+    plain.unmount()
+    const linked = render(ResourceVersionsTable, {
+      props: { versions: rows, versionHref: (version: { id: string }) => `#/v/${version.id}` }
+    })
+    await openMenu(linked)
+    const link = await menuRow('Open configuration')
+    expect(link.getAttribute('href')).toBe('#/v/V2')
+    await fireEvent.click(link)
+    expect(linked.emitted('open')).toBeUndefined()
+    linked.unmount()
+    const openable = render(ResourceVersionsTable, { props: { versions: rows, openable: true } })
+    await openMenu(openable)
+    await fireEvent.click(await menuRow('Open configuration'))
+    expect(openable.emitted('open')).toHaveLength(1)
+  })
+
   it('emits deploy from the row menu and refresh from the toolbar', async () => {
     const view = render(ResourceVersionsTable, { props: { versions: rows } })
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
@@ -602,6 +630,146 @@ describe('detail-resource build settings', () => {
     expect(
       (view.getByRole('textbox', { name: 'Production branch' }) as HTMLInputElement).value
     ).toBe('main')
+  })
+})
+
+describe('detail-resource tab parts', () => {
+  const version = {
+    id: 'V2',
+    name: 'V2',
+    state: 'ready',
+    description: 'Tune cache',
+    author: 'Jane Doe',
+    createdAt: '2026-11-02T10:00:00Z'
+  }
+  const deployment = {
+    id: '4182093317',
+    version: 'V2',
+    environment: 'Production',
+    status: 'Live',
+    createdAt: '2026-11-10T09:00:00Z'
+  }
+
+  it('fills the versions, build and deployments slots without a second tab bar', async () => {
+    const view = render(DetailsPage, {
+      props: { resource: sampleResourceLike, tab: 'versions' },
+      slots: {
+        versions: () => h(ResourceVersionsTab, { versions: [version] }),
+        build: () => h(ResourceBuildTab),
+        deployments: () => h(ApplicationDeploymentsTab, { deployments: [deployment], severity: {} })
+      }
+    })
+    expect(view.getByRole('heading', { level: 2, name: 'Versions' })).toBeTruthy()
+    expect(view.getByText('V2')).toBeTruthy()
+    await view.rerender({ tab: 'build' })
+    expect(await view.findByRole('heading', { level: 2, name: 'Build' })).toBeTruthy()
+    expect(view.getAllByRole('tablist')).toHaveLength(1)
+    await view.rerender({ tab: 'deployments' })
+    expect(await view.findByText('4182093317')).toBeTruthy()
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('emits add-version, refresh and open from the Versions tab', async () => {
+    const view = render(ResourceVersionsTab, { props: { versions: [version], openable: true } })
+    await fireEvent.click(view.getByRole('button', { name: 'New version' }))
+    expect(view.emitted<unknown[]>('add-version')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+    await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
+    expect(view.emitted('refresh')).toHaveLength(1)
+    await fireEvent.click(view.getByRole('button', { name: 'V2' }))
+    expect(view.emitted<[Event, typeof version]>('open')?.[0]?.[1].id).toBe('V2')
+  })
+
+  it('starts the Build form from the stored settings', () => {
+    const view = render(ResourceBuildTab, {
+      props: {
+        connected: true,
+        settings: {
+          productionBranch: 'release',
+          productionBranchMatch: 'is',
+          previewBranch: 'develop',
+          previewBranchMatch: 'is',
+          buildCommand: 'npm run build',
+          buildCommandOverride: true,
+          deployCommand: '',
+          deployCommandOverride: false
+        }
+      }
+    })
+    const value = (name: string) => (view.getByRole('textbox', { name }) as HTMLInputElement).value
+    expect(value('Production branch')).toBe('release')
+    expect(value('Build command')).toBe('npm run build')
+    expect(view.queryByText('You have unsaved changes.')).toBeNull()
+  })
+
+  const storedSettings = {
+    productionBranch: 'release',
+    productionBranchMatch: 'is' as const,
+    previewBranch: 'develop',
+    previewBranchMatch: 'is' as const,
+    buildCommand: 'npm run build',
+    buildCommandOverride: true,
+    deployCommand: '',
+    deployCommandOverride: false
+  }
+
+  it('fills the Build form with settings that arrive after it mounts', async () => {
+    const view = render(ResourceBuildTab, { props: { connected: true } })
+    const branch = () =>
+      (view.getByRole('textbox', { name: 'Production branch' }) as HTMLInputElement).value
+    await view.rerender({ settings: storedSettings })
+    expect(branch()).toBe('release')
+    expect(view.queryByText('You have unsaved changes.')).toBeNull()
+  })
+
+  it('keeps an unsaved edit when the stored settings change', async () => {
+    const view = render(ResourceBuildTab, { props: { connected: true, settings: storedSettings } })
+    const branch = () =>
+      view.getByRole('textbox', { name: 'Production branch' }) as HTMLInputElement
+    await fireEvent.update(branch(), 'hotfix')
+    await view.rerender({ settings: { ...storedSettings, previewBranch: 'next' } })
+    expect(branch().value).toBe('hotfix')
+    await fireEvent.click(view.getByRole('button', { name: 'Discard' }))
+    expect(branch().value).toBe('release')
+  })
+
+  it('shows Manage connected providers only with providersHref', async () => {
+    const view = render(ResourceBuildTab)
+    expect(view.queryByRole('link', { name: /Manage/ })).toBeNull()
+    await view.rerender({ providersHref: '/settings/integrations' })
+    expect(view.getByRole('link', { name: /Manage/ }).getAttribute('href')).toBe(
+      '/settings/integrations'
+    )
+  })
+
+  it('links a deployment only when deploymentHref is given', async () => {
+    const view = render(ApplicationDeploymentsTab, {
+      props: { deployments: [deployment], severity: { Live: 'success' } }
+    })
+    expect(view.queryByRole('link', { name: /4182093317/ })).toBeNull()
+    await view.rerender({
+      deploymentHref: (row: { id: string }) => `/deployments/${row.id}`
+    })
+    expect(view.getByRole('link', { name: /4182093317/ }).getAttribute('href')).toBe(
+      '/deployments/4182093317'
+    )
+  })
+
+  it('draws the empty lists with the table state of the Data Table', () => {
+    const deployments = render(ApplicationDeploymentsTab, {
+      props: { deployments: [], severity: {} }
+    })
+    expect(deployments.getByTestId('data-table-empty').textContent?.trim()).toMatch(
+      /^No deployments yet/
+    )
+    deployments.unmount()
+    const versions = render(ApplicationVersionsTab, { props: { versions: [], latest: '' } })
+    expect(versions.getByTestId('data-table-empty').textContent?.trim()).toMatch(/^No versions yet/)
+  })
+
+  it('opens a tab of the same app without the external mark', () => {
+    const view = render(TabRouteEmpty, { props: { label: 'Settings', href: '/r/1/settings' } })
+    expect(view.getByRole('link', { name: 'Open Settings' })).toBeTruthy()
+    expect(view.container.querySelector('.az-external-link')).toBeNull()
   })
 })
 

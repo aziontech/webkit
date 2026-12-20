@@ -10,7 +10,7 @@ The block takes its figures and rows through props and emits every action; it fe
 | --- | --- | --- |
 | `userName` | `string` | The first name in the greeting. |
 | `greeting` | `string` | The time-of-day greeting before it; defaults to `Good morning`. |
-| `tiles` | `HomeDashboardTile[]` | The usage tiles, in order: `id`, `label`, `unit` and the `hint` sentence. Four or five; left out, the four default tiles. |
+| `tiles` | `HomeDashboardTile[]` | The usage tiles, in order: `id`, `label`, `unit`, the `hint` sentence and `inverse` when a rise is bad. Four or five; left out, the four default tiles. |
 | `metrics` | `HomeDashboardMetrics` | The value and delta of each usage tile, keyed by tile id; a tile left out reads as a dash. |
 | `workloads` | `HomeDashboardResource[] \| null` | The Workloads panel rows, each with its `href`; `null` hides the panel. |
 | `applications` | `HomeDashboardResource[] \| null` | The Applications panel rows; `null` hides the panel. |

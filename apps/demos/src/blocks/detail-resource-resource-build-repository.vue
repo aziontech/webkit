@@ -43,6 +43,8 @@
     connectDescription?: string
     /** The connect state is a bordered empty state with the GitHub button alone, instead of the dashed card. */
     bordered?: boolean
+    /** Where Manage connected providers leads; empty hides the link. */
+    providersHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -55,6 +57,7 @@
     connectTitle: '',
     connectDescription: '',
     bordered: false,
+    providersHref: '',
     labels: () => ({})
   })
 
@@ -171,8 +174,9 @@
                 @click="(event: MouseEvent) => emit('connect', event)"
               />
               <Link
+                v-if="providersHref"
                 :label="copy.manageProviders"
-                href="https://example.com/settings/integrations"
+                :href="providersHref"
                 size="large"
               />
             </template>

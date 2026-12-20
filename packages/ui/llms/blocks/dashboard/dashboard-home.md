@@ -127,6 +127,7 @@ In full on the API page: [dashboard-home/api.md](dashboard-home/api.md#live-on-a
 ## Related
 
 - `shell/shell-console`: the shell Home renders inside.
+- The `home` demo flow (`npx @aziontech/ui add flow/home`): this page wired to a shell, routes and a store.
 - `state/state-page-skeleton`: the Overview and Onboarding wires that hold Home while it loads.
 - `state/state-first-use`: the state-first-use state of one resource list.
 - `dashboard/dashboard-analytics`: where usage detail lives.

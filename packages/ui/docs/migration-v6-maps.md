@@ -1798,7 +1798,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 |  | `platform/auth` | `auth/auth-sign-in` |
 |  | `platform/create/create-hub` | `create/create-hub` |
 |  | `platform/create/create-hub#ConnectFailed` | `create/create-hub#connect-error` |
-|  | `platform/create/create-hub#LoadFailed` | `create/create-hub#load-error` |
+|  | `platform/create/create-hub#LoadFailed` | `create/create-hub#repositories-error` |
 |  | `platform/create/create-hub#LoadingRepositories` | `create/create-hub#repositories-loading` |
 |  | `platform/create/create-in-drawer` | `create/create-drawer` |
 |  | `platform/create/create-in-drawer#SaveFailed` | `create/create-drawer#save-error` |
@@ -1827,7 +1827,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 |  | `platform/create/source-wizard#ConnectFailed` | `create/create-hub#connect-error` |
 |  | `platform/create/source-wizard#GitSource` | `create/create-hub#connected` |
 |  | `platform/create/source-wizard#Install` | `create/create-deploy-template#install-integration` |
-|  | `platform/create/source-wizard#LoadFailed` | `create/create-hub#load-error` |
+|  | `platform/create/source-wizard#LoadFailed` | `create/create-hub#repositories-error` |
 |  | `platform/create/source-wizard#Method` | `create/create-hub` |
 |  | `platform/create/source-wizard#Repository` | `create/create-deploy-template#form` |
 |  | `platform/create/source-wizard#TemplateSource` | `view/view-template-browser` |

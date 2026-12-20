@@ -252,13 +252,6 @@ export function pathPattern(path) {
   return new RegExp(`^${source}$`)
 }
 
-export function pathsIn(text) {
-  const { strings } = moduleConstants(text)
-  return [...text.matchAll(/\bpath:\s*('[^']*'|`[^`]*`)/g)]
-    .map((match) => stringValue(match[1], strings))
-    .filter(Boolean)
-}
-
 const FLOWS_FILE = 'flows.json'
 
 const APP_ENTRIES = ['src/main.ts', 'src/router.ts', 'src/app.vue']

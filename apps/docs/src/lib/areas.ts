@@ -371,6 +371,12 @@ export type PlannedKey =
   | 'templatesEvents'
   | 'templatesLogos'
 
+export const DEMOS_PATH = '/product-ui/demos'
+
+export const demoCardPath = (flow: string) => `${DEMOS_PATH}#flow-${flow}`
+
+export const demoPagePath = (flow: string) => `${DEMOS_PATH}/${flow}`
+
 export const RELEASES_PATH = '/product-ui/releases'
 
 export type PlannedPage = {
@@ -388,7 +394,6 @@ const template = (slug: string, key: PlannedKey): PlannedPage => ({
 })
 
 export const PLANNED_PAGES: PlannedPage[] = [
-  { path: '/product-ui/demos', area: 'product-ui', key: 'productUiDemos' },
   template('social', 'templatesSocial'),
   template('events', 'templatesEvents'),
   template('logos', 'templatesLogos')
@@ -532,9 +537,6 @@ export const SCENE_USE: Record<string, string> = {
     'A hero or a closing band about the global network. It takes no props, so it has no props page.'
 }
 
-const plannedIn = (area: AreaId) =>
-  PLANNED_PAGES.filter((page) => page.area === area).map((page) => page.path)
-
 export const BRAND_CONTENT = [
   '/brand/voice-and-tone',
   '/brand/messaging',
@@ -577,7 +579,7 @@ export const AREA_SECTIONS: Record<MenuArea, MenuSection[]> = {
         '/components',
         '/blocks',
         '/patterns',
-        ...plannedIn('product-ui'),
+        DEMOS_PATH,
         RELEASES_PATH
       ]
     }
@@ -629,6 +631,7 @@ export const AREA_ROUTES = [
   ...ASSET_PATHS,
   ...AREA_PAGES.map((page) => page.path),
   ...PLANNED_PAGES.map((page) => page.path),
+  DEMOS_PATH,
   RELEASES_PATH,
   ...WEBSITE_INDEX_PATHS
 ]

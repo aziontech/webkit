@@ -538,9 +538,9 @@ guidelines, and the API gap in `API_V6_GAPS.md`:
   (variant SingleMethod).
 - **A server list that cannot filter by a column it names.** `view/view-table` takes
   `filterableKeys` and passes it to `CollectionControls`; the filter offers only those, a note
-  names the rest, the columns stay (variant NoDomainFilter).
+  names the rest, the columns stay.
 - **Download CSV in server mode.** `view/view-table` takes `exportAll` and writes every match;
-  without it the button reads Download this page as CSV (variant NoExport).
+  without it the button reads Download this page as CSV.
 - **A version page that cannot tell which version serves.** `detail/detail-version` takes
   `liveUnknownReason`; a built version offers Deploy behind a confirmation, never Revert or a
   Deployed tag (variant LiveUnknown).

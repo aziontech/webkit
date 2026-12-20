@@ -275,6 +275,17 @@
         "click button \"Upgrade\"",
         "expect text \"The account was upgraded to Pro.\""
       ]
+    },
+    {
+      "id": "home-workload",
+      "flow": "home → workload → build",
+      "path": "/console",
+      "steps": [
+        "click link \"marketing-site\"",
+        "expect heading \"marketing-site\"",
+        "click tab \"Build\"",
+        "expect heading \"Build\""
+      ]
     }
   ]
 }

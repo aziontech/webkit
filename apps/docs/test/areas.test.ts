@@ -291,14 +291,13 @@ test('every page the areas proposal lists is built, in its area and in its sideb
 
 // Team pages the owner opened before the SSO gate (ROADMAP 2.23): they show their content,
 // still noindex and out of search, until the gate covers them.
-const TEAM_OPEN = new Set(['/marketing/logos', '/product-ui/demos'])
+const TEAM_OPEN = new Set(['/marketing/logos'])
 
 test('a page still being written has its own body file with a Coming soon state', () => {
   for (const path of PLANNED_PAGES.map((page) => page.path)) {
     const file = `src/pages/planned/${plannedBody(path)}`
     assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), file)
-    if (!TEAM_OPEN.has(path) && path !== '/product-ui/demos')
-      assert.match(read(file), /<PlannedNotice/, file)
+    if (!TEAM_OPEN.has(path)) assert.match(read(file), /<PlannedNotice/, file)
   }
   const logosPage = read('src/pages/planned/marketing-logos.vue')
   assert.match(logosPage, /from 'virtual:docs-logo-files'/)

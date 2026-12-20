@@ -95,21 +95,21 @@ opens a `Popover` under it with a `Spinner` and `Checking <domain>...` until the
 
 The block takes its figures and rows through props and emits every action; it fetches nothing. `HomeDashboardProps` and the record types (`HomeDashboardMetrics`, `HomeDashboardResource`, `HomeDashboardDomainAvailability`) are exported from `dashboard-home.vue`, and `sample.ts` holds the sample name, figures and rows the block renders when a prop is left out (the figures and rows never while `loading` or `error` is set). The default tile labels and hints and the panel headings come from the copy catalog (`home-copy.ts`, replaced key by key through `labels`), the units from `home-metrics.ts`; pass `tiles` to change the tiles.
 
-| Prop                 | Type                              | What it does                                                                                                                        |
-| -------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `userName`           | `string`                          | The first name in the greeting.                                                                                                     |
-| `greeting`           | `string`                          | The time-of-day greeting before it; defaults to `Good morning`.                                                                     |
-| `tiles`              | `HomeDashboardTile[]`             | The usage tiles, in order: `id`, `label`, `unit` and the `hint` sentence. Four or five; left out, the four default tiles.           |
-| `metrics`            | `HomeDashboardMetrics`            | The value and delta of each usage tile, keyed by tile id; a tile left out reads as a dash.                                          |
-| `workloads`          | `HomeDashboardResource[] \| null` | The Workloads panel rows, each with its `href`; `null` hides the panel.                                                             |
-| `applications`       | `HomeDashboardResource[] \| null` | The Applications panel rows; `null` hides the panel.                                                                                |
-| `domains`            | `HomeDashboardResource[] \| null` | The Domains panel rows; `null` hides the panel.                                                                                     |
-| `recents`            | `HomeDashboardResource[] \| null` | The Recents panel rows, most recent first, each with its `typeLabel` and product `icon`; `null` hides the panel.                    |
-| `domainAvailability` | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field.                             |
-| `checkingDomain`     | `boolean`                         | The domain check is in flight; the popover shows `Checking` even when an older answer matches. The block never answers itself.      |
-| `labels`             | `HomeDashboardLabels`             | Copy that replaces the English defaults, key by key.                                                                                |
-| `loading`            | `boolean`                         | Home's data is loading: the tiles and the panels hold a `Skeleton`.                                                                 |
-| `error`              | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
+| Prop                 | Type                              | What it does                                                                                                                                            |
+| -------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `userName`           | `string`                          | The first name in the greeting.                                                                                                                         |
+| `greeting`           | `string`                          | The time-of-day greeting before it; defaults to `Good morning`.                                                                                         |
+| `tiles`              | `HomeDashboardTile[]`             | The usage tiles, in order: `id`, `label`, `unit`, the `hint` sentence and `inverse` when a rise is bad. Four or five; left out, the four default tiles. |
+| `metrics`            | `HomeDashboardMetrics`            | The value and delta of each usage tile, keyed by tile id; a tile left out reads as a dash.                                                              |
+| `workloads`          | `HomeDashboardResource[] \| null` | The Workloads panel rows, each with its `href`; `null` hides the panel.                                                                                 |
+| `applications`       | `HomeDashboardResource[] \| null` | The Applications panel rows; `null` hides the panel.                                                                                                    |
+| `domains`            | `HomeDashboardResource[] \| null` | The Domains panel rows; `null` hides the panel.                                                                                                         |
+| `recents`            | `HomeDashboardResource[] \| null` | The Recents panel rows, most recent first, each with its `typeLabel` and product `icon`; `null` hides the panel.                                        |
+| `domainAvailability` | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field.                                                 |
+| `checkingDomain`     | `boolean`                         | The domain check is in flight; the popover shows `Checking` even when an older answer matches. The block never answers itself.                          |
+| `labels`             | `HomeDashboardLabels`             | Copy that replaces the English defaults, key by key.                                                                                                    |
+| `loading`            | `boolean`                         | Home's data is loading: the tiles and the panels hold a `Skeleton`.                                                                                     |
+| `error`              | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band                     |
 
 Pass `[]` for all four lists on an account that owns nothing: the page becomes the first-access screen.
 
@@ -246,6 +246,7 @@ whose workloads, applications and recents are all empty opens the first-access s
 ## Related
 
 - `shell/shell-console`: the shell Home renders inside.
+- The `home` demo flow (`npx @aziontech/ui add flow/home`): this page wired to a shell, routes and a store.
 - `state/state-page-skeleton`: the Overview and Onboarding wires that hold Home while it loads.
 - `state/state-first-use`: the state-first-use state of one resource list.
 - `dashboard/dashboard-analytics`: where usage detail lives.

@@ -1,11 +1,9 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import ConfigProvider from '@aziontech/ui/config-provider'
-  import PageHeader from '@aziontech/ui/page-header'
   import { computed, onScopeDispose, ref } from 'vue'
 
   import ResourceTabBar from '../parts/resource-tab-bar.vue'
-  import ResourceVersionsTable from '../parts/resource-versions-table.vue'
+  import ResourceVersionsTab from '../parts/resource-versions-tab.vue'
   import TabRouteEmpty from '../parts/tab-route-empty.vue'
   import { RESOURCE_COPY, resourceTabsOf } from '../resource-copy'
   import { type ResourceVersionRow, resourceVersions, sampleNow, sampleResource } from '../sample'
@@ -50,37 +48,15 @@
         v-if="activeTab === 'versions'"
         class="relative flex min-h-0 flex-1 flex-col"
       >
-        <section class="flex min-h-0 flex-1 flex-col">
-          <div class="flex min-h-full flex-1 flex-col">
-            <div class="layout-column layout-boundary flex min-w-0 flex-1 flex-col">
-              <PageHeader
-                title="Versions"
-                description="Each version is an isolated snapshot of this resource's configuration. Open one to view it, or deploy a Ready version."
-                size="small"
-                :heading-level="2"
-              >
-                <template #actions>
-                  <Button
-                    label="New version"
-                    icon="az az-plus"
-                    variant="outline"
-                    size="medium"
-                    @click="(event: MouseEvent) => emit('add-version', event)"
-                  />
-                </template>
-              </PageHeader>
-
-              <ResourceVersionsTable
-                :versions="resourceVersions"
-                :loading="loading"
-                export-name="analytics-app-versions.csv"
-                :version-href="(version) => `/resources/analytics-app/versions/${version.id}`"
-                @refresh="refresh"
-                @deploy="(event, version) => emit('deploy', event, version)"
-              />
-            </div>
-          </div>
-        </section>
+        <ResourceVersionsTab
+          :versions="resourceVersions"
+          :loading="loading"
+          export-name="analytics-app-versions.csv"
+          :version-href="(version) => `/resources/analytics-app/versions/${version.id}`"
+          @add-version="(event) => emit('add-version', event)"
+          @refresh="refresh"
+          @deploy="(event, version) => emit('deploy', event, version)"
+        />
       </div>
       <div
         v-else

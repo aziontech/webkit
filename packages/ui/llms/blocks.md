@@ -35,7 +35,7 @@
 - [create/create-deploy-success](blocks/create/create-deploy-success.md): The screen a create flow ends on.
 - [create/create-deploy-template](blocks/create/create-deploy-template.md): A focused page, outside the console shell.
 - [create/create-drawer](blocks/create/create-drawer.md): The right-side drawer that adds or edits something that only…
-- [create/create-hub](blocks/create/create-hub.md): The Creation Center, where a new project starts.
+- [create/create-hub](blocks/create/create-hub.md): The Creation Center, the first screen of every new project.
 - [create/create-page](blocks/create/create-page.md): The page a first-level resource is created on when everything…
 - [create/create-release-impact](blocks/create/create-release-impact.md): The Review and deploy page of a release that carries several…
 - [create/create-resource-picker](blocks/create/create-resource-picker.md): The band a create flow uses when the resource being created…
@@ -130,7 +130,7 @@
 - [view/view-query-editor](blocks/view/view-query-editor.md): The workspace of one SQL database.
 - [view/view-revocation-lists](blocks/view/view-revocation-lists.md): Preview. The list of certificate revocation lists.
 - [view/view-rule-list](blocks/view/view-rule-list.md): An ordered list of rules grouped by phase.
-- [view/view-table](blocks/view/view-table.md): The first-level index of one resource type, in rows.
+- [view/view-table](blocks/view/view-table.md): The list page of one resource type, in rows.
 - [view/view-template-browser](blocks/view/view-template-browser.md): The catalog of templates a person starts a project from.
 - [view/view-ticket-inbox](blocks/view/view-ticket-inbox.md): Preview. The support agent's inbox.
 - [view/view-waf-tuning](blocks/view/view-waf-tuning.md): The Tuning tab of a WAF rule set.

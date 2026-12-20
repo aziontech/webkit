@@ -2,26 +2,41 @@
  "variants": [
   {
    "name": "Connected",
-   "summary": "GitHub connected: jane-doe is the selected scope and its ten most recently pushed repositories are listed, with Load more for the other two.",
+   "summary": "Use once an account is connected: pass `accounts` and `repositories`, newest push first.",
    "file": "blocks/create/create-hub/variants/connected.vue"
   },
   {
    "name": "RepositoriesLoading",
-   "summary": "A scope just picked: six skeleton rows, hidden from assistive technology, stand in for the repositories while one status line says they are loading.",
+   "summary": "Use while the repositories of the chosen account load: pass `loading`.",
    "file": "blocks/create/create-hub/variants/repositories-loading.vue"
   },
   {
-   "name": "ConnectError",
-   "summary": "The GitHub connection failed: the connect EmptyState stays, with a danger Alert under Continue with GitHub saying the authorization did not finish; pressing the button again retries.",
-   "file": "blocks/create/create-hub/variants/connect-error.vue"
+   "name": "RepositoriesEmpty",
+   "summary": "Use when the chosen account has no repository: the list says so and names the other ways to start.",
+   "file": "blocks/create/create-hub/variants/repositories-empty.vue"
   },
   {
-   "name": "LoadError",
-   "summary": "The repositories of the jane-doe scope failed to load: a danger Alert with Try again takes the place of the list, while the scope Select and the search stay usable.",
-   "file": "blocks/create/create-hub/variants/load-error.vue"
+   "name": "NoMatch",
+   "summary": "Use to check a search that finds no repository: the words stay and Clear search brings the list back.",
+   "file": "blocks/create/create-hub/variants/no-match.vue"
+  },
+  {
+   "name": "RepositoriesError",
+   "summary": "Use when the repositories could not load: pass the reason in `error`, and answer `retry`.",
+   "file": "blocks/create/create-hub/variants/repositories-error.vue"
+  },
+  {
+   "name": "Connecting",
+   "summary": "Use while GitHub asks for permission: pass `connecting`, and the button waits.",
+   "file": "blocks/create/create-hub/variants/connecting.vue"
+  },
+  {
+   "name": "ConnectError",
+   "summary": "Use when the authorization did not finish: pass the reason in `connectError`; the same button tries again.",
+   "file": "blocks/create/create-hub/variants/connect-error.vue"
   }
  ],
  "sfcFile": "blocks/create/create-hub/create-hub.vue",
  "guidelinesFile": "blocks/create/create-hub/guidelines.md",
- "fileSources": ["sample.ts","parts/repository-list.vue","parts/template-gallery.vue","types.ts","hub-copy.ts"]
+ "fileSources": ["sample.ts","parts/repository-list.vue","parts/template-gallery.vue","types.ts","hub-copy.ts","repository-search.ts"]
 }

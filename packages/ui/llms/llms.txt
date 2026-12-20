@@ -76,6 +76,10 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [Top Bar](blocks.md#top-bar): top-bar-auth, top-bar-creation
 - [View](blocks.md#view): view-card, view-connectors, view-custom-pages, view-events-explorer, view-file-browser, view-marketplace, view-network-lists, view-query-editor, view-revocation-lists, view-rule-list, view-table, view-template-browser, view-ticket-inbox, view-waf-tuning
 
+## Demos
+
+- [Every demo flow, with what it shows](product-ui/demos.md): 26 flows of working pages built from blocks, at https://design.azion.run/demos. Install one with `npx @aziontech/ui add flow/<name>`.
+
 ## Components
 
 - [Every component, with what it is for](components.md): import each from its own subpath, `@aziontech/ui/<name>`. A component page is `components/<name>.md`, the name in kebab case (`DataTable` is `components/data-table.md`).
@@ -127,6 +131,6 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 
 ## Optional
 
-- [llms-full.txt](llms-full.txt): 2607 KB. Every foundation, block and product (`app`) component in one file, cut short: block guidelines without their code, one example per component.
+- [llms-full.txt](llms-full.txt): 2615 KB. Every foundation, block, product (`app`) component and demo flow page in one file, cut short: block guidelines without their code, one example per component.
 - [llms-full-site.txt](llms-full-site.txt): 663 KB. The same cut for the site and docs components (surface `site` and `docs`).
 - [catalog.json](../catalog.json): the machine catalog the pages are generated from (exports, props, tokens, blocks).

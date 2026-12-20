@@ -1,6 +1,8 @@
 import type { CollectionControlsColumnGroup } from '@aziontech/ui/collection-controls'
 import type { TableColumn } from '@aziontech/ui/data-table'
+import type { TagSeverity } from '@aziontech/ui/tag'
 import type { FilteringProperty } from '@aziontech/ui/use-collection'
+import { type ResourceErrorInput, toResourceError } from '@aziontech/ui/utils/resource-error'
 
 import type { TableCopy } from './view-table.table-copy'
 import type { TableViewNoun, TableViewRow } from './view-table.vue'
@@ -78,6 +80,12 @@ export const resolveNoun = (noun: TableViewNoun | string, plural: string): Table
     ? { singular: noun, plural: plural || `${noun}s` }
     : { singular: noun.singular, plural: plural || noun.plural }
 
+export const moreDomains = (row: TableViewRow) =>
+  (row.domains ?? []).slice(1).map((label) => ({ label, href: `https://${label}` }))
+
+export const severityOf = (row: TableViewRow): TagSeverity =>
+  row.statusSeverity ?? (row.status === 'Live' ? 'success' : 'neutral')
+
 const GENERAL_COLUMNS = new Set([
   'name',
   'key',
@@ -124,4 +132,10 @@ export const columnGroupsOf = (
       columns: ids.filter((id) => ACTIVITY_COLUMNS.has(id))
     }
   ]
+}
+
+export const fetchFailureOf = (error: unknown, fallback: string): ResourceErrorInput => {
+  if (!error) return ''
+  const typed = toResourceError(error)
+  return typed?.status === undefined ? fallback : typed
 }

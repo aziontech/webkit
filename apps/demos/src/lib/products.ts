@@ -36,7 +36,7 @@ import { sampleSolution, sampleSolutionInstalls } from '../blocks/view-marketpla
 import type { SolutionInstall } from '../blocks/view-marketplace-parts-solution-page.vue'
 import type { Deployment } from '../blocks/view-table.deployments'
 import { sampleDeployments } from '../blocks/view-table.sample'
-import { account } from './store'
+import { account, type Resource, resources } from './store'
 
 const APPLICATION_STATUS: Record<string, Deployment['status']> = {
   Live: 'Ready',
@@ -100,20 +100,72 @@ const linkedDeployments: Deployment[] = [
   }))
 ]
 
-const deployments = ref<Deployment[]>([
+type Project = Pick<Resource, 'id' | 'name'>
+
+const isOf = (row: Deployment, project: Project) =>
+  row.projectId ? row.projectId === project.id : row.project === project.name
+
+const knownDeployments: Deployment[] = [
   ...sampleDeployments.map((row) => ({ ...row })),
   ...linkedDeployments.filter((row) => !sampleDeployments.some((own) => own.id === row.id))
-])
+]
+
+const FIRST_SERVING_ID = 1213290107
+
+const servingDeployments: Deployment[] = resources.value
+  .filter((resource) => resource.deployed && !knownDeployments.some((row) => isOf(row, resource)))
+  .map((resource, index) => ({
+    id: String(FIRST_SERVING_ID + index * 113),
+    version: activeVersion?.name ?? '',
+    current: true,
+    status: 'Ready',
+    duration: '1m 12s',
+    project: resource.name,
+    projectId: resource.id,
+    environment: 'Production',
+    author: resource.owner,
+    deployedAt: resource.createdAt
+  }))
+
+const deployments = ref<Deployment[]>([...knownDeployments, ...servingDeployments])
 
 export function listDeployments(): Deployment[] {
   return deployments.value
 }
 
+export function projectDeployments(project: Project): Deployment[] {
+  return deployments.value.filter((row) => isOf(row, project))
+}
+
+const nextDeploymentId = () =>
+  String(Math.max(...deployments.value.map((row) => Number(row.id) || 0)) + 1)
+
+export function addDeployment(project: Project, version: string): Deployment {
+  const added: Deployment = {
+    id: nextDeploymentId(),
+    version,
+    current: true,
+    status: 'Ready',
+    duration: '58s',
+    project: project.name,
+    projectId: project.id,
+    environment: 'Production',
+    author: account.name,
+    deployedAt: new Date()
+  }
+  deployments.value = [
+    added,
+    ...deployments.value.map((row) =>
+      isOf(row, project) && row.environment === 'Production' ? { ...row, current: false } : row
+    )
+  ]
+  return added
+}
+
 export function redeployDeployment(source: Deployment): Deployment {
-  const nextId = Math.max(...deployments.value.map((row) => Number(row.id) || 0)) + 1
   const queued: Deployment = {
     ...source,
-    id: String(nextId),
+    id: nextDeploymentId(),
     current: false,
     status: 'Queued',
     duration: '',
@@ -162,18 +214,20 @@ export function removeApplications(removed: CardViewApplication[]) {
 
 export const domains = ref<DomainsCardDomain[]>(sampleDomains.map((domain) => ({ ...domain })))
 
-export function addDomain(name: string) {
-  domains.value = [
-    ...domains.value,
-    {
-      id: `domain-${domains.value.length + 1}`,
-      domain: name,
-      environment: '',
-      policy: '',
-      certificate: 'Managed',
-      generated: false
-    }
-  ]
+let nextDomain = sampleDomains.length
+
+export function addDomain(name: string): DomainsCardDomain {
+  nextDomain += 1
+  const added: DomainsCardDomain = {
+    id: `domain-${nextDomain}`,
+    domain: name,
+    environment: '',
+    policy: '',
+    certificate: 'Managed',
+    generated: false
+  }
+  domains.value = [...domains.value, added]
+  return added
 }
 
 export function removeDomain(id: string) {

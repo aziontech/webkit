@@ -24,7 +24,6 @@
     <div class="layout-section-start">
       <EmptyState
         size="medium"
-        icon="az az-external-link"
         :title="label"
         :description="copy.tabLoadsOnOpen(label)"
       >

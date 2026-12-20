@@ -12,6 +12,7 @@ import { FOUNDATIONS } from '../src/lib/foundations.ts'
 import { PATTERN_REFERENCES, PATTERNS } from '../src/lib/patterns.ts'
 import { spacedTitle } from '../src/lib/words.ts'
 import { oncePerBuild } from './build-cache.ts'
+import { demoFlowItems } from './demo-flows.ts'
 import { generativeEntry } from './generative-trees.ts'
 import {
   AZION_UI,
@@ -518,11 +519,7 @@ export function fenceFile(info: string): { lang: string; file?: string } {
   return file ? { lang: lang || 'txt', file } : { lang: lang || 'txt' }
 }
 
-export function markdownParts(
-  md: InstanceType<typeof MarkdownIt>,
-  source: string,
-  fileFor: (lang: string, code: string) => string | undefined = () => undefined
-): DocPart[] {
+export function markdownParts(md: InstanceType<typeof MarkdownIt>, source: string): DocPart[] {
   const tokens = md.parse(source, {})
   const render = (slice: MdToken[]) => md.renderer.render(slice, md.options, {})
   const parts: DocPart[] = []
@@ -559,7 +556,7 @@ export function markdownParts(
     const token = tokens[at]
     if (token.type === 'fence' && token.level === 0) {
       flush()
-      const { lang, file = fileFor(lang, token.content) } = fenceFile(token.info)
+      const { lang, file } = fenceFile(token.info)
       parts.push({
         code: file ? { code: token.content, lang, file } : { code: token.content, lang }
       })
@@ -794,7 +791,7 @@ export function stripReviewerNotes(text: string): string {
     .trim()
 }
 
-function plainInline(text: string): string {
+export function plainInline(text: string): string {
   return text
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[`*]/g, '')
@@ -818,17 +815,20 @@ function clauseBreak(sentence: string): number {
   return -1
 }
 
-export function splitLead(text: string): { lead: string; rest: string } {
+export function splitLead(
+  text: string,
+  render: (text: string) => string = plainInline
+): { lead: string; rest: string } {
   const source = text.replace(/<!--[\s\S]*?-->/g, '').trim()
   const match = /^([\s\S]+?[.!?])(\s|$)/.exec(source)
-  if (!match?.[1]) return { lead: plainInline(source), rest: '' }
+  if (!match?.[1]) return { lead: render(source), rest: '' }
   const sentence = match[1]
   const rest = source.slice(match[0].length).trim()
   const cut = plainInline(sentence).split(' ').length > LEAD_WORDS ? clauseBreak(sentence) : -1
-  if (cut <= 0) return { lead: plainInline(sentence), rest }
+  if (cut <= 0) return { lead: render(sentence), rest }
   const tail = sentence.slice(cut + 1).trim()
   return {
-    lead: `${plainInline(sentence.slice(0, cut))}.`,
+    lead: render(`${sentence.slice(0, cut)}.`),
     rest: [tail.charAt(0).toUpperCase() + tail.slice(1), rest].filter(Boolean).join(' ')
   }
 }
@@ -936,11 +936,12 @@ export function navIndex(index: ReturnType<typeof buildIndex>) {
       group,
       stability
     })),
+    demos: demoFlowItems(),
     version: index.version
   }
 }
 
-function sectionOf(source: string, heading: string): string {
+export function sectionOf(source: string, heading: string): string {
   const part = source
     .split(/^## /m)
     .slice(1)
@@ -1047,41 +1048,6 @@ export async function buildComponent(name: string, catalog: Catalog = readCatalo
       : null,
     states: states ? md.render(states) : '',
     schemaMapping: schemaMapping ? md.render(schemaMapping) : ''
-  }
-}
-
-function blockPageFile(guidelines: string): (lang: string, code: string) => string | undefined {
-  const block = basename(dirname(guidelines))
-  const group = basename(dirname(dirname(guidelines)))
-  const subject = block.startsWith(`${group}-`) ? block.slice(group.length + 1) : block
-  const page = subject.endsWith('-page') ? subject : `${subject}-page`
-  return (lang, code) =>
-    lang === 'vue' && code.includes(`./${block}.vue`) ? `${page}.vue` : undefined
-}
-
-export async function renderGuidelinesFile(file: string): Promise<{
-  title: string
-  lead: string
-  intro: string
-  sections: { heading: string; html: string; parts: DocPart[] }[]
-}> {
-  const md = await markdown(file, { headingIds: true, linkNames: true })
-  const source = stripFrontMatter(readFileSync(file, 'utf8'))
-  const title = /^#\s+(.+)$/m.exec(source)?.[1]?.trim() ?? basename(dirname(file))
-  const [head, ...parts] = source.replace(/^#\s+.+\n/m, '').split(/^## /m)
-  const { lead, rest } = splitLead(head)
-  return {
-    title,
-    lead,
-    intro: rest ? md.render(rest) : '',
-    sections: parts.map((part) => {
-      const body = part.slice(part.indexOf('\n') + 1).trim()
-      return {
-        heading: part.slice(0, part.indexOf('\n')).trim(),
-        html: md.render(body),
-        parts: markdownParts(md, body, blockPageFile(file))
-      }
-    })
   }
 }
 
