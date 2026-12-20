@@ -26,7 +26,23 @@ useToastRegion()
 
 afterEach(() => cleanup())
 
+const whenStill = async (el: HTMLElement) => {
+  let last = -1
+  let still = 0
+  await waitFor(
+    async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      const { top } = el.getBoundingClientRect()
+      still = top === last ? still + 1 : 0
+      last = top
+      if (still < 5) throw new Error('the page still moves')
+    },
+    { timeout: 10_000, interval: 20 }
+  )
+}
+
 const pickMenuOption = async (trigger: HTMLElement, label: string) => {
+  await whenStill(trigger)
   await userEvent.click(trigger)
   const option = await waitFor(() => {
     const found = Array.from(document.querySelectorAll('[role="menuitem"]')).find(

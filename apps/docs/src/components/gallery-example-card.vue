@@ -31,10 +31,11 @@
   let observer: IntersectionObserver | null = null
   let cancel: (() => void) | null = null
   let frame = 0
+  let growth: ResizeObserver | null = null
 
   function measure() {
     const stage = stageEl.value
-    if (!stage || !props.compact) return
+    if (!stage || !props.compact || tall.value) return
     tall.value =
       stage.scrollHeight > stage.clientHeight + 1 || stage.scrollWidth > stage.clientWidth + 1
   }
@@ -49,6 +50,8 @@
         centerChildren(frameEl.value)
         centered.value = true
         measure()
+        growth = new ResizeObserver(measure)
+        for (const el of [frameEl.value, ...frameEl.value.children]) growth.observe(el)
       })
     }
   )
@@ -87,6 +90,7 @@
     observer?.disconnect()
     cancel?.()
     cancelAnimationFrame(frame)
+    growth?.disconnect()
   })
 </script>
 
