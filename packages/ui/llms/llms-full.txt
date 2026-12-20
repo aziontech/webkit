@@ -4949,24 +4949,23 @@ On the block page: [blocks/create/create-drawer.md](blocks/create/create-drawer.
 
 # CreateHub (`create/create-hub`)
 
-> The Creation Center, where a project starts: the creation header with a single current crumb and a back link to the page Create was opened from (Home by default), a large page heading whose lead offers to upload a fil…
+> The first screen of every new project.
 
 - Surface: app
 - Source: `blocks/create/create-hub/create-hub.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-hub")`
-- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, ConfigProvider, EmptyState, IconButton, Input, IntegrationCard, Item, Link, ListState, PageHeader, ScrollArea, Select, Skeleton, `use-announcer`, `use-file-picker`, `use-locale`
+- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, ConfigProvider, EmptyState, IconButton, Input, IntegrationCard, Item, Link, ListState, PageHeader, ScrollArea, Select, Skeleton, `use-file-picker`, `use-locale`
 - Skills: `azion-ui-create-surface`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
 
 create hub; creation center; new project; start a project; import from github; import repository; start from template; template gallery
 
-The Creation Center, where a new project starts. The user arrives from Home or a Create action with something to deploy and needs to pick its source in one look: a repository from their Git account, a template, or a file or folder from their machine. The page puts the two main sources side by side, Import from GitHub and Start from template, under one heading, and offers file and folder upload in the heading.
+The Creation Center, the first screen of every new project. The user arrives from Home or a Create action with something to deploy. They make one decision here: where the code comes from.
 
 ## When to use
 
 - Use create-hub as the first screen of every new project, where the user picks Git, a template or an upload.
-- The entry point of every new project, before the user has decided where the code comes from.
 - The user may import an existing repository, start from a framework or starter template, or upload local files.
 - The choice leads to a focused flow outside the console shell, such as `create/create-deploy-template`.
 
@@ -4985,7 +4984,7 @@ The Creation Center, where a new project starts. The user arrives from Home or a
 - B. Page heading — `PageHeader` (required)
 - C. Git connect — `EmptyState`, `Button`, `Alert`, `Link` (required until connected)
 - D. Repository search — `Select`, `Input` (required once connected)
-- E. Repository list — `Card`, `Item`, `Button`, `Skeleton`, `Alert`, `ListState` (required once connected)
+- E. Repository list — `Card`, `Item`, `Button`, `ListState`, `Skeleton` (required once connected)
 - F. Template gallery — `Input`, `ScrollArea`, `Card`, `IntegrationCard`, `ListState` (required)
 - G. Clock — `ConfigProvider` (required)
 
@@ -4993,11 +4992,11 @@ What each part takes: [blocks/create/create-hub.md](blocks/create/create-hub.md)
 
 ## Data
 
-The block takes its accounts, repositories and templates through props and emits every action; it fetches nothing. `CreateHubAccount`, `CreateHubRepository`, `CreateHubTemplateSection` and `CreateHubProps` are exported from `create-hub.vue`, and `sample.ts` holds the sample repositories and templates. The block never imports it statically: only when `repositories` or `templates` is left out does it load the file with `import('./sample')` and render it (the repositories never while `loading` or `error` is set, and the list holds its skeleton until the file arrives), so a page that passes both ships no sample. The variants import the sample and pass it as props.
+The block takes its accounts, repositories and templates through props and emits every action; it fetches nothing. `CreateHubAccount`, `CreateHubRepository`, `CreateHubTemplateSection` and `CreateHubProps` are exported from `create-hub.vue`, and `sample.ts` holds the sample repositories and templates. The block never imports it statically: only when `repositories` or `templates` is left out does it load the file with `import('./sample')` and render it (the repositories never while `loading` or `error` is set; until the file arrives the list holds its skeleton and the gallery stays blank), so a page that passes both ships no sample. The variants import the sample and pass it as props.
 
-Prop: `accounts`, `repositories`, `templates`, `connecting`, `connectError`, `loading`, `error`, `backHref`, `accountName`, `accountSrc`, `homeHref`, `providersHref`, `now`, `templateHref`, `labels`, `v-model:scope`.
+Prop: `accounts`, `repositories`, `templates`, `connecting`, `connectError`, `loading`, `error`, `defaultSearch`, `backHref`, `accountName`, `accountSrc`, `homeHref`, `providersHref`, `now`, `templateHref`, `labels`, `v-model:scope`.
 
-Event: `back`, `connect`, `update:scope`, `retry`, `import`, `upload`.
+Event: `back`, `connect`, `add-account`, `update:scope`, `retry`, `import`, `upload`.
 
 Pass both `repositories` and `templates` (from the template catalog) and the sample never loads; then delete `sample.ts`.
 
@@ -5007,10 +5006,11 @@ What each prop and event does, and the go-live code: [blocks/create/create-hub.m
 
 - Keep both sources visible at once from the large breakpoint, the Git column first.
 - Show the connect state only until an account exists, then go straight to the list.
-- Let the search accept a pasted repository URL, so the user does not have to find it in the list.
+- Let the search accept a pasted repository address, so the user does not have to find it in the list.
 - Keep template sections in the same order on every visit; Recommended first.
 - Offer file and folder buttons in the heading so uploading works without a mouse.
-- Show a failed connection or a failed load with a danger `Alert` and a way to retry, a repository search with no match with the `ListState` no-match line and Clear search, and a template search with no match with the `ListState` no-match state and Clear search.
+- Show a failed connection with a danger `Alert` under the button that tries again.
+- Draw every state of the repository list and the template search with `ListState`: loading, failed with Try again, empty, and no match with Clear search.
 
 ## Don't
 
@@ -5030,17 +5030,24 @@ On the block page: [blocks/create/create-hub.md](blocks/create/create-hub.md).
 - The `PageHeader` title is the page's only `h1`; column titles are `h2`, the template section labels `h3`, and template titles sit below them (the `IntegrationCard` title, and `h4` on a Recommended card).
 - The back `IconButton`, the brand link, the account button, the scope `Select` and the search each have an `aria-label`.
 - Each template tile is reached through its title link, which covers the tile; Enter follows it.
-- The loading region sets `aria-busy="true"` and announces the wait once through the page announcer (`useAnnouncer`); skeleton rows are hidden from assistive technology.
+- `ListState` announces the wait, a failed load, an empty account and the search result; skeleton rows are hidden from assistive technology.
 - Upload works from the keyboard: the file and folder buttons in the description open the system picker.
 - The `ScrollArea` is named so screen reader users know which region scrolls.
 
 ## States
 
 - Default: no Git account connected (`accounts` is `[]`); the connect state beside the template gallery.
-- Connected: `accounts` is passed and jane-doe, the first, is the selected scope; its ten most recently pushed repositories are listed, with Load more for the rest.
-- RepositoriesLoading: a scope was just picked (`loading`); six skeleton rows stand in for the repositories.
-- ConnectError: the GitHub connection failed (`connectError` is set); a danger Alert under Continue with GitHub.
-- LoadError: the repositories failed to load (`error` is set); a danger Alert with Try again in place of the list.
+- Connected: `accounts` is passed and jane-doe, the first, is the selected account; its ten most recently pushed repositories are listed, with Load more for the rest.
+- RepositoriesLoading: an account was just picked (`loading`); six skeleton rows stand in for the repositories.
+- RepositoriesEmpty: the selected account has no repository (`repositories` is `[]`); the list says so and names the other ways to start.
+- NoMatch: the search finds no repository (`defaultSearch` opens the page with one); the words stay and Clear search brings the list back.
+- RepositoriesError: the repositories failed to load (`error` is set); the reason and Try again in place of the list, while the account `Select` and the search stay usable.
+- Connecting: GitHub is asking for permission (`connecting`); Continue with GitHub waits.
+- ConnectError: the GitHub connection failed (`connectError` is set); a danger `Alert` under Continue with GitHub.
+
+Also handled, with no variant:
+
+- Templates, no match: a template search that finds nothing keeps its words and offers Clear search.
 
 ## Related
 
@@ -5048,7 +5055,7 @@ On the block page: [blocks/create/create-hub.md](blocks/create/create-hub.md).
 
 ## Variants
 
-`Default` (primary) · `Connected` · `RepositoriesLoading` · `ConnectError` · `LoadError`. Code: [blocks/create/create-hub.md](blocks/create/create-hub.md), `get_block("create/create-hub", { variant })`.
+`Default` (primary) · `Connected` · `RepositoriesLoading` · `RepositoriesEmpty` · `NoMatch` · `RepositoriesError` · `Connecting` · `ConnectError`. Code: [blocks/create/create-hub.md](blocks/create/create-hub.md), `get_block("create/create-hub", { variant })`.
 
 ---
 
@@ -6406,7 +6413,7 @@ On the block page: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dashboa
 
 ## Related
 
-`shell/shell-console`, `state/state-page-skeleton`, `state/state-first-use`, `dashboard/dashboard-analytics`, `dashboard/dashboard-configurable`, `account/account-onboarding-form`.
+`shell/shell-console`, The `home` demo flow (`npx @aziontech/ui add flow/home`), `state/state-page-skeleton`, `state/state-first-use`, `dashboard/dashboard-analytics`, `dashboard/dashboard-configurable`, `account/account-onboarding-form`.
 
 ## Variants
 
@@ -7728,7 +7735,7 @@ On the block page: [blocks/detail/detail-production-checklist.md](blocks/detail/
 - Surface: app
 - Source: `blocks/detail/detail-resource/detail-resource.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-resource")`
-- Components: Accordion, Alert, `janeDoeAvatar`, `johnSmithAvatar`, `ethanBrooksAvatar`, `jordanKimAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `womanAvatar`, `manAvatar`, Avatar, Button, Card, CodeBlock, ConfigProvider, ConfirmDialog, ConsoleLayout, CopyButton, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FlowDiagramBind`, FlowDiagram, IconButton, Input, InputGroup, Item, Item, Kbd, Link, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, Popover, PropertyFilter, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusCode, StatusIndicator, Subheader, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Timestamp, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-async-run`, `use-collection`, `use-enter-from`, `use-leave-guard`, `use-locale`, `use-media-query`, `use-shortcuts`, `utils/resource-error`
+- Components: Accordion, Alert, `janeDoeAvatar`, `johnSmithAvatar`, `ethanBrooksAvatar`, `jordanKimAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `womanAvatar`, `manAvatar`, Avatar, Button, Card, CodeBlock, ConfigProvider, ConfirmDialog, ConsoleLayout, CopyButton, DataTable, `DataTableEmpty`, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FlowDiagramBind`, FlowDiagram, IconButton, Input, InputGroup, Item, Item, Kbd, Link, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, Popover, PropertyFilter, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusCode, StatusIndicator, Subheader, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Timestamp, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-async-run`, `use-collection`, `use-enter-from`, `use-leave-guard`, `use-locale`, `use-media-query`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -7801,13 +7808,15 @@ Slot: `versions`, `build`, `deployments`, `settings`.
 
 Event: `resource-action`, `connect-repository`, `retry`.
 
+`parts/resource-build-tab.vue` draws no tab bar, so it fits the `build` slot; `parts/resource-build-page.vue` is the same tab under its own tab bar. The tab takes `connected`, `saving`, `providersHref` (where Manage connected providers leads; empty hides it) and the stored `settings`, which may arrive after the tab mounts, and emits `connect`, `disconnect`, `deploy` and `save` with the settings.
+
 The Build pages (`parts/resource-build-page.vue` behind ResourceBuild and ResourceBuildConnected, `parts/application-build-page.vue` behind ApplicationBuild) report the repository's danger action:
 
 Event: `disconnect`.
 
 `parts/application-build-page.vue` also takes `saving`, `saveError` and `deploying` and binds `v-model:tab`; it sends no request and runs no timer. It emits `save` with the event and the build settings (they count as saved, and the leave guard lets go, when `saving` turns false with no `saveError`, or at once when the `save` handler sets no `saving`) and `deploy` with the event and the source the drawer names; the app runs the deploy and raises its toasts, as ApplicationBuild does with sample timings.
 
-- The Versions table (`parts/resource-versions-table.vue`) takes `versions` (`ResourceVersionRow[]`, newest first), falling back to the sample only when they are left out and nothing loads. `states` maps a state key to its `StatusIndicator` (Deployed, Ready and Archived by default), `latestId` marks Latest (the first row by default), `deployableStates` decides where Deploy is enabled, `loading` shows loading rows and `versionHref` builds each name's `TableCellLink`; left out, the name is a link-style button that emits `open` when `openable` is set, plain text otherwise. A `PropertyFilter` filters by free text, Version, Description, Status (the states) and Created; Columns is a checkbox menu that hides Description, Status or Created; Download CSV exports the rows shown. It emits `refresh` `(event)`, `open` `(event, version)` from a name or Open configuration, and `deploy` `(event, version)`; it fetches nothing and fakes no reload.
+- The Versions table (`parts/resource-versions-table.vue`) takes `versions` (`ResourceVersionRow[]`, newest first), falling back to the sample only when they are left out and nothing loads. `states` maps a state key to its `StatusIndicator` (Deployed, Ready and Archived by default), `latestId` marks Latest (the first row by default), `deployableStates` decides where Deploy is enabled, `loading` shows loading rows and `versionHref` builds each name's `TableCellLink` and the link of Open configuration; left out, both emit `open` when `openable` is set, otherwise the name is plain text and the row menu holds Deploy alone. A `PropertyFilter` filters by free text, Version, Description, Status (the states) and Created; Columns is a checkbox menu that hides Description, Status or Created; Download CSV exports the rows shown. It emits `refresh` `(event)`, `open` `(event, version)` from a name or Open configuration when `openable` is set, and `deploy` `(event, version)`; it fetches nothing and fakes no reload.
 
 The tab row's Deploy is `parts/deploy-action.vue`; its `label` prop (default `Deploy`) reads `Build and deploy` when the resource follows the `latest` version policy, so one action builds the draft and deploys it.
 
@@ -12462,7 +12471,7 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 
 # ViewTable (`view/view-table`)
 
-> The canonical first-level list page: a medium page heading with the resource name and its one-line description, the outlined medium Documentation action (when `docsHref` is set) and a primary medium Create resource at…
+> The list page of one resource type, in rows.
 
 - Surface: app
 - Source: `blocks/view/view-table/view-table.vue` in `@aziontech/ui`
@@ -12474,9 +12483,9 @@ On the block page: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md
 
 list; list page; resource list; module list; index page; resources index; list with filters; workloads list
 
-The first-level index of one resource type, in rows. The user lands here from the sidebar to find a resource among many, narrow the list by its attributes, compare records column by column, and act on one: open it, deploy it, clone it, delete it, or create a new one. One `useCollection` call holds the filter, the sort, the page and the saved preferences, so the page is one heading over one band: the controls row and the table it narrows.
+The list page of one resource type, in rows. The user lands here from the sidebar to find one resource among many, and leaves by opening it, acting on it or creating a new one. One `useCollection` call holds the filter, the sort, the page and the saved preferences, so the page is one heading over the controls row and the table it narrows.
 
-This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.
+This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. Its width, its inset and the space above the list come from the theme utilities `layout-column`, `layout-boundary` and `layout-section-start`; keep them on the copy.
 
 ## When to use
 
@@ -12507,17 +12516,24 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - H. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 - I. Delete confirmation — `ConfirmDialog`, `Alert` (required)
 - J. No matching resources — `ListState`, `Button` (required)
-- K. Failed and empty listing — `Alert`, `Card`, `EmptyState`, `Button` (required)
+- K. Failed and empty listing — `ListState`, `Card`, `EmptyState`, `Button` (required)
+- L. Deployments list — `PageHeader`, `CollectionControls`, `ListState`, `ConfirmDialog` (optional)
 
 What each part takes: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 ## Data
 
-The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewRow`, `TableViewResource`, `TableViewNoun`, `TableViewLabels` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV, the Columns menu and View settings) is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`. `DeploymentsPage` takes the same contract: `deployments`, `loading`, `error` (the danger `Alert` with Try again), `promoting` and `promoteError` (the Promote dialog spins, shows the refusal, and closes when `promoting` ends with no error), and emits `refresh`, `retry`, `open`, `redeploy` and `promote` with the DOM event first and the run second; it queues, promotes and navigates nothing itself. Its status labels and the reasons Promote to production is unavailable (`disabledReason`) come from the copy catalog. The Deployments variant plays the app: it answers Refresh, Redeploy and Promote from the sample runs in memory and says so in a toast.
+The block takes its records through props, or a `fetch` function in server mode, and emits every action; it calls no API of its own. `TableViewRow`, `TableViewResource`, `TableViewNoun`, `TableViewLabels` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` and `fetch` are left out (and never while `loading` or `error` is set). The page never imports it statically: only when there is nothing else to show does it load the file with `import('../sample')` (`composables/use-sample.ts`) and hold its loading state until the rows arrive, so an app that passes `resources` or `fetch` never downloads the sample. With the sample, a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row is the public `CollectionControls` component, and the row menu is `parts/resource-row-actions.vue` (`ViewTableRowActionsProps`), so a shared engine that renders many resources on this page passes each its own label and menu.
 
 Prop: `resources`, `title`, `description`, `noun`, `plural`, `basePath`, `hrefFor`, `firstUse`, `docsHref`, `columns`, `properties`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`, `fetch`, `exportAll`, `filterableKeys`, `labels`.
 
 Event: `create`, `refresh`, `retry`, `row-action`, `delete`.
+
+`DeploymentsPage` takes `deployments`, `loading`, `error`, `docsHref`, `promoting`, `promoteError` and `labels`, and emits `refresh`, `retry`, `open`, `redeploy` and `promote`, the last three with the DOM event first and the run second. It queues, promotes and navigates nothing itself. The Deployments variant plays the app from the sample runs in memory: Redeploy queues a run at the top and Promote makes the run current, each with a toast.
+
+`toResourceError` keeps the status, the title, the message and the request ID of what the request threw, so a 403 reads as the permission state and a 404 as the not-found state. Pass a sentence of your own instead when the API's messages are not written for people.
+
+Then you may delete `sample.ts`, `composables/use-sample.ts`, `lib/sample-fetch.ts` and their use in `view-table.vue`. `parts/deployments-page.vue` uses `useSample` too: delete that part with `parts/deployments-table.vue` and `lib/deployments.ts` when the app has no deployments list, or pass it your own runs and remove `useSample` there as well. A list too large for the browser passes `fetch` instead of `resources` (the Server state): the server pages, filters and sorts, offers in the filter only what it applies, and the page keeps every state. A console with many resources builds each one's `fetch`, noun, columns and copy from one `ResourceDefinition` (`@aziontech/ui/utils/resource-definition`), written by a person per resource.
 
 What each prop and event does, and the go-live code: [blocks/view/view-table.md](blocks/view/view-table.md).
 
@@ -12532,7 +12548,7 @@ On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 - Set `url: true` so the tokens, the sort and the page live in the query string and a filtered list can be shared or reloaded.
 - Give the list a `storageKey` of its own and lock the column that names the row.
 - Keep the Columns menu and View settings the last controls of the row (`preferences-type="menus"`), the columns grouped under General, Settings and Activity, and every control on the row medium.
-- Branch on `status`: `loading` shows the table's skeleton rows, `error` swaps the table for a danger `Alert` with Try again, `empty` swaps it for the empty listing, `no-match` fills the table's `#empty` slot with Clear filters.
+- Branch on `status`: `loading` shows the table's skeleton rows, `error` and `empty` swap the table for the `ListState` of its card, `no-match` fills the table's `#empty` slot with Clear filters.
 - Give every icon-only control a `Tooltip` and an `aria-label` with the same words.
 - Put Delete last in the row menu, in its own group, and always behind the confirmation dialog.
 
@@ -12565,15 +12581,23 @@ On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 ## States
 
-- Default: resources exist; the table shows them with the property filter, refresh, export, the Columns menu, View settings, sorting and pagination wired, and filtering to nothing shows No matching resources with Clear…
-- Empty: a list with no first-use screen, such as a list tab or a module with one way to create (`resources` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card with Create resourc…
-- Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV, Columns and View settings are disabled, Refresh spins and the table shows its skeleton rows.
-- Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Try again takes the table's place.
-- Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project lin…
-- Server: the same page fed by `fetch` and `exportAll` (here in-memory answers over the sample records, `lib/sample-fetch.ts`); the table shows the server's page and total, Refresh, Try again and a finished delete fetch…
-- NoExport: server mode with no `exportAll`; the button reads Download this page as CSV.
-- NoDomainFilter: server mode with `filterableKeys`; Domain leaves the filter and the note names what can filter.
-- NoMatch: `defaultText="kubernetes"`, a search that matches no resource; the heading and the toolbar stay and the table's empty slot says No matching resources with Clear filters.
+- Default: the resources with the filter, the sort, the pages and the preferences wired.
+- Loading: `loading` with no `resources`.
+- Empty: `resources` is `[]`, for a list with no first-use screen.
+- NoMatch: `default-text="kubernetes"`, a search that matches no resource.
+- Error: `error` is a message.
+- Forbidden: `error` with status 401 or 403.
+- Server: the same page fed by `fetch` and `exportAll` (here in-memory answers over the sample, `lib/sample-fetch.ts`).
+- Deployments: the runs of every project, newest first, with Redeploy and Promote to production in the row menu.
+
+Also handled, with no variant of their own:
+
+- Not found: `error` with status 404 or 410 shows the same card as Forbidden, with "Resources not found".
+- First use: a collection that never had an item renders the `#first-use` slot (`state/state-first-use`) in place of the table.
+- Refresh: `loading` with rows keeps them on screen and spins only the Refresh button.
+- Deleting and a refused delete: `deleting` spins Delete in the open dialog, and `deleteError` shows the reason there while the row stays.
+- A server list with no full export: `fetch` without `exportAll`; the button reads Download this page as CSV.
+- A column the server cannot filter: `filterableKeys`; the column stays, and a note under the controls names it.
 
 ## Related
 
@@ -12581,7 +12605,7 @@ On the block page: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 ## Variants
 
-`Default` (primary) · `Empty` · `Loading` · `Error` · `NoMatch` · `Deployments` · `Server` · `NoExport` · `NoDomainFilter`. Code: [blocks/view/view-table.md](blocks/view/view-table.md), `get_block("view/view-table", { variant })`.
+`Default` (primary) · `Loading` · `Empty` · `NoMatch` · `Error` · `Forbidden` · `Server` · `Deployments`. Code: [blocks/view/view-table.md](blocks/view/view-table.md), `get_block("view/view-table", { variant })`.
 
 ---
 
@@ -39191,3 +39215,102 @@ What `useUnsavedChanges` returns.
 ## Other exports
 
 `UnsavedChangesDialogProps`. Signatures and fields: [composables/use-unsaved-changes.md](composables/use-unsaved-changes.md).
+
+---
+
+<!-- product-ui/demos/home.md -->
+
+---
+title: "Console home"
+description: "The first screen after sign-in."
+install: "npx @aziontech/ui add flow/home"
+url: "https://design.azion.run/product-ui/demos/home"
+md_url: "https://design.azion.run/product-ui/demos/home.md"
+demo_url: "https://design.azion.run/demos/console"
+---
+
+# Console home
+
+> The first screen after sign-in. It gets people back to work: a short usage band, then the resources they use most, every row a link. A new account sees a first-access screen in its place.
+
+- Install: `npx @aziontech/ui add flow/home` (191 files)
+- Open: https://design.azion.run/demos/console
+- MCP: `search_demos("console home")`
+
+## When to use
+
+- Your app needs a landing page for a signed-in account that owns several kinds of resource.
+- People come back to open something they already have, more than to study a chart.
+- The same address has to serve a new account and one that is in use.
+
+## When not to use
+
+- The page exists to analyze traffic or cost: start from `flow/observe`.
+- The page is one list of resources: start from `flow/resources`.
+
+## Steps
+
+1. **Home**, `/console`. Read the usage band, then open a workload, an application, a domain or a recent item. View all opens the full list of workloads or applications. Page: `src/pages/console-home-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-home`](blocks/dashboard/dashboard-home.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+2. **A project**, `/console/projects/:id`. Open a workload from Home. The card at the top holds its address, status and latest deployment, and the steps below it deploy from the CLI or GitHub Actions. Page: `src/pages/project-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+3. **Project versions**, `/console/projects/:id/versions`. See every version of the project, filter the list, and deploy a version from its row menu. Page: `src/pages/project-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+4. **Project build**, `/console/projects/:id/build`. Connect a repository, then set its branches and the build command. The changes wait in a save bar until you save them. Page: `src/pages/project-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+5. **Project deployments**, `/console/projects/:id/deployments`. See every deployment of the project with its version and status, and open one to read its logs. Page: `src/pages/project-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+6. **Project settings**, `/console/projects/:id/settings`. Rename the project or turn it off. Save goes back to the project page. Page: `src/pages/edit-resource-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`edit/edit-resource`](blocks/edit/edit-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+
+## States
+
+- [Loading](https://design.azion.run/demos/console?state=loading): The tiles, the resource panels and the domains show placeholders until the data lands. Recents stay.
+- [First access](https://design.azion.run/demos/console?state=empty): An account with no resources, with a button to create a project and a domain check.
+- [Failed](https://design.azion.run/demos/console?state=error): The usage figures and the resources could not load. Try again brings them back.
+- [Not found](https://design.azion.run/demos/console/projects/unknown): A project id that does not exist, with a link to the resource list.
+
+## Adapt it
+
+- Replace the stores in `src/lib/store.ts` and `src/lib/products.ts` with your API. `src/lib/home.ts` turns their records into the rows of `workloads`, `applications`, `domains` and `recents`. Recents starts with five sample ids in that file; fill it from the last items the account opened. A prop you leave out draws sample data.
+- The `tiles` and `metrics` in `src/pages/console-home-page.vue` are sample figures. Keep the tiles your metrics API can answer, and pass its values.
+- Set `loading` and `error` from your request, and fetch again on `retry`. Then delete `src/lib/demo-state.ts`, which only opens the states above, and its `useDemoState` lines in `src/pages/console-home-page.vue`.
+- The Versions, Build and Deployments tabs are slots of the resource page. `src/pages/resource-tabs-page.vue` fills them from `src/lib/resource-tabs.ts`.
+
+## Blocks
+
+- [`account/account-hierarchy`](blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
+- [`dashboard/dashboard-home`](blocks/dashboard/dashboard-home.md): The whole Home page body, in both of its states.
+- [`shell/shell-console`](blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
+- [`detail/detail-resource`](blocks/detail/detail-resource.md): The Overview tab of a resource detail page: a full-bleed tab bar, sticky while the layout scrolls, over a column that opens on the resource summary card.
+- [`edit/edit-resource`](blocks/edit/edit-resource.md): The settings page of a resource, a page body for ConsoleLayout (the layout's breadcrumb names the resource): a small Settings page heading over stacked `SettingsGroup` bands in the form column, each a heading with an anchor-link button and a hint glyph over a flush `Card` of field rows.
+
+## Files
+
+The command writes 191 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+
+### Pages
+
+- `src/pages/console-home-page.vue`
+- `src/pages/console-shell-page.vue`
+- `src/pages/edit-resource-page.vue`
+- `src/pages/not-found-page.vue`
+- `src/pages/project-page.vue`
+- `src/pages/resource-tabs-page.vue`
+
+### Shared files
+
+- `src/components/group-create-drawer.vue`
+- `src/components/organization-create-drawer.vue`
+- `src/components/workspace-create-drawer.vue`
+- `src/components/workspace-switch-dialog.vue`
+- `src/lib/copilot-chats.ts`
+- `src/lib/copy-name.ts`
+- `src/lib/demo-state.ts`
+- `src/lib/home.ts`
+- `src/lib/in-app-links.ts`
+- `src/lib/mock-request.ts`
+- `src/lib/navigation.ts`
+- `src/lib/organization-marks.ts`
+- `src/lib/people.ts`
+- `src/lib/products.ts`
+- `src/lib/resource-tabs.ts`
+- `src/lib/settings.ts`
+- `src/lib/store.ts`
+- `src/lib/tab-routes.ts`
+- `src/lib/workspaces.ts`
+
