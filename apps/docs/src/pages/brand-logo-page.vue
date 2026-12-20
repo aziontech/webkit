@@ -56,6 +56,8 @@
   ])
 
   const downloads = logoLockups(logos)
+  const inkOf = (file: { ink: string; ground: string }) =>
+    `${file.ink} · ${file.ground === 'dark' ? t.brandOnDark : t.brandOnLight}`
   const filesOf = (variant: string) =>
     downloads.find((group) => group.lockup === variant)?.files ?? []
 
@@ -133,8 +135,8 @@
               :key="file.name"
               ><Button
                 :href="file.href"
-                :label="`${file.ink} · ${file.ground === 'dark' ? t.brandOnDark : t.brandOnLight}`"
-                :aria-label="format(t.brandDownloadsFile, { name: file.name })"
+                :label="inkOf(file)"
+                :aria-label="`${inkOf(file)}. ${format(t.brandDownloadsFile, { name: file.name })}`"
                 :download="file.name"
                 variant="outline"
                 size="small"
