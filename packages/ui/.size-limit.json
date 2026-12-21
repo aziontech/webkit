@@ -2,7 +2,7 @@
   {
     "name": "app-layout",
     "path": "src/components/layout/app-layout/app-layout.vue",
-    "limit": "27.55 KB"
+    "limit": "27.95 KB"
   },
   {
     "name": "console-layout-root",
@@ -23,13 +23,13 @@
   {
     "name": "site-layout",
     "path": "src/components/layout/site-layout/site-layout.vue",
-    "limit": "106.3 KB",
+    "limit": "106.85 KB",
     "entryOnly": true
   },
   {
     "name": "doc-layout",
     "path": "src/components/docs/doc-layout/doc-layout.vue",
-    "limit": "94.15 KB",
+    "limit": "94.7 KB",
     "entryOnly": true
   },
   {
@@ -152,7 +152,7 @@
   {
     "name": "collection-preferences",
     "path": "src/components/data/collection-preferences/collection-preferences.vue",
-    "limit": "36.55 KB"
+    "limit": "37.05 KB"
   },
   {
     "name": "card",
@@ -602,7 +602,7 @@
   {
     "name": "site-header-section",
     "path": "src/components/section/site-header-section/site-header-section.vue",
-    "limit": "71.8 KB",
+    "limit": "72.2 KB",
     "entryOnly": true
   },
   {
@@ -695,7 +695,7 @@
   {
     "name": "job-posting-section",
     "path": "src/components/section/job-posting-section/job-posting-section.vue",
-    "limit": "73.45 KB",
+    "limit": "73.9 KB",
     "entryOnly": true
   },
   {
@@ -1218,7 +1218,7 @@
   {
     "name": "confirm-dialog",
     "path": "src/components/overlay/confirm-dialog/confirm-dialog.vue",
-    "limit": "34.3 KB",
+    "limit": "34.75 KB",
     "entryOnly": true
   },
   {
@@ -1458,7 +1458,7 @@
   {
     "name": "feedback-reason-dialog",
     "path": "src/components/ai/feedback-reason-dialog/feedback-reason-dialog.vue",
-    "limit": "37.85 KB",
+    "limit": "38.3 KB",
     "entryOnly": true
   },
   {
@@ -1581,7 +1581,7 @@
   {
     "name": "image-gallery",
     "path": "src/components/content/image-gallery/image-gallery.vue",
-    "limit": "30.35 KB"
+    "limit": "30.8 KB"
   },
   {
     "name": "overflow-count",
@@ -2148,7 +2148,7 @@
   {
     "name": "date-picker",
     "path": "src/components/input/date-picker/index.ts",
-    "limit": "20.5 KB",
+    "limit": "20.55 KB",
     "entryOnly": true
   },
   {
@@ -2665,13 +2665,13 @@
   {
     "name": "command",
     "path": "src/components/overlay/command/index.ts",
-    "limit": "36.6 KB",
+    "limit": "37.05 KB",
     "entryOnly": true
   },
   {
     "name": "command-root",
     "path": "src/components/overlay/command/command.vue",
-    "limit": "29.45 KB",
+    "limit": "29.9 KB",
     "entryOnly": true
   },
   {
@@ -2713,7 +2713,7 @@
   {
     "name": "dialog",
     "path": "src/components/overlay/dialog/index.ts",
-    "limit": "25.65 KB"
+    "limit": "26.05 KB"
   },
   {
     "name": "dialog-root",
@@ -2728,7 +2728,7 @@
   {
     "name": "dialog-content",
     "path": "src/components/overlay/dialog/dialog-content.vue",
-    "limit": "19.7 KB"
+    "limit": "20.2 KB"
   },
   {
     "name": "dialog-description",
@@ -2763,7 +2763,7 @@
   {
     "name": "drawer",
     "path": "src/components/overlay/drawer/index.ts",
-    "limit": "26.1 KB"
+    "limit": "26.55 KB"
   },
   {
     "name": "drawer-root",
@@ -2778,7 +2778,7 @@
   {
     "name": "drawer-content",
     "path": "src/components/overlay/drawer/drawer-content.vue",
-    "limit": "20.2 KB"
+    "limit": "20.65 KB"
   },
   {
     "name": "drawer-description",
@@ -2943,7 +2943,7 @@
   {
     "name": "shortcuts-dialog",
     "path": "src/components/overlay/shortcuts-dialog/shortcuts-dialog.vue",
-    "limit": "31.05 KB",
+    "limit": "31.5 KB",
     "entryOnly": true
   },
   {

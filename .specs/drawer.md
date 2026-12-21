@@ -4,7 +4,7 @@ category: overlay
 structure: composition
 status: implemented
 spec_version: 14
-checksum: b5082696f8442f6bbb98be03ac340df106f47c1a7d575567700918de5333b0f3
+checksum: 97bb20be9a7b4ee78b64a764db3eea483ac9c1f94d320916c33ecb18582dbf02
 created: 2026-05-22
 last_updated: 2026-12-18
 ---
@@ -142,7 +142,7 @@ Tree-shaking: `@aziontech/ui/drawer-root` is the root alone (nothing attached), 
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-state` values: `open` | `closed` (where applicable)
-- Phones: below `md` the drawer is a bottom sheet (full width, 80 dvh); below `sm` it becomes a full-height, full-width sheet (`top-0`, `h-dvh`, no radius, no border). A `bottom` drawer stays a bottom sheet at every width: the height of its content up to 80 dvh, the top corners rounded, full width on a phone and centred at its `size` width from `md` up. The `PanelFooter` stays pinned under the scrolling content with full-width actions.
+- Phones: below `md` the drawer is a bottom sheet (full width, 80 dvh); below `sm` it becomes a full-height, full-width sheet (as tall as the visible screen, no radius, no border). A `bottom` drawer stays a bottom sheet at every width: the height of its content up to 80 dvh, the top corners rounded, full width on a phone and centred at its `size` width from `md` up. The `PanelFooter` stays pinned under the scrolling content with full-width actions. When the on-screen keyboard covers part of the screen, the shared `useKeyboardInset` composable writes `--drawer-keyboard-inset` and `--drawer-viewport-height` on the `role="dialog"` element: the drawer ends above the keyboard, its height cap follows the visible screen, and the focused field scrolls into view, so the field and the footer actions stay reachable. Without a keyboard the variables are unset.
 - Server render and hydration: the phone layout is CSS breakpoints only (`max-md:` / `md:`), so the server HTML and the hydrated DOM are identical at every width.
 - `data-side` and `data-size` on the `role="dialog"` element mirror `side` and `size`, reactively; `side`, `size` and `dismissible` are read live from the root, so `:dismissible="!saving"` locks an open drawer while it saves. The width comes from utilities on the element (`data-[size=small]:md:max-w-(--container-sm)`, `medium` `max(30vw, var(--container-md))`, `large` `max(40vw, var(--container-lg))`), not a JS map or an inline `max-width`.
 - Stacked: while a drawer opened after this one is still open, this drawer's panel shell carries `data-stacked` (set by `useDrawerStack`, a shared list of open drawers), and from `md` up it shifts `--spacing-lg` away from its edge (toward the start for an `end` drawer, mirrored under `dir="rtl"`; up for a `bottom` drawer), so the drawer underneath reads as a second plane. Closing the top drawer drops the attribute and the panel moves back.

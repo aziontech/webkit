@@ -6,23 +6,29 @@ export interface UseKeyboardInsetReturn {
   measure: () => void
 }
 
-const INSET = '--date-picker-keyboard-inset'
-const HEIGHT = '--date-picker-viewport-height'
 const FIELD = 'input, textarea, select, [contenteditable="true"]'
 
 export function useKeyboardInset(
   panel: MaybeRefOrGetter<globalThis.HTMLElement | null | undefined>,
-  isOpen: MaybeRefOrGetter<boolean>
+  isOpen: MaybeRefOrGetter<boolean>,
+  component: string
 ): UseKeyboardInsetReturn {
+  const inset = `--${component}-keyboard-inset`
+  const height = `--${component}-viewport-height`
   let frame = 0
 
   const measure = () => {
     const node = toValue(panel)
     const viewport = globalThis.visualViewport
     if (!node || !viewport) return
-    const covered = globalThis.innerHeight - (viewport.offsetTop + viewport.height)
-    node.style.setProperty(INSET, `${Math.max(0, Math.round(covered))}px`)
-    node.style.setProperty(HEIGHT, `${Math.round(viewport.height)}px`)
+    const covered = Math.round(globalThis.innerHeight - viewport.offsetTop - viewport.height)
+    if (covered < 1 || viewport.scale > 1.01) {
+      node.style.removeProperty(inset)
+      node.style.removeProperty(height)
+      return
+    }
+    node.style.setProperty(inset, `${covered}px`)
+    node.style.setProperty(height, `${Math.round(viewport.height)}px`)
   }
 
   const revealFocus = () => {
@@ -32,7 +38,9 @@ export function useKeyboardInset(
     if (active.matches(FIELD)) active.scrollIntoView({ block: 'nearest' })
   }
 
-  const onViewportChange = () => {
+  const onViewportScroll = () => measure()
+
+  const onViewportResize = () => {
     globalThis.cancelAnimationFrame?.(frame)
     frame =
       globalThis.requestAnimationFrame?.(() => {
@@ -43,8 +51,8 @@ export function useKeyboardInset(
 
   const detach = () => {
     globalThis.cancelAnimationFrame?.(frame)
-    globalThis.visualViewport?.removeEventListener('resize', onViewportChange)
-    globalThis.visualViewport?.removeEventListener('scroll', onViewportChange)
+    globalThis.visualViewport?.removeEventListener('resize', onViewportResize)
+    globalThis.visualViewport?.removeEventListener('scroll', onViewportScroll)
   }
 
   const stop = watch(
@@ -53,8 +61,8 @@ export function useKeyboardInset(
       detach()
       if (!open || !node || !globalThis.visualViewport) return
       measure()
-      globalThis.visualViewport.addEventListener('resize', onViewportChange, { passive: true })
-      globalThis.visualViewport.addEventListener('scroll', onViewportChange, { passive: true })
+      globalThis.visualViewport.addEventListener('resize', onViewportResize, { passive: true })
+      globalThis.visualViewport.addEventListener('scroll', onViewportScroll, { passive: true })
     },
     { immediate: true, flush: 'post' }
   )

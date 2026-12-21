@@ -8660,3 +8660,20 @@ Budget-raise: carousel-previous 3.95 KB → 4 KB (measured 3.95 KB): the control
 Budget-raise: css-console 29.35 KB → 29.55 KB (measured 29.51 KB): the tab row masks its own tabs under the scroll arrows, which float over its edges and show only while it can scroll that way (BB-21).
 Budget-raise: button-group 27.3 KB → 27.35 KB (measured 27.30 KB, a few bytes over in CI): a pressed segment keeps its selected fill in every variant and drops it while disabled, and the focus trap it bundles counts an `iframe` as a stop (BB-22).
 Budget-raise: sidebar-menu-root 23.5 KB → 23.55 KB (measured 23.50 KB, a few bytes over in CI): a click anywhere on a linked row opens its children, and the row takes focus back after the icon rail expands (OD-1221-1).
+Budget-raise: app-layout 27.55 KB → 27.95 KB (measured 27.93 KB): it opens a Dialog or a Drawer, whose panel now stays above the on-screen keyboard (KB-3).
+Budget-raise: site-layout 106.3 KB → 106.85 KB (measured 106.81 KB): it opens a Dialog or a Drawer, whose panel now stays above the on-screen keyboard (KB-3).
+Budget-raise: doc-layout 94.15 KB → 94.7 KB (measured 94.65 KB): it opens a Dialog or a Drawer, whose panel now stays above the on-screen keyboard (KB-3).
+Budget-raise: collection-preferences 36.55 KB → 37.05 KB (measured 37.00 KB): it opens a Dialog or a Drawer, whose panel now stays above the on-screen keyboard (KB-3).
+Budget-raise: site-header-section 71.8 KB → 72.2 KB (measured 72.18 KB): it opens a Dialog or a Drawer, whose panel now stays above the on-screen keyboard (KB-3).
+Budget-raise: job-posting-section 73.45 KB → 73.9 KB (measured 73.89 KB): it opens a Dialog or a Drawer, whose panel now stays above the on-screen keyboard (KB-3).
+Budget-raise: confirm-dialog 34.3 KB → 34.75 KB (measured 34.72 KB): it opens a Dialog or a Drawer, whose panel now stays above the on-screen keyboard (KB-3).
+Budget-raise: feedback-reason-dialog 37.85 KB → 38.3 KB (measured 38.29 KB): it opens a Dialog or a Drawer, whose panel now stays above the on-screen keyboard (KB-3).
+Budget-raise: image-gallery 30.35 KB → 30.8 KB (measured 30.75 KB): it opens a Dialog or a Drawer, whose panel now stays above the on-screen keyboard (KB-3).
+Budget-raise: date-picker 20.5 KB → 20.55 KB (measured 20.51 KB): its panel stays above the on-screen keyboard (KB-3).
+Budget-raise: command 36.6 KB → 37.05 KB (measured 37.04 KB): it opens a Dialog or a Drawer, whose panel now stays above the on-screen keyboard (KB-3).
+Budget-raise: command-root 29.45 KB → 29.9 KB (measured 29.88 KB): it opens a Dialog or a Drawer, whose panel now stays above the on-screen keyboard (KB-3).
+Budget-raise: dialog 25.65 KB → 26.05 KB (measured 26.04 KB): its panel stays above the on-screen keyboard (KB-3).
+Budget-raise: dialog-content 19.7 KB → 20.2 KB (measured 20.17 KB): its panel stays above the on-screen keyboard (KB-3).
+Budget-raise: drawer 26.1 KB → 26.55 KB (measured 26.52 KB): its panel stays above the on-screen keyboard (KB-3).
+Budget-raise: drawer-content 20.2 KB → 20.65 KB (measured 20.64 KB): its panel stays above the on-screen keyboard (KB-3).
+Budget-raise: shortcuts-dialog 31.05 KB → 31.5 KB (measured 31.49 KB): it opens a Dialog or a Drawer, whose panel now stays above the on-screen keyboard (KB-3).

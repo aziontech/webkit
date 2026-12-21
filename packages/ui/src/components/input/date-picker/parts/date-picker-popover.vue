@@ -4,10 +4,10 @@
   import { useAnchoredPopover } from '../../../../composables/use-anchored-popover'
   import { useElementListener } from '../../../../composables/use-element-listener'
   import { useFocusTrap } from '../../../../composables/use-focus-trap'
+  import { useKeyboardInset } from '../../../../composables/use-keyboard-inset'
   import { useOverlayLayer } from '../../../../composables/use-overlay-layer'
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../../composables/use-translate'
-  import { useKeyboardInset } from '../composables/use-keyboard-inset'
 
   defineOptions({
     name: 'DatePickerPopover',
@@ -49,7 +49,7 @@
     onDismiss: () => emit('close', null)
   })
 
-  useKeyboardInset(panelEl, isOpen)
+  useKeyboardInset(panelEl, isOpen, 'date-picker')
   useFocusTrap(panelEl, isOpen)
   const { isInsideHigherLayer } = useOverlayLayer(isOpen, { element: panelEl })
 

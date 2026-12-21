@@ -7,7 +7,7 @@ spec_version: 12
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=482-935
   node_id: 482:935
-checksum: fa93ac5d4aa850ea77f458fc7c21f51ec1590bae174f768d19e0c0412479c6f1
+checksum: c5a6b9ee231b7aecbc43aa96c314b234d81cc4cfe4ef8a254e303722ad01d785
 created: 2026-05-22
 last_updated: 2026-12-15
 ---
@@ -143,7 +143,7 @@ _No events of its own: `update:open` comes from `v-model:open` (see v-model abov
 - Below `md` the dialog is a bottom sheet, capped at 80% of the **visible** viewport (`dvh`, not `vh`: on mobile browsers `vh` is the largest viewport with the toolbars retracted, so a `vh` sheet can extend under the URL bar with its footer off-screen).
 - Exactly one element caps the sheet (the panel) and exactly one element scrolls (`panel-body`), so the title and footer actions stay reachable while the body scrolls. The motion wrapper only positions and animates; it declares no cap and no scroll of its own.
 - The page behind the overlay is scroll-locked while the dialog is open, and the lock is released on close.
-- Phones: below `md` the panel is a bottom sheet: full width, as tall as its content (`h-fit`), rounded top corners, capped at 80 dvh and at 90 dvh below `sm`, where its body scrolls. It never grows to the full screen, so a short confirmation stays a compact sheet and the page it is about stays in view above it. The `PanelFooter` stays pinned under the scrolling content, its direct children stretch to equal widths and it keeps `env(safe-area-inset-bottom)` clear.
+- Phones: below `md` the panel is a bottom sheet: full width, as tall as its content (`h-fit`), rounded top corners, capped at 80 dvh and at 90 dvh below `sm`, where its body scrolls. It never grows to the full screen, so a short confirmation stays a compact sheet and the page it is about stays in view above it. The `PanelFooter` stays pinned under the scrolling content, its direct children stretch to equal widths and it keeps `env(safe-area-inset-bottom)` clear. When the on-screen keyboard covers part of the screen, the shared `useKeyboardInset` composable writes `--dialog-keyboard-inset` and `--dialog-viewport-height` on the `role="dialog"` element: the dialog ends above the keyboard, its height cap follows the visible screen, and the focused field scrolls into view, so the field and the footer actions stay reachable. Without a keyboard the variables are unset.
 - Server render and hydration: the phone layout and its motion timing are CSS breakpoints (`max-md:` / `md:` utilities), so the server HTML and the hydrated DOM are identical at every width.
 
 ## Motion & Animations
