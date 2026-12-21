@@ -1,0 +1,443 @@
+import { spawn, spawnSync } from 'node:child_process'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
+
+import { _android } from '@playwright/test'
+
+import { serve } from '../../docs/scripts/serve.mjs'
+import { findDoubledLines } from '../tests/doubled-lines.ts'
+import { blocks, exampleGroups, stem } from '../tests/lib.ts'
+import { findTightRegions } from '../tests/region-gaps.ts'
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+const PORT = 4400
+const ORIGIN = `http://localhost:${PORT}`
+
+export const PAGES = [
+  '/',
+  '/components',
+  '/components/button',
+  '/components/data-table',
+  '/foundations/color',
+  '/blocks',
+  '/blocks/view/view-table',
+  '/product-ui/demos/home',
+  '/demos/console',
+  '/demos/resources',
+  '/demos/settings'
+]
+
+export const DEVICES = {
+  android: { driver: 'android' },
+  iphone: { driver: 'safari', platform: 'iPhone' },
+  ipad: { driver: 'safari', platform: 'iPad' }
+}
+
+const ANDROID_SETUP = [
+  'settings put global window_animation_scale 0',
+  'settings put global transition_animation_scale 0',
+  'settings put global animator_duration_scale 0',
+  'settings put secure show_ime_with_hard_keyboard 1',
+  'pm grant com.android.chrome android.permission.POST_NOTIFICATIONS',
+  'am force-stop com.android.chrome'
+]
+
+const probeTap = () => {
+  globalThis.__deviceTap = null
+  addEventListener(
+    'touchstart',
+    (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+      const { clientX, clientY } = event.touches[0]
+      globalThis.__deviceTap = { x: clientX, y: clientY, ratio: devicePixelRatio }
+    },
+    { capture: true, once: true, passive: false }
+  )
+}
+
+const spot = (selector) => {
+  const el = document.querySelector(selector)
+  const place = () => {
+    const box = el.getBoundingClientRect()
+    const view = globalThis.visualViewport
+    return {
+      x: box.left + box.width / 2 - view.offsetLeft,
+      y: box.top + box.height / 2 - view.offsetTop,
+      width: view.width,
+      height: view.height,
+      ratio: devicePixelRatio * view.scale
+    }
+  }
+  const at = place()
+  if (at.x > 0 && at.x < at.width && at.y > 0 && at.y < at.height) return at
+  el.scrollIntoView({ block: 'center', behavior: 'instant' })
+  return place()
+}
+
+const RECORDER = `(() => {
+  const found = (globalThis.__deviceFindings = []);
+  const add = (kind, detail) => found.push({ kind, detail: String(detail).slice(0, 300) });
+  addEventListener('error', (event) => {
+    if (event.message) return add('page-error', event.message);
+    const url = event.target && (event.target.currentSrc || event.target.src || event.target.href);
+    if (url && String(url).startsWith(location.origin)) add('request', url);
+  }, true);
+  addEventListener('unhandledrejection', (event) => add('page-error', event.reason && event.reason.message || event.reason));
+  for (const level of ['error', 'warn']) {
+    const own = console[level];
+    console[level] = (...args) => {
+      const text = args.map((arg) => arg && arg.message || String(arg)).join(' ');
+      if (/hydrat/i.test(text)) add('hydration', text);
+      else if (level === 'error') add('console-error', text);
+      own.apply(console, args);
+    };
+  }
+  try { localStorage.setItem('azion-ui-docs:theme', 'light') } catch {}
+})()`
+
+export function withRecorder(html) {
+  return html.replace(/<head\b[^>]*>/i, (head) => `${head}<script>${RECORDER}</script>`)
+}
+
+async function recordingServer() {
+  const inner = await serve(0)
+  const upstream = `http://localhost:${inner.address().port}`
+  const outer = createServer(async (request, response) => {
+    try {
+      const answer = await fetch(upstream + request.url, { headers: { 'accept-encoding': '' } })
+      const type = answer.headers.get('content-type') ?? ''
+      const raw = Buffer.from(await answer.arrayBuffer())
+      const body = type.includes('text/html') ? Buffer.from(withRecorder(raw.toString())) : raw
+      response.writeHead(answer.status, { 'Content-Type': type, 'Content-Length': body.length })
+      response.end(body)
+    } catch (error) {
+      response.writeHead(502).end(String(error))
+    }
+  })
+  await new Promise((done) => outer.listen(PORT, done))
+  return () => {
+    outer.close()
+    inner.close()
+  }
+}
+
+async function androidDriver() {
+  const [device] = await _android.devices()
+  if (!device) throw new Error('no Android device: start an emulator and check `adb devices`')
+  spawnSync('adb', ['reverse', `tcp:${PORT}`, `tcp:${PORT}`], { stdio: 'inherit' })
+  for (const command of ANDROID_SETUP) await device.shell(command)
+  const context = await device.launchBrowser()
+  const page = context.pages()[0] ?? (await context.newPage())
+  page.setDefaultTimeout(20_000)
+  const release = String(await device.shell('getprop ro.build.version.release'))
+  const chrome = await page.evaluate(() => navigator.userAgent.match(/Chrome\/([\d.]+)/)?.[1])
+  const PROBE = { x: 400, y: 1000 }
+  let offset = null
+  const touch = (x, y) => device.shell(`input tap ${Math.round(x)} ${Math.round(y)}`)
+  const calibrate = async () => {
+    await page.evaluate(probeTap)
+    await touch(PROBE.x, PROBE.y)
+    const hit = await page.waitForFunction(() => globalThis.__deviceTap)
+    const { x, y, ratio } = await hit.jsonValue()
+    return { x: PROBE.x - x * ratio, y: PROBE.y - y * ratio }
+  }
+  return {
+    name: `${device.model()} (Android ${release.trim()}, Chrome ${chrome})`,
+    go: (path) => page.goto(ORIGIN + path, { waitUntil: 'load', timeout: 60_000 }),
+    run: (fn, arg) => page.evaluate(fn, arg),
+    async tap(selector) {
+      offset ??= await calibrate()
+      const at = await page.evaluate(spot, selector)
+      await touch(offset.x + at.x * at.ratio, offset.y + at.y * at.ratio)
+    },
+    type: (_selector, text) => page.keyboard.type(text),
+    shot: async (file) => writeFileSync(file, await device.screenshot()),
+    async close() {
+      await context.close()
+      await device.close()
+    }
+  }
+}
+
+async function safariDriver(platform) {
+  const port = 4445
+  const child = spawn('safaridriver', ['-p', String(port)], { stdio: 'inherit' })
+  const call = async (method, path, body) => {
+    const response = await fetch(`http://localhost:${port}${path}`, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(300_000)
+    })
+    const { value } = await response.json()
+    if (!response.ok) throw new Error(`${value?.error}: ${value?.message}`)
+    return value
+  }
+  for (let left = 40; ; left--) {
+    try {
+      await call('GET', '/status')
+      break
+    } catch (error) {
+      if (!left) throw error
+      await new Promise((done) => setTimeout(done, 250))
+    }
+  }
+  const session = await call('POST', '/session', {
+    capabilities: {
+      alwaysMatch: {
+        browserName: 'Safari',
+        platformName: 'iOS',
+        'safari:useSimulator': true,
+        'safari:deviceType': platform
+      }
+    }
+  })
+  const at = `/session/${session.sessionId}`
+  await call('POST', `${at}/timeouts`, { pageLoad: 60_000, script: 30_000 })
+  const find = async (selector) =>
+    Object.values(
+      await call('POST', `${at}/element`, { using: 'css selector', value: selector })
+    )[0]
+  const caps = session.capabilities
+  return {
+    name: `${caps['safari:deviceName'] ?? platform} (iOS ${caps['safari:platformVersion'] ?? ''}, Safari ${caps.browserVersion ?? ''})`,
+    go: (path) => call('POST', `${at}/url`, { url: ORIGIN + path }),
+    run: async (fn, arg) => {
+      const script = `const done = arguments[arguments.length - 1];
+        Promise.resolve().then(() => (${fn})(arguments[0])).then((value) => done({ value }), (error) => done({ error: String(error) }))`
+      const result = await call('POST', `${at}/execute/async`, { script, args: [arg ?? null] })
+      if (result?.error) throw new Error(result.error)
+      return result?.value
+    },
+    tap: async (selector) => call('POST', `${at}/element/${await find(selector)}/click`, {}),
+    type: async (selector, text) =>
+      call('POST', `${at}/element/${await find(selector)}/value`, { text }),
+    shot: async (file) =>
+      writeFileSync(file, Buffer.from(await call('GET', `${at}/screenshot`), 'base64')),
+    async close() {
+      await call('DELETE', at).catch(() => undefined)
+      child.kill()
+    }
+  }
+}
+
+const quiet = async () => {
+  const frame = () => new Promise((done) => requestAnimationFrame(done))
+  const until = performance.now() + 15_000
+  const pending = () =>
+    location.pathname.startsWith('/frame/') && !document.querySelector('[data-frame][data-ready]')
+  while (pending() && performance.now() < until) await frame()
+  await document.fonts.ready
+  for (let still = 0, last = 0; still < 20 && performance.now() < until;) {
+    await frame()
+    const size = document.documentElement.scrollHeight + document.documentElement.scrollWidth
+    still = size === last ? still + 1 : 0
+    last = size
+  }
+}
+
+const inspect = () => {
+  const out = [...(globalThis.__deviceFindings ?? [{ kind: 'recorder', detail: 'not loaded' }])]
+  const drawn = [...document.body.querySelectorAll('*')].some((el) => {
+    const box = el.getBoundingClientRect()
+    return box.width > 0 && box.height > 0
+  })
+  if (!drawn) out.push({ kind: 'empty', detail: 'nothing rendered' })
+  const root = document.documentElement
+  if (root.scrollWidth > root.clientWidth + 1)
+    out.push({
+      kind: 'sideways',
+      detail: `${root.scrollWidth - root.clientWidth}px wider than ${root.clientWidth}px`
+    })
+  return out
+}
+
+const mark = ({ role, name, last }) => {
+  document.querySelector('[data-device-target]')?.removeAttribute('data-device-target')
+  const native = {
+    button: 'button,[role=button]',
+    textbox: 'input:not([type]),input[type=text],input[type=email],textarea,[role=textbox]'
+  }
+  const label = (el) =>
+    (
+      el.getAttribute('aria-label') ||
+      (el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`)?.textContent) ||
+      el.textContent ||
+      ''
+    ).trim()
+  const seen = [...document.querySelectorAll(native[role] ?? `[role=${role}]`)].filter(
+    (el) => el.getClientRects().length && (!name || label(el).includes(name))
+  )
+  const target = last ? seen.at(-1) : seen[0]
+  target?.setAttribute('data-device-target', '')
+  return Boolean(target)
+}
+
+const TARGET = '[data-device-target]'
+
+async function until(driver, fn, arg, what) {
+  for (let left = 40; left; left--) {
+    if (await driver.run(fn, arg)) return
+    await new Promise((done) => setTimeout(done, 150))
+  }
+  throw new Error(`timed out waiting for ${what}`)
+}
+
+async function press(driver, target) {
+  await until(driver, mark, target, `${target.role} ${target.name ?? ''}`)
+  await new Promise((done) => setTimeout(done, 800))
+  await driver.tap(TARGET)
+}
+
+const shown = ({ role, open }) =>
+  [...document.querySelectorAll(`[role=${role}]`)].some((el) => {
+    const box = el.getBoundingClientRect()
+    return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== 'hidden'
+  }) === open
+
+const overlay = (role, trigger, dismiss) => async (driver) => {
+  await press(driver, trigger)
+  await until(driver, shown, { role, open: true }, `${role} to open`)
+  await press(driver, dismiss)
+  await until(driver, shown, { role, open: false }, `${role} to close`)
+}
+
+const field = () => {
+  const el = document.activeElement
+  const view = globalThis.visualViewport
+  const box = el.getBoundingClientRect()
+  return {
+    focused: el.matches('input,textarea'),
+    scale: Number(view.scale.toFixed(2)),
+    hidden: box.bottom - view.offsetTop > view.height + 1 || box.top < view.offsetTop - 1,
+    keyboard: view.height * view.scale < globalThis.innerHeight * 0.85,
+    value: el.value
+  }
+}
+
+const typing = (name, open) => async (driver) => {
+  if (open) await press(driver, open)
+  await press(driver, { role: 'textbox', name })
+  await new Promise((done) => setTimeout(done, 1200))
+  await driver.type(TARGET, 'acme')
+  const state = await driver.run(field)
+  if (!state.focused || !state.value.includes('acme')) throw new Error('the field took no text')
+  if (state.scale > 1.01) throw new Error(`focusing the field zoomed the page to ${state.scale}x`)
+  if (state.hidden) throw new Error('the focused field is outside the visible part of the screen')
+  return state.keyboard ? 'keyboard open' : 'keyboard not shown'
+}
+
+const PATHS = [
+  [
+    'select',
+    '/frame/example/select/default',
+    overlay('listbox', { role: 'combobox' }, { role: 'option', last: true })
+  ],
+  [
+    'dropdown menu',
+    '/frame/example/dropdown-menu/default',
+    overlay(
+      'menu',
+      { role: 'button', name: 'Account menu' },
+      { role: 'menuitem', name: 'Settings' }
+    )
+  ],
+  [
+    'dialog',
+    '/frame/example/dialog/default',
+    overlay(
+      'dialog',
+      { role: 'button', name: 'Rename application' },
+      { role: 'button', name: 'Cancel' }
+    )
+  ],
+  [
+    'drawer',
+    '/frame/example/drawer/default',
+    overlay(
+      'dialog',
+      { role: 'button', name: 'Edit cache settings' },
+      { role: 'button', name: 'Cancel' }
+    )
+  ],
+  [
+    'popover',
+    '/frame/example/popover/default',
+    overlay('dialog', { role: 'button', name: 'Open popover' }, { role: 'button', last: true })
+  ],
+  ['input', '/frame/example/input/default', typing('Project name')],
+  [
+    'input in a dialog',
+    '/frame/example/dialog/default',
+    typing('Name', { role: 'button', name: 'Rename application' })
+  ]
+]
+
+function targets(scope) {
+  if (scope === 'pages') return PAGES
+  return [
+    ...PAGES,
+    ...exampleGroups().map(
+      (group) => `/frame/example/${group.dir}/${stem(group.examples[0].file)}`
+    ),
+    ...blocks().map((block) => `/frame/block/${block.id}/${block.states[0].slug}`)
+  ]
+}
+
+async function main() {
+  const { values } = parseArgs({
+    options: {
+      device: { type: 'string', default: 'android' },
+      scope: { type: 'string', default: 'all' },
+      out: { type: 'string', default: join(HERE, '../test-results-devices') }
+    }
+  })
+  const device = DEVICES[values.device]
+  if (!device) throw new Error(`--device takes ${Object.keys(DEVICES).join(', ')}`)
+  const out = resolve(values.out)
+  mkdirSync(out, { recursive: true })
+  const stop = await recordingServer()
+  const driver =
+    device.driver === 'android' ? await androidDriver() : await safariDriver(device.platform)
+  console.log(`Running on ${driver.name}`)
+  const started = Date.now()
+  const report = []
+  const check = async (name, path, work) => {
+    const findings = []
+    let note = ''
+    try {
+      await driver.go(path)
+      await driver.run(quiet)
+      note = (await work()) ?? ''
+      findings.push(...(await driver.run(inspect)))
+    } catch (error) {
+      findings.push({ kind: 'failed', detail: String(error.message ?? error).split('\n')[0] })
+    }
+    if (findings.length) await driver.shot(join(out, `${report.length}.png`)).catch(() => undefined)
+    report.push({ name, path, note, findings })
+    for (const { kind, detail } of findings) console.log(`✖ ${name}: ${kind}: ${detail}`)
+  }
+  for (const [name, path, work] of PATHS) await check(`tap ${name}`, path, () => work(driver))
+  for (const path of targets(values.scope))
+    await check(path, path, async () => {
+      const geometry = [
+        ...(await driver.run(findDoubledLines)).map((line) => `doubled line ${line.first}`),
+        ...(await driver.run(findTightRegions)).map((region) => JSON.stringify(region))
+      ]
+      if (geometry.length) throw new Error(geometry[0])
+    })
+  await driver.close()
+  stop()
+  writeFileSync(join(out, 'report.json'), JSON.stringify({ device: driver.name, report }, null, 2))
+  for (const { name, note } of report) if (note) console.log(`${name}: ${note}`)
+  const failed = report.filter((entry) => entry.findings.length)
+  const seconds = Math.round((Date.now() - started) / 1000)
+  console.log(`${report.length - failed.length} of ${report.length} checks passed in ${seconds} s.`)
+  process.exitCode = failed.length ? 1 : 0
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main()

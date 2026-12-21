@@ -1,0 +1,173 @@
+name: Devices
+
+# The docs site and the demos in the real mobile browsers (DECISIONS DEV-1): Chrome on an Android
+# emulator and Safari on the iPhone and iPad simulators, with real taps and the on-screen keyboard.
+# apps/visual/scripts/devices.mjs opens the main pages, the first example of every component and the
+# first state of every block, and fails on a script error, a hydration warning, a failed request,
+# an empty page, sideways scrolling, a doubled line, two regions flush, a field the keyboard hides
+# or a page that zooms when a field takes focus. Not a required check.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/ui/**'
+      - 'packages/theme/**'
+      - 'packages/icons/**'
+      - 'apps/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/devices.yml'
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: Build the docs site and the demos
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the demos the docs pages show in their stage (copied into dist/demos)
+        run: pnpm build:demos:docs
+
+      - name: Build the docs site (every route prerendered)
+        run: pnpm build:docs
+
+      - name: Upload the built site for the devices
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: devices-docs
+          path: apps/docs/dist/
+          retention-days: 3
+
+  android:
+    name: Chrome on the Android emulator
+    runs-on: ubuntu-latest
+    needs: [site]
+    timeout-minutes: 45
+    env:
+      AVD_IMAGE: system-images;android-35;google_apis;x86_64
+      EMULATOR_GPU: swiftshader_indirect
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download the built site
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: devices-docs
+          path: apps/docs/dist
+
+      - name: Let the runner use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install the emulator and create the phone
+        run: |
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          yes | "$tools/sdkmanager" --licenses > /dev/null || true
+          "$tools/sdkmanager" platform-tools emulator "$AVD_IMAGE" > /dev/null
+          echo no | "$tools/avdmanager" create avd -n pixel -k "$AVD_IMAGE" -d pixel_7
+
+      - name: Run the device suite
+        working-directory: apps/visual
+        run: devices/with-emulator.sh node scripts/devices.mjs --device android
+
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: devices-android
+          path: apps/visual/test-results-devices/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  apple:
+    name: Safari on the ${{ matrix.device }} simulator
+    runs-on: macos-15
+    needs: [site]
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iphone, ipad]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download the built site
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: devices-docs
+          path: apps/docs/dist
+
+      - name: Let WebDriver drive Safari and show the on-screen keyboard
+        run: |
+          sudo safaridriver --enable
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+
+      - name: Run the device suite
+        working-directory: apps/visual
+        run: node scripts/devices.mjs --device ${{ matrix.device }}
+
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: devices-${{ matrix.device }}
+          path: apps/visual/test-results-devices/
+          retention-days: 7
+          if-no-files-found: ignore

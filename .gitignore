@@ -120,6 +120,7 @@ apps/visual/test-results/
 apps/visual/playwright-report/
 apps/visual/test-results-engines/
 apps/visual/playwright-report-engines/
+apps/visual/test-results-devices/
 apps/visual/baseline-review/
 
 # AI bundle copies made by packages/ui's prepack (sources live in skills/, rules/, agents/, fragments/)
