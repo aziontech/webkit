@@ -29,9 +29,9 @@
   },
   "sizes": {
     "docs-dist-mb": {
-      "goal": 269.7,
-      "limit": 323.6,
-      "measuredOn": "the shared host, 2026-12-19, after one source chunk per example folder and block and woff2-only KaTeX fonts",
+      "goal": 261,
+      "limit": 313.2,
+      "measuredOn": "the shared host, 2026-12-21, without the block state pictures (decision BB-24)",
       "unit": "MB",
       "checkedBy": "apps/docs/scripts/check-dist.mjs"
     },

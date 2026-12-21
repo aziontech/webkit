@@ -24,6 +24,7 @@ const BUDGET = { accessibility: 100, lcp: 2500, cls: 0.1, tbt: 200, inp: 200 }
 const FRAME_BUDGET = { lcp: 3000 }
 const REFERENCE_BENCHMARK = 4200
 const MOBILE_SLOWDOWN = 4
+const REFERENCE_LAYOUT_MS = 20
 
 const SEARCH = [{ click: '[data-slot="search-trigger"]' }, { type: 'table' }, { press: 'Escape' }]
 
@@ -246,9 +247,46 @@ async function calibratedSlowdown(url) {
   }
 }
 
+const layoutWork = `(() => {
+  const host = document.createElement('div')
+  document.body.append(host)
+  const started = performance.now()
+  host.innerHTML = Array.from({ length: 400 }, (_, row) =>
+    '<div style="display:flex;gap:8px;padding:4px"><span style="flex:1;min-width:0">Row ' + row +
+    ' of the reference list with a sentence that wraps on a phone</span><button>Open</button>' +
+    '<ul><li>one</li><li>two</li></ul></div>').join('')
+  void host.offsetHeight
+  for (let step = 0; step < 4; step++) {
+    host.style.width = 380 - step * 20 + 'px'
+    void host.offsetHeight
+  }
+  const spent = performance.now() - started
+  host.remove()
+  return spent
+})()`
+
+async function layoutTime() {
+  const page = await browser.newPage({ viewport: VIEWPORTS.mobile.viewport })
+  await page.goto('about:blank')
+  const times = []
+  for (let run = 0; run < 30; run++) times.push(await page.evaluate(layoutWork))
+  await page.close()
+  return median(times.slice(5))
+}
+
+async function interactionSlowdown() {
+  const layout = await layoutTime()
+  const slowdown = Math.min(8, Math.max(1, (MOBILE_SLOWDOWN * REFERENCE_LAYOUT_MS) / layout))
+  return { layout: Number(layout.toFixed(1)), slowdown: Number(slowdown.toFixed(2)) }
+}
+
+const interactionCalibration = await interactionSlowdown()
 const calibration = await calibratedSlowdown(`https://localhost:${servers.docs.address().port}/`)
 console.log(
   `CPU benchmark ${calibration.benchmark} (reference ${REFERENCE_BENCHMARK}): mobile CPU slowdown ${calibration.slowdown}x, desktop TBT and INP divided by ${calibration.desktop}`
+)
+console.log(
+  `Layout reference ${interactionCalibration.layout} ms (reference ${REFERENCE_LAYOUT_MS}): mobile INP slowdown ${interactionCalibration.slowdown}x`
 )
 
 const failures = []
@@ -272,8 +310,12 @@ for (const target of PAGES) {
       cls: report.audits['cumulative-layout-shift'].numericValue,
       tbt: referenceTbt(report, factor),
       inp: target.interaction
-        ? (await interactionDelay(url, target.preset, calibration.slowdown, target.interaction)) /
-          factor
+        ? (await interactionDelay(
+            url,
+            target.preset,
+            interactionCalibration.slowdown,
+            target.interaction
+          )) / factor
         : null
     })
   }
