@@ -4,21 +4,22 @@
   import { useRoute } from 'vue-router'
 
   import DetailSource, { type DetailSourceChange } from '../blocks/detail-source.vue'
+  import { useDemoState } from '../lib/demo-state'
+  import { useMockRequest } from '../lib/mock-request'
 
   const route = useRoute()
   const name = computed(() => String(route.params.name ?? ''))
-  const loading = ref(false)
   const saving = ref(false)
-  let refreshTimer: ReturnType<typeof setTimeout> | undefined
 
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    clearTimeout(refreshTimer)
-    refreshTimer = setTimeout(() => {
-      loading.value = false
-    }, 700)
-  }
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refresh } = useMockRequest(700)
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const error = computed(() =>
+    state.value === 'error' && !refreshing.value
+      ? 'The files could not load. The server did not answer.'
+      : ''
+  )
+  const files = computed(() => (state.value ? [] : undefined))
 
   const onSave = (_event: MouseEvent, changes: DetailSourceChange[]) => {
     if (saving.value) return
@@ -33,10 +34,12 @@
 
 <template>
   <DetailSource
+    :files="files"
     :name="name"
+    :error="error"
     :loading="loading"
     :saving="saving"
-    @retry="refresh"
+    @retry="refresh(clear)"
     @save="onSave"
   />
 </template>

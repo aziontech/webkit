@@ -8,6 +8,7 @@
     type TicketInboxBulkPayload,
     type TicketInboxTicket
   } from '../blocks/view-ticket-inbox.vue'
+  import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
   import { agents, applyBulk, SUPPORT_NOW, ticketsOf, views } from '../lib/support'
 
@@ -28,9 +29,18 @@
   watch(organization, (value) => {
     if (value) viewKey.value = 'all-open'
   })
-  const { loading, run: refreshRun } = useMockRequest(700)
-  const viewTickets = computed(() => ticketsOf(viewKey.value))
-  const refresh = () => refreshRun()
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refreshRun } = useMockRequest(700)
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const error = computed(() =>
+    state.value === 'error' && !refreshing.value ? 'The server did not answer.' : ''
+  )
+  const blank = computed(() => ['loading', 'empty', 'error'].includes(state.value))
+  const viewTickets = computed(() => (blank.value ? [] : ticketsOf(viewKey.value)))
+  const viewList = computed(() =>
+    state.value === 'empty' ? views.value.map((view) => ({ ...view, count: 0 })) : views.value
+  )
+  const refresh = () => refreshRun(clear)
 
   const onOpen = (_event: Event, ticket: TicketInboxTicket) =>
     router.push(`/console/support/tickets/${ticket.id}`)
@@ -44,10 +54,11 @@
     :key="organization"
     v-model:view-key="viewKey"
     :tickets="viewTickets"
-    :views="views"
+    :views="viewList"
     :agents="agents"
     :now="SUPPORT_NOW"
     :loading="loading"
+    :error="error"
     :default-query="organizationQuery"
     @create="router.push('/console/support/tickets/new')"
     @open="onOpen"

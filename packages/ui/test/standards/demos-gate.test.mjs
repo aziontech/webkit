@@ -6,7 +6,7 @@ import test from 'node:test'
 
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-import { guideProblems } from '../../scripts/lib/demo-guides.mjs'
+import { guideProblems, readGuideProblems } from '../../scripts/lib/demo-guides.mjs'
 import {
   boundaryFindings,
   copyFindings,
@@ -258,4 +258,15 @@ test('guideProblems fails a content file that drifts from its flow', () => {
   )
   assert.match(problems(GUIDE.replace('`/app/items?state=empty`: ', '')), /no address/)
   assert.match(problems(GUIDE + 'x'.repeat(3000)), /characters long/)
+})
+
+test('readGuideProblems fails a flow that has no content file', () => {
+  const dir = project({ 'flows/items.md': GUIDE })
+  const flows = [...GUIDE_FLOWS, { name: 'other', routes: ['/other'] }]
+  assert.deepEqual(readGuideProblems(dir, GUIDE_FLOWS), [])
+  assert.deepEqual(
+    readGuideProblems(dir, flows).map((entry) => entry.file),
+    ['flows/other.md']
+  )
+  rmSync(dir, { recursive: true, force: true })
 })

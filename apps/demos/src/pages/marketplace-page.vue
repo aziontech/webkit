@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { nextTick, ref } from 'vue'
+  import { computed, nextTick, ref } from 'vue'
   import { useRouter } from 'vue-router'
 
   import { sampleIntegrations } from '../blocks/view-marketplace.sample'
@@ -8,6 +8,8 @@
     type MarketplaceIntegration
   } from '../blocks/view-marketplace.vue'
   import MarketplaceHeader from '../components/marketplace-header.vue'
+  import { useDemoState } from '../lib/demo-state'
+  import { useMockRequest } from '../lib/mock-request'
   import { applications, findSolution } from '../lib/products'
 
   const integrations = ref<MarketplaceIntegration[]>(
@@ -18,6 +20,16 @@
     }))
   )
   const router = useRouter()
+
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refresh } = useMockRequest(700)
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const loadError = computed(() =>
+    state.value === 'error' && !refreshing.value
+      ? 'The integrations could not load. The server did not answer.'
+      : ''
+  )
+
   const installing = ref(false)
   const installedApplication = ref('')
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -46,11 +58,14 @@
 
 <template>
   <ViewMarketplace
-    :integrations="integrations"
+    :integrations="state === 'empty' ? [] : integrations"
+    :loading="loading"
+    :load-error="loadError"
     :installing="installing"
     :installed-application="installedApplication"
     @install="onInstall"
     @open-application="onOpenApplication"
+    @retry="refresh(clear)"
   >
     <template #header>
       <MarketplaceHeader section="integrations" />

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import { sampleTeams, sampleUsers } from '../blocks/account-users.sample'
   import AccountUsers, {
@@ -7,8 +7,30 @@
     type UsersRole,
     type UsersUser
   } from '../blocks/account-users.vue'
+  import { useDemoState } from '../lib/demo-state'
+  import { useMockRequest } from '../lib/mock-request'
 
-  const users = ref<UsersUser[]>(sampleUsers.map((user) => ({ ...user, teams: [...user.teams] })))
+  const { state, clear } = useDemoState()
+  const { loading: requesting, run } = useMockRequest(600)
+  const loading = computed(() => state.value === 'loading' || requesting.value)
+  const error = computed(() =>
+    state.value === 'error' && !requesting.value ? 'The server did not answer.' : ''
+  )
+  const pending = computed(() => ['loading', 'error'].includes(state.value))
+
+  const recordsOf = (name: string): UsersUser[] =>
+    sampleUsers
+      .filter((user) => name !== 'empty' || user.owner)
+      .map((user) => ({ ...user, teams: [...user.teams] }))
+
+  const users = ref<UsersUser[]>(recordsOf(state.value))
+  const rows = computed(() => (pending.value ? [] : users.value))
+
+  watch(state, (name) => {
+    users.value = recordsOf(name)
+  })
+
+  const onRefresh = () => run(state.value === 'error' ? clear : undefined)
 
   const update = (id: string, change: Partial<UsersUser>) => {
     users.value = users.value.map((user) => (user.id === id ? { ...user, ...change } : user))
@@ -45,8 +67,12 @@
 
 <template>
   <AccountUsers
-    :users="users"
+    :users="rows"
     :teams="sampleTeams"
+    :loading="loading"
+    :error="error"
+    @refresh="onRefresh"
+    @retry="onRefresh"
     @invite="onInvite"
     @role-change="onRoleChange"
     @teams-change="onTeamsChange"

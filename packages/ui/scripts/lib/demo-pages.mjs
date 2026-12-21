@@ -7,6 +7,7 @@ const GROUPS = [
 ]
 
 const list = (items) => items.map((item) => `- ${item}`).join('\n')
+const section = (heading, items) => (items.length ? [heading, list(items)] : [])
 const code = (text) => `\`${text}\``
 const firstSentence = (text) => /^.*?[.!?](?=\s|$)/s.exec(text)?.[0] ?? text
 const installOf = (flow) => `npx @aziontech/ui add flow/${flow.name}`
@@ -35,7 +36,7 @@ function demoPage(index, flow, blocks) {
   const blockLink = (id) => `[${code(id)}](../../blocks/${id}.md)`
   const steps = demoSteps(index, flow).map(
     (step, at) =>
-      `${at + 1}. **${step.title}**, ${code(step.path)}. ${step.text} Page: ${code(step.page)}. Blocks: ${step.blocks.map(blockLink).join(', ')}.`
+      `${at + 1}. **${step.title}**, ${code(step.path)}. ${step.text} Page: ${code(step.page)}.${step.blocks.length ? ` Blocks: ${step.blocks.map(blockLink).join(', ')}.` : ''}`
   )
   const url = `${index.page}/${flow.name}`
   const open = addressOf(index, flow.items[0].url)
@@ -64,22 +65,23 @@ function demoPage(index, flow, blocks) {
     list(guide.whenNotToUse),
     '## Steps',
     steps.join('\n'),
-    '## States',
-    list(
+    ...section(
+      '## States',
       guide.states.map(
         (state) => `[${state.name}](${addressOf(index, state.address)}): ${state.text}`
       )
     ),
     '## Adapt it',
     list(guide.adapt),
-    '## Blocks',
-    list(flow.blocks.map((id) => `${blockLink(id)}: ${firstSentence(blocks[id]?.summary ?? id)}`)),
+    ...section(
+      '## Blocks',
+      flow.blocks.map((id) => `${blockLink(id)}: ${firstSentence(blocks[id]?.summary ?? id)}`)
+    ),
     '## Files',
     `The command writes ${flow.fileCount} files: the pages and shared files below, the copies of ${flow.installBlocks.length} blocks and their parts, and one file of routes.`,
     '### Pages',
     list(flow.pages.map(code)),
-    '### Shared files',
-    list(flow.shared.map(code)),
+    ...section('### Shared files', flow.shared.map(code)),
     ''
   ].join('\n\n')
 }

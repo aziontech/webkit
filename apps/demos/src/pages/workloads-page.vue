@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
+  import { computed } from 'vue'
   import { useRouter } from 'vue-router'
 
   import TableView, {
@@ -7,8 +8,9 @@
     type TableViewNoun,
     type TableViewResource
   } from '../blocks/view-table.vue'
+  import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
-  import { deleteResource, resources } from '../lib/store'
+  import { cloneResource, deleteResource, resources } from '../lib/store'
 
   const NOUN: TableViewNoun = { singular: 'workload', plural: 'workloads' }
   const LABELS: TableViewLabels = {
@@ -17,8 +19,14 @@
   }
 
   const router = useRouter()
-  const { loading, run: refreshRun } = useMockRequest(700)
-  const refresh = () => refreshRun()
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refresh } = useMockRequest(700)
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const error = computed(() =>
+    state.value === 'error' && !refreshing.value ? 'The server did not answer.' : ''
+  )
+  const rows = computed(() => (state.value ? [] : resources.value))
+  const workloadPath = (resource: TableViewResource) => `/console/workloads/${resource.id}`
 
   const onCreate = (event: MouseEvent) => {
     event.preventDefault()
@@ -29,8 +37,12 @@
     _event: Event,
     { value, resource }: { value: unknown; resource: TableViewResource }
   ) => {
-    if (value === 'view') router.push(`/console/resources/${resource.id}`)
-    if (value === 'deploy') router.push(`/console/resources/${resource.id}/deploy`)
+    if (value === 'view') router.push(workloadPath(resource))
+    if (value === 'deploy') router.push(`${workloadPath(resource)}/deploy`)
+    if (value === 'duplicate') {
+      const copy = cloneResource(resource.id)
+      if (copy) toast.success(`${copy.name} was created from ${resource.name}.`, { closable: true })
+    }
   }
 
   const onDelete = (_event: Event, resource: TableViewResource) => {
@@ -41,16 +53,18 @@
 
 <template>
   <TableView
-    :resources="resources"
+    :resources="rows"
     title="Workloads"
     description="The workloads that serve your domains, and where each one stands."
     :noun="NOUN"
-    base-path="/console/resources"
+    base-path="/console/workloads"
+    :href-for="workloadPath"
     :loading="loading"
+    :error="error"
     :labels="LABELS"
     @create="onCreate"
-    @refresh="refresh"
-    @retry="refresh"
+    @refresh="refresh()"
+    @retry="refresh(clear)"
     @row-action="onRowAction"
     @delete="onDelete"
   />

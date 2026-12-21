@@ -3,9 +3,11 @@
   import { computed } from 'vue'
   import { useRoute } from 'vue-router'
 
-  import type { ResourceDetailTab } from '../blocks/detail-resource.vue'
+  import ResourceDetail, { type ResourceDetailTab } from '../blocks/detail-resource.vue'
   import ResourceNotFound from '../blocks/detail-resource-resource-not-found.vue'
   import { findWorkload } from '../lib/certificates'
+  import { useDemoState } from '../lib/demo-state'
+  import { useMockRequest } from '../lib/mock-request'
   import { findResource } from '../lib/store'
   import { useTabRoute } from '../lib/tab-routes'
   import ResourceTabsPage from './resource-tabs-page.vue'
@@ -30,6 +32,13 @@
     }
   })
 
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refresh } = useMockRequest(700)
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const error = computed(() =>
+    state.value === 'error' && !refreshing.value ? 'The server did not answer.' : ''
+  )
+
   const listHref = computed(() => (isWorkload.value ? '/console/workloads' : '/console/resources'))
 
   const breadcrumb = computed(() => [
@@ -40,8 +49,15 @@
 
 <template>
   <ConsoleLayout.Breadcrumb :items="breadcrumb" />
+  <ResourceDetail
+    v-if="record && (loading || error)"
+    v-model:tab="tab"
+    :loading="loading"
+    :error="error"
+    @retry="refresh(clear)"
+  />
   <ResourceTabsPage
-    v-if="record"
+    v-else-if="record"
     v-model:tab="tab"
     :record="record"
     :path="`${listHref}/${String(route.params.id)}`"

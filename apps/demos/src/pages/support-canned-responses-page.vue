@@ -1,11 +1,12 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import SettingsCannedResponses, {
     type CannedResponsesResponse,
     type CannedResponsesValues
   } from '../blocks/settings-canned-responses.vue'
+  import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
   import {
     createResponse,
@@ -16,17 +17,25 @@
     updateResponse
   } from '../lib/support'
 
-  const { loading, run: refreshRun } = useMockRequest(700)
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refreshRun } = useMockRequest(700)
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const error = computed(() =>
+    state.value === 'error' && !refreshing.value ? 'The server did not answer.' : ''
+  )
+  const blank = computed(() => ['loading', 'empty', 'error'].includes(state.value))
+  const shownResponses = computed(() => (blank.value ? [] : responses.value))
   const saving = ref(false)
   const editorOpen = ref(false)
   const editingKey = ref<string | null>(null)
-  const refresh = () => refreshRun()
+  const refresh = () => refreshRun(clear)
 
   const save = (apply: () => string) => {
     saving.value = true
     setTimeout(() => {
       const message = apply()
       saving.value = false
+      if (state.value) clear()
       toast.success(message, { closable: true })
     }, 500)
   }
@@ -59,9 +68,10 @@
   <SettingsCannedResponses
     v-model:editor-open="editorOpen"
     v-model:editing-key="editingKey"
-    :responses="responses"
+    :responses="shownResponses"
     :now="SUPPORT_NOW"
     :loading="loading"
+    :error="error"
     :saving="saving"
     @create="onCreate"
     @update="onUpdate"

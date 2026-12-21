@@ -1,11 +1,11 @@
 import type { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 
-import { AUTH_PATHS, findInvitation, INVITE_TOKEN } from '../lib/auth'
+import { AUTH_PATHS, DEMO_ACCOUNT, findInvitation, INVITE_TOKEN } from '../lib/auth'
 
 const signInPage = () => import('../pages/auth/sign-in-page.vue')
 
-const needsEmail = (fallback: string) => (to: RouteLocationNormalized) =>
-  to.query.email ? true : fallback
+const withEmail = (to: RouteLocationNormalized) =>
+  to.query.email ? true : { path: to.path, query: { ...to.query, email: DEMO_ACCOUNT } }
 
 const routes: RouteRecordRaw[] = [
   { path: '/console/auth', redirect: AUTH_PATHS.signIn },
@@ -39,14 +39,14 @@ const routes: RouteRecordRaw[] = [
     path: AUTH_PATHS.verify,
     name: 'auth-verify',
     component: () => import('../pages/auth/verify-email-page.vue'),
-    beforeEnter: needsEmail(AUTH_PATHS.signUp),
+    beforeEnter: withEmail,
     meta: { shell: 'focused', title: 'Check your inbox' }
   },
   {
     path: AUTH_PATHS.twoStep,
     name: 'auth-two-step',
     component: () => import('../pages/auth/two-step-page.vue'),
-    beforeEnter: needsEmail(AUTH_PATHS.signIn),
+    beforeEnter: withEmail,
     meta: { shell: 'focused', title: 'Two-step verification' }
   },
   {

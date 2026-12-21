@@ -11,10 +11,17 @@
   import CreateResourcePicker, {
     type ResourcePickerMode
   } from '../blocks/create-resource-picker.vue'
+  import { useDemoState } from '../lib/demo-state'
 
   const router = useRouter()
   const selected = ref(sampleSelected)
-  const mode = ref<ResourcePickerMode>('existing')
+  const { state } = useDemoState()
+  const projects = computed(() => (state.value === 'empty' ? [] : sampleProjects))
+  const source = ref<ResourcePickerMode>('existing')
+  const mode = computed<ResourcePickerMode>({
+    get: () => (projects.value.length ? source.value : 'new'),
+    set: (next) => (source.value = next)
+  })
   const name = ref('')
   const nameError = ref('')
   const loading = ref(false)
@@ -67,8 +74,8 @@
         <CreateResourcePicker
           v-model="selected"
           v-model:mode="mode"
-          :projects="sampleProjects"
-          :loading="loading"
+          :projects="projects"
+          :loading="loading || state === 'loading'"
           @load-more="onLoadMore"
           @create="onCreate"
         >

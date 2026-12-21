@@ -5,7 +5,9 @@ import { pathPattern } from '../../src/cli/demos.js'
 
 const GUIDES_DIR = 'flows'
 
-const MAX_GUIDE_CHARS = 3000
+const MIN_GUIDE_CHARS = 3000
+const BASE_GUIDE_CHARS = 1200
+const CHARS_PER_ROUTE = 250
 const SECTIONS = ['When to use', 'When not to use', 'Steps', 'States', 'Adapt it']
 const STATE = /^`([^`]+)`: ([^.]+)\.\s*(.*)$/
 
@@ -96,6 +98,9 @@ function stateProblems(states, routes) {
   })
 }
 
+const maxGuideChars = (routes) =>
+  Math.max(MIN_GUIDE_CHARS, BASE_GUIDE_CHARS + CHARS_PER_ROUTE * routes)
+
 export function guideProblems(name, source, flows) {
   const { flow, sections, guide } = parseGuide(source)
   const declared = flows.find((entry) => entry.name === name)
@@ -109,8 +114,9 @@ export function guideProblems(name, source, flows) {
   for (const title of sections) {
     if (!SECTIONS.includes(title)) problems.push(`has an unknown section "## ${title}"`)
   }
-  if (source.length > MAX_GUIDE_CHARS) {
-    problems.push(`is ${source.length} characters long: keep it at most ${MAX_GUIDE_CHARS}`)
+  const limit = maxGuideChars(declared.routes.length)
+  if (source.length > limit) {
+    problems.push(`is ${source.length} characters long: keep it at most ${limit}`)
   }
   return [
     ...problems,
@@ -120,11 +126,19 @@ export function guideProblems(name, source, flows) {
 }
 
 export function readGuideProblems(demosRoot, flows) {
-  return guideFiles(demosRoot).flatMap((file) =>
+  const files = guideFiles(demosRoot)
+  const missing = flows
+    .filter((flow) => !files.includes(`${flow.name}.md`))
+    .map((flow) => ({
+      file: `${GUIDES_DIR}/${flow.name}.md`,
+      problem: 'is missing: every flow needs its content file, so it has a docs page'
+    }))
+  const drifted = files.flatMap((file) =>
     guideProblems(
       basename(file, '.md'),
       readFileSync(join(demosRoot, GUIDES_DIR, file), 'utf8'),
       flows
     ).map((problem) => ({ file: `${GUIDES_DIR}/${file}`, problem }))
   )
+  return [...missing, ...drifted]
 }

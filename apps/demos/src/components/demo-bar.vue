@@ -15,6 +15,8 @@
 
   const router = useRouter()
   const route = useRoute()
+  const embedded = globalThis.self !== globalThis.top
+  if (embedded) document.documentElement.style.setProperty('--demo-bar-height', '0rem')
   const expanded = ref(false)
   const panelId = useId()
 
@@ -53,6 +55,7 @@
 
 <template>
   <nav
+    v-if="!embedded"
     :aria-label="t.bar"
     data-demo-bar
     class="fixed inset-x-0 bottom-0 z-40 flex min-h-(--demo-bar-height) items-center gap-(--spacing-xs) border-t border-(--border-default) bg-(--bg-surface-raised) px-(--spacing-md) py-(--spacing-xs)"

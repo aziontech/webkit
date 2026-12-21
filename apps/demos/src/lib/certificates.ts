@@ -99,7 +99,8 @@ export function findWorkload(id: unknown): Resource | undefined {
       modifiedAt: list.modifiedAt,
       createdAt: list.modifiedAt,
       dnssec: false,
-      deployed: true
+      deployed: true,
+      workload: true
     }
   }
   return undefined

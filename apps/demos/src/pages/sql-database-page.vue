@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
   import { downloadCsv, toCsv } from '@aziontech/ui/utils/csv'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import {
     sampleDatabaseName,
@@ -16,12 +16,20 @@
     QueryEditorTable
   } from '../blocks/view-query-editor.types'
   import ViewQueryEditor from '../blocks/view-query-editor.vue'
+  import { useDemoState } from '../lib/demo-state'
+  import { useMockRequest } from '../lib/mock-request'
 
   const tables = ref<QueryEditorTable[]>([...sampleTablesWithEvents])
   const history = ref<QueryEditorHistoryEntry[]>([...sampleHistory])
   const result = ref<QueryEditorResult | null>(null)
   const running = ref(false)
-  const loading = ref(false)
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refresh } = useMockRequest(600)
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const error = computed(() =>
+    state.value === 'error' && !refreshing.value ? 'The server did not answer.' : ''
+  )
+  const listed = computed(() => (state.value === 'empty' ? [] : tables.value))
   let runCount = 0
 
   const onRun = (_event: Event, sql: string) => {
@@ -35,14 +43,6 @@
         : { type: 'message', text: 'The statement ran successfully.' }
       running.value = false
     }, 700)
-  }
-
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    setTimeout(() => {
-      loading.value = false
-    }, 600)
   }
 
   const onDeleteTable = (_event: Event, table: QueryEditorTable) => {
@@ -84,15 +84,16 @@
 <template>
   <ViewQueryEditor
     :name="sampleDatabaseName"
-    :tables="tables"
+    :tables="listed"
     :history="history"
     :result="result"
     :running="running"
     :loading="loading"
+    :error="error"
     @run="onRun"
-    @refresh="refresh"
-    @retry="refresh"
-    @refresh-tables="refresh"
+    @refresh="refresh()"
+    @retry="refresh(clear)"
+    @refresh-tables="refresh()"
     @delete-table="onDeleteTable"
     @delete-query="onDeleteQuery"
     create-table-disabled-reason="Creating tables here is coming soon. Run CREATE TABLE in the editor."

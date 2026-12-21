@@ -5,24 +5,26 @@
 
   import type { StorageBucket } from '../blocks/view-file-browser.buckets'
   import BucketList from '../blocks/view-file-browser-bucket-list.vue'
+  import { useDemoState } from '../lib/demo-state'
+  import { useMockRequest } from '../lib/mock-request'
   import { bucketRows, buckets, createBucket, removeBucket } from '../lib/object-storage'
 
   const router = useRouter()
-  const loading = ref(false)
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refresh } = useMockRequest(600)
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const error = computed(() =>
+    state.value === 'error' && !refreshing.value ? 'The server did not answer.' : ''
+  )
   const deleting = ref(false)
-  const rows = computed(() => (buckets.value.length ? bucketRows() : []))
-
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    setTimeout(() => {
-      loading.value = false
-    }, 600)
-  }
+  const rows = computed(() =>
+    ['loading', 'empty', 'error'].includes(state.value) ? [] : bucketRows()
+  )
 
   const onCreate = () => {
     const name = `bucket-${buckets.value.length + 1}`
     createBucket(name)
+    if (state.value) clear()
     toast.success(`Bucket ${name} created.`, { closable: true })
   }
 
@@ -44,11 +46,12 @@
   <BucketList
     :buckets="rows"
     :loading="loading"
+    :error="error"
     :deleting="deleting"
     buckets-href="/console/object-storage"
     @create="onCreate"
-    @refresh="refresh"
-    @retry="refresh"
+    @refresh="refresh()"
+    @retry="refresh(clear)"
     @open="onOpen"
     @delete="onDelete"
   />

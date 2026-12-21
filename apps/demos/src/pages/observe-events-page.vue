@@ -1,29 +1,30 @@
 <script setup lang="ts">
-  import { toast } from '@aziontech/ui/toast'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import EventsExplorer from '../blocks/view-events-explorer.vue'
+  import { useDemoState } from '../lib/demo-state'
+  import { useMockRequest } from '../lib/mock-request'
 
   const selectedKey = ref('')
-  const loading = ref(false)
-  let refreshTimer: ReturnType<typeof setTimeout> | undefined
 
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    clearTimeout(refreshTimer)
-    refreshTimer = setTimeout(() => {
-      loading.value = false
-    }, 700)
-  }
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refresh } = useMockRequest(700)
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const error = computed(() =>
+    state.value === 'error' && !refreshing.value
+      ? 'The events could not load. The server did not answer.'
+      : ''
+  )
+  const events = computed(() => (state.value === 'empty' ? [] : undefined))
 </script>
 
 <template>
   <EventsExplorer
     v-model:selected-key="selectedKey"
+    :events="events"
     :loading="loading"
-    @refresh="refresh"
-    @retry="refresh"
-    @load-more="toast.info('Loading older events is not part of this mock.')"
+    :error="error"
+    @refresh="refresh(clear)"
+    @retry="refresh(clear)"
   />
 </template>

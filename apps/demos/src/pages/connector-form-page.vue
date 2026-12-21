@@ -6,6 +6,7 @@
   import ConnectorForm, {
     type ViewConnectorsFormValues
   } from '../blocks/view-connectors-connector-form.vue'
+  import { buckets } from '../lib/object-storage'
   import { connectorFormValues, findConnector, saveConnector } from '../lib/products'
   import NotFoundPage from './not-found-page.vue'
 
@@ -16,6 +17,7 @@
   const values = computed(() => (creating.value ? undefined : connectorFormValues(id.value)))
   const missing = computed(() => !creating.value && !findConnector(id.value))
   const saving = ref(false)
+  const bucketNames = computed(() => buckets.value.map((bucket) => bucket.name))
 
   const onSubmit = (_event: Event, submitted: ViewConnectorsFormValues) => {
     saving.value = true
@@ -39,6 +41,7 @@
     :mode="creating ? 'create' : 'edit'"
     :connector="values"
     :connector-id="creating ? '' : id"
+    :buckets="bucketNames"
     :saving="saving"
     @submit="onSubmit"
     @cancel="router.push('/console/connectors')"

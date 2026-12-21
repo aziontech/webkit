@@ -11,6 +11,7 @@
     sampleRunningSteps
   } from '../blocks/state-async-submit.sample'
   import AsyncSubmit, { type AsyncSubmitStep } from '../blocks/state-async-submit.vue'
+  import { useDemoState } from '../lib/demo-state'
   import { deployRun } from '../lib/deploy-run'
   import { findResource } from '../lib/store'
 
@@ -30,7 +31,11 @@
 
   const labels = computed(() => asyncSubmitServiceLabels({ name: resource.value?.name ?? '' }))
 
-  const status = computed(() => (resource.value ? deployRun.statusOf(resource.value.id) : 'idle'))
+  const { state, clear } = useDemoState()
+  const status = computed(() => {
+    const run = resource.value ? deployRun.statusOf(resource.value.id) : 'idle'
+    return run === 'idle' && state.value === 'error' ? 'error' : run
+  })
 
   const finishedSteps: AsyncSubmitStep[] = sampleRunningSteps.map((step) => ({
     ...step,
@@ -54,6 +59,14 @@
     if (!resource.value) return
     const { id, name, domain } = resource.value
     deployRun.start({ id, name, domain })
+    if (state.value) clear()
+  }
+
+  const edit = () => {
+    if (!resource.value) return
+    const { id } = resource.value
+    if (deployRun.statusOf(id) === 'idle') void router.push(`/console/resources/${id}/settings`)
+    else deployRun.edit()
   }
 </script>
 
@@ -69,7 +82,7 @@
     :steps="steps"
     @deploy="deploy"
     @redeploy="deploy"
-    @edit="deployRun.edit"
+    @edit="edit"
     @open-service="router.push(`/console/resources/${resource?.id}`)"
   />
   <ResourceNotFound

@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import {
     sampleNotifications,
@@ -18,9 +18,21 @@
     type UserProfileTab
   } from '../blocks/account-user-profile.user-profile-model'
   import AccountUserProfile from '../blocks/account-user-profile.vue'
+  import { useDemoState } from '../lib/demo-state'
+  import { useMockRequest } from '../lib/mock-request'
   import { settings } from '../lib/settings'
   import { account } from '../lib/store'
   import { useTabRoute } from '../lib/tab-routes'
+
+  const { state, clear } = useDemoState()
+  const { loading: requesting, run } = useMockRequest(600)
+  const loading = computed(() => state.value === 'loading' || requesting.value)
+  const error = computed(() =>
+    state.value === 'error' && !requesting.value ? 'The server did not answer.' : ''
+  )
+  const years = computed(() =>
+    ['loading', 'empty', 'error'].includes(state.value) ? [] : undefined
+  )
 
   const [firstName = '', ...rest] = account.name.split(' ')
   const handle = account.email.split('@')[0] ?? ''
@@ -73,6 +85,10 @@
     :notifications="notifications"
     :preferences="preferences"
     :security-policy="securityPolicy"
+    :years="years"
+    :loading="loading"
+    :error="error"
+    @retry="run(clear)"
     @save="onSave"
     @change-password="onChangePassword"
     @mfa-change="onMfaChange"

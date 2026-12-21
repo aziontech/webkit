@@ -1,15 +1,25 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
+  import { computed } from 'vue'
   import { useRouter } from 'vue-router'
 
   import type { Deployment } from '../blocks/view-table.deployments'
   import { TABLE_COPY } from '../blocks/view-table.table-copy'
   import TableViewDeploymentsPage from '../blocks/view-table-deployments-page.vue'
+  import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
   import { listDeployments, promoteDeployment, redeployDeployment } from '../lib/products'
 
   const router = useRouter()
-  const refreshing = useMockRequest()
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refresh } = useMockRequest()
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const error = computed(() =>
+    state.value === 'error' && !refreshing.value ? 'The server did not answer.' : ''
+  )
+  const deployments = computed(() =>
+    ['loading', 'empty', 'error'].includes(state.value) ? [] : listDeployments()
+  )
   const promoting = useMockRequest()
 
   const onRedeploy = (_event: Event, row: Deployment) => {
@@ -32,11 +42,12 @@
 <template>
   <TableViewDeploymentsPage
     docs-href="https://example.com/docs/deployments"
-    :deployments="listDeployments()"
-    :loading="refreshing.loading.value"
+    :deployments="deployments"
+    :loading="loading"
+    :error="error"
     :promoting="promoting.loading.value"
-    @refresh="() => refreshing.run()"
-    @retry="() => refreshing.run()"
+    @refresh="refresh()"
+    @retry="refresh(clear)"
     @redeploy="onRedeploy"
     @promote="onPromote"
     @open="onOpen"

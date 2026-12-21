@@ -1,24 +1,36 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { computed } from 'vue'
 
-  import DashboardAnalytics from '../blocks/dashboard-analytics.vue'
+  import DashboardAnalytics, {
+    type AnalyticsDashboardProps
+  } from '../blocks/dashboard-analytics.vue'
+  import { useDemoState } from '../lib/demo-state'
+  import { useMockRequest } from '../lib/mock-request'
 
-  const loading = ref(false)
-  let refreshTimer: ReturnType<typeof setTimeout> | undefined
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refresh } = useMockRequest(700)
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const error = computed(() =>
+    state.value === 'error' && !refreshing.value ? 'The server did not answer.' : ''
+  )
 
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    clearTimeout(refreshTimer)
-    refreshTimer = setTimeout(() => {
-      loading.value = false
-    }, 700)
+  const noTraffic: AnalyticsDashboardProps = {
+    kpis: {},
+    intervals: [],
+    requestSeries: [],
+    statusSeries: [],
+    countries: [],
+    hosts: [],
+    changes: { requests: null, statusCodes: null }
   }
+  const data = computed<AnalyticsDashboardProps>(() => (state.value === 'empty' ? noTraffic : {}))
 </script>
 
 <template>
   <DashboardAnalytics
+    v-bind="data"
     :loading="loading"
-    @retry="refresh"
+    :error="error"
+    @retry="refresh(clear)"
   />
 </template>

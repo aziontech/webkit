@@ -5,7 +5,7 @@
   import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
   import { type GenerativeAction, generativeTreeOf } from '@aziontech/ui/utils/generative'
   import { useChat } from '@tanstack/ai-vue'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import {
     sampleAgentTools,
@@ -24,6 +24,7 @@
     purgeCache,
     renderUiClient
   } from '../lib/assistant-model'
+  import { useDemoState } from '../lib/demo-state'
 
   const {
     messages,
@@ -47,7 +48,9 @@
     tools: [deployWorkload, getMetricsClient, renderUiClient, purgeCache]
   })
 
-  const open = ref(false)
+  const { state } = useDemoState()
+  const restoring = computed(() => state.value === 'loading')
+  const open = ref(restoring.value)
   const modelKey = ref('auto')
   const toolKeys = ref<string[]>([])
 
@@ -104,6 +107,7 @@
     :interrupt-errors="interruptErrors"
     :queue="queue"
     :connection="connectionStatus"
+    :hydrating="restoring"
     :voice="false"
     @send="
       (_event, content) => sendMessage(content, { body: { model: modelKey, tools: toolKeys } })

@@ -7,17 +7,23 @@
   import {
     sampleApprovedMessages,
     sampleDeniedMessages,
+    sampleFailedMessages,
     sampleMessages,
     sampleRunningMessages
   } from '../blocks/ai-action-approval.sample'
   import AiActionApproval from '../blocks/ai-action-approval.vue'
+  import { useDemoState } from '../lib/demo-state'
 
-  const messages = ref<AiChatMessage[]>(sampleMessages)
+  const { state, clear } = useDemoState()
+  const messages = ref<AiChatMessage[]>(
+    state.value === 'error' ? sampleFailedMessages : sampleMessages
+  )
   const loading = ref(false)
   let runTimer: ReturnType<typeof setTimeout> | undefined
 
   const runDeploy = () => {
     clearTimeout(runTimer)
+    if (state.value) clear()
     messages.value = sampleRunningMessages
     loading.value = true
     runTimer = setTimeout(() => {

@@ -1,17 +1,25 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
-  import { nextTick, ref } from 'vue'
+  import { computed, nextTick, ref } from 'vue'
   import { useRouter } from 'vue-router'
 
   import TableView, { type TableViewResource } from '../blocks/view-table.vue'
+  import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
   import { focusLink } from '../lib/pages'
   import { cloneResource, deleteResource, resources } from '../lib/store'
 
   const router = useRouter()
-  const { loading, run: refreshRun } = useMockRequest(700)
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refresh } = useMockRequest(700)
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const error = computed(() =>
+    state.value === 'error' && !refreshing.value ? 'The server did not answer.' : ''
+  )
+  const rows = computed(() =>
+    ['loading', 'empty', 'error'].includes(state.value) ? [] : resources.value
+  )
   const deleting = ref(false)
-  const refresh = () => refreshRun()
 
   const onCreate = (event: MouseEvent) => {
     event.preventDefault()
@@ -46,14 +54,15 @@
 
 <template>
   <TableView
-    :resources="resources"
+    :resources="rows"
     base-path="/console/resources"
     docs-href="https://example.com/docs/resources"
     :loading="loading"
+    :error="error"
     :deleting="deleting"
     @create="onCreate"
-    @refresh="refresh"
-    @retry="refresh"
+    @refresh="refresh()"
+    @retry="refresh(clear)"
     @row-action="onRowAction"
     @delete="onDelete"
   />

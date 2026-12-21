@@ -52,7 +52,10 @@
     () => route.fullPath,
     () => {
       const ours = Object.values(STEP_PATHS).includes(route.path)
-      if (ours && STEP_PATHS[step.value] !== route.path) step.value = stepOf(route)
+      if (!ours || STEP_PATHS[step.value] === route.path) return
+      step.value = stepOf(route)
+      error.value = ''
+      notice.value = linkExpired(route) ? 'link-expired' : ''
     }
   )
 
@@ -67,7 +70,7 @@
     const failure = await answerSignIn(values)
     loading.value = false
     if (failure) error.value = failure
-    else router.push({ path: AUTH_PATHS.twoStep, query: { email: values.email } })
+    else router.push({ path: AUTH_PATHS.twoStep, query: { email: values.email || DEMO_ACCOUNT } })
   }
 
   const signInWith = async (_event: MouseEvent, _provider: SignInProvider) => {

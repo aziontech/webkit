@@ -1,24 +1,34 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { computed } from 'vue'
 
-  import DashboardAlerts from '../blocks/dashboard-alerts.vue'
+  import DashboardAlerts, { type AlertsDashboardProps } from '../blocks/dashboard-alerts.vue'
+  import { useDemoState } from '../lib/demo-state'
+  import { useMockRequest } from '../lib/mock-request'
 
-  const loading = ref(false)
-  let refreshTimer: ReturnType<typeof setTimeout> | undefined
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refresh } = useMockRequest(700)
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const error = computed(() =>
+    state.value === 'error' && !refreshing.value ? 'The server did not answer.' : ''
+  )
 
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    clearTimeout(refreshTimer)
-    refreshTimer = setTimeout(() => {
-      loading.value = false
-    }, 700)
+  const noAlerts: AlertsDashboardProps = {
+    kpis: {},
+    periods: [],
+    series: [],
+    openByLevel: [],
+    types: [],
+    entities: [],
+    alerts: []
   }
+  const data = computed<AlertsDashboardProps>(() => (state.value === 'empty' ? noAlerts : {}))
 </script>
 
 <template>
   <DashboardAlerts
+    v-bind="data"
     :loading="loading"
-    @retry="refresh"
+    :error="error"
+    @retry="refresh(clear)"
   />
 </template>

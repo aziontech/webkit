@@ -5,6 +5,10 @@
   import { computed } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
+  import {
+    sampleDeploymentTarget,
+    sampleStorageVersion
+  } from '../blocks/detail-deployment-logs.sample'
   import DeploymentPage from '../blocks/detail-deployment-logs-deployment-page.vue'
   import type { Deployment } from '../blocks/view-table.deployments'
   import { deploymentSteps, findDeployment, redeployDeployment } from '../lib/products'
@@ -21,6 +25,11 @@
     const queued = redeployDeployment(row)
     toast.success(`${row.version} queued for redeploy.`, { description: row.project })
     router.push(`/console/deployments/${queued.id}`)
+  }
+
+  const onSelect = (_event: Event, value: unknown) => {
+    if (value === 'redeploy') onRedeploy()
+    else void router.push('/console/real-time-events')
   }
 
   const ENVIRONMENT_NOUN: Record<string, string> = {
@@ -75,28 +84,35 @@
     const row = deployment.value
     if (!row) return undefined
     const banner = BANNER[row.status]
-    const resource = findResource(row.projectId)
+    const resource = findResource(row.projectId) ?? findResource(row.project)
     return {
       severity: banner.severity,
       message: banner.message(row),
       redeployable: row.status === 'Failed',
       live: row.status === 'Ready',
       author: row.author,
-      createdAt: row.deployedAt.toLocaleString('en-US', {
-        dateStyle: 'long',
-        timeStyle: 'medium',
-        timeZone: 'UTC'
-      }),
       createdOn: row.deployedAt.toISOString(),
       status: { severity: banner.status, label: row.status },
       duration: row.duration,
       environment: row.environment,
       trigger: { label: 'CLI', icon: 'az az-code', command: 'azion deploy --auto' },
-      storagePrefix: row.deployedAt.toISOString().replace(/\D/g, '').slice(0, 14),
+      storageVersion: sampleStorageVersion(
+        row.deployedAt.toISOString().replace(/\D/g, '').slice(0, 14)
+      ),
+      target: {
+        ...sampleDeploymentTarget,
+        domain: resource?.domain ?? `${row.project}.example.com`,
+        resource: {
+          label: resource?.name ?? row.project,
+          to: resource
+            ? `/console/resources/${resource.id}`
+            : row.projectId
+              ? `/console/projects/${row.projectId}`
+              : '/console/resources'
+        }
+      },
       steps: deploymentSteps(row),
-      ...(resource
-        ? { resource: { label: resource.name, href: `/console/resources/${resource.id}` } }
-        : {})
+      queued: row.status === 'Queued'
     }
   })
 </script>
@@ -106,6 +122,7 @@
     v-if="page"
     v-bind="page"
     @redeploy="onRedeploy"
+    @select="onSelect"
   />
   <NotFoundPage v-else />
 </template>

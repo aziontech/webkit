@@ -16,6 +16,8 @@
     type DeployDrawerTarget,
     type DeployDrawerValues
   } from '../blocks/create-deploy-drawer.vue'
+  import { useDemoState } from '../lib/demo-state'
+  import { useMockRequest } from '../lib/mock-request'
   import { findResource } from '../lib/store'
 
   const DEPLOY_TARGETS = {
@@ -34,9 +36,16 @@
 
   const open = ref(false)
   const environment = ref('Production')
-  const loading = ref(false)
   let leaveTo = workloadPath
-  let retryTimer: ReturnType<typeof setTimeout> | undefined
+
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refresh } = useMockRequest(700)
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const error = computed(() =>
+    state.value === 'error' && !refreshing.value
+      ? 'The deploy details could not load. The server did not answer.'
+      : ''
+  )
 
   const targets = computed<DeployDrawerTarget[]>(
     () => sampleTargetsByEnvironment[environment.value] ?? []
@@ -65,15 +74,6 @@
   const onHandoff = () => {
     leaveTo = '/console/create/deploying'
   }
-
-  const onRetry = () => {
-    if (loading.value) return
-    loading.value = true
-    clearTimeout(retryTimer)
-    retryTimer = setTimeout(() => {
-      loading.value = false
-    }, 700)
-  }
 </script>
 
 <template>
@@ -86,9 +86,10 @@
       :targets="targets"
       :trigger="false"
       :loading="loading"
+      :error="error"
       @submit="onSubmit"
       @handoff="onHandoff"
-      @retry="onRetry"
+      @retry="refresh(clear)"
     />
   </div>
 </template>

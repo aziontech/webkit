@@ -33,6 +33,7 @@
     startChat,
     takeFirstSend
   } from '../lib/copilot-chats'
+  import { useDemoState } from '../lib/demo-state'
 
   const {
     messages,
@@ -85,6 +86,14 @@
 
   const route = useRoute()
   const router = useRouter()
+  const chatHome = route.path.startsWith('/console/chat') ? '/console/chat' : '/console/assistant'
+  const { state, clear: clearState } = useDemoState()
+  const restoring = computed(() => isHydrating.value || state.value === 'loading')
+  const failure = computed(() =>
+    state.value === 'error' && !isLoading.value
+      ? { message: 'The server did not answer.' }
+      : error.value
+  )
   const chatIdOf = (value: unknown) => (typeof value === 'string' ? value : '')
   const saveThread = (id: string) => {
     if (id) saveChatThread(id, messages.value as unknown as AiChatMessage[])
@@ -111,12 +120,13 @@
 
   function send(content: AiChatSendContent) {
     if (shownChatId) {
+      if (state.value) clearState()
       void sendMessage(content, { body: { model: modelKey.value, tools: toolKeys.value } })
       return
     }
     const id = startChat(titleOf(content).trim() || LABELS.heading)
     holdFirstSend(id, { content, modelKey: modelKey.value, toolKeys: [...toolKeys.value] })
-    void router.replace(`/console/assistant/c/${id}`)
+    void router.replace(`${chatHome}/c/${id}`)
   }
 
   onMounted(() => {
@@ -132,7 +142,12 @@
       clear()
       return
     }
-    void router.push('/console/assistant')
+    void router.push(chatHome)
+  }
+
+  function retry() {
+    if (state.value) clearState()
+    void reload()
   }
 
   async function loadOlder() {
@@ -163,6 +178,8 @@
         : message
     )
   )
+
+  const shownMessages = computed(() => (state.value === 'loading' ? [] : withSources.value))
 
   function edit(message: AiChatMessage, text: string) {
     const at = messages.value.findIndex((entry) => entry.id === message.id)
@@ -196,11 +213,11 @@
   <AiChat
     :history="false"
     :labels="LABELS"
-    :messages="withSources"
+    :messages="shownMessages"
     :follow-ups="followUps"
     :suggestions="suggestions"
     :loading="isLoading"
-    :error="error"
+    :error="failure"
     :tools="sampleAgentTools"
     :interrupts="interrupts"
     :queue="queue"
@@ -209,7 +226,7 @@
     :connection="connectionStatus"
     :resuming="resuming"
     :interrupt-errors="interruptErrors"
-    :hydrating="isHydrating"
+    :hydrating="restoring"
     :session-generating="sessionGenerating"
     :voice="false"
     v-model:model-key="modelKey"
@@ -220,7 +237,7 @@
     @remove-queued="(_event, item) => cancelQueued(item.id)"
     @load-more="loadOlder()"
     @stop="stop()"
-    @retry="reload()"
+    @retry="retry"
     @edit="(_event, message, text) => edit(message, text)"
     @version-change="(next) => setMessages(toChat(next))"
     @new-chat="newChat"

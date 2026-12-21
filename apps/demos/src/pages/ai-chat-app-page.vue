@@ -5,10 +5,15 @@
   import ShellAiChat from '../blocks/shell-ai-chat.vue'
   import { sampleAgentHistoryNow } from '../blocks/shell-console.sample'
   import { copilotChats, copilotProjects } from '../lib/copilot-chats'
+  import { useDemoState } from '../lib/demo-state'
   import AiChatPage from './ai-chat-page.vue'
 
   const route = useRoute()
   const router = useRouter()
+
+  const { state } = useDemoState()
+  const loading = computed(() => state.value === 'loading')
+  const blank = computed(() => loading.value || state.value === 'empty')
 
   const activeKey = computed<string | null>({
     get: () => (route.params.chatId as string | undefined) ?? null,
@@ -31,13 +36,14 @@
 <template>
   <ShellAiChat
     v-model:active-key="activeKey"
-    :chats="copilotChats"
-    :projects="copilotProjects"
+    :chats="blank ? [] : copilotChats"
+    :projects="blank ? [] : copilotProjects"
     :now="sampleAgentHistoryNow"
+    :loading="loading"
     class="max-h-(--demo-viewport-height)"
     @new-chat="router.push('/console/chat')"
     @account-select="onAccountSelect"
   >
-    <AiChatPage />
+    <AiChatPage :key="route.path" />
   </ShellAiChat>
 </template>

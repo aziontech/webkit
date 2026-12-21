@@ -1,9 +1,12 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import type { RuleForm } from '../blocks/view-rule-list.rule-builder'
   import { sampleFirewallRules } from '../blocks/view-rule-list.sample'
   import { useRuleEditing } from '../blocks/view-rule-list.use-rule-editing'
   import ViewRuleList, { type RuleListRule } from '../blocks/view-rule-list.vue'
   import RuleBuilderDrawer from '../blocks/view-rule-list-rule-builder-drawer.vue'
+  import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
 
   const {
@@ -17,6 +20,14 @@
     applyRule
   } = useRuleEditing(undefined, sampleFirewallRules)
 
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refresh } = useMockRequest(700)
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const error = computed(() =>
+    state.value === 'error' && !refreshing.value ? 'The server did not answer.' : ''
+  )
+  const listed = computed(() => (state.value === 'empty' ? [] : rules.value))
+
   const orderRequest = useMockRequest(900)
   const ruleRequest = useMockRequest(900)
 
@@ -24,18 +35,24 @@
     orderRequest.run(() => commitOrder(next))
   const onApply = (_event: Event, form: RuleForm) => {
     const saved = { ...form }
-    ruleRequest.run(() => applyRule(saved))
+    ruleRequest.run(() => {
+      applyRule(saved)
+      if (state.value) clear()
+    })
   }
 </script>
 
 <template>
   <ViewRuleList
     subject="firewall"
-    :rules="rules"
+    :rules="listed"
+    :loading="loading"
+    :error="error"
     :saving="orderRequest.loading.value"
     @edit="(_event, row) => openRule(row)"
     @create="(_event, phase) => addRule(phase)"
     @save="onSave"
+    @retry="refresh(clear)"
   />
 
   <RuleBuilderDrawer

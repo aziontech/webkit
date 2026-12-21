@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import PageHeader from '@aziontech/ui/page-header'
-  import { onBeforeUnmount, onMounted, ref } from 'vue'
+  import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
   import { useRouter } from 'vue-router'
 
   import { sampleMethods, samplePromos } from '../blocks/state-first-use.sample'
@@ -8,6 +8,7 @@
     type FirstUseMethod,
     type FirstUsePromo
   } from '../blocks/state-first-use.vue'
+  import { useDemoState } from '../lib/demo-state'
   import { useInAppLinks } from '../lib/in-app-links'
 
   const METHOD_ROUTES: Record<string, string> = {
@@ -16,7 +17,9 @@
   }
 
   const router = useRouter()
-  const loading = ref(true)
+  const { state } = useDemoState()
+  const fetching = ref(true)
+  const loading = computed(() => state.value === 'loading' || fetching.value)
   let loadTimer: ReturnType<typeof setTimeout> | undefined
 
   useInAppLinks()
@@ -30,7 +33,7 @@
 
   onMounted(() => {
     loadTimer = setTimeout(() => {
-      loading.value = false
+      fetching.value = false
     }, 700)
   })
 

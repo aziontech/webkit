@@ -11,7 +11,10 @@
     sampleSubscription,
     sampleUpdatedAt
   } from '../blocks/account-billing.sample'
-  import AccountBilling, { type BillingPaymentMethod } from '../blocks/account-billing.vue'
+  import AccountBilling, {
+    type BillingPaymentMethod,
+    type BillingSubscription
+  } from '../blocks/account-billing.vue'
   import {
     sampleAccountAddress,
     sampleCharges,
@@ -25,17 +28,42 @@
   import AccountPaymentMethodCard, {
     type PaymentMethodCardValues
   } from '../blocks/account-payment-method-card.vue'
+  import { useDemoState } from '../lib/demo-state'
+  import { useMockRequest } from '../lib/mock-request'
 
-  const subscription = ref({ ...sampleSubscription, plan: 'Free', nextChargeAmount: 0 })
-  const methods = ref<BillingPaymentMethod[]>(samplePaymentMethods.map((method) => ({ ...method })))
+  const { state, clear } = useDemoState()
+  const { loading: requesting, run } = useMockRequest(600)
+  const loading = computed(() => state.value === 'loading' || requesting.value)
+  const error = computed(() =>
+    state.value === 'error' && !requesting.value ? 'The server did not answer.' : ''
+  )
+
+  const freeSubscription: BillingSubscription = {
+    ...sampleSubscription,
+    plan: 'Free',
+    nextChargeAmount: 0
+  }
+  const withoutRecords = (name: string) => ['loading', 'empty', 'error'].includes(name)
+  const subscriptionOf = (name: string): BillingSubscription | null =>
+    withoutRecords(name) ? null : { ...freeSubscription }
+  const methodsOf = (name: string): BillingPaymentMethod[] =>
+    withoutRecords(name) ? [] : samplePaymentMethods.map((method) => ({ ...method }))
+
+  const subscription = ref<BillingSubscription | null>(subscriptionOf(state.value))
+  const methods = ref<BillingPaymentMethod[]>(methodsOf(state.value))
+  const invoices = computed(() => (withoutRecords(state.value) ? [] : sampleInvoices))
   const updatedAt = ref(sampleUpdatedAt)
-  const loading = ref(false)
+
+  watch(state, (name) => {
+    subscription.value = subscriptionOf(name)
+    methods.value = methodsOf(name)
+  })
 
   const defaultMethod = computed(() => methods.value.find((method) => method.default))
 
   const plans = computed<ChangePlanDrawerPlan[]>(() =>
     samplePlans.map((plan) => {
-      if (plan.name === subscription.value.plan) {
+      if (plan.name === (subscription.value?.plan ?? 'Free')) {
         return { ...plan, current: true, action: 'current', actionLabel: 'Current plan' }
       }
       if (plan.action === 'current') {
@@ -60,13 +88,11 @@
 
   const router = useRouter()
 
-  const onRefresh = () => {
-    loading.value = true
-    setTimeout(() => {
-      loading.value = false
+  const onRefresh = () =>
+    run(() => {
       updatedAt.value = new Date()
-    }, 600)
-  }
+      if (state.value === 'error') clear()
+    })
 
   const methodPending = ref(false)
   const changeMethods = (change: (list: BillingPaymentMethod[]) => BillingPaymentMethod[]) => {
@@ -136,12 +162,13 @@
       if (chosenPlan.value) {
         const plan = samplePlans.find((item) => item.name === chosenPlan.value)
         const monthly = Number(plan?.card[values.period].value)
+        const base = subscription.value ?? freeSubscription
         subscription.value = {
-          ...subscription.value,
+          ...base,
           plan: chosenPlan.value,
           nextChargeAmount: Number.isFinite(monthly)
             ? monthly * (values.period === 'yearly' ? 12 : 1)
-            : subscription.value.nextChargeAmount
+            : base.nextChargeAmount
         }
       }
       upgrading.value = false
@@ -173,12 +200,13 @@
 
 <template>
   <AccountBilling
-    :invoices="sampleInvoices"
+    :invoices="invoices"
     :payment-methods="methods"
     :subscription="subscription"
     :payment-information="samplePaymentInformation"
     :updated-at="updatedAt"
     :loading="loading"
+    :error="error"
     :pending="methodPending"
     @refresh="onRefresh"
     @retry="onRefresh"

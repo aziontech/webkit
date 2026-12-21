@@ -43,7 +43,7 @@
   <EditFunction
     :tab="tab"
     :service="service"
-    :loading="saving"
+    :saving="saving"
     @discard="toast.info('Changes discarded.')"
     @submit="onSubmit"
   />

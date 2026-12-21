@@ -154,7 +154,7 @@ test('a flow names the blocks its pages draw, what its command writes and its co
     home.guide.steps.map((step) => step.path),
     home.routes
   )
-  assert.equal(flows.find((flow) => flow.name === 'observe').guide, undefined)
+  for (const flow of flows) assert.ok(flow.guide, `${flow.name} has no content file`)
   for (const route of routes) {
     assert.equal(new Set(route.files).size, route.files.length, `${route.path} repeats a file`)
   }

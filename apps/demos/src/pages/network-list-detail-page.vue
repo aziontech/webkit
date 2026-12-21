@@ -8,11 +8,22 @@
   import StateErrorPage from '../blocks/state-error-page.vue'
   import type { NetworkList } from '../blocks/view-network-lists.vue'
   import NetworkListDetail from '../blocks/view-network-lists-network-list-detail.vue'
+  import { useDemoState } from '../lib/demo-state'
+  import { useMockRequest } from '../lib/mock-request'
   import { deleteNetworkList, findNetworkList } from '../lib/network-lists'
 
   const route = useRoute()
   const router = useRouter()
   const list = computed(() => findNetworkList(route.params.id))
+
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refresh } = useMockRequest(700)
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const error = computed(() =>
+    state.value === 'error' && !refreshing.value
+      ? 'The network list could not load. The server did not answer.'
+      : ''
+  )
 
   const breadcrumb = computed(() => [
     { label: 'Network Lists', href: '/console/network-lists' },
@@ -30,7 +41,10 @@
   <ConsoleLayout.Breadcrumb :items="breadcrumb" />
   <NetworkListDetail
     v-if="list"
-    :list="list"
+    :list="loading || error ? undefined : list"
+    :loading="loading"
+    :error="error"
+    @retry="refresh(clear)"
     @delete="onDelete"
   />
   <StateErrorPage

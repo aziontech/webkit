@@ -14,6 +14,8 @@
     type DetailTicketSendPayload
   } from '../blocks/detail-ticket.vue'
   import StateErrorPage from '../blocks/state-error-page.vue'
+  import { useDemoState } from '../lib/demo-state'
+  import { useMockRequest } from '../lib/mock-request'
   import {
     customerOf,
     deleteTickets,
@@ -37,6 +39,13 @@
   const blankDraft = (): DetailTicketDraft => ({ mode: 'reply', cc: [], body: '', files: [] })
   const draft = ref<DetailTicketDraft>(blankDraft())
   const sending = ref(false)
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refresh } = useMockRequest(700)
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const error = computed(() =>
+    state.value === 'error' && !refreshing.value ? 'The server did not answer.' : ''
+  )
+  const blank = computed(() => state.value === 'loading' || state.value === 'error')
 
   watch(
     () => String(route.params.id),
@@ -134,14 +143,17 @@
   <DetailTicket
     v-if="record && ticket && requester"
     v-model:draft="draft"
-    :ticket="ticket"
-    :messages="record.messages"
-    :requester="requester"
-    :activity="record.activity"
+    :ticket="blank ? undefined : ticket"
+    :messages="blank ? undefined : record.messages"
+    :requester="blank ? undefined : requester"
+    :activity="blank ? undefined : record.activity"
     :responses="responses"
     :now="SUPPORT_NOW"
+    :loading="loading"
+    :error="error"
     :sending="sending"
     @send="onSend"
+    @retry="refresh(clear)"
     @property-change="onPropertyChange"
     @open-customer="onOpenCustomer"
     @merge="onMerge"

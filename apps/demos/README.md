@@ -110,8 +110,9 @@ list when none is left (`liveResourcePath` in `src/lib/store.ts`), and a reload 
 `flows/<flow>.md` holds what a script cannot know about a flow: its purpose, when to use it and when
 not, one step per route, the states to open and how to adapt it. `build:catalog` copies it into
 `catalog/demos.json` as the flow's `guide`, and from it come the docs page
-`/product-ui/demos/<flow>`, its Markdown and the States menu of the demo bar. Only `home` has one
-today (pilot BD-1); the other flows stay in the index at `/product-ui/demos`.
+`/product-ui/demos/<flow>`, its Markdown and the States menu of the demo bar. Every flow has one:
+`check:demos` fails a flow without it, a route without a step and a state on another flow's
+address.
 
 A state opens by its address: `/console?state=loading`, `empty` or `error`
 (`src/lib/demo-state.ts`).
@@ -303,3 +304,36 @@ lints with the strict `@aziontech/ui/eslint-plugin` preset and the Azion UI Styl
 
 Every route is screenshotted by the styled visual suite (`apps/visual`, `tests/demos.spec.ts`),
 which also runs the flows end to end (create, edit, delete, deploy toast, onboarding, assistant).
+
+## Known gaps
+
+Found while writing the content files of the flows (2026-12-21, ROADMAP BD-9). The flows' pages do not
+promise any of these.
+
+- **Settings:** saving a payment method asks for the card twice, and payment information is not
+  saved; Refresh on teams, tokens and MFA does nothing; deactivate, reactivate and resend in Users
+  are not kept; a deployment row of an environment opens a not-found page; applying a deployment
+  setting to existing resources is lost on the next change; moving, labeling or deleting in the
+  organization page is only a toast.
+- **Profile:** the avatar upload and removal, Manage tokens and the watched link do nothing.
+- **Agent and Chat:** Share, Rename, Archive, Delete and Branch do nothing; an unknown chat id opens
+  the start screen; Try again in the chat history rail does nothing.
+- **Support:** Merge ignores the ticket the person chose to keep.
+- **Secure:** saving or deleting a rule under `/console/secure/rules` does not change the list; Held
+  deliveries and Early delivery alerts do nothing; allowed WAF matches stay in the table; Import zone
+  file shows on an empty zone and does nothing.
+- **Store:** Sort, Prettify and Toggle columns do nothing; the Schema page keeps its own tables.
+- **Observe:** a new period leaves the sample figures as they are on five dashboards; an alert or an
+  incident opens an unfiltered list; two pairs of routes draw the same page.
+- **Create:** the import picker is not linked from the Creation Center; an unknown template slug
+  shows the sample template; Import from Git in the template browser links to a missing route.
+- **Resources and Workloads:** the actions of a service and its Deployments and Settings tabs lead
+  nowhere, and every service id shows the same service; some deployments link to an empty project; a
+  new domain or network list is not added to its list; the Edit action of a domain opens another demo.
+- **Applications and Functions:** the Build and Settings tabs, the menu and New version of an
+  application do not work; the code and settings routes of a function draw two tab bars; its source
+  and invocation pages accept any name.
+- **Marketplace and States:** the catalog does not link to the details page, only one solution has
+  one, and the two pages keep separate install lists; Cancel on the form validation page does nothing;
+  canceling every upload counts as uploaded.
+- **Docs:** Copy as Markdown and View as Markdown do nothing on an article.

@@ -1,10 +1,11 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
   import { useRouter } from 'vue-router'
 
   import ViewConnectors, { type ViewConnectorsRecord } from '../blocks/view-connectors.vue'
   import { uniqueCopyName } from '../lib/copy-name'
+  import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
   import {
     connectorFormValues,
@@ -15,11 +16,17 @@
   } from '../lib/products'
 
   const router = useRouter()
-  const { loading, run: refreshRun } = useMockRequest(700)
+  const { state, clear } = useDemoState()
+  const { loading: refreshing, run: refresh } = useMockRequest(700)
+  const loading = computed(() => state.value === 'loading' || refreshing.value)
+  const error = computed(() =>
+    state.value === 'error' && !refreshing.value
+      ? 'The connectors could not load. The server did not answer.'
+      : ''
+  )
+  const rows = computed(() => (state.value ? [] : connectors.value))
   const deleting = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined
-
-  const refresh = () => refreshRun()
 
   const clone = (connector: ViewConnectorsRecord) => {
     const values = connectorFormValues(connector.id)
@@ -55,12 +62,13 @@
 
 <template>
   <ViewConnectors
-    :connectors="connectors"
+    :connectors="rows"
     :loading="loading"
+    :error="error"
     :deleting="deleting"
     @create="router.push('/console/connectors/new')"
-    @refresh="refresh"
-    @retry="refresh"
+    @refresh="refresh()"
+    @retry="refresh(clear)"
     @row-action="onRowAction"
     @delete="onDelete"
   />

@@ -1,0 +1,52 @@
+---
+flow: marketplace
+---
+
+A catalog of integrations and templates. People find an integration, install it on one of their applications and change its settings, or pick a template to start a project.
+
+## When to use
+
+- Your app offers add-ons that customers install on something they own.
+- People need to read what an add-on does and what it may access before they install it.
+- Templates and add-ons belong in the same place.
+
+## When not to use
+
+- People start a project from their own repository: start from `flow/create`.
+- The page lists what the account already has: start from `flow/resources`.
+- People connect the account to their own origin or storage: start from `flow/connectors`.
+
+## Steps
+
+### /console/marketplace
+
+Search or filter the integrations and open one to read its permissions. Select Install and pick an application; a message confirms it in the drawer, or a toast if you closed it.
+
+### /console/marketplace/:id
+
+Read the usage notes and the changelog of Waiting Room. Install it on an application, or update one that runs an older version from the Applications tab.
+
+### /console/marketplace/:id/configure
+
+Change the capacity, the queue page title or the session length. A save bar appears with Discard and Save, and wrong values are named beside their field.
+
+### /console/marketplace/templates
+
+Search the templates by name, category or framework. Selecting one opens its deploy page in the Creation Center.
+
+## States
+
+- `/console/marketplace?state=loading`: Loading. Placeholder tiles hold the grid and the search is off.
+- `/console/marketplace?state=empty`: Empty. No integration is published for the account yet.
+- `/console/marketplace?state=error`: Failed. An alert replaces the catalog. Try again brings it back.
+- `/console/marketplace/templates?state=loading`: Templates loading. Placeholder tiles in two sections.
+- `/console/marketplace/templates?state=error`: Templates failed. Try again reloads them, and Import from Git is still there.
+- `/console/marketplace/unknown`: Not found. An integration with no page of its own.
+
+## Adapt it
+
+- Pass your catalog as `integrations` and your applications as `applications` in `src/pages/marketplace-page.vue`. Left out, `applications` draws sample names.
+- Replace the timer in `onInstall` with your request. Set `installing`, then `installedApplication` or `error`.
+- Only Waiting Room has a details page and settings. Its text is sample copy in `src/blocks/view-marketplace.sample.ts` and `src/blocks/view-marketplace.marketplace-copy.ts`, and its installs live in `src/lib/products.ts`, apart from the catalog.
+- Pass `templates` in `src/pages/create-templates-page.vue`. `src/lib/create.ts` maps each one to a deploy page.
+- Set `loading`, `loadError` and `error` from your requests, then delete `src/lib/demo-state.ts` and its `useDemoState` lines.

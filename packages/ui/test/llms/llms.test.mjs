@@ -547,7 +547,7 @@ test('a demo flow with a content file has a page, and the index lists every flow
   for (const flow of demos.flows) assert.ok(index.includes(`add flow/${flow.name}\``), flow.name)
   assert.match(files['llms.txt'], /^- \[Every demo flow[^\]]*\]\(product-ui\/demos\.md\): /m)
   const written = demos.flows.filter((flow) => flow.guide)
-  assert.ok(written.some((flow) => flow.name === 'home'))
+  assert.equal(written.length, demos.flows.length)
   assert.equal(
     Object.keys(files).filter((file) => file.startsWith('product-ui/demos/')).length,
     written.length
@@ -559,9 +559,9 @@ test('a demo flow with a content file has a page, and the index lists every flow
       'When to use',
       'When not to use',
       'Steps',
-      'States',
+      ...(flow.guide.states.length ? ['States'] : []),
       'Adapt it',
-      'Blocks',
+      ...(flow.blocks.length ? ['Blocks'] : []),
       'Files'
     ])
     for (const step of flow.guide.steps) assert.ok(page.includes(step.text), step.path)

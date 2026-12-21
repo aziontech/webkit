@@ -1,18 +1,25 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-  import { useRouter } from 'vue-router'
+  import { useRoute, useRouter } from 'vue-router'
 
-  import { sampleRunningItems } from '../blocks/create-deploy-progress-dialog.sample'
+  import {
+    samplePartialItems,
+    sampleRunningItems
+  } from '../blocks/create-deploy-progress-dialog.sample'
   import CreateDeployProgressDialog, {
     type DeployProgressDialogItem,
     type DeployProgressDialogStatus,
     type DeployProgressDialogTarget
   } from '../blocks/create-deploy-progress-dialog.vue'
+  import { useDemoState } from '../lib/demo-state'
 
   const STEP_MS = 900
+  const DEPLOYING_PATH = '/console/create/deploying'
   const SUCCESS_PATH = '/console/create/success'
 
+  const route = useRoute()
   const router = useRouter()
+  const { state, clear } = useDemoState()
   const open = ref(true)
   const statuses = ref<Record<string, DeployProgressDialogStatus>>({})
   let stepTimer: ReturnType<typeof setTimeout> | undefined
@@ -20,6 +27,14 @@
 
   const items: DeployProgressDialogTarget[] = sampleRunningItems.map(
     ({ id, name, environments }) => ({ id, name, environments })
+  )
+
+  const messages = computed(() =>
+    Object.fromEntries(
+      samplePartialItems
+        .filter((item) => statuses.value[item.id] === 'failed')
+        .map((item) => [item.id, item.message ?? ''])
+    )
   )
 
   const finished = computed(() => items.every((item) => statuses.value[item.id] === 'done'))
@@ -42,10 +57,28 @@
     step()
   }
 
-  const onRetry = (_event: MouseEvent, failed: DeployProgressDialogItem[]) =>
-    run(failed.map((item) => item.id))
+  const deploy = (ids: string[]) => {
+    run(ids)
+    if (state.value) clear()
+  }
 
-  const onRedeploy = () => run(items.map((item) => item.id))
+  const onRetry = (_event: MouseEvent, failed: DeployProgressDialogItem[]) =>
+    deploy(failed.map((item) => item.id))
+
+  const onRedeploy = () => deploy(items.map((item) => item.id))
+
+  const showFailure = () => {
+    clearTimeout(stepTimer)
+    clearTimeout(leaveTimer)
+    open.value = true
+    statuses.value = Object.fromEntries(samplePartialItems.map((item) => [item.id, item.status]))
+  }
+
+  watch(state, (next) => {
+    if (route.path !== DEPLOYING_PATH) return
+    if (next === 'error') showFailure()
+    else if (Object.values(statuses.value).includes('failed')) onRedeploy()
+  })
 
   watch(finished, (done) => {
     if (!done) return
@@ -56,7 +89,10 @@
     if (!isOpen && finished.value) router.push(SUCCESS_PATH)
   })
 
-  onMounted(onRedeploy)
+  onMounted(() => {
+    if (state.value === 'error') showFailure()
+    else onRedeploy()
+  })
 
   onBeforeUnmount(() => {
     clearTimeout(stepTimer)
@@ -69,6 +105,7 @@
     v-model:open="open"
     :items="items"
     :statuses="statuses"
+    :messages="messages"
     @retry="onRetry"
     @redeploy="onRedeploy"
   />
