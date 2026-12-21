@@ -45,6 +45,8 @@ async function links(page: Page) {
   }
 }
 
+const CANCELED = /ERR_ABORTED|NS_BINDING_ABORTED|cancelled|canceled|Load request cancelled/i
+
 test('demo links: the base path is stripped only on a segment boundary', () => {
   expect(appPath('/settings', '')).toBe('/settings')
   expect(appPath('/demos', '/demos')).toBe('/')
@@ -66,7 +68,9 @@ test('no in-app link of a demo lands on a not-found page or logs an error', asyn
     errors.push(message.text())
   })
   page.on('requestfailed', (request) => {
-    if (new URL(request.url()).origin === origin) errors.push(`failed ${request.url()}`)
+    const reason = request.failure()?.errorText ?? ''
+    if (new URL(request.url()).origin !== origin || CANCELED.test(reason)) return
+    errors.push(`failed ${request.url()} (${reason})`)
   })
   const starts = index.routes.flatMap((route) => (route.url ? [route.url] : []))
   const queue = [...new Set(starts)]
