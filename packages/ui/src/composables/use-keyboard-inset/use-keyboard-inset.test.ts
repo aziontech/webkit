@@ -60,7 +60,7 @@ describe('useKeyboardInset', () => {
     await change({ height: 300, scale: 1 })
     expect(sheet.style.length).toBe(0)
     await rerender({ open: true })
-    await nextTick()
+    await frame()
     expect(sheet.style.getPropertyValue('--sheet-viewport-height')).toBe('300px')
     unmount()
     await change({ height: 200 })

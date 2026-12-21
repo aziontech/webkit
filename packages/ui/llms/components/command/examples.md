@@ -64,7 +64,7 @@ File: `examples/command/with-shortcuts.vue`
 
 ### With items
 
-Use the root `items` prop when the commands come as data: inside a bare `CommandList` the entries are grouped by their `group` field, one carries a `shortcut` hint and one is disabled with a `disabledReason`, so it stays reachable by the arrow keys and says why. Opens from a button; `shortcut=""` opts out of the global binding.
+Use the root `items` prop when the commands come as data: inside a bare `CommandList` the entries are grouped by their `group` field, one carries a `shortcut` hint, two a `description` at the end of the row and one is disabled with a `disabledReason`, so it stays reachable by the arrow keys and says why. Opens from a button; `shortcut=""` opts out of the global binding.
 
 File: `examples/command/with-items.vue`
 

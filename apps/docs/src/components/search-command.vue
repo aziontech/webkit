@@ -1,8 +1,5 @@
 <script setup lang="ts">
-  import CommandEmpty from '@aziontech/ui/command-empty'
-  import CommandGroup from '@aziontech/ui/command-group'
   import CommandInput from '@aziontech/ui/command-input'
-  import CommandItem from '@aziontech/ui/command-item'
   import CommandList from '@aziontech/ui/command-list'
   import Command from '@aziontech/ui/command-root'
   import { computed, shallowRef, watch } from 'vue'
@@ -109,6 +106,18 @@
     ]
   })
 
+  const items = computed(() =>
+    groups.value.flatMap((group) =>
+      group.items.map((item) => ({
+        value: item.to,
+        label: item.title,
+        group: group.heading,
+        description: item.hint,
+        keywords: item.keywords
+      }))
+    )
+  )
+
   watch(open, async (value) => {
     if (value && !index.value) index.value = (await import('virtual:docs-index')).default
   })
@@ -123,31 +132,11 @@
   <Command
     v-model:open="open"
     shortcut="meta+k"
+    :items="items"
+    :no-match="t.noResults"
     @select="onSelect"
   >
     <CommandInput :placeholder="t.searchPlaceholder" />
-    <CommandList class="max-sm:max-h-[calc(100dvh-8rem)]">
-      <CommandEmpty>{{ t.noResults }}</CommandEmpty>
-      <CommandGroup
-        v-for="group in groups"
-        :key="group.heading"
-        :label="group.heading"
-      >
-        <CommandItem
-          v-for="item in group.items"
-          :key="item.to"
-          :value="item.to"
-          :keywords="item.keywords"
-        >
-          {{ item.title }}
-          <template #trailing>
-            <span
-              class="hidden max-w-56 truncate text-body-xs text-(--text-muted) sm:block md:max-w-80"
-              >{{ item.hint }}</span
-            >
-          </template>
-        </CommandItem>
-      </CommandGroup>
-    </CommandList>
+    <CommandList class="max-sm:max-h-[calc(100dvh-8rem)]" />
   </Command>
 </template>

@@ -38,21 +38,21 @@ export function useKeyboardInset(
     if (active.matches(FIELD)) active.scrollIntoView({ block: 'nearest' })
   }
 
-  const onViewportScroll = () => measure()
-
-  const onViewportResize = () => {
+  const onNextFrame = (work: () => void) => {
     globalThis.cancelAnimationFrame?.(frame)
-    frame =
-      globalThis.requestAnimationFrame?.(() => {
-        measure()
-        revealFocus()
-      }) ?? 0
+    frame = globalThis.requestAnimationFrame(work)
   }
+
+  const onViewportResize = () =>
+    onNextFrame(() => {
+      measure()
+      revealFocus()
+    })
 
   const detach = () => {
     globalThis.cancelAnimationFrame?.(frame)
     globalThis.visualViewport?.removeEventListener('resize', onViewportResize)
-    globalThis.visualViewport?.removeEventListener('scroll', onViewportScroll)
+    globalThis.visualViewport?.removeEventListener('scroll', measure)
   }
 
   const stop = watch(
@@ -60,9 +60,9 @@ export function useKeyboardInset(
     ([open, node]) => {
       detach()
       if (!open || !node || !globalThis.visualViewport) return
-      measure()
+      onNextFrame(measure)
       globalThis.visualViewport.addEventListener('resize', onViewportResize, { passive: true })
-      globalThis.visualViewport.addEventListener('scroll', onViewportScroll, { passive: true })
+      globalThis.visualViewport.addEventListener('scroll', measure, { passive: true })
     },
     { immediate: true, flush: 'post' }
   )

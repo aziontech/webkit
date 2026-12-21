@@ -37,6 +37,8 @@
     disabled?: boolean
     /** Why the item is disabled: it stays reachable by arrow keys, still never activates, and carries the reason as its description. */
     disabledReason?: string
+    /** Supporting text at the end of the row, cut to one line and hidden on a phone. Not searched. */
+    description?: string
     /** Extra search terms matched as substrings of the query; never shown. */
     keywords?: string[]
     /** Name of a Command.Page this item opens instead of selecting. */
@@ -48,6 +50,7 @@
   const props = withDefaults(defineProps<CommandItemProps>(), {
     disabled: false,
     disabledReason: '',
+    description: '',
     keywords: () => [],
     page: '',
     shortcut: ''
@@ -233,6 +236,13 @@
       :data-testid="`${testId}__reason`"
       hidden
       >{{ reason }}</span
+    >
+
+    <span
+      v-if="description"
+      :data-testid="`${testId}__description`"
+      class="hidden max-w-56 shrink-0 truncate text-body-xs text-(--text-muted) sm:block md:max-w-80"
+      >{{ description }}</span
     >
 
     <Kbd

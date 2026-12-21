@@ -48,6 +48,7 @@ a selectable command row. `role="option"`. Registers itself with the context (va
   - `value: string | number` (required): identifier emitted on the root `select` event when the item is activated; also part of the searchable text.
   - `disabled: boolean` default `false`: disables interaction and applies disabled tokens; the item is skipped by roving navigation and never activates.
   - `disabledReason: string` default `''`: why the item is disabled. On a disabled item it keeps the row reachable by roving navigation (still `aria-disabled="true"`, activation still blocked) and gives it the reason as its description: `title` on the row and `aria-describedby` to a visually hidden span (`useId`). No effect on an enabled item.
+  - `description: string` default `''`: supporting text at the end of the row, before the `shortcut` or `trailing` content (`text-body-xs`, `--text-muted`, one line cut with an ellipsis, `max-w-56`, `md:max-w-80`). Hidden below `sm`, where the label needs the row. The query does not search it; put what it should match in `keywords`.
   - `keywords: string[]` default `[]`: extra search terms matched as substrings of the query (never shown), e.g. `['preferences', 'account']`.
   - `page: string` default `''`: the `name` of a `<Command.Page>` this item opens instead of selecting.
   - `shortcut: string` default `''`: a `'+'`-delimited shortcut hint (e.g. `'meta+d'`, `'meta+shift+p'`, `'esc'`) rendered on the right via `Kbd`. Modifier tokens (`meta`/`ctrl`/`shift`/`alt`) map to `Kbd` modifier props; the final token is the key. A named final token (`esc`/`escape`, `enter`/`return`, `space`, `tab`, `backspace`, `delete`/`del`) is printed from the locale catalog through `Kbd` `key-name` (`Esc`, `Enter`, `Espaço`…); any other key is upper-cased. Display only: it does not register a global keybinding.
@@ -60,6 +61,7 @@ a selectable command row. `role="option"`. Registers itself with the context (va
 | `value` | `CommandItemValue` |  | **Required.** Identifier emitted on the root `select` event when this item is activated. |
 | `disabled` | `boolean` | `false` | Disables interaction; the item is skipped by roving navigation and never activates. |
 | `disabledReason` | `string` | `''` | Why the item is disabled: it stays reachable by arrow keys, still never activates, and carries the reason as its description. |
+| `description` | `string` | `''` | Supporting text at the end of the row, cut to one line and hidden on a phone. Not searched. |
 | `keywords` | `string[]` | `[]` | Extra search terms matched as substrings of the query; never shown. |
 | `page` | `string` | `''` | Name of a Command.Page this item opens instead of selecting. |
 | `shortcut` | `string` | `''` | A `'+'`-delimited shortcut hint (e.g. `'meta+d'`) rendered on the right via `Kbd`. Display only. |

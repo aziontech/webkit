@@ -3,11 +3,11 @@ name: command
 category: overlay
 structure: composition
 status: implemented
-checksum: 42e99d96c8cd556124895e536f3c1980825343b2c3d5e19c5894d90777f815f1
-spec_version: 17
+checksum: 11666dcd4d703f57e60df1ef14bcad08d3cd8602a7f4fcbe5765b8477268269c
+spec_version: 18
 template: 2
 created: 2026-07-23
-last_updated: 2026-12-18
+last_updated: 2026-12-21
 ---
 
 # Command Menu — Component Spec
@@ -156,6 +156,7 @@ packages/ui/src/components/overlay/command/
     - `value: string | number` (required): identifier emitted on the root `select` event when the item is activated; also part of the searchable text.
     - `disabled: boolean` default `false`: disables interaction and applies disabled tokens; the item is skipped by roving navigation and never activates.
     - `disabledReason: string` default `''`: why the item is disabled. On a disabled item it keeps the row reachable by roving navigation (still `aria-disabled="true"`, activation still blocked) and gives it the reason as its description: `title` on the row and `aria-describedby` to a visually hidden span (`useId`). No effect on an enabled item.
+    - `description: string` default `''`: supporting text at the end of the row, before the `shortcut` or `trailing` content (`text-body-xs`, `--text-muted`, one line cut with an ellipsis, `max-w-56`, `md:max-w-80`). Hidden below `sm`, where the label needs the row. The query does not search it; put what it should match in `keywords`.
     - `keywords: string[]` default `[]`: extra search terms matched as substrings of the query (never shown), e.g. `['preferences', 'account']`.
     - `page: string` default `''`: the `name` of a `<Command.Page>` this item opens instead of selecting.
     - `shortcut: string` default `''`: a `'+'`-delimited shortcut hint (e.g. `'meta+d'`, `'meta+shift+p'`, `'esc'`) rendered on the right via `Kbd`. Modifier tokens (`meta`/`ctrl`/`shift`/`alt`) map to `Kbd` modifier props; the final token is the key. A named final token (`esc`/`escape`, `enter`/`return`, `space`, `tab`, `backspace`, `delete`/`del`) is printed from the locale catalog through `Kbd` `key-name` (`Esc`, `Enter`, `Espaço`…); any other key is upper-cased. Display only: it does not register a global keybinding.
@@ -192,7 +193,7 @@ packages/ui/src/components/overlay/command/
 | `emptyDescription` | `string`            | `''`       | false    | Supporting line under the empty title.                                                                                                 |
 | `noMatch`          | `string`            | `''`       | false    | Text shown when the query leaves no items. Empty uses `command.noMatch` from the locale catalog.                                       |
 
-`CommandItemData` (exported from `index.ts`): `{ value: string \| number; label?: string; group?: string; keywords?: string[]; disabled?: boolean; disabledReason?: string; shortcut?: string }`, each field is the `Command.Item` prop of the same name, `label` is the row text (the `value` when absent), and `group` is the label of the `Command.Group` the entry sits in.
+`CommandItemData` (exported from `index.ts`): `{ value: string \| number; label?: string; group?: string; description?: string; keywords?: string[]; disabled?: boolean; disabledReason?: string; shortcut?: string }`, each field is the `Command.Item` prop of the same name, `label` is the row text (the `value` when absent), and `group` is the label of the `Command.Group` the entry sits in.
 
 ## v-model
 
@@ -332,7 +333,7 @@ Composition component with no `variant`/`size` axis. Every story starts **closed
 - Disabled: a group containing a disabled item alongside enabled ones. Required because `disabled` is public Item API and the disabled row is a distinct state.
 - Groups: composite story with three `<Command.Group>`, only the first pair separated by a `<Command.Separator>`, and half the items carrying a `leading` icon. Required because grouping + separators are central anatomy not covered by `Default`; the three-group shape shows both spacings (around a separator and between two bare groups) in one frame, and the mixed icons are the only coverage of the `leading` slot and of the fact that an icon-less row renders no box.
 - WithShortcuts: items carrying `shortcut` hints rendered via `Kbd`. Required because the `shortcut` prop and its `Kbd` rendering are public Item API with no other coverage.
-- WithItems: the palette built from the root `items` data prop (grouped by `group`, one entry with `shortcut`, one disabled with a `disabledReason`) inside a bare `Command.List`. Required because `items`, `CommandItemData` and `disabledReason` are public API with no other coverage.
+- WithItems: the palette built from the root `items` data prop (grouped by `group`, one entry with `shortcut`, two with a `description`, one disabled with a `disabledReason`) inside a bare `Command.List`. Required because `items`, `CommandItemData` and `disabledReason` are public API with no other coverage.
 - Ranking: items with `keywords` and labels that match the same query at different strengths, so typing (`set`, `dpl`, `team`) shows the ranked order, the regrouped sections and the highlighted characters. Required because ranking, `keywords` and the highlight are public behavior with no other coverage.
 - Pages: an item with `page` opening a "Switch project" `<Command.Page>`, with the back control in the search bar. Required because `Page`, the item `page` prop and `v-model:pageKey` have no other coverage.
 

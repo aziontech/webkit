@@ -8678,3 +8678,9 @@ Budget-raise: drawer 26.1 KB → 26.55 KB (measured 26.52 KB): its panel stays a
 Budget-raise: drawer-content 20.2 KB → 20.65 KB (measured 20.64 KB): its panel stays above the on-screen keyboard (KB-3).
 Budget-raise: shortcuts-dialog 31.05 KB → 31.5 KB (measured 31.49 KB): it opens a Dialog or a Drawer, whose panel now stays above the on-screen keyboard (KB-3).
 Budget-raise: css-console 29.55 KB → 29.7 KB (measured 29.65 KB): a Dialog and a Drawer stay above the on-screen keyboard and no taller than the visible screen (KB-3).
+Budget-raise: site-layout 106.85 KB → 106.95 KB (measured 106.89 KB): a panel measures the on-screen keyboard on the next frame, so opening it no longer forces a layout of the page (BB-26).
+Budget-raise: doc-layout 94.7 KB → 94.8 KB (measured 94.73 KB): a panel measures the on-screen keyboard on the next frame, so opening it no longer forces a layout of the page (BB-26).
+Budget-raise: schema-form 81.2 KB → 81.3 KB (measured 81.25 KB): a panel measures the on-screen keyboard on the next frame, so opening it no longer forces a layout of the page (BB-26).
+Budget-raise: command 37.05 KB → 37.2 KB (measured 37.13 KB): an entry of `items` and `Command.Item` take a `description` shown at the end of the row (BB-26).
+Budget-raise: command-list 7.2 KB → 7.3 KB (measured 7.29 KB): an entry of `items` and `Command.Item` take a `description` shown at the end of the row (BB-26).
+Budget-raise: command-item 5.15 KB → 5.25 KB (measured 5.21 KB): an entry of `items` and `Command.Item` take a `description` shown at the end of the row (BB-26).

@@ -23,13 +23,13 @@
   {
     "name": "site-layout",
     "path": "src/components/layout/site-layout/site-layout.vue",
-    "limit": "106.85 KB",
+    "limit": "106.95 KB",
     "entryOnly": true
   },
   {
     "name": "doc-layout",
     "path": "src/components/docs/doc-layout/doc-layout.vue",
-    "limit": "94.7 KB",
+    "limit": "94.8 KB",
     "entryOnly": true
   },
   {
@@ -1530,7 +1530,7 @@
   {
     "name": "schema-form",
     "path": "src/components/input/schema-form/schema-form.vue",
-    "limit": "81.2 KB",
+    "limit": "81.3 KB",
     "entryOnly": true
   },
   {
@@ -2665,7 +2665,7 @@
   {
     "name": "command",
     "path": "src/components/overlay/command/index.ts",
-    "limit": "37.05 KB",
+    "limit": "37.2 KB",
     "entryOnly": true
   },
   {
@@ -2682,7 +2682,7 @@
   {
     "name": "command-list",
     "path": "src/components/overlay/command/command-list/command-list.vue",
-    "limit": "7.2 KB"
+    "limit": "7.3 KB"
   },
   {
     "name": "command-group",
@@ -2692,7 +2692,7 @@
   {
     "name": "command-item",
     "path": "src/components/overlay/command/command-item/command-item.vue",
-    "limit": "5.15 KB"
+    "limit": "5.25 KB"
   },
   {
     "name": "command-empty",

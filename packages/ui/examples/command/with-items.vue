@@ -18,8 +18,20 @@
       disabled: true,
       disabledReason: 'Only owners can purge the cache.'
     },
-    { value: 'settings', label: 'Go to settings', group: 'Navigation', keywords: ['preferences'] },
-    { value: 'billing', label: 'Go to billing', group: 'Navigation', keywords: ['invoices'] }
+    {
+      value: 'settings',
+      label: 'Go to settings',
+      group: 'Navigation',
+      description: 'Profile, team and security',
+      keywords: ['preferences']
+    },
+    {
+      value: 'billing',
+      label: 'Go to billing',
+      group: 'Navigation',
+      description: 'Plan, payment method and invoices',
+      keywords: ['invoices']
+    }
   ]
 </script>
 

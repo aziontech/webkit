@@ -1136,6 +1136,25 @@ describe('Command', () => {
       )
     })
 
+    it('shows the description of an entry at the end of its row and leaves it out of the search', async () => {
+      render(
+        fromData({
+          items: [
+            { value: 'a', label: 'Billing', description: 'Invoices and plans' },
+            { value: 'b' }
+          ]
+        })
+      )
+      await settle()
+      const descriptions = document.body.querySelectorAll(
+        '[data-testid="command-item__description"]'
+      )
+      expect([...descriptions].map((el) => el.textContent)).toEqual(['Invoices and plans'])
+      await fireEvent.update(screen.getByRole('combobox'), 'invoices')
+      await settle()
+      expect(document.body.querySelectorAll('[role="option"]')).toHaveLength(0)
+    })
+
     it('filters, ranks and selects data items like composed ones', async () => {
       const onSelect = vi.fn()
       render(fromData({ items: data, onSelect }))

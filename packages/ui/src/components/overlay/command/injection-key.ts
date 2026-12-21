@@ -11,6 +11,8 @@ export interface CommandItemData {
   label?: string
   /** Label of the `Command.Group` the item sits in. */
   group?: string
+  /** Supporting text at the end of the row; not searched. */
+  description?: string
   /** Extra search terms matched by the query; never shown. */
   keywords?: string[]
   /** Disables the item. */
