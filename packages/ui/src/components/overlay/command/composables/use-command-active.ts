@@ -7,6 +7,7 @@ export interface UseCommandActiveReturn {
   setActive: (value: CommandItemValue | null) => void
   isActive: (value: CommandItemValue) => boolean
   resetActive: () => void
+  syncActive: () => void
   onInputKeydown: (event: globalThis.KeyboardEvent) => void
 }
 
@@ -27,6 +28,17 @@ export function useCommandActive(
   reveal: (key: string, index: number, length: number) => boolean = () => false
 ): UseCommandActiveReturn {
   const activeValue = ref<CommandItemValue | null>(null)
+  let picked = false
+
+  const resetActive = () => {
+    picked = false
+    activeValue.value = navigableItems.value[0]?.value ?? null
+  }
+
+  const syncActive = () => {
+    const present = navigableItems.value.some((item) => item.value === activeValue.value)
+    if (!picked || !present) resetActive()
+  }
 
   const move = (key: string) => {
     const list = navigableItems.value
@@ -36,6 +48,7 @@ export function useCommandActive(
         void nextTick(() => move(key))
         return
       }
+      picked = true
       activeValue.value = list[nextIndex(key, current, list.length)].value
     } else if (key === 'ArrowDown' || key === 'ArrowUp') activeValue.value = null
   }
@@ -61,12 +74,12 @@ export function useCommandActive(
   return {
     activeValue: readonly(activeValue),
     setActive: (value) => {
+      picked = value !== null
       activeValue.value = value
     },
     isActive: (value) => activeValue.value === value,
-    resetActive: () => {
-      activeValue.value = navigableItems.value[0]?.value ?? null
-    },
+    resetActive,
+    syncActive,
     onInputKeydown
   }
 }

@@ -8681,6 +8681,7 @@ Budget-raise: css-console 29.55 KB → 29.7 KB (measured 29.65 KB): a Dialog and
 Budget-raise: site-layout 106.85 KB → 106.95 KB (measured 106.89 KB): a panel measures the on-screen keyboard on the next frame, so opening it no longer forces a layout of the page (BB-26).
 Budget-raise: doc-layout 94.7 KB → 94.8 KB (measured 94.73 KB): a panel measures the on-screen keyboard on the next frame, so opening it no longer forces a layout of the page (BB-26).
 Budget-raise: schema-form 81.2 KB → 81.3 KB (measured 81.25 KB): a panel measures the on-screen keyboard on the next frame, so opening it no longer forces a layout of the page (BB-26).
-Budget-raise: command 37.05 KB → 37.1 KB (measured 37.08 KB): an entry of `items` and `Command.Item` take a `description` shown at the end of the row (BB-26).
+Budget-raise: command 37.05 KB → 37.15 KB (measured 37.13 KB): an entry of `items` and `Command.Item` take a `description` shown at the end of the row (BB-26).
 Budget-raise: command-list 7.2 KB → 7.25 KB (measured 7.24 KB): an entry of `items` and `Command.Item` take a `description` shown at the end of the row (BB-26).
 Budget-raise: command-item 5.15 KB → 5.25 KB (measured 5.21 KB): an entry of `items` and `Command.Item` take a `description` shown at the end of the row (BB-26).
+Budget-raise: command-root 29.9 KB → 30 KB (measured 29.95 KB): the highlight follows the first result when items arrive after the query, until the person moves it (BB-26).

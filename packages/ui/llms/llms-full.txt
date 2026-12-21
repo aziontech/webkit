@@ -36868,6 +36868,7 @@ Use it for a create flow of a few steps, here four steps that create a generic r
 - Visual states: `default`, `hover`, `focus-visible`, `active` (roving highlight), `disabled`, `empty`
 - `data-state` values (root): `open` | `closed` (inherited from the wrapped `Dialog`)
 - `data-active` on an item mirrors the roving active item (keyboard/hover highlight)
+- The first item of the list is the active one until the person moves the highlight (an arrow key, `Home`, `End` or the pointer).
 - `data-disabled` on an item mirrors its `disabled` prop
 - `data-ranked` on the list and on each group while the query is not empty; `data-leading` on the group ranked first
 - `data-page` on the input bar names the open nested page (absent on the first page)

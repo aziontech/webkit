@@ -178,9 +178,8 @@
     nextTick(() => resetActive())
   })
 
-  watch(navigableItems, (items) => {
-    if (!isOpen.value || activeValue.value === null) return
-    if (!items.some((item) => item.value === activeValue.value)) resetActive()
+  watch(navigableItems, () => {
+    if (isOpen.value && activeValue.value !== null) active.syncActive()
   })
 
   watch(

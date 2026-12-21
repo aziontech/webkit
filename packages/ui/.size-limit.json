@@ -2665,13 +2665,13 @@
   {
     "name": "command",
     "path": "src/components/overlay/command/index.ts",
-    "limit": "37.1 KB",
+    "limit": "37.15 KB",
     "entryOnly": true
   },
   {
     "name": "command-root",
     "path": "src/components/overlay/command/command.vue",
-    "limit": "29.9 KB",
+    "limit": "30 KB",
     "entryOnly": true
   },
   {

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { type Component, defineComponent, nextTick, ref } from 'vue'
+import { type Component, defineComponent, nextTick, reactive, ref } from 'vue'
 
 import PatternCommandDefault from '../../../../examples/command/default.vue'
 import EmptyExample from '../../../../examples/command/empty.vue'
@@ -1153,6 +1153,27 @@ describe('Command', () => {
       await fireEvent.update(screen.getByRole('combobox'), 'invoices')
       await settle()
       expect(document.body.querySelectorAll('[role="option"]')).toHaveLength(0)
+    })
+
+    it('keeps the best match active when items arrive after the query, until the person moves', async () => {
+      const early = [{ value: 'late-dialogs', label: 'Edit Delete Dialog' }]
+      const all = [...early, { value: 'dialog', label: 'Dialog' }]
+      const props = reactive({ items: early })
+      render(fromData(props))
+      const activeText = () =>
+        document.body.querySelector('[role="option"][aria-selected="true"]')?.textContent?.trim()
+      await settle()
+      const input = screen.getByRole('combobox')
+      await fireEvent.update(input, 'dialog')
+      await settle()
+      expect(activeText()).toBe('Edit Delete Dialog')
+      props.items = all
+      await settle()
+      expect(activeText()).toBe('Dialog')
+      await fireEvent.keyDown(input, { key: 'ArrowDown' })
+      props.items = [...all, { value: 'first', label: 'Dialog' }]
+      await settle()
+      expect(activeText()).toBe('Edit Delete Dialog')
     })
 
     it('filters, ranks and selects data items like composed ones', async () => {

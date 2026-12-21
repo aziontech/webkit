@@ -190,6 +190,7 @@ Props, events and slots of each part: [command/api.md](command/api.md).
 - Visual states: `default`, `hover`, `focus-visible`, `active` (roving highlight), `disabled`, `empty`
 - `data-state` values (root): `open` | `closed` (inherited from the wrapped `Dialog`)
 - `data-active` on an item mirrors the roving active item (keyboard/hover highlight)
+- The first item of the list is the active one until the person moves the highlight (an arrow key, `Home`, `End` or the pointer). Items that arrive after the query, as when an index loads late, move it to the new first item; a highlight the person moved stays where it is while its item is listed.
 - `data-disabled` on an item mirrors its `disabled` prop
 - `data-ranked` on the list and on each group while the query is not empty; `data-leading` on the group ranked first
 - `data-page` on the input bar names the open nested page (absent on the first page)
