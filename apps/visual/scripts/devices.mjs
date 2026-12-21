@@ -193,13 +193,13 @@ async function safariDriver(platform) {
     if (!response.ok) throw new Error(`${value?.error}: ${value?.message}`)
     return value
   }
-  for (let left = 40; ; left--) {
+  for (let left = 120; ; left--) {
     try {
       await call('GET', '/status')
       break
     } catch (error) {
       if (!left) throw error
-      await new Promise((done) => setTimeout(done, 250))
+      await new Promise((done) => setTimeout(done, 1000))
     }
   }
   const start = () =>
