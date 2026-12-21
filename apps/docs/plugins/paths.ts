@@ -22,7 +22,8 @@ export const REPO_CONTENT = [
   'contributing/docs/BUILD_GUIDE.md',
   'assets/fonts/proto-mono/',
   'apps/demos/dist-docs/',
-  'apps/demos/flows.json'
+  'apps/demos/flows.json',
+  'apps/demos/src/pages/'
 ] as const
 
 export const UNSHIPPED_PACKAGE_CONTENT = ['docs/reviews/'] as const
@@ -104,7 +105,13 @@ export function walk(dir: string, match: (name: string) => boolean, out: string[
   return out
 }
 
-export type BlockVariant = { name: string; file: string; slug: string; summary?: string }
+export type BlockVariant = {
+  name: string
+  file: string
+  slug: string
+  summary?: string
+  preview?: { layout?: string }
+}
 export type BlockManifest = {
   id: string
   name: string

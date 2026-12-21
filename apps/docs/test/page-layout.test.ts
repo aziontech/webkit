@@ -30,7 +30,7 @@ test('block state names read in sentence case', async () => {
 })
 
 test('the block preview viewport labels come from the message catalogs', () => {
-  const frame = source('components/block-frame.vue')
+  const frame = source('components/preview-stage.vue')
   assert.doesNotMatch(frame, /label: '(Mobile|Tablet|Desktop|Full)/)
   for (const key of ['viewportMobile', 'viewportTablet', 'viewportDesktop', 'viewportFull'])
     assert.match(frame, new RegExp(`t\\.${key}`))
@@ -66,12 +66,18 @@ test('the Related blocks and components are links on a block page, and a compone
 test('a block or demo page opens its preview from one place, beside the preview heading', () => {
   const frame = source('components/block-frame.vue')
   assert.doesNotMatch(frame, /_blank|openInNewTab/)
-  assert.match(frame, /max-md:hidden/)
   for (const file of ['pages/block-page.vue', 'pages/demo-page.vue']) {
     const page = source(file)
     assert.equal(page.match(/:href="openHref"/g)?.length, 1, file)
     const actions = page.slice(page.indexOf('const metaActions'), page.indexOf('onMetaAction'))
+    assert.match(page, /<PreviewStage\b/, file)
     assert.doesNotMatch(actions, /openDemo|openBlock/, `${file} repeats the link in its header`)
   }
-  assert.match(source('pages/demo-page.vue'), /step\.href !== openHref/)
+})
+
+test('the preview stage keeps its state in the route without scrolling the page', () => {
+  const stage = source('components/preview-stage.vue')
+  assert.match(stage, /router\.replace\(/)
+  assert.doesNotMatch(stage, /history\.(push|replace)State/)
+  assert.doesNotMatch(stage, /:id="`\$\{anchor\}/)
 })

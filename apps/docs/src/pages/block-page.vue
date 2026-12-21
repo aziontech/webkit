@@ -1,28 +1,19 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import DocHeading from '@aziontech/ui/doc-heading'
   import DocPager from '@aziontech/ui/doc-pager'
   import DocPreviousNext from '@aziontech/ui/doc-previous-next'
   import Link from '@aziontech/ui/link'
   import Tag from '@aziontech/ui/tag'
-  import ToggleGroup from '@aziontech/ui/toggle-group'
   import { useHead } from '@unhead/vue'
-  import {
-    computed,
-    defineAsyncComponent,
-    hydrateOnIdle,
-    nextTick,
-    onMounted,
-    ref,
-    watch
-  } from 'vue'
+  import { computed, defineAsyncComponent, hydrateOnIdle, nextTick, onMounted } from 'vue'
   import { useRoute } from 'vue-router'
 
-  import BlockStateCard from '../components/block-state-card.vue'
   import DocHtml from '../components/doc-html.vue'
-  import Button from '@aziontech/ui/button'
   import CodeBlock from '../components/docs-code-block.vue'
   import DocPageHeader from '../components/docs-page-header.vue'
   import PreviewNote from '../components/preview-note.vue'
+  import PreviewStage from '../components/preview-stage.vue'
   import TableOfContents from '../components/table-of-contents.vue'
   import { afterIdle } from '../lib/after-idle'
   import { blockApiTables } from '../lib/block-api-tables'
@@ -32,6 +23,7 @@
   import { format, messages, pageTitle } from '../lib/i18n'
   import { blockGroups, groupLabel } from '../lib/nav'
   import { loadBlockSources } from '../lib/route-data'
+  import type { StageItem } from '../lib/stage'
   import type { BlockDoc } from '../lib/types'
   import { sentenceTitle } from '../lib/words'
   import NotFound from './not-found-page.vue'
@@ -46,14 +38,6 @@
   })
   const AsideTableOfContents = defineAsyncComponent({
     loader: afterIdle(() => import('../components/table-of-contents.vue')),
-    hydrate: hydrateOnIdle()
-  })
-  const LaterBlockStateCard = defineAsyncComponent({
-    loader: afterIdle(async () => BlockStateCard),
-    hydrate: hydrateOnIdle()
-  })
-  const BlockCodeDrawer = defineAsyncComponent({
-    loader: afterIdle(() => import('../components/block-code-drawer.vue')),
     hydrate: hydrateOnIdle()
   })
 
@@ -77,29 +61,16 @@
     )
   })
 
-  const codeOpen = ref(false)
-  const codeSlug = ref('')
-  const columns = ref<'two' | 'one'>('two')
-  const columnOptions = [
-    { label: t.galleryTwoColumns, value: 'two', icon: 'az az-layout-grid' },
-    { label: t.galleryOneColumn, value: 'one', icon: 'az az-list' }
-  ]
-  watch(id, () => {
-    columns.value = 'two'
-    codeOpen.value = false
-    codeSlug.value = ''
-  })
-
-  const states = computed(() => doc.value?.states ?? [])
-  const codeState = computed(
-    () => states.value.find((state) => state.slug === codeSlug.value) ?? null
+  const states = computed<StageItem[]>(() =>
+    (doc.value?.states ?? []).map((state) => ({
+      id: state.slug,
+      title: sentenceTitle(state.name),
+      text: state.lead,
+      src: `/frame/block/${id.value}/${state.slug}/`,
+      files: [...new Set([state.file, ...(doc.value?.files ?? [])])]
+    }))
   )
-  const stateAnchor = (slug: string) => `state-${slug}`
-
-  function onViewCode(_event: MouseEvent, slug: string) {
-    codeSlug.value = slug
-    codeOpen.value = true
-  }
+  const loadCode = () => loadBlockSources(block.value?.dir ?? '')
 
   const apiTables = computed(() => blockApiTables(doc.value?.api))
 
@@ -114,8 +85,6 @@
 
   const toc = computed(() => {
     const items = [{ id: 'states', text: t.states, depth: 2 }]
-    for (const state of states.value)
-      items.push({ id: stateAnchor(state.slug), text: sentenceTitle(state.name), depth: 3 })
     if (apiTables.value.length) items.push({ id: 'api', text: t.api, depth: 2 })
     if (related.value.length) items.push({ id: 'related', text: t.related, depth: 2 })
     return items
@@ -132,9 +101,9 @@
   })
 
   const openHref = computed(() => {
-    const first = states.value[0]
+    const [first] = states.value
     if (block.value?.demo) return block.value.demo
-    return first ? `/frame/block/${id.value}/${first.slug}/` : ''
+    return first?.src ?? ''
   })
 
   const metaActions = computed(() => [
@@ -240,45 +209,26 @@
               count: block.states.length
             })
           }}</DocHeading>
-          <div class="flex items-center gap-(--spacing-xs)">
-            <Button
-              v-if="openHref"
-              :href="openHref"
-              :label="block.demo ? t.openDemo : t.openBlock"
-              :aria-label="`${block.demo ? t.openDemo : t.openBlock}: ${block.title} ${t.newTab}`"
-              target="_blank"
-              icon="az az-arrow-up-right"
-              icon-position="trailing"
-              variant="outline"
-              size="medium"
-            />
-            <ToggleGroup
-              v-if="states.length > 1"
-              v-model="columns"
-              :options="columnOptions"
-              :show-labels="false"
-              size="medium"
-              :aria-label="t.statesLayout"
-              class="max-md:hidden"
-            />
-          </div>
-        </div>
-        <div
-          :data-columns="columns"
-          class="grid min-w-0 grid-cols-1 gap-(--layout-group-gap) md:data-[columns=two]:grid-cols-2"
-        >
-          <component
-            :is="position === 0 ? BlockStateCard : LaterBlockStateCard"
-            v-for="(state, position) in states"
-            :key="`${block.id}/${state.slug}`"
-            :block="block.id"
-            :block-title="block.title"
-            :state="state"
-            :anchor="stateAnchor(state.slug)"
-            :always-live="position === 0"
-            @view-code="onViewCode"
+          <Button
+            v-if="openHref"
+            :href="openHref"
+            :label="block.demo ? t.openDemo : t.openBlock"
+            :aria-label="`${block.demo ? t.openDemo : t.openBlock}: ${block.title} ${t.newTab}`"
+            target="_blank"
+            icon="az az-arrow-up-right"
+            icon-position="trailing"
+            variant="outline"
+            size="medium"
           />
         </div>
+        <PreviewStage
+          :name="block.title"
+          :items="states"
+          :label="t.states"
+          :folder="`blocks/${block.dir}`"
+          :load="loadCode"
+          anchor="state"
+        />
         <template v-if="doc.notes">
           <h3 class="text-title-sm">{{ t.stateNotes }}</h3>
           <LaterProse class="max-w-3xl">
@@ -331,13 +281,5 @@
       />
     </article>
     <AsideTableOfContents :items="toc" />
-
-    <BlockCodeDrawer
-      v-if="codeState"
-      v-model:open="codeOpen"
-      :block="block"
-      :doc="doc"
-      :state="codeState"
-    />
   </div>
 </template>

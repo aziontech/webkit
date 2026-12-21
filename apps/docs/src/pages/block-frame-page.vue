@@ -80,7 +80,7 @@
     :data-source="block && state ? `blocks/${block.dir}/${state.file}` : undefined"
     data-frame
     :data-ready="mounted && live ? '' : undefined"
-    :data-layout="block?.layout"
+    :data-layout="state?.layout ?? block?.layout"
     :data-surface="block?.surface"
     :class="FRAME_CLASS"
   >

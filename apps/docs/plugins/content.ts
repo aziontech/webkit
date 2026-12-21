@@ -761,7 +761,7 @@ export type BlockIndexItem = {
   surface: string
   stability: 'preview' | 'ga'
   summary: string
-  states: { name: string; slug: string; file: string }[]
+  states: { name: string; slug: string; file: string; layout: string | null }[]
   dir: string
   uses: string[]
   layout: string
@@ -894,7 +894,12 @@ export function buildIndex(catalog: Catalog = readCatalog(), foundationSlugs: st
         ? 'preview'
         : 'ga',
     summary: plainInline(firstSentence(stripReviewerNotes(block.summary ?? ''))),
-    states: block.states.map(({ name, file, slug }) => ({ name, file, slug })),
+    states: block.states.map(({ name, file, slug, preview }) => ({
+      name,
+      file,
+      slug,
+      layout: preview?.layout ?? null
+    })),
     dir: block.dir,
     uses: (
       ((catalog.blocks as Record<string, { imports?: string[] }>)?.[block.id]?.imports ??

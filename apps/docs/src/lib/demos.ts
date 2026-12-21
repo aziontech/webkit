@@ -37,6 +37,7 @@ type DemosCatalog = {
     title: string
     url: string | null
     flow: string | null
+    files: string[]
     blocks: { id: string }[]
   }[]
   flows: DemoFlow[]
@@ -72,6 +73,7 @@ export function demoSteps(flow: DemoFlow) {
         route?.title.split(' - ')[0] ??
         step.path,
       href: url ? demoHref(url) : '',
+      files: (route?.files ?? []).map((file) => file.replace('src/pages/', '')).reverse(),
       blocks: route?.blocks.map((block) => block.id) ?? []
     }
   })

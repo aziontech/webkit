@@ -1,29 +1,31 @@
 <script setup lang="ts">
-  import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
   import { useInteractive } from '../composables/use-interactive'
-  import { messages } from '../lib/i18n'
+  import { listenFrameEscape } from '../lib/frame-escape'
   import { resolvedTheme, settings } from '../lib/settings'
-  import InteractiveOnly from './interactive-only.vue'
+  import type { StageTheme, StageWidth } from '../lib/stage'
+  import FramePlaceholder from './frame-placeholder.vue'
 
-  const props = defineProps<{ src: string; title: string }>()
+  const props = withDefaults(
+    defineProps<{
+      src: string
+      title: string
+      theme?: StageTheme | null
+      width?: StageWidth
+      fill?: boolean
+    }>(),
+    { theme: null, width: 'full', fill: false }
+  )
 
-  const t = messages
-  const viewport = ref('full')
+  const emit = defineEmits<{ escape: [] }>()
+
   const frameEl = ref<HTMLIFrameElement | null>(null)
   const boxEl = ref<HTMLElement | null>(null)
   const boxWidth = ref(0)
   let observer: ResizeObserver | null = null
 
-  const VIEWPORTS = computed(() => [
-    { value: '375', label: `${t.viewportMobile} 375` },
-    { value: '768', label: `${t.viewportTablet} 768` },
-    { value: '1280', label: `${t.viewportDesktop} 1280` },
-    { value: 'full', label: t.viewportFull }
-  ])
-
-  const preset = computed(() => (viewport.value === 'full' ? 0 : Number(viewport.value)))
+  const preset = computed(() => (props.width === 'full' ? 0 : Number(props.width)))
   const scale = computed(() =>
     preset.value && boxWidth.value && preset.value > boxWidth.value
       ? boxWidth.value / preset.value
@@ -33,7 +35,7 @@
     scale.value < 1 ? { height: `calc(var(--block-frame-height) * ${scale.value})` } : undefined
   )
   const frameStyle = computed(() => {
-    if (!preset.value) return { width: '100%' }
+    if (!preset.value) return { width: '100%', ...(props.fill ? { resize: 'none' as const } : {}) }
     if (scale.value === 1) return { width: `${preset.value}px` }
     return {
       position: 'absolute' as const,
@@ -58,19 +60,21 @@
 
   onBeforeUnmount(() => observer?.disconnect())
 
+  const theme = computed(() => props.theme ?? resolvedTheme(settings.theme))
   const query = computed(
-    () =>
-      `?theme=${resolvedTheme(settings.theme)}&dir=${settings.dir}&shortcuts=${settings.shortcuts ? 'on' : 'off'}`
+    () => `?theme=${theme.value}&dir=${settings.dir}&shortcuts=${settings.shortcuts ? 'on' : 'off'}`
   )
 
   const prerendered = !useInteractive().value
-  const initialSrc = ref(prerendered ? props.src : props.src + query.value)
+  const initialSrc = prerendered ? props.src : props.src + query.value
+
+  const loaded = ref(prerendered)
 
   function post() {
     frameEl.value?.contentWindow?.postMessage(
       {
         source: 'azion-ui-docs',
-        theme: resolvedTheme(settings.theme),
+        theme: theme.value,
         dir: settings.dir,
         shortcuts: settings.shortcuts
       },
@@ -78,52 +82,45 @@
     )
   }
 
-  watch(() => ({ ...settings }), post)
-  watch(
-    () => props.src,
-    (src) => {
-      initialSrc.value = src + query.value
-    }
-  )
+  watch(query, post)
+
+  function onLoad() {
+    loaded.value = true
+    post()
+    const view = frameEl.value?.contentWindow
+    if (props.fill && view) listenFrameEscape(view, () => emit('escape'))
+  }
 </script>
 
 <template>
   <div
-    class="flex flex-col [--block-frame-height:max(20rem,min(42rem,calc(100svh-16rem)))] md:[--block-frame-height:42rem]"
+    ref="boxEl"
+    :data-fill="fill || null"
+    class="relative overflow-hidden bg-(--bg-canvas) [--block-frame-height:max(20rem,min(42rem,calc(100svh-16rem)))] data-fill:h-full data-fill:[--block-frame-height:100%]"
   >
     <div
-      class="flex items-center border-b-(length:--border-width-default) border-(--border-default) p-(--spacing-sm) max-md:hidden"
-    >
-      <InteractiveOnly
-        ><ToggleGroup
-          v-model="viewport"
-          :options="VIEWPORTS"
-          :aria-label="t.viewport"
-          size="small" /><template #placeholder><div class="h-7" /></template
-      ></InteractiveOnly>
-    </div>
-    <div
-      ref="boxEl"
-      class="overflow-hidden bg-(--bg-canvas)"
+      class="relative in-data-fill:h-full"
+      :style="sizerStyle"
     >
       <div
-        class="relative"
-        :style="sizerStyle"
+        class="docs-frame mx-auto in-data-fill:h-full"
+        :style="frameStyle"
       >
-        <div
-          class="docs-frame mx-auto"
-          :style="frameStyle"
-        >
-          <iframe
-            ref="frameEl"
-            :src="initialSrc"
-            :title="title"
-            loading="lazy"
-            class="block h-(--block-frame-height) w-full border-0"
-            @load="post"
-          />
-        </div>
+        <iframe
+          ref="frameEl"
+          :src="initialSrc"
+          :title="title"
+          loading="lazy"
+          class="block h-(--block-frame-height) w-full border-0"
+          @load="onLoad"
+        />
       </div>
+    </div>
+    <div
+      v-if="!loaded"
+      class="absolute inset-0 flex items-center bg-(--bg-canvas)"
+    >
+      <FramePlaceholder />
     </div>
   </div>
 </template>

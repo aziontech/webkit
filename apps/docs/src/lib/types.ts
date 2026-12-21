@@ -71,7 +71,7 @@ export type BlockIndexItem = {
   surface: string
   stability: 'preview' | 'ga'
   summary: string
-  states: { name: string; slug: string; file: string }[]
+  states: { name: string; slug: string; file: string; layout: string | null }[]
   dir: string
   uses: string[]
   layout: string

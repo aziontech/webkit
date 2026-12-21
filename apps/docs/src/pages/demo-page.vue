@@ -6,22 +6,22 @@
   import DocPager from '@aziontech/ui/doc-pager'
   import DocPreviousNext from '@aziontech/ui/doc-previous-next'
   import DocProse from '@aziontech/ui/doc-prose'
-  import DocSteps from '@aziontech/ui/doc-steps'
   import Link from '@aziontech/ui/link'
   import { useHead } from '@unhead/vue'
-  import { computed, nextTick, onMounted, ref, watch } from 'vue'
+  import { computed, nextTick, onMounted } from 'vue'
   import { useRoute } from 'vue-router'
 
-  import BlockFrame from '../components/block-frame.vue'
   import DoDont from '../components/do-dont.vue'
   import CodeBlock from '../components/docs-code-block.vue'
   import DocPageHeader from '../components/docs-page-header.vue'
+  import PreviewStage from '../components/preview-stage.vue'
   import RawHtml from '../components/raw-html.vue'
   import TableOfContents from '../components/table-of-contents.vue'
   import { AREA_LABEL, areaHome, demoPagePath, DEMOS_PATH } from '../lib/areas'
   import { blockInstallTabs } from '../lib/block-install'
   import { copyText } from '../lib/copy'
   import { findBlock } from '../lib/data'
+  import { loadDemoSources } from '../lib/demo-sources'
   import {
     demoFlows,
     demoHref,
@@ -33,7 +33,7 @@
     inlineCode
   } from '../lib/demos'
   import { format, messages, pageTitle } from '../lib/i18n'
-  import { resolvedTheme, settings } from '../lib/settings'
+  import { type StageItem, stageSlug } from '../lib/stage'
   import NotFound from './not-found-page.vue'
 
   const route = useRoute()
@@ -44,13 +44,22 @@
   const guide = computed(() => flow.value?.guide)
   const steps = computed(() => (flow.value ? demoSteps(flow.value) : []))
 
-  const live = ref(false)
-  watch(name, () => {
-    live.value = false
-  })
-  const frameKey = computed(() => `${resolvedTheme(settings.theme)}-${settings.dir}`)
-
   const blockTitle = (id: string) => findBlock(id)?.title ?? id
+
+  const stages = computed<StageItem[]>(() =>
+    steps.value
+      .filter((step) => step.href)
+      .map((step) => ({
+        id: stageSlug(step.title),
+        title: step.title,
+        text: inlineCode(step.text),
+        src: step.href,
+        files: step.files,
+        address: step.path,
+        blocks: step.blocks.map((id) => ({ href: `/blocks/${id}`, title: blockTitle(id) }))
+      }))
+  )
+  const loadCode = (item: StageItem) => loadDemoSources(item.files)
 
   const blocks = computed(() =>
     (flow.value?.blocks ?? []).map((id) => {
@@ -84,7 +93,7 @@
   const toc = computed(() => [
     { id: 'install', text: t.demoInstall, depth: 2 },
     { id: 'steps', text: t.demoStepsHeading, depth: 2 },
-    { id: 'states', text: t.demoStates, depth: 2 },
+    ...(guide.value?.states.length ? [{ id: 'states', text: t.demoStates, depth: 2 }] : []),
     { id: 'when-to-use', text: t.whenToUse, depth: 2 },
     { id: 'when-not-to-use', text: t.whenNotToUse, depth: 2 },
     { id: 'adapt', text: t.demoAdapt, depth: 2 },
@@ -196,76 +205,16 @@
             size="medium"
           />
         </div>
-        <DocSteps>
-          <DocSteps.Step
-            v-for="(step, at) in steps"
-            :key="step.path"
-            :title="step.title"
-          >
-            <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
-              <DocProse class="max-w-3xl">
-                <RawHtml
-                  tag="p"
-                  :html="inlineCode(step.text)"
-                />
-              </DocProse>
-              <p class="flex flex-wrap gap-x-(--spacing-xs) text-body-sm text-(--text-muted)">
-                {{ t.demoAddress }}
-                <code
-                  dir="ltr"
-                  class="min-w-0 text-body-code-sm [overflow-wrap:anywhere] text-(--text-default)"
-                  >{{ step.path }}</code
-                >
-              </p>
-              <div
-                class="flex flex-wrap gap-x-(--spacing-xs) gap-y-(--spacing-2xs) text-body-sm text-(--text-muted)"
-              >
-                {{ t.blocks }}
-                <Link
-                  v-for="id in step.blocks"
-                  :key="id"
-                  :href="`/blocks/${id}`"
-                  :label="blockTitle(id)"
-                  inline
-                />
-              </div>
-              <div class="flex flex-wrap items-center gap-(--spacing-xs)">
-                <Button
-                  v-if="step.href && step.href !== openHref"
-                  :href="step.href"
-                  :label="t.demoOpenStep"
-                  :aria-label="`${t.demoOpenStep}: ${step.title} ${t.newTab}`"
-                  target="_blank"
-                  icon="az az-arrow-up-right"
-                  icon-position="trailing"
-                  variant="outline"
-                  size="small"
-                />
-                <Button
-                  key="button-2"
-                  v-if="at === 0"
-                  :label="live ? t.demoHideLive : t.demoShowLive"
-                  :icon="live ? 'az az-eye-off' : 'az az-play'"
-                  :aria-expanded="live"
-                  variant="outline"
-                  size="small"
-                  data-demo-live
-                  @click="live = !live"
-                />
-              </div>
-              <div
-                v-if="at === 0 && live"
-                class="min-w-0 overflow-hidden rounded-(--shape-card) border-(length:--border-width-default) border-(--border-default) bg-(--bg-surface)"
-              >
-                <BlockFrame
-                  :key="frameKey"
-                  :src="step.href"
-                  :title="`${flow.title}: ${step.title}`"
-                />
-              </div>
-            </div>
-          </DocSteps.Step>
-        </DocSteps>
+        <PreviewStage
+          :name="flow.title"
+          :items="stages"
+          :label="t.demoStepsHeading"
+          :load="loadCode"
+          folder="src/pages"
+          anchor="step"
+          numbered
+          app
+        />
       </section>
 
       <section

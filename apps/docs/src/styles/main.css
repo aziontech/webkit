@@ -163,10 +163,15 @@ html:not([data-frame]) {
 }
 
 .docs-frame {
-  resize: horizontal;
   overflow: hidden;
   max-width: 100%;
   min-width: min(320px, 100%);
+}
+
+@media (pointer: fine) {
+  .docs-frame {
+    resize: horizontal;
+  }
 }
 
 ::view-transition-old(root),

@@ -68,7 +68,7 @@ test('a flow with a content file has a built page, a Markdown twin and a row in 
   const built = new Set(pageRoutes())
   const nav = createNav(index)
   assert.deepEqual(index.demos, demoFlowItems())
-  assert.ok(index.demos.length > demoFlowPages().length)
+  assert.equal(index.demos.length, demoFlowPages().length)
   for (const flow of demoFlowPages()) {
     const path = demoPagePath(flow.name)
     assert.ok(built.has(path), path)

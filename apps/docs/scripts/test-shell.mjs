@@ -149,14 +149,27 @@ await check('a block page is as wide as a component page', DESKTOP, async (page,
   if (widths[0] !== widths[1]) return `block ${widths[0]}px, component ${widths[1]}px`
 })
 
-await check('Show live keeps its button on screen on a phone', PHONE, async (page, open) => {
-  await open('/blocks/view/view-table', 'load')
-  const toggle = page.locator('[data-state-live]').first()
-  await toggle.click()
-  await page.waitForTimeout(800)
-  const box = await toggle.boundingBox()
-  if (!box || box.y < 0 || box.y + box.height > PHONE.height) return `button at y=${box?.y}`
-})
+for (const path of ['/blocks/view/view-table', '/product-ui/demos/home']) {
+  await check(
+    `Next changes the step on ${path} and never moves the page`,
+    PHONE,
+    async (page, open) => {
+      await open(path, 'load')
+      const header = page.locator('[data-stage-header]')
+      await page.locator('[data-stage] iframe').waitFor()
+      await header.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      await page.waitForTimeout(800)
+      const next = header.getByRole('button', { name: /next/i })
+      const top = async () => Math.round((await header.boundingBox()).y)
+      const [before, title] = [await top(), await header.innerText()]
+      await next.click()
+      await page.waitForTimeout(1200)
+      if ((await header.innerText()) === title) return 'the step did not change'
+      const after = await top()
+      if (Math.abs(after - before) > 1) return `the stage moved from y=${before} to y=${after}`
+    }
+  )
+}
 
 await check('an example card leaves its summary to View code', DESKTOP, async (page, open) => {
   await open('/components/button')

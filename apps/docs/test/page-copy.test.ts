@@ -88,7 +88,7 @@ test('a block page keeps the header, states, API and Related, and links its full
     assert.ok(page.includes(kept), kept)
   assert.match(page, /label: t\.viewFullMarkdown/)
   assert.match(page, /<TableOfContents\s+:items="toc"\s+compact\s*\/>/)
-  assert.match(page, /:always-live="position === 0"/)
+  assert.match(page, /<PreviewStage\b/)
 })
 
 test('the not-found page offers search and the site areas, not only the start', () => {
