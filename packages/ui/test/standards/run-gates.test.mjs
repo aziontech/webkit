@@ -80,7 +80,7 @@ const CI_ONLY = {
     'needs the docs build, lychee and the network (it requests every external link)',
   'pnpm --filter @aziontech/ui-docs run check:lighthouse':
     'needs both built sites, Chromium and the network (npx downloads Lighthouse); about 2 min',
-  'pnpm --filter @aziontech/ui-mcp run build': 'part of the demos build',
+  'pnpm build:demos:docs': 'the demos build the docs site copies in; needs the MCP build',
   'pnpm --filter @aziontech/ui-demos run build': 'a full demos build',
   'pnpm --filter @aziontech/ui run test:consume': 'installs and builds a consumer app',
   'pnpm --filter @aziontech/ui run check:package-lint':
