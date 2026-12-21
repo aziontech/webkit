@@ -244,11 +244,11 @@ test('a version that stopped half way resumes in its folder and uploads only wha
 test('the throttle halves on a busy answer, pauses everyone, and climbs back one at a time', async () => {
   const throttle = createThrottle({ start: 8, min: 2, max: 10 })
   await throttle.acquire()
+  const began = Date.now()
   throttle.release('busy', 20)
   assert.equal(throttle.limit, 4)
-  const began = Date.now()
   await throttle.acquire()
-  assert.ok(Date.now() - began >= 15, 'the Retry-After pause holds new requests')
+  assert.ok(Date.now() - began >= 20, 'the Retry-After pause holds new requests')
   throttle.release('ok')
   for (let i = 0; i < 4; i++) {
     await throttle.acquire()
