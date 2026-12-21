@@ -77,7 +77,9 @@
   })
 
   const frameHref = computed(() =>
-    props.example ? `/frame/example/${dir.value}/${exampleStem(props.example.file)}` : ''
+    props.example
+      ? `/frame/example/${dir.value}/${exampleStem(props.example.file)}?view=centered`
+      : ''
   )
 </script>
 

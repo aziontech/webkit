@@ -51,3 +51,11 @@ test('every example and every block state has a preview address under a shared f
       route
     )
 })
+
+test('the code drawer opens its example in a new tab centred, as the gallery card shows it', () => {
+  assert.match(source('src/components/example-code-drawer.vue'), /\?view=centered`/)
+  const page = source('src/pages/example-frame-page.vue')
+  assert.match(page, /route\.query\.view === 'centered'/)
+  assert.match(page, /centerChildren\(bodyEl\.value\)/)
+  assert.match(page, /data-\[view=centered\]:items-center-safe/)
+})

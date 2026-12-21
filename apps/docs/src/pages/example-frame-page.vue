@@ -1,15 +1,19 @@
 <script setup lang="ts">
   import { useHead } from '@unhead/vue'
-  import { type Component, computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+  import { type Component, computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
   import { useRoute } from 'vue-router'
 
   import FramePlaceholder from '../components/frame-placeholder.vue'
+  import { centerChildren } from '../lib/center-preview'
   import { pageTitle } from '../lib/i18n'
   import { cached, keys, preloadExample } from '../lib/route-data'
   import { applyTheme, settings } from '../lib/settings'
 
   const route = useRoute()
   const resolved = ref(false)
+  const bodyEl = ref<HTMLElement | null>(null)
+  const centered = ref(false)
+  const standalone = computed(() => route.query.view === 'centered')
 
   const segments = computed(() => {
     const value = route.params.path
@@ -47,6 +51,19 @@
     }
   )
 
+  watch(
+    () => Boolean(standalone.value && live.value && resolved.value),
+    async (ready) => {
+      if (!ready) return
+      await nextTick()
+      requestAnimationFrame(() => {
+        if (!bodyEl.value) return
+        centerChildren(bodyEl.value)
+        centered.value = true
+      })
+    }
+  )
+
   onMounted(() => window.addEventListener('message', onMessage))
   onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 </script>
@@ -56,13 +73,16 @@
     :data-example="dir ? `${dir}/${file}` : undefined"
     data-frame
     :data-ready="live && resolved ? '' : undefined"
-    class="min-h-screen w-full bg-(--bg-canvas) p-(--spacing-lg) [--layout-sticky-top:0px]"
+    :data-view="standalone ? 'centered' : undefined"
+    class="min-h-screen w-full bg-(--bg-canvas) p-(--spacing-lg) [--layout-sticky-top:0px] data-[view=centered]:flex data-[view=centered]:items-center-safe data-[view=centered]:justify-center-safe"
   >
     <FramePlaceholder v-if="!dir" />
     <div
       v-else
+      ref="bodyEl"
       data-example-body
-      class="contents"
+      :data-centered="centered || null"
+      class="contents in-data-[view=centered]:block in-data-[view=centered]:w-full in-data-[view=centered]:min-w-0 data-centered:grid data-centered:place-items-center"
     >
       <Suspense @resolve="resolved = true">
         <component
