@@ -47,6 +47,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build the demos the docs pages show in their stage (copied into dist/demos)
+        run: pnpm build:demos:docs
+
       - name: Build the docs site
         run: pnpm build:docs
 

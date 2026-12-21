@@ -353,6 +353,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build the demos the docs pages show in their stage (copied into dist/demos)
+        run: pnpm build:demos:docs
+
       - name: Build the docs site (every route prerendered)
         env:
           DOCS_SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -385,9 +388,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: pnpm --filter @aziontech/ui-docs run check:external-links
-
-      - name: Build the MCP server the demos read
-        run: pnpm --filter @aziontech/ui-mcp run build
 
       - name: Build the demos
         run: pnpm --filter @aziontech/ui-demos run build

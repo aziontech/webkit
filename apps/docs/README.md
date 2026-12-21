@@ -298,6 +298,10 @@ same time, then worker threads render every route of `plugins/routes.ts` to
 `dist/<route>/index.html`. The output is plain static files, the same bytes for the same sources.
 Tailwind compiles through the stock `@tailwindcss/vite` plugin, one shared stylesheet.
 
+Run `pnpm build:demos:docs` first: the docs build copies that output into `dist/demos`, and the demo
+pages under `/product-ui/demos` show it in their stage. Without it, those pages load a missing
+`/demos/…` address and the smoke test fails.
+
 The build sizes itself to the machine's memory (the container limit, or the total memory): each
 bundle gets 80% of it split between the two, between 3 and 6 GB of heap, and a host with less than
 7.5 GB builds the two bundles one after the other instead of side by side. The render workers are
