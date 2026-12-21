@@ -1,11 +1,13 @@
 name: Devices
 
 # The docs site and the demos in the real mobile browsers (DECISIONS DEV-1): Chrome on an Android
-# emulator and Safari on the iPhone and iPad simulators, with real taps and the on-screen keyboard.
+# emulator with its on-screen keyboard and Safari on the iPhone and iPad simulators, with real taps.
+# Safari shows no on-screen keyboard while WebDriver drives it, so there the text comes from the
+# simulator's hardware keyboard and only Android proves the keyboard does not cover a field.
 # apps/visual/scripts/devices.mjs opens the main pages, the first example of every component and the
 # first state of every block, and fails on a script error, a hydration warning, a failed request,
-# an empty page, sideways scrolling, a doubled line, two regions flush, a field the keyboard hides
-# or a page that zooms when a field takes focus. Not a required check.
+# an empty page, a panel that opens empty, sideways scrolling, a doubled line, two regions flush, a
+# field the keyboard hides or a page that zooms when a field takes focus. Not a required check.
 
 on:
   pull_request:
@@ -156,10 +158,8 @@ jobs:
           name: devices-docs
           path: apps/docs/dist
 
-      - name: Let WebDriver drive Safari and show the on-screen keyboard
-        run: |
-          sudo safaridriver --enable
-          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+      - name: Let WebDriver drive Safari
+        run: sudo safaridriver --enable
 
       - name: Start the simulator and its Safari
         env:
@@ -167,6 +167,7 @@ jobs:
         run: |
           udid=$(xcrun simctl list devices available --json | jq -r --arg family "$FAMILY" '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith($family))] | last | .udid')
           xcrun simctl bootstatus "$udid" -b
+          open -a Simulator --args -CurrentDeviceUDID "$udid"
           for try in 1 2 3 4 5; do
             xcrun simctl openurl "$udid" https://example.com && break
             echo "The simulator did not open the page (try $try of 5)"

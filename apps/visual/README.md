@@ -91,11 +91,13 @@ component suite on Firefox and WebKit.
 
 [`scripts/devices.mjs`](scripts/devices.mjs) opens the built docs site and demos in Chrome on an
 Android emulator and in Safari on the iPhone and iPad simulators (decision DEV-1). It taps with real
-touches: opens a select, a menu, a dialog, a drawer and a popover, types in a field with the
-on-screen keyboard open, then loads the main pages, the first example of every component and the
-first state of every block. It fails on a script error, a hydration warning, a failed request, an
-empty page, sideways scrolling, a doubled line, two regions flush, a field the keyboard hides or a
-page that zooms when a field takes focus.
+touches: opens a select, a menu, a dialog, a drawer and a popover, types in a field, then loads the
+main pages, the first example of every component and the first state of every block and opens the
+menus, pickers and popovers of each. It fails on a script error, a hydration warning, a failed
+request, an empty page, a panel that opens empty, sideways scrolling, a doubled line, two regions
+flush, a field the keyboard hides or a page that zooms when a field takes focus. The on-screen
+keyboard opens on Android only: Safari shows none while WebDriver drives it, so the simulators type
+on their hardware keyboard.
 
 ```bash
 pnpm build:demos:docs && pnpm build:docs

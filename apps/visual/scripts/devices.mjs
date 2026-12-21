@@ -34,6 +34,7 @@ const PAGES = [
 
 const ELEMENT = 'element-6066-11e4-a52e-4f735466cecf'
 const PAGES_PER_BROWSER = 60
+const STARTS = 8
 
 const CLOSED = /has been closed|invalid session|no such (window|frame)|crashed/i
 
@@ -93,6 +94,7 @@ const RECORDER = `(() => {
   const found = (globalThis.__deviceFindings = []);
   const add = (kind, detail) => found.push({ kind, detail: String(detail).slice(0, 300) });
   addEventListener('error', (event) => {
+    if (/^ResizeObserver loop/.test(event.message)) return;
     if (event.message) return add('page-error', event.message);
     const url = event.target && (event.target.currentSrc || event.target.src || event.target.href);
     if (url && String(url).startsWith(location.origin)) add('request', url);
@@ -186,6 +188,19 @@ async function androidDriver() {
   }
 }
 
+function keystroke(keys) {
+  const { status, stderr } = spawnSync(
+    'osascript',
+    [
+      ['-e', 'tell application "Simulator" to activate'],
+      ['-e', 'delay 0.5'],
+      ['-e', `tell application "System Events" to keystroke ${keys}`]
+    ].flat(),
+    { encoding: 'utf8', timeout: 60_000 }
+  )
+  if (status) throw new Error(`the simulator took no key: ${stderr}`)
+}
+
 async function safariDriver(platform) {
   const port = 4445
   const child = spawn('safaridriver', ['-p', String(port)], { stdio: 'inherit' })
@@ -221,10 +236,27 @@ async function safariDriver(platform) {
         }
       }
     })
+  const firstSession = async () => {
+    for (let left = STARTS; ; left--) {
+      try {
+        return await start()
+      } catch (error) {
+        if (left === 1) throw error
+        console.log(`Safari did not start a session, trying again: ${error.message.slice(0, 120)}`)
+        const udid = process.env.SIMULATOR_UDID
+        if (udid)
+          spawnSync('xcrun', ['simctl', 'terminate', udid, 'com.apple.mobilesafari'], {
+            stdio: 'inherit',
+            timeout: 60_000
+          })
+        await sleep(20_000)
+      }
+    }
+  }
   let at = ''
   const open = async () => {
     if (at) await call('DELETE', at).catch(() => undefined)
-    const session = await start().catch(start).catch(start)
+    const session = await firstSession()
     at = `/session/${session.sessionId}`
     await call('POST', `${at}/timeouts`, { pageLoad: 60_000, script: 30_000 })
     return session.capabilities
@@ -277,8 +309,7 @@ async function safariDriver(platform) {
       }
       throw new Error('a tap never became a click on the simulator')
     },
-    type: async (selector, text) =>
-      call('POST', `${at}/element/${await find(selector)}/value`, { text }),
+    type: (_selector, text) => keystroke(JSON.stringify(text)),
     shot: async (file) =>
       writeFileSync(file, Buffer.from(await call('GET', `${at}/screenshot`), 'base64')),
     async close() {
@@ -317,6 +348,48 @@ const inspect = () => {
       detail: `${root.scrollWidth - root.clientWidth}px wider than ${root.clientWidth}px`
     })
   return out
+}
+
+const openPanels = async () => {
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms))
+  const PANELS =
+    '[data-anchored-popover]:popover-open, body > :is([data-side], [role=dialog], [role=listbox], [role=menu])'
+  const panels = () => [...document.querySelectorAll(PANELS)]
+  const seen = (el) => el.getClientRects().length && !el.closest('[inert],[aria-hidden=true]')
+  const flat = (el) =>
+    seen(el) &&
+    el.clientWidth > 8 &&
+    el.clientHeight < 2 &&
+    el.scrollHeight > 8 &&
+    getComputedStyle(el).overflowY !== 'visible' &&
+    !el.closest('[data-state=closed]')
+  const TRIGGERS = '[aria-haspopup]:not(:disabled), [role=combobox]:not(:disabled)'
+  const closed = (el) =>
+    seen(el) &&
+    el.getAttribute('aria-expanded') !== 'true' &&
+    el.getAttribute('aria-disabled') !== 'true'
+  const out = []
+  let opened = 0
+  const open = async (trigger, nested) => {
+    const before = new Set(panels())
+    trigger.click()
+    const fresh = () => panels().filter((panel) => !before.has(panel))
+    for (let left = 8; left && !fresh().length; left--) await wait(50)
+    await wait(100)
+    for (const panel of fresh()) {
+      opened += 1
+      const empty = [panel, ...panel.querySelectorAll('*')].find(flat)
+      if (empty) out.push(`${empty.dataset.testid ?? empty.className} in ${location.pathname}`)
+      const inner = nested ? null : [...panel.querySelectorAll(TRIGGERS)].find(closed)
+      if (inner) await open(inner, true)
+    }
+    if (nested || !trigger.isConnected) return
+    if (trigger.getAttribute('aria-expanded') === 'true') trigger.click()
+    await wait(200)
+  }
+  for (const trigger of [...document.querySelectorAll(TRIGGERS)].filter(closed).slice(0, 10))
+    if (trigger.isConnected) await open(trigger, false)
+  return { opened, out }
 }
 
 const mark = ({ role, name, last }) => {
@@ -401,12 +474,13 @@ const typing = (name, open) => async (driver) => {
   await press(driver, { role: 'textbox', name })
   await sleep(1200)
   await driver.type(TARGET, 'acme')
+  const typed = ({ value }) => /acme/i.test(value ?? '')
   let state = await driver.run(field)
-  for (let left = 20; left && state.hidden; left--) {
+  for (let left = 20; left && (state.hidden || !typed(state)); left--) {
     await sleep(200)
     state = await driver.run(field)
   }
-  if (!state.focused || !state.value.includes('acme')) throw new Error('the field took no text')
+  if (!state.focused || !typed(state)) throw new Error('the field took no text')
   if (state.scale > 1.01) throw new Error(`focusing the field zoomed the page to ${state.scale}x`)
   if (state.hidden) throw new Error('the focused field is outside the visible part of the screen')
   return state.keyboard ? 'keyboard open' : 'keyboard not shown'
@@ -488,6 +562,7 @@ async function main() {
   await driver.ready?.()
   const started = Date.now()
   const report = []
+  let panelsOpened = 0
   const attempt = async (path, work) => {
     await driver.go(path)
     await driver.run(quiet)
@@ -525,11 +600,15 @@ async function main() {
         ...(await driver.run(findTightRegions)).map((region) => JSON.stringify(region))
       ]
       if (geometry.length) throw new Error(geometry[0])
+      const { opened, out: flat } = await driver.run(openPanels)
+      if (flat.length) throw new Error(`a panel opened with its content at no height: ${flat[0]}`)
+      panelsOpened += opened
     })
   await driver.close()
   stop()
   writeFileSync(join(out, 'report.json'), JSON.stringify({ device: driver.name, report }, null, 2))
   for (const { name, note } of report) if (note) console.log(`${name}: ${note}`)
+  console.log(`${panelsOpened} panels opened`)
   const failed = report.filter((entry) => entry.findings.length)
   const seconds = Math.round((Date.now() - started) / 1000)
   console.log(`${report.length - failed.length} of ${report.length} checks passed in ${seconds} s.`)
