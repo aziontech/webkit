@@ -10,6 +10,8 @@ import CreateAndDeploy from '../../blocks/create/create-wizard/variants/create-a
 import EditSchema from '../../blocks/edit/edit-schema/edit-schema.vue'
 import RadioGroupCard from '../../examples/radio-group/card.vue'
 import AttributeEditorRoot from '../components/input/attribute-editor/attribute-editor.vue'
+import Checkbox from '../components/input/checkbox/checkbox.vue'
+import Switch from '../components/input/switch/switch.vue'
 import { hostable } from './hostable'
 import { useToastRegion } from './toast-region'
 
@@ -184,5 +186,38 @@ describe('RadioGroup card tags', () => {
       expect(tag.getBoundingClientRect().width).toBeLessThan(column.getBoundingClientRect().width)
       expect(tag.getBoundingClientRect().width).toBeLessThan(140)
     }
+  })
+})
+
+describe('AttributeEditor keeps a toggle in a cell at its own size', () => {
+  it.each([
+    ['checkbox', Checkbox],
+    ['switch', Switch]
+  ])('never stretches a %s across the cell', async (slot, Toggle) => {
+    await atWidth(390)
+    const alone = render(Toggle, { props: { ariaLabel: 'Alone' } })
+    const size = alone.container.querySelector(`[data-slot=${slot}]`)!.getBoundingClientRect()
+    alone.unmount()
+    const view = render(() =>
+      h(
+        AttributeEditor,
+        {
+          items: [{ id: '1', name: 'id', primary: true }],
+          definition: [
+            { key: 'name', label: 'Name' },
+            { key: 'primary', label: 'Primary' }
+          ],
+          ariaLabel: 'Columns'
+        },
+        { 'cell-primary': () => h(Toggle, { modelValue: true }) }
+      )
+    )
+    const frames = view.getAllByTestId('attribute-editor__cell-frame')
+    const toggle = view.container.querySelector(`[data-slot=${slot}]`)!.getBoundingClientRect()
+    const cell = frames[1]!.getBoundingClientRect()
+    expect(toggle.width).toBeCloseTo(size.width, 0)
+    expect(toggle.height).toBeCloseTo(size.height, 0)
+    expect(toggle.left - cell.left).toBeGreaterThan(4)
+    expect(Math.abs(toggle.top + toggle.height / 2 - cell.top - cell.height / 2)).toBeLessThan(1.5)
   })
 })

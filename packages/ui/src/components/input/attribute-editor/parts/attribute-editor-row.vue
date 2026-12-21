@@ -84,7 +84,8 @@
     'focus-within:z-2 focus-within:ring-2 focus-within:ring-inset focus-within:ring-(--ring-color) ' +
     'data-[invalid]:z-1 data-[invalid]:border-(--danger-border) ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:bg-(--bg-disabled) ' +
-    '[&>*]:min-w-0 [&>*]:flex-1 [&_:has(>[data-slot=input])]:h-full ' +
+    '[&>*]:min-w-0 [&>:not([data-slot=checkbox],[data-slot=switch])]:flex-1 [&_:has(>[data-slot=input])]:h-full ' +
+    '[&>[data-slot=checkbox]]:mx-(--spacing-sm) [&>[data-slot=checkbox]]:my-auto [&>[data-slot=switch]]:mx-(--spacing-sm) [&>[data-slot=switch]]:my-auto ' +
     '[&_[data-slot=input]]:h-full! [&_[data-slot=input]]:border-0! [&_[data-slot=input]]:rounded-[inherit]! [&_[data-slot=input]]:bg-transparent! ' +
     '[&_[role=combobox]]:h-full! [&_[role=combobox]]:border-0! [&_[role=combobox]]:rounded-[inherit]! [&_[role=combobox]]:bg-transparent! ' +
     '[&_*]:focus-visible:ring-0! [&_*]:focus-visible:ring-offset-0! [&_*]:focus-within:ring-0! [&_*]:focus-within:ring-offset-0! ' +

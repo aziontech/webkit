@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: 0b53045e4aba0f9abb7dca8c8be945fc631c170ec611ab06e5e7a82c111e3933
+checksum: c86729ed23c8fc80d78e24458c6cbb44681c09a5b499d13872466cb47ffb3b1a
 created: 2026-11-11
 last_updated: 2026-12-18
 ---
@@ -230,6 +230,7 @@ Reordering moves rows without animation; the controls keep their own transitions
 
 - Container queries: `@container/attribute-editor` on the root. The cells sit in one joined strip under a shared header once the box can give every column at least 128 px beside the row actions; below that every cell stacks with its own visible label and its own full frame, the connector, grip and row actions share one line above the cells, and rows are divided by a line. In grouped mode the `or` connector sits in a 48 px gutter beside each group from `@md`, and above it below `@md`. The root states which width that is in `data-fit`: `md` (472 px) for a row up to 472 px wide, `xl` (644 px) up to 644 px, `3xl` (876 px) beyond, where a row is 140 px per column (168 px at `size="large"`, whose controls and a Combobox's toggle need the room, decision R1-N3-4) plus the row actions (Remove, and the grip and Move up / Move down when `reorderable`) at the control size. Two columns with Remove switch at `@md`; four columns with the reorder controls stack until `@3xl`, so a select in a cell is never squeezed to a few characters.
 - Narrow (≤ 640 px or a narrow container): stacked cells, Remove at the end of the row.
+- A `Checkbox` or a `Switch` in a cell keeps its own size at every width, at the start of the cell and centered on its height; every other control fills the cell.
 - Touch: buttons follow `size`; nothing depends on hover (the Remove and Move tooltips repeat their accessible names). Dragging needs a pointer; on touch the Move up / Move down buttons reorder.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
