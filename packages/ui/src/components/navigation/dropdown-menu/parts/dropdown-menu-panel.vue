@@ -119,7 +119,7 @@
           :aria-labelledby="ariaLabelledby"
           :aria-busy="busy || undefined"
           :data-testid="`${ctx.testId}__body`"
-          class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto in-data-[header]:pt-(--spacing-xs) in-data-[footer]:pb-(--spacing-xs)"
+          class="flex min-h-0 flex-auto flex-col overflow-x-hidden overflow-y-auto in-data-[header]:pt-(--spacing-xs) in-data-[footer]:pb-(--spacing-xs)"
         />
 
         <slot name="status" />

@@ -265,6 +265,20 @@ The **`dead-token-shorthand`** token-check blocks both spellings at write time a
 
 Shipped in `Trace` (its name column stayed at 9rem in every panel) until 2026-11-13. The **`container-query-on-container`** token check blocks it at write time and in the CI ratchet.
 
+## The scrolling body of an anchored panel is `flex-auto`, never `flex-1`
+
+`flex-1` gives the body a basis of `0%`. In a panel placed by CSS anchor positioning (every menu, picker and popover on `useAnchoredPopover`), Safari on iPhone and iPad resolves that `0%` against a height it already treats as set, so the body collapses to nothing: the panel opens with its padding and no items. Chromium, Firefox and Playwright's WebKit all draw it right, so only a real device or its simulator shows the defect.
+
+```html
+<!-- ❌ no items on an iPhone -->
+<div class="flex min-h-0 flex-1 flex-col overflow-y-auto">…</div>
+
+<!-- ✅ the content sets the height, and the panel's max-height still makes it scroll -->
+<div class="flex min-h-0 flex-auto flex-col overflow-y-auto">…</div>
+```
+
+Shipped in `DropdownMenu`, its submenus and `DateRangePicker` until 2026-12-21. [`anchored-panel-body.test.mjs`](../../packages/ui/test/standards/anchored-panel-body.test.mjs) (the toolkit tests) fails the pattern in the components that open an anchored panel, and the device suite ([`devices.mjs`](../../apps/visual/scripts/devices.mjs)) opens the panels of every page on the iPhone, iPad and Android and fails one whose content has no height.
+
 ## Never read `:has()` from a frame that wraps rows
 
 A `group-has-[…]/<frame>:` variant asks Chromium to re-check the `:has()` whenever anything inside the frame changes. On a frame that wraps a list or a table, every row a virtualizer mounts triggers that check, and a `:has()` in an ancestor position invalidates the whole frame subtree, so every visible cell restyles on every scroll frame.

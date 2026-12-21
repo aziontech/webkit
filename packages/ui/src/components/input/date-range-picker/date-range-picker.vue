@@ -230,7 +230,8 @@
     'w-[min(var(--date-range-picker-panel-width),100vw-2*var(--spacing-sm))] overflow-hidden [--date-range-picker-panel-width:var(--container-xs)] [--input-ring-offset:var(--bg-surface-raised)] ' +
     'data-[size=large]:[--date-range-picker-panel-width:var(--container-sm)]'
 
-  const PANEL_BODY_CLASS = 'flex w-full min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain'
+  const PANEL_BODY_CLASS =
+    'flex w-full min-h-0 flex-auto flex-col overflow-y-auto overscroll-contain'
 </script>
 
 <template>

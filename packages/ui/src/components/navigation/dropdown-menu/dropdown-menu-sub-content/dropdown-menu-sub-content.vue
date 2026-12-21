@@ -217,7 +217,7 @@
           tabindex="-1"
           :aria-labelledby="sub.triggerId"
           :data-testid="`${testId}__body`"
-          class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto"
+          class="flex min-h-0 flex-auto flex-col overflow-x-hidden overflow-y-auto"
         >
           <slot />
         </div>
