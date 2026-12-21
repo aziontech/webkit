@@ -56,8 +56,6 @@ const t = new Proxy({} as Messages, {
 
 const tree = (route: string) => sidebarTree(nav, t, area(route), route)
 
-const ASSET_LEVELS = new Set(['/marketing/assets/product-visuals', '/marketing/assets/scenes'])
-
 const ROUTES = [
   '/',
   '/ai',
@@ -161,8 +159,7 @@ test('a page with children is a drill row whose level opens with that page', () 
     const { groups } = sidebarTree(nav, t, id, to)
     const row = rows(groups).find((node) => node.href === to)
     assert.equal(row?.type, 'drill', to)
-    if (!ASSET_LEVELS.has(to))
-      assert.equal(rows(row?.groups ?? [])[0]?.href, to, `${to} level opens with its own page`)
+    assert.equal(rows(row?.groups ?? [])[0]?.href, to, `${to} level opens with its own page`)
     assert.ok(rows(row?.groups ?? []).length > 1, `${to} level lists its children`)
   }
 })
@@ -180,7 +177,7 @@ test('every page sits in its own sidebar, with the level that holds it open', ()
     assert.equal(path.length, 1, `${route} opens one level`)
     const level = rows(groups).find((node) => node.id === path[0])
     assert.ok(
-      level?.href === route || rows(level?.groups ?? []).some((node) => node.id === route),
+      rows(level?.groups ?? []).some((node) => node.id === route),
       `${route} is in the open level`
     )
   }
@@ -214,8 +211,6 @@ test('the phone menu holds every area as a level, and opens on the page that is 
   )
   assert.deepEqual(full('/').path, [])
   assert.equal(full('/').activeKey, '/')
-  const opensPage = new Set([levelId('/product-ui'), levelId('/marketing')])
-  assert.ok(root.every((node) => !node.groups || !node.href || opensPage.has(node.id)))
   assert.deepEqual(full('/foundations/color').path, ['level:/foundations'])
   assert.deepEqual(full('/components/button').path, ['level:/product-ui', 'level:/components'])
   assert.equal(full('/components/button').activeKey, '/components/button')
@@ -231,6 +226,11 @@ test('the phone menu holds every area as a level, and opens on the page that is 
       node.label
     )
 })
+
+const areaHomes = new Map([
+  [levelId('/product-ui'), '/product-ui'],
+  [levelId('/marketing'), '/marketing/website']
+])
 
 const opensLevel = (node: SidebarMenuNode) =>
   (node.children?.length ?? 0) > 0 || (node.type === 'drill' && (node.groups?.length ?? 0) > 0)
@@ -249,6 +249,18 @@ test('every row that owns children renders the trigger that opens them', () => {
       const owns = (node.groups?.length ?? 0) > 0 || (node.children?.length ?? 0) > 0
       assert.equal(opensLevel(node), owns, `${route}: "${node.label}" (${node.id})`)
     }
+})
+
+test('a row that owns a level only opens it, and the level lists the page the row names', () => {
+  for (const node of everyNode(fullSidebarTree(nav, t, '', '/').groups)) {
+    if (!node.groups) continue
+    assert.equal(node.href, undefined, `"${node.label}" (${node.id}) opens its level on any click`)
+    const page = areaHomes.get(node.id) ?? node.id.replace('level:', '')
+    assert.ok(
+      rows(node.groups).some((row) => row.id === page),
+      `"${node.label}" lists ${page}`
+    )
+  }
 })
 
 test('the check catches a row whose level SidebarMenu would drop with its arrow', () => {
@@ -305,7 +317,7 @@ test('Product UI opens on Get started, with no Overview row', () => {
   assert.equal(first[0]?.label, 'getStarted')
   assert.ok(!first.some((node) => node.label === 'overview'))
   assert.equal(full.activeKey, '/product-ui')
-  assert.equal(product.href, '/product-ui')
+  assert.equal(product.href, undefined)
   const brand = full.groups[0]!.items.find((node) => node.id === levelId('/brand'))!
   assert.equal(brand.href, undefined)
 })
@@ -319,7 +331,7 @@ const SCENES = [
 test('Marketing opens on Building a website, in three labelled sections, with no Overview row', () => {
   const full = fullSidebarTree(nav, t, 'marketing', '/marketing/website')
   const marketing = full.groups[0]!.items.find((node) => node.id === levelId('/marketing'))!
-  assert.equal(marketing.href, '/marketing/website')
+  assert.equal(marketing.href, undefined)
   assert.equal(marketing.type, 'drill')
   assert.deepEqual(
     (marketing.groups ?? []).map((group) => group.label),
@@ -350,7 +362,7 @@ test('Marketing opens on Building a website, in three labelled sections, with no
   )
 })
 
-test('Assets lists its kinds directly; Scenes lists every scene its page shows, with no Overview row', () => {
+test('Assets lists its kinds directly; Scenes lists every scene its page shows, after its Overview row', () => {
   const { groups } = sidebarTree(nav, t, 'marketing', '/marketing/assets/scenes')
   const assets = groups[1]!.items
   assert.deepEqual(
@@ -368,17 +380,22 @@ test('Assets lists its kinds directly; Scenes lists every scene its page shows, 
   assert.equal(scenes.type, 'drill')
   assert.deepEqual(
     rows(scenes.groups ?? []).map((node) => node.href),
-    [...SCENES, '/marketing/assets/scenes#scene-brand-globe-scene']
+    ['/marketing/assets/scenes', ...SCENES, '/marketing/assets/scenes#scene-brand-globe-scene']
   )
   assert.deepEqual(
     rows(scenes.groups ?? []).map((node) => node.label),
-    ['ConsoleApplicationScene', 'ConsoleTraceScene', 'RuntimeApiScene', 'BrandGlobeScene']
+    [
+      'overview',
+      'ConsoleApplicationScene',
+      'ConsoleTraceScene',
+      'RuntimeApiScene',
+      'BrandGlobeScene'
+    ]
   )
   assert.equal(scenes.href, '/marketing/assets/scenes')
   assert.ok(!(scenes.groups ?? []).some((group) => group.label === 'Scenes'))
   const visuals = assets[0]!
-  assert.ok(!rows(visuals.groups ?? []).some((node) => node.label === 'overview'))
-  assert.ok(!rows(scenes.groups ?? []).some((node) => node.label === 'overview'))
+  assert.equal(rows(visuals.groups ?? [])[0]?.label, 'overview')
   assert.equal(visuals.href, '/marketing/assets/product-visuals')
   assert.ok(rows(visuals.groups ?? []).some((node) => node.href?.endsWith('/product-visuals/dns')))
   for (const route of ['/marketing/assets/scenes', '/marketing/assets/product-visuals']) {

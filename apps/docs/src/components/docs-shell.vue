@@ -206,7 +206,7 @@
         </PanelHeader>
         <PanelBody>
           <div class="flex min-h-full flex-col gap-(--spacing-md)">
-            <SideNav />
+            <SideNav @navigate="navOpen = false" />
             <div
               class="mt-auto flex flex-wrap items-center gap-(--spacing-xs)"
               data-docs-drawer-settings

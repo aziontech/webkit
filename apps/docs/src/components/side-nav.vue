@@ -11,6 +11,8 @@
   import { nav } from '../lib/nav'
   import { fullSidebarTree } from '../lib/sidebar-tree'
 
+  const emit = defineEmits<{ navigate: [] }>()
+
   const route = useRoute()
   const router = useRouter()
 
@@ -59,6 +61,7 @@
     if (!node.href || event.defaultPrevented || event.button !== 0) return
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
+    emit('navigate')
     void router.push(node.href)
   }
 </script>

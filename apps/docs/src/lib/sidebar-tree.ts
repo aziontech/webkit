@@ -66,14 +66,12 @@ const withOverview = (
   return [{ items: [overview] }, ...groups]
 }
 
-const ASSET_LEVELS = new Set([assetKindPath('product-visuals'), assetKindPath('scenes')])
-
 const drill = (t: Messages, row: NavItem, groups: SidebarMenuGroupNode[]): SidebarMenuNode => ({
   id: levelId(row.to),
   label: row.label,
   href: row.to,
   type: 'drill',
-  groups: ASSET_LEVELS.has(row.to) ? groups : withOverview(t, row, groups)
+  groups: withOverview(t, row, groups)
 })
 
 function websiteLevel(
@@ -159,7 +157,6 @@ function trail(groups: SidebarMenuGroupNode[], id: string): string[] | null {
       if (!node.groups) continue
       const below = trail(node.groups, id)
       if (below) return [node.id, ...below]
-      if (node.href === id) return [node.id]
     }
   return null
 }
@@ -186,14 +183,12 @@ function areaNode(t: Messages, nav: Nav, id: AreaId, to: string): SidebarMenuNod
     index === 0 && !ownFirstLabel(id) ? { ...group, label: '' } : group
   )
   const row = { label: t[AREA_ROW_LABEL[id]], to }
-  const home = OPENS_ITS_PAGE[id]
-  if (!home) return drill(t, row, groups)
-  return { id: levelId(to), label: row.label, href: home, type: 'drill', groups }
+  if (!OPENS_ITS_PAGE[id]) return drill(t, row, groups)
+  return { id: levelId(to), label: row.label, type: 'drill', groups }
 }
 
 const drillOnly = (node: SidebarMenuNode): SidebarMenuNode => {
   if (!node.groups) return node
-  if (node.href && ASSET_LEVELS.has(node.href)) return node
   const { href: _href, ...rest } = node
   return {
     ...rest,
@@ -213,12 +208,7 @@ export function fullSidebarTree(
   }))
   const groups: SidebarMenuGroupNode[] = [
     {
-      items: [
-        { id: '/', label: t.homeNav, href: '/' },
-        ...nodes.map(({ id, node }) =>
-          OPENS_ITS_PAGE[id] ? { ...drillOnly(node), href: node.href } : drillOnly(node)
-        )
-      ]
+      items: [{ id: '/', label: t.homeNav, href: '/' }, ...nodes.map(({ node }) => drillOnly(node))]
     }
   ]
   const current = route.replace(/\/+$/, '') || '/'
