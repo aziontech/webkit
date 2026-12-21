@@ -1,6 +1,6 @@
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
 import BenefitsExample from '../../../../examples/network-section/benefits.vue'
@@ -9,6 +9,7 @@ import DefaultExample from '../../../../examples/network-section/default.vue'
 import GlobeExample from '../../../../examples/network-section/globe.vue'
 import StatsExample from '../../../../examples/network-section/stats.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { parkPointerForTest } from '../../../test/park-pointer'
 import NetworkSection from './network-section.vue'
 
 const TESTID = 'network-section'
@@ -323,6 +324,8 @@ describe('NetworkSection', () => {
     await expectNoA11yViolations(container)
   })
   describe('globe layout', () => {
+    beforeEach(parkPointerForTest)
+
     const STAGE = 'network-section-globe-stage'
     const DESCRIPTION = 'Compute, AI, data and security run on 100+ data centers worldwide.'
 
