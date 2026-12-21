@@ -16,6 +16,8 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const PORT = 4400
 const ORIGIN = `http://localhost:${PORT}`
 
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
+
 const PAGES = [
   '/',
   '/components',
@@ -61,6 +63,11 @@ const probeTap = () => {
     },
     { capture: true, once: true, passive: false }
   )
+}
+
+const countClicks = () => {
+  globalThis.__deviceClicks = 0
+  addEventListener('click', () => (globalThis.__deviceClicks += 1), true)
 }
 
 const spot = (selector) => {
@@ -199,7 +206,7 @@ async function safariDriver(platform) {
       break
     } catch (error) {
       if (!left) throw error
-      await new Promise((done) => setTimeout(done, 1000))
+      await sleep(1000)
     }
   }
   const start = () =>
@@ -255,6 +262,20 @@ async function safariDriver(platform) {
           }
         ]
       })
+      await call('DELETE', `${at}/actions`)
+    },
+    async ready() {
+      for (let left = 30; left; left--) {
+        await this.go('/frame/example/button/default')
+        await this.run(quiet)
+        await this.run(countClicks)
+        await this.tap('[data-slot="button"], button')
+        await sleep(1500)
+        if (await this.run(() => globalThis.__deviceClicks)) return
+        console.log('The simulator is still slow: a tap did not click, waiting')
+        await sleep(10_000)
+      }
+      throw new Error('a tap never became a click on the simulator')
     },
     type: async (selector, text) =>
       call('POST', `${at}/element/${await find(selector)}/value`, { text }),
@@ -325,14 +346,14 @@ const TAPS = 3
 async function until(driver, fn, arg, what) {
   for (let left = 40; left; left--) {
     if (await driver.run(fn, arg)) return
-    await new Promise((done) => setTimeout(done, 150))
+    await sleep(150)
   }
   throw new Error(`timed out waiting for ${what}`)
 }
 
 async function press(driver, target) {
   await until(driver, mark, target, `${target.role} ${target.name ?? ''}`)
-  await new Promise((done) => setTimeout(done, 800))
+  await sleep(800)
   await driver.tap(TARGET)
 }
 
@@ -378,11 +399,11 @@ const field = () => {
 const typing = (name, open) => async (driver) => {
   if (open) await press(driver, open)
   await press(driver, { role: 'textbox', name })
-  await new Promise((done) => setTimeout(done, 1200))
+  await sleep(1200)
   await driver.type(TARGET, 'acme')
   let state = await driver.run(field)
   for (let left = 20; left && state.hidden; left--) {
-    await new Promise((done) => setTimeout(done, 200))
+    await sleep(200)
     state = await driver.run(field)
   }
   if (!state.focused || !state.value.includes('acme')) throw new Error('the field took no text')
@@ -464,6 +485,7 @@ async function main() {
   const driver =
     device.driver === 'android' ? await androidDriver() : await safariDriver(device.platform)
   console.log(`Running on ${driver.name}`)
+  await driver.ready?.()
   const started = Date.now()
   const report = []
   const attempt = async (path, work) => {
