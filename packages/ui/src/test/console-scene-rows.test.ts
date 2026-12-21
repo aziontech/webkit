@@ -10,6 +10,7 @@ import ConsoleApplicationDefault from '../../examples/assets-console-application
 import ConsoleTraceShowcase from '../../examples/assets-console-trace-scene/console-showcase-section.vue'
 import ConsoleTraceDefault from '../../examples/assets-console-trace-scene/default.vue'
 import ConsoleTraceScene from '../assets/scenes/console-trace/console-trace-scene.vue'
+import { parkPointerForTest } from './park-pointer'
 
 const ROWS = '[role="row"], [data-slot="settings-row"], [data-testid$="__line"], [data-scene-row]'
 
@@ -88,6 +89,7 @@ describe('console scenes end on a row (styled)', () => {
   )
   it('keeps the save bar painted while it hides a cut row at tablet width', async () => {
     await page.viewport(768, 1024)
+    await parkPointerForTest()
     const { container } = render(ConsoleApplicationBand)
     const barOf = () => container.querySelector<HTMLElement>('[data-testid$="-scene__save-bar"]')
     await expect.poll(barOf, { timeout: 8000 }).not.toBeNull()
