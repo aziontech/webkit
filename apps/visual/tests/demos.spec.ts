@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
 import { DEMOS, label, type Mode, prepare, query, settle, shot } from './lib'
+import { expectNoIdleArrow } from './probe-checks'
 
 const FIRST = '1020655'
 const TICKET = '4812'
@@ -45,6 +46,7 @@ for (const route of ROUTES) {
       await prepare(page, mode)
       await page.goto(`${DEMOS}${route.path}${query(mode)}`)
       await settle(page)
+      await expectNoIdleArrow(page)
       await expect(page).toHaveScreenshot(shot(`demos/${route.name}--${label(mode)}.png`))
       expect(errors).toEqual([])
     })

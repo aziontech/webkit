@@ -15,6 +15,7 @@ import {
   composesTexture,
   expectFilledEmptyStates,
   expectNoGraphicOnTexture,
+  expectNoIdleArrow,
   expectOneHairline,
   expectOneHeight,
   expectOneOutline,
@@ -34,7 +35,8 @@ type Check = { name: string; run: (page: Page) => Promise<void> }
 const SHARED: Check[] = [
   { name: 'one hairline', run: (page) => expectOneHairline(page, soft) },
   { name: 'one height per toolbar', run: (page) => expectOneHeight(page, soft) },
-  { name: 'one outline per row', run: (page) => expectOneOutline(page, soft) }
+  { name: 'one outline per row', run: (page) => expectOneOutline(page, soft) },
+  { name: 'idle scroll arrow', run: (page) => expectNoIdleArrow(page, soft) }
 ]
 
 const LAST: Check[] = [

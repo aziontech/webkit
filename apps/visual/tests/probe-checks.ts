@@ -8,6 +8,7 @@ import { findDoubledLines } from './doubled-lines'
 import { findShortEmptyStates } from './empty-fill'
 import { findTightRegions } from './region-gaps'
 import { findMixedRowOutlines } from './row-outlines'
+import { findIdleScrollArrows } from './scroll-arrows'
 import { findTextOnLines } from './text-on-line'
 import { findGraphicsOnTexture } from './texture-backdrop'
 import { findMixedToolbarHeights } from './toolbar-heights'
@@ -81,6 +82,22 @@ export async function expectOneOutline(page: Page, assert: Assert = expect) {
       {
         message:
           'side-by-side outlined controls in one row draw two border colours: a control beside an outline button takes --border-default, only a text field or a labelled form field keeps the field outline',
+        timeout: 10_000
+      }
+    )
+    .toEqual([])
+}
+
+export async function expectNoIdleArrow(page: Page, assert: Assert = expect) {
+  await assert
+    .poll(
+      async () =>
+        (await page.evaluate(findIdleScrollArrows)).map(
+          (found) => `${found.arrow} beside ${found.scroller}`
+        ),
+      {
+        message:
+          'a disabled arrow sits beside a strip it cannot scroll: show a scroll arrow only while there is more on its side (contributing/rules/component-states.md)',
         timeout: 10_000
       }
     )

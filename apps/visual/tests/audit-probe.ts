@@ -499,6 +499,22 @@ export function probeAudit(rules: string[]): AuditHit[] {
             rects.push({ rect: new DOMRect(left, top, right - left, bottom - top), owner })
         }
       }
+    const barOver = (el: Element, owner: Element, x: number, y: number) => {
+      for (let node = el.parentElement; node && !node.contains(owner); node = node.parentElement) {
+        const style = getComputedStyle(node)
+        const box = node.getBoundingClientRect()
+        if (
+          /fixed|sticky/.test(style.position) &&
+          /^rgb\(/.test(style.backgroundColor) &&
+          x >= box.left &&
+          x <= box.right &&
+          y >= box.top &&
+          y <= box.bottom
+        )
+          return true
+      }
+      return false
+    }
     for (const el of floating) {
       const box = visible(el)
       if (!box) continue
@@ -509,8 +525,10 @@ export function probeAudit(rules: string[]): AuditHit[] {
         const top = Math.max(rect.top, box.top)
         const bottom = Math.min(rect.bottom, box.bottom)
         if (right - left < 4 || bottom - top < 4) return false
-        const found = document.elementFromPoint((left + right) / 2, (top + bottom) / 2)
-        return found !== null && el.contains(found)
+        const x = (left + right) / 2
+        const y = (top + bottom) / 2
+        const found = document.elementFromPoint(x, y)
+        return found !== null && el.contains(found) && !barOver(el, owner, x, y)
       })
       if (covered) add('control-covers-text', el, `over "${text(covered.owner)}"`)
     }
