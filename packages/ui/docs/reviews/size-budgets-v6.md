@@ -8677,3 +8677,4 @@ Budget-raise: dialog-content 19.7 KB → 20.2 KB (measured 20.17 KB): its panel 
 Budget-raise: drawer 26.1 KB → 26.55 KB (measured 26.52 KB): its panel stays above the on-screen keyboard (KB-3).
 Budget-raise: drawer-content 20.2 KB → 20.65 KB (measured 20.64 KB): its panel stays above the on-screen keyboard (KB-3).
 Budget-raise: shortcuts-dialog 31.05 KB → 31.5 KB (measured 31.49 KB): it opens a Dialog or a Drawer, whose panel now stays above the on-screen keyboard (KB-3).
+Budget-raise: css-console 29.55 KB → 29.7 KB (measured 29.65 KB): a Dialog and a Drawer stay above the on-screen keyboard and no taller than the visible screen (KB-3).

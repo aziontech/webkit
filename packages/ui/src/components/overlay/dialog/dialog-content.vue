@@ -74,7 +74,8 @@
         v-bind="forwardedAttrs"
         :class="
           cn(
-            'pointer-events-none fixed inset-x-0 top-0 bottom-[var(--dialog-keyboard-inset,0)] z-1001 flex max-md:items-end max-md:justify-center max-md:p-0 md:items-center md:justify-center md:p-(--spacing-md)',
+            'pointer-events-none fixed inset-x-0 top-0 bottom-[var(--dialog-keyboard-inset,0)] z-1001 flex max-md:items-end max-md:justify-center ' +
+              'max-md:p-0 md:items-center md:justify-center md:p-(--spacing-md)',
             attrs.class as string | undefined
           )
         "
