@@ -79,14 +79,27 @@ const COMPARISONS: Record<string, (order: number) => boolean> = {
   '>=': (order) => order >= 0
 }
 
-const likePattern = (value: SqlValue) =>
-  new RegExp(
-    `^${String(value)
-      .replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
-      .replaceAll('%', '[\\s\\S]*')
-      .replaceAll('_', '[\\s\\S]')}$`,
-    'i'
-  )
+function matchesLike(value: string, pattern: string): boolean {
+  const text = value.toLowerCase()
+  const like = pattern.toLowerCase()
+  let at = 0
+  let next = 0
+  let wildcard = -1
+  let resume = 0
+  while (at < text.length) {
+    if (like[next] === '%') {
+      wildcard = next++
+      resume = at
+    } else if (next < like.length && (like[next] === '_' || like[next] === text[at])) {
+      next++
+      at++
+    } else if (wildcard >= 0) {
+      next = wildcard + 1
+      at = ++resume
+    } else return false
+  }
+  return /^%*$/.test(like.slice(next))
+}
 
 function conditionOf(text: string): (row: SqlValues) => boolean {
   if (/\bor\b/i.test(text.replace(/'[^']*'/g, '')))
@@ -100,7 +113,7 @@ function conditionOf(text: string): (row: SqlValues) => boolean {
     const right = (row: SqlValues) =>
       literal(operand) ?? (/^\s*null\s*$/i.test(operand) ? null : read(row, operand))
     if (/^like$/i.test(operator))
-      return (row: SqlValues) => likePattern(right(row)).test(String(read(row, column) ?? ''))
+      return (row: SqlValues) => matchesLike(String(read(row, column) ?? ''), String(right(row)))
     return (row: SqlValues) => {
       const [a, b] = [read(row, column), right(row)]
       return a !== null && b !== null && Boolean(COMPARISONS[operator]?.(compare(a, b)))
