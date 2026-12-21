@@ -35,8 +35,9 @@ the row's own page.
 
 ## Do
 
-- Give a page that has children a drill row on level 1 with its own `href`, and list the children in
-  its level, grouped there (by category, by kind), after a first row that opens the page itself.
+- Give a page that has children a drill row on level 1 with no `href`: a click anywhere on the row
+  opens its level. List the children in the level, grouped there (by category, by kind), after a
+  first row that opens the page itself.
 - Put every product in the rail at level 1. A product with 3 or fewer resources lists them as rows
   under its name, on level 1. A product with more than 3 resources is one row that drills into
   level 2, where its resources are listed.
@@ -72,6 +73,7 @@ the row's own page.
 - Do not list the children of a row as more groups of the same level after the row's group: a
   `Product UI` group holding `Components`, followed by `Actions`, `Inputs`, … groups of every
   component. The groups read as peers of the row, and the reader cannot tell which row owns them.
+- Do not make the arrow the only way to open a row's children.
 - Do not use the header as a sidebar level, or the sidebar as a third level under it.
 - Do not add rail rows that route into one resource, not even as shortcuts into a default resource.
   The rail opens the resource list; the resource's own pages are its tabs.
@@ -171,7 +173,6 @@ const groups = [
       {
         id: 'level:/components',
         label: 'Components',
-        href: '/components',
         type: 'drill',
         groups: [
           { items: [{ id: '/components', label: 'Overview', href: '/components' }] },

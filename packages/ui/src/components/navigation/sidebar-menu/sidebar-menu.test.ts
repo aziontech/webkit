@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { fireEvent, render, waitFor } from '@testing-library/vue'
+import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { createSSRApp, defineComponent, nextTick, ref } from 'vue'
 import { compileTemplate, parse } from 'vue/compiler-sfc'
@@ -14,6 +14,7 @@ import WithBackLink from '../../../../examples/sidebar-menu/with-back-link.vue'
 import WithFilter from '../../../../examples/sidebar-menu/with-filter.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeDisclosurePattern } from '../../../test/patterns'
+import Sidebar from '../../layout/sidebar/sidebar.vue'
 import SidebarMenu, {
   SidebarMenuBack,
   SidebarMenuGroup,
@@ -317,7 +318,7 @@ describe('SidebarMenu', () => {
       expect(functions.getAttribute('aria-current')).toBe('page')
     })
 
-    it('a drill label navigates without opening its level', async () => {
+    it('a linked drill row follows its link and opens its level from the label', async () => {
       const events: SidebarMenuNode[] = []
       const paths: string[][] = []
       const view = render(SidebarMenu, {
@@ -334,8 +335,25 @@ describe('SidebarMenu', () => {
       await fireEvent.click(link)
 
       expect(events.map((node) => node.id)).toEqual(['settings'])
+      expect(paths).toEqual([['settings']])
+      await waitFor(() => expect(view.getByRole('link', { name: 'General' })).toBeTruthy())
+    })
+
+    it('a click that opens a new tab leaves the menu where it is', async () => {
+      const paths: string[][] = []
+      const view = render(SidebarMenu, {
+        props: {
+          groups: GROUPS,
+          onNavigate: (event: globalThis.MouseEvent) => event.preventDefault(),
+          'onUpdate:path': (value: string[]) => paths.push(value)
+        }
+      })
+
+      const link = view.getByRole('link', { name: 'Settings' })
+      await fireEvent.click(link, { ctrlKey: true })
+      await fireEvent.click(link, { metaKey: true })
+
       expect(paths).toEqual([])
-      expect(view.queryByRole('link', { name: 'General' })).toBeNull()
     })
 
     it('the drill arrow opens the level without navigating', async () => {
@@ -385,7 +403,7 @@ describe('SidebarMenu', () => {
       expect(events).toEqual([])
     })
 
-    it('a referenced condensed row splits into a link and an arrow', async () => {
+    it('a linked inline row opens from its link and closes from its arrow', async () => {
       const events: SidebarMenuNode[] = []
       const view = render(SidebarMenu, {
         props: {
@@ -415,6 +433,12 @@ describe('SidebarMenu', () => {
 
       await fireEvent.click(link)
       expect(events.map((node) => node.id)).toEqual(['getting-started'])
+      expect(view.getByRole('link', { name: 'Installation' })).toBeTruthy()
+
+      await userEvent.click(arrowOfKind(view, 'inline'))
+      await waitFor(() => expect(view.queryByRole('link', { name: 'Installation' })).toBeNull())
+      await fireEvent.click(link)
+      await waitFor(() => expect(view.getByRole('link', { name: 'Installation' })).toBeTruthy())
     })
 
     it('marks a label in another language with lang on the label element only', () => {
@@ -867,6 +891,51 @@ describe('SidebarMenu', () => {
       for (const group of view.getAllByTestId('sidebar-menu-group')) {
         expect(group.getAttribute('data-motion')).toBe('none')
       }
+    })
+
+    it.each([
+      ['with an href', '/settings'],
+      ['without an href', '']
+    ])('a drill row opened from the icon rail takes focus back on pop: %s', async (_name, href) => {
+      const view = render(
+        defineComponent({
+          components: { ...COMPONENTS, Sidebar },
+          setup: () => ({
+            open: ref(false),
+            groups: [
+              {
+                items: [
+                  {
+                    id: 'settings',
+                    label: 'Settings',
+                    icon: 'az az-settings',
+                    type: 'drill',
+                    href,
+                    children: [{ id: 'general', label: 'General', href: '/settings/general' }]
+                  }
+                ]
+              }
+            ],
+            stay: (event: globalThis.MouseEvent) => event.preventDefault()
+          }),
+          template: `
+            <Sidebar v-model:open="open" collapsible="icon" aria-label="Console">
+              <SidebarMenu :groups="groups" role="presentation" @navigate="stay">
+                <SidebarMenuBack />
+              </SidebarMenu>
+            </Sidebar>
+          `
+        })
+      )
+      const row = () => view.getByTestId('sidebar-menu-sub-trigger')
+      await waitFor(() => expect(within(row()).queryByRole('button', { name: /menu/ })).toBeNull())
+
+      await userEvent.click(within(row()).getByRole(href ? 'link' : 'button', { name: 'Settings' }))
+      await waitFor(() => expect(currentLevel(view)).toBe('Settings'))
+      await waitFor(() => expect(view.getByTestId('sidebar').hasAttribute('data-rail')).toBe(false))
+      await fireEvent.keyDown(view.getByTestId('sidebar-menu-back'), { key: 'Escape' })
+
+      await waitFor(() => expect(row().contains(document.activeElement)).toBe(true))
     })
 
     it('a stack supplied through v-model:path restores focus to its trigger on pop', async () => {

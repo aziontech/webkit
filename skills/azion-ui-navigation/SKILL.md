@@ -2,7 +2,7 @@
 name: azion-ui-navigation
 description: Two navigation shells for UI on @aziontech/ui — the persistent console shell is `ConsoleLayout` (@aziontech/ui/console-layout), composed ONCE in App.vue around RouterView (navigation rail from `navigation` data with an href per row, header breadcrumbs, the ⌘K search palette, the account and its menu, the `actions` slot, `useConsoleLayout().openSearch()` from a page), and every browse page is only a body in its default slot with no `<main>` or chrome of its own; the focused creation shell (no rail, one AppHeader with back + brand + breadcrumb + avatar — the `top-bar/top-bar-creation` block every create block carries) heads create flows (`create/*`: a new resource, an import, deploying a template) routed outside the layout; editing a resource and a resource's deploy progress are page bodies inside it. A page picks exactly ONE shell, renders exactly ONE AppHeader, and the signed-in user stays visible in both. Also fixes the page body inside the console: `layout-boundary` + a column class, a first-level list opening on its PageHeader (the create action primary, medium like every heading action) over one band of controls and a flush borderless Card table, tabbed detail pages opening flush on PageTabs with the primary button on the TAB ROW (medium), each tab a child of one nested route so only the content below the tabs changes, and the breadcrumb levels — no trail at first level, `module › resource name` at second level, never a tab. Fixes the navigation levels too: page navigation lives in the rail, two levels at most (a product's resources on level 1 when it has 3 or fewer, a drill level when it has more), a page has only its PageTabs (at most 7) and no in-page menu, a destination offered once per screen, no rail row that routes into a resource, and active rows that agree with the route. Fixes where drawers sit in that path: a drawer opens only over the screen that owns its item (a tab of a resource), never as the first surface of a product or resource — Configure, Settings and Edit navigate to the resource's page — and the stack is one `large` drawer plus at most one `medium` nested drawer, never a third.
 status: active
-last_updated: 2026-12-19
+last_updated: 2026-12-21
 scope: general
 enforced_by: [azion-ui-navigation-levels, azion-ui-accessibility, azion-ui-prefer-over-custom, ui-verify]
 ---
@@ -811,8 +811,8 @@ The breadcrumb is not a level; it names where the reader is (below).
    control whose rows do not hold the current page marks none.
 7. **A row's children live in its own level, never in sibling groups.** A page that has children
    (a product's resources, a Components index with every component) is one row on level 1, a drill
-   row with its own `href`, and its children are listed in its level, grouped there, after a first
-   row that opens the page itself. Never list the row on level 1 and then its children as more groups
+   row with no `href`: a click anywhere on it opens its level. Its children are listed there, in
+   groups, after a first row that opens the page itself. Never list the row on level 1 and then its children as more groups
    of the same level: those groups read as peers of the row, and the menu has silently become three
    levels flattened into one list. A group title separates the siblings of one level only.
 

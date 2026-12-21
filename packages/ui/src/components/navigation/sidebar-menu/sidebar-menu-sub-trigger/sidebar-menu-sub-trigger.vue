@@ -32,7 +32,7 @@
     type?: SidebarMenuSubType
     /** Leading glyph class. Only a drill row takes one; an inline row heads the rows beneath it and leaves the column to them. */
     icon?: string
-    /** Destination of the row itself. Set it and the row splits into a link plus an arrow that reveals the children; leave it empty and the whole row reveals them. */
+    /** Destination of the row itself. The whole row reveals the children either way; with a destination the label is a link that also opens it, and the arrow reveals the children alone. */
     href?: string
     /** Blocks toggling and pushing. */
     disabled?: boolean
@@ -174,18 +174,21 @@
   }
 
   onMounted(register)
-  watch([() => props.type, () => props.label, hasReference], register)
+  watch([() => props.type, () => props.label, hasReference, rail], register, { flush: 'post' })
+
+  const reveal = (keepOpen = false) => {
+    if (props.disabled) return
+    if (rail.value) sidebar?.expand?.()
+    if (!isInline.value) sub.push()
+    else if (keepOpen) sub.setOpen(true)
+    else sub.toggle()
+  }
 
   const activate = (event: globalThis.MouseEvent) => {
     if (props.disabled) return
     emit('click', event, { label: props.label, href: props.href })
-  }
-
-  const reveal = () => {
-    if (props.disabled) return
-    if (rail.value) sidebar?.expand?.()
-    if (isInline.value) sub.toggle()
-    else sub.push()
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    reveal(true)
   }
 
   const onKeydown = (event: globalThis.KeyboardEvent) => {
@@ -280,7 +283,7 @@
       :class="arrowClass"
       :icon-class="arrowIconClass"
       :data-testid="`${testId}__chevron`"
-      @click="reveal"
+      @click="reveal()"
     />
   </div>
 </template>
