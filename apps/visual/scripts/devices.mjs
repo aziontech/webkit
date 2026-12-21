@@ -438,17 +438,17 @@ const shown = ({ role, open }) =>
 
 const overlay = (role, trigger, dismiss) => async (driver) => {
   const taps = [
-    await pressUntil(driver, trigger, { role, open: true }, `${role} to open`),
-    await pressUntil(driver, dismiss, { role, open: false }, `${role} to close`)
+    await pressUntil(driver, trigger, shown, { role, open: true }, `${role} to open`),
+    await pressUntil(driver, dismiss, shown, { role, open: false }, `${role} to close`)
   ]
   return taps.some((count) => count > 1) ? `taps needed: ${taps.join(' and ')}` : ''
 }
 
-async function pressUntil(driver, target, state, what) {
+async function pressUntil(driver, target, check, state, what) {
   for (let tap = 1; ; tap++) {
     await press(driver, target)
     try {
-      await until(driver, shown, state, what)
+      await until(driver, check, state, what)
       return tap
     } catch (error) {
       if (tap === TAPS) throw error
@@ -469,9 +469,17 @@ const field = () => {
   }
 }
 
+const focusedField = () => Boolean(document.activeElement?.matches('input,textarea'))
+
 const typing = (name, open) => async (driver) => {
   if (open) await press(driver, open)
-  await press(driver, { role: 'textbox', name })
+  const taps = await pressUntil(
+    driver,
+    { role: 'textbox', name },
+    focusedField,
+    undefined,
+    'the field to take focus'
+  )
   await sleep(1200)
   await driver.type(TARGET, 'acme')
   const typed = ({ value }) => /acme/i.test(value ?? '')
@@ -483,7 +491,8 @@ const typing = (name, open) => async (driver) => {
   if (!state.focused || !typed(state)) throw new Error('the field took no text')
   if (state.scale > 1.01) throw new Error(`focusing the field zoomed the page to ${state.scale}x`)
   if (state.hidden) throw new Error('the focused field is outside the visible part of the screen')
-  return state.keyboard ? 'keyboard open' : 'keyboard not shown'
+  const keyboard = state.keyboard ? 'keyboard open' : 'keyboard not shown'
+  return taps > 1 ? `${keyboard}, taps needed: ${taps}` : keyboard
 }
 
 const PATHS = [
