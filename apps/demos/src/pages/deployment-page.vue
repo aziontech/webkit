@@ -11,7 +11,13 @@
   } from '../blocks/detail-deployment-logs.sample'
   import DeploymentPage from '../blocks/detail-deployment-logs-deployment-page.vue'
   import type { Deployment } from '../blocks/view-table.deployments'
-  import { deploymentSteps, findDeployment, redeployDeployment } from '../lib/products'
+  import {
+    deploymentSteps,
+    findApplication,
+    findDeployment,
+    redeployDeployment
+  } from '../lib/products'
+  import { serviceOfResource } from '../lib/services'
   import { findResource } from '../lib/store'
   import NotFoundPage from './not-found-page.vue'
 
@@ -84,7 +90,11 @@
     const row = deployment.value
     if (!row) return undefined
     const banner = BANNER[row.status]
-    const resource = findResource(row.projectId) ?? findResource(row.project)
+    const application = findApplication(row.projectId)
+    const resource = application
+      ? undefined
+      : (findResource(row.projectId) ?? findResource(row.project))
+    const service = serviceOfResource(row.projectId)
     return {
       severity: banner.severity,
       message: banner.message(row),
@@ -101,14 +111,19 @@
       ),
       target: {
         ...sampleDeploymentTarget,
-        domain: resource?.domain ?? `${row.project}.example.com`,
+        ...(service && {
+          service: { label: service.name, to: `/console/services/${service.id}` }
+        }),
+        domain: application?.domain ?? resource?.domain ?? `${row.project}.example.com`,
         resource: {
-          label: resource?.name ?? row.project,
-          to: resource
-            ? `/console/resources/${resource.id}`
-            : row.projectId
-              ? `/console/projects/${row.projectId}`
-              : '/console/resources'
+          label: application?.name ?? resource?.name ?? row.project,
+          to: application
+            ? `/console/applications/${application.id}`
+            : resource
+              ? `/console/resources/${resource.id}`
+              : row.projectId
+                ? `/console/projects/${row.projectId}`
+                : '/console/resources'
         }
       },
       steps: deploymentSteps(row),

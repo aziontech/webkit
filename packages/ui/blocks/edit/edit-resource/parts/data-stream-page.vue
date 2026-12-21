@@ -17,6 +17,8 @@
   import SettingsSaveBar from './settings-save-bar.vue'
 
   export interface DataStreamPageProps {
+    /** The saved stream; the form opens on it and Discard returns to it. Left out, the sample renders. */
+    stream?: DataStreamRecord
     /** The save is in flight: the fields turn read-only and Save spins. */
     loading?: boolean
     /** Why the destination refused the test record, shown on the Destination URL; the edits are kept. */
@@ -26,6 +28,7 @@
   }
 
   const props = withDefaults(defineProps<DataStreamPageProps>(), {
+    stream: undefined,
     loading: false,
     error: '',
     labels: () => ({})
@@ -39,6 +42,7 @@
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const { form, saving, dirty, save, discard, leave } = provideDataStream({
+    stream: () => props.stream,
     loading: () => props.loading,
     error: () => props.error,
     submit: (event, values) => emit('submit', event, values),

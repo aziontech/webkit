@@ -2,6 +2,13 @@ export const CONSOLE_COPY = {
   create: 'Create',
   agent: 'Agent',
   agentChats: 'Agent chats',
+  deleteChat: 'Delete',
+  deleteChatTitle: (title: string) => `Delete “${title}”?`,
+  deleteChatDescription:
+    'The conversation and its messages are removed from your history. This cannot be undone.',
+  removeProject: 'Delete project',
+  removeProjectTitle: (title: string) => `Delete “${title}”?`,
+  removeProjectDescription: 'The project leaves the list. Its chats stay in your history.',
 
   recents: 'Recents',
   actions: 'Actions',

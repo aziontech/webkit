@@ -115,6 +115,38 @@ describe('dashboard/dashboard-alerts', () => {
     expect(tile.querySelectorAll('[data-testid="skeleton"]').length).toBe(1)
   })
 
+  it('filters Open alerts by the query it is given, and clears it from the no-match state', async () => {
+    const view = render(DashboardAlerts, {
+      props: {
+        filterable: true,
+        query: {
+          tokens: [{ propertyKey: 'entity', operator: '=', value: 'reporting-api' }],
+          operation: 'and'
+        }
+      }
+    })
+    const table = () => view.getByRole('table', { name: /Open alerts/ })
+    const rows = () => table().querySelectorAll('[data-testid="table-body"] tr').length
+    await waitFor(() => expect(table().textContent).toContain('reporting-api'))
+    expect(table().textContent).not.toContain('laptop-0418')
+    expect(rows()).toBe(1)
+    await view.rerender({
+      query: {
+        tokens: [{ propertyKey: 'level', operator: '=', value: 'none' }],
+        operation: 'and'
+      }
+    })
+    await waitFor(() => expect(view.container.textContent).toContain('No matching alerts'))
+    await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
+    expect(view.emitted()['update:query']?.at(-1)).toEqual([{ tokens: [], operation: 'and' }])
+    await waitFor(() => expect(table().textContent).toContain('laptop-0418'))
+  })
+
+  it('shows no filter unless it is filterable', () => {
+    const view = render(DashboardAlerts)
+    expect(view.container.querySelector('[data-testid="property-filter"]')).toBeNull()
+  })
+
   it('hides the sample while loading', () => {
     const view = render(DashboardAlerts, { props: { loading: true } })
     expect(view.container.querySelector('[aria-busy="true"]')).not.toBeNull()

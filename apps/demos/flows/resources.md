@@ -56,7 +56,15 @@ Type the name of the resource to confirm. The dialog closes over the list, witho
 
 ### /console/services/:id
 
-Bind the service to another policy, error page or origin in its topology. The changes wait until you select Deploy.
+Bind the service to another policy, error page or origin in its topology, or add a domain. The bindings wait until you select Deploy.
+
+### /console/services/:id/deployments
+
+See the deployments of the resource behind this service, the newest first. Deploy adds one to the list.
+
+### /console/services/:id/settings
+
+Rename the service, edit its domains or turn it off, then save. Delete asks you to type its name.
 
 ## States
 
@@ -73,4 +81,4 @@ Bind the service to another policy, error page or origin in its topology. The ch
 - Replace `src/lib/store.ts` with your API. It holds the records and the create, clone, update and delete calls.
 - `src/pages/table-view-page.vue` passes `resources`, `loading`, `error` and `deleting` to the list. Set them from your requests, and fetch again on `retry`.
 - `src/lib/deploy-run.ts` waits six seconds and always succeeds. Return the result of your deploy request from `outcome`.
-- The versions and build settings in `src/lib/resource-tabs.ts` are mock. The settings page keeps only the name and the Active switch, and the service page always draws `service-01`.
+- The versions and build settings in `src/lib/resource-tabs.ts` are mock. The settings page keeps only the name and the Active switch, and `src/lib/services.ts` holds the three services with their domains, bindings and settings.

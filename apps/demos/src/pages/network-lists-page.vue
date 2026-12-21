@@ -40,7 +40,7 @@
     :network-lists="lists"
     :loading="loading"
     :error="error"
-    create-disabled-reason="Creating network lists is coming soon. Clone a list to start from its entries."
+    @create="router.push('/console/network-lists/new')"
     @refresh="refresh()"
     @retry="refresh(clear)"
     @row-action="onRowAction"

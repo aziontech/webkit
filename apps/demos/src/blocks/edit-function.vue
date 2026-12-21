@@ -83,6 +83,8 @@
     saveError?: string
     /** Raises the success toast when a save lands; pass false when the page raises its own. */
     notify?: boolean
+    /** Draws the editor's own tab bar and its hidden h1; false renders the page body alone, inside the app's own tabs. */
+    pageTabs?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: FunctionEditorLabels
   }
@@ -98,6 +100,7 @@
     saving: false,
     saveError: '',
     notify: true,
+    pageTabs: true,
     labels: () => ({})
   })
 
@@ -214,8 +217,16 @@
     data-layout-fill
     class="relative flex h-dvh min-h-0 flex-col"
   >
-    <h1 class="sr-only">{{ pending ? copy.functionHeading : form.name }}</h1>
-    <PageTabs v-model="activeTab">
+    <h1
+      v-if="pageTabs"
+      class="sr-only"
+    >
+      {{ pending ? copy.functionHeading : form.name }}
+    </h1>
+    <PageTabs
+      v-if="pageTabs"
+      v-model="activeTab"
+    >
       <Tabs.Trigger
         v-for="tab in tabs(copy)"
         :key="tab.value"

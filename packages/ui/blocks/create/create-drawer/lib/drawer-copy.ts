@@ -61,6 +61,9 @@ export const DRAWER_COPY = {
   addRecord: 'Add record',
   addRecordDescription:
     'A new record in example.com, and how the zone should answer requests for it.',
+  editRecord: 'Edit record',
+  editRecordDescription:
+    'What the record in example.com answers with, and how the zone should answer requests for it.',
   recordSettingsHint:
     'Which addresses are associated with the domain and how the zone should handle requests.',
   recordNamePlaceholder: 'subdomain',

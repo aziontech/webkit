@@ -31,7 +31,7 @@ Read the domains and deployments of one environment, or open its Settings tab to
 
 ### /console/settings/users
 
-Invite a person, change their role and teams, or remove them from the account.
+Invite a person, change their role and teams, deactivate them, or remove them from the account.
 
 ### /console/settings/teams
 
@@ -67,7 +67,7 @@ Find who changed what: filter the events, change the period and download them as
 
 ### /console/settings/billing
 
-Change the plan, download invoices, and set the default card.
+Change the plan, download invoices, add or remove a card and update the billing address.
 
 ### /console/settings/usage
 
@@ -79,7 +79,7 @@ See the spend by category and the services that cost the most, and download the 
 
 ### /console/settings/organization
 
-Open a workspace or resource to see its details, then move it, label it or delete it.
+Open a workspace or resource to see its details, then move it, label it or delete it. Resources pending deletion restores what you deleted.
 
 ## States
 
@@ -97,7 +97,7 @@ Open a workspace or resource to see its details, then move it, label it or delet
 
 ## Adapt it
 
-- `src/lib/account.ts` holds the teams, `src/lib/workspaces.ts` the workspaces and `src/lib/settings.ts` the theme and locale. Replace the first two with your API.
-- The other pages keep sample records in memory, so changes last until you leave the page. In `src/pages/settings-users-page.vue`, load `users` and `teams` from your API and send `invite`, `role-change`, `teams-change` and `remove` to it.
+- `src/lib/account.ts` holds the records of these pages, `src/lib/profile.ts` the tokens and `src/lib/workspaces.ts` the workspaces. Changes last until you reload. Replace them with your API.
+- In `src/pages/settings-users-page.vue`, each handler updates the list and shows a toast. Send the event to your API first, and update the list when it answers.
 - Set `loading` and `error` from your requests and fetch again on `retry`. Then remove the `useDemoState` lines, which only open the states above.
 - Usage and costs draw the sample data of their blocks. Pass your own figures as props in `src/pages/settings-usage-page.vue` and `src/pages/account-cost-breakdown-page.vue`.

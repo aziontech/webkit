@@ -1,3 +1,4 @@
+import type { BreadcrumbItemData } from '@aziontech/ui/breadcrumb-root'
 import type { ConsoleLayoutNavGroup, ConsoleLayoutNavItem } from '@aziontech/ui/console-layout-root'
 
 import { sampleNavigation } from '../blocks/shell-console.sample'
@@ -116,3 +117,23 @@ export const ACCOUNT_ROUTES = {
   upgrade: '/console/onboarding/plan',
   logout: '/console/auth/sign-in'
 } as const
+
+const GROUP_HOMES: Record<string, string> = {
+  Build: '/console/resources',
+  Store: '/console/object-storage',
+  Secure: '/console/secure/overview',
+  Observe: '/console/observe/dashboards',
+  Workloads: '/console/workloads',
+  Services: '/console/services',
+  Agent: '/console/assistant',
+  Support: '/console/support',
+  States: '/console/states/first-use',
+  'Account settings': '/console/settings'
+}
+
+export function linkGroups(trail: readonly BreadcrumbItemData[]): BreadcrumbItemData[] {
+  return trail.map((item, index) => {
+    const href = item.href ?? GROUP_HOMES[item.label]
+    return index < trail.length - 1 && href ? { ...item, href } : item
+  })
+}

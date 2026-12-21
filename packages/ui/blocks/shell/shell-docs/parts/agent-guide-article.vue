@@ -9,7 +9,7 @@
   import DocHeading from '@aziontech/ui/doc-heading'
   import DocItem from '@aziontech/ui/doc-item'
   import DocMarkdown from '@aziontech/ui/doc-markdown'
-  import DocPageHeader from '@aziontech/ui/doc-page-header'
+  import DocPageHeader, { type DocPageHeaderAction } from '@aziontech/ui/doc-page-header'
   import DocPreviousNext from '@aziontech/ui/doc-previous-next'
   import DocPrompt from '@aziontech/ui/doc-prompt'
   import DocProse from '@aziontech/ui/doc-prose'
@@ -41,6 +41,11 @@
   } from '../agent-guide-data'
   import { useShellDocsPage } from '../composables/use-shell-docs-page'
 
+  const emit = defineEmits<{
+    /** A control on the meta line was pressed: Copy as Markdown, View as Markdown or a link. */
+    'action-click': [event: MouseEvent, item: DocPageHeaderAction]
+  }>()
+
   useShellDocsPage('claude-code')
 </script>
 
@@ -54,6 +59,7 @@
       :breadcrumbs="crumbs"
       last-updated="2026-08-26"
       :meta-actions="metaActions"
+      @action-click="(event, item) => emit('action-click', event, item)"
     >
       <template #title>
         <div

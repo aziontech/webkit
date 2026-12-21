@@ -112,6 +112,10 @@ describe('ResponseBranches', () => {
     const view = render(Default)
     expect(view.getByTestId('response-branches__status')).toMatchTextContent('Version 3 of 3')
     await expectNoA11yViolations(view.container)
+    const row = view.getByTestId('chat-message-actions')
+    await waitFor(() =>
+      expect(row.hasAttribute('data-compact')).toBe(row.getBoundingClientRect().width < 480)
+    )
     const retry =
       view.queryByRole('button', { name: 'Try again' }) ??
       (await (async () => {

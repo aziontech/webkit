@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { defineComponent, h } from 'vue'
 
+import { sampleMatches } from '../../../../blocks/view/view-waf-tuning/sample'
 import WafAllow from '../../../../blocks/view/view-waf-tuning/variants/allow.vue'
 import WafAllowError from '../../../../blocks/view/view-waf-tuning/variants/allow-error.vue'
 import ViewWafTuning from '../../../../blocks/view/view-waf-tuning/view-waf-tuning.vue'
@@ -148,6 +149,26 @@ describe('view/view-waf-tuning block', () => {
       timeout: 3000
     })
     await waitFor(() => expect(document.body.textContent).toContain('6 allowed rules created.'))
+  })
+
+  it('counts the rules it allowed when the app drops their matches as the request ends', async () => {
+    const view = render(ViewWafTuning, {
+      props: { matches: sampleMatches, defaultSelectedKeys: ['1015'], defaultOpen: true }
+    })
+    await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull())
+    const dialog = document.querySelector('[role="dialog"]') as HTMLElement
+    await fireEvent.update(dialog.querySelector('textarea')!, 'Internal scanner.')
+    const submit = Array.from(dialog.querySelectorAll('button')).find(
+      (button) => labelOf(button) === 'Allow rules'
+    ) as HTMLButtonElement
+    await fireEvent.click(submit)
+    await view.rerender({ allowing: true })
+    await view.rerender({
+      allowing: false,
+      matches: sampleMatches.filter((match) => match.ruleId !== '1015')
+    })
+    await waitFor(() => expect(document.body.textContent).toContain('2 allowed rules created.'))
+    expect(view.container.textContent).not.toContain('Unwanted access')
   })
 })
 

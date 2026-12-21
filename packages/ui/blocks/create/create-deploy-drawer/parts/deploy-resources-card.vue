@@ -33,6 +33,10 @@
     labels: () => ({})
   })
 
+  const emit = defineEmits<{
+    'load-versions': [event: MouseEvent, key: string]
+  }>()
+
   const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 
   const { formatList } = useLocale()
@@ -135,6 +139,7 @@
               :selected-key="versionOf(row)?.id"
               :labels="labels"
               @pick="(id: string) => pickVersion(row, id)"
+              @load-more="(event: MouseEvent) => emit('load-versions', event, row.key)"
             />
           </Item.Actions>
         </Item>
@@ -259,6 +264,9 @@
                             :selected-key="versionOf(dependency)?.id"
                             :labels="labels"
                             @pick="(id: string) => pickVersion(dependency, id)"
+                            @load-more="
+                              (event: MouseEvent) => emit('load-versions', event, dependency.key)
+                            "
                           />
                         </Item.Actions>
                       </Item>

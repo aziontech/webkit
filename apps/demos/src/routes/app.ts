@@ -5,12 +5,14 @@ import { copilotChats } from '../lib/copilot-chats'
 import { hubTemplate } from '../lib/create'
 import { findDomain } from '../lib/domains'
 import { findApplication, findConnector, findCustomPage, findSolution } from '../lib/products'
-import { ensureResource, findResource, findService } from '../lib/store'
+import { ensureResource, findResource } from '../lib/store'
 import { tabQueryRedirect } from '../lib/tab-routes'
-import { openGroupCreate, openWorkspaceCreate } from '../lib/workspaces'
+import { openGroupCreate, openWorkspaceCreate, pendingDeletionOpen } from '../lib/workspaces'
 
 const RESOURCES = 'Resources'
 const RESOURCE_TABS = ['overview', 'versions', 'build', 'deployments'] as const
+const APPLICATION_TABS = ['overview', 'versions', 'build', 'deployments', 'settings'] as const
+const SERVICE_TABS = ['overview', 'deployments', 'settings'] as const
 const CUSTOMER_TABS = ['tickets', 'activity', 'notes'] as const
 const SUPPORT = 'Support'
 const ACCOUNT_SETTINGS = 'Account settings'
@@ -86,6 +88,11 @@ const productTitle =
     return [nameOf(id) ?? id, product].filter(Boolean).join(' - ')
   }
 
+const applicationTitle = (title: string) => (route: RouteLocationNormalized) => {
+  const id = String(route.params.id ?? '')
+  return [title, findApplication(id)?.name ?? id, 'Applications'].filter(Boolean).join(' - ')
+}
+
 const createTemplatePage = () => import('../pages/create-template-page.vue')
 
 const resourceTitle = (title: string) => (route: RouteLocationNormalized) => {
@@ -114,7 +121,8 @@ async function workloadTitle(route: RouteLocationNormalized): Promise<string> {
   return [name, 'Workloads'].filter(Boolean).join(' - ')
 }
 
-const serviceTitle = (route: RouteLocationNormalized) => {
+async function serviceTitle(route: RouteLocationNormalized): Promise<string> {
+  const { findService } = await import('../lib/services')
   const id = String(route.params.id ?? '')
   return [findService(id)?.name ?? id, 'Services'].filter(Boolean).join(' - ')
 }
@@ -965,25 +973,65 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'applications/:id',
-        name: 'application',
         component: () => import('../pages/application-page.vue'),
-        meta: {
-          title: productTitle('Applications', (id) => findApplication(id)?.name),
-          indexTitle: 'Application details - Applications',
-          breadcrumbs: [
-            { label: 'Build' },
-            { label: 'Applications', href: '/console/applications' },
-            { label: 'Application' }
-          ],
-          example: '/console/applications/app-01'
-        }
-      },
-      {
-        path: 'applications/:id/:tab',
-        redirect: (to) => ({
-          path: `/console/applications/${String(to.params.id)}`,
-          query: to.query
-        })
+        beforeEnter: tabQueryRedirect(APPLICATION_TABS),
+        children: [
+          {
+            path: '',
+            name: 'application',
+            component: () => import('../pages/application-page.vue'),
+            meta: {
+              tab: 'overview',
+              title: applicationTitle(''),
+              indexTitle: 'Application details - Applications',
+              example: '/console/applications/app-01'
+            }
+          },
+          {
+            path: 'versions',
+            name: 'application-versions',
+            component: () => import('../pages/application-page.vue'),
+            meta: {
+              tab: 'versions',
+              title: applicationTitle('Versions'),
+              indexTitle: 'Application versions - Applications',
+              example: '/console/applications/app-01/versions'
+            }
+          },
+          {
+            path: 'build',
+            name: 'application-build',
+            component: () => import('../pages/application-page.vue'),
+            meta: {
+              tab: 'build',
+              title: applicationTitle('Build'),
+              indexTitle: 'Application build - Applications',
+              example: '/console/applications/app-01/build'
+            }
+          },
+          {
+            path: 'deployments',
+            name: 'application-deployments',
+            component: () => import('../pages/application-page.vue'),
+            meta: {
+              tab: 'deployments',
+              title: applicationTitle('Deployments'),
+              indexTitle: 'Application deployments - Applications',
+              example: '/console/applications/app-01/deployments'
+            }
+          },
+          {
+            path: 'settings',
+            name: 'application-settings',
+            component: () => import('../pages/application-page.vue'),
+            meta: {
+              tab: 'settings',
+              title: applicationTitle('Settings'),
+              indexTitle: 'Application settings - Applications',
+              example: '/console/applications/app-01/settings'
+            }
+          }
+        ]
       },
       {
         path: 'functions',
@@ -1118,13 +1166,43 @@ const routes: RouteRecordRaw[] = [
       { path: 'services', redirect: '/console/services/1020655' },
       {
         path: 'services/:id',
-        name: 'service',
         component: () => import('../pages/service-detail-page.vue'),
-        meta: {
-          title: serviceTitle,
-          indexTitle: 'Service details - Services',
-          example: '/console/services/1020655'
-        }
+        beforeEnter: tabQueryRedirect(SERVICE_TABS),
+        children: [
+          {
+            path: '',
+            name: 'service',
+            component: () => import('../pages/service-detail-page.vue'),
+            meta: {
+              tab: 'overview',
+              title: serviceTitle,
+              indexTitle: 'Service details - Services',
+              example: '/console/services/1020655'
+            }
+          },
+          {
+            path: 'deployments',
+            name: 'service-deployments',
+            component: () => import('../pages/service-detail-page.vue'),
+            meta: {
+              tab: 'deployments',
+              title: serviceTitle,
+              indexTitle: 'Service deployments - Services',
+              example: '/console/services/1020655/deployments'
+            }
+          },
+          {
+            path: 'settings',
+            name: 'service-settings',
+            component: () => import('../pages/service-detail-page.vue'),
+            meta: {
+              tab: 'settings',
+              title: serviceTitle,
+              indexTitle: 'Service settings - Services',
+              example: '/console/services/1020655/settings'
+            }
+          }
+        ]
       },
       {
         path: 'services/:id/:tab',
@@ -1553,13 +1631,32 @@ const routes: RouteRecordRaw[] = [
           return { path: '/console/settings/organization', query: {} }
         }
       },
-      { path: 'account/resources/pending-deletion', redirect: '/console/settings/organization' },
+      {
+        path: 'account/resources/pending-deletion',
+        redirect: () => {
+          pendingDeletionOpen.value = true
+          return '/console/settings/organization'
+        }
+      },
       { path: 'access-lists', redirect: '/console/network-lists' },
       { path: 'applications/new', redirect: '/console/create' },
       { path: 'services/new', redirect: '/console/resources/new' },
       { path: 'security/rules', redirect: '/console/waf-rules' },
-      { path: 'metrics/security', redirect: '/console/secure/overview' },
-      { path: 'alerts/:id', redirect: '/console/observe/alerts' },
+      { path: 'metrics/security', redirect: '/console/real-time-metrics' },
+      {
+        path: 'metrics/:product',
+        redirect: (to) => ({
+          path: '/console/real-time-metrics',
+          query: { product: String(to.params.product), view: to.query.view }
+        })
+      },
+      {
+        path: 'alerts/:id',
+        redirect: (to) => ({
+          path: '/console/observe/alerts',
+          query: { alert: String(to.params.id) }
+        })
+      },
       { path: 'modules/:name/versions', redirect: '/console/functions' },
       {
         path: 'create/review',

@@ -1,7 +1,7 @@
 import { computed, reactive, ref } from 'vue'
 
 import { sampleApplications, sampleWorkloads } from '../blocks/dashboard-home.sample'
-import { serviceTopology, webAppResource } from '../blocks/detail-resource.sample'
+import { webAppResource } from '../blocks/detail-resource.sample'
 import { sampleResources } from '../blocks/view-table.sample'
 import type { TableViewResource } from '../blocks/view-table.vue'
 import { uniqueCopyName } from './copy-name'
@@ -92,25 +92,6 @@ export function liveResourcePath(url: string): string {
   if (!SEEDED_IDS.has(id) || findResource(id)) return url
   const first = resources.value[0]
   return first ? `/console/${segment}/${first.id}${rest}` : `/console/${segment}`
-}
-
-export interface Service {
-  id: string
-  name: string
-}
-
-const services: Service[] = [
-  {
-    id: serviceTopology.service.fields.find((field) => field.label === 'ID')?.value ?? '',
-    name: serviceTopology.service.title
-  },
-  { id: '1784675753', name: 'web-app' },
-  { id: '1482736015', name: 'web-app' }
-]
-
-export function findService(key: unknown): Service | undefined {
-  const wanted = String(key)
-  return services.find((item) => item.id === wanted || item.name === wanted)
 }
 
 export function createResource(input: { name: string; domain: string; dnssec: boolean }) {

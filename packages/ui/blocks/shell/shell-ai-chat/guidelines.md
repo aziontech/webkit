@@ -56,6 +56,7 @@ The block fetches nothing. The chats, projects and account are props; a prop lef
 | `new-chat`       | `(event)`        | New chat in the rail header, the history or the top row.   |
 | `search-open`    | `(event)`        | Search in the history toolbar; open the app's chat search. |
 | `account-select` | `(event, value)` | An account menu item: `settings`, `help` or `logout`.      |
+| `retry`          | `(event)`        | Try again on a history that failed to load (`error`).      |
 
 | Slot      | What it holds                                                              |
 | --------- | -------------------------------------------------------------------------- |

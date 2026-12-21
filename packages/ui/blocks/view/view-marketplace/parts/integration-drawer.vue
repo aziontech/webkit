@@ -38,11 +38,14 @@
     applications: string[]
     /** The last install run of this integration; idle when none ran. */
     run: IntegrationRun
+    /** The integration's own page; empty, View details is not shown. */
+    detailsHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<MarketplaceCopy>
   }
 
   const props = withDefaults(defineProps<IntegrationDrawerProps>(), {
+    detailsHref: '',
     labels: () => ({})
   })
 
@@ -139,6 +142,15 @@
 
           <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
             <Button
+              v-if="detailsHref"
+              :label="copy.viewDetails"
+              :aria-label="copy.viewDetailsAriaLabel(integration.name)"
+              variant="ghost"
+              size="medium"
+              :href="detailsHref"
+            />
+            <Button
+              key="configure"
               v-if="installed.length && integration.configurable !== false"
               :label="copy.configure"
               icon="az az-settings"

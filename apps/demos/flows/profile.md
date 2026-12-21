@@ -23,11 +23,11 @@ See a year of contributions. Pick a day on the graph or a category to narrow the
 
 ### /console/profile/profile
 
-Change the name, bio, time zone, language and contact details, then press Save.
+Upload or remove the picture, which applies at once. Change the name, bio, time zone, language and contact details, then press Save.
 
 ### /console/profile/security
 
-Change the password, or turn multi-factor authentication on or off. Turning it off asks for confirmation.
+Change the password, or turn multi-factor authentication on or off. Turning it off asks for confirmation. Manage tokens opens the personal tokens.
 
 ### /console/profile/notifications
 
@@ -46,7 +46,7 @@ Pick a theme, which applies at once. Reduce motion and keyboard shortcuts apply 
 
 ## Adapt it
 
-- `src/pages/account-user-profile-page.vue` builds the profile from `account` in `src/lib/store.ts` and from sample data. Load `profile`, `notifications`, `preferences` and `securityPolicy` from your API.
-- Send the `save` payload to your API. Today it stays in memory, and the theme, motion and shortcuts go to `src/lib/settings.ts`.
+- `src/lib/profile.ts` holds the profile, built from `account` in `src/lib/store.ts` and sample data. Load `profile`, `notifications`, `preferences` and `securityPolicy` from your API.
+- Send the `save` payload to your API. Today it lasts until you reload, and the theme, motion and shortcuts go to `src/lib/settings.ts`.
 - The contributions are sample data. Pass yours in `years`, newest year first.
-- `change-password` and `mfa-change` only show a message. Call your sign-in service there. Set `loading` and `error` from your request, fetch again on `retry`, and remove the `useDemoState` lines.
+- `change-password` only shows a message, and `upload-avatar` reads the picture in the browser. Call your services there, and on `mfa-change`. Set `loading` and `error` from your request, fetch again on `retry`, and remove the `useDemoState` lines.

@@ -2,6 +2,7 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import DataTable from '@aziontech/ui/data-table'
+  import DataTableEmpty from '@aziontech/ui/data-table-empty'
   import Field from '@aziontech/ui/field'
   import KeyValueList from '@aziontech/ui/key-value-list'
   import Link from '@aziontech/ui/link'
@@ -27,8 +28,34 @@
     version: string
   }
 
+  /** The integration the page describes. */
+  export interface SolutionIntegration {
+    /** Stable slug, the last part of its documentation address. */
+    id: string
+    /** The page title. */
+    name: string
+    /** Who publishes it. */
+    vendor: string
+    /** Its category, as display text. */
+    category: string
+    /** Where it runs, as display text. */
+    context: string
+    /** The current version; an install on another one is outdated. */
+    version: string
+    /** When it changed last, as display text. */
+    updated: string
+    /** One sentence under the title. */
+    description: string
+    /** What installing it adds, on the Overview tab. */
+    overview: string
+    /** What it may read or add, one line each. */
+    needs: string[]
+  }
+
   const props = withDefaults(
     defineProps<{
+      /** The integration. Left out, the Waiting Room sample renders with its Usage and Changelog tabs. */
+      integration?: SolutionIntegration
       /** The applications that run the integration. Left out, the sample renders. */
       installs?: SolutionInstall[]
       /** The application an install or update is running on; empty when none runs. */
@@ -36,7 +63,7 @@
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<MarketplaceCopy>
     }>(),
-    { installs: undefined, running: '', labels: () => ({}) }
+    { integration: undefined, installs: undefined, running: '', labels: () => ({}) }
   )
 
   const emit = defineEmits<{
@@ -46,16 +73,26 @@
 
   const copy = computed<MarketplaceCopy>(() => ({ ...MARKETPLACE_COPY, ...props.labels }))
 
-  const integration = sampleSolution
+  const guided = computed(() => !props.integration)
+  const integration = computed<SolutionIntegration>(
+    () =>
+      props.integration ?? {
+        ...sampleSolution,
+        overview: copy.value.solutionOverview,
+        needs: [copy.value.needsCookie, copy.value.needsQueuePage]
+      }
+  )
   const changelog = sampleSolutionChangelog
 
-  const installs = computed(() => props.installs ?? sampleSolutionInstalls)
+  const installs = computed(
+    () => props.installs ?? (props.integration ? [] : sampleSolutionInstalls)
+  )
   const APPLICATIONS = sampleSolutionApplications
   const installedVersion = (app: string) =>
     installs.value.find((item) => item.application === app)?.version
   const outdated = (app: string) => {
     const version = installedVersion(app)
-    return Boolean(version) && version !== integration.version
+    return Boolean(version) && version !== integration.value.version
   }
   const options = computed(() =>
     APPLICATIONS.map((app) => ({
@@ -128,7 +165,7 @@
             icon="az az-book"
             variant="outline"
             size="medium"
-            href="https://example.com/docs/marketplace/waiting-room"
+            :href="`https://example.com/docs/marketplace/${integration.id}`"
             target="_blank"
           />
         </template>
@@ -144,10 +181,14 @@
               :label="copy.tabOverview"
             />
             <Tabs.Trigger
+              v-if="guided"
+              key="usage"
               value="usage"
               :label="copy.tabUsage"
             />
             <Tabs.Trigger
+              v-if="guided"
+              key="changelog"
               value="changelog"
               :label="copy.tabChangelog"
             />
@@ -159,17 +200,26 @@
           <div class="relative isolate w-full">
             <Tabs.Content value="overview">
               <div class="flex max-w-(--container-md) flex-col gap-(--spacing-md)">
-                <p :class="TEXT_CLASS">{{ copy.solutionOverview }}</p>
+                <p :class="TEXT_CLASS">{{ integration.overview }}</p>
                 <section class="flex flex-col gap-(--spacing-xs)">
                   <h2 :class="HEADING_CLASS">{{ copy.whatItNeeds }}</h2>
                   <ul class="m-0 flex list-disc flex-col gap-(--spacing-2xs) ps-(--spacing-lg)">
-                    <li :class="TEXT_CLASS">{{ copy.needsCookie }}</li>
-                    <li :class="TEXT_CLASS">{{ copy.needsQueuePage }}</li>
+                    <li
+                      v-for="need in integration.needs"
+                      :key="need"
+                      :class="TEXT_CLASS"
+                    >
+                      {{ need }}
+                    </li>
                   </ul>
                 </section>
               </div>
             </Tabs.Content>
-            <Tabs.Content value="usage">
+            <Tabs.Content
+              v-if="guided"
+              key="usage"
+              value="usage"
+            >
               <div class="flex max-w-(--container-md) flex-col gap-(--spacing-md)">
                 <section class="flex flex-col gap-(--spacing-xs)">
                   <h2 :class="HEADING_CLASS">{{ copy.setCapacity }}</h2>
@@ -193,7 +243,11 @@
                 </section>
               </div>
             </Tabs.Content>
-            <Tabs.Content value="changelog">
+            <Tabs.Content
+              v-if="guided"
+              key="changelog"
+              value="changelog"
+            >
               <ol
                 class="m-0 flex list-none flex-col gap-(--layout-group-gap) p-0"
                 :aria-label="copy.versionHistory"
@@ -238,6 +292,9 @@
                       :bordered="false"
                       :aria-label="copy.runningApplications"
                     >
+                      <template #empty>
+                        <DataTableEmpty :empty-title="copy.noApplicationYet" />
+                      </template>
                       <template #cell-state="{ row }">
                         <TableCellStatus
                           :label="outdated(row.application) ? copy.updateAvailable : copy.upToDate"

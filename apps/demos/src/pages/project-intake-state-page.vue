@@ -1,9 +1,12 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
-  import { onBeforeUnmount, ref } from 'vue'
+  import { onBeforeUnmount, onMounted, ref } from 'vue'
   import { useRouter } from 'vue-router'
 
   import StateProjectIntake, { type ProjectIntakeUpload } from '../blocks/state-project-intake.vue'
+  import { projectNameOf, takePickedFiles } from '../lib/create'
+  import { deployRun } from '../lib/deploy-run'
+  import { createResource, resources } from '../lib/store'
 
   const TICK_MS = 250
   const STEP = 20
@@ -12,6 +15,7 @@
   const uploads = ref<ProjectIntakeUpload[]>()
   let tickTimer: ReturnType<typeof setTimeout> | undefined
   let interrupted = false
+  let projectName = ''
 
   const fileName = (file: File) => file.webkitRelativePath || file.name
 
@@ -30,9 +34,25 @@
     return { ...upload, progress, status: progress >= 100 ? 'success' : 'running' }
   }
 
+  const freeName = (name: string) => {
+    const names = new Set(resources.value.map((resource) => resource.name))
+    let free = name
+    for (let n = 2; names.has(free); n += 1) free = `${name}-${n}`
+    return free
+  }
+
+  const stop = () => {
+    clearTimeout(tickTimer)
+    uploads.value = undefined
+    toast.info('Upload canceled.', { closable: true })
+  }
+
   const finish = () => {
-    toast.success('Project uploaded.', { closable: true })
-    router.push('/console/create/templates/nuxt-ecommerce')
+    const name = freeName(projectName)
+    const resource = createResource({ name, domain: `${name}.example.com`, dnssec: false })
+    toast.success(`${name} uploaded.`, { closable: true })
+    deployRun.start({ id: resource.id, name, domain: resource.domain })
+    router.push(`/console/resources/${resource.id}/deploy`)
   }
 
   const tick = () => {
@@ -49,14 +69,16 @@
       (upload) => upload.status === 'success' || upload.status === 'canceled'
     )
     if (settled) {
-      finish()
+      if (uploads.value.some((upload) => upload.status === 'success')) finish()
+      else stop()
       return
     }
     if (live.length) tickTimer = setTimeout(tick, TICK_MS)
   }
 
-  const onSelect = (_event: Event, files: File[]) => {
+  const start = (files: File[]) => {
     clearTimeout(tickTimer)
+    projectName = projectNameOf(files)
     interrupted = false
     uploads.value = files.map((file, index) => ({
       id: `${index}-${fileName(file)}`,
@@ -80,9 +102,7 @@
 
   const onCancel = (_event: MouseEvent, id: string | undefined) => {
     if (!id) {
-      clearTimeout(tickTimer)
-      uploads.value = undefined
-      toast.info('Upload canceled.')
+      stop()
       return
     }
     uploads.value = (uploads.value ?? []).map((upload) =>
@@ -90,13 +110,18 @@
     )
   }
 
+  onMounted(() => {
+    const files = takePickedFiles()
+    if (files.length) start(files)
+  })
+
   onBeforeUnmount(() => clearTimeout(tickTimer))
 </script>
 
 <template>
   <StateProjectIntake
     :uploads="uploads"
-    @select="onSelect"
+    @select="(_event, files) => start(files)"
     @retry="onRetry"
     @cancel="onCancel"
   />

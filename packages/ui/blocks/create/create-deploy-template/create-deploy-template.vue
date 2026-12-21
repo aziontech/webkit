@@ -47,6 +47,8 @@
     providersHref?: string
     /** The way the page was reached, the first crumb. */
     crumb?: string
+    /** Where the first crumb leads. */
+    crumbHref?: string
     /** The service the project deploys to, named in the Connect a Git provider step. */
     service?: string
     /** Copy that replaces the English defaults, key by key. */
@@ -61,6 +63,7 @@
     accountSrc: '',
     providersHref: 'https://example.com/settings/integrations',
     crumb: '',
+    crumbHref: '',
     service: '',
     homeHref: '/home',
     labels: () => ({})
@@ -93,7 +96,7 @@
   const currentAccount = computed(() => props.account ?? sampleAccount)
 
   const breadcrumb = computed(() => [
-    { label: props.crumb || copy.value.crumb },
+    { label: props.crumb || copy.value.crumb, href: props.crumbHref || undefined },
     { label: currentTemplate.value.name, active: true }
   ])
 

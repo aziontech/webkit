@@ -1,10 +1,15 @@
 <script setup lang="ts">
   import Command from '@aziontech/ui/command'
   import type { BreadcrumbItemData } from '@aziontech/ui/console-layout-root'
+  import type {
+    ConversationHistoryItem,
+    ConversationHistoryProject
+  } from '@aziontech/ui/conversation-history'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import { toast } from '@aziontech/ui/toast'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
-  import { computed, defineAsyncComponent, reactive, watch } from 'vue'
+  import { copyText } from '@aziontech/ui/utils/clipboard'
+  import { computed, defineAsyncComponent, reactive, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
   import { sampleAgentPrompt, sampleLimits } from '../blocks/shell-console.sample'
@@ -13,9 +18,18 @@
     type ShellConsoleCreateItem,
     type ShellConsoleRecent
   } from '../blocks/shell-console.vue'
-  import { copilotChats, copilotOpenKeys, copilotProjects } from '../lib/copilot-chats'
+  import {
+    chatPath,
+    copilotChats,
+    copilotOpenKeys,
+    copilotOpenSections,
+    copilotProjects,
+    createProject,
+    newChatProject,
+    renameProject
+  } from '../lib/copilot-chats'
   import { useInAppLinks } from '../lib/in-app-links'
-  import { ACCOUNT_ROUTES, navigation } from '../lib/navigation'
+  import { ACCOUNT_ROUTES, linkGroups, navigation } from '../lib/navigation'
   import { settings } from '../lib/settings'
   import { account, resources } from '../lib/store'
   import {
@@ -35,6 +49,7 @@
   const AgentHistory = defineAsyncComponent(
     () => import('../blocks/shell-console-parts-agent-history.vue')
   )
+  const AiChatNameDialog = defineAsyncComponent(() => import('./ai-chat-name-dialog.vue'))
   const WorkspaceSwitchDialog = defineAsyncComponent(
     () => import('../components/workspace-switch-dialog.vue')
   )
@@ -68,7 +83,7 @@
   const copilot = computed(() => route.meta.shell === 'copilot')
   const breadcrumbs = computed<BreadcrumbItemData[]>(() => {
     const trail = route.meta.breadcrumbs
-    return typeof trail === 'function' ? trail(route) : (trail ?? [])
+    return linkGroups(typeof trail === 'function' ? trail(route) : (trail ?? []))
   })
   const shellAccount = computed(() => ({ name: account.name, email: account.email }))
 
@@ -104,11 +119,45 @@
   )
 
   const activeChat = computed<string | null>({
-    get: () => (route.params.chatId as string | undefined) ?? null,
+    get: () =>
+      (route.params.chatId as string | undefined) ??
+      (typeof route.query.chat === 'string' ? route.query.chat : null),
     set: (id) => {
-      router.push(id ? `/console/assistant/c/${id}` : '/console/assistant')
+      router.push(id ? chatPath(id) : '/console/assistant')
     }
   })
+
+  const onChatsChange = async (next: ConversationHistoryItem[]) => {
+    const open = activeChat.value
+    const had = copilotChats.value.some((chat) => chat.id === open)
+    if (had && !next.some((chat) => chat.id === open)) await router.push('/console/assistant')
+    copilotChats.value = next
+  }
+
+  const onChatCreate = (_event: MouseEvent, project?: ConversationHistoryProject) => {
+    newChatProject.value = project?.id ?? ''
+    router.push('/console/assistant')
+  }
+
+  const onChatShare = async (_event: Event, chat: ConversationHistoryItem) => {
+    const { href } = router.resolve(chatPath(chat.id))
+    if (await copyText(new URL(href, globalThis.location.origin).href))
+      toast.success('Link copied.', { closable: true })
+    else toast.error('The link could not be copied.', { closable: true })
+  }
+
+  const projectOpen = ref(false)
+  const project = ref<ConversationHistoryProject | null>(null)
+
+  const openProject = (entry: ConversationHistoryProject | null) => {
+    project.value = entry
+    projectOpen.value = true
+  }
+
+  const saveProject = (title: string) => {
+    if (project.value) renameProject(project.value.id, title)
+    else createProject(title)
+  }
 
   const switchAccounts = computed(() =>
     coloredHierarchy.value.map(({ id, name, type, parentId, colors }) => ({
@@ -166,7 +215,7 @@
     const [scope, ...rest] = String(value).split(':')
     const id = rest.join(':')
     if (scope === 'recent') router.push(`/console/resources/${id}`)
-    if (scope === 'chat') router.push(`/console/assistant/c/${id}`)
+    if (scope === 'chat') router.push(chatPath(id))
     if (scope === 'page') router.push(id)
     if (value === 'action:create') router.push('/console/resources/new')
   }
@@ -200,10 +249,15 @@
     >
       <AgentHistory
         v-model="activeChat"
-        v-model:items="copilotChats"
+        :items="copilotChats"
         v-model:projects="copilotProjects"
         v-model:open-keys="copilotOpenKeys"
-        @create="router.push('/console/assistant')"
+        v-model:open-section-keys="copilotOpenSections"
+        @update:items="onChatsChange"
+        @create="onChatCreate"
+        @item-share="onChatShare"
+        @project-create="openProject(null)"
+        @project-settings-open="(_event, entry) => openProject(entry)"
       />
     </template>
 
@@ -244,6 +298,15 @@
 
     <RouterView />
     <RouterView name="dialog" />
+    <AiChatNameDialog
+      v-if="copilot"
+      v-model:open="projectOpen"
+      :title="project ? 'Project settings' : 'New project'"
+      label="Project name"
+      :confirm-label="project ? 'Save' : 'Create project'"
+      :value="project?.title ?? ''"
+      @save="saveProject"
+    />
     <WorkspaceSwitchDialog v-if="workspaceSwitchOpen || mounted.switch" />
     <OrganizationCreateDrawer v-if="organizationCreateOpen || mounted.organization" />
     <GroupCreateDrawer v-if="groupCreateOpen || mounted.group" />

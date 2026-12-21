@@ -28,7 +28,7 @@ Read the real-user timings and their ratings. Pick another period to change ever
 
 ### /console/real-time-metrics
 
-Pick a period, switch a chart between line and bar, or expand a card. The menu of each card has Copy query and Download CSV.
+Pick a product and a period. View in Events opens the log on the same source, and each card's menu has Copy query and Download CSV.
 
 ### /console/real-time-events
 
@@ -36,7 +36,7 @@ Filter the log, drag across the chart to select a span, and open an event to rea
 
 ### /console/real-time-purge
 
-Choose Cache key, URL or Wildcard, list what to evict, one per line, and select Purge. A toast says how many entries it started for.
+Choose Cache key, URL or Wildcard, list what to evict, one per line, and select Purge. A toast says how many entries it started for, and the form clears for the next one.
 
 ### /console/observe/dashboards
 
@@ -44,27 +44,27 @@ Switch between the platform, security and business dashboards. Change the period
 
 ### /console/observe/analytics
 
-Read requests, data transferred and errors, then filter the Top hosts table by host or service.
+Read requests, data transferred and errors for a period, expand a card, then filter Top hosts.
 
 ### /console/observe/alerts
 
-See what is open, how severe it is and who is involved. Sort or page through the Open alerts table.
+See what is open, how severe it is and who is involved. Filter, sort or page through Open alerts.
 
 ### /console/observe/events
 
-Search the same log from the Observe menu, and choose which fields it shows as columns.
+Keep several investigations of the log in tabs. Each tab holds its own filters and search; add, rename, duplicate or close one.
 
 ### /console/observe/experience
 
-Compare the score of each application and location. Open an incident to go to Real-Time Events.
+Compare the score of each application and location. Open an incident to read its events in Real-Time Events.
 
 ### /console/observe/service-monitoring
 
-Choose a window of 1h, 6h or 24h to compare latency and error rate. An open alert leads to the Alerts page.
+Choose a window of 1h, 6h or 24h to compare services, latency and error rate. An open alert leads to Alerts, filtered to it.
 
 ### /console/observe/traffic
 
-Select Edit layout to move and resize the cards, then Done. Reset layout brings the default back.
+Select Edit layout to move and resize the cards, then Done. The layout stays while you move around. Reset layout brings the default back.
 
 ### /console/observe/executive-summary
 
@@ -84,7 +84,7 @@ Review the results, goals and notes of a quarter. Export downloads the scorecard
 
 ## Adapt it
 
-- Every figure is sample data from the `.sample.ts` file beside each block. Pass your own through the block props, such as `kpis` and `hosts` in `src/pages/observe-analytics-page.vue`. Edge Pulse takes no data props: edit `src/blocks/dashboard-health-score-real-user-page.vue` itself.
-- On Real-Time Metrics, Analytics, Alerts, Experience score and Executive summary the period or quarter does not change the sample figures. Bind `v-model:period` or `v-model:quarter` and fetch again.
+- Every figure comes from the `.sample.ts` file beside each block. Pass your own through the block props. Edge Pulse takes no data props: edit `src/blocks/dashboard-health-score-real-user-page.vue` itself.
+- `src/lib/observe-periods.ts` scales the sample figures to each period or quarter. Fetch again there, or pass `data` to `MetricsPage` on Real-Time Metrics.
 - Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from the Analytics, Alerts and Events pages.
-- Saving a stream and starting a purge only wait and show a toast. Send the values of `submit` in `src/pages/data-stream-page.vue` and `src/pages/real-time-purge-page.vue` to your API.
+- `src/lib/data-stream.ts` keeps the saved stream until the page reloads, and a purge evicts nothing. Send the values of `submit` in `src/pages/data-stream-page.vue` and `src/pages/real-time-purge-page.vue` to your API.

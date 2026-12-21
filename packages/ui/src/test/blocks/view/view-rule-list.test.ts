@@ -374,6 +374,37 @@ describe('view/view-rule-list block', () => {
     expect(rules.value.at(-1)?.name).toBe('Block bad bots')
   })
 
+  it('opens a saved rule again with the criteria and behaviors it was saved with', () => {
+    const { rules, editingRule, openRule, applyRule } = useRuleEditing(
+      undefined,
+      sampleFirewallRules
+    )
+    openRule(rules.value[1]!)
+    applyRule({
+      name: 'Block scanners',
+      description: '',
+      phase: 'request',
+      criteria: [
+        [
+          { id: 1, variable: '${uri}', operator: 'starts-with', argument: '/admin' },
+          { id: 2, variable: '${request_method}', operator: 'is-equal', argument: 'POST' }
+        ]
+      ],
+      behaviors: [{ id: 3, type: 'deny' }],
+      active: true
+    })
+    openRule(rules.value[1]!)
+    expect(editingRule.value?.criteria).toEqual([
+      {
+        conditions: [
+          { join: null, variable: '${uri}', operator: 'starts-with', argument: '/admin' },
+          { join: 'and', variable: '${request_method}', operator: 'is-equal', argument: 'POST' }
+        ]
+      }
+    ])
+    expect(editingRule.value?.behaviors).toEqual([{ type: 'deny' }])
+  })
+
   it('opens on the rule builder with a rule loaded (EditRule)', async () => {
     render(EditRule)
     const drawer = await waitFor(() => document.querySelector<HTMLElement>('[role="dialog"]')!)

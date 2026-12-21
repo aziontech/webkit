@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, ref } from 'vue'
+  import { useRouter } from 'vue-router'
 
   import StateFormValidation, {
     type FormValidationSaved,
@@ -7,6 +8,7 @@
   } from '../blocks/state-form-validation.vue'
   import { useDemoState } from '../lib/demo-state'
 
+  const router = useRouter()
   const submitting = ref(false)
   const { state, clear } = useDemoState()
   const loading = computed(() => state.value === 'loading')
@@ -42,5 +44,6 @@
     :submitting="submitting"
     :saved="saved"
     @submit="onSubmit"
+    @cancel="router.push('/console/variables')"
   />
 </template>

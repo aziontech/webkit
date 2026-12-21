@@ -25,6 +25,15 @@
     ({ icon, title, description }) => ({ icon, title, description })
   )
 
+  const NEXT_ROUTES: Record<string, string> = {
+    'Customize domain': '/console/domains/create',
+    'Point traffic': '/console/edge-dns',
+    'View analytics': '/console/observe/analytics'
+  }
+
+  const onNextStep = (_event: MouseEvent, step: DeploySuccessNextStep) =>
+    router.push(NEXT_ROUTES[step.title] ?? '/console')
+
   const ACCOUNT_ROUTES: Record<string, string> = {
     settings: '/console/settings',
     docs: '/docs',
@@ -55,6 +64,6 @@
     :deployment="deployment"
     :next-steps="nextSteps"
     @manage="router.push('/console/workloads/storefront')"
-    @next-step="router.push('/console')"
+    @next-step="onNextStep"
   />
 </template>

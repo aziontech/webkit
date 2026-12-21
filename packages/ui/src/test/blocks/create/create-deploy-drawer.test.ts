@@ -378,3 +378,43 @@ describe('create-deploy-drawer multi-target handoff', () => {
     expect(document.querySelector('[data-toast-id="deploy-drawer-handoff-run"]')).toBeNull()
   })
 })
+
+describe('create-deploy-drawer long lists', () => {
+  it('narrows the loaded domains and emits load-domains with the project and its group', async () => {
+    const view = render(CreateDeployDrawer, { props: { open: true } })
+    const dialog = await screen.findByRole('dialog')
+    await fireEvent.click(within(dialog).getByRole('button', { name: '35 more domains' }))
+    const search = await screen.findByRole('textbox', { name: 'Search domains' })
+    await fireEvent.update(search, 'alias-7')
+    expect(screen.getByRole('link', { name: /project-5-alias-7/ })).toBeTruthy()
+    expect(screen.queryByRole('link', { name: /project-5-alias-6/ })).toBeNull()
+    await fireEvent.update(search, 'nothing-here')
+    expect(screen.getAllByText('No loaded domain matches “nothing-here”.').length).toBeGreaterThan(
+      0
+    )
+    await fireEvent.click(screen.getByRole('button', { name: 'Load 10 more' }))
+    const [event, projectId, group] = view.emitted<unknown[]>('load-domains')?.[0] ?? []
+    expect(event).toBeInstanceOf(MouseEvent)
+    expect(projectId).toBe('1021347')
+    expect(group).toMatchObject({ environment: 'Production', total: 36 })
+  })
+
+  it('narrows the loaded versions and emits load-versions with the resource key', async () => {
+    const view = render(CreateDeployDrawer, { props: { open: true } })
+    const dialog = await screen.findByRole('dialog')
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Change version of web-app' }))
+    const search = await screen.findByRole('textbox', { name: 'Search versions' })
+    await fireEvent.update(search, 'priya')
+    await waitFor(() =>
+      expect(document.querySelectorAll('[data-slot="dropdown-menu-item"]')).toHaveLength(1)
+    )
+    await fireEvent.click(await screen.findByRole('button', { name: 'Load 1 more' }))
+    const [event, key] = view.emitted<unknown[]>('load-versions')?.[0] ?? []
+    expect(event).toBeInstanceOf(MouseEvent)
+    expect(key).toBe('service')
+    await fireEvent.update(search, 'nothing-here')
+    expect(
+      (await screen.findAllByText('No loaded version matches “nothing-here”.')).length
+    ).toBeGreaterThan(0)
+  })
+})

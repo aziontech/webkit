@@ -27,13 +27,19 @@
     renderUiClient
   } from '../lib/assistant-model'
   import {
+    chatComposer,
+    chatPath,
     chatThread,
+    chatTitleOf,
+    findChat,
     holdFirstSend,
+    newChatProject,
     saveChatThread,
     startChat,
     takeFirstSend
   } from '../lib/copilot-chats'
   import { useDemoState } from '../lib/demo-state'
+  import AiChatConversation from './ai-chat-conversation.vue'
 
   const {
     messages,
@@ -75,8 +81,6 @@
   ]
 
   const loadingOlder = ref(false)
-  const modelKey = ref('auto')
-  const toolKeys = ref<string[]>([])
 
   type ChatMessages = Parameters<typeof setMessages>[0]
 
@@ -90,55 +94,65 @@
   const { state, clear: clearState } = useDemoState()
   const restoring = computed(() => isHydrating.value || state.value === 'loading')
   const failure = computed(() =>
-    state.value === 'error' && !isLoading.value
+    state.value === 'error' && messages.value.length > 0 && !isLoading.value
       ? { message: 'The server did not answer.' }
       : error.value
   )
   const chatIdOf = (value: unknown) => (typeof value === 'string' ? value : '')
   const saveThread = (id: string) => {
-    if (id) saveChatThread(id, messages.value as unknown as AiChatMessage[])
+    if (findChat(id)) saveChatThread(id, messages.value as unknown as AiChatMessage[])
   }
 
+  const chatId = computed(() => chatIdOf(route.params.chatId))
+  const chatView = ref(0)
   let shownChatId = ''
+  let mounted = false
+
+  function sendHeld(): boolean {
+    const held = takeFirstSend(shownChatId)
+    if (held === undefined) return false
+    send(held)
+    return true
+  }
 
   watch(
-    () => chatIdOf(route.params.chatId),
-    (chatId) => {
+    chatId,
+    (next) => {
+      if (isLoading.value) stop()
       saveThread(shownChatId)
-      shownChatId = chatId
-      setMessages(toChat(chatId ? chatThread(chatId) : []))
+      shownChatId = next
+      setMessages(toChat(next ? chatThread(next) : []))
+      if (mounted && !sendHeld()) chatView.value += 1
     },
     { immediate: true }
   )
 
-  onBeforeUnmount(() => saveThread(shownChatId))
+  onMounted(() => {
+    mounted = true
+    sendHeld()
+  })
 
-  const titleOf = (content: AiChatSendContent) =>
-    typeof content === 'string'
-      ? content
-      : content.content.map((part) => (part.type === 'text' ? part.content : '')).join('')
+  onBeforeUnmount(() => {
+    if (isLoading.value) stop()
+    saveThread(shownChatId)
+  })
 
   function send(content: AiChatSendContent) {
     if (shownChatId) {
       if (state.value) clearState()
-      void sendMessage(content, { body: { model: modelKey.value, tools: toolKeys.value } })
+      void sendMessage(content, {
+        body: { model: chatComposer.modelKey, tools: chatComposer.toolKeys }
+      })
       return
     }
-    const id = startChat(titleOf(content).trim() || LABELS.heading)
-    holdFirstSend(id, { content, modelKey: modelKey.value, toolKeys: [...toolKeys.value] })
-    void router.replace(`${chatHome}/c/${id}`)
+    const id = startChat(chatTitleOf(content))
+    holdFirstSend(id, content)
+    void router.replace(chatPath(id, chatHome))
   }
 
-  onMounted(() => {
-    const held = takeFirstSend(shownChatId)
-    if (!held) return
-    modelKey.value = held.modelKey
-    toolKeys.value = held.toolKeys
-    send(held.content)
-  })
-
   const newChat = () => {
-    if (!chatIdOf(route.params.chatId)) {
+    newChatProject.value = ''
+    if (!chatId.value) {
       clear()
       return
     }
@@ -201,72 +215,86 @@
     }
     void whenSettled(isLoading).then(() => send(outcome.prompt))
   }
-
-  const LABELS = {
-    heading: 'Agent',
-    conversation: 'Conversation with the Agent',
-    disclaimer: 'The Agent can make mistakes. Check important information before you act on it.'
-  }
 </script>
 
 <template>
-  <AiChat
-    :history="false"
-    :labels="LABELS"
-    :messages="shownMessages"
-    :follow-ups="followUps"
-    :suggestions="suggestions"
-    :loading="isLoading"
-    :error="failure"
-    :tools="sampleAgentTools"
-    :interrupts="interrupts"
-    :queue="queue"
-    :more-messages="hasOlderMessages"
-    :loading-more="loadingOlder"
-    :connection="connectionStatus"
-    :resuming="resuming"
-    :interrupt-errors="interruptErrors"
-    :hydrating="restoring"
-    :session-generating="sessionGenerating"
-    :voice="false"
-    v-model:model-key="modelKey"
-    v-model:tool-keys="toolKeys"
-    @send="(_event, content) => send(content)"
-    @answer-tool="(_event, answer) => addToolResult(answer)"
-    @retry-interrupts="retryInterrupts()"
-    @remove-queued="(_event, item) => cancelQueued(item.id)"
-    @load-more="loadOlder()"
-    @stop="stop()"
-    @retry="retry"
-    @edit="(_event, message, text) => edit(message, text)"
-    @version-change="(next) => setMessages(toChat(next))"
-    @new-chat="newChat"
+  <AiChatConversation
+    v-slot="{ actions, threads, labels }"
+    :chat-id="chatId"
+    :home="chatHome"
   >
-    <template #tool="{ call, result, status }">
-      <GenerativeView
-        v-if="
-          call.name === 'render_ui' &&
-          (generativeTreeOf(call.input, call.arguments).length || status === 'streaming')
-        "
-        :tree="generativeTreeOf(call.input, call.arguments)"
-        :streaming="status === 'streaming'"
-        @action="(_event, action) => runAction(action)"
-      />
-      <AiChatMetricsView
-        v-else-if="call.name === 'get_metrics'"
-        :call="call"
-        :result="result"
-        :status="status"
-        aria-label="shop.example.com, last hour"
-      />
-    </template>
-    <template #structured="{ part, data }">
-      <AiChatStructuredFields
-        :data="data"
-        :fields="sampleDiagnosisFields"
-        :streaming="part.status === 'streaming'"
-        aria-label="acme-store diagnosis"
-      />
-    </template>
-  </AiChat>
+    <AiChat
+      :key="chatView"
+      :history="false"
+      :labels="labels"
+      :threads="threads"
+      :active-key="chatId || null"
+      :messages="shownMessages"
+      :follow-ups="followUps"
+      :suggestions="suggestions"
+      :loading="isLoading"
+      :error="failure"
+      :tools="sampleAgentTools"
+      :interrupts="interrupts"
+      :queue="queue"
+      :more-messages="hasOlderMessages"
+      :loading-more="loadingOlder"
+      :connection="connectionStatus"
+      :resuming="resuming"
+      :interrupt-errors="interruptErrors"
+      :hydrating="restoring"
+      :session-generating="sessionGenerating"
+      :voice="false"
+      v-model:model-key="chatComposer.modelKey"
+      v-model:tool-keys="chatComposer.toolKeys"
+      v-model:mode-key="chatComposer.modeKey"
+      v-model:context-key="chatComposer.contextKey"
+      v-model:access-key="chatComposer.accessKey"
+      v-model:toggle-keys="chatComposer.toggleKeys"
+      v-model:favorite-keys="chatComposer.favoriteKeys"
+      @send="(_event, content) => send(content)"
+      @answer-tool="(_event, answer) => addToolResult(answer)"
+      @retry-interrupts="retryInterrupts()"
+      @remove-queued="(_event, item) => cancelQueued(item.id)"
+      @load-more="loadOlder()"
+      @stop="stop()"
+      @retry="retry"
+      @edit="(_event, message, text) => edit(message, text)"
+      @version-change="(next) => setMessages(toChat(next))"
+      @new-chat="newChat"
+      @share="actions.share()"
+      @branch="(_event, message) => actions.branch(shownMessages, message)"
+      @share-chat="actions.share()"
+      @rename-chat="actions.rename()"
+      @archive-chat="actions.archive()"
+      @remove-chat="actions.remove()"
+    >
+      <template #tool="{ call, result, status }">
+        <GenerativeView
+          v-if="
+            call.name === 'render_ui' &&
+            (generativeTreeOf(call.input, call.arguments).length || status === 'streaming')
+          "
+          :tree="generativeTreeOf(call.input, call.arguments)"
+          :streaming="status === 'streaming'"
+          @action="(_event, action) => runAction(action)"
+        />
+        <AiChatMetricsView
+          v-else-if="call.name === 'get_metrics'"
+          :call="call"
+          :result="result"
+          :status="status"
+          aria-label="shop.example.com, last hour"
+        />
+      </template>
+      <template #structured="{ part, data }">
+        <AiChatStructuredFields
+          :data="data"
+          :fields="sampleDiagnosisFields"
+          :streaming="part.status === 'streaming'"
+          aria-label="acme-store diagnosis"
+        />
+      </template>
+    </AiChat>
+  </AiChatConversation>
 </template>

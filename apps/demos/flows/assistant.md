@@ -23,7 +23,7 @@ Write a question or pick a suggestion. The first message creates a conversation,
 
 ### /console/assistant/c/:chatId
 
-Read the answer, open its sources, and ask a follow-up. Edit a message to ask again, stop an answer, or choose Deploy or Deny when the Agent asks to deploy.
+Read the answer, open its sources, and ask a follow-up. Edit a message to ask again, stop an answer, or choose Deploy or Deny when the Agent asks to deploy. Share copies the conversation's link, and its menu renames, archives or deletes it.
 
 ### /console/assistant/mcp-app
 
@@ -37,6 +37,7 @@ Read what the Agent wants to run, then choose Approve or Deny. While it runs, yo
 
 - `/console/assistant/c/h2?state=loading`: Loading. Placeholders stand in for the messages while the conversation is restored.
 - `/console/assistant/c/h2?state=error`: Interrupted answer. The last answer says the connection was lost. Try again asks for it once more.
+- `/console/assistant/c/unknown`: Conversation not found. A link starts a new chat.
 - `/console/assistant/approvals?state=error`: Failed action. The deployment failed and production did not change. Try again runs it once more.
 
 ## Adapt it

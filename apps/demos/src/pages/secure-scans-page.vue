@@ -1,25 +1,34 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import type { PropertyFilterQuery } from '@aziontech/ui/property-filter'
+  import { nextTick, ref } from 'vue'
 
-  import DashboardScanResults from '../blocks/dashboard-scan-results.vue'
+  import DashboardScanResults, {
+    type ScanResultsVerdict
+  } from '../blocks/dashboard-scan-results.vue'
+  import { useMockRequest } from '../lib/mock-request'
 
-  const loading = ref(false)
-  let refreshTimer: ReturnType<typeof setTimeout> | undefined
+  const { loading, run: refresh } = useMockRequest(700)
+  const query = ref<PropertyFilterQuery>({ tokens: [], operation: 'and' })
 
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    clearTimeout(refreshTimer)
-    refreshTimer = setTimeout(() => {
-      loading.value = false
-    }, 700)
+  const showVerdict = async (value: ScanResultsVerdict) => {
+    query.value = {
+      tokens: [{ propertyKey: 'verdict', operator: '=', value }],
+      operation: 'and'
+    }
+    await nextTick()
+    const submissions = document.getElementById('submissions')
+    submissions?.focus({ preventScroll: true })
+    submissions?.scrollIntoView({ block: 'start' })
   }
 </script>
 
 <template>
   <DashboardScanResults
+    v-model:query="query"
     :loading="loading"
-    @refresh="refresh"
-    @retry="refresh"
+    @refresh="refresh()"
+    @retry="refresh()"
+    @view-held="showVerdict('pending')"
+    @view-alerts="showVerdict('flagged')"
   />
 </template>

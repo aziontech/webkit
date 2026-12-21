@@ -50,6 +50,20 @@ describe('view/view-marketplace block', () => {
     expect(within(without).queryByRole('link', { name: 'Configure' })).toBeNull()
   })
 
+  it('links the details page from the drawer when it is given one', async () => {
+    const view = render(ViewMarketplace, {
+      props: {
+        activeKey: 'rate-guard',
+        detailsHref: (item: MarketplaceIntegration) => `/app/integrations/${item.id}`
+      }
+    })
+    const drawer = await waitFor(() => view.getByRole('dialog'))
+    const link = within(drawer).getByRole('link', { name: 'View details of Rate Guard' })
+    expect(link.getAttribute('href')).toBe('/app/integrations/rate-guard')
+    await view.rerender({ detailsHref: undefined })
+    expect(within(drawer).queryByRole('link', { name: /^View details/ })).toBeNull()
+  })
+
   it('renames its heading, search and sections through labels', () => {
     const view = render(ViewMarketplace, {
       props: {
@@ -274,6 +288,34 @@ describe('view/view-marketplace pages are props in, events out (A7-R6-3)', () =>
     await fireEvent.click(update)
     expect(view.emitted<[string, boolean]>('install')?.[0]).toEqual(['storefront', true])
     expect(document.body.textContent).not.toContain('Updating Waiting Room')
+  })
+
+  it('SolutionPage describes the integration it is given, with no text of the sample', async () => {
+    const view = render(SolutionPage, {
+      props: {
+        integration: {
+          id: 'rate-guard',
+          name: 'Rate Guard',
+          vendor: 'Acme',
+          category: 'Access control',
+          context: 'Firewall',
+          version: '1.4.0',
+          updated: 'Oct 30, 2026',
+          description: 'Limit how many requests one client can make.',
+          overview: 'Installing adds a function instance.',
+          needs: ['Read the application rules']
+        }
+      }
+    })
+    expect(view.getByRole('heading', { level: 1, name: 'Rate Guard' })).toBeTruthy()
+    expect(view.getByText('Installing adds a function instance.')).toBeTruthy()
+    expect(view.getAllByRole('tab').map((tab) => tab.textContent?.trim())).toEqual([
+      'Overview',
+      'Applications'
+    ])
+    await userEvent.click(view.getByRole('tab', { name: 'Applications' }))
+    expect(await view.findByText('No application yet')).toBeTruthy()
+    expect(view.container.textContent).not.toContain('queue')
   })
 
   it('ConfigurePage emits the settings and resets to the saved ones the app passes back', async () => {

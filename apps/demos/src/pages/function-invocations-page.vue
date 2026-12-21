@@ -1,17 +1,21 @@
 <script setup lang="ts">
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import { toast } from '@aziontech/ui/toast'
-  import { computed } from 'vue'
+  import { computed, ref } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
-  import { sampleFunction, sampleInvocations } from '../blocks/detail-invocations.sample'
+  import { sampleFunction } from '../blocks/detail-invocations.sample'
   import DetailInvocations, { type InvocationsInvocation } from '../blocks/detail-invocations.vue'
+  import FunctionNotFound from '../components/function-not-found.vue'
   import { useDemoState } from '../lib/demo-state'
-  import { useMockRequest } from '../lib/mock-request'
+  import { findFunction, invocationsOf, replayInvocation } from '../lib/functions'
+  import { useMockRequest, useMockSave } from '../lib/mock-request'
 
   const route = useRoute()
   const router = useRouter()
   const name = computed(() => String(route.params.name ?? ''))
+  const record = computed(() => findFunction(name.value))
+  const selected = ref('')
   const functionDetail = computed(() => ({ ...sampleFunction, id: name.value, name: name.value }))
 
   const { state, clear } = useDemoState()
@@ -20,14 +24,21 @@
   const error = computed(() =>
     state.value === 'error' && !refreshing.value ? 'The server did not answer.' : ''
   )
-  const invocations = computed(() => (state.value ? [] : sampleInvocations))
+  const invocations = computed(() =>
+    state.value || !record.value ? [] : invocationsOf(record.value)
+  )
+
+  const { run: runReplay } = useMockSave(900)
 
   const onReplay = (_event: MouseEvent, invocation: InvocationsInvocation) => {
-    toast.info(`Replaying invocation ${invocation.id}.`)
-    setTimeout(
-      () => toast.success(`Invocation ${invocation.id} replayed.`, { closable: true }),
-      900
-    )
+    const id = record.value?.id
+    if (!id) return
+    const progress = { id: 'invocation-replay' }
+    toast.loading(`Replaying invocation ${invocation.id}…`, progress)
+    runReplay(() => {
+      selected.value = replayInvocation(id, invocation).id
+      toast.success(`Invocation ${invocation.id} replayed.`, { ...progress, closable: true })
+    })
   }
 
   const onInvocationAction = (_event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {
@@ -38,6 +49,8 @@
 
 <template>
   <DetailInvocations
+    v-if="record"
+    v-model:invocation="selected"
     :function-detail="functionDetail"
     :invocations="invocations"
     :loading="loading"
@@ -45,5 +58,9 @@
     @retry="refresh(clear)"
     @replay="onReplay"
     @invocation-action="onInvocationAction"
+  />
+  <FunctionNotFound
+    v-else
+    :name="name"
   />
 </template>

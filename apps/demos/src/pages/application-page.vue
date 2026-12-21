@@ -2,29 +2,18 @@
   import { computed } from 'vue'
   import { useRoute } from 'vue-router'
 
-  import { application as sampleApplication } from '../blocks/detail-resource.sample'
-  import ResourceDetailApplication from '../blocks/detail-resource-application.vue'
   import { findApplication } from '../lib/products'
+  import ApplicationTabsPage from './application-tabs-page.vue'
   import NotFoundPage from './not-found-page.vue'
 
   const route = useRoute()
-  const found = computed(() => findApplication(route.params.id))
-  const application = computed(() =>
-    found.value
-      ? {
-          name: found.value.name,
-          host: found.value.domain,
-          deployment: sampleApplication.deployment,
-          version: sampleApplication.version
-        }
-      : undefined
-  )
+  const application = computed(() => findApplication(route.params.id))
 </script>
 
 <template>
-  <ResourceDetailApplication
-    v-if="found && application"
-    :key="found.id"
+  <ApplicationTabsPage
+    v-if="application"
+    :key="application.id"
     :application="application"
   />
   <NotFoundPage v-else />

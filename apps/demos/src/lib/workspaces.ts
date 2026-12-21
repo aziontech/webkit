@@ -46,8 +46,18 @@ export const openWorkspaceCreate = (parentId = '') => {
   workspaceCreateOpen.value = true
 }
 
+const removedIds = ref<string[]>([])
+
+export const pendingDeletionOpen = ref(false)
+
+export const pendingDeletion = computed(() =>
+  hierarchy.value.filter((entry) => removedIds.value.includes(entry.id))
+)
+
+const kept = computed(() => hierarchy.value.filter((entry) => !removedIds.value.includes(entry.id)))
+
 export const coloredHierarchy = computed(() =>
-  hierarchy.value.map((entry) =>
+  kept.value.map((entry) =>
     entry.type === 'organization' ? { ...entry, colors: organizationColors(entry.id) } : entry
   )
 )
@@ -100,6 +110,60 @@ export const switchWorkspace = (id: string) => {
     entry.id === workspace.id ? { ...entry, lastAccessed: new Date().toISOString() } : entry
   )
   return workspace
+}
+
+const patchEntries = (
+  ids: string[],
+  change: (entry: AccountHierarchyResource) => Partial<AccountHierarchyResource>
+) => {
+  hierarchy.value = hierarchy.value.map((entry) =>
+    ids.includes(entry.id) ? { ...entry, ...change(entry) } : entry
+  )
+}
+
+export const renameAccount = (id: string, name: string) => patchEntries([id], () => ({ name }))
+
+export const moveAccounts = (ids: string[], parentId: string) => {
+  const parents = new Map(hierarchy.value.map((entry) => [entry.id, entry.parentId]))
+  patchEntries(ids, () => ({ parentId }))
+  return () => patchEntries(ids, (entry) => ({ parentId: parents.get(entry.id) ?? null }))
+}
+
+export const labelAccounts = (ids: string[], add: string[], remove: string[]) =>
+  patchEntries(ids, (entry) => ({
+    labels: [...new Set([...(entry.labels ?? []), ...add])]
+      .filter((label) => !remove.includes(label))
+      .sort()
+  }))
+
+export const restoreAccounts = (ids: string[]) => {
+  const restored = new Set<string>()
+  const restore = (id: string | null) => {
+    const entry = hierarchy.value.find((item) => item.id === id)
+    if (!entry || restored.has(entry.id)) return
+    restored.add(entry.id)
+    restore(entry.parentId)
+  }
+  ids.forEach(restore)
+  removedIds.value = removedIds.value.filter((id) => !restored.has(id))
+  if (!findAccount(currentWorkspaceId.value)) enterNextWorkspace()
+}
+
+const enterNextWorkspace = () => {
+  const [next] = kept.value
+    .filter((entry) => entry.type === 'workspace')
+    .sort((first, second) => accessedAt(second) - accessedAt(first))
+  currentWorkspaceId.value = next?.id ?? ''
+}
+
+export const removeAccounts = (ids: string[]) => {
+  const current = currentWorkspaceId.value
+  removedIds.value = [...new Set([...removedIds.value, ...ids])]
+  if (ids.includes(current)) enterNextWorkspace()
+  return () => {
+    restoreAccounts(ids)
+    if (ids.includes(current)) currentWorkspaceId.value = current
+  }
 }
 
 let sequence = 0

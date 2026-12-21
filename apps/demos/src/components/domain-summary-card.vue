@@ -154,6 +154,37 @@
             {{ formatRelativeTime(record.modifiedAt) }}
           </span>
         </SummaryFact>
+
+        <SummaryFact
+          label="Name"
+          empty="None"
+          class="lg:col-span-2"
+        >
+          <span
+            v-if="record.name"
+            class="truncate text-body-sm text-(--text-default)"
+            >{{ record.name }}</span
+          >
+        </SummaryFact>
+
+        <SummaryFact
+          label="DNSSEC"
+          class="lg:col-span-2"
+        >
+          <span class="text-body-sm text-(--text-default)">{{ record.dnssec ? 'On' : 'Off' }}</span>
+        </SummaryFact>
+
+        <SummaryFact
+          label="Tags"
+          empty="None"
+          class="lg:col-span-2"
+        >
+          <span
+            v-if="record.tags.length"
+            class="truncate text-body-sm text-(--text-default)"
+            >{{ record.tags.join(', ') }}</span
+          >
+        </SummaryFact>
       </SummaryFacts>
 
       <SummaryStateBand docs="https://example.com/docs/domains">

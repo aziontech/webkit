@@ -27,7 +27,7 @@ Select a plan. Free goes on with Continue. Pro and Enterprise open a drawer for 
 
 ### /console/onboarding/profile
 
-Say how you plan to use the platform and what your role is, then press Create organization. The demo waits a moment and opens the list of resources.
+Say how you plan to use the platform and what your role is, then press Create organization. The demo creates the organization with one workspace, switches to it and opens the list of resources. Cancel setup returns to the console.
 
 ## States
 
@@ -36,7 +36,7 @@ Say how you plan to use the platform and what your role is, then press Create or
 
 ## Adapt it
 
-- `onSubmit` in `src/pages/onboarding-form-page.vue` waits 900 ms and keeps only the color of the mark. Send its `values` to your API there, and set `loading` and `error` from the request.
-- `account` and `plans` are left out, so the block shows sample data. Pass the signed-in account and the plans you sell.
+- `onSubmit` in `src/pages/onboarding-form-page.vue` waits 900 ms, then saves the name, the organization, the color of its mark and the plan in the session. The two profile answers are not kept. Send its `values` to your API there, and set `loading` and `error` from the request.
+- `account` and `plans` are left out, so the block shows a sample email, card and plan list. Pass the signed-in account and the plans you sell.
 - `STEP_DRAFTS` in the same page fills the earlier answers when a later step is opened by its address. Replace it with a saved draft in `defaultValues`.
 - `src/lib/demo-state.ts` only opens the states above. Delete it with its `useDemoState` lines.

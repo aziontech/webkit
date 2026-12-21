@@ -2,6 +2,7 @@
   import Button from '@aziontech/ui/button'
   import Input from '@aziontech/ui/input'
   import Link from '@aziontech/ui/link'
+  import ListState from '@aziontech/ui/list-state'
   import Popover from '@aziontech/ui/popover'
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
@@ -20,11 +21,21 @@
 
   const props = withDefaults(defineProps<DomainGroupItemProps>(), { labels: () => ({}) })
 
+  const emit = defineEmits<{
+    'load-more': [event: MouseEvent, group: DeployDrawerDomainGroup]
+  }>()
+
   const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 
   const domainsOpen = ref(false)
+  const query = ref('')
+  const shownDomains = computed(() => {
+    const term = query.value.trim().toLowerCase()
+    return props.group.domains.filter((domain) => domain.toLowerCase().includes(term))
+  })
   const { announce } = useAnnouncer()
   watch(domainsOpen, (now) => {
+    query.value = ''
     if (now) announce(props.group.summary)
   })
 </script>
@@ -89,6 +100,7 @@
           </p>
           <Input
             v-if="group.total > 10"
+            v-model="query"
             size="medium"
             :placeholder="copy.searchDomains"
             :aria-label="copy.searchDomains"
@@ -104,7 +116,7 @@
 
         <div class="max-h-(--container-xs) overflow-auto overscroll-contain p-(--spacing-2xs)">
           <div
-            v-for="domain in group.domains"
+            v-for="domain in shownDomains"
             :key="domain"
             class="flex min-w-0 px-(--spacing-xs) py-(--spacing-2xs)"
           >
@@ -118,6 +130,17 @@
         </div>
 
         <div
+          v-if="!shownDomains.length"
+          class="px-(--spacing-sm) pb-(--spacing-xs)"
+        >
+          <ListState
+            size="small"
+            filtered
+            :no-match="copy.noDomainMatch(query.trim())"
+          />
+        </div>
+
+        <div
           v-if="group.total > group.domains.length"
           class="border-t border-(--border-default) p-(--spacing-2xs)"
         >
@@ -126,6 +149,7 @@
             variant="ghost"
             size="small"
             class="w-full"
+            @click="(event: MouseEvent) => emit('load-more', event, group)"
           />
         </div>
       </Popover.Content>

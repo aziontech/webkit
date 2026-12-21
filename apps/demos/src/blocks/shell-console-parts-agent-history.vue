@@ -1,11 +1,12 @@
 <script setup lang="ts">
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import ConversationHistory, {
     type ConversationHistoryItem,
     type ConversationHistoryProject,
     type ConversationHistoryProjectSort
   } from '@aziontech/ui/conversation-history'
   import { useConsoleLayout } from '@aziontech/ui/use-console-layout'
-  import { computed } from 'vue'
+  import { computed, ref } from 'vue'
 
   import { CONSOLE_COPY, type ConsoleCopy } from './shell-console.console-copy'
   import {
@@ -26,7 +27,7 @@
   )
 
   const emit = defineEmits<{
-    create: [event: MouseEvent]
+    create: [event: MouseEvent, project?: ConversationHistoryProject]
     'project-create': [event: MouseEvent]
     'item-share': [event: MouseEvent | KeyboardEvent, item: ConversationHistoryItem]
     'project-settings-open': [
@@ -43,6 +44,9 @@
     default: () => sampleAgentProjects.map((project) => ({ ...project }))
   })
   const openKeys = defineModel<string[]>('openKeys', { default: () => [...sampleAgentOpenKeys] })
+  const openSectionKeys = defineModel<string[]>('openSectionKeys', {
+    default: () => ['recents', 'working']
+  })
   const projectSort = defineModel<ConversationHistoryProjectSort>('projectSort', {
     default: 'recent'
   })
@@ -68,12 +72,48 @@
   const removeProject = (id: string) => {
     projects.value = projects.value.filter((entry) => entry.id !== id)
   }
+
+  const removal = ref<{ type: 'chat' | 'project'; id: string; title: string }>({
+    type: 'chat',
+    id: '',
+    title: ''
+  })
+  const removalOpen = ref(false)
+
+  const askRemoval = (type: 'chat' | 'project', id: string, title: string) => {
+    removal.value = { type, id, title }
+    removalOpen.value = true
+  }
+
+  const askChatRemoval = (id: string) =>
+    askRemoval('chat', id, items.value.find((item) => item.id === id)?.title ?? '')
+
+  const removalCopy = computed(() =>
+    removal.value.type === 'project'
+      ? {
+          title: copy.value.removeProjectTitle(removal.value.title),
+          description: copy.value.removeProjectDescription,
+          confirm: copy.value.removeProject
+        }
+      : {
+          title: copy.value.deleteChatTitle(removal.value.title),
+          description: copy.value.deleteChatDescription,
+          confirm: copy.value.deleteChat
+        }
+  )
+
+  const confirmRemoval = () => {
+    removalOpen.value = false
+    if (removal.value.type === 'project') removeProject(removal.value.id)
+    else removeChat(removal.value.id)
+  }
 </script>
 
 <template>
   <ConversationHistory
     v-model="selected"
     v-model:open-keys="openKeys"
+    v-model:open-section-keys="openSectionKeys"
     v-model:project-sort="projectSort"
     :aria-label="copy.agentChats"
     :items="items"
@@ -94,12 +134,19 @@
     @item-archive="(_event, item) => update(item.id, { archived: !item.archived })"
     @item-rename="(_event, { item, title }) => update(item.id, { title })"
     @item-move="(_event, { item, project }) => update(item.id, { projectId: project.id })"
-    @remove="(_event, id) => removeChat(id)"
+    @remove="(_event, id) => askChatRemoval(id)"
     @project-pin="(_event, project) => pinProject(project.id)"
-    @project-remove="(_event, project) => removeProject(project.id)"
-    @project-chat-create="(event) => emit('create', event)"
+    @project-remove="(_event, project) => askRemoval('project', project.id, project.title)"
+    @project-chat-create="(event, project) => emit('create', event, project)"
     @project-create="(event) => emit('project-create', event)"
     @item-share="(event, item) => emit('item-share', event, item)"
     @project-settings-open="(event, project) => emit('project-settings-open', event, project)"
+  />
+  <ConfirmDialog
+    v-model:open="removalOpen"
+    :title="removalCopy.title"
+    :description="removalCopy.description"
+    :confirm-label="removalCopy.confirm"
+    @confirm="confirmRemoval"
   />
 </template>

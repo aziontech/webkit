@@ -121,6 +121,7 @@ describe('account/account-billing', () => {
     const view = render(AccountBilling, { props: { tab: 'invoices' } })
     const link = view.getByRole('link', { name: 'Download invoice INV-A12401' })
     expect(link.getAttribute('href')).toBe('https://example.com/invoices/INV-A12401.pdf')
+    expect(link.getAttribute('download')).toBe('INV-A12401.pdf')
   })
 
   it('offers Clear filters when no invoice matches, and clearing shows them again', async () => {

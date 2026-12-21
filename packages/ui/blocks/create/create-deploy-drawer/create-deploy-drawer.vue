@@ -26,6 +26,7 @@
   import type {
     DeployDrawerBuild,
     DeployDrawerDependency,
+    DeployDrawerDomainGroup,
     DeployDrawerEnvironment,
     DeployDrawerImpact,
     DeployDrawerProject,
@@ -121,6 +122,8 @@
     submit: [event: Event, values: DeployDrawerValues]
     retry: [event: MouseEvent]
     handoff: [event: Event, targets: DeployDrawerTarget[]]
+    'load-versions': [event: MouseEvent, resourceKey: string]
+    'load-domains': [event: MouseEvent, projectId: string, group: DeployDrawerDomainGroup]
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
@@ -328,6 +331,7 @@
             :dependencies-open="dependenciesOpen"
             :dependencies-loading-keys="dependenciesLoadingKeys"
             :labels="labels"
+            @load-versions="(event: MouseEvent, key: string) => emit('load-versions', event, key)"
           />
         </SettingsGroup>
 
@@ -349,6 +353,10 @@
               :project-groups="projectGroups"
               :creatable="!!newProject.name"
               :labels="labels"
+              @load-domains="
+                (event: MouseEvent, projectId: string, group: DeployDrawerDomainGroup) =>
+                  emit('load-domains', event, projectId, group)
+              "
             />
           </SettingsGroup>
 
@@ -382,6 +390,10 @@
               :impacted="impacted"
               :loading="impactedLoading"
               :labels="labels"
+              @load-domains="
+                (event: MouseEvent, projectId: string, group: DeployDrawerDomainGroup) =>
+                  emit('load-domains', event, projectId, group)
+              "
             />
           </SettingsGroup>
         </div>

@@ -12,6 +12,7 @@
     type ResourcePickerMode
   } from '../blocks/create-resource-picker.vue'
   import { useDemoState } from '../lib/demo-state'
+  import { createResource, findResource, updateResource, workloads } from '../lib/store'
 
   const router = useRouter()
   const selected = ref(sampleSelected)
@@ -40,24 +41,41 @@
     }, 700)
   }
 
-  const finish = (label: string) => {
+  const NAME_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
+
+  const finish = (label: string, outcome: string) => {
     importing.value = true
     setTimeout(() => {
       importing.value = false
-      toast.success(`${label} imported.`, { closable: true })
+      const existing = findResource(label)
+      if (existing) updateResource(existing.id, { workload: true })
+      else createResource({ name: label, domain: `${label}.example.com`, dnssec: false })
+      toast.success(`${label} ${outcome}.`, { closable: true })
       router.push('/console/workloads')
     }, 700)
   }
 
   const onCreate = () => {
     const project = name.value.trim()
-    nameError.value = project ? '' : 'Enter a name for the project.'
-    if (project) finish(project)
+    nameError.value = !project
+      ? 'Enter a name for the project.'
+      : !NAME_PATTERN.test(project)
+        ? 'Use lowercase letters, numbers, and hyphens.'
+        : findResource(project)
+          ? `${project} already exists. Enter another name.`
+          : ''
+    if (!nameError.value) finish(project, 'created')
   }
 
   const onImport = () => {
-    if (chosenLabel.value) finish(chosenLabel.value)
-    else toast.info('Select a project to import.')
+    const label = chosenLabel.value
+    if (!label) toast.info('Select a project to import.')
+    else if (workloads.value.some((workload) => workload.name === label))
+      toast.info(`${label} is already in your workloads.`, {
+        closable: true,
+        actions: [{ label: 'Open workloads', onClick: () => router.push('/console/workloads') }]
+      })
+    else finish(label, 'imported')
   }
 </script>
 

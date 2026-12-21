@@ -15,8 +15,19 @@ export function useInAppLinks() {
       base && url.pathname.startsWith(`${base}/`) ? url.pathname.slice(base.length) : url.pathname
     router.push(`${path}${url.search}${url.hash}`)
   }
-  onMounted(() => document.addEventListener('click', follow))
-  onBeforeUnmount(() => document.removeEventListener('click', follow))
+  const followStopped = (event: MouseEvent) => {
+    if (event.cancelBubble) follow(event)
+  }
+  const watchLink = (event: MouseEvent) =>
+    leavingLink(event)?.addEventListener('click', followStopped, { once: true })
+  onMounted(() => {
+    document.addEventListener('click', watchLink, true)
+    document.addEventListener('click', follow)
+  })
+  onBeforeUnmount(() => {
+    document.removeEventListener('click', watchLink, true)
+    document.removeEventListener('click', follow)
+  })
 }
 
 function inBase(anchor: Element, base: string) {

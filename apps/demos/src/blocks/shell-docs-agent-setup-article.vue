@@ -4,7 +4,7 @@
   import DocCard from '@aziontech/ui/doc-card'
   import DocCardGroup from '@aziontech/ui/doc-card-group'
   import DocHeading from '@aziontech/ui/doc-heading'
-  import DocPageHeader from '@aziontech/ui/doc-page-header'
+  import DocPageHeader, { type DocPageHeaderAction } from '@aziontech/ui/doc-page-header'
   import DocPreviousNext from '@aziontech/ui/doc-previous-next'
   import DocProse from '@aziontech/ui/doc-prose'
   import Item from '@aziontech/ui/item-root'
@@ -27,6 +27,11 @@
   } from './shell-docs.agent-setup-data'
   import { useShellDocsPage } from './shell-docs.use-shell-docs-page'
 
+  const emit = defineEmits<{
+    /** A control on the meta line was pressed: Copy as Markdown, View as Markdown or a link. */
+    'action-click': [event: MouseEvent, item: DocPageHeaderAction]
+  }>()
+
   useShellDocsPage('agent-setup')
 </script>
 
@@ -41,6 +46,7 @@
       :breadcrumbs="crumbs"
       last-updated="2026-08-26"
       :meta-actions="metaActions"
+      @action-click="(event, item) => emit('action-click', event, item)"
     />
     <DocProse>
       <DocHeading

@@ -8,6 +8,7 @@
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
+  import type { PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import StatTile from '@aziontech/ui/stat-tile'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
@@ -15,7 +16,7 @@
   import HeldFlaggedCard from './parts/held-flagged-card.vue'
   import SubmissionsTable from './parts/submissions-table.vue'
   import { sampleSources, sampleSubmissions, sampleSummary, sampleVerdictSplit } from './sample'
-  import { scanFigures } from './scan-results-config'
+  import { scanFigures, scanQuery } from './scan-results-config'
   import { SCAN_RESULTS_COPY, type ScanResultsCopy } from './scan-results-copy'
 
   /** The verdict an item received; pending while its analysis runs. */
@@ -106,6 +107,16 @@
     'view-held': [event: MouseEvent]
     'view-alerts': [event: MouseEvent]
   }>()
+
+  const query = defineModel<PropertyFilterQuery>('query')
+  if (!query.value) query.value = scanQuery(props.defaultSearch)
+
+  const activeQuery = computed({
+    get: () => query.value ?? scanQuery(''),
+    set: (next) => {
+      query.value = next
+    }
+  })
 
   const copy = computed<ScanResultsCopy>(() => ({ ...SCAN_RESULTS_COPY, ...props.labels }))
   const figures = computed(() => scanFigures(copy.value))
@@ -248,9 +259,12 @@
         />
       </div>
 
-      <div
+      <section
+        id="submissions"
+        tabindex="-1"
+        :aria-label="copy.submissions"
         :data-empty="(!blocked && !submissions.length) || undefined"
-        class="flex min-h-0 flex-col data-[empty]:flex-1"
+        class="flex min-h-0 flex-col outline-none data-[empty]:flex-1"
       >
         <ChartCard
           :span="12"
@@ -271,9 +285,9 @@
             />
             <SubmissionsTable
               v-else-if="loading || submissions.length"
+              v-model:query="activeQuery"
               :submissions="submissions"
               :loading="loading"
-              :default-search="defaultSearch"
               :labels="labels"
             />
             <EmptyState
@@ -287,7 +301,7 @@
             />
           </ChartCard.Content>
         </ChartCard>
-      </div>
+      </section>
     </div>
   </div>
 </template>

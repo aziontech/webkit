@@ -64,6 +64,8 @@
     homeHref?: string
     /** Where connected Git providers are managed; left out, the link is not shown. */
     providersHref?: string
+    /** Where a project the account already has is imported; left out, the link is not shown. */
+    projectsHref?: string
     /** The signed-in account shown at the bar's end. */
     accountName?: string
     /** Photo URL of the signed-in account; replaces the initials. */
@@ -86,6 +88,7 @@
     backHref: '/home',
     homeHref: '/home',
     providersHref: '',
+    projectsHref: '',
     accountName: 'name@example.com',
     accountSrc: '',
     templateHref: undefined
@@ -93,6 +96,7 @@
 
   const emit = defineEmits<{
     back: [event: MouseEvent, href: string]
+    account: [event: MouseEvent]
     connect: [event: MouseEvent]
     'add-account': [event: MouseEvent | KeyboardEvent]
     retry: [event: MouseEvent]
@@ -188,6 +192,7 @@
             :name="accountName"
             :src="accountSrc"
             :aria-label="copy.accountSettings"
+            @click="(event: MouseEvent) => emit('account', event)"
           />
         </AppHeader.End>
       </AppHeader>
@@ -225,8 +230,16 @@
               <section
                 class="flex w-full min-w-0 flex-col gap-(--layout-group-gap) lg:min-h-0 lg:flex-1"
               >
-                <header class="flex min-h-(--size-8) items-center">
+                <header
+                  class="flex min-h-(--size-8) flex-wrap items-center justify-between gap-x-(--spacing-md)"
+                >
                   <h2 class="text-title-sm text-(--text-default)">{{ copy.importTitle }}</h2>
+                  <Link
+                    v-if="projectsHref"
+                    :label="copy.importProject"
+                    :href="projectsHref"
+                    size="medium"
+                  />
                 </header>
 
                 <div class="flex flex-col lg:min-h-0 lg:flex-1">

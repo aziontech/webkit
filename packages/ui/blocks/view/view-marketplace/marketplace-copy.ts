@@ -69,6 +69,8 @@ export const MARKETPLACE_COPY = {
   statusNotInstalled: 'Not installed',
   noApplicationYet: 'No application yet',
   readTheDocs: 'Read the docs',
+  viewDetails: 'View details',
+  viewDetailsAriaLabel: (name: string) => `View details of ${name}`,
   overview: 'Overview',
   overviewBody:
     'Installing adds a function instance to the application you choose and one rule that runs it. Its settings can be changed at any time from Configure.',

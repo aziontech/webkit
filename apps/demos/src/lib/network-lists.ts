@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 
+import type { CreateWizardSubmission } from '../blocks/create-wizard.vue'
 import { sampleNetworkLists } from '../blocks/view-network-lists.sample'
 import type { NetworkList } from '../blocks/view-network-lists.vue'
 import { account } from './store'
@@ -36,6 +37,21 @@ export function cloneNetworkList(id: string): NetworkList | undefined {
     ...networkLists.value.slice(index + 1)
   ]
   return copy
+}
+
+export function createNetworkList(values: CreateWizardSubmission): NetworkList {
+  nextId += 1
+  const created: NetworkList = {
+    id: String(nextId),
+    name: values.name,
+    type: values.type === 'ip_cidr' ? 'ip-cidr' : values.type,
+    entries: values.items.split('\n'),
+    active: true,
+    modifiedAt: new Date(),
+    modifiedBy: account.name
+  }
+  networkLists.value = [created, ...networkLists.value]
+  return created
 }
 
 export function deleteNetworkList(id: string) {

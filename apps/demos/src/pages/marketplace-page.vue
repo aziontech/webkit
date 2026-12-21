@@ -1,24 +1,14 @@
 <script setup lang="ts">
-  import { computed, nextTick, ref } from 'vue'
+  import { toast } from '@aziontech/ui/toast'
+  import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
   import { useRouter } from 'vue-router'
 
-  import { sampleIntegrations } from '../blocks/view-marketplace.sample'
-  import ViewMarketplace, {
-    type MarketplaceInstall,
-    type MarketplaceIntegration
-  } from '../blocks/view-marketplace.vue'
+  import ViewMarketplace, { type MarketplaceInstall } from '../blocks/view-marketplace.vue'
   import MarketplaceHeader from '../components/marketplace-header.vue'
   import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
-  import { applications, findSolution } from '../lib/products'
+  import { applicationPath, integrations, runSolutionInstall } from '../lib/products'
 
-  const integrations = ref<MarketplaceIntegration[]>(
-    sampleIntegrations.map((integration) => ({
-      ...integration,
-      installedOn: [...integration.installedOn],
-      configurable: Boolean(findSolution(integration.id))
-    }))
-  )
   const router = useRouter()
 
   const { state, clear } = useDemoState()
@@ -32,28 +22,26 @@
 
   const installing = ref(false)
   const installedApplication = ref('')
-  let timer: ReturnType<typeof setTimeout> | undefined
+  let mounted = true
 
   const onInstall = async (_event: Event, { integration, application }: MarketplaceInstall) => {
     installedApplication.value = ''
     await nextTick()
     installing.value = true
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      integrations.value = integrations.value.map((item) =>
-        item.id === integration.id
-          ? { ...item, installedOn: [...item.installedOn, application] }
-          : item
-      )
+    runSolutionInstall(integration, application, () => {
       installing.value = false
       installedApplication.value = application
-    }, 1500)
+      if (!mounted)
+        toast.success(`${integration.name} is installed on ${application}.`, { closable: true })
+    })
   }
 
-  const onOpenApplication = (_event: MouseEvent, { application }: MarketplaceInstall) => {
-    const match = applications.value.find((item) => item.name === application)
-    router.push(match ? `/console/applications/${match.id}` : '/console/applications')
-  }
+  const onOpenApplication = (_event: MouseEvent, { application }: MarketplaceInstall) =>
+    router.push(applicationPath(application))
+
+  onBeforeUnmount(() => {
+    mounted = false
+  })
 </script>
 
 <template>
@@ -62,6 +50,7 @@
     :loading="loading"
     :load-error="loadError"
     :installing="installing"
+    :details-href="(integration) => `/console/marketplace/${integration.id}`"
     :installed-application="installedApplication"
     @install="onInstall"
     @open-application="onOpenApplication"

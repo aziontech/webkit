@@ -299,6 +299,19 @@ describe('create-deploy-template#Form events', () => {
     await waitFor(() => expect(view.emitted().back).toHaveLength(2))
   })
 
+  it('links the brand where the app says and emits account from the header', async () => {
+    const view = render(DeployForm, { props: { homeHref: '/app', account: 'Jane Doe' } })
+    expect(view.container.querySelector('header a[href="/app"]')).toBeTruthy()
+    await fireEvent.click(view.container.querySelector('[data-slot="app-header-account"]')!)
+    expect(view.emitted().account).toHaveLength(1)
+  })
+
+  it('links the first crumb where the app says', () => {
+    render(DeployForm, { props: { crumb: 'Import from Git', crumbHref: '/create' } })
+    const crumb = screen.getByRole('link', { name: 'Import from Git' })
+    expect(crumb.getAttribute('href')).toBe('/create')
+  })
+
   it('emits browse from Browse templates', async () => {
     const view = render(DeployForm)
     await fireEvent.click(screen.getByRole('button', { name: 'Browse templates' }))

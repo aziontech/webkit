@@ -53,6 +53,8 @@
   export interface DeployFormProps {
     /** The way the page was reached, the first crumb. Left out, the page's own. */
     crumb?: string
+    /** Where the first crumb leads. */
+    crumbHref?: string
     /** The template or repository to deploy. Left out, the sample template renders. */
     template?: DeployTemplateTemplate
     /** The scope the Scope select starts on. */
@@ -77,12 +79,15 @@
     account?: string
     /** Photo URL of the signed-in account; replaces the initials. */
     accountSrc?: string
+    /** Where the brand in the header links. Left out, the page's own. */
+    homeHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DeployTemplateLabels
   }
 
   const props = withDefaults(defineProps<DeployFormProps>(), {
     crumb: undefined,
+    crumbHref: '',
     template: undefined,
     defaultScope: 'jane-doe',
     defaultRepoName: 'nuxt-ecommerce',
@@ -95,12 +100,15 @@
     loading: false,
     account: undefined,
     accountSrc: '',
+    homeHref: undefined,
     labels: () => ({})
   })
 
   const emit = defineEmits<{
     /** Back to Creation Center was pressed and the person agreed to leave an edited form. */
     back: [event: MouseEvent | KeyboardEvent]
+    /** The account button was pressed. */
+    account: [event: MouseEvent]
     /** Browse templates was pressed. */
     browse: [event: MouseEvent]
     /** Deploy was pressed with every required value filled. */
@@ -204,11 +212,14 @@
   <CreateDeployTemplate
     data-block="create/create-deploy-template"
     :crumb="crumb"
+    :crumb-href="crumbHref"
     :template="template"
     :account="account"
     :account-src="accountSrc"
+    :home-href="homeHref"
     :labels="labels"
     @back="onLeave"
+    @account="(event: MouseEvent) => emit('account', event)"
   >
     <slot>
       <div

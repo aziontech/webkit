@@ -54,7 +54,9 @@
         "/console/resources/:id/settings",
         "/console/resources/:id/deploy",
         "/console/resources/:id/delete",
-        "/console/services/:id"
+        "/console/services/:id",
+        "/console/services/:id/deployments",
+        "/console/services/:id/settings"
       ],
       "labels": {
         "/console/resources/:id": "Resource detail",
@@ -301,9 +303,20 @@
       "name": "applications",
       "title": "Applications",
       "description": "The applications as cards, and one application with its versions, deployments and topology.",
-      "routes": ["/console/applications", "/console/applications/:id"],
+      "routes": [
+        "/console/applications",
+        "/console/applications/:id",
+        "/console/applications/:id/versions",
+        "/console/applications/:id/build",
+        "/console/applications/:id/deployments",
+        "/console/applications/:id/settings"
+      ],
       "labels": {
-        "/console/applications/:id": "An application"
+        "/console/applications/:id": "An application",
+        "/console/applications/:id/versions": "Application versions",
+        "/console/applications/:id/build": "Application build",
+        "/console/applications/:id/deployments": "Application deployments",
+        "/console/applications/:id/settings": "Application settings"
       }
     },
     {

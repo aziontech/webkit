@@ -28,6 +28,7 @@
 
   const emit = defineEmits<{
     remove: [event: Event, row: DeployableDomainRow]
+    edit: [event: Event, row: DeployableDomainRow]
     add: [event: MouseEvent]
   }>()
 
@@ -37,6 +38,7 @@
 
   const onDomainAction = (event: Event, value: string | number, row: DeployableDomainRow) => {
     if (value === 'remove') emit('remove', event, row)
+    if (value === 'edit') emit('edit', event, row)
   }
 </script>
 

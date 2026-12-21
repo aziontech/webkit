@@ -3,6 +3,7 @@
   import Button from '@aziontech/ui/button'
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
+  import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
@@ -10,7 +11,7 @@
   import SelectionBar from '@aziontech/ui/selection-bar'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import { computed, nextTick, ref } from 'vue'
+  import { computed, nextTick, ref, watch } from 'vue'
 
   import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
   import type { QueryEditorRow, QueryEditorTable } from '../types'
@@ -61,6 +62,23 @@
     await nextTick()
     gridEl.value?.querySelector<HTMLElement>('table input[type="checkbox"]')?.focus()
   }
+
+  const sorting = ref<{ id: string; desc: boolean }[]>([])
+  const sorted = computed(() => sorting.value[0])
+  const SORT_COLUMN = 'column:'
+  const onSort = (_event: Event, value: string | number) => {
+    const picked = String(value)
+    if (picked === 'clear') sorting.value = []
+    else if (picked.startsWith(SORT_COLUMN))
+      sorting.value = [{ id: picked.slice(SORT_COLUMN.length), desc: sorted.value?.desc ?? false }]
+    else if (sorted.value) sorting.value = [{ ...sorted.value, desc: picked === 'descending' }]
+  }
+  watch(
+    () => props.table.id,
+    () => {
+      sorting.value = []
+    }
+  )
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const rowFilter = ref(props.defaultFilter)
@@ -130,12 +148,53 @@
         </Input>
       </div>
       <div class="ms-auto flex items-center gap-(--spacing-xs)">
-        <Button
-          :label="copy.sort"
-          variant="outline"
-          size="medium"
-          icon="az az-sort"
-        />
+        <DropdownMenu
+          side="bottom"
+          align="end"
+          @select="onSort"
+        >
+          <DropdownMenu.Trigger>
+            <Button
+              :label="copy.sort"
+              variant="outline"
+              size="medium"
+              icon="az az-sort"
+            />
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Group :label="copy.sortBy">
+            <DropdownMenu.Item
+              v-for="column in table.columns"
+              :key="column.id"
+              type="radio"
+              :value="`${SORT_COLUMN}${column.name}`"
+              :label="column.name"
+              :selected="sorted?.id === column.name"
+            />
+          </DropdownMenu.Group>
+          <DropdownMenu.Group :label="copy.sortDirection">
+            <DropdownMenu.Item
+              type="radio"
+              value="ascending"
+              :label="copy.sortAscending"
+              :selected="sorted?.desc === false"
+              :disabled="!sorted"
+            />
+            <DropdownMenu.Item
+              type="radio"
+              value="descending"
+              :label="copy.sortDescending"
+              :selected="sorted?.desc === true"
+              :disabled="!sorted"
+            />
+          </DropdownMenu.Group>
+          <DropdownMenu.Group>
+            <DropdownMenu.Item
+              value="clear"
+              :label="copy.clearSort"
+              :disabled="!sorted"
+            />
+          </DropdownMenu.Group>
+        </DropdownMenu>
         <Tooltip :content="copy.refresh">
           <IconButton
             icon="az az-refresh"
@@ -176,6 +235,7 @@
     >
       <DataTable
         v-model:selected-keys="selectedKeys"
+        v-model:sorting="sorting"
         :data="filteredRows"
         :columns="dataColumns"
         row-key="__k"

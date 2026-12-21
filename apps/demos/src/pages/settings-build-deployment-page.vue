@@ -1,77 +1,103 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { toast } from '@aziontech/ui/toast'
+  import { nextTick, ref } from 'vue'
 
   import {
-    sampleDefaults,
-    sampleServices,
-    sampleSettings
-  } from '../blocks/account-deployment-settings.sample'
+    applySettingAction,
+    servicesBoundTo,
+    settingNameIn,
+    withBindingPolicy,
+    withEnvironmentBound
+  } from '../blocks/account-deployment-settings.deployment-policies'
+  import { DEPLOYMENT_SETTINGS_COPY } from '../blocks/account-deployment-settings.deployment-settings-copy'
   import AccountDeploymentSettings, {
-    type DeploymentSettingsDefaults,
+    type DeploymentSettingsBinding,
     type DeploymentSettingsDefaultsValues,
     type DeploymentSettingsSetting
   } from '../blocks/account-deployment-settings.vue'
+  import { deploymentDefaults, deploymentServices, deploymentSettings } from '../lib/account'
+  import { useMockRequest } from '../lib/mock-request'
   import { account } from '../lib/store'
 
-  const defaults = ref<DeploymentSettingsDefaults>({ ...sampleDefaults })
-  const saving = ref(false)
-  const loading = ref(false)
-  const settings = ref<DeploymentSettingsSetting[]>(sampleSettings.map((item) => ({ ...item })))
-  const pending = ref(false)
-  let nextId = 1
+  type SettingChange = Parameters<typeof applySettingAction>[2]
 
-  const apply = (change: (list: DeploymentSettingsSetting[]) => DeploymentSettingsSetting[]) => {
+  const saving = ref(false)
+  const pending = ref(false)
+  const { loading, run } = useMockRequest(600)
+
+  const apply = (type: SettingChange, setting: DeploymentSettingsSetting) => {
     pending.value = true
     setTimeout(() => {
-      settings.value = change(settings.value)
+      const done = applySettingAction(
+        deploymentSettings.value,
+        deploymentServices.value,
+        type,
+        setting
+      )
+      deploymentSettings.value = done.settings
+      deploymentServices.value = done.services
       pending.value = false
     }, 700)
   }
-  const added = (setting: DeploymentSettingsSetting) => ({ ...setting, id: `demo-${nextId++}` })
-
-  const onCreate = (_event: Event, setting: DeploymentSettingsSetting) =>
-    apply((list) => [...list, added(setting)])
-  const onUpdate = (_event: Event, setting: DeploymentSettingsSetting) =>
-    apply((list) => list.map((item) => (item.id === setting.id ? setting : item)))
-  const onClone = (_event: Event, payload: { copy: DeploymentSettingsSetting }) =>
-    apply((list) => [...list, added(payload.copy)])
-  const onDelete = (_event: Event, setting: DeploymentSettingsSetting) =>
-    apply((list) => list.filter((item) => item.id !== setting.id))
 
   const onSave = (_event: MouseEvent | KeyboardEvent, values: DeploymentSettingsDefaultsValues) => {
+    const { applyToExisting, ...defaults } = values
     saving.value = true
-    setTimeout(() => {
-      defaults.value = {
-        bindingPolicy: values.bindingPolicy,
-        deploymentPolicy: values.deploymentPolicy
+    setTimeout(async () => {
+      if (applyToExisting) {
+        deploymentSettings.value = withBindingPolicy(
+          deploymentSettings.value,
+          defaults.bindingPolicy,
+          account.email
+        )
       }
       saving.value = false
+      await nextTick()
+      deploymentDefaults.value = defaults
     }, 700)
   }
 
-  const onRefresh = () => {
-    loading.value = true
-    setTimeout(() => {
-      loading.value = false
-    }, 600)
+  const onBind = ({ serviceId, environment, settingId }: DeploymentSettingsBinding) => {
+    deploymentServices.value = withEnvironmentBound(
+      deploymentServices.value,
+      serviceId,
+      environment,
+      settingId
+    )
+    const service = deploymentServices.value.find((item) => item.id === serviceId)?.name ?? ''
+    const setting = settingNameIn(deploymentSettings.value, settingId)
+    const reach = servicesBoundTo(deploymentServices.value, settingId).length
+    const title = DEPLOYMENT_SETTINGS_COPY.rebound(service, environment, setting)
+    if (reach > 1) {
+      toast.warning(title, {
+        description: DEPLOYMENT_SETTINGS_COPY.reboundSharedDescription(setting, reach),
+        closable: true
+      })
+      return
+    }
+    toast.success(title, {
+      description: DEPLOYMENT_SETTINGS_COPY.reboundDescription,
+      closable: true
+    })
   }
 </script>
 
 <template>
   <AccountDeploymentSettings
-    :settings="settings"
-    :services="sampleServices"
-    :defaults="defaults"
+    :settings="deploymentSettings"
+    :services="deploymentServices"
+    :defaults="deploymentDefaults"
     :current-user="account.email"
     :loading="loading"
     :saving="saving"
     :pending="pending"
     @save="onSave"
-    @refresh="onRefresh"
-    @retry="onRefresh"
-    @create="onCreate"
-    @update="onUpdate"
-    @clone="onClone"
-    @delete="onDelete"
+    @bind="onBind"
+    @refresh="run()"
+    @retry="run()"
+    @create="(_event, setting) => apply('create', setting)"
+    @update="(_event, setting) => apply('update', setting)"
+    @clone="(_event, payload) => apply('clone', payload.copy)"
+    @delete="(_event, setting) => apply('delete', setting)"
   />
 </template>

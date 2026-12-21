@@ -11,7 +11,6 @@
   import Tabs from '@aziontech/ui/tabs'
   import type { ThemePickerValue } from '@aziontech/ui/theme-picker'
   import { useEnterFrom } from '@aziontech/ui/use-enter-from'
-  import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import {
     type ResourceErrorInput,
@@ -21,6 +20,7 @@
   import { computed, ref, watch } from 'vue'
 
   import { useProfileFocus } from './composables/use-profile-focus'
+  import { useProfileForm } from './composables/use-profile-form'
   import ProfileAbout from './parts/profile-about.vue'
   import ProfileBioTab from './parts/profile-bio-tab.vue'
   import ProfileHeader from './parts/profile-header.vue'
@@ -120,62 +120,29 @@
 
   const years = computed(() => props.years ?? (props.loading ? [] : sampleYears))
 
-  const profileForm = ref<UserProfileData>({ ...props.profile })
-  const notificationForm = ref<UserProfileNotificationSettings>({ ...props.notifications })
-  const preferencesForm = ref<UserProfilePreferences>({ ...props.preferences })
   const securityForm = ref<UserProfileSecurityForm>({
     currentPassword: '',
     newPassword: '',
     confirmPassword: ''
   })
 
-  const snapshot = (): UserProfileSavePayload => ({
-    profile: { ...profileForm.value },
-    notifications: { ...notificationForm.value },
-    preferences: { ...preferencesForm.value }
-  })
-
-  const same = (edited: object, saved: object) => JSON.stringify(edited) === JSON.stringify(saved)
-
-  const dirty = computed(
-    () =>
-      !same(profileForm.value, props.profile) ||
-      !same(notificationForm.value, props.notifications) ||
-      !same(preferencesForm.value, props.preferences)
+  const saveTried = ref(false)
+  const profileForm = ref<UserProfileData>({ ...props.profile })
+  const notificationForm = ref<UserProfileNotificationSettings>({ ...props.notifications })
+  const preferencesForm = ref<UserProfilePreferences>({ ...props.preferences })
+  const { dirty, snapshot, discard, guard } = useProfileForm(
+    { profile: profileForm, notifications: notificationForm, preferences: preferencesForm },
+    () => ({
+      profile: props.profile,
+      notifications: props.notifications,
+      preferences: props.preferences
+    }),
+    () => {
+      saveTried.value = false
+    }
   )
-
-  function discard() {
-    saveTried.value = false
-    profileForm.value = { ...props.profile }
-    notificationForm.value = { ...props.notifications }
-    preferencesForm.value = { ...props.preferences }
-  }
-
-  const guard = useLeaveGuard(snapshot, { onDiscard: () => discard() })
   const leaveDialog = guard.dialogProps
   const leaveLabels = guard.labels
-
-  watch(
-    () => props.profile,
-    (saved) => {
-      profileForm.value = { ...saved }
-      guard.commit()
-    }
-  )
-  watch(
-    () => props.notifications,
-    (saved) => {
-      notificationForm.value = { ...saved }
-      guard.commit()
-    }
-  )
-  watch(
-    () => props.preferences,
-    (saved) => {
-      preferencesForm.value = { ...saved }
-      guard.commit()
-    }
-  )
 
   watch(
     years,
@@ -189,7 +156,6 @@
   )
 
   const rootEl = ref<HTMLElement | null>(null)
-  const saveTried = ref(false)
   const fieldErrors = computed(() =>
     saveTried.value ? profileFieldErrors(profileForm.value, copy.value) : {}
   )

@@ -4,18 +4,24 @@
   import { computed } from 'vue'
   import { useRoute } from 'vue-router'
 
-  import ServiceOverview from '../blocks/detail-resource-service-overview.vue'
   import StateErrorPage from '../blocks/state-error-page.vue'
-  import { findService } from '../lib/store'
+  import { findService } from '../lib/services'
+  import ServiceTabsPage from './service-tabs-page.vue'
 
   const route = useRoute()
   const service = computed(() => findService(route.params.id))
 </script>
 
 <template>
-  <ServiceOverview v-if="service" />
+  <ServiceTabsPage
+    v-if="service"
+    :key="service.id"
+    :service="service"
+  />
   <template v-else>
-    <ConsoleLayout.Breadcrumb :items="[{ label: 'Services' }, { label: 'Not found' }]" />
+    <ConsoleLayout.Breadcrumb
+      :items="[{ label: 'Services', href: '/console/services' }, { label: 'Not found' }]"
+    />
     <StateErrorPage
       :code="404"
       error-code="SERVICE_NOT_FOUND"

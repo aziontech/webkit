@@ -5,7 +5,7 @@
   import { computed } from 'vue'
 
   import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from './create-deploy-drawer.deploy-drawer-copy'
-  import type { DeployDrawerImpact } from './create-deploy-drawer.types'
+  import type { DeployDrawerDomainGroup, DeployDrawerImpact } from './create-deploy-drawer.types'
   import DomainGroupItem from './create-deploy-drawer-domain-group-item.vue'
   import ProjectMedia from './create-deploy-drawer-project-media.vue'
 
@@ -22,6 +22,10 @@
     loading: false,
     labels: () => ({})
   })
+
+  const emit = defineEmits<{
+    'load-domains': [event: MouseEvent, projectId: string, group: DeployDrawerDomainGroup]
+  }>()
 
   const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
 
@@ -114,6 +118,10 @@
                     :key="domainGroup.environment"
                     :group="domainGroup"
                     :labels="labels"
+                    @load-more="
+                      (event: MouseEvent, shown: DeployDrawerDomainGroup) =>
+                        emit('load-domains', event, target.id, shown)
+                    "
                   />
                 </ul>
               </Item.Content>

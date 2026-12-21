@@ -45,6 +45,18 @@ const openTab = async (view: ReturnType<typeof render>, name: string) => {
 }
 
 describe('account/account-deployment-settings', () => {
+  it('gives the free height to the open tab only', async () => {
+    const view = render(BuildDeployment, { props: { services: sampleServices } })
+    const panels = view.container.querySelectorAll('[role="tabpanel"]')
+    expect(panels.length).toBe(3)
+    panels.forEach((panel) => expect(panel.classList.contains('flex-1')).toBe(false))
+    expect(
+      view.container
+        .querySelector('section')
+        ?.classList.contains('[&_[role=tabpanel][data-state=active]]:flex-1')
+    ).toBe(true)
+  })
+
   it('links a service name only when serviceHref is set', async () => {
     const plain = render(BuildDeployment, { props: { services: sampleServices } })
     await openTab(plain, 'Services')

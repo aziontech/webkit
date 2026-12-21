@@ -2,12 +2,21 @@
   import { ref } from 'vue'
   import { onBeforeRouteLeave } from 'vue-router'
 
-  import { sampleGeneralSettings } from '../blocks/settings-general.sample'
   import SettingsGeneral, { type GeneralSettings } from '../blocks/settings-general.vue'
+  import { generalSettings } from '../lib/account'
   import { useMockRequest } from '../lib/mock-request'
+  import { organizationAccents } from '../lib/organization-marks'
   import { settings } from '../lib/settings'
+  import { currentOrganization, renameAccount } from '../lib/workspaces'
 
-  const general = ref<GeneralSettings>({ ...sampleGeneralSettings, language: settings.locale })
+  const organization = currentOrganization.value
+  const general = ref<GeneralSettings>({
+    ...generalSettings.value,
+    organizationName: organization?.name ?? generalSettings.value.organizationName,
+    accentColor:
+      (organization && organizationAccents[organization.id]) ?? generalSettings.value.accentColor,
+    language: settings.locale
+  })
   const pageEl = ref<InstanceType<typeof SettingsGeneral> | null>(null)
   const save = useMockRequest(900)
 
@@ -16,6 +25,11 @@
   const onSubmit = (_event: Event, values: GeneralSettings) => {
     save.run(() => {
       general.value = { ...values }
+      generalSettings.value = { ...values }
+      if (organization) {
+        renameAccount(organization.id, values.organizationName.trim())
+        organizationAccents[organization.id] = values.accentColor
+      }
       settings.locale = values.language
     })
   }

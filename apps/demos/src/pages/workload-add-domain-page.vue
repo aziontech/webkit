@@ -4,14 +4,22 @@
   import { useRoute, useRouter } from 'vue-router'
 
   import CreateDrawer, { type CreateDrawerSubmission } from '../blocks/create-drawer.vue'
+  import { domainDetails } from '../lib/domains'
+  import { addDomain } from '../lib/products'
 
   const route = useRoute()
   const router = useRouter()
   const open = ref(false)
+  const environmentOpen = ref(false)
   const saving = ref(false)
+  let leaveTo = '/console/workloads'
 
   watch(open, (isOpen) => {
-    if (!isOpen && route.name === 'workload-add-domain') router.push('/console/workloads')
+    if (!isOpen && route.name === 'workload-add-domain') router.push(leaveTo)
+  })
+
+  watch(environmentOpen, (asked) => {
+    if (asked) router.push('/console/settings/environments')
   })
 
   onMounted(() => {
@@ -21,7 +29,10 @@
   const onSubmit = (_event: Event, values: CreateDrawerSubmission) => {
     saving.value = true
     setTimeout(() => {
+      const { domain, ...details } = domainDetails(values)
+      addDomain(domain, details)
       saving.value = false
+      leaveTo = '/console/domains'
       toast.success(`${values.host} added.`, { closable: true })
       open.value = false
     }, 700)
@@ -32,6 +43,7 @@
   <div hidden>
     <CreateDrawer
       v-model:open="open"
+      v-model:environment-open="environmentOpen"
       :loading="saving"
       @submit="onSubmit"
     >

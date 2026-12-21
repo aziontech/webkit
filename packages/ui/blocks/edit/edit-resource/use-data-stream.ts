@@ -49,6 +49,8 @@ export interface DataStreamContext {
 
 /** What the page reads from the app and hands back to it. */
 export interface DataStreamOptions {
+  /** The saved stream the form opens on; left out, the sample. */
+  stream?: () => DataStreamRecord | undefined
   /** The save is in flight. */
   loading: () => boolean
   /** Why the destination refused the test record; empty when the save landed. */
@@ -108,8 +110,24 @@ const refuseDestination =
     focusFirstError(errors)
   }
 
+const copyOf = (record: DataStreamRecord) => JSON.parse(JSON.stringify(record)) as DataStreamRecord
+
+const followSavedStream = (
+  saved: () => DataStreamRecord,
+  form: DataStreamRecord,
+  leave: UseLeaveGuardReturn<DataStreamRecord>
+) =>
+  watch(
+    () => JSON.stringify(saved()),
+    () => {
+      Object.assign(form, copyOf(saved()))
+      leave.commit()
+    }
+  )
+
 export function provideDataStream(options: DataStreamOptions): DataStreamContext {
-  const form = reactive(structuredClone(sampleDataStream))
+  const savedStream = () => options.stream?.() ?? sampleDataStream
+  const form = reactive(copyOf(savedStream()))
   const saving = computed(() => options.loading())
   const leave = guardDataStream(form, saving, () => save())
   const errors = reactive<FieldProblems>({})
@@ -139,10 +157,12 @@ export function provideDataStream(options: DataStreamOptions): DataStreamContext
       focusFirstError(errors)
       return
     }
-    options.submit(event, JSON.parse(JSON.stringify(form)) as DataStreamRecord)
+    options.submit(event, copyOf(form))
     await nextTick()
     if (!options.loading()) land()
   }
+
+  followSavedStream(savedStream, form, leave)
 
   watch(saving, (now, before) => {
     if (before && !now) land()

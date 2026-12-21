@@ -2,13 +2,9 @@
   import { toast } from '@aziontech/ui/toast'
   import { downloadCsv, toCsv } from '@aziontech/ui/utils/csv'
   import { computed, ref } from 'vue'
+  import { useRouter } from 'vue-router'
 
-  import {
-    sampleDatabaseName,
-    sampleHistory,
-    sampleSelectResult,
-    sampleTablesWithEvents
-  } from '../blocks/view-query-editor.sample'
+  import { sampleDatabaseName } from '../blocks/view-query-editor.sample'
   import type {
     QueryEditorHistoryEntry,
     QueryEditorResult,
@@ -18,50 +14,56 @@
   import ViewQueryEditor from '../blocks/view-query-editor.vue'
   import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
+  import {
+    addHistory,
+    deleteRows,
+    dropTable,
+    sqlDraft,
+    sqlHistory,
+    sqlOpenTable,
+    sqlTables
+  } from '../lib/sql-database'
+  import { runSql } from '../lib/sql-engine'
 
-  const tables = ref<QueryEditorTable[]>([...sampleTablesWithEvents])
-  const history = ref<QueryEditorHistoryEntry[]>([...sampleHistory])
+  const router = useRouter()
   const result = ref<QueryEditorResult | null>(null)
-  const running = ref(false)
+  const { loading: running, run: runQuery } = useMockRequest(700)
   const { state, clear } = useDemoState()
   const { loading: refreshing, run: refresh } = useMockRequest(600)
   const loading = computed(() => state.value === 'loading' || refreshing.value)
   const error = computed(() =>
     state.value === 'error' && !refreshing.value ? 'The server did not answer.' : ''
   )
-  const listed = computed(() => (state.value === 'empty' ? [] : tables.value))
-  let runCount = 0
+  const listed = computed(() => (state.value === 'empty' ? [] : sqlTables.value))
 
-  const onRun = (_event: Event, sql: string) => {
-    if (running.value) return
-    running.value = true
-    setTimeout(() => {
-      runCount += 1
-      history.value = [{ id: `run-${runCount}`, sql }, ...history.value]
-      result.value = /^\s*select\b/i.test(sql)
-        ? sampleSelectResult
-        : { type: 'message', text: 'The statement ran successfully.' }
-      running.value = false
-    }, 700)
+  const onRun = (_event: Event, sql: string) =>
+    runQuery(() => {
+      addHistory(sql)
+      result.value = runSql(sql)
+    })
+
+  const openSchema = (dialog: 'create' | 'column' | 'row', table?: QueryEditorTable) => {
+    if (table) sqlOpenTable.value = table.id
+    void router.push({
+      path: '/console/sql-database/schema',
+      query: { dialog, ...(table ? { table: table.name } : {}) }
+    })
   }
 
   const onDeleteTable = (_event: Event, table: QueryEditorTable) => {
-    tables.value = tables.value.filter((item) => item.id !== table.id)
+    dropTable(table.name)
     toast.success(`Table ${table.name} deleted.`, { closable: true })
   }
 
   const onDeleteQuery = (_event: Event, entry: QueryEditorHistoryEntry) => {
-    history.value = history.value.filter((item) => item.id !== entry.id)
+    sqlHistory.value = sqlHistory.value.filter((item) => item.id !== entry.id)
   }
 
   const onDeleteRows = (
     _event: Event,
     { table, rows }: { table: QueryEditorTable; rows: QueryEditorRow[] }
   ) => {
-    const keys = new Set(rows.map((row) => row.__k))
-    tables.value = tables.value.map((item) =>
-      item.id === table.id ? { ...item, rows: item.rows.filter((row) => !keys.has(row.__k)) } : item
-    )
+    deleteRows(table.name, new Set(rows.map((row) => row.__k)))
     toast.success(`${rows.length} ${rows.length === 1 ? 'row was' : 'rows were'} deleted.`, {
       closable: true
     })
@@ -83,9 +85,11 @@
 
 <template>
   <ViewQueryEditor
+    v-model:table="sqlOpenTable"
+    v-model:sql="sqlDraft"
     :name="sampleDatabaseName"
     :tables="listed"
-    :history="history"
+    :history="sqlHistory"
     :result="result"
     :running="running"
     :loading="loading"
@@ -96,10 +100,10 @@
     @refresh-tables="refresh()"
     @delete-table="onDeleteTable"
     @delete-query="onDeleteQuery"
-    create-table-disabled-reason="Creating tables here is coming soon. Run CREATE TABLE in the editor."
-    insert-row-disabled-reason="Inserting rows here is coming soon. Run INSERT in the editor."
-    import-csv-disabled-reason="Importing CSV files is coming soon."
-    add-column-disabled-reason="Adding columns here is coming soon. Run ALTER TABLE in the editor."
+    import-csv-disabled-reason="Importing into a table is coming soon. Create table reads a CSV file into a new one."
+    @create-table="openSchema('create')"
+    @insert-row="(_event, table) => openSchema('row', table)"
+    @add-column="(_event, table) => openSchema('column', table)"
     @delete-rows="onDeleteRows"
     @download-results="onDownloadResults"
   />

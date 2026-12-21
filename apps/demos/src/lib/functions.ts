@@ -1,5 +1,9 @@
 import { ref } from 'vue'
 
+import { sampleInvocations } from '../blocks/detail-invocations.sample'
+import type { InvocationsInvocation } from '../blocks/detail-invocations.vue'
+import { sampleSourceFiles } from '../blocks/detail-source.sample'
+import type { DetailSourceChange, DetailSourceFile } from '../blocks/detail-source.vue'
 import { sampleService, sampleServiceWithoutArguments } from '../blocks/edit-function.sample'
 import type { FunctionEditorEnvironment, FunctionEditorValues } from '../blocks/edit-function.vue'
 
@@ -153,4 +157,38 @@ export function saveFunction(name: string, values: FunctionEditorValues): Functi
   if (!record) return null
   Object.assign(record, values, { modifiedAt: new Date() })
   return record
+}
+
+const files = ref<Record<string, DetailSourceFile[]>>({})
+
+export const filesOf = (id: string): DetailSourceFile[] => files.value[id] ?? sampleSourceFiles
+
+export function saveFiles(id: string, changes: DetailSourceChange[]) {
+  const saved = new Map(changes.map((change) => [change.path, change.code]))
+  files.value = {
+    ...files.value,
+    [id]: filesOf(id).map((file) => ({ ...file, code: saved.get(file.path) ?? file.code }))
+  }
+}
+
+const replays = ref<Record<string, InvocationsInvocation[]>>({})
+
+export function invocationsOf(record: FunctionRecord): InvocationsInvocation[] {
+  const recent = record.invocations ? sampleInvocations : []
+  return [...(replays.value[record.id] ?? []), ...recent].map((run) => ({
+    ...run,
+    spans: run.spans.map((span) => (span.parentId ? span : { ...span, name: record.name }))
+  }))
+}
+
+export function replayInvocation(id: string, source: InvocationsInvocation): InvocationsInvocation {
+  const startedAt = new Date()
+  const replayed: InvocationsInvocation = {
+    ...source,
+    id: `inv_${startedAt.getTime().toString(16).slice(-8)}`,
+    startedAt,
+    completedAt: new Date(startedAt.getTime() + source.duration)
+  }
+  replays.value = { ...replays.value, [id]: [replayed, ...(replays.value[id] ?? [])] }
+  return replayed
 }

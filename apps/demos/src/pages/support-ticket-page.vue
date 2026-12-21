@@ -1,7 +1,9 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import Combobox from '@aziontech/ui/combobox'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import ConsoleLayout from '@aziontech/ui/console-layout'
+  import Field from '@aziontech/ui/field'
   import { toast } from '@aziontech/ui/toast'
   import { copyText } from '@aziontech/ui/utils/clipboard'
   import { computed, ref, watch } from 'vue'
@@ -22,6 +24,8 @@
     detailTicketOf,
     findTicket,
     markRead,
+    mergeTargetsOf,
+    mergeTickets,
     requesterOf,
     responsesFor,
     sendMessage,
@@ -134,8 +138,32 @@
     router.push('/console/support')
   }
 
-  const onMerge = () =>
-    toast.info('Select the tickets to merge in the inbox, then choose Merge.', { closable: true })
+  const mergeOpen = ref(false)
+  const mergeTarget = ref('')
+  const mergeOptions = computed(() =>
+    record.value
+      ? mergeTargetsOf(record.value).map((entry) => ({
+          value: entry.id,
+          label: `#${entry.id} ${entry.subject}`,
+          description: entry.requester
+        }))
+      : []
+  )
+
+  const onMerge = () => {
+    mergeTarget.value = ''
+    mergeOpen.value = true
+  }
+
+  const onConfirmMerge = async () => {
+    if (!record.value || !mergeTarget.value) return
+    const { id } = record.value
+    const target = mergeTarget.value
+    mergeOpen.value = false
+    mergeTickets(target, [id])
+    await router.push(`/console/support/tickets/${target}`)
+    toast.success(`Ticket #${id} merged into #${target}.`, { closable: true })
+  }
 </script>
 
 <template>
@@ -186,4 +214,26 @@
     :confirm-label="confirmCopy.confirmLabel"
     @confirm="onConfirmAction"
   />
+  <ConfirmDialog
+    v-model:open="mergeOpen"
+    variant="primary"
+    size="medium"
+    :title="`Merge ticket #${record?.id ?? ''}`"
+    :description="`Its messages move into the ticket you keep, and #${record?.id ?? ''} leaves the inbox. This cannot be undone.`"
+    confirm-label="Merge"
+    :disabled="!mergeTarget"
+    @confirm="onConfirmMerge"
+  >
+    <Field>
+      <Field.Label>Ticket to keep</Field.Label>
+      <Combobox
+        v-model="mergeTarget"
+        :options="mergeOptions"
+        :allow-custom="false"
+        size="large"
+        placeholder="Search by number or subject"
+        data-autofocus
+      />
+    </Field>
+  </ConfirmDialog>
 </template>

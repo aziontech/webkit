@@ -20,3 +20,16 @@ export function useMockRequest(ms = 700): MockRequest {
   onScopeDispose(() => clearTimeout(timer))
   return { loading: readonly(loading), run }
 }
+
+export function useMockSave(ms = 700): MockRequest {
+  const loading = ref(false)
+  const run = (done?: () => void) => {
+    if (loading.value) return
+    loading.value = true
+    setTimeout(() => {
+      loading.value = false
+      done?.()
+    }, ms)
+  }
+  return { loading: readonly(loading), run }
+}

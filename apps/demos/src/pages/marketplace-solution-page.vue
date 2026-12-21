@@ -1,10 +1,13 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
   import { computed } from 'vue'
-  import { useRoute } from 'vue-router'
+  import { useRoute, useRouter } from 'vue-router'
 
-  import SolutionPage from '../blocks/view-marketplace-parts-solution-page.vue'
+  import SolutionPage, {
+    type SolutionIntegration
+  } from '../blocks/view-marketplace-parts-solution-page.vue'
   import {
+    applicationPath,
     findSolution,
     runSolutionInstall,
     solutionInstalls,
@@ -13,27 +16,61 @@
   import NotFoundPage from './not-found-page.vue'
 
   const RUN_TOAST = 'marketplace-solution-run'
+  const CONTEXTS = { application: 'Application', firewall: 'Firewall' }
+
   const route = useRoute()
+  const router = useRouter()
   const solution = computed(() => findSolution(route.params.id))
+
+  const described = computed<SolutionIntegration | undefined>(() => {
+    const found = solution.value
+    if (!found || found.configurable) return undefined
+    return {
+      ...found,
+      context: CONTEXTS[found.context],
+      overview:
+        'Installing adds a function instance to the application you choose and one rule that runs it.',
+      needs: [
+        'Read the application’s rules.',
+        'Add a function instance to the application.',
+        'Add one rule that runs the function.'
+      ]
+    }
+  })
+
+  const open = (path: string) => {
+    toast.dismiss(RUN_TOAST)
+    router.push(path)
+  }
 
   const onInstall = (app: string, updating: boolean) => {
     const found = solution.value
     if (!found) return
-    const { name, version } = found
-    const started = runSolutionInstall(app, version, () =>
+    const { id, name, version, configurable } = found
+    toast.loading(
+      updating ? `Updating ${name} on ${app} to ${version}…` : `Installing ${name} on ${app}…`,
+      { id: RUN_TOAST, description: 'It keeps running if you leave this page.' }
+    )
+    runSolutionInstall(found, app, () =>
       toast.success(
         updating ? `${app} runs ${name} ${version}.` : `${name} is installed on ${app}.`,
         {
           id: RUN_TOAST,
           description: 'It runs from the next request to the application.',
-          closable: true
+          closable: true,
+          actions: [
+            ...(configurable
+              ? [
+                  {
+                    label: 'Configure',
+                    onClick: () => open(`/console/marketplace/${id}/configure`)
+                  }
+                ]
+              : []),
+            { label: 'Open application', onClick: () => open(applicationPath(app)) }
+          ]
         }
       )
-    )
-    if (!started) return
-    toast.loading(
-      updating ? `Updating ${name} on ${app} to ${version}…` : `Installing ${name} on ${app}…`,
-      { id: RUN_TOAST, description: 'It keeps running if you leave this page.' }
     )
   }
 </script>
@@ -41,8 +78,10 @@
 <template>
   <SolutionPage
     v-if="solution"
-    :installs="solutionInstalls"
-    :running="solutionRunning"
+    :key="solution.id"
+    :integration="described"
+    :installs="solutionInstalls(solution.id)"
+    :running="solutionRunning(solution.id)"
     @install="onInstall"
   />
   <NotFoundPage v-else />

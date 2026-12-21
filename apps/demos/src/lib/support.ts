@@ -377,12 +377,14 @@ export function deleteTickets(ids: string[]) {
   tickets.value = tickets.value.filter((ticket) => !ids.includes(ticket.id))
 }
 
-function mergeTickets(targetId: string, sourceIds: string[]) {
+export function mergeTickets(targetId: string, sourceIds: string[]) {
   const sources = tickets.value.filter((ticket) => sourceIds.includes(ticket.id))
   patchTicket(targetId, (ticket) => ({
     tags: [...new Set([...ticket.tags, ...sources.flatMap((source) => source.tags)])],
     messages: [
-      ...ticket.messages,
+      ...[ticket, ...sources]
+        .flatMap((entry) => entry.messages)
+        .sort((a, b) => a.sentAt.getTime() - b.sentAt.getTime()),
       ...sources.map((source) => event(`${SUPPORT.agent} merged #${source.id} into this ticket`))
     ],
     activity: [
@@ -391,6 +393,13 @@ function mergeTickets(targetId: string, sourceIds: string[]) {
     ]
   }))
   deleteTickets(sourceIds)
+}
+
+export function mergeTargetsOf(ticket: SupportTicket): SupportTicket[] {
+  const same = (entry: SupportTicket) => Number(entry.requesterEmail === ticket.requesterEmail)
+  return tickets.value
+    .filter((entry) => entry.id !== ticket.id)
+    .sort((a, b) => same(b) - same(a) || Number(b.id) - Number(a.id))
 }
 
 const countOf = (count: number) => (count === 1 ? '1 ticket' : `${count} tickets`)
@@ -410,12 +419,9 @@ export function applyBulk({ action, value, tickets: selected }: TicketInboxBulkP
     for (const id of ids) setStatus(id, 'Solved')
     return `${count} closed.`
   }
-  const [target, ...rest] = [...selected].sort((a, b) => Number(a.id) - Number(b.id))
-  mergeTickets(
-    target.id,
-    rest.map((ticket) => ticket.id)
-  )
-  return `${countOf(rest.length)} merged into #${target.id}.`
+  const merged = ids.filter((id) => id !== value)
+  mergeTickets(value, merged)
+  return `${countOf(merged.length)} merged into #${value}.`
 }
 
 function ensureCustomer(contact: CreateTicketContact): SupportCustomer {

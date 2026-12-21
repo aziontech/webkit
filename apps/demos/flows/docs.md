@@ -54,5 +54,6 @@ Open any other page of the docs tree. It lists the pages under it and beside it,
 
 - Set your sidebar, sections and footer in `src/pages/docs/docs-layout-page.vue`, through `navigation`, `sections` and `footerColumns` of the docs shell. Left out, they draw sample data.
 - `src/lib/docs.ts` holds the search sections and the release notes. Fill both from your content.
+- Copy as Markdown and View as Markdown read the open article in `src/lib/docs-markdown.ts`. Serve the source file of the page instead when you have one.
 - The `/docs/:page+` pages hold only a title, a description and links, read from `sampleTopics` in `src/blocks/shell-docs.sample.ts`. Render your Markdown there.
 - The home, tutorial, reference and agent pages are written by hand in the `src/blocks/shell-docs-*` files. Replace their text with yours.

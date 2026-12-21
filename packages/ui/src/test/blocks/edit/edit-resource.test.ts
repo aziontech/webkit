@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
@@ -10,6 +10,7 @@ import PolicySettingsPage from '../../../../blocks/edit/edit-resource/parts/poli
 import ResourceSettingsPage from '../../../../blocks/edit/edit-resource/parts/resource-settings-page.vue'
 import WafSettingsPage from '../../../../blocks/edit/edit-resource/parts/waf-settings-page.vue'
 import {
+  sampleDataStream,
   sampleDeployableDomains,
   sampleDeployableResource
 } from '../../../../blocks/edit/edit-resource/sample'
@@ -24,6 +25,7 @@ import ResourceSettings from '../../../../blocks/edit/edit-resource/variants/res
 import Saving from '../../../../blocks/edit/edit-resource/variants/saving.vue'
 import StaleRecord from '../../../../blocks/edit/edit-resource/variants/stale-record.vue'
 import WafSettings from '../../../../blocks/edit/edit-resource/variants/waf-settings.vue'
+import ConsoleLayout from '../../../components/layout/console-layout/console-layout.vue'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
@@ -418,6 +420,18 @@ describe('edit/edit-resource DataStream', () => {
     expect(submits[0]![1].name).toBe('acme-stream')
   })
 
+  it('opens on the stream it is given and settles on the one the app saved', async () => {
+    const stream = { ...sampleDataStream, name: 'audit-stream' }
+    const view = render(DataStreamPage, { props: { stream } })
+    const name = document.querySelector<HTMLInputElement>('input#data-stream-name')!
+    expect(name.value).toBe('audit-stream')
+    await fireEvent.update(name, 'audit-stream-v2')
+    await screen.findByRole('button', { name: 'Save' }, wait)
+    await view.rerender({ stream: { ...stream, name: 'audit-stream-v2' } })
+    expect(name.value).toBe('audit-stream-v2')
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Save' })).toBeNull(), wait)
+  })
+
   it('reports a refused test record on the destination and keeps the edits', async () => {
     const view = render(DataStreamPage, { props: { loading: false, error: '' } })
     const name = await waitFor(() => {
@@ -652,6 +666,46 @@ describe('edit-resource settings pages data contract', () => {
     await fireEvent.click(await screen.findByRole('button', { name: /^Save/ }))
     const [[, values]] = view.emitted('submit') as [[Event, { domains: { domain: string }[] }]]
     expect(values.domains.map((row) => row.domain)).not.toContain('www.example.com')
+  })
+})
+
+describe('edit-resource#DeployableSettings inside the app tabs', () => {
+  it('changes a domain from its row menu and sends it with the save', async () => {
+    const view = render(DeployableSettingsPage, {
+      props: { record: { ...sampleDeployableResource, domains: sampleDeployableDomains } }
+    })
+    await fireEvent.click(view.getByRole('button', { name: 'Actions for www.example.com' }))
+    await fireEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Edit domain' })
+    const field = within(drawer).getByRole('textbox') as HTMLInputElement
+    expect(field.value).toBe('www.example.com')
+    await fireEvent.update(field, 'shop.example.com')
+    await fireEvent.click(within(drawer).getByRole('button', { name: /^Save/ }))
+    await waitFor(() => expect(drawer.textContent).toContain('already answers on this domain'))
+    await fireEvent.update(field, 'store.example.com')
+    await fireEvent.click(within(drawer).getByRole('button', { name: /^Save/ }))
+    await waitFor(() => expect(view.container.textContent).toContain('store.example.com'))
+    expect(view.container.textContent).not.toContain('www.example.com')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), wait)
+    await fireEvent.click(await screen.findByRole('button', { name: /^Save/ }))
+    const [[, values]] = view.emitted('submit') as [[Event, { domains: { domain: string }[] }]]
+    expect(values.domains.map((row) => row.domain)).toContain('store.example.com')
+  })
+
+  it('leaves the breadcrumb to the page with showBreadcrumb off', async () => {
+    const page = (showBreadcrumb: boolean) =>
+      defineComponent({
+        render: () =>
+          h(ConsoleLayout, null, {
+            default: () => h(DeployableSettingsPage, { pageTabs: false, showBreadcrumb })
+          })
+      })
+    render(page(true))
+    expect(await screen.findByRole('combobox', { name: 'Switch environment' })).toBeTruthy()
+    cleanup()
+    render(page(false))
+    await screen.findByRole('heading', { level: 2, name: 'Settings' })
+    expect(screen.queryByRole('combobox', { name: 'Switch environment' })).toBeNull()
   })
 })
 

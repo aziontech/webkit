@@ -80,6 +80,29 @@ describe('dashboard/dashboard-scan-results', () => {
     await waitFor(() => expect(view.container.textContent).toContain('quarterly-report.pdf'))
   })
 
+  it('narrows the submissions to the bound query and writes a cleared filter back', async () => {
+    const flagged: ScanResultsSubmission = {
+      ...submission,
+      id: 'submission-flagged',
+      name: 'macro-report.xlsm',
+      verdict: 'flagged'
+    }
+    const view = render(ScanResults, {
+      props: {
+        submissions: [submission, flagged],
+        query: {
+          tokens: [{ propertyKey: 'verdict', operator: '=', value: 'flagged' }],
+          operation: 'and'
+        }
+      }
+    })
+    const region = view.getByRole('region', { name: 'Submissions' })
+    expect(region.textContent).toContain('macro-report.xlsm')
+    expect(region.textContent).not.toContain('acme-contract.pdf')
+    await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
+    expect(view.emitted<unknown[]>('update:query')?.at(-1)?.[0]).toMatchObject({ tokens: [] })
+  })
+
   it('rewords its title, cards and filters through labels', () => {
     const view = render(ScanResults, {
       props: {

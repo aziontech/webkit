@@ -71,6 +71,7 @@ export const USER_PROFILE_COPY = {
   profilePictureDescription: 'A small picture next to your name. Shown at 48 pixels or less.',
   upload: 'Upload',
   remove: 'Remove',
+  removeUnavailable: 'There is no picture to remove.',
   firstName: 'First name',
   lastName: 'Last name',
   handle: 'Handle',

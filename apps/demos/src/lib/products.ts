@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import {
   sampleDeploymentFailedSteps,
@@ -32,7 +32,14 @@ import type { ViewConnectorsFormValues } from '../blocks/view-connectors-connect
 import { sampleCustomPage, sampleCustomPages } from '../blocks/view-custom-pages.sample'
 import type { ViewCustomPagesRecord } from '../blocks/view-custom-pages.vue'
 import type { ViewCustomPagesFormValues } from '../blocks/view-custom-pages-custom-page-form.vue'
-import { sampleSolution, sampleSolutionInstalls } from '../blocks/view-marketplace.sample'
+import {
+  sampleIntegrations,
+  sampleSolution,
+  sampleSolutionInstalls,
+  sampleWaitingRoomSettings
+} from '../blocks/view-marketplace.sample'
+import type { MarketplaceIntegration } from '../blocks/view-marketplace.vue'
+import type { WaitingRoomSettings } from '../blocks/view-marketplace-configure-page.vue'
 import type { SolutionInstall } from '../blocks/view-marketplace-parts-solution-page.vue'
 import type { Deployment } from '../blocks/view-table.deployments'
 import { sampleDeployments } from '../blocks/view-table.sample'
@@ -54,6 +61,8 @@ const ENVIRONMENT_STATUS: Record<EnvironmentDeploymentStatus, Deployment['status
 
 const activeVersion = resourceVersions.find((row) => row.state === 'active')
 
+const APPLICATION_PROJECT_ID = '4410203118'
+
 const linkedDeployments: Deployment[] = [
   {
     id: webAppResource.deploymentId,
@@ -74,7 +83,7 @@ const linkedDeployments: Deployment[] = [
     status: 'Ready',
     duration: '1m 12s',
     project: sampleResource.name,
-    projectId: '',
+    projectId: resources.value.find((resource) => resource.name === sampleResource.name)?.id ?? '',
     environment: sampleResource.environment,
     author: activeVersion?.author ?? sampleResource.createdBy,
     deployedAt: new Date(activeVersion?.createdAt ?? sampleResource.createdAt)
@@ -86,7 +95,7 @@ const linkedDeployments: Deployment[] = [
     status: APPLICATION_STATUS[row.status] ?? 'Queued',
     duration: row.status === 'Building' ? '' : '1m 4s',
     project: application.name,
-    projectId: '',
+    projectId: APPLICATION_PROJECT_ID,
     environment: row.environment,
     author: applicationFacts.flatMap((fact) => ('author' in fact ? [fact.author] : []))[0] ?? '',
     deployedAt: new Date(row.createdAt)
@@ -127,7 +136,24 @@ const servingDeployments: Deployment[] = resources.value
     deployedAt: resource.createdAt
   }))
 
-const deployments = ref<Deployment[]>([...knownDeployments, ...servingDeployments])
+const applicationServingDeployments: Deployment[] = sampleApplications.map((row, index) => ({
+  id: String(FIRST_SERVING_ID + (servingDeployments.length + index) * 113),
+  version: activeVersion?.name ?? '',
+  current: true,
+  status: 'Ready',
+  duration: '1m 12s',
+  project: row.name,
+  projectId: row.id,
+  environment: 'Production',
+  author: row.owner ?? '',
+  deployedAt: new Date(activeVersion?.createdAt ?? sampleResource.createdAt)
+}))
+
+const deployments = ref<Deployment[]>([
+  ...knownDeployments,
+  ...servingDeployments,
+  ...applicationServingDeployments
+])
 
 export function listDeployments(): Deployment[] {
   return deployments.value
@@ -140,7 +166,11 @@ export function projectDeployments(project: Project): Deployment[] {
 const nextDeploymentId = () =>
   String(Math.max(...deployments.value.map((row) => Number(row.id) || 0)) + 1)
 
-export function addDeployment(project: Project, version: string): Deployment {
+export function addDeployment(
+  project: Project,
+  version: string,
+  environment = 'Production'
+): Deployment {
   const added: Deployment = {
     id: nextDeploymentId(),
     version,
@@ -149,14 +179,14 @@ export function addDeployment(project: Project, version: string): Deployment {
     duration: '58s',
     project: project.name,
     projectId: project.id,
-    environment: 'Production',
+    environment,
     author: account.name,
     deployedAt: new Date()
   }
   deployments.value = [
     added,
     ...deployments.value.map((row) =>
-      isOf(row, project) && row.environment === 'Production' ? { ...row, current: false } : row
+      isOf(row, project) && row.environment === environment ? { ...row, current: false } : row
     )
   ]
   return added
@@ -207,27 +237,57 @@ export function findApplication(id: unknown): CardViewApplication | undefined {
   return applications.value.find((application) => application.id === String(id))
 }
 
+export function updateApplication(id: string, patch: Partial<CardViewApplication>) {
+  applications.value = applications.value.map((application) =>
+    application.id === id ? { ...application, ...patch } : application
+  )
+}
+
+export function applicationPath(name: string): string {
+  const match = applications.value.find((application) => application.name === name)
+  return match ? `/console/applications/${match.id}` : '/console/applications'
+}
+
 export function removeApplications(removed: CardViewApplication[]) {
   const ids = new Set(removed.map((application) => application.id))
   applications.value = applications.value.filter((application) => !ids.has(application.id))
 }
 
-export const domains = ref<DomainsCardDomain[]>(sampleDomains.map((domain) => ({ ...domain })))
+export interface AccountDomain extends DomainsCardDomain {
+  name?: string
+  dnssec?: boolean
+  active?: boolean
+  tags?: { key: string; value: string }[]
+  createdAt?: Date
+  modifiedAt?: Date
+}
+
+export const domains = ref<AccountDomain[]>(sampleDomains.map((domain) => ({ ...domain })))
 
 let nextDomain = sampleDomains.length
 
-export function addDomain(name: string): DomainsCardDomain {
+export function addDomain(name: string, details: Partial<AccountDomain> = {}): AccountDomain {
   nextDomain += 1
-  const added: DomainsCardDomain = {
-    id: `domain-${nextDomain}`,
-    domain: name,
+  const now = new Date()
+  const added: AccountDomain = {
     environment: '',
     policy: '',
     certificate: 'Managed',
-    generated: false
+    ...details,
+    id: `domain-${nextDomain}`,
+    domain: name,
+    generated: false,
+    createdAt: now,
+    modifiedAt: now
   }
-  domains.value = [...domains.value, added]
+  domains.value = [added, ...domains.value]
   return added
+}
+
+export function updateDomain(id: string, patch: Partial<AccountDomain>) {
+  domains.value = domains.value.map((domain) =>
+    domain.id === id ? { ...domain, ...patch, modifiedAt: new Date() } : domain
+  )
 }
 
 export function removeDomain(id: string) {
@@ -365,28 +425,58 @@ export function removeCustomPage(id: string) {
   customPages.value = customPages.value.filter((row) => row.id !== id)
 }
 
-const solutions = [sampleSolution]
+const solutionRecords = ref<Record<string, SolutionInstall[]>>({
+  ...Object.fromEntries(
+    sampleIntegrations.map(({ id, installedOn, version }) => [
+      id,
+      installedOn.map((application) => ({ application, version }))
+    ])
+  ),
+  [sampleSolution.id]: sampleSolutionInstalls.map((item) => ({ ...item }))
+})
 
-export function findSolution(id: unknown) {
-  return solutions.find((solution) => solution.id === String(id))
+export function solutionInstalls(id: string): SolutionInstall[] {
+  return solutionRecords.value[id] ?? []
 }
 
-export const solutionInstalls = ref<SolutionInstall[]>(
-  sampleSolutionInstalls.map((item) => ({ ...item }))
+export const integrations = computed<MarketplaceIntegration[]>(() =>
+  sampleIntegrations.map((integration) => ({
+    ...integration,
+    installedOn: solutionInstalls(integration.id).map((item) => item.application),
+    configurable: integration.id === sampleSolution.id
+  }))
 )
 
-export const solutionRunning = ref('')
-
-export function runSolutionInstall(application: string, version: string, done: () => void) {
-  if (solutionRunning.value) return false
-  solutionRunning.value = application
-  setTimeout(() => {
-    solutionInstalls.value = [
-      ...solutionInstalls.value.filter((item) => item.application !== application),
-      { application, version }
-    ]
-    solutionRunning.value = ''
-    done()
-  }, 2000)
-  return true
+export function findSolution(id: unknown): MarketplaceIntegration | undefined {
+  return integrations.value.find((integration) => integration.id === String(id))
 }
+
+const solutionRuns = ref<{ id: string; application: string }[]>([])
+
+export function solutionRunning(id: string): string {
+  return solutionRuns.value.find((run) => run.id === id)?.application ?? ''
+}
+
+export function runSolutionInstall(
+  { id, version }: Pick<MarketplaceIntegration, 'id' | 'version'>,
+  application: string,
+  done: () => void
+) {
+  if (solutionRuns.value.some((run) => run.id === id && run.application === application)) return
+  solutionRuns.value = [...solutionRuns.value, { id, application }]
+  setTimeout(() => {
+    solutionRecords.value = {
+      ...solutionRecords.value,
+      [id]: [
+        ...solutionInstalls(id).filter((item) => item.application !== application),
+        { application, version }
+      ]
+    }
+    solutionRuns.value = solutionRuns.value.filter(
+      (run) => run.id !== id || run.application !== application
+    )
+    done()
+  }, 1500)
+}
+
+export const waitingRoomSettings = ref<WaitingRoomSettings>({ ...sampleWaitingRoomSettings })

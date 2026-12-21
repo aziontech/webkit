@@ -106,3 +106,11 @@ export const buildOf = (resource: Resource): ResourceBuild =>
 export function updateBuild(resource: Resource, patch: Partial<ResourceBuild>) {
   builds.value = { ...builds.value, [resource.id]: { ...buildOf(resource), ...patch } }
 }
+
+const checklists = ref<Record<string, Record<string, string>>>({})
+
+export const checklistNotes = (id: string): Record<string, string> => checklists.value[id] ?? {}
+
+export function completeChecklistStep(id: string, step: string, note: string) {
+  checklists.value = { ...checklists.value, [id]: { ...checklistNotes(id), [step]: note } }
+}

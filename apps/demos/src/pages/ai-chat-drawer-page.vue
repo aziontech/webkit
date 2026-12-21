@@ -3,9 +3,11 @@
   import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
   import { toast } from '@aziontech/ui/toast'
   import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
+  import { copyText } from '@aziontech/ui/utils/clipboard'
   import { type GenerativeAction, generativeTreeOf } from '@aziontech/ui/utils/generative'
   import { useChat } from '@tanstack/ai-vue'
   import { computed, ref } from 'vue'
+  import { useRouter } from 'vue-router'
 
   import {
     sampleAgentTools,
@@ -24,6 +26,7 @@
     purgeCache,
     renderUiClient
   } from '../lib/assistant-model'
+  import { branchChat, chatPath, findChat, saveChatThread, startChat } from '../lib/copilot-chats'
   import { useDemoState } from '../lib/demo-state'
 
   const {
@@ -73,6 +76,40 @@
     void sendMessage(text, { body: { model: modelKey.value, tools: toolKeys.value } })
   }
 
+  const router = useRouter()
+  const savedId = ref('')
+
+  const saveConversation = () => {
+    const list = messages.value as unknown as AiChatMessage[]
+    if (!findChat(savedId.value)) {
+      const question = list.find((message) => message.role === 'user')
+      const title = question?.parts
+        .map((part) => (part.type === 'text' ? part.content : ''))
+        .join('')
+        .trim()
+      savedId.value = startChat(title || 'storefront')
+    }
+    saveChatThread(savedId.value, list)
+    return savedId.value
+  }
+
+  const share = async () => {
+    const { href } = router.resolve(chatPath(saveConversation()))
+    if (await copyText(new URL(href, globalThis.location.origin).href))
+      toast.success('Link copied.', { closable: true })
+    else toast.error('The link could not be copied.', { closable: true })
+  }
+
+  const branch = (message: AiChatMessage) => {
+    const id = saveConversation()
+    router.push(chatPath(branchChat(id, messages.value as unknown as AiChatMessage[], message.id)))
+  }
+
+  const newChat = () => {
+    savedId.value = ''
+    clear()
+  }
+
   function runAction(action: GenerativeAction) {
     const outcome = actionOutcome(action, sampleGenerativeActions)
     if ('refused' in outcome) {
@@ -119,7 +156,9 @@
     @retry="reload()"
     @edit="(_event, message, text) => edit(message, text)"
     @version-change="(next) => setMessages(next as unknown as ChatMessages)"
-    @new-chat="clear()"
+    @new-chat="newChat"
+    @share="share"
+    @branch="(_event, message) => branch(message)"
   >
     <template #tool="{ call, result, status }">
       <GenerativeView

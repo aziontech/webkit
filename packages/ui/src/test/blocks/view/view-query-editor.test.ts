@@ -2,6 +2,7 @@ import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
+import { formatSql } from '../../../../blocks/view/view-query-editor/lib/format-sql'
 import CreateDatabasePage from '../../../../blocks/view/view-query-editor/parts/create-database-page.vue'
 import CreateDatabase from '../../../../blocks/view/view-query-editor/variants/create-database.vue'
 import ImportCsv from '../../../../blocks/view/view-query-editor/variants/import-csv.vue'
@@ -568,5 +569,63 @@ describe('view/view-query-editor import drawer leave guard', () => {
     await userEvent.click(within(ask).getByRole('button', { name: /keep editing/i }))
     expect(await leaving).toBe(false)
     expect(drawer()).not.toBeNull()
+  })
+})
+
+describe('view/view-query-editor toolbar controls', () => {
+  const item = async (name: string) =>
+    waitFor(() => {
+      const found = Array.from(document.querySelectorAll<HTMLElement>('[role^="menuitem"]')).find(
+        (row) => labelOf(row) === name
+      )
+      expect(found).toBeTruthy()
+      return found!
+    })
+  const firstColumn = (table: HTMLElement) =>
+    Array.from(table.querySelectorAll('tbody tr')).map((row) =>
+      Number(/\d+/.exec(row.textContent ?? '')?.[0])
+    )
+
+  it('sorts the rows by a column in either direction, and clears the sort', async () => {
+    const view = render(TableData)
+    const table = view.getAllByRole('table')[0]!
+    const before = firstColumn(table)
+    await userEvent.click(view.getByRole('button', { name: 'Sort' }))
+    await userEvent.click(await item('id'))
+    await userEvent.click(await item('Descending'))
+    await waitFor(() => expect(firstColumn(table)[0]).toBeGreaterThan(before[0]!))
+    expect(firstColumn(table)).toEqual([...firstColumn(table)].sort((a, b) => b - a))
+    await userEvent.click(await item('Clear sort'))
+    await waitFor(() => expect(firstColumn(table)).toEqual(before))
+  })
+
+  it('formats the query and says so', async () => {
+    const view = render(ViewQueryEditor, {
+      props: { tab: 'editor', sql: 'select id, name from customers where id = 1;' }
+    })
+    await userEvent.click(view.getByRole('button', { name: 'Prettify' }))
+    expect(view.emitted('update:sql')?.at(-1)).toEqual([
+      'SELECT id, name\nFROM customers\nWHERE id = 1;'
+    ])
+    await waitFor(() => expect(announced()).toContain('Query formatted.'))
+  })
+
+  it('keeps strings, comments and a formatted query unchanged', () => {
+    const sql = "-- select from here\nSELECT 'a  from  b'\nFROM customers;"
+    expect(formatSql(sql)).toBe(sql)
+    expect(formatSql(formatSql(sql))).toBe(sql)
+  })
+
+  it('hides and shows a result column', async () => {
+    const view = render(QueryEditorQuery)
+    const headers = () => view.getAllByRole('columnheader').map((cell) => cell.textContent?.trim())
+    const before = headers()
+    await userEvent.click(view.getByRole('button', { name: 'Toggle columns' }))
+    const row = await item(before[0]!)
+    expect(row.getAttribute('aria-checked')).toBe('true')
+    await userEvent.click(row)
+    await waitFor(() => expect(headers()).toEqual(before.slice(1)))
+    await userEvent.click(row)
+    await waitFor(() => expect(headers()).toEqual(before))
   })
 })

@@ -1,12 +1,11 @@
 <script setup lang="ts">
-  import { computed } from 'vue'
+  import { computed, onScopeDispose } from 'vue'
 
   import type { RuleForm } from '../blocks/view-rule-list.rule-builder'
-  import { sampleFirewallRules } from '../blocks/view-rule-list.sample'
-  import { useRuleEditing } from '../blocks/view-rule-list.use-rule-editing'
   import ViewRuleList, { type RuleListRule } from '../blocks/view-rule-list.vue'
   import RuleBuilderDrawer from '../blocks/view-rule-list-rule-builder-drawer.vue'
   import { useDemoState } from '../lib/demo-state'
+  import { firewallRules } from '../lib/firewall-rules'
   import { useMockRequest } from '../lib/mock-request'
 
   const {
@@ -18,7 +17,13 @@
     openRule,
     addRule,
     applyRule
-  } = useRuleEditing(undefined, sampleFirewallRules)
+  } = firewallRules
+
+  const closeBuilder = () => {
+    builderOpen.value = false
+  }
+  closeBuilder()
+  onScopeDispose(closeBuilder)
 
   const { state, clear } = useDemoState()
   const { loading: refreshing, run: refresh } = useMockRequest(700)

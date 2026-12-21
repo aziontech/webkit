@@ -1,9 +1,11 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Kbd from '@aziontech/ui/kbd'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
   import { toAriaKeyshortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed } from 'vue'
 
+  import { formatSql } from './view-query-editor.format-sql'
   import { QUERY_EDITOR_COPY, type QueryEditorCopy } from './view-query-editor.query-editor-copy'
 
   export interface EditorToolbarProps {
@@ -26,8 +28,18 @@
     templates: []
     'show-history': []
   }>()
+
+  /** The query the editor holds; Prettify rewrites it. */
+  const sql = defineModel<string>('sql', { default: '' })
+
+  const { announce } = useAnnouncer()
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const copy = computed<QueryEditorCopy>(() => ({ ...QUERY_EDITOR_COPY, ...props.labels }))
+
+  const prettify = () => {
+    sql.value = formatSql(sql.value)
+    announce(copy.value.prettified)
+  }
 </script>
 
 <template>
@@ -75,6 +87,7 @@
         size="medium"
         icon="az az-align-left"
         :disabled="running"
+        @click="prettify"
       />
       <Button
         :label="copy.templates"

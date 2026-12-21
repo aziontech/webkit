@@ -8,6 +8,7 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import Hint from '@aziontech/ui/hint'
   import PageHeader from '@aziontech/ui/page-header'
+  import type { PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import Select from '@aziontech/ui/select'
   import type { SeverityTagSeverity } from '@aziontech/ui/severity-tag'
   import StatTile from '@aziontech/ui/stat-tile'
@@ -109,6 +110,8 @@
     alerts?: AlertsDashboardAlert[]
     /** The moment the Opened times count from. Left out, the sample clock with the sample alerts, the real clock with your alerts. */
     now?: Date
+    /** Shows a filter by severity, alert, entity and status above Open alerts, bound to v-model:query. */
+    filterable?: boolean
     /** The period is loading: every region shows its skeleton. */
     loading?: boolean
     /** Why the period could not load; one danger alert under the heading shows it with Try again and every region shows a quiet band. */
@@ -126,6 +129,7 @@
     entities: undefined,
     alerts: undefined,
     now: undefined,
+    filterable: false,
     loading: false,
     error: '',
     labels: () => ({})
@@ -136,6 +140,9 @@
   }>()
 
   const period = defineModel<string>('period', { default: '30d' })
+  const query = defineModel<PropertyFilterQuery>('query', {
+    default: () => ({ tokens: [], operation: 'and' })
+  })
 
   type FigureFormat = 'count' | 'percentage'
 
@@ -381,13 +388,16 @@
           </AlertsCard>
 
           <AlertsCard
+            id="open-alerts"
             :span="12"
             :title="copy.openAlerts"
             :hint="copy.openAlertsHint"
             :error="error"
           >
             <OpenAlertTable
+              v-model:query="query"
               :alerts="alerts"
+              :filterable="filterable"
               :loading="loading"
               :labels="labels"
             />

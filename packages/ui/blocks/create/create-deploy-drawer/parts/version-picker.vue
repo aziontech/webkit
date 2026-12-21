@@ -5,7 +5,7 @@
   import Input from '@aziontech/ui/input'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import { DEPLOY_DRAWER_COPY, type DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type { DeployDrawerDependency } from '../types'
@@ -26,11 +26,23 @@
 
   const emit = defineEmits<{
     pick: [id: string]
+    'load-more': [event: MouseEvent]
   }>()
 
   const open = defineModel<boolean>('open', { default: false })
 
   const copy = computed<DeployDrawerCopy>(() => ({ ...DEPLOY_DRAWER_COPY, ...props.labels }))
+
+  const query = ref('')
+  const shownVersions = computed(() => {
+    const term = query.value.trim().toLowerCase()
+    return props.row.versions.filter((entry) =>
+      `${entry.name} ${entry.author}`.toLowerCase().includes(term)
+    )
+  })
+  watch(open, () => {
+    query.value = ''
+  })
 
   const versionSummary = (row: DeployDrawerDependency) =>
     row.total > row.versions.length
@@ -57,6 +69,10 @@
     v-model:open="open"
     side="bottom"
     align="end"
+    :more-rows="row.total > row.versions.length"
+    :more-count="Math.min(row.versions.length, row.total - row.versions.length)"
+    :no-match="query.trim() && !shownVersions.length ? copy.noVersionMatch(query.trim()) : ''"
+    @load-more="(event: MouseEvent) => emit('load-more', event)"
     @select="(_event, id) => emit('pick', String(id))"
   >
     <DropdownMenu.Trigger>
@@ -77,6 +93,7 @@
         </p>
         <Input
           v-if="row.total > row.versions.length"
+          v-model="query"
           size="medium"
           :placeholder="copy.searchVersions"
           :aria-label="copy.searchVersions"
@@ -90,9 +107,9 @@
         </Input>
       </div>
     </template>
-    <DropdownMenu.Group>
+    <DropdownMenu.Group v-if="shownVersions.length">
       <DropdownMenu.Item
-        v-for="entry in row.versions"
+        v-for="entry in shownVersions"
         :key="entry.id"
         :value="entry.id"
         :label="entry.name"
@@ -124,18 +141,5 @@
         </template>
       </DropdownMenu.Item>
     </DropdownMenu.Group>
-    <template
-      v-if="row.total > row.versions.length"
-      #bottom
-    >
-      <div class="border-t border-(--border-default) px-(--spacing-2xs) pt-(--spacing-2xs)">
-        <Button
-          :label="copy.loadMore(Math.min(row.versions.length, row.total - row.versions.length))"
-          variant="ghost"
-          size="small"
-          class="w-full"
-        />
-      </div>
-    </template>
   </DropdownMenu>
 </template>

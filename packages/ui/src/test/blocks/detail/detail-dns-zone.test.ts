@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it } from 'vitest'
 
 import DetailDnsZone from '../../../../blocks/detail/detail-dns-zone/detail-dns-zone.vue'
+import ImportZoneFileDrawer from '../../../../blocks/detail/detail-dns-zone/parts/import-zone-file-drawer.vue'
 import ImportZoneFile from '../../../../blocks/detail/detail-dns-zone/variants/import-zone-file.vue'
 import Records from '../../../../blocks/detail/detail-dns-zone/variants/records.vue'
 import { expectNoA11yViolations } from '../../axe'
@@ -168,6 +169,25 @@ describe('detail-dns-zone#ImportZoneFile', () => {
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Import zone file' })).toBeNull()
     )
+  })
+
+  it('gives imported records ids no record of the zone holds', async () => {
+    const record = {
+      id: '424002',
+      name: 'docs',
+      type: 'A',
+      value: '192.0.2.9',
+      ttl: 300,
+      policy: 'simple',
+      weight: null,
+      description: ''
+    }
+    const view = render(ImportZoneFileDrawer, { props: { open: true, records: [record] } })
+    const drawer = await screen.findByRole('dialog', { name: 'Import zone file' })
+    await fireEvent.click(within(drawer).getByRole('button', { name: 'Import 5 records' }))
+    const [rows] = view.emitted<[{ id: string }[]]>('update:records')[0]!
+    expect(rows).toHaveLength(6)
+    expect(new Set(rows.map((row) => row.id)).size).toBe(6)
   })
 
   it('rewords its tabs, settings and records through labels', () => {

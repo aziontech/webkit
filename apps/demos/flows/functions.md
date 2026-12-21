@@ -18,11 +18,11 @@ A function from its code to its last runs. People edit the code and arguments, c
 
 ### /console/functions
 
-Edit the source and the JSON arguments of one sample function, or open its Settings tab. Save and Discard appear when something changed.
+Edit the source and the JSON arguments of the first function, or open its Settings tab. Save and Discard appear when something changed.
 
 ### /console/functions/:name
 
-Read the status, runtime and last 24 hours of a function. The menu opens its invocations, its code or the CLI steps.
+Read the status, runtime and last 24 hours of a function. The menu opens its invocations, its source files or the CLI steps.
 
 ### /console/functions/:name/code
 
@@ -34,11 +34,11 @@ Rename the function, choose where it runs, or turn it off. A new name changes th
 
 ### /console/functions/:name/invocations
 
-Pick a recent invocation to read its request path, trace and logs. Replay shows a message and runs nothing.
+Pick a recent invocation to read its request path, trace and logs. Replay adds a new invocation and opens it.
 
 ### /console/functions/:name/source
 
-Browse the files, open one, then edit and save it. The save shows a message and stores nothing.
+Browse the files, open one, then edit and save it. The saved files stay for the session.
 
 ### /console/functions/:name/get-started
 
@@ -56,5 +56,5 @@ Copy the commands to deploy the function from the CLI or GitHub Actions.
 ## Adapt it
 
 - Replace `findFunction` and `saveFunction` in `src/lib/functions.ts` with your API.
-- Pass your records to `invocations` in `src/pages/function-invocations-page.vue` and to `files` in `src/pages/function-source-page.vue`. Both use sample data.
+- Replace `invocationsOf`, `replayInvocation`, `filesOf` and `saveFiles` in the same file. They start from sample data.
 - Set `loading` and `error` from your requests and fetch again on `retry`. Then remove `useDemoState` from the pages.

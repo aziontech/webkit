@@ -318,7 +318,7 @@
         />
         <div
           v-else
-          class="grid min-w-0 flex-1 grid-cols-1 grid-rows-[auto_1fr] items-start gap-(--layout-section-gap) @3xl/customer:grid-cols-[var(--container-xs)_minmax(0,1fr)] @3xl/customer:grid-rows-[1fr]"
+          class="grid min-w-0 flex-1 grid-cols-1 grid-rows-[auto_1fr] items-start gap-(--layout-section-gap) @3xl/customer:grid-cols-[var(--container-xs)_minmax(0,1fr)] @3xl/customer:grid-rows-[1fr] [&_[role=tabpanel][data-state=active]]:flex-1"
         >
           <CustomerDetailsPanel
             :customer="customer"
@@ -345,10 +345,7 @@
                 :label="copy.tabNotes"
               />
             </Tabs.List>
-            <Tabs.Content
-              value="tickets"
-              class="flex-1"
-            >
+            <Tabs.Content value="tickets">
               <CustomerTicketsTab
                 :tickets="tickets"
                 :name="name"

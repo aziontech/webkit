@@ -27,12 +27,12 @@ Read the type, the status and every entry of the list. Delete network list asks 
 
 ### /console/network-lists/new
 
-Choose the policy that reads the list, name it, pick the type, paste the entries, then review and select Create access list. Open it by its address: Create network list is turned off in the demo, and the new list is not saved.
+Choose the policy that reads the list, name it, pick the type, paste the entries, then review and select Create access list. The new list lands first in Network lists.
 
 ## States
 
 - `/console/network-lists?state=loading`: Loading. Placeholder rows, with the filter off until the data lands.
-- `/console/network-lists?state=empty`: Empty. An account with no lists. Create network list is off and gives the reason.
+- `/console/network-lists?state=empty`: Empty. An account with no lists, with Create network list.
 - `/console/network-lists?state=error`: Failed. An alert takes the place of the table. Try again brings the lists back.
 - `/console/network-lists/7412?state=loading`: List loading. The facts and the entries show placeholders.
 - `/console/network-lists/7412?state=error`: List failed. An alert takes the place of the page body, with Try again.
@@ -40,7 +40,6 @@ Choose the policy that reads the list, name it, pick the type, paste the entries
 
 ## Adapt it
 
-- Replace `src/lib/network-lists.ts` with your API. It holds the lists and the clone and delete calls.
+- Replace `src/lib/network-lists.ts` with your API. It holds the lists and the create, clone and delete calls.
 - Set `loading` and `error` from your request in `src/pages/network-lists-page.vue` and `src/pages/network-list-detail-page.vue`, and fetch again on `retry`.
-- To turn creation on, remove `create-disabled-reason` from `src/pages/network-lists-page.vue` and open the wizard on `create`.
-- `src/pages/access-list-create-page.vue` only waits and shows a toast. Send the values of `submit` to your API, and pass your own `policies`.
+- `src/pages/access-list-create-page.vue` sends the values of `submit` to the store. Pass your own `policies`.

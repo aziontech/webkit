@@ -7,8 +7,10 @@
     type TeamPermissionsTeam
   } from '../blocks/account-team-permissions.vue'
   import { addTeam, findTeam, removeTeam, teamRecord, teams } from '../lib/account'
+  import { useMockRequest } from '../lib/mock-request'
 
   const router = useRouter()
+  const { loading, run } = useMockRequest(600)
 
   const onRowAction = (
     _event: Event,
@@ -36,6 +38,9 @@
 <template>
   <AccountTeamPermissions
     :teams="teams"
+    :loading="loading"
+    @refresh="run()"
+    @retry="run()"
     @row-action="onRowAction"
     @delete="onDelete"
   />

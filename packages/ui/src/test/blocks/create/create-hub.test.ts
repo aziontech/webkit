@@ -382,6 +382,17 @@ describe('create-hub links', () => {
     expect(view.container.querySelector('a[href="/home"]')).toBeNull()
   })
 
+  it('links the existing projects only when it is given their page, and emits account', async () => {
+    const view = render(CreateHub)
+    expect(screen.queryByRole('link', { name: 'Import an existing project' })).toBeNull()
+    await view.rerender({ projectsHref: '/app/projects/import' })
+    expect(
+      screen.getByRole('link', { name: 'Import an existing project' }).getAttribute('href')
+    ).toBe('/app/projects/import')
+    await fireEvent.click(view.container.querySelector('[data-slot="app-header-account"]')!)
+    expect(view.emitted().account).toHaveLength(1)
+  })
+
   it('builds the link of a template with no href from templateHref', () => {
     render(CreateHub, {
       props: {

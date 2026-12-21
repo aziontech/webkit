@@ -63,6 +63,8 @@
     defaultText?: string
     /** Id of the template whose preview starts open. */
     defaultPreview?: string
+    /** Where Import from Git leads when the catalog could not load. */
+    importHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: TemplateBrowserLabels
   }
@@ -73,12 +75,18 @@
     error: '',
     defaultText: '',
     defaultPreview: '',
+    importHref: '/create/import',
     labels: () => ({})
   })
 
   const emit = defineEmits<{
     select: [event: MouseEvent, template: TemplateBrowserTemplate]
     retry: [event: MouseEvent]
+  }>()
+
+  defineSlots<{
+    /** The catalog's page header; left out, the block's own title, description and Documentation link. */
+    header(): unknown
   }>()
 
   const copy = computed<TemplateBrowserCopy>(() => ({ ...TEMPLATE_BROWSER_COPY, ...props.labels }))
@@ -148,22 +156,24 @@
     class="layout-boundary flex flex-1 flex-col"
   >
     <div class="layout-column flex min-h-full flex-1 flex-col">
-      <PageHeader
-        :title="copy.title"
-        :description="copy.description"
-      >
-        <template #actions>
-          <Button
-            :label="copy.documentation"
-            :aria-label="copy.documentationAriaLabel"
-            icon="az az-book"
-            variant="outline"
-            size="medium"
-            href="https://example.com/docs/templates"
-            target="_blank"
-          />
-        </template>
-      </PageHeader>
+      <slot name="header">
+        <PageHeader
+          :title="copy.title"
+          :description="copy.description"
+        >
+          <template #actions>
+            <Button
+              :label="copy.documentation"
+              :aria-label="copy.documentationAriaLabel"
+              icon="az az-book"
+              variant="outline"
+              size="medium"
+              href="https://example.com/docs/templates"
+              target="_blank"
+            />
+          </template>
+        </PageHeader>
+      </slot>
 
       <section
         class="@container/templates layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)"
@@ -238,7 +248,7 @@
                   icon="az az-github"
                   variant="secondary"
                   size="small"
-                  href="/create/import"
+                  :href="importHref"
                 />
               </template>
             </EmptyState>

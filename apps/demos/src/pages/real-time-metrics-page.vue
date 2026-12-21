@@ -1,41 +1,27 @@
 <script setup lang="ts">
-  import { ref, watch } from 'vue'
+  import { ref } from 'vue'
+  import { useRoute, useRouter } from 'vue-router'
 
-  import {
-    sampleChanges,
-    sampleCountries,
-    sampleHosts,
-    sampleIntervals,
-    sampleKpis,
-    sampleRange,
-    sampleRequestSeries,
-    sampleStatusSeries
-  } from '../blocks/dashboard-analytics.sample'
-  import DashboardAnalytics from '../blocks/dashboard-analytics.vue'
+  import type { MetricsEventsFilters } from '../blocks/dashboard-analytics.metrics-figures'
+  import MetricsPage from '../blocks/dashboard-analytics-metrics-page.vue'
+  import { metricsEventsQuery } from '../lib/observe'
 
-  const period = ref('24h')
-  const refetching = ref(false)
+  const route = useRoute()
+  const router = useRouter()
+  const activeProduct = ref(String(route.query.product ?? 'applications'))
+  const view = ref(String(route.query.view ?? 'overview'))
 
-  watch(period, () => {
-    refetching.value = true
-    setTimeout(() => {
-      refetching.value = false
-    }, 600)
-  })
+  const onViewEvents = (_event: MouseEvent, { product, period }: MetricsEventsFilters) =>
+    router.push({ path: '/console/real-time-events', query: metricsEventsQuery(product, period) })
 </script>
 
 <template>
-  <DashboardAnalytics
-    v-model:period="period"
-    :kpis="sampleKpis"
-    :intervals="sampleIntervals"
-    :request-series="sampleRequestSeries"
-    :status-series="sampleStatusSeries"
-    :countries="sampleCountries"
-    :hosts="sampleHosts"
-    :changes="sampleChanges"
-    :range="sampleRange"
-    :refetching="refetching"
-    :labels="{ title: 'Real-Time Metrics' }"
+  <MetricsPage
+    v-model:product="activeProduct"
+    v-model:view="view"
+    :filter-properties="[]"
+    :custom-range="false"
+    :labels="{ realTimeMetrics: 'Real-Time Metrics' }"
+    @view-events="onViewEvents"
   />
 </template>

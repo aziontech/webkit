@@ -650,6 +650,34 @@ describe('create-drawer variant parts are props in, events out (A7-R6-3)', () =>
     expect(document.body.textContent).not.toContain('record www added')
   })
 
+  it('AddRecord edits the record it is given, with no trigger of its own', async () => {
+    const record = {
+      name: 'www',
+      type: 'CNAME',
+      ttl: 300,
+      value: 'example.com',
+      description: 'Main site.',
+      policy: 'weighted',
+      weight: 40
+    }
+    const view = render(AddRecordDrawer, { props: { record, trigger: false } })
+    expect(view.queryByRole('button', { name: 'Add record' })).toBeNull()
+    await view.rerender({ open: true })
+    const drawer = await waitFor(() => {
+      expect(dialog()).not.toBeNull()
+      return dialog() as HTMLElement
+    })
+    expect(within(drawer).getByRole('heading', { name: 'Edit record' })).toBeTruthy()
+    const value = within(drawer).getByRole('textbox', { name: /^Value/ })
+    expect((value as HTMLTextAreaElement).value).toBe('example.com')
+    await userEvent.clear(value)
+    await userEvent.type(value, 'app.example.com')
+    await userEvent.click(buttonIn(drawer, 'Save'))
+    await waitFor(() => expect(view.emitted('submit')).toHaveLength(1))
+    const [, values] = view.emitted<[Event, typeof record]>('submit')[0]!
+    expect(values).toEqual({ ...record, value: 'app.example.com' })
+  })
+
   it('DeploymentSettings emits the submit event first and the values second', async () => {
     const view = render(DeploymentSettingsDrawer, { props: { open: true } })
     const drawer = await waitFor(() => {

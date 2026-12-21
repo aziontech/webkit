@@ -21,7 +21,7 @@ The editing page of a service whose behavior lives in source code. The user writ
 
 ### A. Page tabs — `PageTabs`, `Tabs` (required)
 
-A full-bleed `PageTabs` with Code and Settings as `Tabs.Trigger`s. Each tab keeps its state when the user switches away, so unsaved code survives a visit to Settings.
+A full-bleed `PageTabs` with Code and Settings as `Tabs.Trigger`s. Each tab keeps its state when the user switches away, so unsaved code survives a visit to Settings. When the app already draws the function's tabs (its page owns `PageTabs`, each tab a route that sets `v-model:tab`), pass `:page-tabs="false"`: the body renders alone, without the bar and its hidden `h1`, so the page never shows two tab bars.
 
 ### B. Editor toolbar — `ToggleGroup`, `Button` (required)
 
@@ -88,6 +88,7 @@ The block takes the saved service and the request states through props and emits
 | `saving`           | `boolean`                        | The save is in flight; when it ends with no `saveError` the editor takes the draft as saved and toasts.  |
 | `saveError`        | `string`                         | Why the save failed, shown in the danger `Alert` of the save bar.                                        |
 | `notify`           | `boolean`                        | Raises the saved toast, `true` by default; pass `false` when the page raises its own.                    |
+| `pageTabs`         | `boolean`                        | Draws the tab bar and hidden `h1`, `true` by default; `false` renders the body alone in the app's tabs.  |
 | `labels`           | `Partial<FunctionCopy>`          | Copy that replaces the English defaults of `lib/function-copy.ts`, key by key.                           |
 
 | Event          | Payload           | When                                                                                                     |

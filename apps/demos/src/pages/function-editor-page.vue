@@ -44,6 +44,7 @@
     :tab="tab"
     :service="service"
     :saving="saving"
+    :page-tabs="false"
     @discard="toast.info('Changes discarded.')"
     @submit="onSubmit"
   />

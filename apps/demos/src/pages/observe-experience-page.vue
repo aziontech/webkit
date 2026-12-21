@@ -1,24 +1,22 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { computed } from 'vue'
 
-  import DashboardHealthScore from '../blocks/dashboard-health-score.vue'
+  import DashboardHealthScore, {
+    type HealthScorePeriod
+  } from '../blocks/dashboard-health-score.vue'
+  import { openIncidents, useShownPeriod } from '../lib/observe'
+  import { experienceFor } from '../lib/observe-periods'
 
-  const loading = ref(false)
-  let refreshTimer: ReturnType<typeof setTimeout> | undefined
-
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    clearTimeout(refreshTimer)
-    refreshTimer = setTimeout(() => {
-      loading.value = false
-    }, 700)
-  }
+  const { period, shown, loading, refresh } = useShownPeriod<HealthScorePeriod>('24h')
+  const data = computed(() => experienceFor(shown.value))
 </script>
 
 <template>
   <DashboardHealthScore
+    v-bind="data"
+    v-model:period="period"
+    :incidents="openIncidents"
     :loading="loading"
-    @retry="refresh"
+    @retry="refresh()"
   />
 </template>

@@ -20,6 +20,8 @@
   import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
 
   export interface DeployableAddDomainDrawerProps {
+    /** The domain to change; left out, the drawer adds one. */
+    domain?: string
     /** The domains the resource already answers on; adding one of them again is refused. */
     taken?: string[]
     /** Copy that replaces the English defaults, key by key. */
@@ -27,6 +29,7 @@
   }
 
   const props = withDefaults(defineProps<DeployableAddDomainDrawerProps>(), {
+    domain: '',
     taken: () => [],
     labels: () => ({})
   })
@@ -39,13 +42,16 @@
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
+  const title = computed(() => (props.domain ? copy.value.editDomain : copy.value.addDomain))
+  const submitLabel = computed(() => (props.domain ? copy.value.save : copy.value.addDomain))
+
   const HOST = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/
-  const domain = ref('')
+  const host = ref('')
   const domainError = ref('')
 
   watch(open, (now) => {
     if (!now) return
-    domain.value = ''
+    host.value = props.domain
     domainError.value = ''
   })
 
@@ -56,7 +62,7 @@
   }
 
   const submit = (event: Event) => {
-    const value = domain.value.trim().toLowerCase()
+    const value = host.value.trim().toLowerCase()
     domainError.value = problem(value)
     if (domainError.value) return
     emit('add', event, value)
@@ -91,7 +97,7 @@
         @submit.prevent="submit"
       >
         <PanelHeader class="w-full">
-          <DrawerTitle>{{ copy.addDomain }}</DrawerTitle>
+          <DrawerTitle>{{ title }}</DrawerTitle>
         </PanelHeader>
         <PanelBody>
           <div class="flex flex-col gap-(--spacing-md)">
@@ -102,7 +108,7 @@
             >
               <Field.Label>{{ copy.domainTitle }}</Field.Label>
               <Input
-                v-model="domain"
+                v-model="host"
                 size="large"
                 class="w-full"
                 autocomplete="off"
@@ -126,7 +132,7 @@
             variant="primary"
             :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
           >
-            {{ copy.addDomain }}
+            {{ submitLabel }}
             <Kbd
               meta
               key-name="enter"

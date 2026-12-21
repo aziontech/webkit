@@ -1,13 +1,20 @@
 <script setup lang="ts">
+  import type { FlowDiagramNodeData } from '@aziontech/ui/flow-diagram-root'
   import IconButton from '@aziontech/ui/icon-button'
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from './detail-resource.resource-copy'
-  import { productionSteps, serviceEdges, serviceTargets, serviceTopology } from './detail-resource.sample'
+  import {
+    productionSteps as sampleSteps,
+    serviceEdges,
+    serviceTargets,
+    serviceTopology
+  } from './detail-resource.sample'
   import type { UseTopologyStagingReturn } from './detail-resource.use-topology-staging'
   import ProductionChecklistCard from './detail-resource-production-checklist-card.vue'
   import ProductionChecklistDrawer from './detail-resource-production-checklist-drawer.vue'
+  import type { ProductionStep } from './detail-resource-production-progress-tag.vue'
   import ServiceSummaryCard, {
     type ServiceSummary,
     type ServiceSummaryEmits
@@ -19,12 +26,18 @@
     staging: UseTopologyStagingReturn
     /** The service the summary card sums up; left out, the sample. */
     service?: ServiceSummary
+    /** The fixed nodes of the topology, by key: domains, service, resource and storage; a key left out draws the sample. */
+    nodes?: Partial<Record<keyof typeof serviceTopology, FlowDiagramNodeData>>
+    /** The production checklist; left out, the sample. */
+    steps?: ProductionStep[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<ServiceOverviewTabProps>(), {
     service: undefined,
+    nodes: () => ({}),
+    steps: undefined,
     labels: () => ({})
   })
 
@@ -38,20 +51,24 @@
   const expanded = ref<string[]>([])
   const topologyEl = ref<InstanceType<typeof TopologyPanel> | null>(null)
 
+  const productionSteps = computed(() => props.steps ?? sampleSteps)
+  const fixedNodes = computed(() => ({ ...serviceTopology, ...props.nodes }))
+
   const topologyNodes = computed(() => [
-    serviceTopology.domains,
-    serviceTopology.service,
+    fixedNodes.value.domains,
+    fixedNodes.value.service,
     props.staging.slotNode('policy'),
-    serviceTopology.resource,
+    fixedNodes.value.resource,
     props.staging.slotNode('errorPage'),
     props.staging.slotNode('origin'),
-    serviceTopology.storage
+    fixedNodes.value.storage
   ])
 
   const reveal = () => topologyEl.value?.reveal()
 
-  const showStep = (_event: MouseEvent, key: string) => {
+  const showStep = (event: MouseEvent, key: string) => {
     detailOpen.value = false
+    if (key === 'domain') emit('add-domain', event)
     if (!(key in serviceTargets)) return
     if (!expanded.value.includes(key)) expanded.value = [...expanded.value, key]
     reveal()
@@ -105,7 +122,7 @@
                 variant="outline"
                 size="small"
                 :aria-label="copy.addDomain"
-                href="/domains/create"
+                @click="(event: MouseEvent) => emit('add-domain', event)"
               />
             </Tooltip>
           </template>

@@ -12,6 +12,17 @@ describe('detail/detail-domains-card', () => {
     expect(view.container.textContent).toContain('3 domains')
   })
 
+  it('links each domain to its page when domainHref is given', () => {
+    const text = render(DetailDomainsCard)
+    expect(text.queryByRole('link')).toBeNull()
+    cleanup()
+    const view = render(DetailDomainsCard, {
+      props: { domainHref: (domain: { id: string }) => `/domains/${domain.id}` }
+    })
+    const link = view.getByRole('link', { name: 'shop.example.com' })
+    expect(link.getAttribute('href')).toMatch(/^\/domains\/.+/)
+  })
+
   it('prints no count while the domains load', () => {
     const view = render(DetailDomainsCard, { props: { loading: true } })
     expect(view.container.textContent).not.toMatch(/\d+ domains?/)

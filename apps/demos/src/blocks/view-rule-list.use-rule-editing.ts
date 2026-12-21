@@ -43,11 +43,23 @@ const fallbackDetails = (row: RuleListRule): RuleDetails => ({
   behaviors: [{ type: row.phase === 'response' ? 'enable-gzip' : 'deliver' }]
 })
 
-const seedFor = (row: RuleListRule): RuleSeed => ({
+const detailsOf = (form: RuleForm): RuleDetails => ({
+  criteria: form.criteria.map((group) => ({
+    conditions: group.map(({ variable, operator, argument }, index) => ({
+      join: index ? 'and' : null,
+      variable,
+      operator,
+      argument
+    }))
+  })),
+  behaviors: form.behaviors.map(({ id: _id, ...behavior }) => behavior)
+})
+
+const seedFor = (row: RuleListRule, saved?: RuleDetails): RuleSeed => ({
   name: row.name,
   description: row.description,
   phase: row.phase,
-  ...(sampleRuleDetails[row.id] ?? fallbackDetails(row)),
+  ...(saved ?? sampleRuleDetails[row.id] ?? fallbackDetails(row)),
   status: row.active ? 'Active' : 'Inactive'
 })
 
@@ -80,11 +92,12 @@ export function useRuleEditing(
   const editingRule = ref<RuleSeed | null>(null)
   const editingRow = ref<RuleListRule | null>(null)
   const newRulePhase = ref<RuleListPhase>('request')
+  const savedDetails = new Map<string, RuleDetails>()
   let createdCount = 0
 
   const openRule = (row: RuleListRule | null) => {
     editingRow.value = row
-    editingRule.value = row ? seedFor(row) : null
+    editingRule.value = row ? seedFor(row, savedDetails.get(row.id)) : null
     builderOpen.value = true
   }
 
@@ -92,12 +105,14 @@ export function useRuleEditing(
     const text = toValue(copy)
     const row = editingRow.value
     if (row) {
+      savedDetails.set(row.id, detailsOf(form))
       const updated = updatedRule(row, form, text.you)
       rules.value = rules.value.map((item) => (item.id === row.id ? updated : item))
       toast.success(text.ruleSaved(updated.name), { description: text.ruleSavedDescription })
       return
     }
     const created = createdRule(`re-new-${(createdCount += 1)}`, form, text.you)
+    savedDetails.set(created.id, detailsOf(form))
     rules.value = [...rules.value, created]
     toast.success(text.ruleAdded(created.name), {
       description: text.ruleAddedDescription(phaseLabel(form.phase, text)),

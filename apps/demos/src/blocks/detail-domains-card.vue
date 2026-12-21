@@ -9,6 +9,7 @@
   import OutcomeIcon from '@aziontech/ui/outcome-icon'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import TableCellCategory from '@aziontech/ui/table-cell-category'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import { computed } from 'vue'
 
   import { DOMAINS_CARD_COPY, type DomainsCardCopy } from './detail-domains-card.domains-card-copy'
@@ -39,6 +40,8 @@
     loading?: boolean
     /** Why the domains failed to load, shown with Try again in the table's failed state. */
     error?: string
+    /** The link of a domain's page; left out, the domain is text. */
+    domainHref?: (domain: DomainsCardDomain) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DomainsCardLabels
   }
@@ -47,6 +50,7 @@
     domains: undefined,
     loading: false,
     error: '',
+    domainHref: undefined,
     labels: () => ({})
   })
 
@@ -93,6 +97,15 @@
           :error="error"
           @retry="(event: MouseEvent) => emit('retry', event)"
         >
+          <template
+            v-if="domainHref"
+            #cell-domain="{ row, value }"
+          >
+            <TableCellLink
+              :label="value"
+              :href="domainHref(row)"
+            />
+          </template>
           <template #cell-environment="{ value }">
             <TableCellCategory
               icon="az az-layers"

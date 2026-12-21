@@ -1,6 +1,6 @@
 import type { ChartColor } from '@aziontech/ui/chart'
 import type { TableColumn } from '@aziontech/ui/data-table'
-import type { FilteringProperty } from '@aziontech/ui/property-filter'
+import type { FilteringProperty, PropertyFilterQuery } from '@aziontech/ui/property-filter'
 import type { TagSeverity } from '@aziontech/ui/tag'
 
 import type { ScanResultsCopy } from './dashboard-scan-results.scan-results-copy'
@@ -87,6 +87,11 @@ export const scanFilterProperties = (copy: ScanResultsCopy): FilteringProperty[]
     operators: [':', '!:', '=']
   }
 ]
+
+export const scanQuery = (search: string): PropertyFilterQuery => ({
+  tokens: search ? [{ operator: ':', value: search }] : [],
+  operation: 'and'
+})
 
 export const scanSearchFields = ['name', 'submitter', 'category', 'type']
 

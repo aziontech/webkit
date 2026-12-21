@@ -22,11 +22,13 @@
 </script>
 
 <template>
-  <ShellSite
-    :navigation="navigation"
-    :footer="footer"
-    :nav-overlay="route.name === 'site-azion-home'"
-  >
-    <RouterView />
-  </ShellSite>
+  <div class="pb-(--demo-bar-height)">
+    <ShellSite
+      :navigation="navigation"
+      :footer="footer"
+      :nav-overlay="route.name === 'site-azion-home'"
+    >
+      <RouterView />
+    </ShellSite>
+  </div>
 </template>

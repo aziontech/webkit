@@ -1,5 +1,6 @@
 import { cleanup, render, waitFor, within } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import { type Component, defineComponent, h } from 'vue'
 
 import TopicPage from '../../../../blocks/shell/shell-docs/parts/topic-page.vue'
@@ -227,4 +228,18 @@ describe('shell/shell-docs topics', () => {
     const rail = await view.findByTestId('doc-layout__aside')
     await waitFor(() => expect(outlineLinks(rail)).toEqual(['In this section', 'Related pages']))
   })
+})
+
+describe('shell/shell-docs article actions', () => {
+  it.each(pages.filter(([name]) => !['Landing', 'Topic'].includes(name)))(
+    'emits the header action of %s with its event',
+    async (_name, page) => {
+      const onActionClick = vi.fn()
+      const view = render(page, { attrs: { onActionClick } })
+      await userEvent.click(view.getByRole('button', { name: 'Copy as Markdown' }))
+      await userEvent.click(view.getByRole('button', { name: 'View as Markdown' }))
+      expect(onActionClick.mock.calls.map(([, item]) => item.value)).toEqual(['copy', 'markdown'])
+      expect(onActionClick.mock.calls[0]?.[0]).toBeInstanceOf(MouseEvent)
+    }
+  )
 })

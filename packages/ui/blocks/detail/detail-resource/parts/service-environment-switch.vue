@@ -11,11 +11,24 @@
   export interface ServiceEnvironmentSwitchProps {
     /** The service name, the last crumb before the environment. */
     service: string
+    /** Where the Services crumb links. */
+    listHref?: string
+    /** Where the service crumb links. */
+    serviceHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
-  const props = withDefaults(defineProps<ServiceEnvironmentSwitchProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<ServiceEnvironmentSwitchProps>(), {
+    listHref: '/services',
+    serviceHref: '/services/1020655',
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    /** Add environment was picked at the foot of the menu. */
+    'add-environment': [event: MouseEvent | KeyboardEvent]
+  }>()
 
   const environment = defineModel<string>('environment', { required: true })
 
@@ -32,8 +45,8 @@
 <template>
   <ConsoleLayout.Breadcrumb
     :items="[
-      { label: copy.breadcrumbServices, href: '/services' },
-      { label: service, href: '/services/1020655' }
+      { label: copy.breadcrumbServices, href: listHref },
+      { label: service, href: serviceHref }
     ]"
   >
     <Select
@@ -57,6 +70,7 @@
         :no-match="copy.environmentNoMatch(environmentQuery)"
         :action-label="copy.addEnvironment"
         action-icon="az az-circle-plus"
+        @action="(event: MouseEvent | KeyboardEvent) => emit('add-environment', event)"
       >
         <template #search>
           <Input

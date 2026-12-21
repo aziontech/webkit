@@ -352,4 +352,25 @@ describe('account/account-user-profile', () => {
     for (const time of times)
       expect(time).toMatch(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/)
   })
+
+  it('changes the picture on its own and keeps the unsaved edits of the other fields', async () => {
+    const view = render(UserProfile, {
+      props: { activeTab: 'profile', profile: sampleProfile }
+    })
+    await userEvent.click(view.getByRole('button', { name: 'Remove' }))
+    expect(view.emitted('remove-avatar')).toHaveLength(1)
+    await view.rerender({ profile: { ...sampleProfile, avatar: '' } })
+    expect(saveBar()).toBeNull()
+    const remove = view.getByRole('button', { name: 'Remove' })
+    expect(remove.getAttribute('aria-disabled')).toBe('true')
+    expect(remove.getAttribute('title')).toBe('There is no picture to remove.')
+
+    const lastName = view.getByRole('textbox', { name: 'Last name' })
+    await userEvent.fill(lastName, 'Smith')
+    await waitFor(() => expect(saveBar()).toBeTruthy())
+    await view.rerender({ profile: { ...sampleProfile, avatar: 'data:image/png;base64,AA==' } })
+    expect((lastName as HTMLInputElement).value).toBe('Smith')
+    expect(saveBar()).toBeTruthy()
+    expect(remove.getAttribute('aria-disabled')).toBeNull()
+  })
 })

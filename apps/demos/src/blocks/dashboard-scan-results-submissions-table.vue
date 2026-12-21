@@ -8,12 +8,13 @@
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import Tag from '@aziontech/ui/tag'
   import { matchesQuery } from '@aziontech/ui/use-collection'
-  import { computed, ref } from 'vue'
+  import { computed } from 'vue'
 
   import {
     formatScanScore,
     scanColumns,
     scanFilterProperties,
+    scanQuery,
     scanSearchFields,
     scanSourceLabel,
     scanVerdict
@@ -26,29 +27,22 @@
     submissions: ScanResultsSubmission[]
     /** The period is loading. */
     loading: boolean
-    /** The search the table opens with. */
-    defaultSearch?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ScanResultsCopy>
   }
 
   const props = withDefaults(defineProps<SubmissionsTableProps>(), {
-    defaultSearch: '',
     labels: () => ({})
   })
+
+  const query = defineModel<PropertyFilterQuery>('query', { required: true })
 
   const copy = computed<ScanResultsCopy>(() => ({ ...SCAN_RESULTS_COPY, ...props.labels }))
   const columns = computed(() => scanColumns(copy.value))
   const filterProperties = computed(() => scanFilterProperties(copy.value))
 
-  const seedQuery = (search: string): PropertyFilterQuery => ({
-    tokens: search ? [{ operator: ':', value: search }] : [],
-    operation: 'and'
-  })
-  const query = ref<PropertyFilterQuery>(seedQuery(props.defaultSearch))
-
   const clearFilters = () => {
-    query.value = seedQuery('')
+    query.value = scanQuery('')
   }
 
   const matchingRows = computed(() =>

@@ -4,6 +4,7 @@
   import { useRouter } from 'vue-router'
 
   import CreateWizard, { type CreateWizardSubmission } from '../blocks/create-wizard.vue'
+  import { createNetworkList } from '../lib/network-lists'
 
   const LISTS = '/console/network-lists'
 
@@ -14,7 +15,8 @@
     creating.value = true
     setTimeout(() => {
       creating.value = false
-      toast.success(`${values.name} created.`, { closable: true })
+      const { name } = createNetworkList(values)
+      toast.success(`${name} created.`, { closable: true })
       router.push(LISTS)
     }, 900)
   }
@@ -22,13 +24,13 @@
 
 <template>
   <CreateWizard
+    class="max-h-(--demo-viewport-height)"
     :loading="creating"
     account-name="jane.doe@example.com"
     home-href="/console"
+    :list-href="LISTS"
     @submit="onSubmit"
     @cancel="router.push(LISTS)"
-    @create-policy="
-      toast.info('Policy creation opens in a new tab in the console.', { closable: true })
-    "
+    @create-policy="router.push('/console/firewall')"
   />
 </template>

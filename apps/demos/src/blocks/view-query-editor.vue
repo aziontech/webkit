@@ -387,6 +387,7 @@
 
         <div class="flex min-w-0 flex-1 flex-col overflow-auto">
           <EditorToolbar
+            v-model:sql="editorSql"
             :running="running"
             :history-open="leftOpen"
             :labels="labels"

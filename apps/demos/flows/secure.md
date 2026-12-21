@@ -23,11 +23,11 @@ Add a rule, open one to edit it, turn it off or move it. Review changes lists th
 
 ### /console/edge-dns
 
-Edit the zone and copy its nameservers. On the Records tab, filter the records or delete one.
+Edit the zone and copy its nameservers. On the Records tab, filter the records, add, edit or delete one, or import a zone file.
 
 ### /console/waf-rules
 
-Set Minimum hits, select the rules that matched legitimate requests, and allow them with a reason.
+Set Minimum hits, select the rules that matched legitimate requests, and allow them with a reason. The allowed rules leave the table.
 
 ### /console/certificate-manager
 
@@ -47,7 +47,7 @@ Do the same tuning from the Secure menu. Download CSV saves the matches.
 
 ### /console/secure/scans
 
-Read the verdicts and filter the submissions by status, verdict or source.
+Read the verdicts and filter the submissions by status, verdict or source. Held deliveries and Early delivery alerts filter them for you.
 
 ### /console/secure/rules
 
@@ -55,11 +55,11 @@ Order the request and response rules of an application, or select one to edit it
 
 ### /console/secure/rules/new
 
-Fill in the Add rule drawer: a name, a phase, criteria and behaviors. Closing it goes back to the list.
+Fill in the Add rule drawer: a name, a phase, criteria and behaviors. Save adds the rule at the end of its phase.
 
 ### /console/secure/rules/:id/edit
 
-Change the rule in the same drawer. Its phase is fixed.
+Change the rule in the same drawer, or delete it after a confirmation. Its phase is fixed, and the default rule is read-only.
 
 ## States
 
@@ -76,6 +76,6 @@ Change the rule in the same drawer. Its phase is fixed.
 
 ## Adapt it
 
-- Replace `src/lib/certificates.ts` with your API. The other pages read the `.sample.ts` file beside each block, so pass your records as props, such as `rules`, `matches` and `records`.
+- Replace the stores in `src/lib` with your API: `certificates.ts`, `dns-zone.ts`, `firewall-rules.ts`, `secure-rules.ts`, `waf-matches.ts` and `security-overview.ts`. The scans page reads the sample beside its block.
 - Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from the three pages with states.
-- Allow rules and the Add rule and Edit rule drawers under `/console/secure/rules` only show a toast. Send `allow`, `submit` and `delete` to your API and update the list. The time range and period do not change the sample figures.
+- The stores keep changes until the page reloads. The time range and the period scale the sample figures.

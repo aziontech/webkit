@@ -3,6 +3,7 @@
   import { useRouter } from 'vue-router'
 
   import RuleList, { type RuleListRule } from '../blocks/view-rule-list.vue'
+  import { commitSecureRules, secureRules } from '../lib/secure-rules'
 
   const router = useRouter()
 
@@ -19,10 +20,11 @@
     }, 700)
   }
 
-  const onSave = () => {
+  const onSave = (_event: MouseEvent, rules: RuleListRule[]) => {
     if (saving.value) return
     saving.value = true
     setTimeout(() => {
+      commitSecureRules(rules)
       saving.value = false
     }, 900)
   }
@@ -33,6 +35,7 @@
 
 <template>
   <RuleList
+    :rules="secureRules"
     :loading="loading"
     :saving="saving"
     @create="router.push('/console/secure/rules/new')"

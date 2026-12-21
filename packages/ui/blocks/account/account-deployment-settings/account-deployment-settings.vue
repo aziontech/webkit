@@ -372,7 +372,9 @@
         </template>
       </PageHeader>
 
-      <section class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)">
+      <section
+        class="layout-section-start flex min-w-0 flex-1 flex-col gap-(--layout-section-gap) [&_[role=tabpanel][data-state=active]]:flex-1"
+      >
         <DeploymentNotices
           v-model:info-open="infoOpen"
           :load-error="loadError"
@@ -400,10 +402,7 @@
               :dirty="dirty"
             />
           </Tabs.List>
-          <Tabs.Content
-            value="settings"
-            class="flex-1"
-          >
+          <Tabs.Content value="settings">
             <DeploymentSettingsTable
               :setting-list="settingList"
               :service-list="serviceList"
@@ -414,10 +413,7 @@
               @action="onAction"
             />
           </Tabs.Content>
-          <Tabs.Content
-            value="services"
-            class="flex-1"
-          >
+          <Tabs.Content value="services">
             <DeploymentServicesGroup
               :service-list="serviceList"
               :setting-list="settingList"

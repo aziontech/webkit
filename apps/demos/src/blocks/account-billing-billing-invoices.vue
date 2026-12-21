@@ -280,7 +280,7 @@
                   variant="outline"
                   size="small"
                   :href="row.pdfHref"
-                  download
+                  :download="`${row.id}.pdf`"
                   :aria-label="copy.downloadInvoiceAriaLabel(row.id)"
                 />
               </Tooltip>

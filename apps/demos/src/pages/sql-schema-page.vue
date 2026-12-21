@@ -1,9 +1,18 @@
 <script setup lang="ts">
   import PageHeader from '@aziontech/ui/page-header'
-  import { ref } from 'vue'
+  import { nextTick, ref } from 'vue'
   import { useRoute } from 'vue-router'
 
   import EditSchema, { type SchemaEditorDialog } from '../blocks/edit-schema.vue'
+  import { sampleDatabaseName } from '../blocks/view-query-editor.sample'
+  import {
+    addColumn,
+    changeColumnType,
+    createFormTable,
+    deleteRows,
+    insertFormRow,
+    schemaTables
+  } from '../lib/sql-database'
 
   const route = useRoute()
   const DIALOGS: SchemaEditorDialog[] = ['create', 'column', 'row']
@@ -12,11 +21,13 @@
   const table = ref(String(route.query.table ?? ''))
   const loading = ref(false)
 
-  const submit = () => {
+  const submit = (apply: () => void) => {
     if (loading.value) return
     loading.value = true
-    setTimeout(() => {
+    setTimeout(async () => {
       loading.value = false
+      await nextTick()
+      apply()
     }, 700)
   }
 </script>
@@ -32,12 +43,21 @@
         <EditSchema
           v-model:dialog="dialog"
           v-model:table="table"
+          :tables="schemaTables"
+          :database="sampleDatabaseName"
           :loading="loading"
-          @create-table="submit"
-          @add-column="submit"
-          @insert-row="submit"
-          @change-type="submit"
-          @truncate="submit"
+          @create-table="(_event, created) => submit(() => createFormTable(created))"
+          @add-column="
+            (_event, { table: target, column }) => submit(() => addColumn(target.name, column))
+          "
+          @insert-row="
+            (_event, { table: target, values }) => submit(() => insertFormRow(target.name, values))
+          "
+          @change-type="
+            (_event, { table: target, column, type }) =>
+              submit(() => changeColumnType(target.name, column.name, type))
+          "
+          @truncate="(_event, target) => submit(() => deleteRows(target.name))"
         />
       </section>
     </div>

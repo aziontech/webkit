@@ -35,11 +35,11 @@ See which part of the request failed when a website does not answer. Try again r
 
 ### /console/states/form-validation
 
-Select Create with empty fields to see each message and the focus on the first one. A valid form shows a success toast and clears.
+Select Create with empty fields to see each message and the focus on the first one. A valid form shows a success toast and clears. Cancel opens Variables.
 
 ### /console/states/project-intake
 
-Drop a folder or choose files. With three files or more the third one stops, so you can try it again and finish on a template page.
+Drop a folder or choose files. With three files or more the third one stops, so you can try it again. The upload ends on the Deploy page of a new resource; canceling every file brings the drop area back.
 
 ## States
 
@@ -49,7 +49,7 @@ Drop a folder or choose files. With three files or more the third one stops, so 
 
 ## Adapt it
 
-- Nothing is saved or uploaded. Replace the timers in `src/pages/form-validation-state-page.vue` and `src/pages/project-intake-state-page.vue` with your requests.
+- No file or variable leaves the browser. Replace the timers in `src/pages/form-validation-state-page.vue` and `src/pages/project-intake-state-page.vue` with your requests.
 - On the form, set `submitting`, `saved` and `error` from the request. Pass `takenKey` when the server says the key exists.
 - Pass the real `code`, `requestId` and `time` to both error pages. They draw sample values here.
 - Delete `src/lib/demo-state.ts` and its `useDemoState` lines. It only opens the states above.

@@ -1,21 +1,19 @@
 <script setup lang="ts">
   import { ref } from 'vue'
 
-  import { sampleNow, sampleTokens } from '../blocks/account-personal-tokens.sample'
+  import { sampleNow } from '../blocks/account-personal-tokens.sample'
   import AccountPersonalTokens, {
     type PersonalTokensCreateValues,
     type PersonalTokensSecret,
     type PersonalTokensToken
   } from '../blocks/account-personal-tokens.vue'
+  import { useMockRequest } from '../lib/mock-request'
+  import { tokens, updateToken } from '../lib/profile'
   import { account } from '../lib/store'
 
-  const tokens = ref<PersonalTokensToken[]>(sampleTokens.map((token) => ({ ...token })))
+  const { loading, run } = useMockRequest(600)
   const creating = ref(false)
   const secret = ref<PersonalTokensSecret | null>(null)
-
-  const update = (id: string, change: Partial<PersonalTokensToken>) => {
-    tokens.value = tokens.value.map((token) => (token.id === id ? { ...token, ...change } : token))
-  }
 
   const onCreate = (_event: Event, values: PersonalTokensCreateValues) => {
     creating.value = true
@@ -40,7 +38,7 @@
   }
 
   const onRevoke = (_event: MouseEvent, token: PersonalTokensToken) => {
-    update(token.id, { revoked: true })
+    updateToken(token.id, { revoked: true })
   }
 
   const onDelete = (_event: MouseEvent, token: PersonalTokensToken) => {
@@ -54,6 +52,9 @@
     :tokens="tokens"
     :now="sampleNow"
     :creating="creating"
+    :loading="loading"
+    @refresh="run()"
+    @retry="run()"
     @create="onCreate"
     @revoke="onRevoke"
     @delete="onDelete"

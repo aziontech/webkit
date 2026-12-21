@@ -1,14 +1,14 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
-  import { ref, watch } from 'vue'
+  import { watch } from 'vue'
 
-  import { sampleMembers } from '../blocks/account-mfa-settings.sample'
   import AccountMfaSettings, { type MfaSettingsMember } from '../blocks/account-mfa-settings.vue'
+  import { mfaMembers, mfaRequired } from '../lib/account'
+  import { useMockRequest } from '../lib/mock-request'
 
-  const members = ref<MfaSettingsMember[]>(sampleMembers.map((member) => ({ ...member })))
-  const required = ref(false)
+  const { loading, run } = useMockRequest(600)
 
-  watch(required, (now) => {
+  watch(mfaRequired, (now) => {
     toast.success(
       now
         ? 'Everyone signs in with a second factor from now on.'
@@ -22,7 +22,7 @@
   }
 
   const onReset = (_event: MouseEvent, member: MfaSettingsMember) => {
-    members.value = members.value.map((item) =>
+    mfaMembers.value = mfaMembers.value.map((item) =>
       item.id === member.id ? { ...item, enabled: false, method: '', since: null } : item
     )
     toast.success(`MFA was reset for ${member.name}.`, { closable: true })
@@ -31,8 +31,11 @@
 
 <template>
   <AccountMfaSettings
-    v-model:required="required"
-    :members="members"
+    v-model:required="mfaRequired"
+    :members="mfaMembers"
+    :loading="loading"
+    @refresh="run()"
+    @retry="run()"
     @remind="onRemind"
     @reset="onReset"
   />

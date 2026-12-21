@@ -1,46 +1,27 @@
 <script setup lang="ts">
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { toast } from '@aziontech/ui/toast'
-  import { ref } from 'vue'
-  import { useRouter } from 'vue-router'
+  import { computed } from 'vue'
 
+  import { HIERARCHY_COPY } from '../blocks/account-hierarchy.hierarchy-copy'
   import { sampleRoleBindings } from '../blocks/account-hierarchy.sample'
   import AccountHierarchy, { type AccountHierarchyResource } from '../blocks/account-hierarchy.vue'
+  import { useMockRequest } from '../lib/mock-request'
   import {
     coloredHierarchy,
+    currentWorkspace,
     currentWorkspaceId,
-    openGroupCreate,
-    openOrganizationCreate,
-    openWorkspaceCreate,
-    switchWorkspace
+    labelAccounts,
+    moveAccounts,
+    pendingDeletion,
+    pendingDeletionOpen,
+    removeAccounts,
+    restoreAccounts
   } from '../lib/workspaces'
 
-  const router = useRouter()
-  const loading = ref(false)
-  let refreshTimer: ReturnType<typeof setTimeout> | undefined
+  const { loading, run } = useMockRequest(700)
 
-  const refresh = () => {
-    if (loading.value) return
-    loading.value = true
-    clearTimeout(refreshTimer)
-    refreshTimer = setTimeout(() => {
-      loading.value = false
-    }, 700)
-  }
-
-  const onCreate = (
-    _event: MouseEvent | KeyboardEvent,
-    payload: { type: AccountHierarchyResource['type']; parentId: string | null }
-  ) => {
-    if (payload.type === 'organization') openOrganizationCreate()
-    else if (payload.type === 'group') openGroupCreate(payload.parentId ?? '')
-    else openWorkspaceCreate(payload.parentId ?? '')
-  }
-
-  const onSwitch = (_event: MouseEvent | KeyboardEvent, resource: AccountHierarchyResource) => {
-    if (!switchWorkspace(resource.id)) return
-    toast.success(`Switched to ${resource.name}.`)
-    router.push('/console')
-  }
+  const idsOf = (items: AccountHierarchyResource[]) => items.map((item) => item.id)
 
   const count = (items: AccountHierarchyResource[]) =>
     `${items.length} ${items.length === 1 ? 'resource' : 'resources'}`
@@ -49,7 +30,10 @@
     _event: Event,
     payload: { resources: AccountHierarchyResource[]; destination: AccountHierarchyResource }
   ) => {
-    toast.success(`${count(payload.resources)} moved to ${payload.destination.name}.`, {
+    const undo = moveAccounts(idsOf(payload.resources), payload.destination.id)
+    toast.success(HIERARCHY_COPY.moved(payload.resources.length, payload.destination.name), {
+      description: HIERARCHY_COPY.movedDescription,
+      actions: [{ label: HIERARCHY_COPY.undo, onClick: undo }],
       closable: true
     })
   }
@@ -58,26 +42,33 @@
     _event: Event,
     payload: { resources: AccountHierarchyResource[]; add: string[]; remove: string[] }
   ) => {
-    toast.success(`Labels updated on ${count(payload.resources)}.`, { closable: true })
+    labelAccounts(idsOf(payload.resources), payload.add, payload.remove)
+    toast.success(HIERARCHY_COPY.labelsUpdated(payload.resources.length), { closable: true })
   }
 
   const onDelete = (_event: MouseEvent, removed: AccountHierarchyResource[]) => {
-    toast.success(`${count(removed)} scheduled for deletion.`, {
-      description: 'They stay in Resources pending deletion for 30 days.',
+    const leaving = removed.some((item) => item.id === currentWorkspaceId.value)
+    const undo = removeAccounts(idsOf(removed))
+    const next = leaving ? currentWorkspace.value : undefined
+    toast.success(HIERARCHY_COPY.deleted(removed.length), {
+      description: next
+        ? `${HIERARCHY_COPY.deletedDescription} You are now in ${next.name}.`
+        : HIERARCHY_COPY.deletedDescription,
+      actions: [{ label: HIERARCHY_COPY.undo, onClick: undo }],
       closable: true
     })
   }
 
-  const onUndo = (
-    _event: MouseEvent,
-    payload: { action: 'move' | 'delete'; resources: AccountHierarchyResource[] }
-  ) => {
-    toast.success(
-      payload.action === 'move'
-        ? `${count(payload.resources)} moved back.`
-        : `${count(payload.resources)} restored.`,
-      { closable: true }
-    )
+  const restoreDescription = computed(
+    () =>
+      `${pendingDeletion.value.map((item) => item.name).join(', ')}. Restore puts them back where they were, with their data.`
+  )
+
+  const onRestore = () => {
+    const restored = pendingDeletion.value
+    restoreAccounts(idsOf(restored))
+    pendingDeletionOpen.value = false
+    toast.success(`${count(restored)} restored.`, { closable: true })
   }
 </script>
 
@@ -87,13 +78,28 @@
     :current-id="currentWorkspaceId"
     :role-bindings="sampleRoleBindings"
     :loading="loading"
-    @refresh="refresh"
-    @retry="refresh"
+    @refresh="run()"
+    @retry="run()"
     @move="onMove"
     @labels="onLabels"
     @delete="onDelete"
-    @undo="onUndo"
-    @create="onCreate"
-    @switch="onSwitch"
+  />
+  <ConfirmDialog
+    v-model:open="pendingDeletionOpen"
+    variant="primary"
+    :title="
+      pendingDeletion.length
+        ? `${count(pendingDeletion)} pending deletion`
+        : 'Nothing is pending deletion'
+    "
+    :description="
+      pendingDeletion.length
+        ? restoreDescription
+        : 'A resource you delete waits here for 30 days before it is removed with its data.'
+    "
+    confirm-label="Restore all"
+    cancel-label="Close"
+    :disabled="!pendingDeletion.length"
+    @confirm="onRestore"
   />
 </template>

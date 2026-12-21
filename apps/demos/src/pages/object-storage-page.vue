@@ -7,7 +7,7 @@
   import BucketList from '../blocks/view-file-browser-bucket-list.vue'
   import { useDemoState } from '../lib/demo-state'
   import { useMockRequest } from '../lib/mock-request'
-  import { bucketRows, buckets, createBucket, removeBucket } from '../lib/object-storage'
+  import { bucketRows, createBucket, nextBucketName, removeBucket } from '../lib/object-storage'
 
   const router = useRouter()
   const { state, clear } = useDemoState()
@@ -22,7 +22,7 @@
   )
 
   const onCreate = () => {
-    const name = `bucket-${buckets.value.length + 1}`
+    const name = nextBucketName()
     createBucket(name)
     if (state.value) clear()
     toast.success(`Bucket ${name} created.`, { closable: true })

@@ -24,7 +24,7 @@
 
   const onAction = async (_event: Event, value: unknown) => {
     if (value === 'invocations') void router.push(`${base.value}/invocations`)
-    if (value === 'source') void router.push(`${base.value}/code`)
+    if (value === 'source') void router.push(`${base.value}/source`)
     if (value === 'get-started') void router.push(`${base.value}/get-started`)
     if (value === 'copy-id' && (await copyText(record.value.id)))
       toast.success('Function ID copied.', { closable: true })

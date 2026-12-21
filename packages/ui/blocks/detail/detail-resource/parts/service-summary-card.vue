@@ -34,6 +34,8 @@
     authorAvatar?: string
     /** When the service was created, as an ISO string or a Date. */
     createdAt: string | Date
+    /** Whether the service answers traffic; left out, it does. */
+    active?: boolean
   }
 
   /** The events the service summary raises, re-emitted by the overview tab. */
@@ -233,8 +235,8 @@
           value-class=""
         >
           <StatusIndicator
-            severity="success"
-            :label="copy.live"
+            :severity="service.active === false ? 'neutral' : 'success'"
+            :label="service.active === false ? copy.inactive : copy.live"
           />
         </SummaryFact>
 

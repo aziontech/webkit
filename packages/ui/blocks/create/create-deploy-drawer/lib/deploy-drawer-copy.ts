@@ -48,6 +48,7 @@ export const DEPLOY_DRAWER_COPY = {
   versionsShown: (shown: number, total: number) => `${shown} of ${total} Ready versions`,
   versionsCount: (total: number) => `${total} Ready versions`,
   searchVersions: 'Search versions',
+  noVersionMatch: (query: string) => `No loaded version matches “${query}”.`,
   versionLabel: (name: string, active: boolean, author: string, ago: string) =>
     `${name}${active ? ', active' : ''}, by ${author}, ${ago}`,
   active: 'Active',
@@ -70,6 +71,7 @@ export const DEPLOY_DRAWER_COPY = {
   openInNewTab: (domain: string) => `Open ${domain} in a new tab`,
   moreDomains: (count: number) => `${count} more domains`,
   searchDomains: 'Search domains',
+  noDomainMatch: (query: string) => `No loaded domain matches “${query}”.`,
 
   toastFailed: "The deployment didn't finish. Nothing changed."
 }

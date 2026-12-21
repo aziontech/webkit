@@ -42,6 +42,8 @@
     deleting?: boolean
     /** Draws the tab bar and the hidden h1; false renders the page body alone, inside the app's own tabs. */
     pageTabs?: boolean
+    /** Sets the layout's breadcrumb with the environment switcher; false leaves it to the page that owns the tabs. */
+    showBreadcrumb?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -52,6 +54,7 @@
     error: '',
     deleting: false,
     pageTabs: true,
+    showBreadcrumb: true,
     labels: () => ({})
   })
 
@@ -64,20 +67,46 @@
 
   const activeTab = ref('settings')
   const record = props.record ?? { ...sampleDeployableResource, domains: sampleDeployableDomains }
+  const savedName = computed(() => props.record?.name ?? record.name)
   const nameId = useId()
   const nameEl = ref<InstanceType<typeof Input> | null>(null)
 
-  const { form, saving, dirty, save, discard, nameError, removeDomain, addDomain, domains, leave } =
-    provideDeployableSettings(
-      {
-        record,
-        loading: () => props.loading,
-        error: () => props.error,
-        submit: (event, values) => emit('submit', event, values)
-      },
-      () => nameEl.value?.focus()
-    )
-  const addOpen = ref(false)
+  const {
+    form,
+    saving,
+    dirty,
+    save,
+    discard,
+    nameError,
+    removeDomain,
+    addDomain,
+    renameDomain,
+    domains,
+    leave
+  } = provideDeployableSettings(
+    {
+      record,
+      loading: () => props.loading,
+      error: () => props.error,
+      submit: (event, values) => emit('submit', event, values)
+    },
+    () => nameEl.value?.focus()
+  )
+  const domainOpen = ref(false)
+  const editedDomain = ref<DeployableDomainRow | null>(null)
+  const takenDomains = computed(() =>
+    domains.value.filter((row) => row.id !== editedDomain.value?.id).map((row) => row.domain)
+  )
+
+  const openDomain = (row: DeployableDomainRow | null) => {
+    editedDomain.value = row
+    domainOpen.value = true
+  }
+
+  const onDomainSubmit = (_event: Event, domain: string) => {
+    if (editedDomain.value) renameDomain(editedDomain.value.id, domain)
+    else addDomain(domain)
+  }
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
@@ -125,14 +154,15 @@
     class="flex min-h-0 flex-1 flex-col"
   >
     <DeployableEnvironmentSwitcher
-      :name="record.name"
+      v-if="showBreadcrumb"
+      :name="savedName"
       :labels="labels"
     />
     <h1
       v-if="pageTabs"
       class="sr-only"
     >
-      {{ record.name }}
+      {{ savedName }}
     </h1>
     <div
       v-if="pageTabs"
@@ -227,7 +257,8 @@
               <DeployableDomainsGroup
                 :labels="labels"
                 @remove="onDomainRemove"
-                @add="addOpen = true"
+                @add="openDomain(null)"
+                @edit="(_event, row) => openDomain(row)"
               />
 
               <DeployableAdvancedGroup :labels="labels" />
@@ -249,8 +280,8 @@
                         <ConfirmDialog
                           v-model:open="deleteOpen"
                           :title="copy.deleteAction(copy.resourceNoun)"
-                          :confirm-label="copy.deleteAction(record.name)"
-                          :confirmation-phrase="record.name"
+                          :confirm-label="copy.deleteAction(savedName)"
+                          :confirmation-phrase="savedName"
                           :loading="deleting"
                           @confirm="confirmDelete"
                         >
@@ -306,10 +337,11 @@
       </p>
     </ConfirmDialog>
     <DeployableAddDomainDrawer
-      v-model:open="addOpen"
-      :taken="domains.map((row) => row.domain)"
+      v-model:open="domainOpen"
+      :domain="editedDomain?.domain"
+      :taken="takenDomains"
       :labels="labels"
-      @add="(_event, domain) => addDomain(domain)"
+      @add="onDomainSubmit"
     />
   </div>
 </template>

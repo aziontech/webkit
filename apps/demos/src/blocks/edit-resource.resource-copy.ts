@@ -325,6 +325,7 @@ export const RESOURCE_COPY = {
   certificateVerified: 'Verified',
   domainsCount: (count: number) => (count === 1 ? '1 domain' : `${count} domains`),
   addDomain: 'Add domain',
+  editDomain: 'Edit domain',
   addDomainDescription: 'The resource answers on it once you save and deploy.',
   domainTitle: 'Domain',
   domainPlaceholder: 'www.example.com',

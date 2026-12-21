@@ -26,7 +26,7 @@ Create a ticket for someone who called or wrote elsewhere. Pick the requester or
 
 ### /console/support/tickets/:id
 
-Reply to the customer or write an internal note, and set the status as you send. Change the priority, group or assignee beside the conversation.
+Reply to the customer or write an internal note, and set the status as you send. Change the priority, group or assignee beside the conversation. Merge moves its messages into another ticket.
 
 ### /console/support/customers/:id
 

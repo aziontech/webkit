@@ -378,3 +378,18 @@ describe('edit-function#TestRun', () => {
     expect(view.queryByRole('group', { name: 'Code and test run' })).toBeNull()
   })
 })
+
+describe('edit-function inside the app tabs', () => {
+  it('drops its tab bar and hidden heading when pageTabs is false, and keeps the open tab', () => {
+    const view = render(EditFunction, { props: { pageTabs: false, tab: 'settings' } })
+    expect(view.queryByRole('tablist')).toBeNull()
+    expect(view.queryByRole('heading', { level: 1 })).toBeNull()
+    expect(view.getByRole('textbox', { name: /Name/ })).toBeTruthy()
+  })
+
+  it('draws its own tab bar by default', () => {
+    const view = render(EditFunction)
+    expect(view.getAllByRole('tab')).toHaveLength(2)
+    expect(view.getByRole('heading', { level: 1 })).toBeTruthy()
+  })
+})

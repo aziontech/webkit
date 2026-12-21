@@ -1,19 +1,16 @@
 <script setup lang="ts">
-  import Drawer from '@aziontech/ui/drawer'
   import { toast } from '@aziontech/ui/toast'
   import { computed, ref, watch } from 'vue'
   import { useRouter } from 'vue-router'
 
-  import {
-    sampleInvoices,
-    samplePaymentInformation,
-    samplePaymentMethods,
-    sampleSubscription,
-    sampleUpdatedAt
-  } from '../blocks/account-billing.sample'
+  import { methodFromCard } from '../blocks/account-billing.billing-card'
+  import { BILLING_COPY } from '../blocks/account-billing.billing-copy'
+  import { cycleLabel, methodLabel, statusLabel } from '../blocks/account-billing.billing-format'
+  import { sampleInvoices, sampleUpdatedAt } from '../blocks/account-billing.sample'
   import AccountBilling, {
-    type BillingPaymentMethod,
-    type BillingSubscription
+    type BillingCardValues,
+    type BillingPaymentInformation,
+    type BillingPaymentMethod
   } from '../blocks/account-billing.vue'
   import {
     sampleAccountAddress,
@@ -25,10 +22,9 @@
     type ChangePlanDrawerPlan,
     type ChangePlanDrawerUpgrade
   } from '../blocks/account-change-plan-drawer.vue'
-  import AccountPaymentMethodCard, {
-    type PaymentMethodCardValues
-  } from '../blocks/account-payment-method-card.vue'
+  import { billing, type BillingRecords, freeSubscription } from '../lib/account'
   import { useDemoState } from '../lib/demo-state'
+  import { pdfHref } from '../lib/download'
   import { useMockRequest } from '../lib/mock-request'
 
   const { state, clear } = useDemoState()
@@ -38,25 +34,41 @@
     state.value === 'error' && !requesting.value ? 'The server did not answer.' : ''
   )
 
-  const freeSubscription: BillingSubscription = {
-    ...sampleSubscription,
-    plan: 'Free',
-    nextChargeAmount: 0
+  const blank = computed(() => ['loading', 'empty', 'error'].includes(state.value))
+  const blankRecords = ref<BillingRecords | null>(null)
+  const records = computed<BillingRecords>({
+    get: () =>
+      blank.value
+        ? (blankRecords.value ?? { ...billing.value, subscription: null, methods: [] })
+        : billing.value,
+    set: (next) => {
+      if (blank.value) blankRecords.value = next
+      else billing.value = next
+    }
+  })
+  const subscription = computed(() => records.value.subscription)
+  const methods = computed(() => records.value.methods)
+  const change = (patch: Partial<BillingRecords>) => {
+    records.value = { ...records.value, ...patch }
   }
-  const withoutRecords = (name: string) => ['loading', 'empty', 'error'].includes(name)
-  const subscriptionOf = (name: string): BillingSubscription | null =>
-    withoutRecords(name) ? null : { ...freeSubscription }
-  const methodsOf = (name: string): BillingPaymentMethod[] =>
-    withoutRecords(name) ? [] : samplePaymentMethods.map((method) => ({ ...method }))
 
-  const subscription = ref<BillingSubscription | null>(subscriptionOf(state.value))
-  const methods = ref<BillingPaymentMethod[]>(methodsOf(state.value))
-  const invoices = computed(() => (withoutRecords(state.value) ? [] : sampleInvoices))
+  const accountInvoices = sampleInvoices.map((invoice) => ({
+    ...invoice,
+    pdfHref: pdfHref([
+      `Invoice ${invoice.id}`,
+      `Billing date: ${invoice.billedAt.toISOString().slice(0, 10)}`,
+      `Plan: ${invoice.plan}, ${cycleLabel(BILLING_COPY, invoice.cycle)}`,
+      `Seats: ${invoice.seats}`,
+      `Amount: $${invoice.amount.toFixed(2)}`,
+      `Payment method: ${invoice.brand} ending in ${invoice.paymentMethod.slice(-4)}`,
+      `Status: ${statusLabel(BILLING_COPY, invoice.status)}`
+    ])
+  }))
+  const invoices = computed(() => (blank.value ? [] : accountInvoices))
   const updatedAt = ref(sampleUpdatedAt)
 
-  watch(state, (name) => {
-    subscription.value = subscriptionOf(name)
-    methods.value = methodsOf(name)
+  watch(state, () => {
+    blankRecords.value = null
   })
 
   const defaultMethod = computed(() => methods.value.find((method) => method.default))
@@ -73,16 +85,8 @@
     })
   )
 
-  const ADD_CARD_LABELS = {
-    title: 'New card',
-    formLabel: 'Add payment method',
-    update: 'Add card'
-  }
-
   const changePlanOpen = ref(false)
-  const addCardOpen = ref(false)
-  const addCardEditing = ref(false)
-  const addingCard = ref(false)
+  const saving = ref(false)
   const upgrading = ref(false)
   const chosenPlan = ref('')
 
@@ -95,10 +99,10 @@
     })
 
   const methodPending = ref(false)
-  const changeMethods = (change: (list: BillingPaymentMethod[]) => BillingPaymentMethod[]) => {
+  const changeMethods = (next: (list: BillingPaymentMethod[]) => BillingPaymentMethod[]) => {
     methodPending.value = true
     setTimeout(() => {
-      methods.value = change(methods.value)
+      change({ methods: next(methods.value) })
       methodPending.value = false
     }, 600)
   }
@@ -113,89 +117,69 @@
     if (plan.action === 'upgrade') chosenPlan.value = plan.name
     if (plan.action !== 'contact') return
     toast.success(
-      `Sales will email ${samplePaymentInformation.email} about the ${plan.name} plan.`,
+      `Sales will email ${records.value.information.email} about the ${plan.name} plan.`,
       {
         closable: true
       }
     )
   }
 
-  const openAddCard = () => {
-    addCardEditing.value = true
-    addCardOpen.value = true
-  }
+  const withCard = (list: BillingPaymentMethod[], card: BillingPaymentMethod) => [
+    ...(card.default ? list.map((method) => ({ ...method, default: false })) : list),
+    card
+  ]
 
-  watch(addCardEditing, (editing) => {
-    if (!editing) addCardOpen.value = false
-  })
-
-  const brandOf = (number: string) => {
-    const digits = number.replace(/\D/g, '')
-    if (digits.startsWith('4')) return 'Visa'
-    if (/^5[1-5]/.test(digits)) return 'Mastercard'
-    if (/^3[47]/.test(digits)) return 'American Express'
-    return 'Card'
-  }
-
-  const expiresOf = (expiry: string) => {
-    const [month = '', year = ''] = expiry.split('/').map((part) => part.trim())
-    return `${month} / ${year.length === 2 ? `20${year}` : year}`
-  }
+  const cardId = () => `pm-${Date.now().toString(36)}`
 
   const onUpgrade = (_event: Event, values: ChangePlanDrawerUpgrade) => {
     upgrading.value = true
     setTimeout(() => {
       if (values.card) {
-        const brand = brandOf(values.card.number)
-        methods.value = [
-          ...methods.value.map((method) => ({ ...method, default: false })),
-          {
-            id: `pm-${Date.now().toString(36)}`,
-            holder: values.card.holder,
-            brand,
-            last4: values.card.number.replace(/\D/g, '').slice(-4),
-            expires: expiresOf(values.card.expiry),
-            default: true
-          }
-        ]
+        const card = methodFromCard({ ...values.card, default: true }, cardId())
+        change({ methods: withCard(methods.value, card) })
       }
       if (chosenPlan.value) {
         const plan = samplePlans.find((item) => item.name === chosenPlan.value)
         const monthly = Number(plan?.card[values.period].value)
         const base = subscription.value ?? freeSubscription
-        subscription.value = {
-          ...base,
-          plan: chosenPlan.value,
-          nextChargeAmount: Number.isFinite(monthly)
-            ? monthly * (values.period === 'yearly' ? 12 : 1)
-            : base.nextChargeAmount
-        }
+        change({
+          subscription: {
+            ...base,
+            plan: chosenPlan.value,
+            nextChargeAmount: Number.isFinite(monthly)
+              ? monthly * (values.period === 'yearly' ? 12 : 1)
+              : base.nextChargeAmount
+          }
+        })
       }
       upgrading.value = false
     }, 700)
   }
 
-  const onAddCard = (_event: Event, values: PaymentMethodCardValues) => {
-    addingCard.value = true
+  const save = (done: () => void) => {
+    saving.value = true
     setTimeout(() => {
-      const last4 = values.number.replace(/\D/g, '').slice(-4)
-      const brand = brandOf(values.number)
-      methods.value = [
-        ...methods.value,
-        {
-          id: `pm-${Date.now().toString(36)}`,
-          holder: values.holder,
-          brand,
-          last4,
-          expires: expiresOf(values.expiry),
-          default: false
-        }
-      ]
-      addingCard.value = false
-      addCardOpen.value = false
-      toast.success(`${brand} ending in ${last4} added.`, { closable: true })
+      done()
+      saving.value = false
     }, 700)
   }
+
+  const onAddCard = (_event: Event, values: BillingCardValues) =>
+    save(() => {
+      const first = !methods.value.length
+      const card = methodFromCard({ ...values, default: values.default || first }, cardId())
+      change({ methods: withCard(methods.value, card) })
+      toast.success(BILLING_COPY.methodAdded(methodLabel(card)), {
+        description: card.default ? BILLING_COPY.defaultSetDescription : undefined,
+        closable: true
+      })
+    })
+
+  const onInformation = (_event: Event, values: BillingPaymentInformation) =>
+    save(() => {
+      change({ information: { ...values } })
+      toast.success(BILLING_COPY.informationUpdated, { closable: true })
+    })
 </script>
 
 <template>
@@ -203,18 +187,20 @@
     :invoices="invoices"
     :payment-methods="methods"
     :subscription="subscription"
-    :payment-information="samplePaymentInformation"
+    :payment-information="records.information"
     :updated-at="updatedAt"
     :loading="loading"
     :error="error"
     :pending="methodPending"
+    :saving="saving"
     @refresh="onRefresh"
     @retry="onRefresh"
     @view-usage="router.push('/console/settings/usage')"
     @set-default="onSetDefault"
     @remove="onRemove"
     @change-plan="changePlanOpen = true"
-    @add-payment-method="openAddCard"
+    @add-payment-method="onAddCard"
+    @update-payment-information="onInformation"
   />
   <AccountChangePlanDrawer
     v-model:open="changePlanOpen"
@@ -228,27 +214,4 @@
     @plan-select="onPlanSelect"
     @upgrade="onUpgrade"
   />
-  <Drawer
-    v-model:open="addCardOpen"
-    dismissible
-    side="end"
-    size="medium"
-  >
-    <Drawer.Content>
-      <Drawer.Header>
-        <Drawer.Title>Add payment method</Drawer.Title>
-      </Drawer.Header>
-      <Drawer.Body>
-        <AccountPaymentMethodCard
-          v-model:editing="addCardEditing"
-          :card="
-            defaultMethod ? { brand: defaultMethod.brand, last4: defaultMethod.last4 } : undefined
-          "
-          :loading="addingCard"
-          :labels="ADD_CARD_LABELS"
-          @submit="onAddCard"
-        />
-      </Drawer.Body>
-    </Drawer.Content>
-  </Drawer>
 </template>

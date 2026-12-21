@@ -60,6 +60,15 @@ export const ALERTS_COPY = {
   noOpenAlertsTitle: 'No open alerts',
   noOpenAlertsDescription:
     'Alerts appear here when a detection rule matches. Select a longer period to see closed ones.',
+  filterAlerts: 'Filter alerts by severity, entity or status',
+  noMatchingAlerts: 'No matching alerts',
+  noMatchingAlertsDescription: 'No open alert matches these filters.',
+  clearFilters: 'Clear filters',
+  severityCritical: 'Critical',
+  severityHigh: 'High',
+  severityMedium: 'Medium',
+  severityLow: 'Low',
+  severityInfo: 'Info',
 
   openBySeverity: 'Open by severity',
   allClosedDescription: 'Every alert raised in the period has been closed.'

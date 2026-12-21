@@ -1,13 +1,14 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import axe from 'axe-core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { type Component, defineComponent, effectScope, h, nextTick, ref } from 'vue'
 
 import DetailsPage from '../../../../blocks/detail/detail-resource/detail-resource.vue'
 import ApplicationBuildForm from '../../../../blocks/detail/detail-resource/parts/application-build-form.vue'
 import ApplicationBuildPage from '../../../../blocks/detail/detail-resource/parts/application-build-page.vue'
 import ApplicationDeploymentsTab from '../../../../blocks/detail/detail-resource/parts/application-deployments-tab.vue'
+import ApplicationOverview from '../../../../blocks/detail/detail-resource/parts/application-overview.vue'
 import ApplicationVersionsTab from '../../../../blocks/detail/detail-resource/parts/application-versions-tab.vue'
 import DeployAction from '../../../../blocks/detail/detail-resource/parts/deploy-action.vue'
 import ResourceBuildPage from '../../../../blocks/detail/detail-resource/parts/resource-build-page.vue'
@@ -15,8 +16,16 @@ import ResourceBuildTab from '../../../../blocks/detail/detail-resource/parts/re
 import ResourceNotFoundPart from '../../../../blocks/detail/detail-resource/parts/resource-not-found.vue'
 import ResourceVersionsTab from '../../../../blocks/detail/detail-resource/parts/resource-versions-tab.vue'
 import ResourceVersionsTable from '../../../../blocks/detail/detail-resource/parts/resource-versions-table.vue'
+import ServiceEnvironmentSwitch from '../../../../blocks/detail/detail-resource/parts/service-environment-switch.vue'
+import ServiceOverviewTab from '../../../../blocks/detail/detail-resource/parts/service-overview-tab.vue'
 import ServiceSummaryCard from '../../../../blocks/detail/detail-resource/parts/service-summary-card.vue'
 import TabRouteEmpty from '../../../../blocks/detail/detail-resource/parts/tab-route-empty.vue'
+import {
+  productionSteps,
+  sampleService,
+  serviceTargets,
+  serviceTopology
+} from '../../../../blocks/detail/detail-resource/sample'
 import { useTopologyStaging } from '../../../../blocks/detail/detail-resource/use-topology-staging'
 import Application from '../../../../blocks/detail/detail-resource/variants/application.vue'
 import ApplicationBuild from '../../../../blocks/detail/detail-resource/variants/application-build.vue'
@@ -325,6 +334,67 @@ describe('detail-resource#ServiceOverview', () => {
     await fireEvent.click(await screen.findByRole('option', { name: /^Preview/ }))
     await waitFor(() => expect(cardSwitch()).toBe('Preview'))
     expect(trigger.textContent).toContain('Preview')
+  })
+
+  it('links its crumbs where the app says and emits add-environment from the switch', async () => {
+    await page.viewport(1280, 900)
+    const added = vi.fn()
+    render(
+      inConsoleLayout(
+        defineComponent({
+          render: () =>
+            h(ServiceEnvironmentSwitch, {
+              environment: 'Production',
+              service: 'acme-api',
+              listHref: '/console/services',
+              serviceHref: '/console/services/42',
+              onAddEnvironment: added
+            })
+        })
+      )
+    )
+    const environments = await screen.findByRole('combobox', { name: 'Switch environment' })
+    expect(document.querySelector('a[href="/console/services/42"]')?.textContent).toContain(
+      'acme-api'
+    )
+    await fireEvent.click(environments)
+    await fireEvent.click(await screen.findByRole('button', { name: 'Add environment' }))
+    expect(added).toHaveBeenCalledTimes(1)
+    expect(added.mock.calls[0]?.[0]).toBeInstanceOf(Event)
+  })
+
+  it('draws the service it is given and emits add-domain from the card, the node and the checklist', async () => {
+    const scope = effectScope()
+    const staging = scope.run(() =>
+      useTopologyStaging({
+        targets: serviceTargets,
+        bound: { origin: 'uploads' },
+        name: 'acme-api',
+        toastId: 'service-test',
+        onEdit: () => undefined,
+        request: () => Promise.resolve()
+      })
+    )!
+    const view = render(ServiceOverviewTab, {
+      props: {
+        environment: 'Production',
+        staging,
+        service: { ...sampleService, id: '42', active: false },
+        nodes: { service: { ...serviceTopology.service, title: 'acme-api', fields: [] } },
+        steps: productionSteps.map((step) => ({ ...step, done: step.id === 'policy' }))
+      }
+    })
+    expect((await view.findAllByText('acme-api')).length).toBeGreaterThan(0)
+    expect(view.container.textContent).toContain('Inactive')
+    expect(view.container.textContent).not.toContain('1020655')
+    await fireEvent.click(view.getByRole('button', { name: 'Add a custom domain' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Add domain' }))
+    expect(view.emitted('add-domain')).toHaveLength(2)
+    await fireEvent.click(view.getByRole('button', { name: 'Expand the production checklist' }))
+    const drawer = await screen.findByRole('dialog')
+    await fireEvent.click(within(drawer).getByRole('button', { name: 'Add domain' }))
+    expect(view.emitted('add-domain')).toHaveLength(3)
+    scope.stop()
   })
 })
 
@@ -930,6 +1000,18 @@ describe('useTopologyStaging deploy', () => {
 })
 
 describe('detail-resource controls report to the parent', () => {
+  it.each([
+    ['Copy URL', 'copy-url'],
+    ['Settings', 'settings']
+  ])('reports %s from the application actions menu', async (label, value) => {
+    const view = render(ApplicationOverview)
+    await userEvent.click(view.getByRole('button', { name: 'Application actions' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: label }))
+    const [event, picked] = view.emitted<unknown[]>('application-action')?.[0] ?? []
+    expect(event).toBeInstanceOf(Event)
+    expect(picked).toBe(value)
+  })
+
   it('reads the version states from the catalog and reports New version', async () => {
     const view = render(ApplicationVersionsTab, {
       props: {

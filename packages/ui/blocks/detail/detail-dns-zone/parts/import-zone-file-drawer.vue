@@ -107,12 +107,17 @@
     zoneSource.value = copy.value.pastedSource
   }
 
+  const FIRST_RECORD_ID = 424000
+  const nextRecordId = () =>
+    Math.max(FIRST_RECORD_ID, ...rows.value.map((row) => Number(row.id) || 0)) + 1
+
   const runImport = () => {
     clearTimeout(parseTimer)
     parsedText.value = zoneText.value
     if (!readyLines.value.length) return
+    const firstId = nextRecordId()
     const added: DnsZoneDetailRecord[] = readyLines.value.map((entry, offset) => ({
-      id: String(424000 + rows.value.length + offset),
+      id: String(firstId + offset),
       name: entry.name,
       type: entry.type,
       value: entry.value,

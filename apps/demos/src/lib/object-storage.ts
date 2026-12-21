@@ -98,6 +98,12 @@ export function createBucket(name: string): Bucket {
   return bucket
 }
 
+export function nextBucketName(): string {
+  let number = buckets.value.length + 1
+  while (findBucket(`bucket-${number}`)) number += 1
+  return `bucket-${number}`
+}
+
 export function removeBucket(name: string) {
   buckets.value = buckets.value.filter((bucket) => bucket.name !== name)
 }
@@ -129,7 +135,12 @@ export function addFile(bucket: Bucket, path: string, file: File, editor: string
     editor
   }
   contents.set(entry, file)
-  addEntry(bucket, path, entry)
+  let folder = path
+  for (const part of file.webkitRelativePath.split('/').slice(0, -1)) {
+    addEntry(bucket, folder, { name: `${part}/`, kind: 'folder' })
+    folder += `${part}/`
+  }
+  addEntry(bucket, folder, entry)
 }
 
 export function downloadEntry(entry: FileBrowserEntry): string {

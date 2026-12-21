@@ -19,7 +19,7 @@ The way into a new project: import a repository from GitHub or deploy a template
 
 ### /console/create
 
-Press Continue with GitHub, find a repository and import it, or open a template card. Uploading only shows a message.
+Press Continue with GitHub, find a repository and import it, or open a template card. Upload files, or select Import an existing project.
 
 ### /console/create/templates/:slug
 
@@ -31,7 +31,7 @@ The same form, for a repository picked in the Creation Center.
 
 ### /console/create/import
 
-Pick an existing project and press Import project, or switch to New project and name one. Both end in the list of workloads.
+Pick an existing project and press Import project, or switch to New project and name one. Both add the project to the list of workloads.
 
 ### /console/create/deploying
 
@@ -56,4 +56,4 @@ Read what the deploy created, then press Manage service or add a custom domain.
 - Pass your GitHub data to `accounts`, `repositories` and `templates` in `src/pages/create-hub-page.vue`. `src/lib/create.ts` finds the repository or template of an address in the same sample lists.
 - `onDeploy` in `src/pages/create-template-page.vue` calls `createResource` from `src/lib/store.ts`. Send the form to your API there. Pass `settings` and `variables` too, or every template shows the same samples.
 - The timers in `src/pages/create-deploying-page.vue` and the 6 seconds in `src/lib/deploy-run.ts` are mock. Set `statuses` and `messages` from your deploy.
-- `src/pages/create-import-page.vue` saves nothing, and `src/pages/create-success-page.vue` always shows one sample deployment.
+- `src/pages/create-success-page.vue` always shows one sample deployment.

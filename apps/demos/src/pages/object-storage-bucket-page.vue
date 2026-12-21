@@ -2,7 +2,7 @@
   import Button from '@aziontech/ui/button'
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import { toast } from '@aziontech/ui/toast'
-  import { computed, onScopeDispose, ref, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
   import { useRoute } from 'vue-router'
 
   import StateErrorPage from '../blocks/state-error-page.vue'
@@ -25,16 +25,6 @@
   const transfers = ref<FileBrowserTransfer[]>([])
   const transferOperation = ref<FileBrowserTransferOperation>('upload')
   const { loading, run: refresh } = useMockRequest(600)
-  const timers = new Set<ReturnType<typeof setTimeout>>()
-
-  const later = (run: () => void, delay: number) => {
-    const timer = setTimeout(() => {
-      timers.delete(timer)
-      run()
-    }, delay)
-    timers.add(timer)
-  }
-  onScopeDispose(() => timers.forEach(clearTimeout))
 
   const bucket = computed(() => findBucket(route.params.bucket))
   const entries = computed(() => bucket.value?.folders[path.value] ?? [])
@@ -45,6 +35,7 @@
     () => {
       path.value = ''
       selectedKeys.value = []
+      finishTransfers([...applyTransfer.keys()])
       transfers.value = []
     }
   )
@@ -54,42 +45,59 @@
     { label: bucket.value?.name ?? 'Not found' }
   ])
 
+  const applyTransfer = new Map<string, () => void>()
+
   const finishTransfers = (ids: string[]) => {
+    const finished = new Set(
+      transfers.value
+        .filter((item) => ids.includes(item.id) && item.status === 'running')
+        .map((item) => item.id)
+    )
+    for (const id of finished) applyTransfer.get(id)?.()
     transfers.value = transfers.value.map((item) =>
-      ids.includes(item.id) && item.status !== 'canceled'
-        ? { ...item, status: 'success', progress: 100 }
-        : item
+      finished.has(item.id) ? { ...item, status: 'success', progress: 100 } : item
     )
   }
 
-  const settled = (id: string) =>
-    transfers.value.find((item) => item.id === id)?.status === 'success'
+  const startTransfers = (
+    operation: FileBrowserTransferOperation,
+    items: { name: string; size?: number; apply: () => void }[],
+    target: string,
+    delay: number
+  ) => {
+    finishTransfers([...applyTransfer.keys()])
+    applyTransfer.clear()
+    transferOperation.value = operation
+    transfers.value = items.map(({ name, size, apply }, index): FileBrowserTransfer => {
+      const id = `${operation}-${Date.now()}-${index}`
+      applyTransfer.set(id, apply)
+      return { id, name, size, status: 'running', progress: 40, target }
+    })
+    const ids = [...applyTransfer.keys()]
+    setTimeout(() => finishTransfers(ids), delay)
+  }
 
   const onUpload = (_event: Event, { files, path: target }: FileBrowserUpload) => {
-    const started = files.map((file, index): FileBrowserTransfer => ({
-      id: `upload-${Date.now()}-${index}`,
-      name: file.name,
-      size: file.size,
-      status: 'running',
-      progress: 40,
-      target
-    }))
-    transferOperation.value = 'upload'
-    transfers.value = started
-    later(() => {
-      finishTransfers(started.map((item) => item.id))
-      const current = bucket.value
-      if (!current) return
-      files.forEach((file, index) => {
-        if (settled(started[index]?.id ?? '')) addFile(current, target, file, account.name)
-      })
-    }, 1200)
+    const current = bucket.value
+    if (!current) return
+    startTransfers(
+      'upload',
+      files.map((file) => ({
+        name: file.name,
+        size: file.size,
+        apply: () => addFile(current, target, file, account.name)
+      })),
+      target,
+      1200
+    )
   }
 
   const onCreateFolder = (_event: Event, { name, path: parent }: FileBrowserNewFolder) => {
+    const current = bucket.value
+    if (!current) return
     creatingFolder.value = true
-    later(() => {
-      if (bucket.value) addEntry(bucket.value, parent, { name: `${name}/`, kind: 'folder' })
+    setTimeout(() => {
+      addEntry(current, parent, { name: `${name}/`, kind: 'folder' })
       creatingFolder.value = false
       toast.success(`Folder ${name} created.`, { closable: true })
     }, 600)
@@ -103,27 +111,23 @@
   }
 
   const onMove = (_event: Event, { entries: moved, destination }: FileBrowserMove) => {
+    const current = bucket.value
+    if (!current) return
     const from = path.value
-    const started = moved.map((entry, index): FileBrowserTransfer => ({
-      id: `move-${Date.now()}-${index}`,
-      name: entry.name,
-      size: entry.bytes,
-      status: 'running',
-      progress: 40,
-      target: destination
-    }))
-    transferOperation.value = 'move'
-    transfers.value = started
-    later(() => {
-      const current = bucket.value
-      if (current)
-        for (const entry of moved) {
+    startTransfers(
+      'move',
+      moved.map((entry) => ({
+        name: entry.name,
+        size: entry.bytes,
+        apply: () => {
           removeEntry(current, from, entry.name)
           addEntry(current, destination, entry)
+          selectedKeys.value = selectedKeys.value.filter((key) => key !== entry.name)
         }
-      selectedKeys.value = []
-      finishTransfers(started.map((item) => item.id))
-    }, 900)
+      })),
+      destination,
+      900
+    )
   }
 
   const onCancelTransfer = (_event: MouseEvent, id?: string) => {
@@ -139,7 +143,7 @@
         ? { ...item, status: 'running', progress: 40 }
         : item
     )
-    later(() => finishTransfers(ids), 900)
+    setTimeout(() => finishTransfers(ids), 900)
   }
 </script>
 

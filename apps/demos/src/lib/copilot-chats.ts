@@ -3,7 +3,7 @@ import type {
   ConversationHistoryProject
 } from '@aziontech/ui/conversation-history'
 import type { AiChatMessage, AiChatSendContent } from '@aziontech/ui/utils/ai-chat'
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 
 import { sampleLongThread } from '../blocks/ai-chat.sample'
 import {
@@ -21,6 +21,8 @@ export const copilotProjects = ref<ConversationHistoryProject[]>(
 )
 
 export const copilotOpenKeys = ref<string[]>([...sampleAgentOpenKeys])
+
+export const copilotOpenSections = ref<string[]>(['recents', 'working'])
 
 const LONG_THREAD_CHAT = 'h1'
 
@@ -60,32 +62,110 @@ export function saveChatThread(id: string, messages: readonly AiChatMessage[]) {
   threads.set(id, [...messages])
 }
 
-export interface FirstSend {
-  content: AiChatSendContent
-  modelKey: string
-  toolKeys: string[]
+export const chatComposer = reactive({
+  modelKey: 'auto',
+  toolKeys: [] as string[],
+  modeKey: 'medium',
+  contextKey: '',
+  accessKey: 'full',
+  toggleKeys: [] as string[],
+  favoriteKeys: ['gemini-4-neon', 'claude-opus-4-5']
+})
+
+const firstSends = new Map<string, AiChatSendContent>()
+
+export function holdFirstSend(id: string, content: AiChatSendContent) {
+  firstSends.set(id, content)
 }
 
-const firstSends = new Map<string, FirstSend>()
-
-export function holdFirstSend(id: string, send: FirstSend) {
-  firstSends.set(id, send)
-}
-
-export function takeFirstSend(id: string): FirstSend | undefined {
-  const send = firstSends.get(id)
+export function takeFirstSend(id: string): AiChatSendContent | undefined {
+  const content = firstSends.get(id)
   firstSends.delete(id)
-  return send
+  return content
 }
+
+const MCP_APP_PREFIX = 'm'
+
+export const isMcpAppChat = (id: string) => id.startsWith(MCP_APP_PREFIX)
+
+export const chatPath = (id: string, home = '/console/assistant') =>
+  isMcpAppChat(id) ? `/console/assistant/mcp-app?chat=${id}` : `${home}/c/${id}`
+
+export function findChat(id: string): ConversationHistoryItem | undefined {
+  return copilotChats.value.find((chat) => chat.id === id)
+}
+
+export const chatTitleOf = (content: AiChatSendContent) =>
+  (typeof content === 'string'
+    ? content
+    : content.content.map((part) => (part.type === 'text' ? part.content : '')).join('')
+  ).trim() || 'New chat'
+
+export const newChatProject = ref('')
 
 let chatCount = 0
 
-export function startChat(title: string): string {
+function addChat(title: string, projectId: string | undefined, mcpApp: boolean): string {
   chatCount += 1
-  const id = `c${chatCount}`
+  const id = `${mcpApp ? MCP_APP_PREFIX : 'c'}${chatCount}`
   copilotChats.value = [
-    { id, title: title.slice(0, 80), updatedAt: new Date().toISOString() },
+    {
+      id,
+      title: title.slice(0, 80),
+      updatedAt: new Date().toISOString(),
+      ...(projectId ? { projectId } : {})
+    },
     ...copilotChats.value
   ]
+  if (!projectId && !copilotOpenSections.value.includes('settled'))
+    copilotOpenSections.value = [...copilotOpenSections.value, 'settled']
+  if (projectId && !copilotOpenKeys.value.includes(projectId))
+    copilotOpenKeys.value = [...copilotOpenKeys.value, projectId]
   return id
+}
+
+export function startChat(title: string, mcpApp = false): string {
+  const project = copilotProjects.value.find((entry) => entry.id === newChatProject.value)
+  newChatProject.value = ''
+  return addChat(title, project?.id, mcpApp)
+}
+
+export function branchChat(
+  id: string,
+  messages: readonly AiChatMessage[],
+  messageId: string
+): string {
+  const source = findChat(id)
+  const at = messages.findIndex((entry) => entry.id === messageId)
+  const branch = addChat(
+    `Branch of ${source?.title ?? 'a conversation'}`,
+    source?.projectId,
+    isMcpAppChat(id)
+  )
+  saveChatThread(branch, messages.slice(0, at + 1))
+  return branch
+}
+
+export function updateChat(id: string, patch: Partial<ConversationHistoryItem>) {
+  copilotChats.value = copilotChats.value.map((chat) =>
+    chat.id === id ? { ...chat, ...patch } : chat
+  )
+}
+
+export function removeChat(id: string) {
+  copilotChats.value = copilotChats.value.filter((chat) => chat.id !== id)
+  threads.delete(id)
+}
+
+let projectCount = 0
+
+export function createProject(title: string) {
+  projectCount += 1
+  copilotProjects.value = [{ id: `p${projectCount}`, title }, ...copilotProjects.value]
+}
+
+export function renameProject(id: string, title: string) {
+  copilotProjects.value = copilotProjects.value.map((project) =>
+    project.id === id ? { ...project, title } : project
+  )
 }

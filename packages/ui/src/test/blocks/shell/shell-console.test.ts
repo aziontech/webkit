@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
@@ -734,6 +735,45 @@ describe('shell/shell-console#AgentHistory', () => {
     await fireEvent.click(within(toolbar).getByRole('button', { name: 'New project' }))
     expect((view.emitted('create') as [Event][])[0][0]).toBeInstanceOf(MouseEvent)
     expect((view.emitted('project-create') as [Event][])[0][0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it('asks before it deletes a chat, and keeps it on Cancel', async () => {
+    const view = render(AgentHistoryPart)
+    const askDelete = async () => {
+      const more = await waitFor(() => {
+        const button = view.getByRole('button', {
+          name: 'More actions for Purge the cache on deploy'
+        })
+        expect(button).toHaveAttribute('aria-haspopup', 'menu')
+        return button
+      })
+      await userEvent.click(more)
+      await userEvent.click(await within(document.body).findByRole('menuitem', { name: /^Delete/ }))
+    }
+    await askDelete()
+    const cancel = await waitFor(() => within(dialog() as HTMLElement).getByText('Cancel'))
+    await fireEvent.click(cancel)
+    await waitFor(() => expect(dialog()).toBeNull())
+    expect(view.emitted('update:items')).toBeUndefined()
+
+    await askDelete()
+    const confirm = await waitFor(() =>
+      within(dialog() as HTMLElement).getByRole('button', { name: 'Delete' })
+    )
+    await fireEvent.click(confirm)
+    await waitFor(() => {
+      const calls = view.emitted('update:items') as [ConversationHistoryItem[]][]
+      expect(calls.at(-1)?.[0].some((item) => item.id === 'h2')).toBe(false)
+    })
+  })
+
+  it('emits create with the project for a new chat inside it', async () => {
+    const view = render(AgentHistoryPart)
+    const create = await view.findByRole('button', { name: 'New chat in storefront' })
+    await fireEvent.click(create)
+    const [event, project] = (view.emitted('create') as [Event, { id: string }][])[0]
+    expect(event).toBeInstanceOf(MouseEvent)
+    expect(project.id).toBe('storefront')
   })
 
   it('opens the console palette from the history search', async () => {

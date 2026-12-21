@@ -28,15 +28,23 @@
     weight: number
   }
 
-  const props = withDefaults(
-    defineProps<{
-      /** The save is in flight: the fieldset locks and the button spins. The app closes the drawer through `v-model:open` once it succeeds. */
-      loading?: boolean
-      /** Copy that replaces the English defaults, key by key. */
-      labels?: Partial<DrawerCopy>
-    }>(),
-    { loading: false, labels: () => ({}) }
-  )
+  export interface AddRecordDrawerProps {
+    /** The record to edit: the drawer reads Edit record with its values and a Save button. Left out, it adds a new one. */
+    record?: AddRecordValues | null
+    /** Renders the Add record button that opens the drawer; false when the page opens it through `v-model:open`. */
+    trigger?: boolean
+    /** The save is in flight: the fieldset locks and the button spins. The app closes the drawer through `v-model:open` once it succeeds. */
+    loading?: boolean
+    /** Copy that replaces the English defaults, key by key. */
+    labels?: Partial<DrawerCopy>
+  }
+
+  const props = withDefaults(defineProps<AddRecordDrawerProps>(), {
+    record: null,
+    trigger: true,
+    loading: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
     /** A valid Add record: run the request, then close the drawer and confirm it. */
@@ -94,7 +102,7 @@
     { value: 'weighted', label: copy.value.policyWeighted }
   ])
 
-  const blankForm = () => ({
+  const blankForm = (): AddRecordValues => ({
     name: '',
     type: 'A',
     ttl: 3600,
@@ -103,10 +111,12 @@
     policy: 'simple',
     weight: 100
   })
+  const seedForm = (): AddRecordValues => ({ ...blankForm(), ...props.record })
 
   const open = defineModel<boolean>('open', { default: false })
-  const form = reactive(blankForm())
+  const form = reactive(seedForm())
   const errors = reactive({ name: '', value: '' })
+  const editing = computed(() => props.record !== null)
   const submitting = computed(() => props.loading)
 
   const selectedType = computed(
@@ -121,7 +131,7 @@
 
   watch(open, (isOpen) => {
     if (!isOpen) return
-    Object.assign(form, blankForm())
+    Object.assign(form, seedForm())
     errors.name = ''
     errors.value = ''
     nextTick(() => guard.commit())
@@ -151,15 +161,19 @@
   <FormDrawer
     data-block="create/create-drawer"
     :open="open"
-    :title="copy.addRecord"
-    :description="copy.addRecordDescription"
-    :shortcut-label="copy.addRecord"
+    :title="editing ? copy.editRecord : copy.addRecord"
+    :description="editing ? copy.editRecordDescription : copy.addRecordDescription"
+    :mode="editing ? 'edit' : 'create'"
+    :shortcut-label="editing ? copy.editRecord : copy.addRecord"
     :labels="labels"
     :busy="submitting"
     @update:open="onOpenChange"
     @submit="submit"
   >
-    <template #trigger>
+    <template
+      v-if="trigger"
+      #trigger
+    >
       <DrawerTrigger>
         <div class="w-full md:w-fit">
           <Button

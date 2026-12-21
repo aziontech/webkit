@@ -47,6 +47,19 @@ describe('view/view-template-browser block', () => {
     expect(token.textContent).toContain('kubernetes')
   })
 
+  it('takes its heading from the header slot and Import from Git where the app says', () => {
+    const view = render(ViewTemplateBrowser, {
+      props: { error: 'The templates could not load.', importHref: '/app/new' },
+      slots: { header: '<h1>Marketplace</h1>' }
+    })
+    expect(view.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
+      'Marketplace'
+    ])
+    expect(view.getByRole('link', { name: 'Import from Git' }).getAttribute('href')).toBe(
+      '/app/new'
+    )
+  })
+
   it('groups the templates by category', () => {
     const view = render(ViewTemplateBrowser)
     const headings = view.getAllByRole('heading', { level: 2 }).map((h) => h.textContent?.trim())

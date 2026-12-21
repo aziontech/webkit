@@ -9,6 +9,7 @@
   import { useProjectCardCopy } from '../composables/use-project-card-copy'
   import type { DeployDrawerCopy } from '../lib/deploy-drawer-copy'
   import type {
+    DeployDrawerDomainGroup,
     DeployDrawerProject,
     DeployDrawerProjectGroup,
     DeployDrawerProjectMode
@@ -31,6 +32,10 @@
     creatable: true,
     labels: () => ({})
   })
+
+  const emit = defineEmits<{
+    'load-domains': [event: MouseEvent, projectId: string, group: DeployDrawerDomainGroup]
+  }>()
 
   /** Use an existing project or create one. */
   const projectMode = defineModel<DeployDrawerProjectMode>('projectMode', { required: true })
@@ -86,6 +91,10 @@
                 :key="domainGroup.environment"
                 :group="domainGroup"
                 :labels="labels"
+                @load-more="
+                  (event: MouseEvent, group: DeployDrawerDomainGroup) =>
+                    emit('load-domains', event, project.id ?? '', group)
+                "
               />
             </ul>
           </Item.Content>

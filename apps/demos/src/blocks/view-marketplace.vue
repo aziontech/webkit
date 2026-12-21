@@ -77,6 +77,8 @@
     defaultText?: string
     /** Application a run already in flight, failed or finished was started on. */
     defaultApplication?: string
+    /** The details page of an integration, linked from its drawer as View details; left out or empty, the link is not shown. */
+    detailsHref?: (integration: MarketplaceIntegration) => string
     /** Copy that replaces the English defaults, key by key. */
     labels?: MarketplaceLabels
   }
@@ -91,6 +93,7 @@
     installedApplication: '',
     defaultText: '',
     defaultApplication: '',
+    detailsHref: undefined,
     labels: () => ({})
   })
 
@@ -383,6 +386,7 @@
       :context-label="contexts[selected.context]"
       :labels="labels"
       :applications="applications"
+      :details-href="detailsHref?.(selected)"
       :run="run"
       @install="install"
     />

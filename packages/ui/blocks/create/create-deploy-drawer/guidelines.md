@@ -82,11 +82,15 @@ The block takes the deploy targets through props and emits every action; it fetc
 | `v-model:environment`     | `string`                      | The chosen environment; every open resets it to `defaultValues`.                             |
 | `targets`                 | `DeployDrawerTarget[]`        | The Deployment Settings the chosen environment goes live through; two or more hand off.      |
 
-| Event     | Payload            | When                                                                                              |
-| --------- | ------------------ | ------------------------------------------------------------------------------------------------- |
-| `submit`  | `(event, values)`  | Deploy; `values` carry the picked version per resource, the project and the environment.          |
-| `retry`   | `(event)`          | Try again in the load error.                                                                      |
-| `handoff` | `(event, targets)` | Deploy of a multi-target deploy (two or more `targets`), right after `submit`; the drawer closes. |
+| Event           | Payload                     | When                                                                                              |
+| --------------- | --------------------------- | ------------------------------------------------------------------------------------------------- |
+| `submit`        | `(event, values)`           | Deploy; `values` carry the picked version per resource, the project and the environment.          |
+| `retry`         | `(event)`                   | Try again in the load error.                                                                      |
+| `handoff`       | `(event, targets)`          | Deploy of a multi-target deploy (two or more `targets`), right after `submit`; the drawer closes. |
+| `load-versions` | `(event, resourceKey)`      | Load more in a version menu; append older versions to that resource's `versions`.                 |
+| `load-domains`  | `(event, projectId, group)` | Load more in a domain list; append to that group's `domains` and update its `summary`.            |
+
+The search in a version menu or a domain list narrows the records already loaded; Load more emits, and the page appends the next ones.
 
 The `environment-alerts` slot renders under the environment choices with `{ environment, project }`, for alerts about what the chosen environment changes. A dependency with `sharedWith` carries a Shared `Tag` in a `Tooltip` naming the other services, and one info `Alert` above the list says it deploys at one version; Projects impacted shows only when there are projects, with an environment heading and a count per group once they span more than one environment.
 

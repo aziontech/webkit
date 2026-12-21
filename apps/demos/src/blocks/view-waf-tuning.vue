@@ -133,7 +133,6 @@
   const source = computed<WafTuningMatch[]>(
     () => props.matches ?? (props.loading || props.error ? [] : sampleMatches)
   )
-  const loading = computed(() => props.loading)
   const loadFailed = computed(() => props.error !== '')
   const noMatches = computed(() => !props.loading && !loadFailed.value && !source.value.length)
 
@@ -157,9 +156,8 @@
   const rangeLabel = (value: string) =>
     ranges.value.find((item) => item.value === value)?.label ?? ''
   const rangeNoun = (value: string) => ranges.value.find((item) => item.value === value)?.noun ?? ''
-  const minimumHits = computed(() => threshold.value)
 
-  const rows = computed(() => source.value.filter((row) => row.hits >= minimumHits.value))
+  const rows = computed(() => source.value.filter((row) => row.hits >= threshold.value))
   const selected = computed(() =>
     rows.value.filter((row) => selectedKeys.value.includes(row.ruleId))
   )
@@ -173,13 +171,15 @@
   const exportCsv = () => tuningTableEl.value?.exportCsv({ filename: 'waf-tuning.csv' })
 
   const allowOpen = ref(props.defaultOpen)
-  const allowing = computed(() => props.allowing)
 
   const openAllow = () => {
     allowOpen.value = true
   }
 
+  const requestedPaths = ref(0)
+
   const allow = (event: Event, reason: string) => {
+    requestedPaths.value = pathCount.value
     emit('allow', event, { matches: [...selected.value], reason })
   }
 
@@ -188,7 +188,8 @@
     (now, before) => {
       if (!before || now) return
       if (props.allowError) return
-      const created = pathCount.value
+      const created = requestedPaths.value || pathCount.value
+      requestedPaths.value = 0
       allowOpen.value = false
       selectedKeys.value = []
       setTimeout(() => resultsEl.value?.focus(), 0)
@@ -411,7 +412,7 @@
                     :no-match-description="
                       filtered
                         ? copy.noMatchingRulesDescription
-                        : copy.belowMinimumDescription(formatHits(minimumHits), rangeNoun(range))
+                        : copy.belowMinimumDescription(formatHits(threshold), rangeNoun(range))
                     "
                   >
                     <template

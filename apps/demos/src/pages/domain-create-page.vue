@@ -18,7 +18,12 @@
   const onSubmit = (_event: Event, values: CreatePageValues) => {
     saving.value = true
     setTimeout(() => {
-      addDomain(values.domain)
+      addDomain(values.domain, {
+        name: values.name,
+        dnssec: values.dnssec,
+        active: values.active,
+        tags: values.tags.filter((tag) => tag.key)
+      })
       saving.value = false
       toast.success(`${values.domain} added.`, { closable: true })
       router.push('/console/domains')

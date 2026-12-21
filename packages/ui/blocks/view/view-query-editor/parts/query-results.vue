@@ -3,6 +3,7 @@
   import CodeBlock from '@aziontech/ui/code-block'
   import DataTable, { type TableColumn } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
+  import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
@@ -53,6 +54,22 @@
       principal: index === 0
     }))
   })
+  const columnVisibility = ref<Record<string, boolean>>({})
+  const shownColumns = computed(() =>
+    resultColumns.value.filter((column) => isShown(column.accessorKey))
+  )
+  const isShown = (key: unknown) => columnVisibility.value[String(key)] !== false
+  const isLastShown = (key: unknown) => shownColumns.value.length === 1 && isShown(key)
+  const toggleColumn = (_event: Event, key: string | number) => {
+    if (isLastShown(key)) return
+    columnVisibility.value = { ...columnVisibility.value, [key]: !isShown(key) }
+  }
+  watch(
+    () => resultColumns.value.map((column) => column.header).join('\n'),
+    () => {
+      columnVisibility.value = {}
+    }
+  )
   const resultView = ref('table')
   const resultViewOptions = computed(() => [
     { label: copy.value.resultViewTable, value: 'table' },
@@ -74,7 +91,9 @@
   })
   const resultJson = computed(() =>
     JSON.stringify(
-      resultRows.value.map(({ __k, ...rest }) => rest),
+      resultRows.value.map(({ __k, ...rest }) =>
+        Object.fromEntries(Object.entries(rest).filter(([key]) => isShown(key)))
+      ),
       null,
       2
     )
@@ -132,15 +151,34 @@
             @click="(event: MouseEvent) => emit('download', event)"
           />
         </Tooltip>
-        <Tooltip :content="copy.toggleColumns">
-          <IconButton
-            icon="az az-table"
-            variant="outline"
-            size="medium"
-            :aria-label="copy.toggleColumns"
-            :disabled="!resultRows.length"
-          />
-        </Tooltip>
+        <DropdownMenu
+          side="bottom"
+          align="end"
+          @select="toggleColumn"
+        >
+          <DropdownMenu.Trigger>
+            <Tooltip :content="copy.toggleColumns">
+              <IconButton
+                icon="az az-table"
+                variant="outline"
+                size="medium"
+                :aria-label="copy.toggleColumns"
+                :disabled="!resultRows.length"
+              />
+            </Tooltip>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Group :label="copy.showColumns">
+            <DropdownMenu.Item
+              v-for="column in resultColumns"
+              :key="column.accessorKey"
+              type="checkbox"
+              :value="String(column.accessorKey)"
+              :label="String(column.header)"
+              :selected="isShown(column.accessorKey)"
+              :disabled="isLastShown(column.accessorKey)"
+            />
+          </DropdownMenu.Group>
+        </DropdownMenu>
       </div>
     </div>
 
@@ -158,6 +196,7 @@
       </div>
       <DataTable
         v-else-if="resultRows.length && resultView === 'table'"
+        v-model:column-visibility="columnVisibility"
         :data="filteredResultRows"
         :columns="resultColumns"
         row-key="__k"

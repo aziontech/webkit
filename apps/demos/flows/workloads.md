@@ -43,7 +43,7 @@ This address leads to the settings of the same resource in `flow/resources`. Ren
 
 ### /console/domains
 
-Check the environment, policy and certificate of each domain. Add domain opens the form, and the row menu removes a domain at once.
+Check the environment, policy and certificate of each domain, and open one by its name. Add domain opens the form. The row menu edits a domain in a drawer, or deletes it after you confirm.
 
 ### /console/domains/create
 
@@ -51,15 +51,15 @@ Give the domain a name and a hostname, then save. It joins the Domains list.
 
 ### /console/workloads/new
 
-In a drawer over the list, pick an environment, then a free platform domain or your own domain. Add shows a message and does not store the domain.
+In a drawer over the list, pick an environment, then a free platform domain or your own domain. Add stores the domain and opens Domains.
 
 ### /console/workloads/:id/deploy
 
-Pick the versions and the environment, then deploy. Production opens the deploying page. Preview returns to the workload with a message.
+Pick the versions and the environment, then deploy. Production opens the deploying page. Preview opens the Deployments tab with the new row on top.
 
 ### /console/workloads/:id/checklist
 
-Finish the steps left before production: a custom domain, a security policy and error pages. Each action marks its step done.
+Finish the steps left before production: a custom domain, a security policy and error pages. Each action marks its step done, and the page remembers it.
 
 ### /console/domains/:id
 

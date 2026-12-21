@@ -84,6 +84,8 @@
                 :label="copy.remove"
                 variant="ghost"
                 size="small"
+                :disabled="!form.avatar"
+                :disabled-reason="form.avatar ? '' : copy.removeUnavailable"
                 @click="emit('remove-avatar', $event)"
               />
             </div>

@@ -38,10 +38,36 @@ export interface DeployableSettingsContext extends UseSettingsDraftReturn<Deploy
   removeDomain: (id: string) => void
   /** Adds a domain to the form, not yet in an environment. */
   addDomain: (domain: string) => void
+  /** Changes the host name of one domain in the form. */
+  renameDomain: (id: string, domain: string) => void
 }
 
 const DeployableSettingsInjectionKey: InjectionKey<DeployableSettingsContext> =
   Symbol('DeployableSettings')
+
+type DomainActions = Pick<DeployableSettingsContext, 'removeDomain' | 'addDomain' | 'renameDomain'>
+
+const domainActions = (form: DeployableResourceRecord): DomainActions => ({
+  removeDomain: (id) => {
+    form.domains = toRaw(form.domains).filter((domain) => domain.id !== id)
+  },
+  addDomain: (domain) => {
+    form.domains = [
+      ...toRaw(form.domains),
+      {
+        id: `new-${domain}`,
+        domain,
+        environment: '',
+        policy: '',
+        certificate: '',
+        generated: false
+      }
+    ]
+  },
+  renameDomain: (id, domain) => {
+    form.domains = toRaw(form.domains).map((row) => (row.id === id ? { ...row, domain } : row))
+  }
+})
 
 export function provideDeployableSettings(
   request: SettingsRequest<DeployableResourceRecord>,
@@ -83,22 +109,7 @@ export function provideDeployableSettings(
       form.protocols.useHttp3 = value
       if (value) form.protocols.useHttps = true
     },
-    removeDomain: (id) => {
-      form.domains = toRaw(form.domains).filter((domain) => domain.id !== id)
-    },
-    addDomain: (domain) => {
-      form.domains = [
-        ...toRaw(form.domains),
-        {
-          id: `new-${domain}`,
-          domain,
-          environment: '',
-          policy: '',
-          certificate: '',
-          generated: false
-        }
-      ]
-    }
+    ...domainActions(form)
   }
   provide(DeployableSettingsInjectionKey, context)
   return context

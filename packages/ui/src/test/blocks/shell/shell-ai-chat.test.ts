@@ -73,6 +73,14 @@ describe('shell/shell-ai-chat', () => {
     expect(view.emitted<unknown[]>('account-select')?.[0]?.[1]).toBe('settings')
   })
 
+  it('emits retry from Try again on a history that failed', async () => {
+    const view = render(ShellAiChat, {
+      props: { chats: [], projects: [], error: 'The server did not answer.' }
+    })
+    await userEvent.click(await view.findByRole('button', { name: 'Try again' }))
+    expect(view.emitted<unknown[]>('retry')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+
   it('marks its root and reads every visible string from labels', () => {
     const view = render(ShellAiChat, {
       props: {

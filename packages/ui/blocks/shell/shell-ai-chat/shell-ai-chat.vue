@@ -55,6 +55,7 @@
     'new-chat': [event: MouseEvent]
     'search-open': [event: MouseEvent | KeyboardEvent]
     'account-select': [event: MouseEvent | KeyboardEvent, value: string]
+    retry: [event: MouseEvent]
   }>()
 
   defineSlots<{
@@ -141,6 +142,7 @@
             show-time
             @create="onNewChat($event, drawer ? closeNavigation : () => {})"
             @search-open="emit('search-open', $event)"
+            @retry="emit('retry', $event)"
             @update:model-value="drawer && closeNavigation()"
           />
 

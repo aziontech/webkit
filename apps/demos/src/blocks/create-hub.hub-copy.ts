@@ -14,6 +14,7 @@ export const HUB_COPY = {
   uploadEnd: '.',
 
   importTitle: 'Import from GitHub',
+  importProject: 'Import an existing project',
   connectTitle: 'Connect your repository',
   connectDescription:
     'Select a Git provider to connect your repository and start the deployment process.',
