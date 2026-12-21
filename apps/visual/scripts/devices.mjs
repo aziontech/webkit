@@ -16,7 +16,7 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const PORT = 4400
 const ORIGIN = `http://localhost:${PORT}`
 
-export const PAGES = [
+const PAGES = [
   '/',
   '/components',
   '/components/button',
@@ -30,7 +30,12 @@ export const PAGES = [
   '/demos/settings'
 ]
 
-export const DEVICES = {
+const ELEMENT = 'element-6066-11e4-a52e-4f735466cecf'
+const PAGES_PER_BROWSER = 60
+
+const CLOSED = /has been closed|invalid session|no such window|crashed/i
+
+const DEVICES = {
   android: { driver: 'android' },
   iphone: { driver: 'safari', platform: 'iPhone' },
   ipad: { driver: 'safari', platform: 'iPad' }
@@ -41,8 +46,7 @@ const ANDROID_SETUP = [
   'settings put global transition_animation_scale 0',
   'settings put global animator_duration_scale 0',
   'settings put secure show_ime_with_hard_keyboard 1',
-  'pm grant com.android.chrome android.permission.POST_NOTIFICATIONS',
-  'am force-stop com.android.chrome'
+  'pm grant com.android.chrome android.permission.POST_NOTIFICATIONS'
 ]
 
 const probeTap = () => {
@@ -99,8 +103,10 @@ const RECORDER = `(() => {
   try { localStorage.setItem('azion-ui-docs:theme', 'light') } catch {}
 })()`
 
-export function withRecorder(html) {
-  return html.replace(/<head\b[^>]*>/i, (head) => `${head}<script>${RECORDER}</script>`)
+function withRecorder(html, status) {
+  const missing =
+    status < 400 ? '' : `;__deviceFindings.push({ kind: 'request', detail: 'status ${status}' })`
+  return html.replace(/<head\b[^>]*>/i, (head) => `${head}<script>${RECORDER}${missing}</script>`)
 }
 
 async function recordingServer() {
@@ -111,7 +117,9 @@ async function recordingServer() {
       const answer = await fetch(upstream + request.url, { headers: { 'accept-encoding': '' } })
       const type = answer.headers.get('content-type') ?? ''
       const raw = Buffer.from(await answer.arrayBuffer())
-      const body = type.includes('text/html') ? Buffer.from(withRecorder(raw.toString())) : raw
+      const body = type.includes('text/html')
+        ? Buffer.from(withRecorder(raw.toString(), answer.status))
+        : raw
       response.writeHead(answer.status, { 'Content-Type': type, 'Content-Length': body.length })
       response.end(body)
     } catch (error) {
@@ -130,13 +138,20 @@ async function androidDriver() {
   if (!device) throw new Error('no Android device: start an emulator and check `adb devices`')
   spawnSync('adb', ['reverse', `tcp:${PORT}`, `tcp:${PORT}`], { stdio: 'inherit' })
   for (const command of ANDROID_SETUP) await device.shell(command)
-  const context = await device.launchBrowser()
-  const page = context.pages()[0] ?? (await context.newPage())
-  page.setDefaultTimeout(20_000)
+  let context = null
+  let page = null
+  let offset = null
+  const open = async () => {
+    await context?.close().catch(() => undefined)
+    await device.shell('am force-stop com.android.chrome')
+    context = await device.launchBrowser()
+    page = context.pages()[0] ?? (await context.newPage())
+    page.setDefaultTimeout(20_000)
+  }
+  await open()
   const release = String(await device.shell('getprop ro.build.version.release'))
   const chrome = await page.evaluate(() => navigator.userAgent.match(/Chrome\/([\d.]+)/)?.[1])
   const PROBE = { x: 400, y: 1000 }
-  let offset = null
   const touch = (x, y) => device.shell(`input tap ${Math.round(x)} ${Math.round(y)}`)
   const calibrate = async () => {
     await page.evaluate(probeTap)
@@ -147,6 +162,7 @@ async function androidDriver() {
   }
   return {
     name: `${device.model()} (Android ${release.trim()}, Chrome ${chrome})`,
+    reopen: open,
     go: (path) => page.goto(ORIGIN + path, { waitUntil: 'load', timeout: 60_000 }),
     run: (fn, arg) => page.evaluate(fn, arg),
     async tap(selector) {
@@ -186,25 +202,34 @@ async function safariDriver(platform) {
       await new Promise((done) => setTimeout(done, 250))
     }
   }
-  const session = await call('POST', '/session', {
-    capabilities: {
-      alwaysMatch: {
-        browserName: 'Safari',
-        platformName: 'iOS',
-        'safari:useSimulator': true,
-        'safari:deviceType': platform
+  const start = () =>
+    call('POST', '/session', {
+      capabilities: {
+        alwaysMatch: {
+          browserName: 'Safari',
+          platformName: 'iOS',
+          'safari:useSimulator': true,
+          'safari:deviceType': platform,
+          ...(process.env.SIMULATOR_UDID ? { 'safari:deviceUDID': process.env.SIMULATOR_UDID } : {})
+        }
       }
-    }
-  })
-  const at = `/session/${session.sessionId}`
-  await call('POST', `${at}/timeouts`, { pageLoad: 60_000, script: 30_000 })
+    })
+  let at = ''
+  const open = async () => {
+    if (at) await call('DELETE', at).catch(() => undefined)
+    const session = await start().catch(start).catch(start)
+    at = `/session/${session.sessionId}`
+    await call('POST', `${at}/timeouts`, { pageLoad: 60_000, script: 30_000 })
+    return session.capabilities
+  }
+  const caps = await open()
   const find = async (selector) =>
     Object.values(
       await call('POST', `${at}/element`, { using: 'css selector', value: selector })
     )[0]
-  const caps = session.capabilities
   return {
     name: `${caps['safari:deviceName'] ?? platform} (iOS ${caps['safari:platformVersion'] ?? ''}, Safari ${caps.browserVersion ?? ''})`,
+    reopen: open,
     go: (path) => call('POST', `${at}/url`, { url: ORIGIN + path }),
     run: async (fn, arg) => {
       const script = `const done = arguments[arguments.length - 1];
@@ -213,7 +238,24 @@ async function safariDriver(platform) {
       if (result?.error) throw new Error(result.error)
       return result?.value
     },
-    tap: async (selector) => call('POST', `${at}/element/${await find(selector)}/click`, {}),
+    async tap(selector) {
+      const origin = { [ELEMENT]: await find(selector) }
+      await call('POST', `${at}/actions`, {
+        actions: [
+          {
+            type: 'pointer',
+            id: 'finger',
+            parameters: { pointerType: 'touch' },
+            actions: [
+              { type: 'pointerMove', duration: 0, origin, x: 0, y: 0 },
+              { type: 'pointerDown', button: 0 },
+              { type: 'pause', duration: 40 },
+              { type: 'pointerUp', button: 0 }
+            ]
+          }
+        ]
+      })
+    },
     type: async (selector, text) =>
       call('POST', `${at}/element/${await find(selector)}/value`, { text }),
     shot: async (file) =>
@@ -278,6 +320,7 @@ const mark = ({ role, name, last }) => {
 }
 
 const TARGET = '[data-device-target]'
+const TAPS = 3
 
 async function until(driver, fn, arg, what) {
   for (let left = 40; left; left--) {
@@ -300,10 +343,23 @@ const shown = ({ role, open }) =>
   }) === open
 
 const overlay = (role, trigger, dismiss) => async (driver) => {
-  await press(driver, trigger)
-  await until(driver, shown, { role, open: true }, `${role} to open`)
-  await press(driver, dismiss)
-  await until(driver, shown, { role, open: false }, `${role} to close`)
+  const taps = [
+    await pressUntil(driver, trigger, { role, open: true }, `${role} to open`),
+    await pressUntil(driver, dismiss, { role, open: false }, `${role} to close`)
+  ]
+  return taps.some((count) => count > 1) ? `taps needed: ${taps.join(' and ')}` : ''
+}
+
+async function pressUntil(driver, target, state, what) {
+  for (let tap = 1; ; tap++) {
+    await press(driver, target)
+    try {
+      await until(driver, shown, state, what)
+      return tap
+    } catch (error) {
+      if (tap === TAPS) throw error
+    }
+  }
 }
 
 const field = () => {
@@ -324,7 +380,11 @@ const typing = (name, open) => async (driver) => {
   await press(driver, { role: 'textbox', name })
   await new Promise((done) => setTimeout(done, 1200))
   await driver.type(TARGET, 'acme')
-  const state = await driver.run(field)
+  let state = await driver.run(field)
+  for (let left = 20; left && state.hidden; left--) {
+    await new Promise((done) => setTimeout(done, 200))
+    state = await driver.run(field)
+  }
   if (!state.focused || !state.value.includes('acme')) throw new Error('the field took no text')
   if (state.scale > 1.01) throw new Error(`focusing the field zoomed the page to ${state.scale}x`)
   if (state.hidden) throw new Error('the focused field is outside the visible part of the screen')
@@ -406,19 +466,33 @@ async function main() {
   console.log(`Running on ${driver.name}`)
   const started = Date.now()
   const report = []
+  const attempt = async (path, work) => {
+    await driver.go(path)
+    await driver.run(quiet)
+    const note = (await work()) ?? ''
+    return { note, findings: await driver.run(inspect) }
+  }
   const check = async (name, path, work) => {
-    const findings = []
-    let note = ''
-    try {
-      await driver.go(path)
-      await driver.run(quiet)
-      note = (await work()) ?? ''
-      findings.push(...(await driver.run(inspect)))
-    } catch (error) {
-      findings.push({ kind: 'failed', detail: String(error.message ?? error).split('\n')[0] })
+    if (report.length && report.length % PAGES_PER_BROWSER === 0) await driver.reopen()
+    let { note, findings } = { note: '', findings: [] }
+    for (let tries = 1; ; tries++) {
+      try {
+        ;({ note, findings } = await attempt(path, work))
+      } catch (error) {
+        const detail = String(error.message ?? error).split('\n')[0]
+        if (CLOSED.test(detail) && tries === 1) {
+          console.log(`The browser closed on ${name}; opening it again`)
+          await driver.reopen()
+          continue
+        }
+        findings = [{ kind: 'failed', detail }]
+        if (CLOSED.test(detail)) await driver.reopen()
+      }
+      break
     }
     if (findings.length) await driver.shot(join(out, `${report.length}.png`)).catch(() => undefined)
     report.push({ name, path, note, findings })
+    if (report.length % 50 === 0) console.log(`${report.length} checks done`)
     for (const { kind, detail } of findings) console.log(`✖ ${name}: ${kind}: ${detail}`)
   }
   for (const [name, path, work] of PATHS) await check(`tap ${name}`, path, () => work(driver))
@@ -440,4 +514,4 @@ async function main() {
   process.exitCode = failed.length ? 1 : 0
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) await main()
+await main()

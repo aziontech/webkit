@@ -2,7 +2,7 @@
 set -u
 log="${EMULATOR_LOG:-/tmp/emulator.log}"
 adb start-server >/dev/null 2>&1
-emulator -avd pixel -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
+emulator -avd pixel -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -memory "${EMULATOR_MEMORY:-4096}" \
   -gpu "${EMULATOR_GPU:-lavapipe}" >"$log" 2>&1 &
 emulator_pid=$!
 booted() { [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }

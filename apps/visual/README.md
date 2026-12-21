@@ -87,6 +87,25 @@ ENGINES_SCOPE=first npx playwright test -c playwright.engines.config.ts --projec
 touches `packages/ui`, `packages/theme`, `packages/icons` or `apps/`, and every night, beside the
 component suite on Firefox and WebKit.
 
+## Real mobile browsers
+
+[`scripts/devices.mjs`](scripts/devices.mjs) opens the built docs site and demos in Chrome on an
+Android emulator and in Safari on the iPhone and iPad simulators (decision DEV-1). It taps with real
+touches: opens a select, a menu, a dialog, a drawer and a popover, types in a field with the
+on-screen keyboard open, then loads the main pages, the first example of every component and the
+first state of every block. It fails on a script error, a hydration warning, a failed request, an
+empty page, sideways scrolling, a doubled line, two regions flush, a field the keyboard hides or a
+page that zooms when a field takes focus.
+
+```bash
+pnpm build:demos:docs && pnpm build:docs
+pnpm test:devices                      # Android, in a container; needs /dev/kvm
+pnpm test:devices --scope pages        # the taps and the main pages only
+```
+
+Safari needs a Mac, so [`devices.yml`](../../.github/workflows/devices.yml) runs the iPhone and the
+iPad on GitHub's macOS runners. A failure uploads its report as `devices-<device>`.
+
 ## Audit probe
 
 `tests/audit-probe.spec.ts` is the deterministic part of the design audit (ROADMAP 1.12, the

@@ -69,6 +69,8 @@ ALF0CLL8 = "ALF0CLL8"
 pupularText = "pupularText"
 
 [default.extend-words]
+# UDID: the unique device identifier Apple gives a simulator.
+udid = "udid"
 # Portuguese words a user types to ask for a component; the auto-invoke triggers in contributing/ match them.
 componente = "componente"
 # pt-BR "fale conosco" (contact us), a search keyword of the page-contact block.
