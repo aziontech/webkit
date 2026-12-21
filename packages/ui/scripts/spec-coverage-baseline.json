@@ -509,7 +509,6 @@
   "shortcuts-dialog::prop:defaultOpen",
   "shortcuts-dialog::state:data-state",
   "sidebar-menu::state:data-node-id",
-  "sidebar-menu::state:data-rail",
   "sidebar::key:Enter",
   "sidebar::key:Escape",
   "sidebar::key:Space",
