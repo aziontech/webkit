@@ -1788,17 +1788,18 @@ copy, with a line saying when to use it; the HTML page and its Markdown say the 
 page budget (LEAN); the F16 rules hold in blocks too; blocking checks keep it from slipping back; a
 fresh agent picks the right block on the first try. Started 2026-12-19 (BB-15): BD-0
 is measured (330 of 510 variants are states of their own screen, 124 are another screen; 9 demo routes are
-placeholders). The pilot and the new block page (BD-1, BD-2) are approved and done (BB-18, 2026-12-20);
-the rest follows it.
+placeholders). The pilot and the new block page (BD-1, BD-2) are approved and done (BB-18, 2026-12-20), and every
+block and demo page shows its states or steps on one stage (BB-22, 2026-12-21); all 26 demo flows have their docs page (BD-5, BB-23, 2026-12-21). The rest
+follows.
 
-| #    | Item                                                                                                                                                         | Owner |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
-| BD-3 | Variant standard: 3 to 10 variants per block, one per real state, each named for its state with a one-line summary (the F12-GAL-2 rules for blocks)          | Agent |
-| BD-4 | Rewrite the block Markdown: a summary of about 300 characters, the detail in `guidelines.md`; the lean page, `code.md` and `api.md` keep the LEAN split      | Agent |
-| BD-5 | Demos: one docs page per flow (HTML and Markdown), replacing the planned Product UI › Demos page                                                             | Agent |
-| BD-6 | Apply the F16 rules in blocks and demos, sample-data fallbacks included                                                                                      | Agent |
-| BD-7 | Blocking checks for the block variant standard and the summary length, like `EXAMPLE_STANDARD_BLOCKS` for components                                         | Agent |
-| BD-8 | Regenerate the catalog, the Markdown pages and the baselines, then verify; push only after the owner's yes                                                   | Agent |
+| #    | Item                                                                                                                                                    | Owner |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| BD-3 | Variant standard: 3 to 10 variants per block, one per real state, each named for its state with a one-line summary (the F12-GAL-2 rules for blocks)     | Agent |
+| BD-4 | Rewrite the block Markdown: a summary of about 300 characters, the detail in `guidelines.md`; the lean page, `code.md` and `api.md` keep the LEAN split | Agent |
+| BD-6 | Apply the F16 rules in blocks and demos, sample-data fallbacks included                                                                                 | Agent |
+| BD-7 | Blocking checks for the block variant standard and the summary length, like `EXAMPLE_STANDARD_BLOCKS` for components                                    | Agent |
+| BD-8 | Regenerate the catalog, the Markdown pages and the baselines, then verify; push only after the owner's yes                                              | Agent |
+| BD-9 | Fix the demo controls that do nothing or lose what the person saved, found while writing the 26 guides (`apps/demos/README.md`, Known gaps)             | Agent |
 
 ## How to keep it current
 
