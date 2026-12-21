@@ -10,3 +10,4 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-query-editor/lib/csv-import.ts`
 - `blocks/view/view-query-editor/parts/import-preview.vue`
 - `blocks/view/view-query-editor/parts/query-leave-dialog.vue`
+- `blocks/view/view-query-editor/lib/format-sql.ts`

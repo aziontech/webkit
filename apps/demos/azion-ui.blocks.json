@@ -4045,7 +4045,7 @@
             "./parts/customer-tickets-tab.vue": "./detail-customer-customer-tickets-tab.vue",
             "./sample": "./detail-customer.sample"
           },
-          "checksum": "sha256:130376e9a265d766222cf3e4791a6b669115c2948d9af8d92b6f07240b3774c5"
+          "checksum": "sha256:7ed0062933d007657e679218c93ba0d591876cddec10007d400824eae112d056"
         }
       ]
     },

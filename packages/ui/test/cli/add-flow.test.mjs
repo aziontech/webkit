@@ -186,6 +186,7 @@ test('--page narrows a flow to some of its pages, and a later add grows its rout
     assert.equal(one.code, 0, one.stderr)
     const pages = one.json.written.filter((file) => file.startsWith('src/pages/'))
     assert.deepEqual(pages.sort(), [
+      'src/pages/ai-chat-name-dialog.vue',
       'src/pages/console-shell-page.vue',
       'src/pages/not-found-page.vue',
       'src/pages/settings-general-page.vue'

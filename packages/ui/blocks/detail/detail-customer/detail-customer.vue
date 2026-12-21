@@ -307,7 +307,9 @@
         </template>
       </PageHeader>
 
-      <section class="layout-section-start flex min-w-0 flex-1 flex-col">
+      <section
+        class="layout-section-start flex min-w-0 flex-1 flex-col [&_[role=tabpanel][data-state=active]]:flex-1"
+      >
         <Alert
           v-if="error"
           severity="danger"
@@ -318,7 +320,7 @@
         />
         <div
           v-else
-          class="grid min-w-0 flex-1 grid-cols-1 grid-rows-[auto_1fr] items-start gap-(--layout-section-gap) @3xl/customer:grid-cols-[var(--container-xs)_minmax(0,1fr)] @3xl/customer:grid-rows-[1fr] [&_[role=tabpanel][data-state=active]]:flex-1"
+          class="grid min-w-0 flex-1 grid-cols-1 grid-rows-[auto_1fr] items-start gap-(--layout-section-gap) @3xl/customer:grid-cols-[var(--container-xs)_minmax(0,1fr)] @3xl/customer:grid-rows-[1fr]"
         >
           <CustomerDetailsPanel
             :customer="customer"
