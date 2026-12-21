@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 > One kind of record from start to finish. People list resources, create one, read its page, edit it, deploy it and delete it. Every step has its own address.
 
-- Install: `npx @aziontech/ui add flow/resources` (237 files)
+- Install: `npx @aziontech/ui add flow/resources` (250 files)
 - Open: https://design.azion.run/demos/console/resources
 - MCP: `search_demos("resources")`
 
@@ -38,7 +38,9 @@ demo_url: "https://design.azion.run/demos/console/resources"
 7. **Edit a resource**, `/console/resources/:id/settings`. Change the name, turn the resource off or switch its modules. Save goes back to the resource page. Page: `src/pages/edit-resource-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`edit/edit-resource`](../../blocks/edit/edit-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 8. **Deploy with a toast**, `/console/resources/:id/deploy`. Select Deploy. A toast follows the run on every page, so you can leave, and the page then shows the live address. Page: `src/pages/async-submit-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-async-submit`](../../blocks/state/state-async-submit.md).
 9. **Delete a resource**, `/console/resources/:id/delete`. Type the name of the resource to confirm. The dialog closes over the list, without the deleted row. Page: `src/pages/table-view-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`edit/edit-delete-dialog`](../../blocks/edit/edit-delete-dialog.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-table`](../../blocks/view/view-table.md).
-10. **The service of a resource**, `/console/services/:id`. Bind the service to another policy, error page or origin in its topology. The changes wait until you select Deploy. Page: `src/pages/service-detail-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md).
+10. **The service of a resource**, `/console/services/:id`. Bind the service to another policy, error page or origin in its topology, or add a domain. The bindings wait until you select Deploy. Page: `src/pages/service-detail-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`edit/edit-resource`](../../blocks/edit/edit-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md).
+11. **Service deployments**, `/console/services/:id/deployments`. See the deployments of the resource behind this service, the newest first. Deploy adds one to the list. Page: `src/pages/service-detail-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`edit/edit-resource`](../../blocks/edit/edit-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md).
+12. **Service settings**, `/console/services/:id/settings`. Rename the service, edit its domains or turn it off, then save. Delete asks you to type its name. Page: `src/pages/service-detail-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`edit/edit-resource`](../../blocks/edit/edit-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md).
 
 ## States
 
@@ -55,7 +57,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 - Replace `src/lib/store.ts` with your API. It holds the records and the create, clone, update and delete calls.
 - `src/pages/table-view-page.vue` passes `resources`, `loading`, `error` and `deleting` to the list. Set them from your requests, and fetch again on `retry`.
 - `src/lib/deploy-run.ts` waits six seconds and always succeeds. Return the result of your deploy request from `outcome`.
-- The versions and build settings in `src/lib/resource-tabs.ts` are mock. The settings page keeps only the name and the Active switch, and the service page always draws `service-01`.
+- The versions and build settings in `src/lib/resource-tabs.ts` are mock. The settings page keeps only the name and the Active switch, and `src/lib/services.ts` holds the three services with their domains, bindings and settings.
 
 ## Blocks
 
@@ -71,10 +73,11 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 ## Files
 
-The command writes 237 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
+The command writes 250 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/async-submit-page.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/delete-with-confirmation-page.vue`
@@ -83,6 +86,7 @@ The command writes 237 files: the pages and shared files below, the copies of 20
 - `src/pages/not-found-page.vue`
 - `src/pages/resource-tabs-page.vue`
 - `src/pages/service-detail-page.vue`
+- `src/pages/service-tabs-page.vue`
 - `src/pages/single-page-create-page.vue`
 - `src/pages/table-view-page.vue`
 
@@ -107,6 +111,7 @@ The command writes 237 files: the pages and shared files below, the copies of 20
 - `src/lib/people.ts`
 - `src/lib/products.ts`
 - `src/lib/resource-tabs.ts`
+- `src/lib/services.ts`
 - `src/lib/settings.ts`
 - `src/lib/store.ts`
 - `src/lib/tab-routes.ts`

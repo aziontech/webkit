@@ -47,7 +47,7 @@ What each part takes: [edit-function/api.md](edit-function/api.md#building-block
 
 The block takes the saved service and the request states through props and emits the save; it fetches nothing. `FunctionEditorService`, `FunctionEditorValues`, `FunctionEditorSaveBarSlot` and `FunctionEditorProps` are exported from `edit-function.vue`, and `sample.ts` holds the sample service the block renders when `service` is left out. The editor keeps its own draft; Discard returns to the props. The page file is the wiring: `parts/` holds its regions (`function-arguments.vue`, the JSON arguments editor, `function-settings-tab.vue`, `function-save-bar.vue`, and the TestRun pane `function-test-run-pane.vue`), `parts/function-load-state.vue` the load skeletons and failures, `composables/use-function-test-run.ts` the TestRun pane state and the Run test shortcut (it reads `running` from the app and calls `onRun`; it runs no test and no timer, so the app sets `running` and `saving` from its own requests), `lib/function-copy.ts` every string, and `lib/function-editor.ts` the Monaco loader, the tab and document lists and the arguments parser. `azion-ui add` copies them all.
 
-Prop: `service`, `defaultDraft`, `v-model:tab`, `v-model:document`, `loading`, `error`, `saving`, `saveError`, `notify`, `labels`.
+Prop: `service`, `defaultDraft`, `v-model:tab`, `v-model:document`, `loading`, `error`, `saving`, `saveError`, `notify`, `pageTabs`, `labels`.
 
 Event: `submit`, `discard`, `retry`, `editor-ready`.
 

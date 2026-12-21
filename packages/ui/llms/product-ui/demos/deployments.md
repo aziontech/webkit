@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/deployments"
 
 > Every deployment of the account in one list, and a page for each. People come here to see what went out, find out why one failed, and run or promote it again.
 
-- Install: `npx @aziontech/ui add flow/deployments` (167 files)
+- Install: `npx @aziontech/ui add flow/deployments` (191 files)
 - Open: https://design.azion.run/demos/console/deployments
 - MCP: `search_demos("deployments")`
 
@@ -57,10 +57,11 @@ demo_url: "https://design.azion.run/demos/console/deployments"
 
 ## Files
 
-The command writes 167 files: the pages and shared files below, the copies of 15 blocks and their parts, and one file of routes.
+The command writes 191 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/deployment-page.vue`
 - `src/pages/deployments-page.vue`
@@ -80,6 +81,8 @@ The command writes 167 files: the pages and shared files below, the copies of 15
 - `src/lib/navigation.ts`
 - `src/lib/organization-marks.ts`
 - `src/lib/products.ts`
+- `src/lib/resource-tabs.ts`
+- `src/lib/services.ts`
 - `src/lib/settings.ts`
 - `src/lib/store.ts`
 - `src/lib/workspaces.ts`

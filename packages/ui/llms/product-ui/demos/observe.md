@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 > The console's monitoring area. People read traffic, alerts, events and scores here, stream logs to their own platform and purge the cache.
 
-- Install: `npx @aziontech/ui add flow/observe` (217 files)
+- Install: `npx @aziontech/ui add flow/observe` (226 files)
 - Open: https://design.azion.run/demos/console/data-stream
 - MCP: `search_demos("observe")`
 
@@ -31,16 +31,16 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 1. **Data Stream**, `/console/data-stream`. Change what a stream collects, its template or its destination. Save checks the fields, and Discard puts the saved values back. Page: `src/pages/data-stream-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`edit/edit-resource`](../../blocks/edit/edit-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 2. **Edge Pulse**, `/console/edge-pulse`. Read the real-user timings and their ratings. Pick another period to change every figure. Page: `src/pages/edge-pulse-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-health-score`](../../blocks/dashboard/dashboard-health-score.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-3. **Real-Time Metrics**, `/console/real-time-metrics`. Pick a period, switch a chart between line and bar, or expand a card. The menu of each card has Copy query and Download CSV. Page: `src/pages/real-time-metrics-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-analytics`](../../blocks/dashboard/dashboard-analytics.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+3. **Real-Time Metrics**, `/console/real-time-metrics`. Pick a product and a period. View in Events opens the log on the same source, and each card's menu has Copy query and Download CSV. Page: `src/pages/real-time-metrics-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-analytics`](../../blocks/dashboard/dashboard-analytics.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 4. **Real-Time Events**, `/console/real-time-events`. Filter the log, drag across the chart to select a span, and open an event to read its fields and its JSON document. Download CSV saves the log. Page: `src/pages/real-time-events-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-events-explorer`](../../blocks/view/view-events-explorer.md).
-5. **Create purge**, `/console/real-time-purge`. Choose Cache key, URL or Wildcard, list what to evict, one per line, and select Purge. A toast says how many entries it started for. Page: `src/pages/real-time-purge-page.vue`. Blocks: [`create/create-page`](../../blocks/create/create-page.md).
+5. **Create purge**, `/console/real-time-purge`. Choose Cache key, URL or Wildcard, list what to evict, one per line, and select Purge. A toast says how many entries it started for, and the form clears for the next one. Page: `src/pages/real-time-purge-page.vue`. Blocks: [`create/create-page`](../../blocks/create/create-page.md).
 6. **Dashboards**, `/console/observe/dashboards`. Switch between the platform, security and business dashboards. Change the period, or the quarter on Executive summary, Spend and Project status. Page: `src/pages/observe-dashboards-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-switcher`](../../blocks/dashboard/dashboard-switcher.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-7. **Analytics**, `/console/observe/analytics`. Read requests, data transferred and errors, then filter the Top hosts table by host or service. Page: `src/pages/observe-analytics-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-analytics`](../../blocks/dashboard/dashboard-analytics.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-8. **Alerts**, `/console/observe/alerts`. See what is open, how severe it is and who is involved. Sort or page through the Open alerts table. Page: `src/pages/observe-alerts-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-alerts`](../../blocks/dashboard/dashboard-alerts.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-9. **Events**, `/console/observe/events`. Search the same log from the Observe menu, and choose which fields it shows as columns. Page: `src/pages/observe-events-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-events-explorer`](../../blocks/view/view-events-explorer.md).
-10. **Experience score**, `/console/observe/experience`. Compare the score of each application and location. Open an incident to go to Real-Time Events. Page: `src/pages/observe-experience-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-health-score`](../../blocks/dashboard/dashboard-health-score.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-11. **Service monitoring**, `/console/observe/service-monitoring`. Choose a window of 1h, 6h or 24h to compare latency and error rate. An open alert leads to the Alerts page. Page: `src/pages/observe-service-monitoring-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-service-monitoring`](../../blocks/dashboard/dashboard-service-monitoring.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-12. **Traffic overview**, `/console/observe/traffic`. Select Edit layout to move and resize the cards, then Done. Reset layout brings the default back. Page: `src/pages/observe-traffic-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-configurable`](../../blocks/dashboard/dashboard-configurable.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+7. **Analytics**, `/console/observe/analytics`. Read requests, data transferred and errors for a period, expand a card, then filter Top hosts. Page: `src/pages/observe-analytics-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-analytics`](../../blocks/dashboard/dashboard-analytics.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+8. **Alerts**, `/console/observe/alerts`. See what is open, how severe it is and who is involved. Filter, sort or page through Open alerts. Page: `src/pages/observe-alerts-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-alerts`](../../blocks/dashboard/dashboard-alerts.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+9. **Events**, `/console/observe/events`. Keep several investigations of the log in tabs. Each tab holds its own filters and search; add, rename, duplicate or close one. Page: `src/pages/observe-events-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-events-explorer`](../../blocks/view/view-events-explorer.md).
+10. **Experience score**, `/console/observe/experience`. Compare the score of each application and location. Open an incident to read its events in Real-Time Events. Page: `src/pages/observe-experience-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-health-score`](../../blocks/dashboard/dashboard-health-score.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+11. **Service monitoring**, `/console/observe/service-monitoring`. Choose a window of 1h, 6h or 24h to compare services, latency and error rate. An open alert leads to Alerts, filtered to it. Page: `src/pages/observe-service-monitoring-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-service-monitoring`](../../blocks/dashboard/dashboard-service-monitoring.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+12. **Traffic overview**, `/console/observe/traffic`. Select Edit layout to move and resize the cards, then Done. The layout stays while you move around. Reset layout brings the default back. Page: `src/pages/observe-traffic-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-configurable`](../../blocks/dashboard/dashboard-configurable.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 13. **Executive summary**, `/console/observe/executive-summary`. Review the results, goals and notes of a quarter. Export downloads the scorecard and goals as CSV. Page: `src/pages/observe-executive-summary-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-executive-summary`](../../blocks/dashboard/dashboard-executive-summary.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 
 ## States
@@ -57,10 +57,10 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 ## Adapt it
 
-- Every figure is sample data from the `.sample.ts` file beside each block. Pass your own through the block props, such as `kpis` and `hosts` in `src/pages/observe-analytics-page.vue`. Edge Pulse takes no data props: edit `src/blocks/dashboard-health-score-real-user-page.vue` itself.
-- On Real-Time Metrics, Analytics, Alerts, Experience score and Executive summary the period or quarter does not change the sample figures. Bind `v-model:period` or `v-model:quarter` and fetch again.
+- Every figure comes from the `.sample.ts` file beside each block. Pass your own through the block props. Edge Pulse takes no data props: edit `src/blocks/dashboard-health-score-real-user-page.vue` itself.
+- `src/lib/observe-periods.ts` scales the sample figures to each period or quarter. Fetch again there, or pass `data` to `MetricsPage` on Real-Time Metrics.
 - Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from the Analytics, Alerts and Events pages.
-- Saving a stream and starting a purge only wait and show a toast. Send the values of `submit` in `src/pages/data-stream-page.vue` and `src/pages/real-time-purge-page.vue` to your API.
+- `src/lib/data-stream.ts` keeps the saved stream until the page reloads, and a purge evicts nothing. Send the values of `submit` in `src/pages/data-stream-page.vue` and `src/pages/real-time-purge-page.vue` to your API.
 
 ## Blocks
 
@@ -79,10 +79,11 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 ## Files
 
-The command writes 217 files: the pages and shared files below, the copies of 18 blocks and their parts, and one file of routes.
+The command writes 226 files: the pages and shared files below, the copies of 18 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/data-stream-page.vue`
 - `src/pages/edge-pulse-page.vue`
@@ -107,10 +108,13 @@ The command writes 217 files: the pages and shared files below, the copies of 18
 - `src/components/workspace-switch-dialog.vue`
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
+- `src/lib/data-stream.ts`
 - `src/lib/demo-state.ts`
 - `src/lib/in-app-links.ts`
 - `src/lib/mock-request.ts`
 - `src/lib/navigation.ts`
+- `src/lib/observe-periods.ts`
+- `src/lib/observe.ts`
 - `src/lib/organization-marks.ts`
 - `src/lib/settings.ts`
 - `src/lib/store.ts`

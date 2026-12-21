@@ -67,9 +67,9 @@ A `ConfigProvider` at the page root passes `now` to the repositories' last-push 
 
 The block takes its accounts, repositories and templates through props and emits every action; it fetches nothing. `CreateHubAccount`, `CreateHubRepository`, `CreateHubTemplateSection` and `CreateHubProps` are exported from `create-hub.vue`, and `sample.ts` holds the sample repositories and templates. The block never imports it statically: only when `repositories` or `templates` is left out does it load the file with `import('./sample')` and render it (the repositories never while `loading` or `error` is set; until the file arrives the list holds its skeleton and the gallery stays blank), so a page that passes both ships no sample. The variants import the sample and pass it as props.
 
-Prop: `accounts`, `repositories`, `templates`, `connecting`, `connectError`, `loading`, `error`, `defaultSearch`, `backHref`, `accountName`, `accountSrc`, `homeHref`, `providersHref`, `now`, `templateHref`, `labels`, `v-model:scope`.
+Prop: `accounts`, `repositories`, `templates`, `connecting`, `connectError`, `loading`, `error`, `defaultSearch`, `backHref`, `accountName`, `accountSrc`, `projectsHref`, `homeHref`, `providersHref`, `now`, `templateHref`, `labels`, `v-model:scope`.
 
-Event: `back`, `connect`, `add-account`, `update:scope`, `retry`, `import`, `upload`.
+Event: `back`, `account`, `connect`, `add-account`, `update:scope`, `retry`, `import`, `upload`.
 
 Pass both `repositories` and `templates` (from the template catalog) and the sample never loads; then delete `sample.ts`.
 

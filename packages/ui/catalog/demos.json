@@ -18,6 +18,7 @@
    "url": "/console/onboarding",
    "files": ["src/pages/onboarding-form-page.vue"],
    "blocks": [
+    {"id":"account/account-change-plan-drawer","docs":"/blocks/account/account-change-plan-drawer"},
     {"id":"account/account-onboarding-form","docs":"/blocks/account/account-onboarding-form"}
    ],
    "tests": [
@@ -37,6 +38,7 @@
    "url": "/console/onboarding/plan",
    "files": ["src/pages/onboarding-form-page.vue"],
    "blocks": [
+    {"id":"account/account-change-plan-drawer","docs":"/blocks/account/account-change-plan-drawer"},
     {"id":"account/account-onboarding-form","docs":"/blocks/account/account-onboarding-form"}
    ],
    "tests": [
@@ -55,6 +57,7 @@
    "url": "/console/onboarding/profile",
    "files": ["src/pages/onboarding-form-page.vue"],
    "blocks": [
+    {"id":"account/account-change-plan-drawer","docs":"/blocks/account/account-change-plan-drawer"},
     {"id":"account/account-onboarding-form","docs":"/blocks/account/account-onboarding-form"}
    ],
    "tests": [
@@ -165,7 +168,8 @@
    "url": "/console/create/templates/nuxt-ecommerce",
    "files": ["src/pages/create-template-page.vue"],
    "blocks": [
-    {"id":"create/create-deploy-template","docs":"/blocks/create/create-deploy-template"}
+    {"id":"create/create-deploy-template","docs":"/blocks/create/create-deploy-template"},
+    {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
    ],
    "tests": [
     {"kind":"agent-task","id":"template-deploy"}
@@ -181,7 +185,8 @@
    "url": "/console/create/import/docs-site",
    "files": ["src/pages/create-template-page.vue"],
    "blocks": [
-    {"id":"create/create-deploy-template","docs":"/blocks/create/create-deploy-template"}
+    {"id":"create/create-deploy-template","docs":"/blocks/create/create-deploy-template"},
+    {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
    ],
    "tests": [],
    "flow": "create"
@@ -255,7 +260,8 @@
    "blocks": [
     {"id":"ai/ai-chat","docs":"/blocks/ai/ai-chat"},
     {"id":"shell/shell-ai-chat","docs":"/blocks/shell/shell-ai-chat"},
-    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
+    {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
    ],
    "tests": [],
    "flow": "chat"
@@ -271,7 +277,8 @@
    "blocks": [
     {"id":"ai/ai-chat","docs":"/blocks/ai/ai-chat"},
     {"id":"shell/shell-ai-chat","docs":"/blocks/shell/shell-ai-chat"},
-    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
+    {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
    ],
    "tests": [],
    "flow": "chat"
@@ -587,7 +594,8 @@
    "blocks": [
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
     {"id":"ai/ai-chat","docs":"/blocks/ai/ai-chat"},
-    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
+    {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
    ],
    "tests": [
     {"kind":"agent-task","id":"assistant-metrics"},
@@ -612,7 +620,8 @@
    "blocks": [
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
     {"id":"ai/ai-chat","docs":"/blocks/ai/ai-chat"},
-    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
+    {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
    ],
    "tests": [],
    "flow": "assistant"
@@ -628,7 +637,8 @@
    "blocks": [
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
     {"id":"ai/ai-chat","docs":"/blocks/ai/ai-chat"},
-    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
+    {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
    ],
    "tests": [
     {"kind":"visual","id":"mcp-app"}
@@ -829,7 +839,6 @@
     {"id":"account/account-billing","docs":"/blocks/account/account-billing"},
     {"id":"account/account-change-plan-drawer","docs":"/blocks/account/account-change-plan-drawer"},
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
-    {"id":"account/account-payment-method-card","docs":"/blocks/account/account-payment-method-card"},
     {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
    ],
    "tests": [
@@ -990,6 +999,7 @@
    "files": ["src/pages/console-shell-page.vue","src/pages/edge-dns-page.vue"],
    "blocks": [
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"create/create-drawer","docs":"/blocks/create/create-drawer"},
     {"id":"detail/detail-dns-zone","docs":"/blocks/detail/detail-dns-zone"},
     {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
    ],
@@ -1366,6 +1376,7 @@
    "files": ["src/pages/console-shell-page.vue","src/pages/domains-page.vue"],
    "blocks": [
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"create/create-drawer","docs":"/blocks/create/create-drawer"},
     {"id":"detail/detail-domains-card","docs":"/blocks/detail/detail-domains-card"},
     {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
    ],
@@ -1437,12 +1448,85 @@
    "blocks": [
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
     {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"edit/edit-resource","docs":"/blocks/edit/edit-resource"},
     {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
     {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
    ],
    "tests": [
     {"kind":"agent-task","id":"workload-deploy"}
    ],
+   "flow": "applications"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/applications/:id/versions",
+   "name": "application-versions",
+   "title": "Application versions - Applications",
+   "url": "/console/applications/app-01/versions",
+   "files": ["src/pages/console-shell-page.vue","src/pages/application-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"edit/edit-resource","docs":"/blocks/edit/edit-resource"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
+    {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
+   ],
+   "tests": [],
+   "flow": "applications"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/applications/:id/build",
+   "name": "application-build",
+   "title": "Application build - Applications",
+   "url": "/console/applications/app-01/build",
+   "files": ["src/pages/console-shell-page.vue","src/pages/application-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"edit/edit-resource","docs":"/blocks/edit/edit-resource"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
+    {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
+   ],
+   "tests": [],
+   "flow": "applications"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/applications/:id/deployments",
+   "name": "application-deployments",
+   "title": "Application deployments - Applications",
+   "url": "/console/applications/app-01/deployments",
+   "files": ["src/pages/console-shell-page.vue","src/pages/application-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"edit/edit-resource","docs":"/blocks/edit/edit-resource"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
+    {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
+   ],
+   "tests": [],
+   "flow": "applications"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/applications/:id/settings",
+   "name": "application-settings",
+   "title": "Application settings - Applications",
+   "url": "/console/applications/app-01/settings",
+   "files": ["src/pages/console-shell-page.vue","src/pages/application-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"edit/edit-resource","docs":"/blocks/edit/edit-resource"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
+    {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
+   ],
+   "tests": [],
    "flow": "applications"
   },
   {
@@ -1665,6 +1749,43 @@
    "blocks": [
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
     {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"edit/edit-resource","docs":"/blocks/edit/edit-resource"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
+    {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
+   ],
+   "tests": [],
+   "flow": "resources"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/services/:id/deployments",
+   "name": "service-deployments",
+   "title": "Service deployments - Services",
+   "url": "/console/services/1020655/deployments",
+   "files": ["src/pages/console-shell-page.vue","src/pages/service-detail-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"edit/edit-resource","docs":"/blocks/edit/edit-resource"},
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
+    {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
+   ],
+   "tests": [],
+   "flow": "resources"
+  },
+  {
+   "area": "app",
+   "surface": "app",
+   "path": "/console/services/:id/settings",
+   "name": "service-settings",
+   "title": "Service settings - Services",
+   "url": "/console/services/1020655/settings",
+   "files": ["src/pages/console-shell-page.vue","src/pages/service-detail-page.vue"],
+   "blocks": [
+    {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"detail/detail-resource","docs":"/blocks/detail/detail-resource"},
+    {"id":"edit/edit-resource","docs":"/blocks/edit/edit-resource"},
     {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
     {"id":"state/state-error-page","docs":"/blocks/state/state-error-page"}
    ],
@@ -1879,6 +2000,7 @@
    "files": ["src/pages/console-shell-page.vue","src/pages/secure-rules-page.vue","src/pages/secure-rule-builder-page.vue"],
    "blocks": [
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"edit/edit-delete-dialog","docs":"/blocks/edit/edit-delete-dialog"},
     {"id":"edit/edit-rule-builder","docs":"/blocks/edit/edit-rule-builder"},
     {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
     {"id":"view/view-rule-list","docs":"/blocks/view/view-rule-list"}
@@ -1896,6 +2018,7 @@
    "files": ["src/pages/console-shell-page.vue","src/pages/secure-rules-page.vue","src/pages/secure-rule-builder-page.vue"],
    "blocks": [
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
+    {"id":"edit/edit-delete-dialog","docs":"/blocks/edit/edit-delete-dialog"},
     {"id":"edit/edit-rule-builder","docs":"/blocks/edit/edit-rule-builder"},
     {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
     {"id":"view/view-rule-list","docs":"/blocks/view/view-rule-list"}
@@ -2058,7 +2181,8 @@
    "blocks": [
     {"id":"account/account-hierarchy","docs":"/blocks/account/account-hierarchy"},
     {"id":"edit/edit-schema","docs":"/blocks/edit/edit-schema"},
-    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"}
+    {"id":"shell/shell-console","docs":"/blocks/shell/shell-console"},
+    {"id":"view/view-query-editor","docs":"/blocks/view/view-query-editor"}
    ],
    "tests": [],
    "flow": "store"
@@ -2597,10 +2721,10 @@
     {"url":"/console/projects/4410203040/deployments","label":"Project deployments"},
     {"url":"/console/projects/4410203040/settings","label":"Project settings"}
    ],
-   "pages": ["src/pages/console-home-page.vue","src/pages/console-shell-page.vue","src/pages/edit-resource-page.vue","src/pages/not-found-page.vue","src/pages/project-page.vue","src/pages/resource-tabs-page.vue"],
+   "pages": ["src/pages/ai-chat-name-dialog.vue","src/pages/console-home-page.vue","src/pages/console-shell-page.vue","src/pages/edit-resource-page.vue","src/pages/not-found-page.vue","src/pages/project-page.vue","src/pages/resource-tabs-page.vue"],
    "blocks": ["account/account-hierarchy","dashboard/dashboard-home","shell/shell-console","detail/detail-resource","edit/edit-resource"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","edit/edit-resource","shell/shell-console","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"],
-   "fileCount": 191,
+   "fileCount": 193,
    "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/home.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/people.ts","src/lib/products.ts","src/lib/resource-tabs.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/tab-routes.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The first screen after sign-in. It gets people back to work: a short usage band, then the resources they use most, every row a link. A new account sees a first-access screen in its place.",
@@ -2670,10 +2794,10 @@
     {"url":"/console/create/deploying","label":"Deploying"},
     {"url":"/console/create/success","label":"Deployed"}
    ],
-   "pages": ["src/pages/console-shell-page.vue","src/pages/create-deploying-page.vue","src/pages/create-hub-page.vue","src/pages/create-import-page.vue","src/pages/create-success-page.vue","src/pages/create-template-page.vue","src/pages/not-found-page.vue"],
-   "blocks": ["create/create-hub","create/create-deploy-template","account/account-hierarchy","create/create-resource-picker","shell/shell-console","create/create-deploy-progress-dialog","create/create-deploy-success","top-bar/top-bar-creation"],
+   "pages": ["src/pages/ai-chat-name-dialog.vue","src/pages/console-shell-page.vue","src/pages/create-deploying-page.vue","src/pages/create-hub-page.vue","src/pages/create-import-page.vue","src/pages/create-success-page.vue","src/pages/create-template-page.vue","src/pages/not-found-page.vue"],
+   "blocks": ["create/create-hub","create/create-deploy-template","state/state-error-page","account/account-hierarchy","create/create-resource-picker","shell/shell-console","create/create-deploy-progress-dialog","create/create-deploy-success","top-bar/top-bar-creation"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","auth/auth-sign-in","create/create-deploy-progress-dialog","create/create-deploy-success","create/create-deploy-template","create/create-hub","create/create-resource-picker","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","state/state-async-submit","state/state-error-page","top-bar/top-bar-creation","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"],
-   "fileCount": 243,
+   "fileCount": 245,
    "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/auth.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/create.ts","src/lib/demo-state.ts","src/lib/deploy-run.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/products.ts","src/lib/resource-tabs.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The way into a new project: import a repository from GitHub or deploy a template. It also holds the pages that follow a deploy: its progress and its result.",
@@ -2682,7 +2806,7 @@
     "steps": [
      {
       "path": "/console/create",
-      "text": "Press Continue with GitHub, find a repository and import it, or open a template card. Uploading only shows a message."
+      "text": "Press Continue with GitHub, find a repository and import it, or open a template card. Upload files, or select Import an existing project."
      },
      {
       "path": "/console/create/templates/:slug",
@@ -2694,7 +2818,7 @@
      },
      {
       "path": "/console/create/import",
-      "text": "Pick an existing project and press Import project, or switch to New project and name one. Both end in the list of workloads."
+      "text": "Pick an existing project and press Import project, or switch to New project and name one. Both add the project to the list of workloads."
      },
      {
       "path": "/console/create/deploying",
@@ -2742,7 +2866,7 @@
       "text": "The row gives the reason, and Try failed again deploys only that one."
      }
     ],
-    "adapt": ["Pass your GitHub data to `accounts`, `repositories` and `templates` in `src/pages/create-hub-page.vue`. `src/lib/create.ts` finds the repository or template of an address in the same sample lists.","`onDeploy` in `src/pages/create-template-page.vue` calls `createResource` from `src/lib/store.ts`. Send the form to your API there. Pass `settings` and `variables` too, or every template shows the same samples.","The timers in `src/pages/create-deploying-page.vue` and the 6 seconds in `src/lib/deploy-run.ts` are mock. Set `statuses` and `messages` from your deploy.","`src/pages/create-import-page.vue` saves nothing, and `src/pages/create-success-page.vue` always shows one sample deployment."]
+    "adapt": ["Pass your GitHub data to `accounts`, `repositories` and `templates` in `src/pages/create-hub-page.vue`. `src/lib/create.ts` finds the repository or template of an address in the same sample lists.","`onDeploy` in `src/pages/create-template-page.vue` calls `createResource` from `src/lib/store.ts`. Send the form to your API there. Pass `settings` and `variables` too, or every template shows the same samples.","The timers in `src/pages/create-deploying-page.vue` and the 6 seconds in `src/lib/deploy-run.ts` are mock. Set `statuses` and `messages` from your deploy.","`src/pages/create-success-page.vue` always shows one sample deployment."]
    }
   },
   {
@@ -2756,10 +2880,10 @@
     {"url":"/console/onboarding/profile","label":"Your profile"}
    ],
    "pages": ["src/pages/onboarding-form-page.vue"],
-   "blocks": ["account/account-onboarding-form"],
-   "installBlocks": ["account/account-onboarding-form"],
-   "fileCount": 18,
-   "shared": ["src/lib/demo-state.ts","src/lib/organization-marks.ts"],
+   "blocks": ["account/account-change-plan-drawer","account/account-onboarding-form"],
+   "installBlocks": ["account/account-billing","account/account-change-plan-drawer","account/account-deployment-settings","account/account-hierarchy","account/account-mfa-settings","account/account-onboarding-form","account/account-personal-tokens","account/account-team-permissions","account/account-user-profile","account/account-users","dashboard/dashboard-home","detail/detail-environment","detail/detail-resource","settings/settings-api-key","settings/settings-general","view/view-table"],
+   "fileCount": 176,
+   "shared": ["src/lib/account.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/organization-marks.ts","src/lib/profile.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The setup of a new account, in three steps: name the organization, select a plan, answer two questions about your work. One form keeps the answers while the address follows the step.",
     "whenToUse": ["A new account needs an organization and a plan before it can create anything.","The questions fit in a few short steps, and the back button has to work between them.","A paid plan needs a payment card and a billing address before setup goes on."],
@@ -2775,7 +2899,7 @@
      },
      {
       "path": "/console/onboarding/profile",
-      "text": "Say how you plan to use the platform and what your role is, then press Create organization. The demo waits a moment and opens the list of resources."
+      "text": "Say how you plan to use the platform and what your role is, then press Create organization. The demo creates the organization with one workspace, switches to it and opens the list of resources. Cancel setup returns to the console."
      }
     ],
     "states": [
@@ -2790,14 +2914,14 @@
       "text": "The answers are kept, and Try again sends them once more."
      }
     ],
-    "adapt": ["`onSubmit` in `src/pages/onboarding-form-page.vue` waits 900 ms and keeps only the color of the mark. Send its `values` to your API there, and set `loading` and `error` from the request.","`account` and `plans` are left out, so the block shows sample data. Pass the signed-in account and the plans you sell.","`STEP_DRAFTS` in the same page fills the earlier answers when a later step is opened by its address. Replace it with a saved draft in `defaultValues`.","`src/lib/demo-state.ts` only opens the states above. Delete it with its `useDemoState` lines."]
+    "adapt": ["`onSubmit` in `src/pages/onboarding-form-page.vue` waits 900 ms, then saves the name, the organization, the color of its mark and the plan in the session. The two profile answers are not kept. Send its `values` to your API there, and set `loading` and `error` from the request.","`account` and `plans` are left out, so the block shows a sample email, card and plan list. Pass the signed-in account and the plans you sell.","`STEP_DRAFTS` in the same page fills the earlier answers when a later step is opened by its address. Replace it with a saved draft in `defaultValues`.","`src/lib/demo-state.ts` only opens the states above. Delete it with its `useDemoState` lines."]
    }
   },
   {
    "name": "resources",
    "title": "Resources",
    "description": "List, create, view, edit, deploy and delete a resource, and open the service it runs behind.",
-   "routes": ["/console/resources","/console/resources/new","/console/resources/:id","/console/resources/:id/versions","/console/resources/:id/build","/console/resources/:id/deployments","/console/resources/:id/settings","/console/resources/:id/deploy","/console/resources/:id/delete","/console/services/:id"],
+   "routes": ["/console/resources","/console/resources/new","/console/resources/:id","/console/resources/:id/versions","/console/resources/:id/build","/console/resources/:id/deployments","/console/resources/:id/settings","/console/resources/:id/deploy","/console/resources/:id/delete","/console/services/:id","/console/services/:id/deployments","/console/services/:id/settings"],
    "items": [
     {"url":"/console/resources","label":"Resources"},
     {"url":"/console/resources/new","label":"Create resource"},
@@ -2808,13 +2932,15 @@
     {"url":"/console/resources/1020655/settings","label":"Edit a resource"},
     {"url":"/console/resources/1020655/deploy","label":"Deploy with a toast"},
     {"url":"/console/resources/1020655/delete","label":"Delete a resource"},
-    {"url":"/console/services/1020655","label":"The service of a resource"}
+    {"url":"/console/services/1020655","label":"The service of a resource"},
+    {"url":"/console/services/1020655/deployments","label":"Service deployments"},
+    {"url":"/console/services/1020655/settings","label":"Service settings"}
    ],
-   "pages": ["src/pages/async-submit-page.vue","src/pages/console-shell-page.vue","src/pages/delete-with-confirmation-page.vue","src/pages/details-page.vue","src/pages/edit-resource-page.vue","src/pages/not-found-page.vue","src/pages/resource-tabs-page.vue","src/pages/service-detail-page.vue","src/pages/single-page-create-page.vue","src/pages/table-view-page.vue"],
+   "pages": ["src/pages/ai-chat-name-dialog.vue","src/pages/async-submit-page.vue","src/pages/console-shell-page.vue","src/pages/delete-with-confirmation-page.vue","src/pages/details-page.vue","src/pages/edit-resource-page.vue","src/pages/not-found-page.vue","src/pages/resource-tabs-page.vue","src/pages/service-detail-page.vue","src/pages/service-tabs-page.vue","src/pages/single-page-create-page.vue","src/pages/table-view-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-table","create/create-page","detail/detail-resource","edit/edit-resource","state/state-async-submit","edit/edit-delete-dialog","state/state-error-page"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","create/create-page","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","edit/edit-delete-dialog","edit/edit-resource","shell/shell-console","state/state-async-submit","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-revocation-lists","view/view-table"],
-   "fileCount": 237,
-   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/certificates.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/deploy-run.ts","src/lib/download.ts","src/lib/home.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/pages.ts","src/lib/people.ts","src/lib/products.ts","src/lib/resource-tabs.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/tab-routes.ts","src/lib/workspaces.ts"],
+   "fileCount": 250,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/certificates.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/deploy-run.ts","src/lib/download.ts","src/lib/home.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/pages.ts","src/lib/people.ts","src/lib/products.ts","src/lib/resource-tabs.ts","src/lib/services.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/tab-routes.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "One kind of record from start to finish. People list resources, create one, read its page, edit it, deploy it and delete it. Every step has its own address.",
     "whenToUse": ["Your app manages records that people create, change, deploy and delete.","You need a table with search, sort, export and a menu on each row.","A record has enough detail to need its own page with tabs."],
@@ -2858,7 +2984,15 @@
      },
      {
       "path": "/console/services/:id",
-      "text": "Bind the service to another policy, error page or origin in its topology. The changes wait until you select Deploy."
+      "text": "Bind the service to another policy, error page or origin in its topology, or add a domain. The bindings wait until you select Deploy."
+     },
+     {
+      "path": "/console/services/:id/deployments",
+      "text": "See the deployments of the resource behind this service, the newest first. Deploy adds one to the list."
+     },
+     {
+      "path": "/console/services/:id/settings",
+      "text": "Rename the service, edit its domains or turn it off, then save. Delete asks you to type its name."
      }
     ],
     "states": [
@@ -2898,7 +3032,7 @@
       "text": "The log opens at the failed step. Redeploy starts a run that succeeds."
      }
     ],
-    "adapt": ["Replace `src/lib/store.ts` with your API. It holds the records and the create, clone, update and delete calls.","`src/pages/table-view-page.vue` passes `resources`, `loading`, `error` and `deleting` to the list. Set them from your requests, and fetch again on `retry`.","`src/lib/deploy-run.ts` waits six seconds and always succeeds. Return the result of your deploy request from `outcome`.","The versions and build settings in `src/lib/resource-tabs.ts` are mock. The settings page keeps only the name and the Active switch, and the service page always draws `service-01`."]
+    "adapt": ["Replace `src/lib/store.ts` with your API. It holds the records and the create, clone, update and delete calls.","`src/pages/table-view-page.vue` passes `resources`, `loading`, `error` and `deleting` to the list. Set them from your requests, and fetch again on `retry`.","`src/lib/deploy-run.ts` waits six seconds and always succeeds. Return the result of your deploy request from `outcome`.","The versions and build settings in `src/lib/resource-tabs.ts` are mock. The settings page keeps only the name and the Active switch, and `src/lib/services.ts` holds the three services with their domains, bindings and settings."]
    }
   },
   {
@@ -2911,10 +3045,10 @@
     {"url":"/console/network-lists/7412","label":"A network list"},
     {"url":"/console/network-lists/new","label":"Create access list"}
    ],
-   "pages": ["src/pages/access-list-create-page.vue","src/pages/console-shell-page.vue","src/pages/network-list-detail-page.vue","src/pages/network-lists-page.vue","src/pages/not-found-page.vue"],
+   "pages": ["src/pages/access-list-create-page.vue","src/pages/ai-chat-name-dialog.vue","src/pages/console-shell-page.vue","src/pages/network-list-detail-page.vue","src/pages/network-lists-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-network-lists","state/state-error-page","create/create-wizard"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","create/create-wizard","dashboard/dashboard-home","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-network-lists","view/view-table"],
-   "fileCount": 128,
+   "fileCount": 129,
    "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/network-lists.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The lists of IP addresses, ASNs or countries that firewall rules allow or block. People find a list, read its entries, copy it or delete it, and walk through a wizard that creates one.",
@@ -2931,7 +3065,7 @@
      },
      {
       "path": "/console/network-lists/new",
-      "text": "Choose the policy that reads the list, name it, pick the type, paste the entries, then review and select Create access list. Open it by its address: Create network list is turned off in the demo, and the new list is not saved."
+      "text": "Choose the policy that reads the list, name it, pick the type, paste the entries, then review and select Create access list. The new list lands first in Network lists."
      }
     ],
     "states": [
@@ -2943,7 +3077,7 @@
      {
       "address": "/console/network-lists?state=empty",
       "name": "Empty",
-      "text": "An account with no lists. Create network list is off and gives the reason."
+      "text": "An account with no lists, with Create network list."
      },
      {
       "address": "/console/network-lists?state=error",
@@ -2966,7 +3100,7 @@
       "text": "An id that does not exist, with a link back to the lists."
      }
     ],
-    "adapt": ["Replace `src/lib/network-lists.ts` with your API. It holds the lists and the clone and delete calls.","Set `loading` and `error` from your request in `src/pages/network-lists-page.vue` and `src/pages/network-list-detail-page.vue`, and fetch again on `retry`.","To turn creation on, remove `create-disabled-reason` from `src/pages/network-lists-page.vue` and open the wizard on `create`.","`src/pages/access-list-create-page.vue` only waits and shows a toast. Send the values of `submit` to your API, and pass your own `policies`."]
+    "adapt": ["Replace `src/lib/network-lists.ts` with your API. It holds the lists and the create, clone and delete calls.","Set `loading` and `error` from your request in `src/pages/network-lists-page.vue` and `src/pages/network-list-detail-page.vue`, and fetch again on `retry`.","`src/pages/access-list-create-page.vue` sends the values of `submit` to the store. Pass your own `policies`."]
    }
   },
   {
@@ -2992,11 +3126,11 @@
     {"url":"/console/settings/billing/costs","label":"Cost breakdown"},
     {"url":"/console/settings/organization","label":"Manage resources"}
    ],
-   "pages": ["src/pages/account-cost-breakdown-page.vue","src/pages/account-organization-page.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue","src/pages/settings-activity-page.vue","src/pages/settings-api-key-page.vue","src/pages/settings-billing-page.vue","src/pages/settings-build-deployment-page.vue","src/pages/settings-environments-page.vue","src/pages/settings-general-page.vue","src/pages/settings-mfa-page.vue","src/pages/settings-sessions-page.vue","src/pages/settings-team-create-page.vue","src/pages/settings-team-page.vue","src/pages/settings-teams-page.vue","src/pages/settings-tokens-page.vue","src/pages/settings-usage-page.vue","src/pages/settings-users-page.vue"],
-   "blocks": ["account/account-hierarchy","settings/settings-general","shell/shell-console","account/account-deployment-settings","detail/detail-environment","account/account-users","account/account-team-permissions","state/state-error-page","account/account-personal-tokens","settings/settings-api-key","account/account-mfa-settings","account/account-activity-history","account/account-billing","account/account-change-plan-drawer","account/account-payment-method-card","account/account-usage","dashboard/dashboard-breakdown"],
-   "installBlocks": ["account/account-activity-history","account/account-billing","account/account-change-plan-drawer","account/account-deployment-settings","account/account-hierarchy","account/account-mfa-settings","account/account-onboarding-form","account/account-payment-method-card","account/account-personal-tokens","account/account-team-permissions","account/account-usage","account/account-users","ai/ai-chat","dashboard/dashboard-breakdown","dashboard/dashboard-home","detail/detail-environment","detail/detail-resource","settings/settings-api-key","settings/settings-general","shell/shell-console","state/state-error-page","view/view-table"],
+   "pages": ["src/pages/account-cost-breakdown-page.vue","src/pages/account-organization-page.vue","src/pages/ai-chat-name-dialog.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue","src/pages/settings-activity-page.vue","src/pages/settings-api-key-page.vue","src/pages/settings-billing-page.vue","src/pages/settings-build-deployment-page.vue","src/pages/settings-environments-page.vue","src/pages/settings-general-page.vue","src/pages/settings-mfa-page.vue","src/pages/settings-sessions-page.vue","src/pages/settings-team-create-page.vue","src/pages/settings-team-page.vue","src/pages/settings-teams-page.vue","src/pages/settings-tokens-page.vue","src/pages/settings-usage-page.vue","src/pages/settings-users-page.vue"],
+   "blocks": ["account/account-hierarchy","settings/settings-general","shell/shell-console","account/account-deployment-settings","detail/detail-environment","account/account-users","account/account-team-permissions","state/state-error-page","account/account-personal-tokens","settings/settings-api-key","account/account-mfa-settings","account/account-activity-history","account/account-billing","account/account-change-plan-drawer","account/account-usage","dashboard/dashboard-breakdown"],
+   "installBlocks": ["account/account-activity-history","account/account-billing","account/account-change-plan-drawer","account/account-deployment-settings","account/account-hierarchy","account/account-mfa-settings","account/account-onboarding-form","account/account-personal-tokens","account/account-team-permissions","account/account-usage","account/account-user-profile","account/account-users","ai/ai-chat","dashboard/dashboard-breakdown","dashboard/dashboard-home","detail/detail-environment","detail/detail-resource","settings/settings-api-key","settings/settings-general","shell/shell-console","state/state-error-page","view/view-table"],
    "fileCount": 243,
-   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/account.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/account.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/download.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/profile.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The settings of an account: how it looks, who can use it, how it deploys and what it costs. Every page has its own address, so a link can point at one setting.",
     "whenToUse": ["Your app has accounts with several people, teams and a plan.","Admins need to manage access, credentials and sign-in rules in one place.","You need one of these pages alone, such as Users or Billing."],
@@ -3016,7 +3150,7 @@
      },
      {
       "path": "/console/settings/users",
-      "text": "Invite a person, change their role and teams, or remove them from the account."
+      "text": "Invite a person, change their role and teams, deactivate them, or remove them from the account."
      },
      {
       "path": "/console/settings/teams",
@@ -3049,7 +3183,7 @@
      },
      {
       "path": "/console/settings/billing",
-      "text": "Change the plan, download invoices, and set the default card."
+      "text": "Change the plan, download invoices, add or remove a card and update the billing address."
      },
      {
       "path": "/console/settings/usage",
@@ -3061,7 +3195,7 @@
      },
      {
       "path": "/console/settings/organization",
-      "text": "Open a workspace or resource to see its details, then move it, label it or delete it."
+      "text": "Open a workspace or resource to see its details, then move it, label it or delete it. Resources pending deletion restores what you deleted."
      }
     ],
     "states": [
@@ -3121,7 +3255,7 @@
       "text": "A link can open the drawer of one provider."
      }
     ],
-    "adapt": ["`src/lib/account.ts` holds the teams, `src/lib/workspaces.ts` the workspaces and `src/lib/settings.ts` the theme and locale. Replace the first two with your API.","The other pages keep sample records in memory, so changes last until you leave the page. In `src/pages/settings-users-page.vue`, load `users` and `teams` from your API and send `invite`, `role-change`, `teams-change` and `remove` to it.","Set `loading` and `error` from your requests and fetch again on `retry`. Then remove the `useDemoState` lines, which only open the states above.","Usage and costs draw the sample data of their blocks. Pass your own figures as props in `src/pages/settings-usage-page.vue` and `src/pages/account-cost-breakdown-page.vue`."]
+    "adapt": ["`src/lib/account.ts` holds the records of these pages, `src/lib/profile.ts` the tokens and `src/lib/workspaces.ts` the workspaces. Changes last until you reload. Replace them with your API.","In `src/pages/settings-users-page.vue`, each handler updates the list and shows a toast. Send the event to your API first, and update the list when it answers.","Set `loading` and `error` from your requests and fetch again on `retry`. Then remove the `useDemoState` lines, which only open the states above.","Usage and costs draw the sample data of their blocks. Pass your own figures as props in `src/pages/settings-usage-page.vue` and `src/pages/account-cost-breakdown-page.vue`."]
    }
   },
   {
@@ -3136,11 +3270,11 @@
     {"url":"/console/profile/notifications","label":"Profile notifications"},
     {"url":"/console/profile/preferences","label":"Profile preferences"}
    ],
-   "pages": ["src/pages/account-user-profile-page.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue"],
+   "pages": ["src/pages/account-user-profile-page.vue","src/pages/ai-chat-name-dialog.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","account/account-user-profile","shell/shell-console"],
-   "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","account/account-user-profile","ai/ai-chat","dashboard/dashboard-home","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-table"],
-   "fileCount": 119,
-   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/tab-routes.ts","src/lib/workspaces.ts"],
+   "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","account/account-personal-tokens","account/account-user-profile","ai/ai-chat","dashboard/dashboard-home","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-table"],
+   "fileCount": 129,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/profile.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/tab-routes.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The page of the signed-in person: what they did, who they are, how they sign in and what they hear about. One page holds five tabs, and each tab has its own address.",
     "whenToUse": ["People edit their own name, password, alerts and preferences.","You want a record of a person's work beside their details.","Other pages need to link straight to one tab, such as security."],
@@ -3152,11 +3286,11 @@
      },
      {
       "path": "/console/profile/profile",
-      "text": "Change the name, bio, time zone, language and contact details, then press Save."
+      "text": "Upload or remove the picture, which applies at once. Change the name, bio, time zone, language and contact details, then press Save."
      },
      {
       "path": "/console/profile/security",
-      "text": "Change the password, or turn multi-factor authentication on or off. Turning it off asks for confirmation."
+      "text": "Change the password, or turn multi-factor authentication on or off. Turning it off asks for confirmation. Manage tokens opens the personal tokens."
      },
      {
       "path": "/console/profile/notifications",
@@ -3189,7 +3323,7 @@
       "text": "The tabs stay and the fields show placeholders."
      }
     ],
-    "adapt": ["`src/pages/account-user-profile-page.vue` builds the profile from `account` in `src/lib/store.ts` and from sample data. Load `profile`, `notifications`, `preferences` and `securityPolicy` from your API.","Send the `save` payload to your API. Today it stays in memory, and the theme, motion and shortcuts go to `src/lib/settings.ts`.","The contributions are sample data. Pass yours in `years`, newest year first.","`change-password` and `mfa-change` only show a message. Call your sign-in service there. Set `loading` and `error` from your request, fetch again on `retry`, and remove the `useDemoState` lines."]
+    "adapt": ["`src/lib/profile.ts` holds the profile, built from `account` in `src/lib/store.ts` and sample data. Load `profile`, `notifications`, `preferences` and `securityPolicy` from your API.","Send the `save` payload to your API. Today it lasts until you reload, and the theme, motion and shortcuts go to `src/lib/settings.ts`.","The contributions are sample data. Pass yours in `years`, newest year first.","`change-password` only shows a message, and `upload-avatar` reads the picture in the browser. Call your services there, and on `mfa-change`. Set `loading` and `error` from your request, fetch again on `retry`, and remove the `useDemoState` lines."]
    }
   },
   {
@@ -3203,10 +3337,10 @@
     {"url":"/console/assistant/mcp-app","label":"An MCP app answer"},
     {"url":"/console/assistant/approvals","label":"Approvals"}
    ],
-   "pages": ["src/pages/ai-chat-mcp-app-page.vue","src/pages/ai-chat-page.vue","src/pages/assistant-approvals-page.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue"],
-   "blocks": ["account/account-hierarchy","ai/ai-chat","shell/shell-console","ai/ai-action-approval"],
+   "pages": ["src/pages/ai-chat-conversation.vue","src/pages/ai-chat-mcp-app-page.vue","src/pages/ai-chat-name-dialog.vue","src/pages/ai-chat-page.vue","src/pages/assistant-approvals-page.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue"],
+   "blocks": ["account/account-hierarchy","ai/ai-chat","shell/shell-console","state/state-error-page","ai/ai-action-approval"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-action-approval","ai/ai-chat","dashboard/dashboard-home","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-table"],
-   "fileCount": 136,
+   "fileCount": 138,
    "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/assistant-actions.ts","src/lib/assistant-model.ts","src/lib/assistant-views.ts","src/lib/assistant.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/fake-model.ts","src/lib/in-app-links.ts","src/lib/mcp-app-model.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "A chat page for the Agent inside the console. People ask about their resources, read answers that hold text, charts and views, and approve an action before it runs.",
@@ -3219,7 +3353,7 @@
      },
      {
       "path": "/console/assistant/c/:chatId",
-      "text": "Read the answer, open its sources, and ask a follow-up. Edit a message to ask again, stop an answer, or choose Deploy or Deny when the Agent asks to deploy."
+      "text": "Read the answer, open its sources, and ask a follow-up. Edit a message to ask again, stop an answer, or choose Deploy or Deny when the Agent asks to deploy. Share copies the conversation's link, and its menu renames, archives or deletes it."
      },
      {
       "path": "/console/assistant/mcp-app",
@@ -3242,6 +3376,11 @@
       "text": "The last answer says the connection was lost. Try again asks for it once more."
      },
      {
+      "address": "/console/assistant/c/unknown",
+      "name": "Conversation not found",
+      "text": "A link starts a new chat."
+     },
+     {
       "address": "/console/assistant/approvals?state=error",
       "name": "Failed action",
       "text": "The deployment failed and production did not change. Try again runs it once more."
@@ -3259,11 +3398,11 @@
     {"url":"/console/chat","label":"Chat"},
     {"url":"/console/chat/c/h1","label":"A chat"}
    ],
-   "pages": ["src/pages/ai-chat-app-page.vue","src/pages/ai-chat-page.vue"],
-   "blocks": ["ai/ai-chat","shell/shell-ai-chat","shell/shell-console"],
-   "installBlocks": ["ai/ai-chat","shell/shell-ai-chat","shell/shell-console"],
-   "fileCount": 51,
-   "shared": ["src/lib/assistant-actions.ts","src/lib/assistant-model.ts","src/lib/assistant-views.ts","src/lib/assistant.ts","src/lib/copilot-chats.ts","src/lib/demo-state.ts","src/lib/fake-model.ts"],
+   "pages": ["src/pages/ai-chat-app-page.vue","src/pages/ai-chat-conversation.vue","src/pages/ai-chat-name-dialog.vue","src/pages/ai-chat-page.vue"],
+   "blocks": ["ai/ai-chat","shell/shell-ai-chat","shell/shell-console","state/state-error-page"],
+   "installBlocks": ["ai/ai-chat","shell/shell-ai-chat","shell/shell-console","state/state-error-page"],
+   "fileCount": 57,
+   "shared": ["src/lib/assistant-actions.ts","src/lib/assistant-model.ts","src/lib/assistant-views.ts","src/lib/assistant.ts","src/lib/copilot-chats.ts","src/lib/demo-state.ts","src/lib/fake-model.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts"],
    "guide": {
     "purpose": "A chat app with its own frame: a rail with the conversations on one side and the open one beside it. The console navigation is gone, so the conversation is the whole app.",
     "whenToUse": ["The chat is the product, not one page of a larger console.","People keep many conversations and move between them."],
@@ -3275,7 +3414,7 @@
      },
      {
       "path": "/console/chat/c/:chatId",
-      "text": "Read the conversation and keep asking. Pick another one in the rail to switch, or open the account menu for Settings and Log out."
+      "text": "Read the conversation and keep asking. Pick another one in the rail to switch, or find it with Search chats. The conversation menu shares its link, renames, archives or deletes it, and Branch continues an answer in a new conversation."
      }
     ],
     "states": [
@@ -3290,12 +3429,22 @@
       "text": "A new account sees an empty rail beside the start screen. The first message starts a conversation."
      },
      {
+      "address": "/console/chat?state=error",
+      "name": "History failed",
+      "text": "The rail says why. Try again brings the conversations back."
+     },
+     {
+      "address": "/console/chat/c/unknown",
+      "name": "Conversation not found",
+      "text": "A link starts a new chat."
+     },
+     {
       "address": "/console/chat/c/h2?state=error",
       "name": "Interrupted answer",
       "text": "The last answer says the connection was lost. Try again asks for it once more."
      }
     ],
-    "adapt": ["`src/lib/copilot-chats.ts` keeps the conversations and projects in memory. Replace it with your API, and pass the result to `chats` and `projects` in `src/pages/ai-chat-app-page.vue`.","The conversation is `src/pages/ai-chat-page.vue`, shared with the console page of the Agent. Its answers come from the fake model in `src/lib/assistant-model.ts`; replace `assistantConnection` with your endpoint.","The person in the account menu is sample data. Pass your own to `account`, and handle the menu in `account-select`.","Set `loading` on the rail and `hydrating` and `error` on the chat from your requests. Then delete `src/lib/demo-state.ts` and its `useDemoState` lines in both pages."]
+    "adapt": ["`src/lib/copilot-chats.ts` keeps the conversations and projects in memory. Replace it with your API, and pass the result to `chats` and `projects` in `src/pages/ai-chat-app-page.vue`.","The conversation is `src/pages/ai-chat-page.vue`, shared with the console page of the Agent. Its answers come from the fake model in `src/lib/assistant-model.ts`; replace `assistantConnection` with your endpoint.","The person in the account menu is sample data. Pass your own to `account`, and handle the menu in `account-select`.","Set `loading` and `error` on the rail, fetch again on `retry`, and `hydrating` and `error` on the chat from your requests. Then delete `src/lib/demo-state.ts` and its `useDemoState` lines in both pages."]
    }
   },
   {
@@ -3306,10 +3455,10 @@
    "items": [
     {"url":"/console/workloads/storefront","label":"storefront"}
    ],
-   "pages": ["src/pages/ai-chat-drawer-page.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue"],
+   "pages": ["src/pages/ai-chat-drawer-page.vue","src/pages/ai-chat-name-dialog.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","ai/ai-chat","ai/ai-chat-drawer","shell/shell-console"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","ai/ai-chat-drawer","dashboard/dashboard-home","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-table"],
-   "fileCount": 123,
+   "fileCount": 124,
    "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/assistant-actions.ts","src/lib/assistant-model.ts","src/lib/assistant-views.ts","src/lib/assistant.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/fake-model.ts","src/lib/in-app-links.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The details page of one workload, with the Agent in a drawer beside it. People ask about what they are looking at and keep the page in view.",
@@ -3345,10 +3494,10 @@
     {"url":"/console/support/customers/cus_1042/notes","label":"Customer notes"},
     {"url":"/console/support/settings/canned-responses","label":"Canned responses"}
    ],
-   "pages": ["src/pages/console-shell-page.vue","src/pages/not-found-page.vue","src/pages/support-canned-responses-page.vue","src/pages/support-create-ticket-page.vue","src/pages/support-customer-page.vue","src/pages/support-inbox-page.vue","src/pages/support-ticket-page.vue"],
+   "pages": ["src/pages/ai-chat-name-dialog.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue","src/pages/support-canned-responses-page.vue","src/pages/support-create-ticket-page.vue","src/pages/support-customer-page.vue","src/pages/support-inbox-page.vue","src/pages/support-ticket-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-ticket-inbox","create/create-ticket","detail/detail-ticket","state/state-error-page","detail/detail-customer","settings/settings-canned-responses"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","create/create-ticket","dashboard/dashboard-home","detail/detail-customer","detail/detail-resource","detail/detail-ticket","settings/settings-canned-responses","shell/shell-console","state/state-error-page","view/view-table","view/view-ticket-inbox"],
-   "fileCount": 159,
+   "fileCount": 160,
    "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/download.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/support.ts","src/lib/tab-routes.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "A help desk for the people who answer customers. They work through an inbox, reply to a ticket, look up who wrote it, and keep the answers they reuse.",
@@ -3365,7 +3514,7 @@
      },
      {
       "path": "/console/support/tickets/:id",
-      "text": "Reply to the customer or write an internal note, and set the status as you send. Change the priority, group or assignee beside the conversation."
+      "text": "Reply to the customer or write an internal note, and set the status as you send. Change the priority, group or assignee beside the conversation. Merge moves its messages into another ticket."
      },
      {
       "path": "/console/support/customers/:id",
@@ -3510,11 +3659,11 @@
     {"url":"/console/secure/rules/new","label":"Add rule"},
     {"url":"/console/secure/rules/re-www/edit","label":"Edit rule"}
    ],
-   "pages": ["src/pages/certificate-manager-page.vue","src/pages/certificate-revocation-list-page.vue","src/pages/console-shell-page.vue","src/pages/edge-dns-page.vue","src/pages/firewall-page.vue","src/pages/not-found-page.vue","src/pages/secure-overview-page.vue","src/pages/secure-rule-builder-page.vue","src/pages/secure-rules-page.vue","src/pages/secure-scans-page.vue","src/pages/secure-waf-tuning-page.vue","src/pages/waf-rules-page.vue"],
-   "blocks": ["account/account-hierarchy","shell/shell-console","view/view-rule-list","detail/detail-dns-zone","view/view-waf-tuning","view/view-revocation-lists","state/state-error-page","dashboard/dashboard-security","dashboard/dashboard-scan-results","edit/edit-rule-builder"],
-   "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","dashboard/dashboard-scan-results","dashboard/dashboard-security","detail/detail-dns-zone","detail/detail-resource","edit/edit-rule-builder","shell/shell-console","state/state-error-page","view/view-revocation-lists","view/view-rule-list","view/view-table","view/view-waf-tuning"],
-   "fileCount": 192,
-   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/certificates.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/download.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "pages": ["src/pages/ai-chat-name-dialog.vue","src/pages/certificate-manager-page.vue","src/pages/certificate-revocation-list-page.vue","src/pages/console-shell-page.vue","src/pages/edge-dns-page.vue","src/pages/firewall-page.vue","src/pages/not-found-page.vue","src/pages/secure-overview-page.vue","src/pages/secure-rule-builder-page.vue","src/pages/secure-rules-page.vue","src/pages/secure-scans-page.vue","src/pages/secure-waf-tuning-page.vue","src/pages/waf-rules-page.vue"],
+   "blocks": ["account/account-hierarchy","shell/shell-console","view/view-rule-list","create/create-drawer","detail/detail-dns-zone","view/view-waf-tuning","view/view-revocation-lists","state/state-error-page","dashboard/dashboard-security","dashboard/dashboard-scan-results","edit/edit-delete-dialog","edit/edit-rule-builder"],
+   "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","create/create-drawer","dashboard/dashboard-home","dashboard/dashboard-scan-results","dashboard/dashboard-security","detail/detail-dns-zone","detail/detail-resource","edit/edit-delete-dialog","edit/edit-rule-builder","shell/shell-console","state/state-error-page","view/view-revocation-lists","view/view-rule-list","view/view-table","view/view-waf-tuning"],
+   "fileCount": 209,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/certificates.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/dns-zone.ts","src/lib/download.ts","src/lib/firewall-rules.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/secure-rules.ts","src/lib/security-overview.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/waf-matches.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The console's security area. People decide which requests get through, tune the WAF, manage a DNS zone and keep the lists of revoked client certificates up to date.",
     "whenToUse": ["Your app has ordered rules, where the position of a rule changes what it does.","People review what a protection matched, then allow the requests that are legitimate.","A list needs create, replace, download and delete, with a page for each item."],
@@ -3526,11 +3675,11 @@
      },
      {
       "path": "/console/edge-dns",
-      "text": "Edit the zone and copy its nameservers. On the Records tab, filter the records or delete one."
+      "text": "Edit the zone and copy its nameservers. On the Records tab, filter the records, add, edit or delete one, or import a zone file."
      },
      {
       "path": "/console/waf-rules",
-      "text": "Set Minimum hits, select the rules that matched legitimate requests, and allow them with a reason."
+      "text": "Set Minimum hits, select the rules that matched legitimate requests, and allow them with a reason. The allowed rules leave the table."
      },
      {
       "path": "/console/certificate-manager",
@@ -3550,7 +3699,7 @@
      },
      {
       "path": "/console/secure/scans",
-      "text": "Read the verdicts and filter the submissions by status, verdict or source."
+      "text": "Read the verdicts and filter the submissions by status, verdict or source. Held deliveries and Early delivery alerts filter them for you."
      },
      {
       "path": "/console/secure/rules",
@@ -3558,11 +3707,11 @@
      },
      {
       "path": "/console/secure/rules/new",
-      "text": "Fill in the Add rule drawer: a name, a phase, criteria and behaviors. Closing it goes back to the list."
+      "text": "Fill in the Add rule drawer: a name, a phase, criteria and behaviors. Save adds the rule at the end of its phase."
      },
      {
       "path": "/console/secure/rules/:id/edit",
-      "text": "Change the rule in the same drawer. Its phase is fixed."
+      "text": "Change the rule in the same drawer, or delete it after a confirmation. Its phase is fixed, and the default rule is read-only."
      }
     ],
     "states": [
@@ -3617,7 +3766,7 @@
       "text": "An ID that does not exist."
      }
     ],
-    "adapt": ["Replace `src/lib/certificates.ts` with your API. The other pages read the `.sample.ts` file beside each block, so pass your records as props, such as `rules`, `matches` and `records`.","Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from the three pages with states.","Allow rules and the Add rule and Edit rule drawers under `/console/secure/rules` only show a toast. Send `allow`, `submit` and `delete` to your API and update the list. The time range and period do not change the sample figures."]
+    "adapt": ["Replace the stores in `src/lib` with your API: `certificates.ts`, `dns-zone.ts`, `firewall-rules.ts`, `secure-rules.ts`, `waf-matches.ts` and `security-overview.ts`. The scans page reads the sample beside its block.","Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from the three pages with states.","The stores keep changes until the page reloads. The time range and the period scale the sample figures."]
    }
   },
   {
@@ -3631,11 +3780,11 @@
     {"url":"/console/sql-database","label":"SQL Database"},
     {"url":"/console/sql-database/schema","label":"Schema"}
    ],
-   "pages": ["src/pages/console-shell-page.vue","src/pages/not-found-page.vue","src/pages/object-storage-bucket-page.vue","src/pages/object-storage-page.vue","src/pages/sql-database-page.vue","src/pages/sql-schema-page.vue"],
+   "pages": ["src/pages/ai-chat-name-dialog.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue","src/pages/object-storage-bucket-page.vue","src/pages/object-storage-page.vue","src/pages/sql-database-page.vue","src/pages/sql-schema-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-file-browser","state/state-error-page","view/view-query-editor","edit/edit-schema"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-resource","edit/edit-schema","shell/shell-console","state/state-error-page","view/view-connectors","view/view-file-browser","view/view-query-editor","view/view-table"],
-   "fileCount": 179,
-   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/download.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/object-storage.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "fileCount": 183,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/download.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/object-storage.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/sql-database.ts","src/lib/sql-engine.ts","src/lib/store.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The console's storage area. People keep files in Object Storage buckets, and read and query the tables of a SQL database.",
     "whenToUse": ["Your app lets people browse folders, upload files and move or delete them.","People need to look at rows and run SQL without leaving the console.","Tables and columns are created from a form, not only from a statement."],
@@ -3651,11 +3800,11 @@
      },
      {
       "path": "/console/sql-database",
-      "text": "Pick a table to read its rows or its definition, and delete rows. On the Editor tab, write SQL or load a template, then select Run query."
+      "text": "Pick a table to read its rows or its definition, sort them and delete rows. Create table and Insert row open the Schema page. On the Editor tab, write SQL or load a template, then select Run query: the statement reads and changes the same tables."
      },
      {
       "path": "/console/sql-database/schema",
-      "text": "Add a column, insert a row or change the type of a column. Table actions creates a table or truncates this one."
+      "text": "Add a column, insert a row or change the type of a column. Table actions creates a table or truncates this one. Each change shows in the editor too."
      }
     ],
     "states": [
@@ -3687,7 +3836,7 @@
      {
       "address": "/console/sql-database?state=empty",
       "name": "No tables",
-      "text": "Create table is off and says why. The Editor tab still works."
+      "text": "Create table opens the Schema page. The Editor tab still works."
      },
      {
       "address": "/console/sql-database?state=error",
@@ -3700,7 +3849,7 @@
       "text": "The drawer opens with the page."
      }
     ],
-    "adapt": ["Replace `src/lib/object-storage.ts` with your API. It holds the buckets, folders and uploaded files in memory.","Run the SQL from `run` in `src/pages/sql-database-page.vue` on your database. Today every SELECT returns the same sample rows, and other statements change nothing.","Pass your `tables` to the Schema page. It keeps its own sample tables, apart from the ones in the editor.","Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from `object-storage-page.vue` and `sql-database-page.vue`."]
+    "adapt": ["Replace `src/lib/object-storage.ts` with your API. It holds the buckets, folders and uploaded files in memory.","Run the SQL from `run` in `src/pages/sql-database-page.vue` on your database, and drop `src/lib/sql-engine.ts`. It runs common statements over the tables in memory and says so when it cannot read one.","Replace `src/lib/sql-database.ts` with your API. It holds the tables, the query history and the draft that the editor and the Schema page share.","Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from `object-storage-page.vue` and `sql-database-page.vue`."]
    }
   },
   {
@@ -3723,11 +3872,11 @@
     {"url":"/console/observe/traffic","label":"Traffic overview"},
     {"url":"/console/observe/executive-summary","label":"Executive summary"}
    ],
-   "pages": ["src/pages/console-shell-page.vue","src/pages/data-stream-page.vue","src/pages/edge-pulse-page.vue","src/pages/not-found-page.vue","src/pages/observe-alerts-page.vue","src/pages/observe-analytics-page.vue","src/pages/observe-dashboards-page.vue","src/pages/observe-events-page.vue","src/pages/observe-executive-summary-page.vue","src/pages/observe-experience-page.vue","src/pages/observe-service-monitoring-page.vue","src/pages/observe-traffic-page.vue","src/pages/real-time-events-page.vue","src/pages/real-time-metrics-page.vue","src/pages/real-time-purge-page.vue"],
+   "pages": ["src/pages/ai-chat-name-dialog.vue","src/pages/console-shell-page.vue","src/pages/data-stream-page.vue","src/pages/edge-pulse-page.vue","src/pages/not-found-page.vue","src/pages/observe-alerts-page.vue","src/pages/observe-analytics-page.vue","src/pages/observe-dashboards-page.vue","src/pages/observe-events-page.vue","src/pages/observe-executive-summary-page.vue","src/pages/observe-experience-page.vue","src/pages/observe-service-monitoring-page.vue","src/pages/observe-traffic-page.vue","src/pages/real-time-events-page.vue","src/pages/real-time-metrics-page.vue","src/pages/real-time-purge-page.vue"],
    "blocks": ["account/account-hierarchy","edit/edit-resource","shell/shell-console","dashboard/dashboard-health-score","dashboard/dashboard-analytics","view/view-events-explorer","create/create-page","dashboard/dashboard-switcher","dashboard/dashboard-alerts","dashboard/dashboard-service-monitoring","dashboard/dashboard-configurable","dashboard/dashboard-executive-summary"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","create/create-page","dashboard/dashboard-alerts","dashboard/dashboard-analytics","dashboard/dashboard-configurable","dashboard/dashboard-executive-summary","dashboard/dashboard-health-score","dashboard/dashboard-home","dashboard/dashboard-service-monitoring","dashboard/dashboard-switcher","detail/detail-resource","edit/edit-resource","shell/shell-console","state/state-error-page","view/view-events-explorer","view/view-table"],
-   "fileCount": 217,
-   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "fileCount": 226,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/data-stream.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/observe-periods.ts","src/lib/observe.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The console's monitoring area. People read traffic, alerts, events and scores here, stream logs to their own platform and purge the cache.",
     "whenToUse": ["Your app needs pages where people study traffic, errors or service health over a period.","People move from a figure to the events behind it.","Different readers need different reports: an engineer, a security analyst, a lead."],
@@ -3743,7 +3892,7 @@
      },
      {
       "path": "/console/real-time-metrics",
-      "text": "Pick a period, switch a chart between line and bar, or expand a card. The menu of each card has Copy query and Download CSV."
+      "text": "Pick a product and a period. View in Events opens the log on the same source, and each card's menu has Copy query and Download CSV."
      },
      {
       "path": "/console/real-time-events",
@@ -3751,7 +3900,7 @@
      },
      {
       "path": "/console/real-time-purge",
-      "text": "Choose Cache key, URL or Wildcard, list what to evict, one per line, and select Purge. A toast says how many entries it started for."
+      "text": "Choose Cache key, URL or Wildcard, list what to evict, one per line, and select Purge. A toast says how many entries it started for, and the form clears for the next one."
      },
      {
       "path": "/console/observe/dashboards",
@@ -3759,27 +3908,27 @@
      },
      {
       "path": "/console/observe/analytics",
-      "text": "Read requests, data transferred and errors, then filter the Top hosts table by host or service."
+      "text": "Read requests, data transferred and errors for a period, expand a card, then filter Top hosts."
      },
      {
       "path": "/console/observe/alerts",
-      "text": "See what is open, how severe it is and who is involved. Sort or page through the Open alerts table."
+      "text": "See what is open, how severe it is and who is involved. Filter, sort or page through Open alerts."
      },
      {
       "path": "/console/observe/events",
-      "text": "Search the same log from the Observe menu, and choose which fields it shows as columns."
+      "text": "Keep several investigations of the log in tabs. Each tab holds its own filters and search; add, rename, duplicate or close one."
      },
      {
       "path": "/console/observe/experience",
-      "text": "Compare the score of each application and location. Open an incident to go to Real-Time Events."
+      "text": "Compare the score of each application and location. Open an incident to read its events in Real-Time Events."
      },
      {
       "path": "/console/observe/service-monitoring",
-      "text": "Choose a window of 1h, 6h or 24h to compare latency and error rate. An open alert leads to the Alerts page."
+      "text": "Choose a window of 1h, 6h or 24h to compare services, latency and error rate. An open alert leads to Alerts, filtered to it."
      },
      {
       "path": "/console/observe/traffic",
-      "text": "Select Edit layout to move and resize the cards, then Done. Reset layout brings the default back."
+      "text": "Select Edit layout to move and resize the cards, then Done. The layout stays while you move around. Reset layout brings the default back."
      },
      {
       "path": "/console/observe/executive-summary",
@@ -3833,7 +3982,7 @@
       "text": "An alert takes the place of the log. Try again brings it back."
      }
     ],
-    "adapt": ["Every figure is sample data from the `.sample.ts` file beside each block. Pass your own through the block props, such as `kpis` and `hosts` in `src/pages/observe-analytics-page.vue`. Edge Pulse takes no data props: edit `src/blocks/dashboard-health-score-real-user-page.vue` itself.","On Real-Time Metrics, Analytics, Alerts, Experience score and Executive summary the period or quarter does not change the sample figures. Bind `v-model:period` or `v-model:quarter` and fetch again.","Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from the Analytics, Alerts and Events pages.","Saving a stream and starting a purge only wait and show a toast. Send the values of `submit` in `src/pages/data-stream-page.vue` and `src/pages/real-time-purge-page.vue` to your API."]
+    "adapt": ["Every figure comes from the `.sample.ts` file beside each block. Pass your own through the block props. Edge Pulse takes no data props: edit `src/blocks/dashboard-health-score-real-user-page.vue` itself.","`src/lib/observe-periods.ts` scales the sample figures to each period or quarter. Fetch again there, or pass `data` to `MetricsPage` on Real-Time Metrics.","Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from the Analytics, Alerts and Events pages.","`src/lib/data-stream.ts` keeps the saved stream until the page reloads, and a purge evicts nothing. Send the values of `submit` in `src/pages/data-stream-page.vue` and `src/pages/real-time-purge-page.vue` to your API."]
    }
   },
   {
@@ -3904,8 +4053,8 @@
    "pages": ["src/pages/docs/docs-agent-guide-page.vue","src/pages/docs/docs-agent-setup-page.vue","src/pages/docs/docs-guide-page.vue","src/pages/docs/docs-home-page.vue","src/pages/docs/docs-layout-page.vue","src/pages/docs/docs-not-found-page.vue","src/pages/docs/docs-reference-page.vue","src/pages/docs/docs-release-notes-page.vue","src/pages/docs/docs-topic-page.vue"],
    "blocks": ["shell/shell-docs"],
    "installBlocks": ["shell/shell-docs"],
-   "fileCount": 34,
-   "shared": ["src/lib/docs.ts","src/lib/in-app-links.ts","src/lib/settings.ts"],
+   "fileCount": 35,
+   "shared": ["src/lib/docs-markdown.ts","src/lib/docs.ts","src/lib/in-app-links.ts","src/lib/settings.ts"],
    "guide": {
     "purpose": "A documentation site: a home page, a tutorial, a product reference, setup guides for coding agents and release notes. The sidebar and the search stay in place while people read, and long pages carry an outline.",
     "whenToUse": ["You publish guides and reference pages that people search and read in order.","Your readers include developers who copy commands or hand a prompt to a coding agent.","The docs need their own layout, apart from the console and the website."],
@@ -3947,7 +4096,7 @@
       "text": "An address outside the docs tree keeps the sidebar and the search, with a button back to the overview."
      }
     ],
-    "adapt": ["Set your sidebar, sections and footer in `src/pages/docs/docs-layout-page.vue`, through `navigation`, `sections` and `footerColumns` of the docs shell. Left out, they draw sample data.","`src/lib/docs.ts` holds the search sections and the release notes. Fill both from your content.","The `/docs/:page+` pages hold only a title, a description and links, read from `sampleTopics` in `src/blocks/shell-docs.sample.ts`. Render your Markdown there.","The home, tutorial, reference and agent pages are written by hand in the `src/blocks/shell-docs-*` files. Replace their text with yours."]
+    "adapt": ["Set your sidebar, sections and footer in `src/pages/docs/docs-layout-page.vue`, through `navigation`, `sections` and `footerColumns` of the docs shell. Left out, they draw sample data.","`src/lib/docs.ts` holds the search sections and the release notes. Fill both from your content.","Copy as Markdown and View as Markdown read the open article in `src/lib/docs-markdown.ts`. Serve the source file of the page instead when you have one.","The `/docs/:page+` pages hold only a title, a description and links, read from `sampleTopics` in `src/blocks/shell-docs.sample.ts`. Render your Markdown there.","The home, tutorial, reference and agent pages are written by hand in the `src/blocks/shell-docs-*` files. Replace their text with yours."]
    }
   },
   {
@@ -3968,11 +4117,11 @@
     {"url":"/console/workloads/1020655/checklist","label":"Production checklist"},
     {"url":"/console/domains/shop","label":"A domain"}
    ],
-   "pages": ["src/pages/console-shell-page.vue","src/pages/details-page.vue","src/pages/domain-create-page.vue","src/pages/domain-page.vue","src/pages/domains-page.vue","src/pages/not-found-page.vue","src/pages/resource-tabs-page.vue","src/pages/workload-add-domain-page.vue","src/pages/workload-checklist-page.vue","src/pages/workload-deploy-page.vue","src/pages/workloads-page.vue"],
-   "blocks": ["account/account-hierarchy","shell/shell-console","view/view-table","detail/detail-resource","detail/detail-domains-card","create/create-page","create/create-drawer","create/create-deploy-drawer","detail/detail-production-checklist"],
+   "pages": ["src/pages/ai-chat-name-dialog.vue","src/pages/console-shell-page.vue","src/pages/details-page.vue","src/pages/domain-create-page.vue","src/pages/domain-page.vue","src/pages/domains-page.vue","src/pages/not-found-page.vue","src/pages/resource-tabs-page.vue","src/pages/workload-add-domain-page.vue","src/pages/workload-checklist-page.vue","src/pages/workload-deploy-page.vue","src/pages/workloads-page.vue"],
+   "blocks": ["account/account-hierarchy","shell/shell-console","view/view-table","detail/detail-resource","create/create-drawer","detail/detail-domains-card","create/create-page","create/create-deploy-drawer","detail/detail-production-checklist"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","create/create-deploy-drawer","create/create-drawer","create/create-page","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-production-checklist","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-revocation-lists","view/view-table"],
-   "fileCount": 238,
-   "shared": ["src/components/domain-not-found.vue","src/components/domain-summary-card.vue","src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/certificates.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/domains.ts","src/lib/download.ts","src/lib/home.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/people.ts","src/lib/products.ts","src/lib/resource-tabs.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/tab-routes.ts","src/lib/workspaces.ts"],
+   "fileCount": 241,
+   "shared": ["src/components/domain-not-found.vue","src/components/domain-summary-card.vue","src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/certificates.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/deploy-targets.ts","src/lib/domains.ts","src/lib/download.ts","src/lib/home.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/people.ts","src/lib/products.ts","src/lib/resource-tabs.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/tab-routes.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The list of workloads, the page of one workload, and the domains they answer on. It takes a person from finding a workload to deploying it and putting a domain on it.",
     "whenToUse": ["Your app manages deployed services that each have versions, builds, deployments and settings.","People add domains and check the certificate and status of each one."],
@@ -4004,7 +4153,7 @@
      },
      {
       "path": "/console/domains",
-      "text": "Check the environment, policy and certificate of each domain. Add domain opens the form, and the row menu removes a domain at once."
+      "text": "Check the environment, policy and certificate of each domain, and open one by its name. Add domain opens the form. The row menu edits a domain in a drawer, or deletes it after you confirm."
      },
      {
       "path": "/console/domains/create",
@@ -4012,15 +4161,15 @@
      },
      {
       "path": "/console/workloads/new",
-      "text": "In a drawer over the list, pick an environment, then a free platform domain or your own domain. Add shows a message and does not store the domain."
+      "text": "In a drawer over the list, pick an environment, then a free platform domain or your own domain. Add stores the domain and opens Domains."
      },
      {
       "path": "/console/workloads/:id/deploy",
-      "text": "Pick the versions and the environment, then deploy. Production opens the deploying page. Preview returns to the workload with a message."
+      "text": "Pick the versions and the environment, then deploy. Production opens the deploying page. Preview opens the Deployments tab with the new row on top."
      },
      {
       "path": "/console/workloads/:id/checklist",
-      "text": "Finish the steps left before production: a custom domain, a security policy and error pages. Each action marks its step done."
+      "text": "Finish the steps left before production: a custom domain, a security policy and error pages. Each action marks its step done, and the page remembers it."
      },
      {
       "path": "/console/domains/:id",
@@ -4081,11 +4230,11 @@
     {"url":"/console/deployments","label":"Deployments"},
     {"url":"/console/deployments/1048207","label":"A deployment"}
    ],
-   "pages": ["src/pages/console-shell-page.vue","src/pages/deployment-page.vue","src/pages/deployments-page.vue","src/pages/not-found-page.vue"],
+   "pages": ["src/pages/ai-chat-name-dialog.vue","src/pages/console-shell-page.vue","src/pages/deployment-page.vue","src/pages/deployments-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-table","detail/detail-deployment-logs","state/state-error-page"],
-   "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"],
-   "fileCount": 167,
-   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/products.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","edit/edit-resource","shell/shell-console","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"],
+   "fileCount": 191,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/products.ts","src/lib/resource-tabs.ts","src/lib/services.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "Every deployment of the account in one list, and a page for each. People come here to see what went out, find out why one failed, and run or promote it again.",
     "whenToUse": ["Several projects deploy, and people need one place to follow them all.","A run can fail, and the person has to read its log to know why.","People redeploy or promote a version by hand."],
@@ -4139,16 +4288,20 @@
    "name": "applications",
    "title": "Applications",
    "description": "The applications as cards, and one application with its versions, deployments and topology.",
-   "routes": ["/console/applications","/console/applications/:id"],
+   "routes": ["/console/applications","/console/applications/:id","/console/applications/:id/versions","/console/applications/:id/build","/console/applications/:id/deployments","/console/applications/:id/settings"],
    "items": [
     {"url":"/console/applications","label":"Applications"},
-    {"url":"/console/applications/app-01","label":"An application"}
+    {"url":"/console/applications/app-01","label":"An application"},
+    {"url":"/console/applications/app-01/versions","label":"Application versions"},
+    {"url":"/console/applications/app-01/build","label":"Application build"},
+    {"url":"/console/applications/app-01/deployments","label":"Application deployments"},
+    {"url":"/console/applications/app-01/settings","label":"Application settings"}
    ],
-   "pages": ["src/pages/application-page.vue","src/pages/applications-page.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue"],
-   "blocks": ["account/account-hierarchy","shell/shell-console","view/view-card","detail/detail-resource","state/state-error-page"],
-   "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"],
-   "fileCount": 170,
-   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/products.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "pages": ["src/pages/ai-chat-name-dialog.vue","src/pages/application-page.vue","src/pages/application-tabs-page.vue","src/pages/applications-page.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue"],
+   "blocks": ["account/account-hierarchy","shell/shell-console","view/view-card","detail/detail-resource","edit/edit-resource","state/state-error-page"],
+   "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","edit/edit-resource","shell/shell-console","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"],
+   "fileCount": 195,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/application-tabs.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/products.ts","src/lib/resource-tabs.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/tab-routes.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The applications of an account as cards, and the page of one application. It suits a set of items people scan by status before they open one.",
     "whenToUse": ["People compare a small set of applications by status, region and requests, and want cards or a list.","One application has versions, deployments and links to a firewall and functions."],
@@ -4160,7 +4313,23 @@
      },
      {
       "path": "/console/applications/:id",
-      "text": "Read the active version, then bind or remove a firewall or a function in the topology. The change is staged until you review it and deploy. The tabs hold the versions and deployments."
+      "text": "Read the active version, then bind or remove a firewall or a function in the topology. The change is staged until you review it and deploy. The actions menu copies the URL or opens Settings."
+     },
+     {
+      "path": "/console/applications/:id/versions",
+      "text": "Create a version, or deploy one from its row menu. The deployed version becomes the active one."
+     },
+     {
+      "path": "/console/applications/:id/build",
+      "text": "Connect or disconnect the repository, and save the build and deploy commands."
+     },
+     {
+      "path": "/console/applications/:id/deployments",
+      "text": "Every deploy adds a row on top, and its ID opens the deployment."
+     },
+     {
+      "path": "/console/applications/:id/settings",
+      "text": "Rename the application, turn it off or switch its modules, then save. Leaving with unsaved changes asks first."
      }
     ],
     "states": [
@@ -4185,7 +4354,7 @@
       "text": "An application id that does not exist."
      }
     ],
-    "adapt": ["Replace `applications` and `removeApplications` in `src/lib/products.ts` with your API. The list page passes them to the `applications` prop and the `delete` event.","Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from `src/pages/applications-page.vue`.","Only the name and the address of an open application come from the store. Its versions, deployments and topology are sample data in `src/blocks/detail-resource.sample.ts`.","A deploy shows a message and stores nothing. The drawer and its deploy step live in `src/blocks/detail-resource-application.vue`; call your API there."]
+    "adapt": ["Replace `applications` and `removeApplications` in `src/lib/products.ts` with your API. The list page passes them to the `applications` prop and the `delete` event.","Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from `src/pages/applications-page.vue`.","Versions, builds and deployments live in `src/lib/resource-tabs.ts` and `src/lib/products.ts`; bindings and settings in `src/lib/application-tabs.ts`. Replace each function with a request.","`publish` in `src/pages/application-tabs-page.vue` is the deploy step; call your API there."]
    }
   },
   {
@@ -4202,10 +4371,10 @@
     {"url":"/console/functions/image-resizer/source","label":"Source"},
     {"url":"/console/functions/image-resizer/get-started","label":"Get started"}
    ],
-   "pages": ["src/pages/console-shell-page.vue","src/pages/function-editor-page.vue","src/pages/function-get-started-page.vue","src/pages/function-invocations-page.vue","src/pages/function-overview-page.vue","src/pages/function-page.vue","src/pages/function-source-page.vue","src/pages/functions-page.vue","src/pages/not-found-page.vue"],
+   "pages": ["src/pages/ai-chat-name-dialog.vue","src/pages/console-shell-page.vue","src/pages/function-editor-page.vue","src/pages/function-get-started-page.vue","src/pages/function-invocations-page.vue","src/pages/function-overview-page.vue","src/pages/function-page.vue","src/pages/function-source-page.vue","src/pages/functions-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","edit/edit-function","shell/shell-console","detail/detail-resource","detail/detail-invocations","detail/detail-source","detail/detail-get-started"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-get-started","detail/detail-invocations","detail/detail-resource","detail/detail-source","edit/edit-function","shell/shell-console","state/state-error-page","view/view-table"],
-   "fileCount": 143,
+   "fileCount": 144,
    "shared": ["src/components/function-not-found.vue","src/components/function-summary-card.vue","src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/function-page.ts","src/lib/functions.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/people.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "A function from its code to its last runs. People edit the code and arguments, change the settings, and read what each invocation did.",
@@ -4214,11 +4383,11 @@
     "steps": [
      {
       "path": "/console/functions",
-      "text": "Edit the source and the JSON arguments of one sample function, or open its Settings tab. Save and Discard appear when something changed."
+      "text": "Edit the source and the JSON arguments of the first function, or open its Settings tab. Save and Discard appear when something changed."
      },
      {
       "path": "/console/functions/:name",
-      "text": "Read the status, runtime and last 24 hours of a function. The menu opens its invocations, its code or the CLI steps."
+      "text": "Read the status, runtime and last 24 hours of a function. The menu opens its invocations, its source files or the CLI steps."
      },
      {
       "path": "/console/functions/:name/code",
@@ -4230,11 +4399,11 @@
      },
      {
       "path": "/console/functions/:name/invocations",
-      "text": "Pick a recent invocation to read its request path, trace and logs. Replay shows a message and runs nothing."
+      "text": "Pick a recent invocation to read its request path, trace and logs. Replay adds a new invocation and opens it."
      },
      {
       "path": "/console/functions/:name/source",
-      "text": "Browse the files, open one, then edit and save it. The save shows a message and stores nothing."
+      "text": "Browse the files, open one, then edit and save it. The saved files stay for the session."
      },
      {
       "path": "/console/functions/:name/get-started",
@@ -4273,7 +4442,7 @@
       "text": "The file tree could not load."
      }
     ],
-    "adapt": ["Replace `findFunction` and `saveFunction` in `src/lib/functions.ts` with your API.","Pass your records to `invocations` in `src/pages/function-invocations-page.vue` and to `files` in `src/pages/function-source-page.vue`. Both use sample data.","Set `loading` and `error` from your requests and fetch again on `retry`. Then remove `useDemoState` from the pages."]
+    "adapt": ["Replace `findFunction` and `saveFunction` in `src/lib/functions.ts` with your API.","Replace `invocationsOf`, `replayInvocation`, `filesOf` and `saveFiles` in the same file. They start from sample data.","Set `loading` and `error` from your requests and fetch again on `retry`. Then remove `useDemoState` from the pages."]
    }
   },
   {
@@ -4284,10 +4453,10 @@
    "items": [
     {"url":"/console/variables","label":"Variables"}
    ],
-   "pages": ["src/pages/console-shell-page.vue","src/pages/not-found-page.vue","src/pages/variables-page.vue"],
+   "pages": ["src/pages/ai-chat-name-dialog.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue","src/pages/variables-page.vue"],
    "blocks": ["account/account-hierarchy","edit/edit-variables","shell/shell-console"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-resource","edit/edit-variables","shell/shell-console","state/state-error-page","view/view-table"],
-   "fileCount": 116,
+   "fileCount": 117,
    "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The environment variables of an account. People scan the keys already saved, then create, edit, clone or delete variables without leaving the list.",
@@ -4329,10 +4498,10 @@
     {"url":"/console/connectors/new","label":"Create connector"},
     {"url":"/console/connectors/1742108","label":"Connector settings"}
    ],
-   "pages": ["src/pages/connector-form-page.vue","src/pages/connectors-page.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue"],
+   "pages": ["src/pages/ai-chat-name-dialog.vue","src/pages/connector-form-page.vue","src/pages/connectors-page.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-connectors","state/state-error-page"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-file-browser","view/view-marketplace","view/view-table"],
-   "fileCount": 189,
+   "fileCount": 191,
    "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/download.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/object-storage.ts","src/lib/organization-marks.ts","src/lib/products.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The connectors applications send requests to: an HTTP origin, an Object Storage bucket or a Live Ingest endpoint. People find one in the list, or open a form page to create or change it.",
@@ -4387,10 +4556,10 @@
     {"url":"/console/custom-pages/new","label":"Create custom page"},
     {"url":"/console/custom-pages/30418","label":"Custom page settings"}
    ],
-   "pages": ["src/pages/console-shell-page.vue","src/pages/custom-page-form-page.vue","src/pages/custom-pages-page.vue","src/pages/not-found-page.vue"],
+   "pages": ["src/pages/ai-chat-name-dialog.vue","src/pages/console-shell-page.vue","src/pages/custom-page-form-page.vue","src/pages/custom-pages-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-custom-pages","state/state-error-page"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"],
-   "fileCount": 163,
+   "fileCount": 165,
    "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/products.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The error pages an account serves in place of the default ones. Each custom page is a set: one file per status code, served from a connector.",
@@ -4446,11 +4615,11 @@
     {"url":"/console/marketplace/waiting-room/configure","label":"Configure an integration"},
     {"url":"/console/marketplace/templates","label":"Templates"}
    ],
-   "pages": ["src/pages/console-shell-page.vue","src/pages/create-templates-page.vue","src/pages/marketplace-configure-page.vue","src/pages/marketplace-page.vue","src/pages/marketplace-solution-page.vue","src/pages/not-found-page.vue"],
+   "pages": ["src/pages/ai-chat-name-dialog.vue","src/pages/console-shell-page.vue","src/pages/create-templates-page.vue","src/pages/marketplace-configure-page.vue","src/pages/marketplace-page.vue","src/pages/marketplace-solution-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-marketplace","state/state-error-page","view/view-template-browser"],
-   "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","create/create-deploy-template","create/create-hub","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table","view/view-template-browser"],
-   "fileCount": 185,
-   "shared": ["src/components/group-create-drawer.vue","src/components/marketplace-header.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/create.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/products.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table","view/view-template-browser"],
+   "fileCount": 175,
+   "shared": ["src/components/group-create-drawer.vue","src/components/marketplace-header.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/products.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "A catalog of integrations and templates. People find an integration, install it on one of their applications and change its settings, or pick a template to start a project.",
     "whenToUse": ["Your app offers add-ons that customers install on something they own.","People need to read what an add-on does and what it may access before they install it.","Templates and add-ons belong in the same place."],
@@ -4458,19 +4627,19 @@
     "steps": [
      {
       "path": "/console/marketplace",
-      "text": "Search or filter the integrations and open one to read its permissions. Select Install and pick an application; a message confirms it in the drawer, or a toast if you closed it."
+      "text": "Search or filter the integrations and open one to read its permissions. Select Install and pick an application, or View details to open its page."
      },
      {
       "path": "/console/marketplace/:id",
-      "text": "Read the usage notes and the changelog of Waiting Room. Install it on an application, or update one that runs an older version from the Applications tab."
+      "text": "Read what the integration does and install it on an application. The catalog and this page share one list of installs. Waiting Room also has usage notes, a changelog and an update for applications on an older version."
      },
      {
       "path": "/console/marketplace/:id/configure",
-      "text": "Change the capacity, the queue page title or the session length. A save bar appears with Discard and Save, and wrong values are named beside their field."
+      "text": "Change the capacity, the queue page title or the session length. A save bar appears with Discard and Save, and saved values stay for the session. Only Waiting Room has settings."
      },
      {
       "path": "/console/marketplace/templates",
-      "text": "Search the templates by name, category or framework. Selecting one opens its deploy page in the Creation Center."
+      "text": "Search the templates by name, category or framework. Selecting one opens a preview, and Deploy opens its page in the Creation Center."
      }
     ],
     "states": [
@@ -4502,10 +4671,10 @@
      {
       "address": "/console/marketplace/unknown",
       "name": "Not found",
-      "text": "An integration with no page of its own."
+      "text": "No integration has this address."
      }
     ],
-    "adapt": ["Pass your catalog as `integrations` and your applications as `applications` in `src/pages/marketplace-page.vue`. Left out, `applications` draws sample names.","Replace the timer in `onInstall` with your request. Set `installing`, then `installedApplication` or `error`.","Only Waiting Room has a details page and settings. Its text is sample copy in `src/blocks/view-marketplace.sample.ts` and `src/blocks/view-marketplace.marketplace-copy.ts`, and its installs live in `src/lib/products.ts`, apart from the catalog.","Pass `templates` in `src/pages/create-templates-page.vue`. `src/lib/create.ts` maps each one to a deploy page.","Set `loading`, `loadError` and `error` from your requests, then delete `src/lib/demo-state.ts` and its `useDemoState` lines."]
+    "adapt": ["The catalog, the applications and the installs live in `src/lib/products.ts`, shared by the catalog and the details page. Replace them there with your data.","Replace the timer in `onInstall` with your request. Set `installing`, then `installedApplication` or `error`.","Only Waiting Room has usage notes, a changelog and settings. Its text is sample copy in `src/blocks/view-marketplace.sample.ts` and `src/blocks/view-marketplace.marketplace-copy.ts`.","Pass `templates` in `src/pages/create-templates-page.vue`. `src/lib/create.ts` maps each one to a deploy page.","Set `loading`, `loadError` and `error` from your requests, then delete `src/lib/demo-state.ts` and its `useDemoState` lines."]
    }
   },
   {
@@ -4521,11 +4690,11 @@
     {"url":"/console/states/form-validation","label":"Form validation"},
     {"url":"/console/states/project-intake","label":"Project intake"}
    ],
-   "pages": ["src/pages/console-shell-page.vue","src/pages/edge-error-state-page.vue","src/pages/error-state-page.vue","src/pages/first-use-state-page.vue","src/pages/form-validation-state-page.vue","src/pages/loading-state-page.vue","src/pages/not-found-page.vue","src/pages/project-intake-state-page.vue"],
+   "pages": ["src/pages/ai-chat-name-dialog.vue","src/pages/console-shell-page.vue","src/pages/edge-error-state-page.vue","src/pages/error-state-page.vue","src/pages/first-use-state-page.vue","src/pages/form-validation-state-page.vue","src/pages/loading-state-page.vue","src/pages/not-found-page.vue","src/pages/project-intake-state-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","state/state-page-skeleton","state/state-first-use","state/state-error-page","state/state-edge-error-page","top-bar/top-bar-auth","state/state-form-validation","state/state-project-intake"],
-   "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-resource","shell/shell-console","state/state-edge-error-page","state/state-error-page","state/state-first-use","state/state-form-validation","state/state-page-skeleton","state/state-project-intake","top-bar/top-bar-auth","view/view-table"],
-   "fileCount": 126,
-   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","create/create-deploy-template","create/create-hub","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","state/state-async-submit","state/state-edge-error-page","state/state-error-page","state/state-first-use","state/state-form-validation","state/state-page-skeleton","state/state-project-intake","top-bar/top-bar-auth","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"],
+   "fileCount": 210,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/create.ts","src/lib/demo-state.ts","src/lib/deploy-run.ts","src/lib/in-app-links.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/products.ts","src/lib/resource-tabs.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The screens a console shows when there is nothing normal to show: loading, first use, a failed page, a failed request to a website, a form with mistakes and an upload. Each one has its own address, so you can copy the one you need.",
     "whenToUse": ["A page of your app has no loading, first-use or error screen yet.","You need a full error page for a wrong address or for a website that does not answer.","You want to see how a form reports mistakes, or how an upload pauses and goes on."],
@@ -4549,11 +4718,11 @@
      },
      {
       "path": "/console/states/form-validation",
-      "text": "Select Create with empty fields to see each message and the focus on the first one. A valid form shows a success toast and clears."
+      "text": "Select Create with empty fields to see each message and the focus on the first one. A valid form shows a success toast and clears. Cancel opens Variables."
      },
      {
       "path": "/console/states/project-intake",
-      "text": "Drop a folder or choose files. With three files or more the third one stops, so you can try it again and finish on a template page."
+      "text": "Drop a folder or choose files. With three files or more the third one stops, so you can try it again. The upload ends on the Deploy page of a new resource; canceling every file brings the drop area back."
      }
     ],
     "states": [
@@ -4573,7 +4742,7 @@
       "text": "A toast says the variable was not created and the entries stay. Try again sends them."
      }
     ],
-    "adapt": ["Nothing is saved or uploaded. Replace the timers in `src/pages/form-validation-state-page.vue` and `src/pages/project-intake-state-page.vue` with your requests.","On the form, set `submitting`, `saved` and `error` from the request. Pass `takenKey` when the server says the key exists.","Pass the real `code`, `requestId` and `time` to both error pages. They draw sample values here.","Delete `src/lib/demo-state.ts` and its `useDemoState` lines. It only opens the states above."]
+    "adapt": ["No file or variable leaves the browser. Replace the timers in `src/pages/form-validation-state-page.vue` and `src/pages/project-intake-state-page.vue` with your requests.","On the form, set `submitting`, `saved` and `error` from the request. Pass `takenKey` when the server says the key exists.","Pass the real `code`, `requestId` and `time` to both error pages. They draw sample values here.","Delete `src/lib/demo-state.ts` and its `useDemoState` lines. It only opens the states above."]
    }
   }
  ]

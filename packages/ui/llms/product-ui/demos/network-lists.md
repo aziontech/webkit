@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/network-lists"
 
 > The lists of IP addresses, ASNs or countries that firewall rules allow or block. People find a list, read its entries, copy it or delete it, and walk through a wizard that creates one.
 
-- Install: `npx @aziontech/ui add flow/network-lists` (128 files)
+- Install: `npx @aziontech/ui add flow/network-lists` (129 files)
 - Open: https://design.azion.run/demos/console/network-lists
 - MCP: `search_demos("network lists")`
 
@@ -30,12 +30,12 @@ demo_url: "https://design.azion.run/demos/console/network-lists"
 
 1. **Network Lists**, `/console/network-lists`. Filter the lists by type, status or last editor, then open one by its name. The row menu has View details, Clone and Delete. Page: `src/pages/network-lists-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-network-lists`](../../blocks/view/view-network-lists.md).
 2. **A network list**, `/console/network-lists/:id`. Read the type, the status and every entry of the list. Delete network list asks for confirmation, then goes back to the lists. Page: `src/pages/network-list-detail-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md), [`view/view-network-lists`](../../blocks/view/view-network-lists.md).
-3. **Create access list**, `/console/network-lists/new`. Choose the policy that reads the list, name it, pick the type, paste the entries, then review and select Create access list. Open it by its address: Create network list is turned off in the demo, and the new list is not saved. Page: `src/pages/access-list-create-page.vue`. Blocks: [`create/create-wizard`](../../blocks/create/create-wizard.md).
+3. **Create access list**, `/console/network-lists/new`. Choose the policy that reads the list, name it, pick the type, paste the entries, then review and select Create access list. The new list lands first in Network lists. Page: `src/pages/access-list-create-page.vue`. Blocks: [`create/create-wizard`](../../blocks/create/create-wizard.md).
 
 ## States
 
 - [Loading](https://design.azion.run/demos/console/network-lists?state=loading): Placeholder rows, with the filter off until the data lands.
-- [Empty](https://design.azion.run/demos/console/network-lists?state=empty): An account with no lists. Create network list is off and gives the reason.
+- [Empty](https://design.azion.run/demos/console/network-lists?state=empty): An account with no lists, with Create network list.
 - [Failed](https://design.azion.run/demos/console/network-lists?state=error): An alert takes the place of the table. Try again brings the lists back.
 - [List loading](https://design.azion.run/demos/console/network-lists/7412?state=loading): The facts and the entries show placeholders.
 - [List failed](https://design.azion.run/demos/console/network-lists/7412?state=error): An alert takes the place of the page body, with Try again.
@@ -43,10 +43,9 @@ demo_url: "https://design.azion.run/demos/console/network-lists"
 
 ## Adapt it
 
-- Replace `src/lib/network-lists.ts` with your API. It holds the lists and the clone and delete calls.
+- Replace `src/lib/network-lists.ts` with your API. It holds the lists and the create, clone and delete calls.
 - Set `loading` and `error` from your request in `src/pages/network-lists-page.vue` and `src/pages/network-list-detail-page.vue`, and fetch again on `retry`.
-- To turn creation on, remove `create-disabled-reason` from `src/pages/network-lists-page.vue` and open the wizard on `create`.
-- `src/pages/access-list-create-page.vue` only waits and shows a toast. Send the values of `submit` to your API, and pass your own `policies`.
+- `src/pages/access-list-create-page.vue` sends the values of `submit` to the store. Pass your own `policies`.
 
 ## Blocks
 
@@ -58,11 +57,12 @@ demo_url: "https://design.azion.run/demos/console/network-lists"
 
 ## Files
 
-The command writes 128 files: the pages and shared files below, the copies of 10 blocks and their parts, and one file of routes.
+The command writes 129 files: the pages and shared files below, the copies of 10 blocks and their parts, and one file of routes.
 
 ### Pages
 
 - `src/pages/access-list-create-page.vue`
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/network-list-detail-page.vue`
 - `src/pages/network-lists-page.vue`

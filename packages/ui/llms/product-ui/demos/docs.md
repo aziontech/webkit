@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/docs"
 
 > A documentation site: a home page, a tutorial, a product reference, setup guides for coding agents and release notes. The sidebar and the search stay in place while people read, and long pages carry an outline.
 
-- Install: `npx @aziontech/ui add flow/docs` (34 files)
+- Install: `npx @aziontech/ui add flow/docs` (35 files)
 - Open: https://design.azion.run/demos/docs
 - MCP: `search_demos("docs")`
 
@@ -45,6 +45,7 @@ demo_url: "https://design.azion.run/demos/docs"
 
 - Set your sidebar, sections and footer in `src/pages/docs/docs-layout-page.vue`, through `navigation`, `sections` and `footerColumns` of the docs shell. Left out, they draw sample data.
 - `src/lib/docs.ts` holds the search sections and the release notes. Fill both from your content.
+- Copy as Markdown and View as Markdown read the open article in `src/lib/docs-markdown.ts`. Serve the source file of the page instead when you have one.
 - The `/docs/:page+` pages hold only a title, a description and links, read from `sampleTopics` in `src/blocks/shell-docs.sample.ts`. Render your Markdown there.
 - The home, tutorial, reference and agent pages are written by hand in the `src/blocks/shell-docs-*` files. Replace their text with yours.
 
@@ -54,7 +55,7 @@ demo_url: "https://design.azion.run/demos/docs"
 
 ## Files
 
-The command writes 34 files: the pages and shared files below, the copies of 1 blocks and their parts, and one file of routes.
+The command writes 35 files: the pages and shared files below, the copies of 1 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -70,6 +71,7 @@ The command writes 34 files: the pages and shared files below, the copies of 1 b
 
 ### Shared files
 
+- `src/lib/docs-markdown.ts`
 - `src/lib/docs.ts`
 - `src/lib/in-app-links.ts`
 - `src/lib/settings.ts`

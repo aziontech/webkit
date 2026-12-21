@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/detail/detail-domains-card/detail-domains-card.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-domains-card")`
-- Components: [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [OutcomeIcon](../../components/outcome-icon.md), `TableCellActions`, `TableCellCategory`
+- Components: [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [OutcomeIcon](../../components/outcome-icon.md), `TableCellActions`, `TableCellCategory`, `TableCellLink`
 - Skills: `azion-ui-tables`
 
 ## Asked as
@@ -34,9 +34,9 @@ A short list of the things one resource is attached to, shown in place inside it
 
 `Card :padded="false"` holds the table and the footer as one surface, so the table runs edge to edge and the footer rule meets the card border. It sits as the body of a `SettingsGroup` band of the Settings tab, under that section's heading.
 
-### B. Attached table — `DataTable` (required)
+### B. Attached table — `DataTable`, `TableCellLink` (required)
 
-A data-driven `DataTable :bordered="false"` given `:data`, `:columns` and `row-key`, one row per attached record, each cell rendered through a `#cell-<accessorKey>` slot. The first column is `principal` and carries the record's name (the domain). The last column is `type: 'action'` with no header text. No sorting, search or paging: if the list needs them, it is a record table instead. It sets `stackable`: on a phone each domain becomes a card with its environment, policy and certificate under the name, so the environment is never cut under the actions column.
+A data-driven `DataTable :bordered="false"` given `:data`, `:columns` and `row-key`, one row per attached record, each cell rendered through a `#cell-<accessorKey>` slot. The first column is `principal` and carries the record's name (the domain): text by default, a `TableCellLink` when `domain-href` returns the page of each domain. The last column is `type: 'action'` with no header text. No sorting, search or paging: if the list needs them, it is a record table instead. It sets `stackable`: on a phone each domain becomes a card with its environment, policy and certificate under the name, so the environment is never cut under the actions column.
 
 ### C. Environment chip — `TableCellCategory` (optional)
 

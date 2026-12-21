@@ -36,7 +36,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ### A. Page heading — `PageHeader`, `Button` (required)
 
-`PageHeader` at its medium size with the title "Templates" and one sentence of purpose. Its actions slot holds only the outlined medium Documentation `Button`, opening the docs in a new tab. There is no Create action: every template is its own way in.
+`PageHeader` at its medium size with the title "Templates" and one sentence of purpose. Its actions slot holds only the outlined medium Documentation `Button`, opening the docs in a new tab. There is no Create action: every template is its own way in. The `header` slot replaces the whole heading, for an app that shares one heading and its tabs with the marketplace.
 
 ### B. Search and filter — `PropertyFilter` (required)
 
@@ -79,6 +79,7 @@ The block takes its records through props and emits every action; it fetches not
 | `templates` | `TemplateBrowserTemplate[]` | The catalog; the search, the properties and the category sections run on it in the browser. |
 | `loading` | `boolean` | The catalog is loading: the filter disables and two sections of skeleton tiles hold the layout. |
 | `error` | `string` | Why the catalog failed to load, shown in the danger `Alert` with Try again over the Import from Git state. |
+| `importHref` | `string` | Where Import from Git leads when the catalog could not load; `/create/import` when left out. |
 | `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
 | `defaultPreview` | `string` | Id of the template whose preview drawer starts open. |
 

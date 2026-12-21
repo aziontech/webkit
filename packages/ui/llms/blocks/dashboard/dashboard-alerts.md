@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/dashboard/dashboard-alerts/dashboard-alerts.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-alerts")`
-- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Card](../../components/card.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [ConfigProvider](../../components/config-provider.md), [DataTable](../../components/data-table.md), `DataTableEmpty`, `DataTablePagination`, `DataTableSkeleton`, [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [SeverityTag](../../components/severity-tag.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellCategory`, `TableCellStatus`, `TableCellTime`, `use-locale`
+- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Card](../../components/card.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [ConfigProvider](../../components/config-provider.md), [DataTable](../../components/data-table.md), `DataTableEmpty`, `DataTablePagination`, `DataTableSkeleton`, [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [SeverityTag](../../components/severity-tag.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellCategory`, `TableCellStatus`, `TableCellTime`, `use-collection`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -78,9 +78,9 @@ When the whole period is empty, the tiles print `0` (zero is the truth, never a 
 
 Ranks alert types by count, largest first, labelled `Alerts by type`.
 
-### L. Highest risk and Open alerts — `DataTable` (required)
+### L. Highest risk and Open alerts — `DataTable`, `PropertyFilter` (required)
 
-Highest risk pairs each entity with its risk score and the `SeverityTag` of its worst open alert, and shows the top six. Loading skeletons match what loads: six rows in Highest risk (a `DataTableSkeleton` with `:rows="6"` in the table's `loading` slot), the page size in Open alerts, and tiles that reserve their delta line, so nothing jumps when the period arrives. Open alerts leads every row with its `SeverityTag` and sorts from critical to info by default. Figures use tabular numbers. Both tables set `stackable`: on a phone each row becomes a card of label and value lines, so the deciding figure never sits off-screen.
+Highest risk pairs each entity with its risk score and the `SeverityTag` of its worst open alert, and shows the top six. Loading skeletons match what loads: six rows in Highest risk (a `DataTableSkeleton` with `:rows="6"` in the table's `loading` slot), the page size in Open alerts, and tiles that reserve their delta line, so nothing jumps when the period arrives. Open alerts leads every row with its `SeverityTag` and sorts from critical to info by default. `filterable` adds a `PropertyFilter` (severity, alert, entity, status and free text) above Open alerts, bound to `v-model:query`, so a link to one alert opens the table on that alert; the card carries the id `open-alerts` for the page to scroll to. Filters that match nothing show a `ListState` with Clear filters. Figures use tabular numbers. Both tables set `stackable`: on a phone each row becomes a card of label and value lines, so the deciding figure never sits off-screen.
 
 ### M. Alert status — `TableCellStatus`, `TableCellCategory` (required)
 
@@ -108,15 +108,18 @@ The block takes its figures and records through props and emits every action; it
 | `entities` | `AlertsDashboardEntity[]` | The Highest risk rows. `[]` shows No entities at risk yet. |
 | `alerts` | `AlertsDashboardAlert[]` | The Open alerts rows. `[]` shows No open alerts. |
 | `now` | `Date` | The moment the Opened times count from. Left out, the sample clock with the sample alerts, the real clock with your alerts. |
+| `filterable` | `boolean` | Shows the filter above Open alerts. Default `false`. |
 | `loading` | `boolean` | The period is loading; every region shows its skeleton. |
 | `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
 | `labels` | `AlertsDashboardLabels` | Copy that replaces the English defaults, key by key. |
 | `v-model:period` | `string` | The selected period (`7d`, `30d`, `90d`); default `30d`. Refetch when it changes. |
+| `v-model:query` | `PropertyFilterQuery` | The filters of Open alerts, with `filterable`; set it to open the table on one alert. |
 
 | Event | Payload | When |
 | --- | --- | --- |
 | `retry` | `(event)` | Try again in the page's error alert. |
 | `update:period` | `(value)` | The reader picked another period. |
+| `update:query` | `(value)` | A filter was added or cleared. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 

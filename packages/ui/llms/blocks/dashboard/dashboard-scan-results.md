@@ -109,6 +109,10 @@ The block takes its records through props and emits every action; it fetches not
 | `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
 | `defaultSearch` | `string` | The free-text filter token the Submissions table opens with. |
 
+| Model | Type | What it does |
+| --- | --- | --- |
+| `query` | `PropertyFilterQuery` | `v-model:query`: the Submissions filter. Left out, the table keeps its own, seeded with `defaultSearch`. |
+
 | Event | Payload | When |
 | --- | --- | --- |
 | `refresh` | `(event)` | Refresh in the page heading. |
@@ -116,7 +120,7 @@ The block takes its records through props and emits every action; it fetches not
 | `view-held` | `(event)` | `Held deliveries` in the Held and flagged card. |
 | `view-alerts` | `(event)` | `Early delivery alerts` in the Held and flagged card. |
 
-Route `@view-held` and `@view-alerts` to your held deliveries and alerts lists. To go live, render the block from a page that owns the request and pass what it returns:
+Route `@view-held` and `@view-alerts` to your held deliveries and alerts lists. An app with no such lists narrows the table instead: bind `v-model:query` and set a `verdict` token (`pending` for held deliveries, `flagged` for early delivery alerts), then focus the Submissions region (`#submissions`). To go live, render the block from a page that owns the request and pass what it returns:
 
 ```vue
 <script setup lang="ts">

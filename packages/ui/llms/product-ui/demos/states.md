@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 > The screens a console shows when there is nothing normal to show: loading, first use, a failed page, a failed request to a website, a form with mistakes and an upload. Each one has its own address, so you can copy the one you need.
 
-- Install: `npx @aziontech/ui add flow/states` (126 files)
+- Install: `npx @aziontech/ui add flow/states` (210 files)
 - Open: https://design.azion.run/demos/console/states/loading
 - MCP: `search_demos("states")`
 
@@ -32,8 +32,8 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 2. **First use**, `/console/states/first-use`. Create the first resource: Import opens the Creation Center, Create opens the resource form, and the CLI command can be copied. Page: `src/pages/first-use-state-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-first-use`](../../blocks/state/state-first-use.md).
 3. **Error**, `/console/states/error`. Read what went wrong, copy the request ID for support, or select Go to home to return to the console. Page: `src/pages/error-state-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md).
 4. **Edge error**, `/console/states/edge-error`. See which part of the request failed when a website does not answer. Try again reloads the page and shows the same error; Go back returns to the console. Page: `src/pages/edge-error-state-page.vue`. Blocks: [`state/state-edge-error-page`](../../blocks/state/state-edge-error-page.md), [`top-bar/top-bar-auth`](../../blocks/top-bar/top-bar-auth.md).
-5. **Form validation**, `/console/states/form-validation`. Select Create with empty fields to see each message and the focus on the first one. A valid form shows a success toast and clears. Page: `src/pages/form-validation-state-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-form-validation`](../../blocks/state/state-form-validation.md).
-6. **Project intake**, `/console/states/project-intake`. Drop a folder or choose files. With three files or more the third one stops, so you can try it again and finish on a template page. Page: `src/pages/project-intake-state-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-project-intake`](../../blocks/state/state-project-intake.md).
+5. **Form validation**, `/console/states/form-validation`. Select Create with empty fields to see each message and the focus on the first one. A valid form shows a success toast and clears. Cancel opens Variables. Page: `src/pages/form-validation-state-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-form-validation`](../../blocks/state/state-form-validation.md).
+6. **Project intake**, `/console/states/project-intake`. Drop a folder or choose files. With three files or more the third one stops, so you can try it again. The upload ends on the Deploy page of a new resource; canceling every file brings the drop area back. Page: `src/pages/project-intake-state-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-project-intake`](../../blocks/state/state-project-intake.md).
 
 ## States
 
@@ -43,7 +43,7 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 ## Adapt it
 
-- Nothing is saved or uploaded. Replace the timers in `src/pages/form-validation-state-page.vue` and `src/pages/project-intake-state-page.vue` with your requests.
+- No file or variable leaves the browser. Replace the timers in `src/pages/form-validation-state-page.vue` and `src/pages/project-intake-state-page.vue` with your requests.
 - On the form, set `submitting`, `saved` and `error` from the request. Pass `takenKey` when the server says the key exists.
 - Pass the real `code`, `requestId` and `time` to both error pages. They draw sample values here.
 - Delete `src/lib/demo-state.ts` and its `useDemoState` lines. It only opens the states above.
@@ -62,10 +62,11 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 ## Files
 
-The command writes 126 files: the pages and shared files below, the copies of 14 blocks and their parts, and one file of routes.
+The command writes 210 files: the pages and shared files below, the copies of 24 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/edge-error-state-page.vue`
 - `src/pages/error-state-page.vue`
@@ -83,10 +84,14 @@ The command writes 126 files: the pages and shared files below, the copies of 14
 - `src/components/workspace-switch-dialog.vue`
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
+- `src/lib/create.ts`
 - `src/lib/demo-state.ts`
+- `src/lib/deploy-run.ts`
 - `src/lib/in-app-links.ts`
 - `src/lib/navigation.ts`
 - `src/lib/organization-marks.ts`
+- `src/lib/products.ts`
+- `src/lib/resource-tabs.ts`
 - `src/lib/settings.ts`
 - `src/lib/store.ts`
 - `src/lib/workspaces.ts`

@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 
 > A catalog of integrations and templates. People find an integration, install it on one of their applications and change its settings, or pick a template to start a project.
 
-- Install: `npx @aziontech/ui add flow/marketplace` (185 files)
+- Install: `npx @aziontech/ui add flow/marketplace` (175 files)
 - Open: https://design.azion.run/demos/console/marketplace
 - MCP: `search_demos("marketplace")`
 
@@ -29,10 +29,10 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 
 ## Steps
 
-1. **Marketplace**, `/console/marketplace`. Search or filter the integrations and open one to read its permissions. Select Install and pick an application; a message confirms it in the drawer, or a toast if you closed it. Page: `src/pages/marketplace-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-marketplace`](../../blocks/view/view-marketplace.md).
-2. **An integration**, `/console/marketplace/:id`. Read the usage notes and the changelog of Waiting Room. Install it on an application, or update one that runs an older version from the Applications tab. Page: `src/pages/marketplace-solution-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md), [`view/view-marketplace`](../../blocks/view/view-marketplace.md).
-3. **Configure an integration**, `/console/marketplace/:id/configure`. Change the capacity, the queue page title or the session length. A save bar appears with Discard and Save, and wrong values are named beside their field. Page: `src/pages/marketplace-configure-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md), [`view/view-marketplace`](../../blocks/view/view-marketplace.md).
-4. **Templates**, `/console/marketplace/templates`. Search the templates by name, category or framework. Selecting one opens its deploy page in the Creation Center. Page: `src/pages/create-templates-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-template-browser`](../../blocks/view/view-template-browser.md).
+1. **Marketplace**, `/console/marketplace`. Search or filter the integrations and open one to read its permissions. Select Install and pick an application, or View details to open its page. Page: `src/pages/marketplace-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-marketplace`](../../blocks/view/view-marketplace.md).
+2. **An integration**, `/console/marketplace/:id`. Read what the integration does and install it on an application. The catalog and this page share one list of installs. Waiting Room also has usage notes, a changelog and an update for applications on an older version. Page: `src/pages/marketplace-solution-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md), [`view/view-marketplace`](../../blocks/view/view-marketplace.md).
+3. **Configure an integration**, `/console/marketplace/:id/configure`. Change the capacity, the queue page title or the session length. A save bar appears with Discard and Save, and saved values stay for the session. Only Waiting Room has settings. Page: `src/pages/marketplace-configure-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md), [`view/view-marketplace`](../../blocks/view/view-marketplace.md).
+4. **Templates**, `/console/marketplace/templates`. Search the templates by name, category or framework. Selecting one opens a preview, and Deploy opens its page in the Creation Center. Page: `src/pages/create-templates-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-template-browser`](../../blocks/view/view-template-browser.md).
 
 ## States
 
@@ -41,13 +41,13 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 - [Failed](https://design.azion.run/demos/console/marketplace?state=error): An alert replaces the catalog. Try again brings it back.
 - [Templates loading](https://design.azion.run/demos/console/marketplace/templates?state=loading): Placeholder tiles in two sections.
 - [Templates failed](https://design.azion.run/demos/console/marketplace/templates?state=error): Try again reloads them, and Import from Git is still there.
-- [Not found](https://design.azion.run/demos/console/marketplace/unknown): An integration with no page of its own.
+- [Not found](https://design.azion.run/demos/console/marketplace/unknown): No integration has this address.
 
 ## Adapt it
 
-- Pass your catalog as `integrations` and your applications as `applications` in `src/pages/marketplace-page.vue`. Left out, `applications` draws sample names.
+- The catalog, the applications and the installs live in `src/lib/products.ts`, shared by the catalog and the details page. Replace them there with your data.
 - Replace the timer in `onInstall` with your request. Set `installing`, then `installedApplication` or `error`.
-- Only Waiting Room has a details page and settings. Its text is sample copy in `src/blocks/view-marketplace.sample.ts` and `src/blocks/view-marketplace.marketplace-copy.ts`, and its installs live in `src/lib/products.ts`, apart from the catalog.
+- Only Waiting Room has usage notes, a changelog and settings. Its text is sample copy in `src/blocks/view-marketplace.sample.ts` and `src/blocks/view-marketplace.marketplace-copy.ts`.
 - Pass `templates` in `src/pages/create-templates-page.vue`. `src/lib/create.ts` maps each one to a deploy page.
 - Set `loading`, `loadError` and `error` from your requests, then delete `src/lib/demo-state.ts` and its `useDemoState` lines.
 
@@ -61,10 +61,11 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 
 ## Files
 
-The command writes 185 files: the pages and shared files below, the copies of 18 blocks and their parts, and one file of routes.
+The command writes 175 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/create-templates-page.vue`
 - `src/pages/marketplace-configure-page.vue`
@@ -81,7 +82,6 @@ The command writes 185 files: the pages and shared files below, the copies of 18
 - `src/components/workspace-switch-dialog.vue`
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
-- `src/lib/create.ts`
 - `src/lib/demo-state.ts`
 - `src/lib/in-app-links.ts`
 - `src/lib/mock-request.ts`

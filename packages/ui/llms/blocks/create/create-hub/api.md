@@ -19,6 +19,7 @@ The block takes its accounts, repositories and templates through props and emits
 | `backHref` | `string` | Where Back leads: the page Create was opened from (`?from=`), `/home` by default. |
 | `accountName` | `string` | The signed-in account shown at the bar's end. |
 | `accountSrc` | `string` | Photo URL of the signed-in account; replaces the initials. |
+| `projectsHref` | `string` | Where a project the account already has is imported; adds the Import an existing project link beside the Import from GitHub heading. |
 | `homeHref` | `string` | Where the `Brand` leads, `/home` by default. |
 | `providersHref` | `string` | Where connected Git providers are managed; left out, the link is not shown. |
 | `now` | `string \| number \| Date` | The time last-push dates count from; left out, the real time (the sample clock with the sample). |
@@ -29,6 +30,7 @@ The block takes its accounts, repositories and templates through props and emits
 | Event | Payload | When |
 | --- | --- | --- |
 | `back` | `(event, href)` | The back link in the header; `preventDefault` and route to `href` in-app. |
+| `account` | `(event)` | The account button in the header. |
 | `connect` | `(event)` | Continue with GitHub, the first time and on a retry after an error. |
 | `add-account` | `(event)` | Add GitHub account in the scope `Select`; the selected account stays. |
 | `update:scope` | `(value)` | Another account was selected in the scope `Select`; load its repositories. |

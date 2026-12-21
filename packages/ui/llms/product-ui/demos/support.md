@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/support"
 
 > A help desk for the people who answer customers. They work through an inbox, reply to a ticket, look up who wrote it, and keep the answers they reuse.
 
-- Install: `npx @aziontech/ui add flow/support` (159 files)
+- Install: `npx @aziontech/ui add flow/support` (160 files)
 - Open: https://design.azion.run/demos/console/support
 - MCP: `search_demos("support")`
 
@@ -29,7 +29,7 @@ demo_url: "https://design.azion.run/demos/console/support"
 
 1. **Tickets**, `/console/support`. Pick a view, filter the tickets, and open one. Select several to assign, close or merge them together. Page: `src/pages/support-inbox-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-ticket-inbox`](../../blocks/view/view-ticket-inbox.md).
 2. **Create ticket**, `/console/support/tickets/new`. Create a ticket for someone who called or wrote elsewhere. Pick the requester or add a contact, then save. Page: `src/pages/support-create-ticket-page.vue`. Blocks: [`create/create-ticket`](../../blocks/create/create-ticket.md).
-3. **Ticket**, `/console/support/tickets/:id`. Reply to the customer or write an internal note, and set the status as you send. Change the priority, group or assignee beside the conversation. Page: `src/pages/support-ticket-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-ticket`](../../blocks/detail/detail-ticket.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md).
+3. **Ticket**, `/console/support/tickets/:id`. Reply to the customer or write an internal note, and set the status as you send. Change the priority, group or assignee beside the conversation. Merge moves its messages into another ticket. Page: `src/pages/support-ticket-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-ticket`](../../blocks/detail/detail-ticket.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md).
 4. **Customer**, `/console/support/customers/:id`. See who the customer is and every ticket they opened. New ticket starts one with the requester filled in. Page: `src/pages/support-customer-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-customer`](../../blocks/detail/detail-customer.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md).
 5. **Customer activity**, `/console/support/customers/:id/activity`. Read what happened with this customer, newest first. Page: `src/pages/support-customer-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-customer`](../../blocks/detail/detail-customer.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md).
 6. **Customer notes**, `/console/support/customers/:id/notes`. Read what the team wrote about the customer, and add a note. Page: `src/pages/support-customer-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-customer`](../../blocks/detail/detail-customer.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md).
@@ -64,10 +64,11 @@ demo_url: "https://design.azion.run/demos/console/support"
 
 ## Files
 
-The command writes 159 files: the pages and shared files below, the copies of 13 blocks and their parts, and one file of routes.
+The command writes 160 files: the pages and shared files below, the copies of 13 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/not-found-page.vue`
 - `src/pages/support-canned-responses-page.vue`

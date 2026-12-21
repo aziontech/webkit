@@ -35,6 +35,7 @@ The block takes the template and the account through props and emits every actio
 | `accountSrc` | `string` | Photo URL of the signed-in account; replaces the initials. |
 | `providersHref` | `string` | Where Manage connected providers leads. |
 | `crumb` | `string` | The way the page was reached, the first crumb; Start from a template by default. |
+| `crumbHref` | `string` | Where the first crumb leads: the page the reader came from. |
 | `service` | `string` | The service the project deploys to, named in the Connect a Git provider step. |
 
 | Slot | What it holds |
@@ -50,7 +51,7 @@ The block takes the template and the account through props and emits every actio
 | `skip-git` | `(event)` | Continue without Git. |
 | `browse` | `(event)` | Browse templates. |
 
-The Deploy your project form (`parts/deploy-form.vue`) owns its records and emits what the page acts on: `deploy` `(event, submission)` once every required value is filled (`DeployFormSubmission`: `scope`, `repoName`, `isPublic`, `preset` and the `values` by name; a missing value is flagged and nothing is emitted), `back` `(event)` once Back or Escape is confirmed (at once while the form is untouched, after Discard when edited), and `browse` `(event)` for Browse templates. The page creates the project, runs the deploy and navigates.
+The Deploy your project form (`parts/deploy-form.vue`) owns its records and emits what the page acts on: `deploy` `(event, submission)` once every required value is filled (`DeployFormSubmission`: `scope`, `repoName`, `isPublic`, `preset` and the `values` by name; a missing value is flagged and nothing is emitted), `account` `(event)` from the account button, `back` `(event)` once Back or Escape is confirmed (at once while the form is untouched, after Discard when edited), and `browse` `(event)` for Browse templates. The page creates the project, runs the deploy and navigates.
 
 To go live, render the block from the page that loads the template and pass it:
 

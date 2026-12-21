@@ -131,6 +131,6 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 
 ## Optional
 
-- [llms-full.txt](llms-full.txt): 2799 KB. Every foundation, block, product (`app`) component and demo flow page in one file, cut short: block guidelines without their code, one example per component.
+- [llms-full.txt](llms-full.txt): 2810 KB. Every foundation, block, product (`app`) component and demo flow page in one file, cut short: block guidelines without their code, one example per component.
 - [llms-full-site.txt](llms-full-site.txt): 663 KB. The same cut for the site and docs components (surface `site` and `docs`).
 - [catalog.json](../catalog.json): the machine catalog the pages are generated from (exports, props, tokens, blocks).

@@ -31,7 +31,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 1. **General**, `/console/settings`. Change the organization name, language, time zone and date format, then press Save. The theme changes at once. Page: `src/pages/settings-general-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`settings/settings-general`](../../blocks/settings/settings-general.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 2. **Build and deployment**, `/console/settings/build-deployment`. Create, edit, clone or delete a deployment setting, and pick the one each service environment uses. Page: `src/pages/settings-build-deployment-page.vue`. Blocks: [`account/account-deployment-settings`](../../blocks/account/account-deployment-settings.md), [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 3. **Environments**, `/console/settings/environments`. Read the domains and deployments of one environment, or open its Settings tab to change its policies or delete it. Page: `src/pages/settings-environments-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-environment`](../../blocks/detail/detail-environment.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-4. **Users management**, `/console/settings/users`. Invite a person, change their role and teams, or remove them from the account. Page: `src/pages/settings-users-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-users`](../../blocks/account/account-users.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+4. **Users management**, `/console/settings/users`. Invite a person, change their role and teams, deactivate them, or remove them from the account. Page: `src/pages/settings-users-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-users`](../../blocks/account/account-users.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 5. **Teams and permissions**, `/console/settings/teams`. See the teams and what each one may do. Open, duplicate or delete a team. Page: `src/pages/settings-teams-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-team-permissions`](../../blocks/account/account-team-permissions.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 6. **Create team**, `/console/settings/teams/new`. Name the team, pick its permissions and press Create. The new team opens. Page: `src/pages/settings-team-create-page.vue`. Blocks: [`account/account-team-permissions`](../../blocks/account/account-team-permissions.md).
 7. **Edit a team**, `/console/settings/teams/:id`. Change a team's name, members, permissions and status, or delete it. Page: `src/pages/settings-team-page.vue`. Blocks: [`account/account-team-permissions`](../../blocks/account/account-team-permissions.md), [`state/state-error-page`](../../blocks/state/state-error-page.md).
@@ -40,10 +40,10 @@ demo_url: "https://design.azion.run/demos/console/settings"
 10. **Multi-factor auth**, `/console/settings/mfa`. Require MFA for everyone, reset a person's MFA or send a setup reminder. Page: `src/pages/settings-mfa-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-mfa-settings`](../../blocks/account/account-mfa-settings.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 11. **Sign-in history**, `/console/settings/sessions`. Look through the sign-in history of the account. Page: `src/pages/settings-sessions-page.vue`. Blocks: [`account/account-activity-history`](../../blocks/account/account-activity-history.md), [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 12. **Activity history**, `/console/settings/activity`. Find who changed what: filter the events, change the period and download them as CSV. Page: `src/pages/settings-activity-page.vue`. Blocks: [`account/account-activity-history`](../../blocks/account/account-activity-history.md), [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-13. **Billing and plan**, `/console/settings/billing`. Change the plan, download invoices, and set the default card. Page: `src/pages/settings-billing-page.vue`. Blocks: [`account/account-billing`](../../blocks/account/account-billing.md), [`account/account-change-plan-drawer`](../../blocks/account/account-change-plan-drawer.md), [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-payment-method-card`](../../blocks/account/account-payment-method-card.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+13. **Billing and plan**, `/console/settings/billing`. Change the plan, download invoices, add or remove a card and update the billing address. Page: `src/pages/settings-billing-page.vue`. Blocks: [`account/account-billing`](../../blocks/account/account-billing.md), [`account/account-change-plan-drawer`](../../blocks/account/account-change-plan-drawer.md), [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 14. **Usage**, `/console/settings/usage`. Compare what the account used with what its plan includes. Page: `src/pages/settings-usage-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-usage`](../../blocks/account/account-usage.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 15. **Cost breakdown**, `/console/settings/billing/costs`. See the spend by category and the services that cost the most, and download the figures. Page: `src/pages/account-cost-breakdown-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`dashboard/dashboard-breakdown`](../../blocks/dashboard/dashboard-breakdown.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-16. **Manage resources**, `/console/settings/organization`. Open a workspace or resource to see its details, then move it, label it or delete it. Page: `src/pages/account-organization-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+16. **Manage resources**, `/console/settings/organization`. Open a workspace or resource to see its details, then move it, label it or delete it. Resources pending deletion restores what you deleted. Page: `src/pages/account-organization-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 
 ## States
 
@@ -61,8 +61,8 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 ## Adapt it
 
-- `src/lib/account.ts` holds the teams, `src/lib/workspaces.ts` the workspaces and `src/lib/settings.ts` the theme and locale. Replace the first two with your API.
-- The other pages keep sample records in memory, so changes last until you leave the page. In `src/pages/settings-users-page.vue`, load `users` and `teams` from your API and send `invite`, `role-change`, `teams-change` and `remove` to it.
+- `src/lib/account.ts` holds the records of these pages, `src/lib/profile.ts` the tokens and `src/lib/workspaces.ts` the workspaces. Changes last until you reload. Replace them with your API.
+- In `src/pages/settings-users-page.vue`, each handler updates the list and shows a toast. Send the event to your API first, and update the list when it answers.
 - Set `loading` and `error` from your requests and fetch again on `retry`. Then remove the `useDemoState` lines, which only open the states above.
 - Usage and costs draw the sample data of their blocks. Pass your own figures as props in `src/pages/settings-usage-page.vue` and `src/pages/account-cost-breakdown-page.vue`.
 
@@ -82,7 +82,6 @@ demo_url: "https://design.azion.run/demos/console/settings"
 - [`account/account-activity-history`](../../blocks/account/account-activity-history.md): The account's audit log: a `PageHeader` with Documentation over one controls row (`PropertyFilter` on event, category, user and IP address; a `DateRangePicker` for the period, last 30 days by default; Refresh, Download CSV and `CollectionPreferences`) and a `DataTable` of events, newest first: Event, Date as `TableCellTime`, Category as a `TableCellCategory`, User, and IP address with a `CopyButton`.
 - [`account/account-billing`](../../blocks/account/account-billing.md): The Billing page of the account settings: a `PageHeader` with the last update, Refresh and Documentation over full-width `PageTabs` (Plan, Invoices, Payment methods).
 - [`account/account-change-plan-drawer`](../../blocks/account/account-change-plan-drawer.md): The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s stacked one to a row, each headed by its plan name with the price in tabular figures, its feature list and one action (none on the current plan, which carries the Current plan tag), on an account that is on Free.
-- [`account/account-payment-method-card`](../../blocks/account/account-payment-method-card.md): The Payment method card of the Upgrade to Pro drawer: the card on file as one bordered row with the Visa plate, the last four digits and a Change action, which swaps the row for the card form until Cancel or Update.
 - [`account/account-usage`](../../blocks/account/account-usage.md): The Usage page of the organization settings, its own item in the settings menu beside Billing, laid out like the general settings page: a small `PageHeader` (Usage, the plan as a `Tag`, Change plan emitting `change-plan`) in the form column, then one `SettingsGroup` per product family (Build, Secure, Store, Observe) over a flush `Card` of `SettingsRow`s.
 - [`dashboard/dashboard-breakdown`](../../blocks/dashboard/dashboard-breakdown.md): A composition dashboard: how a total breaks down into its parts and how that mix moved over time, here the organization’s monthly spend by category.
 
@@ -94,6 +93,7 @@ The command writes 243 files: the pages and shared files below, the copies of 22
 
 - `src/pages/account-cost-breakdown-page.vue`
 - `src/pages/account-organization-page.vue`
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/not-found-page.vue`
 - `src/pages/settings-activity-page.vue`
@@ -121,10 +121,12 @@ The command writes 243 files: the pages and shared files below, the copies of 22
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
 - `src/lib/demo-state.ts`
+- `src/lib/download.ts`
 - `src/lib/in-app-links.ts`
 - `src/lib/mock-request.ts`
 - `src/lib/navigation.ts`
 - `src/lib/organization-marks.ts`
+- `src/lib/profile.ts`
 - `src/lib/settings.ts`
 - `src/lib/store.ts`
 - `src/lib/workspaces.ts`

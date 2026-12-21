@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/functions"
 
 > A function from its code to its last runs. People edit the code and arguments, change the settings, and read what each invocation did.
 
-- Install: `npx @aziontech/ui add flow/functions` (143 files)
+- Install: `npx @aziontech/ui add flow/functions` (144 files)
 - Open: https://design.azion.run/demos/console/functions
 - MCP: `search_demos("functions")`
 
@@ -27,12 +27,12 @@ demo_url: "https://design.azion.run/demos/console/functions"
 
 ## Steps
 
-1. **Functions**, `/console/functions`. Edit the source and the JSON arguments of one sample function, or open its Settings tab. Save and Discard appear when something changed. Page: `src/pages/functions-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`edit/edit-function`](../../blocks/edit/edit-function.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-2. **A function**, `/console/functions/:name`. Read the status, runtime and last 24 hours of a function. The menu opens its invocations, its code or the CLI steps. Page: `src/pages/function-overview-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+1. **Functions**, `/console/functions`. Edit the source and the JSON arguments of the first function, or open its Settings tab. Save and Discard appear when something changed. Page: `src/pages/functions-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`edit/edit-function`](../../blocks/edit/edit-function.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+2. **A function**, `/console/functions/:name`. Read the status, runtime and last 24 hours of a function. The menu opens its invocations, its source files or the CLI steps. Page: `src/pages/function-overview-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 3. **Function code**, `/console/functions/:name/code`. Edit the source or the arguments and save. Leaving with unsaved changes asks first. Page: `src/pages/function-editor-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`edit/edit-function`](../../blocks/edit/edit-function.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 4. **Function settings**, `/console/functions/:name/settings`. Rename the function, choose where it runs, or turn it off. A new name changes the address of the page. Page: `src/pages/function-editor-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`edit/edit-function`](../../blocks/edit/edit-function.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-5. **Invocations**, `/console/functions/:name/invocations`. Pick a recent invocation to read its request path, trace and logs. Replay shows a message and runs nothing. Page: `src/pages/function-invocations-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-invocations`](../../blocks/detail/detail-invocations.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-6. **Source**, `/console/functions/:name/source`. Browse the files, open one, then edit and save it. The save shows a message and stores nothing. Page: `src/pages/function-source-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-source`](../../blocks/detail/detail-source.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+5. **Invocations**, `/console/functions/:name/invocations`. Pick a recent invocation to read its request path, trace and logs. Replay adds a new invocation and opens it. Page: `src/pages/function-invocations-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-invocations`](../../blocks/detail/detail-invocations.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+6. **Source**, `/console/functions/:name/source`. Browse the files, open one, then edit and save it. The saved files stay for the session. Page: `src/pages/function-source-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-source`](../../blocks/detail/detail-source.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 7. **Get started**, `/console/functions/:name/get-started`. Copy the commands to deploy the function from the CLI or GitHub Actions. Page: `src/pages/function-get-started-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-get-started`](../../blocks/detail/detail-get-started.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 
 ## States
@@ -47,7 +47,7 @@ demo_url: "https://design.azion.run/demos/console/functions"
 ## Adapt it
 
 - Replace `findFunction` and `saveFunction` in `src/lib/functions.ts` with your API.
-- Pass your records to `invocations` in `src/pages/function-invocations-page.vue` and to `files` in `src/pages/function-source-page.vue`. Both use sample data.
+- Replace `invocationsOf`, `replayInvocation`, `filesOf` and `saveFiles` in the same file. They start from sample data.
 - Set `loading` and `error` from your requests and fetch again on `retry`. Then remove `useDemoState` from the pages.
 
 ## Blocks
@@ -62,10 +62,11 @@ demo_url: "https://design.azion.run/demos/console/functions"
 
 ## Files
 
-The command writes 143 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
+The command writes 144 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/function-editor-page.vue`
 - `src/pages/function-get-started-page.vue`

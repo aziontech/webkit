@@ -3587,7 +3587,7 @@ The block fetches nothing. It takes its data through props and hands edits back 
 
 Prop: `profile`, `years`, `securityPolicy`, `notifications`, `preferences`, `loading`, `error`, `labels`, `v-model:active-tab`, `v-model:selected-year`, `v-model:theme`.
 
-Events: `save` (profile, notifications and preferences), `change-password` (`event`, current and new password), `mfa-change` (on or off, after the confirmation), `retry`, `upload-avatar`, `remove-avatar`, `manage-tokens`, `view-watched`. To go live, pass the user's records from the Azion API, persist on `@save` and write every record you saved back to its prop (that tab resets and the `SaveBar` closes when nothing else is edited), update `securityPolicy.mfaEnabled` on `@mfa-change`, and delete `sample.ts`.
+Events: `save` (profile, notifications and preferences), `change-password` (`event`, current and new password), `mfa-change` (on or off, after the confirmation), `retry`, `upload-avatar`, `remove-avatar`, `manage-tokens`, `view-watched`. To go live, pass the user's records from the Azion API, store the picture on `@upload-avatar` and `@remove-avatar` and pass the new `profile.avatar` (unsaved edits in the other fields stay), persist on `@save` and write every record you saved back to its prop (that tab resets and the `SaveBar` closes when nothing else is edited), update `securityPolicy.mfaEnabled` on `@mfa-change`, and delete `sample.ts`.
 
 What each prop and event does, and the go-live code: [blocks/account/account-user-profile.md](blocks/account/account-user-profile.md).
 
@@ -4360,7 +4360,7 @@ On the block page: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
 - Surface: app
 - Source: `blocks/create/create-deploy-drawer/create-deploy-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-deploy-drawer")`
-- Components: Accordion, Alert, `johnSmithAvatar`, `ethanBrooksAvatar`, `jordanKimAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `rileyCarterAvatar`, `chrisTaylorAvatar`, Avatar, Button, Card, ConfirmDialog, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, DropdownMenu, EmptyState, Input, Item, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, Popover, RadioGroup, Separator, SettingsGroup, Skeleton, Spinner, StatusIndicator, Tag, ToggleGroup, Tooltip, `use-announcer`, `use-async-run`, `use-leave-guard`, `use-locale`, `use-shortcuts`
+- Components: Accordion, Alert, `johnSmithAvatar`, `ethanBrooksAvatar`, `jordanKimAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `rileyCarterAvatar`, `chrisTaylorAvatar`, Avatar, Button, Card, ConfirmDialog, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, DropdownMenu, EmptyState, Input, Item, Kbd, Link, ListState, `PanelBody`, `PanelFooter`, `PanelHeader`, Popover, RadioGroup, Separator, SettingsGroup, Skeleton, Spinner, StatusIndicator, Tag, ToggleGroup, Tooltip, `use-announcer`, `use-async-run`, `use-leave-guard`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-create-surface`, `azion-ui-navigation`, `azion-ui-form`, `azion-ui-states`
 
 ## Asked as
@@ -4404,7 +4404,9 @@ The block takes the deploy targets through props and emits every action; it fetc
 
 Prop: `resources`, `projectGroups`, `newProject`, `environments`, `impacted`, `targetLabel`, `targetHint`, `trigger`, `defaultValues`, `build`, `loading`, `error`, `v-model:open`, `dependenciesOpen`, `dependenciesLoadingKeys`, `impactedLoading`, `blocker`, `v-model:versions`, `v-model:environment`, `targets`.
 
-Event: `submit`, `retry`, `handoff`.
+Event: `submit`, `retry`, `handoff`, `load-versions`, `load-domains`.
+
+The search in a version menu or a domain list narrows the records already loaded; Load more emits, and the page appends the next ones.
 
 The `environment-alerts` slot renders under the environment choices with `{ environment, project }`, for alerts about what the chosen environment changes. A dependency with `sharedWith` carries a Shared `Tag` in a `Tooltip` naming the other services, and one info `Alert` above the list says it deploys at one version; Projects impacted shows only when there are projects, with an environment heading and a count per group once they span more than one environment.
 
@@ -4736,13 +4738,13 @@ What each part takes: [blocks/create/create-deploy-template.md](blocks/create/cr
 
 The block takes the template and the account through props and emits every action; it fetches nothing. `DeployTemplateProps` and `DeployTemplateTemplate` are exported from `create-deploy-template.vue`, and `sample.ts` holds the sample template and account the block renders when a prop is left out, and the imported repository, uploaded project and integration the variants pass. Every variant renders a step from `parts/` that renders the block: the header, the preview card, Back and Escape come from it, and the step fills the default slot and keeps its own records. The Deploy your project step (`parts/deploy-form.vue`) emits `deploy` with the event and a `DeployFormSubmission` (scope, repository name, visibility, preset and every value) only once every required value is filled, `back` once leaving is confirmed and `browse`; the page answers `deploy` by showing the build card, passed to the form's default slot so the header and the preview card stay (the column keeps the `content` measure).
 
-Prop: `template`, `account`, `accountSrc`, `providersHref`, `crumb`, `service`.
+Prop: `template`, `account`, `accountSrc`, `providersHref`, `crumb`, `crumbHref`, `service`.
 
 Slot: `default`, `details`.
 
 Event: `back`, `account`, `connect`, `skip-git`, `browse`.
 
-The Deploy your project form (`parts/deploy-form.vue`) owns its records and emits what the page acts on: `deploy` `(event, submission)` once every required value is filled (`DeployFormSubmission`: `scope`, `repoName`, `isPublic`, `preset` and the `values` by name; a missing value is flagged and nothing is emitted), `back` `(event)` once Back or Escape is confirmed (at once while the form is untouched, after Discard when edited), and `browse` `(event)` for Browse templates. The page creates the project, runs the deploy and navigates.
+The Deploy your project form (`parts/deploy-form.vue`) owns its records and emits what the page acts on: `deploy` `(event, submission)` once every required value is filled (`DeployFormSubmission`: `scope`, `repoName`, `isPublic`, `preset` and the `values` by name; a missing value is flagged and nothing is emitted), `account` `(event)` from the account button, `back` `(event)` once Back or Escape is confirmed (at once while the form is untouched, after Discard when edited), and `browse` `(event)` for Browse templates. The page creates the project, runs the deploy and navigates.
 
 What each prop and event does, and the go-live code: [blocks/create/create-deploy-template.md](blocks/create/create-deploy-template.md).
 
@@ -4868,7 +4870,7 @@ What each part takes: [blocks/create/create-drawer.md](blocks/create/create-draw
 
 The block takes its option lists, its starting values and the save state through props and emits the values; it fetches and saves nothing. `CreateDrawerProps`, `CreateDrawerValues`, `CreateDrawerEnvironment` and `CreateDrawerCertificate` are exported from `create-drawer.vue`, and `sample.ts` holds the environments and certificates the block renders when those props are left out.
 
-The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, DeploymentSettings, FunctionInstance) hold to the same contract: `v-model:open`, a `loading` prop for the save in flight (CreateEnvironment adds `environment-loading` and `v-model:environment-open` for its nested drawer, and takes `environments`; FunctionInstance takes `instances`, `functions`, `error` and `saving` in place of `loading`, and emits a `delete` `(event, record)` from each row that the app confirms), and a `submit` event with the form submit event first and the values second (`AddRecordValues`, `DeploymentSettingsValues`, a `FunctionInstanceRecord` whose `id` is empty for a new one; CreateEnvironment also emits `create-environment` with `(event, values)`). FunctionInstance also takes `v-model:edit-key` (the instance open for Edit), emits `edit` with the instance when a row opens it and `retry` after a failed load, and takes `instance-loading` (skeletons hold the form, Save disabled with its reason) and `instance-error`, a message or a typed error that picks its state by status (a danger `Alert` with Try again replaces the form; a 401 or 403 says the person cannot edit the instance and a 404 or 410 that it no longer exists, both without Try again); when `instance-loading` turns false the form fills from `instances`, so fetch an instance the list holds only as a summary before it can be edited, and never let a half-loaded form be saved. They never close themselves after a save or announce it: the app runs the request, closes the drawer, updates its records and shows the success toast; a failure leaves the drawer open with the values kept. The variant files simulate that request for the preview.
+The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, DeploymentSettings, FunctionInstance) hold to the same contract: `v-model:open`, a `loading` prop for the save in flight (CreateEnvironment adds `environment-loading` and `v-model:environment-open` for its nested drawer, and takes `environments`; FunctionInstance takes `instances`, `functions`, `error` and `saving` in place of `loading`, and emits a `delete` `(event, record)` from each row that the app confirms), and a `submit` event with the form submit event first and the values second (`AddRecordValues`, `DeploymentSettingsValues`, a `FunctionInstanceRecord` whose `id` is empty for a new one; CreateEnvironment also emits `create-environment` with `(event, values)`). AddRecord also edits: pass `record` (`AddRecordValues`) and it reads Edit record with those values and Save, and `trigger="false"` when a list's own Add record button or row menu opens it through `v-model:open`. FunctionInstance also takes `v-model:edit-key` (the instance open for Edit), emits `edit` with the instance when a row opens it and `retry` after a failed load, and takes `instance-loading` (skeletons hold the form, Save disabled with its reason) and `instance-error`, a message or a typed error that picks its state by status (a danger `Alert` with Try again replaces the form; a 401 or 403 says the person cannot edit the instance and a 404 or 410 that it no longer exists, both without Try again); when `instance-loading` turns false the form fills from `instances`, so fetch an instance the list holds only as a summary before it can be edited, and never let a half-loaded form be saved. They never close themselves after a save or announce it: the app runs the request, closes the drawer, updates its records and shows the success toast; a failure leaves the drawer open with the values kept. The variant files simulate that request for the preview.
 
 Prop: `environments`, `connectedEnvironments`, `certificates`, `defaultValues`, `title`, `description`, `submitLabel`, `mode`, `open` (`v-model:open`), `defaultOpen`, `environmentOpen` (`v-model:environment-open`), `loading`, `error`.
 
@@ -4994,9 +4996,9 @@ What each part takes: [blocks/create/create-hub.md](blocks/create/create-hub.md)
 
 The block takes its accounts, repositories and templates through props and emits every action; it fetches nothing. `CreateHubAccount`, `CreateHubRepository`, `CreateHubTemplateSection` and `CreateHubProps` are exported from `create-hub.vue`, and `sample.ts` holds the sample repositories and templates. The block never imports it statically: only when `repositories` or `templates` is left out does it load the file with `import('./sample')` and render it (the repositories never while `loading` or `error` is set; until the file arrives the list holds its skeleton and the gallery stays blank), so a page that passes both ships no sample. The variants import the sample and pass it as props.
 
-Prop: `accounts`, `repositories`, `templates`, `connecting`, `connectError`, `loading`, `error`, `defaultSearch`, `backHref`, `accountName`, `accountSrc`, `homeHref`, `providersHref`, `now`, `templateHref`, `labels`, `v-model:scope`.
+Prop: `accounts`, `repositories`, `templates`, `connecting`, `connectError`, `loading`, `error`, `defaultSearch`, `backHref`, `accountName`, `accountSrc`, `projectsHref`, `homeHref`, `providersHref`, `now`, `templateHref`, `labels`, `v-model:scope`.
 
-Event: `back`, `connect`, `add-account`, `update:scope`, `retry`, `import`, `upload`.
+Event: `back`, `account`, `connect`, `add-account`, `update:scope`, `retry`, `import`, `upload`.
 
 Pass both `repositories` and `templates` (from the template catalog) and the sample never loads; then delete `sample.ts`.
 
@@ -5652,7 +5654,7 @@ On the block page: [blocks/create/create-wizard.md](blocks/create/create-wizard.
 - Surface: app
 - Source: `blocks/dashboard/dashboard-alerts/dashboard-alerts.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-alerts")`
-- Components: Alert, BarList, Button, Card, Chart, ChartCard, ConfigProvider, DataTable, `DataTableEmpty`, `DataTablePagination`, `DataTableSkeleton`, EmptyState, Hint, ListState, PageHeader, Select, SeverityTag, Skeleton, StatTile, `TableCellCategory`, `TableCellStatus`, `TableCellTime`, `use-locale`
+- Components: Alert, BarList, Button, Card, Chart, ChartCard, ConfigProvider, DataTable, `DataTableEmpty`, `DataTablePagination`, `DataTableSkeleton`, EmptyState, Hint, ListState, PageHeader, PropertyFilter, Select, SeverityTag, Skeleton, StatTile, `TableCellCategory`, `TableCellStatus`, `TableCellTime`, `use-collection`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -5690,7 +5692,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 - I. Severity — `SeverityTag` (required)
 - J. Empty regions — `EmptyState`, `Button` (required)
 - K. Alerts by type — `BarList` (required)
-- L. Highest risk and Open alerts — `DataTable` (required)
+- L. Highest risk and Open alerts — `DataTable`, `PropertyFilter` (required)
 - M. Alert status — `TableCellStatus`, `TableCellCategory` (required)
 - N. Load failure — `Alert` (required)
 - O. Opened clock — `ConfigProvider` (required)
@@ -5701,9 +5703,9 @@ What each part takes: [blocks/dashboard/dashboard-alerts.md](blocks/dashboard/da
 
 The block takes its figures and records through props and emits every action; it fetches nothing. `AlertsDashboardProps` and the record types (`AlertsDashboardKpis`, `AlertsDashboardLevelCount`, `AlertsDashboardEntity`, `AlertsDashboardAlert`) are exported from `dashboard-alerts.vue`, and `sample.ts` holds the sample period the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-Prop: `kpis`, `periods`, `series`, `openByLevel`, `types`, `entities`, `alerts`, `now`, `loading`, `error`, `labels`, `v-model:period`.
+Prop: `kpis`, `periods`, `series`, `openByLevel`, `types`, `entities`, `alerts`, `now`, `filterable`, `loading`, `error`, `labels`, `v-model:period`, `v-model:query`.
 
-Event: `retry`, `update:period`.
+Event: `retry`, `update:period`, `update:query`.
 
 What each prop and event does, and the go-live code: [blocks/dashboard/dashboard-alerts.md](blocks/dashboard/dashboard-alerts.md).
 
@@ -6481,6 +6483,8 @@ The block takes its records through props and emits every action; it fetches not
 
 Prop: `summary`, `verdictSplit`, `sources`, `submissions`, `loading`, `error`, `defaultSearch`.
 
+Model: `query`.
+
 Event: `refresh`, `retry`, `view-held`, `view-alerts`.
 
 What each prop and event does, and the go-live code: [blocks/dashboard/dashboard-scan-results.md](blocks/dashboard/dashboard-scan-results.md).
@@ -7228,7 +7232,7 @@ On the block page: [blocks/detail/detail-dns-zone.md](blocks/detail/detail-dns-z
 - Surface: app
 - Source: `blocks/detail/detail-domains-card/detail-domains-card.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-domains-card")`
-- Components: Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, OutcomeIcon, `TableCellActions`, `TableCellCategory`
+- Components: Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, OutcomeIcon, `TableCellActions`, `TableCellCategory`, `TableCellLink`
 - Skills: `azion-ui-tables`
 
 ## Asked as
@@ -7254,7 +7258,7 @@ A short list of the things one resource is attached to, shown in place inside it
 ## Building blocks
 
 - A. Container — `Card` (required)
-- B. Attached table — `DataTable` (required)
+- B. Attached table — `DataTable`, `TableCellLink` (required)
 - C. Environment chip — `TableCellCategory` (optional)
 - D. Certificate — `OutcomeIcon` (required)
 - E. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
@@ -8405,7 +8409,7 @@ What each part takes: [blocks/edit/edit-function.md](blocks/edit/edit-function.m
 
 The block takes the saved service and the request states through props and emits the save; it fetches nothing. `FunctionEditorService`, `FunctionEditorValues`, `FunctionEditorSaveBarSlot` and `FunctionEditorProps` are exported from `edit-function.vue`, and `sample.ts` holds the sample service the block renders when `service` is left out. The editor keeps its own draft; Discard returns to the props. The page file is the wiring: `parts/` holds its regions (`function-arguments.vue`, the JSON arguments editor, `function-settings-tab.vue`, `function-save-bar.vue`, and the TestRun pane `function-test-run-pane.vue`), `parts/function-load-state.vue` the load skeletons and failures, `composables/use-function-test-run.ts` the TestRun pane state and the Run test shortcut (it reads `running` from the app and calls `onRun`; it runs no test and no timer, so the app sets `running` and `saving` from its own requests), `lib/function-copy.ts` every string, and `lib/function-editor.ts` the Monaco loader, the tab and document lists and the arguments parser. `azion-ui add` copies them all.
 
-Prop: `service`, `defaultDraft`, `v-model:tab`, `v-model:document`, `loading`, `error`, `saving`, `saveError`, `notify`, `labels`.
+Prop: `service`, `defaultDraft`, `v-model:tab`, `v-model:document`, `loading`, `error`, `saving`, `saveError`, `notify`, `pageTabs`, `labels`.
 
 Event: `submit`, `discard`, `retry`, `editor-ready`.
 
@@ -8524,7 +8528,7 @@ What each part takes: [blocks/edit/edit-resource.md](blocks/edit/edit-resource.m
 
 ## Data
 
-ProjectSettings takes the saved settings through props and emits the values on Save; it fetches nothing and saves nothing. `EditResourceProject` and `EditResourceProps` are exported from `edit-resource.vue`, and `sample.ts` holds the sample project the block renders when `resource` is left out. StaleRecord passes `defaultDraft` and `stale`, and DangerZone fills the `sections` slot; the other states are separate screens with their own fields. Those settings pages (`CacheSettingsPage`, `DeployableSettingsPage`, `PolicySettingsPage`, `ProtocolsPage`, `ResourceSettingsPage`, `WafSettingsPage`) keep the same contract: each takes its saved `record` (the `sample.ts` record when left out), `loading` and `error`, and emits `submit` (`event`, `values`) on Save; it saves nothing itself. The form becomes the new baseline when `loading` turns off with no `error`, and keeps the edits when `error` is set. `DeployableSettingsPage` carries the domains inside `record` (`record.domains`), so an added or removed domain makes the form dirty and goes out with `submit`; it also takes `deleting` and `pageTabs`, and emits `delete` (`event`). The deploys of CacheSettings and Protocols report through the package run store (`useAsyncRun`), so their toast outlives the page. The variant files stand in for the requests.
+ProjectSettings takes the saved settings through props and emits the values on Save; it fetches nothing and saves nothing. `EditResourceProject` and `EditResourceProps` are exported from `edit-resource.vue`, and `sample.ts` holds the sample project the block renders when `resource` is left out. StaleRecord passes `defaultDraft` and `stale`, and DangerZone fills the `sections` slot; the other states are separate screens with their own fields. Those settings pages (`CacheSettingsPage`, `DeployableSettingsPage`, `PolicySettingsPage`, `ProtocolsPage`, `ResourceSettingsPage`, `WafSettingsPage`) keep the same contract: each takes its saved `record` (the `sample.ts` record when left out), `loading` and `error`, and emits `submit` (`event`, `values`) on Save; it saves nothing itself. The form becomes the new baseline when `loading` turns off with no `error`, and keeps the edits when `error` is set. `DeployableSettingsPage` carries the domains inside `record` (`record.domains`), so an added or removed domain makes the form dirty and goes out with `submit`; it also takes `deleting`, `pageTabs` and `showBreadcrumb` (false when the page that owns the tabs sets the breadcrumb and its environment), and emits `delete` (`event`). The deploys of CacheSettings and Protocols report through the package run store (`useAsyncRun`), so their toast outlives the page. The variant files stand in for the requests.
 
 Prop: `resource`, `defaultDraft`, `stale`, `loading`, `error`, `pageTabs`, `labels`, `v-model:tab`.
 
@@ -8603,7 +8607,7 @@ On the block page: [blocks/edit/edit-resource.md](blocks/edit/edit-resource.md).
 - ResourceSettings: a first-level resource with no tabs at its own settings route; Save checks every field before it commits.
 - UnsavedChanges: after one edit; the save bar is up with Discard and Save.
 - Saving: while the request is in flight; every field is read-only, so none can change under the save, Save is loading and Discard is disabled.
-- DataStream: a data stream at its own settings route with General, Source, Sampling, Template and Destination; the destination fields follow the connector, Custom headers are `AttributeEditor` rows of Name and Value (up to 5) whose value turns into a masked `PasswordInput` when the name reads as a credential (Authorization, Cookie, a token, key, secret or password), Save checks every field and emits `submit` with the stream; the app sends one test record and passes `loading` while it runs and `error` when the destination refuses it, which raises the section `Alert` of the state-form-validation rule.
+- DataStream: a data stream from `stream` (the sample when left out) at its own settings route with General, Source, Sampling, Template and Destination; the destination fields follow the connector, Custom headers are `AttributeEditor` rows of Name and Value (up to 5) whose value turns into a masked `PasswordInput` when the name reads as a credential (Authorization, Cookie, a token, key, secret or password), Save checks every field and emits `submit` with the stream; the app sends one test record and passes `loading` while it runs and `error` when the destination refuses it, which raises the section `Alert` of the state-form-validation rule.
 - DestinationError: the destination refused the test record (`error`); the danger Alert with Send test record sits above Destination, the URL is invalid with the reason, and every other edit stays.
 - StaleRecord: the form holds edits and the record changed elsewhere; the warning notice with Reload is up, Save asks before overwriting, Reload turns the notice into Edits discarded with Undo.
 - DangerZone: the settings end with the Danger zone; Delete project opens the typed-name confirmation, enabled only on a match, loading while the delete runs.
@@ -9802,7 +9806,7 @@ The block fetches nothing. The chats, projects and account are props; a prop lef
 
 Prop: `chats`, `projects`, `account`, `now`, `loading`, `error`, `v-model:active-key`, `labels`.
 
-Event: `new-chat`, `search-open`, `account-select`.
+Event: `new-chat`, `search-open`, `account-select`, `retry`.
 
 Slot: `default`.
 
@@ -9854,7 +9858,7 @@ On the block page: [blocks/shell/shell-ai-chat.md](blocks/shell/shell-ai-chat.md
 - Surface: app
 - Source: `blocks/shell/shell-console/shell-console.vue` in `@aziontech/ui`
 - MCP: `get_block("shell/shell-console")`
-- Components: Alert, `claudeMark`, `codexMark`, `cursorMark`, `geminiMark`, `danielParkAvatar`, Avatar, Badge, Button, Card, Command, ConsoleLayout, `ConsoleLayoutRoot`, ConversationHistory, CopyButton, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, HelpPanel, HighlightButton, HoverCard, IconButton, Input, Item, Item, Link, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, StatusIndicator, `TableCellId`, `TableCellLink`, Tabs, Tag, ThemeSwitcher, ThirdPartyLogo, Toast, Tooltip, `use-announcer`, `use-color-mode`, `use-console-layout`, `use-locale`, `use-shortcuts`, `utils/clipboard`
+- Components: Alert, `claudeMark`, `codexMark`, `cursorMark`, `geminiMark`, `danielParkAvatar`, Avatar, Badge, Button, Card, Command, ConfirmDialog, ConsoleLayout, `ConsoleLayoutRoot`, ConversationHistory, CopyButton, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, HelpPanel, HighlightButton, HoverCard, IconButton, Input, Item, Item, Link, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, StatusIndicator, `TableCellId`, `TableCellLink`, Tabs, Tag, ThemeSwitcher, ThirdPartyLogo, Toast, Tooltip, `use-announcer`, `use-color-mode`, `use-console-layout`, `use-locale`, `use-shortcuts`, `utils/clipboard`
 - Skills: `azion-ui-navigation`, `azion-ui-layout`
 
 ## Asked as
@@ -10026,6 +10030,8 @@ What each part takes: [blocks/shell/shell-docs.md](blocks/shell/shell-docs.md).
 ## Data
 
 The shell's data comes in through props (`ShellDocsProps`, `ShellDocsFooterColumn`, `ShellDocsFooterLink`, `ShellDocsSocial` and `ShellDocsStatus` are exported from `shell-docs.vue`): `sections`, `navigation`, `outline-groups`, `footer-columns` (each link a `{ label, href }`), `socials` and `status`. Left out, the sample docs tree, sections, outline links, footer columns, socials and status in `sample.ts` render; the app passes its own and deletes `sample.ts` and its import. The footer's language picker binds `v-model:language` and offers `languages`; the theme follows `useColorMode`, the same store as the rest of the app. Palette groups of the app (sections, recent searches) go in the `search` slot, listed before the navigation pages, and a choice there comes back as `search-select` with the item's value.
+
+The Article, Reference, AgentSetup and AgentGuide page bodies emit `action-click` with the DOM event and the pressed control of the masthead's meta line (`copy`, `markdown`, or the `agent-setup` link). The app serves the Markdown: on `copy` it puts the page's Markdown on the clipboard and says so, on `markdown` it opens the page's `.md` address.
 
 Every page of the tree is a `ShellDocsTopic` record (`href`, `title`, `description`, `icon`, `parent`), and `sampleTopics` lists one for every docs path the samples link to. The Topic page body renders one of them by `href`: an app routes `/docs/:page+` to it after its written pages, looks the path up in the same list, and keeps every docs link on a real page.
 
@@ -11862,7 +11868,7 @@ On the block page: [blocks/view/view-file-browser.md](blocks/view/view-file-brow
 - Surface: app
 - Source: `blocks/view/view-marketplace/view-marketplace.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-marketplace")`
-- Components: Alert, Button, Card, DataTable, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, Input, IntegrationCard, Item, Kbd, KeyValueList, Link, ListState, PageHeader, `PanelBody`, `PanelHeader`, PropertyFilter, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellLink`, `TableCellStatus`, Tabs, Tag, Toast, `use-collection`, `use-shortcuts`
+- Components: Alert, Button, Card, DataTable, `DataTableEmpty`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, Input, IntegrationCard, Item, Kbd, KeyValueList, Link, ListState, PageHeader, `PanelBody`, `PanelHeader`, PropertyFilter, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatusIndicator, Switch, `TableCellLink`, `TableCellStatus`, Tabs, Tag, Toast, `use-collection`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-form`, `azion-ui-errors`, `azion-ui-states`
 
 ## Asked as
@@ -11909,7 +11915,7 @@ What each part takes: [blocks/view/view-marketplace.md](blocks/view/view-marketp
 
 The block takes its records through props and emits every action; it fetches nothing and runs no install itself. `MarketplaceIntegration`, `MarketplaceInstall` and `MarketplaceProps` are exported from `view-marketplace.vue`, and `sample.ts` holds the sample catalog and applications the block renders when `integrations` and `applications` are left out (the catalog never while `loading` is set).
 
-Prop: `integrations`, `applications`, `loading`, `loadError`, `installing`, `error`, `installedApplication`, `defaultText`, `activeKey`, `defaultApplication`.
+Prop: `integrations`, `applications`, `loading`, `loadError`, `installing`, `error`, `installedApplication`, `defaultText`, `activeKey`, `defaultApplication`, `detailsHref`.
 
 Event: `select`, `update:activeKey`, `install`, `open-application`, `retry`.
 
@@ -12398,7 +12404,7 @@ Drawer prop: `open`, `seed`, `newPhase`, `saving`, `error`, `sources`.
 
 Drawer event: `submit`.
 
-The rule builder drawer (`parts/rule-builder-drawer.vue`) follows the same contract. It takes `catalog` (`RuleBuilderCatalog`: the behaviors with their phases and arguments, the variables, the policies, cache settings and services the selects pick from; left out, `sampleRuleCatalog` renders), `saving` and `saveError`, and `showStatus` (default `true`; `false` drops the Status group with its switch, to pass with the list's own `show-status`), and emits `apply` with the event and the form once it is valid; it closes when `saving` ends with no `saveError`, or at once when the `apply` handler sets no `saving`. The phase names and descriptions and the operator labels come from the copy catalog. The EditRule variant plays the app: it holds the rule for a moment, then updates the row and says so in a toast. `composables/use-rule-editing.ts` keeps the rules and the rule open in the builder for a page that composes the two; it sends no request and runs no timer: the app saves, then calls `commitOrder` with the saved order and `applyRule` with the saved rule, and passes its own `saving` to the list and the drawer.
+The rule builder drawer (`parts/rule-builder-drawer.vue`) follows the same contract. It takes `catalog` (`RuleBuilderCatalog`: the behaviors with their phases and arguments, the variables, the policies, cache settings and services the selects pick from; left out, `sampleRuleCatalog` renders), `saving` and `saveError`, and `showStatus` (default `true`; `false` drops the Status group with its switch, to pass with the list's own `show-status`), and emits `apply` with the event and the form once it is valid; it closes when `saving` ends with no `saveError`, or at once when the `apply` handler sets no `saving`. The phase names and descriptions and the operator labels come from the copy catalog. The EditRule variant plays the app: it holds the rule for a moment, then updates the row and says so in a toast. `composables/use-rule-editing.ts` keeps the rules and the rule open in the builder for a page that composes the two; it sends no request and runs no timer: the app saves, then calls `commitOrder` with the saved order and `applyRule` with the saved rule (its criteria and behaviors are kept, so opening the rule again shows them), and passes its own `saving` to the list and the drawer.
 
 Once every prop above comes from the app, `sample.ts` only feeds the defaults of the props left out.
 
@@ -12663,7 +12669,7 @@ What each part takes: [blocks/view/view-template-browser.md](blocks/view/view-te
 
 The block takes its records through props and emits every action; it fetches nothing. `TemplateBrowserTemplate` and `TemplateBrowserProps` are exported from `view-template-browser.vue`, and `sample.ts` holds the sample catalog the block renders when `templates` is left out (and never while `loading` or `error` is set).
 
-Prop: `templates`, `loading`, `error`, `defaultText`, `defaultPreview`.
+Prop: `templates`, `loading`, `error`, `importHref`, `defaultText`, `defaultPreview`.
 
 Event: `select`, `retry`.
 
@@ -39232,7 +39238,7 @@ demo_url: "https://design.azion.run/demos/console"
 
 > The first screen after sign-in. It gets people back to work: a short usage band, then the resources they use most, every row a link. A new account sees a first-access screen in its place.
 
-- Install: `npx @aziontech/ui add flow/home` (191 files)
+- Install: `npx @aziontech/ui add flow/home` (193 files)
 - Open: https://design.azion.run/demos/console
 - MCP: `search_demos("console home")`
 
@@ -39280,10 +39286,11 @@ demo_url: "https://design.azion.run/demos/console"
 
 ## Files
 
-The command writes 191 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+The command writes 193 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-home-page.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/edit-resource-page.vue`
@@ -39331,7 +39338,7 @@ demo_url: "https://design.azion.run/demos/console/create"
 
 > The way into a new project: import a repository from GitHub or deploy a template. It also holds the pages that follow a deploy: its progress and its result.
 
-- Install: `npx @aziontech/ui add flow/create` (243 files)
+- Install: `npx @aziontech/ui add flow/create` (245 files)
 - Open: https://design.azion.run/demos/console/create
 - MCP: `search_demos("creation center")`
 
@@ -39348,10 +39355,10 @@ demo_url: "https://design.azion.run/demos/console/create"
 
 ## Steps
 
-1. **Creation Center**, `/console/create`. Press Continue with GitHub, find a repository and import it, or open a template card. Uploading only shows a message. Page: `src/pages/create-hub-page.vue`. Blocks: [`create/create-hub`](blocks/create/create-hub.md).
-2. **Deploy a template**, `/console/create/templates/:slug`. Press Continue with GitHub to open the form. Name the repository, fill the required access token and press Deploy: the demo creates a resource and opens its Deploy page. Page: `src/pages/create-template-page.vue`. Blocks: [`create/create-deploy-template`](blocks/create/create-deploy-template.md).
-3. **Import a repository**, `/console/create/import/:repository`. The same form, for a repository picked in the Creation Center. Page: `src/pages/create-template-page.vue`. Blocks: [`create/create-deploy-template`](blocks/create/create-deploy-template.md).
-4. **Import a project**, `/console/create/import`. Pick an existing project and press Import project, or switch to New project and name one. Both end in the list of workloads. Page: `src/pages/create-import-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`create/create-resource-picker`](blocks/create/create-resource-picker.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+1. **Creation Center**, `/console/create`. Press Continue with GitHub, find a repository and import it, or open a template card. Upload files, or select Import an existing project. Page: `src/pages/create-hub-page.vue`. Blocks: [`create/create-hub`](blocks/create/create-hub.md).
+2. **Deploy a template**, `/console/create/templates/:slug`. Press Continue with GitHub to open the form. Name the repository, fill the required access token and press Deploy: the demo creates a resource and opens its Deploy page. Page: `src/pages/create-template-page.vue`. Blocks: [`create/create-deploy-template`](blocks/create/create-deploy-template.md), [`state/state-error-page`](blocks/state/state-error-page.md).
+3. **Import a repository**, `/console/create/import/:repository`. The same form, for a repository picked in the Creation Center. Page: `src/pages/create-template-page.vue`. Blocks: [`create/create-deploy-template`](blocks/create/create-deploy-template.md), [`state/state-error-page`](blocks/state/state-error-page.md).
+4. **Import a project**, `/console/create/import`. Pick an existing project and press Import project, or switch to New project and name one. Both add the project to the list of workloads. Page: `src/pages/create-import-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`create/create-resource-picker`](blocks/create/create-resource-picker.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 5. **Deploying**, `/console/create/deploying`. Watch five Deployment Settings deploy one by one. Hide closes the dialog, Show progress opens it again, and the result page opens at the end. Page: `src/pages/create-deploying-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`create/create-deploy-progress-dialog`](blocks/create/create-deploy-progress-dialog.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 6. **Deployed**, `/console/create/success`. Read what the deploy created, then press Manage service or add a custom domain. Page: `src/pages/create-success-page.vue`. Blocks: [`create/create-deploy-success`](blocks/create/create-deploy-success.md), [`top-bar/top-bar-creation`](blocks/top-bar/top-bar-creation.md).
 
@@ -39370,12 +39377,13 @@ demo_url: "https://design.azion.run/demos/console/create"
 - Pass your GitHub data to `accounts`, `repositories` and `templates` in `src/pages/create-hub-page.vue`. `src/lib/create.ts` finds the repository or template of an address in the same sample lists.
 - `onDeploy` in `src/pages/create-template-page.vue` calls `createResource` from `src/lib/store.ts`. Send the form to your API there. Pass `settings` and `variables` too, or every template shows the same samples.
 - The timers in `src/pages/create-deploying-page.vue` and the 6 seconds in `src/lib/deploy-run.ts` are mock. Set `statuses` and `messages` from your deploy.
-- `src/pages/create-import-page.vue` saves nothing, and `src/pages/create-success-page.vue` always shows one sample deployment.
+- `src/pages/create-success-page.vue` always shows one sample deployment.
 
 ## Blocks
 
 - [`create/create-hub`](blocks/create/create-hub.md): The first screen of every new project.
 - [`create/create-deploy-template`](blocks/create/create-deploy-template.md): The deploy template page, a focused flow outside the console shell: the creation header with Back to Creation Center and the Start from a template crumb, the template preview card naming the repository it clones from, then the step the flow is on with Browse templates under it.
+- [`state/state-error-page`](blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
 - [`account/account-hierarchy`](blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
 - [`create/create-resource-picker`](blocks/create/create-resource-picker.md): The card a create flow uses to bind one resource to another: a lead, a ToggleGroup choosing between an existing resource and a new one, then either a hint over a searchable list of the existing resources with a selected mark, paged five at a time with skeleton rows while the next page loads and a `ListState` under the list for Load more and the no-match line, or a Name `Field` around an `Input` whose helper text carries the allowed characters and turns into the required message once Next is pressed empty; a resource that needs more than a name fills the `#create` slot instead, whose `create(event)` emits `create` so the app opens its own create flow.
 - [`shell/shell-console`](blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
@@ -39385,10 +39393,11 @@ demo_url: "https://design.azion.run/demos/console/create"
 
 ## Files
 
-The command writes 243 files: the pages and shared files below, the copies of 23 blocks and their parts, and one file of routes.
+The command writes 245 files: the pages and shared files below, the copies of 23 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/create-deploying-page.vue`
 - `src/pages/create-hub-page.vue`
@@ -39437,7 +39446,7 @@ demo_url: "https://design.azion.run/demos/console/onboarding"
 
 > The setup of a new account, in three steps: name the organization, select a plan, answer two questions about your work. One form keeps the answers while the address follows the step.
 
-- Install: `npx @aziontech/ui add flow/onboarding` (18 files)
+- Install: `npx @aziontech/ui add flow/onboarding` (176 files)
 - Open: https://design.azion.run/demos/console/onboarding
 - MCP: `search_demos("onboarding")`
 
@@ -39454,9 +39463,9 @@ demo_url: "https://design.azion.run/demos/console/onboarding"
 
 ## Steps
 
-1. **Welcome**, `/console/onboarding`. Type your full name and the organization name, and select the color of its mark. The preview beside the form follows what you type. Page: `src/pages/onboarding-form-page.vue`. Blocks: [`account/account-onboarding-form`](blocks/account/account-onboarding-form.md).
-2. **Choose a plan**, `/console/onboarding/plan`. Select a plan. Free goes on with Continue. Pro and Enterprise open a drawer for the billing period, payment method and address, and Upgrade moves to the last step. Page: `src/pages/onboarding-form-page.vue`. Blocks: [`account/account-onboarding-form`](blocks/account/account-onboarding-form.md).
-3. **Your profile**, `/console/onboarding/profile`. Say how you plan to use the platform and what your role is, then press Create organization. The demo waits a moment and opens the list of resources. Page: `src/pages/onboarding-form-page.vue`. Blocks: [`account/account-onboarding-form`](blocks/account/account-onboarding-form.md).
+1. **Welcome**, `/console/onboarding`. Type your full name and the organization name, and select the color of its mark. The preview beside the form follows what you type. Page: `src/pages/onboarding-form-page.vue`. Blocks: [`account/account-change-plan-drawer`](blocks/account/account-change-plan-drawer.md), [`account/account-onboarding-form`](blocks/account/account-onboarding-form.md).
+2. **Choose a plan**, `/console/onboarding/plan`. Select a plan. Free goes on with Continue. Pro and Enterprise open a drawer for the billing period, payment method and address, and Upgrade moves to the last step. Page: `src/pages/onboarding-form-page.vue`. Blocks: [`account/account-change-plan-drawer`](blocks/account/account-change-plan-drawer.md), [`account/account-onboarding-form`](blocks/account/account-onboarding-form.md).
+3. **Your profile**, `/console/onboarding/profile`. Say how you plan to use the platform and what your role is, then press Create organization. The demo creates the organization with one workspace, switches to it and opens the list of resources. Cancel setup returns to the console. Page: `src/pages/onboarding-form-page.vue`. Blocks: [`account/account-change-plan-drawer`](blocks/account/account-change-plan-drawer.md), [`account/account-onboarding-form`](blocks/account/account-onboarding-form.md).
 
 ## States
 
@@ -39465,18 +39474,19 @@ demo_url: "https://design.azion.run/demos/console/onboarding"
 
 ## Adapt it
 
-- `onSubmit` in `src/pages/onboarding-form-page.vue` waits 900 ms and keeps only the color of the mark. Send its `values` to your API there, and set `loading` and `error` from the request.
-- `account` and `plans` are left out, so the block shows sample data. Pass the signed-in account and the plans you sell.
+- `onSubmit` in `src/pages/onboarding-form-page.vue` waits 900 ms, then saves the name, the organization, the color of its mark and the plan in the session. The two profile answers are not kept. Send its `values` to your API there, and set `loading` and `error` from the request.
+- `account` and `plans` are left out, so the block shows a sample email, card and plan list. Pass the signed-in account and the plans you sell.
 - `STEP_DRAFTS` in the same page fills the earlier answers when a later step is opened by its address. Replace it with a saved draft in `defaultValues`.
 - `src/lib/demo-state.ts` only opens the states above. Delete it with its `useDemoState` lines.
 
 ## Blocks
 
+- [`account/account-change-plan-drawer`](blocks/account/account-change-plan-drawer.md): The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s stacked one to a row, each headed by its plan name with the price in tabular figures, its feature list and one action (none on the current plan, which carries the Current plan tag), on an account that is on Free.
 - [`account/account-onboarding-form`](blocks/account/account-onboarding-form.md): The /signup/onboarding screen, frame included: the signed-out `AppHeader`, whose Cancel setup at the start clears the answers and emits `cancel`, over a two-column grid whose left column is a flush `Card` with a `Progress` bar across its top, the `Step 1 of 3` line, the step heading and description, the step's fields and the Back / Continue footer (Continue gated on the required answers), and whose right column, from `lg` up, is a wireframe of the app the new organization will open into.
 
 ## Files
 
-The command writes 18 files: the pages and shared files below, the copies of 1 blocks and their parts, and one file of routes.
+The command writes 176 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -39484,8 +39494,15 @@ The command writes 18 files: the pages and shared files below, the copies of 1 b
 
 ### Shared files
 
+- `src/lib/account.ts`
+- `src/lib/copy-name.ts`
 - `src/lib/demo-state.ts`
+- `src/lib/in-app-links.ts`
 - `src/lib/organization-marks.ts`
+- `src/lib/profile.ts`
+- `src/lib/settings.ts`
+- `src/lib/store.ts`
+- `src/lib/workspaces.ts`
 
 
 ---
@@ -39505,7 +39522,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 > One kind of record from start to finish. People list resources, create one, read its page, edit it, deploy it and delete it. Every step has its own address.
 
-- Install: `npx @aziontech/ui add flow/resources` (237 files)
+- Install: `npx @aziontech/ui add flow/resources` (250 files)
 - Open: https://design.azion.run/demos/console/resources
 - MCP: `search_demos("resources")`
 
@@ -39532,7 +39549,9 @@ demo_url: "https://design.azion.run/demos/console/resources"
 7. **Edit a resource**, `/console/resources/:id/settings`. Change the name, turn the resource off or switch its modules. Save goes back to the resource page. Page: `src/pages/edit-resource-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`edit/edit-resource`](blocks/edit/edit-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 8. **Deploy with a toast**, `/console/resources/:id/deploy`. Select Deploy. A toast follows the run on every page, so you can leave, and the page then shows the live address. Page: `src/pages/async-submit-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-async-submit`](blocks/state/state-async-submit.md).
 9. **Delete a resource**, `/console/resources/:id/delete`. Type the name of the resource to confirm. The dialog closes over the list, without the deleted row. Page: `src/pages/table-view-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`edit/edit-delete-dialog`](blocks/edit/edit-delete-dialog.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-table`](blocks/view/view-table.md).
-10. **The service of a resource**, `/console/services/:id`. Bind the service to another policy, error page or origin in its topology. The changes wait until you select Deploy. Page: `src/pages/service-detail-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
+10. **The service of a resource**, `/console/services/:id`. Bind the service to another policy, error page or origin in its topology, or add a domain. The bindings wait until you select Deploy. Page: `src/pages/service-detail-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`edit/edit-resource`](blocks/edit/edit-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
+11. **Service deployments**, `/console/services/:id/deployments`. See the deployments of the resource behind this service, the newest first. Deploy adds one to the list. Page: `src/pages/service-detail-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`edit/edit-resource`](blocks/edit/edit-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
+12. **Service settings**, `/console/services/:id/settings`. Rename the service, edit its domains or turn it off, then save. Delete asks you to type its name. Page: `src/pages/service-detail-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`edit/edit-resource`](blocks/edit/edit-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
 
 ## States
 
@@ -39549,7 +39568,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 - Replace `src/lib/store.ts` with your API. It holds the records and the create, clone, update and delete calls.
 - `src/pages/table-view-page.vue` passes `resources`, `loading`, `error` and `deleting` to the list. Set them from your requests, and fetch again on `retry`.
 - `src/lib/deploy-run.ts` waits six seconds and always succeeds. Return the result of your deploy request from `outcome`.
-- The versions and build settings in `src/lib/resource-tabs.ts` are mock. The settings page keeps only the name and the Active switch, and the service page always draws `service-01`.
+- The versions and build settings in `src/lib/resource-tabs.ts` are mock. The settings page keeps only the name and the Active switch, and `src/lib/services.ts` holds the three services with their domains, bindings and settings.
 
 ## Blocks
 
@@ -39565,10 +39584,11 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 ## Files
 
-The command writes 237 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
+The command writes 250 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/async-submit-page.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/delete-with-confirmation-page.vue`
@@ -39577,6 +39597,7 @@ The command writes 237 files: the pages and shared files below, the copies of 20
 - `src/pages/not-found-page.vue`
 - `src/pages/resource-tabs-page.vue`
 - `src/pages/service-detail-page.vue`
+- `src/pages/service-tabs-page.vue`
 - `src/pages/single-page-create-page.vue`
 - `src/pages/table-view-page.vue`
 
@@ -39601,6 +39622,7 @@ The command writes 237 files: the pages and shared files below, the copies of 20
 - `src/lib/people.ts`
 - `src/lib/products.ts`
 - `src/lib/resource-tabs.ts`
+- `src/lib/services.ts`
 - `src/lib/settings.ts`
 - `src/lib/store.ts`
 - `src/lib/tab-routes.ts`
@@ -39624,7 +39646,7 @@ demo_url: "https://design.azion.run/demos/console/network-lists"
 
 > The lists of IP addresses, ASNs or countries that firewall rules allow or block. People find a list, read its entries, copy it or delete it, and walk through a wizard that creates one.
 
-- Install: `npx @aziontech/ui add flow/network-lists` (128 files)
+- Install: `npx @aziontech/ui add flow/network-lists` (129 files)
 - Open: https://design.azion.run/demos/console/network-lists
 - MCP: `search_demos("network lists")`
 
@@ -39643,12 +39665,12 @@ demo_url: "https://design.azion.run/demos/console/network-lists"
 
 1. **Network Lists**, `/console/network-lists`. Filter the lists by type, status or last editor, then open one by its name. The row menu has View details, Clone and Delete. Page: `src/pages/network-lists-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-network-lists`](blocks/view/view-network-lists.md).
 2. **A network list**, `/console/network-lists/:id`. Read the type, the status and every entry of the list. Delete network list asks for confirmation, then goes back to the lists. Page: `src/pages/network-list-detail-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md), [`view/view-network-lists`](blocks/view/view-network-lists.md).
-3. **Create access list**, `/console/network-lists/new`. Choose the policy that reads the list, name it, pick the type, paste the entries, then review and select Create access list. Open it by its address: Create network list is turned off in the demo, and the new list is not saved. Page: `src/pages/access-list-create-page.vue`. Blocks: [`create/create-wizard`](blocks/create/create-wizard.md).
+3. **Create access list**, `/console/network-lists/new`. Choose the policy that reads the list, name it, pick the type, paste the entries, then review and select Create access list. The new list lands first in Network lists. Page: `src/pages/access-list-create-page.vue`. Blocks: [`create/create-wizard`](blocks/create/create-wizard.md).
 
 ## States
 
 - [Loading](https://design.azion.run/demos/console/network-lists?state=loading): Placeholder rows, with the filter off until the data lands.
-- [Empty](https://design.azion.run/demos/console/network-lists?state=empty): An account with no lists. Create network list is off and gives the reason.
+- [Empty](https://design.azion.run/demos/console/network-lists?state=empty): An account with no lists, with Create network list.
 - [Failed](https://design.azion.run/demos/console/network-lists?state=error): An alert takes the place of the table. Try again brings the lists back.
 - [List loading](https://design.azion.run/demos/console/network-lists/7412?state=loading): The facts and the entries show placeholders.
 - [List failed](https://design.azion.run/demos/console/network-lists/7412?state=error): An alert takes the place of the page body, with Try again.
@@ -39656,10 +39678,9 @@ demo_url: "https://design.azion.run/demos/console/network-lists"
 
 ## Adapt it
 
-- Replace `src/lib/network-lists.ts` with your API. It holds the lists and the clone and delete calls.
+- Replace `src/lib/network-lists.ts` with your API. It holds the lists and the create, clone and delete calls.
 - Set `loading` and `error` from your request in `src/pages/network-lists-page.vue` and `src/pages/network-list-detail-page.vue`, and fetch again on `retry`.
-- To turn creation on, remove `create-disabled-reason` from `src/pages/network-lists-page.vue` and open the wizard on `create`.
-- `src/pages/access-list-create-page.vue` only waits and shows a toast. Send the values of `submit` to your API, and pass your own `policies`.
+- `src/pages/access-list-create-page.vue` sends the values of `submit` to the store. Pass your own `policies`.
 
 ## Blocks
 
@@ -39671,11 +39692,12 @@ demo_url: "https://design.azion.run/demos/console/network-lists"
 
 ## Files
 
-The command writes 128 files: the pages and shared files below, the copies of 10 blocks and their parts, and one file of routes.
+The command writes 129 files: the pages and shared files below, the copies of 10 blocks and their parts, and one file of routes.
 
 ### Pages
 
 - `src/pages/access-list-create-page.vue`
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/network-list-detail-page.vue`
 - `src/pages/network-lists-page.vue`
@@ -39737,7 +39759,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 1. **General**, `/console/settings`. Change the organization name, language, time zone and date format, then press Save. The theme changes at once. Page: `src/pages/settings-general-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`settings/settings-general`](blocks/settings/settings-general.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 2. **Build and deployment**, `/console/settings/build-deployment`. Create, edit, clone or delete a deployment setting, and pick the one each service environment uses. Page: `src/pages/settings-build-deployment-page.vue`. Blocks: [`account/account-deployment-settings`](blocks/account/account-deployment-settings.md), [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 3. **Environments**, `/console/settings/environments`. Read the domains and deployments of one environment, or open its Settings tab to change its policies or delete it. Page: `src/pages/settings-environments-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-environment`](blocks/detail/detail-environment.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-4. **Users management**, `/console/settings/users`. Invite a person, change their role and teams, or remove them from the account. Page: `src/pages/settings-users-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-users`](blocks/account/account-users.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+4. **Users management**, `/console/settings/users`. Invite a person, change their role and teams, deactivate them, or remove them from the account. Page: `src/pages/settings-users-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-users`](blocks/account/account-users.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 5. **Teams and permissions**, `/console/settings/teams`. See the teams and what each one may do. Open, duplicate or delete a team. Page: `src/pages/settings-teams-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-team-permissions`](blocks/account/account-team-permissions.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 6. **Create team**, `/console/settings/teams/new`. Name the team, pick its permissions and press Create. The new team opens. Page: `src/pages/settings-team-create-page.vue`. Blocks: [`account/account-team-permissions`](blocks/account/account-team-permissions.md).
 7. **Edit a team**, `/console/settings/teams/:id`. Change a team's name, members, permissions and status, or delete it. Page: `src/pages/settings-team-page.vue`. Blocks: [`account/account-team-permissions`](blocks/account/account-team-permissions.md), [`state/state-error-page`](blocks/state/state-error-page.md).
@@ -39746,10 +39768,10 @@ demo_url: "https://design.azion.run/demos/console/settings"
 10. **Multi-factor auth**, `/console/settings/mfa`. Require MFA for everyone, reset a person's MFA or send a setup reminder. Page: `src/pages/settings-mfa-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-mfa-settings`](blocks/account/account-mfa-settings.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 11. **Sign-in history**, `/console/settings/sessions`. Look through the sign-in history of the account. Page: `src/pages/settings-sessions-page.vue`. Blocks: [`account/account-activity-history`](blocks/account/account-activity-history.md), [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 12. **Activity history**, `/console/settings/activity`. Find who changed what: filter the events, change the period and download them as CSV. Page: `src/pages/settings-activity-page.vue`. Blocks: [`account/account-activity-history`](blocks/account/account-activity-history.md), [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-13. **Billing and plan**, `/console/settings/billing`. Change the plan, download invoices, and set the default card. Page: `src/pages/settings-billing-page.vue`. Blocks: [`account/account-billing`](blocks/account/account-billing.md), [`account/account-change-plan-drawer`](blocks/account/account-change-plan-drawer.md), [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-payment-method-card`](blocks/account/account-payment-method-card.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+13. **Billing and plan**, `/console/settings/billing`. Change the plan, download invoices, add or remove a card and update the billing address. Page: `src/pages/settings-billing-page.vue`. Blocks: [`account/account-billing`](blocks/account/account-billing.md), [`account/account-change-plan-drawer`](blocks/account/account-change-plan-drawer.md), [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 14. **Usage**, `/console/settings/usage`. Compare what the account used with what its plan includes. Page: `src/pages/settings-usage-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-usage`](blocks/account/account-usage.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 15. **Cost breakdown**, `/console/settings/billing/costs`. See the spend by category and the services that cost the most, and download the figures. Page: `src/pages/account-cost-breakdown-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-breakdown`](blocks/dashboard/dashboard-breakdown.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-16. **Manage resources**, `/console/settings/organization`. Open a workspace or resource to see its details, then move it, label it or delete it. Page: `src/pages/account-organization-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+16. **Manage resources**, `/console/settings/organization`. Open a workspace or resource to see its details, then move it, label it or delete it. Resources pending deletion restores what you deleted. Page: `src/pages/account-organization-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 
 ## States
 
@@ -39767,8 +39789,8 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 ## Adapt it
 
-- `src/lib/account.ts` holds the teams, `src/lib/workspaces.ts` the workspaces and `src/lib/settings.ts` the theme and locale. Replace the first two with your API.
-- The other pages keep sample records in memory, so changes last until you leave the page. In `src/pages/settings-users-page.vue`, load `users` and `teams` from your API and send `invite`, `role-change`, `teams-change` and `remove` to it.
+- `src/lib/account.ts` holds the records of these pages, `src/lib/profile.ts` the tokens and `src/lib/workspaces.ts` the workspaces. Changes last until you reload. Replace them with your API.
+- In `src/pages/settings-users-page.vue`, each handler updates the list and shows a toast. Send the event to your API first, and update the list when it answers.
 - Set `loading` and `error` from your requests and fetch again on `retry`. Then remove the `useDemoState` lines, which only open the states above.
 - Usage and costs draw the sample data of their blocks. Pass your own figures as props in `src/pages/settings-usage-page.vue` and `src/pages/account-cost-breakdown-page.vue`.
 
@@ -39788,7 +39810,6 @@ demo_url: "https://design.azion.run/demos/console/settings"
 - [`account/account-activity-history`](blocks/account/account-activity-history.md): The account's audit log: a `PageHeader` with Documentation over one controls row (`PropertyFilter` on event, category, user and IP address; a `DateRangePicker` for the period, last 30 days by default; Refresh, Download CSV and `CollectionPreferences`) and a `DataTable` of events, newest first: Event, Date as `TableCellTime`, Category as a `TableCellCategory`, User, and IP address with a `CopyButton`.
 - [`account/account-billing`](blocks/account/account-billing.md): The Billing page of the account settings: a `PageHeader` with the last update, Refresh and Documentation over full-width `PageTabs` (Plan, Invoices, Payment methods).
 - [`account/account-change-plan-drawer`](blocks/account/account-change-plan-drawer.md): The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s stacked one to a row, each headed by its plan name with the price in tabular figures, its feature list and one action (none on the current plan, which carries the Current plan tag), on an account that is on Free.
-- [`account/account-payment-method-card`](blocks/account/account-payment-method-card.md): The Payment method card of the Upgrade to Pro drawer: the card on file as one bordered row with the Visa plate, the last four digits and a Change action, which swaps the row for the card form until Cancel or Update.
 - [`account/account-usage`](blocks/account/account-usage.md): The Usage page of the organization settings, its own item in the settings menu beside Billing, laid out like the general settings page: a small `PageHeader` (Usage, the plan as a `Tag`, Change plan emitting `change-plan`) in the form column, then one `SettingsGroup` per product family (Build, Secure, Store, Observe) over a flush `Card` of `SettingsRow`s.
 - [`dashboard/dashboard-breakdown`](blocks/dashboard/dashboard-breakdown.md): A composition dashboard: how a total breaks down into its parts and how that mix moved over time, here the organization’s monthly spend by category.
 
@@ -39800,6 +39821,7 @@ The command writes 243 files: the pages and shared files below, the copies of 22
 
 - `src/pages/account-cost-breakdown-page.vue`
 - `src/pages/account-organization-page.vue`
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/not-found-page.vue`
 - `src/pages/settings-activity-page.vue`
@@ -39827,10 +39849,12 @@ The command writes 243 files: the pages and shared files below, the copies of 22
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
 - `src/lib/demo-state.ts`
+- `src/lib/download.ts`
 - `src/lib/in-app-links.ts`
 - `src/lib/mock-request.ts`
 - `src/lib/navigation.ts`
 - `src/lib/organization-marks.ts`
+- `src/lib/profile.ts`
 - `src/lib/settings.ts`
 - `src/lib/store.ts`
 - `src/lib/workspaces.ts`
@@ -39853,7 +39877,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 > The page of the signed-in person: what they did, who they are, how they sign in and what they hear about. One page holds five tabs, and each tab has its own address.
 
-- Install: `npx @aziontech/ui add flow/profile` (119 files)
+- Install: `npx @aziontech/ui add flow/profile` (129 files)
 - Open: https://design.azion.run/demos/console/profile
 - MCP: `search_demos("profile")`
 
@@ -39871,8 +39895,8 @@ demo_url: "https://design.azion.run/demos/console/profile"
 ## Steps
 
 1. **Profile**, `/console/profile`. See a year of contributions. Pick a day on the graph or a category to narrow the history below it. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-user-profile`](blocks/account/account-user-profile.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-2. **Profile profile**, `/console/profile/profile`. Change the name, bio, time zone, language and contact details, then press Save. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-user-profile`](blocks/account/account-user-profile.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-3. **Profile security**, `/console/profile/security`. Change the password, or turn multi-factor authentication on or off. Turning it off asks for confirmation. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-user-profile`](blocks/account/account-user-profile.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+2. **Profile profile**, `/console/profile/profile`. Upload or remove the picture, which applies at once. Change the name, bio, time zone, language and contact details, then press Save. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-user-profile`](blocks/account/account-user-profile.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+3. **Profile security**, `/console/profile/security`. Change the password, or turn multi-factor authentication on or off. Turning it off asks for confirmation. Manage tokens opens the personal tokens. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-user-profile`](blocks/account/account-user-profile.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 4. **Profile notifications**, `/console/profile/notifications`. Pick the email that receives notices, how often digests arrive and which alerts to get, then save. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-user-profile`](blocks/account/account-user-profile.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 5. **Profile preferences**, `/console/profile/preferences`. Pick a theme, which applies at once. Reduce motion and keyboard shortcuts apply after you save. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`account/account-user-profile`](blocks/account/account-user-profile.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 
@@ -39885,10 +39909,10 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 ## Adapt it
 
-- `src/pages/account-user-profile-page.vue` builds the profile from `account` in `src/lib/store.ts` and from sample data. Load `profile`, `notifications`, `preferences` and `securityPolicy` from your API.
-- Send the `save` payload to your API. Today it stays in memory, and the theme, motion and shortcuts go to `src/lib/settings.ts`.
+- `src/lib/profile.ts` holds the profile, built from `account` in `src/lib/store.ts` and sample data. Load `profile`, `notifications`, `preferences` and `securityPolicy` from your API.
+- Send the `save` payload to your API. Today it lasts until you reload, and the theme, motion and shortcuts go to `src/lib/settings.ts`.
 - The contributions are sample data. Pass yours in `years`, newest year first.
-- `change-password` and `mfa-change` only show a message. Call your sign-in service there. Set `loading` and `error` from your request, fetch again on `retry`, and remove the `useDemoState` lines.
+- `change-password` only shows a message, and `upload-avatar` reads the picture in the browser. Call your services there, and on `mfa-change`. Set `loading` and `error` from your request, fetch again on `retry`, and remove the `useDemoState` lines.
 
 ## Blocks
 
@@ -39898,11 +39922,12 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 ## Files
 
-The command writes 119 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
+The command writes 129 files: the pages and shared files below, the copies of 10 blocks and their parts, and one file of routes.
 
 ### Pages
 
 - `src/pages/account-user-profile-page.vue`
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/not-found-page.vue`
 
@@ -39919,6 +39944,7 @@ The command writes 119 files: the pages and shared files below, the copies of 9 
 - `src/lib/mock-request.ts`
 - `src/lib/navigation.ts`
 - `src/lib/organization-marks.ts`
+- `src/lib/profile.ts`
 - `src/lib/settings.ts`
 - `src/lib/store.ts`
 - `src/lib/tab-routes.ts`
@@ -39942,7 +39968,7 @@ demo_url: "https://design.azion.run/demos/console/assistant"
 
 > A chat page for the Agent inside the console. People ask about their resources, read answers that hold text, charts and views, and approve an action before it runs.
 
-- Install: `npx @aziontech/ui add flow/assistant` (136 files)
+- Install: `npx @aziontech/ui add flow/assistant` (138 files)
 - Open: https://design.azion.run/demos/console/assistant
 - MCP: `search_demos("agent")`
 
@@ -39959,15 +39985,16 @@ demo_url: "https://design.azion.run/demos/console/assistant"
 
 ## Steps
 
-1. **Agent**, `/console/assistant`. Write a question or pick a suggestion. The first message creates a conversation, adds it to the sidebar and opens it. Page: `src/pages/ai-chat-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-2. **A conversation**, `/console/assistant/c/:chatId`. Read the answer, open its sources, and ask a follow-up. Edit a message to ask again, stop an answer, or choose Deploy or Deny when the Agent asks to deploy. Page: `src/pages/ai-chat-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-3. **An MCP app answer**, `/console/assistant/mcp-app`. Pick Show the traffic of acme-store. The answer holds a view from an MCP server, and its Purge cache button is answered by the page around it. Page: `src/pages/ai-chat-mcp-app-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+1. **Agent**, `/console/assistant`. Write a question or pick a suggestion. The first message creates a conversation, adds it to the sidebar and opens it. Page: `src/pages/ai-chat-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
+2. **A conversation**, `/console/assistant/c/:chatId`. Read the answer, open its sources, and ask a follow-up. Edit a message to ask again, stop an answer, or choose Deploy or Deny when the Agent asks to deploy. Share copies the conversation's link, and its menu renames, archives or deletes it. Page: `src/pages/ai-chat-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
+3. **An MCP app answer**, `/console/assistant/mcp-app`. Pick Show the traffic of acme-store. The answer holds a view from an MCP server, and its Purge cache button is answered by the page around it. Page: `src/pages/ai-chat-mcp-app-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-chat`](blocks/ai/ai-chat.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
 4. **Approvals**, `/console/assistant/approvals`. Read what the Agent wants to run, then choose Approve or Deny. While it runs, you can stop it. Page: `src/pages/assistant-approvals-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`ai/ai-action-approval`](blocks/ai/ai-action-approval.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 
 ## States
 
 - [Loading](https://design.azion.run/demos/console/assistant/c/h2?state=loading): Placeholders stand in for the messages while the conversation is restored.
 - [Interrupted answer](https://design.azion.run/demos/console/assistant/c/h2?state=error): The last answer says the connection was lost. Try again asks for it once more.
+- [Conversation not found](https://design.azion.run/demos/console/assistant/c/unknown): A link starts a new chat.
 - [Failed action](https://design.azion.run/demos/console/assistant/approvals?state=error): The deployment failed and production did not change. Try again runs it once more.
 
 ## Adapt it
@@ -39982,15 +40009,18 @@ demo_url: "https://design.azion.run/demos/console/assistant"
 - [`account/account-hierarchy`](blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
 - [`ai/ai-chat`](blocks/ai/ai-chat.md): The full-page generative AI assistant in the chat-app look: a thread history grouped by date (search, a project filter, New thread; each row shows its project, the Azion product it started on with how many it touches or the version it edits, a `HoverCard` of details, and Snooze and Settle) in a side panel on desktop and a start `Drawer` behind a floating menu button on a phone; no header bar, only floating controls over the thread: on a phone the menu button and one grouped New chat and More control, on desktop the title of the open conversation with Share and More (Rename, Archive, Delete) at the end; before the first message a welcome page with "What can I help with?", the composer in the middle on desktop and at the foot on a phone, and the support prompts as `SuggestionGroup` chips; then a `Conversation` in a centered reading column where the reader's prompts sit in bubbles at the inline end and each response is plain text in a `ChatMessage` that goes pending, thinking (`Reasoning`), streaming (`StreamingResponse` with site-name citation chips) and complete (Copy, Feedback with Good and Bad response, Read aloud, Share, Try again and More, with the `Sources` pill under the answer, above the row; a `FeedbackReasonDialog` after Bad response and a `ResponseBranches` pager over regenerated answers and edited prompts, which carry Copy and Edit), followed by follow-up questions; a `PromptInput` pinned at the foot of the column while the thread scrolls behind it, with the "+" menu at the start (Camera, Photos, Files, then tools such as Web search that ride in the composer as chips, `v-model:toolKeys`), the model picker (`v-model:modelKey`, with an Effort sub-menu holding the Ultracode and Fast mode switches, `v-model:toggleKeys`), the access picker beside it and Dictate before the button at the end (Voice while empty, Send once there is text, Stop while generating), a 4,000-character limit with a counter near it; the disclaimer only on the welcome page, at its foot.
 - [`shell/shell-console`](blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
+- [`state/state-error-page`](blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
 - [`ai/ai-action-approval`](blocks/ai/ai-action-approval.md): A user-authorized action inside a generative AI conversation, from the messages of TanStack AI's `useChat`: the read-only call shows as a completed `ToolCall`, the explanation in `StreamingResponse`, and the call that needs approval as a `ToolApproval` card with its input in a `CodeBlock`.
 
 ## Files
 
-The command writes 136 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
+The command writes 138 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-conversation.vue`
 - `src/pages/ai-chat-mcp-app-page.vue`
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/ai-chat-page.vue`
 - `src/pages/assistant-approvals-page.vue`
 - `src/pages/console-shell-page.vue`
@@ -40036,7 +40066,7 @@ demo_url: "https://design.azion.run/demos/console/chat"
 
 > A chat app with its own frame: a rail with the conversations on one side and the open one beside it. The console navigation is gone, so the conversation is the whole app.
 
-- Install: `npx @aziontech/ui add flow/chat` (51 files)
+- Install: `npx @aziontech/ui add flow/chat` (57 files)
 - Open: https://design.azion.run/demos/console/chat
 - MCP: `search_demos("chat")`
 
@@ -40052,13 +40082,15 @@ demo_url: "https://design.azion.run/demos/console/chat"
 
 ## Steps
 
-1. **Chat**, `/console/chat`. Write a question or pick a suggestion to start a conversation. The rail lists the earlier ones, and New chat brings you back here. Page: `src/pages/ai-chat-app-page.vue`. Blocks: [`ai/ai-chat`](blocks/ai/ai-chat.md), [`shell/shell-ai-chat`](blocks/shell/shell-ai-chat.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-2. **A chat**, `/console/chat/c/:chatId`. Read the conversation and keep asking. Pick another one in the rail to switch, or open the account menu for Settings and Log out. Page: `src/pages/ai-chat-app-page.vue`. Blocks: [`ai/ai-chat`](blocks/ai/ai-chat.md), [`shell/shell-ai-chat`](blocks/shell/shell-ai-chat.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+1. **Chat**, `/console/chat`. Write a question or pick a suggestion to start a conversation. The rail lists the earlier ones, and New chat brings you back here. Page: `src/pages/ai-chat-app-page.vue`. Blocks: [`ai/ai-chat`](blocks/ai/ai-chat.md), [`shell/shell-ai-chat`](blocks/shell/shell-ai-chat.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
+2. **A chat**, `/console/chat/c/:chatId`. Read the conversation and keep asking. Pick another one in the rail to switch, or find it with Search chats. The conversation menu shares its link, renames, archives or deletes it, and Branch continues an answer in a new conversation. Page: `src/pages/ai-chat-app-page.vue`. Blocks: [`ai/ai-chat`](blocks/ai/ai-chat.md), [`shell/shell-ai-chat`](blocks/shell/shell-ai-chat.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
 
 ## States
 
 - [Loading](https://design.azion.run/demos/console/chat?state=loading): The rail and the conversation show placeholders, and you cannot send yet.
 - [No conversations](https://design.azion.run/demos/console/chat?state=empty): A new account sees an empty rail beside the start screen. The first message starts a conversation.
+- [History failed](https://design.azion.run/demos/console/chat?state=error): The rail says why. Try again brings the conversations back.
+- [Conversation not found](https://design.azion.run/demos/console/chat/c/unknown): A link starts a new chat.
 - [Interrupted answer](https://design.azion.run/demos/console/chat/c/h2?state=error): The last answer says the connection was lost. Try again asks for it once more.
 
 ## Adapt it
@@ -40066,21 +40098,24 @@ demo_url: "https://design.azion.run/demos/console/chat"
 - `src/lib/copilot-chats.ts` keeps the conversations and projects in memory. Replace it with your API, and pass the result to `chats` and `projects` in `src/pages/ai-chat-app-page.vue`.
 - The conversation is `src/pages/ai-chat-page.vue`, shared with the console page of the Agent. Its answers come from the fake model in `src/lib/assistant-model.ts`; replace `assistantConnection` with your endpoint.
 - The person in the account menu is sample data. Pass your own to `account`, and handle the menu in `account-select`.
-- Set `loading` on the rail and `hydrating` and `error` on the chat from your requests. Then delete `src/lib/demo-state.ts` and its `useDemoState` lines in both pages.
+- Set `loading` and `error` on the rail, fetch again on `retry`, and `hydrating` and `error` on the chat from your requests. Then delete `src/lib/demo-state.ts` and its `useDemoState` lines in both pages.
 
 ## Blocks
 
 - [`ai/ai-chat`](blocks/ai/ai-chat.md): The full-page generative AI assistant in the chat-app look: a thread history grouped by date (search, a project filter, New thread; each row shows its project, the Azion product it started on with how many it touches or the version it edits, a `HoverCard` of details, and Snooze and Settle) in a side panel on desktop and a start `Drawer` behind a floating menu button on a phone; no header bar, only floating controls over the thread: on a phone the menu button and one grouped New chat and More control, on desktop the title of the open conversation with Share and More (Rename, Archive, Delete) at the end; before the first message a welcome page with "What can I help with?", the composer in the middle on desktop and at the foot on a phone, and the support prompts as `SuggestionGroup` chips; then a `Conversation` in a centered reading column where the reader's prompts sit in bubbles at the inline end and each response is plain text in a `ChatMessage` that goes pending, thinking (`Reasoning`), streaming (`StreamingResponse` with site-name citation chips) and complete (Copy, Feedback with Good and Bad response, Read aloud, Share, Try again and More, with the `Sources` pill under the answer, above the row; a `FeedbackReasonDialog` after Bad response and a `ResponseBranches` pager over regenerated answers and edited prompts, which carry Copy and Edit), followed by follow-up questions; a `PromptInput` pinned at the foot of the column while the thread scrolls behind it, with the "+" menu at the start (Camera, Photos, Files, then tools such as Web search that ride in the composer as chips, `v-model:toolKeys`), the model picker (`v-model:modelKey`, with an Effort sub-menu holding the Ultracode and Fast mode switches, `v-model:toggleKeys`), the access picker beside it and Dictate before the button at the end (Voice while empty, Send once there is text, Stop while generating), a 4,000-character limit with a counter near it; the disclaimer only on the welcome page, at its foot.
 - [`shell/shell-ai-chat`](blocks/shell/shell-ai-chat.md): The app shell of a standalone AI chat product, as the Claude and ChatGPT apps draw it: `AppLayout` with no header bar, a resizable and collapsible `Sidebar` at the inline start (the Azion AI mark and a New chat icon button in its header, `ConversationHistory` with Search, New chat, Projects and the chats grouped by date as its body, and the account at its foot as a `DropdownMenu` with Settings, Get help and Log out), and the chat as the single `main`, filling the screen.
 - [`shell/shell-console`](blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
+- [`state/state-error-page`](blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
 
 ## Files
 
-The command writes 51 files: the pages and shared files below, the copies of 3 blocks and their parts, and one file of routes.
+The command writes 57 files: the pages and shared files below, the copies of 4 blocks and their parts, and one file of routes.
 
 ### Pages
 
 - `src/pages/ai-chat-app-page.vue`
+- `src/pages/ai-chat-conversation.vue`
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/ai-chat-page.vue`
 
 ### Shared files
@@ -40092,6 +40127,8 @@ The command writes 51 files: the pages and shared files below, the copies of 3 b
 - `src/lib/copilot-chats.ts`
 - `src/lib/demo-state.ts`
 - `src/lib/fake-model.ts`
+- `src/lib/in-app-links.ts`
+- `src/lib/mock-request.ts`
 
 
 ---
@@ -40111,7 +40148,7 @@ demo_url: "https://design.azion.run/demos/console/workloads/storefront"
 
 > The details page of one workload, with the Agent in a drawer beside it. People ask about what they are looking at and keep the page in view.
 
-- Install: `npx @aziontech/ui add flow/workload` (123 files)
+- Install: `npx @aziontech/ui add flow/workload` (124 files)
 - Open: https://design.azion.run/demos/console/workloads/storefront
 - MCP: `search_demos("workload with an agent drawer")`
 
@@ -40149,11 +40186,12 @@ demo_url: "https://design.azion.run/demos/console/workloads/storefront"
 
 ## Files
 
-The command writes 123 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
+The command writes 124 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
 
 ### Pages
 
 - `src/pages/ai-chat-drawer-page.vue`
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/not-found-page.vue`
 
@@ -40196,7 +40234,7 @@ demo_url: "https://design.azion.run/demos/console/support"
 
 > A help desk for the people who answer customers. They work through an inbox, reply to a ticket, look up who wrote it, and keep the answers they reuse.
 
-- Install: `npx @aziontech/ui add flow/support` (159 files)
+- Install: `npx @aziontech/ui add flow/support` (160 files)
 - Open: https://design.azion.run/demos/console/support
 - MCP: `search_demos("support")`
 
@@ -40214,7 +40252,7 @@ demo_url: "https://design.azion.run/demos/console/support"
 
 1. **Tickets**, `/console/support`. Pick a view, filter the tickets, and open one. Select several to assign, close or merge them together. Page: `src/pages/support-inbox-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-ticket-inbox`](blocks/view/view-ticket-inbox.md).
 2. **Create ticket**, `/console/support/tickets/new`. Create a ticket for someone who called or wrote elsewhere. Pick the requester or add a contact, then save. Page: `src/pages/support-create-ticket-page.vue`. Blocks: [`create/create-ticket`](blocks/create/create-ticket.md).
-3. **Ticket**, `/console/support/tickets/:id`. Reply to the customer or write an internal note, and set the status as you send. Change the priority, group or assignee beside the conversation. Page: `src/pages/support-ticket-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-ticket`](blocks/detail/detail-ticket.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
+3. **Ticket**, `/console/support/tickets/:id`. Reply to the customer or write an internal note, and set the status as you send. Change the priority, group or assignee beside the conversation. Merge moves its messages into another ticket. Page: `src/pages/support-ticket-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-ticket`](blocks/detail/detail-ticket.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
 4. **Customer**, `/console/support/customers/:id`. See who the customer is and every ticket they opened. New ticket starts one with the requester filled in. Page: `src/pages/support-customer-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-customer`](blocks/detail/detail-customer.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
 5. **Customer activity**, `/console/support/customers/:id/activity`. Read what happened with this customer, newest first. Page: `src/pages/support-customer-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-customer`](blocks/detail/detail-customer.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
 6. **Customer notes**, `/console/support/customers/:id/notes`. Read what the team wrote about the customer, and add a note. Page: `src/pages/support-customer-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-customer`](blocks/detail/detail-customer.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
@@ -40249,10 +40287,11 @@ demo_url: "https://design.azion.run/demos/console/support"
 
 ## Files
 
-The command writes 159 files: the pages and shared files below, the copies of 13 blocks and their parts, and one file of routes.
+The command writes 160 files: the pages and shared files below, the copies of 13 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/not-found-page.vue`
 - `src/pages/support-canned-responses-page.vue`
@@ -40375,7 +40414,7 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 > The console's security area. People decide which requests get through, tune the WAF, manage a DNS zone and keep the lists of revoked client certificates up to date.
 
-- Install: `npx @aziontech/ui add flow/secure` (192 files)
+- Install: `npx @aziontech/ui add flow/secure` (209 files)
 - Open: https://design.azion.run/demos/console/firewall
 - MCP: `search_demos("secure")`
 
@@ -40393,16 +40432,16 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 ## Steps
 
 1. **Firewall**, `/console/firewall`. Add a rule, open one to edit it, turn it off or move it. Review changes lists the moves before Save applies them. Page: `src/pages/firewall-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-rule-list`](blocks/view/view-rule-list.md).
-2. **Edge DNS**, `/console/edge-dns`. Edit the zone and copy its nameservers. On the Records tab, filter the records or delete one. Page: `src/pages/edge-dns-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-dns-zone`](blocks/detail/detail-dns-zone.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-3. **WAF Rules**, `/console/waf-rules`. Set Minimum hits, select the rules that matched legitimate requests, and allow them with a reason. Page: `src/pages/waf-rules-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-waf-tuning`](blocks/view/view-waf-tuning.md).
+2. **Edge DNS**, `/console/edge-dns`. Edit the zone and copy its nameservers. On the Records tab, filter the records, add, edit or delete one, or import a zone file. Page: `src/pages/edge-dns-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`create/create-drawer`](blocks/create/create-drawer.md), [`detail/detail-dns-zone`](blocks/detail/detail-dns-zone.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+3. **WAF Rules**, `/console/waf-rules`. Set Minimum hits, select the rules that matched legitimate requests, and allow them with a reason. The allowed rules leave the table. Page: `src/pages/waf-rules-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-waf-tuning`](blocks/view/view-waf-tuning.md).
 4. **Certificate Manager**, `/console/certificate-manager`. Create a revocation list from a pasted or uploaded file. The row menu opens, replaces, downloads or deletes a list. Page: `src/pages/certificate-manager-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-revocation-lists`](blocks/view/view-revocation-lists.md).
 5. **Revocation list**, `/console/certificate-revocation-lists/:id`. Read when the list expires and which certificates it revokes. Replace list takes a newer file from the same issuer. Page: `src/pages/certificate-revocation-list-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md), [`view/view-revocation-lists`](blocks/view/view-revocation-lists.md).
 6. **Security overview**, `/console/secure/overview`. Compare blocked and inspected requests, search the source IPs, and follow a link in Needs attention to WAF Rules. Page: `src/pages/secure-overview-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-security`](blocks/dashboard/dashboard-security.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 7. **WAF tuning**, `/console/secure/waf-tuning`. Do the same tuning from the Secure menu. Download CSV saves the matches. Page: `src/pages/secure-waf-tuning-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-waf-tuning`](blocks/view/view-waf-tuning.md).
-8. **Scan results**, `/console/secure/scans`. Read the verdicts and filter the submissions by status, verdict or source. Page: `src/pages/secure-scans-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-scan-results`](blocks/dashboard/dashboard-scan-results.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+8. **Scan results**, `/console/secure/scans`. Read the verdicts and filter the submissions by status, verdict or source. Held deliveries and Early delivery alerts filter them for you. Page: `src/pages/secure-scans-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-scan-results`](blocks/dashboard/dashboard-scan-results.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 9. **Rules**, `/console/secure/rules`. Order the request and response rules of an application, or select one to edit it. Page: `src/pages/secure-rules-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-rule-list`](blocks/view/view-rule-list.md).
-10. **Add rule**, `/console/secure/rules/new`. Fill in the Add rule drawer: a name, a phase, criteria and behaviors. Closing it goes back to the list. Page: `src/pages/secure-rule-builder-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`edit/edit-rule-builder`](blocks/edit/edit-rule-builder.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-rule-list`](blocks/view/view-rule-list.md).
-11. **Edit rule**, `/console/secure/rules/:id/edit`. Change the rule in the same drawer. Its phase is fixed. Page: `src/pages/secure-rule-builder-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`edit/edit-rule-builder`](blocks/edit/edit-rule-builder.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-rule-list`](blocks/view/view-rule-list.md).
+10. **Add rule**, `/console/secure/rules/new`. Fill in the Add rule drawer: a name, a phase, criteria and behaviors. Save adds the rule at the end of its phase. Page: `src/pages/secure-rule-builder-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`edit/edit-delete-dialog`](blocks/edit/edit-delete-dialog.md), [`edit/edit-rule-builder`](blocks/edit/edit-rule-builder.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-rule-list`](blocks/view/view-rule-list.md).
+11. **Edit rule**, `/console/secure/rules/:id/edit`. Change the rule in the same drawer, or delete it after a confirmation. Its phase is fixed, and the default rule is read-only. Page: `src/pages/secure-rule-builder-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`edit/edit-delete-dialog`](blocks/edit/edit-delete-dialog.md), [`edit/edit-rule-builder`](blocks/edit/edit-rule-builder.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-rule-list`](blocks/view/view-rule-list.md).
 
 ## States
 
@@ -40419,29 +40458,32 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 ## Adapt it
 
-- Replace `src/lib/certificates.ts` with your API. The other pages read the `.sample.ts` file beside each block, so pass your records as props, such as `rules`, `matches` and `records`.
+- Replace the stores in `src/lib` with your API: `certificates.ts`, `dns-zone.ts`, `firewall-rules.ts`, `secure-rules.ts`, `waf-matches.ts` and `security-overview.ts`. The scans page reads the sample beside its block.
 - Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from the three pages with states.
-- Allow rules and the Add rule and Edit rule drawers under `/console/secure/rules` only show a toast. Send `allow`, `submit` and `delete` to your API and update the list. The time range and period do not change the sample figures.
+- The stores keep changes until the page reloads. The time range and the period scale the sample figures.
 
 ## Blocks
 
 - [`account/account-hierarchy`](blocks/account/account-hierarchy.md): The account hierarchy: organizations, groups and workspaces in one `DataTable` with tree rows (`get-sub-rows`, `v-model:open-keys`, a treegrid with the row-focus keyboard map) and row selection.
 - [`shell/shell-console`](blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
 - [`view/view-rule-list`](blocks/view/view-rule-list.md): An ordered list of rules grouped by phase, the Rules tab of an application or a firewall.
+- [`create/create-drawer`](blocks/create/create-drawer.md): The right-side form drawer every item created or edited inside a resource opens, such as a domain, a record, an environment, a variable or a rule: a panel header with the title, a muted one-line description and the close button; a disabled-while-saving fieldset of `SettingsGroup` bands, each a heading with a hint glyph over its stacked `Field` components; and one submit button in the footer that reads Add, or Save when the drawer edits, so it never repeats the name of the trigger that opened it; required fields carry the Required marker from the start, an empty submit marks them invalid with a `Field.Error` under each, the button shows its loading state while the save is in flight, a successful save closes the drawer with a toast naming the item, and a failed save keeps the values with a danger Alert and Try again above the footer.
 - [`detail/detail-dns-zone`](blocks/detail/detail-dns-zone.md): A DNS zone detail page, opened from its index: a full-bleed tab bar with Main settings and Records over a scrolling tab panel.
 - [`view/view-waf-tuning`](blocks/view/view-waf-tuning.md): The Tuning tab of a WAF rule set: the requests it matched, grouped by rule, so the user can allow the legitimate ones.
 - [`view/view-revocation-lists`](blocks/view/view-revocation-lists.md): The Certificate Revocation Lists page and its detail page.
 - [`state/state-error-page`](blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
 - [`dashboard/dashboard-security`](blocks/dashboard/dashboard-security.md): The security dashboard pattern: blocked and allowed requests over time, breakdowns by attack category and origin, the top sources and an attention list, under a PageHeader whose Period Select sets the comparison of every delta and the period in each exported CSV name.
 - [`dashboard/dashboard-scan-results`](blocks/dashboard/dashboard-scan-results.md): A scan results dashboard: items sent for analysis, the verdict each one received and what is still waiting.
+- [`edit/edit-delete-dialog`](blocks/edit/edit-delete-dialog.md): The destructive confirmation a resource list uses for Delete: a warning `Alert`, a sentence naming what goes with the resource (`consequence`) and, when `docsHref` is set, a Help Center link, then the typed confirmation `ConfirmDialog` draws from `confirmation-phrase`: the resource name in code type and an input the user must match exactly (case-sensitive) before Delete enables.
 - [`edit/edit-rule-builder`](blocks/edit/edit-rule-builder.md): A rule builder drawer, the richest form pattern: a large right-side drawer with General, Phase, Criteria, Behaviors and Status sections over a single Save in the footer.
 
 ## Files
 
-The command writes 192 files: the pages and shared files below, the copies of 15 blocks and their parts, and one file of routes.
+The command writes 209 files: the pages and shared files below, the copies of 17 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/certificate-manager-page.vue`
 - `src/pages/certificate-revocation-list-page.vue`
 - `src/pages/console-shell-page.vue`
@@ -40465,13 +40507,18 @@ The command writes 192 files: the pages and shared files below, the copies of 15
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
 - `src/lib/demo-state.ts`
+- `src/lib/dns-zone.ts`
 - `src/lib/download.ts`
+- `src/lib/firewall-rules.ts`
 - `src/lib/in-app-links.ts`
 - `src/lib/mock-request.ts`
 - `src/lib/navigation.ts`
 - `src/lib/organization-marks.ts`
+- `src/lib/secure-rules.ts`
+- `src/lib/security-overview.ts`
 - `src/lib/settings.ts`
 - `src/lib/store.ts`
+- `src/lib/waf-matches.ts`
 - `src/lib/workspaces.ts`
 
 
@@ -40492,7 +40539,7 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 
 > The console's storage area. People keep files in Object Storage buckets, and read and query the tables of a SQL database.
 
-- Install: `npx @aziontech/ui add flow/store` (179 files)
+- Install: `npx @aziontech/ui add flow/store` (183 files)
 - Open: https://design.azion.run/demos/console/object-storage
 - MCP: `search_demos("store")`
 
@@ -40511,8 +40558,8 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 
 1. **Object Storage**, `/console/object-storage`. Filter the buckets and open one. Create bucket adds one at once, and Delete asks for the bucket name first. Page: `src/pages/object-storage-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-file-browser`](blocks/view/view-file-browser.md).
 2. **Bucket**, `/console/object-storage/:bucket`. Open folders, upload files or create a folder from Add to files, and select files to move them. A card follows each upload and move. Page: `src/pages/object-storage-bucket-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md), [`view/view-file-browser`](blocks/view/view-file-browser.md).
-3. **SQL Database**, `/console/sql-database`. Pick a table to read its rows or its definition, and delete rows. On the Editor tab, write SQL or load a template, then select Run query. Page: `src/pages/sql-database-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-query-editor`](blocks/view/view-query-editor.md).
-4. **Schema**, `/console/sql-database/schema`. Add a column, insert a row or change the type of a column. Table actions creates a table or truncates this one. Page: `src/pages/sql-schema-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`edit/edit-schema`](blocks/edit/edit-schema.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+3. **SQL Database**, `/console/sql-database`. Pick a table to read its rows or its definition, sort them and delete rows. Create table and Insert row open the Schema page. On the Editor tab, write SQL or load a template, then select Run query: the statement reads and changes the same tables. Page: `src/pages/sql-database-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-query-editor`](blocks/view/view-query-editor.md).
+4. **Schema**, `/console/sql-database/schema`. Add a column, insert a row or change the type of a column. Table actions creates a table or truncates this one. Each change shows in the editor too. Page: `src/pages/sql-schema-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`edit/edit-schema`](blocks/edit/edit-schema.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-query-editor`](blocks/view/view-query-editor.md).
 
 ## States
 
@@ -40521,15 +40568,15 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 - [Buckets failed](https://design.azion.run/demos/console/object-storage?state=error): An alert replaces the table. Try again brings it back.
 - [Bucket not found](https://design.azion.run/demos/console/object-storage/unknown): A name that does not exist.
 - [Tables loading](https://design.azion.run/demos/console/sql-database?state=loading): The side panel and the rows show placeholders.
-- [No tables](https://design.azion.run/demos/console/sql-database?state=empty): Create table is off and says why. The Editor tab still works.
+- [No tables](https://design.azion.run/demos/console/sql-database?state=empty): Create table opens the Schema page. The Editor tab still works.
 - [Rows failed](https://design.azion.run/demos/console/sql-database?state=error): The tables stay listed, and Try again brings the rows back.
 - [Create table](https://design.azion.run/demos/console/sql-database/schema?dialog=create): The drawer opens with the page.
 
 ## Adapt it
 
 - Replace `src/lib/object-storage.ts` with your API. It holds the buckets, folders and uploaded files in memory.
-- Run the SQL from `run` in `src/pages/sql-database-page.vue` on your database. Today every SELECT returns the same sample rows, and other statements change nothing.
-- Pass your `tables` to the Schema page. It keeps its own sample tables, apart from the ones in the editor.
+- Run the SQL from `run` in `src/pages/sql-database-page.vue` on your database, and drop `src/lib/sql-engine.ts`. It runs common statements over the tables in memory and says so when it cannot read one.
+- Replace `src/lib/sql-database.ts` with your API. It holds the tables, the query history and the draft that the editor and the Schema page share.
 - Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from `object-storage-page.vue` and `sql-database-page.vue`.
 
 ## Blocks
@@ -40543,10 +40590,11 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 
 ## Files
 
-The command writes 179 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
+The command writes 183 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/not-found-page.vue`
 - `src/pages/object-storage-bucket-page.vue`
@@ -40570,6 +40618,8 @@ The command writes 179 files: the pages and shared files below, the copies of 12
 - `src/lib/object-storage.ts`
 - `src/lib/organization-marks.ts`
 - `src/lib/settings.ts`
+- `src/lib/sql-database.ts`
+- `src/lib/sql-engine.ts`
 - `src/lib/store.ts`
 - `src/lib/workspaces.ts`
 
@@ -40591,7 +40641,7 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 > The console's monitoring area. People read traffic, alerts, events and scores here, stream logs to their own platform and purge the cache.
 
-- Install: `npx @aziontech/ui add flow/observe` (217 files)
+- Install: `npx @aziontech/ui add flow/observe` (226 files)
 - Open: https://design.azion.run/demos/console/data-stream
 - MCP: `search_demos("observe")`
 
@@ -40611,16 +40661,16 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 1. **Data Stream**, `/console/data-stream`. Change what a stream collects, its template or its destination. Save checks the fields, and Discard puts the saved values back. Page: `src/pages/data-stream-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`edit/edit-resource`](blocks/edit/edit-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 2. **Edge Pulse**, `/console/edge-pulse`. Read the real-user timings and their ratings. Pick another period to change every figure. Page: `src/pages/edge-pulse-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-health-score`](blocks/dashboard/dashboard-health-score.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-3. **Real-Time Metrics**, `/console/real-time-metrics`. Pick a period, switch a chart between line and bar, or expand a card. The menu of each card has Copy query and Download CSV. Page: `src/pages/real-time-metrics-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-analytics`](blocks/dashboard/dashboard-analytics.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+3. **Real-Time Metrics**, `/console/real-time-metrics`. Pick a product and a period. View in Events opens the log on the same source, and each card's menu has Copy query and Download CSV. Page: `src/pages/real-time-metrics-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-analytics`](blocks/dashboard/dashboard-analytics.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 4. **Real-Time Events**, `/console/real-time-events`. Filter the log, drag across the chart to select a span, and open an event to read its fields and its JSON document. Download CSV saves the log. Page: `src/pages/real-time-events-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-events-explorer`](blocks/view/view-events-explorer.md).
-5. **Create purge**, `/console/real-time-purge`. Choose Cache key, URL or Wildcard, list what to evict, one per line, and select Purge. A toast says how many entries it started for. Page: `src/pages/real-time-purge-page.vue`. Blocks: [`create/create-page`](blocks/create/create-page.md).
+5. **Create purge**, `/console/real-time-purge`. Choose Cache key, URL or Wildcard, list what to evict, one per line, and select Purge. A toast says how many entries it started for, and the form clears for the next one. Page: `src/pages/real-time-purge-page.vue`. Blocks: [`create/create-page`](blocks/create/create-page.md).
 6. **Dashboards**, `/console/observe/dashboards`. Switch between the platform, security and business dashboards. Change the period, or the quarter on Executive summary, Spend and Project status. Page: `src/pages/observe-dashboards-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-switcher`](blocks/dashboard/dashboard-switcher.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-7. **Analytics**, `/console/observe/analytics`. Read requests, data transferred and errors, then filter the Top hosts table by host or service. Page: `src/pages/observe-analytics-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-analytics`](blocks/dashboard/dashboard-analytics.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-8. **Alerts**, `/console/observe/alerts`. See what is open, how severe it is and who is involved. Sort or page through the Open alerts table. Page: `src/pages/observe-alerts-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-alerts`](blocks/dashboard/dashboard-alerts.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-9. **Events**, `/console/observe/events`. Search the same log from the Observe menu, and choose which fields it shows as columns. Page: `src/pages/observe-events-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-events-explorer`](blocks/view/view-events-explorer.md).
-10. **Experience score**, `/console/observe/experience`. Compare the score of each application and location. Open an incident to go to Real-Time Events. Page: `src/pages/observe-experience-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-health-score`](blocks/dashboard/dashboard-health-score.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-11. **Service monitoring**, `/console/observe/service-monitoring`. Choose a window of 1h, 6h or 24h to compare latency and error rate. An open alert leads to the Alerts page. Page: `src/pages/observe-service-monitoring-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-service-monitoring`](blocks/dashboard/dashboard-service-monitoring.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-12. **Traffic overview**, `/console/observe/traffic`. Select Edit layout to move and resize the cards, then Done. Reset layout brings the default back. Page: `src/pages/observe-traffic-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-configurable`](blocks/dashboard/dashboard-configurable.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+7. **Analytics**, `/console/observe/analytics`. Read requests, data transferred and errors for a period, expand a card, then filter Top hosts. Page: `src/pages/observe-analytics-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-analytics`](blocks/dashboard/dashboard-analytics.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+8. **Alerts**, `/console/observe/alerts`. See what is open, how severe it is and who is involved. Filter, sort or page through Open alerts. Page: `src/pages/observe-alerts-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-alerts`](blocks/dashboard/dashboard-alerts.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+9. **Events**, `/console/observe/events`. Keep several investigations of the log in tabs. Each tab holds its own filters and search; add, rename, duplicate or close one. Page: `src/pages/observe-events-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-events-explorer`](blocks/view/view-events-explorer.md).
+10. **Experience score**, `/console/observe/experience`. Compare the score of each application and location. Open an incident to read its events in Real-Time Events. Page: `src/pages/observe-experience-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-health-score`](blocks/dashboard/dashboard-health-score.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+11. **Service monitoring**, `/console/observe/service-monitoring`. Choose a window of 1h, 6h or 24h to compare services, latency and error rate. An open alert leads to Alerts, filtered to it. Page: `src/pages/observe-service-monitoring-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-service-monitoring`](blocks/dashboard/dashboard-service-monitoring.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+12. **Traffic overview**, `/console/observe/traffic`. Select Edit layout to move and resize the cards, then Done. The layout stays while you move around. Reset layout brings the default back. Page: `src/pages/observe-traffic-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-configurable`](blocks/dashboard/dashboard-configurable.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 13. **Executive summary**, `/console/observe/executive-summary`. Review the results, goals and notes of a quarter. Export downloads the scorecard and goals as CSV. Page: `src/pages/observe-executive-summary-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`dashboard/dashboard-executive-summary`](blocks/dashboard/dashboard-executive-summary.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 
 ## States
@@ -40637,10 +40687,10 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 ## Adapt it
 
-- Every figure is sample data from the `.sample.ts` file beside each block. Pass your own through the block props, such as `kpis` and `hosts` in `src/pages/observe-analytics-page.vue`. Edge Pulse takes no data props: edit `src/blocks/dashboard-health-score-real-user-page.vue` itself.
-- On Real-Time Metrics, Analytics, Alerts, Experience score and Executive summary the period or quarter does not change the sample figures. Bind `v-model:period` or `v-model:quarter` and fetch again.
+- Every figure comes from the `.sample.ts` file beside each block. Pass your own through the block props. Edge Pulse takes no data props: edit `src/blocks/dashboard-health-score-real-user-page.vue` itself.
+- `src/lib/observe-periods.ts` scales the sample figures to each period or quarter. Fetch again there, or pass `data` to `MetricsPage` on Real-Time Metrics.
 - Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from the Analytics, Alerts and Events pages.
-- Saving a stream and starting a purge only wait and show a toast. Send the values of `submit` in `src/pages/data-stream-page.vue` and `src/pages/real-time-purge-page.vue` to your API.
+- `src/lib/data-stream.ts` keeps the saved stream until the page reloads, and a purge evicts nothing. Send the values of `submit` in `src/pages/data-stream-page.vue` and `src/pages/real-time-purge-page.vue` to your API.
 
 ## Blocks
 
@@ -40659,10 +40709,11 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 ## Files
 
-The command writes 217 files: the pages and shared files below, the copies of 18 blocks and their parts, and one file of routes.
+The command writes 226 files: the pages and shared files below, the copies of 18 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/data-stream-page.vue`
 - `src/pages/edge-pulse-page.vue`
@@ -40687,10 +40738,13 @@ The command writes 217 files: the pages and shared files below, the copies of 18
 - `src/components/workspace-switch-dialog.vue`
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
+- `src/lib/data-stream.ts`
 - `src/lib/demo-state.ts`
 - `src/lib/in-app-links.ts`
 - `src/lib/mock-request.ts`
 - `src/lib/navigation.ts`
+- `src/lib/observe-periods.ts`
+- `src/lib/observe.ts`
 - `src/lib/organization-marks.ts`
 - `src/lib/settings.ts`
 - `src/lib/store.ts`
@@ -40792,7 +40846,7 @@ demo_url: "https://design.azion.run/demos/docs"
 
 > A documentation site: a home page, a tutorial, a product reference, setup guides for coding agents and release notes. The sidebar and the search stay in place while people read, and long pages carry an outline.
 
-- Install: `npx @aziontech/ui add flow/docs` (34 files)
+- Install: `npx @aziontech/ui add flow/docs` (35 files)
 - Open: https://design.azion.run/demos/docs
 - MCP: `search_demos("docs")`
 
@@ -40826,6 +40880,7 @@ demo_url: "https://design.azion.run/demos/docs"
 
 - Set your sidebar, sections and footer in `src/pages/docs/docs-layout-page.vue`, through `navigation`, `sections` and `footerColumns` of the docs shell. Left out, they draw sample data.
 - `src/lib/docs.ts` holds the search sections and the release notes. Fill both from your content.
+- Copy as Markdown and View as Markdown read the open article in `src/lib/docs-markdown.ts`. Serve the source file of the page instead when you have one.
 - The `/docs/:page+` pages hold only a title, a description and links, read from `sampleTopics` in `src/blocks/shell-docs.sample.ts`. Render your Markdown there.
 - The home, tutorial, reference and agent pages are written by hand in the `src/blocks/shell-docs-*` files. Replace their text with yours.
 
@@ -40835,7 +40890,7 @@ demo_url: "https://design.azion.run/demos/docs"
 
 ## Files
 
-The command writes 34 files: the pages and shared files below, the copies of 1 blocks and their parts, and one file of routes.
+The command writes 35 files: the pages and shared files below, the copies of 1 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -40851,6 +40906,7 @@ The command writes 34 files: the pages and shared files below, the copies of 1 b
 
 ### Shared files
 
+- `src/lib/docs-markdown.ts`
 - `src/lib/docs.ts`
 - `src/lib/in-app-links.ts`
 - `src/lib/settings.ts`
@@ -40873,7 +40929,7 @@ demo_url: "https://design.azion.run/demos/console/workloads"
 
 > The list of workloads, the page of one workload, and the domains they answer on. It takes a person from finding a workload to deploying it and putting a domain on it.
 
-- Install: `npx @aziontech/ui add flow/workloads` (238 files)
+- Install: `npx @aziontech/ui add flow/workloads` (241 files)
 - Open: https://design.azion.run/demos/console/workloads
 - MCP: `search_demos("workloads and domains")`
 
@@ -40896,11 +40952,11 @@ demo_url: "https://design.azion.run/demos/console/workloads"
 4. **Workload build**, `/console/workloads/:id/build`. Connect a repository, then set its branches and the build command. The changes wait in a save bar until you save them. Page: `src/pages/details-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 5. **Workload deployments**, `/console/workloads/:id/deployments`. See every deployment with its version and status, and open one to read its logs. Page: `src/pages/details-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 6. **Workload settings**, `/console/workloads/:id/settings`. This address leads to the settings of the same resource in `flow/resources`. Rename it or turn it off there. Page: `src/pages/details-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-7. **Domains**, `/console/domains`. Check the environment, policy and certificate of each domain. Add domain opens the form, and the row menu removes a domain at once. Page: `src/pages/domains-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-domains-card`](blocks/detail/detail-domains-card.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+7. **Domains**, `/console/domains`. Check the environment, policy and certificate of each domain, and open one by its name. Add domain opens the form. The row menu edits a domain in a drawer, or deletes it after you confirm. Page: `src/pages/domains-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`create/create-drawer`](blocks/create/create-drawer.md), [`detail/detail-domains-card`](blocks/detail/detail-domains-card.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 8. **Create domain**, `/console/domains/create`. Give the domain a name and a hostname, then save. It joins the Domains list. Page: `src/pages/domain-create-page.vue`. Blocks: [`create/create-page`](blocks/create/create-page.md).
-9. **Add domain**, `/console/workloads/new`. In a drawer over the list, pick an environment, then a free platform domain or your own domain. Add shows a message and does not store the domain. Page: `src/pages/workload-add-domain-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`create/create-drawer`](blocks/create/create-drawer.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-table`](blocks/view/view-table.md).
-10. **Deploy a workload**, `/console/workloads/:id/deploy`. Pick the versions and the environment, then deploy. Production opens the deploying page. Preview returns to the workload with a message. Page: `src/pages/workload-deploy-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`create/create-deploy-drawer`](blocks/create/create-deploy-drawer.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-11. **Production checklist**, `/console/workloads/:id/checklist`. Finish the steps left before production: a custom domain, a security policy and error pages. Each action marks its step done. Page: `src/pages/workload-checklist-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-production-checklist`](blocks/detail/detail-production-checklist.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+9. **Add domain**, `/console/workloads/new`. In a drawer over the list, pick an environment, then a free platform domain or your own domain. Add stores the domain and opens Domains. Page: `src/pages/workload-add-domain-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`create/create-drawer`](blocks/create/create-drawer.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-table`](blocks/view/view-table.md).
+10. **Deploy a workload**, `/console/workloads/:id/deploy`. Pick the versions and the environment, then deploy. Production opens the deploying page. Preview opens the Deployments tab with the new row on top. Page: `src/pages/workload-deploy-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`create/create-deploy-drawer`](blocks/create/create-deploy-drawer.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+11. **Production checklist**, `/console/workloads/:id/checklist`. Finish the steps left before production: a custom domain, a security policy and error pages. Each action marks its step done, and the page remembers it. Page: `src/pages/workload-checklist-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-production-checklist`](blocks/detail/detail-production-checklist.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 12. **A domain**, `/console/domains/:id`. Read the status, workload and certificate of a domain. Delete domain asks you to type the domain. Page: `src/pages/domain-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 
 ## States
@@ -40926,18 +40982,19 @@ demo_url: "https://design.azion.run/demos/console/workloads"
 - [`shell/shell-console`](blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
 - [`view/view-table`](blocks/view/view-table.md): The list page of one resource type, in rows.
 - [`detail/detail-resource`](blocks/detail/detail-resource.md): The Overview tab of a resource detail page: a full-bleed tab bar, sticky while the layout scrolls, over a column that opens on the resource summary card.
+- [`create/create-drawer`](blocks/create/create-drawer.md): The right-side form drawer every item created or edited inside a resource opens, such as a domain, a record, an environment, a variable or a rule: a panel header with the title, a muted one-line description and the close button; a disabled-while-saving fieldset of `SettingsGroup` bands, each a heading with a hint glyph over its stacked `Field` components; and one submit button in the footer that reads Add, or Save when the drawer edits, so it never repeats the name of the trigger that opened it; required fields carry the Required marker from the start, an empty submit marks them invalid with a `Field.Error` under each, the button shows its loading state while the save is in flight, a successful save closes the drawer with a toast naming the item, and a failed save keeps the values with a danger Alert and Try again above the footer.
 - [`detail/detail-domains-card`](blocks/detail/detail-domains-card.md): The domains card of a resource settings tab: a borderless data-driven table of the addresses the resource answers on, each with its environment as the row's one category chip, its deployment policy as text, its certificate as a verified glyph and text, and a row actions menu, over a footer that counts them and adds one.
 - [`create/create-page`](blocks/create/create-page.md): The page a first-level resource is created on in one screen: its own creation header with no sidebar, a centred form column opening with a small page heading, then stacked sections, each a heading with a Hint over a flush Card of field rows, and a raised commit card centred at the bottom that the form scrolls under, carrying an optional leading slot plus Cancel and the submit Button.
-- [`create/create-drawer`](blocks/create/create-drawer.md): The right-side form drawer every item created or edited inside a resource opens, such as a domain, a record, an environment, a variable or a rule: a panel header with the title, a muted one-line description and the close button; a disabled-while-saving fieldset of `SettingsGroup` bands, each a heading with a hint glyph over its stacked `Field` components; and one submit button in the footer that reads Add, or Save when the drawer edits, so it never repeats the name of the trigger that opened it; required fields carry the Required marker from the start, an empty submit marks them invalid with a `Field.Error` under each, the button shows its loading state while the save is in flight, a successful save closes the drawer with a toast naming the item, and a failed save keeps the values with a danger Alert and Try again above the footer.
 - [`create/create-deploy-drawer`](blocks/create/create-deploy-drawer.md): The drawer a platform deploys from, opened by the outlined Deploy button on a service or a project.
 - [`detail/detail-production-checklist`](blocks/detail/detail-production-checklist.md): A production checklist on a resource overview: a card that names the gates between the generated hostname and production, counts how many are done and lists each as a row, with an expand button (named by a `Tooltip`) and clickable rows that open the same list as a drawer where every step carries its description and its action.
 
 ## Files
 
-The command writes 238 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
+The command writes 241 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/details-page.vue`
 - `src/pages/domain-create-page.vue`
@@ -40962,6 +41019,7 @@ The command writes 238 files: the pages and shared files below, the copies of 20
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
 - `src/lib/demo-state.ts`
+- `src/lib/deploy-targets.ts`
 - `src/lib/domains.ts`
 - `src/lib/download.ts`
 - `src/lib/home.ts`
@@ -40995,7 +41053,7 @@ demo_url: "https://design.azion.run/demos/console/deployments"
 
 > Every deployment of the account in one list, and a page for each. People come here to see what went out, find out why one failed, and run or promote it again.
 
-- Install: `npx @aziontech/ui add flow/deployments` (167 files)
+- Install: `npx @aziontech/ui add flow/deployments` (191 files)
 - Open: https://design.azion.run/demos/console/deployments
 - MCP: `search_demos("deployments")`
 
@@ -41041,10 +41099,11 @@ demo_url: "https://design.azion.run/demos/console/deployments"
 
 ## Files
 
-The command writes 167 files: the pages and shared files below, the copies of 15 blocks and their parts, and one file of routes.
+The command writes 191 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/deployment-page.vue`
 - `src/pages/deployments-page.vue`
@@ -41064,6 +41123,8 @@ The command writes 167 files: the pages and shared files below, the copies of 15
 - `src/lib/navigation.ts`
 - `src/lib/organization-marks.ts`
 - `src/lib/products.ts`
+- `src/lib/resource-tabs.ts`
+- `src/lib/services.ts`
 - `src/lib/settings.ts`
 - `src/lib/store.ts`
 - `src/lib/workspaces.ts`
@@ -41086,7 +41147,7 @@ demo_url: "https://design.azion.run/demos/console/applications"
 
 > The applications of an account as cards, and the page of one application. It suits a set of items people scan by status before they open one.
 
-- Install: `npx @aziontech/ui add flow/applications` (170 files)
+- Install: `npx @aziontech/ui add flow/applications` (195 files)
 - Open: https://design.azion.run/demos/console/applications
 - MCP: `search_demos("applications")`
 
@@ -41103,7 +41164,11 @@ demo_url: "https://design.azion.run/demos/console/applications"
 ## Steps
 
 1. **Applications**, `/console/applications`. Filter the applications, switch between cards and a list, and open one. Select one or more to delete them, and type to confirm. Create application opens the create page. Page: `src/pages/applications-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-card`](blocks/view/view-card.md).
-2. **An application**, `/console/applications/:id`. Read the active version, then bind or remove a firewall or a function in the topology. The change is staged until you review it and deploy. The tabs hold the versions and deployments. Page: `src/pages/application-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
+2. **An application**, `/console/applications/:id`. Read the active version, then bind or remove a firewall or a function in the topology. The change is staged until you review it and deploy. The actions menu copies the URL or opens Settings. Page: `src/pages/application-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`edit/edit-resource`](blocks/edit/edit-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
+3. **Application versions**, `/console/applications/:id/versions`. Create a version, or deploy one from its row menu. The deployed version becomes the active one. Page: `src/pages/application-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`edit/edit-resource`](blocks/edit/edit-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
+4. **Application build**, `/console/applications/:id/build`. Connect or disconnect the repository, and save the build and deploy commands. Page: `src/pages/application-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`edit/edit-resource`](blocks/edit/edit-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
+5. **Application deployments**, `/console/applications/:id/deployments`. Every deploy adds a row on top, and its ID opens the deployment. Page: `src/pages/application-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`edit/edit-resource`](blocks/edit/edit-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
+6. **Application settings**, `/console/applications/:id/settings`. Rename the application, turn it off or switch its modules, then save. Leaving with unsaved changes asks first. Page: `src/pages/application-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`edit/edit-resource`](blocks/edit/edit-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
 
 ## States
 
@@ -41116,8 +41181,8 @@ demo_url: "https://design.azion.run/demos/console/applications"
 
 - Replace `applications` and `removeApplications` in `src/lib/products.ts` with your API. The list page passes them to the `applications` prop and the `delete` event.
 - Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from `src/pages/applications-page.vue`.
-- Only the name and the address of an open application come from the store. Its versions, deployments and topology are sample data in `src/blocks/detail-resource.sample.ts`.
-- A deploy shows a message and stores nothing. The drawer and its deploy step live in `src/blocks/detail-resource-application.vue`; call your API there.
+- Versions, builds and deployments live in `src/lib/resource-tabs.ts` and `src/lib/products.ts`; bindings and settings in `src/lib/application-tabs.ts`. Replace each function with a request.
+- `publish` in `src/pages/application-tabs-page.vue` is the deploy step; call your API there.
 
 ## Blocks
 
@@ -41125,15 +41190,18 @@ demo_url: "https://design.azion.run/demos/console/applications"
 - [`shell/shell-console`](blocks/shell/shell-console.md): The console shell as one component: `ConsoleLayout`, composed once in the app around RouterView, so a console page is only its body.
 - [`view/view-card`](blocks/view/view-card.md): A first-level list page that shows its resources as a list or as cards, the person's choice: a medium page heading with the resource name and its one-line description and the outlined medium Documentation action beside a primary medium Create application at the same height, then the `CollectionControls` row (`preferences-type="menus"`, `show-view`): its property filter (Name, Status, Region, Requests in 24h, or free text) grows to fill the row, followed by a Delete button that counts the selection and opens a `ConfirmDialog` (the edit-delete-dialog pattern: a warning `Alert`, the selected names and its typed confirmation phrase, delete), then its Columns menu (checkbox items: which fields the rows and cards show, Name always shown) and its View settings popover: View (List or Cards) leads it, then, in the list only, Appearance (density, column lines, row stripes, wrap lines) and Columns (resizable, movable), and Reset columns; every change applies at once.
 - [`detail/detail-resource`](blocks/detail/detail-resource.md): The Overview tab of a resource detail page: a full-bleed tab bar, sticky while the layout scrolls, over a column that opens on the resource summary card.
+- [`edit/edit-resource`](blocks/edit/edit-resource.md): The settings page of a resource, a page body for ConsoleLayout (the layout's breadcrumb names the resource): a small Settings page heading over stacked `SettingsGroup` bands in the form column, each a heading with an anchor-link button and a hint glyph over a flush `Card` of field rows.
 - [`state/state-error-page`](blocks/state/state-error-page.md): The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for.
 
 ## Files
 
-The command writes 170 files: the pages and shared files below, the copies of 15 blocks and their parts, and one file of routes.
+The command writes 195 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/application-page.vue`
+- `src/pages/application-tabs-page.vue`
 - `src/pages/applications-page.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/not-found-page.vue`
@@ -41144,6 +41212,7 @@ The command writes 170 files: the pages and shared files below, the copies of 15
 - `src/components/organization-create-drawer.vue`
 - `src/components/workspace-create-drawer.vue`
 - `src/components/workspace-switch-dialog.vue`
+- `src/lib/application-tabs.ts`
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
 - `src/lib/demo-state.ts`
@@ -41152,8 +41221,10 @@ The command writes 170 files: the pages and shared files below, the copies of 15
 - `src/lib/navigation.ts`
 - `src/lib/organization-marks.ts`
 - `src/lib/products.ts`
+- `src/lib/resource-tabs.ts`
 - `src/lib/settings.ts`
 - `src/lib/store.ts`
+- `src/lib/tab-routes.ts`
 - `src/lib/workspaces.ts`
 
 
@@ -41174,7 +41245,7 @@ demo_url: "https://design.azion.run/demos/console/functions"
 
 > A function from its code to its last runs. People edit the code and arguments, change the settings, and read what each invocation did.
 
-- Install: `npx @aziontech/ui add flow/functions` (143 files)
+- Install: `npx @aziontech/ui add flow/functions` (144 files)
 - Open: https://design.azion.run/demos/console/functions
 - MCP: `search_demos("functions")`
 
@@ -41190,12 +41261,12 @@ demo_url: "https://design.azion.run/demos/console/functions"
 
 ## Steps
 
-1. **Functions**, `/console/functions`. Edit the source and the JSON arguments of one sample function, or open its Settings tab. Save and Discard appear when something changed. Page: `src/pages/functions-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`edit/edit-function`](blocks/edit/edit-function.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-2. **A function**, `/console/functions/:name`. Read the status, runtime and last 24 hours of a function. The menu opens its invocations, its code or the CLI steps. Page: `src/pages/function-overview-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+1. **Functions**, `/console/functions`. Edit the source and the JSON arguments of the first function, or open its Settings tab. Save and Discard appear when something changed. Page: `src/pages/functions-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`edit/edit-function`](blocks/edit/edit-function.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+2. **A function**, `/console/functions/:name`. Read the status, runtime and last 24 hours of a function. The menu opens its invocations, its source files or the CLI steps. Page: `src/pages/function-overview-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 3. **Function code**, `/console/functions/:name/code`. Edit the source or the arguments and save. Leaving with unsaved changes asks first. Page: `src/pages/function-editor-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`edit/edit-function`](blocks/edit/edit-function.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 4. **Function settings**, `/console/functions/:name/settings`. Rename the function, choose where it runs, or turn it off. A new name changes the address of the page. Page: `src/pages/function-editor-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-resource`](blocks/detail/detail-resource.md), [`edit/edit-function`](blocks/edit/edit-function.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-5. **Invocations**, `/console/functions/:name/invocations`. Pick a recent invocation to read its request path, trace and logs. Replay shows a message and runs nothing. Page: `src/pages/function-invocations-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-invocations`](blocks/detail/detail-invocations.md), [`shell/shell-console`](blocks/shell/shell-console.md).
-6. **Source**, `/console/functions/:name/source`. Browse the files, open one, then edit and save it. The save shows a message and stores nothing. Page: `src/pages/function-source-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-source`](blocks/detail/detail-source.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+5. **Invocations**, `/console/functions/:name/invocations`. Pick a recent invocation to read its request path, trace and logs. Replay adds a new invocation and opens it. Page: `src/pages/function-invocations-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-invocations`](blocks/detail/detail-invocations.md), [`shell/shell-console`](blocks/shell/shell-console.md).
+6. **Source**, `/console/functions/:name/source`. Browse the files, open one, then edit and save it. The saved files stay for the session. Page: `src/pages/function-source-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-source`](blocks/detail/detail-source.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 7. **Get started**, `/console/functions/:name/get-started`. Copy the commands to deploy the function from the CLI or GitHub Actions. Page: `src/pages/function-get-started-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`detail/detail-get-started`](blocks/detail/detail-get-started.md), [`shell/shell-console`](blocks/shell/shell-console.md).
 
 ## States
@@ -41210,7 +41281,7 @@ demo_url: "https://design.azion.run/demos/console/functions"
 ## Adapt it
 
 - Replace `findFunction` and `saveFunction` in `src/lib/functions.ts` with your API.
-- Pass your records to `invocations` in `src/pages/function-invocations-page.vue` and to `files` in `src/pages/function-source-page.vue`. Both use sample data.
+- Replace `invocationsOf`, `replayInvocation`, `filesOf` and `saveFiles` in the same file. They start from sample data.
 - Set `loading` and `error` from your requests and fetch again on `retry`. Then remove `useDemoState` from the pages.
 
 ## Blocks
@@ -41225,10 +41296,11 @@ demo_url: "https://design.azion.run/demos/console/functions"
 
 ## Files
 
-The command writes 143 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
+The command writes 144 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/function-editor-page.vue`
 - `src/pages/function-get-started-page.vue`
@@ -41279,7 +41351,7 @@ demo_url: "https://design.azion.run/demos/console/variables"
 
 > The environment variables of an account. People scan the keys already saved, then create, edit, clone or delete variables without leaving the list.
 
-- Install: `npx @aziontech/ui add flow/variables` (116 files)
+- Install: `npx @aziontech/ui add flow/variables` (117 files)
 - Open: https://design.azion.run/demos/console/variables
 - MCP: `search_demos("variables")`
 
@@ -41319,10 +41391,11 @@ demo_url: "https://design.azion.run/demos/console/variables"
 
 ## Files
 
-The command writes 116 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
+The command writes 117 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/not-found-page.vue`
 - `src/pages/variables-page.vue`
@@ -41362,7 +41435,7 @@ demo_url: "https://design.azion.run/demos/console/connectors"
 
 > The connectors applications send requests to: an HTTP origin, an Object Storage bucket or a Live Ingest endpoint. People find one in the list, or open a form page to create or change it.
 
-- Install: `npx @aziontech/ui add flow/connectors` (189 files)
+- Install: `npx @aziontech/ui add flow/connectors` (191 files)
 - Open: https://design.azion.run/demos/console/connectors
 - MCP: `search_demos("connectors")`
 
@@ -41406,10 +41479,11 @@ demo_url: "https://design.azion.run/demos/console/connectors"
 
 ## Files
 
-The command writes 189 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+The command writes 191 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/connector-form-page.vue`
 - `src/pages/connectors-page.vue`
 - `src/pages/console-shell-page.vue`
@@ -41453,7 +41527,7 @@ demo_url: "https://design.azion.run/demos/console/custom-pages"
 
 > The error pages an account serves in place of the default ones. Each custom page is a set: one file per status code, served from a connector.
 
-- Install: `npx @aziontech/ui add flow/custom-pages` (163 files)
+- Install: `npx @aziontech/ui add flow/custom-pages` (165 files)
 - Open: https://design.azion.run/demos/console/custom-pages
 - MCP: `search_demos("custom pages")`
 
@@ -41496,10 +41570,11 @@ demo_url: "https://design.azion.run/demos/console/custom-pages"
 
 ## Files
 
-The command writes 163 files: the pages and shared files below, the copies of 15 blocks and their parts, and one file of routes.
+The command writes 165 files: the pages and shared files below, the copies of 15 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/custom-page-form-page.vue`
 - `src/pages/custom-pages-page.vue`
@@ -41541,7 +41616,7 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 
 > A catalog of integrations and templates. People find an integration, install it on one of their applications and change its settings, or pick a template to start a project.
 
-- Install: `npx @aziontech/ui add flow/marketplace` (185 files)
+- Install: `npx @aziontech/ui add flow/marketplace` (175 files)
 - Open: https://design.azion.run/demos/console/marketplace
 - MCP: `search_demos("marketplace")`
 
@@ -41559,10 +41634,10 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 
 ## Steps
 
-1. **Marketplace**, `/console/marketplace`. Search or filter the integrations and open one to read its permissions. Select Install and pick an application; a message confirms it in the drawer, or a toast if you closed it. Page: `src/pages/marketplace-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-marketplace`](blocks/view/view-marketplace.md).
-2. **An integration**, `/console/marketplace/:id`. Read the usage notes and the changelog of Waiting Room. Install it on an application, or update one that runs an older version from the Applications tab. Page: `src/pages/marketplace-solution-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md), [`view/view-marketplace`](blocks/view/view-marketplace.md).
-3. **Configure an integration**, `/console/marketplace/:id/configure`. Change the capacity, the queue page title or the session length. A save bar appears with Discard and Save, and wrong values are named beside their field. Page: `src/pages/marketplace-configure-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md), [`view/view-marketplace`](blocks/view/view-marketplace.md).
-4. **Templates**, `/console/marketplace/templates`. Search the templates by name, category or framework. Selecting one opens its deploy page in the Creation Center. Page: `src/pages/create-templates-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-template-browser`](blocks/view/view-template-browser.md).
+1. **Marketplace**, `/console/marketplace`. Search or filter the integrations and open one to read its permissions. Select Install and pick an application, or View details to open its page. Page: `src/pages/marketplace-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-marketplace`](blocks/view/view-marketplace.md).
+2. **An integration**, `/console/marketplace/:id`. Read what the integration does and install it on an application. The catalog and this page share one list of installs. Waiting Room also has usage notes, a changelog and an update for applications on an older version. Page: `src/pages/marketplace-solution-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md), [`view/view-marketplace`](blocks/view/view-marketplace.md).
+3. **Configure an integration**, `/console/marketplace/:id/configure`. Change the capacity, the queue page title or the session length. A save bar appears with Discard and Save, and saved values stay for the session. Only Waiting Room has settings. Page: `src/pages/marketplace-configure-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md), [`view/view-marketplace`](blocks/view/view-marketplace.md).
+4. **Templates**, `/console/marketplace/templates`. Search the templates by name, category or framework. Selecting one opens a preview, and Deploy opens its page in the Creation Center. Page: `src/pages/create-templates-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`view/view-template-browser`](blocks/view/view-template-browser.md).
 
 ## States
 
@@ -41571,13 +41646,13 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 - [Failed](https://design.azion.run/demos/console/marketplace?state=error): An alert replaces the catalog. Try again brings it back.
 - [Templates loading](https://design.azion.run/demos/console/marketplace/templates?state=loading): Placeholder tiles in two sections.
 - [Templates failed](https://design.azion.run/demos/console/marketplace/templates?state=error): Try again reloads them, and Import from Git is still there.
-- [Not found](https://design.azion.run/demos/console/marketplace/unknown): An integration with no page of its own.
+- [Not found](https://design.azion.run/demos/console/marketplace/unknown): No integration has this address.
 
 ## Adapt it
 
-- Pass your catalog as `integrations` and your applications as `applications` in `src/pages/marketplace-page.vue`. Left out, `applications` draws sample names.
+- The catalog, the applications and the installs live in `src/lib/products.ts`, shared by the catalog and the details page. Replace them there with your data.
 - Replace the timer in `onInstall` with your request. Set `installing`, then `installedApplication` or `error`.
-- Only Waiting Room has a details page and settings. Its text is sample copy in `src/blocks/view-marketplace.sample.ts` and `src/blocks/view-marketplace.marketplace-copy.ts`, and its installs live in `src/lib/products.ts`, apart from the catalog.
+- Only Waiting Room has usage notes, a changelog and settings. Its text is sample copy in `src/blocks/view-marketplace.sample.ts` and `src/blocks/view-marketplace.marketplace-copy.ts`.
 - Pass `templates` in `src/pages/create-templates-page.vue`. `src/lib/create.ts` maps each one to a deploy page.
 - Set `loading`, `loadError` and `error` from your requests, then delete `src/lib/demo-state.ts` and its `useDemoState` lines.
 
@@ -41591,10 +41666,11 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 
 ## Files
 
-The command writes 185 files: the pages and shared files below, the copies of 18 blocks and their parts, and one file of routes.
+The command writes 175 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/create-templates-page.vue`
 - `src/pages/marketplace-configure-page.vue`
@@ -41611,7 +41687,6 @@ The command writes 185 files: the pages and shared files below, the copies of 18
 - `src/components/workspace-switch-dialog.vue`
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
-- `src/lib/create.ts`
 - `src/lib/demo-state.ts`
 - `src/lib/in-app-links.ts`
 - `src/lib/mock-request.ts`
@@ -41640,7 +41715,7 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 > The screens a console shows when there is nothing normal to show: loading, first use, a failed page, a failed request to a website, a form with mistakes and an upload. Each one has its own address, so you can copy the one you need.
 
-- Install: `npx @aziontech/ui add flow/states` (126 files)
+- Install: `npx @aziontech/ui add flow/states` (210 files)
 - Open: https://design.azion.run/demos/console/states/loading
 - MCP: `search_demos("states")`
 
@@ -41661,8 +41736,8 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 2. **First use**, `/console/states/first-use`. Create the first resource: Import opens the Creation Center, Create opens the resource form, and the CLI command can be copied. Page: `src/pages/first-use-state-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-first-use`](blocks/state/state-first-use.md).
 3. **Error**, `/console/states/error`. Read what went wrong, copy the request ID for support, or select Go to home to return to the console. Page: `src/pages/error-state-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-error-page`](blocks/state/state-error-page.md).
 4. **Edge error**, `/console/states/edge-error`. See which part of the request failed when a website does not answer. Try again reloads the page and shows the same error; Go back returns to the console. Page: `src/pages/edge-error-state-page.vue`. Blocks: [`state/state-edge-error-page`](blocks/state/state-edge-error-page.md), [`top-bar/top-bar-auth`](blocks/top-bar/top-bar-auth.md).
-5. **Form validation**, `/console/states/form-validation`. Select Create with empty fields to see each message and the focus on the first one. A valid form shows a success toast and clears. Page: `src/pages/form-validation-state-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-form-validation`](blocks/state/state-form-validation.md).
-6. **Project intake**, `/console/states/project-intake`. Drop a folder or choose files. With three files or more the third one stops, so you can try it again and finish on a template page. Page: `src/pages/project-intake-state-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-project-intake`](blocks/state/state-project-intake.md).
+5. **Form validation**, `/console/states/form-validation`. Select Create with empty fields to see each message and the focus on the first one. A valid form shows a success toast and clears. Cancel opens Variables. Page: `src/pages/form-validation-state-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-form-validation`](blocks/state/state-form-validation.md).
+6. **Project intake**, `/console/states/project-intake`. Drop a folder or choose files. With three files or more the third one stops, so you can try it again. The upload ends on the Deploy page of a new resource; canceling every file brings the drop area back. Page: `src/pages/project-intake-state-page.vue`. Blocks: [`account/account-hierarchy`](blocks/account/account-hierarchy.md), [`shell/shell-console`](blocks/shell/shell-console.md), [`state/state-project-intake`](blocks/state/state-project-intake.md).
 
 ## States
 
@@ -41672,7 +41747,7 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 ## Adapt it
 
-- Nothing is saved or uploaded. Replace the timers in `src/pages/form-validation-state-page.vue` and `src/pages/project-intake-state-page.vue` with your requests.
+- No file or variable leaves the browser. Replace the timers in `src/pages/form-validation-state-page.vue` and `src/pages/project-intake-state-page.vue` with your requests.
 - On the form, set `submitting`, `saved` and `error` from the request. Pass `takenKey` when the server says the key exists.
 - Pass the real `code`, `requestId` and `time` to both error pages. They draw sample values here.
 - Delete `src/lib/demo-state.ts` and its `useDemoState` lines. It only opens the states above.
@@ -41691,10 +41766,11 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 ## Files
 
-The command writes 126 files: the pages and shared files below, the copies of 14 blocks and their parts, and one file of routes.
+The command writes 210 files: the pages and shared files below, the copies of 24 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/edge-error-state-page.vue`
 - `src/pages/error-state-page.vue`
@@ -41712,10 +41788,14 @@ The command writes 126 files: the pages and shared files below, the copies of 14
 - `src/components/workspace-switch-dialog.vue`
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
+- `src/lib/create.ts`
 - `src/lib/demo-state.ts`
+- `src/lib/deploy-run.ts`
 - `src/lib/in-app-links.ts`
 - `src/lib/navigation.ts`
 - `src/lib/organization-marks.ts`
+- `src/lib/products.ts`
+- `src/lib/resource-tabs.ts`
 - `src/lib/settings.ts`
 - `src/lib/store.ts`
 - `src/lib/workspaces.ts`

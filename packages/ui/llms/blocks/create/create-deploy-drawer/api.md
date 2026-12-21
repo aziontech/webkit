@@ -2,6 +2,8 @@
 
 > The sections of [CreateDeployDrawer](../create-deploy-drawer.md) this page holds in full: Building blocks, Data, Copy, Variants.
 
+On this page: [Building blocks](#building-blocks) · [Data](#data) · [Copy](#copy) · [Variants](#variants)
+
 ## Building blocks
 
 ### A. Trigger and frame — `Drawer`, `DrawerTrigger`, `Button`, `DrawerContent` (required)
@@ -72,6 +74,10 @@ The block takes the deploy targets through props and emits every action; it fetc
 | `submit` | `(event, values)` | Deploy; `values` carry the picked version per resource, the project and the environment. |
 | `retry` | `(event)` | Try again in the load error. |
 | `handoff` | `(event, targets)` | Deploy of a multi-target deploy (two or more `targets`), right after `submit`; the drawer closes. |
+| `load-versions` | `(event, resourceKey)` | Load more in a version menu; append older versions to that resource's `versions`. |
+| `load-domains` | `(event, projectId, group)` | Load more in a domain list; append to that group's `domains` and update its `summary`. |
+
+The search in a version menu or a domain list narrows the records already loaded; Load more emits, and the page appends the next ones.
 
 The `environment-alerts` slot renders under the environment choices with `{ environment, project }`, for alerts about what the chosen environment changes. A dependency with `sharedWith` carries a Shared `Tag` in a `Tooltip` naming the other services, and one info `Alert` above the list says it deploys at one version; Projects impacted shows only when there are projects, with an environment heading and a count per group once they span more than one environment.
 

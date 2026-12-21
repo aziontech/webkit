@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 
 > The console's storage area. People keep files in Object Storage buckets, and read and query the tables of a SQL database.
 
-- Install: `npx @aziontech/ui add flow/store` (179 files)
+- Install: `npx @aziontech/ui add flow/store` (183 files)
 - Open: https://design.azion.run/demos/console/object-storage
 - MCP: `search_demos("store")`
 
@@ -30,8 +30,8 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 
 1. **Object Storage**, `/console/object-storage`. Filter the buckets and open one. Create bucket adds one at once, and Delete asks for the bucket name first. Page: `src/pages/object-storage-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-file-browser`](../../blocks/view/view-file-browser.md).
 2. **Bucket**, `/console/object-storage/:bucket`. Open folders, upload files or create a folder from Add to files, and select files to move them. A card follows each upload and move. Page: `src/pages/object-storage-bucket-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`state/state-error-page`](../../blocks/state/state-error-page.md), [`view/view-file-browser`](../../blocks/view/view-file-browser.md).
-3. **SQL Database**, `/console/sql-database`. Pick a table to read its rows or its definition, and delete rows. On the Editor tab, write SQL or load a template, then select Run query. Page: `src/pages/sql-database-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-query-editor`](../../blocks/view/view-query-editor.md).
-4. **Schema**, `/console/sql-database/schema`. Add a column, insert a row or change the type of a column. Table actions creates a table or truncates this one. Page: `src/pages/sql-schema-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`edit/edit-schema`](../../blocks/edit/edit-schema.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+3. **SQL Database**, `/console/sql-database`. Pick a table to read its rows or its definition, sort them and delete rows. Create table and Insert row open the Schema page. On the Editor tab, write SQL or load a template, then select Run query: the statement reads and changes the same tables. Page: `src/pages/sql-database-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-query-editor`](../../blocks/view/view-query-editor.md).
+4. **Schema**, `/console/sql-database/schema`. Add a column, insert a row or change the type of a column. Table actions creates a table or truncates this one. Each change shows in the editor too. Page: `src/pages/sql-schema-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`edit/edit-schema`](../../blocks/edit/edit-schema.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-query-editor`](../../blocks/view/view-query-editor.md).
 
 ## States
 
@@ -40,15 +40,15 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 - [Buckets failed](https://design.azion.run/demos/console/object-storage?state=error): An alert replaces the table. Try again brings it back.
 - [Bucket not found](https://design.azion.run/demos/console/object-storage/unknown): A name that does not exist.
 - [Tables loading](https://design.azion.run/demos/console/sql-database?state=loading): The side panel and the rows show placeholders.
-- [No tables](https://design.azion.run/demos/console/sql-database?state=empty): Create table is off and says why. The Editor tab still works.
+- [No tables](https://design.azion.run/demos/console/sql-database?state=empty): Create table opens the Schema page. The Editor tab still works.
 - [Rows failed](https://design.azion.run/demos/console/sql-database?state=error): The tables stay listed, and Try again brings the rows back.
 - [Create table](https://design.azion.run/demos/console/sql-database/schema?dialog=create): The drawer opens with the page.
 
 ## Adapt it
 
 - Replace `src/lib/object-storage.ts` with your API. It holds the buckets, folders and uploaded files in memory.
-- Run the SQL from `run` in `src/pages/sql-database-page.vue` on your database. Today every SELECT returns the same sample rows, and other statements change nothing.
-- Pass your `tables` to the Schema page. It keeps its own sample tables, apart from the ones in the editor.
+- Run the SQL from `run` in `src/pages/sql-database-page.vue` on your database, and drop `src/lib/sql-engine.ts`. It runs common statements over the tables in memory and says so when it cannot read one.
+- Replace `src/lib/sql-database.ts` with your API. It holds the tables, the query history and the draft that the editor and the Schema page share.
 - Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from `object-storage-page.vue` and `sql-database-page.vue`.
 
 ## Blocks
@@ -62,10 +62,11 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 
 ## Files
 
-The command writes 179 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
+The command writes 183 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
 
 ### Pages
 
+- `src/pages/ai-chat-name-dialog.vue`
 - `src/pages/console-shell-page.vue`
 - `src/pages/not-found-page.vue`
 - `src/pages/object-storage-bucket-page.vue`
@@ -89,6 +90,8 @@ The command writes 179 files: the pages and shared files below, the copies of 12
 - `src/lib/object-storage.ts`
 - `src/lib/organization-marks.ts`
 - `src/lib/settings.ts`
+- `src/lib/sql-database.ts`
+- `src/lib/sql-engine.ts`
 - `src/lib/store.ts`
 - `src/lib/workspaces.ts`
 
