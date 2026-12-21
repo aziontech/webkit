@@ -1,7 +1,7 @@
 import { type MaybeRefOrGetter, nextTick, onMounted, type Ref, toValue, watch } from 'vue'
 
 export interface UseComposerFocusTarget {
-  focus: () => void
+  focus: (options?: { preventScroll?: boolean }) => void
   $el?: unknown
 }
 
@@ -17,7 +17,7 @@ export function useComposerFocus(
 ): UseComposerFocusReturn {
   let refocus = false
 
-  onMounted(() => nextTick(() => composerEl.value?.focus()))
+  onMounted(() => nextTick(() => composerEl.value?.focus({ preventScroll: true })))
 
   watch(
     () => toValue(loading),

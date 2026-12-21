@@ -85,7 +85,7 @@
     void nextTick(() => inputEl.value?.focus())
   }
 
-  defineExpose({ focus: () => inputEl.value?.focus() })
+  defineExpose({ focus: (options?: { preventScroll?: boolean }) => inputEl.value?.focus(options) })
 </script>
 
 <template>

@@ -8651,3 +8651,10 @@ Budget-raise: css-console 29.25 KB → 29.35 KB (measured 29.30 KB): the DataTab
 Budget-raise: doc-code-group 34.45 KB → 34.5 KB (measured 34.46 KB, entry and its static imports): it draws a CodeBlock, which now drops the newlines at the end of its code (BB-17).
 Budget-raise: cli-terminal-section 47.25 KB → 47.3 KB (measured 47.28 KB, entry and its static imports): it draws a CodeBlock, which now drops the newlines at the end of its code (BB-17).
 Budget-raise: agent-setup-card 54.5 KB → 54.55 KB (measured 54.51 KB, entry and its static imports): it draws a CodeBlock, which now drops the newlines at the end of its code (BB-17).
+Budget-raise: code-block 34.05 KB → 34.15 KB (measured 34.12 KB): a one-line command fades out before the floating copy button and hides its code under it (BB-22).
+Budget-raise: doc-code-group 34.5 KB → 34.6 KB (measured 34.56 KB): it draws a CodeBlock, whose one-line command now fades out before the floating copy button (BB-22).
+Budget-raise: cli-terminal-section 47.3 KB → 47.45 KB (measured 47.40 KB): it draws a CodeBlock, whose one-line command now fades out before the floating copy button (BB-22).
+Budget-raise: feature-tabs-section 58.5 KB → 58.65 KB (measured 58.63 KB): it draws a CodeBlock, whose one-line command now fades out before the floating copy button (BB-22).
+Budget-raise: agent-setup-card 54.55 KB → 54.65 KB (measured 54.63 KB): it draws a CodeBlock, whose one-line command now fades out before the floating copy button (BB-22).
+Budget-raise: carousel-previous 3.95 KB → 4 KB (measured 3.95 KB): the control hides while the track cannot scroll its way (BB-21).
+Budget-raise: css-console 29.35 KB → 29.55 KB (measured 29.51 KB): the tab row masks its own tabs under the scroll arrows, which float over its edges and show only while it can scroll that way (BB-21).

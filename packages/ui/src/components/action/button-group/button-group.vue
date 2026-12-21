@@ -288,7 +288,7 @@
           :data-id="item.id"
           :data-pressed="isToggle(item) && item.pressed ? '' : undefined"
           :data-testid="`${testId}__item`"
-          class="data-[pressed]:bg-(--bg-selected) data-[pressed]:text-(--text-default) forced-colors:data-[pressed]:outline-2 forced-colors:data-[pressed]:outline-[Highlight]"
+          class="not-data-inert:data-variant:data-pressed:bg-(--bg-selected) forced-colors:data-pressed:outline-2 forced-colors:data-pressed:outline-[Highlight]"
           @click="activate($event, item)"
         />
       </Tooltip>

@@ -85,6 +85,10 @@
     '**:data-line-code:relative **:data-line-code:z-1 **:data-line-code:whitespace-pre ' +
     '**:data-line-code:pe-(--spacing-sm)'
 
+  const COPY_FADE_CLASS =
+    'pointer-events-none sticky end-0 z-1 -ms-13 hidden w-16 shrink-0 self-stretch bg-(--bg-surface) ' +
+    'group-data-[copy-gutter]/code-block:block [mask-image:linear-gradient(to_right,transparent,black_24px)]'
+
   const LINE_HOVER_CLASS =
     'pointer-events-none absolute inset-0 z-0 bg-(--bg-hover) opacity-0 transition-opacity duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none group-hover:opacity-100 ' +
@@ -192,6 +196,13 @@
             aria-hidden="true"
             :data-testid="`${testId}__line-indicator`"
           />
+          <span
+            v-if="lines.length === 1 && line.state === 'default'"
+            :class="COPY_FADE_CLASS"
+            :data-testid="`${testId}__copy-fade`"
+            aria-hidden="true"
+            ><span :class="LINE_HOVER_CLASS"
+          /></span>
         </div>
       </template>
     </template>

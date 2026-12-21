@@ -109,7 +109,7 @@
     >
     <span
       v-if="$slots['default'] || label"
-      class="mt-(--spacing-2xs) text-pretty text-body-sm text-(--text-muted) [&>*:first-child]:pt-0! [&_p]:text-body-sm!"
+      class="mt-(--spacing-2xs) text-body-sm text-wrap text-(--text-muted) [&>*:first-child]:pt-0! [&_p]:text-body-sm! [&_p]:text-wrap"
     >
       <slot>{{ label }}</slot>
     </span>

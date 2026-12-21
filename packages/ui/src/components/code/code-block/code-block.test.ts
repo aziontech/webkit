@@ -1312,6 +1312,14 @@ describe('CodeBlock', () => {
         )
       })
 
+      it('fades a one-line command out before the floating copy, and only there', () => {
+        const single = render(CodeBlock, { props: { tabs: shell } })
+        expect(single.getByTestId('code-block__copy-fade').getAttribute('aria-hidden')).toBe('true')
+        single.unmount()
+        const several = render(CodeBlock, { props: { code: 'one\ntwo', language: 'bash' } })
+        expect(several.queryByTestId('code-block__copy-fade')).toBeNull()
+      })
+
       it('sticks to the top of the scroller and drops its divider when unbordered', () => {
         const { getByTestId } = render(CodeBlock, {
           props: { tabs: shell, showLabel: true, bordered: false }

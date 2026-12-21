@@ -1,4 +1,4 @@
-const FOCUSABLE_SELECTOR = 'a[href], button, textarea, input, select, [tabindex]'
+const FOCUSABLE_SELECTOR = 'a[href], button, textarea, input, select, iframe, [tabindex]'
 
 function isTabbable(el: globalThis.HTMLElement): boolean {
   return (

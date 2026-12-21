@@ -70,7 +70,6 @@
           :menu="menu"
           :labels="labels"
           :show-menu-icons="false"
-          :container="false"
         />
 
         <SummaryFacts>

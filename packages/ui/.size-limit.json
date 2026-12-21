@@ -306,7 +306,7 @@
   {
     "name": "doc-code-group",
     "path": "src/components/docs/doc-code-group/doc-code-group.vue",
-    "limit": "34.5 KB",
+    "limit": "34.6 KB",
     "entryOnly": true
   },
   {
@@ -746,13 +746,13 @@
   {
     "name": "cli-terminal-section",
     "path": "src/components/section/cli-terminal-section/cli-terminal-section.vue",
-    "limit": "47.3 KB",
+    "limit": "47.45 KB",
     "entryOnly": true
   },
   {
     "name": "feature-tabs-section",
     "path": "src/components/section/feature-tabs-section/feature-tabs-section.vue",
-    "limit": "58.5 KB",
+    "limit": "58.65 KB",
     "entryOnly": true
   },
   {
@@ -1279,7 +1279,7 @@
   {
     "name": "code-block",
     "path": "src/components/code/code-block/code-block.vue",
-    "limit": "34.05 KB",
+    "limit": "34.15 KB",
     "entryOnly": true
   },
   {
@@ -1479,7 +1479,7 @@
   {
     "name": "agent-setup-card",
     "path": "src/components/ai/agent-setup-card/agent-setup-card.vue",
-    "limit": "54.55 KB",
+    "limit": "54.65 KB",
     "entryOnly": true
   },
   {
@@ -2487,7 +2487,7 @@
   {
     "name": "carousel-previous",
     "path": "src/components/content/carousel/carousel-previous/carousel-previous.vue",
-    "limit": "3.95 KB"
+    "limit": "4 KB"
   },
   {
     "name": "carousel-next",

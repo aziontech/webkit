@@ -42,6 +42,39 @@ describe('useFocusTrap', () => {
     }
   })
 
+  it('lets Tab leave the last control for a frame after it, and Shift+Tab reach that frame', async () => {
+    const active = ref(true)
+    const Host = defineComponent({
+      setup() {
+        const container = ref<HTMLElement | null>(null)
+        useFocusTrap(container, active)
+        return () =>
+          h('div', { ref: container }, [
+            h('button', { type: 'button' }, 'First'),
+            h('button', { type: 'button' }, 'Close'),
+            h('iframe', { title: 'Preview', srcdoc: '<button>Inside</button>' })
+          ])
+      }
+    })
+    const { getByRole, getByTitle } = render(Host)
+    await nextTick()
+    await nextTick()
+    const press = (el: HTMLElement, shiftKey: boolean) => {
+      el.focus()
+      const event = new KeyboardEvent('keydown', {
+        key: 'Tab',
+        shiftKey,
+        bubbles: true,
+        cancelable: true
+      })
+      el.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    expect(press(getByRole('button', { name: 'Close' }), false)).toBe(false)
+    expect(press(getByRole('button', { name: 'First' }), true)).toBe(true)
+    expect(document.activeElement).toBe(getByTitle('Preview'))
+  })
+
   it('wraps from the last tabbable member when the trap ends in a roving-tabindex group', async () => {
     const active = ref(false)
     const Host = defineComponent({

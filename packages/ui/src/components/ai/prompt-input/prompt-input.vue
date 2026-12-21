@@ -225,8 +225,8 @@
     if (!onMenuKeydown(event)) submitOnEnter(event, composing.value)
   }
 
-  function focus(): void {
-    textareaEl.value?.focus()
+  function focus(options?: { preventScroll?: boolean }): void {
+    textareaEl.value?.focus(options)
   }
 
   const footerEl = ref<HTMLElement | null>(null)

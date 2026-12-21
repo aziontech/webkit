@@ -27,7 +27,7 @@
     href?: string
     /** Where the primary link goes, named in its tooltip. */
     destination?: string
-    /** The address Visit opens in a new tab; empty draws no Visit. */
+    /** The address Visit opens in a new tab; empty draws no Visit. A narrow band hides it when the primary link opens the same address. */
     visit?: string
     /** Why Visit is unavailable yet; set, Visit stays in place but disabled with this reason. */
     visitDisabledReason?: string
@@ -37,8 +37,6 @@
     menu: SummaryMenuItem[][]
     /** Whether the items of the actions menu carry their glyph. */
     showMenuIcons?: boolean
-    /** Whether the band is a container query container. */
-    container?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -50,7 +48,6 @@
     visit: '',
     visitDisabledReason: '',
     showMenuIcons: true,
-    container: true,
     labels: () => ({})
   })
 
@@ -69,10 +66,11 @@
 
 <template>
   <div
-    :class="container && '@container/band'"
-    class="flex min-h-(--size-14) flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-xs) px-(--spacing-md) py-(--spacing-xs)"
+    class="@container/band flex min-h-(--size-14) flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-xs) px-(--spacing-md) py-(--spacing-xs)"
   >
-    <div class="flex min-w-0 flex-1 basis-(--container-2xs) items-center gap-(--spacing-xs)">
+    <div
+      class="flex min-w-0 flex-1 basis-36 items-center gap-(--spacing-2xs) @md/band:basis-(--container-2xs) @md/band:gap-(--spacing-xs)"
+    >
       <i
         :class="icon"
         class="shrink-0 text-body-lg text-(--text-muted)"
@@ -91,18 +89,23 @@
     </div>
 
     <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
-      <Button
+      <div
         v-if="visit"
-        :label="copy.visit"
-        :aria-label="visitDisabledReason ? copy.visit : copy.visitNewTab"
-        :href="visitDisabledReason ? '' : visit"
-        :target="visitDisabledReason ? '_self' : '_blank'"
-        :disabled="Boolean(visitDisabledReason)"
-        :disabled-reason="visitDisabledReason"
-        variant="secondary"
-        size="medium"
-        icon="az az-external-link"
-      />
+        :data-duplicate="(!visitDisabledReason && href === visit) || null"
+        class="flex @max-md/band:data-duplicate:hidden"
+      >
+        <Button
+          :label="copy.visit"
+          :aria-label="visitDisabledReason ? copy.visit : copy.visitNewTab"
+          :href="visitDisabledReason ? '' : visit"
+          :target="visitDisabledReason ? '_self' : '_blank'"
+          :disabled="Boolean(visitDisabledReason)"
+          :disabled-reason="visitDisabledReason"
+          variant="secondary"
+          size="medium"
+          icon="az az-external-link"
+        />
+      </div>
       <slot name="actions" />
       <DropdownMenu
         side="bottom"

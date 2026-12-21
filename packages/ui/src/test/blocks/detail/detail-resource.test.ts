@@ -96,6 +96,7 @@ describe('detail/detail-resource', () => {
     const view = render(DetailsPage)
     const visit = view.getByRole('link', { name: /Visit/ })
     expect(visit.getAttribute('href')).toBe('https://analytics-app-z1x2c3.example.com')
+    expect(visit.closest('[data-duplicate]')).not.toBeNull()
     expect(view.getByRole('link', { name: '1213275262' }).getAttribute('href')).toBe(
       '/deployments/1213275262'
     )
@@ -226,7 +227,10 @@ describe('detail/detail-resource', () => {
     const view = render(FirstDeploy)
     const visits = view.getAllByRole('button', { name: 'Visit' })
     expect(visits).toHaveLength(2)
-    for (const visit of visits) expect(visit.getAttribute('aria-disabled')).toBe('true')
+    for (const visit of visits) {
+      expect(visit.getAttribute('aria-disabled')).toBe('true')
+      expect(visit.closest('[data-duplicate]')).toBeNull()
+    }
     expect(visits[0]?.getAttribute('title')).toBe('Available once the first deploy finishes')
     expect(view.queryByRole('link', { name: /Visit/ })).toBeNull()
   })
