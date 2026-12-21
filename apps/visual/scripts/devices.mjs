@@ -33,7 +33,7 @@ const PAGES = [
 const ELEMENT = 'element-6066-11e4-a52e-4f735466cecf'
 const PAGES_PER_BROWSER = 60
 
-const CLOSED = /has been closed|invalid session|no such window|crashed/i
+const CLOSED = /has been closed|invalid session|no such (window|frame)|crashed/i
 
 const DEVICES = {
   android: { driver: 'android' },
