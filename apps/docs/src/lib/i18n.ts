@@ -97,6 +97,7 @@ const en = {
   galleryCopyInstall: 'Copy the {manager} install command',
   galleryCopySetup: 'Copy the {manager} setup commands',
   galleryCopyExampleCode: 'Copy the {example} example code',
+  galleryExamplePreview: '{example} example preview',
   availableIn: 'Available in',
   availableInHintLabel: 'Where {component} renders',
   availableInHint: '{component} renders when you {ways}.',

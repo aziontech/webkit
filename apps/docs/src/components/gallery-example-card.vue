@@ -3,7 +3,7 @@
   import { type Component, computed, nextTick, onMounted, onScopeDispose, ref, watch } from 'vue'
 
   import { centerChildren } from '../lib/center-preview'
-  import { messages as t } from '../lib/i18n'
+  import { format, messages as t } from '../lib/i18n'
   import { scheduleMount } from '../lib/mount-queue'
   import { cached, keys } from '../lib/route-data'
   import type { ComponentExample } from '../lib/types'
@@ -28,16 +28,22 @@
   const shown = ref(false)
   const centered = ref(false)
   const tall = ref(false)
+  const scrolls = ref(false)
   let observer: IntersectionObserver | null = null
   let cancel: (() => void) | null = null
   let frame = 0
   let growth: ResizeObserver | null = null
+  let changes: MutationObserver | null = null
+  let pending = 0
+
+  const overflows = (stage: HTMLElement) =>
+    stage.scrollHeight > stage.clientHeight + 1 || stage.scrollWidth > stage.clientWidth + 1
 
   function measure() {
     const stage = stageEl.value
-    if (!stage || !props.compact || tall.value) return
-    tall.value =
-      stage.scrollHeight > stage.clientHeight + 1 || stage.scrollWidth > stage.clientWidth + 1
+    if (!stage) return
+    if (props.compact && !tall.value) tall.value = overflows(stage)
+    scrolls.value = overflows(stage)
   }
 
   watch(
@@ -51,7 +57,13 @@
         centered.value = true
         measure()
         growth = new ResizeObserver(measure)
-        for (const el of [frameEl.value, ...frameEl.value.children]) growth.observe(el)
+        for (const el of [stageEl.value, frameEl.value, ...frameEl.value.children])
+          if (el) growth.observe(el)
+        changes = new MutationObserver(() => {
+          cancelAnimationFrame(pending)
+          pending = requestAnimationFrame(measure)
+        })
+        changes.observe(frameEl.value, { childList: true, subtree: true })
       })
     }
   )
@@ -91,6 +103,8 @@
     cancel?.()
     cancelAnimationFrame(frame)
     growth?.disconnect()
+    changes?.disconnect()
+    cancelAnimationFrame(pending)
   })
 </script>
 
@@ -105,7 +119,10 @@
     <div
       ref="stageEl"
       :data-fit="tall ? 'content' : 'fixed'"
-      class="flex min-h-56 min-w-0 flex-none items-center-safe justify-center-safe overflow-auto bg-(--bg-canvas) p-(--spacing-lg) [--layout-sticky-top:0px] group-data-[columns=two]/gallery:data-[fit=fixed]:h-72"
+      :tabindex="scrolls ? 0 : undefined"
+      :role="scrolls ? 'region' : undefined"
+      :aria-label="scrolls ? format(t.galleryExamplePreview, { example: title }) : undefined"
+      class="focus-ring-inset flex min-h-56 min-w-0 flex-none items-center-safe justify-center-safe overflow-auto bg-(--bg-canvas) p-(--spacing-lg) [--layout-sticky-top:0px] group-data-[columns=two]/gallery:data-[fit=fixed]:h-72"
       :data-example="`${dir}/${example.file}`"
     >
       <div
