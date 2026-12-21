@@ -41,7 +41,6 @@
   "`dirty` only marks the tab (a dot after the label, \"Unsaved changes\" for screen readers); guard the switch itself with `useUnsavedChanges().confirmLeave()` in the setter of the root's `v-model` when leaving must ask first.",
   "The selection always comes from the root's value. A row of pressed / unpressed pills outside a `Tabs` root is a `ToggleGroup`, not loose `Tabs.Trigger`s (6.0 removed the item's `selected` prop).",
   "Add no spacing between the list and the panels: every `Tabs.Content` starts one group step below the strip (`pt-(--layout-group-gap)`, 16 px), the rule every tab strip in Azion UI follows (a Markdown `<Tabs>` rendered by `DocMarkdown` is a `Tabs` too). A consumer `class` can still override it (`pt-0` for a panel that butts against a framed strip). It always renders the panel and needs a `value` (6.0 removed its wrapper mode).",
-  "On a surface other than the canvas (a `Card`, a `Drawer`, a raised panel), set `--tabs-fade-background` to that surface on your own element around the tabs (`<div class=\"[--tabs-fade-background:var(--bg-surface)]\">`; the variable inherits), so the scroll fades do not paint a canvas band at the overflowing edge.",
   "Centre the tab row with `<Tabs.List align=\"center\">`, never with a `justify-center` class or a centring wrapper; keep the default `start` for tabs that head a resource page or a settings form."
  ],
  "props": [
@@ -95,7 +94,7 @@
    "name": "Scrollable",
    "title": "Scrollable",
    "group": "Layout",
-   "summary": "Use it when there are more tabs than fit the container: on narrow (mobile) widths the tab bar scrolls sideways instead of overflowing or wrapping, its scrollbar is hidden, and the active indicator stays aligned while it scrolls. While the row overflows, a previous button at its start and a next button at its end scroll it by a page; each is enabled only while there is more to see on its side.",
+   "summary": "Use it when there are more tabs than fit the container: on narrow (mobile) widths the tab bar scrolls sideways instead of overflowing or wrapping, its scrollbar is hidden, and the active indicator stays aligned while it scrolls. A previous or next button scrolls it by a page, and shows only while there are more tabs on its side.",
    "file": "examples/tabs/scrollable.vue"
   }
  ],

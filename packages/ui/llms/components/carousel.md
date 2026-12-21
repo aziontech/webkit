@@ -122,7 +122,7 @@ one card; a bordered, padded surface that is a snap point in the track, does not
 
 Import: `import CarouselPrevious from '@aziontech/ui/carousel-previous'`
 
-context-aware control that steps the track back; disables itself at the start.
+context-aware control that steps the track back; hidden at the start.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -132,7 +132,7 @@ context-aware control that steps the track back; disables itself at the start.
 
 Import: `import CarouselNext from '@aziontech/ui/carousel-next'`
 
-context-aware control that steps the track forward; disables itself at the end.
+context-aware control that steps the track forward; hidden at the end.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -140,16 +140,16 @@ context-aware control that steps the track forward; disables itself at the end.
 
 ## States
 
-- Visual states: `default`, plus `hover` / `focus-visible` / `disabled` on each step control
+- Visual states: `default`, plus `hover` / `focus-visible` / hidden on each step control
 - `data-slot="carousel"` on the root (each part carries its own name), so an app can style any part from outside
-- The row above the track renders only when `header` or `controls` is filled; with a header it spreads the header to the start and the controls to the end, without one the controls sit at the start
-- `data-scrollable` is present on the root while the track overflows its row; a track that fits renders no controls to press
+- The row above the track renders only when `header` or `controls` is filled; with a header it spreads the header to the start and the controls to the end, without one the controls sit at the row's end too, so a hidden control never leaves a gap before the visible one
+- `data-scrollable` is present on the root while the track overflows its row; a track that fits shows no controls
 - `data-can-scroll-prev` / `data-can-scroll-next` are on the root and the track while the track has content past its start / end edge. The track fades only the edge that continues, over 12% of its own width (below `sm`, 8% at the end and none at the start), so the row at rest fades on the right alone
 - The fade stands down while the track has keyboard focus, so the focus ring it would otherwise mask is fully visible
 - The track carries `data-scrollable` too, which is what gives it the grab cursor; a track that fits shows the ordinary pointer, because there is nothing to drag
 - `data-dragging` is on the track for the length of a mouse drag: the cursor closes, snapping and smooth scrolling stand down so the row tracks the pointer exactly, and text selection is suppressed
 - A drag that travels more than a few pixels swallows the click it ends on, so releasing over a link inside a slide does not follow it
-- Each control is focusable-disabled (`aria-disabled="true"`, the disabled look, a click does nothing) at its end of the track, so a reader is never offered a step that does nothing, and the tab order stays the same while `Tab` scrolls the track
+- Each control shows only while the track can scroll its way: at its end of the track it is `aria-disabled="true"` and `invisible` (out of sight, the tab order and the accessibility tree), so a reader is never offered a step that does nothing. It keeps its place in the row, so the other control never moves under the pointer. When the control that leaves has focus, focus moves to the track, whose arrow keys keep scrolling
 - The track is focusable and shows the focus ring, because a scrollable region must be reachable by keyboard
 
 ## Accessibility

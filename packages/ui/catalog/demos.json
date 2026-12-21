@@ -2673,7 +2673,77 @@
    "pages": ["src/pages/console-shell-page.vue","src/pages/create-deploying-page.vue","src/pages/create-hub-page.vue","src/pages/create-import-page.vue","src/pages/create-success-page.vue","src/pages/create-template-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["create/create-hub","create/create-deploy-template","account/account-hierarchy","create/create-resource-picker","shell/shell-console","create/create-deploy-progress-dialog","create/create-deploy-success","top-bar/top-bar-creation"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","auth/auth-sign-in","create/create-deploy-progress-dialog","create/create-deploy-success","create/create-deploy-template","create/create-hub","create/create-resource-picker","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","state/state-async-submit","state/state-error-page","top-bar/top-bar-creation","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"],
-   "fileCount": 241
+   "fileCount": 243,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/auth.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/create.ts","src/lib/demo-state.ts","src/lib/deploy-run.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/products.ts","src/lib/resource-tabs.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "The way into a new project: import a repository from GitHub or deploy a template. It also holds the pages that follow a deploy: its progress and its result.",
+    "whenToUse": ["People start a project from code they already have, or from a template.","A deploy runs in several parts, and each part can fail on its own.","People need a result page that says what was created and what to do next."],
+    "whenNotToUse": ["The resource needs only a name and a domain: start from `flow/resources`.","The new thing is a function that people write in the browser: start from `flow/functions`."],
+    "steps": [
+     {
+      "path": "/console/create",
+      "text": "Press Continue with GitHub, find a repository and import it, or open a template card. Uploading only shows a message."
+     },
+     {
+      "path": "/console/create/templates/:slug",
+      "text": "Press Continue with GitHub to open the form. Name the repository, fill the required access token and press Deploy: the demo creates a resource and opens its Deploy page."
+     },
+     {
+      "path": "/console/create/import/:repository",
+      "text": "The same form, for a repository picked in the Creation Center."
+     },
+     {
+      "path": "/console/create/import",
+      "text": "Pick an existing project and press Import project, or switch to New project and name one. Both end in the list of workloads."
+     },
+     {
+      "path": "/console/create/deploying",
+      "text": "Watch five Deployment Settings deploy one by one. Hide closes the dialog, Show progress opens it again, and the result page opens at the end."
+     },
+     {
+      "path": "/console/create/success",
+      "text": "Read what the deploy created, then press Manage service or add a custom domain."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/create?state=loading",
+      "name": "Loading repositories",
+      "text": "Placeholder rows stand in for the list."
+     },
+     {
+      "address": "/console/create?state=empty",
+      "name": "No repositories",
+      "text": "The account has nothing to import, and the templates stay."
+     },
+     {
+      "address": "/console/create?state=error",
+      "name": "Repositories failed",
+      "text": "Try again brings the list back."
+     },
+     {
+      "address": "/console/create/templates/nuxt-ecommerce?state=loading",
+      "name": "Loading settings",
+      "text": "Placeholders stand in for the settings and Deploy is off."
+     },
+     {
+      "address": "/console/create/import?state=loading",
+      "name": "Loading more projects",
+      "text": "Placeholder rows follow the first five."
+     },
+     {
+      "address": "/console/create/import?state=empty",
+      "name": "No projects",
+      "text": "Only the form for a new one is left."
+     },
+     {
+      "address": "/console/create/deploying?state=error",
+      "name": "One deploy failed",
+      "text": "The row gives the reason, and Try failed again deploys only that one."
+     }
+    ],
+    "adapt": ["Pass your GitHub data to `accounts`, `repositories` and `templates` in `src/pages/create-hub-page.vue`. `src/lib/create.ts` finds the repository or template of an address in the same sample lists.","`onDeploy` in `src/pages/create-template-page.vue` calls `createResource` from `src/lib/store.ts`. Send the form to your API there. Pass `settings` and `variables` too, or every template shows the same samples.","The timers in `src/pages/create-deploying-page.vue` and the 6 seconds in `src/lib/deploy-run.ts` are mock. Set `statuses` and `messages` from your deploy.","`src/pages/create-import-page.vue` saves nothing, and `src/pages/create-success-page.vue` always shows one sample deployment."]
+   }
   },
   {
    "name": "onboarding",
@@ -2688,7 +2758,40 @@
    "pages": ["src/pages/onboarding-form-page.vue"],
    "blocks": ["account/account-onboarding-form"],
    "installBlocks": ["account/account-onboarding-form"],
-   "fileCount": 17
+   "fileCount": 18,
+   "shared": ["src/lib/demo-state.ts","src/lib/organization-marks.ts"],
+   "guide": {
+    "purpose": "The setup of a new account, in three steps: name the organization, select a plan, answer two questions about your work. One form keeps the answers while the address follows the step.",
+    "whenToUse": ["A new account needs an organization and a plan before it can create anything.","The questions fit in a few short steps, and the back button has to work between them.","A paid plan needs a payment card and a billing address before setup goes on."],
+    "whenNotToUse": ["People need to sign up, verify an email or accept an invitation: start from `flow/sign-in`.","An account that already exists changes its plan or its details: start from `flow/settings`."],
+    "steps": [
+     {
+      "path": "/console/onboarding",
+      "text": "Type your full name and the organization name, and select the color of its mark. The preview beside the form follows what you type."
+     },
+     {
+      "path": "/console/onboarding/plan",
+      "text": "Select a plan. Free goes on with Continue. Pro and Enterprise open a drawer for the billing period, payment method and address, and Upgrade moves to the last step."
+     },
+     {
+      "path": "/console/onboarding/profile",
+      "text": "Say how you plan to use the platform and what your role is, then press Create organization. The demo waits a moment and opens the list of resources."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/onboarding/profile?state=loading",
+      "name": "Creating",
+      "text": "The request is running, so the answers are locked."
+     },
+     {
+      "address": "/console/onboarding/profile?state=error",
+      "name": "Not created",
+      "text": "The answers are kept, and Try again sends them once more."
+     }
+    ],
+    "adapt": ["`onSubmit` in `src/pages/onboarding-form-page.vue` waits 900 ms and keeps only the color of the mark. Send its `values` to your API there, and set `loading` and `error` from the request.","`account` and `plans` are left out, so the block shows sample data. Pass the signed-in account and the plans you sell.","`STEP_DRAFTS` in the same page fills the earlier answers when a later step is opened by its address. Replace it with a saved draft in `defaultValues`.","`src/lib/demo-state.ts` only opens the states above. Delete it with its `useDemoState` lines."]
+   }
   },
   {
    "name": "resources",
@@ -2710,7 +2813,93 @@
    "pages": ["src/pages/async-submit-page.vue","src/pages/console-shell-page.vue","src/pages/delete-with-confirmation-page.vue","src/pages/details-page.vue","src/pages/edit-resource-page.vue","src/pages/not-found-page.vue","src/pages/resource-tabs-page.vue","src/pages/service-detail-page.vue","src/pages/single-page-create-page.vue","src/pages/table-view-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-table","create/create-page","detail/detail-resource","edit/edit-resource","state/state-async-submit","edit/edit-delete-dialog","state/state-error-page"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","create/create-page","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","edit/edit-delete-dialog","edit/edit-resource","shell/shell-console","state/state-async-submit","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-revocation-lists","view/view-table"],
-   "fileCount": 236
+   "fileCount": 237,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/certificates.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/deploy-run.ts","src/lib/download.ts","src/lib/home.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/pages.ts","src/lib/people.ts","src/lib/products.ts","src/lib/resource-tabs.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/tab-routes.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "One kind of record from start to finish. People list resources, create one, read its page, edit it, deploy it and delete it. Every step has its own address.",
+    "whenToUse": ["Your app manages records that people create, change, deploy and delete.","You need a table with search, sort, export and a menu on each row.","A record has enough detail to need its own page with tabs."],
+    "whenNotToUse": ["The page is the first screen after sign-in: start from `flow/home`.","People want every deployment of the account in one list: start from `flow/deployments`.","The records are lists of IP addresses, ASNs or countries: start from `flow/network-lists`."],
+    "steps": [
+     {
+      "path": "/console/resources",
+      "text": "Filter or sort the list, then open a resource by its name. The row menu has Deploy, View details, Clone and Delete."
+     },
+     {
+      "path": "/console/resources/new",
+      "text": "Fill in Name and Domain name, then select Create resource. The new resource opens and joins the list."
+     },
+     {
+      "path": "/console/resources/:id",
+      "text": "Read the address, status and latest deployment, then copy the commands to deploy from the CLI or GitHub Actions."
+     },
+     {
+      "path": "/console/resources/:id/versions",
+      "text": "Filter the versions, add one with New version, or deploy one from its row menu."
+     },
+     {
+      "path": "/console/resources/:id/build",
+      "text": "Select Continue with GitHub, then set the branches and the build command. The changes wait in a save bar until you save them."
+     },
+     {
+      "path": "/console/resources/:id/deployments",
+      "text": "See every deployment of this resource with its version and status, and open one to read its logs."
+     },
+     {
+      "path": "/console/resources/:id/settings",
+      "text": "Change the name, turn the resource off or switch its modules. Save goes back to the resource page."
+     },
+     {
+      "path": "/console/resources/:id/deploy",
+      "text": "Select Deploy. A toast follows the run on every page, so you can leave, and the page then shows the live address."
+     },
+     {
+      "path": "/console/resources/:id/delete",
+      "text": "Type the name of the resource to confirm. The dialog closes over the list, without the deleted row."
+     },
+     {
+      "path": "/console/services/:id",
+      "text": "Bind the service to another policy, error page or origin in its topology. The changes wait until you select Deploy."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/resources?state=loading",
+      "name": "Loading",
+      "text": "Placeholder rows, with the filter off until the data lands."
+     },
+     {
+      "address": "/console/resources?state=empty",
+      "name": "Empty",
+      "text": "An account with no resources, with a button to create the first."
+     },
+     {
+      "address": "/console/resources?state=error",
+      "name": "Failed",
+      "text": "The list could not load. Try again brings it back."
+     },
+     {
+      "address": "/console/resources/1020655?state=loading",
+      "name": "Resource loading",
+      "text": "A placeholder of the whole page."
+     },
+     {
+      "address": "/console/resources/1020655?state=error",
+      "name": "Resource failed",
+      "text": "The page could not load. Try again brings it back."
+     },
+     {
+      "address": "/console/resources/unknown",
+      "name": "Not found",
+      "text": "An id that does not exist, with a link to the list."
+     },
+     {
+      "address": "/console/resources/1020655/deploy?state=error",
+      "name": "Deploy failed",
+      "text": "The log opens at the failed step. Redeploy starts a run that succeeds."
+     }
+    ],
+    "adapt": ["Replace `src/lib/store.ts` with your API. It holds the records and the create, clone, update and delete calls.","`src/pages/table-view-page.vue` passes `resources`, `loading`, `error` and `deleting` to the list. Set them from your requests, and fetch again on `retry`.","`src/lib/deploy-run.ts` waits six seconds and always succeeds. Return the result of your deploy request from `outcome`.","The versions and build settings in `src/lib/resource-tabs.ts` are mock. The settings page keeps only the name and the Active switch, and the service page always draws `service-01`."]
+   }
   },
   {
    "name": "network-lists",
@@ -2725,7 +2914,60 @@
    "pages": ["src/pages/access-list-create-page.vue","src/pages/console-shell-page.vue","src/pages/network-list-detail-page.vue","src/pages/network-lists-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-network-lists","state/state-error-page","create/create-wizard"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","create/create-wizard","dashboard/dashboard-home","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-network-lists","view/view-table"],
-   "fileCount": 127
+   "fileCount": 128,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/network-lists.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "The lists of IP addresses, ASNs or countries that firewall rules allow or block. People find a list, read its entries, copy it or delete it, and walk through a wizard that creates one.",
+    "whenToUse": ["Your app keeps reusable lists that other rules refer to.","Each record is small: a type, a status and a set of entries.","Creating a record takes a few decisions, so a wizard asks for them one at a time."],
+    "whenNotToUse": ["The work is on the firewall rules that read the lists: start from `flow/secure`.","Each record needs tabs, settings and a deploy: start from `flow/resources`."],
+    "steps": [
+     {
+      "path": "/console/network-lists",
+      "text": "Filter the lists by type, status or last editor, then open one by its name. The row menu has View details, Clone and Delete."
+     },
+     {
+      "path": "/console/network-lists/:id",
+      "text": "Read the type, the status and every entry of the list. Delete network list asks for confirmation, then goes back to the lists."
+     },
+     {
+      "path": "/console/network-lists/new",
+      "text": "Choose the policy that reads the list, name it, pick the type, paste the entries, then review and select Create access list. Open it by its address: Create network list is turned off in the demo, and the new list is not saved."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/network-lists?state=loading",
+      "name": "Loading",
+      "text": "Placeholder rows, with the filter off until the data lands."
+     },
+     {
+      "address": "/console/network-lists?state=empty",
+      "name": "Empty",
+      "text": "An account with no lists. Create network list is off and gives the reason."
+     },
+     {
+      "address": "/console/network-lists?state=error",
+      "name": "Failed",
+      "text": "An alert takes the place of the table. Try again brings the lists back."
+     },
+     {
+      "address": "/console/network-lists/7412?state=loading",
+      "name": "List loading",
+      "text": "The facts and the entries show placeholders."
+     },
+     {
+      "address": "/console/network-lists/7412?state=error",
+      "name": "List failed",
+      "text": "An alert takes the place of the page body, with Try again."
+     },
+     {
+      "address": "/console/network-lists/unknown",
+      "name": "Not found",
+      "text": "An id that does not exist, with a link back to the lists."
+     }
+    ],
+    "adapt": ["Replace `src/lib/network-lists.ts` with your API. It holds the lists and the clone and delete calls.","Set `loading` and `error` from your request in `src/pages/network-lists-page.vue` and `src/pages/network-list-detail-page.vue`, and fetch again on `retry`.","To turn creation on, remove `create-disabled-reason` from `src/pages/network-lists-page.vue` and open the wizard on `create`.","`src/pages/access-list-create-page.vue` only waits and shows a toast. Send the values of `submit` to your API, and pass your own `policies`."]
+   }
   },
   {
    "name": "settings",
@@ -2753,7 +2995,134 @@
    "pages": ["src/pages/account-cost-breakdown-page.vue","src/pages/account-organization-page.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue","src/pages/settings-activity-page.vue","src/pages/settings-api-key-page.vue","src/pages/settings-billing-page.vue","src/pages/settings-build-deployment-page.vue","src/pages/settings-environments-page.vue","src/pages/settings-general-page.vue","src/pages/settings-mfa-page.vue","src/pages/settings-sessions-page.vue","src/pages/settings-team-create-page.vue","src/pages/settings-team-page.vue","src/pages/settings-teams-page.vue","src/pages/settings-tokens-page.vue","src/pages/settings-usage-page.vue","src/pages/settings-users-page.vue"],
    "blocks": ["account/account-hierarchy","settings/settings-general","shell/shell-console","account/account-deployment-settings","detail/detail-environment","account/account-users","account/account-team-permissions","state/state-error-page","account/account-personal-tokens","settings/settings-api-key","account/account-mfa-settings","account/account-activity-history","account/account-billing","account/account-change-plan-drawer","account/account-payment-method-card","account/account-usage","dashboard/dashboard-breakdown"],
    "installBlocks": ["account/account-activity-history","account/account-billing","account/account-change-plan-drawer","account/account-deployment-settings","account/account-hierarchy","account/account-mfa-settings","account/account-onboarding-form","account/account-payment-method-card","account/account-personal-tokens","account/account-team-permissions","account/account-usage","account/account-users","ai/ai-chat","dashboard/dashboard-breakdown","dashboard/dashboard-home","detail/detail-environment","detail/detail-resource","settings/settings-api-key","settings/settings-general","shell/shell-console","state/state-error-page","view/view-table"],
-   "fileCount": 242
+   "fileCount": 243,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/account.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "The settings of an account: how it looks, who can use it, how it deploys and what it costs. Every page has its own address, so a link can point at one setting.",
+    "whenToUse": ["Your app has accounts with several people, teams and a plan.","Admins need to manage access, credentials and sign-in rules in one place.","You need one of these pages alone, such as Users or Billing."],
+    "whenNotToUse": ["The settings belong to one person: start from `flow/profile`.","The settings belong to one resource: start from `flow/resources`."],
+    "steps": [
+     {
+      "path": "/console/settings",
+      "text": "Change the organization name, language, time zone and date format, then press Save. The theme changes at once."
+     },
+     {
+      "path": "/console/settings/build-deployment",
+      "text": "Create, edit, clone or delete a deployment setting, and pick the one each service environment uses."
+     },
+     {
+      "path": "/console/settings/environments",
+      "text": "Read the domains and deployments of one environment, or open its Settings tab to change its policies or delete it."
+     },
+     {
+      "path": "/console/settings/users",
+      "text": "Invite a person, change their role and teams, or remove them from the account."
+     },
+     {
+      "path": "/console/settings/teams",
+      "text": "See the teams and what each one may do. Open, duplicate or delete a team."
+     },
+     {
+      "path": "/console/settings/teams/new",
+      "text": "Name the team, pick its permissions and press Create. The new team opens."
+     },
+     {
+      "path": "/console/settings/teams/:id",
+      "text": "Change a team's name, members, permissions and status, or delete it."
+     },
+     {
+      "path": "/console/settings/tokens",
+      "text": "Create a personal token and copy it from the dialog that shows it once. Revoke or delete a token from its row menu."
+     },
+     {
+      "path": "/console/settings/credentials",
+      "text": "Add, replace, test or remove the keys the account uses with other providers."
+     },
+     {
+      "path": "/console/settings/mfa",
+      "text": "Require MFA for everyone, reset a person's MFA or send a setup reminder."
+     },
+     {"path":"/console/settings/sessions","text":"Look through the sign-in history of the account."},
+     {
+      "path": "/console/settings/activity",
+      "text": "Find who changed what: filter the events, change the period and download them as CSV."
+     },
+     {
+      "path": "/console/settings/billing",
+      "text": "Change the plan, download invoices, and set the default card."
+     },
+     {
+      "path": "/console/settings/usage",
+      "text": "Compare what the account used with what its plan includes."
+     },
+     {
+      "path": "/console/settings/billing/costs",
+      "text": "See the spend by category and the services that cost the most, and download the figures."
+     },
+     {
+      "path": "/console/settings/organization",
+      "text": "Open a workspace or resource to see its details, then move it, label it or delete it."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/settings/users?state=loading",
+      "name": "Users loading",
+      "text": "The table shows placeholder rows."
+     },
+     {
+      "address": "/console/settings/users?state=empty",
+      "name": "Only the owner",
+      "text": "The page says You are the only user and offers Invite user."
+     },
+     {
+      "address": "/console/settings/users?state=error",
+      "name": "Users failed",
+      "text": "Try again brings the list back."
+     },
+     {
+      "address": "/console/settings/activity?state=loading",
+      "name": "Activity loading",
+      "text": "The filter and the period stay in place."
+     },
+     {
+      "address": "/console/settings/activity?state=empty",
+      "name": "No activity",
+      "text": "A button widens the period."
+     },
+     {
+      "address": "/console/settings/activity?state=error",
+      "name": "Activity failed",
+      "text": "Try again brings the events back."
+     },
+     {
+      "address": "/console/settings/billing?state=loading",
+      "name": "Billing loading",
+      "text": "The plan shows placeholders."
+     },
+     {
+      "address": "/console/settings/billing?state=empty",
+      "name": "No plan yet",
+      "text": "Choose a plan opens the plans. The Invoices tab is empty too."
+     },
+     {
+      "address": "/console/settings/billing?state=error",
+      "name": "Billing failed",
+      "text": "The message covers every tab, with Try again."
+     },
+     {
+      "address": "/console/settings/teams/unknown",
+      "name": "Team not found",
+      "text": "A link leads back to the teams."
+     },
+     {
+      "address": "/console/settings/credentials?provider=openai",
+      "name": "Key drawer open",
+      "text": "A link can open the drawer of one provider."
+     }
+    ],
+    "adapt": ["`src/lib/account.ts` holds the teams, `src/lib/workspaces.ts` the workspaces and `src/lib/settings.ts` the theme and locale. Replace the first two with your API.","The other pages keep sample records in memory, so changes last until you leave the page. In `src/pages/settings-users-page.vue`, load `users` and `teams` from your API and send `invite`, `role-change`, `teams-change` and `remove` to it.","Set `loading` and `error` from your requests and fetch again on `retry`. Then remove the `useDemoState` lines, which only open the states above.","Usage and costs draw the sample data of their blocks. Pass your own figures as props in `src/pages/settings-usage-page.vue` and `src/pages/account-cost-breakdown-page.vue`."]
+   }
   },
   {
    "name": "profile",
@@ -2770,7 +3139,58 @@
    "pages": ["src/pages/account-user-profile-page.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","account/account-user-profile","shell/shell-console"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","account/account-user-profile","ai/ai-chat","dashboard/dashboard-home","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-table"],
-   "fileCount": 117
+   "fileCount": 119,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/tab-routes.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "The page of the signed-in person: what they did, who they are, how they sign in and what they hear about. One page holds five tabs, and each tab has its own address.",
+    "whenToUse": ["People edit their own name, password, alerts and preferences.","You want a record of a person's work beside their details.","Other pages need to link straight to one tab, such as security."],
+    "whenNotToUse": ["The settings apply to the whole account: start from `flow/settings`.","A new person fills these details for the first time: start from `flow/onboarding`."],
+    "steps": [
+     {
+      "path": "/console/profile",
+      "text": "See a year of contributions. Pick a day on the graph or a category to narrow the history below it."
+     },
+     {
+      "path": "/console/profile/profile",
+      "text": "Change the name, bio, time zone, language and contact details, then press Save."
+     },
+     {
+      "path": "/console/profile/security",
+      "text": "Change the password, or turn multi-factor authentication on or off. Turning it off asks for confirmation."
+     },
+     {
+      "path": "/console/profile/notifications",
+      "text": "Pick the email that receives notices, how often digests arrive and which alerts to get, then save."
+     },
+     {
+      "path": "/console/profile/preferences",
+      "text": "Pick a theme, which applies at once. Reduce motion and keyboard shortcuts apply after you save."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/profile?state=loading",
+      "name": "Loading",
+      "text": "The header, figures, graph and history show placeholders."
+     },
+     {
+      "address": "/console/profile?state=empty",
+      "name": "No contributions yet",
+      "text": "A new person: the figures read zero and the history says what will appear there."
+     },
+     {
+      "address": "/console/profile?state=error",
+      "name": "Failed",
+      "text": "A message takes the place of the page. Try again brings it back."
+     },
+     {
+      "address": "/console/profile/security?state=loading",
+      "name": "Loading a form",
+      "text": "The tabs stay and the fields show placeholders."
+     }
+    ],
+    "adapt": ["`src/pages/account-user-profile-page.vue` builds the profile from `account` in `src/lib/store.ts` and from sample data. Load `profile`, `notifications`, `preferences` and `securityPolicy` from your API.","Send the `save` payload to your API. Today it stays in memory, and the theme, motion and shortcuts go to `src/lib/settings.ts`.","The contributions are sample data. Pass yours in `years`, newest year first.","`change-password` and `mfa-change` only show a message. Call your sign-in service there. Set `loading` and `error` from your request, fetch again on `retry`, and remove the `useDemoState` lines."]
+   }
   },
   {
    "name": "assistant",
@@ -2786,7 +3206,49 @@
    "pages": ["src/pages/ai-chat-mcp-app-page.vue","src/pages/ai-chat-page.vue","src/pages/assistant-approvals-page.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","ai/ai-chat","shell/shell-console","ai/ai-action-approval"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-action-approval","ai/ai-chat","dashboard/dashboard-home","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-table"],
-   "fileCount": 135
+   "fileCount": 136,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/assistant-actions.ts","src/lib/assistant-model.ts","src/lib/assistant-views.ts","src/lib/assistant.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/fake-model.ts","src/lib/in-app-links.ts","src/lib/mcp-app-model.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "A chat page for the Agent inside the console. People ask about their resources, read answers that hold text, charts and views, and approve an action before it runs.",
+    "whenToUse": ["Your console needs a full page to talk to an agent, with past conversations in the sidebar.","The agent can change something in production, so a person has to approve it first.","Answers show more than text: metrics, tables or a view from an MCP server."],
+    "whenNotToUse": ["The chat is the whole product and needs its own frame: start from `flow/chat`.","People ask while they look at one resource: start from `flow/workload`."],
+    "steps": [
+     {
+      "path": "/console/assistant",
+      "text": "Write a question or pick a suggestion. The first message creates a conversation, adds it to the sidebar and opens it."
+     },
+     {
+      "path": "/console/assistant/c/:chatId",
+      "text": "Read the answer, open its sources, and ask a follow-up. Edit a message to ask again, stop an answer, or choose Deploy or Deny when the Agent asks to deploy."
+     },
+     {
+      "path": "/console/assistant/mcp-app",
+      "text": "Pick Show the traffic of acme-store. The answer holds a view from an MCP server, and its Purge cache button is answered by the page around it."
+     },
+     {
+      "path": "/console/assistant/approvals",
+      "text": "Read what the Agent wants to run, then choose Approve or Deny. While it runs, you can stop it."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/assistant/c/h2?state=loading",
+      "name": "Loading",
+      "text": "Placeholders stand in for the messages while the conversation is restored."
+     },
+     {
+      "address": "/console/assistant/c/h2?state=error",
+      "name": "Interrupted answer",
+      "text": "The last answer says the connection was lost. Try again asks for it once more."
+     },
+     {
+      "address": "/console/assistant/approvals?state=error",
+      "name": "Failed action",
+      "text": "The deployment failed and production did not change. Try again runs it once more."
+     }
+    ],
+    "adapt": ["`src/lib/assistant-model.ts` is a fake model with written answers from `src/lib/assistant.ts`. Replace `assistantConnection` with a connection to your endpoint. The page passes the values of `useChat` to the block, so its props stay the same.","`src/lib/copilot-chats.ts` keeps the conversations in memory. Load and save them with your API.","The approvals page plays sample messages from `src/blocks/ai-action-approval.sample.ts`. Feed `messages` and `loading` from your agent, and answer `approve` and `deny`.","Set `hydrating` and `error` from your request. Then delete `src/lib/demo-state.ts` and the `useDemoState` lines in `src/pages/ai-chat-page.vue` and `src/pages/assistant-approvals-page.vue`."]
+   }
   },
   {
    "name": "chat",
@@ -2800,7 +3262,41 @@
    "pages": ["src/pages/ai-chat-app-page.vue","src/pages/ai-chat-page.vue"],
    "blocks": ["ai/ai-chat","shell/shell-ai-chat","shell/shell-console"],
    "installBlocks": ["ai/ai-chat","shell/shell-ai-chat","shell/shell-console"],
-   "fileCount": 50
+   "fileCount": 51,
+   "shared": ["src/lib/assistant-actions.ts","src/lib/assistant-model.ts","src/lib/assistant-views.ts","src/lib/assistant.ts","src/lib/copilot-chats.ts","src/lib/demo-state.ts","src/lib/fake-model.ts"],
+   "guide": {
+    "purpose": "A chat app with its own frame: a rail with the conversations on one side and the open one beside it. The console navigation is gone, so the conversation is the whole app.",
+    "whenToUse": ["The chat is the product, not one page of a larger console.","People keep many conversations and move between them."],
+    "whenNotToUse": ["The chat is one page of a console: start from `flow/assistant`.","The chat helps with one open resource: start from `flow/workload`."],
+    "steps": [
+     {
+      "path": "/console/chat",
+      "text": "Write a question or pick a suggestion to start a conversation. The rail lists the earlier ones, and New chat brings you back here."
+     },
+     {
+      "path": "/console/chat/c/:chatId",
+      "text": "Read the conversation and keep asking. Pick another one in the rail to switch, or open the account menu for Settings and Log out."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/chat?state=loading",
+      "name": "Loading",
+      "text": "The rail and the conversation show placeholders, and you cannot send yet."
+     },
+     {
+      "address": "/console/chat?state=empty",
+      "name": "No conversations",
+      "text": "A new account sees an empty rail beside the start screen. The first message starts a conversation."
+     },
+     {
+      "address": "/console/chat/c/h2?state=error",
+      "name": "Interrupted answer",
+      "text": "The last answer says the connection was lost. Try again asks for it once more."
+     }
+    ],
+    "adapt": ["`src/lib/copilot-chats.ts` keeps the conversations and projects in memory. Replace it with your API, and pass the result to `chats` and `projects` in `src/pages/ai-chat-app-page.vue`.","The conversation is `src/pages/ai-chat-page.vue`, shared with the console page of the Agent. Its answers come from the fake model in `src/lib/assistant-model.ts`; replace `assistantConnection` with your endpoint.","The person in the account menu is sample data. Pass your own to `account`, and handle the menu in `account-select`.","Set `loading` on the rail and `hydrating` and `error` on the chat from your requests. Then delete `src/lib/demo-state.ts` and its `useDemoState` lines in both pages."]
+   }
   },
   {
    "name": "workload",
@@ -2813,7 +3309,27 @@
    "pages": ["src/pages/ai-chat-drawer-page.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","ai/ai-chat","ai/ai-chat-drawer","shell/shell-console"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","ai/ai-chat-drawer","dashboard/dashboard-home","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-table"],
-   "fileCount": 122
+   "fileCount": 123,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/assistant-actions.ts","src/lib/assistant-model.ts","src/lib/assistant-views.ts","src/lib/assistant.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/fake-model.ts","src/lib/in-app-links.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "The details page of one workload, with the Agent in a drawer beside it. People ask about what they are looking at and keep the page in view.",
+    "whenToUse": ["A details page raises questions the agent can answer from the same data.","People need the answer and the page at the same time."],
+    "whenNotToUse": ["The conversation is the main task, or people come back to old ones: start from `flow/assistant`.","You need the list, the create form and the settings of workloads: start from `flow/workloads`."],
+    "steps": [
+     {
+      "path": "/console/workloads/storefront",
+      "text": "Read the workload, then choose Agent to open the drawer. Ask a question or pick a suggestion, and choose Deploy or Deny if the Agent asks to deploy. New chat in the drawer starts again."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/workloads/storefront?state=loading",
+      "name": "Restoring the conversation",
+      "text": "The drawer is open with placeholders for the messages, and the workload stays readable behind it."
+     }
+    ],
+    "adapt": ["The page is `src/pages/ai-chat-drawer-page.vue`. It passes no `workload`, so the details are sample data. Pass the workload your API returns.","The drawer answers with the fake model in `src/lib/assistant-model.ts`. Replace `assistantConnection` with your endpoint, and send the workload id with each message so the agent knows what is open.","The conversation lasts until you leave the page. Save its messages with your API, and set `hydrating` while you restore them.","Delete `src/lib/demo-state.ts` and its `useDemoState` lines in the page once your request sets `hydrating`."]
+   }
   },
   {
    "name": "support",
@@ -2832,7 +3348,81 @@
    "pages": ["src/pages/console-shell-page.vue","src/pages/not-found-page.vue","src/pages/support-canned-responses-page.vue","src/pages/support-create-ticket-page.vue","src/pages/support-customer-page.vue","src/pages/support-inbox-page.vue","src/pages/support-ticket-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-ticket-inbox","create/create-ticket","detail/detail-ticket","state/state-error-page","detail/detail-customer","settings/settings-canned-responses"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","create/create-ticket","dashboard/dashboard-home","detail/detail-customer","detail/detail-resource","detail/detail-ticket","settings/settings-canned-responses","shell/shell-console","state/state-error-page","view/view-table","view/view-ticket-inbox"],
-   "fileCount": 158
+   "fileCount": 159,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/download.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/support.ts","src/lib/tab-routes.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "A help desk for the people who answer customers. They work through an inbox, reply to a ticket, look up who wrote it, and keep the answers they reuse.",
+    "whenToUse": ["A team answers requests that have an owner, a status and a priority.","An answer depends on who the customer is and what they asked before."],
+    "whenNotToUse": ["The rows are resources, not conversations: start from `flow/resources`.","An agent answers instead of a person: start from `flow/chat`."],
+    "steps": [
+     {
+      "path": "/console/support",
+      "text": "Pick a view, filter the tickets, and open one. Select several to assign, close or merge them together."
+     },
+     {
+      "path": "/console/support/tickets/new",
+      "text": "Create a ticket for someone who called or wrote elsewhere. Pick the requester or add a contact, then save."
+     },
+     {
+      "path": "/console/support/tickets/:id",
+      "text": "Reply to the customer or write an internal note, and set the status as you send. Change the priority, group or assignee beside the conversation."
+     },
+     {
+      "path": "/console/support/customers/:id",
+      "text": "See who the customer is and every ticket they opened. New ticket starts one with the requester filled in."
+     },
+     {
+      "path": "/console/support/customers/:id/activity",
+      "text": "Read what happened with this customer, newest first."
+     },
+     {
+      "path": "/console/support/customers/:id/notes",
+      "text": "Read what the team wrote about the customer, and add a note."
+     },
+     {
+      "path": "/console/support/settings/canned-responses",
+      "text": "Write, edit and duplicate the answers the team reuses. They appear under Insert response in a ticket."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/support?state=loading",
+      "name": "Loading",
+      "text": "The table shows placeholder rows."
+     },
+     {
+      "address": "/console/support?state=empty",
+      "name": "All caught up",
+      "text": "The view has no tickets, with a button to all open ones."
+     },
+     {
+      "address": "/console/support?state=error",
+      "name": "Failed",
+      "text": "The tickets could not load. Try again brings them back."
+     },
+     {
+      "address": "/console/support/tickets/4812?state=error",
+      "name": "Ticket failed",
+      "text": "Try again brings the conversation back."
+     },
+     {
+      "address": "/console/support/settings/canned-responses?state=empty",
+      "name": "No responses",
+      "text": "The first one starts from here."
+     },
+     {
+      "address": "/console/support/tickets/unknown",
+      "name": "Ticket not found",
+      "text": "A link goes back to the tickets."
+     },
+     {
+      "address": "/console/support/customers/unknown",
+      "name": "Customer not found",
+      "text": "A link goes back to support."
+     }
+    ],
+    "adapt": ["`src/lib/support.ts` holds the tickets, customers, notes and responses in memory, with a fixed clock in `SUPPORT_NOW`. Replace its functions with your API, and pass the current time to `now`.","Set `loading` and `error` from your requests, and fetch again on `retry`. Then delete `src/lib/demo-state.ts` and its `useDemoState` lines in the inbox, ticket and canned responses pages.","Edit, Merge customer and Delete customer are turned off. Turn them on once your API has them."]
+   }
   },
   {
    "name": "sign-in",
@@ -2851,7 +3441,56 @@
    "pages": ["src/pages/auth/invite-page.vue","src/pages/auth/sign-in-page.vue","src/pages/auth/sign-up-page.vue","src/pages/auth/two-step-page.vue","src/pages/auth/verify-email-page.vue"],
    "blocks": ["auth/auth-sign-in"],
    "installBlocks": ["auth/auth-sign-in"],
-   "fileCount": 41
+   "fileCount": 41,
+   "shared": ["src/lib/auth.ts","src/lib/in-app-links.ts"],
+   "guide": {
+    "purpose": "Every page an account needs before the console: sign in, reset the password, sign up, check the inbox, verify a code and accept an invitation. The pages share one card and lead into each other.",
+    "whenToUse": ["Your app has its own sign-in with an email and password, Google or GitHub.","Accounts use a second step with an authenticator app or a recovery code.","People join an account through an invitation link."],
+    "whenNotToUse": ["The person is signed in and changes a password or a profile: start from `flow/profile`.","The account exists and still needs an organization and a plan: start from `flow/onboarding`."],
+    "steps": [
+     {
+      "path": "/console/auth/sign-in",
+      "text": "Type any email, press Continue with email, then type any password and press Sign in. The password `wrong-password` is refused, and `locked@example.com` shows a locked account."
+     },
+     {
+      "path": "/console/auth/forgot-password",
+      "text": "Type your email and press Send reset link. No email is sent, so press Set a new password to go on."
+     },
+     {
+      "path": "/console/auth/reset-password",
+      "text": "Type a new password twice and press Reset password. The card returns to sign in and asks for the new password."
+     },
+     {
+      "path": "/console/auth/sign-up",
+      "text": "Type a work email and a password that meets the rules, or continue with Google or GitHub."
+     },
+     {
+      "path": "/console/auth/verify",
+      "text": "Read where the verification link went, and press Resend email for another one. Without `?email=` in the address, it shows the demo account."
+     },
+     {
+      "path": "/console/auth/two-step",
+      "text": "Enter any 6 digits to open the console, or switch to a recovery code. All zeros is refused, and all nines shows that the code could not be checked."
+     },
+     {
+      "path": "/console/auth/invite/:token",
+      "text": "Read who sent the invitation, type your name and a password, and press Accept invitation to open the console."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/auth/reset-password?token=expired",
+      "name": "Expired reset link",
+      "text": "A warning says why, and the card asks for the email again."
+     },
+     {
+      "address": "/console/auth/invite/expired",
+      "name": "Expired invitation",
+      "text": "It says who to ask for a new one, and offers only the way back to sign in."
+     }
+    ],
+    "adapt": ["Replace `answerSignIn`, `answerLater` and `findInvitation` in `src/lib/auth.ts` with calls to your API. The file also lists the emails that fail on purpose.","Pass each answer to the `loading`, `error` and `notice` props in `src/pages/auth/sign-in-page.vue`. An `error` can be one of the known failures or your own message.","`failureOf` in `src/pages/auth/two-step-page.vue` decides which codes fail. Verify the code on your server instead.","The demo keeps no session, so `/console` opens without signing in. Add your own route guard."]
+   }
   },
   {
    "name": "secure",
@@ -2874,7 +3513,112 @@
    "pages": ["src/pages/certificate-manager-page.vue","src/pages/certificate-revocation-list-page.vue","src/pages/console-shell-page.vue","src/pages/edge-dns-page.vue","src/pages/firewall-page.vue","src/pages/not-found-page.vue","src/pages/secure-overview-page.vue","src/pages/secure-rule-builder-page.vue","src/pages/secure-rules-page.vue","src/pages/secure-scans-page.vue","src/pages/secure-waf-tuning-page.vue","src/pages/waf-rules-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-rule-list","detail/detail-dns-zone","view/view-waf-tuning","view/view-revocation-lists","state/state-error-page","dashboard/dashboard-security","dashboard/dashboard-scan-results","edit/edit-rule-builder"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","dashboard/dashboard-scan-results","dashboard/dashboard-security","detail/detail-dns-zone","detail/detail-resource","edit/edit-rule-builder","shell/shell-console","state/state-error-page","view/view-revocation-lists","view/view-rule-list","view/view-table","view/view-waf-tuning"],
-   "fileCount": 191
+   "fileCount": 192,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/certificates.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/download.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "The console's security area. People decide which requests get through, tune the WAF, manage a DNS zone and keep the lists of revoked client certificates up to date.",
+    "whenToUse": ["Your app has ordered rules, where the position of a rule changes what it does.","People review what a protection matched, then allow the requests that are legitimate.","A list needs create, replace, download and delete, with a page for each item."],
+    "whenNotToUse": ["The page manages lists of IP addresses, countries or networks: start from `flow/network-lists`.","The page explains traffic, errors or alerts: start from `flow/observe`."],
+    "steps": [
+     {
+      "path": "/console/firewall",
+      "text": "Add a rule, open one to edit it, turn it off or move it. Review changes lists the moves before Save applies them."
+     },
+     {
+      "path": "/console/edge-dns",
+      "text": "Edit the zone and copy its nameservers. On the Records tab, filter the records or delete one."
+     },
+     {
+      "path": "/console/waf-rules",
+      "text": "Set Minimum hits, select the rules that matched legitimate requests, and allow them with a reason."
+     },
+     {
+      "path": "/console/certificate-manager",
+      "text": "Create a revocation list from a pasted or uploaded file. The row menu opens, replaces, downloads or deletes a list."
+     },
+     {
+      "path": "/console/certificate-revocation-lists/:id",
+      "text": "Read when the list expires and which certificates it revokes. Replace list takes a newer file from the same issuer."
+     },
+     {
+      "path": "/console/secure/overview",
+      "text": "Compare blocked and inspected requests, search the source IPs, and follow a link in Needs attention to WAF Rules."
+     },
+     {
+      "path": "/console/secure/waf-tuning",
+      "text": "Do the same tuning from the Secure menu. Download CSV saves the matches."
+     },
+     {
+      "path": "/console/secure/scans",
+      "text": "Read the verdicts and filter the submissions by status, verdict or source."
+     },
+     {
+      "path": "/console/secure/rules",
+      "text": "Order the request and response rules of an application, or select one to edit it."
+     },
+     {
+      "path": "/console/secure/rules/new",
+      "text": "Fill in the Add rule drawer: a name, a phase, criteria and behaviors. Closing it goes back to the list."
+     },
+     {
+      "path": "/console/secure/rules/:id/edit",
+      "text": "Change the rule in the same drawer. Its phase is fixed."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/firewall?state=loading",
+      "name": "Rules loading",
+      "text": "The phase shows placeholder rows and Add rule is off."
+     },
+     {
+      "address": "/console/firewall?state=empty",
+      "name": "No rules",
+      "text": "The phase offers Add rule, and a saved rule brings the list back."
+     },
+     {
+      "address": "/console/firewall?state=error",
+      "name": "Rules failed",
+      "text": "Try again brings them back."
+     },
+     {
+      "address": "/console/secure/overview?state=loading",
+      "name": "Overview loading",
+      "text": "Every card holds a placeholder."
+     },
+     {
+      "address": "/console/secure/overview?state=empty",
+      "name": "No protection",
+      "text": "One message replaces the charts, with a link to WAF Rules."
+     },
+     {
+      "address": "/console/secure/overview?state=error",
+      "name": "Overview failed",
+      "text": "One alert explains it for every card."
+     },
+     {
+      "address": "/console/certificate-manager?state=loading",
+      "name": "Lists loading",
+      "text": "The table shows placeholder rows."
+     },
+     {
+      "address": "/console/certificate-manager?state=empty",
+      "name": "No revocation lists",
+      "text": "The page asks for the first one."
+     },
+     {
+      "address": "/console/certificate-manager?state=error",
+      "name": "Lists failed",
+      "text": "An alert replaces the table."
+     },
+     {
+      "address": "/console/certificate-revocation-lists/unknown",
+      "name": "List not found",
+      "text": "An ID that does not exist."
+     }
+    ],
+    "adapt": ["Replace `src/lib/certificates.ts` with your API. The other pages read the `.sample.ts` file beside each block, so pass your records as props, such as `rules`, `matches` and `records`.","Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from the three pages with states.","Allow rules and the Add rule and Edit rule drawers under `/console/secure/rules` only show a toast. Send `allow`, `submit` and `delete` to your API and update the list. The time range and period do not change the sample figures."]
+   }
   },
   {
    "name": "store",
@@ -2890,7 +3634,74 @@
    "pages": ["src/pages/console-shell-page.vue","src/pages/not-found-page.vue","src/pages/object-storage-bucket-page.vue","src/pages/object-storage-page.vue","src/pages/sql-database-page.vue","src/pages/sql-schema-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-file-browser","state/state-error-page","view/view-query-editor","edit/edit-schema"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-resource","edit/edit-schema","shell/shell-console","state/state-error-page","view/view-connectors","view/view-file-browser","view/view-query-editor","view/view-table"],
-   "fileCount": 178
+   "fileCount": 179,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/download.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/object-storage.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "The console's storage area. People keep files in Object Storage buckets, and read and query the tables of a SQL database.",
+    "whenToUse": ["Your app lets people browse folders, upload files and move or delete them.","People need to look at rows and run SQL without leaving the console.","Tables and columns are created from a form, not only from a statement."],
+    "whenNotToUse": ["The page connects an application to a bucket or another origin: start from `flow/connectors`.","The page is a list of resources with no files or rows inside: start from `flow/resources`."],
+    "steps": [
+     {
+      "path": "/console/object-storage",
+      "text": "Filter the buckets and open one. Create bucket adds one at once, and Delete asks for the bucket name first."
+     },
+     {
+      "path": "/console/object-storage/:bucket",
+      "text": "Open folders, upload files or create a folder from Add to files, and select files to move them. A card follows each upload and move."
+     },
+     {
+      "path": "/console/sql-database",
+      "text": "Pick a table to read its rows or its definition, and delete rows. On the Editor tab, write SQL or load a template, then select Run query."
+     },
+     {
+      "path": "/console/sql-database/schema",
+      "text": "Add a column, insert a row or change the type of a column. Table actions creates a table or truncates this one."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/object-storage?state=loading",
+      "name": "Buckets loading",
+      "text": "The table shows placeholder rows."
+     },
+     {
+      "address": "/console/object-storage?state=empty",
+      "name": "No buckets",
+      "text": "The page offers Create bucket, which brings the list back with the new one."
+     },
+     {
+      "address": "/console/object-storage?state=error",
+      "name": "Buckets failed",
+      "text": "An alert replaces the table. Try again brings it back."
+     },
+     {
+      "address": "/console/object-storage/unknown",
+      "name": "Bucket not found",
+      "text": "A name that does not exist."
+     },
+     {
+      "address": "/console/sql-database?state=loading",
+      "name": "Tables loading",
+      "text": "The side panel and the rows show placeholders."
+     },
+     {
+      "address": "/console/sql-database?state=empty",
+      "name": "No tables",
+      "text": "Create table is off and says why. The Editor tab still works."
+     },
+     {
+      "address": "/console/sql-database?state=error",
+      "name": "Rows failed",
+      "text": "The tables stay listed, and Try again brings the rows back."
+     },
+     {
+      "address": "/console/sql-database/schema?dialog=create",
+      "name": "Create table",
+      "text": "The drawer opens with the page."
+     }
+    ],
+    "adapt": ["Replace `src/lib/object-storage.ts` with your API. It holds the buckets, folders and uploaded files in memory.","Run the SQL from `run` in `src/pages/sql-database-page.vue` on your database. Today every SELECT returns the same sample rows, and other statements change nothing.","Pass your `tables` to the Schema page. It keeps its own sample tables, apart from the ones in the editor.","Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from `object-storage-page.vue` and `sql-database-page.vue`."]
+   }
   },
   {
    "name": "observe",
@@ -2915,7 +3726,115 @@
    "pages": ["src/pages/console-shell-page.vue","src/pages/data-stream-page.vue","src/pages/edge-pulse-page.vue","src/pages/not-found-page.vue","src/pages/observe-alerts-page.vue","src/pages/observe-analytics-page.vue","src/pages/observe-dashboards-page.vue","src/pages/observe-events-page.vue","src/pages/observe-executive-summary-page.vue","src/pages/observe-experience-page.vue","src/pages/observe-service-monitoring-page.vue","src/pages/observe-traffic-page.vue","src/pages/real-time-events-page.vue","src/pages/real-time-metrics-page.vue","src/pages/real-time-purge-page.vue"],
    "blocks": ["account/account-hierarchy","edit/edit-resource","shell/shell-console","dashboard/dashboard-health-score","dashboard/dashboard-analytics","view/view-events-explorer","create/create-page","dashboard/dashboard-switcher","dashboard/dashboard-alerts","dashboard/dashboard-service-monitoring","dashboard/dashboard-configurable","dashboard/dashboard-executive-summary"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","create/create-page","dashboard/dashboard-alerts","dashboard/dashboard-analytics","dashboard/dashboard-configurable","dashboard/dashboard-executive-summary","dashboard/dashboard-health-score","dashboard/dashboard-home","dashboard/dashboard-service-monitoring","dashboard/dashboard-switcher","detail/detail-resource","edit/edit-resource","shell/shell-console","state/state-error-page","view/view-events-explorer","view/view-table"],
-   "fileCount": 216
+   "fileCount": 217,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "The console's monitoring area. People read traffic, alerts, events and scores here, stream logs to their own platform and purge the cache.",
+    "whenToUse": ["Your app needs pages where people study traffic, errors or service health over a period.","People move from a figure to the events behind it.","Different readers need different reports: an engineer, a security analyst, a lead."],
+    "whenNotToUse": ["The page is the first screen after sign-in: start from `flow/home`.","The work is on firewall rules, WAF tuning or scan results: start from `flow/secure`.","People follow one deployment and its logs: start from `flow/deployments`."],
+    "steps": [
+     {
+      "path": "/console/data-stream",
+      "text": "Change what a stream collects, its template or its destination. Save checks the fields, and Discard puts the saved values back."
+     },
+     {
+      "path": "/console/edge-pulse",
+      "text": "Read the real-user timings and their ratings. Pick another period to change every figure."
+     },
+     {
+      "path": "/console/real-time-metrics",
+      "text": "Pick a period, switch a chart between line and bar, or expand a card. The menu of each card has Copy query and Download CSV."
+     },
+     {
+      "path": "/console/real-time-events",
+      "text": "Filter the log, drag across the chart to select a span, and open an event to read its fields and its JSON document. Download CSV saves the log."
+     },
+     {
+      "path": "/console/real-time-purge",
+      "text": "Choose Cache key, URL or Wildcard, list what to evict, one per line, and select Purge. A toast says how many entries it started for."
+     },
+     {
+      "path": "/console/observe/dashboards",
+      "text": "Switch between the platform, security and business dashboards. Change the period, or the quarter on Executive summary, Spend and Project status."
+     },
+     {
+      "path": "/console/observe/analytics",
+      "text": "Read requests, data transferred and errors, then filter the Top hosts table by host or service."
+     },
+     {
+      "path": "/console/observe/alerts",
+      "text": "See what is open, how severe it is and who is involved. Sort or page through the Open alerts table."
+     },
+     {
+      "path": "/console/observe/events",
+      "text": "Search the same log from the Observe menu, and choose which fields it shows as columns."
+     },
+     {
+      "path": "/console/observe/experience",
+      "text": "Compare the score of each application and location. Open an incident to go to Real-Time Events."
+     },
+     {
+      "path": "/console/observe/service-monitoring",
+      "text": "Choose a window of 1h, 6h or 24h to compare latency and error rate. An open alert leads to the Alerts page."
+     },
+     {
+      "path": "/console/observe/traffic",
+      "text": "Select Edit layout to move and resize the cards, then Done. Reset layout brings the default back."
+     },
+     {
+      "path": "/console/observe/executive-summary",
+      "text": "Review the results, goals and notes of a quarter. Export downloads the scorecard and goals as CSV."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/observe/analytics?state=loading",
+      "name": "Analytics loading",
+      "text": "Every tile, chart and table shows a placeholder."
+     },
+     {
+      "address": "/console/observe/analytics?state=empty",
+      "name": "No traffic",
+      "text": "The tiles show a dash and each chart says No traffic yet."
+     },
+     {
+      "address": "/console/observe/analytics?state=error",
+      "name": "Analytics failed",
+      "text": "One alert explains why. Try again brings the data back."
+     },
+     {
+      "address": "/console/observe/alerts?state=loading",
+      "name": "Alerts loading",
+      "text": "Every card shows a placeholder."
+     },
+     {
+      "address": "/console/observe/alerts?state=empty",
+      "name": "No alerts",
+      "text": "One message takes the place of the cards, with a button for a longer period."
+     },
+     {
+      "address": "/console/observe/alerts?state=error",
+      "name": "Alerts failed",
+      "text": "Try again brings the cards back."
+     },
+     {
+      "address": "/console/observe/events?state=loading",
+      "name": "Events loading",
+      "text": "The chart and the table wait, and Refresh spins."
+     },
+     {
+      "address": "/console/observe/events?state=empty",
+      "name": "No events",
+      "text": "The log says No events yet."
+     },
+     {
+      "address": "/console/observe/events?state=error",
+      "name": "Events failed",
+      "text": "An alert takes the place of the log. Try again brings it back."
+     }
+    ],
+    "adapt": ["Every figure is sample data from the `.sample.ts` file beside each block. Pass your own through the block props, such as `kpis` and `hosts` in `src/pages/observe-analytics-page.vue`. Edge Pulse takes no data props: edit `src/blocks/dashboard-health-score-real-user-page.vue` itself.","On Real-Time Metrics, Analytics, Alerts, Experience score and Executive summary the period or quarter does not change the sample figures. Bind `v-model:period` or `v-model:quarter` and fetch again.","Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from the Analytics, Alerts and Events pages.","Saving a stream and starting a purge only wait and show a toast. Send the values of `submit` in `src/pages/data-stream-page.vue` and `src/pages/real-time-purge-page.vue` to your API."]
+   }
   },
   {
    "name": "site",
@@ -2933,7 +3852,41 @@
    "pages": ["src/pages/site/site-azion-home-page.vue","src/pages/site/site-blog-page.vue","src/pages/site/site-contact-page.vue","src/pages/site/site-home-page.vue","src/pages/site/site-layout-page.vue","src/pages/site/site-pricing-page.vue","src/pages/site/site-product-page.vue"],
    "blocks": ["page/page-home","shell/shell-site","page/page-pricing","page/page-product","page/page-blog","page/page-contact"],
    "installBlocks": ["page/page-blog","page/page-contact","page/page-home","page/page-pricing","page/page-product","shell/shell-site"],
-   "fileCount": 24
+   "fileCount": 24,
+   "shared": ["src/lib/azion-home.ts","src/lib/in-app-links.ts","src/lib/site-links.ts"],
+   "guide": {
+    "purpose": "A company website: a home page, pricing, a product page, a blog and a contact form under one header and footer. Every page is drawn from page JSON, so the content changes without touching the layout.",
+    "whenToUse": ["You build a public website with a home page, plans, product pages and a blog.","Your content comes from a CMS that can send each page as a list of sections.","Visitors should move from any page to a sign-up or a talk with sales."],
+    "whenNotToUse": ["The pages explain how to use the product: start from `flow/docs`.","The visitor is signed in and works on their own resources: start from `flow/home`."],
+    "steps": [
+     {
+      "path": "/site",
+      "text": "Read what the platform does, then follow the header, the footer or a button to another page. Contact in the header opens the contact form."
+     },
+     {
+      "path": "/site/azion",
+      "text": "See the azion.com home built from the same page block, with its own sections. SQL Database in the product list opens the product page."
+     },
+     {
+      "path": "/site/pricing",
+      "text": "Switch between Monthly and Annual, then compare the plans row by row. Talk to sales opens the contact page."
+     },
+     {
+      "path": "/site/products/sql-database",
+      "text": "Learn what the product does, how teams use it and how to start. Docs opens the docs demo."
+     },
+     {
+      "path": "/site/blog",
+      "text": "Pick a category or search the articles; each one opens on azion.com. Enter an email and select Subscribe to see the newsletter form send and confirm."
+     },
+     {
+      "path": "/site/contact",
+      "text": "Fill in the form and select Contact sales. Empty required fields are named one by one, and a valid form ends in a thank you message."
+     }
+    ],
+    "states": [],
+    "adapt": ["Replace the page JSON. Home, pricing, product, blog and contact read a `src/blocks/page-*.sample.ts` file, and the Azion home reads `src/lib/azion-home.ts`. Pass your own as `page`, with its `hero` and `sections`.","Set the menus and the footer in `src/pages/site/site-layout-page.vue`, through `navigation` and `footer`.","The forms send nothing. Post the values from `send` in `src/pages/site/site-contact-page.vue` and `subscribe` in `src/pages/site/site-blog-page.vue`. If a request fails, set `failed` so the form shows its error.","Delete `src/lib/site-links.ts` when your data has your own addresses. It only turns the azion.com links of the sample into the pages of this demo."]
+   }
   },
   {
    "name": "docs",
@@ -2951,7 +3904,51 @@
    "pages": ["src/pages/docs/docs-agent-guide-page.vue","src/pages/docs/docs-agent-setup-page.vue","src/pages/docs/docs-guide-page.vue","src/pages/docs/docs-home-page.vue","src/pages/docs/docs-layout-page.vue","src/pages/docs/docs-not-found-page.vue","src/pages/docs/docs-reference-page.vue","src/pages/docs/docs-release-notes-page.vue","src/pages/docs/docs-topic-page.vue"],
    "blocks": ["shell/shell-docs"],
    "installBlocks": ["shell/shell-docs"],
-   "fileCount": 34
+   "fileCount": 34,
+   "shared": ["src/lib/docs.ts","src/lib/in-app-links.ts","src/lib/settings.ts"],
+   "guide": {
+    "purpose": "A documentation site: a home page, a tutorial, a product reference, setup guides for coding agents and release notes. The sidebar and the search stay in place while people read, and long pages carry an outline.",
+    "whenToUse": ["You publish guides and reference pages that people search and read in order.","Your readers include developers who copy commands or hand a prompt to a coding agent.","The docs need their own layout, apart from the console and the website."],
+    "whenNotToUse": ["The pages present or sell the product: start from `flow/site`.","People ask questions and expect an answer: start from `flow/chat`.","The reader needs help from a person: start from `flow/support`."],
+    "steps": [
+     {
+      "path": "/docs",
+      "text": "Pick a way in: Get started, a card for an interface or a goal, or the search in the header. Search finds pages and some sections inside them."
+     },
+     {
+      "path": "/docs/get-started/first-deploy",
+      "text": "Follow a tutorial with numbered steps. Copy the commands, or copy the prompt and let a coding agent run them."
+     },
+     {
+      "path": "/docs/applications",
+      "text": "Look up a product: the path of a request, a rule in JSON and its limits. The outline jumps to each section."
+     },
+     {
+      "path": "/docs/agent-setup",
+      "text": "Choose a coding agent. Filter the cards by Terminal, IDE or Extension, or compare the agents in the table."
+     },
+     {
+      "path": "/docs/agent-setup/claude-code",
+      "text": "Connect one agent step by step, then copy an example prompt. The FAQ and Troubleshooting answers open in place."
+     },
+     {
+      "path": "/docs/release-notes",
+      "text": "See what changed, newest first, and jump to a release from the outline."
+     },
+     {
+      "path": "/docs/:page+",
+      "text": "Open any other page of the docs tree. It lists the pages under it and beside it, and Previous and Next walk the section."
+     }
+    ],
+    "states": [
+     {
+      "address": "/docs/unknown",
+      "name": "Not found",
+      "text": "An address outside the docs tree keeps the sidebar and the search, with a button back to the overview."
+     }
+    ],
+    "adapt": ["Set your sidebar, sections and footer in `src/pages/docs/docs-layout-page.vue`, through `navigation`, `sections` and `footerColumns` of the docs shell. Left out, they draw sample data.","`src/lib/docs.ts` holds the search sections and the release notes. Fill both from your content.","The `/docs/:page+` pages hold only a title, a description and links, read from `sampleTopics` in `src/blocks/shell-docs.sample.ts`. Render your Markdown there.","The home, tutorial, reference and agent pages are written by hand in the `src/blocks/shell-docs-*` files. Replace their text with yours."]
+   }
   },
   {
    "name": "workloads",
@@ -2974,7 +3971,106 @@
    "pages": ["src/pages/console-shell-page.vue","src/pages/details-page.vue","src/pages/domain-create-page.vue","src/pages/domain-page.vue","src/pages/domains-page.vue","src/pages/not-found-page.vue","src/pages/resource-tabs-page.vue","src/pages/workload-add-domain-page.vue","src/pages/workload-checklist-page.vue","src/pages/workload-deploy-page.vue","src/pages/workloads-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-table","detail/detail-resource","detail/detail-domains-card","create/create-page","create/create-drawer","create/create-deploy-drawer","detail/detail-production-checklist"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","create/create-deploy-drawer","create/create-drawer","create/create-page","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-production-checklist","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-revocation-lists","view/view-table"],
-   "fileCount": 237
+   "fileCount": 238,
+   "shared": ["src/components/domain-not-found.vue","src/components/domain-summary-card.vue","src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/certificates.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/domains.ts","src/lib/download.ts","src/lib/home.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/people.ts","src/lib/products.ts","src/lib/resource-tabs.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/tab-routes.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "The list of workloads, the page of one workload, and the domains they answer on. It takes a person from finding a workload to deploying it and putting a domain on it.",
+    "whenToUse": ["Your app manages deployed services that each have versions, builds, deployments and settings.","People add domains and check the certificate and status of each one."],
+    "whenNotToUse": ["The page covers every kind of resource, not only workloads: start from `flow/resources`.","The person is setting up something new from a template or a repository: start from `flow/create`.","The page is about deployments across the account: start from `flow/deployments`."],
+    "steps": [
+     {
+      "path": "/console/workloads",
+      "text": "Filter the workloads and open one by its name. The row menu deploys, clones or deletes a workload, and Delete asks to confirm."
+     },
+     {
+      "path": "/console/workloads/:id",
+      "text": "Read the address, status and latest deployment, then follow the steps to deploy from the CLI or GitHub Actions."
+     },
+     {
+      "path": "/console/workloads/:id/versions",
+      "text": "See every version, filter the list, and deploy a version from its row menu."
+     },
+     {
+      "path": "/console/workloads/:id/build",
+      "text": "Connect a repository, then set its branches and the build command. The changes wait in a save bar until you save them."
+     },
+     {
+      "path": "/console/workloads/:id/deployments",
+      "text": "See every deployment with its version and status, and open one to read its logs."
+     },
+     {
+      "path": "/console/workloads/:id/settings",
+      "text": "This address leads to the settings of the same resource in `flow/resources`. Rename it or turn it off there."
+     },
+     {
+      "path": "/console/domains",
+      "text": "Check the environment, policy and certificate of each domain. Add domain opens the form, and the row menu removes a domain at once."
+     },
+     {
+      "path": "/console/domains/create",
+      "text": "Give the domain a name and a hostname, then save. It joins the Domains list."
+     },
+     {
+      "path": "/console/workloads/new",
+      "text": "In a drawer over the list, pick an environment, then a free platform domain or your own domain. Add shows a message and does not store the domain."
+     },
+     {
+      "path": "/console/workloads/:id/deploy",
+      "text": "Pick the versions and the environment, then deploy. Production opens the deploying page. Preview returns to the workload with a message."
+     },
+     {
+      "path": "/console/workloads/:id/checklist",
+      "text": "Finish the steps left before production: a custom domain, a security policy and error pages. Each action marks its step done."
+     },
+     {
+      "path": "/console/domains/:id",
+      "text": "Read the status, workload and certificate of a domain. Delete domain asks you to type the domain."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/workloads?state=loading",
+      "name": "Loading",
+      "text": "Placeholder rows until the workloads land."
+     },
+     {
+      "address": "/console/workloads?state=empty",
+      "name": "Empty",
+      "text": "An account with no workloads, with a button to create one."
+     },
+     {
+      "address": "/console/workloads?state=error",
+      "name": "Failed",
+      "text": "The workloads could not load. Try again brings them back."
+     },
+     {
+      "address": "/console/workloads/unknown",
+      "name": "Not found",
+      "text": "A workload id that does not exist, with a link to the resource list."
+     },
+     {
+      "address": "/console/domains?state=empty",
+      "name": "No domains",
+      "text": "The Domains page before the first one is added."
+     },
+     {
+      "address": "/console/domains?state=error",
+      "name": "Domains failed",
+      "text": "The list could not load. Try again brings it back."
+     },
+     {
+      "address": "/console/domains/unknown",
+      "name": "Domain not found",
+      "text": "A link leads back to Domains."
+     },
+     {
+      "address": "/console/workloads/1020655/deploy?state=error",
+      "name": "Deploy failed to load",
+      "text": "The drawer shows the reason and Try again."
+     }
+    ],
+    "adapt": ["Replace `src/lib/store.ts` (workloads) and `src/lib/products.ts` (domains) with your API.","Set `loading` and `error` from your requests and fetch again on `retry`. Then remove `useDemoState` from the pages.","`src/lib/resource-tabs.ts` fills Versions, Build and Deployments. The deploy drawer and the checklist use sample data."]
+   }
   },
   {
    "name": "deployments",
@@ -2988,7 +4084,56 @@
    "pages": ["src/pages/console-shell-page.vue","src/pages/deployment-page.vue","src/pages/deployments-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-table","detail/detail-deployment-logs","state/state-error-page"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"],
-   "fileCount": 166
+   "fileCount": 167,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/products.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "Every deployment of the account in one list, and a page for each. People come here to see what went out, find out why one failed, and run or promote it again.",
+    "whenToUse": ["Several projects deploy, and people need one place to follow them all.","A run can fail, and the person has to read its log to know why.","People redeploy or promote a version by hand."],
+    "whenNotToUse": ["You only need the deployments of one record: use the Deployments tab of `flow/resources`.","The page follows traffic and errors after a deploy: start from `flow/observe`."],
+    "steps": [
+     {
+      "path": "/console/deployments",
+      "text": "Filter by project, environment or status, then select a row to open the deployment. The row menu has View details, Redeploy and Promote to production."
+     },
+     {
+      "path": "/console/deployments/:id",
+      "text": "Read who started the run, where it went and how long it took, then open a step of the log. Deployment actions has Redeploy, and Logs and Requests open Real-Time Events."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/deployments?state=loading",
+      "name": "Loading",
+      "text": "Placeholder rows, with the filter off until the data lands."
+     },
+     {
+      "address": "/console/deployments?state=empty",
+      "name": "Empty",
+      "text": "An account that has never deployed, with a link to the documentation."
+     },
+     {
+      "address": "/console/deployments?state=error",
+      "name": "Failed to load",
+      "text": "The list could not load. Try again brings it back."
+     },
+     {
+      "address": "/console/deployments/1048199",
+      "name": "Failed run",
+      "text": "The log opens at the step that failed. Redeploy queues a new run and opens it."
+     },
+     {
+      "address": "/console/deployments/1048172",
+      "name": "Queued",
+      "text": "The log waits for a runner, and Visit is off."
+     },
+     {
+      "address": "/console/deployments/unknown",
+      "name": "Not found",
+      "text": "An id that does not exist, with a link to the overview."
+     }
+    ],
+    "adapt": ["Replace the deployment functions in `src/lib/products.ts` with your API: `listDeployments`, `findDeployment`, `redeployDeployment` and `promoteDeployment`.","`src/pages/deployments-page.vue` passes `deployments`, `loading`, `error` and `promoting` to the list. Set them from your requests, and fetch again on `retry`.","The logs are two sample runs, one that succeeds and one that fails. Return your own lines from `deploymentSteps`. A redeployed run stays queued in the demo.","In `src/pages/deployment-page.vue`, the service, preset, bucket and deployment settings come from `sampleDeploymentTarget`. Pass your own `target`."]
+   }
   },
   {
    "name": "applications",
@@ -3002,7 +4147,46 @@
    "pages": ["src/pages/application-page.vue","src/pages/applications-page.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-card","detail/detail-resource","state/state-error-page"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"],
-   "fileCount": 168
+   "fileCount": 170,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/products.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "The applications of an account as cards, and the page of one application. It suits a set of items people scan by status before they open one.",
+    "whenToUse": ["People compare a small set of applications by status, region and requests, and want cards or a list.","One application has versions, deployments and links to a firewall and functions."],
+    "whenNotToUse": ["The list is long, or people sort and compare many columns: start from `flow/resources`.","The person is creating an application: start from `flow/create`."],
+    "steps": [
+     {
+      "path": "/console/applications",
+      "text": "Filter the applications, switch between cards and a list, and open one. Select one or more to delete them, and type to confirm. Create application opens the create page."
+     },
+     {
+      "path": "/console/applications/:id",
+      "text": "Read the active version, then bind or remove a firewall or a function in the topology. The change is staged until you review it and deploy. The tabs hold the versions and deployments."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/applications?state=loading",
+      "name": "Loading",
+      "text": "Placeholder cards until the applications land."
+     },
+     {
+      "address": "/console/applications?state=empty",
+      "name": "Empty",
+      "text": "An account with no applications, with a button to create one."
+     },
+     {
+      "address": "/console/applications?state=error",
+      "name": "Failed",
+      "text": "The applications could not load. Try again brings them back."
+     },
+     {
+      "address": "/console/applications/unknown",
+      "name": "Not found",
+      "text": "An application id that does not exist."
+     }
+    ],
+    "adapt": ["Replace `applications` and `removeApplications` in `src/lib/products.ts` with your API. The list page passes them to the `applications` prop and the `delete` event.","Set `loading` and `error` from your request, and fetch again on `retry`. Then remove `useDemoState` from `src/pages/applications-page.vue`.","Only the name and the address of an open application come from the store. Its versions, deployments and topology are sample data in `src/blocks/detail-resource.sample.ts`.","A deploy shows a message and stores nothing. The drawer and its deploy step live in `src/blocks/detail-resource-application.vue`; call your API there."]
+   }
   },
   {
    "name": "functions",
@@ -3021,7 +4205,76 @@
    "pages": ["src/pages/console-shell-page.vue","src/pages/function-editor-page.vue","src/pages/function-get-started-page.vue","src/pages/function-invocations-page.vue","src/pages/function-overview-page.vue","src/pages/function-page.vue","src/pages/function-source-page.vue","src/pages/functions-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","edit/edit-function","shell/shell-console","detail/detail-resource","detail/detail-invocations","detail/detail-source","detail/detail-get-started"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-get-started","detail/detail-invocations","detail/detail-resource","detail/detail-source","edit/edit-function","shell/shell-console","state/state-error-page","view/view-table"],
-   "fileCount": 141
+   "fileCount": 143,
+   "shared": ["src/components/function-not-found.vue","src/components/function-summary-card.vue","src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/function-page.ts","src/lib/functions.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/people.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "A function from its code to its last runs. People edit the code and arguments, change the settings, and read what each invocation did.",
+    "whenToUse": ["Your app lets people edit and save code in the browser.","People need the request, trace and logs of a single run."],
+    "whenNotToUse": ["The page searches events from many services: start from `flow/observe`.","The person needs a list of every resource: start from `flow/resources`."],
+    "steps": [
+     {
+      "path": "/console/functions",
+      "text": "Edit the source and the JSON arguments of one sample function, or open its Settings tab. Save and Discard appear when something changed."
+     },
+     {
+      "path": "/console/functions/:name",
+      "text": "Read the status, runtime and last 24 hours of a function. The menu opens its invocations, its code or the CLI steps."
+     },
+     {
+      "path": "/console/functions/:name/code",
+      "text": "Edit the source or the arguments and save. Leaving with unsaved changes asks first."
+     },
+     {
+      "path": "/console/functions/:name/settings",
+      "text": "Rename the function, choose where it runs, or turn it off. A new name changes the address of the page."
+     },
+     {
+      "path": "/console/functions/:name/invocations",
+      "text": "Pick a recent invocation to read its request path, trace and logs. Replay shows a message and runs nothing."
+     },
+     {
+      "path": "/console/functions/:name/source",
+      "text": "Browse the files, open one, then edit and save it. The save shows a message and stores nothing."
+     },
+     {
+      "path": "/console/functions/:name/get-started",
+      "text": "Copy the commands to deploy the function from the CLI or GitHub Actions."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/functions?state=loading",
+      "name": "Loading",
+      "text": "Placeholder lines stand in for the editor."
+     },
+     {
+      "address": "/console/functions?state=error",
+      "name": "Failed",
+      "text": "The function could not load. Try again brings it back."
+     },
+     {
+      "address": "/console/functions/unknown",
+      "name": "Not found",
+      "text": "A function name that does not exist, with a link back."
+     },
+     {
+      "address": "/console/functions/image-resizer/invocations?state=empty",
+      "name": "No invocations",
+      "text": "A function that has not run yet."
+     },
+     {
+      "address": "/console/functions/image-resizer/invocations?state=error",
+      "name": "Invocations failed",
+      "text": "Try again brings them back."
+     },
+     {
+      "address": "/console/functions/image-resizer/source?state=error",
+      "name": "Files failed",
+      "text": "The file tree could not load."
+     }
+    ],
+    "adapt": ["Replace `findFunction` and `saveFunction` in `src/lib/functions.ts` with your API.","Pass your records to `invocations` in `src/pages/function-invocations-page.vue` and to `files` in `src/pages/function-source-page.vue`. Both use sample data.","Set `loading` and `error` from your requests and fetch again on `retry`. Then remove `useDemoState` from the pages."]
+   }
   },
   {
    "name": "variables",
@@ -3034,7 +4287,37 @@
    "pages": ["src/pages/console-shell-page.vue","src/pages/not-found-page.vue","src/pages/variables-page.vue"],
    "blocks": ["account/account-hierarchy","edit/edit-variables","shell/shell-console"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-resource","edit/edit-variables","shell/shell-console","state/state-error-page","view/view-table"],
-   "fileCount": 114
+   "fileCount": 116,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "The environment variables of an account. People scan the keys already saved, then create, edit, clone or delete variables without leaving the list.",
+    "whenToUse": ["Your app stores pairs of a name and a value that services read at runtime.","People often bring several variables at once, from a `.env` file or as JSON.","Some values are secrets and have to stay hidden after they are saved."],
+    "whenNotToUse": ["Each item has many settings and needs its own page: start from `flow/connectors`.","The keys are access tokens for your API: start from `flow/settings`."],
+    "steps": [
+     {
+      "path": "/console/variables",
+      "text": "Filter the list, or press Create variable and add one or more pairs by hand, with Upload or in the JSON view. The row menu edits, clones or deletes a variable, and Delete asks you to type its key."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/variables?state=loading",
+      "name": "Loading",
+      "text": "The table shows its loading state and Refresh spins until the variables land."
+     },
+     {
+      "address": "/console/variables?state=empty",
+      "name": "No variables yet",
+      "text": "An empty account, with a button to create the first variable."
+     },
+     {
+      "address": "/console/variables?state=error",
+      "name": "Failed",
+      "text": "A message takes the place of the table. Try again brings the variables back."
+     }
+    ],
+    "adapt": ["`src/pages/variables-page.vue` keeps the rows in memory, seeded from `src/blocks/edit-variables.sample.ts`, so changes last until you leave the page. Load `variables` from your API and send each `save`, `clone` and `delete` to it.","Set `saving` and `deleting` from those requests. Pass `saveError` or `deleteError` when one fails: the drawer or the dialog stays open and shows the reason.","A saved secret that is edited with an empty value arrives in `save` with `value` undefined. Keep the stored secret in that case.","Drop the `now` prop, which fixes the clock for the sample dates. Set `loading` and `error` from your request, fetch again on `retry`, and remove the `useDemoState` lines, which only open the states above."]
+   }
   },
   {
    "name": "connectors",
@@ -3048,8 +4331,51 @@
    ],
    "pages": ["src/pages/connector-form-page.vue","src/pages/connectors-page.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-connectors","state/state-error-page"],
-   "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"],
-   "fileCount": 162
+   "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-file-browser","view/view-marketplace","view/view-table"],
+   "fileCount": 189,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/download.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/object-storage.ts","src/lib/organization-marks.ts","src/lib/products.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "The connectors applications send requests to: an HTTP origin, an Object Storage bucket or a Live Ingest endpoint. People find one in the list, or open a form page to create or change it.",
+    "whenToUse": ["A resource has enough settings to need its own page, not a drawer.","The fields change with the type picked, such as an origin, a bucket or a stream.","Other resources point at this one by name, so a delete has to say what stops working."],
+    "whenNotToUse": ["Each item is only a name and a value: start from `flow/variables`.","The resource has versions and deployments to follow: start from `flow/applications`."],
+    "steps": [
+     {
+      "path": "/console/connectors",
+      "text": "Filter the connectors and open one by its name. The row menu edits, clones or deletes it: a clone starts inactive, and Delete asks you to type the name."
+     },
+     {
+      "path": "/console/connectors/new",
+      "text": "Name the connector, pick its type and fill in the origin that type needs. Create connector checks the fields, then opens the settings page of the new connector."
+     },
+     {
+      "path": "/console/connectors/:id",
+      "text": "Change its name, its origin or its connection settings. The type is locked, and your changes wait in a save bar until you press Save or Discard."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/connectors?state=loading",
+      "name": "Loading",
+      "text": "The table shows its loading state, and the filter is off until the connectors land."
+     },
+     {
+      "address": "/console/connectors?state=empty",
+      "name": "No connectors yet",
+      "text": "An empty account, with a button to create the first connector."
+     },
+     {
+      "address": "/console/connectors?state=error",
+      "name": "Failed",
+      "text": "A message takes the place of the table. Try again brings the connectors back."
+     },
+     {
+      "address": "/console/connectors/unknown",
+      "name": "Not found",
+      "text": "A connector id that does not exist, with a link back to the overview."
+     }
+    ],
+    "adapt": ["Replace the connector functions in `src/lib/products.ts` with your API. They keep the connectors in memory, so a reload brings the sample back.","In `src/pages/connectors-page.vue`, set `loading`, `error` and `deleting` from your requests, and fetch again on `retry`. Then remove the `useDemoState` lines, which only open the states above.","For a long list, pass `fetch` in place of `connectors` to filter, sort and page on the server.","`src/pages/connector-form-page.vue` offers the `buckets` of `src/lib/object-storage.ts`. Fill them from your API, and pass `saveError` when a save fails."]
+   }
   },
   {
    "name": "custom-pages",
@@ -3064,7 +4390,50 @@
    "pages": ["src/pages/console-shell-page.vue","src/pages/custom-page-form-page.vue","src/pages/custom-pages-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-custom-pages","state/state-error-page"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table"],
-   "fileCount": 162
+   "fileCount": 163,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/products.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "The error pages an account serves in place of the default ones. Each custom page is a set: one file per status code, served from a connector.",
+    "whenToUse": ["A resource is a named set of rows that people edit together and save once.","Each row points at another resource, here the connector that serves the file.","The list has to show what each set covers without opening it."],
+    "whenNotToUse": ["You need the error screens themselves, not the page that manages them: start from `flow/states`.","You are setting up the origin or bucket that holds the files: start from `flow/connectors`."],
+    "steps": [
+     {
+      "path": "/console/custom-pages",
+      "text": "See which status codes each custom page covers, and open one by its name. The row menu edits, clones or deletes it: a clone starts inactive, and Delete asks you to type the name."
+     },
+     {
+      "path": "/console/custom-pages/new",
+      "text": "Name the set, then give each status code a connector and the path of its file. Create custom page checks the rows, then opens the settings page of the new set."
+     },
+     {
+      "path": "/console/custom-pages/:id",
+      "text": "Add or remove pages, and change their paths, cache time or response code. Your changes wait in a save bar until you press Save or Discard."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/custom-pages?state=loading",
+      "name": "Loading",
+      "text": "The table shows its loading state, and the filter is off until the custom pages land."
+     },
+     {
+      "address": "/console/custom-pages?state=empty",
+      "name": "No custom pages yet",
+      "text": "An empty account, with a button to create the first custom page."
+     },
+     {
+      "address": "/console/custom-pages?state=error",
+      "name": "Failed",
+      "text": "A message takes the place of the table. Try again brings the custom pages back."
+     },
+     {
+      "address": "/console/custom-pages/unknown",
+      "name": "Not found",
+      "text": "A custom page id that does not exist, with a link back to the overview."
+     }
+    ],
+    "adapt": ["Replace the custom page functions in `src/lib/products.ts` with your API. They keep the custom pages in memory, so a reload brings the sample back.","In `src/pages/custom-pages-page.vue`, set `loading`, `error` and `deleting` from your requests, and fetch again on `retry`. Then remove the `useDemoState` lines, which only open the states above.","`src/pages/custom-page-form-page.vue` reads `connectors` from the same store, so the choices match the connectors list. Fill it from your API, and pass `saveError` when a save fails."]
+   }
   },
   {
    "name": "marketplace",
@@ -3080,7 +4449,64 @@
    "pages": ["src/pages/console-shell-page.vue","src/pages/create-templates-page.vue","src/pages/marketplace-configure-page.vue","src/pages/marketplace-page.vue","src/pages/marketplace-solution-page.vue","src/pages/not-found-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","view/view-marketplace","state/state-error-page","view/view-template-browser"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","create/create-deploy-template","create/create-hub","dashboard/dashboard-home","detail/detail-deployment-logs","detail/detail-domains-card","detail/detail-environment","detail/detail-resource","shell/shell-console","state/state-error-page","view/view-card","view/view-connectors","view/view-custom-pages","view/view-marketplace","view/view-table","view/view-template-browser"],
-   "fileCount": 183
+   "fileCount": 185,
+   "shared": ["src/components/group-create-drawer.vue","src/components/marketplace-header.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/create.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/products.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "A catalog of integrations and templates. People find an integration, install it on one of their applications and change its settings, or pick a template to start a project.",
+    "whenToUse": ["Your app offers add-ons that customers install on something they own.","People need to read what an add-on does and what it may access before they install it.","Templates and add-ons belong in the same place."],
+    "whenNotToUse": ["People start a project from their own repository: start from `flow/create`.","The page lists what the account already has: start from `flow/resources`.","People connect the account to their own origin or storage: start from `flow/connectors`."],
+    "steps": [
+     {
+      "path": "/console/marketplace",
+      "text": "Search or filter the integrations and open one to read its permissions. Select Install and pick an application; a message confirms it in the drawer, or a toast if you closed it."
+     },
+     {
+      "path": "/console/marketplace/:id",
+      "text": "Read the usage notes and the changelog of Waiting Room. Install it on an application, or update one that runs an older version from the Applications tab."
+     },
+     {
+      "path": "/console/marketplace/:id/configure",
+      "text": "Change the capacity, the queue page title or the session length. A save bar appears with Discard and Save, and wrong values are named beside their field."
+     },
+     {
+      "path": "/console/marketplace/templates",
+      "text": "Search the templates by name, category or framework. Selecting one opens its deploy page in the Creation Center."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/marketplace?state=loading",
+      "name": "Loading",
+      "text": "Placeholder tiles hold the grid and the search is off."
+     },
+     {
+      "address": "/console/marketplace?state=empty",
+      "name": "Empty",
+      "text": "No integration is published for the account yet."
+     },
+     {
+      "address": "/console/marketplace?state=error",
+      "name": "Failed",
+      "text": "An alert replaces the catalog. Try again brings it back."
+     },
+     {
+      "address": "/console/marketplace/templates?state=loading",
+      "name": "Templates loading",
+      "text": "Placeholder tiles in two sections."
+     },
+     {
+      "address": "/console/marketplace/templates?state=error",
+      "name": "Templates failed",
+      "text": "Try again reloads them, and Import from Git is still there."
+     },
+     {
+      "address": "/console/marketplace/unknown",
+      "name": "Not found",
+      "text": "An integration with no page of its own."
+     }
+    ],
+    "adapt": ["Pass your catalog as `integrations` and your applications as `applications` in `src/pages/marketplace-page.vue`. Left out, `applications` draws sample names.","Replace the timer in `onInstall` with your request. Set `installing`, then `installedApplication` or `error`.","Only Waiting Room has a details page and settings. Its text is sample copy in `src/blocks/view-marketplace.sample.ts` and `src/blocks/view-marketplace.marketplace-copy.ts`, and its installs live in `src/lib/products.ts`, apart from the catalog.","Pass `templates` in `src/pages/create-templates-page.vue`. `src/lib/create.ts` maps each one to a deploy page.","Set `loading`, `loadError` and `error` from your requests, then delete `src/lib/demo-state.ts` and its `useDemoState` lines."]
+   }
   },
   {
    "name": "states",
@@ -3098,7 +4524,57 @@
    "pages": ["src/pages/console-shell-page.vue","src/pages/edge-error-state-page.vue","src/pages/error-state-page.vue","src/pages/first-use-state-page.vue","src/pages/form-validation-state-page.vue","src/pages/loading-state-page.vue","src/pages/not-found-page.vue","src/pages/project-intake-state-page.vue"],
    "blocks": ["account/account-hierarchy","shell/shell-console","state/state-page-skeleton","state/state-first-use","state/state-error-page","state/state-edge-error-page","top-bar/top-bar-auth","state/state-form-validation","state/state-project-intake"],
    "installBlocks": ["account/account-hierarchy","account/account-onboarding-form","ai/ai-chat","dashboard/dashboard-home","detail/detail-resource","shell/shell-console","state/state-edge-error-page","state/state-error-page","state/state-first-use","state/state-form-validation","state/state-page-skeleton","state/state-project-intake","top-bar/top-bar-auth","view/view-table"],
-   "fileCount": 125
+   "fileCount": 126,
+   "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
+   "guide": {
+    "purpose": "The screens a console shows when there is nothing normal to show: loading, first use, a failed page, a failed request to a website, a form with mistakes and an upload. Each one has its own address, so you can copy the one you need.",
+    "whenToUse": ["A page of your app has no loading, first-use or error screen yet.","You need a full error page for a wrong address or for a website that does not answer.","You want to see how a form reports mistakes, or how an upload pauses and goes on."],
+    "whenNotToUse": ["You want the states of a list with its data: start from `flow/resources`.","You want the whole path from an upload to a live project: start from `flow/create`."],
+    "steps": [
+     {
+      "path": "/console/states/loading",
+      "text": "See the placeholder of an overview page. It never resolves here, so you can check its shape in both themes."
+     },
+     {
+      "path": "/console/states/first-use",
+      "text": "Create the first resource: Import opens the Creation Center, Create opens the resource form, and the CLI command can be copied."
+     },
+     {
+      "path": "/console/states/error",
+      "text": "Read what went wrong, copy the request ID for support, or select Go to home to return to the console."
+     },
+     {
+      "path": "/console/states/edge-error",
+      "text": "See which part of the request failed when a website does not answer. Try again reloads the page and shows the same error; Go back returns to the console."
+     },
+     {
+      "path": "/console/states/form-validation",
+      "text": "Select Create with empty fields to see each message and the focus on the first one. A valid form shows a success toast and clears."
+     },
+     {
+      "path": "/console/states/project-intake",
+      "text": "Drop a folder or choose files. With three files or more the third one stops, so you can try it again and finish on a template page."
+     }
+    ],
+    "states": [
+     {
+      "address": "/console/states/first-use?state=loading",
+      "name": "First use loading",
+      "text": "The placeholders keep the shape of the methods and the cards."
+     },
+     {
+      "address": "/console/states/form-validation?state=loading",
+      "name": "Form loading",
+      "text": "Placeholders stand in for the fields, and Create waits."
+     },
+     {
+      "address": "/console/states/form-validation?state=error",
+      "name": "Request failed",
+      "text": "A toast says the variable was not created and the entries stay. Try again sends them."
+     }
+    ],
+    "adapt": ["Nothing is saved or uploaded. Replace the timers in `src/pages/form-validation-state-page.vue` and `src/pages/project-intake-state-page.vue` with your requests.","On the form, set `submitting`, `saved` and `error` from the request. Pass `takenKey` when the server says the key exists.","Pass the real `code`, `requestId` and `time` to both error pages. They draw sample values here.","Delete `src/lib/demo-state.ts` and its `useDemoState` lines. It only opens the states above."]
+   }
   }
  ]
 }

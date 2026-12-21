@@ -90,9 +90,9 @@ json_url: https://design.azion.run/components/card-carousel-section.json
 ## States
 
 - Empty: with no `items` the band renders nothing, no title, no controls.
-- Untitled: with no `title` the controls sit alone at the start of the row (the carousel's own layout) and the row is named by `ariaLabel` only.
+- Untitled: with no `title` the controls sit alone at the end of the row (the carousel's own layout) and the row is named by `ariaLabel` only.
 - Unlinked card: without `href` the card is a plain card with no hover state and no link label.
-- The step controls carry `disabled` at each end of the track, from the carousel; a row that fits shows both disabled.
+- Each step control shows only while the track can scroll its way, from the carousel; a row that fits shows neither.
 - `loading`, `error`, `disabled`, `readonly`, `invalid`, `open`: the band cannot be in these states; it renders static content from props.
 
 ## Accessibility
