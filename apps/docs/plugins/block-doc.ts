@@ -1,13 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, join, relative } from 'node:path'
 
-import { blockStatePicture } from '../src/lib/block-thumbnails.ts'
 import type { BlockDoc, Row } from '../src/lib/types.ts'
 import { sentenceTitle, spacedTitle } from '../src/lib/words.ts'
 import { type ApiRow, type BlockApi, guidelineApi, readBlockApi } from './block-api.ts'
 import { oncePerBuild } from './build-cache.ts'
 import { markdown, plainInline, sectionOf, splitLead, stripReviewerNotes } from './content.ts'
-import { APP, AZION_UI, packageContent, readBlocks, walk } from './paths.ts'
+import { AZION_UI, packageContent, readBlocks, walk } from './paths.ts'
 
 const SUMMARY_MAX = 300
 const SOURCE = /\.(vue|ts)$/
@@ -75,11 +74,6 @@ function apiRows(
   }
 }
 
-const hasPicture = (id: string, slug: string) =>
-  (['light', 'dark'] as const).every((theme) =>
-    existsSync(join(APP, 'public', blockStatePicture(id, slug, theme)))
-  )
-
 export async function buildBlock(dir: string): Promise<BlockDoc> {
   const block = blocks().find((item) => item.dir === dir)
   if (!block) throw new Error(`no block in ${dir}`)
@@ -103,8 +97,7 @@ export async function buildBlock(dir: string): Promise<BlockDoc> {
         slug: state.slug,
         file: state.file,
         lead: summary ? splitLead(summary, (text) => md.renderInline(text)).lead : '',
-        summary: summary ? md.renderInline(summary) : '',
-        picture: hasPicture(block.id, state.slug)
+        summary: summary ? md.renderInline(summary) : ''
       }
     }),
     files: blockSourceFiles(dir),

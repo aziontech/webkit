@@ -16,7 +16,6 @@ import {
   pruneBaseline,
   setMaxAssertions,
   sourcesProjects,
-  statePictureCommands,
   stepsPlan,
   STEPS
 } from '../../scripts/sync-base.mjs'
@@ -201,18 +200,4 @@ test('the package scripts run the sync from the root and the package', () => {
   const root = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8'))
   assert.equal(ui.scripts['sync:base'], 'node scripts/sync-base.mjs')
   assert.equal(root.scripts['sync:base'], 'pnpm --filter @aziontech/ui run sync:base')
-})
-
-test('the state pictures are shot from a fresh docs build, after the pages they show', () => {
-  const ids = STEPS.map((step) => step.id)
-  assert.ok(ids.indexOf('state-pictures') > ids.indexOf('llms'))
-  assert.deepEqual(
-    statePictureCommands(false).map(([cmd, args]) => [cmd, ...args].join(' ')),
-    [
-      'pnpm build:docs',
-      'node scripts/generate-state-pictures.mjs',
-      'node scripts/generate-state-pictures.mjs --check'
-    ]
-  )
-  assert.equal(statePictureCommands(true).length, 1)
 })

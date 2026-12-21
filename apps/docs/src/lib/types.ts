@@ -86,7 +86,6 @@ export type BlockStateDoc = {
   file: string
   lead: string
   summary: string
-  picture: boolean
 }
 
 export type BlockDoc = {

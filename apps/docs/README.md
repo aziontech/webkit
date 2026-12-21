@@ -126,12 +126,6 @@ only those blocks (`--only create/create-hub,view/view-table`). The script leave
 when the new WebP decodes to the same pixels (each channel within 12 of the old one), so a run
 rewrites only the thumbnails whose picture changed; `--force` writes every file.
 
-In `public/thumbnails/states/` there is a 768×480 WebP of every block state after the first, in light
-and dark. No page shows them since the stage draws each state live (decision BB-22). Build the docs, then run `pnpm --filter @aziontech/ui-docs generate:state-pictures`:
-it opens each state's frame in the built site at 1280×800 and takes about six minutes for every
-block. `-- --only <id>[,<id>]` limits it to those blocks, `-- --check` lists a missing picture or one
-whose state is gone, and `--force` writes every file. Pictures are left to right.
-
 The site mirrors the package `llms/` tree at its root, with no `/llms/` prefix (decision D5):
 `/components/<name>.md` and `.json`, `/blocks/<group>/<id>.md`, `/foundations/<slug>.md`,
 `/composables/<name>.md`, `/llms.txt`, `/llms-full.txt`, `/llms-full-site.txt` and `/catalog.json`

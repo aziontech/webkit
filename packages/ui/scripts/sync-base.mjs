@@ -49,10 +49,6 @@ export const STEPS = [
     command: ['node', 'scripts/build-llms.mjs']
   },
   {
-    id: 'state-pictures',
-    label: 'State pictures of the block pages (build:docs, generate:state-pictures)'
-  },
-  {
     id: 'api-snapshot',
     label: 'Public API snapshot (check-migrations --update)',
     command: ['node', 'scripts/check-migrations.mjs', '--update']
@@ -316,30 +312,6 @@ function sourcesStep() {
   return { ok, notes }
 }
 
-export const STATE_PICTURES = {
-  build: ['pnpm', ['build:docs']],
-  generate: ['node', ['scripts/generate-state-pictures.mjs']],
-  check: ['node', ['scripts/generate-state-pictures.mjs', '--check']]
-}
-
-export function statePictureCommands(check) {
-  return check
-    ? [STATE_PICTURES.check]
-    : [STATE_PICTURES.build, STATE_PICTURES.generate, STATE_PICTURES.check]
-}
-
-function statePicturesStep(state) {
-  const docs = join(REPO, 'apps/docs')
-  for (const [cmd, args] of statePictureCommands(state.check)) {
-    const res = run(cmd, args, { cwd: cmd === 'pnpm' ? REPO : docs, capture: true })
-    if (res.status !== 0) {
-      const tail = (res.stderr || res.stdout).trim().split('\n').slice(-3).join(' ')
-      return { ok: false, notes: [`${cmd} ${args.join(' ')} failed: ${tail}`] }
-    }
-  }
-  return { ok: true, notes: [] }
-}
-
 async function assertionsStep() {
   const mod = await import(`${pathToFileURL(ASSERTIONS_FILE).href}?t=${Date.now()}`)
   const { counted } = mod.scan()
@@ -444,7 +416,6 @@ async function runStep(step, state) {
   }
   if (step.id === 'demos') return demosStep()
   if (step.id === 'sources-css') return sourcesStep()
-  if (step.id === 'state-pictures') return statePicturesStep(state)
   if (step.id === 'assertions') return assertionsStep()
   if (step.id === 'baselines') return baselinesStep()
   if (step.id === 'size') return sizeStep(state)
