@@ -63,6 +63,24 @@ Every disabled part a pointer can reach shows `cursor-not-allowed`: a button, a 
 <button :disabled="disabled" class="disabled:pointer-events-none disabled:cursor-not-allowed">…</button>
 ```
 
+## An arrow that scrolls shows only when it can
+
+An arrow that scrolls a strip (a tab row, a carousel, a row of cards) is a sign that there is more
+on its side. It shows only while the strip can still scroll that way: no previous arrow at the
+start, no next arrow at the end, neither when everything fits. It is never drawn disabled at rest
+(owner decision BB-21, 2026-12-21).
+
+- **Its coming and going moves nothing.** The arrow floats over the masked edge of the strip
+  (`Tabs.List`) or keeps its place while `invisible` (`Carousel`), so no tab and no other button
+  shifts under the pointer.
+- **It never takes the focus with it.** An arrow in the tab order hands focus to the strip when it
+  leaves; one outside it never takes focus.
+- **A stepper is not a scroll arrow.** Previous and next that change a page, a month or an item
+  beside its position (`Pagination`, `DatePicker`, `ImageGallery`, `ResponseBranches`) stay in
+  place and are disabled at the limit, because the pair and its position are one control.
+- **Use the component.** A block or a demo that needs a scrolling strip uses `Tabs.List` or
+  `Carousel`, never its own arrows.
+
 ## One contract for lists
 
 Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable take the same state surface, on the root or one of its parts (`CODE_QUALITY.md` 3.7):
@@ -109,6 +127,7 @@ of display headings. Any other page section with a list uses ListState.
 - Do not hand-roll a loading placeholder or empty message when `Skeleton` / `EmptyState` exists, or a list state row when `ListState` exists.
 - Do not fetch data or own async state inside a component to drive its states; the trigger comes from the consumer.
 - Do not place an `EmptyState` by hand for a list's loading, failed, empty or no-match state, or branch around a list with `v-if` to reach one: render `ListState`.
+- Do not draw a disabled arrow beside a strip it cannot scroll: show it only while there is more on its side.
 - Do not leave a disabled part without `cursor-not-allowed`, and do not put `pointer-events-none` on it.
 
 ## Enforcement
@@ -119,6 +138,7 @@ of display headings. Any other page section with a list uses ListState.
 - **[`validate-tokens.mjs`](../hooks/validate-tokens.mjs)** + `azion-ui/no-style-override` keep state styling on `data-*` + tokens.
 - **`disabled-pointer-events`** (the shared token-checks engine, so the write-time hook and the `check-authoring` CI ratchet; marked `wide`, so it runs over components, blocks, examples and the docs and demos apps) blocks `pointer-events-none` under a disabled variant (`disabled:`, `data-[disabled]:`, `aria-disabled:`, `group-data-[disabled]/…:`); pinned both ways in [`token-checks.test.mjs`](../../packages/ui/test/eslint-plugin/token-checks.test.mjs). A disabled part that lacks `cursor-not-allowed` is held in review (`ui-craft`): no static check can tell which element a pointer reaches.
 - **ListState for every list** is held in review (`ui-craft`) and by `check:contracts` for the nine list components above; a hand-placed `EmptyState` around a list in an app is a review finding.
+- **`idle-scroll-arrow`** in the styled visual suite: [`apps/visual/tests/scroll-arrows.ts`](../../apps/visual/tests/scroll-arrows.ts) fails a visible, disabled previous or next arrow on the row of a sideways scroller or inside a carousel. [`probes.spec.ts`](../../apps/visual/tests/probes.spec.ts) runs it on the first example of every component and the primary state of every block at 390 and 1280, [`demos.spec.ts`](../../apps/visual/tests/demos.spec.ts) on every demo route, and [`scroll-arrows-detector.spec.ts`](../../apps/visual/tests/scroll-arrows-detector.spec.ts) pins it both ways. `tabs.test.ts` and `carousel.test.ts` hold the two components.
 - Examples: each mutually-exclusive state is shown in an example (`examples/<name>/`, Loading / Disabled / Empty / Invalid), so the docs page and the visual suite show it.
 
 ## Why this rule exists

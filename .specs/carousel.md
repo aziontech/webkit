@@ -3,11 +3,11 @@ name: carousel
 category: content
 structure: composition
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: f19645092a569dee40c405a20dc3ca7ac6de968be86807a189228c089c0f9931
+checksum: 28f169fc49e63743c9f1358bd5c6d17b367ebd9c6e115bdbf6e12e56e44d9724
 created: 2026-09-22
-last_updated: 2026-12-17
+last_updated: 2026-12-21
 ---
 
 # Carousel — Component Spec
@@ -84,8 +84,8 @@ An optional `header` slot shares the row the step controls sit in: the band's ti
 ## Sub-components
 
 - `carousel-item/carousel-item.vue`: one card; a bordered, padded surface that is a snap point in the track, does not shrink and stretches its content to the row's tallest card. Prop `size?: CarouselItemSize` (`'small' | 'medium' | 'large'`, default `'medium'`) sets its width: `small` `var(--container-2xs)`, `medium` `var(--container-sm)`, `large` `var(--container-md)`, each at most 85% of the viewport below `sm`; carried as `data-size`. It reads the root's `variant` from the carousel context and carries it as `data-variant`: under `cards` it rounds its corners (`var(--shape-card)`) and drops the one-pixel overlap. `CarouselItemSize` is an exported type.
-- `carousel-previous/carousel-previous.vue`: context-aware control that steps the track back; disables itself at the start.
-- `carousel-next/carousel-next.vue`: context-aware control that steps the track forward; disables itself at the end.
+- `carousel-previous/carousel-previous.vue`: context-aware control that steps the track back; hidden at the start.
+- `carousel-next/carousel-next.vue`: context-aware control that steps the track forward; hidden at the end.
 
 The compound `./carousel` also exports `useCarouselContext` and the `CarouselContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside the root.
 
@@ -110,17 +110,17 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ## States
 
-- Visual states: `default`, plus `hover` / `focus-visible` / `disabled` on each step control
+- Visual states: `default`, plus `hover` / `focus-visible` / hidden on each step control
 - `data-slot="carousel"` on the root (each part carries its own name), so an app can style any part from outside
 - `data-variant` (`strip` | `cards`) is on the root, the track and every item; under `cards` the track gaps its items by `var(--spacing-md)` and each item is rounded
-- The row above the track renders only when `header` or `controls` is filled; with a header it spreads the header to the start and the controls to the end, without one the controls sit at the start
-- `data-scrollable` is present on the root while the track overflows its row; a track that fits renders no controls to press
+- The row above the track renders only when `header` or `controls` is filled; with a header it spreads the header to the start and the controls to the end, without one the controls sit at the row's end too, so a hidden control never leaves a gap before the visible one
+- `data-scrollable` is present on the root while the track overflows its row; a track that fits shows no controls
 - `data-can-scroll-prev` / `data-can-scroll-next` are on the root and the track while the track has content past its start / end edge. The track fades only the edge that continues, over 12% of its own width (below `sm`, 8% at the end and none at the start), so the row at rest fades on the right alone
 - The fade stands down while the track has keyboard focus, so the focus ring it would otherwise mask is fully visible
 - The track carries `data-scrollable` too, which is what gives it the grab cursor; a track that fits shows the ordinary pointer, because there is nothing to drag
 - `data-dragging` is on the track for the length of a mouse drag: the cursor closes, snapping and smooth scrolling stand down so the row tracks the pointer exactly, and text selection is suppressed
 - A drag that travels more than a few pixels swallows the click it ends on, so releasing over a link inside a slide does not follow it
-- Each control is focusable-disabled (`aria-disabled="true"`, the disabled look, a click does nothing) at its end of the track, so a reader is never offered a step that does nothing, and the tab order stays the same while `Tab` scrolls the track
+- Each control shows only while the track can scroll its way: at its end of the track it is `aria-disabled="true"` and `invisible` (out of sight, the tab order and the accessibility tree), so a reader is never offered a step that does nothing. It keeps its place in the row, so the other control never moves under the pointer. When the control that leaves has focus, focus moves to the track, whose arrow keys keep scrolling
 - The track is focusable and shows the focus ring, because a scrollable region must be reachable by keyboard
 
 ## Motion & Animations
@@ -194,7 +194,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - Default: the `strip` variant, five large quote cards that overflow the row.
 - Cards: `variant="cards"`, quote cards separated by a gutter and rounded.
 - Sizes: composite story rendering `Carousel.Item` at `small`, `medium` and `large` side by side.
-- Peek: narrow quote cards that overflow the row so one lands under the trailing fade (justified: a carousel whose content fits shows no scrolling and no enabled control, so the default alone never exercises the component's purpose)
+- Peek: narrow quote cards that overflow the row so one lands under the trailing fade (justified: a carousel whose content fits shows no scrolling and no control, so the default alone never exercises the component's purpose)
 - Titled cards: the band's title in the `header` slot and the controls at the end of the title row, over `variant="cards"` (justified: the header slot is a behaviour the other stories do not show)
 - Markdown: three `<Quote />` slides in `<CarouselItem>` tags inside a `<Carousel>` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 

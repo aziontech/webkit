@@ -31,6 +31,7 @@
   <IconButton
     data-slot="carousel-previous"
     v-bind="$attrs"
+    class="aria-disabled:invisible"
     variant="outline"
     icon="az az-chevron-left"
     :data-testid="testId"

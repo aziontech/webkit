@@ -33,7 +33,7 @@ const findControl = (root: HTMLElement, selector: string | undefined, name: RegE
   selector
     ? root.querySelector<HTMLElement>(selector)
     : (Array.from(root.querySelectorAll<HTMLElement>('button, [role="button"]')).find(
-        (b) => isVisible(b) && name.test(accessibleName(b))
+        (b) => (isVisible(b) || isDisabled(b)) && name.test(accessibleName(b))
       ) ?? null)
 
 /**

@@ -61,6 +61,8 @@ replace the branches with one ListState.
   `items`, or `error` down as props. Components render states; they do not fetch.
 - When authoring a local component, list its state surface up front and render every state:
   a silent empty list or an invisible error is a missing state, not a smaller component.
+- Show an arrow that scrolls a strip only while there is more on its side. `Tabs.List` and `Carousel`
+  do it for you: use them instead of building your own arrows.
 - Give every disabled part a pointer can reach `cursor-not-allowed`, with its hover and press
   fills off.
 
@@ -68,6 +70,8 @@ replace the branches with one ListState.
 
 - Never put `pointer-events-none` on a disabled control: it hides the not-allowed cursor and the
   `disabledReason` title, and the native `disabled` attribute already blocks the click.
+- Never draw a disabled arrow beside a strip it cannot scroll. A pager with a position (pages, months)
+  is different: its arrows stay and are disabled at the limit.
 - Never render a state with a `:class` ternary (`loading ? 'opacity-80' : ''`): use
   `data-loading` + a `data-[loading]:` variant.
 - Never hand-roll a spinner, shimmer, or "Nothing here" message that `Skeleton` /

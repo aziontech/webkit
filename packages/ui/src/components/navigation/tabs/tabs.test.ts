@@ -947,39 +947,32 @@ describe('Tabs', () => {
         }
         const focused = document.activeElement as HTMLElement
         expect(focused.textContent).toContain('Security')
-        const fade = container.querySelector<HTMLElement>('[data-testid="tabs-list__fade-end"]')
-        const visibleEnd = fade
-          ? fade.getBoundingClientRect().left
+        const next = container.querySelector<HTMLElement>('[data-testid="tabs-list__next"]')
+        const visibleEnd = next
+          ? next.getBoundingClientRect().left
           : list.getBoundingClientRect().right
         expect(focused.getBoundingClientRect().right).toBeLessThanOrEqual(visibleEnd + 1)
       }
     )
 
-    it('paints the edge fade from --tabs-fade-background, falling back to the canvas', async () => {
+    it('fades its own tabs with a mask, so the fade suits any surface', async () => {
       const { container } = render(
         defineComponent({
           components: { Scrollable },
-          template: `
-            <div style="width: 300px"><Scrollable /></div>
-            <div style="width: 300px; --tabs-fade-background: var(--bg-surface)"><Scrollable /></div>
-          `
+          template: `<div style="width: 300px"><Scrollable /></div>`
         })
       )
       await settle()
-      const fades = container.querySelectorAll<HTMLElement>('[data-testid="tabs-list__fade-end"]')
-      expect(fades).toHaveLength(2)
-      const colour = (token: string) => {
-        const probe = document.createElement('span')
-        probe.style.color = `var(${token})`
-        document.body.append(probe)
-        const value = getComputedStyle(probe).color
-        probe.remove()
-        return value
-      }
-      expect(colour('--bg-surface')).not.toBe(colour('--bg-canvas'))
-      expect(getComputedStyle(fades[0]!).backgroundImage).toContain(colour('--bg-canvas'))
-      expect(getComputedStyle(fades[1]!).backgroundImage).toContain(colour('--bg-surface'))
-      expect(fades[0]!.getBoundingClientRect().width).toBe(24)
+      const list = container.querySelector<HTMLElement>('[role="tablist"]')!
+      const edge = (side: 'start' | 'end') =>
+        getComputedStyle(list).getPropertyValue(`--tabs-list-edge-${side}`).trim()
+      expect(getComputedStyle(list).maskImage).toContain('linear-gradient')
+      expect(edge('start')).toBe('0%')
+      expect(edge('end')).not.toBe('0%')
+      list.scrollLeft = list.scrollWidth
+      await settle()
+      expect(edge('start')).not.toBe('0%')
+      expect(edge('end')).toBe('0%')
     })
 
     describe.each(['ltr', 'rtl'] as const)('scroll buttons (%s)', (direction) => {
@@ -997,49 +990,39 @@ describe('Tabs', () => {
           view.container.querySelector<HTMLElement>(`[data-testid="tabs-list__${name}"]`)
         return { list, button, container: view.container }
       }
-      const intersects = (a: DOMRect, b: DOMRect) =>
-        a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom && b.top < a.bottom
-      const visibleTabRects = (list: HTMLElement) => {
-        const strip = list.getBoundingClientRect()
-        return Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]'))
-          .map((tab) => tab.getBoundingClientRect())
-          .filter((box) => box.right > strip.left + 0.5 && box.left < strip.right - 0.5)
-          .map(
-            (box) =>
-              new DOMRect(
-                Math.max(box.left, strip.left),
-                box.top,
-                Math.min(box.right, strip.right) - Math.max(box.left, strip.left),
-                box.height
-              )
-          )
-      }
-
-      it('enables only the buttons for the directions the list can still scroll, without moving the strip', async () => {
+      it('shows an arrow only on a side the list can still scroll to, without moving the tabs', async () => {
         const { list, button } = await mount()
-        const shown = (name: 'previous' | 'next') => {
-          const el = button(name)
-          return Boolean(el) && !el!.matches(':disabled, [aria-disabled="true"]')
-        }
-        const stripStart = () =>
-          list.getBoundingClientRect()[direction === 'rtl' ? 'right' : 'left']
-        expect(button('previous')).not.toBeNull()
-        expect(shown('previous')).toBe(false)
-        expect(shown('next')).toBe(true)
-        const startEdge = stripStart()
         const reach = list.scrollWidth - list.clientWidth
-        list.scrollLeft = direction === 'rtl' ? -reach / 2 : reach / 2
+        const scrollTo = async (distance: number) => {
+          list.scrollLeft = direction === 'rtl' ? -distance : distance
+          await settle()
+        }
+        const strip = list.getBoundingClientRect()
+        expect(button('previous')).toBeNull()
+        expect(button('next')).not.toBeNull()
+        await scrollTo(reach / 2)
+        expect(button('previous')).not.toBeNull()
+        expect(button('next')).not.toBeNull()
+        expect(list.getBoundingClientRect().left).toBe(strip.left)
+        expect(list.getBoundingClientRect().width).toBe(strip.width)
+        await scrollTo(reach)
+        expect(button('previous')).not.toBeNull()
+        expect(button('next')).toBeNull()
+        await scrollTo(0)
+        expect(button('previous')).toBeNull()
+      })
+
+      it('shows no arrow when every tab fits', async () => {
+        const { container } = render(
+          defineComponent({
+            components: { Default },
+            setup: () => ({ direction }),
+            template: `<div :dir="direction" style="width: 760px"><Default /></div>`
+          })
+        )
         await settle()
-        expect(shown('previous')).toBe(true)
-        expect(shown('next')).toBe(true)
-        expect(stripStart()).toBe(startEdge)
-        list.scrollLeft = direction === 'rtl' ? -list.scrollWidth : list.scrollWidth
-        await settle()
-        expect(shown('previous')).toBe(true)
-        expect(shown('next')).toBe(false)
-        list.scrollLeft = 0
-        await settle()
-        expect(shown('previous')).toBe(false)
+        expect(container.querySelector('[data-testid="tabs-list__previous"]')).toBeNull()
+        expect(container.querySelector('[data-testid="tabs-list__next"]')).toBeNull()
       })
 
       it('scrolls about one viewport toward the clicked side', async () => {
@@ -1055,27 +1038,19 @@ describe('Tabs', () => {
         await vi.waitFor(() => expect(Math.abs(list.scrollLeft)).toBeLessThan(Math.abs(after) - 20))
       })
 
-      it('keeps the buttons clear of the tabs and the edge fades, out of the tab order', async () => {
+      it('draws each arrow at the edge of the strip where the tabs are masked, out of the tab order', async () => {
         const { list, button, container } = await mount()
         list.scrollLeft = direction === 'rtl' ? -80 : 80
         await settle()
         const previous = button('previous')!
         const next = button('next')!
         const strip = list.getBoundingClientRect()
-        expect(intersects(previous.getBoundingClientRect(), strip)).toBe(false)
-        expect(intersects(next.getBoundingClientRect(), strip)).toBe(false)
-        for (const box of visibleTabRects(list)) {
-          expect(intersects(previous.getBoundingClientRect(), box)).toBe(false)
-          expect(intersects(next.getBoundingClientRect(), box)).toBe(false)
-        }
-        for (const name of ['fade-start', 'fade-end']) {
-          const fade = container.querySelector<HTMLElement>(`[data-testid="tabs-list__${name}"]`)!
-          for (const edge of [previous, next]) {
-            expect(intersects(edge.getBoundingClientRect(), fade.getBoundingClientRect())).toBe(
-              false
-            )
-          }
-        }
+        const [left, right] = direction === 'rtl' ? [next, previous] : [previous, next]
+        expect(left.getBoundingClientRect().left).toBeCloseTo(strip.left, 0)
+        expect(right.getBoundingClientRect().right).toBeCloseTo(strip.right, 0)
+        const masked = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.75
+        expect(left.getBoundingClientRect().width).toBeLessThanOrEqual(masked)
+        expect(right.getBoundingClientRect().width).toBeLessThanOrEqual(masked)
         expect(previous.getAttribute('tabindex')).toBe('-1')
         expect(next.getAttribute('tabindex')).toBe('-1')
         expect(previous.getAttribute('aria-label')).toBe('Previous tabs')

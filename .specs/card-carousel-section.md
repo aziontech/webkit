@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: 17c872689d7afb04427b2f2c167f8abfe6f617ae97cf35cf22a462a86a071e7d
+checksum: c02bebe40d8be63062e52c463d1e4574a2dcfee8fb249d2c7df11026ad7134c8
 created: 2026-11-12
-last_updated: 2026-12-17
+last_updated: 2026-12-21
 ---
 
 # CardCarouselSection — Component Spec
@@ -100,9 +100,9 @@ It is a page section (the site places it from a `{ _id: 'card-carousel-section',
 
 - Visual states: `default`; each linked card has `hover` (the card fills with `var(--bg-hover)`, the arrow nudges toward the end edge, the label brightens) and `focus-visible` (the same fill, the brightened label and an inset ring on the whole card), the shared linked-cell look of every page section (R1-N2-5).
 - Empty: with no `items` the band renders nothing, no title, no controls.
-- Untitled: with no `title` the controls sit alone at the start of the row (the carousel's own layout) and the row is named by `ariaLabel` only.
+- Untitled: with no `title` the controls sit alone at the end of the row (the carousel's own layout) and the row is named by `ariaLabel` only.
 - Unlinked card: without `href` the card is a plain card with no hover state and no link label.
-- The step controls carry `disabled` at each end of the track, from the carousel; a row that fits shows both disabled.
+- Each step control shows only while the track can scroll its way, from the carousel; a row that fits shows neither.
 - `loading`, `error`, `disabled`, `readonly`, `invalid`, `open`: the band cannot be in these states; it renders static content from props.
 
 ## Motion & Animations

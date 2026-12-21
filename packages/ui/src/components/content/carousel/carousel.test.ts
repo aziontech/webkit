@@ -1,3 +1,5 @@
+import '../../../test/reflow.css'
+
 import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
@@ -47,8 +49,6 @@ function makeTrackOverflow(container: Element): globalThis.HTMLUListElement {
   track.style.cssText = 'display: flex; overflow-x: auto; width: 200px'
   return track
 }
-
-const button = (element: globalThis.HTMLElement) => element as globalThis.HTMLButtonElement
 
 const unavailable = (element: globalThis.HTMLElement) =>
   element.getAttribute('aria-disabled') === 'true'
@@ -130,27 +130,35 @@ describe('Carousel', () => {
       expect(getByTestId(NEXT_TESTID).getAttribute('aria-label')).toBe('Next slide')
     })
 
-    it('disables the previous control at the start of the track', async () => {
+    it('shows a step control only on a side the track can still scroll to', async () => {
       const { container, getByTestId } = render(host())
-      makeTrackOverflow(container)
+      const track = makeTrackOverflow(container)
+      const shown = (id: string) => getComputedStyle(getByTestId(id)).visibility === 'visible'
 
-      await vi.waitFor(() => {
-        expect(unavailable(getByTestId(NEXT_TESTID))).toBe(false)
-      })
-      expect(unavailable(getByTestId(PREVIOUS_TESTID))).toBe(true)
+      await vi.waitFor(() => expect(shown(NEXT_TESTID)).toBe(true))
+      expect(shown(PREVIOUS_TESTID)).toBe(false)
+      const place = getByTestId(NEXT_TESTID).getBoundingClientRect().left
+
+      track.scrollTo({ left: 300, behavior: 'instant' })
+      await vi.waitFor(() => expect(shown(PREVIOUS_TESTID)).toBe(true))
+      expect(shown(NEXT_TESTID)).toBe(true)
+      expect(getByTestId(NEXT_TESTID).getBoundingClientRect().left).toBe(place)
+
+      track.scrollTo({ left: track.scrollWidth, behavior: 'instant' })
+      await vi.waitFor(() => expect(shown(NEXT_TESTID)).toBe(false))
+      expect(shown(PREVIOUS_TESTID)).toBe(true)
     })
 
-    it('keeps an unavailable control in the tab order', async () => {
+    it('hands focus to the track when the focused control leaves at the end', async () => {
       const { container, getByTestId } = render(host())
-      makeTrackOverflow(container)
+      const track = makeTrackOverflow(container)
+      await vi.waitFor(() => expect(unavailable(getByTestId(NEXT_TESTID))).toBe(false))
 
-      await vi.waitFor(() => {
-        expect(unavailable(getByTestId(NEXT_TESTID))).toBe(false)
-      })
-      const previous = button(getByTestId(PREVIOUS_TESTID))
-      expect(previous.disabled).toBe(false)
-      previous.focus()
-      expect(document.activeElement).toBe(previous)
+      getByTestId(NEXT_TESTID).focus()
+      expect(document.activeElement).toBe(getByTestId(NEXT_TESTID))
+      track.scrollTo({ left: track.scrollWidth, behavior: 'instant' })
+
+      await vi.waitFor(() => expect(document.activeElement).toBe(track))
     })
 
     it('marks the root scrollable once the track overflows its row', async () => {

@@ -156,6 +156,16 @@
 
   watch(() => slideRegistry.items.value.length, measure, { flush: 'post' })
 
+  watch([canScrollPrev, canScrollNext], ([previous, next]) => {
+    const active = document.activeElement
+    const slot = active?.getAttribute('data-slot')
+    const leaving =
+      (slot === 'carousel-previous' && !previous) || (slot === 'carousel-next' && !next)
+    if (leaving && trackEl.value?.parentElement?.contains(active)) {
+      trackEl.value.focus({ preventScroll: true })
+    }
+  })
+
   provide(CarouselInjectionKey, {
     variant: computed(() => props.variant),
     trackEl: shallowReadonly(trackEl) as Readonly<Ref<globalThis.HTMLUListElement | null>>,
@@ -197,7 +207,7 @@
     <div
       v-if="slots.header || slots.controls"
       :data-header="Boolean(slots.header) || null"
-      class="mb-(--spacing-lg) flex items-end gap-(--spacing-lg) data-[header]:justify-between"
+      class="mb-(--spacing-lg) flex items-end justify-end gap-(--spacing-lg)"
     >
       <div
         v-if="slots.header"
