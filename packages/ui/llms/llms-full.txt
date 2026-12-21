@@ -37362,7 +37362,7 @@ Use it for a short task or a decision that needs the whole attention of the read
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-state` values: `open` | `closed` (where applicable)
-- Phones: below `md` the drawer is a bottom sheet (full width, 80 dvh); below `sm` it becomes a full-height, full-width sheet (`top-0`, `h-dvh`, no radius, no border).
+- Phones: below `md` the drawer is a bottom sheet (full width, 80 dvh); below `sm` it becomes a full-height, full-width sheet (as tall as the visible screen, no radius, no border).
 - Server render and hydration: the phone layout is CSS breakpoints only (`max-md:` / `md:`), so the server HTML and the hydrated DOM are identical at every width.
 - `data-side` and `data-size` on the `role="dialog"` element mirror `side` and `size`, reactively; `side`, `size` and `dismissible` are read live from the root, so `:dismissible="!saving"` locks an open drawer while it…
 - Stacked: while a drawer opened after this one is still open, this drawer's panel shell carries `data-stacked` (set by `useDrawerStack`, a shared list of open drawers), and from `md` up it shifts `--spacing-lg` away fr…

@@ -187,7 +187,6 @@ Import: `import DrawerFooter from '@aziontech/ui/drawer-footer'` (companion part
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-state` values: `open` | `closed` (where applicable)
-- Phones: below `md` the drawer is a bottom sheet (full width, 80 dvh); below `sm` it becomes a full-height, full-width sheet (`top-0`, `h-dvh`, no radius, no border). A `bottom` drawer stays a bottom sheet at every width: the height of its content up to 80 dvh, the top corners rounded, full width on a phone and centred at its `size` width from `md` up. The `PanelFooter` stays pinned under the scrolling content with full-width actions.
 - Server render and hydration: the phone layout is CSS breakpoints only (`max-md:` / `md:`), so the server HTML and the hydrated DOM are identical at every width.
 
 ## Accessibility
