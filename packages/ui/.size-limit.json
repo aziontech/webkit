@@ -2554,7 +2554,7 @@
   {
     "name": "sidebar-menu-root",
     "path": "src/components/navigation/sidebar-menu/sidebar-menu.vue",
-    "limit": "23.5 KB"
+    "limit": "23.55 KB"
   },
   {
     "name": "sidebar-menu-group",

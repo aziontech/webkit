@@ -176,19 +176,16 @@
   onMounted(register)
   watch([() => props.type, () => props.label, hasReference, rail], register, { flush: 'post' })
 
-  const reveal = (keepOpen = false) => {
-    if (props.disabled) return
+  const reveal = (open = !sub.open.value) => {
     if (rail.value) sidebar?.expand?.()
-    if (!isInline.value) sub.push()
-    else if (keepOpen) sub.setOpen(true)
-    else sub.toggle()
+    if (isInline.value) sub.setOpen(open)
+    else sub.push()
   }
 
   const activate = (event: globalThis.MouseEvent) => {
     if (props.disabled) return
     emit('click', event, { label: props.label, href: props.href })
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    reveal(true)
+    if (!(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) reveal(true)
   }
 
   const onKeydown = (event: globalThis.KeyboardEvent) => {
@@ -196,17 +193,9 @@
 
     const key = logicalArrowKey(event.key, dir.value)
 
-    if (key === 'ArrowRight') {
-      if (!isInline.value) {
-        event.preventDefault()
-        sub.push()
-        return
-      }
-      if (!sub.open.value) {
-        event.preventDefault()
-        sub.setOpen(true)
-      }
-      return
+    if (key === 'ArrowRight' && !(isInline.value && sub.open.value)) {
+      event.preventDefault()
+      reveal(true)
     }
 
     if (key === 'ArrowLeft' && isInline.value && sub.open.value) {

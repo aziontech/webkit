@@ -144,8 +144,6 @@ export interface SidebarMenuSubContext {
     label: string,
     el: globalThis.HTMLElement | null
   ) => void
-  /** Toggles the inline disclosure. */
-  toggle: () => void
   /** Sets the inline disclosure state explicitly, for the arrow keys. */
   setOpen: (value: boolean) => void
   /** Pushes this sub onto the root's drill stack. */

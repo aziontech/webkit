@@ -60,10 +60,6 @@
     openModel.value = value
   }
 
-  const toggle = () => {
-    setOpen(!isOpen.value)
-  }
-
   const push = () => {
     ctx.push({ id, label: label.value }, triggerEl.value)
   }
@@ -88,7 +84,6 @@
     type: computed(() => type.value),
     label: computed(() => label.value),
     registerTrigger,
-    toggle,
     setOpen,
     push
   })

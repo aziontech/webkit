@@ -8659,3 +8659,4 @@ Budget-raise: agent-setup-card 54.55 KB → 54.65 KB (measured 54.63 KB): it dra
 Budget-raise: carousel-previous 3.95 KB → 4 KB (measured 3.95 KB): the control hides while the track cannot scroll its way (BB-21).
 Budget-raise: css-console 29.35 KB → 29.55 KB (measured 29.51 KB): the tab row masks its own tabs under the scroll arrows, which float over its edges and show only while it can scroll that way (BB-21).
 Budget-raise: button-group 27.3 KB → 27.35 KB (measured 27.30 KB, a few bytes over in CI): a pressed segment keeps its selected fill in every variant and drops it while disabled, and the focus trap it bundles counts an `iframe` as a stop (BB-22).
+Budget-raise: sidebar-menu-root 23.5 KB → 23.55 KB (measured 23.50 KB, a few bytes over in CI): a click anywhere on a linked row opens its children, and the row takes focus back after the icon rail expands (OD-1221-1).
