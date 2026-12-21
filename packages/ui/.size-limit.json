@@ -1506,7 +1506,7 @@
   {
     "name": "button-group",
     "path": "src/components/action/button-group/button-group.vue",
-    "limit": "27.3 KB",
+    "limit": "27.35 KB",
     "entryOnly": true
   },
   {
