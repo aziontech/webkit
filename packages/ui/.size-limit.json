@@ -2665,7 +2665,7 @@
   {
     "name": "command",
     "path": "src/components/overlay/command/index.ts",
-    "limit": "37.2 KB",
+    "limit": "37.1 KB",
     "entryOnly": true
   },
   {
@@ -2682,7 +2682,7 @@
   {
     "name": "command-list",
     "path": "src/components/overlay/command/command-list/command-list.vue",
-    "limit": "7.3 KB"
+    "limit": "7.25 KB"
   },
   {
     "name": "command-group",

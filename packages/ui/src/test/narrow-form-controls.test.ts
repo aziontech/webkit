@@ -191,8 +191,8 @@ describe('RadioGroup card tags', () => {
 
 describe('AttributeEditor keeps a toggle in a cell at its own size', () => {
   it.each([
-    ['checkbox', Checkbox],
-    ['switch', Switch]
+    ['checkbox', hostable(Checkbox)],
+    ['switch', hostable(Switch)]
   ])('never stretches a %s across the cell', async (slot, Toggle) => {
     await atWidth(390)
     const alone = render(Toggle, { props: { ariaLabel: 'Alone' } })

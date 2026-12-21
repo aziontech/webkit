@@ -6,7 +6,7 @@
   import CommandItem from '../command-item/command-item.vue'
   import { useCommandContext } from '../composables/use-command-context'
   import { CommandPageInjectionKey } from '../injection-key'
-  import { commandDataSections, rankCommandData } from '../lib/command-data'
+  import { type CommandDataRow, commandDataSections, rankCommandData } from '../lib/command-data'
 
   defineOptions({ name: 'CommandDataItems' })
 
@@ -24,6 +24,17 @@
   const total = computed(() => rows.value.length)
   const more = computed(() => total.value > limit.value)
   const sections = computed(() => commandDataSections(rows.value.slice(0, limit.value)))
+
+  const rowProps = ({ item, setSize, posInSet }: CommandDataRow) => ({
+    value: item.value,
+    description: item.description,
+    keywords: item.keywords,
+    disabled: item.disabled,
+    disabledReason: item.disabledReason,
+    shortcut: item.shortcut,
+    'aria-setsize': setSize,
+    'aria-posinset': posInSet
+  })
 
   function grow() {
     if (more.value) limit.value += WINDOW
@@ -71,14 +82,7 @@
       <CommandItem
         v-for="row in section.rows"
         :key="row.item.value"
-        :value="row.item.value"
-        :description="row.item.description"
-        :keywords="row.item.keywords"
-        :disabled="row.item.disabled"
-        :disabled-reason="row.item.disabledReason"
-        :shortcut="row.item.shortcut"
-        :aria-setsize="row.setSize"
-        :aria-posinset="row.posInSet"
+        v-bind="rowProps(row)"
         >{{ row.item.label || row.item.value }}</CommandItem
       >
     </CommandGroup>
@@ -86,14 +90,7 @@
       <CommandItem
         v-for="row in section.rows"
         :key="row.item.value"
-        :value="row.item.value"
-        :description="row.item.description"
-        :keywords="row.item.keywords"
-        :disabled="row.item.disabled"
-        :disabled-reason="row.item.disabledReason"
-        :shortcut="row.item.shortcut"
-        :aria-setsize="row.setSize"
-        :aria-posinset="row.posInSet"
+        v-bind="rowProps(row)"
         >{{ row.item.label || row.item.value }}</CommandItem
       >
     </template>
