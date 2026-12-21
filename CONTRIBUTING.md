@@ -527,6 +527,8 @@ The first run installs the browser: `pnpm --filter @aziontech/ui exec playwright
 The `browser` gate of `pnpm --filter @aziontech/ui run gates` runs this suite on Chromium too
 (skip it with `--no-browser`).
 
+The real mobile browsers run in [`devices.yml`](./.github/workflows/devices.yml) (the same pull requests and every night): Chrome on an Android emulator, Safari on an iPhone and an iPad simulator. `pnpm test:devices` runs the Android part locally in a container; it needs `/dev/kvm` and the built site (`pnpm build:demos:docs && pnpm build:docs`). The Apple simulators need a Mac. Details: [`apps/visual/README.md`](./apps/visual/README.md), "Real mobile browsers".
+
 Every engine runs in CI too ([`cross-browser.yml`](./.github/workflows/cross-browser.yml), every PR that touches `packages/ui`, `packages/theme`, `packages/icons` or `apps/`, and every night): the component suite on Firefox and WebKit, and a page suite that opens every example and every block state on Chromium, Edge, Firefox, WebKit and on a phone and a tablet of each mobile engine with touch. `pnpm test:engines` runs the same locally, one engine at a time so memory stays low, and prints a summary:
 
 ```bash
