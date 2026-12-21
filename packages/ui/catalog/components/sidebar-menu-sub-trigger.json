@@ -26,7 +26,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Destination of the row itself. Set it and the row splits into a link plus an arrow that reveals the children; leave it empty and the whole row reveals them."
+   "doc": "Destination of the row itself. The whole row reveals the children either way; with a destination the label is a link that also opens it, and the arrow reveals the children alone."
   },
   {
    "name": "disabled",
