@@ -59,6 +59,7 @@ overrides:
   tar: ">=8.0.2 <9"
   terser: ">=5.51.3 <6"
   "ws@8": ">=8.23.0 <9"
+  parse5: ">=8.1.1 <9"
   "eslint-import-resolver-typescript>eslint-plugin-import": "-"
 
 audit:
