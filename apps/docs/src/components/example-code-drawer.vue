@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import Drawer from '@aziontech/ui/drawer'
   import { computed } from 'vue'
 
@@ -8,7 +7,6 @@
   import { cached, keys } from '../lib/route-data'
   import { PACKAGE_MANAGERS, setPackageManager, settings } from '../lib/settings'
   import type { ComponentDoc, ComponentExample, Highlighted } from '../lib/types'
-  import { exampleStem } from '../lib/usage-example'
   import { sentenceTitle } from '../lib/words'
   import CodeBlock from './docs-code-block.vue'
   import RawHtml from './raw-html.vue'
@@ -75,12 +73,6 @@
         : [])
     ]
   })
-
-  const frameHref = computed(() =>
-    props.example
-      ? `/frame/example/${dir.value}/${exampleStem(props.example.file)}?view=centered`
-      : ''
-  )
 </script>
 
 <template>
@@ -140,24 +132,12 @@
             aria-labelledby="example-code-source"
             data-gallery-drawer-code
           >
-            <div class="flex min-w-0 flex-wrap items-center justify-between gap-(--spacing-xs)">
-              <h3
-                id="example-code-source"
-                class="text-title-sm"
-              >
-                {{ t.code }}
-              </h3>
-              <Button
-                :label="t.openInNewTab"
-                :aria-label="`${t.openInNewTab}: ${component} ${title}`"
-                :href="frameHref"
-                target="_blank"
-                icon="az az-external-link"
-                icon-position="trailing"
-                variant="outline"
-                size="small"
-              />
-            </div>
+            <h3
+              id="example-code-source"
+              class="text-title-sm"
+            >
+              {{ t.code }}
+            </h3>
             <CodeBlock
               v-if="codeTabs.length"
               :key="example.file"

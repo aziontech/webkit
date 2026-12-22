@@ -161,8 +161,7 @@ test('the gallery code drawer holds Installation and Code only', () => {
   assert.match(drawer, /t\.galleryInstallation/)
   assert.match(drawer, /t\.code\b/)
   assert.doesNotMatch(drawer, /@aziontech\/ui\/tabs|GenerativeView|useIn/)
-  const open = /:aria-label="([^"]+)"/.exec(drawer.slice(drawer.indexOf('openInNewTab')))?.[1]
-  assert.equal(open?.match(/newTab|openInNewTab/g)?.length, 1)
+  assert.doesNotMatch(drawer, /openInNewTab|target="_blank"|\/frame\/example/)
 })
 
 test('the available-in line explains itself with a Hint and no link', () => {

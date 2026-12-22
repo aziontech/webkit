@@ -133,7 +133,6 @@ const en = {
   viewportTablet: 'Tablet',
   viewportDesktop: 'Desktop',
   viewportFull: 'Full',
-  openInNewTab: 'Open in a new tab',
   tokens: 'Tokens',
   light: 'Light',
   dark: 'Dark',
