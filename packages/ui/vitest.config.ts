@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import tailwindcss from '@tailwindcss/vite'
@@ -32,11 +32,24 @@ const selfExports = {
   }
 }
 
+const MCP_VIEW = '@aziontech/ui-mcp/dist/generative-view.html?raw'
+const mcpViewWithoutBuild = {
+  name: 'azion-ui-mcp-view-without-build',
+  enforce: 'pre' as const,
+  resolveId(id: string) {
+    const built = new URL('../ui-mcp/dist/generative-view.html', import.meta.url)
+    return id === MCP_VIEW && !existsSync(built)
+      ? fileURLToPath(new URL('./src/test/mcp-view-without-build.ts', import.meta.url))
+      : null
+  }
+}
+
 const browserPort = Number(process.env.VITEST_BROWSER_PORT) || (await freePort())
 
 export default defineConfig({
   plugins: [
     selfExports,
+    mcpViewWithoutBuild,
     vue({ template: { transformAssetUrls: { includeAbsolute: false } } }),
     tailwindcss()
   ],
