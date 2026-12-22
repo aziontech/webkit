@@ -8685,3 +8685,15 @@ Budget-raise: command 37.05 KB → 37.15 KB (measured 37.13 KB): an entry of `it
 Budget-raise: command-list 7.2 KB → 7.25 KB (measured 7.24 KB): an entry of `items` and `Command.Item` take a `description` shown at the end of the row (BB-26).
 Budget-raise: command-item 5.15 KB → 5.25 KB (measured 5.21 KB): an entry of `items` and `Command.Item` take a `description` shown at the end of the row (BB-26).
 Budget-raise: command-root 29.9 KB → 30 KB (measured 29.95 KB): the highlight follows the first result when items arrive after the query, until the person moves it (BB-26).
+Budget-raise: console-layout-root 112.3 KB → 112.6 KB (measured 112.58 KB): it draws a SidebarMenu or NavigationMenu, which now renders its current level and active link in the server HTML (DB-9).
+Budget-raise: site-layout 106.95 KB → 107.75 KB (measured 107.73 KB): it draws a SidebarMenu or NavigationMenu, which now renders its current level and active link in the server HTML (DB-9).
+Budget-raise: doc-layout 94.8 KB → 95.5 KB (measured 95.47 KB): it draws a SidebarMenu or NavigationMenu, which now renders its current level and active link in the server HTML (DB-9).
+Budget-raise: site-header-section 72.2 KB → 73.1 KB (measured 73.05 KB): it draws a SidebarMenu or NavigationMenu, which now renders its current level and active link in the server HTML (DB-9).
+Budget-raise: console-layout 112.9 KB → 113.25 KB (measured 113.19 KB): it draws a SidebarMenu or NavigationMenu, which now renders its current level and active link in the server HTML (DB-9).
+Budget-raise: sidebar-menu 25.1 KB → 25.8 KB (measured 25.74 KB): it draws the current drill level, its Back trail and its filter in the server HTML, so the page shows the menu before the script runs (DB-9).
+Budget-raise: sidebar-menu-root 23.55 KB → 24.15 KB (measured 24.09 KB): it draws the current drill level, its Back trail and its filter in the server HTML, so the page shows the menu before the script runs (DB-9).
+Budget-raise: sidebar-menu-back 14.45 KB → 14.55 KB (measured 14.49 KB): it draws the current drill level, its Back trail and its filter in the server HTML, so the page shows the menu before the script runs (DB-9).
+Budget-raise: sidebar-menu-filter 45.35 KB → 45.5 KB (measured 45.45 KB): it draws the current drill level, its Back trail and its filter in the server HTML, so the page shows the menu before the script runs (DB-9).
+Budget-raise: navigation-menu 28.5 KB → 28.6 KB (measured 28.55 KB): its active link paints its own highlight until the sliding highlight is measured, so the server HTML shows it (DB-9).
+Budget-raise: navigation-menu-list 13.45 KB → 13.55 KB (measured 13.51 KB): its active link paints its own highlight until the sliding highlight is measured, so the server HTML shows it (DB-9).
+Budget-raise: navigation-menu-trigger 12.9 KB → 12.95 KB (measured 12.92 KB): its active link paints its own highlight until the sliding highlight is measured, so the server HTML shows it (DB-9).

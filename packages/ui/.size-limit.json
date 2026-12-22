@@ -7,7 +7,7 @@
   {
     "name": "console-layout-root",
     "path": "src/components/layout/console-layout/console-layout.vue",
-    "limit": "112.3 KB",
+    "limit": "112.6 KB",
     "entryOnly": true
   },
   {
@@ -23,13 +23,13 @@
   {
     "name": "site-layout",
     "path": "src/components/layout/site-layout/site-layout.vue",
-    "limit": "106.95 KB",
+    "limit": "107.75 KB",
     "entryOnly": true
   },
   {
     "name": "doc-layout",
     "path": "src/components/docs/doc-layout/doc-layout.vue",
-    "limit": "94.8 KB",
+    "limit": "95.5 KB",
     "entryOnly": true
   },
   {
@@ -602,7 +602,7 @@
   {
     "name": "site-header-section",
     "path": "src/components/section/site-header-section/site-header-section.vue",
-    "limit": "72.2 KB",
+    "limit": "73.1 KB",
     "entryOnly": true
   },
   {
@@ -2365,7 +2365,7 @@
   {
     "name": "console-layout",
     "path": "src/components/layout/console-layout/index.ts",
-    "limit": "112.9 KB",
+    "limit": "113.25 KB",
     "entryOnly": true
   },
   {
@@ -2549,12 +2549,12 @@
   {
     "name": "sidebar-menu",
     "path": "src/components/navigation/sidebar-menu/index.ts",
-    "limit": "25.1 KB"
+    "limit": "25.8 KB"
   },
   {
     "name": "sidebar-menu-root",
     "path": "src/components/navigation/sidebar-menu/sidebar-menu.vue",
-    "limit": "23.55 KB"
+    "limit": "24.15 KB"
   },
   {
     "name": "sidebar-menu-group",
@@ -2579,7 +2579,7 @@
   {
     "name": "sidebar-menu-back",
     "path": "src/components/navigation/sidebar-menu/sidebar-menu-back/sidebar-menu-back.vue",
-    "limit": "14.45 KB"
+    "limit": "14.55 KB"
   },
   {
     "name": "sidebar-menu-filter",
@@ -2620,7 +2620,7 @@
   {
     "name": "navigation-menu",
     "path": "src/components/navigation/navigation-menu/index.ts",
-    "limit": "28.5 KB"
+    "limit": "28.6 KB"
   },
   {
     "name": "navigation-menu-root",
@@ -2630,7 +2630,7 @@
   {
     "name": "navigation-menu-list",
     "path": "src/components/navigation/navigation-menu/navigation-menu-list.vue",
-    "limit": "13.45 KB"
+    "limit": "13.55 KB"
   },
   {
     "name": "navigation-menu-item",
@@ -2640,7 +2640,7 @@
   {
     "name": "navigation-menu-trigger",
     "path": "src/components/navigation/navigation-menu/navigation-menu-trigger.vue",
-    "limit": "12.9 KB"
+    "limit": "12.95 KB"
   },
   {
     "name": "navigation-menu-content",

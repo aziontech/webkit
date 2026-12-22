@@ -28,7 +28,7 @@ What it costs to build and ship the repository is budgeted the same way as what 
 | --------------------------------------------------------------------------------------------- | -------------------------------- | --------------------------------- | ----------------------------------- |
 | Docs build, whole                                                                             | 32.3 s                           | 38.7 s                            | `apps/docs/scripts/build.mjs`       |
 | Docs client and server bundles                                                                | 24.5 s                           | 29.4 s                            | `apps/docs/scripts/build.mjs`       |
-| Docs pages (measured on the GitHub runner)                                                    | 5 s                              | 6 s                               | `apps/docs/scripts/build.mjs`       |
+| Docs pages (measured on the GitHub runner)                                                    | 10.2 s (2026-12-22)              | 12.2 s                            | `apps/docs/scripts/build.mjs`       |
 | Demos build                                                                                   | 13.7 s                           | 16.4 s                            | `scripts/timed.mjs`                 |
 | The gates side by side, full uncached run (not the browser gate, which runs alone after them) | 192 s                            | 230 s                             | `packages/ui/scripts/run-gates.mjs` |
 | Docs deploy (reported, the network sets it)                                                   | 528 s                            | 633 s                             | `apps/docs/scripts/deploy.mjs`      |

@@ -6,9 +6,9 @@
     "docs-build": { "goal": 38.4, "limit": 46, "checkedBy": "apps/docs/scripts/build.mjs" },
     "docs-bundles": { "goal": 27.7, "limit": 33.2, "checkedBy": "apps/docs/scripts/build.mjs" },
     "docs-pages": {
-      "goal": 8.3,
-      "limit": 9.9,
-      "measuredOn": "the slower of the two GitHub runner kinds, 2026-12-19 (BB-6)",
+      "goal": 10.2,
+      "limit": 12.2,
+      "measuredOn": "the slower of the two GitHub runner kinds, 2026-12-22, with the header, sidebar and page controls in every page (BB-28)",
       "checkedBy": "apps/docs/scripts/build.mjs"
     },
     "demos-build": {
