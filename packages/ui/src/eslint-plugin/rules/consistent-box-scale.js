@@ -11,9 +11,14 @@ export default {
     schema: [],
     messages: {
       height:
-        '"{{utility}}" writes a height by hand. Take the step of the kind of element: --height-control-* (button, field, select), --height-row-* (menu, list and navigation row), --height-cell-* (table row), bar-sm | bar-md | bar-lg | bar-xl (header, toolbar, footer) or --height-touch. The step changes on touch by itself, so drop the pointer-coarse: height too.',
+        '"{{utility}}" writes a height by hand. Take the step of the kind of element: ' +
+        '--height-control-* (button, field, select), --height-row-* (menu, list and navigation row), ' +
+        '--height-cell-* (table row), bar-sm | bar-md | bar-lg | bar-xl (header, toolbar, footer) or ' +
+        '--height-touch. The step changes on touch by itself, so drop the pointer-coarse: height too.',
       border:
-        '"{{utility}}" frames a box in a second border colour. Every box takes --border-default; --border-muted only rules a divider (border-b, border-t) and --border-mark an empty checkbox, radio or switch.'
+        '"{{utility}}" frames a box in a second border colour. Every box takes --border-default; ' +
+        '--border-muted only rules a divider (border-b, border-t) and --border-mark an empty ' +
+        'checkbox, radio or switch.'
     }
   },
   create(context) {

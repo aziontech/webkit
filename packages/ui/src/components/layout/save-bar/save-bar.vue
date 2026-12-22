@@ -199,7 +199,8 @@
     '@max-md/save-bar:pt-(--spacing-sm) @max-md/save-bar:pb-[max(var(--spacing-sm),env(safe-area-inset-bottom))]'
 
   const CARD_CLASS =
-    'pointer-events-auto flex max-w-full min-w-0 items-center gap-(--spacing-md) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised) bar-md px-(--spacing-xs) [--bar-content:calc(var(--height-control-md)+var(--border-width-default))] ' +
+    'pointer-events-auto flex max-w-full min-w-0 items-center gap-(--spacing-md) rounded-(--shape-card) border border-(--border-default) ' +
+    'bg-(--bg-surface-raised) bar-md px-(--spacing-xs) [--bar-content:calc(var(--height-control-md)+var(--border-width-default))] ' +
     'shadow-(--shadow-lg) @max-md/save-bar:w-full @max-md/save-bar:rounded-none @max-md/save-bar:border-0 @max-md/save-bar:bg-transparent @max-md/save-bar:p-0 ' +
     '@max-md/save-bar:shadow-none'
 

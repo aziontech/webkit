@@ -62,7 +62,9 @@
 <template>
   <section class="flex w-full min-w-0 flex-col gap-(--layout-group-gap) lg:min-h-0 lg:flex-1">
     <div class="flex flex-col gap-(--spacing-sm)">
-      <div class="flex min-h-(--size-8) flex-wrap items-center justify-between gap-(--spacing-md)">
+      <div
+        class="flex min-h-(--height-control-md) flex-wrap items-center justify-between gap-(--spacing-md)"
+      >
         <h2 class="text-title-sm text-(--text-default)">{{ copy.templatesTitle }}</h2>
 
         <div class="flex w-full shrink-0 items-center sm:w-(--container-3xs)">

@@ -152,7 +152,7 @@
           />
           <a
             :href="otpauthUri"
-            class="text-link inline-flex min-h-10 items-center text-body-sm"
+            class="text-link inline-flex min-h-(--height-control-lg) items-center text-body-sm"
             >{{ copy.openInApp }}</a
           >
         </div>

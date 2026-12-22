@@ -817,7 +817,7 @@ describe('NavigationMenu', () => {
           getByRole('button', { name: /Products/ }),
           getByRole('link', { name: /Pricing/ })
         ])
-          expect(trigger.classList).toContain('pointer-coarse:min-h-11')
+          expect(trigger.classList).toContain('pointer-coarse:min-h-(--height-touch)')
       })
     })
   })

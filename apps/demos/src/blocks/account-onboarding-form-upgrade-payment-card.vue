@@ -75,7 +75,7 @@
   })
 
   const SAVED_CARD_CLASS =
-    'flex min-h-14 flex-wrap items-center gap-(--spacing-md) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) px-(--spacing-sm) py-(--spacing-xs)'
+    'flex bar-lg flex-wrap items-center gap-(--spacing-md) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) px-(--spacing-sm)'
 </script>
 
 <template>

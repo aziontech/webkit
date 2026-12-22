@@ -66,7 +66,7 @@
 
 <template>
   <div
-    class="@container/band flex min-h-(--size-14) flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-xs) px-(--spacing-md) py-(--spacing-xs)"
+    class="@container/band flex bar-lg flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-xs) px-(--spacing-md)"
   >
     <div
       class="flex min-w-0 flex-1 basis-36 items-center gap-(--spacing-2xs) @md/band:basis-(--container-2xs) @md/band:gap-(--spacing-xs)"

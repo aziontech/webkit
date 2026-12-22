@@ -258,7 +258,7 @@
       </div>
     </main>
     <footer
-      class="flex items-center justify-center gap-(--spacing-xs) border-t border-(--border-default) px-(--spacing-md) py-(--spacing-md) text-body-xs text-(--text-muted)"
+      class="flex items-center justify-center gap-(--spacing-xs) border-t border-(--border-default) px-(--spacing-md) bar-xl text-body-xs text-(--text-muted)"
     >
       {{ copy.servedBy }}
       <Brand size="small" />

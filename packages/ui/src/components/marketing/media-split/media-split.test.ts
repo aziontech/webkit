@@ -629,7 +629,7 @@ describe('MediaSplit', () => {
     })
 
     const classes = getByTestId(`${TESTID}__media-affordance`).classList
-    expect(classes.contains('group-data-[size=large]/split:h-10')).toBe(true)
+    expect(classes.contains('group-data-[size=large]/split:h-(--height-control-lg)')).toBe(true)
     expect(classes.contains('group-data-[size=large]/split:bottom-(--spacing-2xl)')).toBe(true)
   })
 

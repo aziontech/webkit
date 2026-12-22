@@ -264,7 +264,7 @@
             >
               <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
                 <div
-                  class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-xs)"
+                  class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) bar-md"
                 >
                   <ToggleGroup
                     v-model="activeDocument"

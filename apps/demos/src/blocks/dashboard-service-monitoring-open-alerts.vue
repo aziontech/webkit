@@ -71,7 +71,7 @@
     :class="ROOT_CLASS"
   >
     <div
-      class="flex shrink-0 items-center justify-between gap-(--spacing-xs) border-b border-(--border-muted) p-(--spacing-md)"
+      class="flex shrink-0 items-center justify-between gap-(--spacing-xs) border-b border-(--border-muted) px-(--spacing-md) bar-xl"
     >
       <h2
         :id="titleId"

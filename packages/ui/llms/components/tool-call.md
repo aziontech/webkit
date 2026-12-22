@@ -127,7 +127,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 
 - Container queries: none.
 - Narrow: when the row has less than 12rem for the title beside the status, the status drops to its own line under the title, so the title keeps the row's width. The title wraps to two lines before it clamps, and the tool name drops to its own line under it when the row has no room for both, breaking anywhere instead of truncating, so the whole name always shows; the status stays visible.
-- Touch: the trigger is 40 px tall and reaches 44 px on coarse pointers (`pointer-coarse:min-h-11`), as in `SubagentCard`.
+- Touch: the trigger is 40 px tall and reaches 44 px on coarse pointers (`--height-touch`), as in `SubagentCard`.
 - Reflow: code in details scrolls inside its block.
 
 ## Internationalization

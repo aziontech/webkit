@@ -176,14 +176,31 @@ A header language switch is `LanguageSelect variant="ghost"`, and a switcher of 
 
 The styled visual suite checks it on every docs page, example and block (`row-outlines.spec.ts`).
 
-## One height per toolbar row
+## One height scale for every device
 
-Controls side by side in one toolbar row are the same height, border included: give them all the same `size` (`medium` is 32px for a button, an input, a select and a date picker). Never mix sizes in one row, and never stretch one control with a class.
+A height belongs to the **kind** of element, never to the place it sits in. Each kind has its steps, and the step changes on touch by itself, so a screen never writes a pixel height or a `pointer-coarse:` height:
 
-- **Do:** a filter field, a `DateRangePicker` and outline icon buttons, all `size="medium"`.
+| What it is | Step | Mouse | Touch | How to write it |
+| --- | --- | --- | --- | --- |
+| **Control**: button, icon button, field, select, picker, toggle group, pagination | small · medium · large | 28 · 32 · 40 | 28 · 32 · 40, hit area 44 | the `size` prop; `h-(--height-control-md)` in a new control |
+| **Row**: menu, list, tree and navigation row, tab, accordion header | sm · md · lg | 24 · 32 · 40 | 44 | `min-h-(--height-row-md)` |
+| **Row with a second line of text** | xl | 56 | 56 | `min-h-(--height-row-xl)` |
+| **Table row** | compact · default | 36 · 48 | 44 · 48 | the `density` prop; `min-h-(--height-cell-md)` |
+| **Bar over code or a window**: tabs, file name, code toolbar | `bar-sm` | 40 | 48 | `class="bar-sm …"` |
+| **Bar inside a card or a panel**: toolbar, filters, results header | `bar-md` | 48 | 48 | `class="bar-md …"` |
+| **Header** of a page, card, dialog, drawer or sidebar, and a card footer | `bar-lg` | 56 | 56 | `class="bar-lg …"` |
+| **Footer** of a dialog, drawer or panel, with large buttons | `bar-xl` | 72 | 72 | `class="bar-xl …"` |
+
+- `bar-*` sets the minimum height and the block padding together, its border included, so a bar with one row of controls is always exactly on its step. Text on a second line makes it grow.
+- Controls side by side in one row take the same `size`.
+- A bar with smaller or taller controls than usual sets `[--bar-content:var(--height-control-sm)]`.
+- A height off the scale is right only for a picture: a chart, a logo, a map, a skeleton of one.
+
+- **Do:** `<div class="bar-md flex items-center border-b border-(--border-default) px-(--spacing-md)">`.
+- **Don't:** `<div class="flex min-h-12 items-center border-b py-(--spacing-xs)">`: it renders 49px.
 - **Don't:** a `size="large"` select between `size="medium"` buttons, or an `h-9` on one control.
 
-The styled visual suite checks it on every docs page, example and block (`toolbar-heights.spec.ts`).
+`azion-ui/consistent-box-scale` fails a hand-written height and a second border colour in any app, and the styled visual suite measures the rendered boxes (`box-heights.ts`, `toolbar-heights.spec.ts`).
 
 ## Use a variant only when the component has it
 
@@ -212,7 +229,7 @@ A token pair is not a variant. `--accent` and `--accent-foreground` exist, but `
 
 ## Token groups
 
-805 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
+819 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
 
 | Group | Count | Tokens |
 | --- | --- | --- |
@@ -233,6 +250,7 @@ A token pair is not a variant. `--accent` and `--accent-foreground` exist, but `
 | drop | 6 | `--drop-shadow-2xl` · `--drop-shadow-lg` · `--drop-shadow-md` · `--drop-shadow-sm` · `--drop-shadow-xl` · `--drop-shadow-xs` |
 | ease | 7 | `--ease-expressive-entrance` · `--ease-expressive-exit` · `--ease-in` · `--ease-in-out` · `--ease-out` · `--ease-productive-entrance` · `--ease-productive-exit` |
 | font | 12 | `--font-code` · `--font-display` · `--font-sans` · `--font-weight-black` · `--font-weight-bold` · `--font-weight-extrabold` · `--font-weight-extralight` · `--font-weight-light` · `--font-weight-medium` · `--font-weight-normal` · `--font-weight-semibold` · `--font-weight-thin` |
+| height | 14 | `--height-bar-lg` · `--height-bar-md` · `--height-bar-sm` · `--height-bar-xl` · `--height-cell-md` · `--height-cell-sm` · `--height-control-lg` · `--height-control-md` · `--height-control-sm` · `--height-row-lg` · `--height-row-md` · `--height-row-sm` · `--height-row-xl` · `--height-touch` |
 | illustration | 22 | `--illustration-accent` · `--illustration-block` · `--illustration-code-keyword` · `--illustration-code-punctuation` · `--illustration-danger` · `--illustration-danger-surface` · `--illustration-ground` · `--illustration-highlight` · `--illustration-info` · `--illustration-info-surface` · `--illustration-ink` · `--illustration-ink-muted` · `--illustration-line` · `--illustration-line-muted` · `--illustration-line-strong` · `--illustration-primary` · `--illustration-success` · `--illustration-success-surface` · `--illustration-surface` · `--illustration-surface-raised` · `--illustration-warning` · `--illustration-warning-surface` |
 | info | 4 | `--info` · `--info-border` · `--info-foreground` · `--info-mark` |
 | inset | 3 | `--inset-shadow-2xs` · `--inset-shadow-sm` · `--inset-shadow-xs` |
@@ -258,7 +276,7 @@ A token pair is not a variant. `--accent` and `--accent-foreground` exist, but `
 
 ## Semantic tokens
 
-209 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog/tokens.json` holds the same export under `values`, and the MCP tool `list_tokens` returns it per group or per token.
+223 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog/tokens.json` holds the same export under `values`, and the MCP tool `list_tokens` returns it per group or per token.
 
 ### Colours (light and dark)
 
@@ -406,6 +424,20 @@ A token pair is not a variant. `--accent` and `--accent-foreground` exist, but `
 | `--spacing-sm` | `0.75rem` |  | The gap between related controls in a row. |
 | `--spacing-xs` | `0.5rem` |  | The gap between the parts of one control, such as its label and its icon. |
 | `--spacing-2xs` | `0.25rem` |  | The tightest gap: the padding and gaps inside a menu or list of options. |
+| `--height-control-sm` | `calc(var(--spacing) * 7)` |  | A small control: a button, field, select or picker in a dense row. 28px. |
+| `--height-control-md` | `calc(var(--spacing) * 8)` |  | A medium control, and a line of text beside one. 32px. |
+| `--height-control-lg` | `calc(var(--spacing) * 10)` |  | A large control. 40px. |
+| `--height-row-sm` | `calc(var(--spacing) * 6)` |  | A dense list row, such as a small tree. 24px, 44px on touch. |
+| `--height-row-md` | `calc(var(--spacing) * 8)` |  | A row of a menu, list, picker or navigation. 32px, 44px on touch. |
+| `--height-row-lg` | `calc(var(--spacing) * 10)` |  | A roomy list row or an accordion header. 40px, 44px on touch. |
+| `--height-row-xl` | `calc(var(--spacing) * 14)` |  | A list row with a second line of text. 56px. |
+| `--height-cell-sm` | `calc(var(--spacing) * 9)` |  | A compact table row. 36px, 44px on touch. |
+| `--height-cell-md` | `calc(var(--spacing) * 12)` |  | A table row and its header. 48px. |
+| `--height-bar-sm` | `calc(var(--spacing) * 10)` |  | The bar over a code panel or a window. 40px, 48px on touch. |
+| `--height-bar-md` | `calc(var(--spacing) * 12)` |  | The bar inside a card or a panel: a toolbar, a filter, a footer. 48px. |
+| `--height-bar-lg` | `calc(var(--spacing) * 14)` |  | The header of a page, a card, a dialog, a drawer or a sidebar, and the footer of a card. 56px. |
+| `--height-bar-xl` | `calc(var(--spacing) * 18)` |  | The footer of a dialog, a drawer or a panel, which holds large buttons. 72px. |
+| `--height-touch` | `calc(var(--spacing) * 11)` |  | The smallest area a finger can hit. 44px. |
 | `--layout-boundary-inline` | `var(--spacing-lg)` |  | The side inset of a page body. |
 | `--layout-boundary-end` | `var(--spacing-lg)` |  | The bottom inset of a page body. |
 | `--layout-boundary-start` | `var(--spacing-lg)` |  | The top inset of a page body. |
@@ -420,7 +452,7 @@ A token pair is not a variant. `--accent` and `--accent-foreground` exist, but `
 | `--layout-measure-site` | `var(--container-6xl)` |  | The frame of a marketing site page, shared by every section. |
 | `--layout-measure-site-header` | `var(--container-7xl)` |  | The column of the marketing site top bar. |
 | `--layout-measure-control` | `var(--container-3xs)` |  | The width of a form control in a form column; a create page widens it. |
-| `--layout-header-height` | `calc(var(--spacing) * 14)` |  | The height of the top header, which a full-height hero subtracts. |
+| `--layout-header-height` | `var(--height-bar-lg)` |  | The height of the top header, which a full-height hero subtracts. |
 | `--layout-sticky-top` | `var(--layout-header-height)` |  | Where sticky parts stop, under the header; a length read in calc(), so `0px`, never a bare 0. |
 | `--z-control` | `1` |  | Lifts a control above its neighbours, such as a focused input in a group. |
 | `--z-control-overlay` | `1100` |  | The layer of overlays: menus, popovers, dialogs, toasts. |
@@ -932,6 +964,7 @@ The default (256px) is deliberately tight, because a settings row reads as "name
 | layout | 17 | `--layout-boundary-end` · `--layout-boundary-inline` · `--layout-boundary-start` · `--layout-column-measure` · `--layout-group-gap` · `--layout-header-height` · `--layout-measure` · `--layout-measure-content` · `--layout-measure-control` · `--layout-measure-focused` · `--layout-measure-form` · `--layout-measure-form-create` · `--layout-measure-form-single` · `--layout-measure-site` · `--layout-measure-site-header` · `--layout-section-gap` · `--layout-sticky-top` |
 | container | 13 | `--container-2xl` · `--container-2xs` · `--container-3xl` · `--container-3xs` · `--container-4xl` · `--container-5xl` · `--container-6xl` · `--container-7xl` · `--container-lg` · `--container-md` · `--container-sm` · `--container-xl` · `--container-xs` |
 | size | 28 | `--size-10` · `--size-11` · `--size-12` · `--size-14` · `--size-16` · `--size-2` · `--size-20` · `--size-24` · `--size-28` · `--size-3` · `--size-32` · `--size-36` · `--size-4` · `--size-40` · `--size-44` · `--size-48` · `--size-5` · `--size-52` · `--size-56` · `--size-6` · `--size-60` · `--size-64` · `--size-7` · `--size-72` · `--size-8` · `--size-80` · `--size-9` · `--size-96` |
+| height | 14 | `--height-bar-lg` · `--height-bar-md` · `--height-bar-sm` · `--height-bar-xl` · `--height-cell-md` · `--height-cell-sm` · `--height-control-lg` · `--height-control-md` · `--height-control-sm` · `--height-row-lg` · `--height-row-md` · `--height-row-sm` · `--height-row-xl` · `--height-touch` |
 | inset | 3 | `--inset-shadow-2xs` · `--inset-shadow-sm` · `--inset-shadow-xs` |
 | breakpoint | 5 | `--breakpoint-2xl` · `--breakpoint-lg` · `--breakpoint-md` · `--breakpoint-sm` · `--breakpoint-xl` |
 
@@ -1336,7 +1369,7 @@ Azion UI components are accessible by construction: drop in a `Dialog` or `Table
 - Style focus with the theme ring utilities, which draw the ring token on `focus-visible`: `focus-ring`, `focus-ring-offset` (2px clear) or `focus-ring-inset` (inside a scroll container).
 - Make overlays **trap focus and restore it**: focus moves into the overlay on open, stays trapped while open, and returns to the trigger on close: use a focus-trap composable (e.g. VueUse), not a hand-written trap.
 - Pair every motion-bearing class with **`motion-reduce:`** (`motion-reduce:transition-none` / `motion-reduce:animate-none`).
-- Keep every control's **hit area** at **24 × 24 px or more** with a mouse (WCAG 2.5.8), and at **44 × 44 px or more** on a coarse pointer (`pointer-coarse:`), even when the visible glyph is smaller. The hit area is what counts, not the drawn size: a compact 28 px button stays 28 px and carries an invisible `data-slot="touch-target"` span that reaches 44 px on touch, or its row grows with `pointer-coarse:min-h-11` when a span would be clipped or overlap a neighbour. A link inside a sentence, a native browser control and anything that is not a control need no minimum.
+- Keep every control's **hit area** at **24 × 24 px or more** with a mouse (WCAG 2.5.8), and at **44 × 44 px or more** on a coarse pointer (`pointer-coarse:`), even when the visible glyph is smaller. The hit area is what counts, not the drawn size: a compact 28 px button stays 28 px and carries an invisible `data-slot="touch-target"` span that reaches 44 px on touch, or its row grows with `min-h-(--height-row-md)` when a span would be clipped or overlap a neighbour. A link inside a sentence, a native browser control and anything that is not a control need no minimum.
 - Announce async results politely: inline validation and status updates go to an `aria-live="polite"` region (the Azion UI `Toast` and `Alert` already do this). Only an error interrupts: a `danger` toast is announced assertively by the `Toaster`, every other kind politely.
 - Give in-page link targets a scroll offset (`scroll-mt-(--spacing-2xl)`) so a sticky header never covers the heading the link jumps to.
 - Wrap brand names, product names and code tokens in `translate="no"` so browser translation does not rewrite them.
@@ -24775,7 +24808,7 @@ Use it when people edit many records in place, like a spreadsheet. A customers g
 - Visual states, `data-state`, `data-selected`, `data-type`, `data-align`, `data-grow`, `data-sortable`, `data-sort` and `data-clickable` on the Table parts, and the always-scrolling viewport, as on [Table](table.md#sta…
 - Stacked rows (opt-in `stackable`): by default the grid scrolls sideways at every width, as the console does on a phone.
 - Selection: stacked, the header checkbox is `display: none` and a **Select all rows** checkbox with a visible `<label>` (not a screen-reader-only header cell, WCAG 2.5.3; `__stacked-select-all`) above the rows toggles…
-- Density and wrapping: `data-density="compact"` on the root shrinks the header (through `Table.Header`'s `density`, height only) and the body cells (`min-h-9`, `--spacing-2xs` block padding); head and body cells keep t…
+- Density and wrapping: `data-density="compact"` on the root shrinks the header (through `Table.Header`'s `density`, height only) and the body cells (`--height-cell-sm`, `--spacing-2xs` block padding); head and body cel…
 - Windowed rows: `virtual` renders the rows in view plus 8 each side between `inert` spacer rows, from an even row so stripes stay put (skeleton and stacked layouts render all); uneven rows (`wrapL…
 - Infinite loading: `DataTableLoadMore` in the `load-more` slot (see Sub-components).
 - Live tail (`TableLiveButton` `v-model`): on scrolls to the top and remembers the first row, which gets `data-live-boundary` (2 px success-coloured top line) once newer rows arrive above; at the top the newest stays in…
@@ -29334,7 +29367,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 ## States
 
 - Visual states on root: `default`, `hover`, `focus-within`, `invalid`, `required`, `disabled`
-- `data-size` mirrors the `size` prop and drives the root height (`small`=`h-7`, `medium`=`h-8`, `large`=`h-10`); every direct child is capped at the root height (`max-h-full`), so a child left at a larger size cannot s…
+- `data-size` mirrors the `size` prop and drives the root height (`small`=`--height-control-sm`, `medium`=`--height-control-md`, `large`=`--height-control-lg`); every direct child is capped at the root height (`max-h-fu…
 - Only one focus indicator is visible at a time.
 - `data-invalid` mirrors the `invalid` prop; `aria-invalid` lands on the controls inside, not on the root
 - `data-required` mirrors the `required` prop (no `aria-required` on the group root)
@@ -31433,7 +31466,7 @@ Use to pick exactly one value from a list, such as a region: `variant="outline"`
 - `data-invalid` mirrors the `invalid` prop: the fill and the thumb border switch to the danger tokens and the track draws a danger outline; `aria-invalid="true"` is set on every input.
 - Anatomy: a control element (the hit area, which owns the pointer) holds the track, the fill inside the track, and one thumb per value. Each thumb holds a native `<input type="range">` that fills the thumb box, is transparent (`opacity-0`) and takes no pointer events: it carries the role, the value, the label, the form `name` and the keyboard focus. The fill and the thumbs are placed with inline styles on logical sides (`inset-inline-start` / `inset-inline-end`, or `bottom` / `top` when vertical), at the thumb-centre position `thumb/2 + (100% - thumb) × fraction`. One value fills from the track start to the thumb; a range fills between the thumbs. A consumer `style` lands on the root with `class`, never on an input.
 - Pointer: a press on the track moves the nearest thumb there (snapped to `step`) and keeps dragging it with pointer capture; a press on a thumb drags it from where it was grabbed.
-- Geometry: the control is 24 px across the track (`h-6`, or `w-6` when vertical), 44 px on a coarse pointer (`pointer-coarse:h-11`, the touch-target floor); horizontal fills the width, vertical is 160 px tall (`h-40`) unless the consumer sizes the root. The track is 4 px thick, borderless (`--bg-placeholder`); the thumb is 16×16 px with a 1 px accent border and `shadow-xs`. Hover and drag draw a 4 px halo (`ring-4 ring-(--bg-hover)`); keyboard focus replaces it with the focus ring. The halo and the ring fit inside the 24 px row.
+- Geometry: the control is 24 px across the track (`h-6`, or `w-6` when vertical), 44 px on a coarse pointer (`--height-touch`, the touch-target floor); horizontal fills the width, vertical is 160 px tall (`h-40`) unless the consumer sizes the root. The track is 4 px thick, borderless (`--bg-placeholder`); the thumb is 16×16 px with a 1 px accent border and `shadow-xs`. Hover and drag draw a 4 px halo (`ring-4 ring-(--bg-hover)`); keyboard focus replaces it with the focus ring. The halo and the ring fit inside the 24 px row.
 - Ticks (`ticks`) and reference marks (`referenceValues`) render in an `aria-hidden` row under the track, or a column beside it (on the end side) when vertical.
 - Attribute routing (as in `number-input`): consumer `class` and `style` land on the root; every other attribute (`name`, `aria-describedby`, …) is forwarded to the native input(s). `id` goes to the first input (so a `Field.Label` focuses it) and `{id}-end` to the second; `aria-labelledby` names a single slider, and is the base name of each thumb of a range.
 - `data-testid`: root fallback `slider`; `${testId}__control`, `${testId}__track`, `${testId}__fill`, one `${testId}__thumb` and one `${testId}__input` per value, `${testId}__tick`, `${testId}__reference`.
@@ -31995,7 +32028,7 @@ Use as the theme shortcut of the account menu: a Theme row in the menu that open
         label="Account settings"
       />
       <div
-        class="flex h-8 min-h-8 items-center gap-(--spacing-xs) px-(--spacing-sm) pointer-coarse:min-h-11"
+        class="flex h-(--height-row-md) min-h-(--height-row-md) items-center gap-(--spacing-xs) px-(--spacing-sm)"
       >
         <span class="flex-1 truncate text-start text-label-sm text-(--text-default)">Theme</span>
         <ThemeSwitcher
@@ -35068,7 +35101,7 @@ Use it to give each row of a list its own actions without a visible button. Wrap
   }
 
   const RESOURCE_ROW_CLASS =
-    'flex h-10 items-center border-b border-(--border-default) px-(--spacing-md) text-body-sm text-(--text-default) outline-none ' +
+    'flex h-(--height-row-lg) items-center border-b border-(--border-default) px-(--spacing-md) text-body-sm text-(--text-default) outline-none ' +
     'last:border-b-0 focus-ring'
 </script>
 
@@ -35812,7 +35845,7 @@ Use it for the second-level navigation of a resource detail page: a full-bleed s
 
 - Every `Item` and `Sub` sits in a `Group` or an **inline** `SubContent`, which own the `<ul>` (else an invalid list-less `<li>`). An unlabeled block is a label-less `Group`, in a **drill** `SubContent` too: each drilled level takes groups and labels like the root.
 - The host owns width, padding and scrolling (no outer margin). In a page body `azion-ui/no-page-navigation-menu` warns, as does `ConsoleLayout` in development on a repeated rail row.
-- Padding lives **inside the row** (`px-(--spacing-sm)`, `min-h-8`); every `<ul>` is a bare `m-0 list-none p-0 flex flex-col`, so hover spans the width.
+- Padding lives **inside the row** (`px-(--spacing-sm)`, `--height-row-md`); every `<ul>` is a bare `m-0 list-none p-0 flex flex-col`, so hover spans the width.
 - **The rail means parentage, not membership**: only an inline `SubContent` draws it; a `Group` neither draws nor indents.
 - Indentation is the nested list's `padding-left`, never a row margin. One step is `--sidebar-menu-indent` = `calc(var(--spacing-sm) + var(--spacing-xs))` (20 px); the 40 px icon column would align a child's label but read as more indentation.
 - **One content column, `var(--spacing-sm)`:** group titles, icon **glyphs** (box padded `var(--spacing-2xs)`, centred in `size-8`; a glyph `SubTrigger` is drill only) and icon-less labels (`pl-(--spacing-sm)`) start on it; each nesting shifts it by exactly one `--sidebar-menu-indent`: 12 px on level 1 for all four row types, 32 px on level 2.

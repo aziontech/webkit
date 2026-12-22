@@ -33,7 +33,7 @@
             </div>
           </div>
           <div
-            class="flex min-h-12 items-center justify-between border-t border-(--border-default) px-(--spacing-md) py-(--spacing-xs)"
+            class="flex bar-md items-center justify-between border-t border-(--border-default) px-(--spacing-md)"
           >
             <Skeleton
               width="5rem"

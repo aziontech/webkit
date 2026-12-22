@@ -142,7 +142,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 
 - Container queries: none.
 - Narrow: the chevron, elapsed time, status and `Stop` keep their size and wrap together to a second line, aligned to the end, when the row cannot give the name 12rem (the chevron sits first in that meta group, and the toggle's hit area covers the whole header, row and description, with `Stop` above it, so a click on the chevron or the description still toggles); the title wraps to two lines before it clamps, and the agent name drops to its own line under it when there is no room for both, truncating only past the row's width; the description wraps.
-- Touch: 40 px row; the toggle reaches 44 px on coarse pointers (`pointer-coarse:min-h-11`) and `Stop` uses `Button`'s own 44 px coarse-pointer hit area. Hover-only affordances: none.
+- Touch: 40 px row; the toggle reaches 44 px on coarse pointers (`--height-touch`) and `Stop` uses `Button`'s own 44 px coarse-pointer hit area. Hover-only affordances: none.
 - Reflow: slot content reflows inside the panel; code in it scrolls inside its block.
 
 ## Internationalization

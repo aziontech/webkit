@@ -93,9 +93,7 @@
     :aria-busy="loading || undefined"
     class="flex w-full min-w-0 flex-col"
   >
-    <div
-      class="flex min-h-12 items-center border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
-    >
+    <div class="flex bar-md items-center border-b border-(--border-default) px-(--spacing-md)">
       <h2 class="m-0 text-title-sm text-(--text-default)">{{ copy.title }}</h2>
     </div>
     <div class="p-(--spacing-md)">

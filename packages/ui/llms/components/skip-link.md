@@ -89,7 +89,7 @@ json_url: https://design.azion.run/components/skip-link.json
 
 - Container queries: none: a fixed-position chip sized by its label.
 - Narrow (≤ 640 px or a narrow container): the chip stays at the top-start corner; its width is capped at the viewport minus both offsets and the label wraps instead of overflowing.
-- Touch: shown only on focus (keyboard, switch access, screen-reader focus); min height 40 px while shown, 44 px on `pointer: coarse` (`pointer-coarse:min-h-11`); hover only underlines the label, nothing depends on it.
+- Touch: shown only on focus (keyboard, switch access, screen-reader focus); min height 40 px while shown, 44 px on `pointer: coarse` (`--height-touch`); hover only underlines the label, nothing depends on it.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; the label wraps.
 
 ## Internationalization

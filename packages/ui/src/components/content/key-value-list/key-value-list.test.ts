@@ -163,7 +163,9 @@ describe('KeyValueList', () => {
         .getAllByTestId('key-value-list-item')
         .map((item) => item.querySelector('dd') as HTMLElement)
       for (const value of values)
-        expect(value.classList.contains('pointer-coarse:has-[a,button,input]:min-h-11')).toBe(true)
+        expect(
+          value.classList.contains('pointer-coarse:has-[a,button,input]:min-h-(--height-touch)')
+        ).toBe(true)
     })
 
     it('renders the info slot inside the term after the label', () => {

@@ -82,7 +82,7 @@ Tree-shaking: `@aziontech/ui/sidebar-menu-root` and each part's own entry (`@azi
 
 - Every `Item` and `Sub` sits in a `Group` or an **inline** `SubContent`, which own the `<ul>` (else an invalid list-less `<li>`). An unlabeled block is a label-less `Group`, in a **drill** `SubContent` too: each drilled level takes groups and labels like the root.
 - The host owns width, padding and scrolling (no outer margin). In a page body `azion-ui/no-page-navigation-menu` warns, as does `ConsoleLayout` in development on a repeated rail row.
-- Padding lives **inside the row** (`px-(--spacing-sm)`, `min-h-8`); every `<ul>` is a bare `m-0 list-none p-0 flex flex-col`, so hover spans the width.
+- Padding lives **inside the row** (`px-(--spacing-sm)`, `--height-row-md`); every `<ul>` is a bare `m-0 list-none p-0 flex flex-col`, so hover spans the width.
 - **The rail means parentage, not membership**: only an inline `SubContent` draws it; a `Group` neither draws nor indents.
 - Indentation is the nested list's `padding-left`, never a row margin. One step is `--sidebar-menu-indent` = `calc(var(--spacing-sm) + var(--spacing-xs))` (20 px); the 40 px icon column would align a child's label but read as more indentation.
 - **One content column, `var(--spacing-sm)`:** group titles, icon **glyphs** (box padded `var(--spacing-2xs)`, centred in `size-8`; a glyph `SubTrigger` is drill only) and icon-less labels (`pl-(--spacing-sm)`) start on it; each nesting shifts it by exactly one `--sidebar-menu-indent`: 12 px on level 1 for all four row types, 32 px on level 2.
@@ -181,7 +181,7 @@ Props, events and slots, with their types and defaults: [sidebar-menu/api.md](si
 
 - Container queries: none; the menu and every row fill the host's width.
 - Narrow host: labels truncate on one line with an ellipsis (icon rail: States).
-- Touch: rows are 32 px on a fine pointer, 44 px (`pointer-coarse:min-h-11`) on a coarse one, full width; the hover ghost layer has no touch meaning.
+- Touch: rows are 32 px on a fine pointer, 44 px (`--height-touch`) on a coarse one, full width; the hover ghost layer has no touch meaning.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; at most two fixed indent steps, so a nested label keeps its width.
 - Scope switch: a `fluid` `ToggleGroup` splitting the filter's width; a long `In <level> · <n>` wraps in its option, never scrolling sideways; options keep its 44 px coarse-pointer target.
 

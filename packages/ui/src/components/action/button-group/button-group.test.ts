@@ -302,7 +302,7 @@ describe('ButtonGroup', () => {
     const root = view.getByRole('toolbar')
     expect(root.getAttribute('data-variant')).toBe('outline')
     expect(root.getAttribute('data-size')).toBe('small')
-    expect(buttons(root)[0]!.className).toContain('size-7')
+    expect(buttons(root)[0]!.className).toContain('size-(--height-control-sm)')
   })
 
   it('turns every button ghost when the variant is contained', () => {

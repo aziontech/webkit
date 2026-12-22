@@ -66,8 +66,7 @@ const DRAWN_TO_SCALE = [
   'src/components/input/checkbox/checkbox.vue',
   'src/components/input/radio-group/radio-group-item/radio-group-item.vue',
   'src/components/input/switch/switch.vue',
-  'src/components/navigation/dropdown-menu/dropdown-menu-item/dropdown-menu-item.vue',
-  'blocks/account/account-onboarding-form/parts/organization-preview.vue'
+  'src/components/navigation/dropdown-menu/dropdown-menu-item/dropdown-menu-item.vue'
 ]
 
 export default [

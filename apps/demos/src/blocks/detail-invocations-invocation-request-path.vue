@@ -95,7 +95,7 @@
               </div>
             </FlowDiagram.Anchor>
             <div
-              class="flex min-h-8 min-w-0 items-center gap-(--spacing-xs) px-(--spacing-md) pb-(--spacing-sm)"
+              class="flex min-h-(--height-control-md) min-w-0 items-center gap-(--spacing-xs) px-(--spacing-md) pb-(--spacing-sm)"
             >
               <span class="min-w-0 truncate text-label-sm text-(--text-default)">{{
                 node.title

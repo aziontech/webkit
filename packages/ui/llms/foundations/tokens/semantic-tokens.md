@@ -2,7 +2,7 @@
 
 > Part of [Design tokens](../tokens.md).
 
-209 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog/tokens.json` holds the same export under `values`, and the MCP tool `list_tokens` returns it per group or per token.
+223 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog/tokens.json` holds the same export under `values`, and the MCP tool `list_tokens` returns it per group or per token.
 
 ## Colours (light and dark)
 
@@ -150,6 +150,20 @@
 | `--spacing-sm` | `0.75rem` |  | The gap between related controls in a row. |
 | `--spacing-xs` | `0.5rem` |  | The gap between the parts of one control, such as its label and its icon. |
 | `--spacing-2xs` | `0.25rem` |  | The tightest gap: the padding and gaps inside a menu or list of options. |
+| `--height-control-sm` | `calc(var(--spacing) * 7)` |  | A small control: a button, field, select or picker in a dense row. 28px. |
+| `--height-control-md` | `calc(var(--spacing) * 8)` |  | A medium control, and a line of text beside one. 32px. |
+| `--height-control-lg` | `calc(var(--spacing) * 10)` |  | A large control. 40px. |
+| `--height-row-sm` | `calc(var(--spacing) * 6)` |  | A dense list row, such as a small tree. 24px, 44px on touch. |
+| `--height-row-md` | `calc(var(--spacing) * 8)` |  | A row of a menu, list, picker or navigation. 32px, 44px on touch. |
+| `--height-row-lg` | `calc(var(--spacing) * 10)` |  | A roomy list row or an accordion header. 40px, 44px on touch. |
+| `--height-row-xl` | `calc(var(--spacing) * 14)` |  | A list row with a second line of text. 56px. |
+| `--height-cell-sm` | `calc(var(--spacing) * 9)` |  | A compact table row. 36px, 44px on touch. |
+| `--height-cell-md` | `calc(var(--spacing) * 12)` |  | A table row and its header. 48px. |
+| `--height-bar-sm` | `calc(var(--spacing) * 10)` |  | The bar over a code panel or a window. 40px, 48px on touch. |
+| `--height-bar-md` | `calc(var(--spacing) * 12)` |  | The bar inside a card or a panel: a toolbar, a filter, a footer. 48px. |
+| `--height-bar-lg` | `calc(var(--spacing) * 14)` |  | The header of a page, a card, a dialog, a drawer or a sidebar, and the footer of a card. 56px. |
+| `--height-bar-xl` | `calc(var(--spacing) * 18)` |  | The footer of a dialog, a drawer or a panel, which holds large buttons. 72px. |
+| `--height-touch` | `calc(var(--spacing) * 11)` |  | The smallest area a finger can hit. 44px. |
 | `--layout-boundary-inline` | `var(--spacing-lg)` |  | The side inset of a page body. |
 | `--layout-boundary-end` | `var(--spacing-lg)` |  | The bottom inset of a page body. |
 | `--layout-boundary-start` | `var(--spacing-lg)` |  | The top inset of a page body. |
@@ -164,7 +178,7 @@
 | `--layout-measure-site` | `var(--container-6xl)` |  | The frame of a marketing site page, shared by every section. |
 | `--layout-measure-site-header` | `var(--container-7xl)` |  | The column of the marketing site top bar. |
 | `--layout-measure-control` | `var(--container-3xs)` |  | The width of a form control in a form column; a create page widens it. |
-| `--layout-header-height` | `calc(var(--spacing) * 14)` |  | The height of the top header, which a full-height hero subtracts. |
+| `--layout-header-height` | `var(--height-bar-lg)` |  | The height of the top header, which a full-height hero subtracts. |
 | `--layout-sticky-top` | `var(--layout-header-height)` |  | Where sticky parts stop, under the header; a length read in calc(), so `0px`, never a bare 0. |
 | `--z-control` | `1` |  | Lifts a control above its neighbours, such as a focused input in a group. |
 | `--z-control-overlay` | `1100` |  | The layer of overlays: menus, popovers, dialogs, toasts. |

@@ -38,5 +38,3 @@ export const heightUtilities = {
   'bar-lg': bar('lg', 'lg'),
   'bar-xl': bar('xl', 'lg')
 }
-
-export default { height, heightOnTouch, heightUtilities }

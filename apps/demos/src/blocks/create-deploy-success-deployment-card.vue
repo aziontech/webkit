@@ -55,7 +55,7 @@
 
         <ul class="flex flex-col gap-(--spacing-xs)">
           <li
-            class="flex min-h-7 min-w-0 flex-wrap items-center gap-x-(--spacing-md) pointer-coarse:gap-y-(--spacing-xs) pointer-coarse:*:min-h-11"
+            class="flex min-h-(--height-control-sm) min-w-0 flex-wrap items-center gap-x-(--spacing-md) pointer-coarse:gap-y-(--spacing-xs) pointer-coarse:*:min-h-(--height-touch)"
           >
             <span class="flex min-w-0 items-center gap-(--spacing-xs)">
               <i
@@ -75,7 +75,7 @@
           </li>
           <li
             v-if="source"
-            class="flex min-h-7 min-w-0 flex-wrap items-center gap-x-(--spacing-md) pointer-coarse:gap-y-(--spacing-xs) pointer-coarse:*:min-h-11"
+            class="flex min-h-(--height-control-sm) min-w-0 flex-wrap items-center gap-x-(--spacing-md) pointer-coarse:gap-y-(--spacing-xs) pointer-coarse:*:min-h-(--height-touch)"
           >
             <span class="flex min-w-0 items-center gap-(--spacing-xs)">
               <i
