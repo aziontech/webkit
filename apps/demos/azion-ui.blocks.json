@@ -3927,7 +3927,7 @@
             "../dashboard-service-monitoring.vue": "./dashboard-service-monitoring.vue",
             "../service-monitoring-copy": "./dashboard-service-monitoring.service-monitoring-copy"
           },
-          "checksum": "sha256:b627335c836ac2fd9d4ec1c65da4f56ef4d00f70e5454f9465316082220b1fc8"
+          "checksum": "sha256:9f2d08e78fb581de67c6ff5cd325f15afa8156182d2643fc7dc0c485fef72c7c"
         },
         {
           "path": "src/blocks/dashboard-service-monitoring-service-tiles.vue",
@@ -7190,7 +7190,7 @@
           "imports": {
             "./edge-error-page-copy": "./state-edge-error-page.edge-error-page-copy"
           },
-          "checksum": "sha256:b470380e4140079c638c53baa8718bed2f9165ce9ccaeab47af2acc3f51f4000"
+          "checksum": "sha256:a480d4c864699c13033b43c6dd061350688e49cc0026be3cc2386fc9d7831bbe"
         }
       ]
     },
