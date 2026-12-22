@@ -242,6 +242,10 @@
   })
 
   defineExpose({ focus })
+
+  const CONTROL_CLASS =
+    'ms-auto flex min-h-(--height-control-md) min-w-0 shrink-0 items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm) ' +
+    '@max-2xl/prompt-input:col-start-3 @max-2xl/prompt-input:row-start-4'
 </script>
 
 <template>
@@ -362,7 +366,7 @@
           />
           <div
             ref="controlEl"
-            class="ms-auto flex min-h-(--height-control-md) min-w-0 shrink-0 items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm) @max-2xl/prompt-input:col-start-3 @max-2xl/prompt-input:row-start-4"
+            :class="CONTROL_CLASS"
           >
             <fieldset
               v-if="slots.end"

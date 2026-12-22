@@ -42,7 +42,7 @@
         aria-hidden="true"
       >
         <div
-          class="flex h-(--size-14) shrink-0 items-center gap-(--spacing-xs) border-b-(length:--border-width-default) border-(--border-muted) px-(--spacing-md)"
+          class="flex h-(--height-bar-lg) shrink-0 items-center gap-(--spacing-xs) border-b-(length:--border-width-default) border-(--border-muted) px-(--spacing-md)"
         >
           <span class="size-(--size-5) shrink-0 rounded-(--shape-control) bg-(--bg-placeholder)" />
 

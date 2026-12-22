@@ -408,14 +408,14 @@ A height belongs to the **kind** of element, never to the place it sits in (owne
 
 | What it is | Step | Mouse | Touch | How to write it |
 | --- | --- | --- | --- | --- |
-| **Control**: button, icon button, field, select, picker, toggle group, pagination | small · medium · large | 28 · 32 · 40 | 28 · 32 · 40, hit area 44 | the `size` prop; `h-(--height-control-md)` in a new control |
-| **Row**: menu, list, tree and navigation row, tab, accordion header | sm · md · lg | 24 · 32 · 40 | 44 | `min-h-(--height-row-md)` |
-| **Row with a second line of text** | xl | 56 | 56 | `min-h-(--height-row-xl)` |
-| **Table row** | compact · default | 36 · 48 | 44 · 48 | the `density` prop; `min-h-(--height-cell-md)` |
-| **Bar over code or a window**: tabs, file name, code toolbar | `bar-sm` | 40 | 48 | `class="bar-sm …"` |
-| **Bar inside a card or a panel**: toolbar, filters, results header | `bar-md` | 48 | 48 | `class="bar-md …"` |
-| **Header** of a page, card, dialog, drawer or sidebar, and a card footer | `bar-lg` | 56 | 56 | `class="bar-lg …"` |
-| **Footer** of a dialog, drawer or panel, with large buttons | `bar-xl` | 72 | 72 | `class="bar-xl …"` |
+| **Control**: button, icon button, field, select, picker, toggle group, pagination | small, medium, large | 28, 32 or 40 px | 28, 32 or 40 px, hit area 44 px | the `size` prop; `h-(--height-control-md)` in a new control |
+| **Row**: menu, list, tree and navigation row, tab, accordion header | sm, md, lg | 24, 32 or 40 px | grows to 44 px | `min-h-(--height-row-md)` |
+| **Row with a second line of text** | xl | always 56 px | the same | `min-h-(--height-row-xl)` |
+| **Table row** | compact, default | 36 or 48 px | 44 or 48 px | the `density` prop; `min-h-(--height-cell-md)` |
+| **Bar over code or a window**: tabs, file name, code toolbar | `bar-sm` | 40 px high | grows to 48 px | `class="bar-sm …"` |
+| **Bar inside a card or a panel**: toolbar, filters, results header | `bar-md` | always 48 px | the same | `class="bar-md …"` |
+| **Header** of a page, card, dialog, drawer or sidebar, and a card footer | `bar-lg` | always 56 px | the same | `class="bar-lg …"` |
+| **Footer** of a dialog, drawer or panel, with large buttons | `bar-xl` | always 72 px | the same | `class="bar-xl …"` |
 
 ```html
 <!-- ❌ a height by hand: 8 + 32 + 8 + the border renders 49px, and touch needs a second class -->

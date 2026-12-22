@@ -255,7 +255,7 @@
     :class="ROOT_CLASS"
   >
     <div
-      class="flex flex-wrap items-center gapx-(--spacing-xs) bar-md border-b border-(--border-muted) px-(--spacing-xs) bar-md"
+      class="flex flex-wrap items-center gap-(--spacing-xs) pointer-coarse:gap-y-(--spacing-sm) border-b border-(--border-muted) px-(--spacing-xs) bar-md"
     >
       <Input
         ref="searchEl"

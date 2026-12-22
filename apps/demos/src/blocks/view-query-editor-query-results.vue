@@ -103,7 +103,7 @@
 <template>
   <div class="flex flex-col border-t-(length:--border-width-default) border-(--border-default)">
     <div
-      class="flex flex-wrap items-center gapx-(--spacing-xs) bar-md border-b border-(--border-default) px-(--spacing-xs) bar-md"
+      class="flex flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-xs) bar-md"
     >
       <span class="shrink-0 text-heading-2xs text-(--text-default)">{{ copy.results }}</span>
       <div

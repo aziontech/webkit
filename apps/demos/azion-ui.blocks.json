@@ -718,7 +718,7 @@
             "../onboarding-form-copy": "./account-onboarding-form.onboarding-form-copy",
             "../onboarding-form-data": "./account-onboarding-form.onboarding-form-data"
           },
-          "checksum": "sha256:f594074453ff2c220c25ddda3fa673eeedd3da909f8f64ef36b63ae5815eff73"
+          "checksum": "sha256:9e1e521dc77ce3c4719ceaba4bc839e0a2978d064cfcb93df9fbf4c06a1b6cd6"
         },
         {
           "path": "src/blocks/account-onboarding-form-organization-step.vue",

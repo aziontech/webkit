@@ -248,7 +248,7 @@
 
 <script lang="ts">
   const ROOT_CLASS =
-    'group/toggle-group relative inline-flex w-fit max-w-full min-w-0 flex-wrap items-stretch gap-(--spacing-2xs) rounded-(--shape-button) border border-(--border-default) ' +
+    'group/toggle-group relative inline-flex w-fit max-w-full min-w-0 flex-wrap items-stretch gap-(--spacing-2xs) pointer-coarse:gap-y-4.5 rounded-(--shape-button) border border-(--border-default) ' +
     'bg-(--bg-surface) p-(--spacing-2xs) data-[size=small]:min-h-(--height-control-sm) data-[size=medium]:min-h-(--height-control-md) data-[size=large]:min-h-(--height-control-lg) ' +
     'data-[fluid]:flex data-[fluid]:w-full'
 
