@@ -18,6 +18,7 @@ export type NavigationMenuHighlightTarget = HTMLElement | ComponentPublicInstanc
 
 export interface UseNavigationMenuListHighlightReturn {
   selectorStyle: ComputedRef<CSSProperties>
+  visible: ComputedRef<boolean>
   setTarget: (target: NavigationMenuHighlightTarget) => void
   onTargetPointerleave: (event: PointerEvent, target: NavigationMenuHighlightTarget) => void
   onListPointerleave: (event: PointerEvent) => void
@@ -70,7 +71,9 @@ function createHighlightTarget(resolveContainer: () => HTMLElement | null) {
     if (activeTargetEl.value) measureTarget(activeTargetEl.value)
   }
 
-  return { activeTargetEl, selectorStyle, hide, setTarget, remeasure }
+  const visible = computed(() => isVisible.value)
+
+  return { activeTargetEl, selectorStyle, visible, hide, setTarget, remeasure }
 }
 
 function observeContainerResize(resolveContainer: () => HTMLElement | null, onResize: () => void) {
@@ -123,7 +126,7 @@ export function useNavigationMenuListHighlight(
   root: HighlightRoot
 ): UseNavigationMenuListHighlightReturn {
   const resolveContainer = () => resolveHostElement(toValue(container))
-  const { activeTargetEl, selectorStyle, hide, setTarget, remeasure } =
+  const { activeTargetEl, selectorStyle, visible, hide, setTarget, remeasure } =
     createHighlightTarget(resolveContainer)
 
   const syncToActiveTrigger = () => {
@@ -172,6 +175,7 @@ export function useNavigationMenuListHighlight(
 
   return {
     selectorStyle,
+    visible,
     setTarget,
     onTargetPointerleave,
     onListPointerleave,

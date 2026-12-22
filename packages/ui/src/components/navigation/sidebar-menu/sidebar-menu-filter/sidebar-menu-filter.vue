@@ -65,7 +65,7 @@
 
   const isVisible = computed(
     () =>
-      ctx.filterHost.value !== null &&
+      (ctx.filterHost.value !== null || !ctx.mounted.value) &&
       !rail.value &&
       levelGroups.value !== null &&
       countSidebarMenuRows(levelGroups.value) > props.threshold
@@ -169,8 +169,9 @@
 
 <template>
   <Teleport
-    v-if="isVisible && ctx.filterHost.value"
-    :to="ctx.filterHost.value"
+    v-if="isVisible"
+    :to="ctx.filterHost.value ?? 'body'"
+    :disabled="ctx.filterHost.value === null"
   >
     <div
       ref="rootEl"

@@ -202,3 +202,87 @@ describe('DataTable pages in the server HTML', () => {
     assert.ok(bar < html.indexOf('>Totals<'), 'the bar precedes the footer slot')
   })
 })
+
+describe('a drilled SidebarMenu draws its current level in the server HTML', () => {
+  test('the current level, its Back trail and its filter render before the app mounts', async () => {
+    const load = (path) =>
+      server
+        .ssrLoadModule(join(PKG, 'src/components/navigation/sidebar-menu', path))
+        .then((m) => m.default)
+    const SidebarMenu = await load('sidebar-menu.vue')
+    const SidebarMenuBack = await load('sidebar-menu-back/sidebar-menu-back.vue')
+    const SidebarMenuFilter = await load('sidebar-menu-filter/sidebar-menu-filter.vue')
+    const rows = Array.from({ length: 24 }, (_, i) => ({
+      id: `row-${i}`,
+      label: `Row ${i}`,
+      href: `/rows/${i}`
+    }))
+    const groups = [
+      {
+        items: [
+          { id: 'other', label: 'Other area', href: '/other' },
+          { id: 'rows', label: 'Rows', type: 'drill', children: rows }
+        ]
+      }
+    ]
+    const app = createSSRApp({
+      render: () =>
+        h(
+          SidebarMenu,
+          { groups, path: ['rows'], activeKey: 'row-3' },
+          { default: () => [h(SidebarMenuBack), h(SidebarMenuFilter)] }
+        )
+    })
+    app.config.warnHandler = () => {}
+    const html = await renderToString(app)
+    const level = html.indexOf('data-testid="sidebar-menu__first-paint-level"')
+    assert.ok(level > 0, 'the current level is not in the server HTML')
+    for (const row of rows) assert.ok(html.indexOf(`>${row.label}<`, level) > level, row.label)
+    assert.match(html.slice(level), /aria-current="page"[^>]*>(?:(?!<\/a>).)*Row 3/s)
+    assert.ok(html.includes('data-slot="sidebar-menu-back"'), 'the Back trail is missing')
+    assert.ok(html.indexOf('>Rows<') > 0, 'the trail does not name the level')
+    assert.ok(html.includes('data-slot="sidebar-menu-filter"'), 'the filter is missing')
+  })
+})
+
+describe('the active NavigationMenu link is marked in the server HTML', () => {
+  test('the active link paints its highlight until the sliding one is measured', async () => {
+    const mod = await server.ssrLoadModule(
+      join(PKG, 'src/components/navigation/navigation-menu/index.ts')
+    )
+    const NavigationMenu = mod.default
+    const app = createSSRApp({
+      render: () =>
+        h(NavigationMenu, null, {
+          default: () =>
+            h(NavigationMenu.List, null, {
+              default: () =>
+                ['One', 'Two'].map((label) =>
+                  h(
+                    NavigationMenu.Item,
+                    { key: label },
+                    {
+                      default: () =>
+                        h(
+                          NavigationMenu.Link,
+                          { href: `/${label}`, active: label === 'Two' },
+                          {
+                            default: () => label
+                          }
+                        )
+                    }
+                  )
+                )
+            })
+        })
+    })
+    app.config.warnHandler = () => {}
+    const html = await renderToString(app)
+    assert.match(html, /\sdata-pending[\s>]/, 'the highlight is not marked pending')
+    assert.match(
+      html,
+      /<a[^>]*aria-current="page"[^>]*\sdata-active[\s>]/,
+      'the active link is not marked'
+    )
+  })
+})

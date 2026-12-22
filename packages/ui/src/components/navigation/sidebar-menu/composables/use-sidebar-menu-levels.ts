@@ -46,7 +46,10 @@ function useLevelMotion(leaving: Ref<string[]>): {
   return { motion, start }
 }
 
-export function useSidebarMenuLevels(path: Ref<string[]>): UseSidebarMenuLevelsReturn {
+export function useSidebarMenuLevels(
+  path: Ref<string[]>,
+  labelOf: (id: string) => string = () => ''
+): UseSidebarMenuLevelsReturn {
   const labels = ref<Record<string, string>>({})
   const triggers = new Map<string, globalThis.HTMLElement | null>()
   const backEl = shallowRef<globalThis.HTMLElement | null>(null)
@@ -87,7 +90,9 @@ export function useSidebarMenuLevels(path: Ref<string[]>): UseSidebarMenuLevelsR
   }
 
   return {
-    levels: computed(() => path.value.map((id) => ({ id, label: labels.value[id] ?? '' }))),
+    levels: computed(() =>
+      path.value.map((id) => ({ id, label: labels.value[id] ?? labelOf(id) }))
+    ),
     motion: computed(() => motion.value),
     isCurrentLevel: (id) => path.value.length > 0 && path.value[path.value.length - 1] === id,
     isLevelMounted: (id) => path.value.includes(id) || leaving.value.includes(id),

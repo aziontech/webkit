@@ -2,6 +2,7 @@
   import {
     computed,
     type ComputedRef,
+    getCurrentInstance,
     h,
     onMounted,
     provide,
@@ -26,6 +27,7 @@
     type SidebarMenuNode
   } from './injection-key'
   import { describeSidebarMenuShapeProblem, sidebarMenuShapeProblems } from './lib/menu-shape'
+  import FirstPaintLevel from './parts/first-paint-level.vue'
   import SidebarMenuGroup from './sidebar-menu-group/sidebar-menu-group.vue'
   import SidebarMenuItem from './sidebar-menu-item/sidebar-menu-item.vue'
   import SidebarMenuSub from './sidebar-menu-sub/sidebar-menu-sub.vue'
@@ -70,7 +72,19 @@
   const attrs = useAttrs()
   const dir = useDirection()
   const { t } = useTranslate({ sidebarMenu: en.sidebarMenu })
-  const levelState = useSidebarMenuLevels(path)
+  const findNode = (groups: SidebarMenuGroupNode[], id: string): SidebarMenuNode | undefined => {
+    for (const group of groups) {
+      for (const node of group.items) {
+        if (node.id === id) return node
+        const found = findNode([...(node.groups ?? []), { items: node.children ?? [] }], id)
+        if (found) return found
+      }
+    }
+    return undefined
+  }
+
+  const levelState = useSidebarMenuLevels(path, (id) => findNode(props.groups, id)?.label ?? '')
+  const mounted = ref(typeof globalThis.window !== 'undefined' && !getCurrentInstance()?.vnode.el)
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'sidebar-menu')
   const role = computed(() => `${attrs['role'] ?? 'navigation'}`)
@@ -85,7 +99,7 @@
   const hasContent = () => hasGroups.value || Boolean(slots.default)
 
   const rootClass = computed(() =>
-    cn('relative flex w-full flex-col', attrs.class as string | undefined)
+    cn('relative flex w-full flex-col [overflow-anchor:none]', attrs.class as string | undefined)
   )
 
   const rootEl = ref<globalThis.HTMLElement | null>(null)
@@ -98,6 +112,7 @@
   provide(SidebarMenuInjectionKey, {
     ...levelState,
     enterOnMount: computed(() => props.enterOnMount),
+    mounted: computed(() => mounted.value),
     levelHost: levelHostEl,
     backHost: backHostEl,
     setBackHost: (el: globalThis.HTMLElement | null) => {
@@ -109,6 +124,7 @@
   })
 
   onMounted(() => {
+    mounted.value = true
     if (props.enterOnMount) levelState.playEnter()
   })
 
@@ -219,6 +235,19 @@
 
   const groupTrees = computed<VNode[]>(() => props.groups.map(renderRootGroup))
 
+  const firstPaintLevel = computed<VNode | null>(() => {
+    if (mounted.value) return null
+    const id = path.value[path.value.length - 1]
+    const node = id === undefined ? undefined : findNode(props.groups, id)
+    if (!node || node.type !== 'drill') return null
+    const levelGroups = node.groups ?? [{ items: node.children ?? [] }]
+    return h(
+      FirstPaintLevel,
+      { id: node.id, label: node.label },
+      { default: () => levelRows(node.id, levelGroups).map(renderGroup) }
+    )
+  })
+
   defineExpose({
     pop: levelState.pop
   })
@@ -245,6 +274,11 @@
       ref="levelHostEl"
       :data-testid="`${testId}__levels`"
       class="flex w-full flex-col"
-    />
+    >
+      <component
+        :is="firstPaintLevel"
+        v-if="firstPaintLevel"
+      />
+    </div>
   </div>
 </template>

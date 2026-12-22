@@ -63,7 +63,8 @@
     'no-underline transition-colors duration-moderate-02 ease-productive-entrance motion-reduce:transition-none ' +
     'text-label-md text-(--text-default) ' +
     'focus-ring-offset ' +
-    'data-[popup-open]:text-(--text-default) data-[pressed]:text-(--text-default) data-[active]:text-(--text-default)'
+    'data-[popup-open]:text-(--text-default) data-[pressed]:text-(--text-default) data-[active]:text-(--text-default) ' +
+    'group-data-[pending]/navigation-menu-highlight:data-[active]:bg-(--navigation-menu-highlight-background)'
 
   const resolveElement = () => resolveHostElement(controlEl.value)
 

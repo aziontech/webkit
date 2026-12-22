@@ -67,6 +67,8 @@ export interface SidebarMenuContext {
    * one the reader was already inside (both remount and restore the same stack).
    */
   enterOnMount: ComputedRef<boolean>
+  /** False on the server and in the first browser render: the current level, Back and the filter then draw in place, so the page's HTML shows them. */
+  mounted: ComputedRef<boolean>
   /** Element a pushed drill level teleports into, so it escapes the hidden root level. */
   levelHost: ShallowRef<globalThis.HTMLElement | null>
   /** Whether `id` is the deepest level on the stack — the one the user is looking at. */

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, ref, useAttrs, useId, watchEffect } from 'vue'
+  import { computed, onScopeDispose, ref, useAttrs, useId, watch, watchEffect } from 'vue'
 
   import { cn } from '../../../utils/cn'
   import { safeHref } from '../../../utils/safe-href'
@@ -55,8 +55,20 @@
 
   const useHighlight = computed(() => props.showHighlight && !isGroup.value)
 
-  const { selectorStyle, setTarget, onTargetPointerleave, onListPointerleave } =
+  const { selectorStyle, visible, setTarget, onTargetPointerleave, onListPointerleave } =
     useNavigationMenuListHighlight(listContainerEl, root)
+
+  const settled = ref(false)
+  let settleFrame = 0
+  watch(visible, (shown) => {
+    if (!shown || settled.value || settleFrame) return
+    settleFrame = globalThis.requestAnimationFrame(() => {
+      settled.value = true
+    })
+  })
+  onScopeDispose(() => {
+    if (settleFrame) globalThis.cancelAnimationFrame(settleFrame)
+  })
 
   if (useHighlight.value) {
     provideNavigationMenuListHighlightContext({
@@ -82,7 +94,8 @@
 
   const SELECTOR_CLASS =
     'pointer-events-none absolute top-0 left-0 z-0 rounded-(--shape-button) bg-(--navigation-menu-highlight-background) transition duration-moderate-02 ' +
-    'ease-productive-entrance motion-reduce:transition-none'
+    'ease-productive-entrance motion-reduce:transition-none ' +
+    'group-data-[pending]/navigation-menu-highlight:opacity-0! group-data-[pending]/navigation-menu-highlight:transition-none'
 </script>
 
 <template>
@@ -136,7 +149,8 @@
   <div
     v-else-if="useHighlight"
     ref="listContainerEl"
-    class="relative"
+    class="group/navigation-menu-highlight relative"
+    :data-pending="settled ? undefined : ''"
     :data-testid="`${testId}__highlight`"
     @pointerleave="onListPointerleave"
   >
