@@ -12,6 +12,7 @@ const OUT = join(PKG, 'node_modules/.cache/typecheck-tests')
 const VUE_TSC = join(PKG, 'node_modules/.bin/vue-tsc')
 const DEFAULT_CHUNKS = 3
 const GB = 1024 ** 3
+const HEAP = '--max-old-space-size=7168'
 
 export function testFiles(pkg = PKG) {
   const config = JSON.parse(readFileSync(join(pkg, 'tsconfig.test.json'), 'utf8'))
@@ -69,7 +70,11 @@ function runChunk(files, index, total) {
   )
   console.log(`typecheck:tests chunk ${index + 1} of ${total} (${files.length} files)`)
   return new Promise((done) => {
-    const child = spawn(VUE_TSC, ['--noEmit', '-p', config], { cwd: PKG, stdio: 'inherit' })
+    const child = spawn(VUE_TSC, ['--noEmit', '-p', config], {
+      cwd: PKG,
+      env: { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} ${HEAP}`.trim() },
+      stdio: 'inherit'
+    })
     child.on('error', () => done(1))
     child.on('close', (code) => done(code ?? 1))
   })
