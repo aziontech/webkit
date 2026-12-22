@@ -29,41 +29,45 @@ const lineOfText = (size: string) => {
   return height
 }
 
-describe('StatusIndicator beside text (styled)', () => {
-  it.each([false, true])(
-    'sits on the text baseline without growing the line, loading %s',
-    (loading) => {
-      const line = inLine(loading, 'text-body-sm')
-      expect(Math.abs(line.shift)).toBeLessThan(0.3)
-      expect(Math.abs(line.height - lineOfText('text-body-sm'))).toBeLessThan(0.3)
-    }
-  )
-
-  it.each(['text-body-sm', 'text-body-lg'])(
-    'keeps the label still when the spinner replaces the dot, in %s (A9-V36-2)',
-    (size) => {
-      expect(inLine(true, size).offset).toBeCloseTo(inLine(false, size).offset, 1)
-    }
-  )
-
-  it('keeps the dot beside the label when a row stretches it', () => {
-    const { getByTestId } = render(() =>
-      h('div', { style: 'display: flex; height: 48px' }, h(StatusIndicator, { label: 'Active' }))
+describe('StatusIndicator', () => {
+  describe('beside text (styled)', () => {
+    it.each([false, true])(
+      'sits on the text baseline without growing the line, loading %s',
+      (loading) => {
+        const line = inLine(loading, 'text-body-sm')
+        expect(Math.abs(line.shift)).toBeLessThan(0.3)
+        expect(Math.abs(line.height - lineOfText('text-body-sm'))).toBeLessThan(0.3)
+      }
     )
-    const middle = (id: string) => {
-      const box = getByTestId(id).getBoundingClientRect()
-      return box.top + box.height / 2
-    }
-    expect(middle('status-indicator__dot')).toBeCloseTo(middle('status-indicator__label'), 0)
-    expect(middle('status-indicator__label')).toBeCloseTo(middle('status-indicator'), 0)
-  })
 
-  it('truncates its label in a narrow box', () => {
-    const { getByTestId } = render(() =>
-      h('div', { style: 'width: 80px' }, h(StatusIndicator, { label: 'Waiting for the origin' }))
+    it.each(['text-body-sm', 'text-body-lg'])(
+      'keeps the label still when the spinner replaces the dot, in %s (A9-V36-2)',
+      (size) => {
+        expect(inLine(true, size).offset).toBeCloseTo(inLine(false, size).offset, 1)
+      }
     )
-    expect(getByTestId('status-indicator').getBoundingClientRect().width).toBeLessThanOrEqual(80.5)
-    const label = getByTestId('status-indicator__label')
-    expect(label.scrollWidth).toBeGreaterThan(label.clientWidth)
+
+    it('keeps the dot beside the label when a row stretches it', () => {
+      const { getByTestId } = render(() =>
+        h('div', { style: 'display: flex; height: 48px' }, h(StatusIndicator, { label: 'Active' }))
+      )
+      const middle = (id: string) => {
+        const box = getByTestId(id).getBoundingClientRect()
+        return box.top + box.height / 2
+      }
+      expect(middle('status-indicator__dot')).toBeCloseTo(middle('status-indicator__label'), 0)
+      expect(middle('status-indicator__label')).toBeCloseTo(middle('status-indicator'), 0)
+    })
+
+    it('truncates its label in a narrow box', () => {
+      const { getByTestId } = render(() =>
+        h('div', { style: 'width: 80px' }, h(StatusIndicator, { label: 'Waiting for the origin' }))
+      )
+      expect(getByTestId('status-indicator').getBoundingClientRect().width).toBeLessThanOrEqual(
+        80.5
+      )
+      const label = getByTestId('status-indicator__label')
+      expect(label.scrollWidth).toBeGreaterThan(label.clientWidth)
+    })
   })
 })

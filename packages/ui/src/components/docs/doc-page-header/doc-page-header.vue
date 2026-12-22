@@ -79,6 +79,10 @@
     return typeof id === 'string' ? id : 'doc-page-header'
   })
 
+  const ACTIONS_CLASS =
+    'contents max-md:flex max-md:w-full max-md:flex-wrap max-md:items-center max-md:gap-(--spacing-2xs) ' +
+    'pointer-coarse:gap-y-(--spacing-md) max-md:-ms-(--spacing-xs) max-md:[[data-undated]>&]:ms-0'
+
   const DECK_CLASS =
     'm-0 text-body-md text-(--text-default) [&_code]:rounded-(--shape-control) [&_code]:inset-ring [&_code]:inset-ring-(--border-default) ' +
     '[&_code]:forced-colors:border [&_code]:bg-(--bg-hover) [&_code]:px-(--spacing-2xs) [&_code]:text-label-code-md [&_code]:text-(--text-default) ' +
@@ -195,7 +199,7 @@
       </p>
       <div
         v-if="metaActions.length"
-        class="contents max-md:flex max-md:w-full max-md:flex-wrap max-md:items-center max-md:gap-(--spacing-2xs) pointer-coarse:gap-y-(--spacing-md) max-md:-ms-(--spacing-xs) max-md:[[data-undated]>&]:ms-0"
+        :class="ACTIONS_CLASS"
       >
         <template
           v-for="(action, index) in metaActions"

@@ -2,14 +2,14 @@ import '../../reflow.css'
 
 import { render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
-import { h } from 'vue'
+import { type Component, h } from 'vue'
 
 import { sampleResources } from '../../../../blocks/view/view-table/sample'
 import ViewTable from '../../../../blocks/view/view-table/view-table.vue'
 
 const rowHeight = async (props: Record<string, unknown>) => {
   const { container, unmount } = render(() =>
-    h('div', { style: 'width: 390px' }, h(ViewTable, props))
+    h('div', { style: 'width: 390px' }, h(ViewTable as Component, props))
   )
   const row = await waitFor(() => {
     const found = container.querySelector('tbody tr')

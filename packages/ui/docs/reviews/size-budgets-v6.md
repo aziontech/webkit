@@ -8947,3 +8947,8 @@ Budget-raise: color-swatch-picker 4.5 KB → 4.55 KB (measured 4.53 KB): audit r
 Budget-raise: css-button 12.05 KB → 12.1 KB (measured 12.07 KB): audit round 9 fixed defects in the parts the fixture draws; the added classes are hit areas, right-to-left alignment and high-contrast states (A9-1).
 Budget-raise: css-console 29.7 KB → 30.05 KB (measured 30.00 KB): audit round 9 fixed defects in the parts the fixture draws; the added classes are hit areas, right-to-left alignment and high-contrast states (A9-1).
 Budget-raise: package unpacked 40,960,000 → 41,300,000 bytes, packed 10,420,000 → 10,520,000 (measured 41,100,000 and 10,462,000): the fixes and specs of audit round 9 (A9-1).
+Budget-raise: site-layout 109.1 KB → 109.15 KB (measured 109.11 KB): audit round 9 fixed focus, keyboard, screen reader, right-to-left and first-render defects in it or in a part it draws (A9-1).
+Budget-raise: console-application-scene 138.85 KB → 138.9 KB (measured 138.85 KB): audit round 9 fixed focus, keyboard, screen reader, right-to-left and first-render defects in it or in a part it draws (A9-1).
+Budget-raise: agent-question 24.55 KB → 24.6 KB (measured 24.55 KB): audit round 9 fixed focus, keyboard, screen reader, right-to-left and first-render defects in it or in a part it draws (A9-1).
+Budget-raise: subagent-card 7.5 KB → 7.55 KB (measured 7.50 KB): audit round 9 fixed focus, keyboard, screen reader, right-to-left and first-render defects in it or in a part it draws (A9-1).
+Budget-raise: flow-diagram 25.6 KB → 25.65 KB (measured 25.60 KB): audit round 9 fixed focus, keyboard, screen reader, right-to-left and first-render defects in it or in a part it draws (A9-1).
