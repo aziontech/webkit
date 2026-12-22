@@ -196,24 +196,40 @@ const drillOnly = (node: SidebarMenuNode): SidebarMenuNode => {
   }
 }
 
+interface AreaNodes {
+  nodes: { id: AreaId; node: SidebarMenuNode; drilled: SidebarMenuNode }[]
+  groups: SidebarMenuGroupNode[]
+}
+
+const areaNodesCache = new WeakMap<Nav, WeakMap<Messages, AreaNodes>>()
+
+function areaNodes(nav: Nav, t: Messages): AreaNodes {
+  const byMessages = areaNodesCache.get(nav) ?? new WeakMap<Messages, AreaNodes>()
+  areaNodesCache.set(nav, byMessages)
+  const cached = byMessages.get(t)
+  if (cached) return cached
+  const nodes = AREAS.map((entry) => {
+    const node = areaNode(t, nav, entry.id, entry.to)
+    return { id: entry.id, node, drilled: drillOnly(node) }
+  })
+  const groups: SidebarMenuGroupNode[] = [
+    { items: [{ id: '/', label: t.homeNav, href: '/' }, ...nodes.map(({ drilled }) => drilled)] }
+  ]
+  const built = { nodes, groups }
+  byMessages.set(t, built)
+  return built
+}
+
 export function fullSidebarTree(
   nav: Nav,
   t: Messages,
   area: AreaId | '',
   route: string
 ): SidebarTree {
-  const nodes = AREAS.map((entry) => ({
-    id: entry.id,
-    node: areaNode(t, nav, entry.id, entry.to)
-  }))
-  const groups: SidebarMenuGroupNode[] = [
-    {
-      items: [{ id: '/', label: t.homeNav, href: '/' }, ...nodes.map(({ node }) => drillOnly(node))]
-    }
-  ]
+  const { nodes, groups } = areaNodes(nav, t)
   const current = route.replace(/\/+$/, '') || '/'
   const own = nodes.find((entry) => entry.id === area)
-  const path = (own && trail([{ items: [drillOnly(own.node)] }], current)) ?? trail(groups, current)
+  const path = (own && trail([{ items: [own.drilled] }], current)) ?? trail(groups, current)
   return { label: t.homeNav, groups, activeKey: path ? current : '', path: path ?? [] }
 }
 
