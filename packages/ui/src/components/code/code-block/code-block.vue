@@ -117,7 +117,9 @@
       props.tabs.length > 0
         ? props.tabs
         : [{ label: '', value: 'code', code: props.code, language: props.language || undefined }]
-    return tabs.filter((tab) => Boolean(tab?.value && tab.code)).map(withoutFinalNewline)
+    return tabs
+      .filter((tab) => Boolean(tab?.value && (tab.code || tab.original)))
+      .map(withoutFinalNewline)
   })
 
   const hasTab = (value: string | undefined) =>
@@ -148,7 +150,7 @@
 
   const isOutput = computed(() => props.type === 'output')
 
-  const canCopy = computed(() => props.copyable ?? !isOutput.value)
+  const canCopy = computed(() => Boolean(copyValue.value) && (props.copyable ?? !isOutput.value))
 
   const showLabelBar = computed(
     () =>
@@ -245,7 +247,7 @@
     'group-data-[fill]/code-block:max-h-none group-data-[fill]/code-block:flex-1'
 
   const LABEL_CLASS =
-    'sticky top-0 z-3 flex h-10 shrink-0 items-center gap-(--spacing-xs) overflow-hidden bg-inherit ps-(--spacing-lg) pe-(--spacing-sm) ' +
+    'sticky top-0 z-3 flex h-10 shrink-0 items-center gap-(--spacing-xs) overflow-hidden bg-inherit px-(--spacing-sm) @sm:ps-(--spacing-lg) ' +
     'in-data-[bordered]:border-b in-data-[bordered]:border-(--border-default)'
 
   const ROOT_CLASS =

@@ -36,9 +36,8 @@ export function useComboboxRows(
 
   const exactMatch = (value: string) => {
     const needle = fold(value)
-    return folded.value.find(
-      (entry) => !entry.option.disabled && (entry.value === needle || entry.label === needle)
-    )?.option
+    const found = folded.value.filter((entry) => entry.value === needle || entry.label === needle)
+    return (found.find((entry) => !entry.option.disabled) ?? found[0])?.option
   }
 
   const matches = computed(() => {

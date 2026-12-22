@@ -224,4 +224,26 @@ describe('GaugeChart', () => {
     expect(meter.getAttribute('data-severity')).toBe('warning')
     expect(meter.getAttribute('aria-valuetext')).toBe('74%, Busy')
   })
+
+  it('isolates the scale ends, so a unit stays with its number in right-to-left', () => {
+    const view = mount({ formatValue: (value: number) => `${value} ms` }, 'rtl')
+    const ends = [...view.container.querySelectorAll('[aria-hidden="true"] > bdi')]
+    expect(ends.map((end) => end.textContent)).toEqual(['0 ms', '100 ms'])
+  })
+
+  it('keeps the half ring behind a custom empty or error slot', () => {
+    for (const [name, props] of [
+      ['empty', { value: null }],
+      ['error', { value: 40, error: 'Timed out' }]
+    ] as const) {
+      const view = render(GaugeChart, {
+        props: { ariaLabel: 'Quota', ...props },
+        slots: { [name]: '<p>Custom label</p>' }
+      })
+      expect(view.getByTestId('gauge-chart__placeholder-ghost')).toBeTruthy()
+      expect(view.getByTestId('gauge-chart__placeholder-card').textContent).toBe('Custom label')
+      expect(view.queryByRole('alert')).toBeNull()
+      view.unmount()
+    }
+  })
 })

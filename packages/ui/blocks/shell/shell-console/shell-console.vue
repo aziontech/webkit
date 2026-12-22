@@ -208,7 +208,7 @@
     search(props: { query: string }): unknown
   }>()
 
-  const { mode: theme } = useColorMode()
+  const { mode: theme, resolved: themeOnScreen } = useColorMode()
 
   const copy = computed<ConsoleCopy>(() => ({ ...CONSOLE_COPY, ...props.labels }))
 
@@ -232,7 +232,7 @@
   )
 
   const onSearchSelect = (event: MouseEvent | KeyboardEvent, value: string | number) => {
-    if (value === 'action:theme') theme.value = theme.value === 'dark' ? 'light' : 'dark'
+    if (value === 'action:theme') theme.value = themeOnScreen.value === 'dark' ? 'light' : 'dark'
     else if (value === 'action:create') emit('create', event)
     else emit('search-select', event, String(value))
   }

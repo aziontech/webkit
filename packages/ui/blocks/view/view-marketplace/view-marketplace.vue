@@ -180,6 +180,7 @@
   })
 
   const featured = computed(() => catalog.value.filter((item) => item.featured))
+  const showFeatured = computed(() => !filtersActive.value && featured.value.length > 0)
   const gridItems = computed(() =>
     filtersActive.value ? items.value : items.value.filter((item) => !item.featured)
   )
@@ -289,7 +290,7 @@
             class="flex min-w-0 flex-1 flex-col gap-(--layout-section-gap) pt-(--layout-group-gap)"
           >
             <FeaturedIntegrations
-              v-if="!filtersActive"
+              v-if="showFeatured"
               :items="featured"
               :context-labels="contexts"
               :labels="labels"
@@ -304,7 +305,9 @@
                 id="marketplace-all"
                 class="text-title-sm text-(--text-default)"
               >
-                {{ filtersActive ? copy.allIntegrations : copy.moreIntegrations }}
+                {{
+                  showFeatured && gridItems.length ? copy.moreIntegrations : copy.allIntegrations
+                }}
               </h2>
               <PropertyFilter
                 v-bind="propertyFilterProps"
@@ -337,7 +340,7 @@
               </div>
 
               <ul
-                v-else
+                v-else-if="gridItems.length"
                 class="m-0 grid list-none grid-cols-1 gap-(--spacing-md) p-0 sm:grid-cols-2 xl:grid-cols-3"
               >
                 <li
@@ -388,6 +391,7 @@
       :applications="applications"
       :details-href="detailsHref?.(selected)"
       :run="run"
+      :blocked="installing && run.state !== 'running'"
       @install="install"
     />
   </div>

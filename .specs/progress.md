@@ -3,14 +3,14 @@ name: progress
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: b74753189ed03f966b4b88ad0045d47c3d170203ab430c69cd8db994a52c36a0
+checksum: 8bcdcbd904815c6e9b326d9c81941c70d13524bb2132aa6bae1508000ddf93b0
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=479-870
   node_id: 479:870
 created: 2026-06-26
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # Progress Bar — Component Spec
@@ -69,7 +69,7 @@ quantity.
 | `value`         | `number`                                                                         | `0`        | false    | Current progress, relative to `max`.                                                               |
 | `max`           | `number`                                                                         | `100`      | false    | Upper bound; percentage = `value / max * 100`.                                                     |
 | `variant`       | `ProgressVariant` (`'rounded' \| 'flat'`)                                        | `'flat'`   | false    | Track and fill corner-radius variant.                                                              |
-| `size`          | `'tiny' \| 'small' \| 'medium' \| 'large'`                                        | `'medium'` | false    | Bar height token.                                                                                  |
+| `size`          | `'tiny' \| 'small' \| 'medium' \| 'large'`                                       | `'medium'` | false    | Bar height token.                                                                                  |
 | `indeterminate` | `boolean`                                                                        | `false`    | false    | Loading state; animates a sliding segment and ignores `value`.                                     |
 | `severity`      | `ProgressSeverity` (`'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'`) | —          | false    | Status colour of the fill; unset keeps the brand fill. The values are the shared `Severity` scale. |
 
@@ -90,13 +90,13 @@ Extension points: the root carries `data-slot="progress"` and the `data-testid` 
 - `data-variant` mirrors `variant`: `rounded` | `flat`.
 - `data-size` mirrors the `size` prop: `tiny` | `small` | `medium` | `large`
 - `data-indeterminate` is present while `indeterminate` is `true`
-- `data-severity` mirrors the `severity` prop when it is set (`neutral` | `info` | `success` | `warning` | `danger`), on the root and the fill.
+- `data-severity` mirrors the `severity` prop when it is set (`neutral` | `info` | `success` | `warning` | `danger`), on the root and the fill. It also colours the sweeping segments while `indeterminate`.
 
 ## Motion & Animations
 
 | Trigger                         | Animation / Transition                                                                                                                                            | Token (see `contributing/docs/TOKENS.md` § Animations)                 | Reduced-motion fallback                                                                                                                                |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `value` change (determinate)    | `transition-transform duration-moderate-02 ease-productive-entrance` (the full-width fill slides in from the start edge; no layout property animates)           | duration/curve aliases from `animate.js` (240ms · productive-entrance) | `motion-reduce:transition-none`                                                                                                                        |
+| `value` change (determinate)    | `transition-transform duration-moderate-02 ease-productive-entrance` (the full-width fill slides in from the start edge; no layout property animates)             | duration/curve aliases from `animate.js` (240ms · productive-entrance) | `motion-reduce:transition-none`                                                                                                                        |
 | `indeterminate` (loading sweep) | `animate-progress-indeterminate` + `animate-progress-indeterminate-short` (two offset bars sweeping across the track via `inset-inline-start`/`inset-inline-end`) | semantic (2.1s · infinite)                                             | `motion-reduce:animate-none` + `motion-reduce:before:inset-x-1/3` (a still segment over the middle third of the track, so the bar never reads as done) |
 
 ## Tokens
@@ -120,7 +120,7 @@ _None._ The track is `--bg-placeholder`, documented in `contributing/docs/TOKENS
 
 - Non-interactive: the bar is not focusable and takes no keyboard input.
 - Name: the bar takes `aria-label` or `aria-labelledby` from the consumer; with neither it is named by the locale catalog (`progress.label`, "Progress"), so a bare bar never fails `aria-progressbar-name`.
-- ARIA: root uses `role="progressbar"`. Determinate sets `aria-valuemin="0"`, `aria-valuemax="<max>"`, `aria-valuenow="<value>"`; indeterminate omits `aria-valuenow` and sets `aria-busy="true"`.
+- ARIA: root uses `role="progressbar"`. Determinate sets `aria-valuemin="0"`, `aria-valuemax="<max>"`, `aria-valuenow="<value>"`, with the value clamped to 0 through `max` like the fill (a `max` of 0 reads and draws as empty); indeterminate omits `aria-valuenow` and sets `aria-busy="true"`.
 - Contrast, documented pairs only (`rules/azion-ui-tokens.md` § Contrast): the track is `--bg-placeholder`, an alpha overlay that composites over any surface (`contributing/docs/TOKENS.md` § Loading placeholders). The `-mark` severity fills (`--success-mark`, `--warning-mark`, `--danger-mark`, `--info-mark`) and the neutral `--text-muted` fill measure 3.4:1 to 8.2:1 against that track on `--bg-canvas` and `--bg-surface`, light and dark, so they meet the 3:1 non-text target. The default brand fill (`--primary`, the logo orange, a solid mark) measures 2.4:1 to 2.6:1 against the track in light and 5.0:1 to 5.6:1 in dark; that light pair is under 3:1 and is not on the documented list, so it waits for a design-owner decision. The value is also exposed as `aria-valuenow` and, where it matters, as text beside the bar.
 - `motion-reduce:transition-none` on the determinate fill slide and `motion-reduce:animate-none` on the indeterminate animation (under reduced motion it holds a still segment over the middle third of the track, never a full bar, so an unfinished task never reads as done).
 

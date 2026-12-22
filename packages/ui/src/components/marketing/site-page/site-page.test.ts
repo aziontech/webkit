@@ -156,6 +156,30 @@ describe('SitePage', () => {
     expect(getAllByTestId('spacer')).toHaveLength(2)
   })
 
+  it('closes a page on a newsletter band, alone or stacked over a call to action', async () => {
+    const newsletter: SitePageSection = {
+      _id: 'newsletter-section',
+      props: { title: 'Get the news', form: newsletterForm }
+    }
+    const last = page({ sections: [uses, newsletter] })
+    const closing = await last.findByTestId('newsletter-section')
+    expect(closing.querySelector('[data-hatch="true"]')).not.toBeNull()
+    expect(last.getAllByTestId('spacer')).toHaveLength(2)
+    last.unmount()
+
+    const stacked = page({
+      sections: [
+        newsletter,
+        { _id: 'closing-call-to-action-section', props: { variant: 'panel', title: 'Join us' } }
+      ]
+    })
+    const upper = await stacked.findByTestId('newsletter-section')
+    const lower = await stacked.findByTestId('closing-call-to-action-section')
+    expect(upper.querySelector('[data-hatch="true"]')).toBeNull()
+    expect(lower.querySelector('[data-hatch="true"]')).not.toBeNull()
+    expect(stacked.getAllByTestId('spacer')).toHaveLength(2)
+  })
+
   it('draws no gap before a frame close, and no trailing gap after it', async () => {
     const { findByTestId, getAllByTestId } = page({
       sections: [uses, { _id: 'closing-call-to-action-section', props: { variant: 'frame' } }]
@@ -252,6 +276,8 @@ describe('SitePage', () => {
     const injected = {
       innerHTML: '<img data-injected src="x">',
       onclick: 'window.injected = true',
+      '.innerHTML': '<img data-injected src="x">',
+      '^onclick': 'window.injected = true',
       srcdoc: '<p data-injected>frame</p>'
     }
     const { container, findByRole, findByTestId } = page({

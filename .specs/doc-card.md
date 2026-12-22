@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: e48fcfc840e191e3dbb45c1ac0c2273b362eee72ce04cf80474457638004b8f1
+checksum: d428ae10cf33512aa4a025e8a9d7b32de0f333f0489b834e63c40972bb38ec85
 created: 2026-08-22
 last_updated: 2026-12-22
 ---
@@ -75,10 +75,10 @@ One cell of the grid a documentation page scans across: a leading glyph, an opti
 
 ## Slots
 
-| Slot      | Scope | Notes                                                             |
-| --------- | ----- | ----------------------------------------------------------------- |
-| `default` | —     | Card copy.                                                        |
-| `icon`    | —     | The leading mark, when a font glyph will not do. Replaces `icon`. |
+| Slot      | Scope | Notes                                                                                                                                                         |
+| --------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default` | —     | Card copy.                                                                                                                                                    |
+| `icon`    | —     | The leading mark, when a font glyph will not do. Replaces `icon`.                                                                                             |
 | `actions` | —     | Controls at the foot of the card, such as a `CopyPromptButton`. With them the card is a block and its title is the link, stretched over the rest of the card. |
 
 ## States

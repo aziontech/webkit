@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { useEventListener } from '@vueuse/core'
   import { computed, getCurrentInstance, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
 
   import { useDirection } from '../../../composables/use-direction'
@@ -97,12 +98,29 @@
   const stopFocusWatch = () =>
     globalThis.document?.removeEventListener('focusin', onDocumentFocusin)
 
-  watch(rootState.open, (open) => {
-    if (open) globalThis.document?.addEventListener('focusin', onDocumentFocusin)
-    else stopFocusWatch()
-  })
+  watch(
+    rootState.open,
+    (open) => {
+      if (open) globalThis.document?.addEventListener('focusin', onDocumentFocusin)
+      else stopFocusWatch()
+    },
+    { immediate: true }
+  )
 
   onBeforeUnmount(stopFocusWatch)
+
+  const onDocumentKeydown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return
+    event.preventDefault()
+    rootState.cancelTimers()
+    rootState.setValue(null, createChangeEventDetails('escape-key', event, undefined))
+  }
+
+  useEventListener(
+    () => (rootState.open.value ? globalThis.document : null),
+    'keydown',
+    onDocumentKeydown
+  )
 
   defineExpose({
     unmount: rootState.unmount

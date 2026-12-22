@@ -88,6 +88,10 @@ html:not([data-frame]) {
   [data-slot='table-cell'] .docs-html a::before {
     inset-block: min(0rem, calc(50% - var(--size-11) / 2));
   }
+
+  [data-slot='table-cell'] .docs-html a:only-child::before {
+    inset-inline: min(0rem, calc(50% - var(--size-11) / 2));
+  }
 }
 
 .docs-html [data-docs-heading-anchor] > span {

@@ -3,11 +3,11 @@ name: copy-command-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: dc476d1c303fe08e2a67fb72b7f76bd520b08e2db0c4d8f984801b8517d96a4c
+checksum: 1303dad8bc95f8ffc1eae73f012f945331fb0c674a5018ec3b2e29a2ce3c8ed0
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-22
 ---
 
 # CopyCommandSection — Component Spec
@@ -89,17 +89,17 @@ _none_
 ## Accessibility (WCAG 2.1 AA)
 
 - The read-only block is a group named "Command" or "Prompt"; the copy button is named "Copy command" or "Copy prompt".
-- The `$` is decorative (`aria-hidden`). The command is a read-only textbox named "Command"; the prompt is a group named "Prompt" holding its text and the copy button.
-- Keyboard: `Tab` reaches the field (text can be selected) and the copy button.
+- The `$` is decorative (`aria-hidden`). The text is a plain paragraph inside the group, not a field, so it takes no focus; it can still be selected.
+- Keyboard: `Tab` reaches the copy button only.
 
 ## Internationalization
 
-| Key                                     | English source | Override prop |
-| --------------------------------------- | -------------- | ------------- |
-| `copyCommandSection.command`            | `Command`      | —             |
-| `copyCommandSection.prompt`             | `Prompt`       | —             |
+| Key                              | English source | Override prop |
+| -------------------------------- | -------------- | ------------- |
+| `copyCommandSection.command`     | `Command`      | —             |
+| `copyCommandSection.prompt`      | `Prompt`       | —             |
 | `copyCommandSection.copyCommand` | `Copy command` | —             |
-| `copyCommandSection.copyPrompt`         | `Copy prompt`  | —             |
+| `copyCommandSection.copyPrompt`  | `Copy prompt`  | —             |
 
 - The command itself is content.
 

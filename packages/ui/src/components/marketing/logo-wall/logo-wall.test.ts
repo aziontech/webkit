@@ -325,4 +325,17 @@ describe('LogoWall', () => {
       expect(getAllByRole('listitem')).toHaveLength(12)
     })
   })
+
+  it.each(['javascript:alert(1)', '//example.org'])(
+    'renders the unsafe href %s as an unlinked cell',
+    async (href) => {
+      const { container, getByAltText, emitted } = render(LogoWall, {
+        props: { items: [{ src: '/logos/acme.svg', alt: 'Acme', href }] }
+      })
+
+      expect(container.querySelector('a')).toBeNull()
+      await fireEvent.click(getByAltText('Acme'))
+      expect(emitted('item-click')).toBeUndefined()
+    }
+  )
 })

@@ -3,6 +3,7 @@
   import Hint from '@aziontech/ui/hint'
   import Item from '@aziontech/ui/item'
   import Link from '@aziontech/ui/link'
+  import ListState from '@aziontech/ui/list-state'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
@@ -32,10 +33,10 @@
   <ChartCard :span="4">
     <ChartCard.Header>
       <span class="inline-flex min-w-0 flex-1 items-center gap-(--spacing-2xs)">
-        <ChartCard.Title>{{ copy.attentionTitle }}</ChartCard.Title>
+        <ChartCard.Title class="grow-0">{{ copy.attentionTitle }}</ChartCard.Title>
         <Hint :content="copy.attentionHint" />
       </span>
-      <ChartCard.Action v-if="!blocked">
+      <ChartCard.Action v-if="!blocked && attention.length">
         <Tag
           :label="copy.openCount(attention.length)"
           severity="neutral"
@@ -50,31 +51,14 @@
         aria-hidden="true"
         class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
       />
-      <div
-        v-else-if="loading"
-        class="flex flex-col gap-(--spacing-md)"
+      <Item.Group
+        v-else-if="!loading && attention.length"
+        :aria-label="copy.attentionTitle"
       >
-        <div
-          v-for="row in 3"
-          :key="row"
-          class="flex flex-col gap-(--spacing-xs)"
-        >
-          <Skeleton
-            width="60%"
-            height="0.875rem"
-          />
-          <Skeleton
-            width="90%"
-            height="0.75rem"
-          />
-        </div>
-      </div>
-      <Item.List v-else>
         <Item
           v-for="entry in attention"
           :key="entry.id"
           role="listitem"
-          variant="inline"
           size="small"
         >
           <Item.Media>
@@ -101,7 +85,36 @@
             </span>
           </Item.Content>
         </Item>
-      </Item.List>
+      </Item.Group>
+      <ListState
+        v-else
+        size="medium"
+        :heading-level="3"
+        :loading="loading"
+        :count="attention.length"
+        empty-icon="az az-circle-check"
+        :empty-title="copy.attentionEmptyTitle"
+        :empty-description="copy.attentionEmptyDescription"
+      >
+        <template #loading>
+          <div class="flex flex-col gap-(--spacing-md)">
+            <div
+              v-for="row in 3"
+              :key="row"
+              class="flex flex-col gap-(--spacing-xs)"
+            >
+              <Skeleton
+                width="60%"
+                height="0.875rem"
+              />
+              <Skeleton
+                width="90%"
+                height="0.75rem"
+              />
+            </div>
+          </div>
+        </template>
+      </ListState>
     </ChartCard.Content>
   </ChartCard>
 </template>

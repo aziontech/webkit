@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
   import { computed, ref } from 'vue'
-  import { onBeforeRouteLeave, useRouter } from 'vue-router'
+  import { useRouter } from 'vue-router'
 
   import {
     sampleDeployments,
@@ -16,21 +16,20 @@
     type EnvironmentSettings
   } from '../blocks/detail-environment.vue'
   import { environment, environmentRemoved } from '../lib/account'
+  import { useSettledLeave } from '../lib/leave'
 
   const router = useRouter()
+  const { leaveLater } = useSettledLeave()
   const tab = ref<DetailEnvironmentTab>('overview')
   const saving = ref(false)
   const deleting = ref(false)
   const deleteOpen = ref(false)
   const workloadHref = `/console/workloads/${sampleEnvironment.service.id}`
-  const pageEl = ref<InstanceType<typeof DetailEnvironment> | null>(null)
   const environmentNames = computed(() =>
     sampleEnvironmentNames.map((name) =>
       name === sampleEnvironment.name ? environment.value.name : name
     )
   )
-
-  onBeforeRouteLeave(() => environmentRemoved.value || (pageEl.value?.confirmLeave() ?? true))
 
   const onSave = (_event: Event, values: EnvironmentSettings) => {
     saving.value = true
@@ -42,13 +41,14 @@
   }
 
   const onDelete = (_event: Event, removed: DetailEnvironmentRecord) => {
+    const leaveEnvironment = leaveLater()
     deleting.value = true
     setTimeout(() => {
       deleting.value = false
       deleteOpen.value = false
       toast.success(`Environment ${removed.name} deleted.`, { closable: true })
       environmentRemoved.value = true
-      router.push(workloadHref)
+      leaveEnvironment(workloadHref)
     }, 700)
   }
 
@@ -62,7 +62,6 @@
 
 <template>
   <DetailEnvironment
-    ref="pageEl"
     v-model:tab="tab"
     v-model:delete-open="deleteOpen"
     :environment="environment"

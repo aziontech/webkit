@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/workloads/storefront"
 
 > The details page of one workload, with the Agent in a drawer beside it. People ask about what they are looking at and keep the page in view.
 
-- Install: `npx @aziontech/ui add flow/workload` (124 files)
+- Install: `npx @aziontech/ui add flow/workload` (125 files)
 - Open: https://design.azion.run/demos/console/workloads/storefront
 - MCP: `search_demos("workload with an agent drawer")`
 
@@ -27,7 +27,7 @@ demo_url: "https://design.azion.run/demos/console/workloads/storefront"
 
 ## Steps
 
-1. **storefront**, `/console/workloads/storefront`. Read the workload, then choose Agent to open the drawer. Ask a question or pick a suggestion, and choose Deploy or Deny if the Agent asks to deploy. New chat in the drawer starts again. Page: `src/pages/ai-chat-drawer-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`ai/ai-chat`](../../blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](../../blocks/ai/ai-chat-drawer.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+1. **A workload**, `/console/workloads/storefront`. Read the workload, then choose Agent to open the drawer. Ask a question or pick a suggestion, and choose Deploy or Deny if the Agent asks to deploy. New chat in the drawer starts again. Page: `src/pages/ai-chat-drawer-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`ai/ai-chat`](../../blocks/ai/ai-chat.md), [`ai/ai-chat-drawer`](../../blocks/ai/ai-chat-drawer.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 
 ## States
 
@@ -49,7 +49,7 @@ demo_url: "https://design.azion.run/demos/console/workloads/storefront"
 
 ## Files
 
-The command writes 124 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
+The command writes 125 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -73,6 +73,7 @@ The command writes 124 files: the pages and shared files below, the copies of 9 
 - `src/lib/demo-state.ts`
 - `src/lib/fake-model.ts`
 - `src/lib/in-app-links.ts`
+- `src/lib/leave.ts`
 - `src/lib/navigation.ts`
 - `src/lib/organization-marks.ts`
 - `src/lib/settings.ts`

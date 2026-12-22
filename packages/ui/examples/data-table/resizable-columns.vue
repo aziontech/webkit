@@ -96,7 +96,7 @@
   const statusSeverity = (status) =>
     status === 'Active' ? 'success' : status === 'Degraded' ? 'warning' : 'danger'
 
-  const onRowClick = (_row) => {}
+  const onRowClick = (_event, _row) => {}
   const onRowAction = (_payload) => {}
 </script>
 
@@ -127,7 +127,7 @@
       <span class="sr-only">Actions</span>
     </template>
     <template #cell-actions="{ row }">
-      <DropdownMenuRoot @select="({ value }) => onRowAction({ id: row.id, action: { value } })">
+      <DropdownMenuRoot @select="(_event, value) => onRowAction({ id: row.id, action: { value } })">
         <DropdownMenuTrigger>
           <IconButton
             icon="az az-ellipsis"

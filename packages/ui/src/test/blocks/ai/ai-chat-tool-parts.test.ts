@@ -1,5 +1,6 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { h } from 'vue'
 
 import AiChatMetricsView from '../../../../blocks/ai/ai-chat/parts/ai-chat-metrics-view.vue'
 import AiChatStructuredFields from '../../../../blocks/ai/ai-chat/parts/ai-chat-structured-fields.vue'
@@ -17,6 +18,7 @@ import {
 import AiChatDrawerStructuredFields from '../../../../blocks/ai/ai-chat-drawer/parts/ai-chat-structured-fields.vue'
 import { sampleDiagnosisFields as drawerDiagnosisFields } from '../../../../blocks/ai/ai-chat-drawer/sample'
 import type { ToolCallStatus } from '../../../components/ai/tool-call/tool-call.vue'
+import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
 import type { AiChatToolCallPart, AiChatToolResultPart } from '../../../utils/ai-chat'
 import { loadGenerativeCatalog, validateGenerativeTree } from '../../../utils/generative'
 import { expectNoA11yViolations } from '../../axe'
@@ -97,6 +99,16 @@ describe('ai/ai-chat metrics view part', () => {
     expect(group.querySelector('[data-loading]')).toBeNull()
     expect(group.textContent).toContain('94.2')
     await expectNoA11yViolations(view.container)
+  })
+
+  it('writes the percentages in the locale of the app', () => {
+    const view = render(() =>
+      h(ConfigProvider, { locale: 'pt-BR' }, () =>
+        h(AiChatMetricsView, { call: call(sampleMetrics), status: 'success' })
+      )
+    )
+    expect(view.container.textContent).toContain('94,2')
+    expect(view.container.textContent).not.toContain('94.2')
   })
 
   it('reads the JSON of the tool result when the call has no output', () => {

@@ -104,7 +104,7 @@ Searchable and paginated; addresses and counts in tabular figures.
 ### P. Empty regions — `EmptyState`, `ListState` (required)
 
 Each chart keeps its box (`No matched requests in this period` / `Nothing was recorded in this period.`, and `No blocked requests in this period` on the breakdowns) and the table's
-`ListState` says `No matching rows` / `Change the search.` When no rule set exists at all, the Empty variant
+`ListState` says `No blocked requests in this period` / `Nothing was recorded in this period.`, or `No matching rows` / `Change the search.` when a search matches nothing. With no entry, Needs attention drops its open count and its `ListState` says `Nothing needs attention` / `Settings and traffic that ask for a decision appear here.` When no rule set exists at all, the Empty variant
 replaces the whole grid with one bordered `EmptyState` and its `Add rule set` button.
 
 ### Q. Request activity by actor — `PageHeader`, `Select`, `IconButton`, `PropertyFilter`, `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `DataTable`, `Tag`, `EmptyState`, `ListState` (optional)
@@ -216,6 +216,7 @@ Then delete `sample.ts` and its import.
 - **Attention action:** verb first. `Review rules`, `Attach a rule set`.
 - **Kind tag:** two words at most. `Log only`, `Spike`, `No rules`.
 - **ByActor:** title `Request activity`, description `What each actor requested through the rules and what the rules decided.`; outcome tags are one past participle (`Allowed`, `Blocked`, `Held`); no match `No requests match these filters` / `Clear the filters or pick other values.`
+- **Nothing needs attention:** `Nothing needs attention` / `Settings and traffic that ask for a decision appear here.`
 - **Setup empty state:** `No security rules protect your services` / `Security metrics and the Needs attention list appear once a rule set protects a service.`, action `Add rule set`.
 
 ## Accessibility
@@ -231,6 +232,7 @@ Then delete `sample.ts` and its import.
 - Default: rules in place, populated tiles, charts, attention list and table.
 - Loading: `loading`; every tile, chart and the table hold a `Skeleton`; Needs attention shows three placeholder rows.
 - Empty: no rule set yet (every list `[]`, tiles with `null` values); tiles read as dashes and one bordered `EmptyState` offers `Add rule set` instead of a grid of empty charts.
+- Nothing needs attention: `attention: []` beside filled regions; the card says so in place of the list, with no open count.
 - ByActor: request activity per actor with the rule that decided each request; NoMatch is a state of it.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 - SourceIpNoMatch: `defaultSearch="kubernetes"`, a source IP search that matches no address, network or attack; the other cards keep their figures and the table's `ListState` says No matching rows.

@@ -3,14 +3,14 @@ name: avatar
 category: content
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=477-882
   node_id: 477:882
-checksum: b3d80d804f20c0936535e6cf2e11fdf8b42d9ca83be64be93483c1c5f8233910
+checksum: c0fef9aab3d5aa9ccc7e8f0a47830114a5cf15a5ff98009f9278a920f97d479a
 created: 2026-05-22
-last_updated: 2026-12-07
+last_updated: 2026-12-22
 ---
 
 # Avatar — Component Spec
@@ -100,7 +100,7 @@ Identifies a person, an account or an organization with a small visual mark: the
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - Content: `image` (`src`), `pattern` (`pattern` set, no `src`), `label` (initials), `icon`. `data-pattern` mirrors `pattern` on the root while the pattern renders.
-- A photo (`data-content="image"`) draws the same 1px `--border-default` edge as the initials, so a light or dark picture keeps its shape on any surface.
+- A photo (`data-content="image"`) and the icon fallback (`data-content="icon"`) draw the same 1px `--border-default` edge as the initials, so the avatar keeps its shape on any surface.
 - Root attributes: `data-variant` and `data-size` mirror the props; `data-content` names the content that renders (`image`, `pattern`, `label`, `icon`). Variants are styled from these attributes.
 - Image error: when `src` fails to load, the avatar falls back to the next content in the precedence (`pattern`, `label`, `icon`) instead of a broken image; a new `src` tries the image again. An image that already failed before hydration is detected on mount.
 - Presence: `presence` is `online`, `away`, `busy` or `offline` (`AvatarPresence`); `''` (default) renders nothing. When set, the root carries `data-presence` and a dot (`data-slot="presence"`, test id `${testId}__presence`) sits inside the avatar's box, in its bottom inline-end corner, overlapping only the picture, at 10 / 12 / 16 px for `small` / `medium` / `large` (its 2 px ring included), the same for `circle` and `square`. On `small` the dot is pushed a quarter of its size past the corner (`translate-1/4`, mirrored under `rtl`), so on a 24 px avatar it no longer covers the second initial; only its ring leaves the box. The content is clipped to the avatar shape by an inner box, so the dot is never clipped by the avatar itself, and a parent that clips its content never cuts it off. Each value has its own shape, so colour is not the only signal: `online` a filled dot, `away` a crescent, `busy` a dot with a horizontal bar, `offline` a hollow ring. A 2 px ring in `--avatar-presence-ring` (default `var(--bg-surface)`) separates the dot from the picture and from the background; an app on another background sets that variable on the avatar or an ancestor.
@@ -123,6 +123,7 @@ _none_
 | ring                       | `var(--ring-color)`                                       |
 | border (initials)          | `var(--border-default)`                                   |
 | border (photo)             | `var(--border-default)`                                   |
+| border (icon)              | `var(--border-default)`                                   |
 | pattern colors (default)   | `var(--primary)` · `var(--warning)` · `var(--brand-blue)` |
 | presence `online`          | `var(--success-mark)`                                     |
 | presence `away`            | `var(--warning-mark)`                                     |

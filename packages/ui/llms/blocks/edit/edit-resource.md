@@ -48,15 +48,7 @@ What each part takes: [edit-resource/api.md](edit-resource/api.md#building-block
 
 ## Data
 
-ProjectSettings takes the saved settings through props and emits the values on Save; it fetches nothing and saves nothing. `EditResourceProject` and `EditResourceProps` are exported from `edit-resource.vue`, and `sample.ts` holds the sample project the block renders when `resource` is left out. StaleRecord passes `defaultDraft` and `stale`, and DangerZone fills the `sections` slot; the other states are separate screens with their own fields. Those settings pages (`CacheSettingsPage`, `DeployableSettingsPage`, `PolicySettingsPage`, `ProtocolsPage`, `ResourceSettingsPage`, `WafSettingsPage`) keep the same contract: each takes its saved `record` (the `sample.ts` record when left out), `loading` and `error`, and emits `submit` (`event`, `values`) on Save; it saves nothing itself. The form becomes the new baseline when `loading` turns off with no `error`, and keeps the edits when `error` is set. `DeployableSettingsPage` carries the domains inside `record` (`record.domains`), so an added or removed domain makes the form dirty and goes out with `submit`; it also takes `deleting`, `pageTabs` and `showBreadcrumb` (false when the page that owns the tabs sets the breadcrumb and its environment), and emits `delete` (`event`). The deploys of CacheSettings and Protocols report through the package run store (`useAsyncRun`), so their toast outlives the page. The variant files stand in for the requests.
-
-Prop: `resource`, `defaultDraft`, `stale`, `loading`, `error`, `pageTabs`, `labels`, `v-model:tab`.
-
-Event: `submit`, `discard`.
-
-Slot: `sections`.
-
-Every prop, event and type, with the go-live code: [edit-resource/api.md](edit-resource/api.md#data).
+In full on the API page: [edit-resource/api.md](edit-resource/api.md#data).
 
 ## Live on API v6
 
@@ -121,7 +113,7 @@ In full on the API page: [edit-resource/api.md](edit-resource/api.md#copy).
 ## States
 
 - ProjectSettings: a project's Settings tab, under the resource's five tabs, with General, Modules and Subscription modules from `resource` (the sample when left out); the save bar is hidden until an edit. Save emits `submit`; `loading` holds the fields read-only and spins Save, and `error` set when it ends raises the error toast with Try again.
-- DeployableSettings: a deployable resource's Settings tab with General, Domains, collapsed Advanced settings and the Danger zone, whose Delete resource opens the type-to-confirm `ConfirmDialog` of `edit/edit-delete-dialog`. The domains are part of the form: Add domain opens a `Drawer` (a host name, checked for its shape and for a domain the resource already answers on) and adds a row with no environment yet; Edit on a row opens the same `Drawer` on its host name; Remove on a row asks, then drops it from the form. Each makes the form dirty, and all go out with the save.
+- DeployableSettings: a deployable resource's Settings tab with General, Domains, collapsed Advanced settings and the Danger zone, whose Delete resource opens the type-to-confirm `ConfirmDialog` of `edit/edit-delete-dialog`. The domains are part of the form: Add domain opens a `Drawer` (a host name, checked for its shape and for a domain the resource already answers on) and adds a row with no environment yet; Edit on a row opens the same `Drawer` on its host name; Remove on a row asks, then drops it from the form. Each makes the form dirty, and all go out with the save. Save checks the Name, a port per protocol that is on and the Trusted CA of mutual authentication, opens Advanced settings when the problem is there and focuses the first field in error; turning HTTPS off turns HTTP/3 and mutual authentication off.
 - PolicySettings: a security policy's Settings tab with General, Modules with one locked on, Debug rules and Status.
 - WafSettings: a WAF rule set's Main settings tab with General, Status (Active and the Blocking or Learning Mode `Select`) and Threats, one row per threat family with a Sensitivity `Select` beside its `Switch`; the Sensitivity is disabled while its threat is off, and Save confirms in a toast.
 - ResourceSettings: a first-level resource with no tabs at its own settings route; Save checks every field before it commits.
@@ -131,8 +123,8 @@ In full on the API page: [edit-resource/api.md](edit-resource/api.md#copy).
 - DestinationError: the destination refused the test record (`error`); the danger Alert with Send test record sits above Destination, the URL is invalid with the reason, and every other edit stays.
 - StaleRecord: the form holds edits and the record changed elsewhere; the warning notice with Reload is up, Save asks before overwriting, Reload turns the notice into Edits discarded with Undo.
 - DangerZone: the settings end with the Danger zone; Delete project opens the typed-name confirmation, enabled only on a match, loading while the delete runs.
-- CacheSettings: one cache setting of an application; General, Browser cache, Edge cache and the collapsed Advanced cache key. Rows that only apply under a switch or an override sit one level in (`SettingsRow` `level`). An edge TTL under 60 seconds and an empty allowlist or denylist are field errors with their reason, focused on Save. Save deploys and reports through the state-async-submit toast with Edit and Redeploy.
-- Protocols: the protocol settings of a workload; ports per protocol, TLS version and cipher suite, then Mutual authentication. Mutual authentication stays off, with a helper line saying why, until HTTPS is on; once on it shows the mode as `Field` choice cards, the trusted CA picker (search, expiry beside each certificate, Upload certificate in its action row opening a `Drawer`) and the revocation lists. Save checks a port per protocol and a CA, then deploys through the state-async-submit toast with Edit and Redeploy.
+- CacheSettings: one cache setting of an application; General, Browser cache, Edge cache and the collapsed Advanced cache key. Rows that only apply under a switch or an override sit one level in (`SettingsRow` `depth`). An edge TTL under 60 seconds and an empty allowlist or denylist are field errors with their reason, focused on Save. Save deploys and reports through the state-async-submit toast with Edit and Redeploy.
+- Protocols: the protocol settings of a workload; ports per protocol, TLS version and cipher suite, then Mutual authentication. Mutual authentication stays off, with a helper line saying why, until HTTPS is on; once on it shows the mode as `Field` choice cards, the trusted CA picker (search, expiry beside each certificate, Upload certificate in its action row opening a `Drawer`) and the revocation lists. The drawer refuses a name the account already uses. Save checks a port per protocol and a CA, then deploys through the state-async-submit toast with Edit and Redeploy.
 - UnsavedChanges (leave guard): the Settings tab carries the dirty dot, and switching tabs while dirty opens the Unsaved changes dialog.
 
 ## Settings that deploy

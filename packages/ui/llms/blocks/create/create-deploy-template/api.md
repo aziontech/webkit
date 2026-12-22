@@ -26,7 +26,7 @@ An outlined medium `Button` under the step that returns to the template list. It
 
 ## Data
 
-The block takes the template and the account through props and emits every action; it fetches nothing. `DeployTemplateProps` and `DeployTemplateTemplate` are exported from `create-deploy-template.vue`, and `sample.ts` holds the sample template and account the block renders when a prop is left out, and the imported repository, uploaded project and integration the variants pass. Every variant renders a step from `parts/` that renders the block: the header, the preview card, Back and Escape come from it, and the step fills the default slot and keeps its own records. The Deploy your project step (`parts/deploy-form.vue`) emits `deploy` with the event and a `DeployFormSubmission` (scope, repository name, visibility, preset and every value) only once every required value is filled, `back` once leaving is confirmed and `browse`; the page answers `deploy` by showing the build card, passed to the form's default slot so the header and the preview card stay (the column keeps the `content` measure).
+The block takes the template and the account through props and emits every action; it fetches nothing. `DeployTemplateProps` and `DeployTemplateTemplate` are exported from `create-deploy-template.vue`, and `sample.ts` holds the sample template and account the block renders when a prop is left out, and the imported repository, uploaded project and integration the variants pass. Every variant renders a step from `parts/` that renders the block: the header, the preview card, Back and Escape come from it, and the step fills the default slot. A step takes its records through props and renders the sample when they are left out (never while its `loading` is set). The Deploy your project step (`parts/deploy-form.vue`) emits `deploy` with the event and a `DeployFormSubmission` (scope, repository name, visibility, preset and every value) only once every required value is filled, `back` once leaving is confirmed and `browse`; the page answers `deploy` by showing the build card, passed to the form's default slot so the header and the preview card stay (the column keeps the `content` measure).
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -51,7 +51,14 @@ The block takes the template and the account through props and emits every actio
 | `skip-git` | `(event)` | Continue without Git. |
 | `browse` | `(event)` | Browse templates. |
 
-The Deploy your project form (`parts/deploy-form.vue`) owns its records and emits what the page acts on: `deploy` `(event, submission)` once every required value is filled (`DeployFormSubmission`: `scope`, `repoName`, `isPublic`, `preset` and the `values` by name; a missing value is flagged and nothing is emitted), `account` `(event)` from the account button, `back` `(event)` once Back or Escape is confirmed (at once while the form is untouched, after Discard when edited), and `browse` `(event)` for Browse templates. The page creates the project, runs the deploy and navigates.
+The Deploy your project form (`parts/deploy-form.vue`) owns its records and emits what the page acts on: `deploy` `(event, submission)` once every required value is filled (`DeployFormSubmission`: `scope`, `repoName`, `isPublic`, `preset` and the `values` by name; a missing value is flagged and nothing is emitted), `account` `(event)` from the account button, `back` `(event)` once Back or Escape is confirmed (at once while the form is untouched, after Discard when edited), and `browse` `(event)` for Browse templates. The page creates the project, runs the deploy and navigates. When `settings`, `variables` or a starting value change after the form is set up (they were still loading), the form takes the new values, keeps what the person typed and drops the fields that are gone.
+
+The other steps follow the same contract, with `account`, `account-src`, `home-href` and `crumb-href` for the header and `back` (after the leave guard), `account` and `browse` as events:
+
+| Part | Props | Commit event |
+| --- | --- | --- |
+| Upload (`parts/upload-page.vue`) | `template`, `files`, `folder`, `detected-preset` | `deploy` `(event, submission)`: `projectName`, `preset` and the `root` file |
+| InstallIntegration (`parts/install-integration-page.vue`) | `template`, `service`, `settings` | `install` `(event, values)`: each setting by name, once every required one is filled |
 
 To go live, render the block from the page that loads the template and pass it:
 

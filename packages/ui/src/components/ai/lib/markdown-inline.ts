@@ -9,7 +9,7 @@ import type { MarkdownInline as MarkdownInlineNode } from './parse-markdown'
 const EXTERNAL = /^https?:/i
 
 const CODE_CLASS =
-  'rounded-(--shape-control) bg-(--bg-surface-raised) box-decoration-clone px-1 py-px text-(--text-default)'
+  'rounded-(--shape-control) bg-(--bg-hover) box-decoration-clone px-1 py-px text-(--text-default) inset-ring inset-ring-(--border-default)'
 const SHORT_CODE = 24
 const EXTERNAL_ICON_CLASS =
   'az az-external-link ms-0.5 inline-block text-body-xs leading-none no-underline'
@@ -30,9 +30,11 @@ function renderLink(href: string, children: VNodeChild[], newTab: string): VNode
   if (!EXTERNAL.test(href)) return h('a', { href, class: LINK_CLASS }, children)
   return h('a', { href, target: '_blank', rel: 'noopener noreferrer', class: LINK_CLASS }, [
     ...children,
-    ' ',
-    h('span', { class: 'sr-only' }, newTab),
-    h('i', { class: EXTERNAL_ICON_CLASS, 'aria-hidden': 'true' })
+    h('span', { class: 'whitespace-nowrap', 'aria-hidden': 'true' }, [
+      '\u2060',
+      h('i', { class: EXTERNAL_ICON_CLASS, 'aria-hidden': 'true' })
+    ]),
+    h('span', { class: 'sr-only' }, ` ${newTab}`)
   ])
 }
 
@@ -67,7 +69,11 @@ function renderLeaf(
     case 'break':
       return h('br')
     case 'math':
-      return h(MathFormula, { tex: node.value, display: node.display })
+      return h(MathFormula, {
+        tex: node.value,
+        display: node.display,
+        class: node.display ? 'my-(--spacing-md)' : undefined
+      })
     case 'code':
       return h(
         'code',

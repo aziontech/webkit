@@ -282,7 +282,7 @@ describe('TemplateGallerySection', () => {
       await page.viewport(414, 896)
     })
 
-    const mountIn = (width: number) => {
+    const mountIn = (width: number, extra: Record<string, unknown> = {}) => {
       const host = document.createElement('div')
       host.style.width = `${width}px`
       document.body.appendChild(host)
@@ -295,7 +295,8 @@ describe('TemplateGallerySection', () => {
           primaryAction,
           secondaryAction,
           templates,
-          deployLabel: DEPLOY
+          deployLabel: DEPLOY,
+          ...extra
         },
         container: host
       })
@@ -354,6 +355,42 @@ describe('TemplateGallerySection', () => {
       expect(media.top).toBeGreaterThanOrEqual(copy.bottom)
       expect(media.width).toBeCloseTo(900, 0)
       expect(linesOf(heading)).toBe(2)
+    })
+
+    const wall = (count: number) =>
+      Array.from({ length: count }, (_, index) => ({
+        title: `Template ${index + 1}`,
+        description: 'A starter.',
+        href: `/templates/${index + 1}`
+      }))
+
+    it.each([2, 4])(
+      'stretches a wall of %i cards to the bottom of its cell, so the corner marks coincide',
+      async (count) => {
+        await page.viewport(1440, 900)
+        const view = mountIn(1376, { templates: wall(count), marqueeMarks: [] })
+        const { media } = cellsOf(view)
+        const cards = view.getAllByTestId('card-grid-cell')
+        const bottom = cards[cards.length - 1]!.getBoundingClientRect().bottom
+
+        expect(cards).toHaveLength(count)
+        expect(Math.abs(bottom - media.bottom)).toBeLessThanOrEqual(1.5)
+      }
+    )
+
+    it('fades only the edges of a scrolling wall that have more cards past them', async () => {
+      await page.viewport(1440, 900)
+      const view = mountIn(1376, { templates: wall(12) })
+      const area = view.getByTestId('scroll-area')
+      const edge = (side: string) =>
+        Number.parseFloat(area.style.getPropertyValue(`--scroll-area-fade-${side}`) || '0')
+
+      await expect.poll(() => edge('bottom')).toBeGreaterThan(0)
+      expect(edge('top')).toBe(0)
+
+      area.scrollTop = area.scrollHeight
+      await expect.poll(() => edge('top')).toBeGreaterThan(0)
+      await expect.poll(() => edge('bottom')).toBe(0)
     })
 
     it('keeps the band inside a 320 px screen', async () => {

@@ -163,7 +163,7 @@ Props, events and slots of each part: [popover/api.md](popover/api.md).
 - ARIA: the slotted control (or the wrapper, when the slot has none) exposes `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls`, with a single tab stop and in the server HTML; the floating panel (rendered by the root) uses `role="dialog"` with `aria-modal="false"`, `aria-labelledby` pointing at the `Popover.Title` id (without a title, at the trigger control's id, so the dialog always has a name, unless the consumer passes `aria-label` to `Popover.Content`) and `aria-describedby` pointing at the `Popover.Description` id (when present); `Popover.Close` is an `IconButton` with `aria-label="Close"`, or the `aria-label` the consumer passes.
 - Touch target: the trigger is the consumer's control and keeps its own target; the close `IconButton` follows `IconButton`'s own target sizing.
 - Teleported content: the teleported `role="dialog"` panel binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
-- `PopoverHeader` keeps its `header` tag with `role="none"`, so an open popover does not expose a `banner` landmark.
+- `PopoverHeader` and `PopoverFooter` keep their `header` and `footer` tags with `role="none"`, so an open popover does not expose a `banner` or `contentinfo` landmark.
 - WAI-ARIA patterns: `popover` (a non-modal dialog). Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples

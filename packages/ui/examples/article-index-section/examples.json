@@ -10,13 +10,13 @@
     {
       "name": "Empty",
       "group": "States",
-      "summary": "Set `emptyTitle` so a list whose filters match nothing renders the empty state: a search icon, its title and description, and an action that clears the category and the search. Type in the search field to see it; the action brings the list back.",
+      "summary": "Set `emptyTitle` so a list with nothing to show renders the empty state: a search icon with its title and description. When the filters are what left the list empty, add `emptyActionLabel`: its button clears the category and the search and brings the list back.",
       "file": "empty.vue"
     },
     {
       "name": "Facets",
       "group": "Content",
-      "summary": "Use `filters=\"facets\"` for a resource hub whose items have several facets: one dropdown per facet, rows in the centered layout. Pick a value in a dropdown to narrow it; the dropdowns combine, and when nothing matches the list and its button are left out.",
+      "summary": "Use `filters=\"facets\"` for a resource hub whose items have several facets: one dropdown per facet, rows in the centered layout. Pick a value in a dropdown to narrow it; the dropdowns combine, and when nothing matches the empty state offers a button that clears them.",
       "file": "facets.vue"
     }
   ],

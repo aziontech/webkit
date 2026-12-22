@@ -49,8 +49,8 @@ export const sampleProfile: UserProfileData = {
   language: 'en',
   location: 'San Francisco, United States',
   memberSince: '2023',
-  lastSignInAt: '2026-11-28T09:12:00Z',
-  updatedAt: '2026-11-21T16:40:00Z',
+  lastSignInAt: '2026-11-10T09:12:00Z',
+  updatedAt: '2026-11-03T16:40:00Z',
   bio: 'Building the Acme storefront on Azion Applications and Functions.',
   websiteUrl: 'https://example.com/jane',
   privateProfile: false,
@@ -63,7 +63,7 @@ export const sampleSecurityPolicy: UserProfileSecurityPolicy = {
   mfaEnabled: true,
   mfaEnforced: false,
   activeTokensCount: 3,
-  lastTokenUsedAt: '2026-11-24T14:48:00Z',
+  lastTokenUsedAt: '2026-11-09T14:48:00Z',
   lastTokenClient: 'the Azion CLI'
 }
 
@@ -111,8 +111,8 @@ const sampleYearsSource: UserProfileYearActivity[] = [
             category: 'deploy',
             severity: 'info',
             icon: 'az az-cloud-upload',
-            time: '2026-11-22T18:20:00Z',
-            date: '2026-11-22'
+            time: '2026-11-09T18:20:00Z',
+            date: '2026-11-09'
           },
           {
             id: '2026-11-functions',
@@ -121,8 +121,8 @@ const sampleYearsSource: UserProfileYearActivity[] = [
             category: 'function',
             severity: 'success',
             icon: 'az az-code',
-            time: '2026-11-18T14:05:00Z',
-            date: '2026-11-18'
+            time: '2026-11-06T14:05:00Z',
+            date: '2026-11-06'
           },
           {
             id: '2026-11-firewall',
@@ -131,8 +131,8 @@ const sampleYearsSource: UserProfileYearActivity[] = [
             category: 'security',
             severity: 'warning',
             icon: 'az az-shield',
-            time: '2026-11-11T10:40:00Z',
-            date: '2026-11-11'
+            time: '2026-11-03T10:40:00Z',
+            date: '2026-11-03'
           }
         ]
       },

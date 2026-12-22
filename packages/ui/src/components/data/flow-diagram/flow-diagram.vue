@@ -11,7 +11,8 @@
   import FlowDiagramGroup from './flow-diagram-group/flow-diagram-group.vue'
   import FlowDiagramNode from './flow-diagram-node/flow-diagram-node.vue'
   import type { FlowDiagramRenderGroupActions, FlowDiagramRenderNodeActions } from './injection-key'
-  import { FlowDiagramInjectionKey } from './injection-key'
+  import { FlowDiagramInjectionKey, FlowDiagramPendingInjectionKey } from './injection-key'
+  import { FlowDiagramMap } from './lib/map-chunk'
   import type {
     FlowDiagramAlign,
     FlowDiagramEdgeData,
@@ -109,7 +110,6 @@
 
   const attrs = useAttrs()
   const hasListener = useHasListener()
-  const FlowDiagramMap = defineAsyncComponent(() => import('./parts/flow-diagram-map.vue'))
   const EmptyState = defineAsyncComponent(
     () => import('../../feedback/empty-state/empty-state.vue')
   )
@@ -163,6 +163,7 @@
     testId,
     align: computed(() => props.align)
   })
+  provide(FlowDiagramPendingInjectionKey, { props, testId, orientation })
 
   const renderActions: FlowDiagramRenderNodeActions = (node) => slots.actions?.({ node })
   const renderGroupActions: FlowDiagramRenderGroupActions = (group) =>

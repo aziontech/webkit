@@ -30,7 +30,7 @@
     required?: boolean
     /** Marks the rating invalid: sets aria-invalid on the group and draws the empty stars in the danger mark colour. */
     invalid?: boolean
-    /** Shows a clear button after the stars that resets the score to 0 and moves focus to the first star. Not shown while readonly. */
+    /** Shows a clear button after the stars that resets the score to 0 and moves focus to the first star. Hidden, with its place kept, while the score is 0. Not shown while readonly. */
     clearable?: boolean
     /** Text for each score, in order from 1 star: shown after the stars for the picked or hovered score and read with each star (`Good` after `4 stars`). Not shown while readonly. */
     scoreLabels?: string[]
@@ -148,7 +148,7 @@
   }
 
   const onKeydown = (event: KeyboardEvent, n: number): void => {
-    if (field.disabled.value) return
+    if (field.disabled.value || event.altKey || event.ctrlKey || event.metaKey) return
     if (event.key === 'Enter' || event.key === ' ') {
       model.value = n
       emit('select', event, n)
@@ -288,6 +288,8 @@
         size="small"
         :aria-label="t('rating.clear')"
         :disabled="field.disabled.value || score === 0"
+        :data-empty="score === 0 || null"
+        class="data-[empty]:invisible"
         :data-testid="`${testId}__clear`"
         @click="onClear"
       />

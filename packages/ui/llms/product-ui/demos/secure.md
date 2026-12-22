@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 > The console's security area. People decide which requests get through, tune the WAF, manage a DNS zone and keep the lists of revoked client certificates up to date.
 
-- Install: `npx @aziontech/ui add flow/secure` (209 files)
+- Install: `npx @aziontech/ui add flow/secure` (212 files)
 - Open: https://design.azion.run/demos/console/firewall
 - MCP: `search_demos("secure")`
 
@@ -76,7 +76,7 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 ## Files
 
-The command writes 209 files: the pages and shared files below, the copies of 17 blocks and their parts, and one file of routes.
+The command writes 212 files: the pages and shared files below, the copies of 17 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -100,6 +100,8 @@ The command writes 209 files: the pages and shared files below, the copies of 17
 - `src/components/organization-create-drawer.vue`
 - `src/components/workspace-create-drawer.vue`
 - `src/components/workspace-switch-dialog.vue`
+- `src/lib/assistant-views.ts`
+- `src/lib/assistant.ts`
 - `src/lib/certificates.ts`
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
@@ -108,6 +110,7 @@ The command writes 209 files: the pages and shared files below, the copies of 17
 - `src/lib/download.ts`
 - `src/lib/firewall-rules.ts`
 - `src/lib/in-app-links.ts`
+- `src/lib/leave.ts`
 - `src/lib/mock-request.ts`
 - `src/lib/navigation.ts`
 - `src/lib/organization-marks.ts`

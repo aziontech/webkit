@@ -118,7 +118,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - Visual states: `default`, `hover`, `focus-visible`, `disabled`
 - `hover` and `focus-visible` underline the label (`underline-offset-4`); there is no surface behind the link
 - `data-disabled` mirrors the `disabled` prop
-- `disabled`: the `not-allowed` cursor and no hover underline; the click stays blocked by the handler.
+- `disabled`: the `not-allowed` cursor and no hover underline; the anchor has no `href`, so neither a click, a middle click nor the browser's link menu can open it, and `click` is not emitted.
 - `inline`: the anchor carries the `text-link` style (link colour, underline at rest, stronger on hover, outline focus ring) and `data-inline`; no box height
 - Consumer attributes (`id`, `aria-*`, `download`, `rel`, `data-*`, listeners) land on the anchor through `v-bind="$attrs"`; a consumer `rel` overrides the computed one
 
@@ -127,7 +127,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - A standalone (not `inline`) link grows its hit area to at least 44 by 44px on a coarse pointer with an invisible `data-slot="touch-target"` layer, the same one `Button` uses; its drawn size does not change. An `inline` link stays the size of the text it sits in.
 - `target="_blank"` adds the visually hidden `common.newTab` text (`(opens in a new tab)`) after the label, so a screen reader hears what the external glyph shows.
 - Keyboard map: `Tab` focuses; `Enter` activates.
-- ARIA: `aria-disabled` and `tabindex="-1"` when disabled.
+- ARIA: `role="link"` (the anchor has no `href`), `aria-disabled` and `tabindex="-1"` when disabled.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): points at `#`.
 
 ## Right-to-left

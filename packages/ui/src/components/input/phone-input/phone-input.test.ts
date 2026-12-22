@@ -232,6 +232,68 @@ describe('PhoneInput', () => {
       expect(input.selectionStart).toBe(8)
     })
 
+    it('deletes the digit after a separator on Delete', async () => {
+      const { getByRole, emitted } = render(PhoneInput, { props: { modelValue: '4155550100' } })
+      const input = getByRole('textbox') as HTMLInputElement
+      const last = () => (emitted()['update:modelValue'] as string[][]).at(-1)
+      input.focus()
+      input.setSelectionRange(4, 4)
+      await userEvent.keyboard('{Delete}')
+      expect(last()).toEqual(['415550100'])
+      expect(input.selectionStart).toBe(4)
+      input.setSelectionRange(0, 0)
+      await userEvent.keyboard('{Delete}')
+      expect(last()).toEqual(['15550100'])
+    })
+
+    describe('a pasted number from another country', () => {
+      const paste = async (text: string, props: Record<string, unknown> = {}) => {
+        const view = render(PhoneInput, { props })
+        const input = view.getByRole('textbox') as HTMLInputElement
+        await userEvent.click(input)
+        await userEvent.paste(text)
+        await nextTick()
+        return { input, phone: lastPhone(view.emitted()), emitted: view.emitted() }
+      }
+
+      it.each([
+        ['+55 11 99998-8888', 'BR', '+5511999988888'],
+        ['(+55) 11 99998-8888', 'BR', '+5511999988888'],
+        ['0055 11 99998-8888', 'BR', '+5511999988888'],
+        ['+44 7911 123456', 'GB', '+447911123456'],
+        ['1-415-555-0100', 'US', '+14155550100'],
+        ['+1 415 555 0100', 'US', '+14155550100']
+      ])('reads %s as a %s number', async (text, country, number) => {
+        const { input, phone, emitted } = await paste(text)
+        expect(phone).toMatchObject({ country, number, complete: true })
+        expect(input.selectionStart).toBe(input.value.length)
+        expect(emitted['update:country']).toEqual(country === 'US' ? undefined : [[country]])
+      })
+
+      it('keeps the selected country when it shares the dial code', async () => {
+        const { phone } = await paste('+1 416 555 0100', { country: 'CA' })
+        expect(phone).toMatchObject({ country: 'CA', number: '+14165550100' })
+      })
+
+      it('changes nothing when the list has no country with that dial code', async () => {
+        const countries = defaultCountries.filter((c) => c.code === 'US' || c.code === 'CA')
+        const { input, phone, emitted } = await paste('+55 11 99998-8888', { countries })
+        expect(input.value).toBe('')
+        expect(phone).toMatchObject({ country: 'US', number: '', complete: false })
+        expect(emitted['update:modelValue']).toBeUndefined()
+      })
+
+      it('ignores a plus typed before a number', async () => {
+        const { getByRole, emitted } = render(PhoneInput, { props: { modelValue: '4155550100' } })
+        const input = getByRole('textbox') as HTMLInputElement
+        input.focus()
+        input.setSelectionRange(0, 0)
+        await userEvent.keyboard('+')
+        expect(input.value).toBe('(415) 555-0100')
+        expect(emitted()['update:country']).toBeUndefined()
+      })
+    })
+
     it('clears non-digit input without emitting an unchanged value', async () => {
       const { getByRole, emitted } = render(PhoneInput, {})
       const input = getByRole('textbox') as HTMLInputElement
@@ -410,15 +472,19 @@ describe('PhoneInput', () => {
       expect(getContent()).toBeNull()
     })
 
-    it('disables the trigger while readonly (dial code cannot change)', async () => {
+    it('keeps the trigger read-only while readonly (dial code cannot change)', async () => {
       const { getByTestId } = render(PhoneInput, {
         props: { readonly: true }
       })
 
       const trigger = getByTestId('select-trigger') as HTMLButtonElement
-      expect(trigger.disabled).toBe(true)
+      expect(trigger.disabled).toBe(false)
+      expect(trigger.hasAttribute('data-disabled')).toBe(false)
+      expect(trigger.getAttribute('aria-readonly')).toBe('true')
 
       await fireEvent.click(trigger)
+      expect(getContent()).toBeNull()
+      await fireEvent.keyDown(trigger, { key: 'ArrowDown' })
       expect(getContent()).toBeNull()
     })
   })
@@ -896,7 +962,9 @@ describe('PhoneInput', () => {
       expect(input.readOnly).toBe(true)
       expect(input.disabled).toBe(false)
       expect(input.value).toBe('(415) 555-0100')
-      expect((getByTestId('select-trigger') as HTMLButtonElement).disabled).toBe(true)
+      const trigger = getByTestId('select-trigger') as HTMLButtonElement
+      expect(trigger.disabled).toBe(false)
+      expect(trigger.getAttribute('aria-readonly')).toBe('true')
       await userEvent.type(input, '9')
       expect(input.value).toBe('(415) 555-0100')
       await expectNoA11yViolations(container)

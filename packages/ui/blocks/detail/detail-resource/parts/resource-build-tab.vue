@@ -140,7 +140,7 @@
             </template>
           </PageHeader>
 
-          <div class="mt-(--layout-section-gap) flex min-w-0 flex-col">
+          <div class="layout-section-start flex min-w-0 flex-col">
             <ResourceBuildRepository
               :settings="form"
               :repository="buildRepository"

@@ -33,15 +33,11 @@
     :hint="copy.samplingHint"
     anchor="sampling"
   >
-    <div
+    <Alert
       v-if="form.sampling"
-      class="mb-(--spacing-sm)"
-    >
-      <Alert
-        severity="warning"
-        :label="copy.samplingWarning"
-      />
-    </div>
+      severity="warning"
+      :label="copy.samplingWarning"
+    />
     <Card :padded="false">
       <template #default>
         <Item.List>

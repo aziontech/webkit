@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, type Ref, ref, useId, watch } from 'vue'
+  import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
 
   import { useAnchoredPopover } from '../../../../composables/use-anchored-popover'
   import { useControllable } from '../../../../composables/use-controllable'
@@ -7,10 +7,10 @@
   import { useOverlayLayer } from '../../../../composables/use-overlay-layer'
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../../composables/use-translate'
-  import { triggerControl } from '../../../../utils/trigger-control'
-  import { setDescribedBy } from '../lib/described-by'
+  import { useDescribedTrigger } from '../composables/use-described-trigger'
   import { createPressGuard } from '../lib/focus-opens'
   import { claimOpenTooltip, releaseOpenTooltip } from '../lib/open-tooltip'
+  import { createTimer } from '../lib/timer'
   import type { TooltipAlign, TooltipSide } from '../tooltip.vue'
 
   defineOptions({
@@ -75,9 +75,9 @@
   const uid = useId()
   const triggerEl = computed<HTMLElement | null>(() => props.trigger())
   const panelEl = ref<HTMLElement | null>(null)
-  const hoverTimer = ref<ReturnType<typeof setTimeout> | null>(null)
-  const closeTimer = ref<ReturnType<typeof setTimeout> | null>(null)
-  const pressTimer = ref<ReturnType<typeof setTimeout> | null>(null)
+  const hoverTimer = createTimer()
+  const closeTimer = createTimer()
+  const pressTimer = createTimer()
   let escaped = false
   const pressGuard = createPressGuard()
 
@@ -93,11 +93,10 @@
     }
   })
 
-  const isOpenRef = computed(() => isOpen.value)
   const { resolvedSide, resolvedAlign, panelStyle, anchored, updatePosition } = useAnchoredPopover({
     triggerRef: triggerEl,
     panelRef: panelEl,
-    isOpen: isOpenRef,
+    isOpen,
     side: () => props.side,
     align: () => props.align,
     sideOffset: () => props.sideOffset,
@@ -105,61 +104,66 @@
     onDismiss: () => closeTooltip()
   })
 
-  const { isTop } = useOverlayLayer(() => isOpen.value && Boolean(props.content), {
+  const isShown = () => isOpen.value && Boolean(props.content)
+
+  const { isTop } = useOverlayLayer(isShown, {
     element: panelEl,
     transient: true
   })
 
-  function clearTimer(timer: Ref<ReturnType<typeof setTimeout> | null>) {
-    if (timer.value) clearTimeout(timer.value)
-    timer.value = null
+  function clearTimers() {
+    hoverTimer.clear()
+    closeTimer.clear()
+    pressTimer.clear()
   }
 
-  const clearHoverTimer = () => clearTimer(hoverTimer)
-  const clearCloseTimer = () => clearTimer(closeTimer)
-  const clearPressTimer = () => clearTimer(pressTimer)
-
   function setOpen(next: boolean) {
-    if (props.disabled) return
-    if (!props.content && next) return
+    if (next && (props.disabled || !props.content)) return
     if (next) claimOpenTooltip(closeTooltip)
     else releaseOpenTooltip(closeTooltip)
-    isOpen.set(next)
+    if (isOpen.value !== next) isOpen.set(next)
   }
 
   function scheduleOpen() {
-    clearCloseTimer()
+    closeTimer.clear()
     if (props.disabled || !props.content || escaped) return
     if (isOpen.value) return
-    clearHoverTimer()
-    hoverTimer.value = setTimeout(() => setOpen(true), props.delay)
+    hoverTimer.start(() => setOpen(true), props.delay)
   }
 
   function closeTooltip() {
-    clearHoverTimer()
-    clearCloseTimer()
-    clearPressTimer()
+    clearTimers()
     setOpen(false)
   }
 
   function scheduleClose(wait: number = CLOSE_GRACE_MS) {
     escaped = false
-    clearHoverTimer()
-    clearCloseTimer()
-    closeTimer.value = setTimeout(closeTooltip, wait)
+    hoverTimer.clear()
+    closeTimer.start(closeTooltip, wait)
+  }
+
+  function onPointerenter(event: globalThis.PointerEvent) {
+    if (event.pointerType !== 'touch') scheduleOpen()
+  }
+
+  function onPointerleave(event: globalThis.PointerEvent) {
+    if (event.pointerType !== 'touch') scheduleClose()
+  }
+
+  function onPanelPointerenter(event: globalThis.PointerEvent) {
+    if (event.pointerType !== 'touch') closeTimer.clear()
   }
 
   function onPointerdown(event: globalThis.PointerEvent) {
     pressGuard.press()
     if (event.pointerType !== 'touch' || props.disabled || !props.content) return
-    clearPressTimer()
-    clearCloseTimer()
-    pressTimer.value = setTimeout(() => setOpen(true), LONG_PRESS_MS)
+    closeTimer.clear()
+    pressTimer.start(() => setOpen(true), LONG_PRESS_MS)
   }
 
   function onPointerup(event: globalThis.PointerEvent) {
     if (event.pointerType !== 'touch') return
-    clearPressTimer()
+    pressTimer.clear()
     if (isOpen.value) scheduleClose(TOUCH_HIDE_MS)
   }
 
@@ -173,23 +177,30 @@
   }
 
   function onTriggerClick(event: globalThis.MouseEvent) {
-    if (!isOpen.value) return
+    if (!isOpen.value && !hoverTimer.isPending()) return
     if (event instanceof globalThis.PointerEvent && event.pointerType === 'touch') return
     escaped = true
     closeTooltip()
   }
 
   function onFocusout(event: globalThis.FocusEvent) {
-    if (!triggerEl.value?.contains(event.relatedTarget as Node | null)) closeTooltip()
+    const host = triggerEl.value
+    if (host?.contains(event.relatedTarget as Node | null)) return
+    if (!host?.matches(':hover')) escaped = false
+    closeTooltip()
   }
 
+  useDescribedTrigger(
+    () => triggerEl.value,
+    () => tooltipId.value,
+    isShown
+  )
+
   watch(
-    () => (isOpen.value && props.content ? tooltipId.value : ''),
-    (id) => {
-      const host = triggerEl.value
-      if (host) setDescribedBy(triggerControl(host), tooltipId.value, Boolean(id))
-    },
-    { flush: 'post' }
+    () => props.disabled,
+    (disabled) => {
+      if (disabled) closeTooltip()
+    }
   )
 
   watch(
@@ -199,17 +210,15 @@
     }
   )
 
-  watch(
-    () => isOpen.value,
-    (open) => {
-      if (open) globalThis.document?.addEventListener('keydown', onDocumentKeydown)
-      else globalThis.document?.removeEventListener('keydown', onDocumentKeydown)
-    },
-    { immediate: true }
-  )
+  function listenForEscape(open: boolean) {
+    if (open) globalThis.document?.addEventListener('keydown', onDocumentKeydown)
+    else globalThis.document?.removeEventListener('keydown', onDocumentKeydown)
+  }
 
-  useElementListener(triggerEl, 'mouseenter', () => scheduleOpen())
-  useElementListener(triggerEl, 'mouseleave', () => scheduleClose())
+  watch(isOpen, listenForEscape, { immediate: true })
+
+  useElementListener(triggerEl, 'pointerenter', onPointerenter)
+  useElementListener(triggerEl, 'pointerleave', onPointerleave)
   useElementListener(triggerEl, 'pointerdown', onPointerdown)
   useElementListener(triggerEl, 'pointerup', onPointerup)
   useElementListener(triggerEl, 'pointercancel', onPointerup)
@@ -221,10 +230,8 @@
 
   onBeforeUnmount(() => {
     releaseOpenTooltip(closeTooltip)
-    clearHoverTimer()
-    clearCloseTimer()
-    clearPressTimer()
-    globalThis.document?.removeEventListener('keydown', onDocumentKeydown)
+    clearTimers()
+    listenForEscape(false)
   })
 
   const portalLocale = usePortalLocale()
@@ -270,9 +277,9 @@
         :data-align="resolvedAlign"
         :data-anchored="anchored || null"
         :aria-hidden="!isOpen"
-        @mouseenter="clearCloseTimer"
-        @mouseleave="scheduleClose()"
-        @focusin="clearCloseTimer"
+        @pointerenter="onPanelPointerenter"
+        @pointerleave="onPointerleave"
+        @focusin="closeTimer.clear()"
         @focusout="scheduleClose()"
         :style="panelStyle"
         :class="PANEL_CLASS"

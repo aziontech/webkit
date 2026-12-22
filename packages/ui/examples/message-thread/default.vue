@@ -7,7 +7,7 @@
   const attachments = [{ file: { name: 'invoice-1042.pdf', size: 84000, type: 'application/pdf' } }]
   const body =
     'Hi, I was charged twice for the November invoice. Can you refund one of the payments?\n\nThanks,\nAlex'
-  const quoted = 'On Nov 18, 2026, Acme Billing wrote:\nYour invoice 1042 for $49.00 is ready.'
+  const quoted = 'On Nov 7, 2026, Acme Billing wrote:\nYour invoice 1042 for $49.00 is ready.'
 </script>
 
 <template>

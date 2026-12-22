@@ -214,6 +214,7 @@ describe('Popover', () => {
       expect(description.tagName).toBe('P')
       expect(description.textContent).toContain('Narrow the list by status.')
       expect(footer.tagName).toBe('FOOTER')
+      expect(footer.getAttribute('role')).toBe('none')
       // PopoverClose renders an IconButton with the fixed accessible name.
       expect(close.getAttribute('aria-label')).toBe('Close')
     })

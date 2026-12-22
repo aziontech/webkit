@@ -87,7 +87,7 @@ json_url: https://design.azion.run/components/scroll-area.json
 
 ## Accessibility
 
-- Keyboard map: `Tab` reaches the viewport while it is a tab stop; on the focused viewport `ArrowUp`/`ArrowDown` scroll 40px and `PageUp`/`PageDown` one viewport height vertically, `Home`/`End` jump to the top/bottom, and `ArrowLeft`/`ArrowRight` scroll 40px horizontally, each only along an axis the `orientation` scrolls; keys pressed on a control inside are left to that control.
+- Keyboard map: `Tab` reaches the viewport while it is a tab stop; on the focused viewport `ArrowUp`/`ArrowDown` scroll 40px and `PageUp`/`PageDown` one viewport height vertically, `Home`/`End` jump to the top/bottom, and `ArrowLeft`/`ArrowRight` scroll 40px horizontally, each only along an axis the `orientation` scrolls; keys pressed on a control inside are left to that control, and a key with `Alt`, `Ctrl` or `Meta` to the browser (`Alt` + `ArrowLeft` goes back).
 - ARIA: the viewport sets only `aria-label` (from the prop), `tabindex`, and `role="region"` when `ariaLabel` is set (a name on a role-less `div` is not exposed; a named, focusable scroll region is the APG pattern). Every other consumer attribute (`role`, `aria-*`, `id`, listeners) is forwarded to it, so a log body can be `role="log"` with `aria-live`.
 
 ## Examples

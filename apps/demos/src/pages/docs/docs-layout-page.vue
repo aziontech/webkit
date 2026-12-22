@@ -3,7 +3,6 @@
   import type { DocPageHeaderAction } from '@aziontech/ui/doc-page-header'
   import { toast } from '@aziontech/ui/toast'
   import { copyText } from '@aziontech/ui/utils/clipboard'
-  import { nextTick } from 'vue'
   import { useRouter } from 'vue-router'
 
   import ShellDocs from '../../blocks/shell-docs.vue'
@@ -17,18 +16,9 @@
 
   const SECTION = 'section:'
 
-  const scrollToAnchor = (anchor: string) =>
-    globalThis.requestAnimationFrame(() =>
-      globalThis.requestAnimationFrame(() => document.getElementById(anchor)?.scrollIntoView())
-    )
-
-  const onSearchSelect = async (_event: MouseEvent | KeyboardEvent, value: string | number) => {
+  const onSearchSelect = (_event: MouseEvent | KeyboardEvent, value: string | number) => {
     const key = String(value)
-    if (!key.startsWith(SECTION)) return
-    const target = key.slice(SECTION.length)
-    await router.push(target)
-    await nextTick()
-    scrollToAnchor(target.split('#')[1] ?? '')
+    if (key.startsWith(SECTION)) void router.push(key.slice(SECTION.length))
   }
 
   const onArticleAction = async (event: MouseEvent, { value }: DocPageHeaderAction) => {

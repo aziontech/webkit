@@ -3,14 +3,14 @@ name: alert
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-892
   node_id: 478:892
-checksum: 4306304d46b0a3ee31b63c9283eb413776ba362db712dba149ebe8f81b8706cb
+checksum: 915e41d5ab7c842ac7fc08d8ff530a36aa9af9e3651994bc3501cb6bafcac323
 created: 2026-05-22
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # Alert — Component Spec
@@ -180,7 +180,7 @@ Inline feedback banner that communicates status, alerts, or progress. Presents a
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `focus-ring-offset`
-- Keyboard map: `Tab` focuses inline links in the message copy, then the action and close controls when present; `Enter` follows a link, `Enter`/`Space` activates the controls; `Escape` dismisses when `closable` is true.
+- Keyboard map: `Tab` focuses inline links in the message copy, then the action and close controls when present; `Enter` follows a link, `Enter`/`Space` activates the controls; `Escape` dismisses when `closable` is true: the alert handles that key press, so a dialog or drawer around it stays open, and it leaves alone an `Escape` a control inside it already handled.
 - ARIA: root uses `role="alert"` for danger/warning severities and `role="status"` for info/success; a consumer `role` attribute wins over that computed role (`DocCallout` passes `role="note"` for a static note, OD-1129-2). The title is text inside the live region, read before the copy; it is not a document heading, so it does not enter the page outline.
 - Inline links are underlined, not colour-only, so they stay distinguishable against every severity surface (WCAG 1.4.1); the `.text-link` token supplies the focus outline.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.

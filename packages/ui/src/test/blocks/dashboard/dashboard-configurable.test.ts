@@ -106,4 +106,25 @@ describe('dashboard/dashboard-configurable', () => {
     const moved = view.emitted<unknown[]>('update:layout')?.at(-1)?.[0] as { id: string }[]
     expect(moved.map((card) => card.id)).toEqual(['latency', 'requests'])
   })
+
+  it('keeps focus on the moved card, and on the edit button after a reset', async () => {
+    const view = render(DashboardConfigurable, { props: { editing: true } })
+    const press = async (name: string) => {
+      const button = view.getByRole('button', { name })
+      button.focus()
+      await fireEvent.click(button)
+    }
+    await press('Move Requests by region up')
+    await waitFor(() =>
+      expect(document.activeElement?.getAttribute('aria-label')).toBe(
+        'Move Requests by region down'
+      )
+    )
+    await press('Move Data transferred up')
+    await waitFor(() =>
+      expect(document.activeElement?.getAttribute('aria-label')).toBe('Move Data transferred up')
+    )
+    await press('Reset layout')
+    await waitFor(() => expect(document.activeElement?.textContent).toContain('Done'))
+  })
 })

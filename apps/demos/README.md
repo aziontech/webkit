@@ -283,8 +283,10 @@ and the pages hold that wiring:
 - `async-submit-page.vue` creates the deploy run once with the block's `createAsyncSubmitRun`,
   names the resource through `asyncSubmitServiceLabels` and passes `:show-toasts="false"`, so the
   run, not the page, owns the toasts and keeps reporting after you leave the page.
-- `edit-resource-page.vue` asks before a route change drops unsaved edits through the block's
-  `confirmLeave()`.
+- `src/lib/leave.ts` installs the leave guard once for the whole app (`askBeforeLeaving(router)` in
+  `src/router.ts`), so every form that registers `useLeaveGuard` asks before a route change drops its
+  edits. A page goes on without asking only after a save, a delete or an answered Cancel, through
+  `useSettledLeave()`.
 - The `ai-chat` pages pass `:history="false"`; the chat history lives in the shell's side menu
   (the `shell-console` `agent-history` part).
 - Unknown records render blocks too: a resource the `detail-resource` `resource-not-found` part, a

@@ -147,11 +147,7 @@
     name: string
     nameKind: 'helper' | 'invalid' | 'required'
     workspace: string
-  }>({
-    name: '',
-    nameKind: 'required',
-    workspace: ''
-  })
+  }>({ name: '', nameKind: 'required', workspace: '' })
   const advancedOpen = ref(false)
 
   const initials = (value: string) =>
@@ -189,7 +185,7 @@
 
   const formEl = ref<HTMLFormElement | null>(null)
 
-  const { guard, failure, submitting, submitButton, leave, submit } = useCreateForm({
+  const { guard, failure, attempt, submitting, submitButton, leave, submit } = useCreateForm({
     source: () => form,
     formEl,
     shortcutLabel: () => copy.value.createOrganization,
@@ -222,6 +218,7 @@
     :submit-label="copy.save"
     :submitting="submitting"
     :failure="failure"
+    :attempt="attempt"
     :failure-title="copy.organizationError"
     :labels="labels"
     lock-cancel
@@ -280,7 +277,7 @@
                     data-testid="create-organization__marks"
                   >
                     <template #option="{ option }">
-                      <span class="flex flex-col items-center gap-(--spacing-xs)">
+                      <span class="flex flex-col items-start gap-(--spacing-xs)">
                         <Avatar
                           :label="previewName"
                           :alt="option.label"

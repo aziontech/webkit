@@ -3,14 +3,14 @@ name: split-button
 category: action
 structure: monolithic
 status: implemented
-checksum: 629f678a98d56dfd2dbdcf15e008f895f19bc02d4eb9284c0097660bf843cfce
-spec_version: 12
+checksum: 01a77833a41d4fe7ed9373c7eea7d9571d008ede46d5736d945f502657ed5e7f
+spec_version: 13
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=477-957&m=dev
   node_id: 477:957
 created: 2026-06-30
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # Split Button — Component Spec
@@ -99,8 +99,8 @@ A primary command button visually joined to a chevron toggle that opens an overl
 
 ## Slots
 
-| Slot       | Scope | Notes                                                                                                                                                                                                       |
-| ---------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Slot       | Scope | Notes                                                                                                                                                                                                      |
+| ---------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `trailing` | —     | Drawn after the primary label, inside the primary button: the `Kbd` hint of the shortcut that runs the primary action (pair it with `aria-keyshortcuts`). The menu toggle and the menu rows never show it. |
 
 ## States
@@ -112,43 +112,44 @@ A primary command button visually joined to a chevron toggle that opens an overl
 - `data-loading` mirrors the `loading` prop
 - `data-state` on the menu toggle: `open` | `closed` (provided by the composed `DropdownMenu.Trigger`)
 - The menu opens below the whole control, its start edge lined up with the primary segment's start (the segments' wrapper is the `dropdown-menu-anchor`); where that would overflow the viewport it is clamped inside it
-- When `loading`, the control takes the disabled status: the primary button shows the spinner over the disabled tokens and blocks activation (owned by `Button`), the menu toggle is natively disabled with the disabled tokens, and the composed `DropdownMenu` is disabled so the menu cannot open. No `click` or `item-click` is emitted while loading.
-- With `disabledReason` set while `disabled`, both segments keep their place in the tab order (`aria-disabled`, not `disabled`) and carry the reason as their `title`, which assistive technology reads as their description; `click` is suppressed and the menu still cannot open. While `loading` the toggle stays natively disabled.
+- When `loading`, the control takes the disabled status: the primary button shows the spinner over the disabled tokens and blocks activation (owned by `Button`), the menu toggle takes the disabled tokens and `aria-disabled` but not the native `disabled` attribute, so it keeps the focus a picked menu action gave back to it, and the composed `DropdownMenu` is disabled so the menu cannot open. No `click` or `item-click` is emitted while loading.
+- With `disabledReason` set while `disabled`, both segments keep their place in the tab order (`aria-disabled`, not `disabled`) and carry the reason as their `title`, which assistive technology reads as their description; `click` is suppressed and the menu still cannot open.
+- When `updateLabelOnSelect` mirrors an action whose entry is `disabled`, the primary button is disabled too (without `disabledReason`, which explains the whole control) and `click` never fires for it; the toggle stays enabled so another action can be picked.
 - Empty `items`: the toggle stays enabled and the menu still opens, showing the empty state of the composed `DropdownMenu` (its catalog text, since SplitButton passes no `emptyTitle`); the primary segment is unaffected. Disable the control with `disabled` when there is nothing to offer.
 - Not applicable: `readonly`, `invalid` and `error` (a SplitButton holds no value and no validation, and its menu holds no failed load); `disabled` and `loading` apply.
 - Disabled or loading, both segments take one look: the same disabled fill and text, and the seam between them drops from `--border-default` to `--border-muted`, the tone of a disabled frame, so the menu toggle does not read as a separate box.
 
 ## Motion & Animations
 
-| Trigger                   | Animation / Transition                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
-| hover (`::before` layer), on both segments | `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance` (owned by `Button` and `IconButton`) | `--duration-fast-02`, `--ease-productive-entrance` | `motion-reduce:before:transition-none` |
-| active, pressed (`::after` layer), on both segments | `after:transition-opacity after:duration-fast-02 after:ease-productive-entrance` (owned by `Button` and `IconButton`) | `--duration-fast-02`, `--ease-productive-entrance` | `motion-reduce:after:transition-none` |
-| menu open / close         | provided by the composed `dropdown-menu` overlay                               | semantic (owned by `DropdownMenu`)                     | owned by `DropdownMenu`         |
+| Trigger                                             | Animation / Transition                                                                                                   | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | -------------------------------------- |
+| hover (`::before` layer), on both segments          | `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance` (owned by `Button` and `IconButton`) | `--duration-fast-02`, `--ease-productive-entrance`     | `motion-reduce:before:transition-none` |
+| active, pressed (`::after` layer), on both segments | `after:transition-opacity after:duration-fast-02 after:ease-productive-entrance` (owned by `Button` and `IconButton`)    | `--duration-fast-02`, `--ease-productive-entrance`     | `motion-reduce:after:transition-none`  |
+| menu open / close                                   | provided by the composed `dropdown-menu` overlay                                                                         | semantic (owned by `DropdownMenu`)                     | owned by `DropdownMenu`                |
 
 ## Tokens
 
-| Region                      | Token (TOKENS.md)                                        |
-| --------------------------- | -------------------------------------------------------- |
-| typography (large)          | `.text-button-lg`                                        |
-| typography (small / medium) | `text-button-md` (semantic sibling of `.text-button-lg`) |
-| brand surface               | `var(--primary)`                                         |
-| brand text                  | `var(--primary-foreground)`                              |
-| secondary surface           | `var(--secondary)`                                       |
-| secondary text              | `var(--secondary-foreground)`                            |
-| outlined surface            | `var(--bg-surface)`                                      |
-| neutral text                | `var(--text-default)`                                    |
-| segment divider / border    | `var(--border-default)`                                  |
-| hover overlay               | `var(--bg-hover)` (`var(--secondary-foreground)` at 12 % on `secondary`) |
+| Region                      | Token (TOKENS.md)                                                                                                                    |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| typography (large)          | `.text-button-lg`                                                                                                                    |
+| typography (small / medium) | `text-button-md` (semantic sibling of `.text-button-lg`)                                                                             |
+| brand surface               | `var(--primary)`                                                                                                                     |
+| brand text                  | `var(--primary-foreground)`                                                                                                          |
+| secondary surface           | `var(--secondary)`                                                                                                                   |
+| secondary text              | `var(--secondary-foreground)`                                                                                                        |
+| outlined surface            | `var(--bg-surface)`                                                                                                                  |
+| neutral text                | `var(--text-default)`                                                                                                                |
+| segment divider / border    | `var(--border-default)`                                                                                                              |
+| hover overlay               | `var(--bg-hover)` (`var(--secondary-foreground)` at 12 % on `secondary`)                                                             |
 | active overlay              | `var(--bg-hover)` (`var(--secondary-foreground)` at 12 % on `secondary`), stacked over the hover layer (decision CR-ACT-1, F15-SP-5) |
-| segment divider (disabled)  | `var(--border-muted)`                                    |
-| outlined hover overlay      | `var(--bg-mask)`                                         |
-| spacing                     | `var(--spacing-xs)` gap and `var(--spacing-xs)`, `var(--spacing-sm)`, `var(--spacing-md)` inline padding (small, medium, large) |
-| shape                       | `var(--shape-button)`                                    |
-| ring                        | `var(--ring-color)`                                      |
-| ring offset                 | `var(--bg-canvas)`                                       |
-| disabled surface            | `var(--bg-disabled)`                                     |
-| disabled text               | `var(--text-disabled)`                                   |
+| segment divider (disabled)  | `var(--border-muted)`                                                                                                                |
+| outlined hover overlay      | `var(--bg-mask)`                                                                                                                     |
+| spacing                     | `var(--spacing-xs)` gap and `var(--spacing-xs)`, `var(--spacing-sm)`, `var(--spacing-md)` inline padding (small, medium, large)      |
+| shape                       | `var(--shape-button)`                                                                                                                |
+| ring                        | `var(--ring-color)`                                                                                                                  |
+| ring offset                 | `var(--bg-canvas)`                                                                                                                   |
+| disabled surface            | `var(--bg-disabled)`                                                                                                                 |
+| disabled text               | `var(--text-disabled)`                                                                                                               |
 
 ## Theme gaps
 
@@ -160,7 +161,7 @@ A primary command button visually joined to a chevron toggle that opens an overl
 
 - Visible focus: the theme utility `focus-ring-offset` (a 2 px `--ring-color` ring, 2 px clear, on `--bg-canvas`) on both segments; the focused segment raises its z-index (`focus-visible:z-1`) so the ring is not clipped by its neighbor.
 - Keyboard map: `Tab` focuses each segment; `Enter`/`Space` activates the primary button; on the toggle `Enter`/`Space`/`Down` open the menu, arrows navigate items, `Esc` closes and returns focus to the toggle (behavior owned by `DropdownMenu`).
-- ARIA: the primary button is a native `button`; the toggle exposes `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls` via `DropdownMenu.Trigger` and carries an `aria-label`; the chevron icon is `aria-hidden`; `aria-busy` reflects the loading state. An `aria-describedby` passed to `SplitButton` lands on both segments (the primary button and the toggle), the elements that take focus; an `aria-keyshortcuts` lands on the primary button only, the control the shortcut runs; every other attribute stays on the wrapper. While `loading`, the toggle is a natively disabled button, so the menu cannot be opened by pointer or keyboard and assistive tech perceives the whole control as non-interactive.
+- ARIA: the primary button is a native `button`; the toggle exposes `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls` via `DropdownMenu.Trigger` and carries an `aria-label`; the chevron icon is `aria-hidden`; `aria-busy` reflects the loading state. An `aria-describedby` passed to `SplitButton` lands on both segments (the primary button and the toggle), the elements that take focus; an `aria-keyshortcuts` lands on the primary button only, the control the shortcut runs; every other attribute stays on the wrapper. While `loading`, the toggle is `aria-disabled` and stays focusable, so the menu cannot be opened by pointer or keyboard and assistive tech perceives the whole control as non-interactive.
 - Contrast: text 4.5:1, icons and the focus ring 3:1 (non-text), on documented pairs only: `--primary-foreground` on `--primary` (accepted exception, Lc 46.6, WCAG 6.71:1), `--secondary-foreground` on `--secondary`, `--text-default` on `--bg-surface` (outline), `--border-default` for the seam, and `--text-disabled` on `--bg-disabled` for the inert state.
 - Motion: every transition pairs with `motion-reduce:*` (see Motion & Animations).
 - Touch target: 44 px minimum hit area on coarse pointers, on both segments (see Responsive).

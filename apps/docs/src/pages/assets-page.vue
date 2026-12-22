@@ -193,7 +193,11 @@
           :key="page.to"
         >
           <template v-if="at > 0">, </template>
-          <Link :href="page.to">{{ page.label }}</Link>
+          <Link
+            inline
+            :href="page.to"
+            >{{ page.label }}</Link
+          >
         </template>
         ·
         {{

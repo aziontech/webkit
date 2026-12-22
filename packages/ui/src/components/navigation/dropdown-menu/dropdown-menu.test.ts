@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
 import { defineComponent, h, nextTick, type PropType, ref } from 'vue'
 
 import CheckboxExample from '../../../../examples/dropdown-menu/checkbox.vue'
@@ -27,6 +27,7 @@ import { supportsAnchoredPopover } from '../../../composables/use-anchored-popov
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeMenuPattern } from '../../../test/patterns'
 import { isInTopLayer, isPlaced } from '../../../test/placement'
+import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import DropdownMenu, {
   type DropdownMenuAlign,
   type DropdownMenuContext,
@@ -1277,6 +1278,51 @@ describe('DropdownMenu', () => {
       expect(document.activeElement).toBe(subTrigger('Move to'))
     })
 
+    it.each([
+      ['a click', 'ArrowRight'],
+      ['a hover', 'Enter'],
+      ['a hover', ' ']
+    ])('after %s opened the sub-menu, %s moves focus into it', async (how, key) => {
+      await openSubHost()
+      const row = subTrigger('Move to')
+      if (how === 'a click') await userEvent.click(row)
+      else await userEvent.hover(row)
+      await waitFor(() => expect(subPanels()).toHaveLength(1))
+      row.focus()
+      await fireEvent.keyDown(row, { key })
+      await waitFor(() => expect(document.activeElement?.textContent).toContain('production'))
+    })
+
+    it.each([
+      ['ltr', 'ArrowRight'],
+      ['rtl', 'ArrowLeft']
+    ])('a default-open sub-menu takes focus from its row in %s', async (dir, key) => {
+      const DefaultOpen = defineComponent({
+        setup: () => () =>
+          h('div', { dir }, [
+            h(ConfigProvider, { dir: dir as 'ltr' | 'rtl' }, () =>
+              h(DropdownMenu, null, () => [
+                h(DropdownMenuTrigger, null, () => h('button', { type: 'button' }, 'Menu')),
+                h(DropdownMenuGroup, null, () => [
+                  h(DropdownMenuSub, { defaultOpen: true }, () => [
+                    h(DropdownMenuSubTrigger, { label: 'Move to' }),
+                    h(DropdownMenuSubContent, null, () => [
+                      h(DropdownMenuItem, { value: 'staging', label: 'staging' })
+                    ])
+                  ])
+                ])
+              ])
+            )
+          ])
+      })
+      render(DefaultOpen)
+      await userEvent.click(control())
+      await waitFor(() => expect(subPanels()).toHaveLength(1))
+      await waitFor(() => expect(document.activeElement).toBe(subTrigger('Move to')))
+      await userEvent.keyboard(`{${key}}`)
+      await waitFor(() => expect(document.activeElement?.textContent).toContain('staging'))
+    })
+
     it('typing a letter inside a sub-menu moves to the matching item', async () => {
       await openSubHost()
       subTrigger('Move to').focus()
@@ -1733,6 +1779,9 @@ describe('DropdownMenu', () => {
   describe('in the top layer', () => {
     it('opens the menu and a sub-menu as manual popovers, the sub-menu above its parent', async () => {
       if (!supportsAnchoredPopover()) return
+      const { innerWidth, innerHeight } = window
+      onTestFinished(async () => page.viewport(innerWidth, innerHeight))
+      await page.viewport(1280, 800)
       const view = render(SubMenus)
       await openFromTrigger(view.container)
       await waitFor(() => expect(isPlaced(getPanel())).toBe(true))
@@ -1740,13 +1789,13 @@ describe('DropdownMenu', () => {
       const subTrigger = document.body.querySelector<HTMLElement>(
         '[data-testid="dropdown-menu-sub-trigger"]'
       )
-      if (!subTrigger) return
-      subTrigger.focus()
+      expect(subTrigger).not.toBeNull()
+      subTrigger!.focus()
       await userEvent.keyboard('{ArrowRight}')
       const sub = () =>
         document.body.querySelector<HTMLElement>('[data-slot="dropdown-menu-sub-content"]')
       await waitFor(() => expect(sub()).not.toBeNull())
-      if (sub()!.hasAttribute('data-inline')) return
+      expect(sub()!.hasAttribute('data-inline')).toBe(false)
       await waitFor(() => expect(isPlaced(sub())).toBe(true))
       expect(isInTopLayer(sub())).toBe(true)
       const box = sub()!.getBoundingClientRect()

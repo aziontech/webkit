@@ -115,6 +115,25 @@ describe('PromptQueue', () => {
     )
   })
 
+  it('moves focus to a remove button when the row whose toggle holds focus is sent', async () => {
+    const { getAllByTestId, findByRole, rerender } = render(PromptQueue, {
+      props: {
+        items: [
+          { id: 'long', text: 'Check the asset path of every image. '.repeat(40) },
+          { id: 'next', text: 'Purge the cache' }
+        ]
+      }
+    })
+    const [text] = getAllByTestId('prompt-queue__text')
+    text!.style.cssText = 'display:block;max-height:2em;overflow:hidden'
+    const toggle = await findByRole('button', { name: 'Show more' })
+    toggle.focus()
+    await rerender({ items: [{ id: 'next', text: 'Purge the cache' }] })
+    await waitFor(() =>
+      expect(document.activeElement).toBe(getAllByTestId('prompt-queue__remove')[0])
+    )
+  })
+
   it('lets the reader expand a clamped message and fold it back, and only a clamped one', async () => {
     const style = document.createElement('style')
     style.textContent =
@@ -158,7 +177,9 @@ describe('PromptQueue', () => {
       attrs: { dir: 'rtl' }
     })
     expect(getByTestId('prompt-queue')).toHaveAttribute('dir', 'rtl')
-    expect(getByText(items[0]!.text)).toHaveAttribute('dir', 'auto')
+    const text = getByText(items[0]!.text)
+    expect(text).toHaveAttribute('dir', 'auto')
+    expect(text.classList.contains('[text-align:match-parent]')).toBe(true)
   })
 
   it('has no axe violations, populated and empty', async () => {

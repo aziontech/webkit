@@ -174,7 +174,10 @@ function joined(from: string, joins: string): { tables: SqlTable[]; rows: SqlVal
 interface SelectedItem {
   expression: string
   name: string
+  aliased?: boolean
 }
+
+const QUALIFIED = /^[\w"`]+\.[\w"`]+$/
 
 function selectedItems(list: string, tables: SqlTable[]): SelectedItem[] {
   return splitOutside(list, ',').flatMap((part) => {
@@ -190,10 +193,37 @@ function selectedItems(list: string, tables: SqlTable[]): SelectedItem[] {
     return [
       {
         expression,
-        name: unquote(alias) || expression.split('.').map(unquote).at(-1) || expression
+        name:
+          unquote(alias) ||
+          (QUALIFIED.test(expression) && expression.split('.').map(unquote).at(-1)) ||
+          unquote(expression),
+        aliased: alias !== ''
       }
     ]
   })
+}
+
+function withUniqueNames(items: SelectedItem[]): SelectedItem[] {
+  const total = (name: string) => items.filter((item) => item.name === name).length
+  const used = new Set(items.filter(({ name }) => total(name) === 1).map(({ name }) => name))
+  return items.map((item) => {
+    if (total(item.name) === 1) return item
+    const base =
+      !item.aliased && QUALIFIED.test(item.expression)
+        ? item.expression.split('.').map(unquote).join('.')
+        : item.name
+    let name = base
+    for (let copy = 2; used.has(name); copy += 1) name = `${base}_${copy}`
+    used.add(name)
+    return { ...item, name }
+  })
+}
+
+function valueOf(expression: string, group: SqlValues[], scope: SqlValues): SqlValue {
+  const total = aggregate(expression, group)
+  if (total !== undefined) return total
+  const fixed = literal(expression)
+  return fixed === undefined ? read(scope, expression) : fixed
 }
 
 function grouped(
@@ -215,19 +245,16 @@ function select(statement: string): QueryEditorResult {
   if (!match) throw new Error('Cannot read this SELECT. Check the order of its clauses')
   const [, list = '', from, joins = '', where, groupBy, orderBy, limit] = match
   const { tables, rows } = from ? joined(from, joins) : { tables: [], rows: [{}] }
-  const items = selectedItems(list, tables)
+  const items = withUniqueNames(selectedItems(list, tables))
+  const blankScope: SqlValues = Object.assign({}, ...tables.map((table) => scopeOf(table, {})))
   const matching = where ? rows.filter(conditionOf(where)) : rows
   const aggregates = items.some((item) => /^\w+\s*\(/.test(item.expression))
   const names = items.map((item) => item.name)
 
   const output = grouped(matching, groupBy, aggregates).map((group) => {
-    const scope = group[0] ?? {}
+    const scope = group[0] ?? blankScope
     const values: SqlValues = {}
-    for (const item of items)
-      values[item.name] =
-        aggregate(item.expression, group) ??
-        literal(item.expression) ??
-        read(scope, item.expression)
+    for (const item of items) values[item.name] = valueOf(item.expression, group, scope)
     return { values, scope }
   })
   for (const part of orderBy ? orderBy.split(',').toReversed() : []) {

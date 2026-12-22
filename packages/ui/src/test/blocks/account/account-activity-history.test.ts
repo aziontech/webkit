@@ -70,6 +70,29 @@ describe('account/account-activity-history', () => {
     expect(view.container.textContent).not.toContain('grace.hall@example.com')
   })
 
+  it('counts a relative period from the real clock with its own events and no now', async () => {
+    const at = (minutes: number) => new Date(Date.now() - minutes * 60_000)
+    const eventOf = (id: string, minutes: number) => ({
+      id,
+      event: `Event ${id}`,
+      category: 'Deploy' as const,
+      user: 'jane.doe@example.com',
+      ip: '192.0.2.10',
+      at: at(minutes)
+    })
+    const range = {
+      type: 'relative' as const,
+      amount: 15,
+      unit: 'minute' as const,
+      key: 'last-15-minutes'
+    }
+    const view = render(AccountActivityHistory, {
+      props: { range, events: [eventOf('recent', 1), eventOf('old', 60)] }
+    })
+    await waitFor(() => expect(view.container.textContent).not.toContain('Event old'))
+    expect(view.container.textContent).toContain('Event recent')
+  })
+
   it('shows the error message and emits retry and refresh instead of faking them', async () => {
     const view = render(AccountActivityHistory, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain('The API answered 503.')

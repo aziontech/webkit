@@ -3,6 +3,7 @@
   import { computed, nextTick, onMounted, ref, useAttrs, watch } from 'vue'
 
   import { useFocusTrap } from '../../../composables/use-focus-trap'
+  import { useOverlayLayer } from '../../../composables/use-overlay-layer'
   import { usePageScrollLock } from '../../../composables/use-page-scroll-lock'
   import { useTeleportReady } from '../../../composables/use-teleport-ready'
   import { usePortalLocale, useTranslate } from '../../../composables/use-translate'
@@ -114,13 +115,15 @@
 
   watch(
     [playing, () => props.src],
-    ([isPlaying]) => {
+    ([isPlaying, source]) => {
       for (const clip of autoplayClipEls()) {
         if (!isPlaying) {
           clip.pause()
           continue
         }
-        clip.play()?.catch(() => {
+        clip.play()?.catch((error: unknown) => {
+          const interrupted = error instanceof DOMException && error.name === 'AbortError'
+          if (interrupted || props.src !== source) return
           chosenPaused.value = true
         })
       }
@@ -197,10 +200,13 @@
     if (flip.value) zoomed.value = false
   }
 
-  useFocusTrap(overlayEl, zoomed)
+  const { isTop, isFocusTop } = useOverlayLayer(zoomed, { element: overlayEl })
+
+  useFocusTrap(overlayEl, zoomed, isFocusTop)
 
   useEventListener(defaultDocument, 'keydown', (event: KeyboardEvent) => {
-    if (!zoomed.value || event.key !== 'Escape') return
+    if (!zoomed.value || event.key !== 'Escape' || event.defaultPrevented) return
+    if (!isTop.value || event.isComposing) return
     event.preventDefault()
     close()
   })
@@ -227,8 +233,11 @@
     'relative flex flex-col items-center justify-center overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-sm) ' +
     'motion-reduce:[&_video[autoplay]]:invisible'
 
-  const CAPTION_CLASS =
-    'pt-(--spacing-xs) text-center text-body-xs text-(--text-muted) [&_a]:text-link [&_a]:motion-reduce:transition-none [&_a]:forced-colors:text-[LinkText]'
+  const NOTE_CLASS =
+    'text-body-xs text-(--text-muted) [&_a]:text-link [&_a]:motion-reduce:transition-none [&_a]:forced-colors:text-[LinkText] ' +
+    '[&_strong]:[font-weight:inherit] [&_strong]:text-(--text-default) ' +
+    '[&_code]:rounded-(--shape-control) [&_code]:bg-(--bg-hover) [&_code]:box-decoration-clone [&_code]:px-(--spacing-2xs) [&_code]:py-px [&_code]:text-label-code-sm [&_code]:text-(--text-default) ' +
+    '[&_code]:wrap-anywhere [&_code]:inset-ring [&_code]:inset-ring-(--border-default) [&_code]:forced-colors:border'
 
   const teleportReady = useTeleportReady()
 </script>
@@ -244,7 +253,8 @@
     <div
       v-if="$slots['hint'] || hint"
       :data-testid="`${testId}__hint`"
-      class="pb-(--spacing-xs) text-body-xs text-(--text-muted)"
+      class="pb-(--spacing-xs)"
+      :class="NOTE_CLASS"
     >
       <slot name="hint">{{ hint }}</slot>
     </div>
@@ -319,7 +329,8 @@
     <figcaption
       v-if="$slots['caption'] || caption"
       :data-testid="`${testId}__caption`"
-      :class="CAPTION_CLASS"
+      class="pt-(--spacing-xs) text-center"
+      :class="NOTE_CLASS"
     >
       <slot name="caption">{{ caption }}</slot>
     </figcaption>

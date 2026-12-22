@@ -135,7 +135,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 Import: `import FilterMenuChipGroup from '@aziontech/ui/filter-menu-chip-group'`
 
-One filled, clickable, removable `Chip` per applied field, in `fields` order, inside a `role="group"` named `Applied filters`. Each chip reads `<field label>` (muted) + up to three option avatars (when the picked options carry `avatar`) + the first value's label + `+N` (muted) when more values are picked. Chips enter, leave and reflow with a `TransitionGroup`. Renders nothing when no field is applied.
+One filled, clickable, removable `Chip` per applied field, in `fields` order, inside a `role="group"` named `Applied filters`. Each chip reads `<field label>` (muted) + up to three option avatars (when the picked options carry `avatar`; the next one overlaps a photo, and sits 2px after initials so it never covers them) + the first value's label + `+N` (muted) when more values are picked. Chips enter, leave and reflow with a `TransitionGroup`. Renders nothing when no field is applied.
 - Props: `fields?: FilterMenuField[]` (default `[]`: the same array the menu receives; empty inside a DataTable reads the table's filter fields and filters).
 - v-model: `Record<string, FilterMenuValue[]>` (default `{}`); removing a chip deletes the field's key.
 - Events: `edit: [event: MouseEvent | KeyboardEvent, field: FilterMenuField]` (a chip was activated; the linked menu opens at the field), `remove: [event: MouseEvent, field: FilterMenuField]` (a chip's remove button was pressed; the model loses the field).
@@ -162,7 +162,7 @@ One filled, clickable, removable `Chip` per applied field, in `fields` order, in
 - `data-applied` on a field row when the field has values.
 - Count: the trigger shows a small primary `Badge` with the number of applied fields and drops it at 0.
 - Empty: a level with no rows matching the search shows `No match for “<query>”.`; a menu with no `fields` shows the same line for the empty query.
-- `disabled`: the trigger is disabled (`data-disabled` from `Popover`) and the menu does not open.
+- `disabled`: the trigger is disabled (`data-disabled` from `Popover`) and the menu does not open, not from a chip or `open()` either.
 - Long value lists: a level renders at most 100 matching values and then a muted line, `<n> more values. Type to narrow the list.` (`__more-values`); the search narrows the rest.
 - `loading`, `error`, `readonly`, `invalid`: not states of this component, the page owns the data.
 
@@ -170,7 +170,7 @@ One filled, clickable, removable `Chip` per applied field, in `fields` order, in
 
 - Pattern: a disclosure button that opens a non-modal dialog (`Popover`, named by a visually hidden `Popover.Title` with the trigger label). Fields are buttons; a `multiple` field's values are `role="checkbox"` buttons with `aria-checked` inside a `role="group"` named by the field; a `single` or `date` field's values are `role="radio"` buttons with `aria-checked` inside a `role="radiogroup"`. The Custom range row is a plain button.
 - Trigger name: the label, plus the count when filters apply (`Filter, 2 applied`); the badge is `aria-hidden`. Field rows read `<field> <summary>`.
-- Keyboard map: `Enter` / `Space` on the trigger toggles the panel; `ArrowDown` / `ArrowUp` move between the rows of the current level and wrap; `Enter` / `Space` on a field row opens its values, on a value row toggles it; focus moves to the first row of every new level; `Tab` / `Shift+Tab` cycle the search box, rows, Back and Clear inside the panel (Popover's trap); `Escape` closes the panel and returns focus to the trigger, or to the chip that opened it while that chip still exists. While the custom range calendar is open, `Escape` closes the calendar first. On a chip, `Enter` / `Space` reopen the menu at its field and the remove button clears it.
+- Keyboard map: `Enter` / `Space` on the trigger toggles the panel; `ArrowDown` / `ArrowUp` move between the rows of the current level and wrap; `Enter` / `Space` on a field row opens its values, on a value row toggles it; focus moves to the first row of every new level; `Tab` / `Shift+Tab` cycle the search box, rows, Back and Clear inside the panel (Popover's trap); `Escape` closes the panel and returns focus to the trigger, or to the chip that opened it while that chip still exists. While the custom range calendar is open, `Escape` closes the calendar first. Clear moves focus to the first row of the level (the search box when no row matches). On a chip, `Enter` / `Space` reopen the menu at its field and the remove button clears it; focus then moves to the next chip's remove button, else the previous one, else the menu's trigger.
 
 ## Right-to-left
 

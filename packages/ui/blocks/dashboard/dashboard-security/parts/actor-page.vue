@@ -208,7 +208,7 @@
         <ChartCard :span="12">
           <ChartCard.Header>
             <span class="inline-flex min-w-0 flex-1 items-center gap-(--spacing-2xs)">
-              <ChartCard.Title>{{ copy.outcomesOverTime }}</ChartCard.Title>
+              <ChartCard.Title class="grow-0">{{ copy.outcomesOverTime }}</ChartCard.Title>
               <Hint :content="copy.outcomesOverTimeHint" />
             </span>
           </ChartCard.Header>

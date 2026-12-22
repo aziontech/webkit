@@ -221,10 +221,9 @@
             />
           </span>
         </div>
-        <Button
+        <button
           v-if="hasDetails()"
-          variant="ghost"
-          size="small"
+          type="button"
           :aria-expanded="detailsOpen ? 'true' : 'false'"
           :aria-controls="detailsId"
           :data-testid="`${testId}__details-trigger`"
@@ -247,7 +246,7 @@
             data-slot="touch-target"
             class="absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block"
           />
-        </Button>
+        </button>
       </div>
     </div>
     <Transition v-bind="DISCLOSURE_FOLD">
@@ -319,7 +318,7 @@
           {{ confirmLabelParts[0]
           }}<code
             dir="ltr"
-            class="rounded-(--shape-control) bg-(--bg-surface-raised) px-1 py-px text-label-code-sm text-(--text-default) [overflow-wrap:anywhere]"
+            class="rounded-(--shape-control) bg-(--bg-hover) px-1 py-px inset-ring inset-ring-(--border-default) text-label-code-sm text-(--text-default) [overflow-wrap:anywhere]"
             :data-testid="`${testId}__phrase-text`"
             >{{ confirmationPhrase }}</code
           >{{ confirmLabelParts[1] }}

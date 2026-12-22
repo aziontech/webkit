@@ -6,7 +6,7 @@
   import { toast } from '@aziontech/ui/toast'
   import { type PropertyFilterQuery } from '@aziontech/ui/use-collection'
   import type { ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
-  import { computed, ref, useId, watch } from 'vue'
+  import { computed, nextTick, ref, useId, watch } from 'vue'
 
   import { useHierarchyFilter } from './composables/use-hierarchy-filter'
   import { useHierarchyInspector } from './composables/use-hierarchy-inspector'
@@ -155,6 +155,11 @@
     selectedKeys.value = [row.id]
     detailsOpen.value = true
   }
+  const closeDetails = async () => {
+    detailsOpen.value = false
+    await nextTick()
+    document.getElementById(`${uid}-details-toggle`)?.focus()
+  }
   const notify = (...args: Parameters<typeof toast.success>) => {
     if (!props.resources) toast.success(...args)
   }
@@ -171,8 +176,11 @@
       .filter((item) => item.type !== 'workspace' && !blocked.has(item.id))
       .map((item) => ({ value: item.id, label: item.name, type: item.type }))
   })
-  const openMove = (items: Resource[]) => {
-    moving.value = items
+  const openMove = (picked: Resource[]) => {
+    const inside = new Set(
+      picked.flatMap((item) => descendantsOf(item.id).map((child) => child.id))
+    )
+    moving.value = picked.filter((item) => !inside.has(item.id))
     destination.value = ''
     destinationError.value = ''
     moveOpen.value = true
@@ -363,7 +371,7 @@
           :totals="focusedTotals"
           :current-id="currentId"
           :labels="labels"
-          @close="detailsOpen = false"
+          @close="closeDetails"
           @move="openMove(selectedResources)"
           @labels="openLabels(selectedResources)"
           @delete="openDelete(selectedResources)"

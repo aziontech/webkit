@@ -86,7 +86,7 @@
           </Select>
         </Field>
       </div>
-      <div class="flex flex-col gap-(--spacing-2xs)">
+      <div class="flex flex-col gap-(--spacing-xs)">
         <span class="text-label-sm text-(--text-default)">Direction</span>
         <ToggleGroup
           v-model="dir"

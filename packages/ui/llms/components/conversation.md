@@ -126,7 +126,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 ## Accessibility
 
 - Keyboard map: `Tab` reaches the log, arrows / Page Up / Page Down scroll it; `Tab` continues into the messages' controls (the Load earlier messages button first); the Scroll to latest button is a normal button.
-- Focus: the button stays focusable while loading (`aria-disabled`); if it leaves while focused, the log takes focus.
+- Focus: the button stays focusable while loading (`aria-disabled`); if it leaves while focused, the log takes focus. The same holds for Jump to latest, which leaves when pressed or when the log reaches its end.
 - ARIA: `role="log"` with `aria-live="off"` (streaming chunks are not read) and `aria-label`; the page's one polite live region (`useAnnouncer`) receives `"<author>: <text>"` when an assistant or system message completes or fails. User messages are not announced (the reader just typed them). It also says `Loading earlier messages`, then `Earlier messages loaded` once older messages were prepended.
 - Extension points: the root carries `data-slot="conversation"` and the `data-testid` fallback `conversation` (a consumer `data-testid` wins); a consumer `class` and every attribute reach the root through `$attrs`, and a host styles the log from outside with `--conversation-scroll-top` and `--conversation-composer-fade`. `ConversationProps` and `ConversationLayout` are exported, and the root exposes `scrollToBottom`. The context (`injection-key.ts`) is internal: only `ChatMessage` reads it.
 - Reduced motion: smooth scrolling (Scroll to latest, the glide of a sent prompt) is replaced by a jump.

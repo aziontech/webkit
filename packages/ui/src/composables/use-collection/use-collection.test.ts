@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { effectScope, nextTick, ref } from 'vue'
+import { createSSRApp, defineComponent, effectScope, h, nextTick, ref } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 import {
   type CollectionFetchParams,
@@ -785,5 +786,75 @@ describe('useCollection — server mode', () => {
     const c = setup({ fetch, propertyFiltering: { properties, defaultQuery: query } })
     await flush()
     expect(c.query.value).toEqual(query)
+  })
+})
+
+describe('useCollection — hydration', () => {
+  const list = (options: Partial<UseCollectionOptions<Row>>) =>
+    defineComponent({
+      setup() {
+        const c = useCollection<Row>({ pagination: { pageSize: 10 }, ...options })
+        return () =>
+          h(
+            'ul',
+            c.items.value.map((row) =>
+              h('li', { key: row.name }, [h('a', { href: `#${row.name}` }, row.name)])
+            )
+          )
+      }
+    })
+
+  const hydrate = async (component: ReturnType<typeof list>, query: string) => {
+    const before = window.location.href
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const host = document.createElement('div')
+    document.body.append(host)
+    host.innerHTML = await renderToString(createSSRApp(component))
+    window.history.replaceState(null, '', query)
+    const app = createSSRApp(component)
+    app.mount(host)
+    await flush()
+    const links = [...host.querySelectorAll('a')].map((a) => [
+      a.textContent,
+      a.getAttribute('href')
+    ])
+    const complaints = [...warn.mock.calls, ...error.mock.calls].flat().map(String)
+    const search = window.location.search
+    app.unmount()
+    host.remove()
+    window.history.replaceState(null, '', before)
+    warn.mockRestore()
+    error.mockRestore()
+    return { links, search, complaints: complaints.filter((line) => /hydrat/i.test(line)) }
+  }
+
+  const secondPage = rows.slice(10, 20).map((row) => [row.name, `#${row.name}`])
+
+  it('takes the browser query after mount, so every link opens the row it names', async () => {
+    const { links, search, complaints } = await hydrate(list({ items: rows, url: true }), '?page=2')
+    expect(links).toEqual(secondPage)
+    expect(complaints).toEqual([])
+    expect(search).toBe('?page=2')
+  })
+
+  it('reads a router the server also knows at once', async () => {
+    const url = routerAdapter({
+      currentRoute: { value: { query: { page: '2' } } },
+      replace: () => undefined
+    })
+    const { links, complaints } = await hydrate(list({ items: rows, url }), '?page=2')
+    expect(links).toEqual(secondPage)
+    expect(complaints).toEqual([])
+  })
+
+  it('fetches the page of the query once', async () => {
+    const fetch = vi.fn(async (params: CollectionFetchParams) => ({
+      items: rows.slice((params.page - 1) * 10, params.page * 10),
+      total: rows.length
+    }))
+    const { links } = await hydrate(list({ fetch, url: true }), '?page=2')
+    expect(links).toEqual(secondPage)
+    expect(fetch.mock.calls.map(([params]) => params.page)).toEqual([2])
   })
 })

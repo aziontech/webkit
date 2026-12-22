@@ -13,6 +13,7 @@ import type {
   SidebarMenuNode,
   SidebarMenuSubType
 } from '../../components/navigation/sidebar-menu/injection-key'
+import { opensNewTab } from '../../utils/opens-new-tab'
 import { inAppPath, safeHref } from '../../utils/safe-href'
 
 /** One row of a layout's navigation tree. */
@@ -96,10 +97,6 @@ const isAnchorClick = (event: Event): boolean =>
   event.type === 'click' &&
   event.target instanceof globalThis.Element &&
   Boolean(event.target.closest('a[href]'))
-
-const opensNewTab = (event: Event): boolean =>
-  event instanceof globalThis.MouseEvent &&
-  (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
 
 const nestedPageOf = (
   route: AppRoute | undefined,

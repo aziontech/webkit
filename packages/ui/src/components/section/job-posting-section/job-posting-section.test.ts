@@ -223,6 +223,60 @@ describe('JobPostingSection', () => {
     expect(values.resume).toBe('jane-doe.pdf')
   })
 
+  it('moves focus from the browse button to the remove button once a file is picked', async () => {
+    const { container, getByRole } = band()
+
+    getByRole('button', { name: 'Browse files, Resume' }).focus()
+    const input = container.querySelector<HTMLInputElement>('input[type="file"][name="resume"]')!
+    const transfer = new DataTransfer()
+    transfer.items.add(new File(['%PDF'], 'jane-doe.pdf', { type: 'application/pdf' }))
+    input.files = transfer.files
+    await fireEvent.change(input)
+
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        container.querySelector('[data-slot="file-token-remove"] button')
+      )
+    )
+  })
+
+  const sendFromName = async () => {
+    const view = band()
+    const name = view.getByLabelText(/^Name/) as HTMLInputElement
+    await fireEvent.update(name, 'Jane Doe')
+    await fireEvent.update(view.getByLabelText(/Email address/), 'jane.doe@example.com')
+    name.focus()
+    await fireEvent.submit(view.container.querySelector('form')!)
+    await view.rerender({ loading: true })
+    expect(name).toBeDisabled()
+    name.blur()
+    return { view, name }
+  }
+
+  it('returns focus to the field the visitor submitted from when the send fails', async () => {
+    const { view, name } = await sendFromName()
+
+    await view.rerender({ loading: false, failed: true })
+
+    await waitFor(() => expect(document.activeElement).toBe(name))
+  })
+
+  it('returns focus to the field the visitor submitted from when the confirmation closes', async () => {
+    const { view, name } = await sendFromName()
+
+    await view.rerender({ loading: false, submitted: true })
+    const dialog = await waitFor(() => {
+      const panel = document.body.querySelector<HTMLElement>('[role="dialog"]')
+      expect(panel?.contains(document.activeElement)).toBe(true)
+      return panel as HTMLElement
+    })
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Done' }))
+
+    await waitFor(() => expect(document.body.querySelector('[role="dialog"]')).toBeNull())
+    expect(document.activeElement).toBe(name)
+    expect(name.value).toBe('')
+  })
+
   it('returns focus to the browse button when the picked file is removed', async () => {
     const { container, getByRole } = band()
 

@@ -7,6 +7,7 @@
     type CreatePageLabels,
     type CreatePageValues
   } from '../blocks/create-page.vue'
+  import { useSettledLeave } from '../lib/leave'
   import { account, createResource } from '../lib/store'
 
   const LABELS: CreatePageLabels = {
@@ -28,15 +29,17 @@
   }
 
   const router = useRouter()
+  const { leave, leaveLater } = useSettledLeave()
   const saving = ref(false)
 
   const onSubmit = (_event: Event, values: CreatePageValues) => {
+    const leaveForm = leaveLater()
     saving.value = true
     setTimeout(() => {
       const resource = createResource(values)
       saving.value = false
       toast.success(`${resource.name} created.`, { closable: true })
-      router.push(`/console/resources/${resource.id}`)
+      leaveForm(`/console/resources/${resource.id}`)
     }, 600)
   }
 </script>
@@ -49,7 +52,7 @@
     home-href="/console/resources"
     list-href="/console/resources"
     @submit="onSubmit"
-    @cancel="router.push('/console/resources')"
+    @cancel="leave('/console/resources')"
     @account="router.push('/console/settings')"
   />
 </template>

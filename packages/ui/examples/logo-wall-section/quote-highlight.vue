@@ -1,5 +1,6 @@
 <script setup>
   import netshoesExtendedColor from '@aziontech/ui/assets/netshoes-extended-color.svg'
+  import netshoesExtendedReversed from '@aziontech/ui/assets/netshoes-extended-reversed.svg'
   import LogoWallSection from '@aziontech/ui/logo-wall-section'
 </script>
 
@@ -11,7 +12,8 @@
       text: 'Our checkout got faster in every country on the first deploy.',
       name: 'John Smith',
       jobTitle: 'CTO, Netshoes',
-      logo: netshoesExtendedColor,
+      logo: netshoesExtendedReversed,
+      logoLight: netshoesExtendedColor,
       logoAlt: 'Netshoes'
     }"
   />

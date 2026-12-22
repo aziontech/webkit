@@ -19,25 +19,35 @@ export function usePointerDrag(): UsePointerDragReturn {
     event: globalThis.PointerEvent,
     { onMove, captureEl, cursor }: PointerDragOptions
   ) => {
+    if (event.button !== 0) return
+    stopDrag?.()
+    const { pointerId } = event
     const body = globalThis.document.body
     dragging.value = true
     captureEl?.setPointerCapture?.(event.pointerId)
     body.style.userSelect = 'none'
     if (cursor) body.style.cursor = cursor
 
-    stopDrag = () => {
+    const onPointermove = (next: globalThis.PointerEvent) => {
+      if (next.pointerId === pointerId) onMove(next)
+    }
+    const onPointerend = (next: globalThis.PointerEvent) => {
+      if (next.pointerId === pointerId) stop()
+    }
+    const stop = () => {
       dragging.value = false
       body.style.userSelect = ''
       if (cursor) body.style.removeProperty('cursor')
-      globalThis.window.removeEventListener('pointermove', onMove)
-      globalThis.window.removeEventListener('pointerup', stopDrag as () => void)
-      globalThis.window.removeEventListener('pointercancel', stopDrag as () => void)
-      stopDrag = null
+      globalThis.window.removeEventListener('pointermove', onPointermove)
+      globalThis.window.removeEventListener('pointerup', onPointerend)
+      globalThis.window.removeEventListener('pointercancel', onPointerend)
+      if (stopDrag === stop) stopDrag = null
     }
+    stopDrag = stop
 
-    globalThis.window.addEventListener('pointermove', onMove)
-    globalThis.window.addEventListener('pointerup', stopDrag)
-    globalThis.window.addEventListener('pointercancel', stopDrag)
+    globalThis.window.addEventListener('pointermove', onPointermove)
+    globalThis.window.addEventListener('pointerup', onPointerend)
+    globalThis.window.addEventListener('pointercancel', onPointerend)
     event.preventDefault()
   }
 

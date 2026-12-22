@@ -18,10 +18,12 @@
         <div class="flex flex-wrap justify-center gap-(--spacing-xs)">
           <Button
             variant="primary"
+            :size="size === 'small' ? 'small' : 'large'"
             label="Create application"
           />
           <Button
             variant="outline"
+            :size="size === 'small' ? 'small' : 'large'"
             label="Import from GitHub"
           />
         </div>

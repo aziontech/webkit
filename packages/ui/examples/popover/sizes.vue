@@ -18,12 +18,12 @@
       <PopoverTrigger>
         <Button
           variant="secondary"
-          label="small"
+          label="Small"
         />
       </PopoverTrigger>
       <PopoverContent>
         <PopoverHeader>
-          <PopoverTitle>small</PopoverTitle>
+          <PopoverTitle>Small</PopoverTitle>
           <PopoverClose />
         </PopoverHeader>
         <div class="p-(--spacing-md) text-body-sm text-(--text-default)">
@@ -40,12 +40,12 @@
       <PopoverTrigger>
         <Button
           variant="secondary"
-          label="medium"
+          label="Medium"
         />
       </PopoverTrigger>
       <PopoverContent>
         <PopoverHeader>
-          <PopoverTitle>medium</PopoverTitle>
+          <PopoverTitle>Medium</PopoverTitle>
           <PopoverClose />
         </PopoverHeader>
         <div class="p-(--spacing-md) text-body-sm text-(--text-default)">
@@ -62,12 +62,12 @@
       <PopoverTrigger>
         <Button
           variant="secondary"
-          label="large"
+          label="Large"
         />
       </PopoverTrigger>
       <PopoverContent>
         <PopoverHeader>
-          <PopoverTitle>large</PopoverTitle>
+          <PopoverTitle>Large</PopoverTitle>
           <PopoverClose />
         </PopoverHeader>
         <div class="p-(--spacing-md) text-body-sm text-(--text-default)">

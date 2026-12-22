@@ -13,7 +13,7 @@ const focusHeading = (main: globalThis.HTMLElement, before: Element | null): boo
   return true
 }
 
-export function useConsoleLayoutRouteFocus(
+export function useRouteFocus(
   mainEl: Readonly<Ref<globalThis.HTMLElement | null>>,
   pageKey: Readonly<Ref<number>>
 ): void {

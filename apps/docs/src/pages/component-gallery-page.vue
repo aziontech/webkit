@@ -26,7 +26,7 @@
   import RawHtml from '../components/raw-html.vue'
   import TableOfContents from '../components/table-of-contents.vue'
   import { afterIdle } from '../lib/after-idle'
-  import { componentMarkdown, copyText } from '../lib/copy'
+  import { componentMarkdown, copyPage } from '../lib/copy'
   import { cached, index, keys } from '../lib/data'
   import { format, messages, pageTitle } from '../lib/i18n'
   import { componentCrumbs, componentGroups } from '../lib/nav'
@@ -124,7 +124,7 @@
 
   async function onMetaAction(_event: MouseEvent, action: { value?: string }) {
     if (action.value !== 'copy' || !item.value || !doc.value) return
-    await copyText(componentMarkdown(item.value, doc.value), item.value.llms)
+    await copyPage(componentMarkdown(item.value, doc.value), item.value.llms)
   }
 
   const isPreview = computed(() => item.value?.stability === 'preview')
@@ -247,7 +247,9 @@
       >
         <div class="flex min-w-0 flex-wrap items-center justify-between gap-(--spacing-sm)">
           <DocHeading anchor="examples">{{
-            format(t.galleryExamples, { count: examples.length })
+            format(examples.length === 1 ? t.galleryExampleOne : t.galleryExamples, {
+              count: examples.length
+            })
           }}</DocHeading>
           <div class="max-md:hidden">
             <ToggleGroup
@@ -343,7 +345,7 @@
         </template>
         <template v-if="doc.subcomponents.length">
           <h3 class="text-title-sm">{{ t.subcomponents }}</h3>
-          <ul class="flex flex-wrap gap-(--spacing-xs)">
+          <ul class="flex flex-wrap gap-(--spacing-xs) pointer-coarse:gap-y-(--spacing-md)">
             <li
               v-for="sub in doc.subcomponents"
               :id="sub.name"

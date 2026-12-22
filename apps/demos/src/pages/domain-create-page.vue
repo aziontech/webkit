@@ -7,15 +7,18 @@
     type CreatePageLabels,
     type CreatePageValues
   } from '../blocks/create-page.vue'
+  import { useSettledLeave } from '../lib/leave'
   import { addDomain } from '../lib/products'
   import { account } from '../lib/store'
 
   const LABELS: CreatePageLabels = { account: account.email }
 
   const router = useRouter()
+  const { leave, leaveLater } = useSettledLeave()
   const saving = ref(false)
 
   const onSubmit = (_event: Event, values: CreatePageValues) => {
+    const leaveForm = leaveLater()
     saving.value = true
     setTimeout(() => {
       addDomain(values.domain, {
@@ -26,7 +29,7 @@
       })
       saving.value = false
       toast.success(`${values.domain} added.`, { closable: true })
-      router.push('/console/domains')
+      leaveForm('/console/domains')
     }, 600)
   }
 </script>
@@ -39,7 +42,7 @@
     home-href="/console"
     list-href="/console/domains"
     @submit="onSubmit"
-    @cancel="router.push('/console/domains')"
+    @cancel="leave('/console/domains')"
     @account="router.push('/console/profile')"
   />
 </template>

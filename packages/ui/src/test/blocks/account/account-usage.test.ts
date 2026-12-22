@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
+import { h } from 'vue'
 
 import AccountUsage from '../../../../blocks/account/account-usage/account-usage.vue'
 import { sampleLimits } from '../../../../blocks/account/account-usage/sample'
@@ -7,6 +8,7 @@ import Empty from '../../../../blocks/account/account-usage/variants/empty.vue'
 import ErrorState from '../../../../blocks/account/account-usage/variants/error.vue'
 import Loading from '../../../../blocks/account/account-usage/variants/loading.vue'
 import NoSubscription from '../../../../blocks/account/account-usage/variants/no-subscription.vue'
+import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
 import { expectNoA11yViolations } from '../../axe'
 
 afterEach(() => cleanup())
@@ -24,6 +26,20 @@ describe('account/account-usage', () => {
     expect(view.getAllByTestId('usage-bands__item')).toHaveLength(6)
     expect(view.getByTestId('account-usage__plan').textContent).toContain('Pro plan')
     await expectNoA11yViolations(view.container)
+  })
+
+  it('writes usage with Latin digits in a locale that has its own', () => {
+    const view = render(ConfigProvider, {
+      props: { locale: 'ar-EG' },
+      slots: { default: () => h(AccountUsage) }
+    })
+    const text = view.getAllByTestId('usage-bands__item').map((item) => item.textContent)
+    expect(
+      text
+        .join(' ')
+        .match(/\p{Nd}/gu)
+        ?.join('')
+    ).toMatch(/^[0-9]+$/)
   })
 
   it('colours a bar blue inside the limit and yellow near it', () => {
@@ -70,10 +86,12 @@ describe('account/account-usage', () => {
     const loading = render(Loading)
     expect(loading.getByRole('status', { name: 'Loading the usage' })).toBeTruthy()
     expect(loading.queryByTestId('usage-bands__band')).toBeNull()
+    expect(loading.queryByTestId('account-usage__plan')).toBeNull()
     loading.unmount()
     const failed = render(ErrorState)
     expect(failed.container.textContent).toContain('The usage could not be loaded.')
     expect(failed.queryByTestId('usage-bands__band')).toBeNull()
+    expect(failed.queryByTestId('account-usage__plan')).toBeNull()
     failed.unmount()
     const view = render(AccountUsage, { props: { error: 'Failed.' } })
     await fireEvent.click(view.getByRole('button', { name: 'Try again' }))

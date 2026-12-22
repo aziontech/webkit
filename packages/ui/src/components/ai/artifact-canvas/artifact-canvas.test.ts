@@ -4,10 +4,13 @@ import { userEvent } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/artifact-canvas/default.vue'
+import DocumentExample from '../../../../examples/artifact-canvas/document.vue'
+import TableExample from '../../../../examples/artifact-canvas/table.vue'
 import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
+import HoverCard from '../../overlay/hover-card'
 import ArtifactCanvas, { type ArtifactCanvasType } from './artifact-canvas.vue'
 
 afterEach(() => cleanup())
@@ -106,6 +109,56 @@ describe('ArtifactCanvas', () => {
     handled.preventDefault()
     content.dispatchEvent(handled)
     expect(view.closes).toHaveLength(2)
+  })
+
+  it('lets Escape close the open Copy tooltip first, then the canvas', async () => {
+    const view = harness()
+    const tooltip = () => document.querySelector('[role="tooltip"][data-state="open"]')
+    const copy = view.getByRole('button', { name: 'Copy top-orders.sql' })
+    await userEvent.hover(copy)
+    await expect.poll(tooltip).not.toBeNull()
+    copy.focus()
+    await userEvent.keyboard('{Escape}')
+    expect(view.closes).toHaveLength(0)
+    await expect.poll(tooltip).toBeNull()
+    await userEvent.keyboard('{Escape}')
+    expect(view.closes).toHaveLength(1)
+  })
+
+  it('lets Escape close an open hover card in the body first, inside a dialog too', async () => {
+    const closes: Event[] = []
+    const view = render({
+      render: () =>
+        h('div', { role: 'dialog', 'aria-label': 'Artifact' }, [
+          h(
+            ArtifactCanvas,
+            { title: 'plan.md', onClose: (event: Event) => closes.push(event) },
+            () =>
+              h(HoverCard, { defaultOpen: true }, () => [
+                h(HoverCard.Trigger, () => h('button', { type: 'button' }, 'Source')),
+                h(HoverCard.Content, () => 'Azion documentation')
+              ])
+          )
+        ])
+    })
+    view.getByRole('region', { name: 'plan.md content' }).focus()
+    expect(await view.findByText('Azion documentation')).toBeTruthy()
+    await userEvent.keyboard('{Escape}')
+    expect(closes).toHaveLength(0)
+    await userEvent.keyboard('{Escape}')
+    expect(closes).toHaveLength(1)
+  })
+
+  it.each([
+    ['Table', TableExample, 'cache-hits-by-country.csv'],
+    ['Document', DocumentExample, 'cache-migration-plan.md']
+  ])('closes and reopens the %s example, moving focus each way', async (_, example, title) => {
+    const view = render(example)
+    await userEvent.click(view.getByRole('button', { name: `Close ${title}` }))
+    expect(view.queryByRole('region', { name: title })).toBeNull()
+    expect(document.activeElement).toHaveAccessibleName(`Open ${title}`)
+    await userEvent.keyboard('{Enter}')
+    expect(document.activeElement).toBe(view.getByRole('heading', { level: 2, name: title }))
   })
 
   it('locks the pager and marks the body busy while streaming', async () => {

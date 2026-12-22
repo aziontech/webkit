@@ -18,7 +18,13 @@ import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import Field from '../field/field.vue'
 import FieldDescription from '../field/field-description/field-description.vue'
 import FieldLabel from '../field/field-label/field-label.vue'
-import { fromWallClock, resolveDateRange, stepDateRange, toWallClock } from './date-range'
+import {
+  fromWallClock,
+  resolveDateRange,
+  shiftWallClock,
+  stepDateRange,
+  toWallClock
+} from './date-range'
 import DateRangePicker, { type DateRangeValue } from './date-range-picker.vue'
 
 const TEST_ID = 'date-range-picker'
@@ -119,6 +125,49 @@ describe('DateRangePicker', () => {
         start: new Date(NOW.getTime() - 2 * HOUR).toISOString(),
         end: new Date(NOW.getTime() - HOUR).toISOString()
       })
+    })
+
+    it('steps whole days by whole days, in the zone and across a clock change', () => {
+      const step = (start: string, end: string, direction: -1 | 1, timeZone = 'UTC') => {
+        const next = stepDateRange({ type: 'absolute', start, end }, direction, NOW, { timeZone })
+        return next?.type === 'absolute' ? [next.start, next.end] : null
+      }
+      const week = ['2026-11-08T00:00:00.000Z', '2026-11-14T23:59:00.000Z'] as const
+      const before = ['2026-11-01T00:00:00.000Z', '2026-11-07T23:59:00.000Z'] as const
+      expect(step(...week, -1)).toEqual(before)
+      expect(step(...before, 1)).toEqual(week)
+      expect(step('2026-11-08T00:00:00.000Z', '2026-11-08T23:59:00.000Z', -1)).toEqual([
+        '2026-11-07T00:00:00.000Z',
+        '2026-11-07T23:59:00.000Z'
+      ])
+      expect(
+        step('2026-11-02T05:00:00.000Z', '2026-11-03T04:59:00.000Z', -1, 'America/New_York')
+      ).toEqual(['2026-11-01T04:00:00.000Z', '2026-11-02T04:59:00.000Z'])
+    })
+
+    it('keeps a month or year range inside the month it lands on', () => {
+      const start = (
+        now: string,
+        value: { amount: number; unit: 'month' | 'year'; snap?: boolean },
+        timeZone = 'UTC'
+      ) =>
+        resolveDateRange({ type: 'relative', ...value }, new Date(now), {
+          timeZone
+        })?.start.toISOString()
+      expect(start('2026-03-31T12:00:00Z', { amount: 1, unit: 'month' })).toBe(
+        '2026-02-28T12:00:00.000Z'
+      )
+      expect(start('2026-12-31T12:00:00Z', { amount: 1, unit: 'month' })).toBe(
+        '2026-11-30T12:00:00.000Z'
+      )
+      expect(start('2028-02-29T12:00:00Z', { amount: 1, unit: 'year' })).toBe(
+        '2027-02-28T12:00:00.000Z'
+      )
+      expect(
+        start('2026-04-20T00:00:00Z', { amount: 2, unit: 'month', snap: true }, 'Asia/Tokyo')
+      ).toBe('2026-02-28T15:00:00.000Z')
+      const wall = shiftWallClock(new Date(2026, 0, 31, 9), 1, 'month')
+      expect([wall.getMonth(), wall.getDate(), wall.getHours()]).toEqual([1, 28, 9])
     })
   })
 
@@ -316,6 +365,58 @@ describe('DateRangePicker', () => {
     expect(new Date(end).getTime()).toBeGreaterThan(new Date(start).getTime())
   })
 
+  describe('whole days with show-time="false"', () => {
+    const mount = (modelValue: DateRangeValue | null, props: Record<string, unknown> = {}) =>
+      render(DateRangePicker, {
+        props: { now: NOW, timeZone: 'UTC', showTime: false, modelValue, ...props }
+      })
+    const day = (popover: HTMLElement, label: string) =>
+      within(popover)
+        .getAllByTestId(`${TEST_ID}__day`)
+        .find((el) => !el.hasAttribute('data-outside') && shown(el) === label) as HTMLElement
+    const applied = async (view: ReturnType<typeof mount>, popover: HTMLElement) => {
+      await fireEvent.click(within(popover).getByRole('button', { name: 'Apply' }))
+      return lastValue(view.emitted())
+    }
+
+    it('seeds a relative value as whole days', async () => {
+      const view = mount({ type: 'relative', amount: 7, unit: 'day' })
+      const popover = await open(view.getByTestId)
+      await fireEvent.click(within(popover).getByRole('radio', { name: 'Absolute' }))
+      expect(await applied(view, popover)).toEqual({
+        type: 'absolute',
+        start: '2026-11-03T00:00:00.000Z',
+        end: '2026-11-10T23:59:00.000Z'
+      })
+    })
+
+    it('ends at the end of today after End at now is turned off', async () => {
+      const view = mount({ type: 'since', start: '2026-11-03T09:30:00.000Z' })
+      const popover = await open(view.getByTestId)
+      await fireEvent.click(within(popover).getByRole('checkbox', { name: 'End at now' }))
+      expect(await applied(view, popover)).toEqual({
+        type: 'absolute',
+        start: '2026-11-03T00:00:00.000Z',
+        end: '2026-11-10T23:59:00.000Z'
+      })
+    })
+
+    it.each([true, false])(
+      'ends at the end of the day picked first when the days are picked backwards (show-time %s)',
+      async (showTime) => {
+        const view = mount(null, { rangeSelectorMode: 'absolute-only', showTime })
+        const popover = await open(view.getByTestId)
+        await fireEvent.click(day(popover, '5'))
+        await fireEvent.click(day(popover, '3'))
+        expect(await applied(view, popover)).toEqual({
+          type: 'absolute',
+          start: '2026-11-03T00:00:00.000Z',
+          end: '2026-11-05T23:59:00.000Z'
+        })
+      }
+    )
+  })
+
   it('refuses an end before the start', async () => {
     const view = render(DateRangePicker, {
       props: {
@@ -481,6 +582,32 @@ describe('DateRangePicker', () => {
     expect(view.container.querySelector('code')).toBeNull()
   })
 
+  it('applies typed times in the zone the Default example prints, whatever the device zone', async () => {
+    const resolved = Intl.DateTimeFormat.prototype.resolvedOptions
+    const device = vi
+      .spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions')
+      .mockImplementation(function (this: Intl.DateTimeFormat) {
+        return { ...resolved.call(this), timeZone: 'America/Sao_Paulo' }
+      })
+    try {
+      const view = render(Default)
+      expect(view.container.textContent).toContain('Times in UTC')
+      const popover = await open(view.getByTestId)
+      await fireEvent.click(within(popover).getByRole('radio', { name: 'Absolute' }))
+      await showFields(popover)
+      await setField(within(popover).getByLabelText('Start'), '11/3/2026')
+      await setField(within(popover).getByLabelText('Start time'), '09:00')
+      await setField(within(popover).getByLabelText('End'), '11/5/2026')
+      await setField(within(popover).getByLabelText('End time'), '17:00')
+      await fireEvent.click(within(popover).getByRole('button', { name: 'Apply' }))
+      await waitFor(() =>
+        expect(view.container.textContent).toContain('Nov 3, 9:00 – Nov 5, 17:00 (UTC+00:00)')
+      )
+    } finally {
+      device.mockRestore()
+    }
+  })
+
   it('leaves the zone to the page unless show-time-zone asks for the selector', async () => {
     const view = render(DateRangePicker, {
       props: { now: NOW, timeZone: 'America/New_York', rangeSelectorMode: 'absolute-only' }
@@ -609,6 +736,28 @@ describe('DateRangePicker', () => {
       start: '2026-11-10T14:00:00.000Z',
       end: '2026-11-10T15:00:00.000Z'
     })
+  })
+
+  it('steps a whole-day range to the days beside it', async () => {
+    const view = render(DateRangePicker, {
+      props: {
+        now: NOW,
+        timeZone: 'UTC',
+        showStep: true,
+        min: new Date('2026-10-27T00:00:00.000Z'),
+        max: new Date('2026-11-09T23:59:00.000Z'),
+        modelValue: {
+          type: 'absolute',
+          start: '2026-11-03T00:00:00.000Z',
+          end: '2026-11-09T23:59:00.000Z'
+        }
+      }
+    })
+    expect(view.getByRole('button', { name: 'Next range' })).toBeDisabled()
+    await fireEvent.click(view.getByRole('button', { name: 'Previous range' }))
+    expect(shown(view.getByTestId(`${TEST_ID}__trigger`))).toContain('Oct 27 – Nov 2')
+    expect(view.getByRole('button', { name: 'Previous range' })).toBeDisabled()
+    expect(view.getByRole('button', { name: 'Next range' })).toBeEnabled()
   })
 
   it('moves between quick ranges with the arrow keys', async () => {
@@ -1196,9 +1345,25 @@ describe('DateRangePicker', () => {
       expect(trigger.getAttribute('aria-invalid')).toBe('true')
       expect(trigger.disabled).toBe(true)
       await waitFor(() =>
-        expect(
-          document.getElementById(trigger.getAttribute('aria-describedby') ?? '')?.textContent
-        ).toContain('Times are UTC.')
+        expect(trigger).toHaveAccessibleDescription(
+          /^Select a time range ?, refreshes every 5 minutes Times are UTC\.$/
+        )
+      )
+    })
+
+    it('describes the trigger with the range and the refresh interval when the Field label names it', async () => {
+      const { getByTestId } = render({
+        components: { Field, FieldLabel, DateRangePicker },
+        setup: () => ({ value: { type: 'relative', amount: 15, unit: 'minute' } }),
+        template:
+          '<Field><FieldLabel>Events window</FieldLabel><DateRangePicker :model-value="value" :refresh-interval="30" /></Field>'
+      })
+      const trigger = getByTestId('date-range-picker__trigger')
+      expect(trigger).toHaveAccessibleName('Events window')
+      await waitFor(() =>
+        expect(trigger).toHaveAccessibleDescription(
+          /^Last 15 minutes ?, refreshes every 30 seconds$/
+        )
       )
     })
 

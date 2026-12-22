@@ -1,4 +1,4 @@
-import { reactive, watch } from 'vue'
+import { reactive, readonly, ref, watch } from 'vue'
 
 export type ThemeSetting = 'system' | 'dark' | 'light'
 
@@ -18,6 +18,19 @@ export const settings = reactive({
 
 const KEY = 'azion-ui-docs:'
 
+const STORED = {
+  theme: () => settings.theme,
+  dir: () => settings.dir,
+  shortcuts: () => (settings.shortcuts ? 'on' : 'off')
+}
+type StoredSetting = keyof typeof STORED
+
+const changed = new Set<StoredSetting>()
+let restoring = false
+
+const isRestored = ref(false)
+export const restored = readonly(isRestored)
+
 function read(name: string): string | null {
   try {
     return globalThis.localStorage?.getItem(KEY + name) ?? null
@@ -32,9 +45,13 @@ function write(name: string, value: string) {
   } catch {}
 }
 
+const darkQuery = globalThis.matchMedia?.('(prefers-color-scheme: dark)')
+const prefersDark = ref(darkQuery?.matches ?? false)
+darkQuery?.addEventListener('change', (event) => (prefersDark.value = event.matches))
+
 export function resolvedTheme(theme: ThemeSetting): 'dark' | 'light' {
   if (theme !== 'system') return theme
-  return globalThis.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return prefersDark.value ? 'dark' : 'light'
 }
 
 export function applyTheme(theme: ThemeSetting) {
@@ -45,17 +62,23 @@ export function applyTheme(theme: ThemeSetting) {
 }
 
 export function restoreSettings(overrides: URLSearchParams | null = null) {
-  const theme = overrides?.get('theme') ?? read('theme')
+  const saved = (name: StoredSetting) =>
+    changed.has(name) ? null : (overrides?.get(name) ?? read(name))
+  const theme = saved('theme')
   const locale = overrides?.get('lang')
-  const dir = overrides?.get('dir') ?? read('dir')
-  const shortcuts = overrides?.get('shortcuts') ?? read('shortcuts')
+  const dir = saved('dir')
+  const shortcuts = saved('shortcuts')
+  restoring = true
   if (theme === 'dark' || theme === 'light' || theme === 'system') settings.theme = theme
   if (locale && ['en', 'pt-BR', 'es'].includes(locale)) settings.locale = locale
   if (dir === 'ltr' || dir === 'rtl') settings.dir = dir
   if (shortcuts === 'on' || shortcuts === 'off') settings.shortcuts = shortcuts === 'on'
+  restoring = false
   applyTheme(settings.theme)
+  watch(prefersDark, () => applyTheme(settings.theme))
   const root = globalThis.document?.documentElement
   if (root) root.lang = settings.locale
+  isRestored.value = true
 }
 
 export function restorePackageManager() {
@@ -79,13 +102,15 @@ export function syncPackageManager(): () => void {
 }
 
 export function persistSettings() {
-  watch(
-    () => ({ ...settings }),
-    (value) => {
-      write('theme', value.theme)
-      write('dir', value.dir)
-      write('shortcuts', value.shortcuts ? 'on' : 'off')
-      applyTheme(value.theme)
-    }
-  )
+  for (const name of Object.keys(STORED) as StoredSetting[])
+    watch(
+      STORED[name],
+      (value) => {
+        if (restoring) return
+        changed.add(name)
+        write(name, value)
+        if (name === 'theme') applyTheme(settings.theme)
+      },
+      { flush: 'sync' }
+    )
 }

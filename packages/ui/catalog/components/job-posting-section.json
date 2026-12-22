@@ -54,7 +54,7 @@
    "type": "JobPostingSectionSection[]",
    "default": "[]",
    "required": "false",
-   "doc": "The description, one row per section in order; each is `{ title, blocks }` where a block is `{ variant: 'text', text }` or `{ type: 'list', items }`."
+   "doc": "The description, one row per section in order; each is `{ title, blocks }` where a block is `{ type: 'text', text }` or `{ type: 'list', items }`."
   },
   {
    "name": "secondaryAction",

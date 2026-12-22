@@ -63,7 +63,7 @@
 
 <template>
   <form
-    class="layout-section-start flex flex-col gap-(--layout-group-gap)"
+    class="flex flex-col gap-(--layout-group-gap)"
     :aria-label="copy.notifications"
     novalidate
     @submit.prevent="submit"

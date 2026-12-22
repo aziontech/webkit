@@ -52,7 +52,7 @@ json_url: https://design.azion.run/components/password-input.json
 - Leave `toggleable` on; turn it off only when you need the `trailing` slot, which is ignored while the toggle is shown.
 - Match `size` to the controls beside it: the default `large` (40px) sits with `size="large"` fields in a form; `medium` (32px) sits with `size="medium"` inputs in a dense row, such as a value cell of an `AttributeEditor`.
 - Give it an accessible name: a `label` whose `for` matches an `id` passed to the input, or `aria-label`.
-- Set `monospace` on a secret that is code-like: an API token, a client secret, a signing key. Pair it with `autocomplete="off"` and `:spellcheck="false"`, so a revealed token reads character by character (`0`/`O`, `l`/`1`).
+- Set `monospace` on a secret that is code-like: an API token, a client secret, a signing key. Pair it with `autocomplete="off"`, so a revealed token reads character by character (`0`/`O`, `l`/`1`).
 - Do not set `monospace` on a person's own password: they typed it and never read it back character by character.
 
 ## Common mistakes
@@ -113,6 +113,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 - `data-leading` mirrors `$slots.leading` presence
 - `data-trailing` mirrors `$slots.trailing` presence (only relevant when `toggleable=false`)
 - `data-toggleable` mirrors the `toggleable` prop
+- The native field carries `autocapitalize="none"`, `autocorrect="off"` and `spellcheck="false"`, so a phone does not change a revealed password and a spell checker does not read it; a passed attribute wins
 - `data-monospace` mirrors the `monospace` prop: the value (masked or revealed) and the placeholder render in `.text-label-code-sm` instead of `.text-label-sm`.
 - `data-revealed` on the root mirrors the internal visibility state (`true` when the password is revealed as plain text)
 - `filled` is detected via the native `:not(:placeholder-shown)` selector: no JS state

@@ -3,11 +3,11 @@ name: upload-progress
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: 6afdcc25a25cf08eb04326531911ed50e7540b84b97bcaece55ab528c067043b
+checksum: 7c3e7f00cbf18a2d9bb7b729a58380bf903f15192a3e857b2518ae8ce4b71996
 created: 2026-11-11
-last_updated: 2026-12-19
+last_updated: 2026-12-22
 ---
 
 # UploadProgress — Component Spec
@@ -39,7 +39,7 @@ A card that follows a file transfer to its end while the person keeps working: u
 ## Best practices
 
 - Keep the card until the person closes it when anything failed; close it yourself a few seconds after a clean finish if you like.
-- Send `error` as the reason (`Connection lost`, `Larger than 300 MB`), not a status code.
+- Send `error` as the reason (`Connection lost`, `Larger than 300 MB`), not a status code; without it the row reads `Failed`.
 - Update `progress` no more than a few times a second; the bars animate between values.
 - Report the outcome with a toast only when the card is not in view (for example, after the person collapsed it and left the page).
 
@@ -59,7 +59,7 @@ A card that follows a file transfer to its end while the person keeps working: u
 <template>
   <UploadProgress
     :items="items"
-    @cancel="(id) => {}"
+    @cancel="(event, id) => {}"
   />
 </template>
 ```
@@ -72,9 +72,9 @@ A card that follows a file transfer to its end while the person keeps working: u
 | `operation`  | `'upload' \| 'move' \| 'delete'` | `'upload'` | false    | What the transfer does; picks the header wording and the glyph.                               |
 | `title`      | `string`                         | `''`       | false    | Overrides the header text. Empty builds it from the operation and the counts.                 |
 | `floating`   | `boolean`                        | `true`     | false    | Fixes the card to the inline-end bottom corner of the viewport; false renders it in the flow. |
-| `cancelable` | `boolean`                        | `true`     | false    | Shows Cancel on running and waiting files and Cancel all in the header.                       |
+| `cancelable` | `boolean`                        | `true`     | false    | Shows Cancel on running and waiting files and Cancel all in the footer.                       |
 
-Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'canceled'`; `UploadProgressItem = { id: string; name: string; size?: number; progress?: number; status: UploadProgressStatus; error?: string }`. `progress` is 0–100; a running file without it shows an indeterminate bar.
+Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'canceled'`; `UploadProgressItem = { id: string; name: string; size?: number; progress?: number; status: UploadProgressStatus; error?: string }`. `progress` is 0–100; a value outside that range is clamped to it, and a running file without it shows an indeterminate bar.
 
 ## v-model
 
@@ -98,7 +98,8 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 
 ## States
 
-- Root `data-status`: `running` (some file pending or running, or no file yet: an empty `items` list is a transfer that has not started, never a finished one) | `success` (all finished, none failed) | `error` (all finished, at least one error).
+- Root `data-status`: `running` (some file pending or running, or no file yet: an empty `items` list is a transfer that has not started, never a finished one) | `success` (all finished, none failed, at least one succeeded) | `canceled` (all finished and every file canceled: a neutral mark and the header `Canceled`, never a success) | `error` (all finished, at least one error).
+- The overall percentage is the average over every file: a succeeded or canceled file counts as 100, a running or failed one as its last `progress` (0 when unknown), so a failure never moves the bar forward.
 - Root `data-floating` when floating; `data-state="open|closed"` for the file list.
 - Row `data-status`: `pending` | `running` | `success` | `error` | `canceled`.
 
@@ -129,8 +130,8 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 - The card is a `section` named by the catalog (`File transfers`), a region landmark that screen-reader users can jump to.
 - Each change of the header text is spoken through the page announcer (`useAnnouncer`), so each file finishing and the final outcome are announced; percentages are not announced.
 - The overall bar is a `progressbar` named by the header text; each row bar is named `<file> progress`.
-- Keyboard map: Tab reaches the collapse toggle (`aria-expanded`, `aria-controls` the list), Cancel all or Try failed again and Close, then each row's Cancel or Try again. After Close the card unmounts in the parent; the parent returns focus to the control that started the transfer.
-- State is never colour alone: rows carry a status word (`Waiting`, `Done`, `Canceled`) or the error text, and an `OutcomeIcon` in the header when finished.
+- Keyboard map: Tab reaches the collapse toggle (`aria-expanded`, `aria-controls` the list) and Close once finished, then each row's Cancel or Try again, then Cancel all or Try failed again and the `actions` buttons. After Close the card unmounts in the parent; the parent returns focus to the control that started the transfer. When the focused button goes away because its file or the transfer changed (Cancel, Try again, Cancel all, Try failed again), focus moves to the button that replaced it in the row, else to the collapse toggle.
+- State is never colour alone: rows carry a status word (`Waiting`, `Done`, `Canceled`) or the error text (`Failed` when `error` is empty; `error` shows only while the row's status is `error`), and an `OutcomeIcon` in the header when finished.
 - Contrast: text ≥ 4.5:1 on `--bg-surface-raised` in both themes.
 
 ## Internationalization
@@ -145,6 +146,7 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 | `uploadProgress.moved`               | `{count} file(s) moved` (plural)               | `title`       |
 | `uploadProgress.deleted`             | `{count} file(s) deleted` (plural)             | `title`       |
 | `uploadProgress.failed`              | `{count} failed` (plural)                      | —             |
+| `uploadProgress.itemFailed`          | Failed                                         | —             |
 | `uploadProgress.queued`              | Waiting                                        | —             |
 | `uploadProgress.done`                | Done                                           | —             |
 | `uploadProgress.canceled`            | Canceled                                       | —             |

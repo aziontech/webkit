@@ -75,7 +75,7 @@
   request('ui/initialize', {
     protocolVersion: '2026-01-26',
     appCapabilities: {},
-    clientInfo: { name: 'plan-picker', version: '1.0.0' }
+    appInfo: { name: 'plan-picker', version: '1.0.0' }
   }).then(() => {
     send({ method: 'ui/notifications/initialized', params: {} })
     report()

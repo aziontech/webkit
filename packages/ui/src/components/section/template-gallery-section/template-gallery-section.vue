@@ -102,8 +102,7 @@
     'rtl:group-hover/template:[&_[data-animated]]:-translate-x-0.5'
 
   const SCROLL_AREA_CLASS =
-    '@min-[60rem]/template-gallery:not-data-[few]:absolute @min-[60rem]/template-gallery:not-data-[few]:inset-0 ' +
-    '@min-[60rem]/template-gallery:not-data-[few]:mask-t-from-[calc(100%_-_2rem)] @min-[60rem]/template-gallery:not-data-[few]:mask-b-from-[calc(100%_-_6rem)]'
+    'data-[few]:grid data-[few]:grid-cols-1 @min-[60rem]/template-gallery:not-data-[few]:absolute @min-[60rem]/template-gallery:not-data-[few]:inset-0'
 
   const CARD_CLASS =
     'group/template relative flex h-full min-w-0 flex-col gap-(--spacing-md) bg-(--bg-surface) p-(--spacing-xl) data-[linked]:cursor-pointer'
@@ -134,10 +133,11 @@
       <template #media>
         <div
           :data-few="fitsWithoutScroll || null"
-          class="relative w-full self-stretch @min-[60rem]/template-gallery:not-data-[few]:min-h-[44rem]"
+          class="relative w-full self-stretch data-[few]:grid data-[few]:grid-cols-1 @min-[60rem]/template-gallery:not-data-[few]:min-h-[44rem]"
         >
           <ScrollArea
             :data-few="fitsWithoutScroll || null"
+            :fade="!fitsWithoutScroll"
             :aria-label="templatesAriaLabel || undefined"
             :class="SCROLL_AREA_CLASS"
           >
@@ -214,11 +214,6 @@
                 </div>
               </CardGridCell>
             </CardGrid>
-            <div
-              v-if="!fitsWithoutScroll"
-              aria-hidden="true"
-              class="hidden h-16 @min-[60rem]/template-gallery:block"
-            />
           </ScrollArea>
         </div>
       </template>

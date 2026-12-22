@@ -55,7 +55,7 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
     :sections="[
       {
         title: 'About the role',
-        blocks: [{ variant: 'text', text: 'You will build the tools our engineers ship with.' }]
+        blocks: [{ type: 'text', text: 'You will build the tools our engineers ship with.' }]
       }
     ]"
     :form="{
@@ -63,7 +63,7 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
       title: 'Apply for this position',
       submitLabel: 'Submit application',
       fields: [
-        { name: 'name', variant: 'text', label: 'Name', required: true },
+        { name: 'name', type: 'text', label: 'Name', required: true },
         { name: 'email', type: 'email', label: 'Email address', required: true }
       ]
     }"
@@ -128,7 +128,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | `title` | `string` | `''` | Title of the posting, restated at the top of the rail; the band renders nothing when empty. |
 | `facets` | `JobPostingSectionFacet[]` | `[]` | Facts about the posting listed in the rail, in order; each is `{ label, icon? }`. |
 | `applyLabel` | `string` | `''` | Label of the rail button that links to the application form; the button is left out when empty. |
-| `sections` | `JobPostingSectionSection[]` | `[]` | The description, one row per section in order; each is `{ title, blocks }` where a block is `{ variant: 'text', text }` or `{ type: 'list', items }`. |
+| `sections` | `JobPostingSectionSection[]` | `[]` | The description, one row per section in order; each is `{ title, blocks }` where a block is `{ type: 'text', text }` or `{ type: 'list', items }`. |
 | `secondaryAction` | `ModuleHeaderAction` | `undefined` | Link in the confirmation dialog back to the open positions; `{ label, href }`. Omitted when absent. |
 | `loading` | `boolean` | `false` | The site is sending the application: the submit button shows its loading state, every control is disabled and a submit is ignored. |
 | `submitted` | `boolean` | `false` | The site sent the application: the confirmation dialog opens. |
@@ -145,9 +145,9 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - Visual states: `default`, `invalid`, `loading`, `submitted`, `failed`
 - `invalid`: on submit, an empty required field shows `messages.missing`, a malformed email `messages.invalidEmail` and a URL that does not start with `http://` or `https://` `messages.invalidUrl` under the field; focus moves to the first field in error; editing the field (or picking a file) clears its message; nothing is emitted
 - `loading` (prop): the submit button shows its loading state, the `fieldset` and every control are disabled and a submit emits nothing; `data-loading` on the root
-- `submitted` (prop): when it turns on, the confirmation dialog opens with `messages.successTitle`, `messages.successDescription`, the `secondaryAction` link and a `messages.done` button; closing the dialog (Done, the close button, `Escape` or the overlay) clears the form; `data-submitted` on the root
-- `failed` (prop): a danger `Alert` with `messages.error` shows under the submit button; the form stays editable; `data-failed` on the root
-- File field: an inline `file-dropzone` with a browse button takes one file; once picked, the file shows in a `file-token-group` whose remove button clears it and brings the dropzone back, and removing the file returns focus to the browse button. A dropped file that does not match `accept` is rejected: the field turns invalid with `messages.rejected` (or the catalog's `jobPostingSection.rejected`) under it, cleared by the next pick
+- `submitted` (prop): when it turns on, the confirmation dialog opens with `messages.successTitle`, `messages.successDescription`, the `secondaryAction` link and a `messages.done` button; closing the dialog (Done, the close button, `Escape` or the overlay) clears the form, the picked phone country included, and returns focus to the control the visitor submitted from; `data-submitted` on the root
+- `failed` (prop): a danger `Alert` with `messages.error` shows under the submit button; the form stays editable and the control the visitor submitted from gets its focus back when `loading` ends; `data-failed` on the root
+- File field: an inline `file-dropzone` with a browse button takes one file; once picked with the browse button, the file shows in a `file-token-group` and focus moves to its remove button, which clears it and brings the dropzone back, and removing the file returns focus to the browse button. A dropped file that does not match `accept` is rejected: the field turns invalid with `messages.rejected` (or the catalog's `jobPostingSection.rejected`) under it, cleared by the next pick
 - Description: each section row after the first draws a rule above it (`data-ruled`); a `list` block is a bulleted list
 - Rail: beside the description and sticky under the site header (`var(--layout-sticky-top)`) from the large breakpoint up, a block above the description below it; the apply button renders only when `applyLabel` is set
 - Disabled, readonly: not states of the band; `loading` is the only lock

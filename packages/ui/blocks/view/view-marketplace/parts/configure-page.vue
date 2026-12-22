@@ -42,7 +42,7 @@
   )
 
   const emit = defineEmits<{
-    /** A valid Save: run the request, then pass the saved settings back as `settings`. */
+    /** A valid Save; with the queue off, a locked field left invalid keeps its saved value. Run the request, then pass the saved settings back as `settings`. */
     submit: [values: WaitingRoomSettings]
   }>()
 
@@ -70,8 +70,7 @@
   const capacityId = useId()
   const titleId = useId()
 
-  const errors = computed((): FormErrors => {
-    if (!submitted.value) return {}
+  const problems = computed((): FormErrors => {
     const out: FormErrors = {}
     const capacity = Number(form.capacity)
     if (!form.capacity.trim()) out.capacity = copy.value.capacityRequired
@@ -79,6 +78,7 @@
     if (!form.title.trim()) out.title = copy.value.queueTitleRequired
     return out
   })
+  const errors = computed<FormErrors>(() => (submitted.value && form.enabled ? problems.value : {}))
 
   const discard = () => {
     Object.assign(form, saved.value)
@@ -92,7 +92,12 @@
       nextTick(() => formEl.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
       return
     }
-    emit('submit', { ...form })
+    const { capacity, title } = saved.value
+    emit('submit', {
+      ...form,
+      ...(problems.value.capacity ? { capacity } : {}),
+      ...(problems.value.title ? { title } : {})
+    })
   }
 
   watch(saved, (next) => {

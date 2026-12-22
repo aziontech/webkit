@@ -3,13 +3,13 @@ name: illustration
 category: content
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 figma:
   url: https://www.figma.com/design/aerxJReCkLz3x3z29IERE9/Assets?node-id=1901-225133
   node_id: 1901:225133
-checksum: c39eda65a7829924bb79e1faea7a2161565e6a099e20cbdc9d2ca2236f7d2b78
+checksum: e8bf8d5a44a95e4fd4f9fbf5876f4f582eb9963960b5d17cb2675f3a83e79f35
 created: 2026-08-05
-last_updated: 2026-12-11
+last_updated: 2026-12-22
 ---
 
 # Illustration — Component Spec
@@ -123,7 +123,7 @@ import) when an image, not an inline themed scene, is wanted.
 - Most scenes are drawn on the one 592×300 canvas, so they line up with each other in a grid; a few tiles and crops (listed with their canvas in `src/assets/illustrations/frames.ts`, which the component test checks against every SVG) keep the canvas they were drawn on. The root is in the page from the first render, before the scene's SVG loads, and declares the canvas that scene was drawn on as its intrinsic `width`/`height` from the start (592×300 for the placeholder and every scene on the shared canvas), so the box has its final size and nothing below it moves when the scene arrives. It renders at its container's width at that aspect ratio. Until a scene is painted the empty root stays decorative (`aria-hidden`), and takes its `ariaLabel` once the scene is drawn. A call site that wants it smaller caps it with a class.
 - A `name` that resolves to no scene (empty, or not in the registry) renders the **placeholder**: a tinted frame reading `PLACE DESIGN ASSET`, marked `data-placeholder`, on the 592×300 canvas. An unregistered `name` also warns in the console, naming where the valid names are listed; neither case throws, and neither collapses the layout. The placeholder is always decorative, `ariaLabel` or not: it draws no scene, so announcing a description of the missing artwork would describe something that is not on the page.
 - While a registered scene's SVG is still resolving, the frame already on screen stays: the placeholder never flashes in front of a scene that is about to arrive.
-- Theme: each colour of the export palette maps to one `--illustration-*` role (see § Tokens), resolved where the scene renders, so a scene inside a `[data-theme]` subtree follows that subtree. A translucent ground colour is a drop shadow and stays as drawn; colours that read the same in both themes (window controls, framework marks, the dot map) stay as drawn too. Masks, clip paths and filters are never repainted.
+- Theme: each colour of the export palette maps to one `--illustration-*` role, a status mark to its `-mark` token (see § Tokens), resolved where the scene renders, so a scene inside a `[data-theme]` subtree follows that subtree. A translucent ground colour is a drop shadow and stays as drawn; colours that read the same in both themes (window controls, framework marks, the dot map) stay as drawn too. Masks, clip paths and filters are never repainted.
 - A dotted scene (a dot map, a pixel grid) is stored with the dots of one paint merged into one path, so it draws a few hundred nodes; a standards test caps every inline asset at 200 paths.
 - Every scene fills its frame: the asset's `viewBox` is cropped to the drawn artwork (glows included) with a small margin, at the frame's aspect ratio. Artwork that runs off an edge on purpose keeps the full frame.
 - Direction: the root carries the SVG presentation attribute `direction="ltr"`. A drawing does not mirror in right-to-left, so on a right-to-left page its text keeps the anchors it was drawn with and stays inside its boxes.
@@ -161,6 +161,7 @@ export palette in `src/assets/illustrations/palette.ts`. Each role aliases a glo
 - `--illustration-accent` > `--accent`: accent marks.
 - `--illustration-code-punctuation` > `--code-syntax-punctuation`, `--illustration-code-keyword` > `--code-syntax-keyword`: code samples.
 - `--illustration-success` / `--illustration-warning` / `--illustration-danger` / `--illustration-info` > `--success-foreground` / `--warning-foreground` / `--danger-foreground` / `--info-foreground`, and `--illustration-success-surface` / `--illustration-warning-surface` / `--illustration-danger-surface` / `--illustration-info-surface` > `--success` / `--warning` / `--danger` / `--info`: status badges (`#5B0B0B`, the error band of `real-time-metrics-error-rate`, maps to `--illustration-danger-surface`).
+- `--success-mark` / `--warning-mark` / `--danger-mark` / `--info-mark`: a status colour drawn straight on the scene (a series line, a dot, a blocked connector) instead of on its own status fill, so it reads as its status in both themes. A label on a status fill, and any `text`, keeps the `--illustration-*` status role.
 
 ## Theme gaps
 
@@ -180,11 +181,11 @@ export palette in `src/assets/illustrations/palette.ts`. Each role aliases a glo
 
 ## Examples
 
-- Default: the `name`-driven form with Controls.
-- Assets: composite story rendering every registered scene side-by-side, one per drawing in the folder. **Justified addition:** `name` is the whole public API and its valid values are a closed registry, so the story is the only place a consumer can see what `name` accepts. A Controls dropdown alone would not show them together.
+- Default: the `name`-driven form.
+- Assets: composite story rendering every registered scene side-by-side, one per drawing in the folder. **Justified addition:** `name` is the whole public API and its valid values are a closed registry, so the story is the only place a consumer can see what `name` accepts.
 - Labeled: the accessible-name form (an args delta of `ariaLabel`).
-- Placeholder: the fallback frame, rendered by an unnamed `Illustration`. **Justified addition:** it is a rendered state of the component (see § States), not a variant, and it is the one thing in the component a consumer cannot reach from the `name` dropdown: every option in that list resolves to a scene.
-- Files: the drawings that also ship as files, each imported by its final name from `@aziontech/ui/assets/` and rendered as an image. **Justified addition:** the file import is a second way to use a drawing that neither Controls nor `Assets` shows, and the import path is the one thing a consumer has to know to use one. The files are drawn for the dark theme and cannot follow it, so the example sets them on a `data-theme="dark"` panel.
+- Placeholder: the fallback frame, rendered by an unnamed `Illustration`. **Justified addition:** it is a rendered state of the component (see § States), not a variant, and it is the one thing in the component a consumer cannot reach through `name`: every value of its type resolves to a scene.
+- Files: the drawings that also ship as files, each imported by its final name from `@aziontech/ui/assets/` and rendered as an image. **Justified addition:** the file import is a second way to use a drawing that neither Default nor `Assets` shows, and the import path is the one thing a consumer has to know to use one. The files are drawn for the dark theme and cannot follow it, so the example sets them on a `data-theme="dark"` panel.
 - Markdown: an `<Illustration name="…" />` tag rendered by `DocMarkdown` inside `DocProse`. Justified: the docs channel (RV-K2-1).
 
 There is no `Types` or `Sizes` story: the root declares neither `kind` nor `size`. There are no `Loading` / `Disabled` stories: the component declares neither prop (see § States).

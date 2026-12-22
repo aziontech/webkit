@@ -1,4 +1,5 @@
 export const agentQuestion = {
+  untitled: 'The agent needs an answer to continue.',
   submit: 'Submit',
   yes: 'Yes',
   no: 'No',

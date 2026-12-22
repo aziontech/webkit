@@ -62,12 +62,16 @@
       />
       <span
         v-if="!output"
-        class="min-w-0 flex-1 truncate text-body-xs text-(--text-muted)"
+        class="order-last min-w-0 flex-1 basis-full truncate text-body-xs text-(--text-muted) sm:order-none sm:basis-0"
       >
         {{ active === 'code' ? 'JavaScript, running on request' : 'Defaults for each instance' }}
       </span>
       <span
-        :class="output ? 'min-w-0 flex-1 truncate text-body-xs text-(--text-default)' : 'sr-only'"
+        :class="
+          output
+            ? 'order-last min-w-0 flex-1 basis-full truncate text-body-xs text-(--text-default) sm:order-none sm:basis-0'
+            : 'sr-only'
+        "
         role="status"
         >{{ output }}</span
       >
@@ -75,6 +79,7 @@
         variant="secondary"
         size="small"
         icon="az az-play"
+        class="ms-auto"
         @click="run"
       >
         Run

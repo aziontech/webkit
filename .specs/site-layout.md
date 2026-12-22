@@ -3,11 +3,11 @@ name: site-layout
 category: layout
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: 54872af2cab4984409b7fbfdc56e24865dad3068bccea0f938b11680be2b44bd
+checksum: 3552fa8c64b107b375c9ba068cf150b1dcff9cdbc3ec7cce2d1f252c2393deaa
 created: 2026-11-12
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # SiteLayout — Component Spec
@@ -122,6 +122,7 @@ The marketing site's chrome, composed once in the app: `SiteHeaderSection` on to
 - Landmarks: the bar is the `SiteHeaderSection` banner named "Azion"; the sections are inside the layout's single `<main>`; the footer is the `SiteFooterSection` `contentinfo`. A page must not render a second `<main>`.
 - Skip link: the first `Tab` stop is a `SkipLink` (`Skip to content`, visible on focus); it moves focus to the `<main>` (given a generated `id`), past the bar.
 - Keyboard map: `Tab` runs skip link: bar: page: footer; `⌘K` / `Ctrl K` opens the palette (owned by `Command`); in the palette `ArrowUp` / `ArrowDown` move, `Enter` chooses, `Escape` closes and returns focus. The bar's menus and sheet own their keyboard models.
+- Route announcement: after an in-site route change remounts the `<main>`, the layout focuses the first `h1` of the new page one frame after render (after the palette returned focus), adding `tabindex="-1"` when missing; that `h1` draws no focus ring. A late `h1` is awaited and focused unless focus moved. Never on the first render, a query or hash change, or when the page took focus itself. Pages never focus their own `h1`.
 - Visible focus and contrast: owned by the composed components; the canvas tokens keep text ≥ 4.5:1 in light and dark.
 
 ## Internationalization
@@ -151,7 +152,7 @@ The marketing site's chrome, composed once in the app: `SiteHeaderSection` on to
 ## Performance
 
 - Bundle budget: 93.15 KB gzip for `./site-layout` in `.size-limit.json` (it pulls `SiteHeaderSection`, `SiteFooterSection` and `Command`).
-- Runtime budget: the palette destinations are a computed list over the menus.
+- Runtime budget: the palette destinations are a computed list over the menus; route focus is one watcher on the main's key and one `requestAnimationFrame` per route change, with a `MutationObserver` only while a new page has no `h1` yet.
 - Heavy parts: none beyond the composed components; the palette content renders only while open.
 
 ## Examples

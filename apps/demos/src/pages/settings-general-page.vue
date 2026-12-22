@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import { ref } from 'vue'
-  import { onBeforeRouteLeave } from 'vue-router'
 
   import SettingsGeneral, { type GeneralSettings } from '../blocks/settings-general.vue'
   import { generalSettings } from '../lib/account'
@@ -17,10 +16,7 @@
       (organization && organizationAccents[organization.id]) ?? generalSettings.value.accentColor,
     language: settings.locale
   })
-  const pageEl = ref<InstanceType<typeof SettingsGeneral> | null>(null)
   const save = useMockRequest(900)
-
-  onBeforeRouteLeave(() => pageEl.value?.confirmLeave() ?? true)
 
   const onSubmit = (_event: Event, values: GeneralSettings) => {
     save.run(() => {
@@ -37,7 +33,6 @@
 
 <template>
   <SettingsGeneral
-    ref="pageEl"
     v-model:theme="settings.theme"
     v-model:keyboard-shortcuts="settings.shortcuts"
     :settings="general"

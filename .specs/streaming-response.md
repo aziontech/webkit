@@ -3,12 +3,12 @@ name: streaming-response
 category: ai
 structure: monolithic
 status: implemented
-checksum: b239898f33fdbd3149c7e1bc45657affd027ec8ba0f22654be18d5ba16bf17e4
+checksum: cca256691af00c2bceb393326fbfd8a1997859bf0e3c9a2c9179d56359953700
 stability: preview
-spec_version: 18
+spec_version: 19
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # StreamingResponse — Component Spec
@@ -21,7 +21,7 @@ raw HTML in model output shows as text, `javascript:`, `data:` and protocol-rela
 `mailto`, `tel`, relative and `#` links survive, checked by the shared `safeHref`), and images render as their alt text. It covers what
 responses use: paragraphs, headings, bold, italic, inline code, links, lists (nested by indenting an
 item's lines under it, to any depth), block quotes, GFM tables, rules, fenced code (rendered with
-`CodeBlock`, copyable) and maths (OD-1129-16): `$…$` and `\(…\)` inline, `$$…$$` and `\[…\]` as a
+`CodeBlock`, copyable, also inside a list item at any depth; the first word after the marker is the language, the rest of the info string is ignored, and the indent of the opening marker is removed from the code) and maths (OD-1129-16): `$…$` and `\(…\)` inline, `$$…$$` and `\[…\]` as a
 centred display block, drawn by KaTeX (`htmlAndMathml` output: the visual HTML is `aria-hidden` and the MathML beside it is what a screen reader reads; `trust: false`, so a formula can never add links, classes or styles). A formula draws inside its own box: an inline formula has paint containment and a display formula clips in its scroller, so a kern, `\raisebox` or `\rule` cannot paint over the text or controls around it. KaTeX and its stylesheet are one lazy chunk (`katex-renderer`) that loads the first time a formula mounts, never with the component; until it lands, and in the server render, the formula shows its TeX source in `var(--text-muted)`. A formula KaTeX cannot parse shows its source in `var(--text-danger)` and never throws. A `$` before a digit or a space never opens maths, so prices stay text (`$5 and $10`); `\$` is a literal dollar. Incomplete Markdown is tolerated while
 streaming: an unclosed `**` renders bold to the end, an unclosed code fence stays a plain `<pre>`
 until it closes (no highlighting churn), and a half-written link shows its text only.
@@ -85,9 +85,8 @@ _None public. Internals shared by the AI family in `src/components/ai/lib/`: `pa
 (`parseMarkdown`, `parseInline`, `safeHref`, `plainText`), `markdown-inline.ts` (recursive inline
 renderer, also used by `ToolApproval` and `AgentQuestion`, where a citation marker stays plain `[n]` text),
 `markdown-inline-cited.ts` (the same renderer with `Citation` chips, used here) and `markdown-list.ts`
-(recursive list renderer: nested lists render inside their item). Exports: `"./streaming-response"`. Composed DS
+(recursive list renderer: nested lists, fenced code and the text after it render inside their item; it takes the code block through a `code` slot), `parse-list.ts` and `read-fence.ts` (the list and fence readers of the parser). Exports: `"./streaming-response"`. Composed DS
 components: `doc-prose` (the typography of every block), `data-table` (each Markdown table, loaded lazily, in the private part `parts/streaming-response-table.vue`), `code-block`, `citation`._
-
 
 | Prop        | Type            | Default | Required | JSDoc                                                                                                                                                                              |
 | ----------- | --------------- | ------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,6 +109,7 @@ _No slots: the content is the `content` string._
 - Caret: inside the last paragraph or heading, else after the last block; only while `streaming`.
 - Open fence while streaming: the card `data-testid="…__pending-code"` (language header over a `<pre>`; the header shows the same glyph the finished `CodeBlock` label shows for that language, `az az-terminal` for Bash, `az az-json` for JSON, `az az-code` when the language has none, so nothing changes when the fence closes); closed fence or stream ended: `CodeBlock` with `show-label`, `size="medium"`, its own border and no height cap (`--code-block-max-height: none`). While the fence is open, a last line that is only the start of its closing marker (`` ` ``, ` `` `) and a trailing empty line are not shown.
 - Maths: `data-slot="math"` on each formula (`span` inline, `div` with `data-display` for a block), `data-drawn` once KaTeX drew it; an open `$$` block while streaming shows its source in `…__pending-math` until it closes.
+- Table with no rows (its divider row is still streaming, or the answer has only a header): the header row alone (`data-header-only`), with no rule under it beside the frame and no empty state.
 - Not applicable: `disabled`, `readonly`, `invalid`, `loading` (before the first token the `ChatMessage` shows `ResponseLoading`), `empty` (no content renders nothing) and `error`.
 - Lists: a nested list carries `data-nested` (an unordered one uses circles); `data-ordered` switches to decimals.
 
@@ -122,16 +122,16 @@ _No slots: the content is the `content` string._
 
 ## Tokens
 
-| Region      | Token                                                                                                                                                               |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| body        | `DocProse`'s scale and colours (`.text-body-prose-md`), applied by `DocProse`, not by the response                                                                  |
-| headings    | `DocProse`'s heading scale                                                                                                                                          |
-| inline code | `DocProse`'s inline code                                                                                                                                            |
+| Region      | Token                                                                                                                                                                                                                                                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| body        | `DocProse`'s scale and colours (`.text-body-prose-md`), applied by `DocProse`, not by the response                                                                                                                                                                                                                  |
+| headings    | `DocProse`'s heading scale                                                                                                                                                                                                                                                                                          |
+| inline code | `DocProse`'s inline code                                                                                                                                                                                                                                                                                            |
 | code block  | `CodeBlock`'s own frame: `var(--bg-surface)`, `var(--border-default)`, `var(--shape-control)`, header in `var(--text-muted)`, the glyph box `.text-label-code-sm` and the language name `.text-body-code-sm`, over a `var(--border-default)` rule; code `.text-label-code-md` (`size="medium"`, the open fence too) |
-| links       | `DocProse`'s links (`var(--text-link)`)                                                                                                                             |
-| quote       | `DocProse`'s quote                                                                                                                                                  |
-| table       | `DataTable`'s own tokens (`bordered`, `density="compact"`, `wrap-lines`)                                                                                            |
-| block gap   | `DocProse`'s rhythm; `var(--spacing-md)` above a code block, a table, a formula and a rule                                                                          |
+| links       | `DocProse`'s links (`var(--text-link)`)                                                                                                                                                                                                                                                                             |
+| quote       | `DocProse`'s quote                                                                                                                                                                                                                                                                                                  |
+| table       | `DataTable`'s own tokens (`bordered`, `density="compact"`, `wrap-lines`)                                                                                                                                                                                                                                            |
+| block gap   | `DocProse`'s rhythm; `var(--spacing-md)` above a code block, a table, a formula and a rule                                                                                                                                                                                                                          |
 
 ## Theme gaps
 

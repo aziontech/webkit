@@ -28,7 +28,7 @@ A medium `PageHeader` titled Invocation, singular because the page is one run, w
 
 ### C. Request path — `Subheader`, `FlowDiagram`, `StatusIndicator` (required)
 
-A small `Subheader`, then a horizontally scrolling surface holding a `FlowDiagram` with one unstyled `FlowDiagram.Node` per hop: service, resource, function and origin, the last one `terminal`. Each node card has an eyebrow with its glyph and a `StatusIndicator`, its name, and a short list of facts ending on the time spent there. A node measured by a span carries an outlined small `IconButton` named "Show <name> in the trace" that selects that span and scrolls the trace into view, honoring reduced motion.
+A small `Subheader`, then a horizontally scrolling surface holding a `FlowDiagram` with one unstyled `FlowDiagram.Node` per hop: service, resource, function and origin, the last one `terminal`. Each node card has an eyebrow with its glyph and a `StatusIndicator`, its name, and a short list of facts ending on the time spent there. The origin reads its state from the `origin` span, never from the run: Answered, Waiting while the span runs, Timed out when it failed, and a neutral Not reached with no trace button when the function never called it. A node measured by a span carries an outlined small `IconButton` named "Show <name> in the trace" that selects that span and scrolls the trace into view, honoring reduced motion.
 
 ### D. Trace — `Trace` (required)
 

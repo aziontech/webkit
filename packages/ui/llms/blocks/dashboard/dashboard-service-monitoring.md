@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/dashboard/dashboard-service-monitoring/dashboard-service-monitoring.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-service-monitoring")`
-- Components: [Alert](../../components/alert.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [Hint](../../components/hint.md), [Item](../../components/item.md), [Link](../../components/link.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatusIndicator](../../components/status-indicator.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), `use-locale`
+- Components: [Alert](../../components/alert.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [ConfigProvider](../../components/config-provider.md), [Hint](../../components/hint.md), [Item](../../components/item.md), [Link](../../components/link.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatusIndicator](../../components/status-indicator.md), [Tag](../../components/tag.md), [ToggleGroup](../../components/toggle-group.md), `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-states`
 
 ## Asked as
@@ -37,7 +37,7 @@ Title `Service monitoring` with one sentence on what the page shows, in the stan
 
 ### B. Service tiles — `StatTile` (required)
 
-One tile per service: its name, p95 latency, the change `p95 latency vs previous 24 hours` and a sparkline. Latency rising is bad, so every tile passes `inverse`.
+One tile per service: its name, p95 latency, the change `p95 vs previous 24 hours` and a sparkline. Latency rising is bad, so every tile passes `inverse`.
 
 ### C. Service state — `StatusIndicator` (required)
 
@@ -53,7 +53,7 @@ On each chart title, defining the percentiles or the error rate.
 
 ### F. Window — `ToggleGroup` (required)
 
-`1h`, `6h`, `24h`, one control in the page heading named `Window`. It drives the tiles' comparison label (`p95 latency vs previous 6 hours`) and both charts, so every region reads the same window. It stays usable while the data loads.
+`1h`, `6h`, `24h`, one control in the page heading named `Window`. It drives the tiles' comparison label (`p95 vs previous 6 hours`) and both charts, so every region reads the same window. It stays usable while the data loads.
 
 ### G. Latency and error rate — `Chart` (required)
 
@@ -65,7 +65,7 @@ The count beside `Open alerts`, and each alert's level (`Critical`, `Warning`, `
 
 ### I. Loading placeholders — `Skeleton` (required)
 
-Holds the rail's rows during the first load.
+Holds the rail's rows and six placeholder tiles during the first load, before the services are known.
 
 ### J. Alert rail — `Item` (required)
 
@@ -77,11 +77,15 @@ Each open alert is an `Item` with `href` to the alert's page (`/alerts/stage-5xx
 
 ### L. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Try again, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message, and each known service's tile shows a dash over a neutral `Couldn't load` band (one gray band stands for the row when no service is known yet), so one failed request reads as one problem instead of a wall of red banners.
 
 ### M. Jump to the open alerts — `Link` (required below `xl`)
 
 Below `xl` the Open alerts rail follows the tiles and the charts, so a `Link` under the page heading (`3 open alerts`) jumps to it; at `xl` the rail sits beside the content and the link hides.
+
+### N. Opened clock — `ConfigProvider` (required)
+
+A `ConfigProvider` around the rail sets the moment the Opened times count from: the fixed sample clock while the block shows its sample alerts, and the real clock once the app passes its own `alerts`.
 
 ## Data
 
@@ -89,10 +93,10 @@ The block takes its records through props and emits every action; it fetches not
 
 | Prop / model | Type | What it does |
 | --- | --- | --- |
-| `services` | `ServiceMonitoringService[]` | One tile per service. A service with `latency: null` shows a dash and no state. |
+| `services` | `ServiceMonitoringService[]` | One tile per service. A service with `latency: null` shows a dash and no state. An empty list holds six Skeleton tiles while loading and one gray band on failure. |
 | `latency` | `ServiceMonitoringSeriesData` | The `p50`, `p95` and `p99` lines over the window. No series is the `No traffic yet` empty chart. |
 | `errorRate` | `ServiceMonitoringSeriesData` | The `Status 4xx` and `Status 5xx` lines over the window. |
-| `alerts` | `ServiceMonitoringAlert[]` | The open alerts in the rail. Pass `[]` for `No open alerts`. |
+| `alerts` | `ServiceMonitoringAlert[]` | The open alerts in the rail, each with `openedAt` as an ISO 8601 string. Pass `[]` for `No open alerts`. |
 | `loading` | `boolean` | The window is loading: the tiles, both charts and the rail hold Skeletons; the window switch stays usable. |
 | `error` | `string` | Why the period could not load; one danger `Alert` under the heading shows it with Try again, and the regions show a quiet gray band |
 | `labels` | `ServiceMonitoringDashboardLabels` | Copy that replaces the English defaults, key by key (`service-monitoring-copy.ts`). |
@@ -151,16 +155,16 @@ Then delete `sample.ts` and its import.
 
 - **Translate or reword through `labels`:** every string lives in `service-monitoring-copy.ts`; pass `labels` with any key (`{ latencyTitle: 'Latência' }`) to replace it.
 - **Service state:** one word. `Operational`, `Degraded`, `Down`.
-- **Delta label:** what is compared. `p95 latency vs previous 24 hours`.
+- **Delta label:** what is compared. `p95 vs previous 24 hours`.
 - **Alert title:** metric, comparison, threshold with unit. `p95 latency above 800 ms`.
-- **Alert time:** relative. `12 minutes ago`.
+- **Alert time:** relative, written by the rail from the ISO 8601 `openedAt`. `Opened 12 minutes ago`.
 - **Empty rail:** `No open alerts` / `Alerts appear here when a service crosses a threshold.`
 
 ## Accessibility
 
 - The window `ToggleGroup` is named `Window`; the page has one `h1` from `PageHeader`, and `Open alerts` is an `h2` under it.
 - The rail's `Item.Group` has `aria-label="Open alerts"`. An independently scrolling region must be reachable by keyboard.
-- The rail's scroll container is a `region` labelled by the `Open alerts` heading with `tabindex="0"`, so a keyboard user can scroll it in every browser.
+- The rail's scroll container takes `tabindex="0"` only while its list overflows, so a keyboard user can scroll it in every browser and never stops on a list that fits. It has no role of its own; the rail around it carries the name.
 - State and level are words (`StatusIndicator`, `Tag`), never color alone.
 - Latency figures use `tabular-nums`.
 
@@ -169,7 +173,7 @@ Then delete `sample.ts` and its import.
 - Default: services reporting, both charts populated, open alerts in the rail.
 - Loading: `loading`; every tile, both charts and the rail hold Skeletons; the window switch stays usable.
 - Empty: no traffic yet (`latency: null` per service, no series, `alerts: []`); tiles show a dash, both charts say metrics appear once a service serves requests, and the rail reads `No open alerts`.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band (one band when no service is known yet) and every region keeps its header over a quiet gray band
 
 ## Related
 

@@ -2,7 +2,7 @@ import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent as browserEvent } from 'vitest/browser'
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h, nextTick, reactive, ref } from 'vue'
 
 import Default from '../../../../examples/data-grid/default.vue'
 import EmptyExample from '../../../../examples/data-grid/empty.vue'
@@ -11,12 +11,22 @@ import RowSelection from '../../../../examples/data-grid/row-selection.vue'
 import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
+import { LOCALES } from '../../../test/locales'
 import { pasteEvent } from '../../../test/paste-event'
 import { describeGridPattern } from '../../../test/patterns'
+import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import DataGridRoot from './data-grid.vue'
 import type { DataGridColumn } from './types'
 
 afterEach(() => clearAnnouncer())
+
+const tabStops = (root: Element): number =>
+  root.querySelectorAll('[role=gridcell][tabindex="0"], [role=columnheader][tabindex="0"]').length
+
+const tap = (target: HTMLElement): void => {
+  target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }))
+  target.click()
+}
 
 const DataGrid = hostable(DataGridRoot)
 
@@ -44,7 +54,7 @@ const columns: DataGridColumn[] = [
   { id: 'id', header: 'ID', editable: false }
 ]
 
-const mount = (extra: Record<string, unknown> = {}, dir = 'ltr') => {
+const mount = (extra: Record<string, unknown> = {}, dir = 'ltr', locale = 'en') => {
   const rows = ref<Row[]>(seed())
   const selection = ref<string[]>([])
   const events: Record<string, unknown[][]> = {}
@@ -54,8 +64,8 @@ const mount = (extra: Record<string, unknown> = {}, dir = 'ltr') => {
       (events[name] ??= []).push(args)
   const view = render(
     defineComponent({
-      setup: () => () =>
-        h('div', { dir }, [
+      setup: () => () => {
+        const grid = h('div', { dir }, [
           h(
             DataGrid,
             {
@@ -85,6 +95,10 @@ const mount = (extra: Record<string, unknown> = {}, dir = 'ltr') => {
             }
           )
         ])
+        return locale === 'en'
+          ? grid
+          : h(ConfigProvider, { locale, catalogs: LOCALES }, { default: () => grid })
+      }
     })
   )
   const cell = (row: number, id: string): HTMLElement =>
@@ -468,7 +482,7 @@ describe('DataGrid', () => {
   it('coerces values by column type and skips what does not fit', async () => {
     const { rows, cell } = mount()
     cell(0, 'name').focus()
-    paste(cell(0, 'name'), '"Acme ""West""\tInc."\tFREE\t1,5\tYES\t99\n\tgold\t\t0\t')
+    paste(cell(0, 'name'), '"Acme ""West""\tInc."\tFREE\t1,234\tYES\t99\n\tgold\t\t0\t')
     expect(rows.value[0]).toMatchObject({
       name: 'Acme "West"\tInc.',
       plan: 'free',
@@ -478,6 +492,43 @@ describe('DataGrid', () => {
     })
     expect(rows.value[1]).toMatchObject({ name: '', plan: 'free', seats: null, active: false })
     await waitFor(() => expect(announced().trim()).toBe('Pasted 6 cells, 4 skipped'))
+  })
+
+  it('announces one skipped cell in the singular of the locale', async () => {
+    const { cell } = mount({}, 'ltr', 'pt-BR')
+    cell(0, 'name').focus()
+    paste(cell(0, 'name'), 'Acme\tgold\t1,5')
+    await waitFor(() => expect(announced().trim()).toBe('2 células coladas, 1 ignorada'))
+  })
+
+  it('takes a decimal comma typed with Enter or blur, and pasted', async () => {
+    const { view, rows, cell } = mount({}, 'ltr', 'pt-BR')
+    cell(0, 'seats').focus()
+    await userEvent.keyboard('{Enter}')
+    const editor = (await view.findByTestId('data-grid__editor')) as HTMLInputElement
+    await userEvent.clear(editor)
+    await userEvent.type(editor, '1,5{Enter}')
+    expect(rows.value[0]?.seats).toBe(1.5)
+    await userEvent.keyboard('{Enter}')
+    const next = (await view.findByTestId('data-grid__editor')) as HTMLInputElement
+    await userEvent.clear(next)
+    await userEvent.type(next, '-2,25')
+    await userEvent.tab()
+    expect(rows.value[1]?.seats).toBe(-2.25)
+    cell(2, 'seats').focus()
+    paste(cell(2, 'seats'), '1,234')
+    expect(rows.value[2]?.seats).toBe(1.234)
+  })
+
+  it('writes a decimal comma on blur', async () => {
+    const { view, rows, cell } = mount()
+    cell(0, 'seats').focus()
+    await userEvent.keyboard('{Enter}')
+    const editor = (await view.findByTestId('data-grid__editor')) as HTMLInputElement
+    await userEvent.clear(editor)
+    await userEvent.type(editor, '1,5')
+    editor.blur()
+    await waitFor(() => expect(rows.value[0]?.seats).toBe(1.5))
   })
 
   it('pastes nothing while readonly and announces it', async () => {
@@ -542,6 +593,36 @@ describe('DataGrid', () => {
     expect(handle.getAttribute('aria-valuenow')).toBe('176')
   })
 
+  it('ends a column drag when the browser cancels the pointer', async () => {
+    const { view } = mount()
+    const handle = view.getByTestId('data-grid__resize-name')
+    const point = (type: string, clientX: number): PointerEvent =>
+      new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, clientX })
+    handle.dispatchEvent(point('pointerdown', 100))
+    window.dispatchEvent(point('pointermove', 120))
+    await nextTick()
+    expect(handle).toHaveAttribute('aria-valuenow', '180')
+    window.dispatchEvent(point('pointercancel', 120))
+    window.dispatchEvent(point('pointermove', 200))
+    await nextTick()
+    expect(handle).toHaveAttribute('aria-valuenow', '180')
+  })
+
+  it('stops every column drag when two fingers held one handle', async () => {
+    const { view } = mount()
+    const handle = view.getByTestId('data-grid__resize-name')
+    const point = (type: string, pointerId: number, clientX: number): PointerEvent =>
+      new PointerEvent(type, { bubbles: true, cancelable: true, pointerId, clientX })
+    handle.dispatchEvent(point('pointerdown', 1, 100))
+    handle.dispatchEvent(point('pointerdown', 2, 100))
+    window.dispatchEvent(point('pointerup', 1, 100))
+    window.dispatchEvent(point('pointerup', 2, 100))
+    window.dispatchEvent(point('pointermove', 1, 200))
+    window.dispatchEvent(point('pointermove', 2, 200))
+    await nextTick()
+    expect(handle).toHaveAttribute('aria-valuenow', '160')
+  })
+
   it('pins the first column and shows the empty state with no rows', async () => {
     const { cell } = mount({ frozenFirstColumn: true })
     expect(cell(0, 'name').getAttribute('data-frozen')).toBe('start')
@@ -557,9 +638,6 @@ describe('DataGrid', () => {
   })
 
   it('keeps exactly one tab stop when the active row is removed, and on a grid that starts empty', async () => {
-    const stops = (root: HTMLElement): number =>
-      root.querySelectorAll('[role=gridcell][tabindex="0"], [role=columnheader][tabindex="0"]')
-        .length
     const { view, rows, cell } = mount()
     cell(0, 'name').focus()
     await userEvent.keyboard('{ArrowDown}{ArrowDown}')
@@ -567,11 +645,11 @@ describe('DataGrid', () => {
     await userEvent.keyboard('{Enter}')
     expect(view.getByTestId('data-grid__editor')).toBeTruthy()
     rows.value = seed().slice(0, 2)
-    await waitFor(() => expect(stops(view.container as HTMLElement)).toBe(1))
+    await waitFor(() => expect(tabStops(view.container)).toBe(1))
     expect(cell(1, 'name').getAttribute('tabindex')).toBe('0')
     expect(view.queryByTestId('data-grid__editor')).toBeNull()
     rows.value = []
-    await waitFor(() => expect(stops(view.container as HTMLElement)).toBe(1))
+    await waitFor(() => expect(tabStops(view.container)).toBe(1))
     view.unmount()
 
     const late = ref<Row[]>([])
@@ -580,10 +658,175 @@ describe('DataGrid', () => {
         setup: () => () => h(DataGrid, { columns, modelValue: late.value, ariaLabel: 'Late' })
       })
     )
-    expect(stops(empty.container as HTMLElement)).toBe(1)
+    expect(tabStops(empty.container)).toBe(1)
     late.value = seed()
     await waitFor(() => expect(empty.getAllByRole('row')).toHaveLength(4))
-    expect(stops(empty.container as HTMLElement)).toBe(1)
+    expect(tabStops(empty.container)).toBe(1)
+  })
+
+  it('commits on blur and leaves focus on the control the person moved to', async () => {
+    const { view, rows, cell } = mount()
+    const outside = view.getByRole('button', { name: 'Add row' })
+    cell(0, 'name').focus()
+    await userEvent.keyboard('{Enter}')
+    const editor = await view.findByTestId('data-grid__editor')
+    await userEvent.clear(editor)
+    await userEvent.type(editor, 'Acme Corp')
+    outside.focus()
+    expect(rows.value[0]?.name).toBe('Acme Corp')
+    await nextTick()
+    await nextTick()
+    expect(view.queryByTestId('data-grid__editor')).toBeNull()
+    expect(document.activeElement).toBe(outside)
+  })
+
+  it('keeps an open edit and the cursor on their record when the rows above it change', async () => {
+    const { view, rows, cell } = mount()
+    cell(2, 'name').focus()
+    await userEvent.keyboard('{Enter}')
+    const editor = await view.findByTestId('data-grid__editor')
+    await userEvent.clear(editor)
+    await userEvent.type(editor, 'Sam Lee Jr.')
+    rows.value = [...seed().slice(1), { ...seed()[0]!, id: '4', name: 'Priya Patel' }]
+    await nextTick()
+    expect(cell(1, 'name').contains(view.getByTestId('data-grid__editor'))).toBe(true)
+    expect(document.activeElement).toBe(editor)
+    await userEvent.keyboard('{Enter}')
+    expect(rows.value.map((row) => row.name)).toEqual(['Jane Doe', 'Sam Lee Jr.', 'Priya Patel'])
+    await waitFor(() => expect(document.activeElement).toBe(cell(2, 'name')))
+    rows.value = rows.value.slice(1)
+    await waitFor(() => expect(cell(1, 'name').getAttribute('tabindex')).toBe('0'))
+  })
+
+  it('never writes an open edit to another record when the rows reorder or its record goes', async () => {
+    const { view, rows, cell } = mount()
+    cell(0, 'name').focus()
+    await userEvent.keyboard('{Enter}')
+    await userEvent.type(await view.findByTestId('data-grid__editor'), ' West')
+    rows.value = [...seed()].reverse()
+    await nextTick()
+    view.queryByTestId('data-grid__editor')?.blur()
+    await nextTick()
+    expect(rows.value.slice(0, 2)).toEqual([seed()[2], seed()[1]])
+    expect(rows.value[2]?.name).toMatch(/West$/)
+    const before = rows.value.slice(1)
+    cell(0, 'name').focus()
+    await userEvent.keyboard('{Enter}')
+    await userEvent.type(await view.findByTestId('data-grid__editor'), ' East')
+    rows.value = before
+    await nextTick()
+    expect(view.queryByTestId('data-grid__editor')).toBeNull()
+    expect(rows.value).toEqual(before)
+  })
+
+  it.each(['', 'gold'])('leaves a select cell holding "%s" on Enter and Tab', async (plan) => {
+    const { view, rows, events, cell } = mount()
+    rows.value = seed().map((row) => ({ ...row, plan }))
+    await nextTick()
+    cell(0, 'plan').focus()
+    await userEvent.keyboard('{Enter}')
+    await view.findByTestId('data-grid__editor')
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(document.activeElement).toBe(cell(1, 'plan')))
+    await userEvent.keyboard('{Enter}')
+    await view.findByTestId('data-grid__editor')
+    await userEvent.keyboard('{Tab}')
+    await waitFor(() => expect(document.activeElement).toBe(cell(1, 'seats')))
+    expect(view.queryByTestId('data-grid__editor')).toBeNull()
+    expect(events['change']).toBeUndefined()
+  })
+
+  it('leaves Enter and Escape to an input method that is composing', async () => {
+    const { view, events, cell } = mount()
+    cell(0, 'name').focus()
+    await userEvent.keyboard('{Enter}')
+    const editor = await view.findByTestId('data-grid__editor')
+    for (const key of ['Enter', 'Escape']) {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        isComposing: true,
+        bubbles: true,
+        cancelable: true
+      })
+      editor.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(false)
+    }
+    await nextTick()
+    expect(view.getByTestId('data-grid__editor')).toBe(editor)
+    expect(events['change']).toBeUndefined()
+  })
+
+  it('toggles a row checkbox once per tap and once per mouse click', async () => {
+    const { view, selection } = mount({ selectable: true })
+    const box = within(view.getByTestId('data-grid__select-0')).getByRole('checkbox')
+    tap(box)
+    await nextTick()
+    expect(selection.value).toEqual(['1'])
+    tap(box)
+    await nextTick()
+    expect(selection.value).toEqual([])
+    await userEvent.dblClick(box)
+    expect(selection.value).toEqual([])
+  })
+
+  it('edits on the second tap, and a touch that scrolls edits nothing', async () => {
+    const { view, rows, cell } = mount()
+    tap(cell(1, 'active'))
+    await nextTick()
+    expect(rows.value[1]?.active).toBe(false)
+    cell(1, 'active').dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })
+    )
+    await nextTick()
+    expect(rows.value[1]?.active).toBe(false)
+    tap(cell(1, 'active'))
+    await fireEvent.dblClick(cell(1, 'active'))
+    expect(rows.value[1]?.active).toBe(true)
+    tap(cell(1, 'name'))
+    await nextTick()
+    expect(view.queryByTestId('data-grid__editor')).toBeNull()
+    tap(cell(1, 'name'))
+    const editor = await view.findByTestId('data-grid__editor')
+    await waitFor(() => expect(document.activeElement).toBe(editor))
+  })
+
+  it('only moves the cursor on the first tap, on the first cell too', async () => {
+    const { view, cell } = mount()
+    tap(cell(0, 'name'))
+    await nextTick()
+    expect(view.queryByTestId('data-grid__editor')).toBeNull()
+    expect(document.activeElement).toBe(cell(0, 'name'))
+    tap(cell(0, 'name'))
+    await view.findByTestId('data-grid__editor')
+  })
+
+  it('keeps the draft when a word in the open editor is double-clicked', async () => {
+    const { view, cell } = mount()
+    await userEvent.dblClick(cell(0, 'name'))
+    const editor = (await view.findByTestId('data-grid__editor')) as HTMLInputElement
+    await userEvent.clear(editor)
+    await userEvent.type(editor, 'Acme Corp')
+    await userEvent.dblClick(editor)
+    expect(editor.value).toBe('Acme Corp')
+  })
+
+  it('keeps one tab stop when the active column goes away and on Ctrl+A with no rows', async () => {
+    const extra = reactive<Record<string, unknown>>({ selectable: true })
+    const { view, rows, cell } = mount(extra)
+    cell(1, 'id').focus()
+    await userEvent.keyboard('{ArrowLeft}{ArrowRight}')
+    extra['selectable'] = false
+    await waitFor(() => expect(view.queryByTestId('data-grid__select-0')).toBeNull())
+    expect(cell(1, 'id').getAttribute('tabindex')).toBe('0')
+    extra['columns'] = columns.slice(0, -1)
+    await waitFor(() => expect(view.getAllByRole('columnheader')).toHaveLength(4))
+    expect(cell(1, 'active').getAttribute('tabindex')).toBe('0')
+    expect(tabStops(view.container)).toBe(1)
+    rows.value = []
+    await nextTick()
+    view.getByTestId('data-grid__head-name').focus()
+    await userEvent.keyboard('{Control>}a{/Control}')
+    expect(tabStops(view.container)).toBe(1)
   })
 
   it('renders the documented examples', async () => {

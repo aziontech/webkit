@@ -85,8 +85,14 @@
     return String(value)
   }
 
+  const mergeTargetKeys = (shown: string[]): string[] => {
+    const known = new Set(props.options.map((option) => option.value))
+    const kept = targetKeys.value.filter((key) => !known.has(key) || shown.includes(key))
+    return [...kept, ...shown.filter((key) => !kept.includes(key))]
+  }
+
   const write = (next: TransferListValue): void => {
-    if (fromOptions.value) targetKeys.value = next[1].map(valueOf)
+    if (fromOptions.value) targetKeys.value = mergeTargetKeys(next[1].map(valueOf))
     else model.value = next
   }
 

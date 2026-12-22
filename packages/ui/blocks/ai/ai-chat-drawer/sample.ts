@@ -467,7 +467,7 @@ export const sampleGenerativeMessages: AiChatMessage[] = [
 export const sampleWorkload: AiChatDrawerWorkload = {
   name: 'storefront',
   description: 'Workload, Production',
-  status: 'Errors above 30%',
+  status: 'Errors above 4%',
   severity: 'danger',
   domains: 'www.example.com, shop.example.com',
   origin: 'api.example.com',

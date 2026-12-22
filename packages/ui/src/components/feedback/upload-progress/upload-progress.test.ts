@@ -35,6 +35,30 @@ describe('UploadProgress', () => {
     expect(view.getByText('Waiting')).toBeTruthy()
   })
 
+  it('counts a failed file at its last progress in the overall bar (A9-V15-2)', async () => {
+    const view = render(UploadProgress, { props: { items: running(), floating: false } })
+    const overall = () => view.getAllByRole('progressbar')[0]!.getAttribute('aria-valuenow')
+    expect(overall()).toBe('50')
+    const [done, active, waiting] = running()
+    await view.rerender({ items: [done, { ...active, status: 'error' }, waiting] })
+    expect(overall()).toBe('50')
+    await view.rerender({ items: [done, { ...active, status: 'canceled' }, waiting] })
+    expect(overall()).toBe('67')
+  })
+
+  it('clamps a row progress outside 0 to 100', () => {
+    const view = render(UploadProgress, {
+      props: {
+        floating: false,
+        items: [{ id: '1', name: 'app.js', status: 'running', progress: 120 }]
+      }
+    })
+    expect(
+      view.getByRole('progressbar', { name: 'app.js progress' }).getAttribute('aria-valuenow')
+    ).toBe('100')
+    expect(view.getByTestId('upload-progress__row').textContent).toContain('100%')
+  })
+
   it('states processing on a running row with unknown progress', () => {
     const view = render(UploadProgress, {
       props: {
@@ -71,6 +95,69 @@ describe('UploadProgress', () => {
     expect(view.getByRole('button', { name: 'Open folder' })).toBeTruthy()
     expect(view.getByRole('button', { name: 'Close' })).toBeTruthy()
     expect(view.queryByRole('button', { name: 'Cancel all' })).toBeNull()
+  })
+
+  it('says a file failed when its row carries no reason, and drops a leftover one', () => {
+    const view = render(UploadProgress, {
+      props: {
+        items: [
+          { id: '1', name: 'app.js', status: 'error' },
+          { id: '2', name: 'logo.svg', status: 'running', progress: 20, error: 'Connection lost' }
+        ],
+        floating: false
+      }
+    })
+    const [failedRow, runningRow] = view.getAllByTestId('upload-progress__row')
+    expect(failedRow!.textContent).toContain('Failed')
+    expect(failedRow!.querySelector('.az-circle-x')).not.toBeNull()
+    expect(runningRow!.textContent).toContain('20%')
+    expect(runningRow!.textContent).not.toContain('Connection lost')
+  })
+
+  it('ends a fully canceled transfer as canceled, never as a success', async () => {
+    const items = running().map((item) => ({ ...item, status: 'canceled' as const }))
+    const view = render(UploadProgress, { props: { items, floating: false } })
+    expect(view.getByRole('region').getAttribute('data-status')).toBe('canceled')
+    expect(view.getByTestId('upload-progress__title').textContent?.trim()).toBe('Canceled')
+    expect(view.getByRole('img', { name: 'Canceled' }).getAttribute('data-severity')).toBe(
+      'neutral'
+    )
+    await view.rerender({ items: [{ ...items[0]!, status: 'success' }, ...items.slice(1)] })
+    expect(view.getByRole('region').getAttribute('data-status')).toBe('success')
+    expect(view.getByTestId('upload-progress__title').textContent?.trim()).toBe('1 file uploaded')
+  })
+
+  describe('focus stays in the card when its button goes away', () => {
+    const settle = (
+      items: UploadProgressItem[],
+      status: UploadProgressItem['status'],
+      id?: string
+    ) => items.map((item) => (id === undefined || item.id === id ? { ...item, status } : item))
+    const failedItems = (): UploadProgressItem[] => [
+      { id: 'x', name: 'x.bin', status: 'error', error: 'Connection lost' }
+    ]
+
+    it.each([
+      ['a row Cancel', running, 'Cancel app.js', 'canceled', '2', 'Hide files'],
+      ['a row Try again', failedItems, 'Try x.bin again', 'pending', 'x', 'Cancel x.bin'],
+      ['Cancel all', running, 'Cancel all', 'canceled', undefined, 'Hide files'],
+      ['Try failed again', failedItems, 'Try failed again', 'pending', undefined, 'Hide files']
+    ] as const)('%s', async (_, items, pressed, status, id, landed) => {
+      const view = render(UploadProgress, { props: { items: items(), floating: false } })
+      const button = view.getByRole('button', { name: pressed })
+      button.focus()
+      await userEvent.setup().keyboard('{Enter}')
+      expect(document.activeElement).toBe(button)
+      await view.rerender({ items: settle(items(), status, id) })
+      expect(document.activeElement).toBe(view.getByRole('button', { name: landed }))
+    })
+
+    it('leaves focus alone when it is elsewhere', async () => {
+      const view = render(UploadProgress, { props: { items: running(), floating: false } })
+      ;(document.activeElement as HTMLElement | null)?.blur()
+      await view.rerender({ items: settle(running(), 'canceled') })
+      expect(document.activeElement).toBe(document.body)
+    })
   })
 
   it('never claims success before any file is listed', () => {

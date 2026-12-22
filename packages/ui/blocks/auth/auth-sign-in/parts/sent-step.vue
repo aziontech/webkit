@@ -17,7 +17,11 @@
 </script>
 
 <template>
-  <div class="flex flex-col gap-(--spacing-xs)">
+  <div
+    id="reset-sent"
+    tabindex="-1"
+    class="flex flex-col gap-(--spacing-xs) outline-none"
+  >
     <p class="text-body-sm text-(--text-default)">
       {{ copy.didNotReceive }}
       <Button

@@ -7,6 +7,9 @@ import type { CollectionColumn, UseCollectionOptions } from '../lib/types'
 import { whenMounted } from '../lib/when-mounted'
 import { useCollectionTextDebounce } from './use-collection-text-debounce'
 
+const requestKeyOf = <T>(s: CollectionState<T>, pageSize: number): string =>
+  JSON.stringify([s.debouncedText.value, s.query.value, s.sorting.value, s.page.value, pageSize])
+
 export function useCollectionServer<T extends object, C extends CollectionColumn>(
   options: UseCollectionOptions<T, C>,
   s: CollectionState<T>,
@@ -15,6 +18,7 @@ export function useCollectionServer<T extends object, C extends CollectionColumn
   const { serverMode, debouncedText, query, sorting, page, loading, error } = s
   let controller: AbortController | null = null
   let requestId = 0
+  let requested = ''
   let mounted = !serverMode
 
   const refresh = async (): Promise<void> => {
@@ -23,6 +27,7 @@ export function useCollectionServer<T extends object, C extends CollectionColumn
     const current = new AbortController()
     controller = current
     const id = ++requestId
+    requested = requestKeyOf(s, pageSize.value)
     loading.value = true
     error.value = null
     try {
@@ -56,7 +61,8 @@ export function useCollectionServer<T extends object, C extends CollectionColumn
     watch(
       [debouncedText, query, sorting, page, pageSize],
       () => {
-        if (mounted) void refresh()
+        const inFlight = controller !== null && requested === requestKeyOf(s, pageSize.value)
+        if (mounted && !inFlight) void refresh()
       },
       { deep: true }
     )

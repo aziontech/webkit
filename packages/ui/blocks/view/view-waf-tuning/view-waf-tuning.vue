@@ -107,6 +107,7 @@
     { value: '7d', label: copy.value.rangeLast7Days, noun: copy.value.rangeLast7DaysNoun }
   ])
   const WIDEST_RANGE: WafTuningRange = '7d'
+  const canWiden = computed(() => range.value !== WIDEST_RANGE)
 
   const columns = computed<TableColumn[]>(() => [
     {
@@ -159,22 +160,16 @@
 
   const rows = computed(() => source.value.filter((row) => row.hits >= threshold.value))
   const selected = computed(() =>
-    rows.value.filter((row) => selectedKeys.value.includes(row.ruleId))
+    source.value.filter((row) => selectedKeys.value.includes(row.ruleId))
   )
   const pathCount = computed(() => selected.value.reduce((sum, row) => sum + row.paths.length, 0))
   const { formatNumber } = useLocale()
-
-  const formatHits = (value: number) => formatNumber(value)
 
   const tuningTableEl = ref<TableExposed<WafTuningMatch> | null>(null)
   const resultsEl = ref<HTMLElement | null>(null)
   const exportCsv = () => tuningTableEl.value?.exportCsv({ filename: 'waf-tuning.csv' })
 
   const allowOpen = ref(props.defaultOpen)
-
-  const openAllow = () => {
-    allowOpen.value = true
-  }
 
   const requestedPaths = ref(0)
 
@@ -186,8 +181,7 @@
   watch(
     () => props.allowing,
     (now, before) => {
-      if (!before || now) return
-      if (props.allowError) return
+      if (!before || now || props.allowError) return
       const created = requestedPaths.value || pathCount.value
       requestedPaths.value = 0
       allowOpen.value = false
@@ -250,7 +244,7 @@
             icon="az az-download"
             variant="outline"
             size="medium"
-            :disabled="!rows.length || loading || loadFailed"
+            :disabled="!matchingRows.length || loading || loadFailed"
             @click="exportCsv"
           />
           <Button
@@ -258,8 +252,8 @@
             icon="az az-check"
             variant="outline"
             size="medium"
-            :disabled="!selected.length || loading"
-            @click="openAllow"
+            :disabled="!selected.length || loading || loadFailed"
+            @click="allowOpen = true"
           />
         </template>
       </PageHeader>
@@ -293,7 +287,7 @@
                 v-model="threshold"
                 size="medium"
                 :min="0"
-                :disabled="loading || noMatches"
+                :disabled="loading || loadFailed || noMatches"
               />
             </Field>
           </div>
@@ -304,7 +298,7 @@
               v-model:query="query"
               :properties="filterProperties"
               :show-clear="false"
-              :disabled="loading || noMatches"
+              :disabled="loading || loadFailed || noMatches"
               :placeholder="copy.searchPlaceholder"
               :aria-label="copy.searchAriaLabel"
               class="w-full"
@@ -350,10 +344,10 @@
                   :count="0"
                   filtered
                   :no-match="copy.noMatchesTitle(rangeNoun(range))"
-                  :no-match-description="copy.noMatchesDescription(rangeNoun(range))"
+                  :no-match-description="copy.noMatchesDescription(rangeNoun(range), canWiden)"
                 >
                   <template
-                    v-if="range !== WIDEST_RANGE"
+                    v-if="canWiden"
                     #no-match-actions
                   >
                     <Button
@@ -383,7 +377,7 @@
                   <span class="min-w-0 truncate tabular-nums">{{ value }}</span>
                 </template>
                 <template #cell-hits="{ value }">
-                  <span class="tabular-nums">{{ formatHits(value) }}</span>
+                  <span class="tabular-nums">{{ formatNumber(value) }}</span>
                 </template>
                 <template #cell-ips="{ value }">
                   <TableCellTags
@@ -412,7 +406,11 @@
                     :no-match-description="
                       filtered
                         ? copy.noMatchingRulesDescription
-                        : copy.belowMinimumDescription(formatHits(threshold), rangeNoun(range))
+                        : copy.belowMinimumDescription(
+                            formatNumber(threshold),
+                            rangeNoun(range),
+                            canWiden
+                          )
                     "
                   >
                     <template

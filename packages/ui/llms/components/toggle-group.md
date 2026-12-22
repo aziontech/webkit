@@ -112,10 +112,11 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 
 ## Accessibility
 
-- Keyboard map: the group is one tab stop (roving `tabindex`): `Tab` lands on the selected segment, or on the first enabled one when nothing is selected, and the next `Tab` leaves the group; `Enter` / `Space` select the focused segment; `ArrowRight` / `ArrowDown` and `ArrowLeft` / `ArrowUp` move the selection to the next / previous enabled segment, wrapping at the ends, and `Home` / `End` to the first / last enabled one (the APG radio group map), and focus moves with it so the newly checked radio is announced. An arrow pressed with `Alt`, `Ctrl` or `Meta` is left to the browser.
+- Keyboard map: the group is one tab stop (roving `tabindex`): `Tab` lands on the selected segment, or on the first enabled one when nothing is selected, and the next `Tab` leaves the group; `Enter` / `Space` select the focused segment; `ArrowRight` / `ArrowDown` and `ArrowLeft` / `ArrowUp` move the selection to the next / previous enabled segment, counted from the focused one, wrapping at the ends, and `Home` / `End` to the first / last enabled one (the APG radio group map), and focus moves with it so the newly checked radio is announced. An arrow pressed with `Alt`, `Ctrl` or `Meta` is left to the browser.
 - ARIA: root `role="radiogroup"` named by `ariaLabel` (`aria-label` is omitted when it is empty) or by a consumer `aria-labelledby` pointing at a visible label; each segment `role="radio"` with `aria-checked`; the indicator and the lock icon are `aria-hidden="true"`; a locked option adds a visually hidden `Locked` (`toggleGroup.locked`) after its label, so its name says why it is unavailable (`Enterprise Locked`), not only the glyph.
 - Icon-only segments (`showLabels` false): the icon is `aria-hidden="true"` and the option label stays in the segment as visually hidden text, so the radio keeps its accessible name; the same label is the segment's `title`.
 - Disabled options use the native `disabled` attribute, so they are skipped by arrow navigation, never take the tab stop and cannot be clicked.
+- Windows high contrast (`forced-colors`): the theme draws a 2px `SelectedItem` outline on the checked segment, so the selection shows without its fill.
 - WAI-ARIA patterns: `radio-group`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
@@ -134,8 +135,9 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 | Key | English source | Override prop |
 | --- | --- | --- |
 | `toggleGroup.option` | `Option {index}` | an option `label` (or `value`) |
+| `toggleGroup.locked` | `Locked` | — |
 
-- Option labels are consumer copy; the catalog string is only the fallback for an option with neither `label` nor `value`.
+- Option labels are consumer copy; `toggleGroup.option` is only the fallback for an option with neither `label` nor `value`, and `toggleGroup.locked` is the hidden word a locked option adds to its name.
 
 ## Examples
 

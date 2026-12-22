@@ -4,8 +4,9 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { renameSubpath } from '../src/cli/migrate.js'
+import { build } from './build-catalog.mjs'
 import { resolveBase } from './lib/base-ref.mjs'
-import { readBaseCatalog, readHeadCatalog } from './lib/catalog-parts.mjs'
+import { buildBaseCatalog } from './lib/catalog-parts.mjs'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SNAPSHOT = resolve(PKG, 'scripts/api-snapshot.json')
@@ -147,7 +148,7 @@ export function diffApi(before, after, migrations) {
 function readBaseApi(against) {
   if (process.argv.includes('--snapshot')) return null
   const base = resolveBase({ against })
-  const catalog = readBaseCatalog(base)
+  const catalog = buildBaseCatalog(base)
   if (!catalog) {
     if (against) throw new Error(`cannot read packages/ui/catalog.json at ${against}`)
     return null
@@ -164,7 +165,7 @@ if (invoked) {
   const update = args.includes('--update')
   const refIndex = args.indexOf('--against')
   const against = refIndex >= 0 ? args[refIndex + 1] : null
-  const after = apiFromCatalog(readHeadCatalog(PKG))
+  const after = apiFromCatalog(await build())
   const base = update ? null : readBaseApi(against)
   const ref = base ? base.source : null
   if (!ref && !existsSync(SNAPSHOT)) {
@@ -178,7 +179,7 @@ if (invoked) {
   }
   const before = base ? base.api : JSON.parse(readFileSync(SNAPSHOT, 'utf8'))
   const { uncovered, additions } = diffApi(before, after, loadMigrations())
-  const source = ref ? `the catalog.json of ${ref}` : 'scripts/api-snapshot.json'
+  const source = ref ? `the public API of ${ref}` : 'scripts/api-snapshot.json'
   if (uncovered.length) {
     console.error(
       `Public API changed without a codemod entry (${uncovered.length}, against ${source}):`

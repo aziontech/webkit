@@ -236,14 +236,14 @@
     </svg>
     <svg
       v-else-if="id === 'hipercard'"
-      viewBox="0 0 24 10"
+      viewBox="0 0 26.3 12"
       fill="none"
       aria-hidden="true"
       focusable="false"
     >
       <rect
-        width="24"
-        height="10"
+        width="26.3"
+        height="12"
         rx="2"
         fill="currentColor"
       />

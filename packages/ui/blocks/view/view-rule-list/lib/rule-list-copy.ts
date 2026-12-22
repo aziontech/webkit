@@ -158,6 +158,8 @@ export const RULE_LIST_COPY = {
   dragBehavior: 'Drag to reorder behavior, or use arrow keys',
   moveBehaviorUp: 'Move behavior up',
   moveBehaviorDown: 'Move behavior down',
+  behaviorMoved: (behavior: string, position: number, total: number) =>
+    `${behavior} moved to position ${position} of ${total}.`,
   removeBehavior: 'Remove behavior',
   addBehavior: 'Add behavior',
   behaviorLimit: 'A rule holds up to 10 behaviors.',

@@ -1,3 +1,4 @@
+import { parseDecimal } from '../../../../utils/decimal-text'
 import type { SchemaFormIssue, SchemaFormNode, SchemaFormSchema } from '../schema'
 import { isRecord } from './schema-paths'
 
@@ -59,10 +60,10 @@ const countIssue = (schema: SchemaFormSchema, count: number): SchemaFormIssue | 
   return null
 }
 
-export function parseNumber(text: string): number | undefined {
+export function parseNumber(text: string, locale = 'en'): number | undefined {
   const trimmed = text.trim()
   if (!trimmed) return undefined
-  const parsed = Number(trimmed)
+  const parsed = parseDecimal(trimmed, locale)
   return Number.isFinite(parsed) ? parsed : Number.NaN
 }
 
@@ -116,7 +117,8 @@ const checkJson = (draft: string | undefined): SchemaFormIssue | null => {
 function checkList(
   node: SchemaFormNode,
   value: unknown,
-  draft: string | undefined
+  draft: string | undefined,
+  locale: string
 ): SchemaFormIssue | null {
   const lines = draft !== undefined ? listLines(draft) : (value as unknown[]).map(String)
   const count = countIssue(node.schema, lines.length)
@@ -126,7 +128,7 @@ function checkList(
     const issue =
       node.itemType === 'string'
         ? checkString(items, line)
-        : checkNumber(items, node.itemType === 'integer', parseNumber(line) ?? Number.NaN)
+        : checkNumber(items, node.itemType === 'integer', parseNumber(line, locale) ?? Number.NaN)
     if (issue) return { ...issue, line: index + 1 }
   }
   return null
@@ -135,11 +137,12 @@ function checkList(
 const numberIssue = (
   node: SchemaFormNode,
   value: unknown,
-  draft: string | undefined
+  draft: string | undefined,
+  locale: string
 ): SchemaFormIssue | null | undefined => {
   const widget = node.widget
   if (widget !== 'number' && (widget !== 'select' || typeof value !== 'number')) return undefined
-  const number = draft !== undefined ? parseNumber(draft) : Number(value)
+  const number = draft !== undefined ? parseNumber(draft, locale) : Number(value)
   const issue = checkNumber(node.schema, node.type === 'integer', number ?? Number.NaN)
   return issue || widget === 'number' ? issue : undefined
 }
@@ -147,7 +150,8 @@ const numberIssue = (
 function checkFilled(
   node: SchemaFormNode,
   value: unknown,
-  draft: string | undefined
+  draft: string | undefined,
+  locale: string
 ): SchemaFormIssue | null {
   const { schema, widget } = node
   if (widget === 'repeat' || widget === 'multiselect')
@@ -156,20 +160,21 @@ function checkFilled(
   if (node.variants.length)
     return node.options.map(String).includes(String(value)) ? null : { key: 'enum' }
   if (widget === 'json') return checkJson(draft)
-  const numeric = numberIssue(node, value, draft)
+  const numeric = numberIssue(node, value, draft, locale)
   if (numeric !== undefined) return numeric
-  if (widget === 'list') return checkList(node, value, draft)
+  if (widget === 'list') return checkList(node, value, draft, locale)
   return checkString(schema, String(value))
 }
 
 export function validateNode(
   node: SchemaFormNode,
   value: unknown,
-  draft?: string
+  draft?: string,
+  locale = 'en'
 ): SchemaFormIssue | null {
   const widget = node.widget
   if (widget === 'fieldset' || widget === 'section' || widget === 'row' || widget === 'switch')
     return null
   if (isBlank(value, draft)) return node.required ? { key: 'required' } : null
-  return checkFilled(node, value, draft)
+  return checkFilled(node, value, draft, locale)
 }

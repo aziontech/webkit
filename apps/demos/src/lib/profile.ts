@@ -31,10 +31,14 @@ export const profile = ref<UserProfileData>({
   lastName: lastNames.join(' '),
   handle: account.email.split('@')[0] ?? '',
   email: account.email,
-  alternateEmails: [account.email, 'ops@example.com']
+  alternateEmails: [account.email, 'ops@example.com'],
+  websiteUrl: 'https://example.com/amy'
 })
 
-export const notifications = ref<UserProfileNotificationSettings>({ ...sampleNotifications })
+export const notifications = ref<UserProfileNotificationSettings>({
+  ...sampleNotifications,
+  defaultEmail: account.email
+})
 
 const savedPreferences = ref<UserProfilePreferences>({ ...samplePreferences })
 

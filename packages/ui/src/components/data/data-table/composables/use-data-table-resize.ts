@@ -10,11 +10,13 @@ import {
   watch
 } from 'vue'
 
+import { eventDirection } from '../../../../composables/use-direction'
 import type { TableColumn } from '../../table/injection-key'
 import type { DataTableHeader } from '../injection-key'
 import { columnId, type ColumnLike, contentFloorOf, metaOf } from '../lib/column-meta'
 import { columnContentMinWidths, RESIZE_FALLBACK_MIN_WIDTH } from '../lib/measure-columns'
 import { renderedShares, roomFor } from '../lib/resize-room'
+import { watchDeclaredWidths } from './use-data-table-declared-widths'
 
 type PointerLike = MouseEvent | TouchEvent
 
@@ -46,6 +48,22 @@ const pointX = (e: PointerLike): number =>
 
 const sameWidths = (a: Record<string, number>, b: Record<string, number>): boolean =>
   [...new Set([...Object.keys(a), ...Object.keys(b)])].every((id) => a[id] === b[id])
+
+const withoutKey = (widths: Record<string, number>, id: string): Record<string, number> =>
+  Object.fromEntries(Object.entries(widths).filter(([key]) => key !== id))
+
+const releaseResetWidths = (
+  o: DataTableResizeOptions,
+  shareWidths: Ref<Record<string, number>>,
+  dragged: Set<string>,
+  resizing: () => boolean
+): void =>
+  watchDeclaredWidths(o.columns, (id, width) => {
+    if (resizing() || width === o.resizeWidths.value[id]) return
+    dragged.delete(id)
+    for (const widths of [o.resizeWidths, shareWidths])
+      widths.value = dragged.size > 0 ? withoutKey(widths.value, id) : {}
+  })
 
 const measureAuto = (o: DataTableResizeOptions): Record<string, number> | null => {
   const root = o.root.value
@@ -136,11 +154,13 @@ const dragListeners = (
     doc.removeEventListener('mouseup', end)
     doc.removeEventListener('touchmove', onMove)
     doc.removeEventListener('touchend', end)
+    doc.removeEventListener('touchcancel', end)
   }
   doc.addEventListener('mousemove', onMove)
   doc.addEventListener('mouseup', end)
   doc.addEventListener('touchmove', onMove, { passive: false })
   doc.addEventListener('touchend', end)
+  doc.addEventListener('touchcancel', end)
   return stop
 }
 
@@ -220,10 +240,12 @@ export function useDataTableResize(o: DataTableResizeOptions): UseDataTableResiz
     if (next && !sameWidths(next, autoWidths.value)) autoWidths.value = next
     floors.measure()
   })
+  releaseResetWidths(o, shareWidths, dragged, () => resizingColumnId.value !== null)
   const startResize = (column: ColumnLike, event: PointerLike): void => {
     const headEl = (event.currentTarget as HTMLElement | null)?.closest<HTMLElement>('th')
     const headerRow = headEl?.closest<HTMLElement>('tr')
     const startX = pointX(event)
+    const sign = eventDirection(event) === 'rtl' ? -1 : 1
     const startWidth = startWidthOf(o, column, headEl, autoWidths.value)
     const room = headerRow
       ? roomFor(o, headerRow, column.id, dragged, floors.floorWidths.value)
@@ -240,7 +262,7 @@ export function useDataTableResize(o: DataTableResizeOptions): UseDataTableResiz
       (move) => {
         move.preventDefault()
         moved = true
-        const wanted = Math.round(startWidth + (pointX(move) - startX))
+        const wanted = Math.round(startWidth + sign * (pointX(move) - startX))
         const next = Math.max(fillWidth, Math.min(maxWidth, wanted))
         resizeWidths.value = { ...resizeWidths.value, [column.id]: next }
       },

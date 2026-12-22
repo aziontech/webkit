@@ -145,6 +145,7 @@
         <template v-if="more > 0">{{ ' ' }}</template>
         <span
           v-if="more > 0"
+          dir="ltr"
           :data-testid="`${testId}__more`"
           class="shrink-0 text-(--text-muted)"
           >+{{ more }}</span

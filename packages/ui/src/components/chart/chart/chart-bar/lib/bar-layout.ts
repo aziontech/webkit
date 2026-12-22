@@ -110,7 +110,10 @@ function solidThickness(input: BarLayoutInput): number {
 }
 
 function stackedLayout(input: BarLayoutInput): BarLayout {
-  const { category, scale, series: list, count, vertical } = input
+  const { category, series: list, count, vertical, baseline } = input
+  const rising = !vertical && !input.rtl
+  const scale = (value: number): number =>
+    rising ? Math.max(input.scale(value), baseline) : Math.min(input.scale(value), baseline)
   const bars: BarMark[] = []
   const labels: BarLabel[] = []
   const segmentGap = input.histogram ? 0 : GAP
@@ -133,10 +136,12 @@ function stackedLayout(input: BarLayoutInput): BarLayout {
       const upper = layer.upper[index] ?? 0
       const entry = list[order]
       if (upper <= lower || !entry) return
-      const gap = lower > 0 ? segmentGap : 0
-      const from = vertical ? scale(lower) - gap : scale(lower) + gap
+      const base = scale(lower)
       const to = scale(upper)
-      if (Math.abs(to - from) <= 0) return
+      if (to === base) return
+      const gap = lower > 0 && base !== baseline ? segmentGap : 0
+      const from = rising ? base + gap : base - gap
+      if (from === to) return
       const d =
         order === top
           ? roundedBar(input, start, thickness, from, to)
@@ -144,8 +149,9 @@ function stackedLayout(input: BarLayoutInput): BarLayout {
       bars.push(barMark(entry, index, d))
     })
     const total = layers[layers.length - 1]?.upper[index] ?? 0
-    if (input.showLabels && total > 0)
-      labels.push(labelAt(input, index, center, scale(total), total))
+    const end = scale(total)
+    if (input.showLabels && total > 0 && end !== baseline)
+      labels.push(labelAt(input, index, center, end, total))
   }
   return { bars, labels }
 }

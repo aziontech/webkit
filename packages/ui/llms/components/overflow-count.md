@@ -49,7 +49,7 @@ json_url: https://design.azion.run/components/overflow-count.json
 
 - Show the first item (or as many as fit) beside the chip; the chip counts only the hidden ones, and `items` passes only those.
 - Name the items with `noun` (`{ one: 'domain', other: 'domains' }`) so the summary reads `12 domains`, not `12 items`.
-- Give an item an `href` only when it opens something; an item without one renders as plain text.
+- Give an item an `href` only when it opens something; an item without one, or whose `href` is not a safe web link (`javascript:`, `host:port`), renders as plain text.
 - Use the `item` slot for a router link or a richer entry; keep every entry to one truncating line.
 
 ## Related
@@ -83,7 +83,7 @@ json_url: https://design.azion.run/components/overflow-count.json
 
 - The trigger is a button named `Show all <count> <noun>`, or `Show 1 <noun>` when one item is hidden (the visible `+N` alone does not say what it counts); `aria-expanded` and `aria-controls` come from `Popover`.
 - On a coarse pointer the trigger answers a tap across 44px (an invisible `data-slot="touch-target"` layer, as `Button` has), while the chip keeps its drawn size.
-- Keyboard: `Enter`/`Space` opens, `Esc` closes and returns focus to the chip, `Tab` moves through the search box, the links and Load more.
+- Keyboard: `Enter`/`Space` opens, `Esc` closes and returns focus to the chip, `Tab` moves through the search box, the links and Load more. The last Load more removes its own button, so focus moves to the first link it loaded, or to the panel when that entry has nothing to focus.
 - The summary is announced through `useAnnouncer` (the page's one polite live region) after a search or Load more; the popover renders no live region of its own.
 - A link that opens a new tab carries a visually hidden `(opens in a new tab)`.
 - The trigger stops its click from bubbling, so opening the list inside a clickable table row does not fire the row's `row-click`; the wrapper itself is not interactive and lets other clicks through.

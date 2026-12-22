@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, onScopeDispose, ref, useAttrs } from 'vue'
+  import { computed, defineAsyncComponent, onScopeDispose, ref, useAttrs } from 'vue'
 
   import type { SceneRef } from '../../../assets/scene-registry'
   import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
@@ -7,6 +7,7 @@
   import * as en from '../../../locales/en'
   import { copyText } from '../../../utils/clipboard'
   import { resolveItemScenes } from '../../../utils/item-scenes'
+  import { safeProps } from '../../../utils/safe-props'
   import Button from '../../action/button/button.vue'
   import HighlightButton from '../../action/highlight-button/highlight-button.vue'
   import Illustration from '../../content/illustration/illustration.vue'
@@ -122,8 +123,20 @@
 
   const doneLabel = computed(() => props.copiedLabel || t('common.copied'))
 
-  const copyPrompt = async (index: number, text: string) => {
-    if (!(await copyText(text))) return
+  const CopyButtonFallback = defineAsyncComponent(
+    () => import('../../action/copy-button/copy-button-fallback.vue')
+  )
+
+  const manualCopy = ref<{ value: string; anchor: HTMLElement | null } | null>(null)
+  const manualCopyOpen = ref(false)
+
+  const copyPrompt = async (event: MouseEvent, index: number, text: string) => {
+    const anchor = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
+    if (!(await copyText(text))) {
+      manualCopy.value = { value: text, anchor }
+      manualCopyOpen.value = true
+      return
+    }
     copied.value = index
     announce(doneLabel.value)
     clearTimeout(copiedTimer)
@@ -184,7 +197,7 @@
             >
               <component
                 :is="scenes[index]"
-                v-bind="{ ...item.scene?.props, hovered: hovered === index }"
+                v-bind="{ ...safeProps(item.scene?.props), hovered: hovered === index }"
               />
             </div>
             <div
@@ -234,7 +247,7 @@
                   :label="copied === index ? doneLabel : item.copy.label"
                   size="medium"
                   :icon="copied === index ? 'az az-check' : 'az az-copy'"
-                  @click="copyPrompt(index, item.copy.text)"
+                  @click="copyPrompt($event, index, item.copy.text)"
                 />
               </span>
             </div>
@@ -242,5 +255,14 @@
         </BentoGridCell>
       </BentoGrid>
     </RegistrationFrame>
+
+    <CopyButtonFallback
+      v-if="manualCopy"
+      v-model:open="manualCopyOpen"
+      :value="manualCopy.value"
+      :anchor="manualCopy.anchor"
+      :test-id="testId"
+      class="absolute"
+    />
   </SectionBand>
 </template>

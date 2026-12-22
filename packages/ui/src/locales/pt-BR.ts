@@ -15,6 +15,7 @@ export const ptBR: Messages = {
     phraseMismatch: 'O texto não corresponde a {phrase}. Digite exatamente para confirmar.'
   },
   agentQuestion: {
+    untitled: 'O agente precisa de uma resposta para continuar.',
     pickAnswer: 'Selecione uma resposta.',
     enterAnswer: 'Digite uma resposta.',
     previous: 'Voltar',
@@ -386,7 +387,9 @@ export const ptBR: Messages = {
     category: 'Categoria',
     time: 'Tempo',
     roleDescription: 'gráfico',
-    summary: '{series} séries em {points} pontos{range}.',
+    summary: '{seriesCount} em {pointCount}{range}.',
+    seriesCount: { one: '{count} série', other: '{count} séries' },
+    pointCount: { one: '{count} ponto', other: '{count} pontos' },
     summaryRange: ', de {from} a {to}',
     otherSeries: 'Outros',
     rangeDraft: 'Selecionando de {from} a {to}',
@@ -575,7 +578,7 @@ export const ptBR: Messages = {
     previous7: 'Últimos 7 dias',
     previous30: 'Últimos 30 dias',
     older: 'Mais antigas',
-    emptyTitle: 'Nenhuma conversa ainda.',
+    emptyTitle: 'Nenhuma conversa ainda',
     errorTitle: 'Não foi possível carregar as conversas',
     emptyDescription:
       'Suas conversas com o assistente aparecem aqui depois que você fizer uma pergunta.',
@@ -977,6 +980,7 @@ export const ptBR: Messages = {
       one: '{count} falhou',
       other: '{count} falharam'
     },
+    itemFailed: 'Falhou',
     queued: 'Na fila',
     processing: 'Processando',
     done: 'Concluído',
@@ -1184,7 +1188,10 @@ export const ptBR: Messages = {
   },
   pagination: {
     label: 'Paginação',
-    info: 'Mostrando {start} a {end} de {total} registros',
+    info: {
+      one: 'Mostrando {start} a {end} de {total} registro',
+      other: 'Mostrando {start} a {end} de {total} registros'
+    },
     previous: 'Página anterior',
     next: 'Próxima página',
     page: 'Página {page}',
@@ -1451,9 +1458,10 @@ export const ptBR: Messages = {
     emptyDescription: 'Adicione uma linha para começar a editar.',
     pasted: { one: '{count} célula colada', other: '{count} células coladas' },
     pastedSkipped: {
-      one: '{count} célula colada, {skipped} ignoradas',
-      other: '{count} células coladas, {skipped} ignoradas'
+      one: '{count} célula colada, {skippedCells}',
+      other: '{count} células coladas, {skippedCells}'
     },
+    skipped: { one: '{count} ignorada', other: '{count} ignoradas' },
     pasteReadonly: 'Somente leitura, nada foi colado',
     true: 'Sim',
     false: 'Não'
@@ -1537,6 +1545,7 @@ export const ptBR: Messages = {
     undo: 'Desfazer',
     undoLabel: 'Desfazer a remoção da tag {index}',
     markedForRemoval: 'Esta tag será removida quando você salvar.',
+    markedNote: 'Removida ao salvar',
     emptyTitle: 'Nenhuma tag associada ao recurso.',
     remaining: {
       one: 'Você pode adicionar mais {count} tag.',
@@ -1610,7 +1619,7 @@ export const ptBR: Messages = {
     search: 'Buscar spans',
     noMatch: 'Nenhum span corresponde a “{query}”.',
     clearSearch: 'Limpar busca',
-    emptyTitle: 'Nenhum span neste rastreamento.',
+    emptyTitle: 'Nenhum span neste rastreamento',
     loading: 'Carregando spans',
     errorTitle: 'Não foi possível carregar o rastreamento',
     details: 'Detalhes de {name}',
@@ -1691,7 +1700,7 @@ export const ptBR: Messages = {
     zoomTo: 'Aproximar de {name}',
     putBack: 'Devolver {name} ao lugar',
     actualSize: 'Zoom em 100%',
-    emptyTitle: 'Nada conectado ainda.',
+    emptyTitle: 'Nada conectado ainda',
     loading: 'Carregando o diagrama',
     errorTitle: 'Não foi possível carregar o diagrama',
     retry: 'Tentar novamente'
@@ -1739,7 +1748,7 @@ export const ptBR: Messages = {
     title: 'Tutoriais',
     description: 'Aprenda o produto fazendo uma tarefa real, uma etapa por vez.',
     listLabel: 'Tutoriais disponíveis',
-    emptyTitle: 'Nenhum tutorial ainda.',
+    emptyTitle: 'Nenhum tutorial ainda',
     start: 'Iniciar tutorial',
     restart: 'Reiniciar tutorial',
     exit: 'Sair do tutorial',
@@ -1772,6 +1781,7 @@ export const ptBR: Messages = {
     exitFullscreen: 'Sair da tela cheia',
     pending: 'Aguardando para gerar',
     running: 'Gerando vídeo',
+    ready: 'Vídeo pronto',
     error: 'Não foi possível carregar o vídeo',
     retry: 'Tentar novamente'
   },

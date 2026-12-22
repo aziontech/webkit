@@ -180,7 +180,7 @@
               ref="titleEl"
               :id="`${uid}-title`"
               dir="auto"
-              class="min-w-0 flex-1 truncate"
+              class="min-w-0 flex-1 truncate [text-align:-webkit-match-parent] [text-align:match-parent]"
               >{{ item.title }}</bdi
             >
           </span>
@@ -218,7 +218,7 @@
               v-if="item.description"
               :id="`${uid}-description`"
               dir="auto"
-              class="min-w-0 flex-1 truncate"
+              class="min-w-0 flex-1 truncate [text-align:-webkit-match-parent] [text-align:match-parent]"
               >{{ item.description }}</bdi
             >
             <span

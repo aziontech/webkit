@@ -16,7 +16,7 @@
 - [Countdown](components/countdown.md): Preview. Countdown shows the time left until a deadline as a compact tag.
 - [CurrencyAmount](components/currency-amount.md): Use CurrencyAmount to typeset one money amount anywhere.
 - [Embed](components/embed.md): A responsive `iframe` for third-party content.
-- [Eyebrow](components/eyebrow.md): Overline is the short uppercase label set above a headline to…
+- [Eyebrow](components/eyebrow.md): Eyebrow is the short uppercase label set above a headline to…
 - [FilePreview](components/file-preview.md): The preview of one stored file in a storage or object browser.
 - [FileSize](components/file-size.md): Preview. Shows a byte count as a short, readable size.
 - [HelpPanel](components/help-panel.md): The content of a help side region.

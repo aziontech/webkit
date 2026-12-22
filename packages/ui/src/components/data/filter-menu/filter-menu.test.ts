@@ -173,6 +173,22 @@ describe('FilterMenu', () => {
     expect(updates.at(-1)).toEqual({ status: ['live'] })
   })
 
+  it('moves focus from Clear to the first value, or to the search when none match', async () => {
+    const { model } = mount({ owner: ['jane'] })
+    await openField('owner')
+    byTestId('filter-menu__clear')!.focus()
+    await fireEvent.click(byTestId('filter-menu__clear')!)
+    await waitFor(() => expect(document.activeElement).toBe(byTestId('filter-menu__option-jane')))
+
+    model.value = { owner: ['jane'] }
+    const holder = byTestId('filter-menu__search')!
+    const input = holder.querySelector('input') ?? (holder as HTMLInputElement)
+    await fireEvent.update(input, 'zzz')
+    byTestId('filter-menu__clear')!.focus()
+    await fireEvent.click(byTestId('filter-menu__clear')!)
+    await waitFor(() => expect(document.activeElement).toBe(input))
+  })
+
   it('goes back to the fields with the Back button', async () => {
     mount()
     await openField('owner')
@@ -330,6 +346,19 @@ describe('FilterMenu', () => {
       await nextTick()
     })
 
+    it('moves focus to the next chip, then the previous one, then the menu trigger', async () => {
+      mount({ owner: ['jane'], status: ['live'], modified: ['7d'] }, true)
+      const removeOf = (id: string): HTMLElement =>
+        byTestId(`filter-menu-chip-group__chip-${id}__remove`)!
+      removeOf('status').focus()
+      await fireEvent.click(removeOf('status'))
+      await waitFor(() => expect(document.activeElement).toBe(removeOf('modified')))
+      await fireEvent.click(removeOf('modified'))
+      await waitFor(() => expect(document.activeElement).toBe(removeOf('owner')))
+      await fireEvent.click(removeOf('owner'))
+      await waitFor(() => expect(document.activeElement).toBe(trigger()))
+    })
+
     it('has no a11y violations', async () => {
       const { view } = mount({ owner: ['jane', 'john'] }, true)
       await expectNoA11yViolations(view.container)
@@ -450,6 +479,27 @@ describe('FilterMenu', () => {
       await settle()
       expect(trigger().disabled).toBe(true)
       await fireEvent.click(trigger())
+      await settle()
+      expect(panel()).toBeNull()
+    })
+
+    it('stays closed while disabled when a chip or open() asks for it', async () => {
+      const menu = ref<InstanceType<typeof FilterMenu> | null>(null)
+      const modelValue: FilterMenuModel = { status: ['live'] }
+      render(
+        defineComponent({
+          setup: () => () =>
+            h('div', null, [
+              h(FilterMenu, { ref: menu, fields, modelValue, disabled: true }),
+              h(FilterMenuChipGroup, { fields, modelValue })
+            ])
+        })
+      )
+      await settle()
+      await fireEvent.click(byTestId('filter-menu-chip-group__chip-status__body')!)
+      await settle()
+      expect(panel()).toBeNull()
+      menu.value?.open('status')
       await settle()
       expect(panel()).toBeNull()
     })

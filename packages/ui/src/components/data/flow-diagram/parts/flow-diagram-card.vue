@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, useId } from 'vue'
+  import { computed, ref, useId } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -47,10 +47,11 @@
   const kind = computed(() => props.node.eyebrow ?? '')
   const targets = computed(() => map.targetsOf(props.node.id))
   const actionable = computed(() => Boolean(map.renderActions()))
-  const header = computed(() => Boolean(icon.value || props.node.eyebrow || status.value))
+  const label = computed(() => (props.node.title || unbound.value ? kind.value : ''))
+  const header = computed(() => Boolean(icon.value || label.value || status.value))
 
   const movable = computed(() => map.movable.value)
-  const offset = computed(() => (movable.value ? map.offsetOf(props.node.id) : null))
+  const offset = computed(() => map.offsetOf(props.node.id))
   const offsetStyle = computed(() =>
     offset.value ? { translate: `${offset.value.x}px ${offset.value.y}px` } : undefined
   )
@@ -86,6 +87,11 @@
     onPointerup(event)
   }
 
+  const labelCut = ref(false)
+  const onLabelEnter = ({ currentTarget: el }: PointerEvent): void => {
+    labelCut.value = el instanceof HTMLElement && el.scrollWidth > el.clientWidth
+  }
+
   const NodeActions = (): unknown => map.renderActions()?.(props.node)
 
   const WRAPPER_CLASS =
@@ -95,7 +101,7 @@
     'data-[selected]:outline-2 data-[selected]:outline-offset-2 data-[selected]:outline-(--accent) ' +
     'group/node data-[faded]:border-(--border-muted) data-[faded]:shadow-none data-[faded]:[&_i]:opacity-50 data-[disabled]:cursor-not-allowed ' +
     'data-[disabled]:opacity-50 data-[disabled]:hover:border-(--border-default) ' +
-    'group-data-[row]/flow-diagram:w-(--size-56) group-data-[uniform]/flow-diagram:h-full ' +
+    'group-data-[row]/flow-diagram:w-(--size-56) group-data-[uniform]/flow-diagram:group-data-[row]/flow-diagram:w-(--size-60) group-data-[uniform]/flow-diagram:h-full ' +
     'focus-within:z-3 data-[selected]:z-3 has-[[data-pending]]:z-3 data-[movable]:cursor-grab data-[moving]:z-4 data-[moving]:cursor-grabbing ' +
     'data-[moving]:select-none data-[moving]:shadow-(--shadow-md)'
 
@@ -123,7 +129,7 @@
     'bg-(--bg-surface) group-data-[faded]/node:border-(--border-muted)'
 
   const TITLE_CLASS =
-    'inline-flex min-h-6 min-w-0 items-center pointer-coarse:min-h-11 rounded-(--shape-control) text-start text-label-md wrap-break-word ' +
+    'inline-flex min-h-6 min-w-6 items-center pointer-coarse:min-h-11 rounded-(--shape-control) text-start text-label-md wrap-break-word ' +
     'text-(--text-default) outline-none group-data-[faded]/node:text-(--text-muted) ' +
     'focus-ring'
 
@@ -134,7 +140,7 @@
     'group-data-[row]/flow-diagram:sr-only'
 
   const NODE_TOGGLE_CLASS =
-    'group/toggle flex w-full items-center gap-(--spacing-2xs) rounded-b-(--shape-card) border-t border-solid border-(--border-muted) px-(--spacing-md) py-(--spacing-xs) text-start ' +
+    'group/toggle flex w-full items-center pointer-coarse:min-h-11 gap-(--spacing-2xs) rounded-b-(--shape-card) border-t border-solid border-(--border-muted) px-(--spacing-md) py-(--spacing-xs) text-start ' +
     'text-label-sm text-(--text-muted) outline-none transition-colors duration-moderate-01 ease-productive-entrance ' +
     'hover:bg-(--bg-hover) hover:text-(--text-default) focus-ring-inset ' +
     'data-[state=open]:rounded-b-none ' +
@@ -222,9 +228,11 @@
           />
         </span>
         <span
-          v-if="node.eyebrow"
+          v-if="label"
+          :title="labelCut ? label : undefined"
           class="min-w-0 truncate text-label-sm text-(--text-muted)"
-          >{{ node.eyebrow }}</span
+          @pointerenter="onLabelEnter"
+          >{{ label }}</span
         >
         <StatusIndicator
           v-if="status"
@@ -250,7 +258,7 @@
           :data-testid="`${testId}__link`"
           :class="`${TITLE_CLASS} group/link inline-flex items-center gap-(--spacing-2xs)`"
         >
-          <bdi class="min-w-0 underline-offset-2 group-hover/link:underline">{{ node.title }}</bdi>
+          <bdi class="min-w-0 underline-offset-2 group-hover/link:underline">{{ name }}</bdi>
         </a>
         <button
           v-else
@@ -260,7 +268,7 @@
           :class="SELECT_CLASS"
           @click="map.select(node)"
         >
-          <bdi>{{ node.title }}</bdi>
+          <bdi>{{ name }}</bdi>
         </button>
         <bdi
           v-if="node.count"
@@ -315,7 +323,7 @@
           :class="NODE_TOGGLE_CLASS"
           @click="map.toggle(node.id)"
         >
-          <span class="sr-only">{{ node.title || kind }}</span>
+          <span class="sr-only">{{ name }}</span>
           {{ t('flowDiagram.details') }}
           <i
             :class="TOGGLE_CHEVRON_CLASS"

@@ -8,6 +8,7 @@ import { applyPlan } from '../../src/cli/apply.js'
 import { planSources, SOURCES_FILE, writeSources } from '../../src/cli/css-sources.js'
 import { planDoctor } from '../../src/cli/doctor.js'
 import { patchViteConfig, planInit } from '../../src/cli/plan.js'
+import { cliJson, makeProject } from './lib/cli-project.mjs'
 
 function put(dir, rel, content) {
   const path = join(dir, rel)
@@ -166,4 +167,27 @@ test('init adds the Vite plugin to an existing config, once', () => {
 
 test('a config with no plugins array is advised, not rewritten', () => {
   assert.equal(patchViteConfig('export default {}\n'), null)
+})
+
+test('add, add flow and remove refresh the sources list with --json too, and name it', () => {
+  const dir = makeProject({ [SOURCES_FILE]: '' }, { installAzionUi: true })
+  try {
+    const added = cliJson(dir, 'add', 'create/create-hub').json
+    assert.equal(added.sources, SOURCES_FILE)
+    assert.ok(!added.written.includes(SOURCES_FILE))
+    assert.equal(planSources(dir).stale, false)
+    assert.match(sourcesOf(dir), /@source/)
+
+    const removed = cliJson(dir, 'remove', 'create/create-hub').json
+    assert.equal(removed.sources, SOURCES_FILE)
+    assert.equal(planSources(dir).stale, false)
+    assert.doesNotMatch(sourcesOf(dir), /@source/)
+
+    const [flow] = cliJson(dir, 'add', 'flow').json.flows
+    const flowRun = cliJson(dir, 'add', `flow/${flow.name}`).json
+    assert.equal(flowRun.sources, SOURCES_FILE)
+    assert.equal(planSources(dir).stale, false)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

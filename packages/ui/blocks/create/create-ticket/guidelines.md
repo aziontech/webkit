@@ -55,7 +55,7 @@ A danger `Alert` under the page title, above the bands, scrolled into view when 
 
 ### Leaving — `ConfirmDialog`
 
-`parts/ticket-discard-dialog.vue` with the shared `useLeaveGuard`: Cancel, Back, Escape (`useEscapeToCancel`) and any route change the app's router makes (`installLeaveGuard(router)` once in the app) leave at once from a clean form and ask Keep editing or Discard changes from a changed one. It starts closed.
+`parts/ticket-discard-dialog.vue` with the shared `useLeaveGuard`: Cancel, Back, Escape (`useEscapeToCancel`) and any route change the app's router makes (`installLeaveGuard(router)` once in the app) leave at once from a clean form and ask Keep editing or Discard changes from a changed one. It starts closed. After a plain Save the page navigates inside `leaveWithoutAsking` from `@aziontech/ui/use-leave-guard`, so the guard does not ask about a ticket that already exists, and with `router.replace`, so the browser Back never returns to the filled form.
 
 ### Result — through `toast`
 
@@ -88,8 +88,13 @@ The block keeps the form as a local draft, validates it on submit and emits `cre
 
 ```vue
 <script setup lang="ts">
+  import { leaveWithoutAsking } from '@aziontech/ui/use-leave-guard'
+  import { ref } from 'vue'
+  import { useRouter } from 'vue-router'
+
   import CreateTicket, { type CreateTicketCreated, type CreateTicketPayload } from './create-ticket.vue'
 
+  const router = useRouter()
   const { contacts, groups, agents, tags, pending: loading } = useTicketDirectory()
   const { mutate, pending, error } = useCreateTicket()
   const created = ref<CreateTicketCreated>()
@@ -97,7 +102,7 @@ The block keeps the form as a local draft, validates it on submit and emits `cre
   const create = async (_event: Event, { ticket, addAnother }: CreateTicketPayload) => {
     const saved = await mutate(ticket)
     if (addAnother) created.value = { id: saved.id, subject: saved.subject }
-    else router.push(`/tickets/${saved.id}`)
+    else await leaveWithoutAsking(() => router.replace(`/tickets/${saved.id}`))
   }
 </script>
 

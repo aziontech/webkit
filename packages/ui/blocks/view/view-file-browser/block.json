@@ -51,7 +51,6 @@
     "parts/file-name-cell.vue",
     "parts/file-row-actions.vue",
     "parts/folder-empty.vue",
-    "parts/folder-error-card.vue",
     "parts/move-drawer.vue",
     "parts/new-folder-drawer.vue",
     "parts/transfer-card.vue",

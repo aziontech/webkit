@@ -42,6 +42,12 @@ export interface Panel {
   format: MetricFormat
   form: PanelForm
   rate?: boolean
+  /** Field the copied query sums; left out, the product measure. */
+  measure?: string
+  /** Fields the copied query groups by; left out, `ts`. */
+  groupBy?: string[]
+  /** False when the API has no query for the panel, so Copy query is disabled. */
+  queryable?: boolean
   series: PanelSeries[]
 }
 
@@ -353,6 +359,7 @@ const applicationsPanels = (copy: AnalyticsCopy): Panel[] => [
   panel(
     {
       ...sum(copy, 'data', copy.dataTransferred, copy.applicationsDataPanelHint),
+      measure: 'bytesSent',
       format: 'bytes',
       form: 'area'
     },
@@ -361,6 +368,7 @@ const applicationsPanels = (copy: AnalyticsCopy): Panel[] => [
   panel(
     {
       ...sum(copy, 'status', copy.statusCodes, copy.applicationsStatusPanelHint),
+      groupBy: ['ts', 'status'],
       format: 'count',
       form: 'stacked'
     },
@@ -369,6 +377,7 @@ const applicationsPanels = (copy: AnalyticsCopy): Panel[] => [
   panel(
     {
       ...sum(copy, 'cache', copy.cacheHitsAndMisses, copy.applicationsCachePanelHint),
+      groupBy: ['ts', 'upstreamCacheStatus'],
       format: 'count',
       form: 'stacked'
     },
@@ -428,6 +437,7 @@ const functionsPanels = (copy: AnalyticsCopy): Panel[] => [
   panel(
     {
       ...sum(copy, 'errors', copy.errors, copy.functionErrorsPanelHint),
+      queryable: false,
       format: 'count',
       form: 'area'
     },
@@ -438,6 +448,7 @@ const functionsPanels = (copy: AnalyticsCopy): Panel[] => [
       id: 'duration',
       title: copy.duration,
       hint: copy.durationPanelHint,
+      queryable: false,
       aggregation: copy.percentile,
       format: 'ms',
       form: 'line',
@@ -451,6 +462,7 @@ const functionsPanels = (copy: AnalyticsCopy): Panel[] => [
   panel(
     {
       ...sum(copy, 'compute', copy.computeTime, copy.computeTimePanelHint),
+      measure: 'computeTime',
       format: 'seconds',
       form: 'area'
     },
@@ -479,6 +491,7 @@ const firewallPanels = (copy: AnalyticsCopy): Panel[] => [
   panel(
     {
       ...sum(copy, 'decisions', copy.allowedAndDenied, copy.allowedAndDeniedHint),
+      groupBy: ['ts', 'wafBlock'],
       format: 'count',
       form: 'stacked'
     },
@@ -490,6 +503,7 @@ const firewallPanels = (copy: AnalyticsCopy): Panel[] => [
   panel(
     {
       ...sum(copy, 'threats', copy.threatsByType, copy.threatsByTypeHint),
+      groupBy: ['ts', 'wafAttackFamily'],
       format: 'count',
       form: 'line'
     },
@@ -503,6 +517,7 @@ const firewallPanels = (copy: AnalyticsCopy): Panel[] => [
   panel(
     {
       ...sum(copy, 'limited', copy.rateLimited, copy.rateLimitedPanelHint),
+      queryable: false,
       format: 'count',
       form: 'area'
     },
@@ -564,6 +579,7 @@ const dnsPanels = (copy: AnalyticsCopy): Panel[] => [
   panel(
     {
       ...sum(copy, 'codes', copy.responseCodes, copy.responseCodesHint),
+      queryable: false,
       format: 'count',
       form: 'line'
     },
@@ -576,6 +592,7 @@ const dnsPanels = (copy: AnalyticsCopy): Panel[] => [
   panel(
     {
       ...sum(copy, 'types', copy.queryTypes, copy.queryTypesHint),
+      groupBy: ['ts', 'qtype'],
       format: 'count',
       form: 'stacked'
     },
@@ -586,6 +603,7 @@ const dnsPanels = (copy: AnalyticsCopy): Panel[] => [
       id: 'latency',
       title: copy.responseTime,
       hint: copy.responseTimePanelHint,
+      queryable: false,
       aggregation: copy.median,
       format: 'ms',
       form: 'line',
@@ -618,6 +636,7 @@ const dataStreamPanels = (copy: AnalyticsCopy): Panel[] => [
   panel(
     {
       ...sum(copy, 'records', copy.recordsCollectedAndDelivered, copy.recordsPanelHint),
+      measure: 'streamedLines',
       format: 'count',
       form: 'line'
     },
@@ -629,6 +648,7 @@ const dataStreamPanels = (copy: AnalyticsCopy): Panel[] => [
   panel(
     {
       ...sum(copy, 'failures', copy.deliveryFailures, copy.deliveryFailuresPanelHint),
+      queryable: false,
       format: 'count',
       form: 'area'
     },
@@ -637,6 +657,7 @@ const dataStreamPanels = (copy: AnalyticsCopy): Panel[] => [
   panel(
     {
       ...sum(copy, 'bytes', copy.dataDelivered, copy.dataDeliveredPanelHint),
+      measure: 'dataStreamed',
       format: 'bytes',
       form: 'area'
     },
@@ -647,6 +668,7 @@ const dataStreamPanels = (copy: AnalyticsCopy): Panel[] => [
       id: 'lag',
       title: copy.deliveryLag,
       hint: copy.deliveryLagPanelHint,
+      queryable: false,
       aggregation: copy.median,
       format: 'ms',
       form: 'line',
@@ -698,6 +720,8 @@ export interface Highlight {
   href: string
   dataset: string
   measure: string
+  /** Fields the copied query groups by; left out, `ts`. */
+  groupBy?: string[]
   format: MetricFormat
   form: PanelForm
   series: HighlightSeries[]
@@ -712,7 +736,7 @@ export const overviewSummary = (copy: AnalyticsCopy): SummaryTile[] => [
   { id: 'invocations', label: copy.functionInvocations, format: 'count', base: 610000 }
 ]
 
-type HighlightFields = Pick<Highlight, 'id' | 'title' | 'hint' | 'format' | 'form'>
+type HighlightFields = Pick<Highlight, 'id' | 'title' | 'hint' | 'format' | 'form' | 'groupBy'>
 
 type HighlightSource = [label: string, slug: string, view: string, dataset: string, measure: string]
 
@@ -755,6 +779,7 @@ const trafficHighlights = (copy: AnalyticsCopy): Highlight[] => [
       id: 'cache',
       title: copy.cacheHitsAndMisses,
       hint: copy.overviewCacheHint,
+      groupBy: ['ts', 'upstreamCacheStatus'],
       format: 'count',
       form: 'stacked'
     },
@@ -772,6 +797,7 @@ const statusHighlights = (copy: AnalyticsCopy): Highlight[] => [
       id: 'status',
       title: copy.statusCodes,
       hint: copy.overviewStatusHint,
+      groupBy: ['ts', 'status'],
       format: 'count',
       form: 'stacked'
     },
@@ -783,6 +809,7 @@ const statusHighlights = (copy: AnalyticsCopy): Highlight[] => [
       id: '5xx',
       title: copy.status5xx,
       hint: copy.overview5xxHint,
+      groupBy: ['ts', 'status'],
       format: 'count',
       form: 'area'
     },
@@ -798,6 +825,7 @@ export const overviewHighlights = (copy: AnalyticsCopy): Highlight[] => [
       id: 'decisions',
       title: copy.allowedAndDenied,
       hint: copy.overviewDecisionsHint,
+      groupBy: ['ts', 'wafBlock'],
       format: 'count',
       form: 'stacked'
     },
@@ -864,12 +892,17 @@ const breakdownDatasetFields = [
   'upstreamAddr'
 ]
 
-export const timeQuery = (dataset: string, measure: string, period: Period): string =>
+export const timeQuery = (
+  dataset: string,
+  measure: string,
+  period: Period,
+  groupBy: string[] = ['ts']
+): string =>
   metricQuery({
     dataset,
     measure,
     limit: 10000,
-    groupBy: ['ts'],
+    groupBy,
     orderBy: 'ts_ASC',
     begin: period.begin,
     end: period.end

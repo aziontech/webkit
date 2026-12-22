@@ -104,6 +104,24 @@ describe('SubagentCard', () => {
     }
   )
 
+  it('draws a stopped run neutral, like a canceled ToolCall', () => {
+    const { getByTestId } = render(SubagentCard, {
+      props: { name: 'planner', status: 'canceled' }
+    })
+    expect(getByTestId('subagent-card__status')).toHaveAttribute('data-severity', 'neutral')
+  })
+
+  it('keeps the open panel further from the summary line than Task from its own content', () => {
+    const { getByTestId, getByText } = render(SubagentCard, {
+      props: { name: 'researcher', description: 'Reading the pricing page.', defaultOpen: true },
+      slots: { input: () => h('p', { class: 'm-0' }, 'The task') }
+    })
+    const summary = getByTestId('subagent-card__description').getBoundingClientRect()
+    const task = getByText('Task').getBoundingClientRect()
+    const content = getByText('The task').getBoundingClientRect()
+    expect(task.top - summary.bottom).toBeGreaterThan(content.top - task.bottom)
+  })
+
   it('shows the name as code, the title and the summary line', async () => {
     const { getByText, getByTestId, queryByTestId, rerender } = render(SubagentCard, {
       props: {

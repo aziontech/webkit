@@ -33,7 +33,7 @@ const JS_KEYWORDS = [
 ] as const
 
 const JS_TOKEN = new RegExp(
-  `\\/\\/.*$|\\b(?:${JS_KEYWORDS.join('|')})\\b|[{}\\[\\]().,:;=<>]|'(?:\\\\'|[^'])*'|"(?:\\\\"|[^"])*"|\\b[A-Z][A-Za-z0-9_]*\\b|\\b[a-zA-Z_$][\\w$]*\\b|\\s+|[^\\s]+`,
+  `\\/\\/.*$|\\b(?:${JS_KEYWORDS.join('|')})\\b|[{}\\[\\]().,:;=<>]|'(?:\\\\'|[^'])*'|"(?:\\\\"|[^"])*"|\\b[A-Z][A-Za-z0-9_]*\\b|\\b[a-zA-Z_$][\\w$]*\\b|\`(?:\\\\.|[^\`])*(?:\`|$)|\\s+|[^\\s'"\`]+|\\S`,
   'g'
 )
 
@@ -55,7 +55,7 @@ const classify = (
   if (chunk.startsWith('//')) return 'comment'
   if (/^\s+$/.test(chunk)) return 'identifier'
   if (isKeyword(chunk)) return 'keyword'
-  if (/^['"]/.test(chunk)) return 'string'
+  if (/^['"`]/.test(chunk)) return 'string'
   if (/^[{}[\]().,:;=<>]$/.test(chunk)) return 'punctuation'
   if (/^[A-Z]/.test(chunk)) return 'type'
   if (!IDENTIFIER.test(chunk)) return 'identifier'

@@ -6,6 +6,7 @@ export const RELEASE_IMPACT_COPY = {
     `The release wasn't deployed. ${error} Nothing changed in traffic.`,
   deploySucceeded: (release: string, projects: string) =>
     `Release deployed. ${release} serve ${projects} now.`,
+  deploySucceededNoCount: (release: string) => `Release deployed. ${release} serve traffic now.`,
   edit: 'Edit',
   redeploy: 'Redeploy',
   resources: 'Resources',
@@ -14,6 +15,13 @@ export const RELEASE_IMPACT_COPY = {
   confirmTitle: 'Deploy this release?',
   confirmBody: (release: string, projects: string, environments: string) =>
     `${release} go into traffic on ${projects} in ${environments}. Resources left out keep the version they serve now.`,
+  confirmBodyComputing: (release: string) =>
+    `${release} go into traffic. The impact is still being computed, so the projects this release reaches are not known yet. Resources left out keep the version they serve now.`,
+  confirmBodyUnknown: (release: string) =>
+    `${release} go into traffic. The impact is unknown, because the projects this release reaches could not be read. Resources left out keep the version they serve now.`,
+  confirmBodyNoProjects: (release: string) =>
+    `${release} go into traffic. No projects deploy with these settings yet. Resources left out keep the version they serve now.`,
+  atLeast: (count: string) => `at least ${count}`,
   deployRelease: 'Deploy release',
   deploying: 'Deploying…',
   shortcutGroup: 'Page',

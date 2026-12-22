@@ -67,7 +67,7 @@
    "name": "Simulation",
    "title": "Simulation",
    "group": "Behavior",
-   "summary": "Shows how the bar follows a changing `value`: click **Next** to raise it by 20% each step, and the reset icon button returns it to 0%. The determinate fill updates immediately on each change; determinate progress is not animated, because motion is reserved for the indeterminate loading state.",
+   "summary": "Shows how the bar follows a changing `value`: click **Next** to raise it by 20% each step, and the reset icon button returns it to 0%. The fill slides to each new value, and jumps to it when the person prefers reduced motion.",
    "file": "examples/progress/simulation.vue"
   }
  ]

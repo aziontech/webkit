@@ -44,7 +44,7 @@ export const highlightShellLine = (line: string): CodeBlockHighlightToken[] => {
   const tokens: CodeBlockHighlightToken[] = []
 
   const shellRegex =
-    /'[^']*'|"(?:\\"|[^"])*"|\$\{[^}]*\}|\$[A-Za-z_][\w]*|&&|\|\||--?[A-Za-z][-\w]*|[|;><()]|\s+|[^\s|;><()'"$]+/g
+    /'[^']*(?:'|$)|"(?:\\.|[^"])*(?:"|$)|\$\{[^}]*\}|\$[A-Za-z_]\w*|\$[\d?@#*!$-]|\$\(|&&|\|\||--?[A-Za-z][-\w]*|[|;><()]|\s+|(?:\\.|[^\s|;><()'"$\\])+|\S/g
 
   let expectsCommand = true
   let match: RegExpExecArray | null
@@ -63,15 +63,15 @@ export const highlightShellLine = (line: string): CodeBlockHighlightToken[] => {
       continue
     }
 
-    if (chunk.startsWith('$')) {
-      pushToken(tokens, chunk, 'type')
-      expectsCommand = false
+    if (/^(?:&&|\|\||\$\(|[|;><()])$/.test(chunk)) {
+      pushToken(tokens, chunk, 'punctuation')
+      expectsCommand = true
       continue
     }
 
-    if (/^(?:&&|\|\||[|;><()])$/.test(chunk)) {
-      pushToken(tokens, chunk, 'punctuation')
-      expectsCommand = true
+    if (chunk.startsWith('$')) {
+      pushToken(tokens, chunk, 'type')
+      expectsCommand = false
       continue
     }
 

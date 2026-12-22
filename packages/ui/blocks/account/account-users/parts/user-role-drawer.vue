@@ -19,7 +19,7 @@
   import { computed, ref, watch } from 'vue'
 
   import type { UsersRole, UsersUser } from '../account-users.vue'
-  import { displayName, roleHintOf, USERS_ROLES } from '../account-users-format'
+  import { displayName, roleHintOf, roleLabel, USERS_ROLES } from '../account-users-format'
   import { USERS_COPY, type UsersCopy } from '../users-copy'
   import UsersLeaveDialog from './users-leave-dialog.vue'
 
@@ -105,7 +105,7 @@
                     :key="role.value"
                     :value="role.value"
                   >
-                    {{ role.value }}
+                    {{ roleLabel(copy, role.value) }}
                   </Select.Item>
                 </Select.Content>
               </Select>

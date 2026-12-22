@@ -116,15 +116,16 @@
   let resetTimer: ReturnType<typeof setTimeout> | null = null
 
   async function onClick(event: MouseEvent) {
-    if (props.disabled || !props.value || typeof globalThis.navigator === 'undefined') return
-    if (!(await copyText(props.value))) {
+    const { value } = props
+    if (props.disabled || !value || typeof globalThis.navigator === 'undefined') return
+    if (!(await copyText(value))) {
       fallbackRequested.value = true
       fallbackOpen.value = true
       return
     }
     copied.value = true
     announce(doneLabel.value)
-    emit('copy', event, props.value)
+    emit('copy', event, value)
     if (resetTimer) clearTimeout(resetTimer)
     resetTimer = setTimeout(() => {
       copied.value = false

@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 > One kind of record from start to finish. People list resources, create one, read its page, edit it, deploy it and delete it. Every step has its own address.
 
-- Install: `npx @aziontech/ui add flow/resources` (250 files)
+- Install: `npx @aziontech/ui add flow/resources` (254 files)
 - Open: https://design.azion.run/demos/console/resources
 - MCP: `search_demos("resources")`
 
@@ -73,7 +73,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 ## Files
 
-The command writes 250 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
+The command writes 254 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -83,6 +83,7 @@ The command writes 250 files: the pages and shared files below, the copies of 20
 - `src/pages/delete-with-confirmation-page.vue`
 - `src/pages/details-page.vue`
 - `src/pages/edit-resource-page.vue`
+- `src/pages/edit-resource-settings-page.vue`
 - `src/pages/not-found-page.vue`
 - `src/pages/resource-tabs-page.vue`
 - `src/pages/service-detail-page.vue`
@@ -96,6 +97,8 @@ The command writes 250 files: the pages and shared files below, the copies of 20
 - `src/components/organization-create-drawer.vue`
 - `src/components/workspace-create-drawer.vue`
 - `src/components/workspace-switch-dialog.vue`
+- `src/lib/assistant-views.ts`
+- `src/lib/assistant.ts`
 - `src/lib/certificates.ts`
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
@@ -104,6 +107,7 @@ The command writes 250 files: the pages and shared files below, the copies of 20
 - `src/lib/download.ts`
 - `src/lib/home.ts`
 - `src/lib/in-app-links.ts`
+- `src/lib/leave.ts`
 - `src/lib/mock-request.ts`
 - `src/lib/navigation.ts`
 - `src/lib/organization-marks.ts`

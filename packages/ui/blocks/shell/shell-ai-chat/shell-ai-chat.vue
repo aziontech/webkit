@@ -29,7 +29,7 @@
     projects?: ConversationHistoryProject[]
     /** The signed-in account shown at the foot of the rail. Left out, the sample account. */
     account?: ShellAiChatAccount
-    /** Reference time for the history groups and ages. Left out, the sample clock. */
+    /** Reference time for the history groups and ages. Left out, the current time, or the sample clock while the sample chats show. */
     now?: string
     /** The history is loading; the rail holds placeholder rows. */
     loading?: boolean
@@ -66,6 +66,7 @@
   const blank = computed(() => props.loading || props.error !== '')
   const chatList = computed(() => props.chats ?? (blank.value ? [] : sampleChats))
   const projectList = computed(() => props.projects ?? (blank.value ? [] : sampleProjects))
+  const clock = computed(() => props.now ?? (props.chats ? undefined : sampleNow))
   const person = computed(() => props.account ?? sampleAccount)
   const firstName = computed(() => person.value.name.split(' ')[0] ?? '')
 
@@ -134,13 +135,11 @@
             :aria-label="copy.chats"
             :items="chatList"
             :projects="projectList"
-            :now="now ?? sampleNow"
+            :now="clock"
             :loading="loading"
             :error="error"
-            creatable
             show-toolbar
             show-time
-            @create="onNewChat($event, drawer ? closeNavigation : () => {})"
             @search-open="emit('search-open', $event)"
             @retry="emit('retry', $event)"
             @update:model-value="drawer && closeNavigation()"

@@ -26,7 +26,7 @@ const uniqueIds = (blocks: ArticleBodySectionBlock[]): ArticleBodySectionBlock[]
 }
 
 const INLINE =
-  /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|`([^`]+)`|\*([^*]+)\*|\\\((.+?)\\\)|\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)/g
+  /\[([^\]]+)\]\(([^)\s]+)\)|\*\*(?!\s)([^*]*[^*\s])\*\*|`([^`]+)`|\*(?!\s)([^*]*[^*\s])\*|\\\((.+?)\\\)|\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)/g
 
 const MARKS = ['strong', 'code', 'em', 'math', 'math'] as const
 
@@ -56,7 +56,7 @@ const runsOf = (text: string): ArticleBodySectionRun[] => {
 
 const plainOf = (runs: ArticleBodySectionRun[]): string => runs.map((run) => run.text).join('')
 
-const FENCE = /^```(\w*)\s*$/
+const FENCE = /^```(?!.*`)\s*([\w+#.-]*)/
 const HEADING = /^(#{2,3})\s+(.+)$/
 const BULLET = /^[-*]\s+(.*)$/
 const NUMBERED = /^\d+\.\s+(.*)$/
@@ -85,17 +85,32 @@ const readCode = (lines: string[], start: number, lang: string): Read => {
   }
 }
 
-const readList = (lines: string[], start: number, pattern: RegExp): Read => {
+const nextFilled = (lines: string[], from: number): number => {
+  let index = from
+  while (index < lines.length && !lineAt(lines, index)) index += 1
+  return index
+}
+
+const readList = (lines: string[], from: number, pattern: RegExp): Read => {
   const runs: ArticleBodySectionRun[][] = []
-  let index = start
+  let index = from
   while (index < lines.length) {
-    const item = pattern.exec(lineAt(lines, index))
+    const at = nextFilled(lines, index)
+    const item = pattern.exec(lineAt(lines, at))
     if (!item) break
     runs.push(runsOf(item[1] ?? ''))
-    index += 1
+    index = at + 1
   }
+  const ordered = pattern === NUMBERED
+  const first = ordered ? Number.parseInt(lineAt(lines, from), 10) : 1
   return {
-    block: { kind: 'list', items: runs.map(plainOf), ordered: pattern === NUMBERED, runs },
+    block: {
+      kind: 'list',
+      items: runs.map(plainOf),
+      ordered,
+      start: first === 1 ? undefined : first,
+      runs
+    },
     next: index
   }
 }

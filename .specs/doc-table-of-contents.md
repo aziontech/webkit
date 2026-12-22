@@ -3,10 +3,10 @@ name: doc-table-of-contents
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 6
-checksum: 4eca60dd2081fde5ab5da81ca1fd044040ca6a7b6c8b66d31da2acf96b197621
+spec_version: 7
+checksum: c7236eb15b81c55df1571a0cad1899dc39e962467134b42024b947ee6e3ed8e7
 created: 2026-08-22
-last_updated: 2026-12-11
+last_updated: 2026-12-22
 ---
 
 # DocTableOfContents — Component Spec
@@ -34,7 +34,7 @@ The "On this page" rail: the page's own headings, the active one lit, nested hea
 
 ## Best practices
 
-- Feed it depth 2 and 3 only; the rail indents each level by 8px and a third level reads as noise.
+- Feed it depth 2 and 3 only (a deeper entry is drawn as 3); the rail indents each level by 8px and a third level reads as noise.
 - Own the active heading in the page (a scroll-spy) and pass it down; do not expect the rail to guess.
 - Keep the complementary groups to peers of the page, never sections of it: a reader must not read "Join us on Discord" as part of what they are reading.
 
@@ -93,9 +93,9 @@ The "On this page" rail: the page's own headings, the active one lit, nested hea
 
 ## Motion & Animations
 
-| Trigger                       | Animation / Transition                                                                                                                                                                        | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| active heading changes        | the dash travels along the path (`stroke-dasharray` / `stroke-dashoffset`)                                                                                                                    | `duration-moderate-02` · `ease-productive-entrance`    | `motion-reduce:transition-none` |
+| Trigger                       | Animation / Transition                                                                                                                                                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| active heading changes        | the dash travels along the path (`stroke-dasharray` / `stroke-dashoffset`)                                                                                                | `duration-moderate-02` · `ease-productive-entrance`    | `motion-reduce:transition-none` |
 | pointer moves between entries | `transition` on the hover highlight (placed with `translate` from the list's top left; its size follows the entry at once, since a layout property is never transitioned) | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens

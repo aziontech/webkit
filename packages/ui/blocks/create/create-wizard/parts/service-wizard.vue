@@ -9,13 +9,15 @@
 
   import {
     filterOptions,
+    labelFor,
     pageHolding,
     PICKER_PAGE_SIZE as PAGE_SIZE,
     type ServiceWizardOption,
     type ServiceWizardPickerInitial,
     type ServiceWizardPickerList,
     type ServiceWizardScratch,
-    type ServiceWizardValues
+    type ServiceWizardValues,
+    slug
   } from '../lib/service-wizard'
   import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
   import {
@@ -166,13 +168,6 @@
   const errors = reactive<Record<string, string>>({})
   const advancedOpen = ref(false)
 
-  const slug = (value: string) =>
-    String(value ?? '')
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9-]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-
   const names = computed(() => {
     const input = slug(form.domainType === 'own' ? form.name : form.domainPrefix)
     return {
@@ -189,6 +184,12 @@
 
   const boundName = computed(() =>
     projectMode.value === 'new' ? projectName.value.trim() : projectPicker.chosen
+  )
+
+  const boundTitle = computed(() =>
+    projectMode.value === 'new'
+      ? boundName.value
+      : labelFor(props.projects ?? sampleProjects)(projectPicker.chosen) || boundName.value
   )
 
   const projectSummary = computed(() => {
@@ -223,9 +224,12 @@
   const validateDomain = () => {
     if (form.domainType === 'own') {
       if (!form.domainHost.trim()) errors.domainHost = copy.value.domainHostMissing
-      if (!form.name.trim()) errors.name = copy.value.serviceNameMissing
-    } else if (!form.domainPrefix.trim()) {
-      errors.domainPrefix = copy.value.domainPrefixMissing
+    }
+    if (!names.value.service) {
+      const own = form.domainType === 'own'
+      const missing = own ? copy.value.serviceNameMissing : copy.value.domainPrefixMissing
+      const typed = own ? form.name : form.domainPrefix
+      errors[own ? 'name' : 'domainPrefix'] = typed.trim() ? copy.value.nameUnusable : missing
     }
     if (form.deploymentMode === 'existing' && !deploymentPicker.chosen) {
       deploymentPicker.message = copy.value.deploymentMissing
@@ -343,7 +347,7 @@
                   </span>
                 </Item.Media>
                 <Item.Content>
-                  <Item.Title>{{ boundName || copy.noProject }}</Item.Title>
+                  <Item.Title>{{ boundTitle || copy.noProject }}</Item.Title>
                   <Item.Description>{{ projectSummary }}</Item.Description>
                 </Item.Content>
                 <Item.Actions>

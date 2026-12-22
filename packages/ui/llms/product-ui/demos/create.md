@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/create"
 
 > The way into a new project: import a repository from GitHub or deploy a template. It also holds the pages that follow a deploy: its progress and its result.
 
-- Install: `npx @aziontech/ui add flow/create` (245 files)
+- Install: `npx @aziontech/ui add flow/create` (248 files)
 - Open: https://design.azion.run/demos/console/create
 - MCP: `search_demos("creation center")`
 
@@ -66,7 +66,7 @@ demo_url: "https://design.azion.run/demos/console/create"
 
 ## Files
 
-The command writes 245 files: the pages and shared files below, the copies of 23 blocks and their parts, and one file of routes.
+The command writes 248 files: the pages and shared files below, the copies of 23 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -85,6 +85,8 @@ The command writes 245 files: the pages and shared files below, the copies of 23
 - `src/components/organization-create-drawer.vue`
 - `src/components/workspace-create-drawer.vue`
 - `src/components/workspace-switch-dialog.vue`
+- `src/lib/assistant-views.ts`
+- `src/lib/assistant.ts`
 - `src/lib/auth.ts`
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
@@ -92,6 +94,7 @@ The command writes 245 files: the pages and shared files below, the copies of 23
 - `src/lib/demo-state.ts`
 - `src/lib/deploy-run.ts`
 - `src/lib/in-app-links.ts`
+- `src/lib/leave.ts`
 - `src/lib/mock-request.ts`
 - `src/lib/navigation.ts`
 - `src/lib/organization-marks.ts`

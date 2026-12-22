@@ -57,6 +57,8 @@ export interface LogViewerContext {
   canCopy: ComputedRef<boolean>
   copyText: ComputedRef<string>
   setSearch: (value: string) => void
+  /** Empties the search and moves focus to the header's search field; false when no header has one. */
+  clearSearch: () => boolean
   toggleLevel: (level: LogViewerLineLevel) => void
   emitCopy: (event: MouseEvent, value: string) => void
   /** The page listens to retry, so the failed state offers Try again. */
@@ -64,8 +66,8 @@ export interface LogViewerContext {
   emitRetry: (event: MouseEvent) => void
   /** A LogViewerHeader is mounted, so the copy control sits in its toolbar instead of beside the body. */
   headerMounted: ComputedRef<boolean>
-  /** Records a mounted LogViewerHeader; returns the function that removes it again. */
-  registerHeader: () => () => void
+  /** Records a mounted LogViewerHeader and how to focus its search field (false when it has none); returns the function that removes it again. */
+  registerHeader: (focusSearch?: () => boolean) => () => void
 }
 
 export const LogViewerInjectionKey: InjectionKey<LogViewerContext> = Symbol('LogViewer')

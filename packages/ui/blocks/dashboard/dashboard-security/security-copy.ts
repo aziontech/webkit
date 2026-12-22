@@ -71,6 +71,8 @@ export const SECURITY_COPY = {
 
   attentionTitle: 'Needs attention',
   attentionHint: 'Settings and traffic on your services that ask for a decision.',
+  attentionEmptyTitle: 'Nothing needs attention',
+  attentionEmptyDescription: 'Settings and traffic that ask for a decision appear here.',
   openCount: (count: number) => `${count} open`,
 
   activityTitle: 'Request activity',
@@ -101,7 +103,7 @@ export const SECURITY_COPY = {
 
   requests: 'Requests',
   requestsHint: 'The latest requests, newest first, with the rule that decided each one.',
-  requestsCount: (count: number) => `${count} requests`,
+  requestsCount: (count: number) => `${count} ${count === 1 ? 'request' : 'requests'}`,
   columnActor: 'Actor',
   columnOutcome: 'Outcome',
   columnCategory: 'Category',

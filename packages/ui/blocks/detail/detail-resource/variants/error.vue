@@ -6,7 +6,7 @@
   <DetailResource
     :error="{
       status: 503,
-      detail: 'Couldn\'t load the resource. Check your connection and retry.'
+      detail: 'Check your connection and try again.'
     }"
   />
 </template>

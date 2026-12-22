@@ -270,6 +270,23 @@ describe('ThemeSwitcher', () => {
 
     await expectNoA11yViolations(container)
   })
+
+  it('leaves an arrow with a modifier to the browser', async () => {
+    const { getAllByRole, emitted } = render(ThemeSwitcher)
+    const segment = getAllByRole('radio')[0]!
+    segment.focus()
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey']) {
+      const event = new KeyboardEvent('keydown', {
+        key: 'ArrowRight',
+        bubbles: true,
+        cancelable: true,
+        [modifier]: true
+      })
+      segment.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(false)
+    }
+    expect(emitted('update:modelValue')).toBeUndefined()
+  })
 })
 
 describeRadioGroupPattern(Default, { open: '[aria-haspopup="menu"]' })

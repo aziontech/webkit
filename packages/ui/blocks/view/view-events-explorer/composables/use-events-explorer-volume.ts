@@ -48,7 +48,8 @@ const chartLabelOf = (
     if (!busiestBucket.value?.total) return copy().noEventsInWindow(windowLabel.value)
     return copy().busiestBucket(
       format.formatEventClock(busiestBucket.value.at),
-      busiestBucket.value.total
+      busiestBucket.value.total,
+      format.formatNumber(busiestBucket.value.total)
     )
   })
 

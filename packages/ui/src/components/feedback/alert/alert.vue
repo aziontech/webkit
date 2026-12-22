@@ -161,9 +161,10 @@
   }
 
   const onEscape = (event: KeyboardEvent) => {
-    if (props.closable && event.key === 'Escape') {
-      dismiss(event)
-    }
+    if (!props.closable || !visible.value || event.key !== 'Escape') return
+    if (event.defaultPrevented || event.isComposing) return
+    event.preventDefault()
+    dismiss(event)
   }
 
   const startDismissTimer = () => {
@@ -295,6 +296,7 @@
         variant="ghost"
         :size="size"
         :aria-label="t('alert.close')"
+        class="@max-sm/alert:-my-1.25 @max-sm/alert:self-start"
         :data-testid="`${testId}__close`"
         @click="onClose"
       />

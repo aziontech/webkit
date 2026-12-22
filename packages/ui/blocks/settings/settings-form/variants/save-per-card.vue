@@ -41,14 +41,18 @@
       size="small"
     />
 
-    <PreviewToolbarCard
-      v-bind="props.previewToolbar"
-      @submit="(event, values) => emit('submit', event, { card: 'preview-toolbar', values })"
-    />
+    <div class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
+      <PreviewToolbarCard
+        v-bind="props.previewToolbar"
+        @submit="(event, values) => emit('submit', event, { card: 'preview-toolbar', values })"
+      />
 
-    <DeploymentProtectionCard
-      v-bind="props.deploymentProtection"
-      @submit="(event, values) => emit('submit', event, { card: 'deployment-protection', values })"
-    />
+      <DeploymentProtectionCard
+        v-bind="props.deploymentProtection"
+        @submit="
+          (event, values) => emit('submit', event, { card: 'deployment-protection', values })
+        "
+      />
+    </div>
   </div>
 </template>

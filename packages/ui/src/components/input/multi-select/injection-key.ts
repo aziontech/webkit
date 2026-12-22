@@ -40,6 +40,8 @@ export interface MultiSelectContext extends SelectRootContext {
   focusControl: () => void
   /** Set by the content: moves focus into the list for an arrow, Home or End key. */
   navigate: Ref<((key: string) => void) | null>
+  /** Set by the content: moves focus to the first control outside the list, such as Load more; false when there is none. */
+  enterPanel: Ref<(() => boolean) | null>
 }
 
 export const MultiSelectInjectionKey: InjectionKey<MultiSelectContext> = Symbol('MultiSelect')

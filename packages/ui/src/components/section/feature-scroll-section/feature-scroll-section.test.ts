@@ -47,6 +47,28 @@ describe('FeatureScrollSection', () => {
     await page.viewport(414, 896)
   })
 
+  it('drops code-running keys from the props of a nested scene', async () => {
+    const scene = {
+      component: 'Card' as const,
+      props: {
+        title: 'Plans',
+        innerHTML: '<b data-injected>x</b>',
+        '.innerHTML': '<b data-injected>x</b>',
+        onclick: 'window.injected = true',
+        '^onclick': 'window.injected = true'
+      }
+    }
+    const { container, findAllByTestId } = band({
+      items: items.map(({ title, description }) => ({ title, description, scene }))
+    })
+
+    for (const card of await findAllByTestId('card')) {
+      expect(card.textContent).toContain('Plans')
+      expect(card.hasAttribute('onclick')).toBe(false)
+    }
+    expect(container.querySelector('[data-injected]')).toBeNull()
+  })
+
   it('keeps only the small layout in the document below lg once mounted', async () => {
     await page.viewport(390, 844)
     const { getByTestId } = band()
@@ -54,6 +76,18 @@ describe('FeatureScrollSection', () => {
 
     await waitFor(() => expect(root.querySelector('[data-testid="media-scroll"]')).toBeNull())
     expect(root.querySelectorAll('[data-testid="media-tile"]')).toHaveLength(items.length)
+  })
+
+  it.each([
+    ['Every workload on one list', 'Every workload on one list.'],
+    ['What is live?', 'What is live?'],
+    ['Domains and TLS.', 'Domains and TLS.'],
+    ['ما الجديد؟', 'ما الجديد؟']
+  ])('closes the run-in title of a tile: %s', async (title, lead) => {
+    await page.viewport(390, 844)
+    const { getByTestId } = band({ items: [{ ...items[0], title }] })
+
+    expect(getByTestId('media-tile').querySelector('strong')?.textContent).toBe(lead)
   })
 
   it('keeps every step action under its tile in the small layout', async () => {
@@ -119,7 +153,7 @@ describe('FeatureScrollSection', () => {
     const tiles = getAllByTestId('media-tile')
     expect(tiles).toHaveLength(items.length)
     tiles.forEach((tile, index) => {
-      expect(within(tile).getByText(items[index].title)).toBeInTheDocument()
+      expect(within(tile).getByText(`${items[index].title}.`)).toBeInTheDocument()
     })
   })
 

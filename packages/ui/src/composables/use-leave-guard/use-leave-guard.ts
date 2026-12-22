@@ -83,6 +83,7 @@ export function useLeaveGuard<T>(
   const guard = useUnsavedChanges(source, options)
   const active = () => (toValue(options.enabled) ?? true) && guard.isDirty.value
   const check: LeaveCheck = () => (active() ? guard.confirmLeave() : Promise.resolve(true))
+  if (typeof window === 'undefined') return guard
   checks.set(check, { active, tab: options.scope === 'tab' })
   if (getCurrentScope()) {
     onScopeDispose(() => {

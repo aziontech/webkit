@@ -121,7 +121,7 @@
     <button
       type="button"
       :disabled="disabled"
-      :aria-current="shown === 'active' ? 'step' : undefined"
+      :aria-current="context.active.value === value ? 'step' : undefined"
       :aria-busy="shown === 'running' ? 'true' : undefined"
       :class="HEADER_BUTTON_CLASS"
       @click="activate"
@@ -173,10 +173,9 @@
             data-slot="step-description"
             class="grid"
           >
-            <span
-              class="min-h-0 overflow-hidden text-body-sm text-(--text-muted) group-data-[disabled]/step:text-(--text-disabled)"
-              >{{ description }}</span
-            >
+            <span class="min-h-0 overflow-hidden text-body-sm text-(--text-muted)">{{
+              description
+            }}</span>
           </span>
         </Transition>
       </span>

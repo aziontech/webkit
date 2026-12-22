@@ -1,5 +1,6 @@
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
+import { h } from 'vue'
 
 import NoMatch from '../../../../blocks/view/view-template-browser/variants/no-match.vue'
 import ViewTemplateBrowser, {
@@ -34,6 +35,7 @@ describe('view/view-template-browser block', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Astro Blog' }))
     const drawer = await waitFor(() => view.getByRole('dialog'))
     expect(within(drawer).getByText('README')).toBeTruthy()
+    expect(within(drawer).getByTestId('code-block').textContent).toContain('npm run dev')
     expect(
       within(drawer)
         .getByRole('link', { name: /Deploy/ })
@@ -102,5 +104,66 @@ describe('view/view-template-browser block', () => {
     const view = render(ViewTemplateBrowser, { props: { defaultPreview: 'hugo-docs' } })
     const drawer = await waitFor(() => view.getByRole('dialog'))
     expect(within(drawer).getByText('example-org/templates/hugo-docs')).toBeTruthy()
+  })
+})
+
+describe('view/view-template-browser with your own templates (A9-B07-12, A9-B07-13)', () => {
+  const own: TemplateBrowserTemplate = {
+    id: 'hugo-docs',
+    title: 'Hugo Docs',
+    category: 'starters',
+    framework: 'hugo',
+    icon: 'az az-book',
+    description: 'A documentation site.',
+    updated: 'Oct 1, 2026',
+    repository: 'acme/hugo-docs'
+  }
+  const drawer = () => waitFor(() => within(document.body).getByRole('dialog'))
+
+  it('shows no README and no View repository when the template gives neither', async () => {
+    render(ViewTemplateBrowser, { props: { templates: [own], defaultPreview: 'hugo-docs' } })
+    const preview = await drawer()
+    expect(preview.textContent).toContain('acme/hugo-docs')
+    expect(within(preview).queryByText('README')).toBeNull()
+    expect(preview.textContent).not.toContain('npm install')
+    expect(within(preview).queryByRole('link', { name: /repository/i })).toBeNull()
+  })
+
+  it('shows the README of the readme slot and opens the repository the template gives', async () => {
+    render(ViewTemplateBrowser, {
+      props: {
+        templates: [{ ...own, repositoryUrl: 'https://example.com/acme/hugo-docs' }],
+        defaultPreview: 'hugo-docs'
+      },
+      slots: {
+        readme: ({ template }: { template: TemplateBrowserTemplate }) =>
+          h('p', `Run hugo server for ${template.title}`)
+      }
+    })
+    const preview = await drawer()
+    expect(within(preview).getByText('README')).toBeTruthy()
+    expect(preview.textContent).toContain('Run hugo server for Hugo Docs')
+    expect(preview.textContent).not.toContain('npm install')
+    expect(
+      within(preview)
+        .getByRole('link', { name: /repository/i })
+        .getAttribute('href')
+    ).toBe('https://example.com/acme/hugo-docs')
+  })
+
+  it('opens defaultPreview once the catalog loads, and only then', async () => {
+    const view = render(ViewTemplateBrowser, {
+      props: { templates: [], loading: true, defaultPreview: 'hugo-docs' }
+    })
+    expect(within(document.body).queryByRole('dialog')).toBeNull()
+    await view.rerender({ templates: [own], loading: false })
+    const preview = await drawer()
+    expect(preview.textContent).toContain('Hugo Docs')
+    await fireEvent.click(preview.querySelector('[data-testid="drawer__close"]')!)
+    await waitFor(() => expect(within(document.body).queryByRole('dialog')).toBeNull(), {
+      timeout: 3000
+    })
+    await view.rerender({ templates: [{ ...own }] })
+    expect(within(document.body).queryByRole('dialog')).toBeNull()
   })
 })

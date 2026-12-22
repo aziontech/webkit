@@ -32,7 +32,7 @@
    "name": "WithOverflow",
    "title": "With overflow",
    "group": "Behavior",
-   "summary": "Use when a row has more actions than room. Outlined, small buttons with `visible-count=\"3\"`: the first three items stay in the bar and the rest, a disabled action and a menu among them, move into the More actions menu, where the pressed toggle shows its check.",
+   "summary": "Use when a row has more actions than room. Outlined, small buttons with `visible-count=\"3\"`: the first three items stay in the bar and the rest, a disabled action with its `disabledReason` and a menu among them, move into the More actions menu, where the pressed toggle shows its check.",
    "file": "examples/button-group/with-overflow.vue"
   }
  ]

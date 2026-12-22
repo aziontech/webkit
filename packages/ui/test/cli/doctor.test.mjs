@@ -361,3 +361,51 @@ test('doctor warns when @aziontech/ui is installed and TypeScript is not', () =>
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('doctor reads packages hoisted to the workspace root', () => {
+  const root = makeProject()
+  const app = join(root, 'apps/web')
+  const install = (dir, name, version, extra = {}) => {
+    const target = join(dir, 'node_modules', name)
+    mkdirSync(target, { recursive: true })
+    writeFileSync(join(target, 'package.json'), JSON.stringify({ name, version, ...extra }))
+    return target
+  }
+  try {
+    mkdirSync(app, { recursive: true })
+    writeFileSync(
+      join(app, 'package.json'),
+      JSON.stringify({
+        name: 'web',
+        dependencies: { '@aziontech/ui': '^6.0.0', '@aziontech/theme': '^5.2.2' },
+        devDependencies: { 'vue-tsc': '^3.3.0' }
+      })
+    )
+    install(root, 'vue', '3.5.20')
+    install(root, 'tailwindcss', '4.1.2')
+    install(root, 'vue-tsc', '3.4.1')
+    install(root, '@aziontech/theme', '5.2.2')
+    const ui = install(root, '@aziontech/ui', '6.0.0', {
+      peerDependencies: { '@aziontech/theme': '^5.2.2' }
+    })
+
+    let report = planDoctor(app)
+    assert.equal(statusOf(report, 'vue version'), 'ok')
+    assert.equal(statusOf(report, 'tailwind version'), 'ok')
+    assert.equal(statusOf(report, 'typescript'), 'warn')
+    assert.equal(statusOf(report, 'theme version'), 'ok')
+    assert.match(detailOf(report, 'vue-tsc version').detail, /3\.4\.1 installed/)
+    assert.doesNotMatch(detailOf(report, 'dependency versions').detail, /not installed/)
+
+    install(root, '@aziontech/theme', '4.3.1')
+    report = planDoctor(app)
+    assert.equal(statusOf(report, 'theme version'), 'fail')
+    assert.match(detailOf(report, 'theme version').detail, /does not satisfy/)
+
+    install(root, '@aziontech/theme', '5.2.2')
+    install(ui, '@aziontech/theme', '4.3.1')
+    assert.match(detailOf(planDoctor(app), 'theme version').detail, /second copy/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

@@ -40,8 +40,10 @@
 
   const named = computed<boolean>(() => !props.ariaLabel && ctx.hasTitle.value)
 
-  async function announcePosition(): Promise<void> {
+  async function settleMove(focused: boolean): Promise<void> {
     await nextTick()
+    const holder = document.activeElement
+    if (focused && (!holder || holder === document.body)) handleEl.value?.focus()
     const card = handleEl.value?.closest<HTMLElement>(`[data-testid="${ctx.testId}"]`)
     const siblings = card?.parentElement ? Array.from(card.parentElement.children) : []
     if (!card || siblings.length < 2) return
@@ -53,8 +55,9 @@
     const direction = DIRECTIONS[logicalArrowKey(event.key, eventDirection(event))]
     if (!direction) return
     event.preventDefault()
+    const focused = document.activeElement === handleEl.value
     ctx.move(event, direction)
-    void announcePosition()
+    void settleMove(focused)
   }
 
   const ROOT_CLASS =

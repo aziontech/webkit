@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/help-panel.json
 
 # Help Panel
 
-> The content of a help side region: a topic's title, a few sections of short guidance, and the "Learn more" links that leave for the documentation. Guided tutorials belong to `tutorial-panel`. It is the thing that goes **inside** a side region, not the region itself: the consumer places it in a `Drawer` or in the page's side rail, and that host owns opening, closing and the close button. It owns no open state, so it has no `Trigger` / `Content` and no `data-state="open|closed"`. Its anatomy is the anatomy of a help page (`Header`, `Section`, `Links`) composed by hand, so a topic can omit the links or carry one section or five.
+> The content of a help side region: a topic's title, a few sections of short guidance, and the "Learn more" links that leave for the documentation. Guided tutorials belong to `tutorial-panel`. It is the thing that goes **inside** a side region, not the region itself: the consumer places it in a `Drawer` or in the page's side rail, and that host owns opening, closing and the close button. It owns no open state, so it has no `Trigger` / `Content` and no `data-state="open|closed"`. Its anatomy is the anatomy of a help page (`Header`, `Group`, `Footer`) composed by hand, so a topic can omit the links or carry one section or five.
 
 - Import (dot notation): `import HelpPanel from '@aziontech/ui/help-panel'`
 - Root only (tree-shakeable): `import HelpPanelRoot from '@aziontech/ui/help-panel-root'`
@@ -82,7 +82,7 @@ Tree-shaking alternative: the standalone root and each sub-component from its ow
 ## Do
 
 - One topic per panel. When the reader moves to another part of the page, swap the panel's content: do not stack two headers.
-- Keep each `Section` to a short paragraph or a short list. If the reader has to scroll a section, the content belongs in the docs and the panel should link to it.
+- Keep each `Group` to a short paragraph or a short list. If the reader has to scroll a section, the content belongs in the docs and the panel should link to it.
 - Title sections with the question the reader is asking (`What is a workload?`), not with a noun (`Overview`).
 - Put links to the documentation in `HelpPanel.Footer`, at the end, not inline in every section.
 - Close affordances belong to the host. Do not put a close button in `HelpPanel.Header`; the `Drawer` or side rail already has one.
@@ -119,7 +119,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 The root ships a **compound API**: an `index.ts` (beside `help-panel.vue`) attaches every sub-component to the root so `<HelpPanel.Header>`, `<HelpPanel.Group>` and `<HelpPanel.Footer>` resolve from one import; the standalone imports remain the tree-shaking path. The panel has no open/closed state, so there is no `Trigger` / `Content`: every member is named after a part of a help page. 6.0 removed the tutorial mode (`HelpPanel.Tutorial`, `HelpPanel.Task`): `TutorialPanel` owns tutorials.
 
-Composed DS components: `skeleton` (root, `loading`), `divider` (`Links`). `link` is composed by the consumer through slots, never imported by the panel.
+Composed DS components: `skeleton` (root, `loading`), `separator` (`Footer`). `link` is composed by the consumer through slots, never imported by the panel.
 
 ### HelpPanel.Header
 
@@ -176,7 +176,7 @@ The root, while `loading`: the default slot is not rendered; in its place the ro
 ## Accessibility
 
 - Keyboard map: `Tab` moves through the composed links and action buttons in reading order. The panel adds no key handling of its own: no roving tabindex, no arrow navigation. `Esc` and focus trap / restore are owned by the host (`Drawer`), not by the panel.
-- ARIA: the root is an `<aside>` (complementary landmark) named by `aria-label` from `ariaLabel`; `aria-busy="true"` while `loading`. Headings form an outline (`HelpPanel.Header` is `<h2>`, `Section` / `Links` titles are `<h3>`) and each `<section>` is `aria-labelledby` its heading via `useId()`.
+- ARIA: the root is an `<aside>` (complementary landmark) named by `aria-label` from `ariaLabel`; `aria-busy="true"` while `loading`. Headings form an outline (`HelpPanel.Header` is `<h2>`, `Group` / `Footer` titles are `<h3>`) and each `<section>` is `aria-labelledby` its heading via `useId()`.
 
 ## Examples
 

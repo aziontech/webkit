@@ -8,8 +8,10 @@ import { h } from 'vue'
 import Refetching from '../../../../examples/donut-chart/refetching.vue'
 import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
-import type { ChartSeries } from '../lib'
+import { takesKey } from '../../../test/takes-key'
+import { type ChartSeries, normalizeSeries } from '../lib'
 import DonutChart from './donut-chart.vue'
+import { donutSlices } from './lib/donut-slices'
 
 const countries: ChartSeries[] = [
   { id: 'br', name: 'Brazil', values: [48200] },
@@ -126,6 +128,24 @@ describe('DonutChart', () => {
     expect(strokes.at(-1)).toBe('var(--chart-series-other)')
   })
 
+  it('takes Escape only with a slice active and clears a keyboard reading when focus leaves', async () => {
+    const view = mount()
+    const ring = view.getByTestId('donut-chart__ring')
+    ring.focus()
+    expect(await takesKey(ring, 'Escape')).toBe(false)
+    await fireEvent.keyDown(ring, { key: 'ArrowRight' })
+    expect(await takesKey(ring, 'Escape')).toBe(true)
+    await fireEvent.keyDown(ring, { key: 'ArrowRight' })
+    expect(ring.querySelectorAll('[data-dimmed]')).toHaveLength(2)
+    ring.blur()
+    await vi.waitFor(() => expect(ring.querySelectorAll('[data-dimmed]')).toHaveLength(0))
+  })
+
+  it('dims no slice for an active index past the data', () => {
+    const ring = mount({ activeIndex: 9 }).getByTestId('donut-chart__ring')
+    expect(ring.querySelectorAll('[data-dimmed]')).toHaveLength(0)
+  })
+
   it('swaps the center to the active slice and announces it', async () => {
     const view = mount()
     const ring = view.getByTestId('donut-chart__ring')
@@ -161,6 +181,58 @@ describe('DonutChart', () => {
     await fireEvent.keyDown(ring, { key: 'End' })
     await fireEvent.keyDown(ring, { key: 'Enter' })
     expect((view.emitted('slice-click') as unknown[][])[1]?.[1]).toEqual(countries[2])
+  })
+
+  it('picks a slice on touch and keeps its reading until a tap outside', async () => {
+    const view = mount()
+    const slice = view.container.querySelector('[data-series="us"]')!
+    const svg = slice.closest('svg')!
+    const touch = { pointerType: 'touch' }
+    await fireEvent.pointerEnter(slice, touch)
+    await fireEvent.pointerDown(slice, touch)
+    await fireEvent.pointerUp(slice, touch)
+    await fireEvent.pointerLeave(svg, touch)
+    await fireEvent.click(slice)
+    expect((view.emitted('slice-click') as unknown[][])[0]?.[1]).toEqual(countries[1])
+    expect(view.getByTestId('donut-chart__center').textContent).toContain('United States')
+    await fireEvent.pointerDown(document.body, touch)
+    expect(view.getByTestId('donut-chart__center').textContent).toContain('Total')
+  })
+
+  it('clears the slice when a mouse or a hovering pen leaves the ring', async () => {
+    const view = mount()
+    const slice = view.container.querySelector('[data-series="us"]')!
+    for (const pointerType of ['mouse', 'pen']) {
+      await fireEvent.pointerEnter(slice, { pointerType })
+      expect(view.getByTestId('donut-chart__center').textContent).toContain('United States')
+      await fireEvent.pointerLeave(slice.closest('svg')!, { pointerType })
+      expect(view.getByTestId('donut-chart__center').textContent).toContain('Total')
+    }
+  })
+
+  it('paints a mark for a slice under one percent', () => {
+    const [large, small] = donutSlices(
+      normalizeSeries([
+        { id: 'hit', name: 'Hit', values: [9950] },
+        { id: 'miss', name: 'Miss', values: [50] }
+      ]),
+      10_000
+    )
+    expect(Number.parseFloat(large!.dash)).toBeCloseTo(98.9)
+    expect(Number.parseFloat(small!.dash)).toBeCloseTo(0.4)
+  })
+
+  it('keeps the ghost behind a custom empty or error slot', () => {
+    for (const [name, props] of [
+      ['empty', { series: [] }],
+      ['error', { error: 'Timed out' }]
+    ] as const) {
+      const view = mount(props, { [name]: () => h('p', 'Custom label') })
+      expect(view.getByTestId('donut-chart__placeholder-ghost')).toBeTruthy()
+      expect(view.getByTestId('donut-chart__placeholder-card').textContent).toBe('Custom label')
+      expect(view.queryByRole('alert')).toBeNull()
+      view.unmount()
+    }
   })
 
   it('hides a slice from the legend and keeps it listed', async () => {

@@ -73,7 +73,7 @@
   <section
     v-bind="$attrs"
     :id="anchor || undefined"
-    :aria-label="label || undefined"
+    :aria-label="(filled && label) || undefined"
     class="scroll-mt-(--spacing-2xl)"
   >
     <Module

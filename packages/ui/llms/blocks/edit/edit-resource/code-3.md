@@ -6,6 +6,7 @@
 
 The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add edit/edit-resource`.
 
+- `blocks/edit/edit-resource/parts/protocols-mtls-group.vue`
 - `blocks/edit/edit-resource/parts/protocols-page.vue`
 - `blocks/edit/edit-resource/parts/protocols-upload-drawer.vue`
 - `blocks/edit/edit-resource/parts/resource-settings-page.vue`

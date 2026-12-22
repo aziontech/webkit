@@ -10,7 +10,10 @@ import TableView from '../../../../examples/map-chart/table-view.vue'
 import View from '../../../../examples/map-chart/view.vue'
 import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { takesKey } from '../../../test/takes-key'
+import { mapBubbles, mapItems, stagePosition } from './lib/map-geometry'
 import MapChart from './map-chart.vue'
+import { MAP_CHART_COUNTRIES } from './map-chart-countries'
 
 const regions = [
   { id: 'BR', value: 48200 },
@@ -52,6 +55,80 @@ describe('MapChart', () => {
     expect(plot.querySelector('[data-region="DE"]')?.getAttribute('data-bin')).toBe('0')
     expect(plot.querySelector('[data-region="ZZ"]')).toBeNull()
     expect(view.getByTestId('map-chart__legend').textContent).toContain('48.2K')
+  })
+
+  it('keys every shape by a current ISO 3166-1 alpha-2 code', () => {
+    const retired = [
+      'BU',
+      'CS',
+      'DD',
+      'DY',
+      'FX',
+      'HV',
+      'NH',
+      'RH',
+      'SU',
+      'TP',
+      'UK',
+      'VD',
+      'YD',
+      'YU',
+      'ZR'
+    ]
+    const ids = Object.keys(MAP_CHART_COUNTRIES)
+    expect(ids.filter((id) => !/^[A-Z]{2}$/.test(id) || retired.includes(id))).toEqual([])
+    expect(ids).toEqual(expect.arrayContaining(['FR', 'GB', 'RU', 'BJ', 'BF', 'RS']))
+  })
+
+  it('shades France, the United Kingdom and Russia from their ISO codes', async () => {
+    const view = mount({
+      regions: [
+        { id: 'FR', value: 900 },
+        { id: 'GB', value: 500 },
+        { id: 'RU', value: 100 }
+      ],
+      points: []
+    })
+    await ready(view)
+    const plot = view.getByTestId('map-chart__plot')
+    for (const id of ['FR', 'GB', 'RU'])
+      expect(plot.querySelector(`[data-region="${id}"]`)).toBeTruthy()
+    await fireEvent.keyDown(plot, { key: 'ArrowRight' })
+    expect(view.getByTestId('map-chart__tooltip').textContent).toContain('France')
+  })
+
+  it('draws no tooltip and dims nothing for a place outside the framed view', async () => {
+    const view = mount({
+      view: 'europe',
+      regions: [
+        { id: 'US', value: 900 },
+        { id: 'DE', value: 100 }
+      ],
+      points: []
+    })
+    await ready(view)
+    const plot = view.getByTestId('map-chart__plot')
+    await vi.waitFor(() => expect(plot.getBoundingClientRect().height).toBeGreaterThan(0))
+    const germany = plot.querySelector('[data-region="DE"]')
+    await fireEvent.keyDown(plot, { key: 'ArrowRight' })
+    expect(announced()).toBe('United States: 900')
+    expect(view.queryByTestId('map-chart__tooltip')).toBeNull()
+    expect(germany?.hasAttribute('data-dimmed')).toBe(false)
+    await fireEvent.keyDown(plot, { key: 'ArrowRight' })
+    expect(view.getByTestId('map-chart__tooltip').textContent).toContain('Germany')
+  })
+
+  it('anchors a country that is partly in the framed view on the part that shows', async () => {
+    const view = mount({ view: 'europe', regions: [{ id: 'RU', value: 900 }], points: [] })
+    await ready(view)
+    const plot = view.getByTestId('map-chart__plot')
+    await fireEvent.keyDown(plot, { key: 'ArrowRight' })
+    const tooltip = await vi.waitFor(() => view.getByTestId('map-chart__tooltip'))
+    const [x = -1, y = -1] = tooltip.style.translate.split(' ').map(Number.parseFloat)
+    expect(x).toBeGreaterThan(0)
+    expect(x).toBeLessThanOrEqual(plot.offsetWidth)
+    expect(y).toBeGreaterThanOrEqual(0)
+    expect(y).toBeLessThanOrEqual(plot.offsetHeight)
   })
 
   it('draws one bubble per location, larger for the larger value', () => {
@@ -135,6 +212,37 @@ describe('MapChart', () => {
     expect(active.value).toBe('BR')
     await fireEvent.keyDown(plot, { key: 'Escape' })
     expect(active.value).toBeNull()
+  })
+
+  it('keeps the tooltip of a bubble only while part of its circle shows', () => {
+    const [large, small] = mapBubbles(points)
+    const items = mapItems([], [points[0]!, { ...points[0]!, id: 'low', value: 0 }], null, () => '')
+    const beside = { x: large!.x + 20, y: large!.y - 50, width: 100, height: 100 }
+    expect(small!.r).toBeLessThan(large!.r)
+    expect(stagePosition(items[0]!, null, beside, 100, 100)?.x).toBe(0)
+    expect(stagePosition(items[1]!, null, beside, 100, 100)).toBeNull()
+  })
+
+  it('takes Escape only with a place active and clears a keyboard reading when focus leaves', async () => {
+    const view = mount()
+    await ready(view)
+    const plot = view.getByTestId('map-chart__plot')
+    const root = view.getByTestId('map-chart')
+    plot.focus()
+    expect(await takesKey(plot, 'Escape')).toBe(false)
+    await fireEvent.keyDown(plot, { key: 'ArrowRight' })
+    expect(await takesKey(plot, 'Escape')).toBe(true)
+    await fireEvent.keyDown(plot, { key: 'ArrowRight' })
+    expect(root.hasAttribute('data-active')).toBe(true)
+    plot.blur()
+    await vi.waitFor(() => expect(root.hasAttribute('data-active')).toBe(false))
+  })
+
+  it('dims nothing for an active key that is not on the map', async () => {
+    const view = mount({ activeKey: 'gone' })
+    await ready(view)
+    expect(view.getByTestId('map-chart').hasAttribute('data-active')).toBe(false)
+    expect(view.container.querySelectorAll('[data-dimmed]')).toHaveLength(0)
   })
 
   it('keeps a table twin and shows it in table view', () => {

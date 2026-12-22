@@ -52,6 +52,9 @@ export const toastRegions = (items: ToastView[], fallback: ToastPosition): Toast
   }))
 }
 
+export const shownCount = (region: ToastRegion, max: number, focusedId: string | null): number =>
+  Math.max(max, region.live.findIndex((item) => item.entry.id === focusedId) + 1)
+
 const stackHeight = (
   region: ToastRegion,
   heights: Record<string, number>,

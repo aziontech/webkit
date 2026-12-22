@@ -9,7 +9,7 @@
 
 <template>
   <div class="flex flex-col gap-(--spacing-sm)">
-    <Field>
+    <Field class="w-full max-w-(--container-xs)">
       <Field.Label>Authentication code</Field.Label>
       <OtpInput
         v-model="code"

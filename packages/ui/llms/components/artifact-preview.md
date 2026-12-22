@@ -137,7 +137,7 @@ Extension points: the root `article` carries `data-slot="artifact-preview"` and 
 
 - Container queries: none.
 - Narrow: title and description truncate; actions stay.
-- Touch: actions are `IconButton` / small `Button` (44 px on coarse pointers).
+- Touch: actions are `IconButton` / small `Button` (44 px on coarse pointers). They sit `--spacing-md` apart on a coarse pointer.
 - Reflow: the body scrolls inside the card.
 
 ## Internationalization

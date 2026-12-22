@@ -108,6 +108,7 @@ Two-way values (`v-model:searchOpen`) are in [v-model](#v-model).
 - Landmarks: the bar is the `SiteHeaderSection` banner named "Azion"; the sections are inside the layout's single `<main>`; the footer is the `SiteFooterSection` `contentinfo`. A page must not render a second `<main>`.
 - Skip link: the first `Tab` stop is a `SkipLink` (`Skip to content`, visible on focus); it moves focus to the `<main>` (given a generated `id`), past the bar.
 - Keyboard map: `Tab` runs skip link: bar: page: footer; `⌘K` / `Ctrl K` opens the palette (owned by `Command`); in the palette `ArrowUp` / `ArrowDown` move, `Enter` chooses, `Escape` closes and returns focus. The bar's menus and sheet own their keyboard models.
+- Route announcement: after an in-site route change remounts the `<main>`, the layout focuses the first `h1` of the new page one frame after render (after the palette returned focus), adding `tabindex="-1"` when missing; that `h1` draws no focus ring. A late `h1` is awaited and focused unless focus moved. Never on the first render, a query or hash change, or when the page took focus itself. Pages never focus their own `h1`.
 
 ## Right-to-left
 

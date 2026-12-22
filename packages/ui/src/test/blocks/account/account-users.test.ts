@@ -39,6 +39,35 @@ describe('account/account-users', () => {
     expect(view.container.textContent).toContain('Teams')
   })
 
+  it('names roles and statuses through labels in the table, the filter, the search and the role picker', async () => {
+    const view = render(AccountUsers, {
+      props: {
+        labels: { roleDeveloper: 'Pessoa desenvolvedora', statusInvited: 'Convidado' }
+      }
+    })
+    expect(view.getAllByText('Pessoa desenvolvedora').length).toBeGreaterThan(0)
+    expect(view.getAllByText('Convidado').length).toBeGreaterThan(0)
+    expect(view.queryByText('Developer')).toBeNull()
+    expect(view.queryByText('Invited')).toBeNull()
+    const filter = view.getByRole('combobox', { name: 'Filter users' })
+    await userEvent.click(filter)
+    await userEvent.fill(filter, 'Role = ')
+    expect(await view.findByRole('option', { name: /Pessoa desenvolvedora/ })).toBeTruthy()
+    await userEvent.fill(filter, 'convidado')
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => {
+      const rows = Array.from(document.querySelectorAll('[data-focus-row]'))
+      expect(rows.length).toBeGreaterThan(0)
+      expect(rows.every((row) => row.textContent?.includes('Convidado'))).toBe(true)
+    })
+    await fireEvent.click(button(document.body, 'Invite user'))
+    await waitFor(() =>
+      expect(dialog()?.querySelector('#invite-role')?.textContent).toContain(
+        'Pessoa desenvolvedora'
+      )
+    )
+  })
+
   it('opens the profile on a row click as it does on Enter, but not from a control in the row', async () => {
     const view = render(AccountUsers)
     await fireEvent.click(view.getByRole('button', { name: 'Actions for Avery Stone' }))

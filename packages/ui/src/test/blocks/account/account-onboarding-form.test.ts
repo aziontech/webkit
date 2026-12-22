@@ -224,6 +224,12 @@ describe('account/account-onboarding-form', () => {
       await userEvent.fill(within(drawer).getByLabelText(/^Name on card/), 'Jane Doe')
       await userEvent.click(within(drawer).getByRole('button', { name: 'Update' }))
       await waitFor(() => expect(drawer.textContent).toContain('Ending in 4242'))
+      const change = () => within(drawer).getByRole('button', { name: 'Change' })
+      await waitFor(() => expect(document.activeElement).toBe(change()))
+      await userEvent.click(change())
+      await within(drawer).findByLabelText(/^Card number/)
+      await userEvent.click(within(drawer).getAllByRole('button', { name: 'Cancel' })[0]!)
+      await waitFor(() => expect(document.activeElement).toBe(change()))
     }
   )
 
@@ -292,7 +298,13 @@ describe('account/account-onboarding-form', () => {
       props: {
         step: 2,
         error: 'The API answered 503.',
-        defaultValues: { plan: 'free', usage: 'work', role: 'other' }
+        defaultValues: {
+          fullName: 'Jane Doe',
+          organizationName: 'Acme Inc.',
+          plan: 'free',
+          usage: 'work',
+          role: 'other'
+        }
       }
     })
     expect(await view.findByText('The API answered 503.')).toBeTruthy()
@@ -335,4 +347,95 @@ describe('account/account-onboarding-form', () => {
     expect(view.container.textContent).toContain('jane.doe@example.com')
     expect(view.container.textContent).not.toContain('myemail@example.com')
   })
+
+  it('focuses the plans, tied to the message, when Continue finds none picked', async () => {
+    const view = render(Plan)
+    await userEvent.click(view.getByRole('button', { name: 'Continue' }))
+    const group = view.getByRole('radiogroup')
+    await waitFor(() => expect(group.contains(document.activeElement)).toBe(true))
+    expect(group.getAttribute('aria-invalid')).toBe('true')
+    expect(document.getElementById(group.getAttribute('aria-describedby')!)?.textContent).toContain(
+      'Select a plan to continue.'
+    )
+  })
+
+  it('focuses the first unanswered question when Create organization cannot advance', async () => {
+    const view = render(Profile)
+    await userEvent.click(view.getByRole('button', { name: 'Create organization' }))
+    const [usage, role] = view.getAllByRole('radiogroup')
+    await waitFor(() => expect(usage!.contains(document.activeElement)).toBe(true))
+    expect(role!.getAttribute('aria-invalid')).toBe('true')
+    await userEvent.click(within(usage!).getAllByRole('radio')[0]!)
+    await userEvent.click(view.getByRole('button', { name: 'Create organization' }))
+    await waitFor(() => expect(role!.contains(document.activeElement)).toBe(true))
+    expect(usage!.getAttribute('aria-invalid')).not.toBe('true')
+  })
+
+  it('opens the step with the missing answer when Create organization needs it', async () => {
+    const view = render(AccountOnboardingForm, {
+      props: {
+        step: 2,
+        defaultValues: {
+          fullName: 'Jane Doe',
+          organizationName: 'Acme Inc.',
+          usage: 'work',
+          role: 'other'
+        }
+      }
+    })
+    await userEvent.click(view.getByRole('button', { name: 'Create organization' }))
+    expect(await view.findByText('Select a plan to continue.')).toBeTruthy()
+    await waitFor(() =>
+      expect(view.getByRole('radiogroup').contains(document.activeElement)).toBe(true)
+    )
+    expect(view.emitted('submit')).toBeUndefined()
+  })
+
+  it(
+    'sends the card, period and address of the confirmed upgrade, whatever a cancelled one changed',
+    { timeout: 30_000 },
+    async () => {
+      const view = render(AccountOnboardingForm, {
+        props: {
+          step: 1,
+          defaultValues: {
+            fullName: 'Jane Doe',
+            organizationName: 'Acme Inc.',
+            usage: 'work',
+            role: 'other'
+          }
+        }
+      })
+      const submitted = async () => {
+        await userEvent.click(await view.findByRole('button', { name: 'Create organization' }))
+        return view.emitted<unknown[]>('submit')!.at(-1)![1] as Record<string, unknown>
+      }
+      await userEvent.click(view.getByRole('radio', { name: /Pro plan/ }))
+      const pro = await view.findByRole('dialog', { name: 'Upgrade to Pro' })
+      await userEvent.click(within(pro).getByRole('radio', { name: 'Monthly' }))
+      await userEvent.click(within(pro).getByRole('checkbox'))
+      await userEvent.click(within(pro).getByRole('button', { name: 'Change' }))
+      await userEvent.fill(await within(pro).findByLabelText(/^Card number/), '5555555555554444')
+      await userEvent.fill(within(pro).getByLabelText(/^Expiration date/), '1230')
+      await userEvent.fill(within(pro).getByLabelText(/^Security code/), '123')
+      await userEvent.fill(within(pro).getByLabelText(/^Name on card/), 'Jane Doe')
+      await userEvent.click(within(pro).getByRole('button', { name: 'Upgrade' }))
+      const confirmed = {
+        plan: 'pro',
+        billingPeriod: 'monthly',
+        billingAddress: { line1: '', postalCode: '' },
+        card: { number: '5555555555554444', holder: 'Jane Doe' }
+      }
+      expect(await submitted()).toMatchObject(confirmed)
+
+      await userEvent.click(view.getByRole('button', { name: 'Back' }))
+      await userEvent.click(await view.findByRole('radio', { name: /Enterprise plan/ }))
+      const enterprise = await view.findByRole('dialog', { name: 'Upgrade to Enterprise' })
+      expect(enterprise.textContent).toContain('Ending in 4444')
+      await userEvent.click(within(enterprise).getByRole('button', { name: 'Cancel' }))
+      await waitFor(() => expect(view.queryByRole('dialog')).toBeNull())
+      await userEvent.click(view.getByRole('button', { name: 'Continue' }))
+      expect(await submitted()).toMatchObject(confirmed)
+    }
+  )
 })

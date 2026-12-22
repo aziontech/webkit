@@ -75,18 +75,24 @@ export async function publishVersion({ storage, dir, id, previous, files = readB
   const plan = planVersion(files, previous)
   const present = new Map((await storage.list(`${id}/`)).map((item) => [item.key, item]))
   const workers = workersFor(storage)
+  const alreadyStored = (path, read) => {
+    const object = present.get(`${id}/${path}`)
+    return Boolean(object?.etag && object.size === files[path].size && object.etag === md5(read()))
+  }
   let resumed = 0
   await inParallel(plan.upload, workers, async (path) => {
     const data = readFileSync(join(dir, path))
-    const stored = present.get(`${id}/${path}`)
-    if (stored?.etag && stored.size === data.length && stored.etag === md5(data)) {
+    if (alreadyStored(path, () => data)) {
       resumed += 1
       return
     }
     await storage.put(`${id}/${path}`, data, contentType(path))
   })
   await inParallel([...plan.copy, ...plan.carried], workers, async (path) => {
-    if (present.has(`${id}/${path}`)) {
+    const kept = files[path]
+      ? alreadyStored(path, () => readFileSync(join(dir, path)))
+      : present.has(`${id}/${path}`)
+    if (kept) {
       resumed += 1
       return
     }
@@ -96,6 +102,11 @@ export async function publishVersion({ storage, dir, id, previous, files = readB
   const expected = [...plan.upload, ...plan.copy, ...plan.carried]
   const absent = expected.filter((path) => !stored.has(`${id}/${path}`))
   if (absent.length) throw new Error(`${id} is incomplete, ${absent.length} files are missing`)
+  const wanted = new Set(expected.map((path) => `${id}/${path}`))
+  await removeAll(
+    storage,
+    [...stored].filter((key) => !wanted.has(key)).map((key) => ({ key }))
+  )
   const carried = plan.carried.map((path) => [path, { ...previous.files[path], carried: true }])
   const record = { id, files: { ...files, ...Object.fromEntries(carried) } }
   await storage.put(recordKey(id), JSON.stringify(record), contentType('.json'))

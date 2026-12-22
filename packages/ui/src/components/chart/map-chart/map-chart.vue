@@ -4,6 +4,7 @@
 
   import { useChartEntrance } from '../../../composables/use-chart-entrance'
   import { useChartLabelling } from '../../../composables/use-chart-labelling'
+  import { useChartReading } from '../../../composables/use-chart-reading'
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
   import { useElementListener } from '../../../composables/use-element-listener'
   import { useTranslate } from '../../../composables/use-translate'
@@ -99,11 +100,11 @@
   const activeKey = defineModel<string | null>('activeKey', { default: null })
 
   defineSlots<{
-    /** Replaces the default empty placeholder. */
+    /** Replaces the label card of the empty placeholder. */
     empty(): unknown
-    /** Actions under the default empty placeholder, such as a Clear filters button. */
+    /** Actions on the label card of the empty placeholder, such as a Clear filters button. */
     'empty-actions'(): unknown
-    /** Replaces the default failed placeholder. */
+    /** Replaces the label card of the failed placeholder. */
     error(): unknown
   }>()
 
@@ -113,6 +114,11 @@
   const mounted = useMounted()
   const uid = useId()
   const stageEl = ref<globalThis.HTMLElement | null>(null)
+  const { driven, setActive, setActiveByKey, clearActive } = useChartReading({
+    focusEl: stageEl,
+    model: activeKey,
+    hasActive: () => active.value !== null
+  })
   const { width: stageWidth, height: stageHeight } = useElementSize(stageEl)
   const geometry = useMapChartGeometry(() => props.regions.length)
 
@@ -175,23 +181,26 @@
     t('mapChart.summary', { count: items.value.length, total: valueText(sumOf(items.value)) })
   )
   const announcement = computed(() =>
-    active.value
+    active.value && driven.value
       ? t('mapChart.reading', { name: active.value.name, value: valueText(active.value.value) })
       : ''
   )
 
-  const readout = computed(() => {
-    const item = active.value
-    if (!item?.anchor || !stageWidth.value) return null
-    const { x, y } = stagePosition(item.anchor, box.value, stageWidth.value, stageHeight.value)
-    return {
-      x,
-      y,
-      side: x < stageWidth.value / 2 ? 'end' : 'start',
-      name: item.name,
-      value: valueText(item.value)
-    }
-  })
+  const position = computed(() =>
+    active.value
+      ? stagePosition(active.value, geometry.value, box.value, stageWidth.value, stageHeight.value)
+      : null
+  )
+  const readout = computed(() =>
+    active.value && position.value
+      ? {
+          ...position.value,
+          side: position.value.x < stageWidth.value / 2 ? 'end' : 'start',
+          name: active.value.name,
+          value: valueText(active.value.value)
+        }
+      : null
+  )
 
   const { accessibleName, labelledBy, describedBy } = useChartLabelling(
     () => props.ariaLabel,
@@ -199,10 +208,6 @@
   )
 
   const { entered } = useChartEntrance({ show: showMap, ready: mounted })
-
-  function setActive(id: string | null) {
-    if (activeKey.value !== id) activeKey.value = id
-  }
 
   function activate(event: MouseEvent | globalThis.KeyboardEvent, item: MapChartItem | null) {
     if (!item) return
@@ -215,27 +220,24 @@
     if (last < 0) return
     const at = items.value.findIndex((item) => item.id === activeKey.value)
     const key = logicalArrowKey(event.key, direction.value)
-    const pick = (index: number) => setActive(items.value[index]?.id ?? null)
     const target = stepIndex(key, at === -1 ? null : at, last, STEP_FORWARD, STEP_BACKWARD)
-    if (target !== undefined) pick(target)
-    else if (key === 'Escape') setActive(null)
+    if (target !== undefined) setActiveByKey(items.value[target]?.id ?? null)
     else if (key === 'Enter' || key === ' ') activate(event, active.value)
-    else return
+    else if (key !== 'Escape' || !clearActive()) return
     event.preventDefault()
   }
 
   function onClick(event: MouseEvent) {
     const id = markId(event.target)
     if (!id) return
-    const item = items.value.find((entry) => entry.id === id) ?? null
     setActive(id)
-    activate(event, item)
+    activate(event, items.value.find((entry) => entry.id === id) ?? null)
   }
 
   useElementListener(stageEl, 'keydown', onKeydown)
   useElementListener(stageEl, 'click', onClick)
 
-  const dimmed = (id: string) => activeKey.value !== null && activeKey.value !== id
+  const dimmed = (id: string) => position.value !== null && activeKey.value !== id
 
   const MARK_CLASS =
     'cursor-pointer opacity-0 transition-opacity duration-slow-01 ease-productive-entrance ' +
@@ -250,7 +252,7 @@
     :data-testid="testId"
     data-slot="map-chart"
     :data-view="view"
-    :data-active="activeKey !== null || null"
+    :data-active="active !== null || null"
     :data-geometry="regions.length ? (geometry ? 'ready' : 'loading') : null"
     :loading="loading"
     :refetching="refetching"
@@ -388,7 +390,7 @@
           class="-translate-y-1/2"
         >
           <span class="px-(--spacing-sm) py-(--spacing-xs) text-label-code-md tabular-nums">
-            {{ readout.value }}
+            <bdi>{{ readout.value }}</bdi>
           </span>
         </ChartTooltipPanel>
       </div>

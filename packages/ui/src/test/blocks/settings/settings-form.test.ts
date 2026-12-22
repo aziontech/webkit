@@ -36,6 +36,14 @@ describe('settings/settings-form · Profile', () => {
     expect(options[0]?.label.localeCompare(options[1]?.label ?? '')).toBeLessThan(0)
   })
 
+  it('locks the address selects while saving and rewords their titles', () => {
+    const view = render(ProfilePage, {
+      props: { saving: true, labels: { state: 'Estado', city: 'Cidade' } }
+    })
+    for (const name of ['Country', 'Estado', 'Cidade'])
+      expect(view.getByRole('combobox', { name })).toHaveAttribute('data-disabled')
+  })
+
   it('links to MFA management instead of a second enforcement switch', () => {
     const view = render(Profile)
     expect(view.queryByRole('switch', { name: /multi-factor/i })).toBeNull()
@@ -255,6 +263,22 @@ const pressShortcut = (key: string, target: Element = document.body) => {
 }
 
 describe('settings/settings-form save shortcut', () => {
+  it('drops the failure on Discard, so the next edit starts clean', async () => {
+    const view = render(SettingsForm, { props: { defaultDraft: { fullName: 'Jane Doe' } } })
+    const failure = () => view.queryByTestId('save-bar')?.querySelector('[role="alert"]') ?? null
+    await view.rerender({ loading: true })
+    await view.rerender({ loading: false, error: "The request didn't reach the server." })
+    await waitFor(() => expect(failure()).not.toBeNull())
+    await fireEvent.click(view.getByRole('button', { name: 'Discard' }))
+    await waitFor(() => expect(view.queryByTestId('save-bar')).toBeNull())
+    await userEvent.fill(view.getByRole('textbox', { name: 'Full name' }), 'Sam Lee')
+    await waitFor(() => expect(view.getByTestId('save-bar')).toBeTruthy())
+    expect(failure()).toBeNull()
+    await view.rerender({ loading: true })
+    await view.rerender({ loading: false })
+    await waitFor(() => expect(failure()).not.toBeNull())
+  })
+
   it('leaves Command S to the browser while clean and saves on it once the form changes', async () => {
     const view = render(SettingsForm)
     expect(pressShortcut('s').defaultPrevented).toBe(false)

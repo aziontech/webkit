@@ -83,7 +83,7 @@ json_url: https://design.azion.run/components/doc-changelog-entry.json
 ## States
 
 - Visual states: `default`, plus `hover` / `focus-visible` on the label anchor, the label underlines and the chain glyph fades in
-- Anchor derivation: an explicit `anchor` prop wins; otherwise the id is the `label` slugified (inline markup stripped, lowercased, kebab-cased), or the `label` and `title` slugified together when a `title` is set, so entries sharing a date stay distinct. The `h2` takes the same id with a `-label` suffix, and the section's `aria-labelledby` points at it
+- Anchor derivation: an explicit `anchor` prop wins; otherwise the id is the `label` slugified (inline markup stripped, Latin accents folded, letters of other scripts kept, lowercased, kebab-cased; a label with no letter or digit takes a generated id), or the `label` and `title` slugified together when a `title` is set, so entries sharing a date stay distinct. The `h2` takes the same id with a `-label` suffix, and the section's `aria-labelledby` points at it
 - Heading navigation degrades gracefully: the anchor calls the handler a page provided via `provideHeadingNavigation`; outside a provider the injected default is a no-op: activation never throws, and native hash navigation handles the jump
 - `data-doc-block` + `data-doc-changelog-entry` mark the entry for `DocProse` block rhythm and let an entry that follows another bridge the rule through the block gap; `data-doc-chrome` keeps prose rules off the label column
 - Below `md` the columns stack and the rule drops; from `md` up the label column sticks (`md:sticky`) while the notes scroll past

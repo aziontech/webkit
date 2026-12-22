@@ -3,10 +3,10 @@ name: status-indicator
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 10
-checksum: bc1a6c627f9582c23c930682c220f90d3dff91b6bbce3a07e8b766b23ce0e5b6
+spec_version: 11
+checksum: 9dbb66d9f345c9d3108bbd7f4b6063ed51c68992d4d70709c6a95cd29d0d8de7
 created: 2026-05-22
-last_updated: 2026-12-09
+last_updated: 2026-12-22
 ---
 
 # Status Indicator — Component Spec
@@ -81,7 +81,7 @@ Shows the settled or transitional state of one resource as a colored dot (or a s
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default`, `loading`, `live`
 - Narrow container: the indicator shrinks to its container and the label ends in an ellipsis instead of overflowing.
 
 ## Motion & Animations
@@ -98,7 +98,6 @@ Shows the settled or transitional state of one resource as a colored dot (or a s
 | text       | `var(--text-default)`                                                                                                     |
 | spacing    | `var(--spacing-xs)`                                                                                                       |
 | shape      | `var(--shape-control)`                                                                                                    |
-| ring       | `var(--ring-color)`                                                                                                       |
 | dot        | `var(--success-mark)`, `var(--info-mark)`, `var(--warning-mark)`, `var(--danger-mark)`; `var(--text-muted)` for `neutral` |
 
 ## Theme gaps
@@ -109,12 +108,12 @@ Shows the settled or transitional state of one resource as a colored dot (or a s
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: `focus-ring-offset`
-- Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
+- Visible focus: not applicable: the indicator is not focusable.
+- Keyboard map: none, the indicator is not focusable.
 - ARIA: no role on the root. It is plain text (the dot is `aria-hidden`; the label carries the meaning), because a table of 1k rows would otherwise hold 1k live regions and announce every change. `aria-busy="true"` while `loading`. Tests: `src/test/live-regions.test.ts`.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
-- Touch target: not applicable without `href`; with `href` the link is the size of its label, with no coarse-pointer extension.
+- Touch target: not applicable, the indicator is not interactive.
 - Forced colors: the dot opts out of forced colour adjustment and paints `CanvasText`, so it stays visible when backgrounds are forced to `Canvas`; the severity is still carried by the label text, never by the dot's colour alone. Tests: `src/test/forced-colors.test.ts`.
 
 ## Examples

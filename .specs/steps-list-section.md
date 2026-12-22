@@ -4,11 +4,11 @@ category: section
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 2
+spec_version: 3
 template: 2
-checksum: b2ff71c333966584feb23d2555100ec529311c24e2cf40d3cfda1b5230c41e39
+checksum: 0a46f772e9acb2dbdddcc4f0729a578cc0b14d290ab21ba98d89239204838bf7
 created: 2026-12-05
-last_updated: 2026-12-16
+last_updated: 2026-12-22
 ---
 
 # StepsListSection — Component Spec
@@ -94,7 +94,7 @@ The numbered-stages band of a marketing page: a header, then a framed ordered li
 - Extension points: `StepsListSectionProps`, `StepsListSectionStep`, `StepsListSectionVariant` and `StepsListSectionAction` are exported; the consumer `class` merges onto the root; the root `data-testid` falls back to `steps-list-section` and the parts are `${testId}__list`, `__step`, `__scene`; the root carries `data-slot="steps-list-section"` (passed through `SectionBand`'s `$attrs`) and every part carries `data-slot` (`steps-list-section-list`, `-step`, `-number`, `-rule`, `-scene`).
 
 - Visual states: `default`, `with-scene` (`data-scene` on the root when the `scene` slot is filled in the `list` variant), `card` (`data-variant` on the root mirrors `variant`), `started` (the `card` list reached 40% visibility; the rules between the numbers fill in)
-- `data-columns` on the `card` list is `3` or `4`: four when that leaves fewer empty cells in the last row than three, otherwise three; below `lg` the cards take two columns, below `md` one, and the joining rules are hidden
+- `data-columns` on the `card` list is `3` or `4`: four when that leaves fewer empty cells in the last row than three, otherwise three; below `lg` the cards take two columns, below `md` one, and the joining rules are hidden; the empty cells of an uneven last row are filled with the canvas, never the rule colour
 - `data-started` is set on the `card` list while it is in view and removed once it leaves the viewport, so the fill replays on the next visit
 - The header button renders only when `primaryAction` has both `label` and `href`
 - Empty: with no `title` or no `steps` the band renders nothing, so a page entry with nothing to list leaves no empty frame

@@ -198,11 +198,11 @@
 
   const ROOT_CLASS =
     'overflow-hidden pointer-coarse:overflow-visible ' +
-    '[&>[data-slot=leading]]:ps-(--spacing-md) [&>[data-slot=trailing]]:pe-(--spacing-md)'
+    '[&>[data-slot=leading]]:ps-(--spacing-sm) [&>[data-slot=trailing]]:pe-(--spacing-sm)'
 
   const INPUT_CLASS =
-    'relative z-(--z-control) w-full min-w-0 border-0 bg-transparent outline-none px-(--spacing-md) text-label-sm ' +
-    'pointer-coarse:text-body-md text-(--text-default) placeholder:text-(--text-muted) disabled:cursor-not-allowed disabled:text-(--text-disabled) read-only:cursor-default ' +
+    'relative z-(--z-control) h-full w-full min-w-0 self-stretch border-0 bg-transparent outline-none px-(--spacing-sm) text-label-sm ' +
+    'pointer-coarse:text-body-md text-(--text-default) placeholder:text-(--text-muted) disabled:cursor-not-allowed disabled:text-(--text-disabled) disabled:placeholder:text-(--text-disabled) read-only:cursor-default ' +
     '[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none'
 
   const INCREMENT_CLASS =
@@ -234,8 +234,6 @@
     <input
       data-slot="number-input"
       type="number"
-      :id="controlId"
-      :aria-describedby="describedBy"
       :value="model"
       :placeholder="placeholder"
       :readonly="readonly"
@@ -245,6 +243,8 @@
       :data-testid="testId"
       :dir="model === null ? undefined : 'auto'"
       v-bind="{ ...controlState, ...PASSWORD_MANAGER_IGNORE, ...passthroughAttrs }"
+      :id="controlId"
+      :aria-describedby="describedBy"
       :class="INPUT_CLASS"
       @beforeinput="onBeforeinput"
       @paste="onPaste"
@@ -263,7 +263,7 @@
     <template #controls>
       <span
         v-if="isDisabled"
-        class="relative z-(--z-control) flex items-center pe-(--spacing-md) text-(--text-disabled)"
+        class="relative z-(--z-control) flex items-center pe-(--spacing-sm) text-(--text-disabled)"
         aria-hidden="true"
       >
         <i class="az az-lock text-label-sm leading-none" />

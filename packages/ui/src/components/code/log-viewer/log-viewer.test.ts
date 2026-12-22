@@ -5,7 +5,7 @@ import { fireEvent, render, within } from '@testing-library/vue'
 import axe from 'axe-core'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { createCommentVNode, defineComponent, h, nextTick, ref } from 'vue'
 
 import AccordionWithLog from '../../../../examples/accordion/with-log-viewer.vue'
 import Borderless from '../../../../examples/log-viewer/borderless.vue'
@@ -366,6 +366,26 @@ describe('LogViewer', () => {
         expect(level.value).toBe('warn')
         expect(filter.getAttribute('aria-pressed')).toBe('true')
       })
+    })
+
+    it('keeps the pressed warn toggle when the next log has no warning, so the filter can be cleared', async () => {
+      const { Host, level } = makeHost({})
+      const view = render(Host)
+      await fireEvent.click(view.getByTestId('log-viewer-header__level'))
+      expect(level.value).toBe('warn')
+      view.unmount()
+
+      const calm = makeHost({ lines: LINES.slice(0, 2) })
+      calm.level.value = 'warn'
+      const next = render(calm.Host)
+      expect(next.queryAllByTestId('log-viewer__line')).toHaveLength(0)
+      const toggle = next.getByTestId('log-viewer-header__level')
+      expect(toggle.getAttribute('aria-pressed')).toBe('true')
+      toggle.focus()
+      await fireEvent.click(toggle)
+      expect(next.getAllByTestId('log-viewer__line')).toHaveLength(2)
+      expect(next.queryByTestId('log-viewer-header__level')).toBeNull()
+      await vi.waitFor(() => expect(document.activeElement).toBe(next.getByRole('textbox')))
     })
 
     describe('copy: the header control emits the root copy event with the formatted text', () => {
@@ -829,8 +849,24 @@ describe('LogViewer', () => {
         const view = render(NoMatchExample)
         const noMatch = await view.findByTestId('log-viewer-content__state__no-match')
         expect(await within(noMatch).findByText('No line matches “timeout”.')).toBeTruthy()
-        await fireEvent.click(within(noMatch).getByRole('button', { name: 'Clear search' }))
+        const clear = within(noMatch).getByRole('button', { name: 'Clear search' })
+        clear.focus()
+        await fireEvent.click(clear)
         expect(view.getAllByTestId('log-viewer__line')).toHaveLength(3)
+        expect(document.activeElement).toBe(view.getByRole('textbox'))
+      })
+
+      it('moves focus to the log body after Clear search when no header has a search field', async () => {
+        const view = render(LogViewer, {
+          props: { lines: LINES, search: 'nothing' },
+          slots: { default: () => h(LogViewerContent) }
+        })
+        const clear = await view.findByRole('button', { name: 'Clear search' })
+        clear.focus()
+        await fireEvent.click(clear)
+        await vi.waitFor(() =>
+          expect(document.activeElement).toBe(view.getByTestId('log-viewer-content__body'))
+        )
       })
 
       it('locks the controls of the Disabled example and keeps its lines', async () => {
@@ -1133,6 +1169,43 @@ describe('LogViewer', () => {
         expect(await findByText('Stopped earlier')).toBeTruthy()
       })
 
+      it('centres the chevron of a failed step on its first line and keeps the row height', () => {
+        const steps: LogViewerStep[] = [
+          { id: 'a', title: 'Build', status: 'success', duration: '9s', lines: [] },
+          { id: 'b', title: 'Rules', status: 'error', duration: '4s', lines: [] }
+        ]
+        const { getAllByTestId, getByText } = render(LogViewerSteps, {
+          props: { steps, openStep: '' }
+        })
+        const [done, failed] = getAllByTestId('accordion-trigger').map((el) =>
+          el.getBoundingClientRect()
+        )
+        expect(Math.abs(failed!.height - done!.height)).toBeLessThanOrEqual(1)
+        const middle = (el: Element) => {
+          const box = el.getBoundingClientRect()
+          return box.top + box.height / 2
+        }
+        const chevron = getAllByTestId('accordion-trigger__chevron')[1]!
+        expect(middle(chevron)).toBeCloseTo(middle(getByText('4s')), 0)
+      })
+
+      it('takes no room for a step-meta slot that renders nothing', () => {
+        const { getByText } = render(LogViewerSteps, {
+          props: {
+            steps: [
+              { id: 'a', title: 'Build', status: 'success', description: 'Bundled', lines: [] }
+            ]
+          },
+          slots: { 'step-meta': () => [createCommentVNode('v-if')] }
+        })
+        const title = getByText('Build')
+        const gap =
+          getByText('Bundled').getBoundingClientRect().left - title.getBoundingClientRect().right
+        const step = parseFloat(getComputedStyle(title.parentElement!).columnGap)
+        expect(step).toBeGreaterThan(0)
+        expect(gap).toBeCloseTo(step, 0)
+      })
+
       it('lets a consumer data-testid win and derives the parts from it', () => {
         const { getByTestId, queryByTestId } = render(LogViewerSteps, {
           props: { steps: STEPS },
@@ -1330,6 +1403,51 @@ describe('LogViewer', () => {
         expect(summary.getAttribute('dir')).toBe('auto')
       }
     )
+  })
+
+  it('wraps long folder and version lines in a narrow panel on a wide screen', async () => {
+    await page.viewport(1280, 900)
+    try {
+      const lines: LogViewerLine[] = [
+        {
+          id: 'f1',
+          time: '13:47:42',
+          type: 'folder',
+          message: 'dist/assets/vendor-very-long-chunk-name-3f9a1c2b7d.js',
+          folderType: 'asset',
+          size: '412.4 kB',
+          gzipSize: '120.1 kB'
+        },
+        {
+          id: 'v1',
+          time: '13:47:43',
+          type: 'framework-version',
+          message: 'framework-with-a-long-name v5.0.0',
+          suffix: 'building client environment for production'
+        }
+      ]
+      const view = render(() =>
+        h('div', { style: 'width: 340px' }, [
+          h(LogViewer, { lines, copyable: false }, () => h(LogViewerContent))
+        ])
+      )
+      const body = view.getByTestId('log-viewer-content__body')
+      expect(body.scrollWidth).toBeLessThanOrEqual(body.clientWidth)
+      const edge = body.getBoundingClientRect().right
+      for (const message of view.getAllByTestId('log-viewer__line-message'))
+        for (const part of message.children)
+          expect(part.getBoundingClientRect().right).toBeLessThanOrEqual(edge)
+    } finally {
+      await page.viewport(414, 896)
+    }
+  })
+
+  it('prints a folder size alone when the line has no gzip size', () => {
+    const lines: LogViewerLine[] = [
+      { id: 'f1', time: '', type: 'folder', message: 'dist/logo.png', size: '12.4 kB' }
+    ]
+    const view = render(() => h(LogViewer, { lines }, () => h(LogViewerContent)))
+    expect(view.getByTestId('log-viewer__line-size').textContent?.trim()).toBe('12.4 kB')
   })
 
   it('sets the copy control beside the search in the header of the default example', async () => {

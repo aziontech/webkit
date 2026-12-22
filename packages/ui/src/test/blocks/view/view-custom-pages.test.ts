@@ -1,12 +1,15 @@
 import { fireEvent, render, waitFor } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import {
   customPageErrors,
   pageErrors
 } from '../../../../blocks/view/view-custom-pages/lib/custom-page-resource'
 import CustomPageForm from '../../../../blocks/view/view-custom-pages/parts/custom-page-form.vue'
-import { sampleCustomPage } from '../../../../blocks/view/view-custom-pages/sample'
+import {
+  sampleCustomPage,
+  sampleCustomPages
+} from '../../../../blocks/view/view-custom-pages/sample'
 import CustomPagesCreate from '../../../../blocks/view/view-custom-pages/variants/create.vue'
 import CustomPagesEmpty from '../../../../blocks/view/view-custom-pages/variants/empty.vue'
 import CustomPagesError from '../../../../blocks/view/view-custom-pages/variants/error.vue'
@@ -137,4 +140,104 @@ describe('view/view-custom-pages block', () => {
       uninstall()
     }
   })
+})
+
+describe('view/view-custom-pages refresh (A9-B07-5)', () => {
+  it('keeps the rows on screen while a refresh runs', async () => {
+    const view = render(ViewCustomPages, { props: { customPages: sampleCustomPages } })
+    const rows = () => view.container.querySelectorAll('[data-focus-row]').length
+    await waitFor(() => expect(rows()).toBeGreaterThan(0))
+    const before = rows()
+    await view.rerender({ loading: true })
+    expect(rows()).toBe(before)
+  })
+})
+
+const catchCsv = () => {
+  let blob: Blob | null = null
+  const spies = [
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((value) => {
+      blob = value as Blob
+      return 'blob:test'
+    }),
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {}),
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  ]
+  onTestFinished(() => spies.forEach((spy) => spy.mockRestore()))
+  return () =>
+    waitFor(async () => {
+      expect(blob).not.toBeNull()
+      return blob!.text()
+    })
+}
+
+describe('view/view-custom-pages labels (A9-B06-9, A9-B06-12)', () => {
+  const row = { ...sampleCustomPages[0]!, status: 'active' as const, codes: ['404', 'default'] }
+
+  it.each(['client', 'fetch'])(
+    'prints the labels of status and default in the row and the CSV in %s mode',
+    async (mode) => {
+      const csv = catchCsv()
+      const labels = { statusActive: 'Ligado' }
+      const props =
+        mode === 'fetch'
+          ? { labels, fetch: () => Promise.resolve({ items: [row], total: 1 }) }
+          : { labels, customPages: [row] }
+      const view = render(ViewCustomPages, { props })
+      await waitFor(() => expect(view.container.textContent).toContain('Any other error'))
+      expect(view.container.textContent).toContain('Ligado')
+      await fireEvent.click(view.getByRole('button', { name: /^Download/ }))
+      const text = await csv()
+      expect(text).toContain('Any other error')
+      expect(text).toContain('Ligado')
+      expect(text).not.toContain('default')
+    }
+  )
+
+  it('matches free text against a translated status', async () => {
+    const off = {
+      ...sampleCustomPages[1]!,
+      id: 'off',
+      name: 'paused-errors',
+      status: 'inactive' as const
+    }
+    const view = render(ViewCustomPages, {
+      props: {
+        customPages: [row, off],
+        defaultText: 'desligado',
+        labels: { statusInactive: 'Desligado' }
+      }
+    })
+    await waitFor(() => expect(view.container.textContent).toContain('paused-errors'))
+    expect(view.container.querySelectorAll('[data-focus-row]')).toHaveLength(1)
+  })
+
+  it('follows new labels on rows a fetch already returned', async () => {
+    const view = render(ViewCustomPages, {
+      props: { fetch: () => Promise.resolve({ items: [row], total: 1 }) }
+    })
+    await waitFor(() => expect(view.container.textContent).toContain('Any other error'))
+    await view.rerender({ labels: { statusActive: 'Ligado', anyOtherError: 'Outro erro' } })
+    await waitFor(() => expect(view.container.textContent).toContain('Outro erro'))
+    expect(view.container.textContent).toContain('Ligado')
+  })
+})
+
+describe('view/view-custom-pages settings without a record (A9-B06-13)', () => {
+  it.each([{ loading: true }, { error: 'The API answered 503.' }])(
+    'never shows the sample with %o, and shows the custom page once it arrives',
+    async (state) => {
+      const view = render(CustomPageForm, { props: state })
+      expect(view.getByRole('heading', { level: 1 }).textContent?.trim()).toBe('Custom Page')
+      expect(view.container.textContent).not.toContain(sampleCustomPage.name)
+      expect(view.container.textContent).not.toMatch(/\d+ error pages?/)
+      await view.rerender({
+        loading: false,
+        error: '',
+        customPage: { ...sampleCustomPage, name: 'checkout-errors' }
+      })
+      expect(view.getByRole('heading', { level: 1 }).textContent?.trim()).toBe('checkout-errors')
+      expect(view.queryByRole('button', { name: 'Discard' })).toBeNull()
+    }
+  )
 })

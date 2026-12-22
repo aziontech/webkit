@@ -93,7 +93,11 @@ export function renderTokens(ctx: Ctx, tokens: DocMarkdownInline[]): VNodeChild[
       case 'citation':
         return `[${token.indexes.join('][')}]`
       case 'math':
-        return h(MathFormula, { tex: token.value, display: token.display })
+        return h(MathFormula, {
+          tex: token.value,
+          display: token.display,
+          class: token.display ? 'my-(--spacing-md)' : undefined
+        })
       case 'component':
         if (token.name === 'StatusIndicator') return renderStatus(token.props)
         if (token.name !== 'Tooltip') return null

@@ -1,9 +1,11 @@
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 
 import { formatSql } from '../../../../blocks/view/view-query-editor/lib/format-sql'
+import { QUERY_EDITOR_COPY } from '../../../../blocks/view/view-query-editor/lib/query-editor-copy'
 import CreateDatabasePage from '../../../../blocks/view/view-query-editor/parts/create-database-page.vue'
+import ImportCsvPage from '../../../../blocks/view/view-query-editor/parts/import-csv-page.vue'
 import CreateDatabase from '../../../../blocks/view/view-query-editor/variants/create-database.vue'
 import ImportCsv from '../../../../blocks/view/view-query-editor/variants/import-csv.vue'
 import QueryEditorQuery from '../../../../blocks/view/view-query-editor/variants/query.vue'
@@ -627,5 +629,105 @@ describe('view/view-query-editor toolbar controls', () => {
     await waitFor(() => expect(headers()).toEqual(before.slice(1)))
     await userEvent.click(row)
     await waitFor(() => expect(headers()).toEqual(before))
+  })
+})
+
+describe('view/view-query-editor unknown tables (A9-B07-1)', () => {
+  it('holds the pane with skeletons while an empty list loads, never No tables yet', () => {
+    const view = render(ViewQueryEditor, { props: { tables: [], loading: true } })
+    expect(view.container.textContent).not.toContain('No tables yet')
+    expect(view.container.textContent).not.toContain('No tables created yet')
+    expect(
+      Array.from(view.container.querySelectorAll('button')).some(
+        (item) => labelOf(item) === 'Create table'
+      )
+    ).toBe(false)
+    expect(view.container.querySelectorAll('[aria-busy="true"]').length).toBeGreaterThan(1)
+  })
+
+  it.each([[[]], [undefined]])(
+    'shows the load error with Try again and never claims there are no tables (%j)',
+    async (tables) => {
+      const view = render(ViewQueryEditor, {
+        props: { tables, error: "Couldn't load the tables." }
+      })
+      expect(view.container.textContent).toContain("Couldn't load the tables.")
+      expect(view.container.textContent).not.toContain('No tables yet')
+      expect(view.container.textContent).not.toContain('No tables created yet')
+      await userEvent.click(view.getByRole('button', { name: 'Try again' }))
+      expect(view.emitted('retry')).toHaveLength(1)
+    }
+  )
+})
+
+describe('view/view-query-editor results and history (A9-B07-2, A9-B07-11)', () => {
+  const history = [
+    { id: 'h-1', sql: 'SELECT id FROM orders;' },
+    { id: 'h-2', sql: 'SELECT id FROM customers;' }
+  ]
+  afterEach(async () => {
+    await page.viewport(414, 896)
+  })
+
+  it('says a SELECT returned no rows instead of Ready to execute', async () => {
+    const view = render(ViewQueryEditor, {
+      props: { tab: 'editor', result: { type: 'rows', columns: ['id'], rows: [] } }
+    })
+    expect(view.container.textContent).toContain('No rows returned')
+    expect(view.container.textContent).not.toContain('Ready to execute')
+    await view.rerender({ result: null })
+    expect(view.container.textContent).toContain('Ready to execute')
+  })
+
+  it('tells a history search miss from an empty history and clears it', async () => {
+    await page.viewport(1280, 900)
+    const view = render(ViewQueryEditor, { props: { tab: 'editor', history } })
+    await userEvent.fill(view.getByRole('textbox', { name: 'Search queries' }), 'zzz')
+    await waitFor(() => expect(view.container.textContent).toContain('No queries match “zzz”'))
+    expect(view.container.textContent).not.toContain('No queries yet')
+    await userEvent.click(view.getByRole('button', { name: 'Clear search' }))
+    await waitFor(() => expect(view.container.textContent).toContain(history[0]!.sql))
+    await view.rerender({ history: [] })
+    await waitFor(() => expect(view.container.textContent).toContain('No queries yet'))
+  })
+
+  it('closes the panel on a phone when a past query is picked or run', async () => {
+    await page.viewport(414, 896)
+    const view = render(ViewQueryEditor, { props: { tab: 'editor', history } })
+    const reopen = () => view.findByRole('button', { name: 'History' })
+    await fireEvent.click(await reopen())
+    await fireEvent.click(await view.findByText(history[1]!.sql))
+    expect(view.emitted<[string]>('update:sql')?.at(-1)?.[0]).toBe(history[1]!.sql)
+    await fireEvent.click(await reopen())
+    await fireEvent.click(
+      await view.findByRole('button', { name: `Actions for ${history[0]!.sql}` })
+    )
+    await fireEvent.click(await view.findByRole('menuitem', { name: 'Run query' }))
+    expect(view.emitted<[Event, string]>('run')?.at(-1)?.[1]).toBe(history[0]!.sql)
+    await reopen()
+  })
+})
+
+describe('view/view-query-editor import drawer lock (A9-B07-3)', () => {
+  it('stays open on Escape, with no Close, while the rows are inserted', async () => {
+    const view = render(ImportCsvPage, { props: { defaultOpen: true, importing: true } })
+    await waitFor(() => expect(drawer()).not.toBeNull())
+    await fireEvent.keyDown(drawer(), { key: 'Escape' })
+    expect(within(drawer()).queryByRole('button', { name: 'Close' })).toBeNull()
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    expect(drawer()).not.toBeNull()
+    expect(drawer().dataset['state']).not.toBe('closed')
+    await view.rerender({ importing: false, error: 'The insert was refused.' })
+    await waitFor(() => expect(drawer().textContent).toContain('The insert was refused.'))
+    await fireEvent.keyDown(drawer(), { key: 'Escape' })
+    await waitFor(() => expect(drawer()).toBeNull())
+  })
+})
+
+describe('view/view-query-editor delete table copy (A9-B07-14)', () => {
+  it('names one row in the singular', () => {
+    const { deleteTableDescription } = QUERY_EDITOR_COPY
+    expect(deleteTableDescription({ name: 'events', rows: [{}] })).toContain('its 1 row are')
+    expect(deleteTableDescription({ name: 'events', rows: [{}, {}] })).toContain('its 2 rows are')
   })
 })

@@ -94,6 +94,7 @@
     />
     <SelectContent
       :data-testid="`${testId}__content`"
+      :no-match="t('heroFormSection.noMatch')"
       @keydown="onContentKeydown"
     >
       <template #search>
@@ -125,14 +126,6 @@
       >
         {{ option.label }}
       </SelectItem>
-      <p
-        v-if="visibleOptions.length === 0"
-        role="status"
-        :data-testid="`${testId}__search-empty`"
-        class="px-(--spacing-xs) py-(--spacing-2xs) text-label-sm text-(--text-muted)"
-      >
-        {{ t('heroFormSection.noMatch') }}
-      </p>
     </SelectContent>
   </Select>
 </template>

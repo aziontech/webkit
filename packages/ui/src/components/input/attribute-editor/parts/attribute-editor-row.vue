@@ -68,9 +68,9 @@
     'grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-(--spacing-xs) data-[lead]:grid-cols-[auto_minmax(0,1fr)_auto]'
 
   const STRIP_CLASS =
-    'group/strip col-span-full row-start-2 grid min-w-0 grid-cols-1 gap-(--spacing-sm) ' +
+    'group/strip order-last col-span-full grid min-w-0 grid-cols-1 gap-(--spacing-sm) ' +
     'group-data-[fit=md]:@md/attribute-editor:col-span-1 group-data-[fit=xl]:@xl/attribute-editor:col-span-1 group-data-[fit=3xl]:@3xl/attribute-editor:col-span-1 ' +
-    'group-data-[fit=md]:@md/attribute-editor:row-start-auto group-data-[fit=xl]:@xl/attribute-editor:row-start-auto group-data-[fit=3xl]:@3xl/attribute-editor:row-start-auto ' +
+    'group-data-[fit=md]:@md/attribute-editor:order-none group-data-[fit=xl]:@xl/attribute-editor:order-none group-data-[fit=3xl]:@3xl/attribute-editor:order-none ' +
     'group-data-[fit=md]:@md/attribute-editor:gap-0 group-data-[fit=xl]:@xl/attribute-editor:gap-0 group-data-[fit=3xl]:@3xl/attribute-editor:gap-0 ' +
     'group-data-[fit=md]:@md/attribute-editor:grid-cols-[repeat(var(--attribute-editor-columns),minmax(0,1fr))] ' +
     'group-data-[fit=xl]:@xl/attribute-editor:grid-cols-[repeat(var(--attribute-editor-columns),minmax(0,1fr))] ' +
@@ -87,6 +87,8 @@
     '[&>*]:min-w-0 [&>:not([data-slot=checkbox],[data-slot=switch])]:flex-1 [&_:has(>[data-slot=input])]:h-full ' +
     '[&>[data-slot=checkbox]]:mx-(--spacing-sm) [&>[data-slot=checkbox]]:my-auto [&>[data-slot=switch]]:mx-(--spacing-sm) [&>[data-slot=switch]]:my-auto ' +
     '[&_[data-slot=input]]:h-full! [&_[data-slot=input]]:border-0! [&_[data-slot=input]]:rounded-[inherit]! [&_[data-slot=input]]:bg-transparent! ' +
+    '[&_:has(>input[data-slot$=-input])]:h-full! [&_:has(>input[data-slot$=-input])]:border-0! ' +
+    '[&_:has(>input[data-slot$=-input])]:rounded-[inherit]! [&_:has(>input[data-slot$=-input])]:bg-transparent! ' +
     '[&_[role=combobox]]:h-full! [&_[role=combobox]]:border-0! [&_[role=combobox]]:rounded-[inherit]! [&_[role=combobox]]:bg-transparent! ' +
     '[&_*]:focus-visible:ring-0! [&_*]:focus-visible:ring-offset-0! [&_*]:focus-within:ring-0! [&_*]:focus-within:ring-offset-0! ' +
     'group-data-[fit=md]:@md/attribute-editor:data-[join-start]:-ms-px group-data-[fit=xl]:@xl/attribute-editor:data-[join-start]:-ms-px ' +
@@ -97,12 +99,15 @@
     'group-data-[fit=3xl]:@3xl/attribute-editor:data-[join-end]:rounded-e-none'
 
   const LINE_CLASS =
-    'flex items-center gap-(--spacing-2xs) ' +
+    'hidden items-center gap-(--spacing-2xs) has-[>:not(span:empty)]:flex ' +
+    'group-data-[fit=md]:@md/attribute-editor:flex group-data-[fit=xl]:@xl/attribute-editor:flex group-data-[fit=3xl]:@3xl/attribute-editor:flex ' +
     'group-data-[size=small]/attribute-editor:h-7 group-data-[size=medium]/attribute-editor:h-8 group-data-[size=large]/attribute-editor:h-10'
 
-  const ACTIONS_CLASS =
-    'flex items-center justify-end gap-(--spacing-2xs) ' +
-    'group-data-[size=small]/attribute-editor:h-7 group-data-[size=medium]/attribute-editor:h-8 group-data-[size=large]/attribute-editor:h-10'
+  const CONNECTOR_CLASS =
+    'hidden shrink-0 not-empty:flex ' +
+    'group-data-[fit=md]:@md/attribute-editor:flex group-data-[fit=xl]:@xl/attribute-editor:flex group-data-[fit=3xl]:@3xl/attribute-editor:flex ' +
+    'group-data-[fit=md]:@md/attribute-editor:w-12 group-data-[fit=xl]:@xl/attribute-editor:w-12 group-data-[fit=3xl]:@3xl/attribute-editor:w-12 ' +
+    'group-data-[fit=md]:@md/attribute-editor:justify-center group-data-[fit=xl]:@xl/attribute-editor:justify-center group-data-[fit=3xl]:@3xl/attribute-editor:justify-center'
 
   const REMOVE_PLACEHOLDER_CLASS =
     'hidden ' +
@@ -153,7 +158,7 @@
         >
           <span
             v-if="grouped"
-            class="flex w-12 shrink-0 justify-center"
+            :class="CONNECTOR_CLASS"
             ><AttributeEditorConnector
               v-if="index > 0 || groupIndex === 0"
               :word="index > 0 ? join : 'if'"
@@ -223,7 +228,10 @@
             <FieldError v-if="errors[column.key]">{{ errors[column.key] }}</FieldError>
           </Field>
         </div>
-        <div :class="ACTIONS_CLASS">
+        <div
+          :class="LINE_CLASS"
+          class="-col-end-1 justify-end"
+        >
           <template v-if="reorderShown">
             <LazyTooltip :content="t('attributeEditor.moveUp', place)">
               <IconButton

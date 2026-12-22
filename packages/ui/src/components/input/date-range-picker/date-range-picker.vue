@@ -8,6 +8,7 @@
   import ToggleGroup from '../../action/toggle-group/toggle-group.vue'
   import Checkbox from '../checkbox/checkbox.vue'
   import { useDatePickerPanel } from '../date-picker/composables/use-date-picker-panel'
+  import { describeTrigger } from '../date-picker/lib/trigger-description'
   import DatePickerControl from '../date-picker/parts/date-picker-control.vue'
   import DatePickerControlButton from '../date-picker/parts/date-picker-control-button.vue'
   import DatePickerPopover from '../date-picker/parts/date-picker-popover.vue'
@@ -131,6 +132,7 @@
     invalid: () => props.invalid,
     disabled: () => props.disabled
   })
+  const { valueId, describedBy } = describeTrigger(field, () => props.ariaLabel)
   const isDisabled = computed(() => field.disabled.value)
   const { t, locale } = useTranslate({
     dateRangePicker: en.dateRangePicker,
@@ -208,7 +210,7 @@
     close()
   }
 
-  const { triggerParts, triggerText, triggerLabel, step, canStepBack, canStepForward } =
+  const { triggerParts, triggerText, triggerLabel, liveNote, step, canStepBack, canStepForward } =
     useDateRangeTrigger(
       model,
       props,
@@ -277,10 +279,8 @@
         :icon="model?.type === 'relative' ? 'az az-clock' : 'az az-calendar'"
         data-slot="date-range-picker-trigger"
         :aria-label="ariaLabel || !field.field ? triggerLabel : undefined"
-        :aria-describedby="
-          [field.describedBy.value, field.field?.requiredTextId?.value].filter(Boolean).join(' ') ||
-          undefined
-        "
+        :value-id="valueId"
+        :aria-describedby="describedBy"
         :aria-invalid="field.invalid.value || undefined"
         class="focus-visible:ring-inset"
         @click="setOpen(!isOpen)"
@@ -290,6 +290,10 @@
           }}<span class="whitespace-nowrap text-(--text-muted)">{{
             triggerParts.zone
           }}</span></template
+        ><span
+          v-if="valueId && liveNote"
+          class="sr-only"
+          >{{ liveNote }}</span
         ></DatePickerTrigger
       >
       <DatePickerControlButton

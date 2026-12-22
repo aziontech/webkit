@@ -9,7 +9,7 @@
     },
     {
       "name": "Still",
-      "summary": "Turn `autoplay` off when the page must not move, and set `v-model` (the selected index) when it must lead with a given customer: this band holds one quote and opens on the second client.",
+      "summary": "Turn `autoplay` off when the page must not move, and set `v-model` (the selected index) when it must lead with a given customer: this band stands still and opens on the second client.",
       "file": "still.vue"
     }
   ],

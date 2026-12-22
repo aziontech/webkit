@@ -15,6 +15,7 @@
     type DatePickerSize,
     type DatePickerValue
   } from './injection-key'
+  import { describeTrigger } from './lib/trigger-description'
   import DatePickerControl from './parts/date-picker-control.vue'
   import DatePickerControlButton from './parts/date-picker-control-button.vue'
   import DatePickerPopover from './parts/date-picker-popover.vue'
@@ -99,6 +100,8 @@
     invalid: () => props.invalid,
     disabled: () => props.disabled
   })
+
+  const { valueId, describedBy } = describeTrigger(field, () => props.ariaLabel)
 
   const testId = computed(() => {
     const id = attrs['data-testid']
@@ -248,11 +251,8 @@
             :show-placeholder="!hasCommitted"
             :show-chevron="!split && !(clearable && hasCommitted)"
             :aria-label="ariaLabel ? `${ariaLabel}: ${triggerText}` : undefined"
-            :aria-describedby="
-              [field.describedBy.value, field.field?.requiredTextId?.value]
-                .filter(Boolean)
-                .join(' ') || undefined
-            "
+            :value-id="valueId"
+            :aria-describedby="describedBy"
             :aria-invalid="field.invalid.value || undefined"
             class="focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)"
             @click="toggleOpen"

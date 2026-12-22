@@ -90,7 +90,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 - The step list `ol` (id from `useId()`) is always rendered: collapsed it holds only the current step's `li`, open it holds every step.
 - The disclosure (`{count} steps`, chevron) appears only with two or more steps.
 - Outcomes: the run is failed when a step is `error`; stopped when no step is `running`, `pending` or `error` and at least one is `canceled` (the reader or the owner stopped it; the current-step rule then picks the last `canceled` step, so `data-status` is `canceled`); finished when every step is `success` or `skipped`.
-- No steps: the root renders no rows and no `data-status`; the first step announced after an empty mount is heard through the page's one polite live region.
+- No steps: the root renders no rows, no list box and no `data-status`; the first step announced after an empty mount is heard through the page's one polite live region.
 - `loading`, `disabled`, `readonly` and `invalid` do not apply: progress is carried by the `running` step status, and the toggle is the only control.
 
 ## Accessibility
@@ -106,7 +106,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 
 - Icons: the chevron points to the inline end when closed and turns 90° open, so it turns the other way in right-to-left; the status circles are not mirrored.
 - Keyboard: none beyond the toggle.
-- User data: titles and descriptions render with `dir="auto"`, so a file name or identifier keeps its own direction.
+- User data: titles and descriptions render with `dir="auto"`, so a file name or identifier keeps its own direction, and align to the inline start of the card, beside their glyph.
 
 ## Responsive
 

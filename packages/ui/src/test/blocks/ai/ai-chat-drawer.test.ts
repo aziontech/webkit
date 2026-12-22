@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
-import { userEvent } from 'vitest/browser'
-import { defineComponent, h, type PropType } from 'vue'
+import { page, userEvent } from 'vitest/browser'
+import { defineComponent, h, nextTick, type PropType } from 'vue'
 
 import AiChatDrawer from '../../../../blocks/ai/ai-chat-drawer/ai-chat-drawer.vue'
 import Generative from '../../../../blocks/ai/ai-chat-drawer/variants/generative.vue'
@@ -14,6 +14,7 @@ import type {
   AiChatToolResultPart,
   AiChatToolView
 } from '../../../utils/ai-chat'
+import { recordAnnouncements } from '../../announcer'
 
 type ToolScope = AiChatToolView
 type StructuredScope = AiChatStructuredView
@@ -87,6 +88,67 @@ function host(
     }
   })
 }
+
+describe('ai/ai-chat-drawer composer', () => {
+  const field = () =>
+    waitFor(() => {
+      const found = q('[role="dialog"] [role="textbox"]') ?? q('[role="dialog"] textarea')
+      expect(found).not.toBeNull()
+      return found as HTMLElement
+    })
+
+  it('leaves focus on the page when an answer finishes, and takes it when focus is idle', async () => {
+    const outside = document.createElement('input')
+    document.body.append(outside)
+    await page.viewport(1280, 900)
+    try {
+      const view = render(AiChatDrawer, { props: { messages: [prompt], loading: true } })
+      const composer = await field()
+      await waitFor(() => expect(document.activeElement).toBe(composer))
+      await new Promise((done) => setTimeout(done, 300))
+      outside.focus()
+      await view.rerender({ loading: false })
+      await nextTick()
+      expect(document.activeElement).toBe(outside)
+      await view.rerender({ loading: true })
+      outside.blur()
+      await view.rerender({ loading: false })
+      await waitFor(() => expect(document.activeElement).toBe(composer))
+    } finally {
+      outside.remove()
+      await page.viewport(414, 896)
+    }
+  })
+
+  it('keeps the draft in the composer when a follow-up or a starter is sent', async () => {
+    const view = render(AiChatDrawer, {
+      props: { suggestions: [{ id: 's1', label: 'Show the errors' }] }
+    })
+    await userEvent.fill(await field(), 'Half a question')
+    await userEvent.click(screen.getByRole('button', { name: 'Show the errors' }))
+    await view.rerender({
+      messages: answer([{ type: 'text', content: 'It is healthy.' }]),
+      followUps: [{ id: 'f1', label: 'What changed?' }]
+    })
+    await userEvent.click(await screen.findByRole('button', { name: 'What changed?' }))
+    const sent = view.emitted('send') as [Event, unknown][]
+    expect(sent.map((call) => call[1])).toEqual(['Show the errors', 'What changed?'])
+    expect(await field()).toHaveValue('Half a question')
+  })
+})
+
+describe('ai/ai-chat-drawer queue', () => {
+  it('announces the first queued message and the emptied queue', async () => {
+    const view = render(AiChatDrawer, { props: { messages: [prompt], loading: true, queue: [] } })
+    await shown()
+    const spoken = recordAnnouncements()
+    await view.rerender({ queue: [{ id: 'w1', content: 'Then purge the cache' }] })
+    await waitFor(() => expect(spoken.messages).toContain('1 message queued'))
+    await view.rerender({ queue: [] })
+    await waitFor(() => expect(spoken.messages).toContain('No messages queued'))
+    spoken.stop()
+  })
+})
 
 describe('ai/ai-chat-drawer tool slot', () => {
   it('draws the app view under a completed call with its call, result, status and tool', async () => {

@@ -7,6 +7,7 @@ import { page } from 'vitest/browser'
 import DetailCustomer from '../../../blocks/detail/detail-customer/detail-customer.vue'
 import DomainsCardError from '../../../blocks/detail/detail-domains-card/variants/error.vue'
 import EnvironmentNoDeployments from '../../../blocks/detail/detail-environment/variants/no-deployments.vue'
+import EnvironmentSaveError from '../../../blocks/detail/detail-environment/variants/save-error.vue'
 import EnvironmentSettings from '../../../blocks/detail/detail-environment/variants/settings.vue'
 import ChecklistDrawer from '../../../blocks/detail/detail-production-checklist/variants/drawer-detail.vue'
 import Application from '../../../blocks/detail/detail-resource/variants/application.vue'
@@ -96,6 +97,17 @@ describe('detail blocks layout', () => {
     }
   })
 
+  it('lines every service fact label and value up on one row', async () => {
+    const view = render(ServiceOverview)
+    await settle()
+    const facts = [...view.container.querySelectorAll<HTMLElement>('dl > div')].slice(0, 4)
+    expect(facts).toHaveLength(4)
+    for (const part of ['dt', 'dd']) {
+      const tops = facts.map((fact) => Math.round(box(fact.querySelector(part)!).top))
+      expect(new Set(tops).size).toBe(1)
+    }
+  })
+
   it('sets Connect Git repository at the size of the value beside it', async () => {
     const view = render(FirstDeploy)
     await settle()
@@ -167,4 +179,42 @@ describe('detail blocks layout', () => {
     expect(view.container.textContent).toContain('or deploy this one')
     expect(view.container.textContent).not.toContain('revert to this one')
   })
+
+  it('keeps the policy warning off the row rules and rules it from the next row', async () => {
+    const view = render(EnvironmentSaveError)
+    await settle()
+    const alert = view
+      .getByText(/The next deployment uses/)
+      .closest<HTMLElement>('[data-slot="alert"]')!
+    const row = alert.closest('li')!
+    const above = row.previousElementSibling!
+    expect(box(alert).top - box(above).bottom).toBeGreaterThanOrEqual(8)
+    expect(box(row).bottom - box(alert).bottom).toBeGreaterThanOrEqual(8)
+    const rule = getComputedStyle(row)
+    const rowRule = getComputedStyle(above)
+    expect(rule.borderBottomWidth).toBe(rowRule.borderBottomWidth)
+    expect(rule.borderBottomColor).toBe(rowRule.borderBottomColor)
+  })
+
+  it.each(['ltr', 'rtl'] as const)(
+    'ends the version bar action on the page inset and shows its whole reason (%s)',
+    async (dir) => {
+      document.documentElement.dir = dir
+      const view = render(LiveUnknown)
+      await settle()
+      const bar = view.getByTestId('version-detail-bar')
+      const row = bar.firstElementChild as HTMLElement
+      const action = view.getByTestId('version-detail-bar__actions')
+      const inset = px(getComputedStyle(row).paddingInlineEnd)
+      const gap =
+        dir === 'rtl' ? box(action).left - box(row).left : box(row).right - box(action).right
+      expect(Math.abs(gap - inset)).toBeLessThanOrEqual(1)
+      const reason = bar.querySelector<HTMLElement>('[role="status"] p')!
+      expect(getComputedStyle(reason).textOverflow).not.toBe('ellipsis')
+      expect(reason.scrollHeight).toBeLessThanOrEqual(reason.clientHeight + 1)
+      await page.viewport(390, 844)
+      await settle()
+      expect(getComputedStyle(reason).display).toBe('none')
+    }
+  )
 })

@@ -3,11 +3,11 @@ name: tree
 category: data
 structure: monolithic
 status: implemented
-checksum: 051b17a0ae41834eb03d06ab1b465780c52635c1f9bf95fc84d0adb57bbf117c
-spec_version: 17
+checksum: 72f992231f5edf4b611199ffd7af41b54c104e91df3b296ab00346306604a1a3
+spec_version: 18
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # Tree — Component Spec
@@ -96,7 +96,7 @@ A hierarchical list of nodes, each row a name with an optional glyph and one lin
 | Prop               | Type                        | Default    | Required | JSDoc                                                                                                                                                                                           |
 | ------------------ | --------------------------- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `items`            | `TreeItem[]`                | `[]`       | false    | Nodes to render; each is `{ id: string; label: string; icon?: string; description?: string; disabled?: boolean; children?: TreeItem[] }`. A node with a non-empty `children` array is a parent. |
-| `selectable`       | `boolean \| TreeSelectable` | `false`    | false    | Enables selection: `true` or `'single'` writes one id to `v-model:selected`; `'multiple'` writes ids to `v-model:selected-keys`. Every treeitem then carries `aria-selected`.                   |
+| `selectable`       | `boolean \| TreeSelectable` | `false`    | false    | Enables selection: `true` or `'single'` writes one id to `v-model:selected-key`; `'multiple'` writes ids to `v-model:selected-keys`. Every treeitem then carries `aria-selected`.               |
 | `editable`         | `boolean`                   | `false`    | false    | Lets the user rename a node in place with F2, or through the exposed `startRename(id)`; the result arrives as the `rename` event.                                                               |
 | `loading`          | `boolean`                   | `false`    | false    | Renders Skeleton rows in place of the tree and sets `aria-busy`.                                                                                                                                |
 | `error`            | `string`                    | `''`       | false    | Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`; below the nodes when the tree has nodes, in place of the tree when it has none.          |
@@ -159,14 +159,14 @@ Exported types (declared in `tree.vue` with `export type`): `TreeItem` = `{ id: 
 - `data-selected` on the selected row (only while `selectable`); `data-disabled` on a disabled row.
 - Collapsed children are not rendered (`v-if`), so they cost nothing and are out of the accessibility tree.
 - A disabled node can still be focused (arrow keys) and, if it is a parent, expanded and collapsed; it cannot be selected, renamed, or emit `item-click` / `item-double-click`.
-- `data-testid`: the root falls back to `data-tree` (a consumer `data-testid` wins); parts derive from the resolved root id: `<testId>__item` on every treeitem, `<testId>__toggle` on every chevron. Each treeitem also carries `data-item-id="<item.id>"` so a test reaches one node without depending on DOM order.
+- `data-testid`: the root falls back to `tree` (a consumer `data-testid` wins); parts derive from the resolved root id: `<testId>__item` on every treeitem, `<testId>__toggle` on every chevron. Each treeitem also carries `data-item-id="<item.id>"` so a test reaches one node without depending on DOM order.
 - Loading renders five Skeleton rows (`variant="rectangle"`, the row height of `size`, descending widths) at top level.
 
 ## Motion & Animations
 
 | Trigger                            | Animation / Transition                                                                                                       | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| parent expand / collapse (chevron) | `transition-transform duration-fast-02 ease-productive-entrance` + `data-[state=open]:rotate-90` on the chevron glyph         | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none`        |
+| parent expand / collapse (chevron) | `transition-transform duration-fast-02 ease-productive-entrance` + `data-[state=open]:rotate-90` on the chevron glyph        | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none`        |
 | row hover                          | ghost layer `before:transition-opacity before:duration-fast-02 before:ease-productive-entrance` + `hover:before:opacity-100` | `fast-02` · `productive-entrance`                      | `motion-reduce:before:transition-none` |
 | row selected change                | `transition-colors duration-fast-02 ease-productive-entrance`                                                                | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none`        |
 
@@ -228,10 +228,10 @@ Layout: each row is the height of its `size` (24 / 32 / 40px), full width of its
   - `Tab` / `Shift+Tab`: leave the tree from the tab stop; the tree is one tab stop.
   - Type-ahead: a printable character focuses the next visible node whose label starts with it; characters typed within 500 ms add up to a prefix. Tests: `tree.test.ts` › moves focus to the next visible node whose label starts with the typed text.
   - `*` (expand siblings) is not part of v1.
-  - A disabled parent does not expand or collapse from the keyboard (`ArrowLeft` still moves to its parent), and any key pressed with `Alt` is left to the browser (`Alt+ArrowLeft` is Back). Tests: `tree.test.ts` › does not expand a disabled branch from the keyboard, leaves Alt with an arrow to the browser.
-- Row actions (WAI-ARIA treegrid pattern): when the `actions` slot is used, the tree renders as a `<div role="treegrid">` so screen readers reach each row's controls. Each node's row is the focusable `role="row"` (carrying `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded`, `aria-selected`, `aria-disabled`, `aria-labelledby` and the roving `tabindex`); it holds two `role="gridcell"`s: the label cell (chevron, glyph and label, `tabindex="-1"`) and the actions cell. The nesting wrappers (`li`, the children `ul`) are `role="none"`, so rows stay owned by the treegrid while the indent guide and the nested layout stay the same; the lazy loading row is a `role="row"` with `aria-busy`. Every `actions` control is parked at `tabindex="-1"` so the treegrid stays one tab stop. Keyboard map on top of the tree map:
+  - A disabled parent does not expand or collapse from the keyboard (`ArrowLeft` still moves to its parent), and any key pressed with `Alt`, or an arrow pressed with `Ctrl` or `Meta`, is left to the browser on a row and in its cells (`Alt+ArrowLeft` and `Cmd+ArrowLeft` are Back). Tests: `tree.test.ts` › does not expand a disabled branch from the keyboard, leaves Alt with an arrow to the browser.
+- Row actions (WAI-ARIA treegrid pattern): when the `actions` slot is used, the tree renders as a `<div role="treegrid">` so screen readers reach each row's controls. Each node's row is the focusable `role="row"` (carrying `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded`, `aria-selected`, `aria-disabled`, `aria-labelledby` and the roving `tabindex`); it holds two `role="gridcell"`s: the label cell (chevron, glyph and label, `tabindex="-1"`) and the actions cell. The nesting wrappers (`li`, the children `ul`) are `role="none"`, so rows stay owned by the treegrid while the indent guide and the nested layout stay the same; the lazy loading row is a `role="row"` with `aria-busy`. Every `actions` control is parked at `tabindex="-1"` so the treegrid stays one tab stop, a control that appears after mount included. Keyboard map on top of the tree map:
   - On a row, `ArrowRight` expands a collapsed parent; on an expanded parent or a leaf it moves focus into the row's first cell (the label cell). `ArrowLeft` on a row behaves as in the tree.
-  - In a row, `ArrowRight` / `ArrowLeft` move between the label cell and each `actions` control; `ArrowLeft` on the label cell, or `Escape` anywhere in the row, returns focus to the row. `ArrowDown` / `ArrowUp` move to the same cell of the next / previous visible row. `Enter` on the label cell activates the row; `Enter` / `Space` on a control are the control's own.
+  - In a row, `ArrowRight` / `ArrowLeft` move between the label cell and each `actions` control; `ArrowLeft` on the label cell, or `Escape` anywhere in the row, returns focus to the row. `ArrowDown` / `ArrowUp` move to the same cell of the next / previous visible row. `Enter` on the label cell activates the row; `Enter` / `Space` on a control are the control's own, and so is any key the control handles itself (`preventDefault`), such as `ArrowDown` on a menu trigger, which opens the menu.
   - Without the `actions` slot the tree keeps the `tree` / `treeitem` / `group` structure above.
 - Chevron: a `<button type="button" tabindex="-1" aria-hidden="true">` that toggles the parent on click (pointer affordance; keyboard expansion is ArrowRight / ArrowLeft on the treeitem). It never receives focus and is not announced.
 - Visible focus: the indicator is drawn on the focused node's own row (in the treegrid, on the focused row or cell), not around its whole subtree, `focus-visible:outline-none` on the treeitem row and a 1px `var(--ring-color)` border on its `after:` layer, inset in the row; the label cell of a treegrid row takes `ring-1 ring-inset`. `var(--ring-color)` against the canvas and `var(--bg-selected)` is at least 3:1 in both themes (dark gray-500 on black 5.3:1, on gray-750 3.4:1; light gray-600 on gray-100 5.3:1, on gray-200 4.6:1), so the 1px indicator meets WCAG 2.1 1.4.11.

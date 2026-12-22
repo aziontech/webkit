@@ -118,6 +118,7 @@ describe('StepsListSection', () => {
 
     expect(empty.getByTestId(TESTID)).toBeInTheDocument()
     expect(empty.queryByRole('list')).toBeNull()
+    expect(empty.getByTestId(TESTID)).not.toHaveAttribute('aria-label')
     empty.unmount()
     const untitled = band({ title: '' })
     expect(untitled.queryByRole('list')).toBeNull()

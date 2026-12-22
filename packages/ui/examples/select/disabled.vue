@@ -13,7 +13,10 @@
 </script>
 
 <template>
-  <Field class="w-full max-w-(--container-xs)">
+  <Field
+    disabled
+    class="w-full max-w-(--container-xs)"
+  >
     <Field.Label>Region</Field.Label>
     <Select
       v-model="value"

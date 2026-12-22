@@ -171,7 +171,7 @@ export default {
         'Flag a name Azion UI 6.0 renamed or removed: an import of the old package name, of a retired component subpath, a ' +
         'renamed prop or value on an Azion UI tag, a retired icon class. Reads the same maps ' +
         '`azion-ui migrate` applies (src/cli/migrations/v6*.json), so running `npx ' +
-        '@aziontech/ui migrate` fixes what this rule reports.'
+        '@aziontech/ui migrate v6` fixes what this rule reports.'
     },
     schema: [],
     messages: {

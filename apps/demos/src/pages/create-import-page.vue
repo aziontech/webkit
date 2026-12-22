@@ -4,7 +4,8 @@
   import Input from '@aziontech/ui/input'
   import PageHeader from '@aziontech/ui/page-header'
   import { toast } from '@aziontech/ui/toast'
-  import { computed, ref } from 'vue'
+  import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
+  import { computed, ref, watch } from 'vue'
   import { useRouter } from 'vue-router'
 
   import { sampleProjects, sampleSelected } from '../blocks/create-resource-picker.sample'
@@ -25,6 +26,10 @@
   })
   const name = ref('')
   const nameError = ref('')
+  const formEl = ref<HTMLFormElement | null>(null)
+  watch(name, () => {
+    nameError.value = ''
+  })
   const loading = ref(false)
   const importing = ref(false)
   let loadTimer: ReturnType<typeof setTimeout> | undefined
@@ -64,7 +69,8 @@
         : findResource(project)
           ? `${project} already exists. Enter another name.`
           : ''
-    if (!nameError.value) finish(project, 'created')
+    if (nameError.value) void focusFirstInvalid(formEl.value)
+    else finish(project, 'created')
   }
 
   const onImport = () => {
@@ -99,7 +105,9 @@
         >
           <template #create="{ create }">
             <form
+              ref="formEl"
               class="flex flex-col items-start gap-(--spacing-md)"
+              novalidate
               @submit.prevent="create"
             >
               <Field
@@ -112,8 +120,9 @@
                   size="large"
                   placeholder="my-project"
                 />
-                <Field.Description>
-                  {{ nameError || 'Lowercase letters, numbers, and hyphens.' }}
+                <Field.Error v-if="nameError">{{ nameError }}</Field.Error>
+                <Field.Description v-else>
+                  Lowercase letters, numbers, and hyphens.
                 </Field.Description>
               </Field>
               <Button

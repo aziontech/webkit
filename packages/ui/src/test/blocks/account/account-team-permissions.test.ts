@@ -66,6 +66,17 @@ describe('account-team-permissions', () => {
     expect(summaries).toContain('Active')
   })
 
+  it('filters by the status as the cell names it', async () => {
+    const view = render(AccountTeamPermissions, {
+      props: { labels: { statusActive: 'Ativo', statusInactive: 'Pausado' } }
+    })
+    const filter = view.getByRole('combobox', { name: 'Filter teams' })
+    await userEvent.click(filter)
+    await userEvent.fill(filter, 'Status = ')
+    expect(await view.findByRole('option', { name: /Pausado/ })).toBeTruthy()
+    expect(view.queryByRole('option', { name: /Inactive/ })).toBeNull()
+  })
+
   it('says the access model the same way as Users: role for the account, teams for resources', () => {
     const view = render(AccountTeamPermissions)
     expect(view.container.textContent).toContain(
@@ -210,6 +221,36 @@ describe('account/account-team-permissions EditTeam', () => {
     expect(memberNames()).toEqual(['Ava Wilson', 'Brian Hughes', 'Chloe Park'])
     expect(view.queryByRole('button', { name: 'Save' })).toBeNull()
     expect(view.getByRole('checkbox', { name: 'Edit applications' })).toBeChecked()
+  })
+
+  it('opens an API record with extra keys and any order as saved, and keeps a permission it does not know', async () => {
+    const team = {
+      id: 'team-1',
+      members: ['ava.wilson@example.com'],
+      name: 'Developers',
+      description: 'Ships the apps.',
+      active: true,
+      permissions: ['queues.view', 'domains.view', 'applications.view']
+    }
+    const view = render(EditTeamPage, { props: { team } })
+    expect(view.queryByTestId('save-bar')).toBeNull()
+    const logs = view.getByRole('checkbox', { name: 'View logs' })
+    await userEvent.click(logs)
+    await userEvent.click(await view.findByRole('button', { name: 'Save' }))
+    const [saved] = view.emitted('submit')![0] as [{ permissions: string[] }]
+    expect([...saved.permissions].sort()).toEqual([
+      'applications.view',
+      'domains.view',
+      'logs.view',
+      'queues.view'
+    ])
+    expect(saved).not.toHaveProperty('id')
+    await userEvent.click(logs)
+    await waitFor(() => expect(view.queryByTestId('save-bar')).toBeNull())
+    await userEvent.click(view.getByRole('button', { name: 'Select all' }))
+    await userEvent.click(await view.findByRole('button', { name: 'Save' }))
+    const [all] = view.emitted('submit')![1] as [{ permissions: string[] }]
+    expect(all.permissions).toHaveLength(18)
   })
 
   it('asks for a user before Add and adds the one chosen', async () => {

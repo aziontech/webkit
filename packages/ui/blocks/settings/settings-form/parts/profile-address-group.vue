@@ -32,7 +32,7 @@
       label: copy.value.country,
       options: props.countries ?? countryOptions(locale.value)
     },
-    ...profilePlaces
+    ...profilePlaces.map((place) => ({ ...place, label: copy.value[place.key] }))
   ])
 </script>
 
@@ -64,6 +64,7 @@
               :options="place.options"
               v-model="form[place.key]"
               size="large"
+              :disabled="saving"
               :display-value="
                 (value) => place.options.find((option) => option.value === value)?.label ?? ''
               "

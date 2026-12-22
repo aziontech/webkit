@@ -1,10 +1,18 @@
 <script setup lang="ts">
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import { toast } from '@aziontech/ui/toast'
   import { onScopeDispose, ref } from 'vue'
 
   import ApplicationBuildPage from '../parts/application-build-page.vue'
   import { RESOURCE_COPY as copy } from '../resource-copy'
   import { buildApplication } from '../sample'
+
+  const emit = defineEmits<{
+    /** An item of the application actions menu was picked, `copy-url` or `settings`. */
+    'application-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
+    /** New version was pressed on the Versions tab. */
+    'add-version': [event: MouseEvent]
+  }>()
 
   const RUN_TOAST = 'application-build-deploy'
   const tab = ref('overview')
@@ -57,5 +65,7 @@
     :deploying="deploying"
     @save="onSave"
     @deploy="(_event, source) => onDeploy(source)"
+    @application-action="(event, value) => emit('application-action', event, value)"
+    @add-version="(event) => emit('add-version', event)"
   />
 </template>

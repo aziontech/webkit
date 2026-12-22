@@ -3,11 +3,11 @@ name: carousel
 category: content
 structure: composition
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: 28f169fc49e63743c9f1358bd5c6d17b367ebd9c6e115bdbf6e12e56e44d9724
+checksum: 3a30a2339d0f4423c6c75abe448857262818bb67eba4e579ca23559c7d090527
 created: 2026-09-22
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # Carousel — Component Spec
@@ -119,7 +119,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - The fade stands down while the track has keyboard focus, so the focus ring it would otherwise mask is fully visible
 - The track carries `data-scrollable` too, which is what gives it the grab cursor; a track that fits shows the ordinary pointer, because there is nothing to drag
 - `data-dragging` is on the track for the length of a mouse drag: the cursor closes, snapping and smooth scrolling stand down so the row tracks the pointer exactly, and text selection is suppressed
-- A drag that travels more than a few pixels swallows the click it ends on, so releasing over a link inside a slide does not follow it
+- A drag that travels more than a few pixels swallows the click it ends on, so releasing over a link inside a slide does not follow it; pressing on a link or an image drags the row, never the link or image itself
 - Each control shows only while the track can scroll its way: at its end of the track it is `aria-disabled="true"` and `invisible` (out of sight, the tab order and the accessibility tree), so a reader is never offered a step that does nothing. It keeps its place in the row, so the other control never moves under the pointer. When the control that leaves has focus, focus moves to the track, whose arrow keys keep scrolling
 - The track is focusable and shows the focus ring, because a scrollable region must be reachable by keyboard
 
@@ -160,7 +160,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: the track and both controls carry `focus-ring-offset`.
-- Keyboard map: `Tab` reaches the controls and the track itself; with the track focused the arrow keys scroll it natively, and `Enter` / `Space` on a control steps one slide. No custom key handler replaces native scrolling. A slide less than half in view is `inert` (the root measures the slides on scroll and resize), so `Tab` and screen readers reach only the slides that show; scrolling it into view makes it reachable again. Pointer dragging is an addition for mice, never the only way to move the track: the keyboard, the wheel, touch and the step controls all still reach every slide.
+- Keyboard map: `Tab` reaches the controls and the track itself; with the track focused the arrow keys scroll it natively, and `Enter` / `Space` on a control steps one slide. No custom key handler replaces native scrolling. A slide less than half in view is `inert` (the root measures the slides on scroll and resize), so `Tab` and screen readers reach only the slides that show; scrolling it into view makes it reachable again. When the slide that leaves holds focus, focus moves to the track before the slide turns `inert`. Pointer dragging is an addition for mice, never the only way to move the track: the keyboard, the wheel, touch and the step controls all still reach every slide.
 - ARIA: the root is a `<section>` with `aria-roledescription="carousel"` named by `ariaLabel`; the track is a `<ul>` of `<li>` slides carrying `tabindex="0"` so the scrollable region is keyboard-reachable (WCAG 2.1.1); each slide keeps its list item role and names its place, `aria-roledescription="slide"` with `aria-label="N of M"` (catalog keys `carousel.slideRoleDescription` and `carousel.slideLabel`, counted in reading order through the shared item registry, so the server HTML has them too; a `group` role is not allowed on `<li>` in ARIA in HTML, so the list stays a list). Tests: `carousel.test.ts` › names each slide N of M; each control is a real `<button>` with its own `ariaLabel`, and `aria-disabled="true"` (never the native `disabled`, which would drop it from the tab order) at its end of the track.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the control glyph is `var(--text-muted)` on `var(--bg-surface)` and darkens to `var(--text-default)` on hover; slide content carries its own colours.
 - `motion-reduce:scroll-auto` on the track and `motion-reduce:transition-none` on the controls. The track never auto-advances, so WCAG 2.2.2 (pause, stop, hide) does not apply by construction.
@@ -182,7 +182,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Responsive
 
 - The track scrolls at every width; below `sm` every item is 85% of the track's width, so one card fills a phone with the next one peeking, and the trailing fade narrows to 8% so it lies over that peek and never over the current card's text; the leading fade stands down there, since a snapped card starts at the track's edge.
-- The header row keeps the controls on the same line as the header at every width; a long header wraps inside its own cell.
+- The header row keeps the controls on the same line as the header at every width; a one-line header centres on the controls, and a long header wraps inside its own cell with the controls at its bottom edge.
 
 ## Performance
 

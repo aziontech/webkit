@@ -321,6 +321,29 @@ describe('MediaTabs', () => {
     expect(activeTitles(container as HTMLElement)).toEqual([ITEMS[2].title])
   })
 
+  it.each([
+    { modelValue: 7, shown: 2 },
+    { modelValue: -1, shown: 0 }
+  ])('shows the nearest tab for a modelValue of $modelValue', async ({ modelValue, shown }) => {
+    const five = [...ITEMS, ...ITEMS.slice(0, 2)]
+    const { container, getAllByRole, rerender } = await mount({
+      props: { items: five, modelValue, autoplay: false }
+    })
+    const expectShown = (index: number) => {
+      expect(getAllByRole('tab').map((tab) => tab.getAttribute('tabindex'))).toEqual(
+        ITEMS.map((_, at) => (at === index ? '0' : '-1'))
+      )
+      expect(getAllByRole('tabpanel')).toHaveLength(1)
+      expect(activeTitles(container as HTMLElement)).toEqual([ITEMS[index]!.title])
+    }
+    expectShown(shown)
+
+    await rerender({ modelValue: 1 })
+    expectShown(1)
+    await rerender({ modelValue })
+    expectShown(shown)
+  })
+
   it('marks a running band with data-autoplay', async () => {
     const { getByTestId } = await mount({ props: { items: ITEMS } })
 

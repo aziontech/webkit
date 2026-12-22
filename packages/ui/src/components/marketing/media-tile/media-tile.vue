@@ -77,7 +77,7 @@
   )
 
   const FRAME_CLASS =
-    'overflow-hidden ' +
+    'grid grid-cols-1 overflow-hidden ' +
     'data-[variant=frame]:min-h-64 data-[variant=plain]:min-h-32 data-[variant=frame]:bg-(--bg-canvas) data-[variant=frame]:data-[padded]:p-(--spacing-xl) ' +
     'data-[variant=plain]:data-[padded]:px-(--spacing-lg) data-[variant=plain]:data-[padded]:pt-(--spacing-lg)'
 </script>

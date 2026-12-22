@@ -95,6 +95,7 @@
   const iframeEl = ref<HTMLIFrameElement | null>(null)
   const phase = ref<McpAppFramePhase>('loading')
   const documentKey = ref(0)
+  const mounted = ref(false)
   const srcdoc = ref('')
   const src = ref('')
   const height = ref(startHeight(props.maxHeight))
@@ -102,7 +103,6 @@
   let canPost = false
   let runToken = 0
   let disposed = false
-  let mounted = false
 
   const testId = computed<string>(() => String(attrs['data-testid'] ?? 'mcp-app-frame'))
 
@@ -115,7 +115,7 @@
     ])
   )
 
-  const hasDocument = computed(() => srcdoc.value !== '' || src.value !== '')
+  const hasDocument = computed(() => mounted.value && (srcdoc.value !== '' || src.value !== ''))
 
   const viewStyle = computed(() => ({
     '--mcp-app-frame-view-height': `${height.value}px`
@@ -139,7 +139,7 @@
   useEventListener(defaultWindow, 'message', onMessage)
 
   onMounted(() => {
-    mounted = true
+    mounted.value = true
     prepare()
   })
 
@@ -173,7 +173,7 @@
     runToken += 1
     const token = runToken
     reset()
-    if (mounted) announce(t('mcpAppFrame.loading', { title: props.title }))
+    if (mounted.value) announce(t('mcpAppFrame.loading', { title: props.title }))
     const resource = props.resource
 
     if (isInlineHtml(resource)) {

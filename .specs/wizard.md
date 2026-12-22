@@ -3,10 +3,10 @@ name: wizard
 category: navigation
 structure: composition
 status: implemented
-checksum: 6aba7bc79d0104e16a733ee2b3a09a286c49e013ac5ecd39cd3b5ceeb999ee29
-spec_version: 11
+checksum: a615e4615032e3975a1d3dd014a3051bc9ed39a9245e8a9d4d46296d478daff3
+spec_version: 12
 created: 2026-11-10
-last_updated: 2026-12-11
+last_updated: 2026-12-22
 ---
 
 # Wizard — Component Spec
@@ -172,9 +172,9 @@ The root composes, and does not re-implement:
   `Stepper.Step` per registered `Wizard.Step` and passes:
   - `value` = `String(index)`.
   - `title` = the step's `title`.
-  - `state` = `'error'` for a step marked `invalid`; otherwise `'complete'` for every step before the
-    furthest step reached, except the active one, and `'upcoming'` for the rest. The rail derives
-    `current` itself.
+  - `status` = `'error'` for a step marked `invalid`; otherwise `'success'` for every step before the
+    furthest step reached, except the active one, and `'pending'` for the rest. The rail marks the
+    current step itself, from its `v-model`.
   - `disabled` = `true` for every step after the furthest step reached, and for every step while
     `loading`. The furthest step reached is the highest index the `v-model` has held since mount.
   - `data-invalid` on the `Stepper.Step` root when the step is `invalid`. `Stepper.Step` draws the
@@ -282,8 +282,8 @@ folder only):
 - `data-optional` on `Wizard.Step` mirrors `optional`.
 - `data-invalid` on `Wizard.Step` and on its rail step mirrors `invalid`.
 - Rail step statuses come from `Stepper.Step`. A step marked `invalid` is `error`. Otherwise every step
-  before the furthest step reached is `complete`, the active one is `current` (derived by the rail),
-  the furthest step reached is `upcoming` and enabled, and every step after it is `upcoming` +
+  before the furthest step reached is `success`, the active one is `pending` and marked current by the
+  rail, the furthest step reached is `pending` and enabled, and every step after it is `pending` +
   `disabled`.
 - No `data-state`: the wizard has no open/closed state.
 
@@ -303,7 +303,7 @@ State matrix:
 | narrow footer | the labels do not fit on one row             | The footer keeps Previous at the start and the primary action at the end; when a long `submitLabel` does not fit beside Previous the row wraps and the primary action moves to its own row, still at the end, so it is never cut off. The order on screen is the DOM and focus order: Previous, primary.                                                                                                                                                                                                                                                                                        |
 | long step     | the step runs past the scroll box            | The content column is a `ScrollArea` with `fade`: it scrolls on its own and masks the edge that still has content past it, by the distance left (at most 64px), so the last field never ends on a hard cut. The footer is a fixed bar below it (`shrink-0`, `--bg-canvas` with a top rule in `--border-default`, `--spacing-md` above and below the buttons), never over the step, so Previous and Next stay reachable without scrolling to the end and a field's error is never hidden behind them. A field the reader tabs to scrolls clear of the fade (the scroll area's `scroll-padding`). |
 | step change   | the `v-model` index changes after mount      | The content column scrolls back to its top, so the page heading and the new step's header show first.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| choice step   | the active `Wizard.Step` has `type="choice"` | The step is answered by picking inside it (a chooser that sets the `v-model` index itself), so the root hides the `header` slot and the primary action, and the step's header is visually hidden; the content brings its own heading. Previous stays when the step is not the first; on the first step the footer is not rendered.                                                                                                                                                                                                                                                              |
+| choice step   | the active `Wizard.Step` has `type="choice"` | The step is answered by picking inside it (a chooser that sets the `v-model` index itself), so the root hides the `header` slot and the primary action, and the step's header is visually hidden; the content brings its own heading, and in a narrow box the progress line is centred over it with `--spacing-md` below. Previous stays when the step is not the first; on the first step the footer is not rendered.                                                                                                                                                                          |
 
 The root is a row that fills its parent (`flex h-full min-h-0 w-full flex-1`): a flex column or any box with a set height. From `@2xl` of the wizard's own box (`@container/wizard`, so a wizard in a drawer or split view follows that box) the rail column sits on the start side: full height, `w-(--container-3xs)`, a `border-e` in `--border-default` at `--border-width-default`, `--spacing-md` inline and `--layout-section-gap` block padding, scrolling on its own when the steps outrun it. Beside it the content column (`min-w-0 flex-1 flex-col`) stacks a `ScrollArea` with `fade` (`flex-1`, `data-testid="<testid>__content"`) over the footer bar. The scroll area holds a form column (`layout-column-form layout-boundary-inline`, `--layout-section-gap` above and below) that stacks the `header` slot (`--layout-section-gap` below it when given), the progress line and the active step. The footer bar (`shrink-0`, `data-testid="<testid>__bar"`) spans the content column with `--bg-canvas` and a top rule in `--border-default` at `--border-width-default`, and holds the same form column with a row of Previous at the start and the primary action at the end; it stays fixed at the bottom of the view because the scroll area takes the rest of the height, and the scroll area's fade dissolves the step into it. The footer row wraps (`flex-wrap`) rather than overflow.
 
@@ -351,13 +351,10 @@ The root is a row that fills its parent (`flex h-full min-h-0 w-full flex-1`): a
 
 ## Theme gaps
 
-| Figma variable                                      | Temporary primitive                                                                                                                                                                                                                   | Follow-up                                                                                                                                                                                      |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| — (no Figma frame; authored from the brief, Mode B) | —                                                                                                                                                                                                                                     | `TODO: link a Figma frame and a .figma.ts Code Connect mapping once the design exists`                                                                                                         |
-| — (copy gap, not a token gap)                       | Fixed English strings: `Previous`, `Next`, `Step {n} of {N}`, `Optional`. Only the submit label is a prop (`submitLabel`).                                                                                                            | `TODO: open question — add label props (previousLabel, nextLabel) or adopt a package i18n strategy before approval; not added here because the brief did not state them`                       |
-| — (behavior open question)                          | Rail jumps go **backward only**. Steps after the active one are disabled even when visited before, so every forward move passes through the cancelable `next` gate.                                                                   | `TODO: open question — Cloudscape allows forward jumps to visited steps; supporting that needs the rail to expose an activation event so the jump can fire next, which Stepper does not today` |
-| — (behavior open question)                          | The step heading is a fixed `<h2>`.                                                                                                                                                                                                   | `TODO: open question — a heading-level prop if the wizard sits under a page h1 plus section h2`                                                                                                |
-| — (behavior open question)                          | A blocked `next` does not set the rail step to `state="error"`. The error shows only inside the step.                                                                                                                                 | `TODO: open question — expose a per-step error flag (for example on Wizard.Step) so the rail can mirror it`                                                                                    |
+| Figma variable                                      | Temporary primitive                 | Follow-up                                                                                       |
+| --------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------- |
+| — (no Figma frame; authored from the brief, Mode B) | —                                   | `TODO: link a Figma frame and a .figma.ts Code Connect mapping once the design exists`          |
+| — (behavior open question)                          | The step heading is a fixed `<h2>`. | `TODO: open question — a heading-level prop if the wizard sits under a page h1 plus section h2` |
 
 ## Accessibility (WCAG 2.1 AA)
 

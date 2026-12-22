@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { render } from '@testing-library/vue'
+import { fireEvent, render } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
@@ -127,6 +127,18 @@ describe('LanguageSelect', () => {
     expect(emitted()['update:modelValue']).toEqual([['es']])
     await waitFor(() => document.activeElement === getByRole('combobox'))
     expect(document.activeElement).toBe(getByRole('combobox'))
+  })
+
+  it('does not pick a language with the Enter that ends an IME composition', async () => {
+    const user = userEvent.setup()
+    const { getByRole, emitted } = render(LanguageSelect, { props: { options: MANY } })
+    await user.click(getByRole('combobox'))
+    await user.keyboard('espan')
+    await fireEvent.keyDown(searchInput(), { key: 'Enter', isComposing: true })
+    await fireEvent.keyDown(searchInput(), { key: 'Enter', keyCode: 229 })
+    expect(emitted()['update:modelValue']).toBeUndefined()
+    await user.keyboard('{Enter}')
+    expect(emitted()['update:modelValue']).toEqual([['es']])
   })
 
   it('opens seven or fewer languages as a plain list with no search box', async () => {

@@ -1,23 +1,24 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
   import { ref } from 'vue'
-  import { useRouter } from 'vue-router'
 
   import CreateTeamPage, {
     type CreateTeamValues
   } from '../blocks/account-team-permissions-create-team-page.vue'
   import { addTeam } from '../lib/account'
+  import { useSettledLeave } from '../lib/leave'
 
-  const router = useRouter()
+  const { leaveLater } = useSettledLeave()
   const saving = ref(false)
 
   const onSubmit = (values: CreateTeamValues) => {
+    const leaveForm = leaveLater()
     saving.value = true
     setTimeout(() => {
       const team = addTeam(values)
       saving.value = false
       toast.success(`Team "${team.name}" created.`, { closable: true })
-      router.push(`/console/settings/teams/${team.id}`)
+      leaveForm(`/console/settings/teams/${team.id}`)
     }, 700)
   }
 </script>

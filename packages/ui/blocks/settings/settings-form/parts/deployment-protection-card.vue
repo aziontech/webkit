@@ -71,7 +71,6 @@
 
 <template>
   <form
-    class="layout-section-start"
     :aria-label="copy.deploymentProtection"
     novalidate
     @submit.prevent="submit"

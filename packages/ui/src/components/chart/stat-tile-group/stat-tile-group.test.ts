@@ -76,6 +76,26 @@ describe('StatTileGroup', () => {
     expect(view.getByTestId('stat-tile__sparkline')).toHaveAttribute('data-band-shown')
   })
 
+  it.each([
+    ['on its band when a sibling draws one', [1, 3, 2, 5], 0],
+    ['beside the figure when no cell draws a band', [], 1]
+  ])('marks a failed tile with no trend once, %s', (_name, trend, beside) => {
+    const view = render(
+      defineComponent({
+        setup: () => () =>
+          h(StatTileGroup, null, {
+            default: () => [
+              h(StatTile, { label: 'Transactions', value: 15300, trend }),
+              h(StatTile, { label: 'Users', error: 'Timed out', 'data-testid': 'users' })
+            ]
+          })
+      })
+    )
+    expect(view.queryAllByTestId('users__error-label')).toHaveLength(beside)
+    expect(view.getByTestId('users__empty').hasAttribute('data-band-row')).toBe(beside === 0)
+    expect(view.getByTestId('users__empty-label').textContent).toContain("Couldn't load")
+  })
+
   it('renders the fallback data-testid and lets a consumer override it', () => {
     const fallback = render(Strip())
     expect(fallback.getByTestId('stat-tile-group')).toBeTruthy()

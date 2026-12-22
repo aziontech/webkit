@@ -117,6 +117,7 @@
   )
 
   const onOpenChange = async (next: boolean) => {
+    if (!next && props.loading) return
     if (next || (await guard.confirmLeave())) open.value = next
   }
 
@@ -173,6 +174,8 @@
     :open="open"
     size="large"
     side="end"
+    :dismissible="!loading"
+    :closable="!loading"
     @update:open="onOpenChange"
   >
     <DrawerContent>

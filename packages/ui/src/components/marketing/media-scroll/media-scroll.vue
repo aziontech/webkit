@@ -15,6 +15,7 @@
   import { hasRenderedContent } from '../../../utils/rendered-content'
   import Texture from '../../content/texture/texture.vue'
   import { useMediaScrollFocusOrder } from './composables/use-media-scroll-focus-order'
+  import { useMediaScrollProgressLine } from './composables/use-media-scroll-progress-line'
 
   defineOptions({
     name: 'MediaScroll',
@@ -85,6 +86,7 @@
   })
   const activeIndex = ref(0)
   const sliceProgress = ref(0)
+  const setProgressEl = useMediaScrollProgressLine(sliceProgress)
   let pending: number | null = null
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'media-scroll')
@@ -111,9 +113,10 @@
   )
 
   watch(count, (length) => {
-    if (activeIndex.value < length) return
+    if (activeIndex.value < length || activeIndex.value === 0) return
     activeIndex.value = 0
     sliceProgress.value = 0
+    emit('active-index-change', 0)
   })
 
   onMounted(() => {
@@ -133,15 +136,17 @@
   function hasActions(item: MediaScrollItem, index: number): boolean {
     const seen = actionsSeenThisRender.get(index)
     if (seen !== undefined) return seen
-    const shown = hasRenderedContent(
-      slots.actions?.({ item, index, active: isActive(index) }) ?? []
-    )
+    const shown = hasRenderedContent(slots.actions?.({ item, index, active: isOpen(index) }) ?? [])
     actionsSeenThisRender.set(index, shown)
     return shown
   }
 
   function isActive(index: number): boolean {
     return index === activeIndex.value
+  }
+
+  function isOpen(index: number): boolean {
+    return !pinned.value || isActive(index)
   }
 
   function pinnedMetrics(): { total: number; scrolled: number } | null {
@@ -291,14 +296,14 @@
 
                 <div
                   v-if="hasActions(item, index)"
-                  :inert="(pinned && !isActive(index)) || undefined"
+                  :inert="!isOpen(index) || undefined"
                   :class="ITEM_ACTIONS_CLASS"
                 >
                   <slot
                     name="actions"
                     :item="item"
                     :index="index"
-                    :active="isActive(index)"
+                    :active="isOpen(index)"
                   />
                 </div>
 
@@ -310,7 +315,7 @@
                     name="media"
                     :item="item"
                     :index="index"
-                    :active="isActive(index)"
+                    :active="true"
                   >
                     <img
                       v-if="item.src"
@@ -325,9 +330,9 @@
 
             <span
               v-if="showProgress && isActive(index)"
+              :ref="setProgressEl"
               aria-hidden="true"
-              :style="{ width: `${sliceProgress * 100}%` }"
-              class="absolute -bottom-px start-0 hidden h-px bg-(--primary) lg:block"
+              class="absolute -bottom-px start-0 hidden h-px w-0 bg-(--primary) lg:block"
             />
           </li>
         </ol>

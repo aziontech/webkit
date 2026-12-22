@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+
   import type { VersionDetailTab } from '../detail-version.vue'
   import type {
     VersionDetailItem,
@@ -22,20 +24,30 @@
     labels?: Partial<VersionCopy>
   }
 
-  withDefaults(defineProps<VersionTabPanelProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<VersionTabPanelProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
     'item-submit': [event: Event, item: VersionDetailItem]
     'item-remove': [event: MouseEvent, item: VersionDetailItem]
+    upload: [event: MouseEvent]
     refresh: [event: MouseEvent, list: VersionDetailList]
     columns: [event: MouseEvent, list: VersionDetailList]
   }>()
+
+  const deviceGroups = computed(() => {
+    const { records, loading } = props.lists.deviceGroups ?? {}
+    return records?.map((group) => group.name) ?? (loading ? [] : undefined)
+  })
 </script>
 
 <template>
   <SourceFiles
     v-if="tab === 'source'"
+    :readonly="readonly"
     :labels="labels"
+    @upload="(event) => emit('upload', event)"
+    @refresh="(event) => emit('refresh', event, 'source')"
+    @columns="(event) => emit('columns', event, 'source')"
   />
   <DeviceGroupsTab
     v-else-if="tab === 'device-groups'"
@@ -50,6 +62,7 @@
   <CacheSettingsTab
     v-else-if="tab === 'cache-settings'"
     v-bind="lists.cacheSettings"
+    :device-groups="deviceGroups"
     :readonly="readonly"
     :labels="labels"
     @refresh="(event) => emit('refresh', event, 'cache-settings')"

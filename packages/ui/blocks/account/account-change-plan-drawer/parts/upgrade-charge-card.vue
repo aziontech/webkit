@@ -46,7 +46,7 @@
     <template #default>
       <div class="flex flex-col">
         <template v-if="terms">
-          <div class="flex flex-col gap-(--spacing-2xs) px-(--spacing-lg) py-(--spacing-md)">
+          <div class="flex flex-col gap-(--spacing-2xs) px-(--spacing-md) py-(--spacing-md)">
             <div class="flex flex-wrap items-baseline justify-between gap-(--spacing-sm)">
               <span class="text-label-md text-(--text-default)">{{ copy.dueToday }}</span>
               <span class="text-label-md text-(--text-default)">{{
@@ -59,7 +59,7 @@
           </div>
           <Separator />
         </template>
-        <div class="flex flex-col gap-(--spacing-md) px-(--spacing-lg) py-(--spacing-lg)">
+        <div class="flex flex-col gap-(--spacing-md) px-(--spacing-md) py-(--spacing-lg)">
           <div
             v-for="row in chargeCards[upgradePeriod].rows"
             :key="row.label"
@@ -78,7 +78,7 @@
         </div>
         <Separator />
         <div
-          class="flex flex-wrap items-baseline justify-between gap-(--spacing-sm) px-(--spacing-lg) py-(--spacing-lg)"
+          class="flex flex-wrap items-baseline justify-between gap-(--spacing-sm) px-(--spacing-md) py-(--spacing-lg)"
         >
           <span class="text-title-sm text-(--text-default)">{{ copy.total }}</span>
           <span class="flex items-baseline gap-(--spacing-xs)">

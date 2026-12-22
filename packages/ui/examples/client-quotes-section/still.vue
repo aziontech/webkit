@@ -1,4 +1,7 @@
 <script setup>
+  import herosparkExtendedColor from '@aziontech/ui/assets/herospark-extended-color.svg'
+  import magaluExtendedColor from '@aziontech/ui/assets/magalu-extended-color.svg'
+  import zoopExtendedColor from '@aziontech/ui/assets/zoop-extended-color.svg'
   import ClientQuotesSection from '@aziontech/ui/client-quotes-section'
   import { ref } from 'vue'
 
@@ -17,6 +20,29 @@
       text: 'With Azion, we scale proprietary AI models without managing infrastructure—inspecting millions of websites daily and automating the market’s fastest threat takedown.',
       name: 'John Smith',
       jobTitle: 'CEO at Axur'
+    },
+    {
+      logo: magaluExtendedColor,
+      clientName: 'Magalu',
+      text:
+        'Azion shielded us from sophisticated cyberattacks and empowered us to modernize our infrastructure, reduce ' +
+        'costs, and deliver the best shopping experiences to millions of customers across Latin America.',
+      name: 'Alex Morgan',
+      jobTitle: 'Head of technology at Magalu'
+    },
+    {
+      logo: herosparkExtendedColor,
+      clientName: 'HeroSpark',
+      text: 'Azion transformed our operations, reducing costs and improving performance while freeing 200+ monthly hours for strategic development.',
+      name: 'Sam Lee',
+      jobTitle: 'CTO at HeroSpark'
+    },
+    {
+      logo: zoopExtendedColor,
+      clientName: 'Zoop',
+      text: 'Azion delivered the advanced protection and superior performance we needed, with fast implementation and immediate results.',
+      name: 'Priya Patel',
+      jobTitle: 'Information security manager at Zoop'
     },
     {
       mark: 'contabilizei',

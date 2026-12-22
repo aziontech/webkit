@@ -103,7 +103,7 @@
       :class="PANEL_CLASS"
       :style="spanStyle(panel.key)"
     >
-      <div class="flex min-h-(--size-6) items-center justify-between gap-(--spacing-xs)">
+      <div class="flex min-h-7 items-center justify-between gap-(--spacing-xs)">
         <h2 class="text-label-sm text-(--text-default)">{{ panel.label }}</h2>
         <Link
           v-if="panel.path"

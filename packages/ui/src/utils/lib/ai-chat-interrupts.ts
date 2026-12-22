@@ -55,7 +55,7 @@ export function questionOf(interrupt: AiChatInterrupt): AiChatQuestion {
   const options = optionsIn(interrupt.metadata)
   return {
     id: interrupt.id ?? '',
-    title: interrupt.message || 'The agent needs an answer to continue.',
+    title: interrupt.message ?? '',
     options: options.length ? options : optionsIn(interrupt.payload),
     status: QUESTION_STATUS[interrupt.status ?? ''] ?? 'pending',
     error: interrupt.errors?.[0]?.message ?? '',

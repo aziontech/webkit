@@ -115,7 +115,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 - `data-monospace` mirrors the `monospace` prop: the value and the placeholder render in `.text-label-code-sm` instead of `.text-label-sm`.
 - `data-slot="input"` marks the root, so an `InputGroup` that holds the field drops its border and radius and the group's own frame is the only line around it
 - `data-size` mirrors the `size` prop
-- `data-disabled` mirrors the `disabled` prop
+- `data-disabled` mirrors the `disabled` prop: the value, the placeholder and the leading and trailing adornments take `var(--text-disabled)`
 - `data-invalid` mirrors the `invalid` prop
 - `data-required` mirrors the `required` prop; it draws no border of its own: the Required marker on the wrapping `Field.Label` says a field is required, and a missing value is shown as `invalid` after a failed submit
 - `data-leading` / `data-trailing` mirror slot presence (driven by `$slots.leading` / `$slots.trailing`), read at render time: an icon slot passed behind a `v-if` adds or removes its icon box when the condition changes, never leaving an empty box behind

@@ -102,7 +102,7 @@
   {
    "name": "open-transition-end",
    "payload": "open: boolean",
-   "notes": "Fires when the popup finishes its open or close transition."
+   "notes": "Fires when the popup finishes its open or close transition; a transition cut off by the opposite one fires nothing."
   }
  ],
  "slots": [

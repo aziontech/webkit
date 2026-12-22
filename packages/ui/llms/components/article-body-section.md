@@ -63,7 +63,7 @@ The section opens the page itself, so it carries its own `container` instead of 
 
 ## Do
 
-- Write the body as plain blocks: headings, paragraphs and `-` lists separated by blank lines; inline markdown is rendered as text.
+- Write the body as plain blocks: headings, paragraphs and `-` lists separated by blank lines; links, `**strong**`, `*emphasis*`, `` `code` `` and `$maths$` render inside paragraphs and list items.
 - Mark the last breadcrumb entry `active` (it renders `aria-current="page"`).
 
 ## Related
@@ -93,13 +93,13 @@ The section opens the page itself, so it carries its own `container` instead of 
 - Visual states: `default`, `hover` and `focus-visible` on every link and button
 - The outline lists the body's headings; it is omitted when the body has none
 - Heading ids are unique and Unicode-safe: the slug folds Latin accents (`Configuração` → `configuracao`) and keeps the letters, digits and combining marks of any other script, a repeated heading gains `-2`, `-3`…, and a heading with no letter or digit (an emoji) falls back to `section-<n>`
-- Scroll-spy: the first heading is active on the server and on load; after mount the active heading is the last one whose top has scrolled above the header line (120 px), updated on scroll; choosing an outline entry scrolls its heading into view (`smooth`, or instant under reduced motion), makes it active and replaces the address hash
+- Scroll-spy: the first heading is active on the server and on load; after mount the active heading is the last one whose top has scrolled above the header line (120 px), updated on scroll; choosing an outline entry scrolls its heading into view (`smooth`, or instant under reduced motion), moves keyboard focus to the heading, makes it active and replaces the address hash, keeping the router's history state
 - The left rail renders only the groups that are set, and is omitted when none is
 - Copying: the copy-link button and the `link` menu entry copy the current page URL (`article.href` when there is none); the copy-feed button (when `share.copyFeed` and `share.feed` are set) copies `share.feed`; the split button's main action copies the page as markdown (headline, deck, body); each success raises a success toast (`share.copiedLink` / `copiedFeed` / `copiedPage`, or the locale default), and a failed clipboard write raises an error toast. Toasts render where the page mounts a `Toaster`
-- Copy-page menu: the `link` entry copies the URL; the `markdown` entry opens the page as plain-text markdown in a new tab; an entry whose `value` is a key of `assistants` opens that template in a new tab with `{prompt}` replaced by the encoded prompt `Read <article.href> so I can ask questions about it.`
+- Copy-page menu: the `link` entry copies the URL; the `markdown` entry opens the page as UTF-8 plain-text markdown in a new tab; an entry whose `value` is a key of `assistants` opens that template in a new tab with `{prompt}` replaced by the encoded prompt `Read <article.href> so I can ask questions about it.`
 - An assistant template that resolves to an unsafe URL (`javascript:`, `data:`, any non-web scheme, `//host`) opens nothing.
 - Byline: with `authors`, overlapping large avatars (photo, or initials without one) lead the byline; with `author`, the names sit above the date and read time
-- Prose: fenced code blocks render as `pre`/`code`; numbered lists as `ol`; a full `http` link opens in a new tab
+- Prose: fenced code blocks render as `pre`/`code`, with any info string after the fence (its first word is the language); numbered lists as `ol`, counting from the number the list starts at, so a list split by a code block goes on; blank lines between items keep one list; an asterisk beside a space stays an asterisk; a full `http` link opens in a new tab
 - New tabs: a full `http(s)` link in the prose or the community group opens a new tab with `rel="noopener noreferrer"` and the locale's `common.newTab` words; a path, `#hash` or `mailto:` community link stays in the tab
 - The eyebrow is plain text with no `//` prefix: that prefix belongs to the hero and the pricing sections only.
 

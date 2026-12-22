@@ -13,6 +13,7 @@ The block takes its plans and prices through props and emits the upgrade; it fet
 | `charges` | `Record<ChangePlanDrawerPeriod, ChangePlanDrawerCharges>` | The Summary rows, the Total and Due today per billing period. |
 | `accountAddress` | `ChangePlanDrawerAddress` | The account address the billing address starts from. |
 | `cardLast4` | `string` | The last four digits of the card on file. |
+| `cardBrand` | `PaymentBrandId` | The brand of the card on file (`visa` by default), as the plate before its digits. |
 | `open` | `boolean` (`v-model:open`) | The plan drawer. |
 | `upgradeOpen` | `boolean` (`v-model:upgrade-open`) | The upgrade drawer. |
 | `terms` | `boolean` | The checkout step: the charge card adds Due today and Upgrade requires the terms checkbox. |
@@ -24,7 +25,7 @@ The block takes its plans and prices through props and emits the upgrade; it fet
 | Event | Payload | When |
 | --- | --- | --- |
 | `plan-select` | `(event, plan)` | A plan card's action; Continue with Pro also opens the upgrade drawer. |
-| `upgrade` | `(event, values)` | Upgrade passed validation: `{ period, card, address }`, `card` is `null` for the card on file. Try again in the error toast sends it again. |
+| `upgrade` | `(event, values)` | Upgrade passed validation: `{ period, card, address }`, `card` is the new card, typed or kept with Update, and `null` for the card on file. Try again in the error toast sends it again. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
@@ -46,6 +47,7 @@ To go live, render the block from a page that owns the request and pass what it 
     :charges="data?.charges"
     :account-address="data?.address"
     :card-last4="data?.cardLast4"
+    :card-brand="data?.cardBrand"
     :loading="pending"
     :declined="declined"
     :error="error ? 'The payment service did not answer. Your entries are kept.' : ''"

@@ -2,6 +2,12 @@ export const levelRows = (panel: HTMLElement | null, level: string): HTMLElement
   ...(panel?.querySelectorAll<HTMLElement>(`[data-level="${level}"] [data-filter-row]`) ?? [])
 ]
 
+export const focusLevel = (panel: HTMLElement | null, level: string): void => {
+  const target =
+    levelRows(panel, level)[0] ?? panel?.querySelector<HTMLElement>(`[data-level="${level}"] input`)
+  target?.focus()
+}
+
 export const moveRowFocus = (event: KeyboardEvent, rows: () => HTMLElement[]): void => {
   const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
   const items = step ? rows() : []

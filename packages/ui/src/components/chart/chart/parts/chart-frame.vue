@@ -62,11 +62,11 @@
     table(): unknown
     /** The screen-reader copy of the data next to the plot. */
     twin(): unknown
-    /** Replaces the default failed placeholder. */
+    /** Replaces the label card of the failed placeholder. */
     error(): unknown
-    /** Replaces the default empty placeholder. */
+    /** Replaces the label card of the empty placeholder. */
     empty(): unknown
-    /** Actions under the default empty placeholder. */
+    /** Actions on the label card of the empty placeholder. */
     'empty-actions'(): unknown
   }>()
 
@@ -107,39 +107,46 @@
       :style="stateStyle"
       class="flex items-stretch"
     >
-      <slot
+      <ChartPlaceholder
         v-if="hasError"
-        name="error"
+        key="chart-placeholder-1"
+        type="error"
+        :shape="shape"
+        :title="errorTitle"
+        :description="error"
+        :retryable="rootListens('retry')"
+        :test-id="testId"
+        @retry="emit('retry', $event)"
       >
-        <ChartPlaceholder
-          type="error"
-          :shape="shape"
-          :title="errorTitle"
-          :description="error"
-          :retryable="rootListens('retry')"
-          :test-id="testId"
-          @retry="emit('retry', $event)"
-        />
-      </slot>
-      <slot
-        v-else
-        name="empty"
-      >
-        <ChartPlaceholder
-          type="empty"
-          :shape="shape"
-          :title="emptyTitle"
-          :description="emptyDescription"
-          :test-id="testId"
+        <template
+          v-if="$slots['error']"
+          #default
         >
-          <template
-            v-if="$slots['empty-actions']"
-            #actions
-          >
-            <slot name="empty-actions" />
-          </template>
-        </ChartPlaceholder>
-      </slot>
+          <slot name="error" />
+        </template>
+      </ChartPlaceholder>
+      <ChartPlaceholder
+        v-else
+        key="chart-placeholder-2"
+        type="empty"
+        :shape="shape"
+        :title="emptyTitle"
+        :description="emptyDescription"
+        :test-id="testId"
+      >
+        <template
+          v-if="$slots['empty']"
+          #default
+        >
+          <slot name="empty" />
+        </template>
+        <template
+          v-if="$slots['empty-actions']"
+          #actions
+        >
+          <slot name="empty-actions" />
+        </template>
+      </ChartPlaceholder>
     </div>
     <slot
       v-else-if="tableView"

@@ -32,6 +32,8 @@ export const PERSONAL_TOKENS_COPY = {
   deleteTitle: 'Delete token',
   deleteDescription: (name: string) =>
     `“${name}” no longer works; deleting removes it from this list.`,
+  deleteLiveDescription: (name: string) =>
+    `Scripts and tools that use “${name}” stop working right away. You cannot undo this.`,
   deleteConfirm: 'Delete token',
 
   tableAriaLabel: 'Personal tokens',
@@ -46,6 +48,8 @@ export const PERSONAL_TOKENS_COPY = {
 
   drawerDescription:
     'The token acts as you, with your permissions, until it expires or you revoke it.',
+  drawerDescriptionDeleteOnly:
+    'The token acts as you, with your permissions, until it expires or you delete it.',
   shortcutGroup: 'Drawer',
   general: 'General',
   generalHint: 'How you will recognise the token in this list.',

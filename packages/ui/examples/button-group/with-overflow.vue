@@ -16,7 +16,13 @@
     },
     { id: 'share', label: 'Share', icon: 'az az-share' },
     { id: 'duplicate', label: 'Duplicate', icon: 'az az-copy' },
-    { id: 'archive', label: 'Archive', icon: 'az az-inbox', disabled: true },
+    {
+      id: 'archive',
+      label: 'Archive',
+      icon: 'az az-inbox',
+      disabled: true,
+      disabledReason: 'Only an owner can archive a record.'
+    },
     {
       id: 'export',
       type: 'menu',

@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/view/view-card/view-card.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-card")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CardList](../../components/card-list.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [EmptyState](../../components/empty-state.md), [Link](../../components/link.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [Pagination](../../components/pagination.md), [StatusIndicator](../../components/status-indicator.md), `TableCellStatus`, `use-collection`, `use-locale`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CardList](../../components/card-list.md), [CollectionControls](../../components/collection-controls.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [EmptyState](../../components/empty-state.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), [Pagination](../../components/pagination.md), [StatusIndicator](../../components/status-indicator.md), `TableCellLink`, `TableCellStatus`, `use-collection`, `use-locale`
 - Skills: `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as

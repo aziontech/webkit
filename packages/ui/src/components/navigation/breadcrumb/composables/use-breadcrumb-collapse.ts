@@ -30,7 +30,8 @@ const truncated = (el: globalThis.Element) => el.scrollWidth > el.clientWidth + 
 
 export function useBreadcrumbCollapse(
   target: MaybeRefOrGetter<globalThis.HTMLElement | null>,
-  count: MaybeRefOrGetter<number>
+  count: MaybeRefOrGetter<number>,
+  content: MaybeRefOrGetter<string>
 ): UseBreadcrumbCollapseReturn {
   const level = ref<BreadcrumbCollapseLevel>('full')
   let settledWidth = -1
@@ -68,7 +69,7 @@ export function useBreadcrumbCollapse(
   onMounted(fit)
 
   watch(
-    () => toValue(count),
+    () => [toValue(count), toValue(content)],
     () => fit()
   )
 

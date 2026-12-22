@@ -38,6 +38,8 @@
     fill?: ClientMosaicSectionFill
     /** How the client mark is inked. */
     logoTreatment?: ThirdPartyLogoTreatment
+    /** Draws the client mark one step taller, for a stacked lockup. */
+    stacked?: boolean
   }
 
   /** A mark cell: only the client's linked logo on a chosen fill. */
@@ -163,7 +165,9 @@
   const STORY_CELL_CLASS =
     'relative flex h-full min-w-0 flex-col justify-between gap-(--spacing-xl) overflow-hidden p-(--spacing-xl) ' +
     'data-[fill=canvas]:bg-(--bg-canvas) data-[fill=primary]:bg-(--primary) ' +
-    'data-[fill=surface]:bg-(--bg-surface) data-[fill=white]:bg-(--bg-surface)'
+    'data-[fill=surface]:bg-(--bg-surface) data-[fill=white]:bg-(--bg-surface) ' +
+    'data-[ink=primary]:[--ring-color:var(--primary-foreground)] data-[ink=primary]:[--text-default:var(--primary-foreground)] ' +
+    'data-[ink=primary]:[--text-link:var(--primary-foreground)] data-[ink=primary]:[--text-link-hover:var(--primary-foreground)]'
 
   const STORY_SCRIM_CLASS =
     'absolute inset-0 z-0 ' +
@@ -204,6 +208,7 @@
         <div
           v-if="cell.text"
           :data-fill="cell.fill ?? 'canvas'"
+          :data-ink="cell.fill === 'primary' && !cell.photo ? 'primary' : undefined"
           :data-theme="cell.fill === 'white' ? 'light' : undefined"
           :class="STORY_CELL_CLASS"
         >

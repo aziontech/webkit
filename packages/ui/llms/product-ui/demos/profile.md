@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 > The page of the signed-in person: what they did, who they are, how they sign in and what they hear about. One page holds five tabs, and each tab has its own address.
 
-- Install: `npx @aziontech/ui add flow/profile` (129 files)
+- Install: `npx @aziontech/ui add flow/profile` (132 files)
 - Open: https://design.azion.run/demos/console/profile
 - MCP: `search_demos("profile")`
 
@@ -29,7 +29,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 ## Steps
 
 1. **Profile**, `/console/profile`. See a year of contributions. Pick a day on the graph or a category to narrow the history below it. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-user-profile`](../../blocks/account/account-user-profile.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-2. **Profile profile**, `/console/profile/profile`. Upload or remove the picture, which applies at once. Change the name, bio, time zone, language and contact details, then press Save. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-user-profile`](../../blocks/account/account-user-profile.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+2. **Profile and bio**, `/console/profile/profile`. Upload or remove the picture, which applies at once. Change the name, bio, time zone, language and contact details, then press Save. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-user-profile`](../../blocks/account/account-user-profile.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 3. **Profile security**, `/console/profile/security`. Change the password, or turn multi-factor authentication on or off. Turning it off asks for confirmation. Manage tokens opens the personal tokens. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-user-profile`](../../blocks/account/account-user-profile.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 4. **Profile notifications**, `/console/profile/notifications`. Pick the email that receives notices, how often digests arrive and which alerts to get, then save. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-user-profile`](../../blocks/account/account-user-profile.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 5. **Profile preferences**, `/console/profile/preferences`. Pick a theme, which applies at once. Reduce motion and keyboard shortcuts apply after you save. Page: `src/pages/account-user-profile-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`account/account-user-profile`](../../blocks/account/account-user-profile.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
@@ -56,7 +56,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 ## Files
 
-The command writes 129 files: the pages and shared files below, the copies of 10 blocks and their parts, and one file of routes.
+The command writes 132 files: the pages and shared files below, the copies of 10 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -71,10 +71,13 @@ The command writes 129 files: the pages and shared files below, the copies of 10
 - `src/components/organization-create-drawer.vue`
 - `src/components/workspace-create-drawer.vue`
 - `src/components/workspace-switch-dialog.vue`
+- `src/lib/assistant-views.ts`
+- `src/lib/assistant.ts`
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
 - `src/lib/demo-state.ts`
 - `src/lib/in-app-links.ts`
+- `src/lib/leave.ts`
 - `src/lib/mock-request.ts`
 - `src/lib/navigation.ts`
 - `src/lib/organization-marks.ts`

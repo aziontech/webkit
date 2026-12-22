@@ -56,6 +56,7 @@
       </Tooltip>
       <Button
         v-if="detailsAvailable"
+        :id="`${uid}-details-toggle`"
         :label="detailsOpen ? copy.hideDetails : copy.showDetails"
         :icon="detailsOpen ? 'az az-eye-off' : 'az az-eye'"
         variant="ghost"

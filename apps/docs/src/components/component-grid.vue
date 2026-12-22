@@ -157,7 +157,14 @@
                 <span
                   v-if="item.entry?.exampleCount"
                   class="shrink-0 text-body-xs text-(--text-muted)"
-                  >{{ item.entry.exampleCount }} {{ t.examples.toLowerCase() }}</span
+                  >{{
+                    format(
+                      item.entry.exampleCount === 1 ? t.galleryExampleOne : t.galleryExamples,
+                      {
+                        count: item.entry.exampleCount
+                      }
+                    )
+                  }}</span
                 >
               </div>
             </template>

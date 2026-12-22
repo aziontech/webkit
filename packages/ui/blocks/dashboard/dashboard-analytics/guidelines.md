@@ -72,7 +72,8 @@ Switches a time series between Line and Bar. Only on time series, never on a ran
 `Status codes` adds a third option, `Errors`: stacked bars of the 4xx and 5xx classes only (2xx and 3xx
 are hidden in the legend), so the value axis rescales to the error classes a reader opens the card for
 instead of drawing them as slivers on the 2xx scale. The Status codes cards of the Metrics and Metrics overview pages offer
-the same option.
+the same option. A card with no Expand hides the toggle while the dashboard is under 40rem wide; its
+forms are then a `Chart form` radio group in the More options menu.
 
 ### G. Control labels — `Tooltip` (required)
 
@@ -85,7 +86,8 @@ Opens the card at full size. Icon-only, with an `aria-label` that names the card
 `DialogTitle`, its Hint sentence as the `DialogDescription`, the same Line or Bar `ToggleGroup`
 (time series only, sharing the card's choice), and the chart at a 420px plot, or the table with ten
 rows per page. Closing it returns focus to the Expand button that opened it. While the page loads or
-after it failed there is nothing to enlarge, so Expand is disabled.
+after it failed there is nothing to enlarge, so Expand is disabled; a card opened through `defaultExpanded` holds a skeleton while the page loads and
+stays closed while `error` is set.
 
 ### I. More options — `DropdownMenu`, `toast` (optional)
 
@@ -96,7 +98,11 @@ the clipboard and confirms with a success toast (`Query copied.`), or an
 error toast when the clipboard is not available. Download CSV serializes the card's rows with
 `toCsv` and saves them with `downloadCsv` from `@aziontech/ui/utils/csv` as
 `<card>-last-24-hours.csv`, then confirms with `CSV exported.` and the file name. Download CSV is
-disabled when the card has no rows (Empty, Loading, Error); Copy query always works. The app
+disabled when the card has no rows (Empty, Loading, Error); Copy query always works, except on a panel marked `queryable: false`, a
+figure the API has no field for (Errors and Duration of Functions): there it is disabled and says why. A
+panel names the field its query sums in `measure` and its dimensions in `groupBy` when they differ from
+the product's measure over `ts`; with Custom range the query, the file name and the deltas follow the
+chosen range (`vs previous period`). The app
 mounts the toast region; this page body never renders a `Toaster`.
 
 ### J. Charts — `Chart` (required)

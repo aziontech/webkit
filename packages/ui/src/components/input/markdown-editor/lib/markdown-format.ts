@@ -85,10 +85,11 @@ function fence(selection: Selection): MarkdownEdit {
   const selected = value.slice(start, end)
   const lead = start > 0 && value[start - 1] !== '\n' ? '\n' : ''
   const open = `${lead}\`\`\`\n`
+  const trail = end < value.length && value[end] !== '\n' ? '\n' : ''
   return {
     from: start,
     to: end,
-    text: `${open}${selected}\n\`\`\``,
+    text: `${open}${selected}\n\`\`\`${trail}`,
     selectStart: start + open.length,
     selectEnd: start + open.length + selected.length
   }

@@ -198,6 +198,9 @@ function bundleEntries(projectDir, list, options) {
 
 const SYNC_MARKER = /^<!-- azion-ui-sync source=(\S+) version=(\S+) sha256=([0-9a-f]{16}) -->/m
 
+export const ORPHAN_HINT =
+  'Azion UI no longer ships it: delete the file, or remove its azion-ui-sync line to keep it as your own'
+
 function orphanEntry(projectDir, base, rel) {
   const path = toPosix(join(base, rel))
   const content = readOrNull(join(projectDir, path))
@@ -210,7 +213,7 @@ function orphanEntry(projectDir, base, rel) {
     path,
     state: 'orphan',
     reportResult: 'skipped',
-    detail: `${path} carries an azion-ui-sync marker for "${marker[1]}", which no longer exists in the bundle — left in place`
+    detail: `${path} carries an azion-ui-sync marker for "${marker[1]}", which no longer exists in the bundle — left in place. ${ORPHAN_HINT}`
   }
   return { rel, path, state: 'orphan', action }
 }

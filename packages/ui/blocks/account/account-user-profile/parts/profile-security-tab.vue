@@ -33,6 +33,15 @@
 
   const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
 
+  const tokensSummary = computed(() => {
+    const { activeTokensCount, lastTokenClient } = props.policy
+    const sentence = copy.value.tokensSummary(activeTokensCount, lastTokenClient)
+    const [before = '', after = ''] = (
+      sentence.includes('{time}') ? sentence : `${sentence} {time}`
+    ).split('{time}')
+    return { before, after }
+  })
+
   const form = defineModel<UserProfileSecurityForm>('form', { required: true })
 
   const emit = defineEmits<{
@@ -64,12 +73,9 @@
   )
 
   const mfaOn = ref(props.policy.mfaEnabled)
-  watch(
-    () => props.policy.mfaEnabled,
-    (enabled) => {
-      mfaOn.value = enabled
-    }
-  )
+  watch([() => props.policy, () => props.policy.mfaEnabled] as const, ([, enabled]) => {
+    mfaOn.value = enabled
+  })
 
   const mfaEnabled = computed({
     get: () => mfaOn.value,
@@ -218,13 +224,6 @@
               :disabled="policy.mfaEnforced"
               :aria-label="copy.mfa"
             />
-            <ConfirmDialog
-              v-model:open="confirmingMfaOff"
-              :title="copy.mfaOffTitle"
-              :description="copy.mfaOffDescription"
-              :confirm-label="copy.mfaOffConfirm"
-              @confirm="setMfa(false)"
-            />
           </SettingsRow>
           <SettingsRow
             :title="copy.personalTokens"
@@ -232,9 +231,9 @@
             stackable
           >
             <template #description>
-              {{ copy.tokensActive(policy.activeTokensCount) }}
-              <Timestamp :value="policy.lastTokenUsedAt" />
-              {{ copy.tokensFrom(policy.lastTokenClient) }}
+              {{ tokensSummary.before }}<Timestamp :value="policy.lastTokenUsedAt" />{{
+                tokensSummary.after
+              }}
             </template>
             <Button
               type="button"
@@ -247,5 +246,13 @@
         </Item.List>
       </Card>
     </SettingsGroup>
+
+    <ConfirmDialog
+      v-model:open="confirmingMfaOff"
+      :title="copy.mfaOffTitle"
+      :description="copy.mfaOffDescription"
+      :confirm-label="copy.mfaOffConfirm"
+      @confirm="setMfa(false)"
+    />
   </div>
 </template>

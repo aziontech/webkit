@@ -1,10 +1,8 @@
 <script setup lang="ts">
-  import { useEventListener } from '@vueuse/core'
   import {
     computed,
     defineAsyncComponent,
     inject,
-    nextTick,
     onMounted,
     provide,
     ref,
@@ -16,8 +14,8 @@
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
   import { ConversationInjectionKey } from '../conversation/injection-key'
-  import type { PromptInputFile, PromptInputReference } from '../prompt-input/types'
   import ResponseLoading from '../response-loading/response-loading.vue'
+  import { useChatMessageEditor } from './composables/use-chat-message-editor'
   import type { ChatMessageFrom, ChatMessageStatus } from './injection-key'
   import { ChatMessageInjectionKey } from './injection-key'
   import { contentText } from './lib/content-text'
@@ -96,9 +94,14 @@
   const bodyEl = ref<HTMLElement | null>(null)
   const editorEl = ref<{ focus?: () => void } | null>(null)
   const editorWrapEl = ref<HTMLElement | null>(null)
-  const draft = ref<string>('')
-  const isEditing = computed<boolean>(() => editing.value && props.from === 'user')
-  let returnFocus: HTMLElement | null = null
+  const { draft, isEditing, closeEditor, onEditorSubmit } = useChatMessageEditor({
+    editing,
+    editable: () => props.from === 'user',
+    bodyEl,
+    editorEl,
+    editorWrapEl,
+    emitEdit: (event, text) => emit('edit', event, text)
+  })
 
   function announce(): void {
     if (!conversation || props.from === 'user') return
@@ -121,57 +124,6 @@
     if (conversation?.ready.value && (props.status === 'success' || props.status === 'error'))
       announce()
   })
-
-  watch(
-    isEditing,
-    async (now) => {
-      if (!now) return
-      draft.value = contentText(bodyEl.value)
-      const active = globalThis.document?.activeElement
-      returnFocus = active instanceof HTMLElement ? active : null
-      await nextTick()
-      editorEl.value?.focus?.()
-    },
-    { flush: 'pre' }
-  )
-
-  watch(
-    editorEl,
-    (editor) => {
-      if (isEditing.value) editor?.focus?.()
-    },
-    { flush: 'post' }
-  )
-
-  async function closeEditor(): Promise<void> {
-    editing.value = false
-    await nextTick()
-    if (returnFocus?.isConnected) returnFocus.focus()
-    returnFocus = null
-  }
-
-  function send(event: MouseEvent | KeyboardEvent): void {
-    const text = draft.value.trim()
-    if (!text) return
-    emit('edit', event, text)
-    void closeEditor()
-  }
-
-  function onEditorSubmit(
-    event: MouseEvent | KeyboardEvent,
-    payload: { value: string; references: PromptInputReference[]; files: PromptInputFile[] }
-  ): void {
-    draft.value = payload.value
-    send(event)
-  }
-
-  function onEditorKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Escape' || event.defaultPrevented) return
-    event.preventDefault()
-    void closeEditor()
-  }
-
-  useEventListener(editorWrapEl, 'keydown', onEditorKeydown)
 
   provide(ChatMessageInjectionKey, {
     from: computed(() => props.from),

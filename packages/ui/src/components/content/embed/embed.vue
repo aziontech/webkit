@@ -58,6 +58,7 @@
     >
       <iframe
         v-if="frameSrc && sandbox"
+        :key="`${sandbox}|${frameSrc}`"
         :src="frameSrc"
         :title="title"
         loading="lazy"

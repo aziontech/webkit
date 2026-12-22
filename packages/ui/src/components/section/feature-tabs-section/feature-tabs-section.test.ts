@@ -52,6 +52,29 @@ const isShown = (button?: Element) =>
   button?.getAttribute('aria-expanded') === 'true'
 
 describe('FeatureTabsSection', () => {
+  it('drops code-running keys from the props of a nested scene', async () => {
+    const scene = {
+      component: 'Card' as const,
+      props: {
+        title: 'Plans',
+        innerHTML: '<b data-injected>x</b>',
+        '.innerHTML': '<b data-injected>x</b>',
+        onclick: 'window.injected = true',
+        '^onclick': 'window.injected = true'
+      }
+    }
+    const { container, findAllByTestId } = band({
+      scene,
+      tabs: tabs.map(({ title, description }) => ({ title, description }))
+    })
+
+    for (const card of await findAllByTestId('card')) {
+      expect(card.textContent).toContain('Plans')
+      expect(card.hasAttribute('onclick')).toBe(false)
+    }
+    expect(container.querySelector('[data-injected]')).toBeNull()
+  })
+
   it('renders the band under the default testid', () => {
     const { getByTestId } = band()
 

@@ -122,7 +122,7 @@ The block takes its figures and records through props and emits every action; it
 | `kpis`           | `AlertsDashboardKpis`         | The value and delta of each summary tile, by metric (`open`, `critical-high`, `raised`, `false-positives`). A metric left out reads as a dash. |
 | `periods`        | `string[]`                    | The days of Alerts per day, one per point of each series.                                                                                      |
 | `series`         | `ChartSeries[]`               | Alerts per day, one series per severity level, colored from the severity ramp. `[]` shows the chart's empty state.                             |
-| `openByLevel`    | `AlertsDashboardLevelCount[]` | Open alerts per severity level; the shares are computed from their sum. `[]` shows No open alerts.                                             |
+| `openByLevel`    | `AlertsDashboardLevelCount[]` | Open alerts per severity level; the shares are computed from their sum. `[]`, or a count of 0 on every level, shows No open alerts.            |
 | `types`          | `BarListItem[]`               | Alerts raised in the period, by type.                                                                                                          |
 | `entities`       | `AlertsDashboardEntity[]`     | The Highest risk rows. `[]` shows No entities at risk yet.                                                                                     |
 | `alerts`         | `AlertsDashboardAlert[]`      | The Open alerts rows. `[]` shows No open alerts.                                                                                               |
@@ -204,7 +204,7 @@ Then delete `sample.ts` and its import.
 
 - Default: the populated page for the selected period (`v-model:period`).
 - Loading: `loading` is set; tiles, chart, bar list and both tables render their own `Skeleton`; Open by severity holds Skeleton rows.
-- Empty: a period with no alerts (`kpis` is `{}` and every list is `[]`); tiles show a dash with no delta, and every region keeps its box with an `EmptyState` that says why and what to do next.
+- Empty: a period with no alerts (every `kpis` value is `0` and every list is `[]`); tiles print `0` with no delta, and one page-level `EmptyState` replaces the cards, says why and offers `Show the last 90 days`.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related

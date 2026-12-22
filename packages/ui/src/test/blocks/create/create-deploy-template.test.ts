@@ -5,6 +5,8 @@ import { type Component, createApp } from 'vue'
 
 import CreateDeployTemplate from '../../../../blocks/create/create-deploy-template/create-deploy-template.vue'
 import DeployForm from '../../../../blocks/create/create-deploy-template/parts/deploy-form.vue'
+import InstallIntegrationPage from '../../../../blocks/create/create-deploy-template/parts/install-integration-page.vue'
+import UploadPage from '../../../../blocks/create/create-deploy-template/parts/upload-page.vue'
 import BuildSettings from '../../../../blocks/create/create-deploy-template/variants/build-settings.vue'
 import DeployTemplateForm from '../../../../blocks/create/create-deploy-template/variants/form.vue'
 import ImportFromGit from '../../../../blocks/create/create-deploy-template/variants/import-from-git.vue'
@@ -372,5 +374,91 @@ describe('create-deploy-template labels', () => {
     expect(screen.getByRole('button', { name: 'Continuar com GitHub' })).toBeTruthy()
     expect(screen.getByText('Começar de um template')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Continue without Git' })).toBeTruthy()
+  })
+})
+
+const setting = (name: string, defaultValue: string) => ({
+  name,
+  label: name,
+  placeholder: '',
+  description: '',
+  required: true,
+  defaultValue
+})
+
+describe('create-deploy-template records that arrive late', () => {
+  it('fills the settings that load after the form is set up, and leaves it clean', async () => {
+    const view = render(DeployForm, { props: { loading: true, variables: [] } })
+    await view.rerender({
+      loading: false,
+      settings: [setting('Region', 'us-east'), setting('Plan', 'pro')]
+    })
+    const region = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Region' })
+    expect(region.value).toBe('us-east')
+    await fireEvent.click(screen.getByRole('button', { name: 'Back to Creation Center' }))
+    await waitFor(() => expect(view.emitted().back).toHaveLength(1))
+    await fireEvent.click(screen.getByRole('button', { name: 'Deploy' }))
+    const [, submission] = view.emitted().deploy?.[0] as [Event, { values: object }]
+    expect(submission.values).toEqual({
+      Region: 'us-east',
+      Plan: 'pro',
+      rootDirectory: '/',
+      installCommand: 'npm install'
+    })
+  })
+
+  it('keeps what was typed when the settings change, and still asks before leaving', async () => {
+    const view = render(DeployForm, {
+      props: { settings: [setting('Region', 'us-east')], variables: [] }
+    })
+    await fireEvent.update(screen.getByRole('textbox', { name: 'Region' }), 'eu-west')
+    await view.rerender({ settings: [setting('Region', 'us-west'), setting('Plan', 'pro')] })
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Region' }).value).toBe('eu-west')
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Plan' }).value).toBe('pro')
+    await fireEvent.click(screen.getByRole('button', { name: 'Back to Creation Center' }))
+    expect(await screen.findByRole('alertdialog')).toBeTruthy()
+  })
+})
+
+describe('create-deploy-template parts are props in, events out', () => {
+  it('InstallIntegrationPage emits install with the values, back, account and browse', async () => {
+    const view = render(InstallIntegrationPage, {
+      props: { service: 'web-prod', account: 'Jane Doe', settings: [setting('Origin', '')] }
+    })
+    const add = screen.getByRole('button', { name: 'Add to web-prod' })
+    await fireEvent.click(add)
+    expect(view.emitted().install).toBeUndefined()
+    const origin = screen.getByRole('textbox', { name: 'Origin' })
+    await waitFor(() => expect(document.activeElement).toBe(origin))
+    await fireEvent.update(origin, 'origin.example.com')
+    await fireEvent.click(add)
+    const [event, values] = view.emitted().install?.[0] as [Event, object]
+    expect(event).toBeInstanceOf(MouseEvent)
+    expect(values).toEqual({ Origin: 'origin.example.com' })
+    await fireEvent.click(screen.getByRole('button', { name: 'Back to Creation Center' }))
+    await waitFor(() => expect(view.emitted().back).toHaveLength(1))
+    await fireEvent.click(screen.getByRole('button', { name: 'Browse templates' }))
+    expect(view.emitted().browse).toHaveLength(1)
+    await fireEvent.click(view.container.querySelector('[data-slot="app-header-account"]')!)
+    expect(view.emitted().account).toHaveLength(1)
+  })
+
+  it('UploadPage deploys the files it is given, and emits back and browse', async () => {
+    const view = render(UploadPage, {
+      props: {
+        template: { name: 'acme-docs', description: 'Docs.', icon: 'az az-folder' },
+        files: [{ path: 'index.html', bytes: 1000 }],
+        detectedPreset: 'vite'
+      }
+    })
+    expect(screen.getByText(/^acme-docs: 1 file/)).toBeTruthy()
+    await fireEvent.click(screen.getByRole('button', { name: 'Deploy' }))
+    const [event, submission] = view.emitted().deploy?.[0] as [Event, object]
+    expect(event).toBeInstanceOf(MouseEvent)
+    expect(submission).toEqual({ projectName: 'acme-docs', preset: 'vite', root: '' })
+    await fireEvent.click(screen.getByRole('button', { name: 'Back to Creation Center' }))
+    await waitFor(() => expect(view.emitted().back).toHaveLength(1))
+    await fireEvent.click(screen.getByRole('button', { name: 'Browse templates' }))
+    expect(view.emitted().browse).toHaveLength(1)
   })
 })

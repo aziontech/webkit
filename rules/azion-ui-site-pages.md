@@ -67,7 +67,7 @@ its documentation wins.
 
 ### SD-01 · Sections come only from the Azion UI page sections
 
-Every band on a page is an Azion UI page section (`list_components` with category `sections`, or
+Every band on a page is an Azion UI page section (`list_components` with category `section`, or
 `llms/components/*-section.md`), in a `variant` its spec documents.
 
 - **Don't:** a pricing page draws a plan matrix from `Table` and `Card` in the page file; a
@@ -168,7 +168,7 @@ for a doubled rule.
 
 A hero is one of two families. A **band hero** is a ruled strip at the top of the column:
 `hero-section` `variant` `title-band`, `center-band` and `compact-band`. A **screen hero** fills
-the first screen: `center`, `copy-beside-art`, `copy-on-top-art` and `pixel-floor`. Which variant
+the first screen: `center`, `copy-beside-art` and `copy-on-top-art`. Which variant
 each page type opens with is the matrix in `hero-section`'s When to use. Every hero carries one
 primary action followed by one outlined action (`primaryAction`, `secondaryAction`), labelled from
 SD-04.
@@ -428,7 +428,7 @@ which hold two lines in every language; phone widths are reported, never failed.
 
 ### SD-25 · A section prop holds plain text, never markdown
 
-A section renders its props as text. Emphasis is the hero's `highlight`; a link is an action.
+A section renders its props as text. Emphasis is the hero's `titleHighlight`; a link is an action.
 
 - **Don't:** `description: 'Run **anywhere** with [Functions](https://example.com)'`.
 - **Do:** `description: 'Run anywhere with Functions'`, and the link as the band's

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue'
+  import { computed, nextTick, ref, useAttrs, useId } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -10,6 +10,7 @@
   import Field from '../../input/field/field.vue'
   import FieldDescription from '../../input/field/field-description/field-description.vue'
   import Input from '../../input/input/input.vue'
+  import { useSubmitFocus } from '../lib/use-submit-focus'
   import SectionBand from '../parts/section-band.vue'
   import SectionHatch from '../parts/section-hatch.vue'
 
@@ -85,12 +86,8 @@
 
   const outcomeEl = ref<HTMLElement | null>(null)
 
-  watch(
-    () => props.submitted,
-    (submitted) => {
-      if (!submitted || !outcomeEl.value?.contains(document.activeElement)) return
-      nextTick(() => document.getElementById(`${inputId}-success`)?.focus())
-    }
+  const { holdFocus } = useSubmitFocus(props, outcomeEl, () =>
+    document.getElementById(`${inputId}-success`)?.focus()
   )
 
   const subscribe = (event: Event) => {
@@ -102,6 +99,7 @@
       return
     }
     invalidMessage.value = ''
+    holdFocus()
     emit('submit', event as SubmitEvent, { email: value })
   }
 

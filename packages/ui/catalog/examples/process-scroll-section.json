@@ -10,7 +10,7 @@
    "name": "Pinned",
    "title": "Pinned",
    "group": "Behavior",
-   "summary": "Set `pinned` when the stages are the story of the page, like the careers hiring process: five tall stages under a centered title. From the large breakpoint the band stays under the site header while the page scroll slides the cards sideways until the last one is in view; below it, or under reduced motion, the row scrolls sideways on its own.",
+   "summary": "Set `pinned` when the stages are the story of the page, like the careers hiring process: five tall stages under a centered title. From the large breakpoint the band stays under the site header while the page scroll slides the cards sideways until the last one is in view; below it the row scrolls sideways on its own, and under reduced motion the band does not pin and the cards share one row in equal columns.",
    "file": "examples/process-scroll-section/pinned.vue"
   }
  ]

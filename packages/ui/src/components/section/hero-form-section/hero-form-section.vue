@@ -1,7 +1,8 @@
 <script setup lang="ts">
-  import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue'
+  import { computed, nextTick, ref, useAttrs, useId } from 'vue'
 
   import { safeHref } from '../../../utils/safe-href'
+  import { labelDirection } from '../../../utils/text-direction'
   import Button from '../../action/button/button.vue'
   import Alert from '../../feedback/alert/alert.vue'
   import EmptyState from '../../feedback/empty-state/empty-state.vue'
@@ -17,6 +18,7 @@
   import Hero from '../../marketing/hero/hero.vue'
   import HeroTitle from '../../marketing/hero/hero-title/hero-title.vue'
   import { useNewTabName } from '../lib/use-new-tab-name'
+  import { useOutcomeFocus } from './composables/use-outcome-focus'
   import { fieldMessage } from './lib/field-message'
   import { warnUnknownFields } from './lib/warn-unknown-fields'
   import HeroFormSectionSelect from './parts/hero-form-section-select.vue'
@@ -227,17 +229,12 @@
     Boolean(errors.value[field.name]) && filled(field)
 
   const outcomeEl = ref<HTMLElement | null>(null)
-  const formHeight = ref(0)
-
-  watch(
-    () => props.submitted,
-    (submitted) => {
-      if (!submitted) return
-      formHeight.value = outcomeEl.value?.offsetHeight ?? 0
-      if (!outcomeEl.value?.contains(document.activeElement)) return
-      nextTick(() => document.getElementById(`${baseId}-success`)?.focus())
-    }
-  )
+  const { formHeight, rememberFocus } = useOutcomeFocus({
+    areaEl: outcomeEl,
+    successId: `${baseId}-success`,
+    loading: () => props.loading,
+    submitted: () => props.submitted
+  })
 
   const send = (event: Event) => {
     if (props.loading) return
@@ -255,6 +252,7 @@
       nextTick(() => document.getElementById(fieldId(first))?.focus())
       return
     }
+    rememberFocus()
     emit('submit', event as SubmitEvent, collected)
   }
 
@@ -306,6 +304,7 @@
             <a
               v-if="descriptionLink"
               :href="safeHref(descriptionLink.href) ?? undefined"
+              :dir="labelDirection(descriptionLink.label)"
               class="text-link"
               >{{ descriptionLink.label }}</a
             >{{ descriptionAfter }}
@@ -317,7 +316,7 @@
             >
               <strong
                 v-if="paragraph.lead"
-                class="text-(--text-default)"
+                class="[font-weight:inherit] text-(--text-default)"
                 >{{ paragraph.lead }}</strong
               >
               {{ paragraph.text }}

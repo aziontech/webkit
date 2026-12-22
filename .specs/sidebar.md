@@ -3,14 +3,14 @@ name: sidebar
 category: layout
 structure: composition
 status: implemented
-spec_version: 19
+spec_version: 20
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3735-14866
   node_id: 3735:14866
-checksum: d48c33f5adbd8660b892a643c062c235d14c0f50c55a28014a8eb889e18829fe
+checksum: eed3616ff7b1e804f41772e083e7a670bdc82cfb7b55512d085d62e57f8407ae
 created: 2026-05-22
-last_updated: 2026-12-19
+last_updated: 2026-12-22
 ---
 
 # Sidebar — Component Spec
@@ -27,7 +27,8 @@ bounds, a phase-aware transition, an affordance that brings a collapsed rail bac
 sidebar wants the same one, and two shells re-implementing it drift apart.
 
 Both halves are **opt-in and independent**: `resizable` adds the drag, `collapsible` adds the
-collapse trigger and the edge affordance. `collapsible="icon"` collapses to an **icon rail** instead
+collapse trigger. The edge affordance that brings the rail back comes with either, because a drag
+past the minimum or a double-click on the handle collapses a `resizable` rail too. `collapsible="icon"` collapses to an **icon rail** instead
 of leaving the layout, `collapsible="column"` narrows the sidebar to nothing beside a bar its host
 keeps, and `shortcut` adds the Ctrl+B / Cmd+B toggle. With neither set the host owns the width, as
 before, so existing consumers are unaffected.
@@ -260,10 +261,10 @@ accepting a boolean; `true` is `'offcanvas'`, so every existing consumer is unch
 
 ## v-model
 
-| Model           | Type             | Default | Emits          | Notes                                                                                                                                                                                                                                                                                                                                                                                                             |
-| --------------- | ---------------- | ------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Model           | Type             | Default | Emits          | Notes                                                                                                                                                                                                                                                                                                                                                              |
+| --------------- | ---------------- | ------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `v-model:open`  | `boolean`        | `true`  | `update:open`  | Whether the rail is in the layout. `false` collapses it out of the layout (`collapsible` `true` / `'offcanvas'`), to its icon rail (`'icon'`) or to a zero-wide column (`'column'`), by the trigger, the drag crossing the snap boundary, the keyboard nudge or a double-click on the handle. shadcn's name; the layouts that compose it call it `navigationOpen`. |
-| `v-model:width` | `number \| null` | `null`  | `update:width` | The sized width in px (the unit of a pointer gesture), clamped to the token bounds (`minWidthToken` / `maxWidthToken`) and emitted continuously during a drag. `null` means not sized yet: the sidebar seeds it from its natural width on mount, after which the gesture owns it. |
+| `v-model:width` | `number \| null` | `null`  | `update:width` | The sized width in px (the unit of a pointer gesture), clamped to the token bounds (`minWidthToken` / `maxWidthToken`) and emitted continuously during a drag. `null` means not sized yet: the sidebar seeds it from its natural width on mount, after which the gesture owns it.                                                                                  |
 
 Both models are inert unless `resizable` or `collapsible` is set; with neither, the host's
 `class="w-[280px]"` governs (no inline width). As `defineModel`s, their `update:*` events are not
@@ -458,10 +459,15 @@ canvas the tokens fall back to.
   (and `scroll-padding`) inside the clip, because the first row's ring (`ring-2` over
   `ring-offset-2`) reaches 4 px past the row.
   The **drag handle is a focusable `role="separator"`** (ring inset because the rail clips past its
-  edge): `ArrowLeft` / `ArrowRight` nudge the width, `ArrowLeft` past the snap boundary collapses,
+  edge): `ArrowLeft` / `ArrowRight` nudge the width, `ArrowLeft` at the minimum width collapses,
   `ArrowRight` from the collapsed splitter restores. That splitter also restores on a click, so the
   edge is never drag-only; on an icon rail a click on the handle expands, and a press that moves
   under 3px is a click, not a drag.
+- **Focus follows the rail**: when a collapse makes the focused control `inert`, or an expand removes
+  it, focus moves to its counterpart (`useSidebarFocus`): from the collapse trigger or a row to the
+  expand button, from the drag handle to the collapsed splitter, and back. In column mode it moves to
+  the collapsed separator. A pointer press on a trigger or a handle, and focus outside the sidebar,
+  move nothing.
 - **Shortcut** (`shortcut`): Ctrl+B / Cmd+B toggles `open` page-wide, except while focus is in an
   input, a textarea, a select or a contenteditable host, or when another handler already called
   `preventDefault`. The collapse and expand triggers carry `aria-keyshortcuts="Control+B Meta+B"`.

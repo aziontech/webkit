@@ -21,7 +21,7 @@
       />
     </div>
 
-    <div class="mt-(--layout-section-gap) flex flex-col gap-(--layout-section-gap)">
+    <div class="layout-section-start flex flex-col gap-(--layout-section-gap)">
       <div
         v-for="section in sections"
         :key="section.id"

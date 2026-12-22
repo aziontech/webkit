@@ -3,10 +3,10 @@ name: browser-frame
 category: content
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 created: 2026-10-20
-last_updated: 2026-12-11
-checksum: 7f6473c88ed9547cda4cf8a6abe723cda90512ca9ab4a8218e1990b583119169
+last_updated: 2026-12-22
+checksum: 91db7d37383e26bc1429ca45f0d8541986f59d90b73cb4f348c43338d10af1e5
 ---
 
 # BrowserFrame — Component Spec
@@ -145,7 +145,7 @@ Resizing itself is not animated: the size follows the pointer or key press immed
 | address bar surface (skeleton fill)     | `var(--bg-placeholder)` |
 | address bar edge                        | `var(--border-muted)`   |
 | address bar max width                   | `var(--container-xs)`   |
-| address typography                      | `.text-label-code-sm`   |
+| address typography                      | `.text-body-code-sm`    |
 | size readout typography                 | `.text-label-sm`        |
 | address + size readout color            | `var(--text-muted)`     |
 | chrome spacing (bar padding x)          | `var(--spacing-sm)`     |

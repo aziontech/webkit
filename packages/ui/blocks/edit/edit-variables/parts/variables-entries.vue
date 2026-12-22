@@ -13,7 +13,8 @@
   import Textarea from '@aziontech/ui/textarea'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { computed } from 'vue'
+  import { useLocale } from '@aziontech/ui/use-locale'
+  import { computed, nextTick } from 'vue'
 
   import { useVariablesFormContext, type VariablesEntry } from '../composables/use-variables-form'
   import { VARIABLES_COPY, type VariablesCopy } from '../lib/variables-copy'
@@ -55,7 +56,9 @@
     valueError,
     setKey,
     pasteIntoKey,
-    pickEnvFile
+    pickEnvFile,
+    changeView,
+    skippedLines
   } = useVariablesFormContext()
 
   const copy = computed<VariablesCopy>(() => ({ ...VARIABLES_COPY, ...props.labels }))
@@ -63,6 +66,19 @@
     { label: copy.value.viewForm, value: 'Form' },
     { label: copy.value.viewJson, value: 'JSON' }
   ])
+
+  const { formatList } = useLocale()
+  const skippedText = computed(() => {
+    const lines = skippedLines.value
+    if (!lines.length) return ''
+    return copy.value.envInvalid(copy.value.lineList(lines.length, formatList(lines.map(String))))
+  })
+
+  const jsonId = `${formId}-json`
+  const onViewChange = (next: string | undefined) => {
+    if (!next || changeView(next)) return
+    nextTick(() => document.getElementById(jsonId)?.focus())
+  }
 
   const fieldId = (entry: VariablesEntry, part: string) => `${formId}-${part}-${entry.id}`
   const messageId = (entry: VariablesEntry, part: string) => `${fieldId(entry, part)}-message`
@@ -99,12 +115,19 @@
           @click="pickEnvFile"
         />
         <ToggleGroup
-          v-model="view"
+          :model-value="view"
           :options="viewOptions"
           :aria-label="copy.viewAriaLabel"
           size="medium"
+          @update:model-value="onViewChange"
         />
       </div>
+      <FieldError
+        v-if="skippedText"
+        key="skipped-lines"
+        data-testid="edit-variables__skipped-lines"
+        >{{ skippedText }}</FieldError
+      >
 
       <template v-if="view === 'Form'">
         <slot name="panel" />
@@ -239,10 +262,11 @@
 
       <template v-else>
         <Textarea
+          :id="jsonId"
           v-model="jsonText"
           :aria-label="copy.jsonAriaLabel"
           :invalid="!!jsonError"
-          :aria-describedby="jsonError ? formId + '-json-message' : undefined"
+          :aria-describedby="jsonError ? jsonId + '-message' : undefined"
         />
         <FieldDescription>
           {{ copy.jsonFormatHint }}
@@ -250,13 +274,17 @@
         </FieldDescription>
         <FieldError
           v-if="jsonError"
-          :id="formId + '-json-message'"
+          :id="jsonId + '-message'"
           >{{ jsonError }}</FieldError
         >
       </template>
 
       <FieldDescription>{{ copy.secretHint }}</FieldDescription>
-      <FieldError v-if="submitted && noVariables">{{ copy.noVariables }}</FieldError>
+      <FieldError
+        v-if="submitted && noVariables"
+        key="no-variables"
+        >{{ copy.noVariables }}</FieldError
+      >
     </div>
   </SettingsGroup>
 </template>

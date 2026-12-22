@@ -141,10 +141,10 @@ Paths inside a repeat item carry the index (`rules.0.path`) in `v-model`, `error
 - `data-disabled` and `data-readonly` on the root mirror the props; each field carries `data-path` and `data-widget`.
 - Validation timing: a field shows its own message after `validate()` (the default, `validate-on="submit"`), or also after the user leaves it (`validate-on="blur"`), and from then on updates as the user types. Opening a `Select` does not count as leaving its field.
 - Server messages (`errors`) show at once, win over the field's own message and leave once that field is edited; a new `errors` object shows them again.
-- Draft text: a number, list or JSON field keeps what the user typed while it does not parse; the value then holds no key for it, and the field reports "Enter a number." or "Enter valid JSON."
+- Draft text: a number, list or JSON field keeps what the user typed while it does not parse; the value then holds no key for it, and the field reports "Enter a number." or "Enter valid JSON." A decimal comma counts as the point (`1,5` is 1.5), in a number field and in a list; `1,234` is taken only where the locale's decimal separator is a comma, because elsewhere it reads as thousands.
 - Hidden (`when`): the field is not rendered, not validated and its key is removed from the value; a variant not chosen is hidden the same way.
-- Loading options: the `Combobox` shows its spinner and loading row; a rejected loader shows "Couldn't load the options." in the list.
-- Repeat: an empty array shows the editor's empty text; the item fieldsets carry `data-testid` `__item`; Add is disabled at `maxItems` and Remove is hidden at `minItems`.
+- Loading options: the `Combobox` shows its spinner and loading row; a rejected loader shows "Couldn't load the options." in the list with a Try again button, which calls the loader again with the same text. The `MultiSelect` of an array field shows the same loading, failed and Try again rows.
+- Repeat: an empty array shows the editor's empty text; the item fieldsets carry `data-testid` `__item`; Add is disabled at `maxItems` and Remove is hidden at `minItems`. Removing an item moves what belongs to the items after it (server messages, typed drafts, open sections, loaded options) to their new index and drops its own.
 - Map: a duplicate key marks its row invalid at once and fails `validate()` on the map's path.
 - Sections: `data-widget="section"`; a collapsed section also carries `data-state="open|closed"` and opens when `validate()` focuses a field inside it.
 - Rows: `data-widget="row"` and `data-testid` `__row`; a field hidden by `when` leaves its place to the others, and a row with no field left is not rendered.

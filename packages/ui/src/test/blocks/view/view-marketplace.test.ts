@@ -272,6 +272,44 @@ describe('view/view-marketplace block', () => {
     expect(view.queryByRole('button', { name: 'Install Rate Guard' })).toBeNull()
   })
 
+  it('heads the whole catalog All integrations when nothing is featured', () => {
+    const integrations = sampleIntegrations.map((item) => ({ ...item, featured: false }))
+    const view = render(ViewMarketplace, { props: { integrations } })
+    expect(view.queryByRole('heading', { name: 'Featured' })).toBeNull()
+    expect(view.getByRole('heading', { name: 'All integrations' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Install Rate Guard' })).toBeTruthy()
+  })
+
+  it('draws no empty grid when every integration is featured', () => {
+    const integrations = sampleIntegrations.map((item) => ({ ...item, featured: true }))
+    const view = render(ViewMarketplace, { props: { integrations } })
+    expect(view.getByRole('heading', { name: 'Featured' })).toBeTruthy()
+    expect(view.queryByRole('heading', { name: 'More integrations' })).toBeNull()
+    expect(view.getByRole('combobox', { name: 'Search integrations' })).toBeTruthy()
+    const lists = Array.from(view.container.querySelectorAll('ul'))
+    expect(lists.filter((list) => !list.children.length)).toEqual([])
+  })
+
+  it('disables Install with a reason while another integration installs', async () => {
+    const view = render(ViewMarketplace, {
+      props: { activeKey: 'request-signer', defaultApplication: 'storefront', installing: true }
+    })
+    const drawer = await waitFor(() => view.getByRole('dialog'))
+    await view.rerender({ activeKey: 'rate-guard' })
+    const install = await waitFor(() =>
+      within(drawer).getByRole('button', { name: 'Install Rate Guard' })
+    )
+    expect(install.getAttribute('aria-disabled')).toBe('true')
+    expect(install.getAttribute('title')).toBe('Another install is running. Wait for it to finish.')
+    expect(install.getAttribute('aria-busy')).not.toBe('true')
+    await fireEvent.click(install)
+    expect(view.queryByRole('menu')).toBeNull()
+    await view.rerender({ installing: false })
+    await waitFor(() => expect(install.getAttribute('aria-disabled')).not.toBe('true'))
+    await fireEvent.click(install)
+    expect(await view.findByRole('menuitem', { name: /checkout/ })).toBeTruthy()
+  })
+
   it('shows skeleton tiles and no sample while loading', () => {
     const view = render(ViewMarketplace, { props: { loading: true } })
     expect(view.getByLabelText('Loading integrations').getAttribute('aria-busy')).toBe('true')
@@ -316,6 +354,47 @@ describe('view/view-marketplace pages are props in, events out (A7-R6-3)', () =>
     await userEvent.click(view.getByRole('tab', { name: 'Applications' }))
     expect(await view.findByText('No application yet')).toBeTruthy()
     expect(view.container.textContent).not.toContain('queue')
+  })
+
+  it('SolutionPage offers the applications it is given, never the sample ones', async () => {
+    const integration = {
+      id: 'rate-guard',
+      name: 'Rate Guard',
+      vendor: 'Acme',
+      category: 'Access control',
+      context: 'Firewall',
+      version: '1.4.0',
+      updated: 'Oct 30, 2026',
+      description: 'Limit how many requests one client can make.',
+      overview: 'Installing adds a function instance.',
+      needs: []
+    }
+    const installs = [{ application: 'my-app', version: '1.0.0' }]
+    const view = render(SolutionPage, { props: { integration, installs } })
+    const names = () =>
+      view.getAllByRole('option').map((option) => option.textContent?.trim().split(/\s/)[0])
+    await userEvent.click(view.getByRole('combobox', { name: /Application/ }))
+    await waitFor(() => expect(names()).toEqual(['my-app']))
+    await view.rerender({ applications: ['my-app', 'my-api'] })
+    await waitFor(() => expect(names()).toEqual(['my-app', 'my-api']))
+    await userEvent.click(view.getByRole('option', { name: /my-api/ }))
+    await userEvent.click(view.getByRole('button', { name: 'Install' }))
+    expect(view.emitted('install')).toEqual([['my-api', false]])
+  })
+
+  it('ConfigurePage saves with the queue off, keeping the saved value of a field left empty', async () => {
+    const view = render(ConfigurePage)
+    const capacity = view.getByRole('textbox', { name: /Capacity/ })
+    await fireEvent.update(capacity, '')
+    await fireEvent.click(view.getByRole('button', { name: /^Save/ }))
+    expect(view.emitted('submit')).toBeUndefined()
+    expect(view.getByText('Enter the requests per second to let in.')).toBeTruthy()
+    await fireEvent.click(view.getByRole('switch', { name: 'Queue visitors' }))
+    expect(view.queryByText('Enter the requests per second to let in.')).toBeNull()
+    await fireEvent.click(view.getByRole('button', { name: /^Save/ }))
+    expect(view.emitted('submit')).toEqual([
+      [{ enabled: false, capacity: '400', title: 'You are in line', session: '15' }]
+    ])
   })
 
   it('ConfigurePage emits the settings and resets to the saved ones the app passes back', async () => {

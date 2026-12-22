@@ -52,9 +52,10 @@
         v-if="shell"
         aria-hidden="true"
         :data-testid="`${testId}__prompt`"
-        class="flex min-h-10 shrink-0 items-center border-e border-(--border-input) px-(--spacing-md) text-label-code-sm text-(--text-muted)"
-        >$</span
+        class="shrink-0 self-stretch border-e border-(--border-input) px-(--spacing-md) text-label-code-sm text-(--text-muted)"
       >
+        <span class="flex min-h-10 items-center">$</span>
+      </span>
       <p
         :dir="shell ? 'ltr' : 'auto'"
         :data-testid="`${testId}__text`"

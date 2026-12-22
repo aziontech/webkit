@@ -221,6 +221,8 @@ describe('view/view-table block', () => {
   it('shows the skeleton table with the filter disabled while loading', () => {
     const view = render(TableViewLoading)
     expect(view.container.querySelector('[aria-busy="true"]')).not.toBeNull()
+    const heads = [...view.container.querySelectorAll('th')].map((th) => th.textContent).join(' ')
+    for (const name of ['Name', 'Status', 'Domains', 'Last modified']) expect(heads).toContain(name)
     const download = view.getByRole('button', { name: 'Download CSV' })
     expect(download.getAttribute('aria-disabled')).toBe('true')
     expect(download.getAttribute('title')).toBe('Available once the list loads.')

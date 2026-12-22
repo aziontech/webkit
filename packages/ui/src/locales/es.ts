@@ -15,6 +15,7 @@ export const es: Messages = {
     phraseMismatch: 'El texto no coincide con {phrase}. Escríbelo exactamente para confirmar.'
   },
   agentQuestion: {
+    untitled: 'El agente necesita una respuesta para continuar.',
     pickAnswer: 'Selecciona una respuesta.',
     enterAnswer: 'Escribe una respuesta.',
     previous: 'Atrás',
@@ -386,7 +387,9 @@ export const es: Messages = {
     category: 'Categoría',
     time: 'Tiempo',
     roleDescription: 'gráfico',
-    summary: '{series} series en {points} puntos{range}.',
+    summary: '{seriesCount} en {pointCount}{range}.',
+    seriesCount: { one: '{count} serie', other: '{count} series' },
+    pointCount: { one: '{count} punto', other: '{count} puntos' },
     summaryRange: ', de {from} a {to}',
     otherSeries: 'Otros',
     rangeDraft: 'Seleccionando de {from} a {to}',
@@ -575,7 +578,7 @@ export const es: Messages = {
     previous7: 'Últimos 7 días',
     previous30: 'Últimos 30 días',
     older: 'Más antiguas',
-    emptyTitle: 'Aún no hay conversaciones.',
+    emptyTitle: 'Aún no hay conversaciones',
     errorTitle: 'No se pudieron cargar las conversaciones',
     emptyDescription:
       'Tus conversaciones con el asistente aparecen aquí después de que le preguntes algo.',
@@ -978,6 +981,7 @@ export const es: Messages = {
       one: '{count} falló',
       other: '{count} fallaron'
     },
+    itemFailed: 'Falló',
     queued: 'En espera',
     processing: 'Procesando',
     done: 'Listo',
@@ -1185,7 +1189,10 @@ export const es: Messages = {
   },
   pagination: {
     label: 'Paginación',
-    info: 'Mostrando {start} a {end} de {total} registros',
+    info: {
+      one: 'Mostrando {start} a {end} de {total} registro',
+      other: 'Mostrando {start} a {end} de {total} registros'
+    },
     previous: 'Página anterior',
     next: 'Página siguiente',
     page: 'Página {page}',
@@ -1449,9 +1456,10 @@ export const es: Messages = {
     emptyDescription: 'Agrega una fila para empezar a editar.',
     pasted: { one: 'Se pegó {count} celda', other: 'Se pegaron {count} celdas' },
     pastedSkipped: {
-      one: 'Se pegó {count} celda, {skipped} omitidas',
-      other: 'Se pegaron {count} celdas, {skipped} omitidas'
+      one: 'Se pegó {count} celda, {skippedCells}',
+      other: 'Se pegaron {count} celdas, {skippedCells}'
     },
+    skipped: { one: '{count} omitida', other: '{count} omitidas' },
     pasteReadonly: 'Solo lectura, no se pegó nada',
     true: 'Sí',
     false: 'No'
@@ -1535,6 +1543,7 @@ export const es: Messages = {
     undo: 'Deshacer',
     undoLabel: 'Deshacer la eliminación de la etiqueta {index}',
     markedForRemoval: 'Esta etiqueta se eliminará cuando guardes.',
+    markedNote: 'Se elimina al guardar',
     emptyTitle: 'No hay etiquetas asociadas al recurso.',
     remaining: {
       one: 'Puedes agregar {count} etiqueta más.',
@@ -1608,7 +1617,7 @@ export const es: Messages = {
     search: 'Buscar spans',
     noMatch: 'Ningún span coincide con “{query}”.',
     clearSearch: 'Borrar búsqueda',
-    emptyTitle: 'No hay spans en esta traza.',
+    emptyTitle: 'No hay spans en esta traza',
     loading: 'Cargando spans',
     errorTitle: 'No se pudo cargar la traza',
     details: 'Detalles de {name}',
@@ -1689,7 +1698,7 @@ export const es: Messages = {
     zoomTo: 'Acercar a {name}',
     putBack: 'Devolver {name} a su lugar',
     actualSize: 'Zoom al 100 %',
-    emptyTitle: 'Aún no hay nada conectado.',
+    emptyTitle: 'Aún no hay nada conectado',
     loading: 'Cargando el diagrama',
     errorTitle: 'No se pudo cargar el diagrama',
     retry: 'Intentar de nuevo'
@@ -1736,7 +1745,7 @@ export const es: Messages = {
     title: 'Tutoriales',
     description: 'Aprende el producto haciendo una tarea real, paso a paso.',
     listLabel: 'Tutoriales disponibles',
-    emptyTitle: 'Aún no hay tutoriales.',
+    emptyTitle: 'Aún no hay tutoriales',
     start: 'Iniciar tutorial',
     restart: 'Reiniciar tutorial',
     exit: 'Salir del tutorial',
@@ -1769,6 +1778,7 @@ export const es: Messages = {
     exitFullscreen: 'Salir de pantalla completa',
     pending: 'Esperando para generar',
     running: 'Generando video',
+    ready: 'Video listo',
     error: 'No se pudo cargar el video',
     retry: 'Intentar de nuevo'
   },

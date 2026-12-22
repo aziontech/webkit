@@ -144,7 +144,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 
 - Container queries: the body is `@container/settings-group`, so the rows inside lay out for the band, not the window.
 - Narrow (≤ 640 px or a narrow container): the title wraps (`text-balance`); the `hint` glyph and the `info` slot stay on the title's line.
-- Touch: the copy-link is hidden where the pointer cannot hover (`@media (hover: none)`).
+- Touch: the copy-link is hidden where the pointer cannot hover (`@media (hover: none)`). The disclosure trigger is drawn at its text height and carries a hidden hit area of 24 px on a fine pointer and 44 px on a coarse one.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Internationalization

@@ -74,6 +74,10 @@ Slot: `default`.
 
 Event: `retry`, `create-project`, `check-domain`, `register-domain`.
 
+Keep the `latest` guard: a slow answer for an earlier domain must not replace the one on screen. Answer a failed check too, with `error`, or the popover stays on `Checking`.
+
+Then delete `sample.ts` and its import.
+
 Every prop, event and type, with the go-live code: [dashboard-home/api.md](dashboard-home/api.md#data).
 
 ## Live on API v6
@@ -91,7 +95,7 @@ In full on the API page: [dashboard-home/api.md](dashboard-home/api.md#live-on-a
 ## Don't
 
 - Don't add charts to Home; link to the dashboard that has them.
-- Don't put more than four usage tiles in the band.
+- Don't put more than five usage tiles in the band; four is the default.
 - Don't hand-build the band's card, grid or dividers around the tiles; `StatTileGroup` draws them.
 - Don't pass figures as strings or flags as `'true'` / `'false'`: a tile's `value` and `delta` are numbers, and the string `'false'` is truthy.
 - Don't show a second highlighted button next to `Agent`.
@@ -112,6 +116,7 @@ In full on the API page: [dashboard-home/api.md](dashboard-home/api.md#live-on-a
 
 - The usage band is labelled `Usage` and the panels `Resources`; the layout owns the header, the rail and the one `main`.
 - Every icon-only control has an `aria-label` and a `Tooltip`.
+- The domain check is read by the page announcer (`useAnnouncer`): `Checking <domain>...`, then the answer. Escape closes the popover; Enter or a click in the field opens it again on the same answer.
 - Every resource row is one link in the tab order; its focus ring is the row's.
 - On a new account the prompt opens the layout's command palette, which also opens with ⌘K / Ctrl K.
 - Entrance animations honour `prefers-reduced-motion`.
@@ -119,10 +124,10 @@ In full on the API page: [dashboard-home/api.md](dashboard-home/api.md#live-on-a
 ## States
 
 - Default: populated Home for an account that owns resources (`metrics`, `workloads`, `applications`, `domains`, `recents`): usage band, resource panels.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every other region keeps its header over a quiet gray band, while Recents keeps its rows
 - Empty: `workloads`, `applications`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, the two doors (create a project, add a domain with an availability check).
 - Summary: the classic overview; metric tiles with the window caption, the resources and recent activity tables, and the aside with monthly usage and a featured marketplace template.
-- Loading: `loading`; the usage tiles and the panels hold a skeleton of their content at their loaded size.
+- Loading: `loading` with `recents`; the usage tiles and the other panels hold a skeleton of their content at their loaded size, and Recents keeps its rows.
 
 ## Related
 
@@ -137,9 +142,9 @@ In full on the API page: [dashboard-home/api.md](dashboard-home/api.md#live-on-a
 ## Variants
 
 - `Default` — primary (the files below)
-- `Loading` — Home's first load: the usage tiles and the panels hold a skeleton of their content at their loaded size, so nothing moves when the data lands.
+- `Loading` — Home's first load: the usage tiles and the other panels hold a skeleton of their content at their loaded size while Recents, which is local, keeps its rows, so nothing moves when the data lands.
 - `Empty` — Home for a brand-new account: the first-access screen. Inside ConsoleLayout, clicking the prompt (or pressing Enter on it) opens the layout's command palette; type a domain such as example.com (taken) or acme.example.com (available) into the second door to run the availability check.
-- `Error` — Populated Home whose data could not load: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
+- `Error` — Populated Home whose data could not load: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every other card keeps its header over a quiet gray band with no words, while Recents keeps its rows.
 - `Summary` — The classic overview: four metric StatTiles with a Hint on each label and the window they cover in a caption, a resources DataTable card and a Recent activity DataTable card, each with a View all footer Link, beside an aside of a Monthly usage list card and a Marketplace trends card that pages through featured templates with Previous and Next.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-home", { variant })`, or the file under `blocks/dashboard/dashboard-home/variants/`.

@@ -174,11 +174,12 @@ full of `dark:` overrides is a screen that stopped trusting the tokens.
 ## A card that needs zero changes across themes
 
 Every color here is a role. Toggle `data-theme` and it re-themes with no edit: surface, text, border,
-and accent all move together.
+and link all move together.
 
 ```vue workload-card.vue
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import Link from '@aziontech/ui/link'
 
   function toggleTheme() {
     const el = document.documentElement
@@ -193,8 +194,11 @@ and accent all move together.
            border border-(--border-default)"
   >
     <h3 class="text-(--text-default)">Workload health</h3>
-    <p class="text-(--text-secondary)">Requests are within normal range.</p>
-    <span class="text-(--primary)">View details</span>
+    <p class="text-(--text-muted)">Requests are within normal range.</p>
+    <Link
+      label="View details"
+      href="/workloads/production"
+    />
     <Button
       label="Toggle theme"
       variant="secondary"

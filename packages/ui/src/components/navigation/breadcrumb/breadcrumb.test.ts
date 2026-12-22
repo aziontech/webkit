@@ -1,12 +1,13 @@
 import '../../../test/reflow.css'
 
 import userEvent from '@testing-library/user-event'
-import { fireEvent, render, within } from '@testing-library/vue'
+import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/breadcrumb/default.vue'
 import Depths from '../../../../examples/breadcrumb/depths.vue'
+import WithSwitchers from '../../../../examples/breadcrumb/with-switchers.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import BreadcrumbItem from './breadcrumb-item/breadcrumb-item.vue'
 import BreadcrumbList from './breadcrumb-list.vue'
@@ -252,6 +253,29 @@ describe('Breadcrumb', () => {
         expect(view.queryByTestId(`${TESTID}__overflow-menu`)).toBeNull()
         expect(shown(view.container)).toEqual(FIVE.map((item) => item.label))
       })
+
+      it('fits again when a label changes and the number of segments does not', async () => {
+        const named = (name: string) => [
+          { label: 'Home', href: '/home' },
+          { label: 'Resources', href: '/resources' },
+          { label: name, href: '/resources/app' },
+          { label: 'Rules', href: '/resources/app/rules' },
+          { label: 'Edit rule' }
+        ]
+        const short = named('web-app')
+        const view = await renderMounted(Breadcrumb, {
+          props: { items: short, style: { width: '480px' } }
+        })
+        expect(shown(view.container)).toEqual(short.map((item) => item.label))
+
+        await view.rerender({
+          items: named('production-application-with-a-very-long-name-in-two-regions')
+        })
+        await waitFor(() => expect(shown(view.container)).toEqual(['Home', 'Rules', 'Edit rule']))
+
+        await view.rerender({ items: short })
+        await waitFor(() => expect(shown(view.container)).toEqual(short.map((item) => item.label)))
+      })
     })
 
     describe('navigate event', () => {
@@ -425,6 +449,33 @@ describe('Breadcrumb', () => {
         expect(within(two).queryByTestId(`${TESTID}__overflow-menu`)).toBeNull()
         expect(within(full).getAllByRole('link').length).toBeGreaterThan(0)
       })
+    })
+
+    describe('switchers on a phone', () => {
+      it.each(['ltr', 'rtl'])(
+        'shows the whole short value of the last switcher (%s)',
+        async (dir) => {
+          const Phone = defineComponent(
+            () => () => h('div', { dir, style: { width: '358px' } }, [h(WithSwitchers)])
+          )
+          const { container } = await renderMounted(Phone)
+          await document.fonts.ready
+          const trigger = within(container as HTMLElement).getByRole('combobox', {
+            name: 'Switch version'
+          })
+          const walker = document.createTreeWalker(trigger, NodeFilter.SHOW_TEXT)
+          while (walker.nextNode() && !walker.currentNode.textContent?.includes('v14'));
+          const value = walker.currentNode as Text
+          const text = document.createRange()
+          text.selectNodeContents(value)
+          const label = value.parentElement!
+          expect(label.textContent?.trim()).toBe('v14')
+          expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth)
+          expect(text.getBoundingClientRect().width).toBeGreaterThan(0)
+          const list = container.querySelector('ol')!
+          expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth)
+        }
+      )
     })
 
     describe('accessibility', () => {

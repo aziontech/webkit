@@ -76,19 +76,14 @@ const startsOf = (current: number, timeZone?: string): number[] => {
   return starts
 }
 
-const groupClassifier = (
-  today: number,
-  timeZone?: string
-): ((time: number) => ConversationHistoryGroupKey) => {
-  const starts = startsOf(dayIndex(today, timeZone), timeZone)
-  return (time) => ORDER[starts.findIndex((start) => time >= start)] ?? 'older'
-}
+const keyOf = (time: number, starts: number[]): ConversationHistoryGroupKey =>
+  ORDER[starts.findIndex((start) => time >= start)] ?? 'older'
 
 export const groupOf = (
   time: number,
   today: number,
   timeZone?: string
-): ConversationHistoryGroupKey => groupClassifier(today, timeZone)(time)
+): ConversationHistoryGroupKey => keyOf(time, startsOf(dayIndex(today, timeZone), timeZone))
 
 export function useConversationHistoryGroups(
   items: MaybeRefOrGetter<readonly ConversationHistoryItem[]>,
@@ -106,19 +101,22 @@ export function useConversationHistoryGroups(
   })
   const zone = (): string | undefined => toValue(timeZone) || (mounted.value ? undefined : 'UTC')
 
-  const groups = computed<ConversationHistoryGroup[]>(() => {
+  const starts = computed<number[]>(() => {
     const today = new Date(toValue(now)).getTime()
+    return startsOf(dayIndex(today, zone()), zone())
+  })
+
+  const groups = computed<ConversationHistoryGroup[]>(() => {
     const byStatus = toValue(groupBy) === 'status'
     const buckets = new Map<
       ConversationHistoryGroupKey,
       { item: ConversationHistoryItem; time: number }[]
     >()
     const all = byStatus ? [...toValue(items), ...toValue(archived)] : toValue(items)
-    const byDate = byStatus ? null : groupClassifier(today, zone())
     for (const item of all) {
       const time = timeOf(item)
-      const key = byDate
-        ? byDate(time)
+      const key = !byStatus
+        ? keyOf(time, starts.value)
         : item.status === 'running' && !item.archived
           ? 'working'
           : 'settled'

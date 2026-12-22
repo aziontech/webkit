@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/variables"
 
 > The environment variables of an account. People scan the keys already saved, then create, edit, clone or delete variables without leaving the list.
 
-- Install: `npx @aziontech/ui add flow/variables` (117 files)
+- Install: `npx @aziontech/ui add flow/variables` (121 files)
 - Open: https://design.azion.run/demos/console/variables
 - MCP: `search_demos("variables")`
 
@@ -38,7 +38,7 @@ demo_url: "https://design.azion.run/demos/console/variables"
 
 ## Adapt it
 
-- `src/pages/variables-page.vue` keeps the rows in memory, seeded from `src/blocks/edit-variables.sample.ts`, so changes last until you leave the page. Load `variables` from your API and send each `save`, `clone` and `delete` to it.
+- `src/lib/variables.ts` keeps the rows in memory for the session, seeded from `src/blocks/edit-variables.sample.ts`. Load `variables` from your API there and send each `save`, `clone` and `delete` to it.
 - Set `saving` and `deleting` from those requests. Pass `saveError` or `deleteError` when one fails: the drawer or the dialog stays open and shows the reason.
 - A saved secret that is edited with an empty value arrives in `save` with `value` undefined. Keep the stored secret in that case.
 - Drop the `now` prop, which fixes the clock for the sample dates. Set `loading` and `error` from your request, fetch again on `retry`, and remove the `useDemoState` lines, which only open the states above.
@@ -51,7 +51,7 @@ demo_url: "https://design.azion.run/demos/console/variables"
 
 ## Files
 
-The command writes 117 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
+The command writes 121 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -66,14 +66,18 @@ The command writes 117 files: the pages and shared files below, the copies of 9 
 - `src/components/organization-create-drawer.vue`
 - `src/components/workspace-create-drawer.vue`
 - `src/components/workspace-switch-dialog.vue`
+- `src/lib/assistant-views.ts`
+- `src/lib/assistant.ts`
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
 - `src/lib/demo-state.ts`
 - `src/lib/in-app-links.ts`
+- `src/lib/leave.ts`
 - `src/lib/mock-request.ts`
 - `src/lib/navigation.ts`
 - `src/lib/organization-marks.ts`
 - `src/lib/settings.ts`
 - `src/lib/store.ts`
+- `src/lib/variables.ts`
 - `src/lib/workspaces.ts`
 

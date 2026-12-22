@@ -6,12 +6,43 @@ export function stripToDigits(input: string): string {
 
 const ZERO_LEADING = new Set(['CG', 'CI', 'GA', 'IT', 'SM', 'VA'])
 
+const MAIN_COUNTRIES = new Set(['US', 'GB', 'RU', 'FI', 'RE', 'CW'])
+
+const hasPlus = (raw: string) => /^[\s(]*\+/.test(raw)
+
+export function countryOfPasted(
+  raw: string,
+  current: PhoneInputCountry,
+  countries: PhoneInputCountry[]
+): PhoneInputCountry | undefined {
+  const all = stripToDigits(raw)
+  const digits = hasPlus(raw) ? all : all.startsWith('00') ? all.slice(2) : ''
+  if (!digits) return current
+  const dialLength = (country: PhoneInputCountry) => stripToDigits(country.dialCode).length
+  const matches = countries.filter(
+    (country) => dialLength(country) && digits.startsWith(stripToDigits(country.dialCode))
+  )
+  const longest = Math.max(...matches.map(dialLength))
+  const same = matches.filter((country) => dialLength(country) === longest)
+  return (
+    same.find((country) => country.code === current.code) ??
+    same.find((country) => MAIN_COUNTRIES.has(country.code)) ??
+    same[0]
+  )
+}
+
+export function isPastedText(event: Event): boolean {
+  if (!(event instanceof InputEvent)) return true
+  return !/^(delete|history|insertComposition)/.test(event.inputType) && event.data?.length !== 1
+}
+
 export function nationalDigits(country: PhoneInputCountry, raw: string): string {
   const all = stripToDigits(raw)
   const dial = stripToDigits(country.dialCode)
   let start = 0
-  if (raw.trimStart().startsWith('+') && all.startsWith(dial)) start = dial.length
+  if (hasPlus(raw) && all.startsWith(dial)) start = dial.length
   else if (all.startsWith(`00${dial}`)) start = dial.length + 2
+  else if (dial === '1' && all.length === 11 && all.startsWith('1')) start = 1
   if (all[start] === '0' && !ZERO_LEADING.has(country.code)) start += 1
   return all.slice(start)
 }
@@ -26,9 +57,28 @@ export function caretAfterDigits(text: string, count: number): number {
   return text.length
 }
 
-export function lastDigitBefore(text: string, caret: number): number {
+function lastDigitBefore(text: string, caret: number): number {
   for (let index = caret - 1; index >= 0; index -= 1) if (/\d/.test(text[index] ?? '')) return index
   return -1
+}
+
+function firstDigitFrom(text: string, caret: number): number {
+  for (let index = caret; index < text.length; index += 1)
+    if (/\d/.test(text[index] ?? '')) return index
+  return -1
+}
+
+export function deletePastLiteral(
+  event: Event,
+  raw: string,
+  caret: number,
+  digits: string
+): [string, number] {
+  if (!(event instanceof InputEvent) || stripToDigits(raw) !== digits) return [raw, caret]
+  const back = event.inputType === 'deleteContentBackward'
+  const forward = event.inputType === 'deleteContentForward'
+  const at = back ? lastDigitBefore(raw, caret) : forward ? firstDigitFrom(raw, caret) : -1
+  return at < 0 ? [raw, caret] : [raw.slice(0, at) + raw.slice(at + 1), back ? at : caret]
 }
 
 function applyMask(digits: string, mask: string): string {

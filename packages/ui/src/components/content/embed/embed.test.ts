@@ -126,6 +126,19 @@ describe('Embed', () => {
     )
   })
 
+  it('replaces the frame when src changes, so a page never loads under the previous sandbox', async () => {
+    const { container, rerender } = await renderFramed({ props })
+    const foreign = container.querySelector('iframe')
+    await rerender({ src: 'https://example.org/other' })
+    const next = container.querySelector('iframe')
+    expect(next).not.toBe(foreign)
+    expect(next).toHaveAttribute('src', 'https://example.org/other')
+    expect(container.querySelectorAll('iframe')).toHaveLength(1)
+
+    await rerender({ title: 'Another title' })
+    expect(container.querySelector('iframe')).toBe(next)
+  })
+
   it('keeps only the sandbox flags this engine supports, so no engine logs an invalid flag', () => {
     const tokens = document.createElement('iframe').sandbox
     const flags = embedSandbox('https://example.org/demo', 'https://app.example.com').split(' ')

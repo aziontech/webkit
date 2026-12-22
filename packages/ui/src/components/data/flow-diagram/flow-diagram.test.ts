@@ -371,7 +371,7 @@ describe('FlowDiagram', () => {
     expect(await loading.findAllByTestId('skeleton')).not.toHaveLength(0)
     loading.unmount()
     const empty = render(EmptyExample)
-    expect(await empty.findByText('Nothing is connected yet.')).toBeTruthy()
+    expect(await empty.findByText('Nothing is connected yet')).toBeTruthy()
     await expectNoA11yViolations(empty.container)
   })
 
@@ -925,6 +925,131 @@ describe('FlowDiagram', () => {
       const [moved] = onPositions.mock.calls.at(-1) ?? []
       expect(moved.app.x).toBeGreaterThan(0)
       expect(moved.app.y).toBeGreaterThan(0)
+    })
+
+    it.each(['ltr', 'rtl'])('grows for a node moved past any edge in %s', async (dir) => {
+      const user = userEvent.setup()
+      const box = sized('500px', dir)
+      box.style.height = '400px'
+      const view = mountMap({ movable: true, orientation: 'horizontal', zoom: 1 }, box)
+      await view.findByRole('button', { name: /^Customers/ })
+      const viewport = view.getByTestId('flow-diagram__viewport')
+      const node = card(view, 'Customers')
+      const reach = async (left: number, top: number) => {
+        await waitFor(() => {
+          viewport.scrollLeft = left
+          viewport.scrollTop = top
+          const rect = node.getBoundingClientRect()
+          const frame = viewport.getBoundingClientRect()
+          expect(rect.left).toBeGreaterThanOrEqual(frame.left)
+          expect(rect.right).toBeLessThanOrEqual(frame.right)
+          expect(rect.top).toBeGreaterThanOrEqual(frame.top)
+          expect(rect.bottom).toBeLessThanOrEqual(frame.bottom)
+        })
+      }
+      const move = async (keys: string) => {
+        within(node).getByRole('button', { name: 'Move Customers' }).focus()
+        await user.keyboard(`{Shift>}${keys}{/Shift}`)
+      }
+      const [start, end] = dir === 'rtl' ? [9999, -9999] : [0, 9999]
+      const [back, forth] =
+        dir === 'rtl' ? ['{ArrowRight}', '{ArrowLeft}'] : ['{ArrowLeft}', '{ArrowRight}']
+      await move(`${back.repeat(5)}${'{ArrowUp}'.repeat(6)}`)
+      await reach(start, 0)
+      await move(`${forth.repeat(30)}${'{ArrowDown}'.repeat(16)}`)
+      await reach(end, 9999)
+      view.unmount()
+      box.remove()
+    })
+
+    it('keeps the canvas still while a node is dragged past the start, then grows', async () => {
+      const box = sized('1400px')
+      const view = mountMap({ movable: true, orientation: 'horizontal', zoom: 1 }, box)
+      await view.findByRole('button', { name: /^Customers/ })
+      const canvas = view.getByTestId('flow-diagram__list')
+      const node = card(view, 'Customers')
+      const pointer = { pointerId: 1, pointerType: 'mouse', button: 0, bubbles: true }
+      const send = (type: string, clientX: number) =>
+        fireEvent(node, new PointerEvent(type, { ...pointer, clientX, clientY: 300 }))
+      const frames = () =>
+        new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      await send('pointerdown', 500)
+      await send('pointermove', 300)
+      await frames()
+      expect(canvas.style.marginInlineStart).toBe('')
+      await send('pointerup', 300)
+      await waitFor(() =>
+        expect(Number.parseFloat(canvas.style.marginInlineStart)).toBeGreaterThan(150)
+      )
+      view.unmount()
+      box.remove()
+    })
+
+    it('keeps a moved node where it is when the nodes are locked', async () => {
+      const view = mountMap({
+        movable: true,
+        orientation: 'horizontal',
+        positions: { app: { x: 16, y: 64 } }
+      })
+      await view.findByRole('button', { name: /^Store/ })
+      await fireEvent.click(view.getByRole('button', { name: 'Lock the nodes in place' }))
+      expect(view.queryByRole('button', { name: 'Move Store' })).toBeNull()
+      expect(card(view, 'Store').style.translate).toBe('16px 64px')
+    })
+
+    it('keeps a drag alive while a second finger taps the node', async () => {
+      const onPositions = vi.fn()
+      const view = mountMap({
+        movable: true,
+        orientation: 'horizontal',
+        'onUpdate:positions': onPositions
+      })
+      await view.findByRole('button', { name: /^Store/ })
+      const store = card(view, 'Store')
+      const handle = within(store).getByRole('button', { name: 'Move Store' })
+      const send = (target: Element, type: string, pointerId: number, x: number) =>
+        fireEvent(
+          target,
+          new PointerEvent(type, {
+            pointerId,
+            pointerType: 'touch',
+            button: 0,
+            bubbles: true,
+            clientX: x,
+            clientY: 10
+          })
+        )
+      await send(handle, 'pointerdown', 1, 10)
+      await send(handle, 'pointermove', 1, 60)
+      await send(store, 'pointerdown', 2, 12)
+      await send(store, 'pointerup', 2, 12)
+      await send(handle, 'pointerdown', 2, 12)
+      await send(handle, 'pointerup', 2, 12)
+      expect(store.hasAttribute('data-moving')).toBe(true)
+      await send(handle, 'pointermove', 1, 110)
+      await send(handle, 'pointerup', 1, 110)
+      expect(store.hasAttribute('data-moving')).toBe(false)
+      expect(onPositions).toHaveBeenCalledTimes(1)
+      expect(onPositions.mock.calls[0]?.[0].app.x).toBeGreaterThan(50)
+    })
+
+    it('names a node with no title from its eyebrow, or else its id', async () => {
+      const view = mountMap({
+        groups: [],
+        edges: [],
+        nodes: [
+          { id: 'origin', eyebrow: 'Origin', type: 'server' },
+          { id: 'cache-1', fields: [{ label: 'Region', value: 'us-east' }] },
+          { id: 'docs', eyebrow: 'Docs', href: '#docs' }
+        ]
+      })
+      const origin = await view.findByRole('button', { name: 'Origin' })
+      expect(origin.textContent).toBe('Origin')
+      expect(view.getAllByText('Origin')).toHaveLength(1)
+      expect(view.getByRole('button', { name: 'cache-1' })).toBeTruthy()
+      expect(view.getByRole('button', { name: 'cache-1 Details' })).toBeTruthy()
+      expect(view.getByRole('link', { name: 'Docs' })).toBeTruthy()
+      await expectNoA11yViolations(view.container)
     })
 
     it('shows no move handle unless the diagram is movable', async () => {

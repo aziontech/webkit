@@ -118,9 +118,14 @@
   )
   const requestOpen = async (next: boolean) => {
     if (next) open.value = true
-    else if (await guard.confirmLeave()) open.value = false
+    else if (!submitting.value && (await guard.confirmLeave())) open.value = false
   }
-  const behaviorList = useRuleBehaviors(form, newBehavior, () => lookup.value)
+  const behaviorList = useRuleBehaviors(
+    form,
+    newBehavior,
+    () => lookup.value,
+    () => editing.value
+  )
   const drag = useBehaviorDrag(form)
   const variablesForPhase = computed(() => lookup.value.variablesFor(form.phase))
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
@@ -141,6 +146,8 @@
     :open="open"
     size="large"
     side="end"
+    :dismissible="!submitting"
+    :closable="!submitting"
     @update:open="requestOpen"
   >
     <DrawerContent>

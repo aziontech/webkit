@@ -3,11 +3,11 @@ name: settings-group
 category: layout
 structure: monolithic
 status: implemented
-checksum: 3cdd47d5ce6a227d1001a7e768ddec5fd9211e342cf540c7ca1c3e5a914328d4
-spec_version: 13
+checksum: d493dcd994dd4e8847fbb85ab27b95cbbd3260738cc977fb911798b70573da1e
+spec_version: 14
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # SettingsGroup — Component Spec
@@ -174,7 +174,7 @@ _none_
 
 - Container queries: the body is `@container/settings-group`, so the rows inside lay out for the band, not the window.
 - Narrow (≤ 640 px or a narrow container): the title wraps (`text-balance`); the `hint` glyph and the `info` slot stay on the title's line.
-- Touch: the copy-link is hidden where the pointer cannot hover (`@media (hover: none)`).
+- Touch: the copy-link is hidden where the pointer cannot hover (`@media (hover: none)`). The disclosure trigger is drawn at its text height and carries a hidden hit area of 24 px on a fine pointer and 44 px on a coarse one.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Performance

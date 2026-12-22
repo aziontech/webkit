@@ -3,10 +3,10 @@ name: doc-prose
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 10
-checksum: b0d16e63054e3db7b6c726b93714e4701b603e09e5e2722d2f5e37b3199ee1f0
+spec_version: 11
+checksum: dc061021326ebe8cbc626da3c468130cf2fe5b4bc96dc1dc5c47fd50494ce5f7
 created: 2026-08-21
-last_updated: 2026-12-19
+last_updated: 2026-12-22
 ---
 
 # DocProse — Component Spec
@@ -101,7 +101,7 @@ The typography contract every documentation page inherits. A markdown or MDX pip
 | typography (h1)                            | `.text-heading-2xl` / `sm:.text-heading-xl`                                                                                                                             |
 | typography (h2)                            | `.text-heading-xl` / `sm:.text-heading-md`                                                                                                                              |
 | typography (h3)                            | `.text-heading-lg` / `md:.text-heading-sm`                                                                                                                              |
-| typography (h4)                            | `.text-heading-xs`                                                                                                                                                      |
+| typography (h4, h5, h6)                    | `.text-heading-xs`                                                                                                                                                      |
 | typography (body, list item)               | `.text-body-prose-md`; `size="small"`: `.text-body-sm`                                                                                                                  |
 | typography (inline code)                   | `.text-label-code-md`; `.text-label-code-sm` in a table cell and at `small`                                                                                             |
 | text (heading, strong, code)               | `var(--text-default)`                                                                                                                                                   |
@@ -111,7 +111,7 @@ The typography contract every documentation page inherits. A markdown or MDX pip
 | link.hover                                 | `var(--text-link-hover)`                                                                                                                                                |
 | surface (inline code)                      | `var(--bg-hover)`                                                                                                                                                       |
 | border (inline code, inset ring; hr)       | `var(--border-default)`                                                                                                                                                 |
-| spacing (inline code)                      | `var(--spacing-2xs)` inline, 2px (`py-0.5`) block, 1px (`py-px`) for the 12px chip                                                                                                                 |
+| spacing (inline code)                      | `var(--spacing-2xs)` inline, 2px (`py-0.5`) block, 1px (`py-px`) for the 12px chip                                                                                      |
 | border (blockquote rule)                   | `var(--border-strong)`                                                                                                                                                  |
 | shape (inline code)                        | `var(--shape-control)`                                                                                                                                                  |
 | surface (copy tooltip)                     | `var(--bg-contrast)` / `var(--text-contrast)`                                                                                                                           |

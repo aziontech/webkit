@@ -207,6 +207,7 @@ Optional bottom band.
 
 ## Accessibility
 
+- An unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`) never makes a link: the row renders as if `href` were empty.
 - Keyboard map: slotted links and buttons supply Tab order; with `href` the row is one link (`Enter` follows it), with `clickable` one native button (`Enter` and `Space` activate it).
 - ARIA: `ItemGroup` and `ItemList` render a native `ul` and tell their direct Items, through context, that they are list members; the consumer wires nothing. A member Item renders an `li` root. A member Item with `href` or `clickable` renders an `li` wrapper (`data-slot="item-listitem"`) around its anchor or button root, so a link row stays a link. An Item outside a list, or nested inside another Item, renders a `div` with no list role. `ItemSeparator` uses `role="separator"`, and is an `li` with `role="none"` when it sits directly inside a list, where a separator is not an allowed child. Every child an app places directly in `ItemList` or `ItemGroup` must render an `li` (an Item, a SettingsRow); a wrapper `div` between the list and its rows breaks the list.
 - Context: the compound `./item` exports `useItemContext` and the `ItemContext` type; the composable throws outside an Item. `ItemContext` holds computed refs (`testId`, `variant`, `size`), so a custom part follows the Item when its props change.

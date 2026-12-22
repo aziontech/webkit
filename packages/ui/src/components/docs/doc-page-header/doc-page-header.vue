@@ -181,7 +181,7 @@
     >
       <p
         v-if="updatedLabel"
-        class="m-0 flex items-center gap-(--spacing-2xs) text-label-sm text-(--text-muted) max-md:w-full"
+        class="m-0 flex items-center gap-(--spacing-2xs) text-label-sm text-(--text-muted) max-md:w-full md:pe-(--spacing-xs)"
       >
         <i
           class="az az-history shrink-0 text-label-sm leading-none"
@@ -195,7 +195,7 @@
       </p>
       <div
         v-if="metaActions.length"
-        class="contents max-md:flex max-md:w-full max-md:flex-wrap max-md:items-center max-md:gap-(--spacing-2xs) max-md:-ms-(--spacing-xs) max-md:[[data-undated]>&]:ms-0"
+        class="contents max-md:flex max-md:w-full max-md:flex-wrap max-md:items-center max-md:gap-(--spacing-2xs) pointer-coarse:gap-y-(--spacing-md) max-md:-ms-(--spacing-xs) max-md:[[data-undated]>&]:ms-0"
       >
         <template
           v-for="(action, index) in metaActions"

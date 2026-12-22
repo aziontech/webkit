@@ -85,7 +85,7 @@
           :data-nested="$slots['breadcrumbs'] || size === 'small' ? '' : null"
           :data-heading-level="headingLevel"
           :tabindex="headingLevel === 2 ? undefined : -1"
-          class="outline-none text-balance text-(--text-default) text-title-md data-[size=large]:text-title-lg data-[nested]:text-title-nested"
+          class="outline-none text-balance text-(--text-default) text-title-md md:data-[size=large]:text-title-lg data-[nested]:text-title-nested"
         >
           {{ title }}
         </component>

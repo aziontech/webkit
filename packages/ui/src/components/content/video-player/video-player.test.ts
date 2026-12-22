@@ -1,7 +1,9 @@
+import placeholderClip from '@aziontech/ui/assets/placeholder-clip.webm'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { h, nextTick } from 'vue'
+import { createSSRApp, h, nextTick } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 import Default from '../../../../examples/video-player/default.vue'
 import ErrorExample from '../../../../examples/video-player/error.vue'
@@ -73,6 +75,114 @@ describe('VideoPlayer', () => {
     await waitFor(() =>
       expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe('Generating video')
     )
+  })
+
+  it('announces that a video is generated again and that it is ready', async () => {
+    const region = () => document.querySelector('[data-azion-announcer]')?.textContent
+    const view = render(VideoPlayer, { props: { status: 'error', src: placeholderClip } })
+    await view.rerender({ status: 'running' })
+    await waitFor(() => expect(region()).toBe('Generating video'))
+    await view.rerender({ status: 'success' })
+    await waitFor(() => expect(region()).toBe('Video ready'))
+  })
+
+  it('keeps focus in the player when a status removes the focused control', async () => {
+    const view = render(ErrorExample)
+    const root = view.getByTestId(TEST_ID)
+    view.getByTestId(`${TEST_ID}__retry`).focus()
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(root.getAttribute('data-status')).toBe('pending'))
+    await waitFor(() => expect(document.activeElement).toBe(root))
+  })
+
+  it('leaves focus alone when it is outside the player', async () => {
+    const view = render(VideoPlayer, { props: { status: 'running', src: placeholderClip } })
+    const outside = document.createElement('button')
+    document.body.append(outside)
+    onTestFinished(() => outside.remove())
+    outside.focus()
+    await view.rerender({ status: 'error' })
+    await nextTick()
+    expect(document.activeElement).toBe(outside)
+  })
+
+  describe('hydrated after the file settled', () => {
+    const hydrateSettled = async (src: string, settled: (video: HTMLVideoElement) => boolean) => {
+      const container = document.createElement('div')
+      container.innerHTML = await renderToString(createSSRApp(VideoPlayer, { src }))
+      document.body.append(container)
+      await waitFor(() => expect(settled(videoOf(container))).toBe(true), { timeout: 5000 })
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      const app = createSSRApp(VideoPlayer, { src })
+      app.mount(container)
+      onTestFinished(() => {
+        app.unmount()
+        container.remove()
+      })
+      return container
+    }
+
+    it('reads the length the browser already has', async () => {
+      await metadataLoaded(
+        await hydrateSettled(placeholderClip, (video) => Number.isFinite(video.duration))
+      )
+    })
+
+    it('shows the error of a file that already failed', async () => {
+      const container = await hydrateSettled(
+        'data:video/webm;base64,AAAAAAAA',
+        (video) => video.networkState === video.NETWORK_NO_SOURCE
+      )
+      await waitFor(() =>
+        expect(container.querySelector(`[data-testid="${TEST_ID}__error"]`)).toBeTruthy()
+      )
+    })
+  })
+
+  it('applies the sound and captions the reader set to the video generated again', async () => {
+    const captions = [{ src: 'data:text/vtt,WEBVTT', srclang: 'en', label: 'English' }]
+    const view = render(VideoPlayer, { props: { src: placeholderClip, captions } })
+    const root = view.getByTestId(TEST_ID)
+    await metadataLoaded(root)
+    const volume = view.getByRole('slider', { name: 'Volume' }) as HTMLInputElement
+    volume.value = '40'
+    await fireEvent.input(volume)
+    await fireEvent.click(view.getByRole('button', { name: 'Mute' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Captions (CC)' }))
+    const first = videoOf(root)
+    first.currentTime = 1
+    await waitFor(() =>
+      expect(view.getByTestId(`${TEST_ID}__time`).textContent?.trim()).toMatch(/^0:01/)
+    )
+
+    await view.rerender({ status: 'running' })
+    await view.rerender({ status: 'success' })
+    await metadataLoaded(root)
+    const second = videoOf(root)
+    expect(second).not.toBe(first)
+    expect(second.muted).toBe(true)
+    expect(second.volume).toBeCloseTo(0.4)
+    expect(second.textTracks[0]?.mode).toBe('showing')
+    expect(view.getByRole('button', { name: 'Mute' }).getAttribute('aria-pressed')).toBe('true')
+    expect(view.getByTestId(`${TEST_ID}__time`).textContent?.trim()).toMatch(/^0:00/)
+  })
+
+  it('keeps the captions the reader chose when the same tracks come in a new array', async () => {
+    const list = (isDefault = false) => [
+      { src: 'data:text/vtt,WEBVTT', srclang: 'en', label: 'English', default: isDefault }
+    ]
+    const view = render(VideoPlayer, { props: { src: placeholderClip, captions: list() } })
+    const button = view.getByRole('button', { name: 'Captions (CC)' })
+    const mode = () => videoOf(view.getByTestId(TEST_ID)).textTracks[0]?.mode
+    await fireEvent.click(button)
+    await view.rerender({ captions: list() })
+    expect(button.getAttribute('aria-pressed')).toBe('true')
+    expect(mode()).toBe('showing')
+
+    await fireEvent.click(button)
+    await view.rerender({ captions: list(true) })
+    await waitFor(() => expect(mode()).toBe('showing'))
+    expect(button.getAttribute('aria-pressed')).toBe('true')
   })
 
   it('names the player Video when no aria-label is given', () => {

@@ -50,6 +50,7 @@ export const MARKETPLACE_COPY = {
   installingAriaLabel: (name: string) => `Installing ${name}`,
   installingOn: (application: string) => `Installing on ${application}`,
   alreadyInstalled: 'Already installed',
+  anotherInstallRunning: 'Another install is running. Wait for it to finish.',
   byVendor: 'by',
   installedAlert: (name: string, application: string) =>
     `${name} is installed on ${application}. It runs from the next request.`,

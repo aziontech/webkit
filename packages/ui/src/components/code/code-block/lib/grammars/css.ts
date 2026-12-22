@@ -6,16 +6,22 @@ type CssMode = 'selector' | 'prelude' | 'property' | 'value'
 const CSS_TOKEN =
   /\/\*[\s\S]*?(?:\*\/|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|@[\w-]+|!\s*important\b|#[0-9a-fA-F]{3,8}\b|-?(?:\d+\.?\d*|\.\d+)[a-zA-Z%]*|--[\w-]+|[\w-]+|[{}:;,()]|\s+|\S/g
 
-const opensBlock = (code: string, from: number) => {
-  const end = code.slice(from).search(/[{;}]/)
-  return end >= 0 && code[from + end] === '{'
+const CSS_TOKEN_WITH_LINE_COMMENTS = new RegExp(
+  `(?<!:|url\\([^)\\n]*)\\/\\/[^\\n]*|${CSS_TOKEN.source}`,
+  'g'
+)
+
+const opensBlock = (chunks: string[], from: number) => {
+  for (let index = from; index < chunks.length; index++)
+    if (/^[{;}]$/.test(chunks[index]!)) return chunks[index] === '{'
+  return false
 }
 
-const classifyValue = (chunk: string, rest: string): CodeBlockHighlightTokenType => {
+const classifyValue = (chunk: string, next: string): CodeBlockHighlightTokenType => {
   if (/^["'#]|^-?[\d.]/.test(chunk)) return 'string'
   if (/^!/.test(chunk)) return 'keyword'
   if (/^[(),]$/.test(chunk)) return 'punctuation'
-  if (/^[\w-]+$/.test(chunk) && rest.startsWith('(')) return 'keyword'
+  if (/^[\w-]+$/.test(chunk) && next === '(') return 'keyword'
   return 'identifier'
 }
 
@@ -53,7 +59,7 @@ const STATEMENT_END: Record<string, (state: CssState) => void> = {
 const classifyChunk = (
   state: CssState,
   chunk: string,
-  rest: string
+  next: string
 ): CodeBlockHighlightTokenType => {
   const end = STATEMENT_END[chunk]
   if (end) {
@@ -70,28 +76,27 @@ const classifyChunk = (
     if (chunk === ':') state.mode = 'value'
     return chunk === ':' ? 'punctuation' : 'function'
   }
-  return chunk === ':' ? 'punctuation' : classifyValue(chunk, rest)
+  return chunk === ':' ? 'punctuation' : classifyValue(chunk, next)
 }
 
-export const highlightCss = (code: string): CodeBlockHighlightToken[][] => {
+export const highlightCss = (code: string, lineComments = false): CodeBlockHighlightToken[][] => {
+  const chunks = code.match(lineComments ? CSS_TOKEN_WITH_LINE_COMMENTS : CSS_TOKEN) ?? []
   const tokens: CodeBlockHighlightToken[] = []
   const state: CssState = { depth: [], mode: 'selector', statementStart: true }
 
-  for (const match of code.matchAll(CSS_TOKEN)) {
-    const chunk = match[0]
+  for (const [index, chunk] of chunks.entries()) {
     if (/^\s+$/.test(chunk)) {
       pushToken(tokens, chunk, 'identifier')
       continue
     }
-    if (chunk.startsWith('/*')) {
+    if (/^\/[*/]/.test(chunk)) {
       pushToken(tokens, chunk, 'comment')
       continue
     }
-    if (state.statementStart && state.mode === 'property' && opensBlock(code, match.index))
+    if (state.statementStart && state.mode === 'property' && opensBlock(chunks, index))
       state.mode = 'selector'
     state.statementStart = false
-    const rest = code.slice(match.index + chunk.length)
-    pushToken(tokens, chunk, classifyChunk(state, chunk, rest))
+    pushToken(tokens, chunk, classifyChunk(state, chunk, chunks[index + 1] ?? ''))
   }
 
   return splitLines(tokens)

@@ -64,6 +64,7 @@ describe('RadioGroup', () => {
     const radio = view.getByRole('radio', { name: 'Pro plan' })
     expect(radio.getAttribute('aria-labelledby')).toBe('plan-heading')
     expect(radio.closest('label')?.hasAttribute('aria-labelledby')).toBe(false)
+    expect(radio.closest('label')?.childElementCount).toBe(1)
   })
 
   it('maps orientation to data-orientation', () => {

@@ -112,7 +112,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 ## States
 
 - `data-status` mirrors `status`; `data-state="open|closed"` only when a slot makes the card expandable.
-- Status mapping: `pending` neutral, `running` info with spinner, `success` success, `error` danger, `canceled` warning.
+- Status mapping: `pending` neutral, `running` info with spinner, `success` success, `error` danger, `canceled` neutral (as in `ToolCall`).
 - Without `default` / `input` content the row is static (no toggle button).
 - The whole header (the row and the description under it) is the toggle's hit area: a click anywhere on it opens or closes the panel; `Stop` sits above that area and never toggles.
 - `Stop` renders only when `stoppable` and the status is `running` or `pending`.

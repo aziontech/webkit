@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, ref, useAttrs } from 'vue'
+  import { computed, ref, useAttrs, useId } from 'vue'
 
   import {
     useHeadingNavigation,
@@ -46,14 +46,21 @@
 
   const testId = computed(() => (attrs['data-testid'] as string) ?? 'doc-changelog-entry')
 
+  const fallbackId = `${useId()}-entry`
+
   const anchorId = computed(
-    () => props.anchor || slugify(props.title ? `${props.label} ${props.title}` : props.label)
+    () =>
+      props.anchor ||
+      slugify(props.title ? `${props.label} ${props.title}` : props.label) ||
+      fallbackId
   )
 
   const rootEl = ref<globalThis.HTMLElement | null>(null)
 
   useHeadingOutline(rootEl, () =>
-    anchorId.value ? { id: anchorId.value, text: props.title || props.label, depth: 2 } : null
+    props.title || props.label
+      ? { id: anchorId.value, text: props.title || props.label, depth: 2 }
+      : null
   )
 
   const ANCHOR_ICON_CLASS =
@@ -109,7 +116,7 @@
         <a
           :href="`#${anchorId}`"
           data-doc-anchor
-          class="group/anchor rounded-(--shape-flat) text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)"
+          class="group/anchor relative rounded-(--shape-flat) text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)"
           @click="nav($event, { id: anchorId })"
         >
           <span
@@ -122,6 +129,11 @@
               aria-hidden="true"
             />
           </span>
+          <span
+            aria-hidden="true"
+            data-slot="touch-target"
+            class="absolute inset-x-0 inset-y-[min(0rem,calc(50%-12px))] pointer-coarse:inset-[min(0rem,calc(50%-22px))]"
+          />
         </a>
       </h2>
       <span
@@ -163,7 +175,7 @@
           <a
             :href="`#${anchorId}`"
             data-doc-anchor
-            class="group/anchor rounded-(--shape-flat) text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)"
+            class="group/anchor relative rounded-(--shape-flat) text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)"
             @click="nav($event, { id: anchorId })"
           >
             <span
@@ -176,6 +188,11 @@
                 aria-hidden="true"
               />
             </span>
+            <span
+              aria-hidden="true"
+              data-slot="touch-target"
+              class="absolute inset-x-0 inset-y-[min(0rem,calc(50%-12px))] pointer-coarse:inset-[min(0rem,calc(50%-22px))]"
+            />
           </a>
         </h2>
         <div

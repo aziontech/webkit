@@ -3,10 +3,10 @@ name: link
 category: navigation
 structure: monolithic
 status: implemented
-spec_version: 9
-checksum: 00bccff6d68eb4e7072f63ce875c3fef99dff1cf45df0b26f52f06b72152bbbe
+spec_version: 10
+checksum: 1cb0f0836500ea770a48a20c9f9ce6b47776ca00933b57b541f95f3743d24e73
 created: 2026-05-22
-last_updated: 2026-12-19
+last_updated: 2026-12-22
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3548-578
   node_id: 3548:578
@@ -107,7 +107,7 @@ Helps users move between views or sections. Hover and focus are handled in CSS.
 - Visual states: `default`, `hover`, `focus-visible`, `disabled`
 - `hover` and `focus-visible` underline the label (`underline-offset-4`); there is no surface behind the link
 - `data-disabled` mirrors the `disabled` prop
-- `disabled`: the `not-allowed` cursor and no hover underline; the click stays blocked by the handler.
+- `disabled`: the `not-allowed` cursor and no hover underline; the anchor has no `href`, so neither a click, a middle click nor the browser's link menu can open it, and `click` is not emitted.
 - `inline`: the anchor carries the `text-link` style (link colour, underline at rest, stronger on hover, outline focus ring) and `data-inline`; no box height
 - Consumer attributes (`id`, `aria-*`, `download`, `rel`, `data-*`, listeners) land on the anchor through `v-bind="$attrs"`; a consumer `rel` overrides the computed one
 
@@ -139,7 +139,7 @@ Helps users move between views or sections. Hover and focus are handled in CSS.
 - `target="_blank"` adds the visually hidden `common.newTab` text (`(opens in a new tab)`) after the label, so a screen reader hears what the external glyph shows.
 - Visible focus: `focus-ring-offset`
 - Keyboard map: `Tab` focuses; `Enter` activates.
-- ARIA: `aria-disabled` and `tabindex="-1"` when disabled.
+- ARIA: `role="link"` (the anchor has no `href`), `aria-disabled` and `tabindex="-1"` when disabled.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none` on animated states.
 - Touch target: the link is drawn at its text size; on a coarse pointer an invisible `data-slot="touch-target"` span extends its hit area to 44 × 44 px. A link inside a sentence is exempt (WCAG inline exception).

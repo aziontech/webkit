@@ -1,7 +1,7 @@
 import '../../../test/reflow.css'
 
 import userEvent from '@testing-library/user-event'
-import { fireEvent, render } from '@testing-library/vue'
+import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent as browserUser } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
@@ -232,6 +232,23 @@ describe('Tree', () => {
     expect(view.emitted()['update:openKeys']).toBeUndefined()
   })
 
+  it.each(['ctrlKey', 'metaKey'])('leaves an arrow pressed with %s to the browser', (modifier) => {
+    const view = mount({ openKeys: ['src'] })
+    node(view.container, 'src').focus()
+    for (const key of ['ArrowLeft', 'ArrowDown']) {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        [modifier]: true,
+        bubbles: true,
+        cancelable: true
+      })
+      node(view.container, 'src').dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(false)
+    }
+    expect(view.emitted()['update:openKeys']).toBeUndefined()
+    expect(document.activeElement).toBe(node(view.container, 'src'))
+  })
+
   it('activates the focused node with Enter and Space', async () => {
     const view = mount()
     node(view.container, CONFIG.id).focus()
@@ -437,6 +454,59 @@ describe('Tree', () => {
       expect(view.container.contains(document.activeElement)).toBe(false)
     })
 
+    it('leaves a key pressed with Alt in a cell, or an arrow with Ctrl or Meta, to the browser', () => {
+      const view = withActions()
+      const control = view.getByRole('button', { name: 'Delete azion.config.js' })
+      control.focus()
+      const presses = [
+        { key: 'ArrowLeft', altKey: true },
+        { key: 'ArrowLeft', metaKey: true },
+        { key: 'ArrowUp', ctrlKey: true },
+        { key: 'Escape', altKey: true }
+      ]
+      for (const press of presses) {
+        const event = new KeyboardEvent('keydown', { ...press, bubbles: true, cancelable: true })
+        control.dispatchEvent(event)
+        expect(event.defaultPrevented).toBe(false)
+        expect(document.activeElement).toBe(control)
+      }
+    })
+
+    it.each(['ArrowDown', 'ArrowUp'])(
+      'keeps %s on a row menu trigger for the menu, and Escape returns to the trigger',
+      async (key) => {
+        const view = render(CustomItemExample)
+        await nextTick()
+        const trigger = view.getByRole('button', { name: 'More actions for reports' })
+        const row = trigger.closest('[role="row"]')
+        trigger.focus()
+        await userEvent.keyboard(`{${key}}`)
+        await waitFor(() => expect(document.activeElement?.getAttribute('role')).toBe('menuitem'))
+        expect(trigger.getAttribute('aria-expanded')).toBe('true')
+        expect(row?.getAttribute('tabindex')).toBe('0')
+        await userEvent.keyboard('{Escape}')
+        await waitFor(() => expect(document.activeElement).toBe(trigger))
+        expect(trigger.getAttribute('aria-expanded')).toBe('false')
+      }
+    )
+
+    it('parks a control that appears in the actions slot after mount', async () => {
+      const canEdit = ref(false)
+      const view = mount(
+        {},
+        {
+          slots: {
+            actions: () => (canEdit.value ? [h('button', { type: 'button' }, 'Edit')] : [])
+          }
+        }
+      )
+      canEdit.value = true
+      await waitFor(() => {
+        const buttons = view.getAllByRole('button', { name: 'Edit' })
+        expect(buttons.map((el) => el.getAttribute('tabindex'))).toEqual(ITEMS.map(() => '-1'))
+      })
+    })
+
     it('expands a collapsed parent row on ArrowRight before entering its cells', async () => {
       const view = withActions()
       const assets = gridRow(view.container, 'assets')
@@ -633,6 +703,20 @@ describe('Tree', () => {
       })
       expect(view.queryByTestId('tree__loading')).toBeNull()
       expect(node(view.container, 'logs/a.log')).toBeTruthy()
+    })
+
+    it('steps over the hidden children of an open node that is loading again', async () => {
+      const items = [{ ...ASSETS, lazy: true, loading: true }, SRC]
+      const view = mount({ items, openKeys: ['assets'], selectable: 'multiple' })
+      node(view.container, 'assets').focus()
+      await userEvent.keyboard('{ArrowRight}')
+      expect(document.activeElement).toBe(node(view.container, 'assets'))
+      await userEvent.keyboard('{ArrowDown}')
+      expect(document.activeElement).toBe(node(view.container, 'src'))
+      await userEvent.keyboard('{ArrowUp}')
+      expect(document.activeElement).toBe(node(view.container, 'assets'))
+      await userEvent.keyboard('{Control>}a{/Control}')
+      expect(view.emitted<unknown[]>()['update:selectedKeys']?.at(-1)).toEqual([['assets', 'src']])
     })
 
     it('emits update:openKeys when a collapsed lazy node is expanded with ArrowRight', async () => {

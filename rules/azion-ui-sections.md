@@ -12,7 +12,7 @@ Guide, rule `azion-ui-site-pages` (SD-01 to SD-25); a page task runs through `/a
 
 - Find the section with the Azion UI MCP: `suggest_component` with the band's purpose ("pricing page",
   "newsletter sign-up") returns it with `recommendation: "section"`; `list_components` with category
-  `sections` lists all of them.
+  `section` lists all of them.
 - Import it from its flat path and name the binding after it:
   `import PricingPlansSection from '@aziontech/ui/pricing-plans-section'`.
 - Pass the site JSON entry's props as the whole API: `<PricingPlansSection v-bind="section.props" />`. The
@@ -21,7 +21,7 @@ Guide, rule `azion-ui-site-pages` (SD-01 to SD-25); a page task runs through `/a
   `Spacer` between sections. The section's own root is the band; it never sets its own width.
 - For a section with a form (lead form, newsletter): listen to `submit` (`(event, values)`) and send
   from the site. The section never posts. Feed the outcome back through its `loading`, `submitted`
-  and `error` props; the messages come from the JSON.
+  and `failed` props; the messages come from the JSON.
 - Compose the site chrome once: `SiteLayout` (`@aziontech/ui/site-layout`) in `App.vue`, with
   the `SiteHeaderSection` data as `navigation` and the `SiteFooterSection` data as `footer`, around `RouterView`. It
   places `SiteHeaderSection` first and `SiteFooterSection` last, unwrapped, and opens the ⌘K palette from the bar's
@@ -32,14 +32,15 @@ Guide, rule `azion-ui-site-pages` (SD-01 to SD-25); a page task runs through `/a
 - Size a screen-filling hero under `SiteHeaderSection` with the `--layout-header-height` token: `HeroSection`
   takes it out of the screen by default, and a bare `Hero variant="screen"` takes
   `offset="var(--layout-header-height)"`. Never a literal (`56px`, `3.5rem`).
-- End the page column on a closing section (`ClosingCallToActionSection` and its `-newsletter`,
-  `-agents`, `-templates` variants) with nothing after it: it draws the hatched closing frame
-  itself. A page that ends on any other band closes with `Spacer hatch` + the closing
+- End the page column on a closing section with nothing after it: it draws the hatched closing frame
+  itself. The closing sections are `ClosingCallToActionSection` (`variant` `panel`, `primary` with
+  `audiences`, or `frame`), `NewsletterSection` for an email sign-up and `TemplateGallerySection`
+  with `closing`. A page that ends on any other band closes with `Spacer hatch` + the closing
   `RegistrationFrame` of `shell/shell-site`.
 - Reach for the section's own switches before anything else: `ClientQuotesSection` `autoplay` /
   `autoplayInterval` / `v-model`, `ArticleHighlightSection` `v-model`, `CapabilityGridSection` `titleAlign`,
   `MediaSplitSection` action `variant` (`ghost` for a quiet "Learn more" text button), `SiteFooterSection` link
-  `external`, `CapabilityGridSection` items with `href` for a linked grid, `ProcessScrollSection` `pinned`
+  `target: '_blank'`, `CapabilityGridSection` items with `href` for a linked grid, `ProcessScrollSection` `pinned`
   (a band that pins while its tall cards slide sideways), a `HeroFormSection` field's
   `visuallyHiddenLabel` (a field labelled by its placeholder) and `NetworkSection` outcomes without
   `logo`. A `NetworkSection` benefit always carries its `icon`, and a `CapabilityGridSection` gives
@@ -114,7 +115,7 @@ Guide, rule `azion-ui-site-pages` (SD-01 to SD-25); a page task runs through `/a
 
   defineProps<Props>()
   const subscribe = async (event: SubmitEvent, values: Record<string, string>) => {
-    /* post values to the site endpoint, then set the section's loading / submitted / error props */
+    /* post values to the site endpoint, then set the section's loading / submitted / failed props */
   }
 </script>
 

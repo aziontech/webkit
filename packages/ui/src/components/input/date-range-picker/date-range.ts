@@ -1,3 +1,5 @@
+import { shiftMonths } from '../../../utils/shift-months'
+
 export type DateRangeUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'year'
 
 export type DateRangeValue =
@@ -110,26 +112,38 @@ export const fromWallClock = (wall: Date, zone: string): Date => {
   return new Date(second)
 }
 
+const daysInMonth = (year: number, month: number): number =>
+  new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
+
+const monthsOf = (amount: number, unit: 'month' | 'year'): number =>
+  unit === 'year' ? amount * 12 : amount
+
 export const shiftByUnit = (date: Date, amount: number, unit: DateRangeUnit): Date => {
   if (unit === 'month' || unit === 'year') {
     const next = new Date(date.getTime())
-    next.setUTCMonth(next.getUTCMonth() + (unit === 'year' ? amount * 12 : amount))
+    const month = date.getUTCMonth() + monthsOf(amount, unit)
+    next.setUTCMonth(month, Math.min(date.getUTCDate(), daysInMonth(date.getUTCFullYear(), month)))
     return next
   }
   return new Date(date.getTime() + amount * UNIT_MS[unit])
 }
 
 export const shiftWallClock = (wall: Date, amount: number, unit: DateRangeUnit): Date => {
+  if (unit === 'year' || unit === 'month') return shiftMonths(wall, monthsOf(amount, unit))
   const next = new Date(wall.getTime())
-  if (unit === 'year') next.setFullYear(next.getFullYear() + amount)
-  else if (unit === 'month') next.setMonth(next.getMonth() + amount)
-  else if (unit === 'week') next.setDate(next.getDate() + amount * 7)
+  if (unit === 'week') next.setDate(next.getDate() + amount * 7)
   else if (unit === 'day') next.setDate(next.getDate() + amount)
   else return new Date(wall.getTime() + amount * UNIT_MS[unit])
   return next
 }
 
-const startOfUnit = (instant: Date, unit: DateRangeUnit, zone = 'UTC', weekStart = 0): Date => {
+const snapStart = (
+  instant: Date,
+  amount: number,
+  unit: DateRangeUnit,
+  zone: string,
+  weekStart: number
+): Date => {
   const wall = toWallClock(instant, zone)
   const parts = [
     wall.getFullYear(),
@@ -143,7 +157,10 @@ const startOfUnit = (instant: Date, unit: DateRangeUnit, zone = 'UTC', weekStart
   const kept = parts.map((part, index) => (index < depth ? part : index === 2 ? 1 : 0))
   const start = new Date(kept[0], kept[1], kept[2], kept[3], kept[4], kept[5])
   if (unit === 'week') start.setDate(start.getDate() - ((start.getDay() - weekStart + 7) % 7))
-  return fromWallClock(start, zone)
+  if (unit === 'second' || unit === 'minute' || unit === 'hour') {
+    return shiftByUnit(fromWallClock(start, zone), 1 - amount, unit)
+  }
+  return fromWallClock(shiftWallClock(start, 1 - amount, unit), zone)
 }
 
 export const resolveDateRange = (
@@ -154,14 +171,14 @@ export const resolveDateRange = (
   if (!value) return null
   if (value.type === 'relative') {
     if (value.snap) {
-      const current = startOfUnit(
-        now,
-        value.unit,
-        options.timeZone || 'UTC',
-        options.weekStart ?? 0
-      )
       return {
-        start: shiftByUnit(current, 1 - value.amount, value.unit),
+        start: snapStart(
+          now,
+          value.amount,
+          value.unit,
+          options.timeZone || 'UTC',
+          options.weekStart ?? 0
+        ),
         end: new Date(now.getTime())
       }
     }
@@ -177,6 +194,18 @@ export const resolveDateRange = (
   return { start, end }
 }
 
+const wholeDaysIn = (start: Date, end: Date): number => {
+  const whole =
+    start.getHours() === 0 &&
+    start.getMinutes() === 0 &&
+    end.getHours() === 23 &&
+    end.getMinutes() === 59
+  if (!whole) return 0
+  const first = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate())
+  const last = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate())
+  return Math.round((last - first) / UNIT_MS.day) + 1
+}
+
 export const stepDateRange = (
   value: DateRangeValue | null | undefined,
   direction: -1 | 1,
@@ -185,6 +214,15 @@ export const stepDateRange = (
 ): DateRangeValue | null => {
   const range = resolveDateRange(value, now, options)
   if (!range) return null
+  const zone = options.timeZone || 'UTC'
+  const start = toWallClock(range.start, zone)
+  const end = toWallClock(range.end, zone)
+  const days = wholeDaysIn(start, end)
+  if (days > 0) {
+    const shifted = (wall: Date): string =>
+      fromWallClock(shiftWallClock(wall, direction * days, 'day'), zone).toISOString()
+    return { type: 'absolute', start: shifted(start), end: shifted(end) }
+  }
   const span = range.end.getTime() - range.start.getTime()
   return {
     type: 'absolute',

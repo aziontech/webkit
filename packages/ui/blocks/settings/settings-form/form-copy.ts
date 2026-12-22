@@ -96,6 +96,8 @@ export const FORM_COPY = {
   addressInformationHint: 'Where the account owner is registered, for invoices and tax purposes.',
   postalCode: 'Postal code',
   country: 'Country',
+  state: 'State or region',
+  city: 'City',
   address: 'Address',
   addressLine2: 'Address line 2',
   addressLine2Description: 'Optional. Apartment, suite or floor.',

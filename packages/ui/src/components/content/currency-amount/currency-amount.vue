@@ -33,7 +33,7 @@
 
   const ROOT_CLASS =
     'group/currency-amount inline-flex items-center whitespace-nowrap ' +
-    'data-[size=small]:gap-(--spacing-2xs) data-[size=medium]:gap-(--spacing-xs) data-[size=large]:items-end data-[size=large]:gap-(--spacing-xs)'
+    'data-[size=small]:gap-(--spacing-2xs) data-[size=medium]:gap-(--spacing-xs) data-[size=large]:items-baseline data-[size=large]:gap-(--spacing-xs)'
 
   const AMOUNT_CLASS =
     'text-(--text-default) ' +
@@ -41,8 +41,7 @@
 
   const SUFFIX_CLASS =
     'text-(--text-muted) ' +
-    'group-data-[size=small]/currency-amount:text-label-code-sm group-data-[size=medium]/currency-amount:text-label-code-md group-data-[size=large]/currency-amount:text-label-code-md ' +
-    'group-data-[size=large]/currency-amount:pb-(--spacing-md)'
+    'group-data-[size=small]/currency-amount:text-label-code-sm group-data-[size=medium]/currency-amount:text-label-code-md group-data-[size=large]/currency-amount:text-label-code-md'
 </script>
 
 <template>
@@ -74,6 +73,7 @@
     </span>
     <span
       v-if="suffix"
+      dir="auto"
       :class="SUFFIX_CLASS"
       :data-testid="`${testId}__suffix`"
     >

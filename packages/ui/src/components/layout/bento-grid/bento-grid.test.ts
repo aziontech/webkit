@@ -1,6 +1,6 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
-import { defineComponent } from 'vue'
+import { defineComponent, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/bento-grid/default.vue'
 import Mosaic from '../../../../examples/bento-grid/mosaic.vue'
@@ -43,6 +43,29 @@ const host = (props: Record<string, unknown> = {}, items = cells) =>
   })
 
 describe('BentoGrid', () => {
+  it('marks itself filled when a group in a v-for gets its first cells (A9-C15-5)', async () => {
+    const groups = ref([{ id: 1, items: [] as number[] }])
+    const { getByTestId } = render(
+      defineComponent({
+        components: { BentoGrid, BentoGridCell },
+        setup: () => ({ groups }),
+        template: `
+          <BentoGrid v-for="group in groups" :key="group.id">
+            <BentoGridCell v-for="item in group.items" :key="item">{{ item }}</BentoGridCell>
+          </BentoGrid>
+        `
+      })
+    )
+    const root = getByTestId(TESTID)
+    expect(root).not.toHaveAttribute('data-filled')
+    groups.value = [{ id: 1, items: [1, 2] }]
+    await nextTick()
+    expect(root).toHaveAttribute('data-filled', 'true')
+    groups.value = [{ id: 1, items: [] }]
+    await nextTick()
+    expect(root).not.toHaveAttribute('data-filled')
+  })
+
   describe('compound', () => {
     it('renders the grid under the default testid', () => {
       const { getByTestId } = render(host())

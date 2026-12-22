@@ -3,11 +3,11 @@ name: gauge-chart
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 template: 2
-checksum: a41cffc95b779ef8b6c3f6d8e589cd05a3f4bb932b49d7271f1961c6fe891dd9
+checksum: c71dda718d447f94903a2544dfe00c22c842cba007931c63be4b47b4d543f0c5
 created: 2026-11-11
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # GaugeChart — Component Spec
@@ -134,7 +134,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## States
 
-- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the dial (a half ring) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (Couldn't load) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card's placeholder. The dial's 15:8 box is a minimum for these states and the half ring fills only the room the label card leaves, so an empty state is as tall as the loading Skeleton; when the label card (title, message and Try again) is taller than the box, the box grows to hold it, so the card and its button are never clipped. Not enough data: a gauge shows one reading, so it is either there or empty. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
+- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the dial (a half ring) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (Couldn't load) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. The dial's 15:8 box is a minimum for these states and the half ring fills only the room the label card leaves, so an empty state is as tall as the loading Skeleton; when the label card (title, message and Try again) is taller than the box, the box grows to hold it, so the card and its button are never clipped. Not enough data: a gauge shows one reading, so it is either there or empty. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
 - Visual states: `default`, `loading` (Skeleton at the dial ratio), `error` (failed placeholder), `empty` (gray placeholder), `refetching` (the dial SVG at 60% opacity; the value, label and range text stay at full contrast, because text at 60% opacity misses WCAG 2.1 AA)
 - `data-loading`, `data-error`, `data-empty`, `data-refetching` on the root; priority loading, then error, then empty, then the dial
 - `data-size`: `small` | `medium` | `large`
@@ -145,10 +145,10 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## Motion & Animations
 
-| Trigger                    | Animation / Transition                                                                                                       | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                         |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------- |
+| Trigger                    | Animation / Transition                                                                                 | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | ----------------------------------------------- |
 | arc entrance, value change | `transition-all duration-slow-02 ease-productive-entrance`, dash from 0 to the share on `data-entered` | `slow-02` · `productive-entrance`                      | `motion-reduce:transition-none` (drawn at once) |
-| refetch hold               | dial SVG `transition-opacity duration-moderate-01`                                                                           | `moderate-01`                                          | `motion-reduce:transition-none`                 |
+| refetch hold               | dial SVG `transition-opacity duration-moderate-01`                                                     | `moderate-01`                                          | `motion-reduce:transition-none`                 |
 
 ## Tokens
 
@@ -192,7 +192,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 - Layout: the dial is mirrored (`scale(-1 1)` on the arc group), so it fills from the inline start; the scale ends swap sides through flex order. Logical utilities only.
 - Icons: none.
 - Keyboard: none (not interactive).
-- User data: none.
+- User data: the scale ends are `bdi`s, so a formatted value (`0 ms`) keeps its order.
 
 ## Responsive
 

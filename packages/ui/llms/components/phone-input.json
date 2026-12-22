@@ -71,7 +71,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Marks the internal input read-only; dial-code Select is also disabled while readonly."
+   "doc": "Marks the internal input read-only; the dial-code Select shows its country read-only and does not open."
   },
   {
    "name": "required",

@@ -38,7 +38,9 @@
   const deleting = useMockRequest()
 
   watch(environmentOpen, (asked) => {
-    if (asked) router.push('/console/settings/environments')
+    if (!asked) return
+    environmentOpen.value = false
+    router.push('/console/settings/environments')
   })
 
   const onRowAction = (

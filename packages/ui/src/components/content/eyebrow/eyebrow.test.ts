@@ -1,3 +1,5 @@
+import '../../../test/reflow.css'
+
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
@@ -55,9 +57,6 @@ describe('Eyebrow', () => {
       props: { prefix: '//', cursor: true },
       slots: { default: 'TOKENS' }
     })
-    const root = getByTestId('eyebrow')
-    expect(root.classList.contains('ps-(--spacing-2xs)')).toBe(true)
-    expect(root.classList.contains('pe-(--spacing-2xs)')).toBe(true)
     expect(getByText('//').classList.contains('me-(--spacing-2xs)')).toBe(true)
     expect(getByTestId('eyebrow__cursor').classList.contains('ms-(--spacing-2xs)')).toBe(true)
   })
@@ -193,6 +192,101 @@ describe('Eyebrow', () => {
       }
       unmount()
     }
+  })
+
+  describe('geometry', () => {
+    const labelText = (view: ReturnType<typeof render>) =>
+      [...view.getByTestId('eyebrow__label').childNodes].find((node) => node.textContent)!
+    const edges = (view: ReturnType<typeof render>) => {
+      const root = view.getByTestId('eyebrow')
+      const range = document.createRange()
+      range.selectNodeContents(labelText(view))
+      return {
+        root: root.getBoundingClientRect(),
+        prefix: root.querySelector('[aria-hidden]')!.getBoundingClientRect(),
+        label: range.getBoundingClientRect(),
+        cursor: view.getByTestId('eyebrow__cursor').getBoundingClientRect()
+      }
+    }
+
+    it.each(['//', '<>', '</>'] as const)(
+      'keeps the gap of %s between the prefix and a Latin label in both directions',
+      (prefix) => {
+        const mount = (dir: string) =>
+          render(Eyebrow, {
+            props: { prefix, cursor: true },
+            attrs: { dir },
+            slots: { default: 'Platform' }
+          })
+        const ltrView = mount('ltr')
+        const ltr = edges(ltrView)
+        ltrView.unmount()
+        const rtl = edges(mount('rtl'))
+
+        expect(ltr.label.left - ltr.prefix.right).toBeCloseTo(4, 0)
+        expect(ltr.cursor.left - ltr.label.right).toBeCloseTo(4, 0)
+        expect(rtl.prefix.left - rtl.label.right).toBeCloseTo(4, 0)
+        expect(rtl.label.left - rtl.cursor.right).toBeCloseTo(4, 0)
+        expect(rtl.root.width).toBeCloseTo(ltr.root.width, 0)
+      }
+    )
+
+    it.each(['ltr', 'rtl'])('starts on the edge of its container in %s', (dir) => {
+      const { prefix, root } = edges(
+        render(Eyebrow, {
+          props: { prefix: '//', cursor: true },
+          attrs: { dir },
+          slots: { default: 'Platform' }
+        })
+      )
+      if (dir === 'ltr') expect(prefix.left).toBeCloseTo(root.left, 0)
+      else expect(prefix.right).toBeCloseTo(root.right, 0)
+    })
+
+    it.each(['ltr', 'rtl'])(
+      'keeps the prefix beside the first word of a wrapped label in %s',
+      (dir) => {
+        const view = render(Eyebrow, {
+          props: { prefix: '//', singleLine: false },
+          attrs: { dir, style: 'width: 90px; text-align: center' },
+          slots: { default: 'Performance reliability' }
+        })
+        const label = view.getByTestId('eyebrow__label')
+        const range = document.createRange()
+        range.setStart(labelText(view), 0)
+        range.setEnd(labelText(view), 1)
+        const prefix = view.getByText('//')
+        expect(label.getClientRects().length).toBeGreaterThan(1)
+        expect(prefix.getClientRects()).toHaveLength(1)
+        expect(range.getBoundingClientRect().top).toBeCloseTo(prefix.getBoundingClientRect().top, 0)
+      }
+    )
+
+    it('centres the cursor on the capitals without growing the line', async () => {
+      await document.fonts.ready
+      const plain = render(Eyebrow, { slots: { default: 'Platform' } })
+      const height = plain.getByTestId('eyebrow').getBoundingClientRect().height
+      plain.unmount()
+
+      const view = render(Eyebrow, {
+        props: { cursor: true },
+        slots: { default: 'Platform' }
+      })
+      const root = view.getByTestId('eyebrow')
+      const cursor = view.getByTestId('eyebrow__cursor').getBoundingClientRect()
+      expect(root.getBoundingClientRect().height).toBeCloseTo(height, 0)
+
+      const probe = document.createElement('span')
+      probe.style.cssText = 'display:inline-block;width:0;height:0'
+      view.getByTestId('eyebrow__label').prepend(probe)
+      const baseline = probe.getBoundingClientRect().bottom
+      const style = getComputedStyle(root)
+      const context = document.createElement('canvas').getContext('2d')!
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+      const capHeight = context.measureText('H').actualBoundingBoxAscent
+      const offset = Math.abs((cursor.top + cursor.bottom) / 2 - (baseline - capHeight / 2))
+      expect(offset).toBeLessThanOrEqual(1)
+    })
   })
 
   describe('on phones', () => {

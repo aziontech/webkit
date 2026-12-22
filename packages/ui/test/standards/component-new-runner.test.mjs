@@ -18,10 +18,13 @@ import {
   AGENTS,
   GATES,
   addablePaths,
+  agentEnv,
   agentPrompt,
+  checkEnv,
   fixPrompt,
   parseArgs,
   parseIssue,
+  publishEnv,
   plan
 } from '../../../../contributing/scripts/component-new.mjs'
 import {
@@ -111,6 +114,13 @@ test('the runner gates run the branch profile', () => {
   assert.deepEqual(GATES, [
     ['pnpm', '--filter', '@aziontech/ui', 'run', 'gates', '--', '--profile', 'branch']
   ])
+})
+
+test('the hooks and gates run without a token or key, and the agent without a GitHub token', () => {
+  const env = { PATH: '/bin', GH_TOKEN: 'a', GITHUB_TOKEN: 'b', ANTHROPIC_API_KEY: 'c' }
+  assert.deepEqual(checkEnv(env), { PATH: '/bin' })
+  assert.deepEqual(agentEnv(env), { PATH: '/bin', ANTHROPIC_API_KEY: 'c' })
+  assert.deepEqual(publishEnv(env), { PATH: '/bin', GH_TOKEN: 'a', GITHUB_TOKEN: 'b' })
 })
 
 test('the runner commits only the paths that are not derived', () => {

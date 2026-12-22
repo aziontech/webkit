@@ -53,7 +53,7 @@ The one place for every outcome no field can fix. It sits under the card heading
 - **Expired reset link** (`LinkExpired`, `link-expired` notice): `warning` on the reset step, asking for the email so a new link goes out.
 - **500** (`ServerError`): `danger`, with **Try again**. Tied to no field, so where the console would toast, the card keeps it.
 - **409** (`EmailAlreadyRegistered`): no error on screen. The card answers with the same `success` Check your inbox notice as a new sign-up, so the form never tells anyone which addresses have an account (account enumeration); the server emails the owner how to sign in or reset the password.
-- **Success** (signed in, account created, password updated, link resent): `success`, no action. Sign up reads `Account created. We sent a verification link to jane.doe@example.com.`
+- **Success** (signed in, account created, password updated, link resent): `success`, no action. Sign up reads `Check your inbox at jane.doe@example.com to finish.`, and how to sign in when the address already has an account. A resent link is confirmed only when `loading` ends with no `error` (with no `loading` at all, right after `resend`).
 
 Put the copy in the default slot when it carries links; animate the entrance on a wrapper, not on the `Alert` itself.
 
@@ -248,23 +248,28 @@ The invite screen, `accept-invite.vue` (`AcceptInviteProps` and `AcceptInviteLab
 </template>
 ```
 
-Multi-factor authentication: the MfaCode and MfaSetup cards are parts the app renders for its MFA routes (inside `parts/sign-in-frame.vue`, as their variants do); the primary does not show them. Each takes the check through props and reports the accepted code. `account`, `setupKey` and `recoveryCodes` are required: the cards hold no sample secret, QR code or recovery codes, and only their variants pass the sample ones:
+Multi-factor authentication: the MfaCode and MfaSetup cards are parts the app renders for its MFA routes (inside `parts/sign-in-frame.vue`, as their variants do); the primary does not show them. Each emits the code and takes the answer through props; it checks nothing on its own. Always pass `account`, `setupKey` and `recoveryCodes`: left out, the cards show the sample account, secret and codes.
 
-| Prop / event                 | Type                                                                   | What it does                                                                                                                                                                                                                               |
-| ---------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `account`                    | `string`                                                               | The account the code is for, in the help text (and, on setup, the QR code's name and the `otpauth://` URI).                                                                                                                                |
-| `setupKey`                   | `string`                                                               | MfaSetup only: the secret the API returns, shown as the setup key and encoded in the QR code.                                                                                                                                              |
-| `recoveryCodes`              | `string[]`                                                             | MfaSetup only: the one-time recovery codes the API returns with the secret, listed with Download and Copy.                                                                                                                                 |
-| `continueHref`, `signInHref` | `string`                                                               | Where MfaSetup's Continue to Console (default `/home`) and MfaCode's Sign in with another account (default `/login`) lead.                                                                                                                 |
-| `verify`                     | `(code: string) => Promise<'accepted' \| 'rejected' \| 'unreachable'>` | Checks the code with the server. `rejected` clears the field with its reason; `unreachable` (or a rejected promise) shows the warning notice with Try again. Left out, a sample server answers: all zeros rejected, all nines unreachable. |
-| `verified`                   | `(code)`                                                               | The server accepted the code: MfaCode signs in (route on it), MfaSetup moves on to the recovery codes.                                                                                                                                     |
+| Prop / event       | Type                                                                      | What it does                                                                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `account`          | `string`                                                                  | The account the code is for, in the help text (and, on setup, the QR code's name and the `otpauth://` URI).                                                                                       |
+| `setupKey`         | `string`                                                                  | MfaSetupCard only: the secret the API returns, shown as the setup key and encoded in the QR code.                                                                                                 |
+| `recoveryCodes`    | `string[]`                                                                | MfaSetupCard only: the one-time recovery codes the API issues once the code is accepted, listed with Download and Copy.                                                                           |
+| `otherAccountHref` | `string`                                                                  | MfaCodeCard only: where Sign in with another account leads (default `/login`).                                                                                                                    |
+| `continueHref`     | `string`                                                                  | MfaSetupCard only: where Continue to Console leads (default `/home`).                                                                                                                             |
+| `loading`          | `boolean`                                                                 | The app is checking the code: the field locks and the button spins.                                                                                                                               |
+| `error`            | `string`                                                                  | The app's answer once `loading` ends: `rejected` clears the field and shows its reason on it, `unreachable` is a warning notice with Try again, any other text is a danger notice with Try again. |
+| `verified`         | `boolean`                                                                 | The app accepted the code: MfaCodeCard shows Signed in and locks (the app routes on), MfaSetupCard moves on to the recovery codes.                                                                |
+| `verify` (event)   | `(event, { code, type })` on MfaCodeCard, `(event, code)` on MfaSetupCard | A full code was entered or the button pressed. `type` is `app` or `recovery`.                                                                                                                     |
 
 ```vue
 <MfaCodeCard
   :account="challenge.email"
-  sign-in-href="/sign-in"
-  :verify="(code) => session.verifyMfa(challenge.id, code)"
-  @verified="router.replace(next ?? '/')"
+  other-account-href="/sign-in"
+  :loading="checking"
+  :error="mfaError"
+  :verified="verified"
+  @verify="(event, { code, type }) => checkCode(code, type)"
 />
 ```
 
@@ -306,7 +311,7 @@ To go live, render the block from the route that owns the session and pass what 
 - One card and one notice slot for the whole flow: swap the step body, not the page; a new outcome replaces the notice.
 - Validate on submit; clear a field's error as the user types.
 - Carry the email between steps (sign in to reset and back).
-- Keep the credentials after a 503, a 500 or a timeout; Try again re-sends the same request.
+- Keep the credentials after a 503, a 500 or a timeout; Try again re-sends the request that failed (the provider, Continue, Sign in, the reset link, Resend email or the new password), whatever step the card shows, and keeps focus while it runs.
 - While a request is in flight: the primary `Button` `loading`, the step's `fieldset` disabled, the form `aria-busy`; release the lock on every outcome so Try again can run again.
 - Motion: `animate-page-enter motion-reduce:animate-none` once on mount, on the `main` content zone, never the header; a step change through a Vue `Transition` (`mode="out-in"`, `animate-content-enter`, no `appear`); a `ResizeObserver` on the form sets the wrapper height, eased with `transition-all duration-moderate-02 ease-productive-entrance`, clipped only while it moves.
 - While the identity providers load, two `Skeleton` bars of the buttons' height hold their place in a `role="status"` region named `Preparing sign-in providers`; the email field stays visible and usable, and no spinner replaces the provider buttons.
@@ -361,6 +366,7 @@ To go live, render the block from the route that owns the session and pass what 
 - Every field takes the right `autocomplete` (`username`, `current-password`, `new-password`, `email`).
 - An icon-only back button's `aria-label` equals its tooltip.
 - After a submit with errors, focus the first field that needs attention; after a 401, the password.
+- Every step change moves focus into the step it opens: its field, or the text of Check your inbox.
 - The notice uses the `Alert` role from the component; no second live region for the same message.
 - Every transition sets `motion-reduce:transition-none` and `motion-reduce:transform-none`: the column appears in place and the card height jumps.
 - The provider placeholder is announced once by its status name; the `Skeleton` bars are decorative.
@@ -371,11 +377,11 @@ To go live, render the block from the route that owns the session and pass what 
 ## States
 
 - Login: default props, email step; the file walks through password, reset, sent and new-password.
-- SignUp: a work email and a password checked by `PasswordRequirements`, or Google or GitHub. Sign up emits `submit` `(event, { email, password })` and `provider-click`; after `loading` the card says where the link went (or the app routes to CheckInbox). `homeHref`, `docsHref`, `signInHref`, `termsHref`, `privacyHref` and `labels` set links and words.
+- SignUp: a work email and a password checked by `PasswordRequirements`, or Google or GitHub. Sign up emits `submit` `(event, { email, password })` and `provider-click`; when `loading` ends with no `error` the card says where the link went (or the app routes to CheckInbox). A failed request sets `error`: `service-unavailable`, `server-error`, `timeout` and `rate-limited` carry their own sign-up copy, any other text is a danger notice, all with Try again that repeats the request (the kept values, or the provider); `email-taken` answers like a new address. `homeHref`, `docsHref`, `signInHref`, `termsHref`, `privacyHref` and `labels` set links and words.
 - SessionExpired: `step="password"`, the email in `defaultValues`, `notice="session-expired"`: an info notice that clears on the next action.
 - Submitting: `loading` on the password step, the in-flight lock above.
 - ProvidersLoading: `providersLoading`, the provider placeholder above.
-- CheckInbox: the `/signup/verify` card: where the link went (`email`), the resend prompt, a secondary Return to sign in (`signInHref`). Resend email emits `resend` `(event, email)`; after `loading` the card confirms the new link.
+- CheckInbox: the `/signup/verify` card: where the link went (`email`), the resend prompt, a secondary Return to sign in (`signInHref`). Resend email emits `resend` `(event, email)`; when `loading` ends with no `error` the card confirms the new link, and a failed resend sets `error`, a notice with Try again.
 - IncorrectCredentials: `error="bad-credentials"`, a 401 on Sign in: the password field `invalid` with its `Field.Error`, cleared and focused; no notice, no action.
 - ServiceUnavailable: `error="service-unavailable"`, a 503: a warning notice with Try again.
 - ServerError: `error="server-error"`, a 500: a danger notice with Try again.

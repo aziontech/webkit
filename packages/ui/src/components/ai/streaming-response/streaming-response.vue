@@ -13,8 +13,7 @@
     parseMarkdownIncremental
   } from '../lib/parse-markdown'
   import type { SourcesItem } from '../sources/types'
-  import { LazyCodeBlock } from './lib/lazy-code-block'
-  import StreamingResponsePendingCode from './parts/streaming-response-pending-code.vue'
+  import StreamingResponseCode from './parts/streaming-response-code.vue'
   import StreamingResponseTable from './parts/streaming-response-table.vue'
 
   defineOptions({
@@ -107,25 +106,23 @@
           :list="block"
           :sources="sources"
           :reveal-class="streaming && i === lastIndex ? REVEAL_CLASS : ''"
-        />
-        <LazyCodeBlock
-          v-else-if="block.type === 'code' && (block.closed || !streaming)"
-          :code="block.value"
-          :language="block.language"
-          :show-line-numbers="false"
-          size="medium"
-          show-label
-          dir="ltr"
-          data-doc-chrome
-          :class="BLOCK_CLASS"
-          class="[--code-block-max-height:none]"
-        />
-        <StreamingResponsePendingCode
+        >
+          <template #code="{ block: code }">
+            <StreamingResponseCode
+              :code="code.value"
+              :language="code.language"
+              :pending="streaming && !code.closed"
+              :test-id="testId"
+              class="mt-(--spacing-sm)"
+            />
+          </template>
+        </MarkdownList>
+        <StreamingResponseCode
           v-else-if="block.type === 'code'"
           :code="block.value"
           :language="block.language"
-          :data-testid="`${testId}__pending-code`"
-          data-doc-chrome
+          :pending="streaming && !block.closed"
+          :test-id="testId"
           :class="BLOCK_CLASS"
         />
         <MathFormula

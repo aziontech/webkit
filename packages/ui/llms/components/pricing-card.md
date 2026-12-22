@@ -109,7 +109,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | `showTag` | `boolean` | `false` | Shows the tag beside the plan name. |
 | `tagLabel` | `string` | `undefined` | Text of the tag beside the plan name. Absent uses the locale catalog (`pricingCard.tag`, `Popular`). |
 | `equalHeight` | `boolean` | `false` | Reserves the caveat's band so a row of cards aligns row-for-row from the medium breakpoint, where cards sit side by side. Set it on every card in the row. |
-| `actionsPosition` | `'bottom' \| 'middle'` | `'bottom'` | Composition of the card: `bottom` stacks the actions under the price, `middle` puts the price and actions between the header and the default slot. |
+| `actionsPosition` | `'bottom' \| 'middle'` | `'bottom'` | Composition of the card: `bottom` puts the actions right under the price, with the default slot after them; `middle` puts the default slot between the price and the actions, which are pinned to the bottom edge. |
 | `variant` | `'contained' \| 'ghost'` | `'contained'` | Whether the card draws its own surface: `contained` has a border and a surface, `ghost` sits on the page. |
 | `value` | `string` | `'20'` | Price amount, already formatted, without the currency symbol. |
 | `prefix` | `string` | `'$'` | Text before the amount, usually the currency symbol. |
@@ -173,7 +173,7 @@ File: `examples/pricing-card/slots.vue`
 
 #### Actions middle
 
-Use when a feature list follows the price: `actions-position="middle"` puts the price and the action between the header and the default slot. Without a tag the default action is a secondary button here.
+Use when a feature list follows the price: `actions-position="middle"` puts the default slot between the price and the action, and pins the action to the bottom edge. Without a tag the default action is a secondary button here.
 
 File: `examples/pricing-card/actions-middle.vue`
 

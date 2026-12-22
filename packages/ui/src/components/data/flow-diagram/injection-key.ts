@@ -1,7 +1,8 @@
-import type { ComputedRef, InjectionKey } from 'vue'
+import type { ComputedRef, InjectionKey, Ref } from 'vue'
 
 import type {
   FlowDiagramAlign,
+  FlowDiagramEdgeData,
   FlowDiagramGroupData,
   FlowDiagramNodeData,
   FlowDiagramNodePosition
@@ -15,6 +16,25 @@ export interface FlowDiagramContext {
 }
 
 export const FlowDiagramInjectionKey: InjectionKey<FlowDiagramContext> = Symbol('FlowDiagram')
+
+/** What the steps drawn before the map arrives read from the diagram. */
+export interface FlowDiagramPendingContext {
+  /** The props of the diagram the steps stand in for. */
+  props: {
+    readonly nodes: FlowDiagramNodeData[]
+    readonly edges: FlowDiagramEdgeData[]
+    readonly align: FlowDiagramAlign
+    readonly uniform: boolean
+    readonly showControls: boolean
+  }
+  /** Base data-testid of the diagram. */
+  testId: ComputedRef<string>
+  /** How the diagram lays its steps out. */
+  orientation: Ref<'horizontal' | 'vertical' | 'responsive'>
+}
+
+export const FlowDiagramPendingInjectionKey: InjectionKey<FlowDiagramPendingContext> =
+  Symbol('FlowDiagramPending')
 
 /** Renders the consumer's actions slot for a node. */
 export type FlowDiagramRenderNodeActions = (node: FlowDiagramNodeData) => unknown

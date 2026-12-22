@@ -9,10 +9,17 @@ export interface PlainTextEdit {
 
 export const linesOf = (text: string): string[] => text.split('\n')
 
+function columnsWithTabs(line: string): number {
+  let width = 0
+  for (const char of line)
+    width += char === '\t' ? INDENT.length - (width % INDENT.length) : char.length
+  return width
+}
+
 export function columnsOf(lines: string[]): number {
   let widest = 1
   for (const line of lines) {
-    const width = line.includes('\t') ? line.replace(/\t/g, INDENT).length : line.length
+    const width = line.includes('\t') ? columnsWithTabs(line) : line.length
     if (width > widest) widest = width
   }
   return widest + 1
@@ -39,7 +46,7 @@ export function indentEdit(
         if (index === 0) firstShift = INDENT.length
         return INDENT + line
       }
-      const remove = line.startsWith(INDENT) ? INDENT.length : line.startsWith(' ') ? 1 : 0
+      const remove = line.startsWith(INDENT) ? INDENT.length : /^[ \t]/.test(line) ? 1 : 0
       if (index === 0) firstShift = -remove
       return line.slice(remove)
     })
@@ -51,6 +58,22 @@ export function indentEdit(
     text,
     selection: [multiLine ? lineStart : start, lineStart + text.length]
   }
+}
+
+export function applyTextEdit(field: HTMLTextAreaElement, edit: PlainTextEdit): void {
+  if (field.value.slice(edit.start, edit.end) !== edit.text) {
+    field.setSelectionRange(edit.start, edit.end)
+    const applied =
+      typeof document.execCommand === 'function' &&
+      (edit.text
+        ? document.execCommand('insertText', false, edit.text)
+        : document.execCommand('delete'))
+    if (!applied) {
+      field.setRangeText(edit.text, edit.start, edit.end, 'end')
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+  }
+  field.setSelectionRange(edit.selection[0], edit.selection[1])
 }
 
 export function offsetOf(text: string, line: number, column: number): number {

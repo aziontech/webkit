@@ -14,6 +14,7 @@
         <span class="text-body-sm text-(--text-muted)">Times in UTC</span>
         <DateRangePicker
           v-model="range"
+          time-zone="UTC"
           aria-label="Events time range"
           @refresh="runQuery"
         />

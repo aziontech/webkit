@@ -46,16 +46,17 @@ export const statusOf = (file: DetailSourceFile): SourceFileStatus => {
   return file.original === file.code ? 'unchanged' : 'modified'
 }
 
-export const lineCount = (code: string) => (code === '' ? 0 : code.split('\n').length)
+const linesOf = (code = '') => (code === '' ? [] : code.replace(/[\r\n]+$/, '').split('\n'))
 
-export const sizeOf = (code: string) => {
-  const bytes = new TextEncoder().encode(code).length
-  return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(1)} KB`
-}
+export const lineCount = (code: string) => linesOf(code).length
+
+export const editorLineCount = (code: string) => code.split('\n').length
+
+export const sizeOf = (code: string) => new TextEncoder().encode(code).length
 
 export const diffStats = (file: DetailSourceFile): SourceDiffStats => {
-  const before = file.original ? file.original.split('\n') : []
-  const after = file.code ? file.code.split('\n') : []
+  const before = linesOf(file.original)
+  const after = linesOf(file.code)
   const table = Array.from({ length: before.length + 1 }, () =>
     new Array<number>(after.length + 1).fill(0)
   )

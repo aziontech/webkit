@@ -3,11 +3,11 @@ name: article-index-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
 created: 2026-11-15
-last_updated: 2026-12-11
-checksum: 2d595f8ee818df9b2a21036d0a4dbe75afd83691fbd1613ed32478b7e8f805a7
+last_updated: 2026-12-22
+checksum: 41308bb79c2fa94cf4a64db9c2ebcaa3e55a1d196285ed3bda5a16c217b687c9
 ---
 
 # ArticleIndexSection — Component Spec
@@ -145,7 +145,7 @@ Every article or resource of a blog or a resource hub as one ruled list, with th
 - Option search (`facets`): a dropdown whose `options` number more than seven renders a search field above its options; shorter lists render none
 - Paged: with `moreLabel` set, the first `pageSize` matches render and the load-more button, shown while more remain, adds the next `pageSize` and moves keyboard focus to the link of the first revealed item, so focus never drops to the page when the button leaves and a screen reader reads the new item; changing a filter returns to the first page
 - Leading: until a filter applies, the first `leading` entries are skipped
-- Empty: when no entry matches, the list and the load-more button are not rendered; with `emptyTitle` set, an `EmptyState` (search icon) renders `emptyTitle` and `emptyDescription`, and an `emptyActionLabel` button clears every filter
+- Empty: when no entry matches, the list and the load-more button are not rendered; with `emptyTitle` set, an `EmptyState` (search icon) renders `emptyTitle` and `emptyDescription`, and an `emptyActionLabel` button clears every filter and moves keyboard focus to the search field (on touch, or without one, the first filter control); its title is an `h3` under the band's `title`, an `h2` without one
 - `data-variant` on the list mirrors the row layout: `byline` spreads the copy so the byline sits at the foot, `center` centres it
 - A row with no `image` draws its `mark` (the client's logo, flattened to one ink that inverts in the dark theme); an author with an `avatar` URL shows the photo, otherwise the initials
 - Row height: the cover fills its cell (`object-cover`) and never sizes the row, so every row of the index takes the height of its copy whatever the image ratio.
@@ -212,6 +212,7 @@ Every article or resource of a blog or a resource hub as one ruled list, with th
 
 - Container queries: none; from `lg` the toolbar sits on one row and each row splits cover and copy 2:5.
 - Narrow (≤ 640 px): the toolbar stacks; the category picker scrolls sideways at full label width and fades out over its last 64 px, clear before the end edge (mirrored in right-to-left), so a cut label and its frame read as more to scroll, the facet dropdowns stack at full width; each row stacks its cover above the copy; the read cue is hidden. From `md`, where cover and copy sit side by side, the cover fills the row's height instead of keeping its 40:21 shape.
+- Wide (≥ 1024 px): the category picker shares its row with the search field; when it does not fit it scrolls sideways and fades only at the edge that hides more segments, so a picker that fits keeps its closed frame.
 - Touch: the category picker, the search field and the facet dropdowns all draw at the large size.
 - Touch: every row is a full-row link; the read cue is a hover/focus extra, never the only affordance.
 - Reflow: no horizontal page scroll at 320 px and 200 % zoom; only the category picker scrolls inside its own box, and from `sm` the facet dropdowns wrap.
@@ -226,7 +227,7 @@ Every article or resource of a blog or a resource hub as one ruled list, with th
 
 - Default: the blog list with the category picker and the search field.
 - Facets: a resource hub with one dropdown per facet, in the centered layout.
-- Empty: filters that match nothing, showing the empty state with its clear-filters action (the filtered/empty state is the section's main non-default state).
+- Empty: a list with no entries, showing the empty state from the first render; it leaves `emptyActionLabel` out because there is no filter to clear (the filtered/empty state is the section's main non-default state).
 
 ## Constraints — DO NOT
 

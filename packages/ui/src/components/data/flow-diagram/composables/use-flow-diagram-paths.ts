@@ -12,7 +12,14 @@ import {
   watch
 } from 'vue'
 
-import { extentOf, type MapBox, mapBoxesOf, type MapPath, routeEdges } from '../lib/edge-route'
+import {
+  extentOf,
+  type MapBox,
+  mapBoxesOf,
+  type MapExtent,
+  type MapPath,
+  routeEdges
+} from '../lib/edge-route'
 import type { MapEdge } from '../lib/map-tree'
 
 const ZOOM_MIN = 0.2
@@ -28,7 +35,7 @@ export interface UseFlowDiagramPathsReturn {
   /** Where each node, lane and frame sits on the map, before zoom. */
   boxes: ComputedRef<MapBox[]>
   /** Size of the map with the nodes people moved, before zoom. */
-  extent: ComputedRef<{ width: number; height: number }>
+  extent: ComputedRef<MapExtent>
   /** Zoom factor of the map. */
   zoom: ComputedRef<number>
   /** Whether the diagram is laid out top to bottom, without drawn connections. */
@@ -119,24 +126,29 @@ const useRowFit = (
 interface Layout {
   paths: MapPath[]
   size: { width: number; height: number }
-  extent: { width: number; height: number }
+  extent: MapExtent
   boxes: MapBox[]
 }
 
 const EMPTY: Layout = {
   paths: [],
   size: { width: 0, height: 0 },
-  extent: { width: 0, height: 0 },
+  extent: { x: 0, y: 0, width: 0, height: 0, shiftX: 0, shiftY: 0 },
   boxes: []
 }
 
-const layoutOf = (canvas: HTMLElement, edges: MapEdge[], stacked: boolean): Layout => {
+const layoutOf = (
+  canvas: HTMLElement,
+  edges: MapEdge[],
+  stacked: boolean,
+  held: MapExtent | null
+): Layout => {
   const size = { width: canvas.offsetWidth, height: canvas.offsetHeight }
-  if (stacked) return { paths: [], size, extent: size, boxes: [] }
+  if (stacked) return { paths: [], size, extent: { ...EMPTY.extent, ...size }, boxes: [] }
   return {
     paths: routeEdges(canvas, edges),
     size,
-    extent: extentOf(canvas),
+    extent: extentOf(canvas, held),
     boxes: mapBoxesOf(canvas)
   }
 }
@@ -177,8 +189,9 @@ export const useFlowDiagramPaths = (
     const canvas = canvasEl.value
     if (!canvas) return
     probe(canvas)
-    layout.value = layoutOf(canvas, toValue(edges), stacked.value)
-    if (!manual.value && !toValue(moving)) fitTo(fitMin.value)
+    const held = toValue(moving) ? layout.value.extent : null
+    layout.value = layoutOf(canvas, toValue(edges), stacked.value, held)
+    if (!manual.value && !held) fitTo(fitMin.value)
     overflowing.value = overflows(viewportEl.value, layout.value.extent, zoom.value)
     ready.value = true
   }

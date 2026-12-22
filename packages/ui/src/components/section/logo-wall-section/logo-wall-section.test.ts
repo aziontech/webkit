@@ -145,6 +145,18 @@ describe('LogoWallSection', () => {
     expect(mark).toHaveAttribute('data-route', 'pair')
   })
 
+  it.each([
+    ['Default', Default, 'Netshoes'],
+    ['QuoteBand', QuoteBand, 'Agibank'],
+    ['QuoteHighlight', QuoteHighlight, 'Netshoes']
+  ] as const)('gives the dark mark of the %s example a reversed file', (_name, Example, client) => {
+    const mark = render(Example).getByRole('img', { name: client })
+    expect(mark).toHaveAttribute('data-route', 'pair')
+    expect(mark.querySelector('img')?.getAttribute('src')).not.toBe(
+      mark.querySelectorAll('img')[1]?.getAttribute('src')
+    )
+  })
+
   it('renders the secondary action beside the primary one', () => {
     const { getByRole } = band({
       secondaryAction: { label: 'See all customers', href: '/customers' }

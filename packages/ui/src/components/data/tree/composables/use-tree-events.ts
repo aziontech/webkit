@@ -39,6 +39,9 @@ export interface UseTreeEventsReturn {
 
 type Handled = boolean
 
+const leftToBrowser = (event: KeyboardEvent): boolean =>
+  event.altKey || (event.key.startsWith('Arrow') && (event.ctrlKey || event.metaKey))
+
 const ROW_STEP: Partial<Record<string, 1 | -1>> = { ArrowDown: 1, ArrowUp: -1 }
 
 function moveCellRow(a: TreeEventActions, id: string, offset: 1 | -1, at: number): void {
@@ -142,7 +145,6 @@ export function useTreeEvents(actions: TreeEventActions): UseTreeEventsReturn {
       actions.selection.selectAll()
       return true
     }
-    if (event.altKey) return false
     const key = logicalArrowKey(event.key, eventDirection(event))
     return (
       moveKey(actions, key, id, multiple && event.shiftKey) ||
@@ -159,6 +161,7 @@ export function useTreeEvents(actions: TreeEventActions): UseTreeEventsReturn {
   }
 
   const onKeydown = (event: KeyboardEvent): void => {
+    if (event.defaultPrevented || leftToBrowser(event)) return
     const id = treeitemOf(event.target)
     const handled = id ? itemKey(event, id) : actions.grid() && gridKey(event)
     if (handled) event.preventDefault()

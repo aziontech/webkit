@@ -3,10 +3,10 @@ name: pricing-card
 category: content
 structure: monolithic
 status: implemented
-spec_version: 9
-checksum: 5d67941ecab3a501979144111bbce75f043118ae32b7a35036ec8adabf13bd3d
+spec_version: 10
+checksum: 613c1365b7df9bdcbafee6cb33c0adfdab2043de5cb3a487c947c58ac67dc406
 created: 2026-05-22
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3605-2260
   node_id: 3605:2260
@@ -103,23 +103,23 @@ The plan title is an **overline** (`.text-overline-md` on an `<h3>`): the token 
 
 ## Props
 
-| Prop                 | Type                     | Default       | Required | JSDoc                                                                                                                                                      |
-| -------------------- | ------------------------ | ------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`              | `string`                 | `''`          | false    | Plan name shown as the card heading.                                                                                                                       |
-| `pricingDetails`     | `string`                 | `''`          | false    | Caveat under the price, such as the billing terms.                                                                                                         |
-| `showPricingDetails` | `boolean`                | `true`        | false    | Shows the pricing details line.                                                                                                                            |
-| `showTag`            | `boolean`                | `false`       | false    | Shows the tag beside the plan name.                                                                                                                        |
-| `tagLabel`           | `string`                 | `undefined`   | false    | Text of the tag beside the plan name. Absent uses the locale catalog (`pricingCard.tag`, `Popular`).                                                       |
-| `equalHeight`        | `boolean`                | `false`       | false    | Reserves the caveat's band so a row of cards aligns row-for-row from the medium breakpoint, where cards sit side by side. Set it on every card in the row. |
-| `actionsPosition`    | `'bottom' \| 'middle'`   | `'bottom'`    | false    | Composition of the card: `bottom` stacks the actions under the price, `middle` puts the price and actions between the header and the default slot.         |
-| `variant`            | `'contained' \| 'ghost'` | `'contained'` | false    | Whether the card draws its own surface: `contained` has a border and a surface, `ghost` sits on the page.                                                  |
-| `value`              | `string`                 | `'20'`        | false    | Price amount, already formatted, without the currency symbol.                                                                                              |
-| `prefix`             | `string`                 | `'$'`         | false    | Text before the amount, usually the currency symbol.                                                                                                       |
-| `suffix`             | `string`                 | `undefined`   | false    | Text after the amount, usually the billing period. Absent uses the locale catalog (`pricingCard.perMonth`, `/ month`).                                     |
-| `showPrefix`         | `boolean`                | `true`        | false    | Shows the prefix.                                                                                                                                          |
-| `showSuffix`         | `boolean`                | `true`        | false    | Shows the suffix.                                                                                                                                          |
-| `actionLabel`        | `string`                 | `undefined`   | false    | Label of the default action button. Absent uses the locale catalog (`pricingCard.action`, `Label`); an empty string renders no button.                     |
-| `animated`           | `boolean`                | `false`       | false    | Fades the old price out and the new one in when the price changes, such as on a billing-period switch.                                                     |
+| Prop                 | Type                     | Default       | Required | JSDoc                                                                                                                                                                                                              |
+| -------------------- | ------------------------ | ------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `title`              | `string`                 | `''`          | false    | Plan name shown as the card heading.                                                                                                                                                                               |
+| `pricingDetails`     | `string`                 | `''`          | false    | Caveat under the price, such as the billing terms.                                                                                                                                                                 |
+| `showPricingDetails` | `boolean`                | `true`        | false    | Shows the pricing details line.                                                                                                                                                                                    |
+| `showTag`            | `boolean`                | `false`       | false    | Shows the tag beside the plan name.                                                                                                                                                                                |
+| `tagLabel`           | `string`                 | `undefined`   | false    | Text of the tag beside the plan name. Absent uses the locale catalog (`pricingCard.tag`, `Popular`).                                                                                                               |
+| `equalHeight`        | `boolean`                | `false`       | false    | Reserves the caveat's band so a row of cards aligns row-for-row from the medium breakpoint, where cards sit side by side. Set it on every card in the row.                                                         |
+| `actionsPosition`    | `'bottom' \| 'middle'`   | `'bottom'`    | false    | Composition of the card: `bottom` puts the actions right under the price, with the default slot after them; `middle` puts the default slot between the price and the actions, which are pinned to the bottom edge. |
+| `variant`            | `'contained' \| 'ghost'` | `'contained'` | false    | Whether the card draws its own surface: `contained` has a border and a surface, `ghost` sits on the page.                                                                                                          |
+| `value`              | `string`                 | `'20'`        | false    | Price amount, already formatted, without the currency symbol.                                                                                                                                                      |
+| `prefix`             | `string`                 | `'$'`         | false    | Text before the amount, usually the currency symbol.                                                                                                                                                               |
+| `suffix`             | `string`                 | `undefined`   | false    | Text after the amount, usually the billing period. Absent uses the locale catalog (`pricingCard.perMonth`, `/ month`).                                                                                             |
+| `showPrefix`         | `boolean`                | `true`        | false    | Shows the prefix.                                                                                                                                                                                                  |
+| `showSuffix`         | `boolean`                | `true`        | false    | Shows the suffix.                                                                                                                                                                                                  |
+| `actionLabel`        | `string`                 | `undefined`   | false    | Label of the default action button. Absent uses the locale catalog (`pricingCard.action`, `Label`); an empty string renders no button.                                                                             |
+| `animated`           | `boolean`                | `false`       | false    | Fades the old price out and the new one in when the price changes, such as on a billing-period switch.                                                                                                             |
 
 ## Events
 

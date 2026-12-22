@@ -15,6 +15,7 @@
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
+  import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { computed, ref, watch } from 'vue'
 
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
@@ -84,6 +85,12 @@
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const formEl = ref<HTMLFormElement | null>(null)
 
+  const onSubmit = (event: Event) => {
+    if (props.readonly || props.saving) return
+    emit('submit', event)
+    void focusFirstInvalid(formEl.value)
+  }
+
   useShortcuts({
     keys: 'meta+enter',
     label: () => props.submitLabel,
@@ -107,7 +114,7 @@
         class="flex min-h-0 flex-1 flex-col"
         :aria-label="title"
         novalidate
-        @submit.prevent="(event: Event) => !readonly && !saving && emit('submit', event)"
+        @submit.prevent="onSubmit"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">

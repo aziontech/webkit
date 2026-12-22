@@ -50,7 +50,11 @@
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'breadcrumb')
 
   const navEl = ref<globalThis.HTMLElement | null>(null)
-  const { level } = useBreadcrumbCollapse(navEl, () => props.items.length)
+  const { level } = useBreadcrumbCollapse(
+    navEl,
+    () => props.items.length,
+    () => JSON.stringify(props.items.map(({ label, showIcon, icon }) => [label, showIcon && icon]))
+  )
 
   const resolvedItems = computed(() =>
     props.items.map((item, index) => {

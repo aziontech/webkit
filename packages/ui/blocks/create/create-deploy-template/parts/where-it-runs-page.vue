@@ -25,6 +25,9 @@
 
   const phase = ref<'where' | 'connect'>('where')
   const service = ref('')
+  const serviceName = computed(
+    () => services.find((option) => option.value === service.value)?.label || service.value
+  )
   const query = ref('')
   const creating = ref(false)
   const newName = ref('')
@@ -81,7 +84,7 @@
 <template>
   <CreateDeployTemplate
     data-block="create/create-deploy-template"
-    :service="service"
+    :service="serviceName"
     :labels="labels"
   >
     <template
@@ -201,13 +204,13 @@
 
                   <p
                     v-if="hidden"
-                    class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
+                    class="px-(--spacing-md) py-(--spacing-xs) text-body-sm text-(--text-muted)"
                   >
                     {{ copy.moreServices(hidden) }}
                   </p>
                   <p
                     v-else-if="!matches.length"
-                    class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
+                    class="px-(--spacing-md) py-(--spacing-xs) text-body-sm text-(--text-muted)"
                   >
                     {{ copy.noServiceMatch(query.trim()) }}
                   </p>
@@ -219,7 +222,7 @@
                   >
                     <Item.Media>
                       <i
-                        class="az az-plus text-body-sm leading-none text-(--text-muted)"
+                        class="az az-plus text-body-md leading-none text-(--text-muted)"
                         aria-hidden="true"
                       />
                     </Item.Media>

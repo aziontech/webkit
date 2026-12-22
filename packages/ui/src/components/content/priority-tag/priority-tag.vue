@@ -13,7 +13,7 @@
   export type PriorityTagSize = 'small' | 'medium'
 
   export interface PriorityTagProps {
-    /** Priority level; sets the glyph (alert mark, filled bars or dashes) and the default label. */
+    /** Priority level; sets the glyph (alert mark, filled bars or dots) and the default label. */
     priority?: PriorityTagPriority
     /** Text of the tag. Empty uses the locale catalog (`Urgent`, `High`, `Medium`, `Low`, `No priority`). */
     label?: string
@@ -43,7 +43,7 @@
   const prefix = computed<string>(() => `${t('priorityTag.prefix')} `)
 
   const ROOT_CLASS =
-    'group inline-flex items-center whitespace-nowrap h-6 ' +
+    'group inline-flex items-center align-middle whitespace-nowrap h-6 ' +
     'data-[size=small]:h-5 ' +
     'px-(--spacing-xs) ' +
     'data-[size=small]:px-(--spacing-2xs) ' +

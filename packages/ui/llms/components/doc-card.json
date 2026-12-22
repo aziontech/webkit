@@ -8,7 +8,7 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "One cell of the grid a documentation page scans across: a leading glyph, an optional eyebrow, the title, the copy, and an optional call-to-action row at the foot. It renders as an anchor when it has an `href` and as a plain block when it does not, so a card is either a destination or a statement: never a dead link.",
+ "purpose": "One cell of the grid a documentation page scans across: a leading glyph, an optional eyebrow, the title, the copy, and an optional call-to-action row at the foot. It renders as an anchor when it has an `href` and as a plain block when it does not, so a card is either a destination or a statement: never a dead link. With the `actions` slot filled the root is a block whose title is the link, stretched over the card, so the controls sit inside the card and never inside an anchor.",
  "setup": null,
  "useWhen": [
   "Use DocCard only inside DocCardGroup on documentation pages; product UI uses Card.",
@@ -91,6 +91,11 @@
    "name": "icon",
    "scope": "—",
    "notes": "The leading mark, when a font glyph will not do. Replaces `icon`."
+  },
+  {
+   "name": "actions",
+   "scope": "—",
+   "notes": "Controls at the foot of the card, such as a `CopyPromptButton`. With them the card is a block and its title is the link, stretched over the rest of the card."
   }
  ],
  "styleSeam": false,
@@ -113,6 +118,13 @@
    "group": "Content",
    "summary": "Use `eyebrow` when the title does not say who makes the thing or when: the overline sits above the title.",
    "file": "examples/doc-card/with-eyebrow.vue"
+  },
+  {
+   "name": "WithActions",
+   "title": "With actions",
+   "group": "Content",
+   "summary": "Use the `actions` slot when the card also offers something to do, such as copying a prompt: the controls sit inside the card, and the title becomes the link that covers the rest of it.",
+   "file": "examples/doc-card/with-actions.vue"
   },
   {
    "name": "External",

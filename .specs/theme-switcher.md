@@ -3,13 +3,13 @@ name: theme-switcher
 category: input
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5721-5138
   node_id: 5721:5138
-checksum: 1afa11a57d54e824f861f4780e9fc943fa06a08529c3685eb6ebb07293893e7a
+checksum: 286883e69e70ad5e64d00f3a9ae35c6e2fd5bd10c8fccebcdeeede6d81eac740
 created: 2026-07-13
-last_updated: 2026-12-19
+last_updated: 2026-12-22
 ---
 
 # Theme Switcher — Component Spec
@@ -124,7 +124,7 @@ A compact segmented control drawn like `toggle-group` (same radius, surface and 
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `focus-ring` on the focused segment, drawn inside the group as on `toggle-group`.
-- Keyboard map: `Tab` moves focus into the group (roving tabindex lands on the selected segment); `ArrowLeft`/`ArrowRight` (and `ArrowUp`/`ArrowDown`) move selection between segments; `Space`/`Enter` selects the focused segment.
+- Keyboard map: `Tab` moves focus into the group (roving tabindex lands on the selected segment); `ArrowLeft`/`ArrowRight` (and `ArrowUp`/`ArrowDown`) move selection between segments; `Space`/`Enter` selects the focused segment; a key held with `Alt`, `Ctrl` or `⌘` is left to the browser.
 - ARIA: root is `role="radiogroup"` with `aria-label` from `ariaLabel`; each segment is `role="radio"` with `aria-checked` and its own `aria-label` (`System` / `Dark` / `Light`); the glyph is `aria-hidden`. `aria-disabled` mirrors `disabled`.
 - Each segment is wrapped in `@aziontech/ui/tooltip` (`side="bottom"`) surfacing its mode label (`System` / `Dark` / `Light`) on hover and keyboard focus; the tooltip owns its own `aria-describedby` wiring.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons), including the disabled state.

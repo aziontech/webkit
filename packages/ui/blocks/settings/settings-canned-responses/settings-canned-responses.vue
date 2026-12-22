@@ -247,6 +247,14 @@
     }
   )
 
+  const saveFailure = ref(editorOpen.value ? props.saveError : '')
+  watch(editorOpen, (isOpen) => {
+    if (isOpen) saveFailure.value = ''
+  })
+  watch([() => props.saving, () => props.saveError], ([saving, failure]) => {
+    saveFailure.value = saving || !editorOpen.value ? '' : failure
+  })
+
   const pending = ref<CannedResponsesResponse | null>(null)
   const removeOpen = ref(false)
 
@@ -408,7 +416,7 @@
         :titles="otherTitles"
         :placeholders="placeholderList"
         :saving="saving"
-        :save-error="saveError"
+        :save-error="saveFailure"
         :visibility-labels="visibilityLabels"
         :labels="labels"
         @save="onSave"

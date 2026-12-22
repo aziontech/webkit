@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 import { applyPlan } from '../../src/cli/apply.js'
 import { planDoctor } from '../../src/cli/doctor.js'
 import { planInit } from '../../src/cli/plan.js'
-import { rangeAdmits, VUE_TSC_KNOWN_GOOD } from '../../src/cli/toolchain.js'
+import { rangeAdmits, VUE_TSC_BROKEN, VUE_TSC_KNOWN_GOOD } from '../../src/cli/toolchain.js'
 
 function makeProject(pkg, files = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'azion-ui-vue-tsc-'))
@@ -164,4 +164,11 @@ test('doctor warns on an uninstalled range that resolves to the broken release',
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('the package README recommends the known good vue-tsc, never a broken release', () => {
+  const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8')
+  assert.ok(readme.includes(`Use \`vue-tsc\` ${VUE_TSC_KNOWN_GOOD} or later`))
+  for (const version of Object.keys(VUE_TSC_BROKEN))
+    assert.ok(!readme.includes(`Use \`vue-tsc\` ${version}`), version)
 })

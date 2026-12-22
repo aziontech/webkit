@@ -432,6 +432,19 @@ describe('ScrollArea', () => {
       expect(downInHorizontal.defaultPrevented).toBe(false)
     })
 
+    it.each([
+      { key: 'ArrowRight', altKey: true },
+      { key: 'ArrowDown', metaKey: true },
+      { key: 'End', ctrlKey: true }
+    ])('leaves a modified key to the browser: %o', async (init) => {
+      const viewport = area(render(host({ orientation: 'both' })))
+      const event = new KeyboardEvent('keydown', { ...init, bubbles: true, cancelable: true })
+      viewport.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(false)
+      expect(viewport.scrollLeft).toBe(0)
+      expect(viewport.scrollTop).toBe(0)
+    })
+
     it('both orientation scrolls on both axes', async () => {
       const view = render(host({ orientation: 'both' }))
       const viewport = area(view)

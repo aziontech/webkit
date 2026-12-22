@@ -6,6 +6,7 @@
   import { usePortalLocale } from '../../../../composables/use-translate'
   import { useHoverCardContext } from '../composables/use-hover-card-context'
   import { HOVER_CARD_FOCUSABLE } from '../injection-key'
+  import { focusKeepsOpen, pointerKeepsOpen } from '../lib/keeps-open'
 
   defineOptions({
     name: 'HoverCardContent',
@@ -30,15 +31,21 @@
     ctx.panelEl.value = panelEl.value
   }
 
+  function onPointerenter(event: globalThis.PointerEvent) {
+    if (event.pointerType !== 'touch') ctx.pointerEl.value = panelEl.value
+    ctx.cancelClose()
+  }
+
   function onPointerleave(event: globalThis.PointerEvent) {
     if (event.pointerType === 'touch') return
-    ctx.scheduleClose()
+    ctx.pointerEl.value = null
+    if (!focusKeepsOpen(ctx)) ctx.scheduleClose()
   }
 
   function onFocusout(event: globalThis.FocusEvent) {
     const next = event.relatedTarget as globalThis.Node | null
     if (next && (ctx.panelEl.value?.contains(next) || ctx.triggerEl.value?.contains(next))) return
-    ctx.scheduleClose()
+    if (!pointerKeepsOpen(ctx)) ctx.scheduleClose()
   }
 
   function onKeydown(event: globalThis.KeyboardEvent) {
@@ -49,7 +56,7 @@
     ctx.focusTrigger()
   }
 
-  useElementListener(panelEl, 'pointerenter', () => ctx.cancelClose())
+  useElementListener(panelEl, 'pointerenter', onPointerenter)
   useElementListener(panelEl, 'pointerleave', onPointerleave)
   useElementListener(panelEl, 'focusin', () => ctx.cancelClose())
   useElementListener(panelEl, 'focusout', onFocusout)

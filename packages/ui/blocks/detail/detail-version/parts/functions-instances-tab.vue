@@ -114,12 +114,16 @@
     () => functionOptions.value.find((option) => option.value === form.functionId)?.schema ?? null
   )
 
+  const schemaFormEl = ref<InstanceType<typeof SchemaForm> | null>(null)
+  const checking = ref(false)
+
   const openInstance = (instance?: FunctionInstance) => {
     form.name = instance?.name ?? ''
     form.functionId = instance?.functionId ?? ''
     form.args = { ...(instance?.args ?? {}) }
     form.argsJson = JSON.stringify(instance?.args ?? {}, null, 2)
     Object.assign(errors, { name: '', functionId: '', args: '' })
+    schemaFormEl.value?.clearValidation()
     openRecord(instance)
   }
 
@@ -143,24 +147,38 @@
     () => (errors.args = '')
   )
 
+  const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value)
+
   const parsedArgs = () => {
     if (selectedSchema.value) return form.args
     try {
-      return JSON.parse(form.argsJson || '{}') as Record<string, unknown>
+      const parsed: unknown = JSON.parse(form.argsJson || '{}')
+      return isPlainObject(parsed) ? parsed : null
     } catch {
       return null
     }
   }
 
-  const validate = () => {
+  const schemaValid = async () => {
+    checking.value = true
+    try {
+      return (await schemaFormEl.value?.validate())?.valid ?? true
+    } finally {
+      checking.value = false
+    }
+  }
+
+  const validate = async () => {
+    if (checking.value) return false
     errors.name = form.name.trim() ? '' : copy.value.instanceNameError
     errors.functionId = form.functionId ? '' : copy.value.functionError
     errors.args = parsedArgs() ? '' : copy.value.argumentsError
-    return !errors.name && !errors.functionId && !errors.args
+    return !errors.name && !errors.functionId && !errors.args && schemaValid()
   }
 
-  const submit = (event: Event) => {
-    if (!validate()) return
+  const submit = async (event: Event) => {
+    if (!(await validate())) return
     emit('submit', event, {
       id: editingId.value,
       active: editing.value?.active ?? true,
@@ -377,6 +395,8 @@
 
             <SchemaForm
               v-if="selectedSchema"
+              :key="form.functionId"
+              ref="schemaFormEl"
               v-model="form.args"
               :schema="selectedSchema"
             />

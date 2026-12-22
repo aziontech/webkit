@@ -14,6 +14,7 @@ import StreamingResponseDefault from '../../examples/streaming-response/default.
 import StreamingResponseWithCitations from '../../examples/streaming-response/with-citations.vue'
 import ToolApprovalIrreversible from '../../examples/tool-approval/irreversible.vue'
 import ToolCallPending from '../../examples/tool-call/pending.vue'
+import AgentActivity from '../components/ai/agent-activity/agent-activity.vue'
 import { parkPointerForTest } from './park-pointer'
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
@@ -44,6 +45,16 @@ afterEach(async () => {
 })
 
 describe('AI text styles (styled)', () => {
+  it('draws no box for an agent activity with no steps, and the box once a step arrives', async () => {
+    const view = render(AgentActivity)
+    const list = view.getByTestId('agent-activity__steps')
+    expect(getComputedStyle(list).display).toBe('none')
+    expect(view.getByTestId('agent-activity').getBoundingClientRect().height).toBe(0)
+    await view.rerender({ steps: [{ key: 'read', title: 'Reading files', status: 'running' }] })
+    expect(getComputedStyle(list).display).toBe('flex')
+    expect(list.getBoundingClientRect().height).toBeGreaterThan(0)
+  })
+
   it('paints error text on a surface with --text-danger, never --danger-foreground', async () => {
     const chat = await mount(ChatMessageError)
     const error = chat.getByTestId('chat-message__error')

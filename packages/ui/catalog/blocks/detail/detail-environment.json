@@ -27,7 +27,7 @@
   },
   {
    "name": "NotFound",
-   "summary": "No environment has the ID: an Environment not found page with the ID and Back to workloads.",
+   "summary": "No environment has the ID: an Environment not found page with the ID and Back to services.",
    "file": "blocks/detail/detail-environment/variants/not-found.vue"
   },
   {
@@ -38,5 +38,5 @@
  ],
  "sfcFile": "blocks/detail/detail-environment/detail-environment.vue",
  "guidelinesFile": "blocks/detail/detail-environment/guidelines.md",
- "fileSources": ["composables/use-environment-draft.ts","lib/environment-copy.ts","lib/environment-vocabulary.ts","parts/environment-danger-zone.vue","parts/environment-deployments.vue","parts/environment-domains.vue","parts/environment-not-found.vue","parts/environment-save-bar.vue","parts/environment-settings.vue","parts/environment-summary-card.vue","parts/environment-tab-bar.vue","sample.ts"]
+ "fileSources": ["composables/use-environment-draft.ts","lib/environment-copy.ts","lib/environment-vocabulary.ts","parts/environment-danger-zone.vue","parts/environment-deployments.vue","parts/environment-domains.vue","parts/environment-not-found.vue","parts/environment-save-bar.vue","parts/environment-settings-skeleton.vue","parts/environment-settings.vue","parts/environment-summary-card.vue","parts/environment-tab-bar.vue","sample.ts"]
 }

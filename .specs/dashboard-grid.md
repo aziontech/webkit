@@ -3,11 +3,11 @@ name: dashboard-grid
 category: layout
 structure: composition
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: 35cda1461052f83db712629316542b616d86f372c5fda466df724c25243bde84
+checksum: e8a0d3d926adfebe4b4ba76fd45a9dcb96b2a143c962f5c4e0ea3376b8f4a9eb
 created: 2026-11-11
-last_updated: 2026-12-11
+last_updated: 2026-12-22
 ---
 
 # DashboardGrid — Component Spec
@@ -168,8 +168,9 @@ context-aware part (`CODE_QUALITY.md` § 3.5); the composable throws outside `<D
 
 Both are **notifications next to `v-model:layout`**, not activation events: the model already
 carries the new layout, and these say which item changed and how, for an undo toast, an analytics
-ping or a save of one row. They are outcomes of a drag or a key, so they carry no DOM event
-(`contributing/rules/emits.md`); bind the model for state and these only when you need the delta.
+ping or a save of one row. Both put the drop, pointer or key event that caused the change first and
+the payload second (`@item-move="(event, { id, from, to }) => …"`); bind the model for state and
+these only when you need the delta.
 
 ## Slots
 
@@ -248,7 +249,7 @@ ping or a save of one row. They are outcomes of a drag or a key, so they carry n
 
 ## Examples
 
-- Default: six cards on a 12-column board, read-only.
+- Default: four cards on a 12-column board, read-only.
 - Editing: the same board with `editing` on; the args delta is `editing` only.
 
 ## Constraints — DO NOT

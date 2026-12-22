@@ -4,12 +4,7 @@
   import PasswordInput from '@aziontech/ui/password-input'
   import SettingsRow from '@aziontech/ui/settings-row'
 
-  import { type DataStreamRecord, useDataStreamContext } from '../use-data-stream'
-
-  /** A data stream field that holds text. */
-  export type DataStreamTextField = {
-    [K in keyof DataStreamRecord]: DataStreamRecord[K] extends string ? K : never
-  }[keyof DataStreamRecord]
+  import { type DataStreamTextField, useDataStreamContext } from '../use-data-stream'
 
   export interface DataStreamInputRowProps {
     /** The field the row edits. */

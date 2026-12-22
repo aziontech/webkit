@@ -19,6 +19,7 @@ import DrawerDefault from '../../examples/drawer/default.vue'
 import DropdownMenuDefault from '../../examples/dropdown-menu/default.vue'
 import MultiSelectDefault from '../../examples/multi-select/default.vue'
 import NavigationMenuDefault from '../../examples/navigation-menu/default.vue'
+import PopoverAnatomy from '../../examples/popover/anatomy.vue'
 import PopoverDefault from '../../examples/popover/default.vue'
 import SelectDefault from '../../examples/select/default.vue'
 
@@ -120,6 +121,16 @@ describe('screen-reader smoke · overlays', () => {
         - button "Close"
         - text: This content is rendered inside the popover panel."
     `)
+  })
+
+  it('Popover header and footer add no page landmark', async () => {
+    const snapshot = await openAndRead(
+      PopoverAnatomy,
+      () => document.querySelector<HTMLElement>('[aria-haspopup="dialog"]') as HTMLElement,
+      'body'
+    )
+    expect(document.querySelector('[data-slot="popover-footer"]')).not.toBeNull()
+    expect(snapshot).not.toMatch(/\b(contentinfo|banner)\b/)
   })
 
   it('DropdownMenu', async () => {

@@ -3,7 +3,7 @@ import { effectScope } from 'vue'
 
 import { usePointerDrag, type UsePointerDragReturn } from './use-pointer-drag'
 
-const pointer = (type: string, init: { clientX?: number } = {}) =>
+const pointer = (type: string, init: { clientX?: number; pointerId?: number } = {}) =>
   new PointerEvent(type, { pointerId: 1, cancelable: true, ...init })
 
 function mount() {
@@ -55,5 +55,38 @@ describe('usePointerDrag', () => {
     expect(drag.dragging.value).toBe(false)
     window.dispatchEvent(pointer('pointermove'))
     expect(onMove).not.toHaveBeenCalled()
+  })
+
+  it('starts no drag from a button other than the primary one', () => {
+    const { drag, scope } = mount()
+    const down = new PointerEvent('pointerdown', { pointerId: 1, button: 2, cancelable: true })
+    drag.startDrag(down, { onMove: () => {} })
+    expect(drag.dragging.value).toBe(false)
+    expect(down.defaultPrevented).toBe(false)
+    scope.stop()
+  })
+
+  it.each([
+    ['first', [1, 2]],
+    ['second', [2, 1]]
+  ])('lets a second finger take the drag over, the %s one up first', (_name, order) => {
+    const { drag, scope } = mount()
+    const first = vi.fn()
+    const second = vi.fn()
+    drag.startDrag(pointer('pointerdown', { pointerId: 1 }), { onMove: first })
+    drag.startDrag(pointer('pointerdown', { pointerId: 2 }), { onMove: second })
+
+    window.dispatchEvent(pointer('pointermove', { pointerId: 1 }))
+    window.dispatchEvent(pointer('pointermove', { pointerId: 2 }))
+    expect(first).not.toHaveBeenCalled()
+    expect(second).toHaveBeenCalledTimes(1)
+
+    order.forEach((pointerId) => window.dispatchEvent(pointer('pointerup', { pointerId })))
+    expect(drag.dragging.value).toBe(false)
+    scope.stop()
+    window.dispatchEvent(pointer('pointermove', { pointerId: 1 }))
+    window.dispatchEvent(pointer('pointermove', { pointerId: 2 }))
+    expect(first).not.toHaveBeenCalled()
+    expect(second).toHaveBeenCalledTimes(1)
   })
 })

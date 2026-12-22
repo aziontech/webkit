@@ -436,6 +436,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'profile',
         component: () => import('../pages/account-user-profile-page.vue'),
+        meta: { keepsDraft: true },
         beforeEnter: tabQueryRedirect(USER_PROFILE_TABS),
         children: [
           {
@@ -457,7 +458,7 @@ const routes: RouteRecordRaw[] = [
             meta: {
               tab: 'profile',
               title: 'Profile - Profile',
-              indexTitle: 'Profile profile',
+              indexTitle: 'Profile and bio',
               breadcrumbs: [{ label: 'Profile' }],
               example: '/console/profile/profile'
             }

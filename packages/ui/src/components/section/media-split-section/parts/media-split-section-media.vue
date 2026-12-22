@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, defineAsyncComponent } from 'vue'
 
+  import { safeProps } from '../../../../utils/safe-props'
   import Illustration from '../../../content/illustration/illustration.vue'
   import { type MediaSplitMediaSource, resolveMedia } from '../lib/media-split-media'
 
@@ -28,18 +29,25 @@
   )
 
   const media = computed(() => resolveMedia(props.source))
+
+  const stacksOnPhone = computed(
+    () =>
+      props.orientation === 'vertical' &&
+      (props.source.scene?.props?.['name'] ?? props.source.widget) === 'workload-topology'
+  )
 </script>
 
 <template>
   <div
     v-if="media.mockup"
     :data-orientation="orientation"
-    class="flex w-full self-stretch max-lg:min-h-(--size-80) data-[orientation=vertical]:mx-auto data-[orientation=vertical]:min-h-(--size-80) data-[orientation=vertical]:max-w-(--container-3xl)"
+    :data-stacked="stacksOnPhone || null"
+    class="flex w-full self-stretch max-lg:min-h-(--size-80) data-[orientation=vertical]:mx-auto data-[orientation=vertical]:min-h-(--size-80) data-[orientation=vertical]:max-w-(--container-3xl) max-md:data-[stacked]:aspect-2/3 max-md:data-[stacked]:max-w-(--container-md)"
   >
     <component
       :is="media.scene"
       v-if="media.kind === 'scene'"
-      v-bind="source.scene?.props ?? {}"
+      v-bind="safeProps(source.scene?.props)"
     />
     <ConsoleMockup
       v-else-if="source.widget"
@@ -51,7 +59,7 @@
   <component
     :is="media.scene"
     v-else-if="media.kind === 'scene'"
-    v-bind="source.scene?.props ?? {}"
+    v-bind="safeProps(source.scene?.props)"
   />
   <Illustration
     v-else-if="media.kind === 'illustration' && source.illustration"

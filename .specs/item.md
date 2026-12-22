@@ -3,10 +3,10 @@ name: item
 category: content
 structure: composition
 status: implemented
-spec_version: 7
+spec_version: 8
 created: 2026-05-24
-last_updated: 2026-12-17
-checksum: 935fe6ac3dbc0b182747eed00f9c28fcfadc74698ff1bbc4125897c930158721
+last_updated: 2026-12-22
+checksum: 7ce09ed0fe702ee336aaf68a940986164d93710c8242e81a2bd54313c4da8ea3
 ---
 
 # Item — Component Spec
@@ -105,7 +105,7 @@ Versatile flex row for title, description, media, and actions. Mirrors the shadc
 
 ## Sub-components
 
-- `item.vue`: Root row container (`variant`, `size`).
+- `item.vue`: Root row container (`variant`, `size`). In a row with a description that a taller neighbour stretches, the text stays at the top beside its media.
 - `item-group.vue`: Vertical list (`ul`) with a gap between rows; for off-card lists. Forces its descendant Items to render inline (no per-item surface or padding) to avoid a box-in-box effect.
 - `item-list.vue`: Vertical list (`ul`) that draws full-width dividers between rows and no gap; for in-card lists (inside a `Card` with `padded=false`). Forces its descendant Items to the `default` variant (padded rows, transparent surface, no per-item border) to avoid a box-in-box effect.
 - `item-separator.vue`: Horizontal divider between rows in a group.
@@ -187,6 +187,7 @@ Versatile flex row for title, description, media, and actions. Mirrors the shadc
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: on slotted links and buttons. The Item shell draws no focus ring on its own, except with `href` or `clickable`, where the row itself (an anchor or a native button) receives the `focus-ring` ring and hover/active feedback.
+- An unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`) never makes a link: the row renders as if `href` were empty.
 - Keyboard map: slotted links and buttons supply Tab order; with `href` the row is one link (`Enter` follows it), with `clickable` one native button (`Enter` and `Space` activate it).
 - ARIA: `ItemGroup` and `ItemList` render a native `ul` (`CODE_QUALITY.md` § 3.10) and tell their direct Items, through context, that they are list members; the consumer wires nothing. A member Item renders an `li` root. A member Item with `href` or `clickable` renders an `li` wrapper (`data-slot="item-listitem"`) around its anchor or button root, so a link row stays a link. An Item outside a list, or nested inside another Item, renders a `div` with no list role. `ItemSeparator` uses `role="separator"`, and is an `li` with `role="none"` when it sits directly inside a list, where a separator is not an allowed child. Every child an app places directly in `ItemList` or `ItemGroup` must render an `li` (an Item, a SettingsRow); a wrapper `div` between the list and its rows breaks the list.
 - Context: the compound `./item` exports `useItemContext` and the `ItemContext` type (`CODE_QUALITY.md` § 3.5); the composable throws outside an Item. `ItemContext` holds computed refs (`testId`, `variant`, `size`), so a custom part follows the Item when its props change.

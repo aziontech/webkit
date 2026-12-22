@@ -8,6 +8,7 @@ import { nextTick } from 'vue'
 import { sampleMethods, samplePromos } from '../../../../blocks/state/state-first-use/sample'
 import StateFirstUse from '../../../../blocks/state/state-first-use/state-first-use.vue'
 import StateFormValidation from '../../../../blocks/state/state-form-validation/state-form-validation.vue'
+import StatePageSkeleton from '../../../../blocks/state/state-page-skeleton/state-page-skeleton.vue'
 import SessionHome from '../../../../blocks/state/state-page-skeleton/variants/session-home.vue'
 
 const settle = async () => {
@@ -25,6 +26,21 @@ afterEach(async () => {
 })
 
 describe('state skeletons keep the footprint of the screen they stand in for', () => {
+  it('state-page-skeleton: the list panels start their headings and rows on one edge', async () => {
+    await page.viewport(390, 844)
+    const view = render(StatePageSkeleton)
+    await settle()
+    const lists = [...view.container.querySelectorAll<HTMLElement>('[data-slot="item-list"]')]
+    expect(lists).toHaveLength(4)
+    const start = (el: Element) => Math.round(el.getBoundingClientRect().left)
+    const heads = lists.map((list) =>
+      start(list.parentElement!.previousElementSibling!.children[0]!)
+    )
+    const rows = lists.map((list) => start(list.querySelector('[data-testid="skeleton"]')!))
+    expect(new Set(heads)).toEqual(new Set([start(lists[0]!)]))
+    expect(new Set(rows).size).toBe(1)
+  })
+
   it.each([
     [1280, 900],
     [390, 844]

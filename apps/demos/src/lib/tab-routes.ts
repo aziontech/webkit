@@ -1,4 +1,4 @@
-import { computed, type WritableComputedRef } from 'vue'
+import { computed, type MaybeRefOrGetter, toValue, type WritableComputedRef } from 'vue'
 import type { RouteLocationNormalized, RouteLocationRaw } from 'vue-router'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -18,7 +18,7 @@ export function tabQueryRedirect(tabs: readonly string[], siblingTabs: readonly 
 }
 
 export function useTabRoute<T extends string>(
-  name: string,
+  name: MaybeRefOrGetter<string>,
   tabs: readonly T[]
 ): WritableComputedRef<T> {
   const route = useRoute()
@@ -26,7 +26,7 @@ export function useTabRoute<T extends string>(
   return computed<T>({
     get: () => tabs.find((tab) => tab === route.meta.tab) ?? (tabs[0] as T),
     set: (tab) => {
-      void router.push({ name: tabRouteName(name, tabs, tab), params: route.params })
+      void router.push({ name: tabRouteName(toValue(name), tabs, tab), params: route.params })
     }
   })
 }

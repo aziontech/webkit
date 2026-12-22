@@ -155,7 +155,7 @@
     toggle,
     movable: computed(() => movable.value && !locked.value),
     zoom: scale,
-    offsetOf,
+    offsetOf: (id) => (movable.value ? offsetOf(id) : null),
     place: arrange.place
   })
 
@@ -209,9 +209,15 @@
         }
       : undefined
   )
-  const canvasStyle = computed(() =>
-    stacked.value || scale.value === 1 ? undefined : { scale: String(scale.value) }
-  )
+  const canvasStyle = computed(() => {
+    if (stacked.value) return undefined
+    const { shiftX, shiftY } = extent.value
+    return {
+      scale: scale.value === 1 ? undefined : String(scale.value),
+      marginInlineStart: shiftX ? `${shiftX * scale.value}px` : undefined,
+      marginBlockStart: shiftY ? `${shiftY * scale.value}px` : undefined
+    }
+  })
 
   const VIEWPORT_CLASS =
     'flex w-full overflow-auto overscroll-x-contain p-(--spacing-md) outline-none [scrollbar-color:var(--border-muted)_transparent] [scrollbar-width:thin] ' +

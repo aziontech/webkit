@@ -90,6 +90,64 @@ describe('ErrorBoundary', () => {
     }
   })
 
+  describe('a second error', () => {
+    const Throws = (message: string) =>
+      defineComponent({
+        setup() {
+          throw new Error(message)
+        }
+      })
+    const mountUnder = (slots: Record<string, () => unknown>) => {
+      const seen = vi.fn()
+      const Parent = defineComponent({
+        setup() {
+          onErrorCaptured((error) => {
+            seen(error.message)
+            return false
+          })
+          return () => h(ErrorBoundary, null, slots)
+        }
+      })
+      return { seen, view: render(Parent) }
+    }
+
+    it('from a failing fallback travels to the parent once (A9-C12-7)', async () => {
+      const { seen, view } = mountUnder({
+        default: () => h(Throws('region')),
+        fallback: () => h('div', [h(Throws('fallback'))])
+      })
+      await waitFor(() => expect(seen).toHaveBeenCalledTimes(1))
+      expect(seen).toHaveBeenCalledWith('fallback')
+      view.unmount()
+    })
+
+    it('from a fallback slot that throws while it renders travels too', async () => {
+      const { seen, view } = mountUnder({
+        default: () => h(Throws('region')),
+        fallback: () => {
+          throw new Error('inline fallback')
+        }
+      })
+      await waitFor(() => expect(seen).toHaveBeenCalledWith('inline fallback'))
+      view.unmount()
+    })
+
+    it('from the failed region itself stays inside the boundary', async () => {
+      const BrokenCleanup = defineComponent({
+        beforeUnmount() {
+          throw new Error('cleanup')
+        },
+        render: () => h('p', 'Rows')
+      })
+      const { seen, view } = mountUnder({
+        default: () => [h(BrokenCleanup), h(Throws('first')), h(Throws('second'))]
+      })
+      await waitFor(() => expect(view.getByRole('alert')).toBeTruthy())
+      expect(seen).not.toHaveBeenCalled()
+      view.unmount()
+    })
+  })
+
   it('resets when resetKey changes while the fallback shows', async () => {
     reset()
     const { getByRole, getByTestId, rerender, emitted } = render(ErrorBoundary, {

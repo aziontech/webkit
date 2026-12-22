@@ -165,65 +165,48 @@ function findLoneStartBlocks(source, body, startMarker, endMarker) {
   return blocksFromMarkers(source, body, lone, boundaries)
 }
 
-function replaceLoneStarts(source, body, start, end) {
-  const lone = findLoneStartBlocks(source, body, start, end)
-  if (!lone.length) return source
-  const keepFirst = findFencedBlocks(source, start, end).length === 0
+function fence(body, startMarker, endMarker) {
+  return `${startMarker}\n${body}\n${endMarker}`
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/([^\n])\n(#{1,2} )/g, '$1\n\n$2')
+}
+
+function replaceBlock(source, { start, end }, text) {
+  const before = source.slice(0, start).trimEnd()
+  const rest = source.slice(end)
+  const after = rest.trim() ? rest.replace(/^(?:[ \t]*\r?\n)+/, '') : ''
+  return [before, text, after].filter(Boolean).join('\n\n') + (after ? '' : '\n')
+}
+
+function keepOneBlock(source, block, find, hasFence) {
   let result = source
-  for (let i = lone.length - 1; i >= 0; i -= 1) {
-    const replacement = i === 0 && keepFirst ? `${fence(body, start, end)}\n` : ''
-    result = result.slice(0, lone[i].start) + replacement + result.slice(lone[i].end)
+  let [first] = find(result)
+  if (first && !hasFence) result = replaceBlock(result, first, block)
+  for ([first] = find(result); first; [first] = find(result)) {
+    result = replaceBlock(result, first, '')
   }
   return result
 }
 
-function fence(body, startMarker, endMarker) {
-  return `${startMarker}\n${body}\n${endMarker}`
-}
-
-function normalize(text) {
-  return `${text
-    .replace(/\n{3,}/g, '\n\n')
-    .replace(/[ \t]+\n/g, '\n')
-    .replace(/([^\n])\n(#{1,2} )/g, '$1\n\n$2')
-    .replace(/\s+$/, '')}\n`
-}
-
 export function spliceFragment(input, body, { start = FRAGMENT_START, end = FRAGMENT_END } = {}) {
-  const source = replaceLoneStarts(input, body, start, end)
-  const fenced = findFencedBlocks(source, start, end)
-  if (fenced.length) {
-    let result =
-      source.slice(0, fenced[0].start) +
-      fence(body, start, end) +
-      '\n' +
-      source.slice(fenced[0].end)
-    for (let i = 1; i < fenced.length; i += 1) {
-      const extra = findFencedBlocks(result, start, end).slice(1)[0]
-      if (!extra) break
-      result = result.slice(0, extra.start) + result.slice(extra.end)
-    }
-    return normalize(result)
+  const block = fence(body, start, end)
+  const fencedIn = (source) => findFencedBlocks(source, start, end)
+  let result = keepOneBlock(
+    input,
+    block,
+    (source) => findLoneStartBlocks(source, body, start, end),
+    fencedIn(input).length > 0
+  )
+  if (!fencedIn(result).length) {
+    result = keepOneBlock(result, block, (source) => findLegacyBlocks(source, body), false)
   }
+  while (fencedIn(result).length > 1) result = replaceBlock(result, fencedIn(result)[1], '')
 
-  const legacy = findLegacyBlocks(source, body)
-  if (legacy.length) {
-    let result =
-      source.slice(0, legacy[0].start) +
-      fence(body, start, end) +
-      '\n' +
-      source.slice(legacy[0].end)
-    for (let i = 1; i < legacy.length; i += 1) {
-      const extra = findLegacyBlocks(result, body)[0]
-      if (!extra) break
-      result = result.slice(0, extra.start) + result.slice(extra.end)
-    }
-    return normalize(result)
-  }
-
-  const trimmed = source.replace(/\s+$/, '')
-  const separator = trimmed ? '\n\n' : ''
-  return normalize(`${trimmed}${separator}${fence(body, start, end)}\n`)
+  const [fenced] = fencedIn(result)
+  if (!fenced) return replaceBlock(result, { start: result.length, end: result.length }, block)
+  const current = normalizeNewlines(result.slice(fenced.start, fenced.end)).trimEnd()
+  return current === block ? result : replaceBlock(result, fenced, block)
 }
 
 const MARKER_LINE_RE =

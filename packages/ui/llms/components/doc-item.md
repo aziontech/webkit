@@ -110,7 +110,7 @@ json_url: https://design.azion.run/components/doc-item.json
 
 ## Right-to-left
 
-- Icons: the chevron mirrors; the external-link arrow does not, but its hover nudge moves toward the end edge (`rtl:` flips the `translate-x`).
+- Icons: the chevron and the external-link arrow both mirror, and their hover nudge moves toward the end edge (`rtl:` flips the `translate-x`).
 
 ## Examples
 

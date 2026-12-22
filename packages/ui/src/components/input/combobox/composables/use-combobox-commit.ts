@@ -65,8 +65,8 @@ export function useComboboxCommit(
     const value = text.value.trim()
     if (!value) return reset()
     const match = exactMatch(value)
-    if (match) commitOption(match)
-    else if (props.allowCustom) commitCustom(event, value)
+    if (match && !match.disabled) commitOption(match)
+    else if (props.allowCustom && !match) commitCustom(event, value)
     else restore()
   }
 

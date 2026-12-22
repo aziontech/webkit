@@ -68,6 +68,7 @@
   const contentEl = ref<HTMLElement | null>(null)
   const olderEl = ref<HTMLElement | null>(null)
   const composerEl = ref<HTMLElement | null>(null)
+  const latestEl = ref<HTMLElement | null>(null)
   const composerHeight = ref<number>(0)
   const ready = ref<boolean>(false)
 
@@ -87,7 +88,9 @@
   let observer: ResizeObserver | undefined
   let composerObserver: ResizeObserver | undefined
   let watcher: IntersectionObserver | undefined
-  const canStart = (): boolean => ready.value && !requested
+  const loadedOlder = (): boolean =>
+    requested && firstMessage(contentEl.value, olderEl.value) !== firstBefore
+  const canStart = (): boolean => !loadedOlder()
 
   function settle(): void {
     void nextTick(() => {
@@ -116,12 +119,7 @@
   function onResize(): void {
     checkPrompts(canStart())
     onContentResize()
-    if (
-      !requested ||
-      props.loadingMore ||
-      firstMessage(contentEl.value, olderEl.value) === firstBefore
-    )
-      return
+    if (props.loadingMore || !loadedOlder()) return
     requested = false
     settle()
     say(t('conversation.moreLoaded'))
@@ -145,10 +143,15 @@
     }
   )
 
-  watch(showOlder, (now) => {
-    if (now || !olderEl.value?.contains(document.activeElement)) return
+  const showLatest = computed<boolean>(() => !pinned.value && !atEnd.value)
+
+  function releaseFocus(shown: boolean, from: HTMLElement | null): void {
+    if (shown || !from?.contains(document.activeElement)) return
     void nextTick(() => viewportEl.value?.focus({ preventScroll: true }))
-  })
+  }
+
+  watch(showOlder, (now) => releaseFocus(now, olderEl.value))
+  watch(showLatest, (now) => releaseFocus(now, latestEl.value))
 
   watch(olderEl, swapOlder, { flush: 'post' })
 
@@ -282,7 +285,8 @@
       leave-to-class="translate-y-2 scale-96 opacity-0"
     >
       <div
-        v-if="!pinned && !atEnd"
+        v-if="showLatest"
+        ref="latestEl"
         class="pointer-events-none absolute inset-x-0 bottom-[calc(var(--conversation-composer-height,0rem)+var(--spacing-sm))] z-1 flex justify-center"
       >
         <Button

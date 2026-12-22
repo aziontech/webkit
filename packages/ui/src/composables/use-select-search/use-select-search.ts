@@ -151,6 +151,7 @@ function searchKeydown(
   activeIndex: number,
   count: number
 ): void {
+  if (event.isComposing || event.keyCode === 229) return
   if (event.key === 'Tab') {
     close()
     return

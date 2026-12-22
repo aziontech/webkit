@@ -456,7 +456,7 @@ pnpm run check:ui:format
 pnpm run check:audit
 
 # Functional tests (Vitest browser mode)
-pnpm run test:browser-webkit
+pnpm run test:ui
 
 # Auto-fix issues
 pnpm run lint:ui:fix

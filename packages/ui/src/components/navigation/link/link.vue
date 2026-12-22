@@ -62,7 +62,10 @@
     return props.target === '_blank' ? EXTERNAL_ICON : ''
   })
 
+  const resolvedHref = computed(() => (props.disabled ? undefined : (safeHref(props.href) ?? '#')))
+
   const anchorAttrs = computed(() => ({
+    role: props.disabled ? 'link' : undefined,
     target: props.target,
     rel: props.target === '_blank' ? 'noopener noreferrer' : undefined,
     ...attrs,
@@ -95,7 +98,7 @@
 <template>
   <a
     v-if="inline"
-    :href="safeHref(href) ?? '#'"
+    :href="resolvedHref"
     data-slot="link"
     v-bind="anchorAttrs"
     data-inline
@@ -110,7 +113,7 @@
       >{{ '\u2060'
       }}<i
         :class="[resolvedIcon, directionalIconClass(resolvedIcon)]"
-        class="ms-(--spacing-2xs) inline-block text-[length:inherit] leading-none"
+        class="ms-(--spacing-2xs) inline-block align-[-0.125em] text-[length:inherit] leading-none"
         aria-hidden="true"
         :data-testid="`${testId}__icon`" /></span
     ><span
@@ -122,7 +125,7 @@
   >
   <a
     v-else
-    :href="safeHref(href) ?? '#'"
+    :href="resolvedHref"
     data-slot="link"
     v-bind="anchorAttrs"
     :data-size="size"

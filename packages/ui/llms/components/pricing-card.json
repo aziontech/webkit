@@ -82,7 +82,7 @@
    "type": "'bottom' | 'middle'",
    "default": "'bottom'",
    "required": "false",
-   "doc": "Composition of the card: `bottom` stacks the actions under the price, `middle` puts the price and actions between the header and the default slot."
+   "doc": "Composition of the card: `bottom` puts the actions right under the price, with the default slot after them; `middle` puts the default slot between the price and the actions, which are pinned to the bottom edge."
   },
   {
    "name": "variant",
@@ -189,7 +189,7 @@
    "name": "ActionsMiddle",
    "title": "Actions middle",
    "group": "Layout",
-   "summary": "Use when a feature list follows the price: `actions-position=\"middle\"` puts the price and the action between the header and the default slot. Without a tag the default action is a secondary button here.",
+   "summary": "Use when a feature list follows the price: `actions-position=\"middle\"` puts the default slot between the price and the action, and pins the action to the bottom edge. Without a tag the default action is a secondary button here.",
    "file": "examples/pricing-card/actions-middle.vue"
   },
   {

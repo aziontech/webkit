@@ -27,6 +27,7 @@
   import { actionsOf, percentLabel, progressOf } from './lib/toast-entry'
   import {
     ITEM_CLASS,
+    shownCount,
     toastItemStyle,
     type ToastRegion,
     toastRegions,
@@ -55,7 +56,7 @@
     duration?: number
     /** Maximum simultaneously visible toasts per position before the rest queue behind. */
     max?: number
-    /** Keep the stack permanently expanded (otherwise it expands on hover). */
+    /** Keep the stack permanently expanded (otherwise it expands on hover or focus). */
     expand?: boolean
     /** Show an always-visible close control on every toast; a per-toast `closable` option overrides it. */
     closable?: boolean
@@ -139,14 +140,31 @@
     if (changed) heights.value = nextHeights
   }
 
+  const regions = computed(() => toastRegions(items.value, props.position))
+
+  const holds = useToastHolds(store)
+
+  const { setRegionEl, regionLabel, keepFocus } = useToastRegions(
+    store,
+    regions,
+    isActive,
+    holds.onEnter,
+    holds.onLeave,
+    holds.onFocusin,
+    holds.onFocusout
+  )
+
   watch(
     () => store.toasts.map(toastSnapshot),
     (next) => {
+      keepFocus()
       announceToasts(next, spoken, politeText, assertiveText)
       const nextIds = new Set(next.map((t) => t.id))
       next.forEach((entry) => {
         const item = items.value.find((i) => i.entry.id === entry.id)
         if (item) {
+          clearTimeout(removalTimers.get(entry.id))
+          removalTimers.delete(entry.id)
           item.entry = entry
           item.removing = false
         } else {
@@ -194,41 +212,26 @@
     removalTimers.forEach((t) => clearTimeout(t))
   })
 
-  const regions = computed(() => toastRegions(items.value, props.position))
-
-  const holds = useToastHolds(store)
-  const hoveredPosition = holds.hoveredPosition
-
-  const {
-    setRegionEl,
-    regionLabel,
-    dismiss: dismissFromRegion
-  } = useToastRegions(
-    store,
-    regions,
-    isActive,
-    holds.onEnter,
-    holds.onLeave,
-    holds.onFocusin,
-    holds.onFocusout
-  )
-
   const isExpanded = (region: ToastRegion) =>
-    props.expand || (hoveredPosition.value === region.position && region.live.length > 1)
+    props.expand || (holds.isHeld(region.position) && region.live.length > 1)
 
-  const dismiss = (id: string) => dismissFromRegion(id)
+  const visibleIn = (region: ToastRegion) =>
+    shownCount(region, visibleCount.value, holds.focusedId.value)
+
+  const isInert = (region: ToastRegion, item: ToastView) =>
+    item.removing || region.live.indexOf(item) >= visibleIn(region)
 
   const regionStyle = (region: ToastRegion) =>
     toastRegionStyle(
       region,
       heights.value,
-      visibleCount.value,
+      visibleIn(region),
       isExpanded(region),
       direction.value === 'rtl'
     )
 
   const toastStyle = (region: ToastRegion, item: ToastView, indexInAll: number) =>
-    toastItemStyle(region, item, indexInAll, heights.value, visibleCount.value, isExpanded(region))
+    toastItemStyle(region, item, indexInAll, heights.value, visibleIn(region), isExpanded(region))
 
   const teleportReady = useTeleportReady()
 </script>
@@ -282,6 +285,7 @@
           :data-front="region.live.indexOf(item) === 0 || null"
           :data-severity="item.entry.severity"
           :data-removing="item.removing || null"
+          :inert="isInert(region, item) || undefined"
           :tabindex="region.live.indexOf(item) === 0 ? -1 : undefined"
           :style="toastStyle(region, item, indexInAll)"
           :class="ITEM_CLASS"
@@ -289,7 +293,7 @@
           <div :ref="(el) => setCardEl(item.entry.id, el)">
             <slot
               :toast="item.entry"
-              :dismiss="() => dismiss(item.entry.id)"
+              :dismiss="() => store.dismiss(item.entry.id)"
             >
               <ToastItem
                 :severity="item.entry.severity"
@@ -332,7 +336,7 @@
                   v-if="item.entry.closable ?? closable"
                   #trailing
                 >
-                  <ToastClose @click="() => dismiss(item.entry.id)" />
+                  <ToastClose @click="() => store.dismiss(item.entry.id)" />
                 </template>
               </ToastItem>
             </slot>

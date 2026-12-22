@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, provide, ref, useAttrs } from 'vue'
+  import { computed, provide, shallowRef, useAttrs } from 'vue'
 
   import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
@@ -38,7 +38,7 @@
     loading?: boolean
     /** Label shown beneath the spinner while `loading`. Empty uses the locale catalog (`Loading…`). */
     loadingLabel?: string
-    /** Levels the header offers as filter toggles, each with its line count; a level with no line is still offered. Empty hides the level filter. */
+    /** Levels the header offers as filter toggles, each with its line count; a level with no line is still offered. Empty offers only the `warn` toggle, while the log has a warning line. */
     levels?: LogViewerLineLevel[]
     /** Message of a load that failed, shown in a danger state in place of the log body, never as empty. Empty shows the log. */
     error?: string
@@ -172,12 +172,18 @@
     emit('retry', event)
   }
 
-  const headers = ref<number>(0)
-  const registerHeader = (): (() => void) => {
-    headers.value += 1
+  const headers = shallowRef<(() => boolean)[]>([])
+  const registerHeader = (focusSearch = () => false): (() => void) => {
+    const entry = () => focusSearch()
+    headers.value = [...headers.value, entry]
     return () => {
-      headers.value -= 1
+      headers.value = headers.value.filter((header) => header !== entry)
     }
+  }
+
+  const clearSearch = (): boolean => {
+    setSearch('')
+    return headers.value.some((focusSearch) => focusSearch())
   }
 
   provide(LogViewerInjectionKey, {
@@ -198,11 +204,12 @@
     canCopy,
     copyText,
     setSearch,
+    clearSearch,
     toggleLevel,
     emitCopy,
     canRetry: () => hasListener('retry'),
     emitRetry,
-    headerMounted: computed(() => headers.value > 0),
+    headerMounted: computed(() => headers.value.length > 0),
     registerHeader
   })
 </script>

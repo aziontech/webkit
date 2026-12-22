@@ -43,7 +43,9 @@
             />
           </div>
           <nav :aria-label="t.sections">
-            <ul class="m-0 flex list-none flex-wrap justify-center gap-(--spacing-md) p-0">
+            <ul
+              class="m-0 flex list-none flex-wrap justify-center gap-x-(--spacing-md) gap-y-(--spacing-2xs) p-0"
+            >
               <li
                 v-for="section in sections"
                 :key="section.to"

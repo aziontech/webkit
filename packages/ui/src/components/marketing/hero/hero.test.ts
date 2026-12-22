@@ -429,6 +429,17 @@ describe('Hero', () => {
     expect(strip.querySelector('ul')).toHaveAccessibleName('Trusted in production')
   })
 
+  it('draws no strip when marquee is set without marks', () => {
+    const { getByTestId } = render(Hero, {
+      props: { marquee: true, marqueeLabel: 'Trusted in production', floorTexture: 'pixelate' },
+      slots: { default: '<h1>Headline</h1>' }
+    })
+
+    expect(getByTestId(TESTID)).not.toMatchTextContent('Trusted in production')
+    expect(getByTestId(TESTID).querySelector('[data-strip]')).toBeNull()
+    expect(getByTestId(TESTID).querySelector('[data-slot="hero-bottom"]')?.children).toHaveLength(1)
+  })
+
   it('ignores the removed carousel props', () => {
     const { queryByTestId } = render(Hero, {
       attrs: { carousel: true, carouselMarks: ['NZN'], carouselLabel: 'Old label' },

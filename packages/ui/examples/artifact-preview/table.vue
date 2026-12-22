@@ -7,6 +7,11 @@
     { country: 'United Kingdom', requests: '884,102', hit: '89%' },
     { country: 'Portugal', requests: '120,448', hit: '95%' }
   ]
+  const csv = [
+    'country,requests,hit',
+    ...rows.map((row) => `${row.country},"${row.requests}",${row.hit}`)
+  ].join('\n')
+  const downloadHref = `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`
 </script>
 
 <template>
@@ -14,9 +19,9 @@
     <ArtifactPreview
       title="cache-hits-by-country.csv"
       description="Last 7 days"
-      meta="48 KB, 212 rows"
+      meta="3 rows"
       icon="az az-table"
-      download-href="data:text/csv;charset=utf-8,country,requests,hit"
+      :download-href="downloadHref"
     >
       <Table density="compact">
         <Table.Header>

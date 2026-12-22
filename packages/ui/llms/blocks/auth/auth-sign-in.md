@@ -8,6 +8,8 @@
 - Components: [Alert](../../components/alert.md), [AppHeader](../../components/app-header.md), `johnSmithAvatar`, [Avatar](../../components/avatar.md), [Brand](../../components/brand.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CopyButton](../../components/copy-button.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [OtpInput](../../components/otp-input.md), [PageHeader](../../components/page-header.md), [PasswordInput](../../components/password-input.md), [PasswordRequirements](../../components/password-requirements.md), [PasswordRequirements](../../components/password-requirements.md), [QrCode](../../components/qr-code.md), [Separator](../../components/separator.md), [Skeleton](../../components/skeleton.md), [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), `use-content-height`, `use-locale`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
+On this page: [Asked as](#asked-as) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Building blocks](#building-blocks) · [Data](#data) · [Do](#do) · [Don't](#dont) · [Copy](#copy) · [Accessibility](#accessibility) · [States](#states) · [Related](#related) · [Steps](#steps) · [Variants](#variants) · [Files](#files)
+
 ## Asked as
 
 102 request phrases: [auth-sign-in/api.md](auth-sign-in/api.md#asked-as).
@@ -65,7 +67,7 @@ In full on the API page: [auth-sign-in/api.md](auth-sign-in/api.md#data).
 - One card and one notice slot for the whole flow: swap the step body, not the page; a new outcome replaces the notice.
 - Validate on submit; clear a field's error as the user types.
 - Carry the email between steps (sign in to reset and back).
-- Keep the credentials after a 503, a 500 or a timeout; Try again re-sends the same request.
+- Keep the credentials after a 503, a 500 or a timeout; Try again re-sends the request that failed (the provider, Continue, Sign in, the reset link, Resend email or the new password), whatever step the card shows, and keeps focus while it runs.
 - While a request is in flight: the primary `Button` `loading`, the step's `fieldset` disabled, the form `aria-busy`; release the lock on every outcome so Try again can run again.
 - Motion: `animate-page-enter motion-reduce:animate-none` once on mount, on the `main` content zone, never the header; a step change through a Vue `Transition` (`mode="out-in"`, `animate-content-enter`, no `appear`); a `ResizeObserver` on the form sets the wrapper height, eased with `transition-all duration-moderate-02 ease-productive-entrance`, clipped only while it moves.
 - While the identity providers load, two `Skeleton` bars of the buttons' height hold their place in a `role="status"` region named `Preparing sign-in providers`; the email field stays visible and usable, and no spinner replaces the provider buttons.
@@ -96,6 +98,7 @@ In full on the API page: [auth-sign-in/api.md](auth-sign-in/api.md#copy).
 - Every field takes the right `autocomplete` (`username`, `current-password`, `new-password`, `email`).
 - An icon-only back button's `aria-label` equals its tooltip.
 - After a submit with errors, focus the first field that needs attention; after a 401, the password.
+- Every step change moves focus into the step it opens: its field, or the text of Check your inbox.
 - The notice uses the `Alert` role from the component; no second live region for the same message.
 - Every transition sets `motion-reduce:transition-none` and `motion-reduce:transform-none`: the column appears in place and the card height jumps.
 - The provider placeholder is announced once by its status name; the `Skeleton` bars are decorative.
@@ -106,7 +109,7 @@ In full on the API page: [auth-sign-in/api.md](auth-sign-in/api.md#copy).
 ## States
 
 - Login: default props, email step; the file walks through password, reset, sent and new-password.
-- SignUp: a work email and a password checked by `PasswordRequirements`, or Google or GitHub. Sign up emits `submit` `(event, { email, password })` and `provider-click`; after `loading` the card says where the link went (or the app routes to CheckInbox). `homeHref`, `docsHref`, `signInHref`, `termsHref`, `privacyHref` and `labels` set links and words.
+- SignUp: a work email and a password checked by `PasswordRequirements`, or Google or GitHub. Sign up emits `submit` `(event, { email, password })` and `provider-click`; when `loading` ends with no `error` the card says where the link went (or the app routes to CheckInbox). A failed request sets `error`: `service-unavailable`, `server-error`, `timeout` and `rate-limited` carry their own sign-up copy, any other text is a danger notice, all with Try again that re-sends the kept values; `email-taken` answers like a new address. `homeHref`, `docsHref`, `signInHref`, `termsHref`, `privacyHref` and `labels` set links and words.
 - SessionExpired: `step="password"`, the email in `defaultValues`, `notice="session-expired"`: an info notice that clears on the next action.
 - Submitting: `loading` on the password step, the in-flight lock above.
 - ProvidersLoading: `providersLoading`, the provider placeholder above.

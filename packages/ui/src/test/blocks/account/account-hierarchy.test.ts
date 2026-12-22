@@ -150,7 +150,9 @@ describe('account/account-hierarchy', () => {
     await waitFor(() => expect(view.getByRole('heading', { name: 'Loyalty program' })).toBeTruthy())
     expect(row('ws-30437').getAttribute('aria-selected')).toBe('true')
     await userEvent.click(view.getByRole('button', { name: 'Close details' }))
-    await waitFor(() => expect(view.getByRole('button', { name: 'Show details' })).toBeTruthy())
+    await waitFor(() =>
+      expect(document.activeElement).toBe(view.getByRole('button', { name: 'Show details' }))
+    )
     expect(view.getByRole('columnheader', { name: 'ID' })).toBeTruthy()
     expect(row('ws-30437').getAttribute('aria-selected')).toBe('true')
   })
@@ -190,6 +192,24 @@ describe('account/account-hierarchy', () => {
       expect(payload.resources.map((item) => item.id)).toEqual(['grp-2101'])
     }
   )
+
+  it('moves a group selected with a workspace inside it as one branch', async () => {
+    const view = render(ManageResources)
+    await userEvent.click(checkboxOf('grp-2101'))
+    await userEvent.click(checkboxOf('ws-30418'))
+    await userEvent.click(await view.findByRole('button', { name: 'Move' }))
+    const dialog = await view.findByRole('dialog', { name: 'Move Retail and marketplace' })
+    await userEvent.click(within(dialog).getByRole('combobox'))
+    const options = await view.findAllByRole('option')
+    await userEvent.click(
+      options.find((option) => option.textContent?.includes('Acme Partners')) as HTMLElement
+    )
+    await userEvent.click(within(dialog).getByRole('button', { name: /^Move/ }))
+    await waitFor(() => expect(row('grp-2101').getAttribute('aria-level')).toBe('2'))
+    expect(row('ws-30418').getAttribute('aria-level')).toBe('3')
+    const [, payload] = view.emitted('move')![0] as [Event, { resources: { id: string }[] }]
+    expect(payload.resources.map((item) => item.id)).toEqual(['grp-2101'])
+  })
 
   it('edits labels in a drawer, never a dialog, with Save labels off until a label is chosen', async () => {
     const view = render(ManageResources)
@@ -276,7 +296,7 @@ describe('account/account-hierarchy', () => {
     const view = render(ManageResources)
     const summary = row('org-1001').querySelector('[data-slot="narrow-summary"]')
     expect(summary?.textContent?.trim()).toBe('org-1001')
-    expect(view.getByText(/\d+ resources?$/).getAttribute('dir')).toBe('auto')
+    expect(view.getByText(/\d+ resources?$/).tagName).toBe('BDI')
   })
 
   it('sets a resource name at the table body size, not smaller than its ID', () => {

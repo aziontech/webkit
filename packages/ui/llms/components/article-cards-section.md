@@ -114,7 +114,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 | Key | English source | Override prop |
 | --- | --- | --- |
-| `articleCardsSection.opensInNewTab` | `(opens in a new tab)` | — |
+| `common.newTab` | `(opens in a new tab)` | — |
 
 - Formatting: none. Every other string is editorial copy that arrives through props.
 

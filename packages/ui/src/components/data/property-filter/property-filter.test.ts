@@ -112,6 +112,91 @@ describe('PropertyFilter', () => {
     expect(input.getAttribute('aria-expanded')).toBe('true')
   })
 
+  it('takes the value of an option typed by its label', async () => {
+    const regions = [
+      {
+        key: 'region',
+        label: 'Region',
+        options: [{ value: 'us-east', label: 'US East' }, { value: 'eu-west' }]
+      }
+    ]
+    const view = render(PropertyFilter, { props: { properties: regions } })
+    const input = view.getByRole('combobox')
+    const commit = async (text: string) => {
+      await fireEvent.update(input, text)
+      await fireEvent.keyDown(input, { key: 'Enter' })
+    }
+    await fireEvent.update(input, 'Region = US East')
+    expect(options().map((o) => o.textContent)).toEqual(['Region = US East'])
+    await commit('Region = US East')
+    await commit('Region != us east')
+    await commit('Region = US-EAST')
+    await commit('Region = sa-east')
+    await commit('Region : US East')
+    expect(lastQuery(view.emitted())?.tokens).toEqual([
+      { propertyKey: 'region', operator: '=', value: 'us-east' },
+      { propertyKey: 'region', operator: '!=', value: 'us-east' },
+      { propertyKey: 'region', operator: '=', value: 'us-east' },
+      { propertyKey: 'region', operator: '=', value: 'sa-east' },
+      { propertyKey: 'region', operator: ':', value: 'US East' }
+    ])
+  })
+
+  it('takes free text that starts with the name of a property', async () => {
+    const view = render(PropertyFilter, { props: { properties } })
+    const input = view.getByRole('combobox')
+    await fireEvent.update(input, 'Status page')
+    expect(options().map((o) => o.textContent)).toEqual(['Use: “Status page”'])
+    await fireEvent.keyDown(input, { key: 'Enter' })
+    expect(lastQuery(view.emitted())?.tokens).toEqual([{ operator: ':', value: 'Status page' }])
+    for (const text of ['Status !', 'Status =']) {
+      await fireEvent.update(input, text)
+      await fireEvent.keyDown(input, { key: 'Enter' })
+    }
+    expect(view.emitted()['update:query']).toHaveLength(1)
+    await view.rerender({ freeText: false })
+    await fireEvent.update(input, 'Status page')
+    expect(options()).toHaveLength(0)
+    await fireEvent.keyDown(input, { key: 'Enter' })
+    expect(view.emitted()['update:query']).toHaveLength(1)
+  })
+
+  it('keeps focus in the filter when a token is removed or all are cleared', async () => {
+    const user = userEvent.setup()
+    const token = (value: string) => ({ propertyKey: 'status', operator: '=' as const, value })
+    const view = render(PropertyFilter, {
+      props: {
+        properties,
+        grouped: true,
+        query: {
+          tokens: [token('a'), token('b')],
+          operation: 'and',
+          groups: [{ tokens: [token('c'), token('d')], operation: 'or' }]
+        }
+      }
+    })
+    const input = view.getByRole('combobox')
+    const removeFocused = async (name: string) => {
+      view.getByRole('button', { name: `Remove Status = ${name}` }).focus()
+      await user.keyboard('{Enter}')
+    }
+    const focused = () => document.activeElement?.getAttribute('aria-label')
+    await removeFocused('a')
+    await waitFor(() => expect(focused()).toBe('Remove Status = b'))
+    await removeFocused('d')
+    await waitFor(() => expect(focused()).toBe('Remove Status = c'))
+    await removeFocused('b')
+    await waitFor(() => expect(focused()).toBe('Remove Status = c'))
+    await removeFocused('c')
+    await waitFor(() => expect(document.activeElement).toBe(input))
+    await waitFor(() => expect(input.getAttribute('aria-expanded')).toBe('false'))
+    await view.rerender({ query: { tokens: [token('a')], operation: 'and' } })
+    view.getByRole('button', { name: 'Clear filters' }).focus()
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(document.activeElement).toBe(input))
+    expect(input.getAttribute('aria-expanded')).toBe('false')
+  })
+
   it('does not take free text when freeText is off', async () => {
     const view = render(PropertyFilter, { props: { properties, freeText: false } })
     const input = view.getByRole('combobox')
@@ -247,6 +332,21 @@ describe('PropertyFilter', () => {
     const remove = view.queryByRole('button', { name: /^Remove/ }) as HTMLButtonElement | null
     if (remove) await fireEvent.click(remove)
     expect(view.emitted()['update:query']).toBeUndefined()
+  })
+
+  it('dims the word between two tokens with the rest of a disabled filter', async () => {
+    const query = {
+      tokens: [
+        { propertyKey: 'status', operator: '=' as const, value: 'Active' },
+        { operator: ':' as const, value: 'acme' }
+      ],
+      operation: 'and' as const
+    }
+    const view = render(PropertyFilter, { props: { properties, query } })
+    const color = () => getComputedStyle(view.getByText('and')).color
+    const enabled = color()
+    await view.rerender({ properties, query, disabled: true })
+    expect(color()).not.toBe(enabled)
   })
 
   it('takes the consumer data-testid over the fallback', () => {

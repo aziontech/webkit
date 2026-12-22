@@ -3,13 +3,13 @@ name: footer
 category: layout
 structure: composition
 status: implemented
-spec_version: 10
+spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5467-1638
   node_id: 5467:1638
-checksum: d7e6ef969d48dbc2173e1fb8f7f166b27022ccbcce113c3ef97a91aa4f8eda98
+checksum: 3cef7fcb0e7eed0107876e3c96486e18af30da97907bb0331f7adf0508dae9a2
 created: 2026-08-10
-last_updated: 2026-12-11
+last_updated: 2026-12-22
 ---
 
 # Footer — Component Spec
@@ -238,7 +238,7 @@ Tree-shaking alternative: the standalone root and each sub-component from its ow
 - The home link (`homeHref`) is a native anchor named by `homeAriaLabel` (locale fallback `footer.home`), so the logo link always has a name; the brand mark inside it is decoration of that name.
 - Contrast ≥4.5:1 for column titles and links on `--bg-canvas`.
 - `motion-reduce:transition-none` on the link color transition.
-- Touch target: text links are drawn at their text height with `--spacing-xs` between them on a fine pointer, and a hidden `data-slot="touch-target"` span inside the anchor makes each hit area at least 24 px tall (WCAG 2.5.8) without moving the text; on a coarse pointer each link is at least 44 px tall and 44 px wide (`pointer-coarse:min-h-11 pointer-coarse:min-w-11`, so a short label such as `npm` still meets TT01) and the column drops its gap, so the links tile the column without overlapping. In the `console` row the links sit side by side, so a box widened to 44 px would push short labels apart unevenly: there each link keeps its text width, the `touch-target` span widens its hit area to 44 px around the label, and the row gap grows to `--spacing-lg`, so the words read evenly spaced and two neighbouring hit areas never overlap.
+- Touch target: text links are drawn at their text height with `--spacing-xs` between them on a fine pointer, and a hidden `data-slot="touch-target"` span inside the anchor makes each hit area at least 24 px tall (WCAG 2.5.8) without moving the text; on a coarse pointer each link is at least 44 px tall and 44 px wide (`pointer-coarse:min-h-11 pointer-coarse:min-w-11`, so a short label such as `npm` still meets TT01) and the column drops its gap, so the links tile the column without overlapping. In the `console` row the links sit side by side, so a box widened to 44 px would push short labels apart unevenly: there each link keeps its text width, the `touch-target` span widens its hit area to 44 px around the label, and the row gap grows to `--spacing-lg`, so the words read evenly spaced and two neighbouring hit areas never overlap. A link narrower than 24 px and the home mark reach 24 × 24 px on a fine pointer the same way, and the `social` icons are spaced `--spacing-md` apart on a coarse pointer, so each answers across 44 px.
 
 ## Examples
 

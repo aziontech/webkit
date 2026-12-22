@@ -148,6 +148,7 @@
       <span
         v-if="extra > 0"
         aria-hidden="true"
+        dir="ltr"
         :data-testid="`${testId}__extra`"
         :data-extra="t('sources.extra', { count: extra })"
         class="tabular-nums before:content-[attr(data-extra)]"

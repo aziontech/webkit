@@ -2,6 +2,9 @@ const RADIO = '[role="radio"]:not(:disabled):not([aria-disabled="true"])'
 const NATIVE_RADIO = 'input[type="radio"]:not(:disabled)'
 const STEP: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }
 
+export const isModified = (event: KeyboardEvent): boolean =>
+  event.altKey || event.ctrlKey || event.metaKey
+
 export function radioListTabIndex(
   value: string,
   chosen: string,
@@ -29,7 +32,7 @@ function moveInGroup(
 
 export function onRadioListKeydown(event: KeyboardEvent): void {
   const host = event.currentTarget
-  if (!STEP[event.key] || !(host instanceof HTMLElement)) return
+  if (!STEP[event.key] || isModified(event) || !(host instanceof HTMLElement)) return
   const group = host.closest<HTMLElement>('[role="radiogroup"]')
   if (!group) return
   const radios = Array.from(group.querySelectorAll<HTMLElement>(RADIO))
@@ -43,7 +46,7 @@ export function onRadioListKeydown(event: KeyboardEvent): void {
 
 export function onNativeRadioKeydown(event: KeyboardEvent): void {
   const current = event.target
-  if (!(current instanceof HTMLInputElement) || event.ctrlKey || event.metaKey) return
+  if (!(current instanceof HTMLInputElement) || isModified(event)) return
   const group = current.closest<HTMLElement>('[role="radiogroup"]')
   if (!group) return
   const radios = Array.from(

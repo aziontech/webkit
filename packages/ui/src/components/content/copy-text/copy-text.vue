@@ -44,16 +44,19 @@
     () => props.ariaLabel || t('copyText.copy', { value: props.value })
   )
 
-  const tailLength = computed(() => Math.min(12, Math.floor(props.value.length / 3)))
-  const head = computed(() => props.value.slice(0, props.value.length - tailLength.value))
-  const tail = computed(() => props.value.slice(props.value.length - tailLength.value))
+  const line = computed(() => props.value.replace(/\r\n?|\n/g, ' '))
+  const splitAt = computed(
+    () => line.value.length - Math.min(12, Math.floor(line.value.length / 3))
+  )
+  const head = computed(() => line.value.slice(0, splitAt.value))
+  const tail = computed(() => line.value.slice(splitAt.value))
 
   function onCopy(event: MouseEvent, value: string) {
     emit('copy', event, value)
   }
 
   const ROOT_CLASS =
-    'inline-flex w-fit max-w-full min-w-0 items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) ps-(--spacing-xs) align-middle ' +
+    'group/copy-text inline-flex w-fit max-w-full min-w-0 items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) ps-(--spacing-xs) align-middle ' +
     'text-(--text-default) data-[wrap]:items-start ' +
     'data-[size=medium]:text-label-code-md data-[size=small]:text-label-code-sm'
 </script>
@@ -70,7 +73,7 @@
     <span
       v-if="wrapLines"
       dir="ltr"
-      class="min-w-0 py-0.5 text-start whitespace-normal wrap-anywhere"
+      class="min-w-0 text-start whitespace-normal wrap-anywhere group-data-[size=medium]/copy-text:py-2.25 group-data-[size=small]/copy-text:py-1 group-data-[size=small]/copy-text:text-body-code-sm"
       :data-testid="`${testId}__value`"
       >{{ value }}</span
     >
@@ -78,9 +81,9 @@
       v-else
       dir="ltr"
       :title="value"
-      class="flex min-w-0 whitespace-nowrap text-start"
+      class="flex min-w-0 whitespace-pre text-start"
       :data-testid="`${testId}__value`"
-      ><span class="min-w-0 truncate py-0.5">{{ head }}</span
+      ><span class="min-w-0 overflow-hidden text-ellipsis py-0.5">{{ head }}</span
       ><span
         v-if="tail"
         class="shrink-0 py-0.5"

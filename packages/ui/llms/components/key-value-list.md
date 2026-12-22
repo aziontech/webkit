@@ -183,8 +183,8 @@ one pair: `<div>` > `<dt>` (label + `info`) + `<dd>` (value).
 - Props: `label: string` (required: the key, rendered in the `<dt>`).
 - Events: _none_.
 - Slots: `default`: the value (text or composed components); fallback is the empty-value marker (`<span aria-hidden="true">—</span><span class="sr-only">Not set</span>`), shown when the slot is omitted or renders nothing. `info`: optional affordance after the label text inside the `<dt>`, such as a `Hint`.
-- While the root is `loading`, the `<dd>` renders a `Skeleton` in place of the value; the label stays visible. In the `split` variant the value cell shrinks to its content, so the skeleton there is `6rem` wide instead of the full cell.
-- `data-testid` fallback `${rootTestId}__item`; a consumer `data-testid` on the Item wins.
+- While the root is `loading`, the `<dd>` renders a `Skeleton` in place of the value; the label stays visible. In the `split` variant the value cell shrinks to its content, so the skeleton there is `4rem` wide instead of the full cell, narrow enough to stay beside a long label.
+- `data-testid` fallback `key-value-list-item`; a consumer `data-testid` on the Item wins.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -199,7 +199,7 @@ a titled column: `<div>` > `<dt>` (label) + `<dd>` > nested `<dl>` stacking its 
 - Events: _none_.
 - Slots: `default`: the group's `KeyValueList.Item` children.
 - Occupies one cell of the root grid, so `columns` sets how many groups sit side by side.
-- `data-testid` fallback `${rootTestId}__group`; a consumer `data-testid` on the Group wins.
+- `data-testid` fallback `key-value-list-group`; a consumer `data-testid` on the Group wins.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -228,7 +228,7 @@ a titled column: `<div>` > `<dt>` (label) + `<dd>` > nested `<dl>` stacking its 
 ## Right-to-left
 
 - Layout uses logical properties only: in the `split` variant the value sits at the inline end (`ms-auto`, `justify-end`, `text-end`), so it moves to the left edge on a right-to-left page.
-- Every value is isolated: the `<dd>` renders the default slot inside a `<bdi dir="auto">` that is its own wrapping flex box (a `display: contents` box isolates nothing in Firefox). A value takes the direction of its own text, so `$0.00 / month` and `/api/orders` keep their order on a right-to-left page in every engine; the parts of a composed value sit in that box with the same gap, in the value's direction, and each value hugs its text at the page's start (or end, in `split`) edge.
+- Every value is isolated: the `<dd>` renders the default slot inside a `<bdi dir="auto">` that is its own wrapping flex box (a `display: contents` box isolates nothing in Firefox). A value takes the direction of its own text, so `$0.00 / month` and `/api/orders` keep their order on a right-to-left page in every engine; the parts of a composed value sit in that box with the same gap, in the value's direction, and each value hugs its text at the page's start (or end, in `split`) edge, on every line when it wraps (`text-align: match-parent`, and a physical `justify-content` read from the `<dd>`, so it follows the page and not the value's own direction).
 
 ## Examples
 
@@ -274,7 +274,7 @@ File: `examples/key-value-list/with-hint.vue`
 
 #### Columns
 
-Use `columns` to spread many facts across a wide page: the same facts at 2, 3 and 4 columns, stacked to compare. Below md every grid collapses to one column, and 3 or 4 columns fall back to two at md.
+Use `columns` to spread many facts across a wide page: the same facts at 2, 3 and 4 columns, stacked to compare. The columns follow the list's own width: it shows fewer when a cell would get narrower than 256px, and one in a narrow box.
 
 File: `examples/key-value-list/columns.vue`
 

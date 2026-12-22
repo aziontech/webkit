@@ -55,7 +55,7 @@ Title `Dashboards` and one sentence that says what the views cover. The heading 
 
 ### B. Dashboard picker — `Select` (required)
 
-A medium ghost `Select` (it sits in a row of outlined controls), a fixed `--container-3xs` wide from `sm` (full width below), with a muted chart icon in the trigger's `prefix` slot and `aria-label="Dashboard"` on the trigger. Options are grouped with `Select.Group`: Platform, Security, Business, then Yours for the reader's own layout. `displayValue` prints the dashboard name, never its id.
+A medium ghost `Select` (it sits in a row of outlined controls), a fixed `--container-3xs` wide from `sm` (full width below), with a muted chart icon in the trigger's `leading` slot and `aria-label="Dashboard"` on the trigger. Options are grouped with `Select.Group`: Platform, Security, Business, then Yours for the reader's own layout. `displayValue` prints the dashboard name, never its id.
 
 ### C. Shared period — `Select` (required)
 
@@ -115,7 +115,7 @@ To go live, render the block from a page that owns the request and refetch when 
     v-model:period="period"
     v-model:quarter="quarter"
     :views="dashboards"
-    :data="data"
+    :data="data?.view === view ? data : undefined"
     :loading="pending"
     :error="error ? 'Check your connection and retry.' : ''"
     @refresh="refresh"
@@ -123,6 +123,8 @@ To go live, render the block from a page that owns the request and refetch when 
   />
 </template>
 ```
+
+`useDashboard` returns the `view` its `data` belongs to. The block draws whatever `data` it holds under the selected view's titles and formats, so a switch must drop the last view's data (the body shows Skeletons), while a new period or Refresh keeps it on screen until the answer lands.
 
 Then delete `sample.ts` and its import.
 

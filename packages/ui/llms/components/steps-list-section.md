@@ -93,7 +93,7 @@ It composes the shared `SectionBand` part (`module`, `module-header` and `regist
 ## States
 
 - Visual states: `default`, `with-scene` (`data-scene` on the root when the `scene` slot is filled in the `list` variant), `card` (`data-variant` on the root mirrors `variant`), `started` (the `card` list reached 40% visibility; the rules between the numbers fill in)
-- `data-columns` on the `card` list is `3` or `4`: four when that leaves fewer empty cells in the last row than three, otherwise three; below `lg` the cards take two columns, below `md` one, and the joining rules are hidden
+- `data-columns` on the `card` list is `3` or `4`: four when that leaves fewer empty cells in the last row than three, otherwise three; below `lg` the cards take two columns, below `md` one, and the joining rules are hidden; the empty cells of an uneven last row are filled with the canvas, never the rule colour
 - `data-started` is set on the `card` list while it is in view and removed once it leaves the viewport, so the fill replays on the next visit
 - The header button renders only when `primaryAction` has both `label` and `href`
 - Empty: with no `title` or no `steps` the band renders nothing, so a page entry with nothing to list leaves no empty frame

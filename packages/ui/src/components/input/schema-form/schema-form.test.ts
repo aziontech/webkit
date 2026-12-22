@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from '@testing-library/vue'
+import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
@@ -184,6 +184,34 @@ describe('SchemaForm', () => {
     expect(name.getAttribute('aria-invalid')).toBe('true')
     await fireEvent.update(name, 'abc')
     expect(view.queryByText('Use at least 3 characters.')).toBeNull()
+  })
+
+  it('reads a decimal comma in a number field and in a list', async () => {
+    const view = render(SchemaForm, {
+      props: {
+        schema: {
+          type: 'object',
+          properties: {
+            ratio: { type: 'number', title: 'Ratio' },
+            weights: { type: 'array', title: 'Weights', items: { type: 'number' } }
+          }
+        },
+        validateOn: 'blur',
+        modelValue: {}
+      }
+    })
+    const ratio = view.getByLabelText(/Ratio/) as HTMLInputElement
+    await fireEvent.update(ratio, '1,5')
+    await fireEvent.focusOut(ratio)
+    expect(ratio.value).toBe('1,5')
+    expect(view.queryByText('Enter a number.')).toBeNull()
+    expect(lastValue(view.emitted())).toMatchObject({ ratio: 1.5 })
+
+    await fireEvent.update(view.getByLabelText(/Weights/), '0,25\n2.5\n-3,5\nx')
+    expect(lastValue(view.emitted())).toMatchObject({ weights: [0.25, 2.5, -3.5] })
+    await fireEvent.update(ratio, '1,234')
+    await fireEvent.focusOut(ratio)
+    expect(view.getByText('Enter a number.')).toBeTruthy()
   })
 
   it('keeps unparsable number text and reports it', async () => {
@@ -436,6 +464,15 @@ describe('SchemaForm', () => {
     })
   })
 
+  it('gives the when predicate of a top-level field the whole value as its parent', () => {
+    const nodes = buildNodes(
+      { properties: { cache: { type: 'boolean' }, ttl: { type: 'integer' } } },
+      { ttl: { when: (_value, parent) => parent['cache'] === true } }
+    )
+    expect(expand(nodes, { cache: true, ttl: 60 }).hidden).toEqual([])
+    expect(expand(nodes, { cache: false, ttl: 60 }).hidden).toEqual(['ttl'])
+  })
+
   describe('conditional fields', () => {
     const conditional = {
       type: 'object' as const,
@@ -541,6 +578,61 @@ describe('SchemaForm', () => {
     })
   })
 
+  describe('a failed option loader', () => {
+    const failing = (type: 'string' | 'array') => {
+      const calls: string[] = []
+      let settle: (list: { value: string; label: string }[] | null) => void = () => {}
+      const load = (query: string) => {
+        calls.push(query)
+        return new Promise<{ value: string; label: string }[]>((resolve, reject) => {
+          settle = (list) => (list ? resolve(list) : reject(new Error('offline')))
+        })
+      }
+      const property =
+        type === 'array'
+          ? { type, title: 'Origins', items: { type: 'string' as const } }
+          : { type, title: 'Origins' }
+      const { view } = bound({
+        schema: { type: 'object', properties: { origins: property } },
+        ui: { origins: { options: load } }
+      })
+      const settleWith = (list: { value: string; label: string }[] | null) => settle(list)
+      return { view, calls, settleWith }
+    }
+    const list = [{ value: 'o1', label: 'origin.example.com' }]
+    const body = within(document.body)
+
+    it.each(['string', 'array'] as const)('loads again on Try again (%s)', async (type) => {
+      const { view, calls, settleWith } = failing(type)
+      await fireEvent.click(view.getByRole('combobox'))
+      settleWith(null)
+      const retry = await body.findByRole('button', { name: 'Try again' })
+      expect(document.body.textContent).toContain("Couldn't load the options.")
+      await fireEvent.click(retry)
+      expect(calls).toEqual(['', ''])
+      settleWith(list)
+      expect((await body.findByRole('option')).textContent).toContain('origin.example.com')
+    })
+
+    it('repeats the search that failed', async () => {
+      const { view, calls, settleWith } = failing('string')
+      settleWith([])
+      await fireEvent.update(view.getByRole('combobox'), 'assets')
+      await waitFor(() => expect(calls).toEqual(['', 'assets']), { timeout: 1500 })
+      settleWith(null)
+      await fireEvent.click(await body.findByRole('button', { name: 'Try again' }))
+      expect(calls).toEqual(['', 'assets', 'assets'])
+    })
+
+    it('says a multiple field is loading instead of showing an empty list', async () => {
+      const { view } = failing('array')
+      await fireEvent.click(view.getByRole('combobox'))
+      await waitFor(() =>
+        expect(document.querySelector('[role="listbox"]')?.getAttribute('aria-busy')).toBe('true')
+      )
+    })
+  })
+
   describe('repeat', () => {
     const repeat = {
       type: 'object' as const,
@@ -608,6 +700,95 @@ describe('SchemaForm', () => {
       expect(model.value).toEqual({ rules: [{ behavior: 'cache' }] })
       const failed = await form.value!.validate()
       expect(failed.errors).toEqual({ 'rules.0.path': 'This field is required.' })
+    })
+
+    describe('removing an item above another', () => {
+      const ports = {
+        type: 'object' as const,
+        properties: {
+          rules: {
+            type: 'array' as const,
+            title: 'Rules',
+            items: {
+              type: 'object' as const,
+              title: 'Rule',
+              properties: {
+                path: { type: 'string' as const, title: 'Path' },
+                port: { type: 'integer' as const, title: 'Port', default: 80 },
+                headers: {
+                  type: 'object' as const,
+                  title: 'Headers',
+                  additionalProperties: { type: 'string' as const }
+                },
+                origin: { type: 'string' as const, title: 'Origin' }
+              }
+            }
+          }
+        }
+      }
+      const portsUi = { rules: { widget: 'repeat' as const } }
+      const portsOf = (view: ReturnType<typeof render>) =>
+        (view.getAllByLabelText(/Port/) as HTMLInputElement[]).map((input) => input.value)
+      const removeFirst = async (view: ReturnType<typeof render>) => {
+        await fireEvent.click(view.getAllByTestId('schema-form__remove')[0]!)
+        await nextTick()
+      }
+
+      it('keeps a server error on the item it names, and drops it with that item', async () => {
+        const errors = { 'rules.1.path': 'Already used.' }
+        const { view, form, model } = bound(
+          { schema: ports, ui: portsUi, errors },
+          { rules: [{ path: '/a' }, { path: '/b' }, { path: '/c' }] }
+        )
+        await nextTick()
+        await removeFirst(view)
+        expect(model.value.rules).toHaveLength(2)
+        expect((await form.value!.validate()).errors).toEqual({ 'rules.0.path': 'Already used.' })
+        await removeFirst(view)
+        expect(await form.value!.validate()).toEqual({ valid: true, errors: {} })
+      })
+
+      it('moves the text a person typed with its item', async () => {
+        const { view, form } = bound(
+          { schema: ports, ui: portsUi },
+          { rules: [{ path: '/a' }, { path: '/b' }, { path: '/c' }] }
+        )
+        await nextTick()
+        await fireEvent.update(view.getAllByLabelText(/Port/)[1]!, '1e')
+        await fireEvent.update(view.getAllByLabelText(/Port/)[2]!, '')
+        const typed = portsOf(view)
+        expect(typed).toEqual(['80', '1e', ''])
+        await removeFirst(view)
+        expect(portsOf(view)).toEqual(typed.slice(1))
+        expect(Object.keys((await form.value!.validate()).errors)).toEqual(['rules.0.port'])
+        await removeFirst(view)
+        expect(portsOf(view)).toEqual([''])
+        expect((await form.value!.validate()).valid).toBe(true)
+      })
+
+      it('moves an unfinished map row and the choices a search left', async () => {
+        const load = async (query: string) =>
+          query ? [{ value: query, label: `${query}.example.com` }] : []
+        const { view } = bound(
+          { schema: ports, ui: { ...portsUi, 'rules.*.origin': { options: load } } },
+          { rules: [{ path: '/a' }, { path: '/b' }] }
+        )
+        await nextTick()
+        const second = view.getAllByTestId('schema-form__item')[1]!
+        await fireEvent.click(within(second).getByRole('button', { name: /Add/ }))
+        await fireEvent.update(within(second).getByLabelText('Value'), 'draft')
+        await fireEvent.update(within(second).getByLabelText(/Origin/), 'assets')
+        await removeFirst(view)
+        const left = view.getByTestId('schema-form__item')
+        expect((within(left).getByLabelText('Value') as HTMLInputElement).value).toBe('draft')
+        await new Promise((resolve) => setTimeout(resolve, 400))
+        await fireEvent.click(within(left).getByLabelText(/Origin/))
+        await waitFor(() =>
+          expect(document.querySelector('[role="option"]')?.textContent).toContain(
+            'assets.example.com'
+          )
+        )
+      })
     })
   })
 

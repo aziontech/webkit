@@ -32,7 +32,7 @@
    "name": "ActionsMiddle",
    "title": "Actions middle",
    "group": "Layout",
-   "summary": "Use when a feature list follows the price: `actions-position=\"middle\"` puts the price and the action between the header and the default slot. Without a tag the default action is a secondary button here.",
+   "summary": "Use when a feature list follows the price: `actions-position=\"middle\"` puts the default slot between the price and the action, and pins the action to the bottom edge. Without a tag the default action is a secondary button here.",
    "file": "examples/pricing-card/actions-middle.vue"
   },
   {

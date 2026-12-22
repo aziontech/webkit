@@ -5,6 +5,7 @@
   import { useElementListener } from '../../../composables/use-element-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
+  import Spinner from '../../feedback/spinner/spinner.vue'
   import DropdownMenu from '../../navigation/dropdown-menu/dropdown-menu.vue'
   import DropdownMenuGroup from '../../navigation/dropdown-menu/dropdown-menu-group/dropdown-menu-group.vue'
   import DropdownMenuItem from '../../navigation/dropdown-menu/dropdown-menu-item/dropdown-menu-item.vue'
@@ -22,6 +23,8 @@
     /** Azion icon class. */
     icon: string
     disabled?: boolean
+    /** Why the action is unavailable. While `disabled`, it stays focusable and carries this text as its description. */
+    disabledReason?: string
     /** Shows a spinner and blocks activation while the action runs. */
     loading?: boolean
   }
@@ -36,6 +39,8 @@
     pressedIcon?: string
     pressed?: boolean
     disabled?: boolean
+    /** Why the toggle is unavailable. While `disabled`, it stays focusable and carries this text as its description. */
+    disabledReason?: string
   }
 
   /** One option of a menu item. */
@@ -44,6 +49,8 @@
     id: string
     label: string
     disabled?: boolean
+    /** Why the option is unavailable. While `disabled`, it stays focusable and carries this text as its description. */
+    disabledReason?: string
   }
 
   /** An icon that opens a menu of options. */
@@ -54,6 +61,8 @@
     icon: string
     options: ButtonGroupMenuOption[]
     disabled?: boolean
+    /** Why the menu is unavailable. While `disabled`, it stays focusable and carries this text as its description. */
+    disabledReason?: string
   }
 
   export type ButtonGroupItem = ButtonGroupActionItem | ButtonGroupToggleItem | ButtonGroupMenuItem
@@ -138,7 +147,9 @@
   const overflowName = computed(() => props.overflowLabel || t('buttonGroup.moreActions'))
 
   const focusableIds = computed(() => {
-    const ids = visibleItems.value.filter((item) => !item.disabled).map((item) => item.id)
+    const ids = visibleItems.value
+      .filter((item) => !item.disabled || item.disabledReason)
+      .map((item) => item.id)
     if (overflowItems.value.length) ids.push(OVERFLOW_ID)
     return ids
   })
@@ -152,11 +163,20 @@
   const isToggle = (item: ButtonGroupItem): item is ButtonGroupToggleItem => item.type === 'toggle'
   const isMenu = (item: ButtonGroupItem): item is ButtonGroupMenuItem => item.type === 'menu'
 
+  const isLoading = (item: ButtonGroupItem) =>
+    !isToggle(item) && !isMenu(item) && Boolean(item.loading)
+
+  const reasonOf = (item: ButtonGroupItem | ButtonGroupMenuOption) =>
+    (item.disabled && item.disabledReason) || ''
+
+  const tooltipOf = (item: ButtonGroupItem) =>
+    reasonOf(item) ? `${item.label}: ${reasonOf(item)}` : item.label
+
   const iconOf = (item: ButtonGroupItem) =>
     isToggle(item) && item.pressed ? (item.pressedIcon ?? item.icon) : item.icon
 
   const activate = (event: MouseEvent | KeyboardEvent, item: ButtonGroupItem) => {
-    if (item.disabled || (!isToggle(item) && !isMenu(item) && item.loading)) return
+    if (item.disabled || isLoading(item)) return
     if (isToggle(item)) {
       emit('toggle', event, { id: item.id, pressed: !item.pressed })
       return
@@ -191,6 +211,7 @@
   }
 
   const onKeydown = (event: KeyboardEvent) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return
     const list = controls()
     const current = list.indexOf(document.activeElement as HTMLElement)
     if (current < 0 || !list.length) return
@@ -246,14 +267,15 @@
         :data-testid="`${testId}__menu`"
         @select="onMenuSelect"
       >
-        <Tooltip :content="item.label">
-          <DropdownMenuTrigger>
+        <Tooltip :content="tooltipOf(item)">
+          <DropdownMenuTrigger class="data-[disabled]:opacity-100">
             <IconButton
               :icon="item.icon"
               :aria-label="item.label"
               :variant="itemVariant"
               :size="size"
               :disabled="item.disabled"
+              :disabled-reason="reasonOf(item)"
               :tabindex="tabStopId === item.id ? 0 : -1"
               data-slot="button-group-item"
               :data-id="item.id"
@@ -268,12 +290,13 @@
             :value="option.id"
             :label="option.label"
             :disabled="option.disabled"
+            :disabled-reason="reasonOf(option)"
           />
         </DropdownMenuGroup>
       </DropdownMenu>
       <Tooltip
         v-else
-        :content="item.label"
+        :content="tooltipOf(item)"
       >
         <IconButton
           :icon="iconOf(item)"
@@ -282,7 +305,8 @@
           :variant="itemVariant"
           :size="size"
           :disabled="item.disabled"
-          :loading="!isToggle(item) && Boolean(item.loading)"
+          :disabled-reason="reasonOf(item)"
+          :loading="isLoading(item)"
           :tabindex="tabStopId === item.id ? 0 : -1"
           data-slot="button-group-item"
           :data-id="item.id"
@@ -331,18 +355,26 @@
               :value="option.id"
               :label="option.label"
               :disabled="item.disabled || option.disabled"
+              :disabled-reason="reasonOf(item) || reasonOf(option)"
             />
           </template>
           <DropdownMenuItem
             v-else
             :value="item.id"
             :label="item.label"
-            :disabled="item.disabled"
+            :disabled="item.disabled || isLoading(item)"
+            :disabled-reason="reasonOf(item)"
+            :aria-busy="isLoading(item) || undefined"
             :type="isToggle(item) ? 'checkbox' : 'default'"
             :selected="isToggle(item) && Boolean(item.pressed)"
           >
             <template #leading>
+              <Spinner
+                v-if="isLoading(item)"
+                class="size-4"
+              />
               <i
+                v-else
                 :class="iconOf(item)"
                 class="w-4 text-center"
                 aria-hidden="true"

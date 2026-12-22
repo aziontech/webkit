@@ -61,6 +61,7 @@
   const SECONDS_PER_ITEM = 6
 
   const isItems = computed(() => props.items.length > 0)
+  const hasContent = computed(() => isItems.value || props.marks.length > 0)
 
   const passDuration = computed(
     () =>
@@ -129,7 +130,7 @@
 
   const ROOT_CLASS =
     'group/strip relative flex flex-col items-center gap-(--spacing-xl) ' +
-    'data-[variant=band]:w-full data-[variant=band]:bg-(--bg-canvas) data-[variant=band]:py-(--spacing-xl) ' +
+    'data-[variant=band]:w-full not-data-[empty]:data-[variant=band]:bg-(--bg-canvas) not-data-[empty]:data-[variant=band]:py-(--spacing-xl) ' +
     '[--marquee-brand-cell:120px] [--marquee-brand-mark:var(--size-6)]'
 
   const STRIP_CLASS =
@@ -137,7 +138,7 @@
     'gap-(--spacing-10) pe-(--spacing-10) ' +
     'data-[content=items]:gap-[max(var(--spacing-2xl),calc(var(--spacing-xl)*2))] data-[content=items]:pe-[max(var(--spacing-2xl),calc(var(--spacing-xl)*2))] ' +
     'motion-reduce:data-[content=items]:gap-(--spacing-md) motion-reduce:data-[content=items]:pe-0 motion-reduce:w-full motion-reduce:flex-wrap ' +
-    'motion-reduce:justify-center motion-reduce:gap-(--spacing-md) motion-reduce:data-[duplicate]:hidden ' +
+    'motion-reduce:justify-center motion-reduce:gap-(--spacing-md) motion-reduce:pe-0 motion-reduce:data-[duplicate]:hidden ' +
     'max-sm:motion-reduce:data-[content=marks]:grid max-sm:motion-reduce:data-[content=marks]:grid-cols-2 max-sm:motion-reduce:data-[content=marks]:justify-items-center ' +
     'max-sm:motion-reduce:data-[duplicate]:hidden'
 
@@ -158,13 +159,14 @@
     data-slot="marquee"
     :data-variant="variant"
     :data-content="isItems ? 'items' : 'marks'"
+    :data-empty="!hasContent || null"
     :class="ROOT_CLASS"
   >
     <Eyebrow
-      v-if="label"
+      v-if="label && hasContent"
       :id="labelId"
       cursor
-      class="[&>span:first-child]:text-(--text-muted)"
+      class="text-center [&>span:first-child]:text-(--text-muted)"
       >{{ label }}</Eyebrow
     >
 
@@ -192,7 +194,7 @@
     </svg>
 
     <MarqueeLoop
-      v-if="resolved.length || isItems"
+      v-if="hasContent"
       v-slot="{ copy, duplicate }"
       :duration="passDuration"
       :loading="!ready || !measured"

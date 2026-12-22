@@ -198,7 +198,7 @@
           <span class="text-label-sm text-(--text-muted)">{{ fact.label }}</span>
           <div class="flex min-h-7 min-w-0 items-center">
             <span class="min-w-0 break-words text-body-sm tabular-nums text-(--text-default)">
-              {{ fact.value }}
+              <bdi>{{ fact.value }}</bdi>
             </span>
           </div>
         </div>
@@ -208,7 +208,7 @@
         <div class="flex min-w-0 flex-1 basis-(--container-2xs) items-center gap-(--spacing-xs)">
           <i
             :data-severity="severity"
-            class="az az-arrow-right shrink-0 text-(--text-muted) data-[severity=danger]:text-(--danger-foreground) rtl:-scale-x-100"
+            class="az az-arrow-right shrink-0 text-(--text-muted) data-[severity=danger]:text-(--danger-mark) rtl:-scale-x-100"
             aria-hidden="true"
           />
           <span class="truncate text-body-code-sm text-(--text-muted)">{{ run.trigger }}</span>
@@ -222,9 +222,9 @@
         </div>
         <span
           :data-severity="severity"
-          class="min-w-0 text-body-xs text-(--text-muted) data-[severity=danger]:text-(--danger-foreground)"
+          class="min-w-0 text-body-xs text-(--text-muted) data-[severity=danger]:text-(--text-danger)"
         >
-          {{ run.outcome }}
+          <bdi>{{ run.outcome }}</bdi>
         </span>
       </div>
     </template>

@@ -3,6 +3,7 @@
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
+  import { opensNewTab } from '../../../../utils/opens-new-tab'
   import DocTableOfContents, {
     type DocTableOfContentsGroup,
     type DocTableOfContentsItem
@@ -33,7 +34,7 @@
   const testId = computed(() => String(attrs['data-testid'] ?? 'doc-layout-outline-disclosure'))
 
   const onSelect = (event: MouseEvent, item: DocTableOfContentsItem) => {
-    if (detailsEl.value) detailsEl.value.open = false
+    if (detailsEl.value && !opensNewTab(event)) detailsEl.value.open = false
     emit('select', event, item)
   }
 

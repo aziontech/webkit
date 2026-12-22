@@ -1,7 +1,8 @@
-import { computed, type ComputedRef, nextTick, type Ref, watch } from 'vue'
+import { computed, type ComputedRef, type Ref, watch } from 'vue'
 
 import { useMediaQuery } from '../../../../composables/use-media-query'
-import { referenceToken } from '../lib/references'
+import { findReference } from '../lib/references'
+import { restoreFocus } from '../lib/restore-focus'
 import type { PromptInputFile, PromptInputReference, PromptInputStatus } from '../types'
 
 export interface PromptInputSubmitPayload {
@@ -21,6 +22,7 @@ export interface UsePromptInputSubmitOptions {
   disabled: () => boolean
   queueable: () => boolean
   voice: () => boolean
+  voiceActive: () => boolean
   focus: () => void
   send: (event: MouseEvent | KeyboardEvent, payload: PromptInputSubmitPayload) => void
 }
@@ -34,14 +36,6 @@ export interface UsePromptInputSubmitReturn {
   submit: (event: MouseEvent | KeyboardEvent) => void
   enterKeyHint: ComputedRef<'send' | 'enter'>
   submitOnEnter: (event: KeyboardEvent, composing: boolean) => void
-}
-
-function restoreFocus(controlEl: HTMLElement | null, focus: () => void): void {
-  if (typeof document === 'undefined' || !controlEl?.contains(document.activeElement)) return
-  void nextTick(() => {
-    const active = document.activeElement as HTMLButtonElement | null
-    if (!active || active === document.body || active.disabled) focus()
-  })
 }
 
 export function usePromptInputSubmit(
@@ -72,6 +66,7 @@ export function usePromptInputSubmit(
   const showVoice = computed<boolean>(() => options.voice() && !busy.value && !hasContent.value)
   const control = computed<string>(() => {
     if (busy.value) return options.queueable() && canSubmit.value ? 'stop-submit' : 'stop'
+    if (options.voiceActive() && !canSubmit.value) return 'voice-end'
     if (showVoice.value) return 'voice'
     return canSubmit.value ? 'submit' : 'submit-off'
   })
@@ -83,7 +78,9 @@ export function usePromptInputSubmit(
     rejection.value = ''
     options.send(event, {
       value: text,
-      references: references.value.filter((reference) => text.includes(referenceToken(reference))),
+      references: references.value.filter(
+        (reference) => findReference(text, reference, references.value) !== -1
+      ),
       files: files.value
     })
   }

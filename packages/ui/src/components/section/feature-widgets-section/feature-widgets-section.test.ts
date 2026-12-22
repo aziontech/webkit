@@ -77,6 +77,28 @@ afterEach(() => {
 })
 
 describe('FeatureWidgetsSection', () => {
+  it('drops code-running keys from the props of a nested scene', async () => {
+    const scene = {
+      component: 'Card' as const,
+      props: {
+        title: 'Plans',
+        innerHTML: '<b data-injected>x</b>',
+        '.innerHTML': '<b data-injected>x</b>',
+        onclick: 'window.injected = true',
+        '^onclick': 'window.injected = true'
+      }
+    }
+    const { container, findAllByTestId } = band({
+      items: [{ title: 'Plans', description: 'Compare the plans.', scene }]
+    })
+
+    for (const card of await findAllByTestId('card')) {
+      expect(card.textContent).toContain('Plans')
+      expect(card.hasAttribute('onclick')).toBe(false)
+    }
+    expect(container.querySelector('[data-injected]')).toBeNull()
+  })
+
   it('renders the band under the default testid', () => {
     const { getByTestId } = band()
 
@@ -193,18 +215,23 @@ describe('FeatureWidgetsSection', () => {
     expect(await findByRole('button', { name: 'Prompt copied' })).toBeInTheDocument()
   })
 
-  it('keeps the copy label when the clipboard write fails', async () => {
+  it('keeps the copy label and opens the manual-copy panel when the clipboard write fails', async () => {
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: vi.fn(() => Promise.reject(new Error('denied'))) },
       configurable: true
     })
     vi.spyOn(document, 'execCommand').mockReturnValue(false)
-    const { getByRole, queryByRole } = band()
+    const { getByRole, getByTestId, queryByRole } = band()
 
     await fireEvent.click(getByRole('button', { name: copy.label }))
-    await Promise.resolve()
 
+    await vi.waitFor(() => {
+      const field = document.body.querySelector<HTMLInputElement>('[role="dialog"] input')
+      expect(field?.value).toBe(copy.text)
+      expect(document.activeElement).toBe(field)
+    })
     expect(queryByRole('button', { name: 'Copied' })).toBeNull()
+    expect(getByTestId('feature-widgets-section__fallback')).toHaveClass('absolute')
   })
 
   it('renders the link and the copy button together when an item carries both', () => {

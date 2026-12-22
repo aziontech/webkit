@@ -273,6 +273,7 @@ describe('Hint', () => {
     const view = render(Default)
     await settle()
     expect(view.getByTestId('hint__trigger')).toHaveAttribute('aria-label', 'More information')
+    expect(view.getByRole('textbox', { name: 'Cache key' })).toBeTruthy()
     view.unmount()
 
     const linked = render(WithLink)

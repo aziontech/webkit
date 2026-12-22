@@ -3,13 +3,13 @@ name: chip
 category: input
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=476-948
   node_id: 476:948
-checksum: 68f1f53c01e90717eab178cd52630dee89ed8b548f42aab542348af060f3437c
+checksum: f3462cda0b70ea935fdee9924671fa923aa9271b32b543ba91fdecfb0e525792
 created: 2026-06-23
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # Chip — Component Spec
@@ -199,7 +199,7 @@ A leading `Avatar` in the default slot is drawn by the chip, not the consumer: t
 | border (clickable, hover)                      | `var(--border-strong)`                              |
 | shape                                          | fully rounded (pill)                                |
 | elevation (`filled`)                           | `var(--shadow-sm)`; `outline` / `dashed` carry none |
-| typography (both sizes)                        | `.text-label-sm` + `leading-none`                   |
+| typography (both sizes)                        | `.text-label-sm`                                    |
 | text                                           | `var(--text-default)`                               |
 | remove glyph (rest / hover)                    | `var(--text-muted)` / `var(--text-default)`         |
 | spacing (medium padding)                       | `var(--spacing-sm)` / `var(--spacing-xs)`           |

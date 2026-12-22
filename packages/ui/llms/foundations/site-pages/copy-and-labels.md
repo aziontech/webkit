@@ -81,7 +81,7 @@ The hero subheadline (the `description` under the headline) holds at most two li
 
 ## SD-25 · A section prop holds plain text, never markdown
 
-A section renders its props as text. Emphasis is the hero's `highlight`; a link is an action.
+A section renders its props as text. Emphasis is the hero's `titleHighlight`; a link is an action.
 
 - **Don't:** `description: 'Run **anywhere** with [Functions](https://example.com)'`.
 - **Do:** `description: 'Run anywhere with Functions'`, and the link as the band's `primaryAction`.

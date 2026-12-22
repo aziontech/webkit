@@ -46,6 +46,28 @@ describe('MediaSplitStackSection', () => {
     vi.restoreAllMocks()
   })
 
+  it('drops code-running keys from the props of a nested scene', async () => {
+    const scene = {
+      component: 'Card' as const,
+      props: {
+        title: 'Plans',
+        innerHTML: '<b data-injected>x</b>',
+        '.innerHTML': '<b data-injected>x</b>',
+        onclick: 'window.injected = true',
+        '^onclick': 'window.injected = true'
+      }
+    }
+    const { container, findAllByTestId } = run({
+      bands: [{ title: 'Plans', description: 'Compare the plans.', scene }]
+    })
+
+    for (const card of await findAllByTestId('card')) {
+      expect(card.textContent).toContain('Plans')
+      expect(card.hasAttribute('onclick')).toBe(false)
+    }
+    expect(container.querySelector('[data-injected]')).toBeNull()
+  })
+
   it('renders the run under the default testid', () => {
     const { getByTestId } = run()
 

@@ -3,10 +3,10 @@ name: field
 category: input
 structure: composition
 status: implemented
-spec_version: 16
-checksum: 702cde933c55a1357a6a067d96e2bf332ccf8fb6c239da62756066b9e64cf19a
+spec_version: 17
+checksum: 020a4aa6dc6a2a6910f16439fae5cd40f5b731fcc3486bf4fa16b1836315a630
 created: 2026-11-10
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # Field — Component Spec
@@ -203,7 +203,7 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 - `data-invalid`, `data-disabled`, `data-required` mirror the props on the root; `data-invalid` is also set while a `Field.Error` is mounted
 - `data-slot` identifies every part (`field`, `field-label`, `field-description`, `field-error`, `field-group`, `field-set`, `field-set-panel`, `field-legend`, `field-content`, `field-title`, `field-separator`)
 - A collapsible `Field.Set`: `data-collapsible`, `data-state="open|closed"`
-- Responsive: `orientation="responsive"` queries the nearest container (`@md:`), not only `Field.Group`: inside a Card, a drawer or dialog body (`@container/panel`), a settings section or a `Field.Group` it stacks the label above the control in a narrow box and puts them side by side from `@md`. With no container ancestor it stays vertical.
+- Responsive: `orientation="responsive"` queries the nearest container (`@md:`), not only `Field.Group`: inside a Card, a drawer or dialog body (`@container/panel`), a settings section or a `Field.Group` it stacks the label above the control in a narrow box and puts them side by side from `@md`, where the label keeps its own width up to half the row and the control takes the rest (give the labels of a stack of rows one basis, `class="@md:basis-32"`, to start their controls on one edge). With no container ancestor it stays vertical.
 
 ## Motion & Animations
 
@@ -227,7 +227,7 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 | title typography      | `.text-body-sm`                                                                                              |
 | label text            | `var(--text-default)`                                                                                        |
 | muted text            | `var(--text-muted)`                                                                                          |
-| required marker       | `var(--text-default)`                                                                                        |
+| required marker       | the label's colour: `var(--text-default)`, `var(--text-muted)` when disabled                                 |
 | error text            | `var(--text-danger)`                                                                                         |
 | card border           | `var(--border-muted)`                                                                                        |
 | card selected border  | `var(--border-selected)`                                                                                     |

@@ -285,6 +285,23 @@ describe('Item', () => {
         expect(getByTestId('item').tagName).toBe('A')
       })
 
+      it.each([
+        'javascript:alert(1)',
+        ' JaVaScRiPt:alert(1)',
+        'data:text/html,x',
+        '//evil.example'
+      ])('never links to the unsafe URL %s', (href) => {
+        const { getByTestId, unmount } = render(Item, { props: { href } })
+        expect(getByTestId('item').tagName).toBe('DIV')
+        expect(getByTestId('item').hasAttribute('href')).toBe(false)
+        unmount()
+        const row = render(Item, {
+          props: { href, clickable: true }
+        }).getByTestId('item')
+        expect(row.tagName).toBe('BUTTON')
+        expect(row.hasAttribute('href')).toBe(false)
+      })
+
       it('renders a div root by default', () => {
         const { getByTestId } = render(Item, { slots: { default: 'Row' } })
         const root = getByTestId('item')
@@ -560,5 +577,47 @@ describe('Item', () => {
     const rows = Array.from(container.querySelectorAll<HTMLElement>('[data-variant="option"]'))
     for (const row of rows) expect(row.getBoundingClientRect().height).toBe(40)
     expect(field.getBoundingClientRect().height).toBe(40)
+  })
+
+  it('keeps the title beside its icon when a taller neighbour stretches the row', () => {
+    const Stretched = {
+      components: {
+        Item,
+        ItemMedia: Item.Media,
+        ItemContent: Item.Content,
+        ItemTitle: Item.Title,
+        ItemDescription: Item.Description
+      },
+      template: `
+        <div style="display:grid;height:200px;width:320px">
+          <Item variant="outline">
+            <ItemMedia><i class="az az-table" /></ItemMedia>
+            <ItemContent><ItemTitle>Title</ItemTitle><ItemDescription>Text</ItemDescription></ItemContent>
+          </Item>
+        </div>`
+    }
+    const { getByTestId } = render(Stretched)
+    const item = getByTestId('item').getBoundingClientRect()
+    const media = getByTestId('item-media').getBoundingClientRect()
+    const content = getByTestId('item-content').getBoundingClientRect()
+    expect(item.height).toBe(200)
+    expect(content.top - item.top).toBeLessThan(24)
+    expect(Math.abs(content.top - media.top)).toBeLessThanOrEqual(4)
+  })
+
+  it('keeps the parts of a column row as wide as the row', () => {
+    const { getByTestId } = render({
+      components: { Item, ItemDescription: Item.Description },
+      template: `
+        <div style="width:320px">
+          <Item variant="inline" class="flex-col items-stretch" data-testid="column">
+            <ItemDescription>Text</ItemDescription>
+            <div data-testid="part">Part</div>
+          </Item>
+        </div>`
+    })
+    const item = getByTestId('column')
+    const part = getByTestId('part').getBoundingClientRect()
+    expect(part.width).toBeCloseTo(item.clientWidth, 0)
   })
 })

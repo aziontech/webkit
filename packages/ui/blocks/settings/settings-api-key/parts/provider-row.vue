@@ -4,6 +4,7 @@
   import IconButton from '@aziontech/ui/icon-button'
   import Item from '@aziontech/ui/item'
   import StatusIndicator, { type Severity } from '@aziontech/ui/status-indicator'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed } from 'vue'
 
   import { API_KEY_COPY, type ApiKeyCopy } from '../api-key-copy'
@@ -33,12 +34,7 @@
 
   const copy = computed<ApiKeyCopy>(() => ({ ...API_KEY_COPY, ...props.labels }))
 
-  const addedFormat = new Intl.DateTimeFormat(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC'
-  })
+  const { formatDate } = useLocale()
 
   const state = computed<{ severity: Severity; label: string; loading: boolean }>(() => {
     if (props.saved?.status === 'running')
@@ -51,7 +47,16 @@
   })
 
   const added = computed(() =>
-    props.saved ? copy.value.added(addedFormat.format(new Date(props.saved.addedAt))) : ''
+    props.saved
+      ? copy.value.added(
+          formatDate(props.saved.addedAt, {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            timeZone: 'UTC'
+          })
+        )
+      : ''
   )
   const rejected = computed(() => props.saved?.status === 'error')
 
@@ -100,7 +105,19 @@
         <span class="text-body-xs whitespace-nowrap text-(--text-muted)">{{ added }}</span>
       </div>
       <div
-        v-else
+        v-if="rejected"
+        class="mt-(--spacing-xs) @lg:hidden"
+      >
+        <Button
+          :label="copy.replaceKey"
+          variant="outline"
+          size="small"
+          :aria-label="copy.replaceKeyFor(provider.label)"
+          @click="emit('action', $event, 'replace')"
+        />
+      </div>
+      <div
+        v-if="!saved"
         class="mt-(--spacing-xs) @lg:hidden"
       >
         <Button
@@ -122,14 +139,18 @@
           >
           <span class="text-body-xs whitespace-nowrap text-(--text-muted)">{{ added }}</span>
         </div>
-        <Button
+        <div
           v-if="rejected"
-          :label="copy.replaceKey"
-          variant="outline"
-          size="small"
-          :aria-label="copy.replaceKeyFor(provider.label)"
-          @click="emit('action', $event, 'replace')"
-        />
+          class="hidden @lg:flex"
+        >
+          <Button
+            :label="copy.replaceKey"
+            variant="outline"
+            size="small"
+            :aria-label="copy.replaceKeyFor(provider.label)"
+            @click="emit('action', $event, 'replace')"
+          />
+        </div>
         <DropdownMenu
           side="bottom"
           align="end"

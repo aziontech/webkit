@@ -545,6 +545,7 @@ describe('ChatMessage', () => {
       expect(bad).toHaveAttribute('aria-checked', 'false')
       await userEvent.click(bad)
       expect(feedback.value).toBe('down')
+      expect(announced()).toContain('Thanks for your feedback')
       await vi.waitFor(() =>
         expect(getByRole('button', { name: 'More actions' })).toHaveAttribute(
           'aria-expanded',
@@ -562,6 +563,18 @@ describe('ChatMessage', () => {
       await userEvent.click(retry)
       expect(events.map(([name]) => name)).toEqual(['retry'])
       expect(events[0]?.[1]).toBeInstanceOf(Event)
+    })
+
+    it('says nothing when a narrow row clears the rating', async () => {
+      const { getByRole, feedback } = renderBuiltIn(360)
+      await vi.waitFor(() =>
+        expect(getByRole('group', { name: 'Message actions' })).toHaveAttribute('data-compact')
+      )
+      feedback.value = 'up'
+      await openMore(getByRole)
+      await userEvent.click(await menuItem('Good response'))
+      expect(feedback.value).toBeNull()
+      expect(announced()).not.toContain('Thanks for your feedback')
     })
 
     it('emits share and retry with the click, and locks Try again while disabled', async () => {
@@ -591,6 +604,29 @@ describe('ChatMessage', () => {
       await vi.waitFor(() => expect(getByRole('button', { name: 'Copy' })).not.toBeDisabled())
       await userEvent.click(getByRole('button', { name: 'Copy' }))
       expect(write).toHaveBeenCalledWith('Open Real-Time Purge.')
+    })
+
+    it('copies blocks on their own lines and code with its line breaks', async () => {
+      const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined)
+      const { getByRole, getByText, container } = render(ChatMessage, {
+        slots: {
+          default: () =>
+            h(StreamingResponse, {
+              content:
+                'Run **this**.\n\n- One\n- Two\n\n```sh\nif true; then\n  azion deploy\n\nfi\n```\n\nDone.'
+            }),
+          actions: () => h(ChatMessageActions, { copyable: true })
+        }
+      })
+      await vi.waitFor(() => expect(getByRole('button', { name: 'Copy' })).not.toBeDisabled())
+      await vi.waitFor(() =>
+        expect(container.querySelector('[data-slot="code-block"]')).not.toBeNull()
+      )
+      expect(getByText('Done.')).toBeTruthy()
+      await userEvent.click(getByRole('button', { name: 'Copy' }))
+      expect(write).toHaveBeenCalledWith(
+        'Run this.\n\nOne\nTwo\n\nif true; then\n  azion deploy\n\nfi\n\nDone.'
+      )
     })
 
     it('rates from the Feedback menu and clears on a second choice', async () => {
@@ -666,6 +702,28 @@ describe('ChatMessage', () => {
       await vi.waitFor(() =>
         expect(document.activeElement).toBe(getByRole('button', { name: 'Edit message' }))
       )
+    })
+
+    it('keeps the line breaks and indentation of the prompt it opens', async () => {
+      const text = 'Fix this:\n\nif (a) {\n  b()\n}'
+      const { findByRole } = render(ChatMessage, {
+        props: { from: 'user', editing: true },
+        slots: { default: () => text }
+      })
+      const field = await findByRole('textbox', { name: 'Edit your message' })
+      expect((field as HTMLTextAreaElement).value).toBe(text)
+    })
+
+    it('fills and focuses the field when it mounts open or leaves pending open', async () => {
+      const view = render(ChatMessage, {
+        props: { from: 'user', editing: true, status: 'pending' },
+        slots: { default: () => 'Purge one URL' }
+      })
+      expect(view.queryByRole('textbox')).toBeNull()
+      await view.rerender({ status: 'success' })
+      const field = await view.findByRole('textbox', { name: 'Edit your message' })
+      expect((field as HTMLTextAreaElement).value).toBe('Purge one URL')
+      await vi.waitFor(() => expect(document.activeElement).toBe(field))
     })
 
     it('cancels on Escape or Cancel and sends on Enter', async () => {

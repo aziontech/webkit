@@ -27,7 +27,7 @@ function stepSeries(options: UseChartKeyboardOptions, delta: number): void {
   const at = list.findIndex((entry) => entry.id === options.focusedSeries.value)
   const next = at === -1 ? (delta > 0 ? 0 : list.length - 1) : at + delta
   options.setFocusedSeries(list[next]?.id ?? null)
-  if (options.activeIndex.value === null) options.setActiveIndex(0)
+  options.setActiveIndex(options.activeIndex.value ?? 0)
 }
 
 function moveTo(options: UseChartKeyboardOptions, event: KeyboardEvent, target: number): void {
@@ -38,11 +38,13 @@ function moveTo(options: UseChartKeyboardOptions, event: KeyboardEvent, target: 
   options.setActiveIndex(target)
 }
 
-function escape(options: UseChartKeyboardOptions): void {
+function escape(options: UseChartKeyboardOptions): boolean {
   if (options.draft.value) options.draft.value = null
   else if (options.focusedSeries.value !== null) options.setFocusedSeries(null)
   else if (options.activeIndex.value !== null) options.setActiveIndex(null)
   else if (options.range.value) options.range.value = null
+  else return false
+  return true
 }
 
 function confirm(options: UseChartKeyboardOptions, event: KeyboardEvent): void {
@@ -67,14 +69,17 @@ function handle(options: UseChartKeyboardOptions, event: KeyboardEvent): boolean
   if (target !== undefined) moveTo(options, event, target)
   else if (key === (vertical ? 'ArrowDown' : 'ArrowRight')) stepSeries(options, 1)
   else if (key === (vertical ? 'ArrowUp' : 'ArrowLeft')) stepSeries(options, -1)
-  else if (key === 'Escape') escape(options)
   else if (key === 'Enter' || key === ' ') confirm(options, event)
-  else return false
+  else return key === 'Escape' && escape(options)
   return true
 }
 
 export function useChartKeyboard(options: UseChartKeyboardOptions): void {
   useElementListener(options.stageEl, 'keydown', (event) => {
     if (options.count.value - 1 >= 0 && handle(options, event)) event.preventDefault()
+  })
+  useElementListener(options.stageEl, 'focusout', () => {
+    options.draft.value = null
+    if (options.focusedSeries.value !== null) options.setFocusedSeries(null)
   })
 }

@@ -48,14 +48,14 @@
 
   const columns = [
     { accessorKey: 'name', header: 'Name', frozen: 'start', width: 160 },
-    { accessorKey: 'status', header: 'Status', width: 140 },
-    { accessorKey: 'id', header: 'ID', sortable: false, width: 170 },
-    { accessorKey: 'protocol', header: 'Protocol', sortable: false, width: 170 },
-    { accessorKey: 'domains', header: 'Domains', align: 'end', width: 130 },
-    { accessorKey: 'origins', header: 'Origins', align: 'end', width: 130 },
-    { accessorKey: 'editor', header: 'Last Editor', sortable: false, width: 280 },
-    { accessorKey: 'created', header: 'Created', width: 220 },
-    { accessorKey: 'modified', header: 'Last Modified', width: 220 },
+    { accessorKey: 'status', header: 'Status', minWidth: 140 },
+    { accessorKey: 'id', header: 'ID', sortable: false, minWidth: 170 },
+    { accessorKey: 'protocol', header: 'Protocol', sortable: false, minWidth: 170 },
+    { accessorKey: 'domains', header: 'Domains', align: 'end', minWidth: 130 },
+    { accessorKey: 'origins', header: 'Origins', align: 'end', minWidth: 130 },
+    { accessorKey: 'editor', header: 'Last Editor', sortable: false, minWidth: 280 },
+    { accessorKey: 'created', header: 'Created', minWidth: 220 },
+    { accessorKey: 'modified', header: 'Last Modified', minWidth: 220 },
     { id: 'actions', header: '', type: 'action', frozen: 'end', sortable: false }
   ]
 
@@ -73,7 +73,7 @@
   const statusSeverity = (status) =>
     status === 'Active' ? 'success' : status === 'Degraded' ? 'warning' : 'danger'
 
-  const onRowClick = (_row) => {}
+  const onRowClick = (_event, _row) => {}
   const onRowAction = (_payload) => {}
 </script>
 
@@ -103,7 +103,7 @@
       <span class="sr-only">Actions</span>
     </template>
     <template #cell-actions="{ row }">
-      <DropdownMenuRoot @select="({ value }) => onRowAction({ id: row.id, action: { value } })">
+      <DropdownMenuRoot @select="(_event, value) => onRowAction({ id: row.id, action: { value } })">
         <DropdownMenuTrigger>
           <IconButton
             icon="az az-ellipsis"

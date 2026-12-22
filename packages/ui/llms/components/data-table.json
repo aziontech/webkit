@@ -268,7 +268,7 @@
   {
    "name": "column-resize",
    "payload": "(event: MouseEvent | TouchEvent, column: { id: string; width: number })",
-   "notes": "A drag of a column's resize handle ended after moving; `column` is the column id and its new width in px. The table keeps the width for the session; to keep it across reloads save it and pass it back as the column's `width` (`useCollection` does, under `preferences.storageKey`)."
+   "notes": "A drag of a column's resize handle ended after moving; `column` is the column id and its new width in px. The table keeps the width for the session, until the column's `width` changes to another value or is taken away (Reset columns); to keep it across reloads save it and pass it back as the column's `width` (`useCollection` does, under `preferences.storageKey`)."
   },
   {
    "name": "column-move",
@@ -390,7 +390,7 @@
    "name": "FixedLayoutWithColumnSizes",
    "title": "Fixed layout with column sizes",
    "group": "Layout",
-   "summary": "Use it when every column has a known size. Each column declares an explicit pixel `width`, so the layout is fixed: columns keep their declared size instead of distributing to fill the surface, and the viewport scrolls horizontally if the widths sum past it.",
+   "summary": "Use it when every column has a known size. Each column declares a preferred pixel `width` and a `minWidth` its content fits in: in a wide table the columns share the spare space in proportion to their widths, in a narrow one each gives way down to its `minWidth`, and the viewport scrolls horizontally only when those floors sum past it.",
    "file": "examples/data-table/fixed-layout-with-column-sizes.vue"
   },
   {
@@ -411,7 +411,7 @@
    "name": "StickyColumn",
    "title": "Sticky column",
    "group": "Layout",
-   "summary": "Use it when extra columns (Protocol, Domains, Origins, Created) push the rows past the surface. The Name column is pinned to the start edge (`frozen: \"start\"`) and the actions menu to the end edge (`frozen: \"end\"`): both stay put while the middle columns scroll horizontally underneath, with a CSS-only edge fade dissolving the scrolling content under each pinned column.",
+   "summary": "Use it when extra columns (Protocol, Domains, Origins, Created) push the rows past the surface. The Name column is pinned to the start edge (`frozen: \"start\"`) and the actions menu to the end edge (`frozen: \"end\"`): both stay put while the middle columns, held at their `minWidth`, scroll horizontally underneath, with a CSS-only edge fade dissolving the scrolling content under each pinned column.",
    "file": "examples/data-table/sticky-column.vue"
   },
   {

@@ -1928,6 +1928,51 @@ describe('ConsoleLayout', () => {
       await waitFor(() => expect(panel(view).getByText('Panel of ai')).toBeTruthy())
     })
 
+    it('returns to the group of the current row on a page change inside that group (A9-C15-8)', async () => {
+      const active = ref('firewall')
+      const view = render(
+        defineComponent({
+          render: () =>
+            h('div', { style: { width: '1200px' } }, [
+              h(
+                ConsoleLayout,
+                { navigation: sections, activityBar: true, activeKey: active.value },
+                { default: () => h('h1', 'Page') }
+              )
+            ])
+        })
+      )
+      const secure = view.getByTestId('console-layout__activity__secure')
+      await fireEvent.click(view.getByTestId('console-layout__activity__home'))
+      expect(secure.getAttribute('aria-pressed')).toBe('false')
+
+      active.value = 'edge-dns'
+      await nextTick()
+      await nextTick()
+      expect(secure.getAttribute('aria-pressed')).toBe('true')
+    })
+
+    it('only switches the group from the compact drawer, the saved sidebar state kept (A9-C15-11)', async () => {
+      const onOpen = vi.fn()
+      const onKey = vi.fn()
+      const view = mount(
+        {
+          navigation: sections,
+          activityBar: true,
+          activeKey: 'firewall',
+          navigationOpen: false,
+          'onUpdate:navigationOpen': onOpen,
+          'onUpdate:activityKey': onKey
+        },
+        { width: 480 }
+      )
+      await fireEvent.click(await view.findByRole('button', { name: 'Open navigation' }))
+      await fireEvent.click(await view.findByTestId('console-layout__activity__home'))
+
+      expect(onKey).toHaveBeenLastCalledWith('home')
+      expect(onOpen).not.toHaveBeenCalled()
+    })
+
     it('collapses the sidebar beside the bar from a drag on its edge, the bar staying', async () => {
       const onOpen = vi.fn()
       const view = mount({

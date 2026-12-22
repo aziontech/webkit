@@ -27,7 +27,7 @@
  "bestPractices": [
   "Show the first item (or as many as fit) beside the chip; the chip counts only the hidden ones, and `items` passes only those.",
   "Name the items with `noun` (`{ one: 'domain', other: 'domains' }`) so the summary reads `12 domains`, not `12 items`.",
-  "Give an item an `href` only when it opens something; an item without one renders as plain text.",
+  "Give an item an `href` only when it opens something; an item without one, or whose `href` is not a safe web link (`javascript:`, `host:port`), renders as plain text.",
   "Use the `item` slot for a router link or a richer entry; keep every entry to one truncating line."
  ],
  "props": [

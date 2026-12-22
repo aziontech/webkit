@@ -3,10 +3,10 @@ name: doc-item
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 5
-checksum: a7c64db044a28a831fd5e3f7c2e7a135202130892ef25753c63c0c8d4215452b
+spec_version: 6
+checksum: 648238298d38e10893bd333d04c9457b8e4ae253f5bad77b2ec556933b5ab562
 created: 2026-08-22
-last_updated: 2026-12-19
+last_updated: 2026-12-22
 ---
 
 # DocItem — Component Spec
@@ -100,9 +100,9 @@ One row of the documentation's related-content list: a leading glyph in a framed
 
 ## Motion & Animations
 
-| Trigger                     | Animation / Transition                                                 | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| --------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| hover on a linked row       | `transition-colors duration-moderate-01 ease-productive-entrance`      | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger                     | Animation / Transition                                               | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| --------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| hover on a linked row       | `transition-colors duration-moderate-01 ease-productive-entrance`    | inline (matches catalog)                               | `motion-reduce:transition-none` |
 | hover on the trailing glyph | `transition-transform duration-moderate-02 ease-expressive-entrance` | semantic                                               | `motion-reduce:transition-none` |
 
 ## Tokens
@@ -141,7 +141,7 @@ One row of the documentation's related-content list: a leading glyph in a framed
 ## Right-to-left
 
 - Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
-- Icons: the chevron mirrors; the external-link arrow does not, but its hover nudge moves toward the end edge (`rtl:` flips the `translate-x`).
+- Icons: the chevron and the external-link arrow both mirror, and their hover nudge moves toward the end edge (`rtl:` flips the `translate-x`).
 - Keyboard: no horizontal arrow-key logic.
 - User data: none.
 

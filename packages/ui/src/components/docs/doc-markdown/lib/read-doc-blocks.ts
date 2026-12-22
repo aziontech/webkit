@@ -20,10 +20,10 @@ type Block = { node?: DocMarkdownNode; next: number }
 
 const lineAt = (lines: string[], index: number): string => lines[index] ?? ''
 
+const indentOf = (line: string): number => line.length - line.trimStart().length
+
 const dedent = (lines: string[]): string[] => {
-  const widths = lines
-    .filter((line) => line.trim() !== '')
-    .map((line) => (line.match(/^\s*/)?.[0] ?? '').length)
+  const widths = lines.filter((line) => line.trim() !== '').map(indentOf)
   const indent = widths.length ? Math.min(...widths) : 0
   return lines.map((line) => line.slice(indent))
 }
@@ -39,9 +39,9 @@ const readTable = (lines: string[], start: number): Block | null => {
   const cells = (line: string) =>
     line
       .trim()
-      .replace(/^\||\|$/g, '')
-      .split('|')
-      .map((cell) => cell.trim())
+      .replace(/^\||(?<!\\)\|$/g, '')
+      .split(/(?<!\\)\|/)
+      .map((cell) => cell.trim().replaceAll('\\|', '|'))
   const head = cells(lineAt(lines, start))
   const align = cells(lineAt(lines, start + 1)).map((rule): DocMarkdownAlign => {
     const left = rule.startsWith(':')
@@ -61,35 +61,74 @@ const readTable = (lines: string[], start: number): Block | null => {
 const listItemOf = (line: string) => {
   const match = line.match(LIST_ITEM)
   if (!match) return null
-  return { indent: (match[1] ?? '').length, ordered: Boolean(match[3]), text: match[4] ?? '' }
+  return {
+    indent: indentOf(line),
+    ordered: Boolean(match[3]),
+    number: Number(match[3] ?? 1),
+    text: match[4] ?? ''
+  }
 }
 
-const readList = (lines: string[], start: number): Block & { node: DocMarkdownNode } => {
-  const { indent: baseIndent, ordered } = listItemOf(lineAt(lines, start)) ?? {
-    indent: 0,
-    ordered: false
+const nextFilled = (lines: string[], from: number): number => {
+  let index = from
+  while (index < lines.length && lineAt(lines, index).trim() === '') index += 1
+  return index
+}
+
+type ListDraft = { text: string; body: string[] }
+
+const readItemLine = (lines: string[], start: number, text: string) => {
+  if (!FENCE.test(text)) return { draft: { text, body: [] }, next: start + 1 }
+  const rest = lines.slice(start + 1)
+  const opener = ' '.repeat(lineAt(lines, start).length - text.length) + text
+  const end = readFence([opener, ...rest], 0)?.next ?? 1
+  return { draft: { text: '', body: [opener, ...rest.slice(0, end - 1)] }, next: start + end }
+}
+
+const readItemContent = (
+  reader: Reader,
+  lines: string[],
+  start: number,
+  draft: ListDraft
+): number => {
+  const line = lineAt(lines, start)
+  if (!draft.body.length && !endsParagraph(reader, line.trim()) && !readTable(lines, start)) {
+    draft.text = `${draft.text} ${line.trim()}`
+    return start + 1
   }
-  const items: DocMarkdownListItem[] = []
+  const next =
+    readFenced(lines, start)?.next ?? readTagExtent(reader, lines, start)?.next ?? start + 1
+  draft.body.push(...lines.slice(start, next))
+  return next
+}
+
+const readList = (reader: Reader, lines: string[], start: number): Block => {
+  const first = listItemOf(lineAt(lines, start))
+  if (!first) return { next: start + 1 }
+  const drafts: ListDraft[] = []
   let index = start
   while (index < lines.length) {
-    const line = lineAt(lines, index)
-    if (line.trim() === '') {
-      if (!LIST_ITEM.test(lines[index + 1] ?? '')) break
-      index += 1
+    const filled = nextFilled(lines, index)
+    const line = lineAt(lines, filled)
+    const marker = listItemOf(line)
+    const draft = drafts[drafts.length - 1]
+    if (marker && marker.indent === first.indent && marker.ordered === first.ordered) {
+      const item = readItemLine(lines, filled, marker.text)
+      drafts.push(item.draft)
+      index = item.next
       continue
     }
-    const item = listItemOf(line)
-    if (!item || item.ordered !== ordered || item.indent < baseIndent) break
-    if (item.indent > baseIndent) {
-      const nested = readList(lines, index)
-      items[items.length - 1]?.children.push(nested.node)
-      index = nested.next
-      continue
-    }
-    items.push({ text: item.text, children: [] })
-    index += 1
+    if (!draft || indentOf(line) <= first.indent) break
+    if (filled > index) draft.body.push('')
+    index = readItemContent(reader, lines, filled, draft)
   }
-  return { node: { type: 'list', ordered, items }, next: index }
+  const items: DocMarkdownListItem[] = drafts.map(({ text, body }) => ({
+    text,
+    children: parseBlocks(reader, dedent(body))
+  }))
+  const node: DocMarkdownNode = { type: 'list', ordered: first.ordered, items }
+  if (first.ordered && first.number !== 1) node.start = first.number
+  return { node, next: index }
 }
 
 const readTagHeader = (name: string, lines: string[], start: number) => {
@@ -126,30 +165,27 @@ const readTagBody = (name: string, lines: string[], from: number, trailing: stri
   return { inner, cursor }
 }
 
-const readComponent = (reader: Reader, lines: string[], start: number): Block | null => {
+const readTagExtent = (reader: Reader, lines: string[], start: number) => {
   const name = lineAt(lines, start).match(OPEN_TAG)?.[1]
   if (!name || !reader.blockTags.has(name)) return null
   const header = readTagHeader(name, lines, start)
   if (!header) return null
   const { tag, trailing, index } = header
   const props = parseAttributes(tag[1] ?? '')
-  const component = (children: DocMarkdownNode[]): DocMarkdownNode => ({
-    type: 'component',
-    name,
-    props,
-    children
-  })
-  if (tag[2] === '/') return { node: component([]), next: index + 1 }
+  if (tag[2] === '/') return { name, props, inner: [], next: index + 1 }
   const sameLineClose = trailing.lastIndexOf(`</${name}>`)
-  if (sameLineClose !== -1) {
-    const body = trailing.slice(0, sameLineClose)
-    return {
-      node: component(body.trim() === '' ? [] : parseBlocks(reader, dedent([body]))),
-      next: index + 1
-    }
-  }
+  if (sameLineClose !== -1)
+    return { name, props, inner: [trailing.slice(0, sameLineClose)], next: index + 1 }
   const { inner, cursor } = readTagBody(name, lines, index + 1, trailing)
-  return { node: component(parseBlocks(reader, dedent(inner))), next: cursor }
+  return { name, props, inner, next: cursor }
+}
+
+const readComponent = (reader: Reader, lines: string[], start: number): Block | null => {
+  const extent = readTagExtent(reader, lines, start)
+  if (!extent) return null
+  const { name, props, inner, next } = extent
+  const children = parseBlocks(reader, dedent(inner))
+  return { node: { type: 'component', name, props, children }, next }
 }
 
 const readFence = (lines: string[], start: number): Block | null => {
@@ -158,10 +194,12 @@ const readFence = (lines: string[], start: number): Block | null => {
   const marker = fence[1] as string
   const info = (fence[2] ?? '').trim()
   const lang = info.split(/\s+/)[0] ?? ''
+  const indent = indentOf(lineAt(lines, start))
   const code: string[] = []
   let index = start + 1
   while (index < lines.length && !lineAt(lines, index).trim().startsWith(marker)) {
-    code.push(lineAt(lines, index))
+    const line = lineAt(lines, index)
+    code.push(line.slice(Math.min(indent, indentOf(line))))
     index += 1
   }
   const meta = parseAttributes(info.slice(lang.length))
@@ -205,13 +243,12 @@ const endsParagraph = (reader: Reader, line: string): boolean =>
   isBlockTagLine(reader, line)
 
 const readParagraph = (reader: Reader, lines: string[], start: number): Block => {
-  const paragraph: string[] = []
-  let index = start
+  const paragraph = [lineAt(lines, start).trim()]
+  let index = start + 1
   while (index < lines.length && !endsParagraph(reader, lineAt(lines, index))) {
     paragraph.push(lineAt(lines, index).trim())
     index += 1
   }
-  if (!paragraph.length) return { next: index + 1 }
   return { node: { type: 'paragraph', text: paragraph.join(' ') }, next: index }
 }
 
@@ -223,7 +260,7 @@ const readBlock = (reader: Reader, lines: string[], index: number): Block => {
     readHeading(line, index) ??
     (DIVIDER.test(line) ? { node: { type: 'divider' }, next: index + 1 } : null) ??
     readTable(lines, index) ??
-    (LIST_ITEM.test(line) ? readList(lines, index) : null) ??
+    (LIST_ITEM.test(line) ? readList(reader, lines, index) : null) ??
     (BLOCKQUOTE.test(line) ? readBlockquote(reader, lines, index) : null) ??
     readParagraph(reader, lines, index)
   )

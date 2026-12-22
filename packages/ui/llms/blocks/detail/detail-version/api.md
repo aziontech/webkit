@@ -37,7 +37,7 @@ A bar pinned to the bottom of the settings pane, aligned with the column above i
 | `draft` | yes | Save and build (Build and deploy under `latest`) | Save, Delete version |
 | `failed` | yes | Save and build (Build and deploy under `latest`) | Save, Delete version |
 | `building` | no | Cancel build | — |
-| `ready` | no | Revert to <id> (Deploy when `revertable` is false) | New version, Archive, Delete version |
+| `ready` | no | Revert to <id>; Deploy when it is newer than the deployed version or `revertable` is false | New version, Archive, Delete version |
 | `deploying` | no | — | — |
 | `deployed` | no | Redeploy | New version |
 | `archived` | no | New version | Delete version |
@@ -50,7 +50,7 @@ The side pane titled "Version history", closed with an `IconButton`. The history
 
 ### G. Revert — `ConfirmDialog`, `Button`, `Tag` (optional, on an earlier Ready version; `revertable`)
 
-An earlier version opened from Version history keeps the page read-only and says Viewing an earlier version, with the entry in history marked by a Viewing `Tag` and `aria-current="page"`. The version bar's primary action is Revert to <id>, the trigger of a `ConfirmDialog` with `variant="primary"` and `size="medium"`. Its body is the diff against the deployed version: a bordered list of the settings that change, each with its old and new value in words, a line with the rules added and removed, and a description saying that reverting deploys <id> to Production and that the deployed version stays in history. Confirm closes the dialog and emits `revert`. The page then runs the state-async-submit pattern: it sets `reverting` (Revert loads, the bar reads "Reverting to <id>…") and raises one toast id that turns from a loading toast ("Reverting to <id>…", "It keeps running if you leave.") into the outcome, which stays until closed and carries **Edit** and **Redeploy**, never View deployments. On success it passes the version back with `state: 'deployed'`, so its `StatusIndicator` reads Deployed in the breadcrumb, the tab row and the history, and the bar offers Redeploy.
+A ready version listed before the deployed one is a new build, not an earlier version: the bar reads Viewing a built version and offers Deploy behind its confirm, and the history starts on it with the deployed version below. An earlier version opened from Version history keeps the page read-only and says Viewing an earlier version, with the entry in history marked by a Viewing `Tag` and `aria-current="page"`. The version bar's primary action is Revert to <id>, the trigger of a `ConfirmDialog` with `variant="primary"` and `size="medium"`. Its body is the diff against the deployed version: a bordered list of the settings that change, each with its old and new value in words, a line with the rules added and removed, and a description saying that reverting deploys <id> to Production and that the deployed version stays in history. Confirm closes the dialog and emits `revert`. The page then runs the state-async-submit pattern: it sets `reverting` (Revert loads, the bar reads "Reverting to <id>…") and raises one toast id that turns from a loading toast ("Reverting to <id>…", "It keeps running if you leave.") into the outcome, which stays until closed and carries **Edit** and **Redeploy**, never View deployments. On success it passes the version back with `state: 'deployed'`, so its `StatusIndicator` reads Deployed in the breadcrumb, the tab row and the history, and the bar offers Redeploy.
 
 ### H. Clock — `ConfigProvider` (required)
 
@@ -86,7 +86,7 @@ The block takes its versions and settings through props and emits every action; 
 | `v-model:version-id` | `string` | The viewed version; picking one in the trail emits `version-change`, then updates it unless prevented. Empty shows the first version. |
 | `v-model:tab` | `VersionDetailTab` | The open tab, `main-settings` by default. |
 | `v-model:history-open` | `boolean` | Whether the Version history pane is open. |
-| `v-model:environment` | `string` | The environment crumb; picking one moves the version crumb to the version live there. |
+| `v-model:environment` | `string` | The environment crumb; picking one moves the version crumb to the version live there, and updates once the page is on it. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -96,10 +96,11 @@ The block takes its versions and settings through props and emits every action; 
 | `item-remove` | `(event, { list, record })` | Remove in a list edit drawer. |
 | `open-version` | `(event, versionId)` | A history link or a version option was picked; cancelable: route and `preventDefault()` to own it. |
 | `action` | `(event, { action, versionId })` | Deploy (after its confirm on a ready version), Archive or Delete version from the bar. |
-| `refresh` | `(event, list)` | Refresh in a built-in list tab's controls row. |
-| `columns` | `(event, list)` | Columns in a built-in list tab's controls row. |
+| `refresh` | `(event, list)` | Refresh in a built-in list tab's controls row (`source` for the Source tab). |
+| `columns` | `(event, list)` | Columns in a built-in list tab's controls row (`source` for the Source tab). |
 | `version-change` | `(event, versionId)` | A version (or an environment serving another version) was picked; route to it. |
 | `save-description` | `(event, description)` | Save under the description editor in the history, or `⌘ Enter` in its field. |
+| `upload` | `(event)` | Upload files in the built-in Source tab; cancelable: `preventDefault()` replaces its note. |
 | `retry` | `(event)` | Try again in the error state. |
 | `add-version` | `(event)` | New version in the bar or in the version picker footer. |
 | `add-environment` | `(event)` | Add environment in the environment picker footer. |

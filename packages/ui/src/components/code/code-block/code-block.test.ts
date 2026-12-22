@@ -2,6 +2,7 @@ import '../../../test/reflow.css'
 
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { userEvent as browserUserEvent } from 'vitest/browser'
 import { defineComponent, h } from 'vue'
 
 import ComputedDiff from '../../../../examples/code-block/computed-diff.vue'
@@ -378,6 +379,77 @@ describe('CodeBlock', () => {
     })
   })
 
+  describe('a tab strip wider than the block', () => {
+    const labels = ['JavaScript', 'TypeScript', 'Terraform', 'Python', 'GraphQL', 'Shell']
+    const tabs = labels.map((label) => ({ label, value: label.toLowerCase(), code: label }))
+
+    const mount = (dir: 'ltr' | 'rtl', width: string, props: Record<string, unknown> = {}) =>
+      render(
+        defineComponent({
+          setup: () => () => h('div', { dir, style: { width } }, h(CodeBlock, { tabs, ...props }))
+        })
+      )
+
+    const inside = (list: HTMLElement, tab: HTMLElement) => {
+      const box = list.getBoundingClientRect()
+      const target = tab.getBoundingClientRect()
+      return target.left >= box.left - 1 && target.right <= box.right + 1
+    }
+
+    const onTab = (view: ReturnType<typeof mount>, tab: HTMLElement) => {
+      const pill = view.getByTestId('code-block__indicator')
+      pill.style.transition = 'none'
+      const from = pill.getBoundingClientRect()
+      const to = tab.getBoundingClientRect()
+      return Math.abs(from.left - to.left) <= 1 && Math.abs(from.height - to.height) <= 1
+    }
+
+    it.each(['ltr', 'rtl'] as const)(
+      'scrolls to the selected and the focused tab in %s, the pill on it',
+      async (dir) => {
+        const view = mount(dir, '320px', { defaultValue: 'shell' })
+        const list = view.getByRole('tablist')
+        const all = view.getAllByRole('tab')
+        const last = all.at(-1)!
+        await waitFor(() => expect(list).toHaveAttribute('data-scrollable'))
+        await waitFor(() => expect(inside(list, last)).toBe(true))
+        await waitFor(() => expect(onTab(view, last)).toBe(true))
+        const box = last.getBoundingClientRect()
+        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+        expect(last.contains(hit)).toBe(true)
+
+        last.focus()
+        await fireEvent.keyDown(last, { key: 'Home' })
+        await waitFor(() => expect(inside(list, all[0]!)).toBe(true))
+        await waitFor(() => expect(onTab(view, all[0]!)).toBe(true))
+        expect(inside(list, last)).toBe(false)
+      }
+    )
+
+    it('keeps the strip still under a mouse press on a tab that is partly out of view', async () => {
+      const view = mount('ltr', '320px')
+      const list = view.getByRole('tablist')
+      await waitFor(() => expect(list).toHaveAttribute('data-scrollable'))
+      const edge = list.getBoundingClientRect().right
+      const cut = view.getAllByRole('tab').find((tab) => tab.getBoundingClientRect().right > edge)!
+      let released = -1
+      list.addEventListener('mousedown', () => (list.scrollLeft = 0))
+      list.addEventListener('mouseup', () => (released = list.scrollLeft), { once: true })
+      await browserUserEvent.click(cut)
+      expect(released).toBe(0)
+
+      await fireEvent.click(cut)
+      await waitFor(() => expect(inside(list, cut)).toBe(true))
+    })
+
+    it('stays a plain row while every tab fits', async () => {
+      const view = mount('ltr', '900px')
+      await waitFor(() => expect(view.getByTestId('code-block__indicator')).toBeVisible())
+      expect(view.getByRole('tablist')).not.toHaveAttribute('data-scrollable')
+      expect(getComputedStyle(view.getByRole('tablist')).overflowX).toBe('visible')
+    })
+  })
+
   describe('copy', () => {
     it('writes the active tab code to the clipboard and emits copy with that code', async () => {
       const writeText = stubClipboardResolved()
@@ -449,6 +521,17 @@ describe('CodeBlock', () => {
         '*:data-line:px-(--spacing-sm)',
         '*:data-line:@sm:px-(--spacing-lg)'
       )
+    })
+
+    it.each(['320px', '640px'])('starts the label bar on the code inset at %s', (width) => {
+      const { getByTestId } = render(() =>
+        h('div', { style: { width } }, [
+          h(CodeBlock, { code: 'azion link', language: 'shell', title: 'Link' })
+        ])
+      )
+      const inset = (el: Element) => getComputedStyle(el).paddingInlineStart
+      const line = getByTestId('code-block__lines').querySelector('[data-line]')!
+      expect(inset(getByTestId('code-block__label'))).toBe(inset(line))
     })
 
     it('renders the line-number gutter by default', () => {
@@ -826,6 +909,72 @@ describe('CodeBlock', () => {
     })
   })
 
+  describe('every grammar keeps every character', () => {
+    const LINES = [
+      "  -d '{",
+      '    "name": "production",',
+      "  }'",
+      'echo "open',
+      'echo $1 $? $@ $* $# $$ $! $- $0',
+      'TOKEN=$(cat token.txt) && echo $((1 + 2))',
+      "echo it\\'s \\$HOME my\\ file \\",
+      "echo $'a\\n' ${unclosed",
+      'const u = `see https://example.com/a` + b // note',
+      '`} open',
+      "it's: 'a' + \"b\" @x #y ~ ^ | & % ?",
+      '$map: (a: 1); // {; } url(//example.com/a.png)',
+      "{{ `a` }} <a b='c'>\\</a>"
+    ]
+    const LANGUAGES = [
+      'bash',
+      'ts',
+      'scss',
+      'less',
+      'css',
+      'json',
+      'jsonc',
+      'sql',
+      'python'
+    ].concat(['hcl', 'graphql', 'markdown', 'vue', 'html', 'yaml'])
+
+    it.each(LANGUAGES)('in %s', (language) => {
+      const joined = (code: string) =>
+        highlightCode(code, language).map((line) => line.map((token) => token.text).join(''))
+      for (const line of LINES) expect(joined(line)).toEqual([line])
+      expect(joined(LINES.join('\n'))).toEqual(LINES)
+    })
+  })
+
+  describe('template literals', () => {
+    it.each([
+      [
+        'a template literal',
+        'const u = `see https://example.com/a`',
+        '`see https://example.com/a`'
+      ],
+      [
+        'a literal glued to an operator',
+        "u = a+'see https://example.com/a'",
+        "'see https://example.com/a'"
+      ]
+    ])('keeps the // of %s in the string', (_name, line, text) => {
+      for (const tokens of [
+        highlightCodeLine('ts', line),
+        highlightCode(`<script>\n${line}\n</script>`, 'vue')[1]!
+      ]) {
+        expect(tokens.find((token) => token.text.trim() === text)?.type).toBe('string')
+        expect(tokens.some((token) => token.type === 'comment')).toBe(false)
+      }
+    })
+
+    it('still reads a comment after the literal', () => {
+      expect(highlightCodeLine('ts', 'f(`a // b`) // note').at(-1)).toEqual({
+        text: '// note',
+        type: 'comment'
+      })
+    })
+  })
+
   // Shell is tokenised so a CLI snippet gets the same code-syntax palette as JS —
   // asserted on the token stream, never on class strings.
   describe('shell highlighting', () => {
@@ -870,6 +1019,14 @@ describe('CodeBlock', () => {
       expect(typeOf('bash', line, 'export')).toBe('keyword')
       expect(typeOf('bash', line, '"$AZION_TOKEN"')).toBe('string')
       expect(typeOf('bash', 'echo $HOME', '$HOME')).toBe('type')
+    })
+
+    it('reads a quote that stays open, an escaped quote and a substitution', () => {
+      expect(typeOf('bash', "  -d '{", "'{")).toBe('string')
+      expect(typeOf('bash', "echo it\\'s", "it\\'s")).toBe('identifier')
+      expect(typeOf('bash', 'exit $?', '$?')).toBe('type')
+      expect(typeOf('bash', 'TOKEN=$(cat token.txt)', '$(')).toBe('punctuation')
+      expect(typeOf('bash', 'TOKEN=$(cat token.txt)', 'cat')).toBe('function')
     })
 
     it('covers every shell alias, and leaves an unknown language flat', () => {
@@ -1143,6 +1300,43 @@ describe('CodeBlock', () => {
       const [first, second] = highlightCode(sheet, 'css')
       expect(first).toEqual([{ text: '/* Card styles', type: 'comment' }])
       expect(second).toEqual([{ text: '   for the store */', type: 'comment' }])
+    })
+
+    it.each(['scss', 'less'])('reads a // comment in %s, whatever it holds', (language) => {
+      const code =
+        "// it's a comment { x\n" +
+        '.card {\n' +
+        '  // x; y }\n' +
+        '  color: red; // brand {\n' +
+        '  background: url(https://example.com/a.png) url(//example.com/b.png);\n' +
+        '  a // note; {\n' +
+        '  { margin: 0; }\n' +
+        '}'
+      const lines = highlightCode(code, language)
+      const comments = lines.map((line) =>
+        line.filter((token) => token.type === 'comment').map((token) => token.text)
+      )
+      expect(comments).toEqual([
+        ["// it's a comment { x"],
+        [],
+        ['// x; y }'],
+        ['// brand {'],
+        [],
+        ['// note; {'],
+        [],
+        []
+      ])
+      expect(typeOf(code, 'color', language)).toBe('function')
+      expect(typeOf(code, 'background', language)).toBe('function')
+      expect(typeOf(code, 'a', language)).toBe('type')
+    })
+
+    it('leaves // alone in plain css', () => {
+      expect(
+        highlightCode('// a', 'css')
+          .flat()
+          .some((token) => token.type === 'comment')
+      ).toBe(false)
     })
 
     it.each(['scss', 'less'])('reads %s with the same grammar', (language) => {
@@ -1468,6 +1662,33 @@ describe('CodeBlock', () => {
         rows.filter((row) => row.change !== 'removed').map((row) => after[(row.newNumber ?? 0) - 1])
       ).toEqual(after)
       expect(pairDiffLines(rows)).toHaveLength(5)
+    })
+
+    it('draws an added file with no removed row, and a deleted file as removed rows', () => {
+      const file = { label: 'File', value: 'file', language: 'javascript' }
+      const added = render(CodeBlock, {
+        props: { tabs: [{ ...file, code: 'a\nb', original: '' }] }
+      })
+      expect(states(added, 'code-block__line')).toEqual(['added', 'added'])
+      expect(added.getByTestId('code-block__copy')).toBeTruthy()
+      added.unmount()
+
+      const deleted = render(CodeBlock, {
+        props: { tabs: [{ ...file, code: '', original: 'a\nb' }] }
+      })
+      expect(states(deleted, 'code-block__line')).toEqual(['removed', 'removed'])
+      expect(deleted.queryByTestId('code-block__copy')).toBeNull()
+      deleted.unmount()
+
+      const split = render(CodeBlock, {
+        props: { tabs: [{ ...file, code: '', original: 'a\nb' }], diffView: 'split' }
+      })
+      expect(states(split, 'code-block__split-line')).toEqual([
+        'removed',
+        'removed',
+        'empty',
+        'empty'
+      ])
     })
 
     it('falls back to removed then added when the edits pass the limit', () => {

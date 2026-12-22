@@ -17,7 +17,7 @@
 | `--secondary-selected` | `#0A0A0A` | `#FFFFFF` | The selected day of a date picker, drawn in the secondary fill. |
 | `--secondary-foreground` | `#FFFFFF` | `#000000` | Text and icons on a --secondary fill. |
 | `--accent` | `#005FCC` | `#99C9FF` | A live state or a connection, never an action: a switch on, a slider fill, diagram edges. |
-| `--accent-mask` | `#0072F51A` | `#0072F51A` | A translucent accent tint; defined, not used by any component yet. |
+| `--accent-mask` | `#0072F51A` | `#0072F51A` | The fill of a disabled switch or menu switch that is on. |
 | `--accent-selected` | `#005FCC` | `#99C9FF` | A selected accent mark; defined, not used by any component yet. |
 | `--accent-foreground` | `#FFFFFF` | `#000000` | Text and icons on an --accent fill. |
 | `--brand-blue` | `#0072F5` | `#0072F5` | The azion.com blue for brand marks only, such as the eyebrow cursor. |
@@ -26,7 +26,7 @@
 | `--bg-surface` | `#FFFFFF` | `#0A0A0A` | Cards, panels and table bodies that sit on the canvas. |
 | `--bg-surface-raised` | `#FFFFFF` | `#141414` | Menus, popovers and the chart tooltip that float above a surface. |
 | `--bg-mask` | `#00000005` | `#FFFFFF0D` | The hover layer on outline and ghost buttons. |
-| `--bg-surface-overlay` | `#FAFAFA` | `#4D4D4D` | A third surface step; defined, not used by any component yet; text on it is --text-default. |
+| `--bg-surface-overlay` | `#FAFAFA` | `#4D4D4D` | A striped table row in light and a small neutral badge; text on it is --text-default. |
 | `--bg-placeholder` | `#00000014` | `#FFFFFF1A` | The translucent fill a loading placeholder reserves the space with. |
 | `--bg-placeholder-highlight` | `#FFFFFF99` | `#FFFFFF1A` | The sweep that passes over a loading placeholder. |
 | `--bg-hover` | `#00000014` | `#FFFFFF14` | The hover fill of an interactive row, item or control. |
@@ -68,7 +68,7 @@
 | `--warning-mark` | `#947105` | `#C59707` | A warning mark standing on the page: the status dot, the outcome disc. |
 | `--danger` | `#F3A5A5` | `#5B0B0B` | The box of an error message, tag or badge, and the danger button. |
 | `--danger-border` | `#E74B4B` | `#E74B4B` | The edge of a danger box and the outline of an invalid field. |
-| `--danger-mask` | `#E51A1A1A` | `#E51A1A33` | The soft tint behind a error alert; text on it stays --text-default, the icon --danger-mark. |
+| `--danger-mask` | `#E51A1A1A` | `#E51A1A33` | The soft tint behind an error alert; text on it stays --text-default, the icon --danger-mark. |
 | `--danger-foreground` | `#2E0606` | `#F9D2D2` | Text and icons on --danger; on a surface, --danger-mark. |
 | `--danger-mark` | `#E51A1A` | `#ED7878` | An error mark standing on the page: the status dot, the outcome disc. |
 | `--info` | `#99C9FF` | `#001833` | The box of an informational message, tag or badge. |
@@ -144,7 +144,7 @@
 | --- | --- | --- | --- |
 | `--spacing-2xl` | `2rem` | sm: 4rem, xl: 6rem | The largest gap, between marketing bands; grows at sm and xl. |
 | `--spacing-xl` | `1.5rem` | sm: 2rem, xl: 3rem | The gap between page sections; grows at sm and xl. |
-| `--spacing-lg` | `1rem` | sm: 1.5rem | Card padding and the page boundary inset; grows at sm. |
+| `--spacing-lg` | `1rem` | sm: 1.5rem | The padding of a card with no header and the page boundary inset; grows at sm. |
 | `--spacing-md` | `1rem` |  | The gap between the parts of one section and the padding of a control. |
 | `--spacing-sm` | `0.75rem` |  | The gap between related controls in a row. |
 | `--spacing-xs` | `0.5rem` |  | The gap between the parts of one control, such as its label and its icon. |

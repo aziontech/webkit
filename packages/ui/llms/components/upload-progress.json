@@ -27,7 +27,7 @@
  ],
  "bestPractices": [
   "Keep the card until the person closes it when anything failed; close it yourself a few seconds after a clean finish if you like.",
-  "Send `error` as the reason (`Connection lost`, `Larger than 300 MB`), not a status code.",
+  "Send `error` as the reason (`Connection lost`, `Larger than 300 MB`), not a status code; without it the row reads `Failed`.",
   "Update `progress` no more than a few times a second; the bars animate between values.",
   "Report the outcome with a toast only when the card is not in view (for example, after the person collapsed it and left the page)."
  ],
@@ -65,7 +65,7 @@
    "type": "boolean",
    "default": "true",
    "required": "false",
-   "doc": "Shows Cancel on running and waiting files and Cancel all in the header."
+   "doc": "Shows Cancel on running and waiting files and Cancel all in the footer."
   },
   {
    "name": "open",

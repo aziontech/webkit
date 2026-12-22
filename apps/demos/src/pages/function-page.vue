@@ -1,8 +1,7 @@
 <script setup lang="ts">
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import { useEnterFrom } from '@aziontech/ui/use-enter-from'
-  import { installLeaveGuard } from '@aziontech/ui/use-leave-guard'
-  import { computed, onBeforeUnmount, provide, ref, watch } from 'vue'
+  import { computed, provide, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
   import ResourceTabBar from '../blocks/detail-resource-resource-tab-bar.vue'
@@ -55,9 +54,6 @@
   const onTab = (value: string) => {
     tab.value = value as FunctionTab
   }
-
-  const removeLeaveGuard = installLeaveGuard(router)
-  onBeforeUnmount(removeLeaveGuard)
 
   const saving = ref(false)
   const dirtyTab = ref('')

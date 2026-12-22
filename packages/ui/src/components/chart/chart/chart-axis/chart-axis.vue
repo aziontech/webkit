@@ -57,6 +57,14 @@
     return Math.max(1, Math.ceil(widest(texts) / (span / (count - 1))))
   }
 
+  type CategoryTick = { key: number; at: number; anchor: 'start' | 'middle' | 'end'; text: string }
+
+  const atEdge = (tick: Omit<CategoryTick, 'anchor'>): CategoryTick => {
+    const half = (tick.text.length * LABEL_CHAR_WIDTH) / 2
+    if (tick.at - half < 0) return { ...tick, anchor: 'start' }
+    return { ...tick, anchor: tick.at + half > ctx.size.value.width ? 'end' : 'middle' }
+  }
+
   const spacedTicks = (texts: string[]) => {
     const layout = ctx.category.value
     const gap = Math.max(widest(texts), plot.value.width / Math.max(1, props.ticks))
@@ -66,11 +74,15 @@
     const span = order.length > 1 ? order[order.length - 1]!.at - order[0]!.at : 0
     const stride =
       order.length > 1 ? Math.max(1, Math.ceil(gap / Math.max(1, span / (order.length - 1)))) : 1
-    return order.flatMap((tick, position) =>
-      position % stride === 0
-        ? [{ key: tick.index, at: tick.at, anchor: 'middle' as const, text: tick.text }]
-        : []
-    )
+    const build = (every: number) =>
+      order.flatMap((tick, position) =>
+        position % every === 0 ? [atEdge({ key: tick.index, at: tick.at, text: tick.text })] : []
+      )
+    for (let every = stride; every <= stride * 2; every += 1) {
+      const ticks = build(every)
+      if (separate(ticks).length === ticks.length) return ticks
+    }
+    return separate(build(stride))
   }
 
   const numericTicks = () => {
@@ -93,19 +105,14 @@
       )
       const texts = inside.map((value) => truncate(ctx.formatLabel(value)))
       const spacing = inside.length > 1 ? Math.abs(at(inside[1]!) - at(inside[0]!)) : Infinity
-      if (inside.length && spacing >= widest(texts)) {
-        return inside.map((value, index) => ({
-          key: value,
-          at: at(value),
-          anchor: 'middle' as const,
-          text: texts[index]!
-        }))
-      }
+      const ticks = inside.map((value, index) =>
+        atEdge({ key: value, at: at(value), text: texts[index]! })
+      )
+      if (ticks.length && spacing >= widest(texts) && separate(ticks).length === ticks.length)
+        return ticks
     }
     return null
   }
-
-  type CategoryTick = { key: number; at: number; anchor: 'start' | 'middle' | 'end'; text: string }
 
   const extent = (tick: CategoryTick): [number, number] => {
     const width = tick.text.length * LABEL_CHAR_WIDTH

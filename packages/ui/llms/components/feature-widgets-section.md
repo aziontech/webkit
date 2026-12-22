@@ -34,7 +34,7 @@ json_url: https://design.azion.run/components/feature-widgets-section.json
     :secondary-action="{ label: 'Docs', href: '/docs', trailing: true }"
     :items="[
       {
-        title: 'Ask your coding agent',
+        title: 'Ask your coding agent.',
         description: 'Connect the Azion MCP servers to your agent.',
         illustration: 'deploy-secure-mcp-server',
         copy: {
@@ -43,7 +43,7 @@ json_url: https://design.azion.run/components/feature-widgets-section.json
         }
       },
       {
-        title: 'Build it in the Console',
+        title: 'Build it in the Console.',
         description: 'Write the handler in the editor and create it.',
         illustration: 'build-applications',
         action: { label: 'Docs', href: '/docs' }
@@ -113,7 +113,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - Visual states: `default`
 - Empty: when `items` is empty the band renders nothing, not the header, not the frame
 - The header renders only when `title` is set; the two actions ride with it
-- A cell's copy button writes `copy.text` to the clipboard on activation, then reads `copiedLabel` (or the catalog's `Copied`) with a check icon for two seconds before it returns to its label; the timer is cleared when the band unmounts. A failed write leaves the label as it was
+- A cell's copy button writes `copy.text` to the clipboard on activation, then reads `copiedLabel` (or the catalog's `Copied`) with a check icon for two seconds before it returns to its label; the timer is cleared when the band unmounts. A write the browser refuses leaves the label as it was and opens the manual-copy panel of `copy-button` on the button, with the text selected in a read-only field
 - The cell's copy text (`data-slot="copy-text"`) is `dir="auto"`: a prompt is natural language, so one written in Arabic or Hebrew reads right to left with its punctuation in place
 - A cell with both `action` and `copy` renders the link button first, then the copy button
 - Media per cell: `scene` wins over `illustration`; the scene receives `hover: true` while the pointer is over its cell (also on `pointermove`, so a pointer left still while the page scrolls under it counts). A scene name that is not registered draws nothing

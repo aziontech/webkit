@@ -8,6 +8,8 @@
   import DropdownMenuGroup from '../../../navigation/dropdown-menu/dropdown-menu-group/dropdown-menu-group.vue'
   import DropdownMenuItem from '../../../navigation/dropdown-menu/dropdown-menu-item/dropdown-menu-item.vue'
   import DropdownMenuTrigger from '../../../navigation/dropdown-menu/dropdown-menu-trigger/dropdown-menu-trigger.vue'
+  import { usePromptInputContext } from '../composables/use-prompt-input-context'
+  import { restoreFocus } from '../lib/restore-focus'
   import { enabledTools, toggleTool } from '../lib/tool-keys'
   import type { PromptInputMenuOption } from '../types'
 
@@ -48,6 +50,8 @@
     browse: [event: MouseEvent | KeyboardEvent]
   }>()
 
+  const { focus } = usePromptInputContext()
+  const chipsEl = ref<HTMLElement | null>(null)
   const cameraEl = ref<HTMLInputElement | null>(null)
   const photosEl = ref<HTMLInputElement | null>(null)
   const touch = useMediaQuery('(pointer: coarse)')
@@ -66,6 +70,11 @@
 
   function toggle(value: string): void {
     model.value = toggleTool(props.tools, model.value, value)
+  }
+
+  function onChipRemove(value: string): void {
+    toggle(value)
+    restoreFocus(chipsEl.value, focus)
   }
 
   function onSelect(event: MouseEvent | KeyboardEvent, value: string | number): void {
@@ -166,6 +175,7 @@
   />
   <ul
     v-if="enabled.length"
+    ref="chipsEl"
     :aria-label="labels.chips"
     :data-testid="`${testId}__enabled`"
     class="m-0 flex list-none flex-wrap gap-(--spacing-2xs) p-0"
@@ -178,7 +188,7 @@
         :label="tool.label"
         removable
         :disabled="disabled"
-        @remove="toggle(tool.value)"
+        @remove="onChipRemove(tool.value)"
       >
         <i
           v-if="tool.icon"

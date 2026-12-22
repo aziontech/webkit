@@ -208,7 +208,7 @@
     () =>
       !blocked.value &&
       series.value.length === 0 &&
-      openByLevel.value.length === 0 &&
+      openByLevel.value.every((level) => level.count === 0) &&
       types.value.length === 0 &&
       entities.value.length === 0 &&
       alerts.value.length === 0 &&

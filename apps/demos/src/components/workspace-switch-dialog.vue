@@ -21,6 +21,7 @@
   } from '../blocks/account-hierarchy.hierarchy-model'
   import type { AccountHierarchyResource } from '../blocks/account-hierarchy.vue'
   import HierarchyResourcesTable from '../blocks/account-hierarchy-hierarchy-resources-table.vue'
+  import { reaches } from '../lib/leave'
   import {
     coloredHierarchy,
     currentOrganization,
@@ -69,17 +70,16 @@
     }
   })
 
-  const choose = (row: AccountHierarchyResource) => {
+  const choose = async (row: AccountHierarchyResource) => {
     if (row.type !== 'workspace') return
     workspaceSwitchOpen.value = false
     if (row.id === currentWorkspaceId.value) {
       toast.info(`You are already in ${row.name}.`)
       return
     }
-    const workspace = switchWorkspace(row.id)
-    if (!workspace) return
-    toast.success(`Switched to ${workspace.name}.`)
-    router.push('/console')
+    if (!(await reaches(router, '/console'))) return
+    switchWorkspace(row.id)
+    toast.success(`Switched to ${row.name}.`)
   }
 
   const onRowAction = (value: DropdownMenuItemValue, row: AccountHierarchyResource) => {

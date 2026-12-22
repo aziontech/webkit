@@ -7,7 +7,27 @@
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
 
+  /** The deployment setting a service deploys with. */
+  export interface ServiceDeploymentSetting {
+    /** Its name. */
+    name: string
+    /** The address that opens it; left out, the name is plain text. */
+    href?: string
+    /** Its binding policy: `strict`, or the words to show. */
+    bindingPolicy?: string
+    /** Its deployment policy: `single`, or the words to show. */
+    deploymentPolicy?: string
+    /** Whether canary is on. */
+    canary?: boolean
+    /** Whether skew protection is on. */
+    skewProtection?: boolean
+    /** The other services that deploy with it, named in the warning. */
+    sharedWith?: string[]
+  }
+
   export interface ServiceDeploymentSettingsProps {
+    /** The deployment setting of the service. */
+    setting: ServiceDeploymentSetting
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -18,8 +38,26 @@
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
-  const SETTINGS_NAME = 'acme-production'
-  const enabled = computed(() => [copy.value.canary, copy.value.skewProtection])
+  const sharedWith = computed(() => props.setting.sharedWith ?? [])
+  const policies = computed(() => {
+    const { bindingPolicy = '', deploymentPolicy = '' } = props.setting
+    return [
+      {
+        label: copy.value.bindingPolicy,
+        value: bindingPolicy === 'strict' ? copy.value.bindingPolicyStrict : bindingPolicy
+      },
+      {
+        label: copy.value.deploymentPolicy,
+        value: deploymentPolicy === 'single' ? copy.value.deploymentPolicySingle : deploymentPolicy
+      }
+    ].filter((policy) => policy.value)
+  })
+  const capabilities = computed(() =>
+    [
+      { label: copy.value.canary, enabled: props.setting.canary },
+      { label: copy.value.skewProtection, enabled: props.setting.skewProtection }
+    ].filter((capability) => capability.enabled !== undefined)
+  )
 
   const DEPLOYMENT_SETTINGS_SUMMARY_CLASS =
     'flex flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs) px-(--spacing-md) pb-(--spacing-md) ' +
@@ -46,58 +84,62 @@
 
           <div :class="DEPLOYMENT_SETTINGS_SUMMARY_CLASS">
             <Tag
-              :label="copy.sharedServices(3)"
+              v-if="sharedWith.length"
+              :label="copy.sharedServices(sharedWith.length + 1)"
               severity="warning"
               size="medium"
               class="shrink-0"
             />
             <div class="pointer-events-auto">
               <TableCellLink
-                :label="SETTINGS_NAME"
-                href="/settings/build-deployment"
+                v-if="setting.href"
+                :label="setting.name"
+                :href="setting.href"
                 :destination="copy.buildDeploymentSettings"
               />
+              <span
+                v-else
+                class="text-body-sm text-(--text-default)"
+                >{{ setting.name }}</span
+              >
             </div>
           </div>
         </div>
 
         <Accordion.Content>
-          <div>
+          <div v-if="sharedWith.length">
             <Alert
               severity="warning"
               size="small"
-              :label="copy.sharedSettingWarning('service-05, service-09')"
+              :label="copy.sharedSettingWarning(sharedWith.join(', '))"
             />
           </div>
 
           <div
             class="grid grid-cols-1 gap-(--spacing-lg) px-(--spacing-md) pt-(--spacing-xs) pb-(--spacing-md) sm:grid-cols-2 lg:grid-cols-4"
           >
-            <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-              <span class="text-label-sm text-(--text-muted)">{{ copy.bindingPolicy }}</span>
+            <div
+              v-for="policy in policies"
+              :key="policy.label"
+              class="flex min-w-0 flex-col gap-(--spacing-2xs)"
+            >
+              <span class="text-label-sm text-(--text-muted)">{{ policy.label }}</span>
               <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
                 <span class="truncate text-body-sm text-(--text-default)">
-                  {{ copy.bindingPolicyStrict }}
-                </span>
-              </span>
-            </div>
-            <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-              <span class="text-label-sm text-(--text-muted)">{{ copy.deploymentPolicy }}</span>
-              <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
-                <span class="truncate text-body-sm text-(--text-default)">
-                  {{ copy.deploymentPolicySingle }}
+                  {{ policy.value }}
                 </span>
               </span>
             </div>
             <div
-              v-for="label in enabled"
-              :key="label"
+              v-for="capability in capabilities"
+              :key="capability.label"
               class="flex min-w-0 flex-col gap-(--spacing-2xs)"
             >
-              <span class="text-label-sm text-(--text-muted)">{{ label }}</span>
+              <span class="text-label-sm text-(--text-muted)">{{ capability.label }}</span>
               <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
                 <svg
-                  class="h-(--size-4) w-(--size-4) shrink-0 text-(--success-foreground)"
+                  v-if="capability.enabled"
+                  class="h-(--size-4) w-(--size-4) shrink-0 text-(--success-mark)"
                   viewBox="0 0 16 16"
                   fill="currentColor"
                   fill-rule="evenodd"
@@ -108,7 +150,7 @@
                   />
                 </svg>
                 <span class="truncate text-body-sm text-(--text-default)">
-                  {{ copy.enabled }}
+                  {{ capability.enabled ? copy.enabled : copy.disabled }}
                 </span>
               </span>
             </div>

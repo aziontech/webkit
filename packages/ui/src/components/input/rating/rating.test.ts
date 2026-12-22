@@ -117,12 +117,14 @@ describe('Rating', () => {
     }))
     const clear = view.getByRole('button', { name: 'Clear rating' }) as HTMLButtonElement
     expect(clear.disabled).toBe(false)
+    expect(clear.hasAttribute('data-empty')).toBe(false)
     await userEvent.click(clear)
     expect(score.value).toBe(0)
     await nextTick()
     expect(document.activeElement).toBe(view.getByRole('radio', { name: '1 star' }))
     expect(radios(view.getByRole('radiogroup')).every((radio) => !radio.checked)).toBe(true)
     expect(clear.disabled).toBe(true)
+    expect(clear.hasAttribute('data-empty')).toBe(true)
   })
 
   it('shows no clear button unless clearable', () => {
@@ -392,6 +394,23 @@ describe('Rating', () => {
       await expectNoA11yViolations(view.container)
       view.unmount()
     }
+  })
+
+  it('leaves modified keys to shortcuts and the browser', async () => {
+    const { getAllByRole, emitted } = render(Rating, { attrs: { 'aria-label': 'Rate' } })
+    const star = getAllByRole('radio')[1]!
+    star.focus()
+    for (const init of [
+      { key: 'Enter', metaKey: true },
+      { key: 'Enter', ctrlKey: true },
+      { key: 'ArrowLeft', altKey: true }
+    ]) {
+      const event = new KeyboardEvent('keydown', { ...init, bubbles: true, cancelable: true })
+      star.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(false)
+    }
+    expect(emitted('select')).toBeUndefined()
+    expect(emitted('update:modelValue')).toBeUndefined()
   })
 })
 

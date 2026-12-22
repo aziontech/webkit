@@ -81,6 +81,35 @@ test('remove names the app files that still import the block', () => {
   }
 })
 
+test('remove names an importer that uses the @ alias add suggests, and ~ in a Nuxt app', () => {
+  const dir = makeProject({
+    'tsconfig.json': JSON.stringify({ compilerOptions: { paths: { '@/*': ['./src/*'] } } })
+  })
+  const nuxt = makeProject({ 'nuxt.config.ts': 'export default {}\n', 'app/app.vue': '' })
+  try {
+    assert.equal(cli(dir, 'add', BLOCK).code, 0)
+    writeFileSync(
+      join(dir, 'src/router.ts'),
+      "export const routes = [{ path: '/create', component: () => import('@/views/create-hub.vue') }]\n"
+    )
+    assert.deepEqual(cliJson(dir, 'remove', BLOCK, '--dry-run').json.importers, [
+      { file: 'src/router.ts', imports: '@/views/create-hub.vue' }
+    ])
+
+    assert.equal(cli(nuxt, 'add', BLOCK).code, 0)
+    writeFileSync(
+      join(nuxt, 'app/app.vue'),
+      "<script setup>\nimport CreateHub from '~/views/create-hub.vue'\n</script>\n"
+    )
+    assert.deepEqual(cliJson(nuxt, 'remove', BLOCK, '--dry-run').json.importers, [
+      { file: 'app/app.vue', imports: '~/views/create-hub.vue' }
+    ])
+  } finally {
+    cleanup(dir)
+    cleanup(nuxt)
+  }
+})
+
 test('remove of a block that was never copied fails and names what is recorded', () => {
   const dir = makeProject()
   try {

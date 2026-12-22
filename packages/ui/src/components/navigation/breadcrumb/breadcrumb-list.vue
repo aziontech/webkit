@@ -26,6 +26,7 @@
         'flex min-w-0 flex-nowrap items-center gap-(--spacing-2xs) rounded-(--shape-button)',
         '[&>li]:min-w-0',
         '[&>li:last-child:not(:first-child)]:shrink-[1000] [&>li:last-child:not(:first-child)]:min-w-10',
+        '[&>li:last-child:not(:first-child):has([role=combobox])]:min-w-16',
         attrs.class as string | undefined
       )
     "

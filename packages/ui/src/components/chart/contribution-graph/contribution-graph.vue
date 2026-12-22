@@ -75,11 +75,6 @@
   const focusedIndex = ref<number>(0)
   const gridEl = ref<globalThis.HTMLDivElement | null>(null)
   const scrollEl = ref<globalThis.HTMLDivElement | null>(null)
-  const { overflowStart, measure } = useContributionGraphScroll(
-    scrollEl,
-    [() => props.items, () => props.year, () => props.endDate],
-    () => dir.value === 'rtl'
-  )
 
   const range = computed(() => {
     const days = grid.value.days
@@ -87,6 +82,15 @@
     const last = days.length - 1 - [...days].reverse().findIndex((d) => d.inRange)
     return { first: Math.max(0, first), last: Math.max(0, last) }
   })
+
+  const { overflowStart, measure } = useContributionGraphScroll(
+    scrollEl,
+    () => {
+      const days = grid.value.days
+      return `${days[range.value.first]?.date}/${days[range.value.last]?.date}`
+    },
+    () => dir.value === 'rtl'
+  )
 
   const rows = computed(() =>
     [0, 1, 2, 3, 4, 5, 6].map((dow) =>
@@ -158,20 +162,14 @@
 
   watch(
     () => grid.value.days,
-    (days) => {
-      hoveredIndex.value = null
-      if (!days.length) {
-        focusedIndex.value = 0
-        return
-      }
-      if (selectedDate.value) {
-        const idx = days.findIndex((d) => d.date === selectedDate.value)
-        if (idx >= 0) {
-          focusedIndex.value = idx
-          return
-        }
-      }
-      focusedIndex.value = range.value.last
+    (days, before) => {
+      const at = (date: string | null | undefined): number =>
+        date ? days.findIndex((day) => day.inRange && day.date === date) : -1
+      const hovered = at(before?.[hoveredIndex.value ?? -1]?.date)
+      const kept = at(before?.[focusedIndex.value]?.date)
+      const picked = at(selectedDate.value)
+      hoveredIndex.value = hovered >= 0 ? hovered : null
+      focusedIndex.value = kept >= 0 ? kept : picked >= 0 ? picked : range.value.last
     },
     { immediate: true }
   )
@@ -206,7 +204,7 @@
     else if (event.key === 'ArrowUp') focusCell(index - 1)
     else if (event.key === 'Home') focusCell(range.value.first)
     else if (event.key === 'End') focusCell(range.value.last)
-    else if (event.key === 'Escape') selectedDate.value = null
+    else if (event.key === 'Escape' && selectedDate.value) selectedDate.value = null
     else return
     event.preventDefault()
   }

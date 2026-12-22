@@ -122,7 +122,7 @@
           </div>
           <div
             v-if="filesOf(lockup.variant).length"
-            class="flex flex-wrap items-center gap-(--spacing-xs) border-t border-(--border-default) bg-(--bg-surface) px-(--spacing-lg) py-(--spacing-sm)"
+            class="flex flex-wrap items-center gap-(--spacing-xs) border-t border-(--border-default) bg-(--bg-surface) px-(--spacing-lg) py-(--spacing-sm) pointer-coarse:gap-y-(--spacing-md)"
             data-docs-logo-lockup
           >
             <span class="me-(--spacing-xs) text-label-sm text-(--text-muted)">
@@ -166,7 +166,7 @@
             />
           </div>
           <div
-            class="flex flex-col items-start gap-(--spacing-xs) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-sm)"
+            class="flex flex-1 flex-col items-start gap-(--spacing-xs) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-sm)"
           >
             <p class="text-body-xs text-(--text-muted)">{{ item.text }}</p>
             <CopyText

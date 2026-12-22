@@ -3,6 +3,7 @@
   import { computed } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
+  import { sampleApplications } from '../blocks/view-marketplace.sample'
   import SolutionPage, {
     type SolutionIntegration
   } from '../blocks/view-marketplace-parts-solution-page.vue'
@@ -81,6 +82,7 @@
     :key="solution.id"
     :integration="described"
     :installs="solutionInstalls(solution.id)"
+    :applications="sampleApplications"
     :running="solutionRunning(solution.id)"
     @install="onInstall"
   />

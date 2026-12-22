@@ -25,7 +25,7 @@
   "`use-heading-navigation`: the composable a page uses to receive a rail activation and scroll its own container."
  ],
  "bestPractices": [
-  "Feed it depth 2 and 3 only; the rail indents each level by 8px and a third level reads as noise.",
+  "Feed it depth 2 and 3 only (a deeper entry is drawn as 3); the rail indents each level by 8px and a third level reads as noise.",
   "Own the active heading in the page (a scroll-spy) and pass it down; do not expect the rail to guess.",
   "Keep the complementary groups to peers of the page, never sections of it: a reader must not read \"Join us on Discord\" as part of what they are reading."
  ],

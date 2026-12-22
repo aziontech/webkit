@@ -75,6 +75,7 @@ const DEMO_LABELS: Record<string, string> = { 'settings-sessions': 'Sign-in hist
 
 const SUPPORT: ConsoleLayoutNavGroup = {
   label: 'Support',
+  icon: 'az az-headphones',
   items: [
     { id: 'support-tickets', label: 'Tickets', icon: 'az az-ticket', href: '/support' },
     {

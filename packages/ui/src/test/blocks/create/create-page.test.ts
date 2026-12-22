@@ -322,6 +322,71 @@ describe('create-page#CreateZone', () => {
   })
 })
 
+describe('create-page zone import', () => {
+  const pasteZone = async (lines: string[]) => {
+    const clipboardData = new DataTransfer()
+    clipboardData.setData('text/plain', lines.join('\n'))
+    screen.getByRole('textbox', { name: 'Domain name' }).dispatchEvent(pasteEvent(clipboardData))
+    await nextTick()
+  }
+
+  it('starts blank with empty defaults, and reads quotes, TTL units, owner-less lines and groups', async () => {
+    const view = render(CreateZoneForm, { props: { defaultValues: {} } })
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Name' }).value).toBe('')
+    expect(screen.queryByRole('list', { name: 'Imported records' })).toBeNull()
+    await pasteZone([
+      '$ORIGIN example.org.',
+      '$TTL 1h',
+      'app IN SOA ns1.example.org. admin.example.org. (',
+      '  1 ; serial',
+      '  7200 3600 1209600 600 )',
+      '    IN NS ns1.example.org.',
+      '    IN A 192.0.2.4 ; web',
+      '    1h30m IN A 192.0.2.5',
+      'edge IN HTTPS 1 . alpn=h2',
+      '    300 IN A 192.0.2.6',
+      '_dmarc IN TXT "v=DMARC1;  p=reject" ; policy',
+      'mail._domainkey 2d TXT ( "v=DKIM1; k=rsa; "',
+      '  "p=MIIB" )'
+    ])
+    await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    const [, values] = view.emitted('submit')?.[0] as [Event, { records: unknown }]
+    expect(values.records).toEqual([
+      { name: 'app', type: 'A', value: '192.0.2.4', ttl: 3600 },
+      { name: 'app', type: 'A', value: '192.0.2.5', ttl: 5400 },
+      { name: 'edge', type: 'A', value: '192.0.2.6', ttl: 300 },
+      { name: '_dmarc', type: 'TXT', value: '"v=DMARC1;  p=reject"', ttl: 3600 },
+      {
+        name: 'mail._domainkey',
+        type: 'TXT',
+        value: '"v=DKIM1; k=rsa; " "p=MIIB"',
+        ttl: 172_800
+      }
+    ])
+  })
+
+  it('keeps a later import when Undo puts back a removed record or a discarded import', async () => {
+    render(CreateZoneForm)
+    const undo = async (message: string) => {
+      const note = (await screen.findByText(message, {}, wait)).closest(
+        '[data-toast-id]'
+      ) as HTMLElement
+      await fireEvent.click(within(note).getByRole('button', { name: 'Undo' }))
+    }
+    await fireEvent.click(screen.getByRole('button', { name: 'Remove CNAME record www' }))
+    await pasteZone(['shop IN A 203.0.113.7', 'cart IN A 203.0.113.8'])
+    expect(recordRows()).toHaveLength(6)
+    await undo('CNAME record www removed.')
+    await waitFor(() => expect(recordRows()).toHaveLength(7))
+    expect(recordRows()[1]?.textContent).toContain('www')
+    await fireEvent.click(screen.getByRole('button', { name: 'Discard import' }))
+    await pasteZone(['shop IN A 203.0.113.7', 'blog IN A 203.0.113.9'])
+    await undo('7 imported records discarded.')
+    await waitFor(() => expect(recordRows()).toHaveLength(8))
+    expect(recordRows()[7]?.textContent).toContain('blog')
+  })
+})
+
 describe('create-page#CreateOrganization', () => {
   it('renders General, Owner, First workspace and Advanced without axe findings', async () => {
     const view = render(CreateOrganization)
@@ -590,6 +655,40 @@ describe('create-page form parts data contract', () => {
     ) as HTMLElement
     await fireEvent.update(screen.getByRole('textbox', { name: /list$/ }), 'example.com/a')
     await fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }))
+    expect(view.emitted('submit')).toHaveLength(1)
+  })
+
+  it.each([
+    ['zone', CreateZoneForm],
+    ['purge', CreatePurgeForm],
+    ['service', CreateServiceForm],
+    ['organization', CreateOrganizationForm]
+  ])('mounts the %s error again when a retry fails the same way', async (_name, form) => {
+    const error = 'The service did not answer.'
+    const view = render(form as Component, { props: { error } })
+    const alertEl = () => view.getByText(error).closest('[data-testid="alert"]') as HTMLElement
+    const first = alertEl()
+    await view.rerender({ error, loading: true })
+    await view.rerender({ error, loading: false })
+    await waitFor(() => expect(first.isConnected).toBe(false), wait)
+    expect(alertEl()).toBeTruthy()
+  })
+
+  it('refuses a service on HTTPS with no HTTPS port, and drops the message back on HTTP', async () => {
+    const view = render(CreateServiceForm)
+    await fireEvent.update(screen.getByRole('textbox', { name: 'Name' }), 'web-app')
+    await fireEvent.update(screen.getByRole('textbox', { name: 'Address' }), 'origin.example.com')
+    await userEvent.click(screen.getByRole('radio', { name: /^HTTP and HTTPS/ }))
+    const ports = screen.getByRole('combobox', { name: 'HTTPS ports' })
+    await userEvent.click(ports)
+    await userEvent.click(await screen.findByRole('option', { name: /443/, selected: true }))
+    await userEvent.keyboard('{Escape}')
+    await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('Select at least one HTTPS port.')).toBeTruthy()
+    expect(view.emitted('submit')).toBeUndefined()
+    await userEvent.click(screen.getByRole('radio', { name: /^HTTP support/ }))
+    expect(screen.queryByText('Select at least one HTTPS port.')).toBeNull()
+    await fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(view.emitted('submit')).toHaveLength(1)
   })
 

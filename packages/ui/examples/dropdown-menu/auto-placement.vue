@@ -20,7 +20,7 @@
         <DropdownMenuTrigger>
           <Button
             variant="outline"
-            label="top-start trigger"
+            label="Top start"
           />
         </DropdownMenuTrigger>
         <DropdownMenuGroup>
@@ -41,7 +41,7 @@
         <DropdownMenuTrigger>
           <Button
             variant="outline"
-            label="top-end trigger"
+            label="Top end"
           />
         </DropdownMenuTrigger>
         <DropdownMenuGroup>
@@ -62,7 +62,7 @@
         <DropdownMenuTrigger>
           <Button
             variant="outline"
-            label="bottom-start trigger"
+            label="Bottom start"
           />
         </DropdownMenuTrigger>
         <DropdownMenuGroup>
@@ -83,7 +83,7 @@
         <DropdownMenuTrigger>
           <Button
             variant="outline"
-            label="bottom-end trigger"
+            label="Bottom end"
           />
         </DropdownMenuTrigger>
         <DropdownMenuGroup>

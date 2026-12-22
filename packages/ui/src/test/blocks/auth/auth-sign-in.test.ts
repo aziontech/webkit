@@ -1,10 +1,12 @@
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, reactive } from 'vue'
 
 import AcceptInvite from '../../../../blocks/auth/auth-sign-in/accept-invite.vue'
 import Login from '../../../../blocks/auth/auth-sign-in/auth-sign-in.vue'
+import { resolveInviteCopy } from '../../../../blocks/auth/auth-sign-in/lib/invite-copy'
+import { resolveSignInCopy } from '../../../../blocks/auth/auth-sign-in/lib/sign-in-copy'
 import DeviceAuthorizationCard from '../../../../blocks/auth/auth-sign-in/parts/device-authorization-card.vue'
 import MfaCodeCard from '../../../../blocks/auth/auth-sign-in/parts/mfa-code-card.vue'
 import MfaSetupCard from '../../../../blocks/auth/auth-sign-in/parts/mfa-setup-card.vue'
@@ -177,6 +179,134 @@ describe('auth/auth-sign-in focus and password managers', () => {
   it('ServiceUnavailable claims nothing the server did not check', () => {
     const view = render(Login, { props: { error: 'service-unavailable' } })
     expect(view.queryByText(/credentials are fine/)).toBeNull()
+  })
+})
+
+describe('auth/auth-sign-in step focus', () => {
+  const focused = (id: string) => waitFor(() => expect(document.activeElement?.id).toBe(id))
+  const press = (view: ReturnType<typeof render>, name: string) =>
+    userEvent.click(view.getByRole('button', { name }))
+
+  it('moves focus to the field of every step it opens', async () => {
+    const view = render(Login, { props: { defaultValues: { email: 'jane.doe@example.com' } } })
+    await focused('login-email')
+    await press(view, 'Continue with email')
+    await focused('login-password')
+    await press(view, 'Change email')
+    await focused('login-email')
+    await press(view, 'Continue with email')
+    await focused('login-password')
+    await press(view, 'Forgot your password?')
+    await focused('reset-email')
+    await press(view, 'Back to sign in')
+    await focused('login-password')
+    await press(view, 'Forgot your password?')
+    await focused('reset-email')
+    await userEvent.keyboard('{Enter}')
+    await focused('reset-sent')
+    await press(view, 'Set a new password')
+    await focused('new-password')
+  })
+
+  it('moves focus when the app opens a step, and Try again forgets the request of the last one', async () => {
+    const view = render(Login, {
+      props: {
+        step: 'new-password',
+        defaultValues: { email: 'jane.doe@example.com', password: 'x' }
+      }
+    })
+    await userEvent.fill(view.getByLabelText(/^New password\b/), 'Correct-horse-9!')
+    await userEvent.fill(view.getByLabelText(/^Confirm\b/), 'Correct-horse-9!')
+    await press(view, 'Reset password')
+    await view.rerender({ step: 'password' })
+    await focused('login-password')
+    await view.rerender({ error: 'server-error' })
+    await press(view, 'Try again')
+    expect(view.emitted('password-reset')).toHaveLength(1)
+    await focused('login-password')
+  })
+
+  it('focuses the password once a Continue request that locked the step ends', async () => {
+    const view = render(Login, { props: { defaultValues: { email: 'jane.doe@example.com' } } })
+    await focused('login-email')
+    await fireEvent.click(view.getByRole('button', { name: 'Continue with email' }))
+    await view.rerender({ loading: true })
+    await waitFor(() => expect(view.getByLabelText(/^Password\b/)).toBeTruthy())
+    await view.rerender({ loading: false })
+    await focused('login-password')
+  })
+
+  it('keeps focus on Try again while the request it repeats runs', async () => {
+    const view = render(Login, {
+      props: {
+        step: 'password',
+        defaultValues: { email: 'jane.doe@example.com', password: 'correct-horse-battery' },
+        error: 'server-error'
+      }
+    })
+    const retry = view.getByRole('button', { name: 'Try again' })
+    await userEvent.click(retry)
+    await view.rerender({ loading: true, error: '' })
+    expect(document.activeElement).toBe(retry)
+    await view.rerender({ loading: false, error: 'server-error' })
+    expect(document.activeElement).toBe(retry)
+  })
+})
+
+describe('auth/auth-sign-in Try again', () => {
+  const retry = async (view: ReturnType<typeof render>) =>
+    fireEvent.click(await view.findByRole('button', { name: 'Try again' }))
+
+  it('sends the reset link again on the sent step, not the sign-in', async () => {
+    const view = render(Login, {
+      props: {
+        step: 'password',
+        defaultValues: { email: 'jane.doe@example.com', password: 'correct-horse-battery' }
+      }
+    })
+    await fireEvent.click(view.getByRole('button', { name: 'Forgot your password?' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Send reset link' }))
+    await view.rerender({ loading: true })
+    await view.rerender({ loading: false, error: 'server-error' })
+    await retry(view)
+    expect(view.emitted<unknown[]>('reset-request')?.map((call) => call[1])).toEqual([
+      'jane.doe@example.com',
+      'jane.doe@example.com'
+    ])
+    expect(view.emitted('submit')).toBeUndefined()
+    expect(view.emitted('resend')).toBeUndefined()
+  })
+
+  it('sends the new password again on the new-password step', async () => {
+    const view = render(Login, {
+      props: { step: 'new-password', defaultValues: { email: 'jane.doe@example.com' } }
+    })
+    await userEvent.fill(view.getByLabelText(/^New password\b/), 'Correct-horse-9!')
+    await userEvent.fill(view.getByLabelText(/^Confirm\b/), 'Correct-horse-9!')
+    await fireEvent.click(view.getByRole('button', { name: 'Reset password' }))
+    await view.rerender({ loading: true })
+    await view.rerender({ loading: false, error: 'timeout' })
+    await retry(view)
+    expect(view.emitted<unknown[]>('password-reset')?.map((call) => call[1])).toEqual([
+      'Correct-horse-9!',
+      'Correct-horse-9!'
+    ])
+  })
+
+  it('repeats a failed Continue and a failed provider, whatever step the card shows', async () => {
+    const view = render(Login, { props: { defaultValues: { email: 'jane.doe@example.com' } } })
+    await fireEvent.click(view.getByRole('button', { name: 'Continue with GitHub' }))
+    await view.rerender({ error: 'server-error' })
+    await retry(view)
+    expect(view.emitted<unknown[]>('provider-click')?.map((call) => call[1])).toEqual([
+      'github',
+      'github'
+    ])
+    await fireEvent.click(view.getByRole('button', { name: 'Continue with email' }))
+    await view.rerender({ error: 'timeout' })
+    await retry(view)
+    expect(view.emitted('continue')).toHaveLength(2)
+    expect(view.emitted('submit')).toBeUndefined()
   })
 })
 
@@ -564,6 +694,96 @@ describe('auth/auth-sign-in', () => {
     expect(fresh.getByText(/Check your inbox at/).textContent).toBe(takenText)
   })
 
+  it('confirms a resent link only once the request ends with no error', async () => {
+    const answer = reactive({ loading: false, error: '' })
+    const resent: string[] = []
+    const view = render(
+      defineComponent({
+        setup: () => () =>
+          h(Login, {
+            step: 'sent',
+            defaultValues: { email: 'jane.doe@example.com' },
+            loading: answer.loading,
+            error: answer.error,
+            onResend: (_event: MouseEvent, email: string) => {
+              resent.push(email)
+              answer.error = ''
+              answer.loading = true
+            }
+          })
+      })
+    )
+    const confirmation = () => view.queryByText('We sent another link to jane.doe@example.com.')
+    await fireEvent.click(view.getByRole('button', { name: 'Resend email' }))
+    await waitFor(() =>
+      expect(view.container.querySelector('form')?.getAttribute('aria-busy')).toBe('true')
+    )
+    expect(confirmation()).toBeNull()
+    Object.assign(answer, { loading: false, error: 'server-error' })
+    const retry = await view.findByRole('button', { name: 'Try again' })
+    expect(confirmation()).toBeNull()
+
+    await fireEvent.click(retry)
+    expect(resent).toEqual(['jane.doe@example.com', 'jane.doe@example.com'])
+    await waitFor(() => expect(retry.getAttribute('aria-busy')).toBe('true'))
+    expect(view.getByRole('button', { name: 'Try again' })).toBe(retry)
+    expect(confirmation()).toBeNull()
+    answer.loading = false
+    await waitFor(() => expect(confirmation()).toBeTruthy())
+    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
+  })
+
+  it('confirms a resent link right away without loading, and waits when loading starts late', async () => {
+    const view = render(Login, {
+      props: { step: 'sent', defaultValues: { email: 'jane.doe@example.com' } }
+    })
+    await fireEvent.click(view.getByRole('button', { name: 'Resend email' }))
+    expect(await view.findByText('We sent another link to jane.doe@example.com.')).toBeTruthy()
+    await view.rerender({ loading: true })
+    expect(view.queryByText('We sent another link to jane.doe@example.com.')).toBeNull()
+    await view.rerender({ loading: false })
+    expect(await view.findByText('We sent another link to jane.doe@example.com.')).toBeTruthy()
+  })
+
+  it('SignUp: a failed request says so with Try again and never claims the link was sent', async () => {
+    const view = render(SignUp, { props: { defaultEmail: 'jane.doe@example.com' } })
+    await userEvent.fill(view.getByLabelText(/^Password\b/), 'Correct-horse-9!')
+    await fireEvent.click(view.getByRole('button', { name: 'Sign up' }))
+    await view.rerender({ loading: true })
+    await view.rerender({ loading: false, error: 'server-error' })
+    await waitFor(() => expect(view.getByText(/Sign-up failed on our side/)).toBeTruthy())
+    expect(view.queryByText(/Check your inbox at/)).toBeNull()
+
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+    expect(view.emitted<unknown[]>('submit')?.[1]?.[1]).toEqual({
+      email: 'jane.doe@example.com',
+      password: 'Correct-horse-9!'
+    })
+    await view.rerender({ loading: true, error: '' })
+    await view.rerender({ loading: false, error: 'The domain is blocked.' })
+    await waitFor(() => expect(view.getByText('The domain is blocked.')).toBeTruthy())
+    await view.rerender({ loading: true })
+    await view.rerender({ loading: false, error: '' })
+    await waitFor(() => expect(view.getByText(/Check your inbox at/)).toBeTruthy())
+    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
+  })
+
+  it('SignUp: Try again after a failed provider repeats the provider', async () => {
+    const view = render(SignUp)
+    await fireEvent.click(view.getByRole('button', { name: 'Continue with GitHub' }))
+    await view.rerender({ loading: true })
+    await view.rerender({ loading: false, error: 'server-error' })
+    await fireEvent.click(await view.findByRole('button', { name: 'Try again' }))
+    expect(view.emitted<unknown[]>('provider-click')?.map((call) => call[1])).toEqual([
+      'github',
+      'github'
+    ])
+    expect(view.emitted('submit')).toBeUndefined()
+    await view.rerender({ loading: true, error: '' })
+    await view.rerender({ loading: false })
+    expect(view.queryByText(/Check your inbox at/)).toBeNull()
+  })
+
   it('SignUp: the sign-in link and the frame links follow their props', () => {
     const view = render(SignUp, {
       props: { signInHref: '/app/auth/sign-in', homeHref: '/', docsHref: '/guides' }
@@ -594,6 +814,20 @@ describe('auth/auth-sign-in', () => {
     await waitFor(() =>
       expect(view.getByText('We sent another link to jane.doe@example.com.')).toBeTruthy()
     )
+  })
+
+  it('CheckInbox: a failed resend says so with Try again and never claims the link was sent', async () => {
+    const view = render(CheckInbox)
+    await fireEvent.click(view.getByRole('button', { name: 'Resend email' }))
+    await view.rerender({ loading: true })
+    await view.rerender({ loading: false, error: 'server-error' })
+    expect(await view.findByText(/No verification link was sent/)).toBeTruthy()
+    expect(view.queryByText(/We sent another link/)).toBeNull()
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+    expect(view.emitted('resend')).toHaveLength(2)
+    await view.rerender({ loading: true, error: '' })
+    await view.rerender({ loading: false })
+    expect(await view.findByText(/We sent another link/)).toBeTruthy()
   })
 
   it('CheckInbox: names the address it is given and links back to sign in', () => {
@@ -902,5 +1136,17 @@ describe('auth/auth-sign-in#Invite', () => {
     ).toBeTruthy()
     expect(translated.getByRole('button', { name: 'Aceitar convite' })).toBeTruthy()
     expect(translated.getByLabelText(/^Nome completo\b/)).toBeTruthy()
+  })
+
+  it.each([
+    ['pt', 'pt-BR'],
+    ['pt-PT', 'pt-BR'],
+    ['pt-br', 'pt-BR'],
+    ['es-MX', 'es'],
+    ['fr', 'en']
+  ])('reads the copy of %s from the %s messages', (tag, messages) => {
+    expect(resolveSignInCopy(tag)).toBe(resolveSignInCopy(messages))
+    expect(resolveInviteCopy(tag)).toBe(resolveInviteCopy(messages))
+    if (messages !== 'en') expect(resolveSignInCopy(tag)).not.toBe(resolveSignInCopy('en'))
   })
 })

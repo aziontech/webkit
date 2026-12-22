@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 
-import { appLayout, inSrc } from '../app-layout.js'
+import { aliasedPath, appLayout, inSrc } from '../app-layout.js'
 import { read, toPosix } from './manifest.js'
 
 const ROUTER_CANDIDATES = [
@@ -24,12 +24,12 @@ function firstExisting(projectDir, candidates) {
 function vueImportDirs(projectDir, routerRel) {
   const src = read(join(projectDir, routerRel)) || ''
   const routerDir = dirname(join(projectDir, routerRel))
+  const layout = appLayout(projectDir)
   const counts = new Map()
   for (const m of src.matchAll(/['"]((?:@\/|\.{1,2}\/)[^'"]+\.vue)['"]/g)) {
     const spec = m[1]
-    const abs = spec.startsWith('@/')
-      ? join(projectDir, 'src', spec.slice(2))
-      : resolve(routerDir, spec)
+    const aliased = aliasedPath(layout, spec)
+    const abs = aliased ? join(projectDir, aliased) : resolve(routerDir, spec)
     const rel = toPosix(relative(projectDir, abs)).split('/')
     if (rel[0] === '..' || rel.length < 2) continue
     const dir =

@@ -450,6 +450,54 @@ describe('shell/shell-console organization row', () => {
   })
 })
 
+describe('shell/shell-console#AccountSwitch organization row', () => {
+  it('lists the organizations of the accounts it is given and emits choose for one', async () => {
+    const accounts = [
+      { id: '9001', clientId: 'c1', name: 'Acme Retail', type: 'organization' as const },
+      { id: '9002', clientId: 'c2', name: 'Acme Media', type: 'organization' as const }
+    ].map((account) => ({ ...account, parentId: null }))
+    const chosen: string[] = []
+    const view = at(AccountSwitchPage, 1280, {
+      accounts,
+      activeKey: '9001',
+      onChoose: (_event: MouseEvent, account: { id: string }) => chosen.push(account.id)
+    })
+    const footer = within(view.getByTestId('console-layout__account'))
+    await fireEvent.click(footer.getByRole('button', { name: 'Account menu' }))
+    const trigger = await waitFor(() =>
+      within(document.body).getByRole('menuitem', { name: /Acme Retail/ })
+    )
+    await fireEvent.keyDown(trigger, { key: 'ArrowRight' })
+    const other = await waitFor(() =>
+      within(document.body).getByRole('menuitem', { name: /Acme Media/ })
+    )
+    await fireEvent.click(other)
+    expect(chosen).toEqual(['9002'])
+  })
+})
+
+describe('shell/shell-console palette theme', () => {
+  it('Switch theme changes what is on screen when the mode is system on a dark OS', async () => {
+    const real = window.matchMedia.bind(window)
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) =>
+      query === '(prefers-color-scheme: dark)'
+        ? Object.assign(new EventTarget(), {
+            matches: true,
+            media: query,
+            onchange: null,
+            addListener: () => {},
+            removeListener: () => {}
+          })
+        : real(query)
+    )
+    const view = at(ConsoleShell, 1280, sampleShellConsole)
+    await fireEvent.click(view.getAllByRole('button', { name: /search/i })[0]!)
+    const item = await waitFor(() => within(document.body).getByText('Switch theme'))
+    await fireEvent.click(item)
+    await waitFor(() => expect(document.documentElement.getAttribute('data-theme')).toBe('light'))
+  })
+})
+
 describe('shell/shell-console states render the shell', () => {
   it('Notifications: the list and the caught-up message never show together', async () => {
     render(Notifications)

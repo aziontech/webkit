@@ -1,16 +1,17 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
   import { computed, ref } from 'vue'
-  import { useRoute, useRouter } from 'vue-router'
+  import { useRoute } from 'vue-router'
 
   import CustomPageForm, {
     type ViewCustomPagesFormValues
   } from '../blocks/view-custom-pages-custom-page-form.vue'
+  import { useSettledLeave } from '../lib/leave'
   import { connectors, customPageFormValues, findCustomPage, saveCustomPage } from '../lib/products'
   import NotFoundPage from './not-found-page.vue'
 
   const route = useRoute()
-  const router = useRouter()
+  const { leave, leaveLater } = useSettledLeave()
   const creating = computed(() => route.name === 'custom-page-create')
   const id = computed(() => String(route.params.id ?? ''))
   const values = computed(() => (creating.value ? undefined : customPageFormValues(id.value)))
@@ -21,14 +22,16 @@
   )
 
   const onSubmit = (_event: Event, submitted: ViewCustomPagesFormValues) => {
+    const created = creating.value
+    const target = id.value
+    const leaveForm = leaveLater()
     saving.value = true
     setTimeout(() => {
-      const created = creating.value
-      const saved = saveCustomPage(created ? null : id.value, submitted)
+      const saved = saveCustomPage(created ? null : target, submitted)
       toast.success(created ? `${submitted.name} created.` : `${submitted.name} saved.`, {
         closable: true
       })
-      if (created) router.push(`/console/custom-pages/${saved}`)
+      if (created) leaveForm(`/console/custom-pages/${saved}`)
       saving.value = false
     }, 600)
   }
@@ -45,6 +48,6 @@
     :connectors="connectorOptions"
     :saving="saving"
     @submit="onSubmit"
-    @cancel="router.push('/console/custom-pages')"
+    @cancel="leave('/console/custom-pages')"
   />
 </template>

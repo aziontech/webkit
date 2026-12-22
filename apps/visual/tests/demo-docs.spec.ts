@@ -58,6 +58,40 @@ test.describe('demo docs area', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'Rule structure' })).toBeInViewport()
   })
 
+  test('a section link, a direct section address and Back land where they point', async ({
+    page
+  }) => {
+    const section = page.locator('#deploy-a-template')
+    const header = page.getByRole('banner').first()
+    const expectBelowHeader = async (target: typeof section) => {
+      await expect
+        .poll(async () => {
+          const bar = await header.boundingBox()
+          const box = await target.boundingBox()
+          return bar && box ? Math.round(box.y - (bar.y + bar.height)) : -1
+        })
+        .toBeGreaterThanOrEqual(0)
+      await expect(target).toBeInViewport()
+    }
+    await page.goto(`${DEMOS}/docs/get-started/first-deploy`)
+    await page.locator('main a[href="#deploy-a-template"]').first().click()
+    await expect(page).toHaveURL(/#deploy-a-template$/)
+    await settle(page)
+    await expectBelowHeader(section)
+    const place = await page.evaluate(() => globalThis.scrollY)
+    expect(place).toBeGreaterThan(0)
+    await page
+      .getByRole('navigation', { name: 'Documentation' })
+      .getByRole('link', { name: 'Create an account', exact: true })
+      .click()
+    await expect(page).toHaveURL(/\/create-an-account$/)
+    await expect.poll(() => page.evaluate(() => globalThis.scrollY)).toBe(0)
+    await page.goBack()
+    await expect.poll(() => page.evaluate(() => globalThis.scrollY)).toBe(place)
+    await page.goto(`${DEMOS}/docs/applications#rule-structure`)
+    await expectBelowHeader(page.locator('#rule-structure'))
+  })
+
   test('every other docs page renders from the docs tree', async ({ page }) => {
     await page.goto(`${DEMOS}/docs/templates/hono`)
     await expect(page.getByRole('heading', { level: 1, name: 'Hono' })).toBeVisible()

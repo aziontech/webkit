@@ -99,14 +99,15 @@
   })
 
   const ROOT_CLASS =
-    'group gap-(--spacing-xs) ps-(--spacing-md) pe-(--spacing-xs) [[data-slot=input-group]>&]:border-0'
+    'group gap-(--spacing-xs) ps-(--spacing-sm) pe-(--spacing-xs) [[data-slot=input-group]>&]:border-0'
 
   const INPUT_CLASS =
-    'relative z-(--z-control) w-full min-w-0 border-0 bg-transparent p-0 ' +
+    'relative z-(--z-control) h-full w-full min-w-0 self-stretch border-0 bg-transparent p-0 ' +
     'outline-none text-label-sm ' +
     'group-data-[monospace]:text-label-code-sm ' +
     'pointer-coarse:text-body-md pointer-coarse:group-data-[monospace]:text-label-code-lg ' +
-    'text-(--text-default) placeholder:text-(--text-muted) disabled:cursor-not-allowed disabled:text-(--text-disabled) read-only:cursor-default ' +
+    'text-(--text-default) placeholder:text-(--text-muted) disabled:cursor-not-allowed disabled:text-(--text-disabled) disabled:placeholder:text-(--text-disabled) ' +
+    'read-only:cursor-default placeholder-shown:text-ellipsis ' +
     'transition-opacity duration-moderate-01 ease-productive-entrance motion-reduce:transition-none'
 </script>
 
@@ -137,6 +138,9 @@
       :placeholder="placeholder"
       :maxlength="maxLength"
       :autocomplete="autocomplete"
+      autocapitalize="none"
+      autocorrect="off"
+      spellcheck="false"
       :readonly="readonly"
       :data-testid="testId"
       :dir="model ? 'auto' : undefined"

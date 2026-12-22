@@ -417,124 +417,124 @@ payload take `DocTableOfContentsItem` / `DocTableOfContentsGroup` (was `DocTocIt
 `DropdownMenuOptionValue`); `CliTerminalSection` `primaryAction` is a `ModuleHeaderAction` (was
 `CliTerminalAction`).
 
-| v5 type                                | v6 type                                        |
-| -------------------------------------- | ---------------------------------------------- |
-| `AppliedFilter`                        | `TableAppliedFilter`                           |
-| `ArchitectureTabsAction`               | `ModuleHeaderAction`                           |
-| `ArticleBodyCrumb`                     | `BreadcrumbItemData`                           |
-| `ArticleCardsMark`                     | `ThirdPartyLogoMark`                           |
-| `ArticleIndexBlogAuthor`               | `ArticleIndexSectionAuthor`                    |
-| `ArticleIndexBlogEmpty`                | `ArticleIndexSectionEmpty`                     |
-| `ArticleIndexBlogMark`                 | `ThirdPartyLogoMark`                           |
-| `ArticleIndexBlogRowKind`              | `ArticleIndexSectionRowKind`                   |
-| `ArticleIndexBlogSearch`               | `ArticleIndexSectionSearch`                    |
-| `ArticleIndexResourceHubEmpty`         | `ArticleIndexSectionEmpty`                     |
-| `ArticleIndexResourceHubFacet`         | `ArticleIndexSectionFacet`                     |
-| `ArticleIndexResourceHubItem`          | `ArticleIndexSectionItem`                      |
-| `ArticleIndexResourceHubMark`          | `ThirdPartyLogoMark`                           |
-| `ArticleIndexResourceHubRowKind`       | `ArticleIndexSectionRowKind`                   |
-| `BoxGridSelectionItem`                 | `RadioGroupOption`                             |
-| `CalendarMonth`                        | `DatePickerMonth`                              |
-| `CalendarOrientation`                  | `DatePickerOrientation`                        |
-| `CalendarProps`                        | `DatePickerProps`                              |
-| `CalendarSize`                         | `DatePickerSize`                               |
-| `CalendarValue`                        | `DatePickerValue`                              |
-| `CardsItemSlotProps`                   | `CardListItemSlotProps`                        |
-| `CardsSelectionMode`                   | `CardListSelectionMode`                        |
-| `ClientMosaicColumnsLogoTreatment`     | `ThirdPartyLogoTreatment`                      |
-| `ClientMosaicLogoTreatment`            | `ThirdPartyLogoTreatment`                      |
-| `ClientQuotesAction`                   | `ModuleHeaderAction`                           |
-| `CliTerminalAction`                    | `ModuleHeaderAction`                           |
-| `ClosingCallToActionAction`            | `ModuleHeaderAction`                           |
-| `ClosingCallToActionAgentsAction`      | `ClosingCallToActionSectionAudienceAction`     |
-| `ClosingCallToActionAgentsActionKind`  | `ClosingCallToActionSectionAudienceActionKind` |
-| `ClosingCallToActionAgentsAudience`    | `ClosingCallToActionSectionAudience`           |
-| `ClosingCallToActionAgentsCopy`        | `ClosingCallToActionSectionAudienceCopy`       |
-| `ClosingCallToActionTemplatesAction`   | `ModuleHeaderAction`                           |
-| `ClosingCallToActionTemplatesTemplate` | `TemplateGallerySectionTemplate`               |
-| `CodeSplitAction`                      | `MediaSplitSectionAction`                      |
-| `CodeSplitActionKind`                  | `MediaSplitSectionActionKind`                  |
-| `CollectionCardsProps`                 | `CollectionCardListProps`                      |
-| `CommandMenuContext`                   | `CommandContext`                               |
-| `CommandMenuItemValue`                 | `CommandItemValue`                             |
-| `CommandMenuRegisteredItem`            | `CommandRegisteredItem`                        |
-| `ComparePlansAction`                   | `ModuleHeaderAction`                           |
-| `CompareSupportTiersAction`            | `ModuleHeaderAction`                           |
-| `CompareSupportTiersRow`               | `PlanComparisonSectionRow`                     |
-| `CompareSupportTiersSection`           | `PlanComparisonSectionSection`                 |
-| `CompareSupportTiersTier`              | `PlanComparisonSectionPlan`                    |
-| `CompareSupportTiersValue`             | `PlanComparisonSectionValue`                   |
-| `ComplianceBadgesAction`               | `ModuleHeaderAction`                           |
-| `ContactHubAction`                     | `ModuleHeaderAction`                           |
-| `ContentColumnsItem`                   | `CapabilityGridSectionItem`                    |
-| `Country`                              | `PhoneInputCountry`                            |
-| `DocCardGroupCols`                     | `DocCardGroupColumns`                          |
-| `DocCrumb`                             | `BreadcrumbItemData`                           |
-| `DocPageAction`                        | `DocPageHeaderAction`                          |
-| `DocPageLink`                          | `DocPreviousNextLink`                          |
-| `DocTocGroup`                          | `DocTableOfContentsGroup`                      |
-| `DocTocItem`                           | `DocTableOfContentsItem`                       |
-| `DocTocLink`                           | `DocTableOfContentsLink`                       |
-| `DropdownContext`                      | `DropdownMenuContext`                          |
-| `DropdownOptionValue`                  | `DropdownMenuOptionValue`                      |
-| `DropdownPlacement`                    | `DropdownMenuSide`                             |
-| `DropdownPlacementInput`               | `DropdownMenuSide`                             |
-| `FeatureTabsAction`                    | `ModuleHeaderAction`                           |
-| `FeatureWidgetsAction`                 | `ModuleHeaderAction`                           |
-| `FilterField`                          | `TableFilterField`                             |
-| `FilterOperator`                       | `TableFilterOperator`                          |
-| `FilterValue`                          | `TableFilterValue`                             |
-| `HeroBandAction`                       | `ModuleHeaderAction`                           |
-| `HeroCopyOnTopArtAction`               | `ModuleHeaderAction`                           |
-| `HeroCopyOnTopArtLevel`                | `HeroSectionLevel`                             |
-| `HeroCopyOnTopArtNode`                 | `HeroSectionNode`                              |
-| `HeroWithOpeningAction`                | `ModuleHeaderAction`                           |
-| `HeroWithOpeningItem`                  | `HeroSectionItem`                              |
-| `HeroWithOpeningTitleLength`           | `HeroSectionTitleLength`                       |
-| `InputNumberSize`                      | `NumberInputSize`                              |
-| `InputPasswordAutocomplete`            | `PasswordInputAutocomplete`                    |
-| `InputTextSize`                        | `InputSize`                                    |
-| `InputTextType`                        | `InputType`                                    |
-| `ListingTableAction`                   | `ModuleHeaderAction`                           |
-| `LogoWallQuoteAction`                  | `ModuleHeaderAction`                           |
-| `LogoWallQuoteLogoTreatment`           | `ThirdPartyLogoTreatment`                      |
-| `MediaSplitStackAction`                | `ModuleHeaderAction`                           |
-| `MessageSeverity`                      | `AlertSeverity`                                |
-| `MessageSize`                          | `AlertSize`                                    |
-| `MoveDirection`                        | `TransferListMoveDirection`                    |
-| `NetworkSectionLogoTreatment`          | `ThirdPartyLogoTreatment`                      |
-| `PaginatorContext`                     | `PaginationContext`                            |
-| `PasswordRequirement`                  | `PasswordRequirementsRule`                     |
-| `PhoneNumber`                          | `PhoneInputValue`                              |
-| `PickListContext`                      | `TransferListContext`                          |
-| `PickListItems`                        | `TransferListItems`                            |
-| `PickListSide`                         | `TransferListSide`                             |
-| `PickListValue`                        | `TransferListValue`                            |
-| `PopoverPlacementInput`                | `PopoverSide`                                  |
-| `PricingPlansAction`                   | `ModuleHeaderAction`                           |
-| `ProgressBarShape`                     | `ProgressKind`                                 |
-| `ProgressBarSize`                      | `ProgressSize`                                 |
-| `ResizablePanelContext`                | `ResizableContext`                             |
-| `ResizablePanelOrientation`            | `ResizableOrientation`                         |
-| `ResizablePanelPaneApi`                | `ResizablePaneApi`                             |
-| `ResourceGridAction`                   | `CapabilityGridSectionAction`                  |
-| `ResourceGridItem`                     | `CapabilityGridSectionItem`                    |
-| `SegmentedButtonSize`                  | `ToggleGroupSize`                              |
-| `SortDirection`                        | `TableSortDirection`                           |
-| `StickyScrollCodeAction`               | `FeatureScrollSectionAction`                   |
-| `StickyScrollCodeActionKind`           | `FeatureScrollSectionActionKind`               |
-| `StickyScrollCodeItem`                 | `FeatureScrollSectionItem`                     |
-| `StickyScrollCodeSample`               | `FeatureScrollSectionCode`                     |
-| `StoryLibraryClient`                   | `ThirdPartyLogoMark`                           |
-| `SubjectLibraryAction`                 | `ModuleHeaderAction`                           |
-| `TabViewContext`                       | `TabsContext`                                  |
-| `TabViewSlideDirection`                | `TabsSlideDirection`                           |
-| `TabViewTabRegistration`               | `TabsTabRegistration`                          |
-| `TabViewValue`                         | `TabsValue`                                    |
-| `TemplateGalleryAction`                | `ModuleHeaderAction`                           |
-| `TooltipPlacementInput`                | `TooltipSide`                                  |
-| `UseCaseLinksItem`                     | `CapabilityGridSectionItem`                    |
-| `UseCasesAction`                       | `ModuleHeaderAction`                           |
+| v5 type                                | v6 type                                           |
+| -------------------------------------- | ------------------------------------------------- |
+| `AppliedFilter`                        | `TableAppliedFilter`                              |
+| `ArchitectureTabsAction`               | `ModuleHeaderAction`                              |
+| `ArticleBodyCrumb`                     | `BreadcrumbItemData`                              |
+| `ArticleCardsMark`                     | `ThirdPartyLogoMark`                              |
+| `ArticleIndexBlogAuthor`               | `ArticleIndexSectionAuthor`                       |
+| `ArticleIndexBlogEmpty`                | removed (flat props)                              |
+| `ArticleIndexBlogMark`                 | `ThirdPartyLogoMark`                              |
+| `ArticleIndexBlogRowKind`              | `ArticleIndexSectionRowVariant`                   |
+| `ArticleIndexBlogSearch`               | removed (flat props)                              |
+| `ArticleIndexResourceHubEmpty`         | removed (flat props)                              |
+| `ArticleIndexResourceHubFacet`         | `ArticleIndexSectionFacet`                        |
+| `ArticleIndexResourceHubItem`          | `ArticleIndexSectionItem`                         |
+| `ArticleIndexResourceHubMark`          | `ThirdPartyLogoMark`                              |
+| `ArticleIndexResourceHubRowKind`       | `ArticleIndexSectionRowVariant`                   |
+| `BoxGridSelectionItem`                 | `RadioGroupOption`                                |
+| `CalendarMonth`                        | `DatePickerMonth`                                 |
+| `CalendarOrientation`                  | `DatePickerOrientation`                           |
+| `CalendarProps`                        | `DatePickerProps`                                 |
+| `CalendarSize`                         | `DatePickerSize`                                  |
+| `CalendarValue`                        | `DatePickerValue`                                 |
+| `CardsItemSlotProps`                   | `CardListItemSlotProps`                           |
+| `CardsSelectionMode`                   | `CardListSelectionMode`                           |
+| `ClientMosaicColumnsLogoTreatment`     | `ThirdPartyLogoTreatment`                         |
+| `ClientMosaicLogoTreatment`            | `ThirdPartyLogoTreatment`                         |
+| `ClientQuotesAction`                   | `ModuleHeaderAction`                              |
+| `CliTerminalAction`                    | `ModuleHeaderAction`                              |
+| `ClosingCallToActionAction`            | `ModuleHeaderAction`                              |
+| `ClosingCallToActionAgentsAction`      | `ClosingCallToActionSectionAudienceAction`        |
+| `ClosingCallToActionAgentsActionKind`  | `ClosingCallToActionSectionAudienceActionVariant` |
+| `ClosingCallToActionAgentsAudience`    | `ClosingCallToActionSectionAudience`              |
+| `ClosingCallToActionAgentsCopy`        | `ClosingCallToActionSectionAudienceCopy`          |
+| `ClosingCallToActionTemplatesAction`   | `ModuleHeaderAction`                              |
+| `ClosingCallToActionTemplatesTemplate` | `TemplateGallerySectionTemplate`                  |
+| `CodeSplitAction`                      | `MediaSplitSectionAction`                         |
+| `CodeSplitActionKind`                  | `MediaSplitSectionActionVariant`                  |
+| `CollectionCardsProps`                 | `CollectionCardListProps`                         |
+| `CommandMenuContext`                   | `CommandContext`                                  |
+| `CommandMenuItemValue`                 | `CommandItemValue`                                |
+| `CommandMenuRegisteredItem`            | `CommandRegisteredItem`                           |
+| `ComparePlansAction`                   | `ModuleHeaderAction`                              |
+| `CompareSupportTiersAction`            | `ModuleHeaderAction`                              |
+| `CompareSupportTiersRow`               | `PlanComparisonSectionRow`                        |
+| `CompareSupportTiersSection`           | `PlanComparisonSectionSection`                    |
+| `CompareSupportTiersTier`              | `PlanComparisonSectionPlan`                       |
+| `CompareSupportTiersValue`             | `PlanComparisonSectionValue`                      |
+| `ComplianceBadgesAction`               | `ModuleHeaderAction`                              |
+| `ContactHubAction`                     | `ModuleHeaderAction`                              |
+| `ContentColumnsItem`                   | `CapabilityGridSectionItem`                       |
+| `Country`                              | `PhoneInputCountry`                               |
+| `DocCardGroupCols`                     | `DocCardGroupColumns`                             |
+| `DocCrumb`                             | `BreadcrumbItemData`                              |
+| `DocPageAction`                        | `DocPageHeaderAction`                             |
+| `DocPageLink`                          | `DocPreviousNextLink`                             |
+| `DocTocGroup`                          | `DocTableOfContentsGroup`                         |
+| `DocTocItem`                           | `DocTableOfContentsItem`                          |
+| `DocTocLink`                           | `DocTableOfContentsLink`                          |
+| `DropdownContext`                      | `DropdownMenuContext`                             |
+| `DropdownOptionValue`                  | `DropdownMenuItemValue`                           |
+| `DropdownPlacement`                    | `DropdownMenuSide`                                |
+| `DropdownPlacementInput`               | `DropdownMenuSide`                                |
+| `FeatureTabsAction`                    | `ModuleHeaderAction`                              |
+| `FeatureWidgetsAction`                 | `ModuleHeaderAction`                              |
+| `FilterField`                          | `TableFilterField`                                |
+| `FilterOperator`                       | `TableFilterOperator`                             |
+| `FilterValue`                          | `TableFilterValue`                                |
+| `HeroBandAction`                       | `ModuleHeaderAction`                              |
+| `HeroCopyOnTopArtAction`               | `ModuleHeaderAction`                              |
+| `HeroCopyOnTopArtLevel`                | `HeroSectionLevel`                                |
+| `HeroCopyOnTopArtNode`                 | `HeroSectionNode`                                 |
+| `HeroWithOpeningAction`                | `ModuleHeaderAction`                              |
+| `HeroWithOpeningItem`                  | `HeroSectionItem`                                 |
+| `HeroWithOpeningTitleLength`           | `HeroSectionTitleLength`                          |
+| `InputNumberSize`                      | `NumberInputSize`                                 |
+| `InputPasswordAutocomplete`            | `PasswordInputAutocomplete`                       |
+| `InputTextSize`                        | `InputSize`                                       |
+| `InputTextType`                        | `InputType`                                       |
+| `ListingTableAction`                   | `ModuleHeaderAction`                              |
+| `LogoWallQuoteAction`                  | `ModuleHeaderAction`                              |
+| `LogoWallQuoteLogoTreatment`           | `ThirdPartyLogoTreatment`                         |
+| `MediaSplitStackAction`                | `ModuleHeaderAction`                              |
+| `MessageSeverity`                      | `AlertSeverity`                                   |
+| `MessageSize`                          | `AlertSize`                                       |
+| `MoveDirection`                        | `TransferListMoveDirection`                       |
+| `NetworkSectionLogoTreatment`          | `ThirdPartyLogoTreatment`                         |
+| `PaginatorContext`                     | `PaginationContext`                               |
+| `PasswordRequirement`                  | `PasswordRequirementsRule`                        |
+| `PhoneNumber`                          | `PhoneInputValue`                                 |
+| `PickListContext`                      | `TransferListContext`                             |
+| `PickListItems`                        | `TransferListItems`                               |
+| `PickListSide`                         | `TransferListSide`                                |
+| `PickListValue`                        | `TransferListValue`                               |
+| `PopoverPlacementInput`                | `PopoverSide`                                     |
+| `PricingPlansAction`                   | `ModuleHeaderAction`                              |
+| `ProgressBarShape`                     | `ProgressVariant`                                 |
+| `ProgressBarSize`                      | `ProgressSize`                                    |
+| `ResizablePanelContext`                | `ResizableContext`                                |
+| `ResizablePanelOrientation`            | `ResizableOrientation`                            |
+| `ResizablePanelPaneApi`                | `ResizablePaneApi`                                |
+| `ResourceGridAction`                   | `CapabilityGridSectionAction`                     |
+| `ResourceGridItem`                     | `CapabilityGridSectionItem`                       |
+| `SegmentedButtonSize`                  | `ToggleGroupSize`                                 |
+| `SortDirection`                        | `TableSortDirection`                              |
+| `StickyScrollCodeAction`               | `FeatureScrollSectionAction`                      |
+| `StickyScrollCodeActionKind`           | `FeatureScrollSectionActionVariant`               |
+| `StickyScrollCodeItem`                 | `FeatureScrollSectionItem`                        |
+| `StickyScrollCodeSample`               | `FeatureScrollSectionCode`                        |
+| `StoryLibraryClient`                   | `ThirdPartyLogoMark`                              |
+| `SubjectLibraryAction`                 | `ModuleHeaderAction`                              |
+| `TabViewContext`                       | `TabsContext`                                     |
+| `TabViewSlideDirection`                | `TabsSlideDirection`                              |
+| `TabViewTabRegistration`               | `TabsTabRegistration`                             |
+| `TabViewValue`                         | `TabsValue`                                       |
+| `TemplateGalleryAction`                | `ModuleHeaderAction`                              |
+| `TooltipPlacementInput`                | `TooltipSide`                                     |
+| `UseCaseLinksItem`                     | `CapabilityGridSectionItem`                       |
+| `UseCasesAction`                       | `ModuleHeaderAction`                              |
 
 Every exported type starts with its component's name, and a shape several components shared is one
 type now, exported by the component that owns it: a section's `primaryAction` / `secondaryAction`
@@ -639,12 +639,11 @@ section item arrays (`items[].illustration`):
 | `sidebar-menu-item`                                                                                        | `tag-severity="primary"`, `tag-severity="accent"`                   | `tag-variant="primary"`, `tag-variant="accent"`; `tagSeverity` takes the status scale and wins; with neither the tag is `info`                                                                                               |
 | `architecture-tabs-section`                                                                                | `position="left" \| "right"`                                        | `tabs-side="start" \| "end"`                                                                                                                                                                                                 |
 | `article-body-section`                                                                                     | `trail[].current`                                                   | `trail[].active`                                                                                                                                                                                                             |
-| `article-cards-section`                                                                                    | `kind="left" \| "centered"`                                         | `variant="start" \| "center"`                                                                                                                                                                                                |
 | `article-cards-section`                                                                                    | `items[].key`, `items[].external`                                   | `items[].id`, `items[].target="_blank"`                                                                                                                                                                                      |
 | `article-index-section`                                                                                    | `categoryLabel`                                                     | `categoryAriaLabel`                                                                                                                                                                                                          |
 | `article-index-section`                                                                                    | `search="{ placeholder, label }"`                                   | `searchPlaceholder`, `searchAriaLabel`                                                                                                                                                                                       |
 | `article-index-section`                                                                                    | `empty="{ title, description, action }"`                            | `emptyTitle`, `emptyDescription`, `emptyActionLabel`                                                                                                                                                                         |
-| `article-index-section`                                                                                    | `rowKind="centered"`                                                | `rowKind="center"`                                                                                                                                                                                                           |
+| `article-index-section`                                                                                    | `rowKind="centered"`                                                | `rowVariant="center"`                                                                                                                                                                                                        |
 | `article-index-section`                                                                                    | `items[].key`, `facets[].key`, `items[].external`                   | `items[].id`, `facets[].id`, `items[].target="_blank"`                                                                                                                                                                       |
 | `capability-grid-section`, `console-showcase-section`, `feature-widgets-section`, `process-scroll-section` | `titleKind="centered" \| "left" \| "horizontal"`                    | `titleAlign="center" \| "start" \| "split"`                                                                                                                                                                                  |
 | `pricing-card`                                                                                             | `slotPosition`                                                      | `actionsPosition`                                                                                                                                                                                                            |
@@ -668,8 +667,8 @@ section item arrays (`items[].illustration`):
 | `media-split`                                                                                              | `align="top"`                                                       | `align="start"`                                                                                                                                                                                                              |
 | `media-tabs`                                                                                               | `position="left" \| "right"`                                        | `tabs-side="start" \| "end"`                                                                                                                                                                                                 |
 | `network-section`                                                                                          | `lead`                                                              | `claimsEyebrow`                                                                                                                                                                                                              |
-| `module`                                                                                                   | `kind="centered" \| "left" \| "horizontal"`                         | `align="start" \| "center" \| "split"`                                                                                                                                                                                       |
-| `module-header`                                                                                            | `kind="centered" \| "left" \| "horizontal"`                         | `align="start" \| "center" \| "split"`                                                                                                                                                                                       |
+| `module`                                                                                                   | `kind="centered" \| "left" \| "horizontal"`                         | `align="center" \| "start" \| "split"`                                                                                                                                                                                       |
+| `module-header`                                                                                            | `kind="centered" \| "left" \| "horizontal"`                         | `align="center" \| "start" \| "split"`                                                                                                                                                                                       |
 | `article-cards-section`                                                                                    | `kind="left" \| "centered"`                                         | `align="start" \| "center"`                                                                                                                                                                                                  |
 | `site-footer-section`                                                                                      | `columns[].links[].external`                                        | `columns[].links[].target="_blank"`                                                                                                                                                                                          |
 | `story-index-section`                                                                                      | `search="{ placeholder, shortPlaceholder, label }"`                 | `searchPlaceholder`, `searchShortPlaceholder`, `searchAriaLabel`                                                                                                                                                             |
@@ -678,7 +677,7 @@ section item arrays (`items[].illustration`):
 | `data-table`                                                                                               | `v-model:row-selection` (record)                                    | `v-model:selected-keys` (`string[]` of row keys)                                                                                                                                                                             |
 | `data-grid`                                                                                                | `v-model:row-selection` (record)                                    | `v-model:selected-keys` (`string[]` of row keys)                                                                                                                                                                             |
 | `data-table`                                                                                               | `v-model:expanded` (`ExpandedState`)                                | `v-model:open-keys` (`string[]` of row ids)                                                                                                                                                                                  |
-| `data-table`                                                                                               | `v-model:pagination` (`{ pageIndex, pageSize }`, from 0)            | `v-model:page` (from 1) + `v-model:page-size` on `DataTablePagination` in the `footer` slot                                                                                                                                  |
+| `data-table`                                                                                               | `v-model:pagination` (`{ pageIndex, pageSize }`, from 0)            | `v-model:page` (from 1) + `v-model:page-size` on `DataTablePagination` in the `pagination` slot                                                                                                                              |
 | `data-table`                                                                                               | `v-model:state`, `initial-state`                                    | `getSnapshot()` / `setSnapshot()` on the template ref (see "DataTable features are companion parts")                                                                                                                         |
 | `map-chart`                                                                                                | `v-model:active-id`                                                 | `v-model:active-key`                                                                                                                                                                                                         |
 | `console-layout`, `sidebar-menu`, `doc-layout`, `doc-table-of-contents`                                    | `active-id` (the current row or heading)                            | `active-key`                                                                                                                                                                                                                 |
@@ -691,21 +690,21 @@ section item arrays (`items[].illustration`):
 
 A part name comes from one closed list (Trigger, Content, Header, Body, Footer, Title, Description, Close, Item, Group, Label, Separator, List) plus the domain parts a component declares, and every part is importable on its own as `@aziontech/ui/<root>-<part>`. The codemod rewrites the dot-notation (`<Tabs.Item>` → `<Tabs.Trigger>`), the standalone import paths and the named imports (`SelectOption` → `SelectItem`).
 
-| v5                                                                                                 | v6                                                                                                                         |
-| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `Tabs.Item`, `Tabs.Panel`, `Tabs.Root`                                                             | `Tabs.Trigger`, `Tabs.Content`, `Tabs` (types `TabsRootProps` → `TabsProps`)                                               |
-| `Select.Option` · `select-option` · `SelectOption`                                                 | `Select.Item` · `select-item` · `SelectItem` (`SelectOptionProps` → `SelectItemProps`)                                     |
-| `MultiSelect.Option` · `multi-select-option` · `MultiSelectOption`                                 | `MultiSelect.Item` · `multi-select-item` · `MultiSelectItem`                                                               |
-| `dropdown-option` · `dropdown-menu-option` · `DropdownMenuOption`                                  | `dropdown-menu-item` · `DropdownMenuItem` (`DropdownMenuOptionKind` / `Value` → `DropdownMenuItemKind` / `Value`)          |
-| `Panel.Content` · `panel-content` · `PanelContent`                                                 | `Panel.Body` · `panel-body` · `PanelBody` (the part `Dialog.Body` and `Drawer.Body` already were)                          |
-| `key-value-pairs` · `KeyValuePairs` (`.Item`, `.Group`)                                            | `key-value-list` · `KeyValueList` (`.Item`, `.Group`; types `KeyValueListColumns`, `KeyValueListKind`)                     |
-| `FilterMenu.Chips` · `filter-menu-chips`                                                           | `FilterMenu.ChipGroup` · `filter-menu-chip-group`                                                                          |
-| `HelpPanel.Section`, `HelpPanel.Links`                                                             | `HelpPanel.Group` (`help-panel-group`), `HelpPanel.Footer` (`help-panel-footer`)                                           |
-| `Pagination.Info` · `paginator-info` · `pagination-info`                                           | `Pagination.Description` · `pagination-description`                                                                        |
-| `ConsoleLayout.Breadcrumbs` · `console-layout-breadcrumbs`                                         | `ConsoleLayout.Breadcrumb` · `console-layout-breadcrumb`                                                                   |
-| `Toast.Toaster`, `Breadcrumb.Root`                                                                 | `Toast` (or the named `Toaster`), `Breadcrumb`                                                                             |
-| `NavigationMenu.Portal` > `Positioner` > `Popup` > `Arrow` > `Viewport`, `NavigationMenu.Backdrop` | one `<NavigationMenu.Viewport>` with the positioner props, `kind`, `arrow` and `backdrop` (manual: the codemod reports it) |
-| `NavigationMenu.Icon` inside a trigger                                                             | delete it: `NavigationMenu.Trigger` renders its own chevron (manual: the codemod reports it)                               |
+| v5                                                                                                 | v6                                                                                                                                |
+| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `Tabs.Item`, `Tabs.Panel`, `Tabs.Root`                                                             | `Tabs.Trigger`, `Tabs.Content`, `Tabs` (types `TabsRootProps` → `TabsProps`)                                                      |
+| `Select.Option` · `select-option` · `SelectOption`                                                 | `Select.Item` · `select-item` · `SelectItem` (`SelectOptionProps` → `SelectItemProps`)                                            |
+| `MultiSelect.Option` · `multi-select-option` · `MultiSelectOption`                                 | `MultiSelect.Item` · `multi-select-item` · `MultiSelectItem`                                                                      |
+| `dropdown-option` · `dropdown-menu-option` · `DropdownMenuOption`                                  | `dropdown-menu-item` · `DropdownMenuItem` (`DropdownMenuOptionKind` / `Value` → `DropdownMenuItemType` / `DropdownMenuItemValue`) |
+| `Panel.Content` · `panel-content` · `PanelContent`                                                 | `Panel.Body` · `panel-body` · `PanelBody` (the part `Dialog.Body` and `Drawer.Body` already were)                                 |
+| `key-value-pairs` · `KeyValuePairs` (`.Item`, `.Group`)                                            | `key-value-list` · `KeyValueList` (`.Item`, `.Group`; types `KeyValueListColumns`, `KeyValueListVariant`)                         |
+| `FilterMenu.Chips` · `filter-menu-chips`                                                           | `FilterMenu.ChipGroup` · `filter-menu-chip-group`                                                                                 |
+| `HelpPanel.Section`, `HelpPanel.Links`                                                             | `HelpPanel.Group` (`help-panel-group`), `HelpPanel.Footer` (`help-panel-footer`)                                                  |
+| `Pagination.Info` · `paginator-info` · `pagination-info`                                           | `Pagination.Description` · `pagination-description`                                                                               |
+| `ConsoleLayout.Breadcrumbs` · `console-layout-breadcrumbs`                                         | `ConsoleLayout.Breadcrumb` · `console-layout-breadcrumb`                                                                          |
+| `Toast.Toaster`, `Breadcrumb.Root`                                                                 | `Toast` (or the named `Toaster`), `Breadcrumb`                                                                                    |
+| `NavigationMenu.Portal` > `Positioner` > `Popup` > `Arrow` > `Viewport`, `NavigationMenu.Backdrop` | one `<NavigationMenu.Viewport>` with the positioner props, `variant`, `arrow` and `backdrop` (manual: the codemod reports it)     |
+| `NavigationMenu.Icon` inside a trigger                                                             | delete it: `NavigationMenu.Trigger` renders its own chevron (manual: the codemod reports it)                                      |
 
 New standalone paths: `tabs-list`, `tabs-trigger`, `tabs-content`, `dialog-header`, `dialog-body`, `dialog-footer`, `drawer-header`, `drawer-body`, `drawer-footer`, `navigation-menu-list`, `-item`, `-trigger`, `-content`, `-link` and `-viewport`. Test ids follow the part file names (`input-select-option` → `select-item`, `navigation-tabs-item` → `tabs-trigger`, `content-key-value-pairs` → `key-value-list`, `data-filter-menu-chips` → `filter-menu-chip-group`, `content-help-panel-section` / `-links` → `help-panel-group` / `-footer`).
 
@@ -721,7 +720,7 @@ New standalone paths: `tabs-list`, `tabs-trigger`, `tabs-content`, `dialog-heade
 | `dropdown-menu-group`  | `#top` / `#bottom`   | `#header` / `#footer`                                                                                                                      |
 | `alert`                | `#action`            | `#actions`                                                                                                                                 |
 | `button`               | `#prefix`            | `#leading`                                                                                                                                 |
-| `card`                 | `#action`            | `#actions`                                                                                                                                 |
+| `card`                 | `#action`            | removed: a catalog tile is `IntegrationCard`, which has the `#actions` slot                                                                |
 | `card`                 | `#header-action`     | `#header-actions`                                                                                                                          |
 | `card`                 | `#content`           | the default slot                                                                                                                           |
 | `command-item`         | `#prefix`, `#suffix` | `#leading`, `#trailing`                                                                                                                    |
@@ -1035,13 +1034,15 @@ The theme that ships with Azion UI 6 changes three things your app can see:
   into Other (`cap` defaults to `8`), and `ChartSlot` takes `1` to `8`. `DonutChart` still keeps six
   slices. Pass `:cap="6"` to a `Chart` to keep the old fold.
 
-- **One orange, never as text.** The logo orange `#F3652B` is `--primary` only: `--text-primary`
-  is gone (the codemod rewrites it to `--text-default`) and there is no orange text token. Brand
-  parts mark their text instead: the `Eyebrow` and `Quote` name carry an orange bar, `LinkDirectory`
-  column titles and a hovered linked `FeatureItem` an orange underline, the `HeroTitle` highlight
-  and `Tag variant="highlight"` an orange fill with black text, and the `FieldLabel` asterisk and
-  `Stats` prefixes use the text colour. Every part passes WCAG AA in light and dark with no
-  exception. The default `Avatar` pattern `colors` are now
+- **One orange, and one set of brand text.** The logo orange `#F3652B` is `--primary` only:
+  `--text-primary` is gone (the codemod rewrites it to `--text-default`) and there is no orange text
+  token. Azion UI sets its brand text in `--primary`: the `Eyebrow` label, the `Quote` name, the
+  `CompetitorComparisonSection` category heads, the `HeroTitle` highlight, the `LinkDirectory` column
+  titles, the `Stats` prefixes and a hovered linked `FeatureItem`. That text is an accepted contrast
+  exception in light (about 3:1 on white, below WCAG AA; it passes in dark), recorded in the package
+  at `rules/azion-ui-tokens.md`. No other text takes the orange: elsewhere it is a fill behind
+  `--primary-foreground` text (`Tag variant="primary"`) or a mark beside default text.
+  The default `Avatar` pattern `colors` are now
   `['var(--primary)', 'var(--warning)', 'var(--brand-blue)']`, and the dark code syntax function
   colour is the logo orange.
 
@@ -1385,7 +1386,7 @@ columns in one place:
   `type` now opens the menu: write `type="property"` to keep operator conditions (the codemod
   rewrites `kind="builder"`). For a query language of your own, bind `PropertyFilter` in `query`
   mode.
-- `Table.AppliedFilters` (`./table-applied-filters`) is removed. Put `<FilterMenu.Chips />` with no
+- `Table.AppliedFilters` (`./table-applied-filters`) is removed. Put `<FilterMenu.ChipGroup />` with no
   `fields` in the DataTable `filters` slot: it reads the table's filter fields and filters, and its
   chips reopen the menu or remove the filter (`filter-remove`). The property type shows its own
   tokens and needs no chips.
@@ -2005,11 +2006,11 @@ the old look.
 - `FeatureTabsSection`: the title sits beside the tabs on one row, the tabs are `medium`, and the action is
   a `Button`.
 - `MediaSplitSection`: at the medium breakpoint the copy aligns to the top of the media, and a lone
-  action is `outlined`.
+  action is `outline`.
 - `MediaSplitStackSection`: band headings are `h3` under the section title.
 - `SitePage`: no trailing gap after a closing band.
 - `ClientMosaicSection`: a cell mark on a `white` or `primary` fill defaults to `logoTreatment: 'knockout'`
-  (set `'as-is'` to keep its colours).
+  (set `'color'` to keep its colours).
 - `ArticleBodySection`: the share group's copy link button copies the page URL (`location.href`, then
   `article.href`).
 - `ArticleIndexSection`, `StoryIndexSection`: with `moreLabel` set the list pages
@@ -2051,14 +2052,14 @@ lists it as manual work); page JSON that still names the old `_id` keeps renderi
 | `closing-call-to-action-templates`    | `template-gallery-section` with `closing`                                                        |
 | `banner`                              | `call-to-action` with `variant="announcement"`; the `aside` slot is the default slot             |
 | `customer-spotlight`                  | `client-story-columns-section` with `reveal="hover"`; `items` → `cells`, `description` → `story` |
-| `sticky-carousel`                     | `process-scroll-section` with `pinned` and `title-variant="centered"`; `items` → `steps`         |
+| `sticky-carousel`                     | `process-scroll-section` with `pinned` and `title-align="center"`; `items` → `steps`             |
 | `step-grid`                           | `steps-list-section` with `variant="card"` and `title-align="split"`; `items` → `steps`          |
 | `quote-carousel`                      | `client-quotes-section`, or `Quote` cards in a `CardCarouselSection`                             |
 | `compare-support-tiers`               | `plan-comparison-section`; `tiers` → `plans`                                                     |
 | `article-index-blog`                  | `article-index-section` (`filters="category-search"`, the default)                               |
 | `article-index-resource-hub`          | `article-index-section` with `filters="facets"`                                                  |
-| `use-case-links`                      | `capability-grid-section` with `title-variant="left"`; items keep `href`                         |
-| `resource-grid`                       | `capability-grid-section` with `title-variant="horizontal"`; items keep `href`                   |
+| `use-case-links`                      | `capability-grid-section` with `title-align="start"`; items keep `href`                          |
+| `resource-grid`                       | `capability-grid-section` with `title-align="split"`; items keep `href`                          |
 | `content-columns`                     | `capability-grid-section`; `columns` is `3` or `4`                                               |
 | `code-split`                          | `feature-scroll-section`, one item per file with its `code` (a media band shows no code)         |
 | `sticky-scroll-code`                  | `feature-scroll-section`; each item keeps its `code`                                             |
@@ -2306,7 +2307,7 @@ Optional text props that defaulted to `undefined` now default to `''`, and an em
 
 Two behaviour changes need a hand edit:
 
-- `SplitButton`: read or restore the mirrored action with `v-model:selected`.
+- `SplitButton`: read or restore the mirrored action with `v-model:selected-key`.
 - `ToggleGroup`: a disabled option no longer shows the lock by itself; set `locked: true` on the
   options a plan or a permission blocks.
 
@@ -2367,8 +2368,8 @@ bindings and prints `MANUAL` for everything below that it cannot rewrite.
 - **Removed aliases.** `Checkbox` drops `binary`, `inputId` and the `tabindex` prop (a boolean
   `v-model` needs no flag; pass `id` and `tabindex` as attributes). `Input`, `PasswordInput`,
   `Select.Trigger` and `MultiSelect.Trigger` drop the `#iconLeft` / `#iconRight` slots (use
-  `#prefix` / `#suffix`). `Switch` drops `focused` (use `autofocus`) and the `SwitchType` type (use
-  `SwitchKind`). `Textarea` drops `resizable` (use `resize`).
+  `#leading` / `#trailing`). `Switch` drops `focused` (use `autofocus`) and the `SwitchType` type (use
+  `SwitchVariant`). `Textarea` drops `resizable` (use `resize`).
 - **`Select` picks one value.** `multiple` is gone: `<Select multiple v-model="arr">` becomes
   `<MultiSelect v-model="arr">` with the same options. `Select` no longer sets `data-mode`.
 - **`Label` is removed.** Wrap the control in `Field` and use `Field.Label`; for a label set apart
@@ -2693,7 +2694,7 @@ in a `computed` and rewound the page in a `watch` becomes one call:
   <PropertyFilter v-bind="propertyFilterProps" />
   <CollectionPreferences v-bind="preferencesProps" />
   <DataTable v-bind="tableProps">
-    <template #footer>
+    <template #pagination>
       <DataTablePagination
         v-bind="paginationProps"
         manual
@@ -2736,7 +2737,7 @@ in a `computed` and rewound the page in a `watch` becomes one call:
 
 ## 7. Unchanged
 
-Theme tokens (apart from the sans stack, the container variants above and the theme changes in section 4), icons, the `init` / `doctor` / `report` / `sync` commands and the flat import style
+Theme tokens (apart from the sans stack, the container variants above and the theme changes in section 4), the `init` / `doctor` / `report` / `sync` commands and the flat import style
 (`@aziontech/ui/<name>`) are the same. The theme's removed variables, fonts entry and device-default dark mode are in section 4. The AI bundle (`skills/`, `rules/`) is updated by
 `npx @aziontech/ui sync`.
 

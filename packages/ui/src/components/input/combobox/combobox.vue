@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, ref, useAttrs, useId, watch } from 'vue'
+  import { computed, ref, useAttrs, useId } from 'vue'
 
   import { useFieldControl } from '../../../composables/use-field-control'
   import { useTeleportReady } from '../../../composables/use-teleport-ready'
@@ -11,11 +11,14 @@
   import Input from '../input/input.vue'
   import { useComboboxCommit } from './composables/use-combobox-commit'
   import { provideComboboxContext } from './composables/use-combobox-context'
+  import { useComboboxFocus } from './composables/use-combobox-focus'
   import { useComboboxKeyboard } from './composables/use-combobox-keyboard'
   import { useComboboxPanel } from './composables/use-combobox-panel'
   import { useComboboxRows } from './composables/use-combobox-rows'
   import { useComboboxScroll } from './composables/use-combobox-scroll'
-  import { type ComboboxRow, hasListState, isDisabledRow, optionLabel } from './lib/combobox-rows'
+  import { useComboboxSearch } from './composables/use-combobox-search'
+  import { useComboboxText } from './composables/use-combobox-text'
+  import { type ComboboxRow, hasListState, isDisabledRow } from './lib/combobox-rows'
   import ComboboxSections from './parts/combobox-sections.vue'
   import type { ComboboxOption, ComboboxOptionRender, ComboboxSize } from './types'
 
@@ -131,22 +134,8 @@
       if (next !== open.value) openModel.value = next
     }
   })
-  const typing = ref(false)
   const active = ref(-1)
-
-  const displayOf = (value: string) => {
-    const match = props.options.find((option) => option.value === value)
-    return match ? optionLabel(match) : value
-  }
-
-  const text = ref(displayOf(model.value))
-
-  watch(
-    () => [model.value, props.options] as const,
-    () => {
-      if (!typing.value) text.value = displayOf(model.value)
-    }
-  )
+  const { text, typing, displayOf } = useComboboxText(model, props)
 
   const query = computed(() => (typing.value ? text.value.trim() : ''))
 
@@ -177,8 +166,6 @@
     () => close()
   )
 
-  const inputEl = () => anchorEl.value?.querySelector('input') ?? null
-
   const setOpen = (next: boolean) => {
     if (next && (isDisabled.value || props.readonly)) return
     if (next) measureAnchor()
@@ -186,7 +173,10 @@
     if (!next) active.value = -1
   }
 
-  const close = () => setOpen(false)
+  const close = () => {
+    if (focusIsInPanel()) focusInput()
+    setOpen(false)
+  }
 
   const commit = useComboboxCommit(
     model,
@@ -208,16 +198,18 @@
     typing
   )
 
+  const search = useComboboxSearch(typing, props, (value) => emit('search', value))
+
   const onInput = (value: string) => {
     text.value = value
     typing.value = true
     active.value = -1
     setOpen(true)
-    emit('search', value)
+    search(value)
   }
 
-  const onBlur = (event: FocusEvent) => {
-    if (event.relatedTarget instanceof Node && panelEl.value?.contains(event.relatedTarget)) return
+  const onFocusout = (event: FocusEvent) => {
+    if (staysInside(event)) return
     commit.commitText(event)
     close()
   }
@@ -234,8 +226,11 @@
     () => text.value !== displayOf(model.value)
   )
 
+  const { focusInput, focusIsInPanel, staysInside, onInputKeydown, onPanelKeydown } =
+    useComboboxFocus(anchorEl, panelEl, expanded, keyboard, () => setOpen(true))
+
   const onKeydown = (event: KeyboardEvent) => {
-    if (!props.readonly) keyboard.onKeydown(event)
+    if (!props.readonly) onInputKeydown(event)
   }
 
   const onHover = (row: ComboboxRow) => {
@@ -244,8 +239,8 @@
 
   const clear = () => {
     commit.reset()
-    emit('search', '')
-    inputEl()?.focus()
+    search('')
+    focusInput()
   }
 
   const showClear = computed(
@@ -294,7 +289,7 @@
         :data-testid="`${testId}__input`"
         @update:model-value="onInput"
         @focus="setOpen(true)"
-        @blur="onBlur"
+        @blur="onFocusout"
         @keydown="onKeydown"
       >
         <template
@@ -303,7 +298,6 @@
         >
           <i
             :class="icon"
-            class="text-(--text-muted)"
             aria-hidden="true"
           />
         </template>
@@ -325,6 +319,7 @@
         size="small"
         class="absolute end-(--spacing-2xs) top-1/2 -translate-y-1/2"
         :data-testid="`${testId}__clear`"
+        @mousedown.prevent
         @click="clear"
       />
     </div>
@@ -347,6 +342,8 @@
           :style="panelSizing"
           :class="PANEL_CLASS"
           @mousedown.prevent
+          @focusout="onFocusout"
+          @keydown="onPanelKeydown"
         >
           <ul
             v-show="expanded"

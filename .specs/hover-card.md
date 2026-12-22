@@ -3,11 +3,11 @@ name: hover-card
 category: overlay
 structure: composition
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: 6672e3007598a97f6b80d67afa306961a5522172953c8bc7992c5e0d13d77eed
+checksum: c2797df7dc767035b2e9e8619d9e0b9bd40202cc5f057f9adeb43aff2978077e
 created: 2026-11-14
-last_updated: 2026-12-16
+last_updated: 2026-12-22
 ---
 
 # HoverCard — Component Spec
@@ -76,7 +76,7 @@ Tree-shaking alternative: the same sub-components as standalone imports:
 
 ## Sub-components
 
-The root `HoverCard` renders an `inline-flex` box aligned to the middle of the line, so it is exactly as tall as its trigger: in a centred row (a header, a toolbar) the trigger lines up with its neighbours, with no baseline gap below it. When the trigger holds an `inline` `Link`, the root is a plain inline box instead, so the link stays in its sentence.
+The root `HoverCard` renders an `inline-flex` box aligned to the middle of the line, so it is exactly as tall as its trigger: in a centred row (a header, a toolbar) the trigger lines up with its neighbours, with no baseline gap below it. When the trigger holds an `inline` `Link`, the root is a plain inline box on the text baseline instead, so the link stays in its sentence.
 
 - `hover-card-trigger/hover-card-trigger.vue`: wraps the previewed element in an `inline-flex` span (a plain inline span, with the root, when it holds an `inline` `Link`, so the link stays in the line and wraps with the sentence around it) that carries `data-testid` (`hover-card-trigger`) and `data-state`, and is the positioning anchor. It has no role and no tab stop of its own. It schedules the open on `pointerenter` (mouse and pen only; a touch tap follows the link) and on keyboard `focusin` (the same rule as `Tooltip`: focus that does not match `:focus-visible`, a pointer press on the trigger, or focus a popup hands back to a control that opens a popup does not open the card), and the close on `pointerleave` and `focusout` (unless focus moves into the card). While the card is open and holds a focusable element, `Tab` on the trigger moves focus to the first one instead of leaving. While the card is open, the first focusable element in the slot gets `aria-describedby` pointing at the card, so screen readers read the card text after the link's name.
   - Props: _none_.
@@ -151,7 +151,7 @@ _none_: the card uses the same surface tokens as `popover`.
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Content on hover or focus (WCAG 1.4.13): dismissible (`Esc` closes it without moving focus from the trigger, and returns focus to the trigger from inside the card), hoverable (the pointer can move onto the card; `closeDelay` and the card's own pointer handlers keep it open), persistent (it stays until pointer and focus leave or `Esc`).
+- Content on hover or focus (WCAG 1.4.13): dismissible (`Esc` closes it without moving focus from the trigger, and returns focus to the trigger from inside the card), hoverable (the pointer can move onto the card; `closeDelay` and the card's own pointer handlers keep it open), persistent (it stays until pointer and focus leave or `Esc`: the pointer leaving does not close it while keyboard focus is on the trigger or in the card, and focus leaving does not close it while the pointer rests on either). Tests: `hover-card.test.ts` › stays open.
 - Keyboard map: `Tab` onto the trigger's link opens the card after `openDelay`; while it is open, `Tab` moves into the card when the card holds a link (or any focusable element), walks its links, and the `Tab` after the last one continues to the element after the trigger; `Shift+Tab` from the first returns to the trigger. A card with nothing focusable is skipped and `Tab` away closes it after `closeDelay`. `Esc` closes it; from inside the card focus returns to the trigger. The card joins the shared overlay layer stack as a transient layer, so inside a `Dialog` or `Popover` the first `Esc` closes only the card. Tests: `hover-card.test.ts` › keyboard.
 - ARIA: while open, the trigger's focusable element carries `aria-describedby` pointing at the card; the card has no role and no `aria-modal`. The trigger wrapper adds no role or tab stop.
 - Visible focus: the focus ring belongs to the consumer's link or button.

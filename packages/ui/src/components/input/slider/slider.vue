@@ -220,10 +220,12 @@
     if (next !== null) emit('change', next)
   }
 
+  let nativeCommit: TValue | null = null
+
   function onInput(event: Event, index: number) {
     const input = event.target
     if (!(input instanceof HTMLInputElement)) return
-    if (interactive.value) setThumb(index, input.valueAsNumber)
+    if (interactive.value) nativeCommit = setThumb(index, input.valueAsNumber) ?? nativeCommit
     input.value = String(values.value[index])
   }
 
@@ -231,6 +233,8 @@
     const input = event.target
     if (!(input instanceof HTMLInputElement)) return
     input.value = String(values.value[index])
+    if (nativeCommit !== null) emit('change', nativeCommit)
+    nativeCommit = null
   }
 
   const { dragging, onPointerdown, onPointermove, onPointerup } = useSliderPointer({

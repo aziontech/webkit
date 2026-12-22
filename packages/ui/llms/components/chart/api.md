@@ -83,7 +83,7 @@ one axis: tick labels in `.text-label-sm` / `var(--chart-label)`, the baseline r
 Import: `import ChartBar from '@aziontech/ui/chart-bar'`
 
 bars at most 24px thick, a rounded data end and a square baseline, a 2px surface gap between touching bars; grouped or stacked; horizontal when the root is horizontal. `type="histogram"` draws solid columns instead: each column fills its category band less a 1px gap, stacked segments touch with no surface gap, both ends are square, and the value axis ends at the tallest column (no nice-ceiling headroom) unless the root sets `max`.
-- Props: `ids?: string[]` (default `[]`), `stacked?: boolean` (default `false`), `showLabels?: boolean` (default `false`, the formatted value at each bar end, for ordered bars), `type?: 'default' | 'histogram'` (default `'default'`, `histogram` for event volume over contiguous time buckets).
+- Props: `ids?: string[]` (default `[]`), `stacked?: boolean` (default `false`), `showLabels?: boolean` (default `false`, the formatted value at each bar end on a `var(--bg-surface)` halo, so a gridline never crosses it, for ordered bars), `type?: 'default' | 'histogram'` (default `'default'`, `histogram` for event volume over contiguous time buckets).
 - Events: _none_.
 - Slots: _none_.
 

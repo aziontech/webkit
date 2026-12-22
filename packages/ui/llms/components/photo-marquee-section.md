@@ -74,7 +74,7 @@ json_url: https://design.azion.run/components/photo-marquee-section.json
 
 - Visual states: `default`, paused while the strip is hovered or holds focus, or while its pause control is pressed (the track carries `data-paused`)
 - Empty: when `photos` is empty the band renders nothing
-- The list is rendered twice for a seamless loop; the duplicate is `aria-hidden`, its photos carry an empty `alt`, and it is hidden under reduced motion, where the region scrolls by hand instead
+- The list repeats, at least once, until the strip is covered, so a short row loops without a gap; every duplicate is `aria-hidden`, its photos carry an empty `alt`, and it is hidden under reduced motion, where the region scrolls by hand instead
 
 ## Accessibility
 

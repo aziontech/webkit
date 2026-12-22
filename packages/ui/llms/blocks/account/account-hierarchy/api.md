@@ -20,7 +20,7 @@ The block takes its records through props and emits every action; it fetches not
 | --- | --- | --- |
 | `refresh` | `(event)` | Refresh. |
 | `retry` | `(event)` | Try again in the error alert. |
-| `move` | `(event, { resources, destination })` | Move was confirmed; the rows already sit under the new parent. |
+| `move` | `(event, { resources, destination })` | Move was confirmed; the rows already sit under the new parent. A resource selected with its parent is not listed: it moves inside it. |
 | `labels` | `(event, { resources, add, remove })` | Save labels was confirmed; the rows already show the new labels. |
 | `delete` | `(event, resources)` | Delete was confirmed; `resources` holds everything removed, what was inside included. |
 | `undo` | `(event, { action, resources })` | Undo in the toast after a move or a delete; the rows are already back. |

@@ -3,15 +3,15 @@ name: toast
 category: feedback
 structure: composition
 status: implemented
-spec_version: 21
+spec_version: 22
 template: 2
 setup: "One-time app-level wiring before the first toast() call — service (recommended): import { ToastPlugin } from '@aziontech/ui/toast' and chain .use(ToastPlugin) onto createApp() in the app entry; the plugin mounts the toast region automatically. Alternative: mount a Toaster component once near the app root. `azion-ui doctor` flags toast usage with no wired region."
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-938
   node_id: 478:938
-checksum: 06c493a12033e980cfd6e9db9e0575b83d90b0766123e219c0b965de034e5ec1
+checksum: 55c00a22d405b2ce4cfda1fc1520f0ca103104481e0a3bf570f5425c8e9e7983
 created: 2026-06-23
-last_updated: 2026-12-19
+last_updated: 2026-12-22
 ---
 
 # Toast — Component Spec
@@ -52,6 +52,7 @@ The interaction model follows the established mount-once toast pattern (a single
 - Keep the message text to one line and move detail to `description`. Offer at most two actions: one `action`, or `actions` with two entries when a failure has two ways forward (**Edit** and **Redeploy**). The card shows its actions in a row under the message and the description, starting at the text's edge, and keeps only the close control at the top end, so no label length, language or action count narrows the message.
 - A toast with an `action` (or `actions`) stays at least 10 s unless it sets its own `duration`, so a keyboard or screen-reader user has time to reach the action.
 - `duration: 0` keeps a toast until it is dismissed. Keep the returned id and call `toast.dismiss(id)`, or pass the same `id` to update the toast in place.
+- `toast.promise` keeps its loading toast until the promise settles; `duration` (or the 10 s minimum with an action) counts from the outcome.
 - Use `toast.progress(message, value, { id })` when the percentage is known; keep calling it with the same `id` as the value moves (the card updates in place, no new announcement per step), and finish with `toast.success` or `toast.error` on that `id`. Use `toast.loading` when it is not known. Give a long operation a Cancel `action`.
 - Don't make a toast the only path to an important action. It auto-dismisses and never takes focus.
 
@@ -293,7 +294,7 @@ Toast motion reads its **speeds and curves only from the foundation** (`duration
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `focus-ring-offset` on the action and close controls (inherited from `Button` / `IconButton`).
-- Keyboard map: `Alt+T` (the Sonner hotkey, matched on `event.code` so it works on every layout) moves focus to the front toast's first control (its action, else its close control, else the card itself); `Alt+T` again, from inside the toasts, returns focus to where it came from; `Escape` while focus is inside a toast dismisses that toast and moves focus to the next toast, or, after the last one, back to the control that had it before `Alt+T` (the close control, or a custom slot's `dismiss`, does the same when focus is inside the toast it closes); `Tab` reaches the action then the close control of each visible toast, and `Tab` on the last control of a region, or on a toast without controls (which `Alt+T` focuses itself), returns focus to where `Alt+T` took it from (when focus came by `Tab`, it moves on as usual); `Enter`/`Space` activates them. The region itself is not a focus trap and is not focused on mount, so toasts never steal focus from the current task.
+- Keyboard map: `Alt+T` (the Sonner hotkey, matched on `event.code` so it works on every layout) moves focus to the front toast's first control (its action, else its close control, else the card itself); `Alt+T` again, from inside the toasts, returns focus to where it came from; `Escape` while focus is inside a toast dismisses that toast and moves focus to the next toast, or, after the last one, back to the control that had it before `Alt+T` (the close control, a custom slot's `dismiss`, and an action that dismisses its own toast do the same when focus is inside the toast that leaves, unless the action moved focus itself); a toast queued behind `max` and a toast that is leaving are `inert`, except that a toast holding focus stays shown when newer ones push it past `max`; `Tab` reaches the action then the close control of each visible toast, and `Tab` on the last control of a region, or on a toast without controls (which `Alt+T` focuses itself), returns focus to where `Alt+T` took it from (when focus came by `Tab`, it moves on as usual); `Enter`/`Space` activates them. The region itself is not a focus trap and is not focused on mount, so toasts never steal focus from the current task.
 - Timing (WCAG 2.2.1): auto-dismiss pauses while the pointer is over a region, while focus is inside it, and while the window is hidden or has lost focus (a Toaster mounted in a hidden tab starts paused), and resumes when none of these holds (a toast raised during a pause starts its time when the pause ends; a hold whose focused control or hovered toast was removed with its toast is released once the toast unmounts, since Firefox and Safari fire no `focusout` for a removed element); `useToastStore().pause` and `resume` take an optional reason (`'interaction'`, the default, or `'window'`) so the holds do not release each other. Tests: `toast.test.ts` › R2-A-7; a toast with an action stays at least 10 s unless it sets its own `duration`.
 - ARIA: `danger` toasts are announced assertively (`__live-assertive`, `role="alert"`), every other severity politely (`__live-polite`, `role="status"`); items inside a Toaster have no role (a standalone `ToastItem` is `role="status"`, or `role="alert"` for `danger`); the close control has an `aria-label`; the severity icon is `aria-hidden="true"`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the muted description text and severity icons.

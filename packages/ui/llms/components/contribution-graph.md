@@ -111,20 +111,20 @@ Two-way values (`v-model:selectedDate`) are in [v-model](#v-model).
 
 ## Accessibility
 
-- Keyboard map: `Tab` focuses the active/selected cell in the grid; `ArrowUp` / `ArrowDown` moves by 1 day; `ArrowRight` / `ArrowLeft` moves by 1 week (mirrored under `dir="rtl"` via `logicalArrowKey`); `Home` / `End` jumps to the first/last day; `Enter` / `Space` toggles selection of the focused day; `Escape` clears `selectedDate`.
+- Keyboard map: `Tab` focuses the active/selected cell in the grid; `ArrowUp` / `ArrowDown` moves by 1 day; `ArrowRight` / `ArrowLeft` moves by 1 week (mirrored under `dir="rtl"` via `logicalArrowKey`); `Home` / `End` jumps to the first/last day; `Enter` / `Space` toggles selection of the focused day; `Escape` clears `selectedDate`; with no day selected the key is left to the Dialog or Drawer around the graph.
 - ARIA: `role="grid"` with `aria-label` on the calendar grid, one `role="row"` per weekday, and each day a focusable `button` with `role="gridcell"`, a full localized `aria-label` (`"14 contributions on Oct 12, 2026"`) and `aria-selected` for selection; the padding days before the first and after the last day of the period are inert `aria-hidden` spacers, never cells; the selected day is announced through the page's one polite live region (`useAnnouncer`) (a focused cell already reads its own name, so focus and hover are not announced again); the grid is named by `ariaLabel`, else the locale's `Contributions`; `role="alert"` on error; `aria-busy="true"` while loading, and `Loading contributions` spoken through the page announcer (`useAnnouncer`); the empty state is read once, by its own text.
 - WAI-ARIA patterns: `grid`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 
-- Icons: the error (`az-triangle-alert`) and empty (`az-calendar`) icons are non-directional.
+- Icons: the error icon (`az-circle-alert`) is non-directional; the empty state has no icon.
 - Keyboard: `logicalArrowKey` swaps `ArrowLeft` and `ArrowRight` under `dir="rtl"` so inline-forward advances one week.
 - User data: custom `item.label` text renders inside natural document flow.
 
 ## Responsive
 
 - Container queries: the root is an inline-size container (`@container/contribution-graph`). With a fine pointer the cells grow with it, from 11 px to 18 px, so the weeks fill the width they are given (`--contribution-graph-week-count`, written by the component, sets the divisor); below 11 px the calendar sits inside an `overflow-x-auto` scroll container so all the weeks stay readable and crisp on narrow viewports. Give the root a width (it is `w-full`; in a flex row, let its wrapper grow).
-- Narrow (≤ 640 px): horizontal scroll on the calendar region, which opens on the latest weeks and fades its start edge while earlier weeks are scrolled out; the weekday names stay fixed beside it; footer readout and legend wrap cleanly. The footer is as wide as the calendar, so the legend sits under its last week.
+- Narrow (≤ 640 px): horizontal scroll on the calendar region, which opens on the latest weeks and fades its start edge while earlier weeks are scrolled out; new `items` for the same days keep the scroll position and the focused day; the weekday names stay fixed beside it; footer readout and legend wrap cleanly. The footer is as wide as the calendar, so the legend sits under its last week.
 - Touch: on a coarse pointer the cells grow from 11 px with 2 px gaps to 24 px with 4 px gaps (`--contribution-graph-cell-size`, `--contribution-graph-cell-gap`), so every day is a 24 px target (WCAG 2.5.8); tapping a cell updates the readout and selects or clears that date without hover. With no day picked the readout says `Tap a day to see its activity` on a coarse pointer and `Select a day to see its activity` otherwise (both are rendered; CSS shows the one that matches the pointer, so the server render needs no pointer check).
 - Reflow: the outer component never forces page-level horizontal overflow; only the calendar strip scrolls when narrower than 52 weeks.
 

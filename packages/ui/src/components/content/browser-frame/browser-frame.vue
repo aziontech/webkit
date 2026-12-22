@@ -264,7 +264,7 @@
           <span
             aria-hidden="true"
             dir="ltr"
-            class="flex min-w-0 flex-1 items-center justify-center text-label-code-sm text-(--text-muted)"
+            class="flex min-w-0 flex-1 items-center justify-center text-body-code-sm text-(--text-muted)"
           >
             <span class="min-w-0 truncate">{{ addressHead }}</span>
             <span class="shrink-0 whitespace-nowrap">{{ addressTail }}</span>

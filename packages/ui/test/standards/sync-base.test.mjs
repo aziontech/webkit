@@ -58,6 +58,10 @@ test('stepsPlan keeps a fixed order and adds commit, gates and restore by mode',
   const ids = STEPS.map((s) => s.id)
   assert.ok(ids.indexOf('demos') < ids.indexOf('catalog'), 'demos copies feed catalog/demos.json')
   assert.ok(ids.indexOf('catalog') < ids.indexOf('llms'), 'llms reads catalog.json')
+  assert.ok(
+    ids.indexOf('catalog') < ids.indexOf('marketing-inventory'),
+    'the marketing inventory lists the items of catalog.json'
+  )
   assert.ok(ids.indexOf('catalog') < ids.indexOf('api-snapshot'))
   assert.equal(ids.at(-1), 'format')
   assert.deepEqual(stepsPlan(parseArgs([]).opts), [...ids, 'gates'])

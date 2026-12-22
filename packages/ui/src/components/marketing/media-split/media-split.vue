@@ -78,13 +78,13 @@
     /**
      * URL the band links to. With it set the media cell is one link named by the band's title, a click
      * anywhere else on the band follows it, and hovering the band reveals the chevron affordance and the
-     * hover state of its link actions.
+     * hover state of its link actions. A band with no media has no link to follow, so it does nothing there.
      */
     mediaHref?: string
     /**
      * Where the copy sits down its cell. `start` holds the copy at the cell's top and floors the actions
-     * so consecutive bands align on them; `center` gathers the copy and its actions into one block on the
-     * cell's vertical middle.
+     * so consecutive bands align on them; `center` sets the copy on the cell's vertical middle and still
+     * floors the actions.
      */
     align?: MediaSplitAlign
     /**
@@ -125,8 +125,8 @@
     /** The band's media; replaces the image built from `src`. */
     media?(): unknown
     /**
-     * Optional controls under the copy, floored so consecutive bands align on them. Small
-     * buttons: `variant="secondary"` for the action, `variant="outline"` for a second beside it,
+     * Optional controls under the copy, floored so consecutive bands align on them.
+     * Default-size (40px) buttons, never small: `variant="secondary"` for the action, `variant="outline"` for a second beside it,
      * `icon="az az-chevron-right"` + `icon-position="trailing"` + `animated` when it leaves the page.
      */
     actions?(): unknown
@@ -177,7 +177,7 @@
 
   function followBand(event: MouseEvent) {
     const href = mediaLink.value
-    if (!href || event.defaultPrevented) return
+    if (!href || !hasMedia() || event.defaultPrevented) return
     if ((event.target as globalThis.Element).closest('a, button, input, select, textarea, label'))
       return
     if (globalThis.getSelection()?.toString()) return
@@ -239,7 +239,7 @@
     :data-media="hasMedia() || null"
     :data-divided="divided || null"
     :data-media-padded="mediaPadded || null"
-    :data-media-href="isMediaLink || null"
+    :data-media-href="(isMediaLink && hasMedia()) || null"
     :data-align="align"
     :aria-label="title"
   >

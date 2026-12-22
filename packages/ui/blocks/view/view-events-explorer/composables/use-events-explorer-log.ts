@@ -56,6 +56,8 @@ export interface UseEventsExplorerLogReturn {
   matchedEvents: ComputedRef<EventRow[]>
   /** The server pages the events. */
   serverMode: ComputedRef<boolean>
+  /** The match test rejects an event of the period, so it narrows the log like a filter. */
+  matchNarrows: ComputedRef<boolean>
 }
 
 type Sample = typeof import('../sample')
@@ -207,6 +209,16 @@ export function useEventsExplorerLog(
     )
   )
 
+  const matchNarrows = computed(
+    () =>
+      !serverMode.value &&
+      eventRows.value.some(
+        (event) =>
+          matchPeriod(event.at, filters.value.period ?? [], nowDate.value) &&
+          props.match?.(event) === false
+      )
+  )
+
   watch([filters, exclusions], () => {
     page.value = 1
   })
@@ -227,6 +239,7 @@ export function useEventsExplorerLog(
     ...fields,
     sourceEvents,
     matchedEvents,
-    serverMode
+    serverMode,
+    matchNarrows
   }
 }

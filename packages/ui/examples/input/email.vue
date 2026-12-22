@@ -36,6 +36,7 @@
       <Button
         label="Submit"
         size="medium"
+        class="shrink-0"
         @click="validate"
       />
     </div>

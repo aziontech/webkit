@@ -12,6 +12,7 @@
   import { computed } from 'vue'
 
   import type { SchemaEditorTable } from '../edit-schema.vue'
+  import { columnConstraints } from '../lib/column-constraints'
   import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
 
   const props = withDefaults(
@@ -48,13 +49,7 @@
       name: column.name,
       id: column.name,
       type: column.type,
-      constraints: [
-        column.primaryKey ? 'PRIMARY KEY' : '',
-        column.notNull ? 'NOT NULL' : '',
-        column.defaultValue ? `DEFAULT ${column.defaultValue}` : ''
-      ]
-        .filter(Boolean)
-        .join(', ')
+      constraints: columnConstraints(column).join(', ')
     }))
   )
 </script>

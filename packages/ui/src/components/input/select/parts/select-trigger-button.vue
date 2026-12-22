@@ -69,7 +69,7 @@
     />
     <slot name="leading" />
     <span
-      class="flex min-w-0 flex-1 overflow-hidden text-start data-[filled=false]:text-(--text-muted) group-data-[disabled]:text-(--text-disabled) group-disabled:text-(--text-disabled)"
+      class="flex min-w-0 flex-1 overflow-hidden text-start"
       :data-filled="ctx.filled.value"
       :data-slot="isolated ? 'value' : undefined"
       :data-testid="`${testId}__value`"
@@ -82,7 +82,7 @@
       >
       <span
         v-else
-        class="min-w-0 truncate"
+        class="min-w-0 truncate text-(--text-muted) group-data-[disabled]:text-(--text-disabled) group-disabled:text-(--text-disabled)"
         >{{ ctx.placeholder.value }}</span
       >
     </span>

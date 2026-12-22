@@ -4,6 +4,7 @@
   import { ref } from 'vue'
 
   import CertificateDrawer from '../parts/certificate-drawer.vue'
+  import { sampleCertificateValues, sampleNow } from '../sample'
 
   const open = ref(false)
   const loading = ref(false)
@@ -26,6 +27,8 @@
   <CertificateDrawer
     v-model:open="open"
     :loading="loading"
+    :default-values="sampleCertificateValues"
+    :now="sampleNow"
     @submit="onSubmit"
   />
 </template>

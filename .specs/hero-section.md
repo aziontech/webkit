@@ -3,10 +3,10 @@ name: hero-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 17
+spec_version: 18
 created: 2026-11-05
-last_updated: 2026-12-17
-checksum: dc3a13e0600603b17dddddc88e13cbc66af7285cd3e4ec940bc388bc7a3129ca
+last_updated: 2026-12-22
+checksum: 335f9078f2c2b76637e66805583dc04992d993d6eda8a55658a989122a3fc4d0
 template: 2
 ---
 
@@ -102,10 +102,10 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 
 ## Slots
 
-| Slot     | Scope | Notes                                                                                                                                                                                                                                                                                                                                          |
-| -------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `top`    | —     | A scene in the window above the copy (`ConsoleMockup`, a diagram). The design sample's hero scenes render here.                                                                                                                                                                                                                                |
-| `bottom` | —     | A scene in the window under the copy; it enters after the copy (`animate-content-enter`, off under reduced motion) and fades at the inline edges on narrow containers. In the `center` layout the band then sizes to its content instead of filling a screen, so the scene sits right under the actions rather than at the foot of the screen. |
+| Slot     | Scope | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `top`    | —     | A scene in the window above the copy (`ConsoleMockup`, a diagram). The design sample's hero scenes render here. A `ConsoleMockup` or console scene fills its host, so give it a host with a height.                                                                                                                                                                                                                                                                                                      |
+| `bottom` | —     | A scene in the window under the copy; it enters after the copy (`animate-content-enter`, off under reduced motion) and fades at the inline edges on narrow containers. A `ConsoleMockup` or console scene placed directly in it gets a window of its own: 20rem tall, 30rem from `md`, capped at `--container-3xl` and centered. In the `center` layout the band then sizes to its content instead of filling a screen, so the scene sits right under the actions rather than at the foot of the screen. |
 
 ## States
 
@@ -117,7 +117,8 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 - The client strip renders only when `marqueeMarks` has marks; each action renders only with a label and a link; the art renders only in the `copy-beside-art` layout with `illustration` or `image` set (`illustration` wins when both are given)
 - `copy-beside-art` art bounds: a registered illustration whose drawn area is known (the `azion-to-*` comparisons, the solution illustrations and `global-network`) takes a width, a bleed past the column's end edge and a top and bottom trim computed from where it is drawn on its canvas, set as `--hero-section-art-width`, `--hero-section-art-bleed`, `--hero-section-art-bleed-rtl`, `--hero-section-art-trim-top` and `--hero-section-art-trim-bottom` on the art box from `md` up; any other illustration keeps the default bounds (161.45 % wide, 35.73 % bleed, no trim); an `image` fills the media column. Below `md` the art takes the column width
 - `data-orientation="portrait"` on an `image` taller than it is wide
-- Topology: in `copy-on-top-art` with no `top` or `bottom` slot, `levels` draws a `FlowDiagram` in the bottom window, one column per level and one card per node with a title; a level left with no card is dropped, and with none left the window is not drawn. A lit node carries `data-lit` and a brand glow, accent at its start and primary at its end, mirrored in right-to-left. Other layouts ignore `levels`, and a slotted scene wins over it
+- Copy air: in `copy-on-top-art` the copy keeps `--spacing-2xl` above and below it, so it never touches the band's top edge or the scene when the content is taller than the screen
+- Topology: in `copy-on-top-art` with no `top` or `bottom` slot, `levels` draws a `FlowDiagram` in the bottom window, one column per level and one card per node with a title; a level left with no card is dropped, and with none left the window is not drawn. A lit node carries `data-lit` and a brand glow, accent at its start and primary at its end, mirrored in right-to-left and tighter in the stacked phone diagram, so it fades before the diagram's edge. Other layouts ignore `levels`, and a slotted scene wins over it
 - Dots behind text only: the `center` dot field stays behind the copy; a diagram, chart or stat in the `top` or `bottom` scene (or a page-JSON content scene, which `SitePage` marks `data-plain-ground`) gets no dots under it, because `hero` stops its backdrop above a marked `bottom` window and drops it for a marked `top` window. A console window, illustration or globe scene keeps the dots under it
 - Argument grid: `items` renders a framed three-column `CardGrid` of `FeatureItem`s (headings at level 2) inside a site-wide `Container` under the hero, closed by a hatched `Spacer`; only with a title and at least one item
 

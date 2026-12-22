@@ -105,7 +105,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 | --- | --- | --- |
 | `default` | — | Place one `<HoverCard.Trigger>` and one `<HoverCard.Content>`. |
 
-The root `HoverCard` renders an `inline-flex` box aligned to the middle of the line, so it is exactly as tall as its trigger: in a centred row (a header, a toolbar) the trigger lines up with its neighbours, with no baseline gap below it. When the trigger holds an `inline` `Link`, the root is a plain inline box instead, so the link stays in its sentence.
+The root `HoverCard` renders an `inline-flex` box aligned to the middle of the line, so it is exactly as tall as its trigger: in a centred row (a header, a toolbar) the trigger lines up with its neighbours, with no baseline gap below it. When the trigger holds an `inline` `Link`, the root is a plain inline box on the text baseline instead, so the link stays in its sentence.
 
 The compound `./hover-card` also exports `useHoverCardContext` and the `HoverCardContext` type, so an app can write its own context-aware part; the composable throws outside `<HoverCard>`.
 
@@ -142,7 +142,7 @@ the floating card. Teleported to `body`, rendered only while open, positioned by
 
 ## Accessibility
 
-- Content on hover or focus (WCAG 1.4.13): dismissible (`Esc` closes it without moving focus from the trigger, and returns focus to the trigger from inside the card), hoverable (the pointer can move onto the card; `closeDelay` and the card's own pointer handlers keep it open), persistent (it stays until pointer and focus leave or `Esc`).
+- Content on hover or focus (WCAG 1.4.13): dismissible (`Esc` closes it without moving focus from the trigger, and returns focus to the trigger from inside the card), hoverable (the pointer can move onto the card; `closeDelay` and the card's own pointer handlers keep it open), persistent (it stays until pointer and focus leave or `Esc`: the pointer leaving does not close it while keyboard focus is on the trigger or in the card, and focus leaving does not close it while the pointer rests on either).
 - Keyboard map: `Tab` onto the trigger's link opens the card after `openDelay`; while it is open, `Tab` moves into the card when the card holds a link (or any focusable element), walks its links, and the `Tab` after the last one continues to the element after the trigger; `Shift+Tab` from the first returns to the trigger. A card with nothing focusable is skipped and `Tab` away closes it after `closeDelay`. `Esc` closes it; from inside the card focus returns to the trigger. The card joins the shared overlay layer stack as a transient layer, so inside a `Dialog` or `Popover` the first `Esc` closes only the card.
 - ARIA: while open, the trigger's focusable element carries `aria-describedby` pointing at the card; the card has no role and no `aria-modal`. The trigger wrapper adds no role or tab stop.
 - Visible focus: the focus ring belongs to the consumer's link or button.

@@ -2,7 +2,7 @@
   import { computed, ref, useAttrs, useId } from 'vue'
 
   import { useHasListener } from '../../../composables/use-has-listener'
-  import { useTranslate } from '../../../composables/use-translate'
+  import { intlLocale, useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
   import ToggleGroup from '../../action/toggle-group/toggle-group.vue'
@@ -93,6 +93,7 @@
 
   const gridEl = ref<HTMLElement | null>(null)
   const search = ref<string>('')
+  const searchEl = ref<InstanceType<typeof Input> | null>(null)
   const collapsed = ref<Set<string>>(new Set())
   const focusedId = ref<string>('')
 
@@ -155,7 +156,10 @@
 
   const secondsFormat = computed(
     () =>
-      new Intl.NumberFormat(locale.value, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      new Intl.NumberFormat(intlLocale(locale.value), {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })
   )
 
   const formatDuration = (ms: number): string =>
@@ -203,6 +207,11 @@
     timeline: () => layout.value === 'timeline'
   })
 
+  function onClearSearch(): void {
+    search.value = ''
+    searchEl.value?.focus()
+  }
+
   const ROOT_CLASS =
     'group/trace @container/trace flex w-full min-w-0 flex-col overflow-hidden bg-(--bg-surface) ' +
     'data-bordered:rounded-(--shape-card) data-bordered:border data-bordered:border-(--border-default)'
@@ -249,13 +258,14 @@
       class="flex flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-muted) p-(--spacing-xs)"
     >
       <Input
+        ref="searchEl"
         v-model="search"
         size="medium"
         :disabled="loading || Boolean(error)"
         :placeholder="t('trace.search')"
         :aria-label="t('trace.search')"
         :data-testid="`${testId}__search`"
-        class="max-w-80 min-w-0 flex-1 basis-40"
+        class="min-w-0 flex-1 basis-40 @xl/trace:max-w-80"
       >
         <template #leading>
           <i
@@ -270,7 +280,7 @@
         size="medium"
         :aria-label="t('trace.view')"
         :data-testid="`${testId}__view`"
-        class="ms-auto shrink-0"
+        class="shrink-0 @xl/trace:ms-auto"
       />
     </div>
 
@@ -339,7 +349,8 @@
       class="relative"
     >
       <div
-        v-if="layout !== 'tree'"
+        v-if="layout !== 'tree' && (showSpans || loading)"
+        :data-testid="`${testId}__grid-lines`"
         aria-hidden="true"
         :data-view="layout"
         :class="GRID_LINES_CLASS"
@@ -419,7 +430,7 @@
             :label="t('trace.clearSearch')"
             variant="secondary"
             size="small"
-            @click="search = ''"
+            @click="onClearSearch"
           />
         </template>
       </ListState>

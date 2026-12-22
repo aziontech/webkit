@@ -3,6 +3,8 @@ import '../../../test/reflow.css'
 import { render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
+import { createSSRApp, h } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 import Default from '../../../../examples/avatar-group/default.vue'
 import Overflow from '../../../../examples/avatar-group/overflow.vue'
@@ -119,6 +121,24 @@ describe('AvatarGroup', () => {
     expect(avatar.textContent?.trim()).toBe('JD')
   })
 
+  it('falls back to the initials when a photo failed before hydration', async () => {
+    const items = [{ name: 'Jane Doe', src: 'data:image/png;base64,broken' }]
+    const container = document.createElement('div')
+    container.innerHTML = await renderToString(createSSRApp(AvatarGroup, { items }))
+    document.body.append(container)
+    const image = container.querySelector('img')
+    await waitFor(() => expect(image?.complete).toBe(true))
+    await new Promise((resolve) => setTimeout(resolve, 50))
+
+    const app = createSSRApp({ render: () => h(AvatarGroup, { items }) })
+    app.mount(container)
+    await waitFor(() =>
+      expect(within(container).getByTestId('avatar-group__avatar').textContent?.trim()).toBe('JD')
+    )
+    app.unmount()
+    container.remove()
+  })
+
   it('draws the separation ring from --avatar-group-ring, so a host surface can match it', () => {
     const { getAllByTestId, getByRole } = render(AvatarGroup, {
       props: { items: people(6), max: 4 }
@@ -179,6 +199,24 @@ describe('AvatarGroup', () => {
     await userEvent.click(button)
     await waitFor(() => expect(isOpen(list)).toBe(false))
     expect(button).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('renders the +N button closed again after the list left while it was open', async () => {
+    const { getByTestId, queryByTestId, rerender } = render(AvatarGroup, {
+      props: { items: people(6), max: 4 }
+    })
+    await userEvent.click(getByTestId('avatar-group__overflow'))
+    await waitFor(() =>
+      expect(getByTestId('avatar-group__overflow')).toHaveAttribute('data-state', 'open')
+    )
+
+    await rerender({ items: people(4) })
+    expect(queryByTestId('avatar-group__overflow')).toBeNull()
+    await rerender({ items: people(6) })
+
+    expect(isOpen(getByTestId('avatar-group__list'))).toBe(false)
+    expect(getByTestId('avatar-group__overflow')).toHaveAttribute('data-state', 'closed')
+    expect(getByTestId('avatar-group__overflow')).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('is reachable by Tab, opens with Enter and Space, and Escape closes and keeps focus', async () => {

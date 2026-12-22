@@ -171,6 +171,29 @@ for (const path of ['/blocks/view/view-table', '/product-ui/demos/home']) {
   )
 }
 
+for (const path of ['/components/button', '/blocks/view/view-table', '/product-ui/demos/home']) {
+  await check(`Copy for AI on ${path} says whether it copied`, DESKTOP, async (page, open) => {
+    await open(path, 'load')
+    const copy = page.getByRole('button', { name: 'Copy for AI' }).first()
+    const says = (text) =>
+      page
+        .locator('[data-toast-region]')
+        .getByText(text)
+        .first()
+        .waitFor({ timeout: 5000 })
+        .then(() => true)
+        .catch(() => false)
+    await copy.click()
+    if (!(await says('Copied to the clipboard'))) return 'a copy was not confirmed'
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = () => Promise.reject(new Error('denied'))
+      document.execCommand = () => false
+    })
+    await copy.click()
+    if (!(await says('Could not copy'))) return 'a refused copy was not reported'
+  })
+}
+
 await check('an example card leaves its summary to View code', DESKTOP, async (page, open) => {
   await open('/components/button')
   await page.locator('[data-gallery-example]').first().waitFor()
@@ -303,12 +326,12 @@ await check('shadow samples show the light and the dark theme', DESKTOP, async (
 })
 
 await check(
-  'touch category chips are at least 40px tall',
+  'touch category chips are at least 44px tall',
   PHONE,
   async (page, open) => {
     await open('/components')
     const box = await page.locator('[data-docs-category-chip]').first().boundingBox()
-    if (!box || box.height < 40) return `chip ${box?.height}px`
+    if (!box || box.height < 44) return `chip ${box?.height}px`
   },
   TOUCH
 )

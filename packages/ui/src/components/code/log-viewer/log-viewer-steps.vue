@@ -104,6 +104,10 @@
     expanded.value = typeof next === 'string' ? next : ''
   }
 
+  const STEP_TRIGGER_CLASS =
+    'data-[status=error]:items-start data-[status=error]:py-3.5 data-[status=error]:[&>i]:flex data-[status=error]:[&>i]:h-5 ' +
+    'data-[status=error]:[&>i]:items-center data-[status=error]:[&>i]:justify-center'
+
   const STEP_DESCRIPTION_CLASS =
     'min-w-0 truncate text-body-sm text-(--text-muted) ' +
     'data-[status=error]:whitespace-normal data-[status=error]:text-pretty data-[status=error]:text-(--text-danger) ' +
@@ -156,11 +160,11 @@
       >
         <Accordion.Trigger
           :data-status="step.status"
-          class="data-[status=error]:items-start data-[status=error]:py-2"
+          :class="STEP_TRIGGER_CLASS"
         >
           <span
             :data-status="step.status"
-            class="flex min-h-10 min-w-0 flex-1 items-center gap-(--spacing-sm) data-[status=error]:min-h-0 data-[status=error]:items-start data-[status=error]:pt-0.5"
+            class="flex min-h-10 min-w-0 flex-1 items-center gap-(--spacing-sm) data-[status=error]:min-h-0 data-[status=error]:items-start"
           >
             <span
               class="flex size-5 shrink-0 items-center justify-center"
@@ -197,7 +201,7 @@
               </span>
               <span
                 v-if="slots['step-meta']"
-                class="inline-flex shrink-0"
+                class="inline-flex shrink-0 empty:hidden"
               >
                 <slot
                   name="step-meta"

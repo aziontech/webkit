@@ -148,6 +148,13 @@ describe('SubjectGridSection', () => {
     expect(grid).toHaveAttribute('data-columns', '3')
   })
 
+  it('balances the tracks when no closing cell fills the last row', () => {
+    const { getByTestId } = band({ closing: undefined })
+
+    const grid = getByTestId(TESTID).querySelector('[data-testid="card-grid"]')
+    expect(grid).toHaveAttribute('data-layout', 'balanced')
+  })
+
   it('renders no closing button for an action without a label or a link', () => {
     const { container } = band({
       closing: {

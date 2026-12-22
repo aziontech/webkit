@@ -97,6 +97,8 @@
 
   const hasItems = computed(() => tabs.value.length > 0)
 
+  const shownIndex = computed(() => Math.min(Math.max(activeIndex.value, 0), tabs.value.length - 1))
+
   const sideBySide = useMediaQuery('(min-width: 64rem)')
   const hydrated = ref(false)
   const rootEl = ref<globalThis.HTMLElement | null>(null)
@@ -118,7 +120,7 @@
     enabled: () => props.autoplay && sideBySide.value && tabs.value.length > 1,
     interval: () => props.autoplayInterval,
     onAdvance: () => {
-      activeIndex.value = (activeIndex.value + 1) % tabs.value.length
+      activeIndex.value = (shownIndex.value + 1) % tabs.value.length
     },
     target: rootEl
   })
@@ -137,12 +139,12 @@
   })
 
   function isActive(index: number): boolean {
-    return activeIndex.value === index
+    return shownIndex.value === index
   }
 
   function move(index: number): void {
     restartProgress()
-    if (index === activeIndex.value) return
+    if (index === shownIndex.value) return
     activeIndex.value = index
   }
 
@@ -314,7 +316,7 @@
 
             <span
               v-if="isActive(index) && showProgress && autoplayEnabled"
-              :key="cycle"
+              :key="`progress-${cycle}`"
               aria-hidden="true"
               data-progress
               :style="{

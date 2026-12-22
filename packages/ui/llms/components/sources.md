@@ -120,6 +120,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 - Layout: logical utilities; the marks overlap toward the inline end (`-ms`); rows start at the inline start.
 - Icons: site glyphs and favicons are not mirrored; the chevron is (it points to the inline end and turns down when open).
 - Keyboard: none.
+- Hidden count: `+N` is `dir="ltr"`, so its plus stays before the number.
 - User data: site names, titles and snippets render with the document direction.
 
 ## Responsive

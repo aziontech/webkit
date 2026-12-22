@@ -86,13 +86,13 @@ json_url: https://design.azion.run/components/video-player.json
 - `data-status` mirrors `status`; a file that fails to load, or no `src`, shows `error`.
 - `pending` / `running`: `Skeleton`, a message the page announcer (`useAnnouncer`) speaks on each step, `Progress` and the percentage; no controls.
 - `error`: a danger `EmptyState` (`severity="danger"`, so it is announced as an alert) titled with the localized `videoPlayer.error`, with the `error` message as its description; no playback controls. With `retryable` set it shows a Try again `Button` (`az az-refresh`, secondary, small) under the message, like the error states of Timeline and ListState.
-- `success`: the video and its controls; `data-paused`, `data-muted`.
+- `success`: the video and its controls; `data-paused`, `data-muted`. The mute, the volume and the captions the reader set carry over when the video is generated or loaded again; the time starts at zero. The media logic lives in `composables/use-video-media.ts`, which also reads the state of a server-rendered video that loaded or failed before hydration.
 
 ## Accessibility
 
 - `role="group"` named by `ariaLabel` (or Video). Native buttons and range inputs, each labelled; the seek bar reads like 1:05 of 3:20.
 - Keyboard: `Tab`, `Enter` / `Space`, arrows (seek 1 s, volume 5), `Home` / `End`; `Esc` leaves full screen.
-- No autoplay; status changes are announced, never move focus. Buttons 40 px (44 px coarse), bars 40 px.
+- No autoplay; every step into `pending` or `running` is announced, and so is a generated video that is ready (`videoPlayer.ready`). A status change never moves focus, except when it removes the control that holds it (Try again, Play): focus then goes to the player. Buttons 40 px (44 px coarse), bars 40 px.
 
 ## Right-to-left
 
@@ -124,6 +124,7 @@ json_url: https://design.azion.run/components/video-player.json
 | `videoPlayer.exitFullscreen` | `Exit full screen` | — |
 | `videoPlayer.pending` | `Waiting to generate` | — |
 | `videoPlayer.running` | `Generating video` | — |
+| `videoPlayer.ready` | `Video ready` | — |
 | `videoPlayer.error` | `The video could not load` | `error` |
 | `videoPlayer.retry` | `Try again` | — |
 

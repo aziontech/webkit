@@ -82,7 +82,7 @@ export const sampleProductPage: SitePageProps = {
         columns: 3,
         items: [
           {
-            title: 'Ask your coding agent',
+            title: 'Ask your coding agent.',
             description:
               'Connect the Azion MCP servers to Claude Code, Cursor or ChatGPT, and the agent creates, instances ' +
               'and routes the function, with a dry run before every write.',
@@ -93,7 +93,7 @@ export const sampleProductPage: SitePageProps = {
             }
           },
           {
-            title: 'Build it in the Console',
+            title: 'Build it in the Console.',
             description:
               'Choose the application it runs on, write the handler in the editor, name it, and create it. The rule ' +
               'that runs it is drafted for you.',
@@ -104,7 +104,7 @@ export const sampleProductPage: SitePageProps = {
             }
           },
           {
-            title: 'Ship it from the terminal',
+            title: 'Ship it from the terminal.',
             description:
               'azion init scaffolds from 25 presets, azion dev serves it on localhost:3333, and azion deploy puts it on a live domain.',
             illustration: 'quick-start-with-templates',

@@ -1,3 +1,4 @@
+import { parseDecimal } from '../../../../utils/decimal-text'
 import type { DataGridColumn } from '../types'
 
 export type DataGridCell = { row: number; col: number }
@@ -6,7 +7,38 @@ export type DataGridBounds = { top: number; bottom: number; start: number; end: 
 
 export type DataGridBooleanLabels = { yes: string; no: string }
 
+export interface DataGridRowKeys {
+  count: () => number
+  keyAt: (row: number) => unknown
+  indexOf: (key: unknown, near: number) => number
+}
+
 export const HEADER = -1
+
+export const rowKeys = <TRow>(
+  rows: () => readonly TRow[],
+  idOf: (row: TRow) => string
+): DataGridRowKeys => {
+  const keyOf = (row: TRow | undefined): unknown => row && (idOf(row) || row)
+  const keyAt = (row: number): unknown => keyOf(rows()[row])
+  return {
+    count: () => rows().length,
+    keyAt,
+    indexOf: (key, near) => {
+      if (key === undefined) return -1
+      return keyAt(near) === key ? near : rows().findIndex((row) => keyOf(row) === key)
+    }
+  }
+}
+
+export const cellOf = (node: EventTarget | null): DataGridCell | null => {
+  const cell =
+    node instanceof Element ? node.closest('[role="gridcell"], [role="columnheader"]') : null
+  const rowIndex = Number(cell?.parentElement?.getAttribute('aria-rowindex'))
+  const colIndex = Number(cell?.getAttribute('aria-colindex'))
+  if (!cell || !rowIndex || !colIndex) return null
+  return { row: rowIndex - 2, col: colIndex - 1 }
+}
 
 export const rawText = (value: unknown): string =>
   value === null || value === undefined ? '' : String(value)
@@ -35,11 +67,12 @@ const parseBoolean = (text: string, labels: DataGridBooleanLabels) => {
 export const parseCell = (
   column: DataGridColumn,
   text: string,
-  labels: DataGridBooleanLabels
+  labels: DataGridBooleanLabels,
+  locale: string
 ): { value: unknown; valid: boolean } => {
   if (column.type === 'number') {
     if (text.trim() === '') return { value: null, valid: true }
-    const number = Number(text)
+    const number = parseDecimal(text, locale)
     return { value: number, valid: !Number.isNaN(number) }
   }
   if (column.type === 'select') {

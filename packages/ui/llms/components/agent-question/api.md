@@ -6,7 +6,7 @@
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | `string` |  | **Required.** The question the agent asks, ending with a question mark. Backticks render as code. |
+| `title` | `string` |  | **Required.** The question the agent asks, ending with a question mark. Backticks render as code. An empty one reads `agentQuestion.untitled`. |
 | `description` | `string` | `''` | One or two sentences on why the agent asks or what it does with the answer; backticks render as code. |
 | `type` | `'choice' \| 'text' \| 'confirm'` | `'choice'` | The answer control: `choice` lists `options` as radios, `text` shows a one-line field, `confirm` shows No and Yes buttons. |
 | `options` | `AgentQuestionOption[]` | `[]` | The answers of a `choice` question: `{ value, label, description?, disabled? }`, lettered A, B, C. Ignored by the other types. |

@@ -2,7 +2,7 @@
 
 > The sections of [Chat Message](../chat-message.md) this page holds in full: the API of each part.
 
-Compound API through `index.ts` (`ChatMessage.Actions`, `ChatMessage.Feedback`); standalone entries `chat-message-root`, `chat-message-actions`, `chat-message-feedback`. The root provides `{ from, status, contentText }` (`injection-key.ts`; `contentText` reads the `StreamingResponse` text, `lib/content-text.ts`); `useChatMessageContext` throws outside a `ChatMessage`. `./chat-message` exports `useChatMessageContext` and the `ChatMessageContext` type, so an app can write its own context-aware part.
+Compound API through `index.ts` (`ChatMessage.Actions`, `ChatMessage.Feedback`); standalone entries `chat-message-root`, `chat-message-actions`, `chat-message-feedback`. The root provides `{ from, status, contentText }` (`injection-key.ts`; `contentText` reads the `StreamingResponse` text, or the whole content without one, `lib/content-text.ts`: it keeps line breaks, puts each block and table row on its own line and code as written, and leaves out citations and code block headers); `useChatMessageContext` throws outside a `ChatMessage`. `./chat-message` exports `useChatMessageContext` and the `ChatMessageContext` type, so an app can write its own context-aware part.
 
 The context also carries `editing` and `edit()`, which Edit calls to open a user message.
 

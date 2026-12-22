@@ -135,18 +135,14 @@
     if (!disabled) setValue(value)
   }
 
-  const moveSelection = (direction: 'next' | 'prev' | 'first' | 'last') => {
+  const moveSelection = (direction: 'next' | 'prev' | 'first' | 'last', from: number) => {
     if (!normalizedOptions.value.length) {
       return
     }
 
     const directionStep = direction === 'next' || direction === 'first' ? 1 : -1
-    let index =
-      direction === 'first'
-        ? -1
-        : direction === 'last'
-          ? normalizedOptions.value.length
-          : selectedIndex.value
+    const starts = { first: -1, last: normalizedOptions.value.length, next: from, prev: from }
+    let index = starts[direction]
 
     for (let i = 0; i < normalizedOptions.value.length; i += 1) {
       index =
@@ -161,7 +157,8 @@
     }
   }
 
-  const onOptionKeydown = (event: globalThis.KeyboardEvent, value: string, disabled: boolean) => {
+  const onOptionKeydown = (event: globalThis.KeyboardEvent, index: number) => {
+    const { value, disabled } = normalizedOptions.value[index]
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       selectOption(value, disabled)
@@ -175,7 +172,7 @@
 
     if (move) {
       event.preventDefault()
-      moveSelection(move)
+      moveSelection(move, index)
     }
   }
 
@@ -338,12 +335,12 @@
       :data-locked="option.locked ? '' : undefined"
       :class="OPTION_CLASS"
       @click="selectOption(option.value, option.disabled)"
-      @keydown="onOptionKeydown($event, option.value, option.disabled)"
+      @keydown="onOptionKeydown($event, index)"
     >
       <span
         aria-hidden="true"
         data-slot="touch-target"
-        class="absolute hidden inset-x-0 inset-y-[min(0rem,calc(50%-22px))] pointer-coarse:block"
+        class="absolute inset-x-0 inset-y-[min(0rem,calc(50%-12px))] pointer-coarse:inset-y-[min(0rem,calc(50%-22px))]"
       />
       <i
         v-if="option.icon"
@@ -353,7 +350,7 @@
       <span
         v-if="showLabels || !option.icon"
         class="min-w-0 wrap-anywhere"
-        >{{ option.label }}</span
+        ><bdi>{{ option.label }}</bdi></span
       >
       <span
         v-else

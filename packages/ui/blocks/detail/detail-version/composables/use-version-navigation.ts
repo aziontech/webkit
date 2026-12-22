@@ -1,4 +1,4 @@
-import type { Ref } from 'vue'
+import { type Ref, watch } from 'vue'
 
 import type { VersionDetailEnvironment } from '../detail-version.vue'
 import { ADD_ENVIRONMENT, ADD_VERSION } from '../detail-version-states'
@@ -25,7 +25,7 @@ export interface UseVersionNavigationReturn {
   openVersion: (event: Event, next: string) => Promise<void>
   /** Opens the version picked in the switcher. */
   pickVersion: (value: unknown) => void
-  /** Moves to the environment picked and to the version live there. */
+  /** Moves to the version live in the environment picked, then to the environment once the page is on that version. */
   pickEnvironment: (value: unknown) => void
 }
 
@@ -35,11 +35,22 @@ const newTab = (event: Event) =>
 export function useVersionNavigation(
   options: UseVersionNavigationOptions
 ): UseVersionNavigationReturn {
-  const changeVersion = async (next: string) => {
+  let awaited: { environment: string; versionId: string } | undefined
+
+  watch(options.viewedId, (id) => {
+    if (awaited?.versionId === id) options.environment.value = awaited.environment
+    awaited = undefined
+  })
+
+  const changeVersion = async (next: string, environment?: string) => {
+    awaited = undefined
     if (next === options.viewedId() || !(await options.confirmLeave())) return
+    if (environment) awaited = { environment, versionId: next }
     const event = new CustomEvent('version-change', { cancelable: true, detail: next })
     options.onChange(event, next)
-    if (!event.defaultPrevented) options.versionId.value = next
+    if (event.defaultPrevented) return
+    options.versionId.value = next
+    if (environment) options.environment.value = environment
   }
 
   const openVersion = async (event: Event, next: string) => {
@@ -58,9 +69,11 @@ export function useVersionNavigation(
 
   const pickEnvironment = (value: unknown) => {
     if (value === ADD_ENVIRONMENT || value === undefined || value === null) return
-    options.environment.value = String(value)
-    const served = options.environments().find((entry) => entry.name === value)?.serves
-    if (served) void changeVersion(served)
+    const name = String(value)
+    const served = options.environments().find((entry) => entry.name === name)?.serves
+    if (served && served !== options.viewedId()) return void changeVersion(served, name)
+    awaited = undefined
+    options.environment.value = name
   }
 
   return { openVersion, pickVersion, pickEnvironment }

@@ -4,7 +4,7 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Use the band to pitch a set of ready-made starters, like the Retail page's band: the storefront pitch beside a scrolling wall of eight deploy templates, closed by a marquee of compatible frameworks and clouds. Marks flagged `invertInDark` invert under the dark theme. A band with no templates renders nothing at all. Every card with an `href` links as a whole: a click anywhere on it follows the template, while its deploy button stays the one tab stop. The band carries an `anchor`.",
+      "summary": "Use the band to pitch a set of ready-made starters, like the Retail page's band: the storefront pitch beside four deploy templates, closed by a marquee of compatible frameworks and clouds. Up to four templates fit without scrolling; from five on, the wall scrolls. Marks flagged `invertInDark` invert under the dark theme. A band with no templates renders nothing at all. Every card with an `href` links as a whole: a click anywhere on it follows the template, while its deploy button stays the one tab stop. The band carries an `anchor`.",
       "file": "default.vue"
     },
     {

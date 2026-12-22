@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
+import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
@@ -195,6 +195,75 @@ describe('account-change-plan-drawer', () => {
     await waitFor(() => expect(panel.textContent).toContain('Ending in 4444'))
     expect(panel.querySelector('[data-brand="mastercard"]')).not.toBeNull()
     expect(panel.querySelector('[data-slot="payment-card-form"]')).toBeNull()
+  })
+
+  describe('a card kept with Update', () => {
+    const openWithNewCard = async () => {
+      const view = render(AccountChangePlanDrawer, {
+        props: { upgradeOpen: true, cardLast4: '4242', cardBrand: 'amex' }
+      })
+      const panel = await waitFor(() => {
+        expect(dialog()?.textContent).toContain('Ending in 4242')
+        return dialog() as HTMLElement
+      })
+      expect(panel.querySelector('[data-brand="amex"]')).not.toBeNull()
+      await fireEvent.click(buttonByText('Change', panel))
+      await userEvent.fill(await view.findByLabelText(/^Card number/), '5555555555554444')
+      await userEvent.fill(view.getByLabelText(/^Expiration date/), '1230')
+      await userEvent.fill(view.getByLabelText(/^Security code/), '123')
+      await userEvent.fill(view.getByLabelText(/^Name on card/), 'Jane Doe')
+      await fireEvent.click(buttonByText('Update', panel))
+      await waitFor(() => expect(panel.textContent).toContain('Ending in 4444'))
+      return { view, panel }
+    }
+    const upgradeOf = (view: ReturnType<typeof render>, index = 0) =>
+      view.emitted<unknown[]>('upgrade')?.[index]?.[1]
+
+    it('is sent by Upgrade, also after another Change is cancelled', async () => {
+      const { view, panel } = await openWithNewCard()
+      await fireEvent.click(buttonByText('Upgrade', panel))
+      expect(upgradeOf(view)).toMatchObject({ card: { number: '5555555555554444' } })
+      await fireEvent.click(buttonByText('Change', panel))
+      const form = panel.querySelector('[data-slot="payment-card-form"]')?.parentElement
+      await fireEvent.click(buttonByText('Cancel', form as HTMLElement))
+      await waitFor(() => expect(panel.textContent).toContain('Ending in 4444'))
+      await fireEvent.click(buttonByText('Upgrade', panel))
+      expect(upgradeOf(view, 1)).toMatchObject({ card: { number: '5555555555554444' } })
+    })
+
+    it('asks before Cancel drops it, and the next open names the card on file', async () => {
+      const { view, panel } = await openWithNewCard()
+      const cancels = Array.from(panel.querySelectorAll('button')).filter(
+        (button) => labelOf(button) === 'Cancel'
+      )
+      await fireEvent.click(cancels.at(-1) as HTMLElement)
+      const leave = await view.findByRole('alertdialog')
+      expect(view.emitted('update:upgradeOpen')).toBeUndefined()
+      await fireEvent.click(within(leave).getByRole('button', { name: /^Discard/ }))
+      await waitFor(() => expect(view.emitted('update:upgradeOpen')?.at(-1)).toEqual([false]))
+      await view.rerender({ upgradeOpen: false })
+      await view.rerender({ upgradeOpen: true })
+      await waitFor(() => expect(dialog()?.textContent).toContain('Ending in 4242'))
+    })
+
+    it('becomes the card on file once the upgrade succeeds, and is dropped on a decline', async () => {
+      const { view, panel } = await openWithNewCard()
+      await view.rerender({ declined: true })
+      await waitFor(() => expect(panel.textContent).toContain('The card was declined'))
+      const form = panel.querySelector('[data-slot="payment-card-form"]')?.parentElement
+      await fireEvent.click(buttonByText('Cancel', form as HTMLElement))
+      await waitFor(() => expect(panel.textContent).toContain('Ending in 4242'))
+      cleanup()
+      const second = await openWithNewCard()
+      await second.view.rerender({ loading: true })
+      await second.view.rerender({ loading: false })
+      await waitFor(() =>
+        expect(second.view.emitted('update:upgradeOpen')?.at(-1)).toEqual([false])
+      )
+      await second.view.rerender({ upgradeOpen: false })
+      await second.view.rerender({ upgradeOpen: true })
+      await waitFor(() => expect(dialog()?.textContent).toContain('Ending in 4444'))
+    })
   })
 
   it('opens the card form under the declined alert, with the number focused', async () => {

@@ -85,16 +85,24 @@
   const members = ref([...saved.value.members])
   const errors = reactive({ name: '', permissions: '', member: '' })
   const submitting = computed(() => props.saving)
-  const baseline = ref(JSON.stringify(saved.value))
-  const snapshot = () =>
-    JSON.stringify({
-      name: form.name,
-      description: form.description,
-      active: form.active,
-      permissions: selected.value,
-      members: members.value
-    })
-  const dirty = computed(() => snapshot() !== baseline.value)
+  const valuesOf = (team: EditTeamRecord): EditTeamRecord => ({
+    name: team.name,
+    description: team.description,
+    active: team.active,
+    permissions: [...team.permissions],
+    members: [...team.members]
+  })
+  const comparable = (team: EditTeamRecord) =>
+    JSON.stringify([
+      team.name,
+      team.description,
+      team.active,
+      [...team.permissions].sort(),
+      [...team.members].sort()
+    ])
+  const baseline = ref(valuesOf(saved.value))
+  const snapshot = () => valuesOf({ ...form, permissions: selected.value, members: members.value })
+  const dirty = computed(() => comparable(snapshot()) !== comparable(baseline.value))
   const guard = useLeaveGuard(() => dirty.value, { enabled: () => !submitting.value })
 
   const deleteOpen = ref(false)
@@ -109,10 +117,10 @@
   const submit = () => {
     if (submitting.value) return
     if (!validateTeam(form.name, selected.value, errors, copy.value)) return
-    emit('submit', { ...JSON.parse(snapshot()), name: form.name.trim() })
+    emit('submit', { ...snapshot(), name: form.name.trim() })
   }
   watch(saved, (next) => {
-    baseline.value = JSON.stringify(next)
+    baseline.value = valuesOf(next)
     discard()
   })
   const onSaveShortcut = () => {
@@ -121,7 +129,7 @@
   }
 
   const discard = () => {
-    const last = JSON.parse(baseline.value)
+    const last = baseline.value
     Object.assign(form, { name: last.name, description: last.description, active: last.active })
     selected.value = [...last.permissions]
     members.value = [...last.members]

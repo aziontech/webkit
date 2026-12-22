@@ -241,6 +241,20 @@ describe('DocTableOfContents', () => {
     })
   })
 
+  it('draws a level 4 entry at the level 3 step, in the text and in the rail', async () => {
+    const { container, getByTestId, rerender } = render(DocTableOfContents, {
+      props: { items: ITEMS }
+    })
+    const railWidth = () =>
+      getByTestId('doc-table-of-contents__marker').closest('svg')?.getAttribute('width')
+    const twoLevels = railWidth()
+
+    await rerender({ items: [...ITEMS, { id: 'deep', text: 'Deep', depth: 4 }] })
+    const depths = [...container.querySelectorAll('li')].map((entry) => entry.dataset['depth'])
+    expect(depths).toEqual(['2', '3', '2', '3'])
+    expect(railWidth()).toBe(twoLevels)
+  })
+
   describe('right-to-left', () => {
     it('mirrors the rail so its depth bends follow the inline direction', () => {
       const { getByTestId } = render(DocTableOfContents, {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, ref, useAttrs, useSlots } from 'vue'
 
+  import { useMinuteClock } from '../../../composables/use-minute-clock'
   import { useLocaleContext, useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import ListState from '../../feedback/list-state/parts/list-state-lazy.vue'
@@ -147,9 +148,8 @@
     () => (attrs['data-testid'] as string | undefined) ?? 'conversation-history'
   )
   const needle = computed<string>(() => (props.searchable ? query.value.trim() : ''))
-  const nowTime = computed<number>(() =>
-    new Date(props.now ?? localeContext?.now?.value ?? Date.now()).getTime()
-  )
+  const clock = useMinuteClock()
+  const nowTime = computed<number>(() => new Date(props.now ?? clock.value).getTime())
   const byStatus = computed<boolean>(() => props.groupBy === 'status')
 
   const { rows, outside, pinned, pinnedChunks, archived } = useConversationHistoryProjects({
@@ -174,6 +174,12 @@
   const sectionOpen = computed<boolean>(() => Boolean(needle.value) || projectsOpen.value)
   const isSectionOpen = (key: string): boolean =>
     Boolean(needle.value) || openSectionKeys.value.includes(key)
+  const toggleSection = (key: string): void => {
+    if (!needle.value) openSectionKeys.value = toggleIn(openSectionKeys.value, key)
+  }
+  const toggleProjects = (): void => {
+    if (!needle.value) projectsOpen.value = !projectsOpen.value
+  }
 
   const matchCount = computed<number>(
     () =>
@@ -185,7 +191,6 @@
   const showRows = computed<boolean>(
     () => !props.loading && !props.error && !(needle.value && !matchCount.value)
   )
-  const stateCount = computed<number>(() => (needle.value ? matchCount.value : props.items.length))
 
   const navEl = ref<HTMLElement | null>(null)
   const { track, follow } = useConversationHistoryRemovalFocus(navEl, () =>
@@ -250,7 +255,7 @@
         :expand-all="Boolean(needle)"
         :sortable="projects.length > 1"
         :project-creatable="projectCreatable && !showToolbar"
-        @toggle="projectsOpen = !projectsOpen"
+        @toggle="toggleProjects"
         @project-create="(event: MouseEvent) => emit('project-create', event)"
       />
       <template v-if="groups.length && byStatus">
@@ -261,7 +266,7 @@
           :count="group.count"
           :open="isSectionOpen(group.key)"
           :data-testid="`${testId}__${group.key}`"
-          @toggle="openSectionKeys = toggleIn(openSectionKeys, group.key)"
+          @toggle="toggleSection(group.key)"
         >
           <template #default="{ labelId }">
             <ConversationHistoryGroupList
@@ -285,7 +290,7 @@
               }
             : {}
         "
-        @toggle="openSectionKeys = toggleIn(openSectionKeys, 'recents')"
+        @toggle="toggleSection('recents')"
       >
         <div class="flex flex-col gap-(--spacing-sm)">
           <ConversationHistoryGroupList
@@ -309,7 +314,7 @@
       :loading="loading"
       :error="error"
       :error-title="t('conversationHistory.errorTitle')"
-      :count="stateCount"
+      :count="matchCount"
       :filtered="Boolean(needle)"
       :empty-title="t('conversationHistory.emptyTitle')"
       :empty-description="t('conversationHistory.emptyDescription')"

@@ -96,6 +96,7 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
 
 - Visual states: `default`
 - Below the large breakpoint the features render as a three-column grid of media tiles; from it up they render as a `MediaScroll` whose active step is `media-scroll`'s own
+- A tile runs its title into the description, so below the large breakpoint a title with no closing punctuation gets a period; the large layout sets the same title as a heading, as written
 - Below the large breakpoint the grid holds two columns from `sm`; with an odd count the last tile (`data-wide`) spans both, so the frame never ends on an empty cell. A walkthrough with a `code` sample keeps one column below the large breakpoint, so a code window shows about 60 columns before it scrolls, and every `code` sample drops its own side inset there, so the code window takes the tile's full width.
 - The server renders both layouts (CSS shows the right one); once mounted only the layout that matches the width stays in the document, so the band never carries two copies of every scene and illustration
 - Empty: when `items` is empty the band renders nothing, not the header, not the frames

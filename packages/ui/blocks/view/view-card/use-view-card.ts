@@ -30,6 +30,8 @@ export interface CardViewColumn {
   sortable: boolean
   /** Whether the preferences can hide it; the name always shows. */
   hideable: boolean
+  /** Smallest width in pixels the column shrinks to; left out, it shrinks to its header. */
+  minWidth?: number
 }
 
 const FIELD_KEYS = {
@@ -52,7 +54,8 @@ const columnsOf = (copy: CardCopy): CardViewColumn[] => [
     ...field,
     accessorKey: field.id,
     sortable: field.id !== 'domain',
-    hideable: true
+    hideable: true,
+    ...(field.id === 'status' && { minWidth: 120 })
   }))
 ]
 

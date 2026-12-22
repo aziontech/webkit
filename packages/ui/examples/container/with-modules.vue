@@ -47,7 +47,7 @@
           class="flex flex-col gap-(--spacing-2xs) bg-(--bg-canvas) p-(--spacing-xl)"
         >
           <dt class="text-body-sm text-(--text-muted)">{{ region.name }}</dt>
-          <dd class="m-0 text-heading-sm text-(--text-default)">{{ region.latency }}</dd>
+          <dd class="m-0 text-heading-sm text-(--text-default)"><bdi>{{ region.latency }}</bdi></dd>
         </div>
       </dl>
     </Module>

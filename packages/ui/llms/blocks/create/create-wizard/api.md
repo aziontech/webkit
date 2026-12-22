@@ -63,7 +63,7 @@ New in 6.0 and preview: its API may change in a minor release. When `stages` is 
 
 ## Data
 
-The block keeps the form as a local draft, validates each step and emits `submit` with the values; it sends no request. `CreateWizardPolicy`, `CreateWizardValues`, `CreateWizardSubmission` and `CreateWizardProps` are exported from `create-wizard.vue`, and `sample.ts` holds the sample policies the chooser lists when `policies` is left out. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in an error toast with Try again; on success the page shows the toast and opens the list.
+The block keeps the form as a local draft, validates each step and emits `submit` with the values; it sends no request. `CreateWizardPolicy`, `CreateWizardValues`, `CreateWizardSubmission` and `CreateWizardProps` are exported from `create-wizard.vue`, and `sample.ts` holds the sample policies the chooser lists when `policies` is left out. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in an error toast with Try again; on success the page opens the list inside `leaveWithoutAsking`, so the leave guard does not ask about a list that was just created, and shows the toast.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -91,12 +91,17 @@ To go live, render the block from a page that owns the policies and the request:
 ```vue
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
+  import { leaveWithoutAsking } from '@aziontech/ui/use-leave-guard'
+  import { useRouter } from 'vue-router'
+
   import CreateWizard, { type CreateWizardSubmission } from './create-wizard.vue'
 
+  const router = useRouter()
   const { data: policies } = usePolicies()
   const { mutate, pending, error } = useCreateAccessList()
   const create = async (_event: MouseEvent, values: CreateWizardSubmission) => {
     await mutate(values)
+    await leaveWithoutAsking(() => router.replace('/access-lists'))
     toast.success(`${values.name} created.`)
   }
 </script>
@@ -107,6 +112,7 @@ To go live, render the block from a page that owns the policies and the request:
     :loading="pending"
     :error="error ? 'The service did not answer. Check your connection and try again.' : ''"
     @submit="create"
+    @cancel="router.push('/access-lists')"
   />
 </template>
 ```

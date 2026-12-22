@@ -313,6 +313,38 @@ describe('GenerativeView', () => {
     expect(notices(result.container)).toHaveLength(0)
   })
 
+  it('drops the catalog notice once the app passes a catalog, and loads again when it is removed', async () => {
+    load.mockRejectedValueOnce(new Error('offline'))
+    const result = render(GenerativeView, { props: { tree: tiles } })
+    await waitFor(() => expect(notices(result.container)).toHaveLength(1))
+    await result.rerender({ catalog })
+    await waitFor(() => expect(result.getByText('Requests')).toBeTruthy())
+    expect(notices(result.container)).toHaveLength(0)
+    load.mockClear()
+    await result.rerender({ catalog: undefined })
+    expect(load).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(result.getByText('Requests')).toBeTruthy())
+    expect(notices(result.container)).toHaveLength(0)
+  })
+
+  it('keeps the view when the shipped catalog fails after the app passed its own', async () => {
+    let fail = (_error: Error): void => {}
+    load.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          fail = reject
+        })
+    )
+    const result = render(GenerativeView, { props: { tree: tiles } })
+    await result.rerender({ catalog })
+    await waitFor(() => expect(result.getByText('Requests')).toBeTruthy())
+    fail(new Error('offline'))
+    await nextTick()
+    await nextTick()
+    expect(notices(result.container)).toHaveLength(0)
+    expect(result.getByText('Requests')).toBeTruthy()
+  })
+
   it('emits action with the event, the action and the node on click', async () => {
     const node: GenerativeNode = {
       component: 'Button',
@@ -524,6 +556,41 @@ describe('GenerativeView', () => {
     await result.rerender({ catalog, tree: gallery(['https://other.example/r.png']) })
     await waitFor(() => expect(held(result.container)).toHaveLength(1))
     expect(held(result.container)[0]?.getAttribute('data-hosts')).toBe('other.example')
+  })
+
+  it('never shows media whose path hides another host behind a tab, a line break or a backslash', async () => {
+    const loose: GenerativeCatalog = {
+      version: 1,
+      components: { Avatar: { ...catalog.components['Avatar']!, props: { type: 'object' } } }
+    }
+    const result = view({
+      catalog: loose,
+      tree: ['/\t/evil.example/x.png', '/\n/evil.example/x.png', '/\\evil.example/x.png'].map(
+        (src) => ({ component: 'Avatar', props: { src } })
+      )
+    })
+    await waitFor(() => expect(notices(result.container)).toHaveLength(3))
+    for (const notice of notices(result.container)) {
+      expect(notice.getAttribute('data-issue')).toBe('props.src is not a safe URL')
+    }
+    expect(held(result.container)).toHaveLength(0)
+  })
+
+  it('names the host of a source written with a leading space or backslashes', async () => {
+    const loose: GenerativeCatalog = {
+      version: 1,
+      components: { Avatar: { ...catalog.components['Avatar']!, props: { type: 'object' } } }
+    }
+    const result = view({
+      catalog: loose,
+      tree: [' https://evil.example/x', 'https:\\\\evil.example/x', 'https:evil.example/x'].map(
+        (src) => ({ component: 'Avatar', props: { src } })
+      )
+    })
+    await waitFor(() => expect(held(result.container)).toHaveLength(3))
+    for (const block of held(result.container)) {
+      expect(block.getAttribute('data-hosts')).toBe('evil.example')
+    }
   })
 
   it('holds a video poster and caption track like its source', async () => {

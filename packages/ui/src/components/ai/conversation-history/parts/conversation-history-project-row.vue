@@ -134,7 +134,7 @@
         <bdi
           ref="titleEl"
           dir="auto"
-          class="min-w-0 flex-1 truncate"
+          class="min-w-0 flex-1 truncate [text-align:-webkit-match-parent] [text-align:match-parent]"
           >{{ row.project.title }}</bdi
         >
         <i

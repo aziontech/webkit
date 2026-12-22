@@ -191,10 +191,27 @@ describe('useLocale', () => {
       )
     })
 
+    it.each([
+      [-59.7 * 1000, '1 minute ago'],
+      [-59.7 * 60_000, '1 hour ago'],
+      [59.7 * 60_000, 'in 1 hour'],
+      [-23.2 * 3_600_000, '23 hours ago'],
+      [-23.7 * 3_600_000, 'yesterday'],
+      [23.7 * 3_600_000, 'tomorrow'],
+      [-6.7 * 86_400_000, 'last week'],
+      [-30.8 * 86_400_000, 'last month']
+    ])('rounds %d ms to the next unit instead of a full count of the smaller', (offset, text) => {
+      const NOW = Date.UTC(2026, 10, 10, 12)
+      const l = probe(() => provideLocale({ locale: 'en', catalogs: ALL, now: NOW }))
+      expect(l.formatRelativeTime(new Date(NOW + offset))).toBe(text)
+    })
+
     it('reads Portuguese for pt-BR', () => {
       const l = probe(() => provideLocale({ locale: 'pt-BR', catalogs: ALL }))
       expect(l.t('dialog.close')).toBe('Fechar')
       expect(l.t('wizard.stepOf', { step: 2, total: 4 })).toBe('Etapa 2 de 4')
+      const range = { start: 1, end: 10, total: 48 }
+      expect(l.t('pagination.info', range)).toBe('Mostrando 1 a 10 de 48 registros')
     })
 
     it('ships only English built in: an unregistered es falls back to English with one dev warning', () => {

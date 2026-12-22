@@ -331,13 +331,13 @@ just run them yourself. The `toolkit` job of
 `.github/workflows/governance.yml` runs the same commands on **every** PR (pull requests target
 `main` or `feat/webkit-ai-ready`, and use the branch profile: derived checks do not block; a push to
 the base runs everything), except `check:size`, which
-runs in the `build` job; the lint, type, size, Vitest browser (including
-`src/test/copyable-sfcs.test.ts`, which mounts every block and example) jobs run when
-`packages/ui` changes; the docs/demos build and the styled visual job run when `packages/` or
-`apps/docs`, `apps/demos`, `apps/visual` change.
+runs in the `build` job; the lint and size jobs run when `packages/ui` changes; the Vitest browser
+job (including `src/test/copyable-sfcs.test.ts`, which mounts every block and example) runs when
+`packages/ui`, `packages/theme` or `packages/icons` changes; the type checks, the docs/demos build
+and the styled visual job run when `packages/` or `apps/docs`, `apps/demos`, `apps/visual` change.
 
 What runs only in CI is listed, with the reason, in `CI_ONLY` in
-`packages/ui/test/standards/run-gates.test.mjs`: the docs type check, `check:pack`, the audit, the docs and
+`packages/ui/test/standards/run-gates.test.mjs`: `check:pack`, the audit, the docs and
 demos builds, the consumer-app checks, the four browser-suite shards (the `browser` gate runs the same
 suite whole) and the visual suites. That test fails when CI
 gains a step that is neither a gate nor listed there.

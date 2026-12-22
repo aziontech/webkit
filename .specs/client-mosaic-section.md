@@ -3,11 +3,11 @@ name: client-mosaic-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
 created: 2026-11-04
-last_updated: 2026-12-19
-checksum: 803db8df60ef1c0012d458ac2c1dda5bce346090cbd5102bd5e67936d788f86b
+last_updated: 2026-12-22
+checksum: fb4dc914c98e55aafd53dd4c464d7766a8e8dea9eb52f0a42a2c3b43e20c060e
 ---
 
 # ClientMosaicSection — Component Spec
@@ -36,7 +36,7 @@ The client mosaic: a framed bento grid of customer cells where a story cell carr
 - Two stories and six marks fill the four-column grid exactly.
 - Use `cells` when the order matters (a story between marks, a tall story at the end of a row): give each cell its `span` and `rows` (`'1'` or `'2'`) and make the spans add up to full rows of four.
 - Pick `fill` and `logoTreatment` together: a `knockout` mark reads on `white` or `primary`, a `monochrome` one on `canvas` or `surface`. Left unset, a mark on `white` or `primary` takes `knockout` and every other mark `monochrome`.
-- Set `stacked` on a cell whose mark is a stacked lockup (squarer than a wordmark) so it draws one step taller.
+- Set `stacked` on a story or a cell whose mark is a stacked lockup (squarer than a wordmark) so it draws one step taller.
 - A story without a `photo` sits on its fill; keep photos for the stories that have one.
 
 ## Usage
@@ -80,7 +80,7 @@ The client mosaic: a framed bento grid of customer cells where a story cell carr
 | `ariaLabel` | `string`                     | `''`    | false    | Accessible name of the grid.                                                                                                                                                                                                                                                                                                           |
 | `linkLabel` | `string`                     | `''`    | false    | Label of the link under every story.                                                                                                                                                                                                                                                                                                   |
 | `anchor`    | `string`                     | `''`    | false    | In-page id set on the band so a hash link can target it.                                                                                                                                                                                                                                                                               |
-| `stories`   | `ClientMosaicSectionStory[]` | `[]`    | false    | The story cells, in order; each is `{ logo, logoAlt, photo?, text, href, fill?, logoTreatment? }`. The first spans two columns and two rows, the rest one column and two rows.                                                                                                                                                         |
+| `stories`   | `ClientMosaicSectionStory[]` | `[]`    | false    | The story cells, in order; each is `{ logo, logoAlt, photo?, text, href, fill?, logoTreatment?, stacked? }`. The first spans two columns and two rows, the rest one column and two rows.                                                                                                                                               |
 | `logos`     | `ClientMosaicSectionLogo[]`  | `[]`    | false    | The mark cells, in order; each is `{ logo, logoAlt, href, fill?, logoTreatment? }` where `fill` is `'canvas'`, `'surface'`, `'white'` or `'primary'` and `logoTreatment` is `'color'`, `'monochrome'` or `'knockout'` (the shared `ThirdPartyLogoTreatment`).                                                                          |
 | `cells`     | `ClientMosaicSectionCell[]`  | `[]`    | false    | The cells in placement order, story and mark cells interleaved; each is `{ logo, logoAlt, href, text?, photo?, span?, rows?, fill?, logoTreatment?, stacked? }` where a cell with `text` is a story cell, `span` and `rows` are `'1'` (default) or `'2'`, and `fill` defaults to `canvas`. When set it replaces `stories` and `logos`. |
 
@@ -107,19 +107,20 @@ The client mosaic: a framed bento grid of customer cells where a story cell carr
 
 ## Tokens
 
-| Region                       | Token (TOKENS.md)       |
-| ---------------------------- | ----------------------- |
-| typography (lead story)      | `.text-heading-md`      |
-| typography (story)           | `.text-body-lg`         |
-| story text                   | `var(--text-default)`   |
-| canvas fill                  | `var(--bg-canvas)`      |
-| mark cell hover / focus wash | `var(--bg-hover)`       |
-| surface fill                 | `var(--bg-surface)`     |
-| primary fill                 | `var(--primary)`        |
-| focus ring                   | `var(--ring-color)`     |
-| cell inset                   | `var(--spacing-xl)`     |
-| story rhythm                 | `var(--spacing-md)`     |
-| frame rules and marks        | `var(--border-default)` |
+| Region                       | Token (TOKENS.md)           |
+| ---------------------------- | --------------------------- |
+| typography (lead story)      | `.text-heading-md`          |
+| typography (story)           | `.text-body-lg`             |
+| story text                   | `var(--text-default)`       |
+| story on the primary fill    | `var(--primary-foreground)` |
+| canvas fill                  | `var(--bg-canvas)`          |
+| mark cell hover / focus wash | `var(--bg-hover)`           |
+| surface fill                 | `var(--bg-surface)`         |
+| primary fill                 | `var(--primary)`            |
+| focus ring                   | `var(--ring-color)`         |
+| cell inset                   | `var(--spacing-xl)`         |
+| story rhythm                 | `var(--spacing-md)`         |
+| frame rules and marks        | `var(--border-default)`     |
 
 ## Theme gaps
 
@@ -132,7 +133,7 @@ The client mosaic: a framed bento grid of customer cells where a story cell carr
 - Visible focus: every mark cell is a link with the inset focus ring (`focus-ring-inset`, `var(--ring-color)`) and the hover wash while focused; the story link is a `link` with its own ring.
 - Keyboard map: `Tab` moves between mark links and story links; `Enter` follows.
 - ARIA: the band is a `<section>` named by `ariaLabel`; the photo of a story is decorative (`alt=""`, `aria-hidden`); every mark is a `ThirdPartyLogo` (`role="img"`) named by `logoAlt`; the story text is a paragraph and its link is named `<linkLabel>, <logoAlt>` ("Read story, Netshoes"), so the story links on one page do not share one name. A story cell is not itself a link: only its `link` is interactive, so the cell takes no hover fill or focus ring.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): story text `var(--text-default)` over the canvas gradient; marks are inked to their fill through `logoTreatment`.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): story text `var(--text-default)` over the canvas gradient; on a `primary` story cell with no photo the text, the link and its ring take `var(--primary-foreground)` in both themes; marks are inked to their fill through `logoTreatment`.
 - `motion-reduce:transition-none` on the fill transition.
 - Touch target: each mark cell is a full grid cell.
 

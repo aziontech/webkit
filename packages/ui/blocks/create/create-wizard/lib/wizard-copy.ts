@@ -88,7 +88,6 @@ export const WIZARD_COPY = {
   editName: 'Edit name',
   reviewSettingsDescription: 'What the new access list holds.',
   editSettings: 'Edit list settings',
-  entriesLabel: (count: number) => `${count} entries`,
   moreEntries: (count: number) => `and ${count} more`,
   entriesCount: (count: number) => (count === 1 ? '1 entry' : `${count} entries`),
   consumersTitle: 'What can reference it',
@@ -119,6 +118,7 @@ export const WIZARD_COPY = {
   domainHostMissing: 'Enter the hostname that points at this service.',
   serviceNameMissing: 'Name the service.',
   domainPrefixMissing: 'Enter the prefix for the platform domain.',
+  nameUnusable: 'Use at least one letter from a to z or one number.',
   deploymentMissing: 'Select the deployment the first release lands in.',
 
   projectIntro:

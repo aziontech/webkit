@@ -4,11 +4,11 @@ category: chart
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: 81f52296257042eda15f23fae3ddfe6aa8e06b702bd5336ed36b2ad9c1ee44c9
+checksum: a7bcdaae072c213bb9f5d2cf4de66f5b1db83c6186a3753568cba774e36d2cdd
 created: 2026-12-07
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # Meter — Component Spec
@@ -125,6 +125,7 @@ Use Meter for one reading inside a known range: storage used against a limit, a 
 ## Right-to-left
 
 - The fill grows from the inline start (`start-0`), so it starts at the right under `dir="rtl"`; the label and value swap sides with the flex row.
+- The value is a `bdi`, so `7.2 GB of 10 GB` keeps its order in a right-to-left page.
 
 ## Responsive
 

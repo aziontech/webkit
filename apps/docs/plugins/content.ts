@@ -503,7 +503,8 @@ function stripItemLabel(tokens: MdToken[]): MdToken[] {
   if (inline?.children) {
     inline.children.splice(0, labelStart(inline) + 3)
     const [next] = inline.children
-    if (next?.type === 'text') next.content = next.content.replace(/^\s+/, '')
+    if (next?.type === 'text')
+      next.content = next.content.trimStart().replace(/^\p{Ll}/u, (letter) => letter.toUpperCase())
   }
   return tokens.map((token) => {
     if (token.type === 'paragraph_open' || token.type === 'paragraph_close') token.hidden = false

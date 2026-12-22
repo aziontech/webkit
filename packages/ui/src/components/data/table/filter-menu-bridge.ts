@@ -170,7 +170,7 @@ const valueOf = (field: TableFilterField | undefined, value: string): TableFilte
     const time = Date.parse(value)
     return Number.isNaN(time) ? value : time
   }
-  if (field?.type === 'boolean') return value === 'true'
+  if (field?.type === 'boolean') return value.toLowerCase() === 'true'
   const option = field?.options?.find((entry) => String(entry.value) === value)
   return option ? option.value : value
 }

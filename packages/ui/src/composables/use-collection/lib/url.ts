@@ -13,9 +13,14 @@ export interface CollectionUrlAdapter {
   subscribe?: (listener: () => void) => () => void
 }
 
+const browserAdapters = new WeakSet<CollectionUrlAdapter>()
+
+export const readsOnlyInBrowser = (adapter: CollectionUrlAdapter): boolean =>
+  browserAdapters.has(adapter)
+
 export function historyAdapter(): CollectionUrlAdapter {
   const hasWindow = typeof window !== 'undefined'
-  return {
+  const adapter: CollectionUrlAdapter = {
     read: () => new URLSearchParams(hasWindow ? window.location.search : ''),
     write: (params) => {
       if (!hasWindow) return
@@ -30,6 +35,8 @@ export function historyAdapter(): CollectionUrlAdapter {
       return () => window.removeEventListener('popstate', listener)
     }
   }
+  browserAdapters.add(adapter)
+  return adapter
 }
 
 type RouteQueryValue = string | null | Array<string | null> | undefined

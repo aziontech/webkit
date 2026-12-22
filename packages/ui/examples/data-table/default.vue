@@ -48,8 +48,8 @@
   ])
 
   const columns = [
-    { accessorKey: 'name', header: 'Name' },
-    { accessorKey: 'status', header: 'Status' },
+    { accessorKey: 'name', header: 'Name', minWidth: 144 },
+    { accessorKey: 'status', header: 'Status', minWidth: 112 },
     { accessorKey: 'id', header: 'ID', sortable: false },
     { accessorKey: 'editor', header: 'Last Editor', sortable: false, grow: 2 },
     { accessorKey: 'modified', header: 'Last Modified', grow: 2 },

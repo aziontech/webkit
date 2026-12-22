@@ -3,20 +3,20 @@ name: eyebrow
 category: content
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=6482-17218
   node_id: 6482:17218
-checksum: 23af1bfc17067c88bceb60317cc83971fd21174813a5d14a02500b82a986a734
+checksum: f2f82e80a54bc520c88fe3f6638f0486386049af807f340a256dd727b4d7d9cf
 created: 2026-11-10
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # Eyebrow — Component Spec
 
 ## Purpose
 
-Overline is the short uppercase label set above a headline to name the section, panel or group it opens (the "eyebrow"). It renders its default slot in `.text-overline-md` in `--text-default`, optionally behind a preset code-style prefix (`//`, `<>`, `</>`) and followed by a blinking terminal-style cursor. It is purely presentational text with no interaction; the marketing headers (`module-header`, `hero-title`, `call-to-action`, `media-split`, `marquee`) and several page sections render their eyebrow (the `eyebrow` prop, or `label` on `marquee`) through it.
+Eyebrow is the short uppercase label set above a headline to name the section, panel or group it opens. It renders its default slot in `.text-overline-md` in the logo orange (`--primary`), optionally behind a preset code-style prefix (`//`, `<>`, `</>`) in `--text-default`, and followed by a blinking terminal-style cursor. It is purely presentational text with no interaction; the marketing headers (`module-header`, `hero-title`, `call-to-action`, `media-split`, `marquee`) and several page sections render their eyebrow (the `eyebrow` prop, or `label` on `marquee`) through it.
 
 ## When to use
 
@@ -86,8 +86,8 @@ Overline is the short uppercase label set above a headline to name the section, 
 ## States
 
 - Static: no hover, focus, active or disabled states; the root is a non-interactive `div`.
-- Prefix: a `span` before the label is rendered only when `prefix` is not empty; it carries `aria-hidden="true"`. The prefix and the label are one inline text run, joined by a word joiner (U+2060, drawn as the prefix's `::after` content), so a label that wraps in a centred column keeps the prefix next to its first word instead of stranding it at the start of the row.
-- Cursor: a decorative, `aria-hidden` `span` (`${testId}__cursor`) is rendered only when `cursor` is set, inline at the end of the label, so a wrapped label keeps it after its last word; the root carries `data-cursor` and drops its end padding (`data-[cursor]:pe-0`) while the cursor is shown.
+- Prefix: a `span` before the label is rendered only when `prefix` is not empty; it carries `aria-hidden="true"`. The prefix and the label are one inline text run, joined by a word joiner (U+2060, drawn as the prefix's `::after` content), so a label that wraps in a centred column keeps the prefix next to its first word instead of stranding it at the start of the row. The prefix is isolated from the label's direction (`[unicode-bidi:isolate]`), so its gap stays between it and a Latin label in right-to-left.
+- Cursor: a decorative, `aria-hidden` `span` (`${testId}__cursor`) is rendered only when `cursor` is set, inline at the end of the label, so a wrapped label keeps it after its last word; the root carries `data-cursor` while the cursor is shown. The bar is centred on the capitals (`align-[calc(0.35em-0.375rem)]`), not on the x-height, and adds no height to the line.
 - Wrapping: with `singleLine` (default) the root carries `data-single-line` and the prefix turns `whitespace-nowrap` and the label sits on one line because the root is `w-fit`; it wraps (with `text-pretty`) only when the container is narrower than the label. With it off the prefix may wrap too.
 - Attributes (including `class`) are forwarded to the root `div` (`inheritAttrs: false` + `v-bind="$attrs"`).
 - Test ids: root `eyebrow` (consumer `data-testid` wins); the label `<root>__label`.
@@ -96,20 +96,20 @@ Overline is the short uppercase label set above a headline to name the section, 
 ## Motion & Animations
 
 | Trigger                 | Animation / Transition | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                           |
-| ----------------------- | ---------------------- | ------------------------------------------------- | ------------------------------------------------- |
-| cursor shown (`cursor`) | `animate-blink-settle` | theme `blink-settle` (1s step-end, 4 runs, 4s)    | `motion-reduce:animate-none` (cursor stays solid) |
+| ----------------------- | ---------------------- | ------------------------------------------------------ | ------------------------------------------------- |
+| cursor shown (`cursor`) | `animate-blink-settle` | theme `blink-settle` (1s step-end, 4 runs, 4s)         | `motion-reduce:animate-none` (cursor stays solid) |
 
 ## Tokens
 
-| Region                      | Token (TOKENS.md)                                           |
-| --------------------------- | ----------------------------------------------------------- |
-| typography (prefix, label)  | `.text-overline-md` with `font-medium`                      |
-| text (prefix)               | `var(--text-default)` (`text-(--text-default)`)             |
-| text (label)                | `var(--primary)`, the logo orange (`text-(--primary)`, EB-2) |
-| cursor surface              | `var(--brand-blue)`, the brand blue in both themes          |
-| cursor size                 | `w-1` · `h-5`                                               |
+| Region                      | Token (TOKENS.md)                                               |
+| --------------------------- | --------------------------------------------------------------- |
+| typography (prefix, label)  | `.text-overline-md` with `font-medium`                          |
+| text (prefix)               | `var(--text-default)` (`text-(--text-default)`)                 |
+| text (label)                | `var(--primary)`, the logo orange (`text-(--primary)`, EB-2)    |
+| cursor surface              | `var(--brand-blue)`, the brand blue in both themes              |
+| cursor size                 | `w-1` · `h-5`                                                   |
 | gap (prefix, label, cursor) | `var(--spacing-2xs)` (`me-` on the prefix, `ms-` on the cursor) |
-| padding.x                   | `var(--spacing-2xs)` start and end (`pr-0` with the cursor) |
+| padding.x                   | none: the label starts on the same edge as the title below it   |
 
 ## Theme gaps
 

@@ -4,7 +4,7 @@ import type { ComputedRef, InjectionKey } from 'vue'
 export type KeyValueListVariant = 'stacked' | 'split'
 
 export interface KeyValueListContext {
-  /** The root's resolved data-testid; parts derive their own from it. */
+  /** The root's resolved data-testid; the shipped parts use their own names. */
   testId: ComputedRef<string>
   /** True while the root is loading; Items render a skeleton in place of their value. */
   loading: ComputedRef<boolean>

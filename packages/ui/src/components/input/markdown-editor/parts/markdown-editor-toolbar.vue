@@ -154,7 +154,7 @@
     :data-testid="`${testId}__toolbar`"
     :data-state="showFormatting ? 'open' : 'closed'"
     data-slot="toolbar"
-    class="flex min-w-0 items-center"
+    class="flex min-w-0 items-start"
   >
     <LazyTooltip
       :content="t('markdownEditor.showFormatting')"

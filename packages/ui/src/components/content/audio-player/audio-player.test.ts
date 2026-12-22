@@ -1,9 +1,10 @@
 import placeholderAudio from '@aziontech/ui/assets/placeholder-audio.webm'
 import userEvent from '@testing-library/user-event'
 import { render, waitFor } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 import { userEvent as browserUser } from 'vitest/browser'
-import { h } from 'vue'
+import { createSSRApp, h } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 import Default from '../../../../examples/audio-player/default.vue'
 import Disabled from '../../../../examples/audio-player/disabled.vue'
@@ -85,6 +86,80 @@ describe('AudioPlayer', () => {
     expect((view.emitted('pause') as [Event][])[0][0].type).toBe('pause')
     expect(view.getByTestId(TEST_ID).hasAttribute('data-playing')).toBe(false)
     expect(view.getByRole('button', { name: 'Play' })).toBeTruthy()
+  })
+
+  it.each([
+    ['loading', { loading: true }],
+    ['disabled', { disabled: true }],
+    ['error', { error: 'The clip expired.' }],
+    ['an emptied src', { src: '' }]
+  ])('stops the sound when %s turns the controls off during playback', async (_, change) => {
+    const view = render(AudioPlayer, { props: { src: placeholderAudio, title: 'Clip' } })
+    const audio = audioOf(view)
+    audio.muted = true
+    audio.loop = true
+    await waitFor(() => expect(seekInput(view).disabled).toBe(false))
+    await browserUser.click(view.getByRole('button', { name: 'Play' }))
+    await waitFor(() => expect(view.emitted('play')).toHaveLength(1))
+    expect(audio.paused).toBe(false)
+
+    await view.rerender(change)
+    expect(audio.paused).toBe(true)
+    await waitFor(() => expect(view.getByTestId(TEST_ID).hasAttribute('data-playing')).toBe(false))
+  })
+
+  it('offers Play again after the clip failed while playing and Try again reloads it', async () => {
+    const view = render(AudioPlayer, {
+      props: { src: placeholderAudio, title: 'Clip', retryable: true }
+    })
+    const audio = audioOf(view)
+    audio.muted = true
+    audio.loop = true
+    await waitFor(() => expect(seekInput(view).disabled).toBe(false))
+    await browserUser.click(view.getByRole('button', { name: 'Play' }))
+    await waitFor(() => expect(view.emitted('play')).toHaveLength(1))
+
+    audio.dispatchEvent(new Event('error'))
+    const retry = await view.findByRole('button', { name: 'Try again' })
+    retry.click()
+    await waitFor(() => expect(view.queryByRole('button', { name: 'Try again' })).toBeNull())
+    expect(audio.paused).toBe(true)
+    expect(view.getByTestId(TEST_ID).hasAttribute('data-playing')).toBe(false)
+    expect(view.getByRole('button', { name: 'Play' })).toBeTruthy()
+    expect(view.getByTestId(`${TEST_ID}__time`).textContent).toBe('0:00')
+  })
+
+  describe('hydrated after the file settled', () => {
+    const hydrateSettled = async (src: string, settled: (audio: HTMLAudioElement) => boolean) => {
+      const container = document.createElement('div')
+      container.innerHTML = await renderToString(createSSRApp(AudioPlayer, { src }))
+      document.body.append(container)
+      const audio = container.querySelector('audio') as HTMLAudioElement
+      await waitFor(() => expect(settled(audio)).toBe(true))
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      const app = createSSRApp(AudioPlayer, { src })
+      app.mount(container)
+      onTestFinished(() => {
+        app.unmount()
+        container.remove()
+      })
+      return container
+    }
+
+    it('reads the length the browser already has', async () => {
+      const container = await hydrateSettled(placeholderAudio, (audio) => audio.readyState >= 1)
+      const seek = container.querySelector<HTMLInputElement>(
+        `[data-testid="${TEST_ID}__seek__input"]`
+      )
+      await waitFor(() => expect(seek?.disabled).toBe(false))
+    })
+
+    it('shows the error of a file that already failed', async () => {
+      const container = await hydrateSettled('data:audio/wav;base64,AAAA', (audio) =>
+        Boolean(audio.error)
+      )
+      await waitFor(() => expect(container.querySelector('[role="alert"]')).toBeTruthy())
+    })
   })
 
   it('seeks the audio element from the seek bar', async () => {
@@ -192,6 +267,47 @@ describe('AudioPlayer', () => {
     expect(calls[0]).toBeInstanceOf(MouseEvent)
   })
 
+  it('moves focus from Try again to Play once the app clears its error', async () => {
+    const view = render(ErrorExample)
+    await browserUser.click(view.getByTestId(`${TEST_ID}__retry`))
+    await waitFor(() => expect(view.queryByTestId(`${TEST_ID}__retry`)).toBeNull())
+    expect(document.activeElement).toBe(view.getByTestId(`${TEST_ID}__play`))
+  })
+
+  it('moves focus from Try again to the player when the cleared error leaves no source', async () => {
+    const view = render(AudioPlayer, { props: { error: 'No audio.', retryable: true } })
+    view.getByTestId(`${TEST_ID}__retry`).focus()
+    await view.rerender({ error: '' })
+    await waitFor(() => expect(document.activeElement).toBe(view.getByTestId(TEST_ID)))
+  })
+
+  it('keeps focus in the player through a media error, a retry and a second failure', async () => {
+    const view = render(AudioPlayer, { props: { src: placeholderAudio, retryable: true } })
+    const play = view.getByTestId(`${TEST_ID}__play`)
+    await waitFor(() =>
+      expect(view.getByTestId(`${TEST_ID}__duration`).textContent).not.toBe('--:--')
+    )
+    play.focus()
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      audioOf(view).dispatchEvent(new Event('error'))
+      await waitFor(() =>
+        expect(document.activeElement).toBe(view.getByTestId(`${TEST_ID}__retry`))
+      )
+      await browserUser.keyboard('{Enter}')
+      await waitFor(() => expect(document.activeElement).toBe(play))
+    }
+  })
+
+  it('leaves focus outside the player alone when the error changes', async () => {
+    const view = render(AudioPlayer, {
+      props: { src: placeholderAudio, error: 'No audio.', retryable: true }
+    })
+    const before = document.activeElement
+    await view.rerender({ error: '' })
+    await waitFor(() => expect(view.queryByTestId(`${TEST_ID}__retry`)).toBeNull())
+    expect(document.activeElement).toBe(before)
+  })
+
   it('falls back to the catalog error when the audio element fails', async () => {
     const view = render(AudioPlayer, { props: { src: 'data:audio/wav;base64,AAAA' } })
     await waitFor(() =>
@@ -226,14 +342,16 @@ describe('AudioPlayer', () => {
     expect(details.textContent).toContain('acme-store is live')
   })
 
-  it('gives the transcript summary a 40 px hit area on a coarse pointer', () => {
+  it('gives the transcript summary a 24 px hit area, 40 px on a coarse pointer', () => {
     const view = render(Default)
     const summary = view.getByTestId(`${TEST_ID}__transcript`).querySelector('summary')!
     const layer = summary.querySelector('[data-slot="touch-target"]')
     expect(summary.classList.contains('relative')).toBe(true)
     expect(layer?.getAttribute('aria-hidden')).toBe('true')
-    expect(layer?.classList.contains('pointer-coarse:block')).toBe(true)
-    expect(layer?.classList.contains('inset-y-[min(0rem,calc(50%-20px))]')).toBe(true)
+    expect(layer?.classList.contains('inset-y-[min(0rem,calc(50%-12px))]')).toBe(true)
+    expect(layer?.classList.contains('pointer-coarse:inset-y-[min(0rem,calc(50%-20px))]')).toBe(
+      true
+    )
     expect(summary.textContent?.trim()).toBe('Transcript')
   })
 

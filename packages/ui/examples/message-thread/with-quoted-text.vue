@@ -4,7 +4,7 @@
 
   const quotedOpen = ref(false)
   const quoted =
-    'On Nov 20, 2026, Jane Doe wrote:\nCould you confirm the domain you want to move?\n\nOn Nov 19, 2026, Alex Morgan wrote:\nI want to move my domain to Acme.'
+    'On Nov 8, 2026, Jane Doe wrote:\nCould you confirm the domain you want to move?\n\nOn Nov 7, 2026, Alex Morgan wrote:\nI want to move my domain to Acme.'
 </script>
 
 <template>

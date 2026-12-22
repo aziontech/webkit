@@ -44,6 +44,7 @@ export const RULE_BUILDER_COPY = {
   noArgument: 'No argument',
   networkListLabel: 'Network list',
   networkListPlaceholder: 'Select a network list',
+  networkListRequired: 'Select the network list to compare with.',
 
   operatorIsEqual: 'is equal',
   operatorIsNotEqual: 'is not equal',

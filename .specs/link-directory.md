@@ -3,10 +3,10 @@ name: link-directory
 category: marketing
 structure: composition
 status: implemented
-spec_version: 5
-checksum: 1c9ffd63d009ba7f2f3e26b28fec9cd3a6757632e001cef7347b93278915a26b
+spec_version: 6
+checksum: dbd8315cf4af46ae54d0c640cee7d6d908f2f8181086c3c0419bd0c47d651efe
 created: 2026-09-24
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # Column Navigation — Component Spec
@@ -123,6 +123,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - `data-linked` on a row mirrors a non-empty `href`; it is what gates the row's hover and focus plate (inset 1px from each edge, so two lit rows never touch) and its brand glyph, so a row with nowhere to go never answers the pointer
 - Below the small breakpoint the block holds `mobileColumns` tracks and every column claims one of them
 - While the grid holds two tracks (a three- or four-column block between the small and large breakpoints, or `mobileColumns` `2`), a last column left alone on its row spans both tracks, so no empty cell shows the divider fill
+- At the large breakpoint, a three- or four-column block whose last row is not full keeps its columns one track wide and fills the free tracks with one canvas cell
 - Empty: a block with no columns draws no rules, so an unfilled block leaves no hairline on the page
 
 ## Motion & Animations

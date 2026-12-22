@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, ref, useAttrs, useId } from 'vue'
+  import { computed, onMounted, ref, useAttrs, useId, watch } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -50,6 +50,7 @@
   const { t } = useTranslate({ avatarGroup: en.avatarGroup })
   const listId = useId()
 
+  const rootEl = ref<globalThis.HTMLElement | null>(null)
   const open = ref(false)
   const failedSources = ref<string[]>([])
 
@@ -77,6 +78,19 @@
   function onImageError(src: string | undefined) {
     if (src && !failedSources.value.includes(src)) failedSources.value.push(src)
   }
+
+  onMounted(() => {
+    for (const image of rootEl.value?.querySelectorAll('img') ?? []) {
+      if (image.complete && !image.naturalWidth) onImageError(image.getAttribute('src') ?? '')
+    }
+  })
+
+  watch(
+    () => hidden.value.length,
+    (count) => {
+      if (!count) open.value = false
+    }
+  )
 
   function onToggle(event: Event) {
     open.value = (event as ToggleEvent).newState === 'open'
@@ -112,6 +126,7 @@
 
 <template>
   <div
+    ref="rootEl"
     data-slot="avatar-group"
     v-bind="$attrs"
     role="group"

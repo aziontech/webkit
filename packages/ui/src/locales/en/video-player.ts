@@ -11,6 +11,7 @@ export const videoPlayer = {
   exitFullscreen: 'Exit full screen',
   pending: 'Waiting to generate',
   running: 'Generating video',
+  ready: 'Video ready',
   error: 'The video could not load',
   retry: 'Try again'
 } as const

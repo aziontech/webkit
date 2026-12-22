@@ -60,7 +60,7 @@ A `tool-call` part draws in its place in the response as a `ToolCall` with the t
 
 ### K. Media — `ImageGallery`, `AudioPlayer`, `VideoPlayer`, `FilePreview`
 
-Media parts draw in their place in the response. Consecutive `image` parts are one `ImageGallery` (a URL becomes `src`, base64 data becomes `data` with its `mimeType`, `metadata.alt` its alternative text); an `audio` part is an `AudioPlayer` and a `video` part a `VideoPlayer`, each from its URL or a `data:` URL; a `document` part is a `FilePreview` from its URL or base64, named by `metadata.name` (else `Document`). A `file` source (a provider file handle) has no bytes to draw and is skipped. A media or document part given as a URL loads as soon as it draws, with no click from the reader, so the browser fetches whatever address the model or a tool returned. Before the parts reach the block, keep URLs only from origins the app trusts (its own, its storage bucket) and turn any other into a plain link the reader chooses to open. `FilePreview` accepts only `http(s)`, `blob:` and `data:` addresses; a policy with `object-src 'none'` stops its PDF viewer, so allow `object-src 'self' blob:` where documents preview.
+Media parts draw in their place in the response. Consecutive `image` parts are one `ImageGallery` (a URL becomes `src`, base64 data becomes `data` with its `mimeType`, `metadata.alt` its alternative text); an `audio` part is an `AudioPlayer` and a `video` part a `VideoPlayer`, each from its URL or a `data:` URL; a `document` part is a `FilePreview` from its URL or base64, named by `metadata.name` (else `Document`). A `file` source (a provider file handle) has no bytes to draw and is skipped. In an assistant message, a media or document part given as an `http` or `https` URL waits behind a Load button that names its host; parts the reader attached, base64 data and same-origin paths load as soon as they draw. The address still comes from the model or a tool, so before the parts reach the block, keep URLs only from origins the app trusts (its own, its storage bucket) and turn any other into a plain link the reader chooses to open. `FilePreview` accepts only `http(s)`, `blob:` and `data:` addresses; a policy with `object-src 'none'` stops its PDF viewer, so allow `object-src 'self' blob:` where documents preview.
 
 ### L. Agent work — `AgentActivity`, `SubagentCard`, `AgentQuestion`
 
@@ -285,6 +285,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - Keep the page visible and unchanged while the drawer is open.
 - Keep the conversation when the drawer closes and reopens during the visit.
 - Use `layout="start"` for every message in the drawer.
+- Leave the typed draft and its attached files in the composer when the reader picks a starter prompt or a follow-up: only the suggestion's text is sent.
 
 ## Don't
 
@@ -307,7 +308,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 
 ## Accessibility
 
-- On open, focus goes to the prompt, never to New chat, so a stray Enter sends nothing and wipes nothing. The drawer returns focus to Agent when it closes; `DrawerTitle` names the dialog.
+- On open, focus goes to the prompt, never to New chat, so a stray Enter sends nothing and wipes nothing. When a response finishes, focus returns to the prompt only if it is idle or already in the composer, never away from the page beside the drawer. The drawer returns focus to Agent when it closes; `DrawerTitle` names the dialog.
 - Agent exposes `aria-expanded`.
 - The log is a named `role="log"` with live behavior off; finished responses are announced once through the conversation's polite region.
 - New chat is an icon button with an accessible name; it is disabled while the thread is empty.

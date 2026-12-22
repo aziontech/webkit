@@ -6,10 +6,12 @@ import { h, nextTick, ref } from 'vue'
 
 import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { takesKey } from '../../../test/takes-key'
 import ConsoleMockupShell from '../../content/console-mockup/parts/console-mockup-shell.vue'
 import type { ChartSeries } from '../lib'
 import { dateSpan, formatLabel } from '../lib/format'
 import { linearLayout } from '../lib/scale'
+import Tracker from '../tracker/tracker.vue'
 import Chart, {
   ChartArea,
   ChartAxis,
@@ -260,6 +262,73 @@ describe('Chart', () => {
     expect(indexes.at(-1)).toBeNull()
   })
 
+  describe('synced through one v-model:active-index', () => {
+    const mountSynced = () => {
+      const active = ref<number | null>(null)
+      const synced = (name: string, values: number[]) =>
+        h(
+          Chart,
+          {
+            series: [{ id: name, name, values }],
+            labels,
+            ariaLabel: name,
+            'data-testid': name,
+            activeIndex: active.value,
+            'onUpdate:activeIndex': (index: number | null) => (active.value = index)
+          },
+          { default: () => [h(ChartLine)] }
+        )
+      const view = render({
+        render: () =>
+          h('div', { style: 'width: 640px' }, [
+            synced('Requests', [10, 20, 30, 40]),
+            synced('Errors', [1, 2, 3, 4]),
+            h(Tracker, {
+              items: labels.map((label) => ({ label: `${label} Operational` })),
+              ariaLabel: 'Uptime',
+              activeIndex: active.value,
+              'onUpdate:activeIndex': (index: number | null) => (active.value = index)
+            })
+          ])
+      })
+      return { active, view }
+    }
+
+    it('announces only the chart the reader is on', async () => {
+      const { view } = mountSynced()
+      const requests = view.getByTestId('Requests__plot')
+      const errors = view.getByTestId('Errors__plot')
+      await fireEvent.keyDown(requests, { key: 'ArrowRight' })
+      expect(announced()).toContain('Requests 10')
+      await fireEvent.keyDown(errors, { key: 'ArrowRight' })
+      expect(announced()).toContain('Errors 2')
+      await fireEvent.keyDown(view.getByTestId('tracker'), { key: 'ArrowRight' })
+      expect(announced()).toBe('14:10 Operational')
+      await fireEvent.keyDown(errors, { key: 'ArrowLeft' })
+      expect(announced()).toContain('Errors 2')
+      await fireEvent.keyDown(requests, { key: 'End' })
+      await fireEvent.keyDown(errors, { key: 'End' })
+      expect(announced()).toContain('Errors 4')
+    })
+
+    it('keeps the point tapped on the second chart after a tap on the first', async () => {
+      const { active, view } = mountSynced()
+      const tap = (plot: HTMLElement, at: 'left' | 'right') => {
+        const rect = plot.getBoundingClientRect()
+        return fireEvent.pointerDown(plot, {
+          clientX: at === 'left' ? rect.left + 1 : rect.right - 1,
+          clientY: rect.top + 1,
+          pointerType: 'touch'
+        })
+      }
+      await tap(view.getByTestId('Requests__plot'), 'left')
+      expect(active.value).toBe(0)
+      await tap(view.getByTestId('Errors__plot'), 'right')
+      expect(active.value).toBe(3)
+      expect(announced()).toContain('Errors 4')
+    })
+  })
+
   it('emits point-click with the mouse event first and the active point second on click', async () => {
     const clicks: unknown[][] = []
     const view = mount({
@@ -328,6 +397,125 @@ describe('Chart', () => {
     document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
     await nextTick()
     expect(indexes.at(-1)).toBeNull()
+  })
+
+  it('clears the reading of a hovering pen that leaves without a tap', async () => {
+    const indexes: Array<number | null> = []
+    const view = mount({ 'onUpdate:activeIndex': (index: number | null) => indexes.push(index) })
+    await nextTick()
+    const plot = plotOf(view)
+    const rect = plot.getBoundingClientRect()
+    const at = { clientX: rect.right - 2, clientY: rect.top + 1, pointerType: 'pen' }
+    plot.dispatchEvent(new PointerEvent('pointermove', { ...at, bubbles: true }))
+    await nextTick()
+    expect(indexes.at(-1)).toBe(3)
+    plot.dispatchEvent(new PointerEvent('pointerleave', { ...at, bubbles: false }))
+    await nextTick()
+    expect(indexes.at(-1)).toBeNull()
+  })
+
+  it('takes Escape only while it has something to clear', async () => {
+    const plot = plotOf(mount())
+    plot.focus()
+    const press = (key: string) => takesKey(plot, key)
+    expect(await press('Escape')).toBe(false)
+    await press('ArrowRight')
+    await press('ArrowDown')
+    expect(await press('Escape')).toBe(true)
+    expect(await press('Escape')).toBe(true)
+    expect(await press('Escape')).toBe(false)
+  })
+
+  it('clears a keyboard reading when focus leaves the plot, never one the page or pointer set', async () => {
+    const view = mount()
+    const root = view.getByTestId('chart')
+    const plot = plotOf(view)
+    plot.focus()
+    await fireEvent.keyDown(plot, { key: 'ArrowRight' })
+    await fireEvent.keyDown(plot, { key: 'ArrowDown' })
+    expect(root.hasAttribute('data-active')).toBe(true)
+    expect(view.container.querySelectorAll('g[data-dimmed]').length).toBeGreaterThan(0)
+    plot.blur()
+    await nextTick()
+    expect(root.hasAttribute('data-active')).toBe(false)
+    expect(view.container.querySelectorAll('g[data-dimmed]')).toHaveLength(0)
+
+    plot.focus()
+    const rect = plot.getBoundingClientRect()
+    await fireEvent.pointerMove(plot, { clientX: rect.right - 2, clientY: rect.top + 1 })
+    plot.blur()
+    await nextTick()
+    expect(root.hasAttribute('data-active')).toBe(true)
+    view.unmount()
+
+    const synced = mount({ activeIndex: 2 })
+    plotOf(synced).focus()
+    plotOf(synced).blur()
+    await nextTick()
+    expect(synced.getByTestId('chart').hasAttribute('data-active')).toBe(true)
+  })
+
+  it('reads an active index past the data as no reading', async () => {
+    const view = mount({ activeIndex: 25 })
+    await measured(view)
+    expect(view.getByTestId('chart').hasAttribute('data-active')).toBe(false)
+    expect(view.getByTestId('chart-tooltip').childElementCount).toBe(0)
+    expect(view.container.querySelectorAll('g[data-dimmed]')).toHaveLength(0)
+    expect(await takesKey(plotOf(view), 'Escape')).toBe(false)
+  })
+
+  it('stops dimming the other series once the emphasized one is hidden', async () => {
+    const view = mount()
+    await measured(view)
+    const blocked = view.getAllByTestId('chart-legend__item')[1] as HTMLElement
+    await fireEvent.pointerEnter(blocked)
+    expect(view.container.querySelectorAll('g[data-dimmed]').length).toBeGreaterThan(0)
+    await fireEvent.click(blocked)
+    expect(blocked.getAttribute('aria-pressed')).toBe('false')
+    expect(view.container.querySelectorAll('[data-dimmed]')).toHaveLength(0)
+    await fireEvent.click(blocked)
+    expect(view.container.querySelectorAll('g[data-dimmed]').length).toBeGreaterThan(0)
+  })
+
+  it.each([
+    ['vertical', 'ltr'],
+    ['horizontal', 'ltr'],
+    ['horizontal', 'rtl']
+  ] as const)(
+    'keeps stacked %s %s bars on the floor of a raised axis',
+    async (orientation, dir) => {
+      const view = render({
+        render: () =>
+          h('div', { style: 'width: 640px', dir }, [
+            h(
+              Chart,
+              { series: threats, labels, orientation, min: 1000, ariaLabel: 'Stacked' },
+              { default: () => [h(ChartBar, { stacked: true, showLabels: true }), h(ChartGrid)] }
+            )
+          ])
+      })
+      await measured(view)
+      const layer = view.getByTestId('chart-bar')
+      const frame = plotOf(view).getBoundingClientRect()
+      const paths = [...layer.querySelectorAll<SVGPathElement>('path')]
+      expect(paths.length).toBeGreaterThan(4)
+      for (const path of paths) {
+        const box = path.getBBox()
+        expect(box.x).toBeGreaterThanOrEqual(-0.5)
+        expect(box.x + box.width).toBeLessThanOrEqual(frame.width + 0.5)
+        expect(box.y + box.height).toBeLessThanOrEqual(frame.height + 0.5)
+      }
+    }
+  )
+
+  it('keeps stacked areas on the floor of a raised axis', async () => {
+    const view = mount({ min: 1000 }, () => [h(ChartArea, { stacked: true })])
+    await measured(view)
+    const height = plotOf(view).getBoundingClientRect().height
+    for (const path of view.getByTestId('chart-area').querySelectorAll<SVGPathElement>('path')) {
+      const box = path.getBBox()
+      expect(box.y + box.height).toBeLessThanOrEqual(height + 0.5)
+    }
   })
 
   it('emits point-click for the tapped point on touch', async () => {
@@ -546,6 +734,69 @@ describe('Chart', () => {
     for (const gap of gaps) expect(Math.abs(gap - gaps[0]!)).toBeLessThan(1)
   })
 
+  it.each(['ltr', 'rtl'])('keeps every linear axis label inside the chart in %s', async (dir) => {
+    const sizes = [4, 26, 52, 88, 120]
+    for (const labels of [sizes, sizes.map((size) => new Date(Date.UTC(2026, 0, size)))]) {
+      const view = render({
+        render: () =>
+          h('div', { dir, style: 'width: 1200px' }, [
+            h(
+              Chart,
+              {
+                series: [{ id: 'a', name: 'A', values: sizes }],
+                labels,
+                labelScale: 'linear',
+                formatLabel: (label: unknown) =>
+                  label instanceof Date ? label.toISOString().slice(0, 10) : `${label} KB`,
+                ariaLabel: 'Response time by object size'
+              },
+              { default: () => [h(ChartAxis, { type: 'x' }), h(ChartLine)] }
+            )
+          ])
+      })
+      await measured(view)
+      const box = plotOf(view).getBoundingClientRect()
+      const texts = [...view.getByTestId('chart-axis').querySelectorAll('text')]
+      expect(texts.length).toBeGreaterThan(2)
+      for (const text of texts) {
+        const label = text.getBoundingClientRect()
+        expect(label.left).toBeGreaterThanOrEqual(box.left - 1)
+        expect(label.right).toBeLessThanOrEqual(box.right + 1)
+      }
+      view.unmount()
+    }
+  })
+
+  it.each([280, 320, 360, 420])(
+    'keeps even dates evenly spaced on a %ipx linear axis',
+    async (width) => {
+      const days = Array.from({ length: 12 }, (_, day) => new Date(Date.UTC(2026, 0, day + 1)))
+      const view = render({
+        render: () =>
+          h('div', { style: `width: ${width}px` }, [
+            h(
+              Chart,
+              {
+                series: [{ id: 'a', name: 'A', values: days.map((_, day) => day) }],
+                labels: days,
+                labelScale: 'linear',
+                formatLabel: (label: unknown) => (label as Date).toISOString().slice(0, 10),
+                ariaLabel: 'Requests by day'
+              },
+              { default: () => [h(ChartAxis, { type: 'x' }), h(ChartLine)] }
+            )
+          ])
+      })
+      await measured(view)
+      const at = [...view.getByTestId('chart-axis').querySelectorAll('text')].map((text) =>
+        Number(text.getAttribute('x'))
+      )
+      expect(at.length).toBeGreaterThan(1)
+      const steps = at.slice(1).map((x, index) => x - at[index]!)
+      for (const step of steps) expect(step).toBeCloseTo(steps[0]!, 0)
+    }
+  )
+
   it('explains an empty range and offers the consumer actions', async () => {
     const view = render(Chart, {
       props: {
@@ -660,6 +911,8 @@ describe('Chart', () => {
     const bar = view.getByTestId('chart-bar')
     expect(bar.querySelectorAll('path')).toHaveLength(4)
     expect(bar.querySelectorAll('text')).toHaveLength(4)
+    for (const text of bar.querySelectorAll('text'))
+      expect(text.getAttribute('paint-order')).toBe('stroke')
   })
 
   it.each(['vertical', 'horizontal'] as const)(

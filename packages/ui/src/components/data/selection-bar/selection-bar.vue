@@ -55,7 +55,7 @@
     'px-(--spacing-md) pt-(--spacing-sm) pb-[max(var(--spacing-md),env(safe-area-inset-bottom))]'
 
   const PANEL_CLASS =
-    'pointer-events-auto flex max-w-full min-w-0 flex-wrap items-center gap-x-(--spacing-xs) gap-y-(--spacing-2xs) ' +
+    'pointer-events-auto flex max-w-full min-w-0 flex-wrap items-center gap-x-(--spacing-xs) gap-y-(--spacing-2xs) pointer-coarse:gap-y-(--spacing-md) ' +
     'rounded-(--shape-card) bg-(--bg-contrast) py-(--spacing-xs) ps-(--spacing-sm) pe-(--spacing-xs) text-(--text-contrast) shadow-(--shadow-xl) ' +
     'animate-content-enter motion-reduce:animate-none @max-md/selection-bar:w-full ' +
     'forced-colors:border forced-colors:border-[CanvasText] ' +

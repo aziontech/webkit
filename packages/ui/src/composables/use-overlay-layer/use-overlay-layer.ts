@@ -1,22 +1,7 @@
 import type { MaybeRefOrGetter, Ref } from 'vue'
-import {
-  computed,
-  getCurrentScope,
-  onScopeDispose,
-  readonly,
-  shallowReactive,
-  toValue,
-  watch
-} from 'vue'
+import { computed, getCurrentScope, onScopeDispose, readonly, toValue, watch } from 'vue'
 
-interface OverlayLayerEntry {
-  id: symbol
-  element: () => globalThis.HTMLElement | null | undefined
-  transient: boolean
-  chain: boolean
-}
-
-const stack = shallowReactive<OverlayLayerEntry[]>([])
+import { type OverlayLayerEntry, stack } from './lib/overlay-stack'
 
 export interface UseOverlayLayerOptions {
   /** The layer's floating element; a pointer-down inside it never counts as outside for a layer below. */

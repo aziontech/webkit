@@ -3,11 +3,11 @@ name: image-gallery
 category: content
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
 created: 2026-11-19
-last_updated: 2026-12-11
-checksum: 7ecbe6efef212da4ef24d6cbedf9a83cec15c359d5b8367db55c41c2efaec11e
+last_updated: 2026-12-22
+checksum: 135d4197815b6149261800f4b741a3800cda463ea1f15e7542515f4fa51e18f2
 ---
 
 # ImageGallery — Component Spec
@@ -145,11 +145,11 @@ _No slots: the images come from `items`._
 - Patterns: the grid is a plain list of buttons (`ul` named `Images`, one `button` per `li`), with no composite widget and no roving tabindex; the viewer follows the APG Dialog (Modal) pattern through `Dialog`.
 - Each thumbnail is a native `button` with `aria-haspopup="dialog"`; its content is the image, so the image's `alt` (or `Image 2 of 4`) names the button. A broken thumbnail keeps the same name.
 - Viewer: `Dialog` traps focus and, on open, moves focus to its first focusable control (the Close button in its header); `Esc` closes and focus returns to the thumbnail that opened it. The title is the image's `alt` (or its position); moving to another image announces the `n of total` counter through the page announcer (`useAnnouncer`).
-- Previous and Next are `IconButton`s (`az az-chevron-left`, `az az-chevron-right`) named `Previous image` / `Next image`; when one becomes disabled while it has focus (Next on the last image, Previous on the first), focus moves to the other one, so focus is never lost. Disabled, they take their contrast from `IconButton`'s disabled tokens.
+- Previous and Next are `IconButton`s (`az az-chevron-left`, `az az-chevron-right`) named `Previous image` / `Next image`; when one becomes disabled while it has focus (Next on the last image, Previous on the first, by a click or by a key), focus moves to the other one, so focus is never lost. Disabled, they take their contrast from `IconButton`'s disabled tokens.
 - Download is a `Button` with a visible label and the `az az-download` glyph; it renders as a link and the `download` attribute reaches the anchor through its attributes (no prop).
-- Keyboard: `Tab` moves through thumbnails; `Enter`/`Space` opens one; in the viewer `ArrowLeft`/`ArrowRight` go to the previous/next image (mirrored under `rtl`) and `Home`/`End` to the first/last; `Tab` follows the `Dialog` order (Close in the header, then Previous, Next and Download) and wraps; `Esc` closes.
-- Live announcements: the page announcer (`useAnnouncer`) says `Generating images` while `loading`, and `Images ready` once `loading` turns false with images to show; the error state is a `role="alert"` region, so a failed generation is announced. Placeholders are `aria-hidden`.
-- Visible focus: `focus-ring-offset` on each thumbnail.
+- Keyboard: `Tab` moves through thumbnails; `Enter`/`Space` opens one; in the viewer `ArrowLeft`/`ArrowRight` go to the previous/next image (mirrored under `rtl`) and `Home`/`End` to the first/last, while the same keys with a modifier stay the browser's (`Alt ArrowLeft` goes back); `Tab` follows the `Dialog` order (Close in the header, then Previous, Next and Download) and wraps; `Esc` closes.
+- Live announcements: the page announcer (`useAnnouncer`) says `Generating images` while `loading`, and `Images ready` once `loading` turns false with images to show; the error state is a `role="alert"` region, so a failed generation is announced. When `error` clears while focus is on Try again, focus moves to the root (`tabindex="-1"`) as the button leaves. Placeholders are `aria-hidden`.
+- Visible focus: `focus-ring-offset` on each thumbnail and on the root when it takes focus after Try again.
 - Contrast ≥4.5:1 for the counter text; ≥3:1 for the broken glyph and the tile border on hover.
 - Touch target: see Responsive.
 

@@ -40,7 +40,9 @@ describe('CopyCommandSection', () => {
     expect(text.className).toContain('break-words')
     expect(text.className).not.toContain('break-all')
     expect(text.className).not.toContain('mask-image')
-    expect(getByText('$')).toHaveAttribute('aria-hidden', 'true')
+    expect(getByText('$').closest('[aria-hidden="true"]')).toBe(
+      getByTestId('copy-command-section__prompt')
+    )
     expect(getByRole('button', { name: 'Copy command' })).toBeInTheDocument()
   })
 

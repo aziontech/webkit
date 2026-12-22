@@ -1,8 +1,9 @@
-import { nextTick, readonly, type Ref, ref, watch } from 'vue'
+import { nextTick, readonly, type Ref, ref, type ShallowRef, shallowRef, watch } from 'vue'
 
 import {
   type DataGridBooleanLabels,
   type DataGridCell,
+  type DataGridRowKeys,
   HEADER,
   parseCell,
   rawText
@@ -10,13 +11,17 @@ import {
 import type { DataGridColumn } from '../types'
 import type { UseDataGridCellsReturn } from './use-data-grid-cells'
 
+type EditedCell = DataGridCell & { key: unknown; columnId: string }
+
 export interface DataGridEditHost {
+  rows: DataGridRowKeys
   record: (row: number) => Record<string, unknown> | undefined
   write: (event: Event, row: number, column: DataGridColumn, value: unknown) => void
   toggleRow: (row: number) => void
   focusActive: () => void
   move: (row: number, col: number) => void
   labels: () => DataGridBooleanLabels
+  locale: () => string
 }
 
 export interface UseDataGridEditReturn {
@@ -54,6 +59,7 @@ const editorKeydown = (
   commit: (event: Event, step?: DataGridCell) => void
 ): void => {
   event.stopPropagation()
+  if (event.isComposing || event.keyCode === 229) return
   const step = EDITOR_STEPS[event.key]
   if (event.key === 'Escape' || step) event.preventDefault()
   if (event.key === 'Escape') cancel()
@@ -75,22 +81,36 @@ const editTarget = (
   return cells.editable(column) ? { column, entry } : null
 }
 
-const stepAfterCommit = (
-  cells: UseDataGridCellsReturn,
+const readDraft = (
   host: DataGridEditHost,
-  cell: DataGridCell,
-  step?: DataGridCell
+  column: DataGridColumn,
+  draft: string,
+  previous: unknown
+): { value: unknown; valid: boolean } =>
+  column.type === 'select' && draft === rawText(previous)
+    ? { value: previous, valid: true }
+    : parseCell(column, draft, host.labels(), host.locale())
+
+const followRecord = (
+  editing: ShallowRef<EditedCell | null>,
+  rowOf: (cell: EditedCell) => number,
+  close: () => void
 ): void => {
-  if (!step) return host.focusActive()
-  const next = nextCell(cell, step, cells.colCount.value)
-  host.move(next.row, next.col)
+  watch(
+    () => editing.value && rowOf(editing.value),
+    (row) => {
+      if (row === null || !editing.value) return
+      if (row < 0) close()
+      else if (row !== editing.value.row) editing.value = { ...editing.value, row }
+    }
+  )
 }
 
 export function useDataGridEdit(
   cells: UseDataGridCellsReturn,
   host: DataGridEditHost
 ): UseDataGridEditReturn {
-  const editing = ref<DataGridCell | null>(null)
+  const editing = shallowRef<EditedCell | null>(null)
   const draft = ref<string>('')
   const invalid = ref<boolean>(false)
 
@@ -100,17 +120,16 @@ export function useDataGridEdit(
     if (refocus) host.focusActive()
   }
   const cancel = (): void => close(true)
-  watch(
-    () => editing.value !== null && host.record(editing.value.row) === undefined,
-    (gone) => gone && close()
-  )
+  const rowOf = (cell: EditedCell): number =>
+    cells.columnAt(cell.col)?.id === cell.columnId ? host.rows.indexOf(cell.key, cell.row) : -1
+  followRecord(editing, rowOf, close)
 
   const startEdit = (event: Event, row: number, col: number, initial?: string): void => {
     const target = row === HEADER ? null : editTarget(cells, host, row, col)
     if (!target) return
     const { column, entry } = target
     if (column.type === 'boolean') return host.write(event, row, column, !entry[column.id])
-    editing.value = { row, col }
+    editing.value = { row, col, key: host.rows.keyAt(row), columnId: column.id }
     invalid.value = false
     draft.value = initial ?? rawText(entry[column.id])
     void nextTick(() => focusEditor(`${cells.cellId(row, col)}-editor`, initial === undefined))
@@ -119,17 +138,21 @@ export function useDataGridEdit(
   const commit = (event: Event, step?: DataGridCell): void => {
     const cell = editing.value
     if (!cell) return
+    const windowBlurred = !step && !document.hasFocus()
+    const row = rowOf(cell)
     const column = cells.columnAt(cell.col)
-    if (!column) return cancel()
-    const result = parseCell(column, draft.value, host.labels())
-    if (!result.valid) {
-      if (event.type === 'blur') return close()
+    const entry = host.record(row)
+    if (!column || !entry) return close(windowBlurred)
+    const result = readDraft(host, column, draft.value, entry[column.id])
+    if (!result.valid && step) {
       invalid.value = true
       return
     }
-    close()
-    host.write(event, cell.row, column, result.value)
-    stepAfterCommit(cells, host, cell, step)
+    close(windowBlurred)
+    if (result.valid) host.write(event, row, column, result.value)
+    if (!step) return
+    const next = nextCell({ row, col: cell.col }, step, cells.colCount.value)
+    host.move(next.row, next.col)
   }
 
   return {

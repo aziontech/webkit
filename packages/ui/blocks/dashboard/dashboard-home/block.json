@@ -51,7 +51,7 @@
   "variants": [
     {
       "name": "Loading",
-      "summary": "Home's first load: the usage tiles and the panels hold a skeleton of their content at their loaded size, so nothing moves when the data lands.",
+      "summary": "Home's first load: the usage tiles and the other panels hold a skeleton of their content at their loaded size while Recents, which is local, keeps its rows, so nothing moves when the data lands.",
       "file": "variants/loading.vue",
       "visual": true
     },
@@ -63,7 +63,7 @@
     },
     {
       "name": "Error",
-      "summary": "Populated Home whose data could not load: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.",
+      "summary": "Populated Home whose data could not load: one danger `Alert` under the page heading names what did not load and offers Try again; the tiles read as dashes over a quiet band and every other card keeps its header over a quiet gray band with no words, while Recents keeps its rows.",
       "file": "variants/error.vue",
       "visual": true
     },

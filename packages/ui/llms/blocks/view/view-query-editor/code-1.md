@@ -22,4 +22,5 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-query-editor/composables/use-query-editor-deletes.ts`
 - `blocks/view/view-query-editor/composables/use-query-editor-history.ts`
 - `blocks/view/view-query-editor/composables/use-query-editor-tables.ts`
+- `blocks/view/view-query-editor/composables/use-side-panel.ts`
 - `blocks/view/view-query-editor/composables/use-import-drawer.ts`

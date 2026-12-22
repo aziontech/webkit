@@ -83,7 +83,9 @@
     for (const slide of Array.from(element.children)) {
       const rect = slide.getBoundingClientRect()
       const shown = Math.min(rect.right, box.right) - Math.max(rect.left, box.left)
-      slide.toggleAttribute('inert', shown < rect.width / 2)
+      const inert = shown < rect.width / 2
+      if (inert && slide.contains(document.activeElement)) element.focus({ preventScroll: true })
+      slide.toggleAttribute('inert', inert)
     }
   }
 
@@ -136,6 +138,10 @@
     dragging.value = false
   }
 
+  function preventNativeDrag(event: globalThis.DragEvent) {
+    if (dragging.value) event.preventDefault()
+  }
+
   function suppressClickAfterDrag(event: globalThis.MouseEvent) {
     if (dragDistance <= dragThreshold) return
     event.preventDefault()
@@ -145,6 +151,7 @@
 
   useEventListener(trackEl, 'scroll', measure, { passive: true })
   useEventListener(trackEl, 'pointerdown', startDrag)
+  useEventListener(trackEl, 'dragstart', preventNativeDrag)
   useEventListener(trackEl, 'click', suppressClickAfterDrag, { capture: true })
   useEventListener(globalThis.window, 'pointermove', moveDrag)
   useEventListener(globalThis.window, 'pointerup', endDrag)
@@ -211,7 +218,7 @@
     >
       <div
         v-if="slots.header"
-        class="min-w-0 flex-1"
+        class="min-w-0 flex-1 self-center"
       >
         <slot name="header" />
       </div>

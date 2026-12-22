@@ -3,13 +3,13 @@ name: password-input
 category: input
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10788&m=dev
   node_id: 3714:10788
-checksum: 0cec3875a0a7ae956f4f4efa717c93077082bc443a2a635a3a3671b37f7ee434
+checksum: d20363d09fb1e98630d8bad914999a41ca1e724df8aac8829827958030f181a3
 created: 2026-06-16
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # Input Password — Component Spec
@@ -43,7 +43,7 @@ The visibility toggle is the 28 px (`small`) `IconButton` and the trailing paddi
 - Leave `toggleable` on; turn it off only when you need the `trailing` slot, which is ignored while the toggle is shown.
 - Match `size` to the controls beside it: the default `large` (40px) sits with `size="large"` fields in a form; `medium` (32px) sits with `size="medium"` inputs in a dense row, such as a value cell of an `AttributeEditor`.
 - Give it an accessible name: a `label` whose `for` matches an `id` passed to the input, or `aria-label`.
-- Set `monospace` on a secret that is code-like: an API token, a client secret, a signing key. Pair it with `autocomplete="off"` and `:spellcheck="false"`, so a revealed token reads character by character (`0`/`O`, `l`/`1`).
+- Set `monospace` on a secret that is code-like: an API token, a client secret, a signing key. Pair it with `autocomplete="off"`, so a revealed token reads character by character (`0`/`O`, `l`/`1`).
 - Do not set `monospace` on a person's own password: they typed it and never read it back character by character.
 
 ## Usage
@@ -115,6 +115,7 @@ _none_
 - `data-leading` mirrors `$slots.leading` presence
 - `data-trailing` mirrors `$slots.trailing` presence (only relevant when `toggleable=false`)
 - `data-toggleable` mirrors the `toggleable` prop
+- The native field carries `autocapitalize="none"`, `autocorrect="off"` and `spellcheck="false"`, so a phone does not change a revealed password and a spell checker does not read it; a passed attribute wins
 - `data-monospace` mirrors the `monospace` prop: the value (masked or revealed) and the placeholder render in `.text-label-code-sm` instead of `.text-label-sm`.
 - `data-revealed` on the root mirrors the internal visibility state (`true` when the password is revealed as plain text)
 - `filled` is detected via the native `:not(:placeholder-shown)` selector: no JS state
@@ -142,7 +143,7 @@ _none_
 | border (hover)                       | `var(--border-strong)`                                                  |
 | border (invalid)                     | `var(--danger-border)`                                                  |
 | ring (focus)                         | `var(--ring-color)`                                                     |
-| spacing (inline start)               | `var(--spacing-md)`                                                     |
+| spacing (inline start)               | `var(--spacing-sm)`                                                     |
 | spacing (inline end)                 | `var(--spacing-xs)`                                                     |
 | spacing (gap between icon and input) | `var(--spacing-xs)`                                                     |
 | shape                                | `var(--shape-control)`                                                  |

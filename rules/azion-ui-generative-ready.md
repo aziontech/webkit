@@ -38,8 +38,8 @@ to that contract.
   an Azion icon name (`az az-check`, pattern `^$|^az az-[a-z0-9-]+$`) and never free text a model
   could fill with layout utilities. `check:generative` fails an icon field without that pattern,
   and `GenerativeView` refuses one at any depth whatever the catalog says.
-- **One control.** `Button` is the only actionable entry. It never runs anything itself: it asks
-  the app, and the app checks the action against its allow-list.
+- **Three controls.** `Button`, `Link` and `IntegrationCard` are the only actionable entries. None
+  runs anything itself: it asks the app, and the app checks the action against its allow-list.
 
 ## Do
 
@@ -55,7 +55,7 @@ to that contract.
 
 - Don't add a prop, a slot or a component to the channel for one answer.
 - Don't make a prop required to work around a crash: a node that streams in arrives without it.
-- Don't add a second actionable component without a written reason in the channel registry
+- Don't add another actionable component without a written reason in the channel registry
   (`actionableReason`), reviewed like any API change.
 - Don't render a prop with `v-html`, even after sanitizing it.
 

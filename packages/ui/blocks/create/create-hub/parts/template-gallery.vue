@@ -88,7 +88,7 @@
           :aria-label="copy.templateResults"
           class="w-full"
         >
-          <div class="pb-(--spacing-2xs) pe-(--spacing-2xs)">
+          <div class="pb-(--spacing-2xs) lg:pe-(--spacing-2xs)">
             <ListState
               v-if="sections && !filteredSections.length"
               size="medium"

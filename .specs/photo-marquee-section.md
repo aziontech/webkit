@@ -3,10 +3,10 @@ name: photo-marquee-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 created: 2026-11-04
-last_updated: 2026-12-04
-checksum: df6d4a529fd03d08042c1397d29175db422066fb510343308149720a07a5ba5b
+last_updated: 2026-12-22
+checksum: dbd426d266d15abdf2c420463fceb03fce6f096151211c701f4b255caf0ad720
 template: 2
 ---
 
@@ -79,7 +79,7 @@ The office band of the careers page: a horizontal section title over a framed st
 
 - Visual states: `default`, paused while the strip is hovered or holds focus, or while its pause control is pressed (the track carries `data-paused`)
 - Empty: when `photos` is empty the band renders nothing
-- The list is rendered twice for a seamless loop; the duplicate is `aria-hidden`, its photos carry an empty `alt`, and it is hidden under reduced motion, where the region scrolls by hand instead
+- The list repeats, at least once, until the strip is covered, so a short row loops without a gap; every duplicate is `aria-hidden`, its photos carry an empty `alt`, and it is hidden under reduced motion, where the region scrolls by hand instead
 
 ## Motion & Animations
 

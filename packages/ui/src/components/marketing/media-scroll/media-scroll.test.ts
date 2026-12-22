@@ -305,6 +305,37 @@ describe('MediaScroll', () => {
     }
   })
 
+  it('fills the progress line without running its slots again on scroll', async () => {
+    const release = pinGeometry()
+    try {
+      let calls = 0
+      const { container } = render(MediaScroll, {
+        props: { items: ITEMS },
+        slots: {
+          media: ({ index }: { index: number }) => {
+            calls += 1
+            return h('div', `Medium ${index}`)
+          }
+        }
+      })
+      const width = (): number =>
+        Number.parseFloat(
+          container.querySelector<HTMLElement>('li[data-active] > span[aria-hidden="true"]')!.style
+            .width
+        )
+      await scrollTo(slice() * 1.2)
+      expect(width()).toBeCloseTo(20, 0)
+      const settled = calls
+      await scrollTo(slice() * 1.5)
+      expect(width()).toBeCloseTo(50, 0)
+      expect(calls).toBe(settled)
+      await scrollTo(slice() * 0.4)
+      expect(width()).toBeCloseTo(40, 0)
+    } finally {
+      release()
+    }
+  })
+
   it('does not re-emit while the scroll stays inside one claim', async () => {
     const release = pinGeometry()
     try {
@@ -462,6 +493,39 @@ describe('MediaScroll', () => {
     } finally {
       await viewport(1280)
     }
+  })
+
+  it('hands every claim an active medium and active actions below lg, where all are open', async () => {
+    await viewport(390)
+    try {
+      const { container } = render(MediaScroll, {
+        props: { items: ITEMS },
+        slots: {
+          media: ({ active }: { active: boolean }) => h('div', { 'data-medium': String(active) }),
+          actions: ({ active }: { active: boolean }) => [h('a', { 'data-action': String(active) })]
+        }
+      })
+      await nextTick()
+      const read = (name: string) =>
+        [...container.querySelectorAll(`[${name}]`)].map((el) => el.getAttribute(name))
+      expect(read('data-medium')).toEqual(ITEMS.map(() => 'true'))
+      expect(read('data-action')).toEqual(ITEMS.map(() => 'true'))
+    } finally {
+      await viewport(1280)
+    }
+  })
+
+  it('emits the reset when the list shrinks below the open claim, and only then', async () => {
+    const { container, emitted, rerender } = render(MediaScroll, { props: { items: ITEMS } })
+    await nextTick()
+    await rerender({ items: ITEMS.slice(0, 2) })
+    expect(emitted()['active-index-change']).toBeUndefined()
+
+    await rerender({ items: ITEMS })
+    rowsOf(container)[2]!.querySelector('button')!.click()
+    await nextTick()
+    await rerender({ items: ITEMS.slice(0, 2) })
+    expect(emitted()['active-index-change']).toEqual([[2], [0]])
   })
 
   it('keeps every claim in the accessibility tree while the band rests', async () => {

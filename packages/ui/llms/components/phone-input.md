@@ -85,7 +85,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | `placeholder` | `string` | `''` | Placeholder of the tel input; empty shows none (never the national mask, per the example-data rule). |
 | `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | Size forwarded to the InputGroup and the dial-code Select trigger. Heights: small=28px, medium=32px, large=40px. |
 | `disabled` | `boolean` | `false` | Disables both the dial-code Select and the internal input. |
-| `readonly` | `boolean` | `false` | Marks the internal input read-only; dial-code Select is also disabled while readonly. |
+| `readonly` | `boolean` | `false` | Marks the internal input read-only; the dial-code Select shows its country read-only and does not open. |
 | `required` | `boolean` | `false` | Sets required and aria-required on the phone number input; it draws no border of its own. |
 | `invalid` | `boolean` | `false` | Applies the invalid border on the InputGroup and sets aria-invalid on the input. |
 | `name` | `string` | `''` | Form field name. Set, a hidden input submits the full E.164 number (dial code followed by the digits, empty while there are none) under this name; the visible input carries no name, so a native `form` never posts a national number without its country. |
@@ -111,7 +111,7 @@ Two-way values (`v-model`, `v-model:country`) are in [v-model](#v-model).
 
 - Visual states delegated to `InputGroup`: `default`, `hover`, `focus-within`, `invalid`, `required`, `disabled`.
 - `invalid`, `disabled` and `required` combine the prop with the enclosing `Field`.
-- The dial-code `Select` is disabled whenever the control is `disabled` **or** `readonly`.
+- The dial-code `Select` is disabled while the control is `disabled` and read-only while it is `readonly`: its country and dial code keep full contrast, the trigger stays focusable with `aria-readonly`, and the list does not open.
 - The closed trigger mirrors a row of the list: the country's flag in the trigger's `#leading` slot, its name as the value (truncated with an ellipsis when the trigger is narrow), and its dial code in muted text in the trigger's `#trailing` slot at the inline end, which never shrinks. The country part sizes to its content and takes at most 60% of the field, so the number keeps at least 40%.
 - Narrow fields: the root is a size container (`@container/phone-input`); below 21rem (336px) the trigger hides the country name (`data-slot="value"`) and shows only the flag and the dial code, so phones from 320 to 430px keep room to type the number. The open list always shows the full names, and the trigger keeps its accessible name.
 - Opening the list: the selected country is the active option. When it is already in view the list does not scroll; otherwise the list scrolls so the selected country sits at the top of the list, under its scroll padding, never centred.
@@ -123,7 +123,7 @@ Two-way values (`v-model`, `v-model:country`) are in [v-model](#v-model).
 
 ## Accessibility
 
-- Keyboard map: `Tab` moves from the dial-code `Select` to the tel input; inside the `Select`, arrows navigate, typing filters, `Enter` picks and returns focus to the input, `Esc` closes. In the tel input the caret keeps its place among the digits while the mask reformats (an edit in the middle does not jump to the end), and `Backspace` just after a mask literal (`-`, `)`, a space) deletes the digit before it.
+- Keyboard map: `Tab` moves from the dial-code `Select` to the tel input; inside the `Select`, arrows navigate, typing filters, `Enter` picks and returns focus to the input, `Esc` closes. In the tel input the caret keeps its place among the digits while the mask reformats (an edit in the middle does not jump to the end), and `Backspace` just after a mask literal (`-`, `)`, a space) deletes the digit before it, and `Delete` just before one deletes the digit after it.
 - ARIA: the tel input has `type="tel"`, `inputmode="tel"`, `autocomplete="tel-national"`, `aria-invalid`, `aria-required`, the `id` / `aria-describedby` of the enclosing `Field`, and the consumer's `aria-label` / `aria-labelledby` when it sits outside a `Field` (they name the number field, never the wrapper); the dial-code trigger has `aria-label="Country dial code"` (`phoneInput.dialCode`). The control provides an empty Field context below it so the inner search input never takes the field id.
 - Direction: the tel input, each option's dial code and the closed trigger's dial code (a `dir="ltr"` span in the trigger's `#trailing` slot) render left-to-right, so a number and its `+` keep their order on a right-to-left page; the typed number still aligns to the inline start of the page (`rtl:text-end`, which resolves against the input's own `ltr` direction).
 

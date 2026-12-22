@@ -2,7 +2,7 @@
 
 > Part of [Site pages (Web Design Guide)](../site-pages.md).
 
-A hero is one of two families. A **band hero** is a ruled strip at the top of the column: `hero-section` `variant` `title-band`, `center-band` and `compact-band`. A **screen hero** fills the first screen: `center`, `copy-beside-art`, `copy-on-top-art` and `pixel-floor`. Which variant each page type opens with is the matrix in `hero-section`'s When to use. Every hero carries one primary action followed by one outlined action (`primaryAction`, `secondaryAction`), labelled from SD-04.
+A hero is one of two families. A **band hero** is a ruled strip at the top of the column: `hero-section` `variant` `title-band`, `center-band` and `compact-band`. A **screen hero** fills the first screen: `center`, `copy-beside-art` and `copy-on-top-art`. Which variant each page type opens with is the matrix in `hero-section`'s When to use. Every hero carries one primary action followed by one outlined action (`primaryAction`, `secondaryAction`), labelled from SD-04.
 
 ## SD-05 · A band hero is followed by no gap
 

@@ -6,11 +6,13 @@ import { type Component, defineComponent, effectScope, h, nextTick, ref } from '
 
 import DetailsPage from '../../../../blocks/detail/detail-resource/detail-resource.vue'
 import ApplicationBuildForm from '../../../../blocks/detail/detail-resource/parts/application-build-form.vue'
+import ApplicationBuildOverview from '../../../../blocks/detail/detail-resource/parts/application-build-overview.vue'
 import ApplicationBuildPage from '../../../../blocks/detail/detail-resource/parts/application-build-page.vue'
 import ApplicationDeploymentsTab from '../../../../blocks/detail/detail-resource/parts/application-deployments-tab.vue'
 import ApplicationOverview from '../../../../blocks/detail/detail-resource/parts/application-overview.vue'
 import ApplicationVersionsTab from '../../../../blocks/detail/detail-resource/parts/application-versions-tab.vue'
 import DeployAction from '../../../../blocks/detail/detail-resource/parts/deploy-action.vue'
+import ProductionChecklistCard from '../../../../blocks/detail/detail-resource/parts/production-checklist-card.vue'
 import ResourceBuildPage from '../../../../blocks/detail/detail-resource/parts/resource-build-page.vue'
 import ResourceBuildTab from '../../../../blocks/detail/detail-resource/parts/resource-build-tab.vue'
 import ResourceNotFoundPart from '../../../../blocks/detail/detail-resource/parts/resource-not-found.vue'
@@ -21,6 +23,7 @@ import ServiceOverviewTab from '../../../../blocks/detail/detail-resource/parts/
 import ServiceSummaryCard from '../../../../blocks/detail/detail-resource/parts/service-summary-card.vue'
 import TabRouteEmpty from '../../../../blocks/detail/detail-resource/parts/tab-route-empty.vue'
 import {
+  firstDeployServices,
   productionSteps,
   sampleService,
   serviceTargets,
@@ -222,7 +225,7 @@ describe('detail/detail-resource', () => {
   it.each([
     ['Application', Application, '2026-10-27T12:00:00.000Z'],
     ['ApplicationBuild', ApplicationBuild, '2026-11-10T09:00:00.000Z'],
-    ['FirstDeploy', FirstDeploy, '2026-11-12T10:00:00.000Z']
+    ['FirstDeploy', FirstDeploy, '2026-11-10T11:58:00.000Z']
   ] as const)('%s shows Created as a relative Timestamp', (_name, page, iso) => {
     const view = render(page)
     const created = view.getAllByTestId('resource-detail__created')
@@ -230,6 +233,13 @@ describe('detail/detail-resource', () => {
       within(fact).getByTestId('timestamp').querySelector('time')?.getAttribute('datetime')
     )
     expect(times).toContain(iso)
+  })
+
+  it('dates a service that is still deploying a moment ago, never in the future', () => {
+    const view = render(FirstDeploy)
+    const created = view.getAllByTestId('resource-detail__created')
+    expect(created[0]?.textContent).toContain('2 minutes ago')
+    expect(view.container.textContent).not.toMatch(/\bin \d+ /)
   })
 
   it('holds Visit back with a reason on a service still deploying or inactive', () => {
@@ -462,6 +472,20 @@ describe('detail-resource ResourceVersionsTable', () => {
     )
   })
 
+  it('offers Clear filters when nothing matches and the empty state when nothing exists', async () => {
+    const view = render(ResourceVersionsTable, { props: { versions: rows } })
+    await userEvent.type(view.getByRole('combobox', { name: 'Filter versions' }), 'zzz{Enter}')
+    const table = view.container
+    await waitFor(() => expect(table.textContent).toContain('No matching versions'))
+    expect(table.textContent).not.toContain('No versions yet')
+    await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
+    await waitFor(() => expect(view.getAllByRole('row')).toHaveLength(3))
+    await view.rerender({ versions: [] })
+    await waitFor(() => expect(table.textContent).toContain('No versions yet'))
+    expect(table.textContent).toContain('Every deploy creates a version of this resource.')
+    expect(view.queryByRole('button', { name: 'Clear filters' })).toBeNull()
+  })
+
   it('links each name with versionHref, a button when openable, text otherwise', async () => {
     const linked = render(ResourceVersionsTable, {
       props: { versions: rows, versionHref: (version: { id: string }) => `/v/${version.id}` }
@@ -630,6 +654,23 @@ describe('detail-resource ApplicationBuildPage requests', () => {
     await nextTick()
     await nextTick()
     expect(view.getByRole('button', { name: 'Save' })).toBeTruthy()
+  })
+
+  it('shows why the save failed at the top of the form and scrolls it into view', async () => {
+    const view = render(ApplicationBuildPage)
+    await editBranch(view)
+    await view.rerender({ saving: true })
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView')
+    try {
+      await view.rerender({ saving: false, saveError: 'Quota reached' })
+      const reason = await view.findByText('Quota reached')
+      expect(reason.closest('[role="alert"]')).not.toBeNull()
+      expect(scroll).toHaveBeenCalled()
+    } finally {
+      scroll.mockRestore()
+    }
+    await view.rerender({ saving: true })
+    expect(view.queryByText('Quota reached')).toBeNull()
   })
 
   it('counts the settings saved at once when the save handler sets no saving', async () => {
@@ -953,6 +994,64 @@ describe('useTopologyStaging deploy', () => {
     return { scope, staging }
   }
 
+  type Staging = ReturnType<typeof stageTwo>['staging']
+
+  const stageTwo = () => {
+    let resolve: () => void = () => undefined
+    const request = vi.fn((_changes: { key: string; to: string }[]) => {
+      return new Promise<void>((done) => (resolve = done))
+    })
+    const scope = effectScope()
+    const target = (kind: string) => ({ kind, noun: kind.toLowerCase(), icon: '', options: [] })
+    const staging = scope.run(() =>
+      useTopologyStaging({
+        targets: { firewall: target('Firewall'), function: target('Function') },
+        bound: { firewall: 'edge-old' },
+        name: 'acme-store',
+        toastId: 'staging-two-test',
+        onEdit: () => undefined,
+        request
+      })
+    )!
+    return { scope, staging, request, resolve: () => resolve() }
+  }
+
+  it('keeps a slot bound while the deploy runs staged until it is sent', async () => {
+    const { scope, staging, request, resolve } = stageTwo()
+    staging.bind('firewall', 'edge-waf')
+    const pending = staging.deploy()
+    staging.bind('function', 'resize')
+    resolve()
+    await pending
+    expect(staging.stagedChanges.value).toEqual([
+      { key: 'function', kind: 'Function', from: 'Not bound', to: 'resize' }
+    ])
+    expect(staging.slotNode('firewall')).toMatchObject({ title: 'edge-waf', status: 'Active' })
+    expect(staging.slotNode('function').status).toBe('Staged')
+    expect(staging.stagedNote.value).not.toBe('')
+    void staging.deploy()
+    expect(request.mock.calls[1]?.[0].map((change) => change.key)).toEqual(['function'])
+    resolve()
+    scope.stop()
+  })
+
+  it.each([
+    ['edited', (staging: Staging) => staging.bind('firewall', 'edge-new'), 'edge-new'],
+    ['put back', (staging: Staging) => staging.bind('firewall', 'edge-old'), 'edge-old'],
+    ['un-staged', (staging: Staging) => staging.unbind('firewall'), 'edge-old']
+  ])('keeps a sent slot %s while the deploy runs as a new change', async (_name, edit, to) => {
+    const { scope, staging, resolve } = stageTwo()
+    staging.bind('firewall', 'edge-waf')
+    const pending = staging.deploy()
+    edit(staging)
+    resolve()
+    await pending
+    expect(staging.stagedChanges.value).toEqual([
+      { key: 'firewall', kind: 'Firewall', from: 'edge-waf', to }
+    ])
+    scope.stop()
+  })
+
   it('writes the noun of the slot into its sentences as the catalog spells it', () => {
     const { scope, staging } = stage(() => Promise.resolve())
     staging.createTarget('firewall')
@@ -1010,6 +1109,86 @@ describe('detail-resource controls report to the parent', () => {
     const [event, picked] = view.emitted<unknown[]>('application-action')?.[0] ?? []
     expect(event).toBeInstanceOf(Event)
     expect(picked).toBe(value)
+  })
+
+  it('opens the production checklist from each of its steps', async () => {
+    const view = render(ProductionChecklistCard, { props: { steps: productionSteps } })
+    await userEvent.click(view.getByRole('button', { name: new RegExp(productionSteps[0]!.title) }))
+    expect(view.emitted<unknown[]>('expand')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it.each([
+    ['ApplicationBuildOverview', ApplicationBuildOverview, { branch: 'main' }, 'select'],
+    ['Application', Application, {}, 'application-action'],
+    ['ApplicationBuild', ApplicationBuild, {}, 'application-action']
+  ] as const)('reports the actions menu of %s', async (_name, part, props, event) => {
+    const view = render(part as Component, { props })
+    await userEvent.click(view.getByRole('button', { name: 'Application actions' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Copy URL' }))
+    expect(view.emitted<unknown[]>(event)?.[0]?.[0]).toBeInstanceOf(Event)
+    expect(view.emitted<unknown[]>(event)?.[0]?.[1]).toBe('copy-url')
+  })
+
+  it.each([
+    ['Application', Application],
+    ['ApplicationBuild', ApplicationBuild]
+  ] as const)('reports New version from the Versions tab of %s', async (_name, page) => {
+    const view = render(page as Component)
+    await fireEvent.click(view.getByRole('tab', { name: 'Versions' }))
+    await fireEvent.click(await view.findByRole('button', { name: 'New version' }))
+    expect(view.emitted<unknown[]>('add-version')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it('reports the menus of the first deploy cards and the policy controls', async () => {
+    const first = render(FirstDeploy)
+    await userEvent.click(first.getByRole('button', { name: 'Resource actions' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Settings' }))
+    expect(first.emitted<unknown[]>('resource-action')?.[0]?.[1]).toBe('settings')
+    await userEvent.click(first.getAllByRole('button', { name: 'Service actions' })[1]!)
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Copy URL' }))
+    expect(first.emitted<unknown[]>('service-action')?.[0]?.slice(1)).toEqual([
+      'copy-url',
+      firstDeployServices[1]
+    ])
+    first.unmount()
+    const policy = render(Policy)
+    await userEvent.click(policy.getByRole('button', { name: 'Rules' }))
+    expect(policy.emitted('open-rules')).toHaveLength(1)
+    await userEvent.click(policy.getByRole('button', { name: 'Policy actions' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Copy ID' }))
+    expect(policy.emitted<unknown[]>('policy-action')?.[0]?.[1]).toBe('copy-id')
+  })
+
+  it('draws the deployment setting of the service it is given, or no band', async () => {
+    const service = { ...sampleService, deploymentSetting: undefined }
+    const view = render(ServiceSummaryCard, { props: { environment: 'Production', service } })
+    expect(view.queryByText('Deployment Settings')).toBeNull()
+    await view.rerender({
+      service: {
+        ...service,
+        deploymentSetting: { name: 'shop-staging', canary: false }
+      }
+    })
+    expect(view.getByText('shop-staging')).toBeTruthy()
+    expect(view.queryByRole('link', { name: /shop-staging/ })).toBeNull()
+    await view.rerender({
+      service: {
+        ...service,
+        deploymentSetting: { name: 'shop-staging', href: '/settings/1', canary: false }
+      }
+    })
+    expect(view.getByRole('link', { name: /shop-staging/ }).getAttribute('href')).toBe(
+      '/settings/1'
+    )
+    expect(view.queryByText(/Shared by/)).toBeNull()
+    await userEvent.click(view.getByRole('button', { name: 'Deployment Settings' }))
+    expect(await view.findByText('Disabled')).toBeTruthy()
+    expect(view.queryByText('Skew protection')).toBeNull()
+    expect(view.queryByText(/also publishes to/)).toBeNull()
+    await view.rerender({ service: sampleService })
+    expect(view.getByText('Shared by 3 services')).toBeTruthy()
+    expect(view.getByText(/service-05, service-09/)).toBeTruthy()
+    expect(view.getByText('Strict')).toBeTruthy()
   })
 
   it('reads the version states from the catalog and reports New version', async () => {

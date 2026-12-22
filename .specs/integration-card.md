@@ -3,11 +3,11 @@ name: integration-card
 category: content
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: 977577a42e5d1f17959de214e62b98c3bc095ca43e162341e1caa67b11be66fc
+checksum: de4c06b57a9da58e4cadd7bccca79edfc9e9a29b42b44138a25ad746a995fea6
 created: 2026-11-16
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # IntegrationCard — Component Spec
@@ -139,7 +139,7 @@ A catalog tile laid out from props: a logo mark, the item name, its vendor, a sh
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: the stretched title target draws an inset `focus-visible:after:ring-2 focus-visible:after:ring-(--ring-color)` around the whole tile, so `overflow-clip` on the tile never cuts it.
+- Visible focus: the tile draws a 2px `--ring-color` outline 2px outside its edge while its stretched title target has `focus-visible`.
 - Keyboard map: `Tab` reaches the title (a link or a button) and then the action; `Enter` activates the title (`Space` too when it is a button).
 - ARIA: the root is a `section`; the title is an `h3` holding the link or the button; the logo mark is `aria-hidden`; the featured glow is `aria-hidden`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).

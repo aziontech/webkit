@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import Tokens from '../../../../blocks/account/account-personal-tokens/account-personal-tokens.vue'
+import Scoped from '../../../../blocks/account/account-personal-tokens/variants/scoped-credentials.vue'
 import { expectNoA11yViolations } from '../../axe'
 import { useToastRegion } from '../../toast-region'
 
@@ -124,6 +125,30 @@ describe('account/tokens', () => {
     expect(view.emitted<unknown[]>('update:secret')).toEqual([[null]])
   })
 
+  it('shows a failed create only until the drawer opens again', async () => {
+    const view = render(Tokens)
+    const openDrawer = async () => {
+      await fireEvent.click(buttonByText('Create personal token'))
+      return waitFor(() => {
+        expect(dialog()).not.toBeNull()
+        return dialog() as HTMLElement
+      })
+    }
+    const drawer = await openDrawer()
+    await userEvent.type(within(drawer).getByLabelText(/^Name/), 'Release bot')
+    await fireEvent.click(buttonByText('Create personal token', drawer))
+    await view.rerender({ creating: true })
+    await view.rerender({ creating: false, createError: 'The API answered 500.' })
+    await waitFor(() => expect(drawer.textContent).toContain('The API answered 500.'))
+    await fireEvent.click(buttonByText('Cancel', drawer))
+    const leave = await view.findByRole('alertdialog')
+    await fireEvent.click(within(leave).getByRole('button', { name: /^Discard/ }))
+    await waitFor(() => expect(dialog()).toBeNull())
+    const again = await openDrawer()
+    expect(within(again).getByLabelText(/^Name/)).toHaveValue('')
+    expect(again.textContent).not.toContain('The API answered 500.')
+  })
+
   it('asks for a date and time in a DatePicker when the expiry is custom', async () => {
     const view = render(Tokens)
     await fireEvent.click(buttonByText('Create personal token'))
@@ -209,6 +234,38 @@ describe('account/tokens', () => {
       id: 'tok-7c1e',
       name: 'Local CLI'
     })
+  })
+
+  it('says a live credential stops working when Delete is what cuts access', async () => {
+    render(Scoped)
+    await fireEvent.click(buttonByText('Create personal token'))
+    await waitFor(() =>
+      expect(dialog()!.textContent).toContain('until it expires or you delete it.')
+    )
+    await fireEvent.click(buttonByText('Cancel', dialog()!))
+    await waitFor(() => expect(dialog()).toBeNull())
+    const removeFrom = async (name: string) => {
+      const row = Array.from(document.querySelectorAll<HTMLElement>('[data-focus-row]')).find(
+        (item) => item.textContent?.includes(name)
+      )!
+      row.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Delete', bubbles: true, cancelable: true })
+      )
+      await waitFor(() => expect(dialog()?.textContent).toContain('Delete token'))
+      return dialog()!
+    }
+    const live = await removeFrom('Local CLI')
+    expect(live.textContent).toContain('use “Local CLI” stop working right away')
+    expect(live.textContent).not.toContain('no longer works')
+    await fireEvent.click(buttonByText('Cancel', live))
+    await waitFor(() => expect(dialog()).toBeNull())
+    const revoked = Array.from(document.querySelectorAll<HTMLElement>('[data-focus-row]')).find(
+      (item) => item.textContent?.includes('Revoked')
+    )!
+    revoked.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Delete', bubbles: true, cancelable: true })
+    )
+    await waitFor(() => expect(dialog()?.textContent).toContain('no longer works'))
   })
 
   describe('keyboard', () => {

@@ -18,11 +18,13 @@
   import { useDemoState } from '../lib/demo-state'
   import { deployRun } from '../lib/deploy-run'
   import { useInAppLinks } from '../lib/in-app-links'
+  import { useSettledLeave } from '../lib/leave'
   import { account, createResource } from '../lib/store'
   import NotFoundPage from './not-found-page.vue'
 
   const route = useRoute()
   const router = useRouter()
+  const { leave } = useSettledLeave()
   const { state } = useDemoState()
   const connected = computed(() => githubAccounts.value.length > 0)
   const scope = computed(() => githubScope.value || 'jane-doe')
@@ -53,7 +55,7 @@
       dnssec: false
     })
     deployRun.start({ id: resource.id, name: resource.name, domain: resource.domain })
-    router.push(`/console/resources/${resource.id}/deploy`)
+    void leave(`/console/resources/${resource.id}/deploy`)
   }
 </script>
 
@@ -72,7 +74,7 @@
     :loading="loading"
     @deploy="onDeploy"
     @account="toSettings"
-    @back="toHub"
+    @back="leave('/console/create')"
     @browse="toHub"
   />
   <CreateDeployTemplate

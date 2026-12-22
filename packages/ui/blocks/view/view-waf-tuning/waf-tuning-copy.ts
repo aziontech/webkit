@@ -35,15 +35,15 @@ export const WAF_TUNING_COPY = {
   pathNoun: { one: 'path', other: 'paths' },
 
   noMatchesTitle: (range: string) => `No matches in the ${range}`,
-  noMatchesDescription: (range: string) =>
-    `This rule set matched no request in the ${range}. Widen the time range, or come back as traffic arrives.`,
+  noMatchesDescription: (range: string, canWiden = true) =>
+    `This rule set matched no request in the ${range}. ${canWiden ? 'Widen the time range, or come' : 'Come'} back as traffic arrives.`,
   showRange: (range: string) => `Show the ${range}`,
   noMatchingRulesTitle: 'No matching rules',
   noMatchingRulesDescription: 'Nothing matches these filters.',
   clearFilters: 'Clear filters',
   belowMinimumTitle: 'No rule reaches the minimum',
-  belowMinimumDescription: (hits: string, range: string) =>
-    `No rule matched ${hits} times or more in the ${range}. Lower the minimum hits or widen the time range.`,
+  belowMinimumDescription: (hits: string, range: string, canWiden = true) =>
+    `No rule matched ${hits} times or more in the ${range}. Lower the minimum hits${canWiden ? ' or widen the time range' : ''}.`,
 
   allowedToast: (count: number) => `${count} allowed ${count === 1 ? 'rule' : 'rules'} created.`,
   allowedToastDescription: 'Requests that match them are no longer blocked by this rule set.',

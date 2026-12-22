@@ -18,7 +18,7 @@
   import { afterIdle } from '../lib/after-idle'
   import { blockApiTables } from '../lib/block-api-tables'
   import { blockInstallTabs } from '../lib/block-install'
-  import { blockMarkdown, copyText } from '../lib/copy'
+  import { blockMarkdown, copyPage } from '../lib/copy'
   import { cached, findBlock, index, keys } from '../lib/data'
   import { format, messages, pageTitle } from '../lib/i18n'
   import { blockGroups, groupLabel } from '../lib/nav'
@@ -124,7 +124,7 @@
   async function onMetaAction(_event: MouseEvent, action: { value?: string }) {
     const item = block.value
     if (action.value !== 'copy' || !item) return
-    await copyText(
+    await copyPage(
       async () => blockMarkdown(item, item.summary, await loadBlockSources(item.dir)),
       item.llms
     )

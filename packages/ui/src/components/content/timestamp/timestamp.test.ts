@@ -220,6 +220,14 @@ describe('Timestamp', () => {
     expect(relativeText(new Date(NOW - 10_000), NOW, 'just now', format)).toBe('just now')
     expect(relativeText(new Date(NOW - 5 * 60_000), NOW, 'just now', format)).toBe('-5 minute')
     expect(relativeText(new Date(NOW - 5 * 3_600_000), NOW, 'just now', format)).toBe('date')
+    expect(relativeText(new Date(NOW - 3_560_000), NOW, 'just now', format)).toBe('-59 minute')
+    expect(relativeText(new Date(NOW - 3_580_000), NOW, 'just now', format)).toBe('date')
+    expect(relativeText(new Date(NOW + 3_580_000), NOW, 'just now', format)).toBe('date')
+  })
+
+  it('reads an hour, never 60 minutes, just under the hour', () => {
+    render(inProvider({ value: NOW - 3_580_000, format: 'relative' }))
+    expect(screen.getByText('1 hour ago')).toBeInTheDocument()
   })
 
   it('has no axe violations in the examples, closed and open', async () => {

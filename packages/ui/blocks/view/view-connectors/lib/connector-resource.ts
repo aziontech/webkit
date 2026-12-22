@@ -108,6 +108,30 @@ export const connectorResourceOf = (copy: ConnectorsCopy) =>
 
 export const connectorResource = connectorResourceOf(CONNECTORS_COPY)
 
+export type ConnectorRow = ViewConnectorsRecord & {
+  typeLabel: string
+  statusLabel: string
+  record: ViewConnectorsRecord
+}
+
+export const connectorRowsOf = (
+  copy: ConnectorsCopy,
+  records: readonly ViewConnectorsRecord[]
+): ConnectorRow[] => {
+  const definition = connectorResourceOf(copy)
+  return records.map((record) => ({
+    ...record,
+    typeLabel: resourceCode(definition, 'type', record.type).label,
+    statusLabel: resourceCode(definition, 'status', record.status).label,
+    record
+  }))
+}
+
+const connectorColumnFields: Partial<Record<string, string>> = {
+  type: 'typeLabel',
+  status: 'statusLabel'
+}
+
 export const connectorColumnSizes: Partial<Record<string, Pick<TableColumn, 'grow' | 'minWidth'>>> =
   {
     type: { minWidth: 88 },
@@ -115,6 +139,20 @@ export const connectorColumnSizes: Partial<Record<string, Pick<TableColumn, 'gro
     target: { grow: 2, minWidth: 208 },
     modifiedAt: { minWidth: 128 }
   }
+
+export const connectorColumnsOf = (copy: ConnectorsCopy): TableColumn[] => [
+  ...connectorResourceOf(copy).columns.map((column, index) => ({
+    id: column.key,
+    accessorKey: connectorColumnFields[column.key] ?? column.key,
+    header: column.header,
+    sortable: column.sortable ?? false,
+    principal: index === 0,
+    hideable: index !== 0,
+    narrow: column.narrow ? undefined : false,
+    ...connectorColumnSizes[column.key]
+  })),
+  { id: 'actions', type: 'action', hideable: false }
+]
 
 export const connectorLabel = (copy: ConnectorsCopy, key: 'type' | 'status', code: string) =>
   resourceCode(connectorResourceOf(copy), key, code).label

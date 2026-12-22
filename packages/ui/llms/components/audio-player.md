@@ -102,15 +102,17 @@ json_url: https://design.azion.run/components/audio-player.json
 - `data-error` is set when `error` is set or the audio element reports an error; the controls are disabled and the error line (`role="alert"`) replaces the time. The app's text wins; with no text the catalog's message shows. With `retryable` set a small outline Try again `Button` (`az az-refresh`) sits at the end of the error line.
 - `data-disabled` mirrors `disabled`; it is also set when `src` is empty and nothing is loading.
 - `data-muted` is set while the audio is muted; the mute control shows Unmute and the volume slider reads 0.
+- Playback stops when the controls turn off: `loading`, `disabled`, `error`, a failed load or an emptied `src` during playback pauses the audio, and `pause` fires.
 - Empty: `src` empty with `loading` false sets `data-disabled`; the times show `--:--` and the Download link is not rendered.
 - Unknown duration (no `duration` and the file not read yet): the times show `--:--` and the seek bar is disabled until the browser reports the length.
-- The transcript is a native `details` disclosure, closed by default, with the browser's own marker hidden and an `az-chevron-down` glyph after the label that turns over while it is open; its `open` attribute is the only open state, with no `data-state` on the root. On a coarse pointer an invisible layer (`data-slot="touch-target"`) extends the summary's hit area to 40 px tall.
+- The transcript is a native `details` disclosure, closed by default, with the browser's own marker hidden and an `az-chevron-down` glyph after the label that turns over while it is open; its `open` attribute is the only open state, with no `data-state` on the root. An invisible layer (`data-slot="touch-target"`) extends the summary's hit area to 24 px tall, 40 px on a coarse pointer.
 - Not applicable: `readonly` and `invalid` (the player takes no value input).
 - A new `src` resets the time, the playing state and the error.
 
 ## Accessibility
 
 - The root is a `role="group"` named by `title` (`aria-labelledby`), else `ariaLabel`, else the catalog's Audio player.
+- Focus stays in the player when the error state starts or ends: if the focused control goes away or is disabled, focus moves to Try again when it shows, else to Play, else to the root.
 - Play is one toggle `IconButton` whose name follows its state (Play / Pause); its glyph is decorative. It is inert only under `loading`, `error`, `disabled` or an empty `src`; while buffering it stays operable.
 - The seek bar is a `Slider` named Seek, from 0 to the duration in whole seconds, with a spoken `aria-valuetext` (`42 seconds of 3 minutes, 5 seconds`); it changes once a second at most.
 - Mute is a toggle named Mute / Unmute; volume is a `Slider` named Volume, 0 to 100, with `aria-valuetext` from `formatNumber` (`style: 'percent'`).

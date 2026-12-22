@@ -4,15 +4,22 @@ import { defineComponent, h } from 'vue'
 
 import DetailResource from '../../../../blocks/detail/detail-resource/detail-resource.vue'
 import EditResource from '../../../../blocks/edit/edit-resource/edit-resource.vue'
+import CacheSettingsPage from '../../../../blocks/edit/edit-resource/parts/cache-settings-page.vue'
 import DataStreamPage from '../../../../blocks/edit/edit-resource/parts/data-stream-page.vue'
 import DeployableSettingsPage from '../../../../blocks/edit/edit-resource/parts/deployable-settings-page.vue'
 import PolicySettingsPage from '../../../../blocks/edit/edit-resource/parts/policy-settings-page.vue'
+import ProtocolsPage from '../../../../blocks/edit/edit-resource/parts/protocols-page.vue'
 import ResourceSettingsPage from '../../../../blocks/edit/edit-resource/parts/resource-settings-page.vue'
 import WafSettingsPage from '../../../../blocks/edit/edit-resource/parts/waf-settings-page.vue'
 import {
+  sampleAccessList,
+  sampleCacheSetting,
   sampleDataStream,
   sampleDeployableDomains,
-  sampleDeployableResource
+  sampleDeployableResource,
+  samplePolicy,
+  sampleProtocolSettings,
+  sampleWafRuleSet
 } from '../../../../blocks/edit/edit-resource/sample'
 import CacheSettings from '../../../../blocks/edit/edit-resource/variants/cache-settings.vue'
 import DangerZone from '../../../../blocks/edit/edit-resource/variants/danger-zone.vue'
@@ -736,5 +743,170 @@ describe('edit-resource tab set (A6-W7-4)', () => {
     expect(view.queryByRole('tablist')).toBeNull()
     expect(view.queryByRole('heading', { level: 1 })).toBeNull()
     expect(view.getByRole('heading', { level: 2, name: 'Settings' })).toBeTruthy()
+  })
+})
+
+describe('edit-resource settings pages failures and late records', () => {
+  const pages = [
+    ['Policy', PolicySettingsPage, samplePolicy],
+    ['WAF', WafSettingsPage, sampleWafRuleSet],
+    ['Access list', ResourceSettingsPage, sampleAccessList],
+    ['Deployable', DeployableSettingsPage, { ...sampleDeployableResource, domains: [] }]
+  ] as const
+
+  const nameOf = (root: Element) =>
+    root.querySelector<HTMLInputElement>('input[aria-label="Name"]') as HTMLInputElement
+
+  it.each(pages)('says why the %s save failed and saves again on Try again', async (...page) => {
+    const [, component] = page
+    const view = render(component as typeof PolicySettingsPage)
+    await fireEvent.update(nameOf(view.container), 'renamed')
+    await fireEvent.click(await screen.findByRole('button', { name: /^Save/ }))
+    await view.rerender({ loading: true })
+    await view.rerender({ loading: false, error: 'The resource is locked.' })
+    await screen.findByText('The resource is locked.')
+    expect(document.body.textContent).toContain("The settings weren't saved.")
+    expect(nameOf(view.container).value).toBe('renamed')
+    await fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(view.emitted('submit')).toHaveLength(2)
+    await view.rerender({ loading: true, error: '' })
+    await waitFor(() => expect(screen.queryByText('The resource is locked.')).toBeNull(), wait)
+    await view.rerender({ loading: false, error: 'The resource is locked.' })
+    await screen.findByText('The resource is locked.')
+    view.unmount()
+    await waitFor(() => expect(screen.queryByText('The resource is locked.')).toBeNull(), wait)
+  })
+
+  it.each([...pages, ['Cache', CacheSettingsPage, sampleCacheSetting] as const])(
+    'fills the %s form with a record that arrives later',
+    async (...page) => {
+      const [, component, sample] = page
+      const view = render(component as typeof PolicySettingsPage)
+      await fireEvent.update(nameOf(view.container), 'edited')
+      await view.rerender({ record: { ...sample, name: 'late-record' } as never })
+      await waitFor(() => expect(nameOf(view.container).value).toBe('late-record'))
+      await waitFor(() => expect(screen.queryByRole('button', { name: /^Save/ })).toBeNull(), wait)
+      const heading = view.container.querySelector('h1.sr-only')
+      if (heading) expect(heading.textContent).toContain('late-record')
+    }
+  )
+
+  it('fills the Protocols form with a record that arrives later', async () => {
+    const view = render(ProtocolsPage)
+    await view.rerender({ record: { ...sampleProtocolSettings, useHttps: false } })
+    await waitFor(() =>
+      expect(
+        screen.getByRole('switch', { name: 'HTTPS support' }).getAttribute('aria-checked')
+      ).toBe('false')
+    )
+  })
+})
+
+describe('edit-resource#DeployableSettings checks', () => {
+  const record = (over: Partial<typeof sampleDeployableResource>) => ({
+    ...sampleDeployableResource,
+    domains: [],
+    ...over
+  })
+  const { protocols } = sampleDeployableResource
+
+  it.each([
+    ['HTTP ports', record({ protocols: { ...protocols, httpPorts: [] } }), 'http-ports-message'],
+    [
+      'Trusted CA certificate',
+      record({ mtls: { enabled: true, mode: 'enforce', certificate: '', crl: [] } }),
+      'mtls-certificate-message'
+    ]
+  ])('holds a save with no %s, opens Advanced settings and focuses it', async (name, saved, id) => {
+    const view = render(DeployableSettingsPage, { props: { record: saved } })
+    const advanced = screen.getByRole('button', { name: 'Advanced settings' })
+    expect(advanced.getAttribute('aria-expanded')).toBe('false')
+    expect(document.getElementById(id)).toBeNull()
+    await fireEvent.update(screen.getByRole('textbox', { name: 'Name' }), 'renamed')
+    await fireEvent.click(await screen.findByRole('button', { name: /^Save/ }))
+    await waitFor(() => expect(document.activeElement?.getAttribute('aria-label')).toBe(name))
+    expect(advanced.getAttribute('aria-expanded')).toBe('true')
+    expect(document.activeElement?.getAttribute('aria-invalid')).toBe('true')
+    expect(document.activeElement?.getAttribute('aria-describedby')).toContain(id)
+    expect(document.getElementById(id)).not.toBeNull()
+    expect(view.emitted('submit')).toBeUndefined()
+    await fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
+    await waitFor(() => expect(document.getElementById(id)).toBeNull())
+  })
+
+  it('turns mutual authentication off with HTTPS', async () => {
+    const view = render(DeployableSettingsPage, {
+      props: {
+        record: record({
+          mtls: { enabled: true, mode: 'enforce', certificate: 'ca-1', crl: [] }
+        })
+      }
+    })
+    await fireEvent.click(screen.getByRole('button', { name: 'Advanced settings' }))
+    await fireEvent.click(await screen.findByRole('switch', { name: 'HTTPS support' }))
+    await fireEvent.click(await screen.findByRole('button', { name: /^Save/ }))
+    const [[, values]] = view.emitted('submit') as [[Event, typeof sampleDeployableResource]]
+    expect(values.protocols.useHttps).toBe(false)
+    expect(values.mtls.enabled).toBe(false)
+  })
+})
+
+describe('edit-resource#DataStream refusal per connector', () => {
+  it.each([
+    ['kafka', 'bootstrapServers'],
+    ['s3', 'bucket']
+  ])('shows why a %s destination was refused on its first field', async (connector, field) => {
+    const stream = {
+      ...sampleDataStream,
+      connector,
+      bootstrapServers: 'broker.example.com:9092',
+      topic: 'edge-records',
+      bucket: 'edge-records',
+      region: 'us-east-1',
+      accessKey: 'key',
+      secretKey: 'secret'
+    }
+    const view = render(DataStreamPage, { props: { stream, loading: true } })
+    await view.rerender({ stream, loading: false, error: 'The destination does not exist.' })
+    await screen.findByText('The destination does not exist.')
+    await waitFor(() => expect(document.activeElement?.id).toBe(`data-stream-${field}`))
+    expect(document.activeElement?.getAttribute('aria-invalid')).toBe('true')
+  })
+})
+
+describe('edit-resource#Protocols certificate upload', () => {
+  const pem = '-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----'
+  const partners = { value: 'ca-1', label: 'partners-ca', expires: 'Expires Mar 2027' }
+
+  it('hands the certificate to the app and picks it, then follows the account list', async () => {
+    const record = { ...sampleProtocolSettings, mtls: true }
+    const view = render(ProtocolsPage, { props: { record, trustedCas: [partners] } })
+    await fireEvent.click(screen.getByRole('combobox', { name: 'Trusted CA certificate' }))
+    await screen.findByRole('option', { name: /partners-ca/ })
+    expect(screen.queryByRole('option', { name: /devices-ca/ })).toBeNull()
+    await fireEvent.click(await screen.findByRole('button', { name: 'Upload certificate' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Upload certificate' })
+    await fireEvent.update(within(drawer).getByRole('textbox', { name: /^Name/ }), 'partners-ca')
+    await fireEvent.update(within(drawer).getByRole('textbox', { name: /^Certificate/ }), pem)
+    const upload = within(drawer).getByRole('button', { name: /^Upload/ })
+    await fireEvent.click(upload)
+    await waitFor(() =>
+      expect(drawer.textContent).toContain('A certificate with this name already exists.')
+    )
+    expect(view.emitted('upload-certificate')).toBeUndefined()
+    await fireEvent.update(within(drawer).getByRole('textbox', { name: /^Name/ }), 'my-ca')
+    await fireEvent.click(upload)
+    const [[event, certificate]] = view.emitted('upload-certificate') as [[Event, unknown]]
+    expect(event).toBeInstanceOf(Event)
+    expect(certificate).toEqual({ name: 'my-ca', pem })
+
+    const stored = { value: 'ca-9', label: 'my-ca', expires: 'Expires Jan 2028' }
+    await view.rerender({ record, trustedCas: [partners, stored] })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), wait)
+    await fireEvent.click(await screen.findByRole('button', { name: /^Save/ }))
+    const [[, values]] = view.emitted('submit') as [[Event, typeof sampleProtocolSettings]]
+    expect(values.trustedCa).toBe('ca-9')
+    await fireEvent.click(screen.getByRole('combobox', { name: 'Trusted CA certificate' }))
+    expect(await screen.findAllByRole('option', { name: /my-ca/ })).toHaveLength(1)
   })
 })

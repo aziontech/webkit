@@ -162,9 +162,14 @@ function* replaySteps({ base, pipeline, files: only, deadline, onProgress }) {
   return { mergeBase, files: list, hooks, blocks, checked, timedOut }
 }
 
-function runHook({ command, input, cwd }) {
+function runHook({ command, input, cwd }, env) {
   const [bin, ...args] = command.split(' ')
-  const result = spawnSync(bin, args, { cwd, input: JSON.stringify(input), encoding: 'utf8' })
+  const result = spawnSync(bin, args, {
+    cwd,
+    env,
+    input: JSON.stringify(input),
+    encoding: 'utf8'
+  })
   return { blocked: result.status === 2, output: `${result.stdout}${result.stderr}`.trim() }
 }
 
@@ -203,7 +208,7 @@ const replayOptions = ({
 export function replay(options) {
   const steps = replaySteps(replayOptions(options))
   let step = steps.next()
-  while (!step.done) step = steps.next(runHook(step.value))
+  while (!step.done) step = steps.next(runHook(step.value, options?.env))
   return step.value
 }
 

@@ -27,8 +27,10 @@
     </DrawerTrigger>
     <DrawerContent>
       <PanelHeader>
-        <DrawerTitle>Region</DrawerTitle>
-        <DrawerDescription>Where new deployments run first.</DrawerDescription>
+        <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+          <DrawerTitle>Region</DrawerTitle>
+          <DrawerDescription>Where new deployments run first.</DrawerDescription>
+        </div>
       </PanelHeader>
       <PanelBody>
         <div class="flex flex-col gap-(--spacing-2xs)">

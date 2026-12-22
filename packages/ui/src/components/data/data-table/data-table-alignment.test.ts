@@ -3,6 +3,7 @@ import '../../../test/reflow.css'
 import { render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import SelectionBarDefault from '../../../../examples/selection-bar/default.vue'
 import { hostable } from '../../../test/hostable'
 import DataTableRoot from './data-table.vue'
 
@@ -96,6 +97,21 @@ describe('DataTable', () => {
         )!
       await waitFor(() => expect(label().scrollWidth).toBeLessThanOrEqual(label().clientWidth))
       expect(label().closest('th')!.getBoundingClientRect().width).toBeGreaterThan(80)
+    })
+
+    it('shows every size and date whole on a phone in the SelectionBar example', async () => {
+      const host = document.createElement('div')
+      host.style.width = '358px'
+      document.body.appendChild(host)
+      hosts.push(host)
+      const view = render(SelectionBarDefault, { container: host })
+      await waitFor(() => {
+        const cut = Array.from(view.container.querySelectorAll<HTMLElement>('tbody td span'))
+          .filter((span) => /[KM]B$|, 20\d\d$/.test(span.textContent?.trim() ?? ''))
+          .map((span) => span.scrollWidth - span.clientWidth)
+        expect(cut.length).toBeGreaterThanOrEqual(12)
+        expect(Math.max(...cut)).toBeLessThanOrEqual(0)
+      })
     })
   })
 })

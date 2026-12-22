@@ -3,11 +3,11 @@ name: flow-diagram
 category: data
 structure: composition
 status: implemented
-spec_version: 19
+spec_version: 20
 template: 2
-checksum: f81ee1ed5af0088d503b19a0ced1b2843b9361d86880e3adb45983be47c13f25
+checksum: 82c623f2e583e6936fab4b7d2868dba3cf960a2a1e05e7ccdd72f62a5736b620
 created: 2026-06-25
-last_updated: 2026-12-19
+last_updated: 2026-12-22
 ---
 
 # FlowDiagram — Component Spec
@@ -132,15 +132,16 @@ The bind events live on the `flow-diagram-bind` companion.
 
 ## States
 
+- Untitled node (data mode): a node with no `title` shows its `eyebrow`, or else its `id`, as the title, so its select button or link always has a name; an unbound bindable node keeps the dash.
 - List: `data-orientation`, `data-direction` (`row` or `column`, the layout in use), `data-align`, `data-uniform`, `data-labelled` (wider gap for edge labels), `data-stacked` (rail drawn, ports hidden), `data-show-ports` (while `showPorts` is on; without it no port is drawn).
 - Node: `data-disabled`, `data-dashed`, `data-terminal`, `data-node-key`, `data-entry` / `data-exit` (ports show only where a connector attaches).
 - Data mode (`flow-diagram-map` part): the list's `data-orientation`, `data-labelled` and `data-align`, with `data-row` (graph drawn) or `data-stacked` (list). A data node (`data-map-id`, `data-slot="flow-diagram-node"`) carries `data-severity` (danger and warning tint the border), `data-selected` (accent outline), `data-faded`, `data-disabled`, `data-dashed` and `data-state="open|closed"` for its details; an unbound bindable node (`Not bound`) and a pending bind are dashed. An Azion node draws its icon on an orange tile (`flow-diagram-azion-tile`); `badge` is a primary `Tag`. A group (`flow-diagram-frame`, `data-state="open|closed"`, `data-type`, `data-dashed`) closes to its resource count and worst status. Edges carry `data-severity` (connector in `--<severity>-mark`, default `--accent`), `data-active`, `data-faded`, and a dash array when `dashed`; a `step` draws an orange numbered badge on the edge label.
 - Actions (AM-9, AM-11): the `actions` slot renders in a raised toolbar (`flow-diagram-title-actions`) at the end of the card's top edge, so the title keeps the whole width. One bordered group like an input group (icon buttons lose border and radius, `--border-default` dividers, focus ring inside), it shows only while the node is selected, a control in it has focus or a bind is pending, never on hover, on any pointer; the scroll area gains top room (`data-actionable`) so it is never clipped.
 - Selection (AM-11): a click on the card outside its controls selects the node, unless the press moved 4 px or more (a drag or a text selection); the title button still toggles it. A click on the empty canvas, or Escape outside the toolbar, clears it. A card that is not movable shows the pointer cursor.
 - Icon (AM-11): a node icon sits on a 24 px tile (`flow-diagram-icon-tile`, `--bg-surface` with a `--border-default` border, `--border-muted` when faded); an Azion node keeps its orange tile.
-- Moving (AM-9): with `movable`, a graph node carries `data-movable` (grab cursor) and `data-moving` while dragged (raised above the others); it moves by a CSS `translate`, connectors re-route in the next frame and the box grows to hold it. A move handle (`flow-diagram-move`, `az-move`) sits on the card's top edge. The list never moves nodes.
+- Moving (AM-9): with `movable`, a graph node carries `data-movable` (grab cursor) and `data-moving` while dragged (raised above the others); it moves by a CSS `translate`, connectors re-route in the next frame and the box grows to hold it on every side, so a pan or the minimap always reaches it; past the start or top edge it grows once the drag ends, so the canvas stays under the pointer. A move handle (`flow-diagram-move`, `az-move`) sits on the card's top edge. The list never moves nodes.
 - Title: rows are one small control high (`min-h-7`) with `--spacing-sm` bottom padding, so an `actions` button sits as far from the divider below as the header text from the border above, and every card keeps one anchor height (connectors stay level).
-- Load states (decision R1-L7-3, roadmap 1.11): loading, empty and failed share one box at least 15 rem tall (`min-h-60` on the loading scroll area, `data-loading`, and on the state box), so nothing moves when data lands or fails; a loaded diagram keeps its height. Loading: `aria-busy`, skeleton steps, `Loading the diagram` announced at start through the page's one live region (`useAnnouncer`), no status region of its own. Empty (no nodes, no composed steps): the small `EmptyState` (Nothing is connected yet.) or the `empty` slot. Failed (`error`, `data-error` on the root, never shown as empty): the `EmptyState` with `severity="danger"` (Couldn't load the diagram, the `error` message under it, `role="alert"`) and a small secondary Try again button when `retry` has a listener; it beats nodes and composed steps, and loading beats it. Not enough data: one node is a diagram (no separate state). It has no filter or search of its own, so no no-match state: a filtering page passes no nodes and puts its no-match copy in the `empty` slot.
+- Load states (decision R1-L7-3, roadmap 1.11): loading, empty and failed share one box at least 15 rem tall (`min-h-60` on the loading scroll area, `data-loading`, and on the state box), so nothing moves when data lands or fails; a loaded diagram keeps its height. While the data-mode chunk is on its way the root draws the nodes as plain cards (`flow-diagram-pending`, `__pending`: type, status and name) in the row or list the map will use, so a page never shows an empty box; when the chunk fails they stay, stacked, as a plain list. Loading: `aria-busy`, skeleton steps, `Loading the diagram` announced at start through the page's one live region (`useAnnouncer`), no status region of its own. Empty (no nodes, no composed steps): the small `EmptyState` (Nothing is connected yet) or the `empty` slot. Failed (`error`, `data-error` on the root, never shown as empty): the `EmptyState` with `severity="danger"` (Couldn't load the diagram, the `error` message under it, `role="alert"`) and a small secondary Try again button when `retry` has a listener; it beats nodes and composed steps, and loading beats it. Not enough data: one node is a diagram (no separate state). It has no filter or search of its own, so no no-match state: a filtering page passes no nodes and puts its no-match copy in the `empty` slot.
 - Scroll area (`__viewport`): `data-overflow-start` / `data-overflow-end` while content lies past that inline edge, which it fades, and takes `tabindex="0"` then or whenever its content is taller than it.
 - Pan (AM-11): the graph viewport has no scrollbar (`overflow-hidden`); a graph larger than its box carries `data-pannable` (grab cursor, `touch-action: pan-y`) and pans by dragging the empty canvas (`data-panning`, grabbing cursor), a sideways swipe, Shift and the wheel, or the arrow keys. A vertical wheel scrolls the page; a press that moves 4 px or more is a pan and never clears the selection; dragging a node moves it (`movable`). The list scrolls natively.
 - Zoom (AM-11, AM-12): with `show-controls`, a bordered group (`flow-diagram-zoom`, `role="group"` named Zoom): Zoom out (disabled at 20%), the level (a button named Reset zoom plus the level, back to 100%), Zoom in (disabled at 150%), Fit the diagram, and Zoom to the selected node (disabled with no selection; zooms to at least 100%, node centred). Control or Command and the wheel, or a trackpad or two-finger pinch, zooms around the pointer or the fingers' midpoint, which stays fixed (`touch-action: pan-y` while it can zoom). A zoom re-measures, so the graph pans once larger than its box. Without `show-controls` (a figure) the wheel, a pinch and the keys never zoom it. A node selected from outside (`v-model:selectedKey`) is scrolled into view.
@@ -153,12 +154,12 @@ The bind events live on the `flow-diagram-bind` companion.
 
 ## Motion & Animations
 
-| Trigger                                       | Animation / Transition                                                                                                | Token                                               | Reduced-motion fallback         |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
-| composed connectors, on mount                 | `animate-flow-dash-settle`                                                                                            | catalog `flow-dash-settle` (700ms × 6)              | `motion-reduce:animate-none`    |
+| Trigger                                       | Animation / Transition                                                                                                                                                                                        | Token                                               | Reduced-motion fallback         |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
+| composed connectors, on mount                 | `animate-flow-dash-settle`                                                                                                                                                                                    | catalog `flow-dash-settle` (700ms × 6)              | `motion-reduce:animate-none`    |
 | data-mode connectors and nodes, fade on trace | `transition-opacity duration-fast-02` / `transition-colors duration-fast-02 ease-productive-entrance` on the node card (never `transition`, which would also ease the inline `translate` that moves the card) | duration `fast-02`, curve `productive-entrance`     | `motion-reduce:transition-none` |
-| details open / close                          | `transition-all duration-moderate-01 ease-productive-entrance`                                       | duration `moderate-01`, curve `productive-entrance` | `motion-reduce:transition-none` |
-| chevron, hover                                | `transition-transform` / `transition-colors` `duration-moderate-01`                                                    | duration `moderate-01`                              | `motion-reduce:transition-none` |
+| details open / close                          | `transition-all duration-moderate-01 ease-productive-entrance`                                                                                                                                                | duration `moderate-01`, curve `productive-entrance` | `motion-reduce:transition-none` |
+| chevron, hover                                | `transition-transform` / `transition-colors` `duration-moderate-01`                                                                                                                                           | duration `moderate-01`                              | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -201,7 +202,7 @@ The bind events live on the `flow-diagram-bind` companion.
 | `flowDiagram.layout` / `graph` / `list` / `zoom` / `zoomIn` / `zoomOut` / `resetZoom` / `fit` / `viewport` | Diagram layout / Graph / List / Zoom / Zoom in / Zoom out / Reset zoom, now {level} / Fit the diagram / Diagram canvas | —             |
 | `flowDiagram.focusSelection` / `arrange` / `undo` / `lock` / `move` / `resetLayout`                        | Zoom to the selected node / Arrange / Undo the last move / Lock the nodes in place / Move {name} / Reset the layout    | —             |
 | `flowDiagram.snap` / `menu` / `zoomTo` / `putBack` / `actualSize`                                          | Snap to the grid / Diagram actions / Zoom to {name} / Put {name} back in place / Zoom to 100%                          | —             |
-| `flowDiagram.emptyTitle` / `loading`                                                                       | Nothing is connected yet. / Loading the diagram                                                                        | `empty` slot  |
+| `flowDiagram.emptyTitle` / `loading`                                                                       | Nothing is connected yet / Loading the diagram                                                                         | `empty` slot  |
 | `flowDiagram.errorTitle` / `retry`                                                                         | Couldn't load the diagram / Try again                                                                                  | —             |
 
 - Formatting: the connection list uses `Intl.ListFormat` (unit) through `useLocale`; metrics and labels arrive formatted.
@@ -216,7 +217,7 @@ The bind events live on the `flow-diagram-bind` companion.
 - The graph fits down to 80% zoom, then pans (manual zoom 20% to 150%). On a coarse pointer it starts at 100%, pans with a sideways drag and zooms with two fingers; a vertical swipe scrolls the page.
 - The root is a flex column the canvas grows into: give the diagram a height, or `class="flex-1"` in a flex column, and the canvas fills it, graph centred, controls on its bottom edge (an immersive canvas, AM-12).
 - `horizontal` always draws the graph; `vertical` always shows the list, capped at `var(--container-xl)` and centred.
-- `uniform` gives every data card one width in the graph and one height in the graph and the list (the request path of the error page).
+- `uniform` gives every data card one width in the graph (`--size-60`, against `--size-56` without it) and one height in the graph and the list (the request path of the error page).
 - Composed mode keeps its own row and rail: the row stays only when every step fits, the rail is capped at `var(--container-xl)`, and an overflowing row fades the edge that still has content, in the text direction (`data-overflow-start`, `data-overflow-end`).
 
 ## Performance
@@ -224,13 +225,13 @@ The bind events live on the `flow-diagram-bind` companion.
 - Budgets (`.size-limit.json`): `flow-diagram-root` and `flow-diagram` are `entryOnly`: 20.8 KB and 23.55 KB gzip, with the data-mode card as a lazy chunk (~9–11 KB, it carries `copy-button`), and `EmptyState`, `Skeleton` and the Try again `Button` as lazy chunks; `flow-diagram-bind` 22.35 KB (dropdown-menu, tooltip); `flow-diagram-node` 11.25 KB; the other card parts under 2.6 KB each.
 - Connectors re-measure on resize, DOM mutations and edge changes, in one animation frame.
 - The row-or-rail check runs once per animation frame on resize, and at once when the steps change (a lazily loaded data card arriving): it sets the row on the list, reads the scroll width, and settles the layout before paint, so a row that does not fit is never painted or seen by assistive technology (no flicker, no second render pass). Data mode does the same on the map part (`data-row`), then measures the cards once and routes every connector in the same frame.
-- Data mode (the map layout, its card, its connector routing and the diagram menu) is a lazy chunk, so a composed diagram never downloads it. Layout is pure CSS columns ranked from the edges; no layout library.
+- Data mode (the map layout, its card, its connector routing and the diagram menu) is a lazy chunk, so a composed diagram never downloads it; it is defined once per page (`lib/map-chunk.ts`), so only the first diagram draws the pending cards. Layout is pure CSS columns ranked from the edges; no layout library.
 
 ## Examples
 
 - Default: the rich data-driven default (all fields, labelled edges, parallel column).
 - Loading: use `loading` while the data loads: it draws a row of placeholder steps in the box the empty and failed states share, so nothing moves when the diagram lands.
-- Empty: use the empty state when there are no nodes and no composed steps: the small empty state (Nothing is connected yet.) in the same box as loading and error.
+- Empty: use the empty state when there are no nodes and no composed steps: the small empty state (Nothing is connected yet) in the same box as loading and error.
 - Error: a diagram that failed to load, with its message and Try again, in the box of the loading and empty states. Justified: a failed load must read as a failure, never as empty (roadmap 1.11).
 - Node types: every `type` and its icon. Justified: the icon reference.
 - Composed: the naked root composed by hand. Justified: the composition is the second half of the API.

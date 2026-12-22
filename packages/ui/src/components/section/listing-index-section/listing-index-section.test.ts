@@ -1,6 +1,6 @@
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import NoResultsExample from '../../../../examples/listing-index-section/no-results.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -256,6 +256,28 @@ describe('ListingIndexSection', () => {
     await waitFor(() => expect(region()?.textContent?.trim()).toBe('No results'))
   })
 
+  it('neither shows nor counts a row whose group is not listed', async () => {
+    const { getByRole, queryByTestId } = band({ groups: ['Engineering'] })
+
+    await fireEvent.update(getByRole('textbox', { name: search.searchAriaLabel }), 'grc')
+
+    expect(queryByTestId(`${TESTID}__table`)).toBeNull()
+    await waitFor(() =>
+      expect(document.querySelector('[data-azion-announcer]')?.textContent?.trim()).toBe(
+        'No results'
+      )
+    )
+  })
+
+  it('sets the no-match title under the band title, or beside it without one', async () => {
+    const titled = band({ defaultQuery: 'zzzz-no-row' })
+    expect(titled.getByRole('heading', { level: 3, name: empty.emptyTitle })).toBeInTheDocument()
+    titled.unmount()
+
+    const bare = band({ defaultQuery: 'zzzz-no-row', title: '' })
+    expect(bare.getByRole('heading', { level: 2, name: empty.emptyTitle })).toBeInTheDocument()
+  })
+
   it('shows the all label on a facet trigger while nothing is picked', async () => {
     const { getByRole } = band()
 
@@ -295,9 +317,29 @@ describe('ListingIndexSection', () => {
     expect(getByText(empty.emptyTitle)).toBeInTheDocument()
     expect(getByText(empty.emptyDescription)).toBeInTheDocument()
 
-    await fireEvent.click(getByRole('button', { name: empty.emptyActionLabel }))
+    const action = getByRole('button', { name: empty.emptyActionLabel })
+    action.focus()
+    await fireEvent.click(action)
 
     expect(tableRoles(getByTestId)).toHaveLength(rows.length)
+    await expect
+      .poll(() => document.activeElement)
+      .toBe(getByRole('textbox', { name: search.searchAriaLabel }))
+  })
+
+  it('moves focus to a filter control instead of the search field on touch', async () => {
+    const { getByRole, getByTestId } = band({ defaultQuery: 'zzzz-no-row' })
+    const matchMedia = window.matchMedia.bind(window)
+    const spy = vi
+      .spyOn(window, 'matchMedia')
+      .mockImplementation((query) =>
+        matchMedia(query === '(pointer: coarse)' ? '(min-width: 0px)' : query)
+      )
+
+    await fireEvent.click(getByRole('button', { name: empty.emptyActionLabel }))
+
+    await waitFor(() => expect(document.activeElement).toBe(getByTestId(`${TESTID}__filter`)))
+    spy.mockRestore()
   })
 
   it('shows nothing in place of the rows when nothing matches and emptyTitle is omitted', async () => {
@@ -353,6 +395,7 @@ describe('ListingIndexSection', () => {
 
     await fireEvent.click(within(applied).getByRole('button'))
     expect(queryByTestId(`${TESTID}__applied`)).toBeNull()
+    await waitFor(() => expect(document.activeElement).toBe(getByTestId(`${TESTID}__filter`)))
     expect(tableRoles(getByTestId)).toHaveLength(rows.length)
   })
 

@@ -3,9 +3,11 @@ import './reflow.css'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { commands, server } from 'vitest/browser'
-import { type Component, nextTick } from 'vue'
+import { type Component, defineComponent, h, nextTick } from 'vue'
 
 import AgentSetupCardDefault from '../../examples/agent-setup-card/default.vue'
+import CardListSingleSelection from '../../examples/card-list/single-selection.vue'
+import InputEmail from '../../examples/input/email.vue'
 import MultiSelectFilled from '../../examples/multi-select/filled.vue'
 import MultiSelectLongList from '../../examples/multi-select/long-list.vue'
 import OtpInputDefault from '../../examples/otp-input/default.vue'
@@ -14,6 +16,10 @@ import SelectLongList from '../../examples/select/long-list.vue'
 import SliderInvalid from '../../examples/slider/invalid.vue'
 import TagEditorValidation from '../../examples/tag-editor/validation.vue'
 import TextareaMonospace from '../../examples/textarea/monospace.vue'
+import ConfigProvider from '../components/layout/config-provider/config-provider.vue'
+import { en } from '../locales/en'
+import { es } from '../locales/es'
+import { ptBR } from '../locales/pt-BR'
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
 
@@ -48,6 +54,16 @@ describe('form controls layout (styled)', () => {
 
     expect(cards.length).toBeGreaterThan(4)
     for (const width of widths) expect(Math.abs(width - widths[0]!)).toBeLessThan(1)
+  })
+
+  it('keeps the whole label of the button beside the Email input', async () => {
+    const { getByRole } = mount(InputEmail, { width: 358 })
+    await settle()
+    const label = getByRole('button', { name: 'Submit' })
+    const clipped = [label, ...label.querySelectorAll<HTMLElement>('span:not([aria-hidden])')]
+
+    for (const node of clipped) expect(node.scrollWidth).toBeLessThanOrEqual(node.clientWidth)
+    expect(label.getBoundingClientRect().width).toBeGreaterThan(64)
   })
 
   it('keeps an OtpInput row under its label on a right-to-left page', async () => {
@@ -130,13 +146,42 @@ describe('form controls layout (styled)', () => {
     for (const row of edges) expect(row).toEqual(edges[1])
   })
 
+  it.each([
+    ['en', en],
+    ['es', es],
+    ['pt-BR', ptBR]
+  ] as const)('shows the whole removal note of a tag on a phone in %s', async (locale, catalog) => {
+    const Localized = defineComponent({
+      setup: () => () =>
+        h(ConfigProvider, { locale, catalogs: { [locale]: catalog } }, () => h(TagEditorValidation))
+    })
+    const { getByTestId } = mount(Localized, { width: 358 })
+    await settle()
+    const note = getByTestId('tag-editor__marked').firstElementChild!
+
+    expect(note.textContent).toBe(catalog.tagEditor.markedNote)
+    expect(note.scrollWidth).toBeLessThanOrEqual(note.clientWidth)
+  })
+
+  it.each(['ltr', 'rtl'])('ends a card radio on the card padding edge in %s', async (dir) => {
+    const { container } = mount(CardListSingleSelection, { dir, width: 360 })
+    await settle()
+    const circle = container.querySelector('[data-slot=radio-group-item] > span')!
+    const card = circle.closest('li')!
+    const inner = circle.getBoundingClientRect()
+    const outer = card.getBoundingClientRect()
+    const gap = dir === 'rtl' ? inner.left - outer.left : outer.right - inner.right
+
+    expect(gap).toBeCloseTo(17, 0)
+  })
+
   it('keeps the PasswordInput start padding on a right-to-left page', async () => {
     const { container } = mount(PasswordInputFilled, { dir: 'rtl', width: 360 })
     await settle()
     const input = container.querySelector<HTMLInputElement>('input')!
     const frameRect = input.parentElement!.getBoundingClientRect()
 
-    expect(frameRect.right - input.getBoundingClientRect().right).toBeGreaterThanOrEqual(16)
+    expect(frameRect.right - input.getBoundingClientRect().right).toBeCloseTo(13, 0)
   })
 
   describe.skipIf(server.browser !== 'chromium')('with a coarse pointer', () => {

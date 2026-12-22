@@ -62,6 +62,21 @@ describe('useDocLayoutOutline', () => {
     expect(state().activeHeading.value).toBe('usage')
   })
 
+  it.each(['metaKey', 'ctrlKey', 'shiftKey', 'altKey'])(
+    'leaves a click with %s to the browser',
+    async (modifier) => {
+      const { view, state } = mount(['install', 'usage'])
+      await nextTick()
+      view
+        .getByText('usage')
+        .dispatchEvent(
+          new MouseEvent('click', { bubbles: true, cancelable: true, [modifier]: true })
+        )
+      expect(document.activeElement?.id).not.toBe('usage')
+      expect(state().activeHeading.value).toBe('install')
+    }
+  )
+
   it('keeps a heading that a jump parks under the header as the active one (A7-R7-2)', async () => {
     const { state } = mount(['install', 'usage'])
     await nextTick()

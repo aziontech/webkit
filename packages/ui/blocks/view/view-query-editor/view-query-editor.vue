@@ -7,11 +7,12 @@
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { useEnterFrom } from '@aziontech/ui/use-enter-from'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
-  import { computed, onMounted, ref, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import { useQueryEditorDeletes } from './composables/use-query-editor-deletes'
   import { useQueryEditorHistory } from './composables/use-query-editor-history'
   import { useQueryEditorTables } from './composables/use-query-editor-tables'
+  import { useSidePanel } from './composables/use-side-panel'
   import { QUERY_EDITOR_COPY, type QueryEditorCopy } from './lib/query-editor-copy'
   import EditorToolbar from './parts/editor-toolbar.vue'
   import HistorySidebar from './parts/history-sidebar.vue'
@@ -56,11 +57,11 @@
     history?: QueryEditorHistoryEntry[]
     /** What the last query returned; left out, Results is ready to execute. */
     result?: QueryEditorResult | null
-    /** The tables and the selected table's rows are loading: skeleton lines hold the side panel and the rows table shows its loading state. */
+    /** The tables and the selected table's rows are loading: skeleton lines hold the side panel, and the pane while no table is known; the rows table shows its loading state. */
     loading?: boolean
     /** A query is in flight: Run query spins, the editor locks and Results shows skeleton lines. */
     running?: boolean
-    /** Why the selected table's rows could not load; a danger alert with Try again replaces the rows. */
+    /** Why the tables or the selected table's rows could not load; a danger alert with Try again replaces the pane or the rows. */
     error?: string
     /** Why the tables cannot be listed (no schema catalog answer); set, the Tables tab says they are not available, never that none exist. */
     tablesUnavailableReason?: string
@@ -150,16 +151,13 @@
     tableList,
     selectedTableId
   )
+  const leftWidth = ref(288)
+  const leftOpen = ref(true)
+  const { closeOverlay } = useSidePanel(leftOpen)
   const selectTable = (id: string) => {
     selectedTableId.value = id
-    if (narrowViewport()) leftOpen.value = false
+    closeOverlay()
   }
-  const leftWidth = ref(288)
-  const narrowViewport = () => Boolean(globalThis.matchMedia?.('(width < 48rem)').matches)
-  const leftOpen = ref(true)
-  onMounted(() => {
-    if (narrowViewport()) leftOpen.value = false
-  })
 
   const tableView = ref<QueryEditorTableView>(props.defaultTableView)
   const tableViewOptions = computed(() => [
@@ -199,14 +197,13 @@
   const results = computed<QueryEditorResult | null>(() =>
     props.running ? null : (props.result ?? null)
   )
-  const applyTemplate = (sql: string) => {
-    editorSql.value = sql
+  const chooseTemplate = (_event: MouseEvent, template: QueryEditorTemplate) => {
+    editorSql.value = template.sql
   }
-  const chooseTemplate = (_event: MouseEvent, template: QueryEditorTemplate) =>
-    applyTemplate(template.sql)
   const loadFromHistory = (item: QueryEditorHistoryEntry) => {
     editorSql.value = item.sql
     activeTab.value = 'editor'
+    closeOverlay()
   }
   const resultStatus = computed(() => {
     if (running.value) return copy.value.runningQuery
@@ -229,7 +226,7 @@
   })
   const onHistoryAction = (event: Event, value: unknown, item: QueryEditorHistoryEntry) => {
     if (value === 'run') {
-      applyTemplate(item.sql)
+      loadFromHistory(item)
       runQuery(event)
       return
     }
@@ -278,6 +275,7 @@
           :selected="selectedTable"
           :loading="loading"
           :unavailable="tablesUnavailable"
+          :failed="Boolean(error) && !tableList.length"
           :default-search="defaultSearch"
           :create-table-disabled-reason="createTableDisabledReason"
           :labels="labels"
@@ -290,12 +288,15 @@
         <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
           <NoTablesState
             v-if="!selectedTable"
+            :loading="loading"
+            :error="error"
             :unavailable-reason="tablesUnavailableReason"
             :create-table-disabled-reason="createTableDisabledReason"
             :labels="labels"
             @create-table="(event: MouseEvent) => emit('create-table', event)"
             @open-editor="activeTab = 'editor'"
             @refresh-tables="(event: MouseEvent) => emit('refresh-tables', event)"
+            @retry="(event: MouseEvent) => emit('retry', event)"
           />
 
           <div

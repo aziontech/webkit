@@ -79,4 +79,30 @@ describe('usePageScrollLock', () => {
     expect(document.body.style.paddingInlineEnd).toBe('')
     one.stop()
   })
+
+  it.each([
+    ['the outer lock', 0],
+    ['the inner lock', 1]
+  ])('keeps the page locked until both release, %s first', async (_name, index) => {
+    document.body.style.overflow = 'clip'
+    const locks = [ref(true), ref(true)]
+    const scopes = locks.map(lock)
+    locks[index]!.value = false
+    await nextTick()
+    expect(document.body.style.overflow).toBe('hidden')
+    locks[1 - index]!.value = false
+    await nextTick()
+    expect(document.body.style.overflow).toBe('clip')
+    scopes.forEach((scope) => scope.stop())
+  })
+
+  it('leaves a held lock alone when a released one mounts and unmounts', () => {
+    const outer = lock(ref(true))
+    const inner = lock(ref(false))
+    expect(document.body.style.overflow).toBe('hidden')
+    inner.stop()
+    expect(document.body.style.overflow).toBe('hidden')
+    outer.stop()
+    expect(document.body.style.overflow).toBe('')
+  })
 })

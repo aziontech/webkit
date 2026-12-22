@@ -161,7 +161,7 @@
   "variants": [
     {
       "name": "SignUp",
-      "summary": "The sign-up screen: create an account with a work email, Google or GitHub. Sign up emits `submit` `(event, { email, password })`; the app answers with `loading`.",
+      "summary": "The sign-up screen: create an account with a work email, Google or GitHub. Sign up emits `submit` `(event, { email, password })`; the app answers with `loading`, then `error` when the request failed (a notice with Try again).",
       "file": "variants/sign-up.vue"
     },
     {
@@ -183,7 +183,7 @@
     },
     {
       "name": "CheckInbox",
-      "summary": "The /signup/verify screen: where the verification link went (`email`), the resend prompt (`resend` event, answered with `loading`), and a secondary Return to sign in action (`signInHref`).",
+      "summary": "The /signup/verify screen: where the verification link went (`email`), the resend prompt (`resend` event, answered with `loading`, then `error` when it failed), and a secondary Return to sign in action (`signInHref`).",
       "file": "variants/check-inbox.vue"
     },
     {

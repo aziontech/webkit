@@ -3,13 +3,13 @@ name: media-tabs
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 figma:
   url: https://www.figma.com/design/QEbHSTFDWfh4VHkBp6NWN3/Azion.com?node-id=13138-296208
   node_id: 13138-296208
-checksum: 24040231da35c5461c9b270122ab18268639c1ddc26b138e3ab885a6d82452cd
+checksum: 6d4e6ac8794d3971be7c5addb1e4cf099739599abff74dbc1afa9868a586b372
 created: 2026-09-24
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # Media Tabs — Component Spec
@@ -100,9 +100,9 @@ A band split in two: a stack of claims on one side, one piece of media on the ot
 
 ## v-model
 
-| Model     | Type     | Default | Emits               | Notes                                                                                                                                                                                                                         |
-| --------- | -------- | ------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model` | `number` | `0`     | `update:modelValue` | Index of the tab shown, two-way through `defineModel`; left unbound the band keeps its own selection, starting on the first tab. A click, a hover (with `selectOn: 'hover'`) or the autoplay timer writes the new index back. |
+| Model     | Type     | Default | Emits               | Notes                                                                                                                                                                                                                                                                                                                                 |
+| --------- | -------- | ------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v-model` | `number` | `0`     | `update:modelValue` | Index of the tab shown, two-way through `defineModel`; left unbound the band keeps its own selection, starting on the first tab. An index outside the tabs drawn (three beside the media, five above or below it) shows the nearest one. A click, a hover (with `selectOn: 'hover'`) or the autoplay timer writes the new index back. |
 
 ## Events
 

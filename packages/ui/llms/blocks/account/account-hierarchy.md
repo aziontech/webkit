@@ -113,7 +113,7 @@ Every prop, event and type, with the go-live code: [account-hierarchy/api.md](ac
 - The chevron is pointer-only and hidden from assistive technology; the row's `aria-expanded` is the state.
 - The action row is a `role="group"` named `Resource actions` (plain Tab order, no arrow-key toolbar).
 - A change of selection announces the inspector heading through the page announcer (`useAnnouncer`). Its role bindings are a list named `Role bindings`, and each says where it is set in words, never by its mark alone.
-- The drawers and the delete dialog trap focus and return it to the button that opened them.
+- The drawers and the delete dialog trap focus and return it to the button that opened them. Close details moves focus to Show details in the toolbar.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits the Move and Labels drawers, the same as Move and Save labels; Save labels takes it only once a label is chosen. Both buttons carry `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States

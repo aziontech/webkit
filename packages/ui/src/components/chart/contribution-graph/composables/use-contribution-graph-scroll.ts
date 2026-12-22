@@ -10,7 +10,7 @@ export interface UseContributionGraphScrollReturn {
 
 export function useContributionGraphScroll(
   scrollEl: Ref<HTMLDivElement | null>,
-  sources: MaybeRefOrGetter<unknown>[],
+  period: MaybeRefOrGetter<string>,
   rtl: MaybeRefOrGetter<boolean>
 ): UseContributionGraphScrollReturn {
   const overflowStart = ref<boolean>(false)
@@ -21,7 +21,7 @@ export function useContributionGraphScroll(
   }
 
   watch(
-    [scrollEl, ...sources.map((source) => () => toValue(source))],
+    [scrollEl, () => toValue(period)],
     async () => {
       await nextTick()
       const el = scrollEl.value

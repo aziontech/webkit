@@ -1,3 +1,4 @@
+import { intlLocale } from '../../../../composables/use-translate'
 import { cityName } from '../../date-picker/format'
 import { zoneOffsetLabel } from '../date-range'
 
@@ -28,7 +29,7 @@ const zoneName = (
 ): string => {
   try {
     return (
-      new Intl.DateTimeFormat(locale, { timeZone: zone, timeZoneName: style })
+      new Intl.DateTimeFormat(intlLocale(locale), { timeZone: zone, timeZoneName: style })
         .formatToParts(reference)
         .find((part) => part.type === 'timeZoneName')?.value ?? ''
     )

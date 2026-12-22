@@ -8,6 +8,7 @@ import {
   type RegisterHeading
 } from '../../../../composables/use-heading-navigation'
 import { useItemRegistry } from '../../../../composables/use-item-registry'
+import { opensNewTab } from '../../../../utils/opens-new-tab'
 import type { DocTableOfContentsItem } from '../../doc-table-of-contents/doc-table-of-contents.vue'
 
 export interface UseDocLayoutOutlineReturn {
@@ -81,6 +82,7 @@ export function useDocLayoutOutline(
   })
 
   const jumpTo = (event: globalThis.MouseEvent, item: HeadingNavigationItem) => {
+    if (opensNewTab(event)) return
     const el = globalThis.document?.getElementById(item.id)
     if (!el) return
     event.preventDefault()

@@ -114,7 +114,7 @@
           </bdi>
         </p>
       </div>
-      <div class="flex shrink-0 items-center gap-(--spacing-2xs)">
+      <div class="flex shrink-0 items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-md)">
         <slot name="actions" />
         <CopyButton
           v-if="copyValue"

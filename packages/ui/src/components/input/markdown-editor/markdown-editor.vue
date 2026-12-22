@@ -16,6 +16,7 @@
     useMarkdownEditorMention
   } from './composables/use-markdown-editor-mention'
   import { applyEdit, formatMarkdown, type MarkdownFormat } from './lib/markdown-format'
+  import { previewAttrs } from './lib/preview-attrs'
   import MarkdownEditorToolbar from './parts/markdown-editor-toolbar.vue'
 
   defineOptions({ name: 'MarkdownEditor', inheritAttrs: false })
@@ -316,6 +317,7 @@
       <div
         v-else
         ref="previewEl"
+        v-bind="previewAttrs($attrs, control, fieldId, ariaLabel, t('markdownEditor.label'))"
         tabindex="0"
         dir="auto"
         data-slot="preview"

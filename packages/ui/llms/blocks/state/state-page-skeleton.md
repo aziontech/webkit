@@ -44,7 +44,7 @@ The same `Card` frames, with the same `:padded="false"` and inner padding as the
 
 ### C. Lists — `Item` (required)
 
-Panels of rows use `Item.List` with `Item size="small"` and `Item.Content`, the same row height the real list renders, with a band per row.
+Panels of rows use `Item.List` with `Item size="small"` and `Item.Content`, the same row height the real list renders, with an icon square and a text band per row.
 
 ## Data
 

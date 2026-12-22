@@ -8,6 +8,7 @@ export interface SchemaFormOptionState {
   loading: boolean
   failed: boolean
   request: number
+  query: string
 }
 
 /** One key and value row of a map field. */
@@ -25,9 +26,10 @@ export interface SchemaFormContext {
   isDisabled: (node: SchemaFormNode) => boolean
   isReadonly: (node: SchemaFormNode) => boolean
   onFocusout: (node: SchemaFormNode, event: globalThis.FocusEvent) => void
-  openSections: Set<string>
+  openSections: Map<string, true>
   optionStates: Map<string, SchemaFormOptionState>
   searchOptions: (node: SchemaFormNode, query: string) => void
+  reloadOptions: (node: SchemaFormNode) => void
   tokensOf: (node: SchemaFormNode) => object[]
   setRepeat: (node: SchemaFormNode, next: object[]) => void
   mapRowsOf: (node: SchemaFormNode) => SchemaFormMapRow[]

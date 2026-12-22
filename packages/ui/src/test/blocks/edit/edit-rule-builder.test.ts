@@ -252,3 +252,71 @@ describe('edit-rule-builder data contract', () => {
     expect(rule).toEqual(given)
   })
 })
+
+describe('edit-rule-builder criteria checks', () => {
+  const ruleWith = (variable: string, operator: string, argument: string): RuleBuilderRule => ({
+    name: 'Docs rewrite',
+    description: '',
+    phase: 'request',
+    criteria: [[{ join: null, variable, operator, argument }]],
+    behaviors: [{ type: 'deny' }],
+    active: true
+  })
+
+  const opened = async (rule: RuleBuilderRule) => {
+    const view = render(EditRuleBuilder, { props: { rule, open: true } })
+    await waitFor(() => expect(dialog()).not.toBeNull())
+    return { view, panel: dialog() as HTMLElement }
+  }
+
+  const pickOperator = async (panel: HTMLElement, from: string, to: string) => {
+    const trigger = Array.from(panel.querySelectorAll<HTMLElement>('[role="combobox"]')).find(
+      (node) => node.textContent?.trim() === from
+    )!
+    await userEvent.click(trigger)
+    await userEvent.click(await within(document.body).findByRole('option', { name: to }))
+  }
+
+  it('focuses the variable in error, not the valid Name', async () => {
+    const { view, panel } = await opened(ruleWith('', 'is-equal', 'x'))
+    await fireEvent.click(buttonIn(panel, 'Save'))
+    await waitFor(() => expect(document.activeElement?.getAttribute('aria-invalid')).toBe('true'))
+    expect(document.activeElement?.id).not.toBe('rule-name')
+    expect(panel.contains(document.activeElement)).toBe(true)
+    expect(view.emitted('submit')).toBeUndefined()
+  })
+
+  it('sends no argument for an operator that takes none', async () => {
+    const { view, panel } = await opened(ruleWith('${uri}', 'matches', '^/docs/'))
+    const row = panel.querySelector('[data-row]')
+    expect(row).not.toBeNull()
+    await pickOperator(panel, 'matches', 'exists')
+    await waitFor(() => expect(row?.textContent).toContain('exists'))
+    expect(panel.querySelector('[data-row]')).toBe(row)
+    expect(row?.contains(document.activeElement)).toBe(true)
+    await fireEvent.click(buttonIn(panel, 'Save'))
+    const [[, values]] = view.emitted('submit') as [[Event, RuleBuilderRule]]
+    expect(values.criteria[0]?.[0]).toMatchObject({ operator: 'exists', argument: '' })
+  })
+
+  it('keeps the argument between text operators', async () => {
+    const { view, panel } = await opened(ruleWith('${uri}', 'matches', '^/docs/'))
+    await pickOperator(panel, 'matches', 'does not match')
+    await fireEvent.click(buttonIn(panel, 'Save'))
+    const [[, values]] = view.emitted('submit') as [[Event, RuleBuilderRule]]
+    expect(values.criteria[0]?.[0]?.argument).toBe('^/docs/')
+  })
+
+  it('asks for the network list instead of sending the old argument as its id', async () => {
+    const { view, panel } = await opened(ruleWith('${remote_addr}', 'matches', '^10'))
+    await pickOperator(panel, 'matches', 'is in network list')
+    await fireEvent.click(buttonIn(panel, 'Save'))
+    await waitFor(() =>
+      expect(panel.textContent).toContain('Select the network list to compare with.')
+    )
+    await waitFor(() =>
+      expect(document.activeElement?.getAttribute('aria-label')).toBe('Network list')
+    )
+    expect(view.emitted('submit')).toBeUndefined()
+  })
+})

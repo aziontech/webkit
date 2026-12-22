@@ -65,7 +65,11 @@
     id: 'sample',
     header: paired.value || props.sample === 'shadow' ? `${t.light} · ${t.dark}` : t.sample,
     ...(props.sample === 'bar'
-      ? { width: 'flex-[0_0_26.5rem]! @max-xl/table:basis-full!' }
+      ? {
+          width: withUsage.value
+            ? 'flex-[0_0_8rem]! @max-xl/table:basis-full!'
+            : 'flex-[0_0_26.5rem]! @max-xl/table:basis-full!'
+        }
       : wide.value
         ? { grow: 3 as const, width: '@max-xl/table:basis-full!' }
         : MOTION.includes(props.sample)
@@ -232,7 +236,9 @@
                 principal
                 class="min-w-52!"
               >
-                <span class="flex min-w-0 flex-col items-start gap-(--spacing-2xs)">
+                <span
+                  class="flex min-w-0 flex-col items-start gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-md)"
+                >
                   <CopyText
                     :value="row.name"
                     size="small"

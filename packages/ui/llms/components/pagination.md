@@ -35,17 +35,30 @@ Composition mode: one import of the root; every part is reached via dot-notation
 
     <Pagination.Button
       type="previous"
+      aria-label="Previous page"
       disabled
     />
     <Pagination.Button
       type="number"
+      aria-label="Page 1"
       active
       >1</Pagination.Button
     >
-    <Pagination.Button type="number">2</Pagination.Button>
-    <Pagination.Button type="number">3</Pagination.Button>
+    <Pagination.Button
+      type="number"
+      aria-label="Page 2"
+      >2</Pagination.Button
+    >
+    <Pagination.Button
+      type="number"
+      aria-label="Page 3"
+      >3</Pagination.Button
+    >
     <Pagination.Button type="more" />
-    <Pagination.Button type="next" />
+    <Pagination.Button
+      type="next"
+      aria-label="Next page"
+    />
 
     <template #controls>
       <Pagination.PageSize
@@ -182,7 +195,7 @@ rows-per-page selector (native `<select>`), a 28px content box inside its 1px bo
 
 - Keyboard map: `Tab` moves across buttons and the rows-per-page selector; `Enter`/`Space` activates a button; disabled number buttons and the overflow ellipsis are skipped; a disabled Previous or Next keeps its tab stop. In data-driven mode, `ArrowRight`/`ArrowLeft` inside the button group go to the next/previous page, swapped under `dir="rtl"` (`useDirection`); focus on a number moves with the current page, focus on Previous or Next stays there; an arrow with `Alt`, `Ctrl` or `Meta` is left to the browser.
 - ARIA: root `<nav>` with `aria-label` (the `ariaLabel` prop); current-page button sets `aria-current="page"`; in data-driven mode each number button is named from the locale catalog (`pagination.page`, "Page 3") instead of the bare digit; disabled buttons set `aria-disabled` (and `disabled` on number buttons); icon glyphs and the overflow ellipsis are `aria-hidden`.
-- Announcements: in data-driven mode a page change (Previous, Next, a number, an arrow key) or a rows-per-page change speaks the new range (`pagination.info`, "Showing 11 to 20 of 30 entries") through `useAnnouncer`, the page's one polite live region; the visible range text is not a live region of its own. A DataTable's pagination bar renders this Pagination, so it announces the same way.
+- Announcements: in data-driven mode a page change (Previous, Next, a number, an arrow key) or a rows-per-page change speaks the new range (`pagination.info`, "Showing 11 to 20 of 30 entries", "of 1 entry" for one) through `useAnnouncer`, the page's one polite live region; the visible range text is not a live region of its own. A DataTable's pagination bar renders this Pagination, so it announces the same way.
 - WAI-ARIA patterns: `pagination` (a named navigation landmark with `aria-current="page"`). Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left

@@ -133,7 +133,7 @@
   export interface ChangePlanDrawerUpgrade {
     /** The billing period chosen. */
     period: ChangePlanDrawerPeriod
-    /** The new card, or null to charge the card on file. */
+    /** The new card, typed or kept with Update, or null to charge the card on file. */
     card: ChangePlanDrawerCard | null
     /** The billing address. */
     address: ChangePlanDrawerAddress
@@ -153,6 +153,8 @@
     accountAddress?: ChangePlanDrawerAddress
     /** Last four digits of the card on file. Left out, the sample renders. */
     cardLast4?: string
+    /** Brand of the card on file, drawn by PaymentBrand. */
+    cardBrand?: PaymentBrandId
     /** Checkout step: the charge card adds Due today and Upgrade requires the terms. */
     terms?: boolean
     /** The upgrade request is in flight; when it ends with no error or decline, both drawers close. */
@@ -173,6 +175,7 @@
     charges: undefined,
     accountAddress: undefined,
     cardLast4: undefined,
+    cardBrand: 'visa',
     terms: false,
     loading: false,
     declined: false,
@@ -232,15 +235,6 @@
   const addressOptions = computed(() => addressOptionsOf(copy.value))
 
   const editingCard = ref(false)
-  const cardOnFile = ref(sampleCardLast4)
-  watch(
-    () => props.cardLast4,
-    (next) => {
-      cardOnFile.value = next ?? sampleCardLast4
-    },
-    { immediate: true }
-  )
-  const cardBrand = ref<PaymentBrandId>('visa')
   const cardForm = ref<ChangePlanDrawerCard>(blankCard())
   const cardSummary = ref<PaymentCardFormSummary | null>(null)
   const cardDeclined = ref(false)
@@ -248,19 +242,25 @@
 
   const ids = cardFormIdsOf(useId())
   const focusById = (id: string) => nextTick(() => document.getElementById(id)?.focus())
-  const { validateCard, focusCard, keepNewCard, startEditingCard, cancelEditingCard, updateCard } =
-    useUpgradeCard(
-      {
-        editing: editingCard,
-        onFile: cardOnFile,
-        brand: cardBrand,
-        form: cardForm,
-        summary: cardSummary,
-        declined: cardDeclined
-      },
-      () => paymentCardEl.value,
-      ids.change
-    )
+  const {
+    shown: shownCard,
+    newCard,
+    validateCard,
+    startEditingCard,
+    cancelEditingCard,
+    updateCard,
+    resetCard,
+    declineCard,
+    commitCard
+  } = useUpgradeCard(
+    { editing: editingCard, form: cardForm, summary: cardSummary, declined: cardDeclined },
+    {
+      last4: () => props.cardLast4 ?? sampleCardLast4,
+      brand: () => props.cardBrand,
+      card: () => paymentCardEl.value,
+      changeId: ids.change
+    }
+  )
 
   const address = reactive({ useAccountInformation: true, ...startAddress.value })
   watch(
@@ -268,7 +268,7 @@
     (useAccount) => Object.assign(address, useAccount ? startAddress.value : blankAddress())
   )
   const leaveGuard = useLeaveGuard(
-    () => [upgradePeriod.value, address, editingCard.value && cardForm, termsAccepted.value],
+    () => [upgradePeriod.value, address, newCard.value, termsAccepted.value],
     { enabled: () => upgradeOpen.value && !submitting.value }
   )
   const requestUpgradeOpen = async (next: boolean) => {
@@ -282,8 +282,7 @@
     Object.assign(address, startAddress.value)
     termsAccepted.value = false
     termsError.value = ''
-    editingCard.value = false
-    cardDeclined.value = false
+    resetCard()
     leaveGuard.commit()
   })
 
@@ -301,7 +300,7 @@
     toast.dismiss(UPGRADE_TOAST)
     emit('upgrade', event, {
       period: upgradePeriod.value,
-      card: editingCard.value ? { ...cardForm.value } : null,
+      card: newCard.value ? { ...newCard.value } : null,
       address: {
         country: address.country,
         postalCode: address.postalCode,
@@ -316,13 +315,7 @@
   watch(
     () => props.declined,
     (declined) => {
-      if (!declined) return
-      if (!editingCard.value) {
-        cardForm.value = blankCard()
-        editingCard.value = true
-      }
-      cardDeclined.value = true
-      focusCard()
+      if (declined) declineCard()
     }
   )
 
@@ -345,7 +338,7 @@
     () => props.loading,
     (now, before) => {
       if (now || !before || props.error || props.declined) return
-      if (editingCard.value) keepNewCard()
+      commitCard()
       upgradeOpen.value = false
       changePlanOpen.value = false
       toast.success(copy.value.upgraded(targetPlanName.value), { id: UPGRADE_TOAST })
@@ -428,8 +421,8 @@
                   :ids="ids"
                   :labels="labels"
                   :editing="editingCard"
-                  :card-on-file="cardOnFile"
-                  :card-brand="cardBrand"
+                  :card-on-file="shownCard.last4"
+                  :card-brand="shownCard.brand"
                   :declined="cardDeclined"
                   :submitting="submitting"
                   :current-plan-name="currentPlanName"

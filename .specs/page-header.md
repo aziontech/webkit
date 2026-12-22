@@ -3,11 +3,11 @@ name: page-header
 category: layout
 structure: monolithic
 status: implemented
-checksum: 92423cc588b3a871f28a207bd53b05ca3b95732e9cb3a5047dbefd298594801f
-spec_version: 12
+checksum: a4f7b242858c4e11a0f74186919c1de45d1ad6b0fd16707d7b4993f53c82ec5e
+spec_version: 13
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-10
+last_updated: 2026-12-22
 ---
 
 # PageHeader — Component Spec
@@ -130,7 +130,7 @@ The heading that opens a console page: an h1 (an h2 with `headingLevel` 2, on a 
 | -------------- | ----------------------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `title`        | `string`                            | `—`        | true     | The page title, rendered as the page h1.                                                                                                                                 |
 | `description`  | `string`                            | `''`       | false    | One sentence under the title that says what the page is for.                                                                                                             |
-| `size`         | `'small' \| 'medium' \| 'large'`    | `'medium'` | false    | `small` marks a deeper page (14px semibold title); `medium` is 16px; `large` steps up to 18px (`text-title-lg`)                                                          |
+| `size`         | `'small' \| 'medium' \| 'large'`    | `'medium'` | false    | `small` marks a deeper page (14px semibold title); `medium` is 16px; `large` is 16px and steps up to 18px (`text-title-lg`) from `md`                                    |
 | `titleId`      | `string`                            | `''`       | false    | Id set on the h1, so a landmark or form can name itself with aria-labelledby.                                                                                            |
 | `headingLevel` | `PageHeaderHeadingLevel` (`1 \| 2`) | `1`        | false    | Level of the title heading: 1 for the page's own h1, 2 for the heading of a tab or section under a page that already draws its h1 (a tabbed detail page's Settings tab). |
 
@@ -165,17 +165,17 @@ _none_
 
 ## Tokens
 
-| Region           | Token (TOKENS.md)                                                                                   |
-| ---------------- | --------------------------------------------------------------------------------------------------- |
-| title typography | `.text-title-md` (top-level page) · `.text-title-lg` (`large`) · `.text-title-nested` (deeper page) |
-| title text       | `var(--text-default)`                                                                               |
-| description      | `.text-body-sm` · `var(--text-muted)`                                                               |
-| row gap          | `var(--spacing-md)`                                                                                 |
-| copy gap         | `var(--spacing-2xs)`                                                                                |
-| actions gap      | `var(--spacing-sm)`                                                                                 |
-| icon             | `var(--text-muted)` · `.text-title-md` glyph size                                                   |
-| title-row gap    | `var(--spacing-xs)` (icon, title, meta)                                                             |
-| breadcrumb, tabs | full-width rows separated by the row gap, `var(--spacing-md)`                                       |
+| Region           | Token (TOKENS.md)                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| title typography | `.text-title-md` (top-level page) · `.text-title-lg` (`large`, from `md`) · `.text-title-nested` (deeper page) |
+| title text       | `var(--text-default)`                                                                                          |
+| description      | `.text-body-sm` · `var(--text-muted)`                                                                          |
+| row gap          | `var(--spacing-md)`                                                                                            |
+| copy gap         | `var(--spacing-2xs)`                                                                                           |
+| actions gap      | `var(--spacing-sm)`                                                                                            |
+| icon             | `var(--text-muted)` · `.text-title-md` glyph size                                                              |
+| title-row gap    | `var(--spacing-xs)` (icon, title, meta)                                                                        |
+| breadcrumb, tabs | full-width rows separated by the row gap, `var(--spacing-md)`                                                  |
 
 ## Theme gaps
 

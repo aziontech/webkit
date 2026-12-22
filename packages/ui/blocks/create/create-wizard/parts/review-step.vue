@@ -19,7 +19,7 @@
     listLabel: string
     /** The entries, without duplicates. */
     entries: string[]
-    /** The policy picked, empty for none. */
+    /** The name of the policy picked, empty for none. */
     choice: string
     /** The picked policy has IP filtering off. */
     moduleMissing?: boolean
@@ -78,6 +78,7 @@
       </Alert>
       <Alert
         key="alert-3"
+        v-else
         severity="success"
       >
         {{ copy.runsOn(choice) }}
@@ -152,7 +153,7 @@
                 <Item.Title>{{ listLabel }}</Item.Title>
                 <ul
                   class="m-0 mt-(--spacing-xs) flex list-none flex-wrap gap-(--spacing-2xs) p-0"
-                  :aria-label="copy.entriesLabel(entries.length)"
+                  :aria-label="copy.entriesCount(entries.length)"
                 >
                   <li
                     v-for="entry in entries.slice(0, PREVIEW)"

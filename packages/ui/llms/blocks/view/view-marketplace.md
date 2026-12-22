@@ -84,10 +84,10 @@ Every prop, event and type, with the go-live code: [view-marketplace/api.md](vie
 
 - **Translate or reword through `labels`:** every string lives in `marketplace-copy.ts`; pass `labels` with any key (`{ searchPlaceholder: 'Buscar integrações' }`) to replace it.
 - **Title:** "Marketplace". Description: "Find integrations that run on your applications."
-- **Sections:** "Featured", "More integrations" ("All integrations" while a filter is set).
+- **Sections:** "Featured", "More integrations" ("All integrations" while a filter is set, or when none or all are featured).
 - **Filter:** placeholder and `aria-label` "Search integrations".
 - **Tile action:** "Install" or "Configure"; its `aria-label` adds the name.
-- **Drawer:** the name, "by <publisher>", the state "Available", "Installing on <application>", "Installed" or "Installed everywhere", the actions "Configure", "Install" or "Install on another", the sections "Overview" and "Permissions", the details "Status", "Installed on" ("No application yet"), "Publisher", "Category", "Context", "Version", "Updated", "Documentation" ("Read the docs"); a disabled application reads "Already installed".
+- **Drawer:** the name, "by <publisher>", the state "Available", "Installing on <application>", "Installed" or "Installed everywhere", the actions "Configure", "Install" or "Install on another", the sections "Overview" and "Permissions", the details "Status", "Installed on" ("No application yet"), "Publisher", "Category", "Context", "Version", "Updated", "Documentation" ("Read the docs"); a disabled application reads "Already installed", and Install while another integration installs "Another install is running. Wait for it to finish.".
 - **Progress toast:** "Installing <name> on <application>…" / "It keeps running while you work elsewhere."
 - **Success:** toast "<name> is installed on <application>." / "It runs from the next request to the application.", actions "Configure" and "Open application"; the inline `Alert` says the same in one line.
 - **Failure:** toast "<name> wasn't installed on <application>." with the reason as a full sentence, actions "Edit" and "Reinstall"; the inline `Alert` is titled the same, carries the reason and "Reinstall".

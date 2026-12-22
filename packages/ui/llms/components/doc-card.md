@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/doc-card.json
 
 # Doc Card
 
-> One cell of the grid a documentation page scans across: a leading glyph, an optional eyebrow, the title, the copy, and an optional call-to-action row at the foot. It renders as an anchor when it has an `href` and as a plain block when it does not, so a card is either a destination or a statement: never a dead link.
+> One cell of the grid a documentation page scans across: a leading glyph, an optional eyebrow, the title, the copy, and an optional call-to-action row at the foot. It renders as an anchor when it has an `href` and as a plain block when it does not, so a card is either a destination or a statement: never a dead link. With the `actions` slot filled the root is a block whose title is the link, stretched over the card, so the controls sit inside the card and never inside an anchor.
 
 - Import: `import DocCard from '@aziontech/ui/doc-card'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
@@ -86,6 +86,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | --- | --- | --- |
 | `default` | — | Card copy. |
 | `icon` | — | The leading mark, when a font glyph will not do. Replaces `icon`. |
+| `actions` | — | Controls at the foot of the card, such as a `CopyPromptButton`. With them the card is a block and its title is the link, stretched over the rest of the card. |
 
 ## Assets
 
@@ -94,11 +95,13 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 ## States
 
 - Visual states: `default`, `hover` and `focus-visible`, the last two only when the card is a link
-- The root element switches on data, not on an `as` prop: an anchor when `href` is set, a plain block otherwise
+- The root element switches on data, not on an `as` prop: an anchor when `href` is set and the `actions` slot is empty, a plain block otherwise
+- `data-stretched` marks the title link that covers the card while `actions` is filled; the actions sit above it
 - `data-doc-chrome` is the `DocProse` contract (prose rules stop at the card's edge)
 
 ## Accessibility
 
+- With `actions`, the title is the link (its name is the title alone) and each control is its own stop after it; focus on the title outlines the whole card in `--ring-color`.
 - Keyboard map: `Tab` reaches a linked card; `Enter` follows it. A card with no `href` is not focusable and not announced as interactive.
 - ARIA: the accessible name is the card's own title text, the anchor wraps the content, so nothing is duplicated into an `aria-label`. The glyph is decorative (`aria-hidden`).
 - A card that leaves the documentation (absolute URL, `mailto:`, or explicit `target="_blank"`) carries `rel="noopener noreferrer"` and swaps the chevron for a diagonal arrow, so the destination change is visible and not colour-only. The arrow mirrors in right-to-left, so it points up and toward the inline end and its hover nudge moves the way it points.
@@ -125,6 +128,12 @@ File: `examples/doc-card/default.vue`
 Use `eyebrow` when the title does not say who makes the thing or when: the overline sits above the title.
 
 File: `examples/doc-card/with-eyebrow.vue`
+
+#### With actions
+
+Use the `actions` slot when the card also offers something to do, such as copying a prompt: the controls sit inside the card, and the title becomes the link that covers the rest of it.
+
+File: `examples/doc-card/with-actions.vue`
 
 ### Behavior
 

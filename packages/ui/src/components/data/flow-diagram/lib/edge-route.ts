@@ -28,6 +28,8 @@ export interface MapPath {
   dashed: boolean
 }
 
+const isRtl = (el: HTMLElement): boolean => getComputedStyle(el).direction === 'rtl'
+
 const boxOf = (el: Element, origin: Origin, width: number, rtl: boolean): Box => {
   const rect = el.getBoundingClientRect()
   const anchor = el
@@ -88,7 +90,7 @@ const routeOne = (edge: MapEdge, from: Box, to: Box, stops: Box[], draw: Draw): 
 }
 
 export const routeEdges = (canvas: HTMLElement, edges: MapEdge[]): MapPath[] => {
-  const rtl = getComputedStyle(canvas).direction === 'rtl'
+  const rtl = isRtl(canvas)
   const width = canvas.offsetWidth
   const origin = originOf(canvas)
   const boxes = new Map<string, Box>()
@@ -108,17 +110,43 @@ export const routeEdges = (canvas: HTMLElement, edges: MapEdge[]): MapPath[] => 
   })
 }
 
-export const extentOf = (canvas: HTMLElement): { width: number; height: number } => {
+export interface MapExtent {
+  x: number
+  y: number
+  width: number
+  height: number
+  shiftX: number
+  shiftY: number
+}
+
+export const extentOf = (canvas: HTMLElement, held: MapExtent | null): MapExtent => {
   const origin = originOf(canvas)
-  let width = canvas.offsetWidth
-  let height = canvas.offsetHeight
+  const width = canvas.offsetWidth
+  let left = 0
+  let top = 0
+  let right = width
+  let bottom = canvas.offsetHeight
   canvas.querySelectorAll<HTMLElement>('[data-map-id]').forEach((el) => {
     if (!el.style.translate) return
     const rect = el.getBoundingClientRect()
-    width = Math.max(width, Math.ceil((rect.right - origin.left) / origin.scale))
-    height = Math.max(height, Math.ceil((rect.bottom - origin.top) / origin.scale))
+    left = Math.min(left, Math.floor((rect.left - origin.left) / origin.scale))
+    top = Math.min(top, Math.floor((rect.top - origin.top) / origin.scale))
+    right = Math.max(right, Math.ceil((rect.right - origin.left) / origin.scale))
+    bottom = Math.max(bottom, Math.ceil((rect.bottom - origin.top) / origin.scale))
   })
-  return { width, height }
+  const rtl = isRtl(canvas)
+  const shiftX = held ? held.shiftX : rtl ? right - width : -left
+  const shiftY = held ? held.shiftY : -top
+  if (rtl) right = width + shiftX
+  else left = -shiftX
+  return {
+    x: left,
+    y: -shiftY,
+    width: right - left,
+    height: bottom + shiftY,
+    shiftX,
+    shiftY
+  }
 }
 
 export interface MapBox {

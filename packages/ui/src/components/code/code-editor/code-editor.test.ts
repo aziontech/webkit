@@ -191,6 +191,56 @@ describe('CodeEditor', () => {
     expect(value.value).toBe('  a\nb')
   })
 
+  it('keeps the typing history when Tab and Shift+Tab change the indent', async () => {
+    const value = ref('')
+    const view = render(
+      defineComponent({
+        setup: () => () =>
+          h(CodeEditor, {
+            modelValue: value.value,
+            'onUpdate:modelValue': (next: string) => (value.value = next),
+            ariaLabel: 'Code'
+          })
+      })
+    )
+    const input = textarea(view.container)
+    input.focus()
+    document.execCommand('insertText', false, 'a')
+    await nextTick()
+    await fireEvent.keyDown(input, { key: 'Tab' })
+    expect(value.value).toBe('a  ')
+    document.execCommand('undo')
+    await nextTick()
+    expect(value.value).toBe('a')
+    document.execCommand('undo')
+    await nextTick()
+    expect(value.value).toBe('')
+  })
+
+  it('outdents a line that holds only its indent, once, and leaves a flush line alone', async () => {
+    const view = render(CodeEditor, { props: { modelValue: '  ', ariaLabel: 'Code' } })
+    const input = textarea(view.container)
+    input.focus()
+    input.setSelectionRange(2, 2)
+    await fireEvent.keyDown(input, { key: 'Tab', shiftKey: true })
+    expect(view.emitted()['update:modelValue']).toEqual([['']])
+    await fireEvent.keyDown(input, { key: 'Tab', shiftKey: true })
+    expect(view.emitted()['update:modelValue']).toHaveLength(1)
+  })
+
+  it.each([
+    ['one tab', '\tfoo', 'foo'],
+    ['mixed indents', '\t\ta\n  b\n c\n\td\ne', '\ta\nb\nc\nd\ne']
+  ])('outdents %s with Shift+Tab', async (_name, before, after) => {
+    const view = render(CodeEditor, { props: { modelValue: before, ariaLabel: 'Code' } })
+    const input = textarea(view.container)
+    input.focus()
+    input.setSelectionRange(before.includes('\n') ? 0 : before.length, before.length)
+    await fireEvent.keyDown(input, { key: 'Tab', shiftKey: true })
+    expect(view.emitted()['update:modelValue']?.at(-1)).toEqual([after])
+    expect(input.selectionEnd).toBe(after.length)
+  })
+
   it('does not trap Tab when read-only', async () => {
     const view = render(CodeEditor, { props: { modelValue: 'x', readonly: true, ariaLabel: 'Q' } })
     const input = textarea(view.container)

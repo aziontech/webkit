@@ -123,7 +123,7 @@ A failure no section owns (the payment service did not answer) is `toast.error` 
 
 The block takes its plans and prices through props and emits the upgrade; it fetches nothing and charges nothing. `ChangePlanDrawerProps`, `ChangePlanDrawerPlan`, `ChangePlanDrawerCharges`, `ChangePlanDrawerAddress`, `ChangePlanDrawerCard` (the `PaymentCardFormValue` of `@aziontech/ui/payment-card-form`: number and code in digits, expiry as MM/YY, country as an ISO code) and `ChangePlanDrawerUpgrade` are exported from `account-change-plan-drawer.vue`, and `sample.ts` holds the sample tiers, the Pro allowance, the charges, the account address and the card on file the block renders when a prop is left out.
 
-Prop: `plans`, `upgradeFeatures`, `charges`, `accountAddress`, `cardLast4`, `open`, `upgradeOpen`, `terms`, `loading`, `declined`, `showTrigger`, `error`.
+Prop: `plans`, `upgradeFeatures`, `charges`, `accountAddress`, `cardLast4`, `cardBrand`, `open`, `upgradeOpen`, `terms`, `loading`, `declined`, `showTrigger`, `error`.
 
 Event: `plan-select`, `upgrade`.
 

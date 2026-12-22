@@ -187,7 +187,14 @@ test('every media URL in the catalog is an https URL or a path on the app', () =
   assert.ok(fields >= 5)
   assert.ok(pattern.test('https://cdn.example.com/a.mp4'))
   assert.ok(pattern.test('/media/a.mp4'))
-  for (const bad of ['http://a.example.com/x', '//a.example.com/x', 'data:x', 'javascript:x']) {
+  for (const bad of [
+    'http://a.example.com/x',
+    '//a.example.com/x',
+    '/\t/a.example.com/x',
+    '/\\a.example.com/x',
+    'data:x',
+    'javascript:x'
+  ]) {
     assert.ok(!pattern.test(bad), bad)
   }
 })

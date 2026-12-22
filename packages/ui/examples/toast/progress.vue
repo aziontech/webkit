@@ -23,7 +23,7 @@
     }
     toast.progress('Uploading site-assets.zip', value, {
       id,
-      description: '12 of 48 MB',
+      description: '0 of 48 MB',
       action: cancel
     })
     timer = setInterval(() => {

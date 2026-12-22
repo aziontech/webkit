@@ -697,3 +697,231 @@ describe('detail-version list drawer leave guard', () => {
     )
   })
 })
+
+describe('detail-version switching versions', () => {
+  const version = (id: string, state: VersionDetailVersion['state'], comment: string) => ({
+    id,
+    name: id,
+    state,
+    comment,
+    author: 'Jane Doe',
+    createdAt: '2026-11-08T12:00:00Z'
+  })
+  const versions: VersionDetailVersion[] = [
+    version('C3DRAFT1', 'draft', 'Tune the cache'),
+    version('C2FAILED', 'failed', 'Tune the cache'),
+    version('C1LIVE01', 'deployed', 'Initial release'),
+    version('C0OLD001', 'ready', 'First import')
+  ]
+  const environments = [
+    { name: 'Production', policy: 'Single', serves: 'C1LIVE01' },
+    { name: 'Preview', policy: 'Versioned', serves: 'C0OLD001' },
+    { name: 'Staging', policy: 'Versioned', serves: '' }
+  ]
+  const environmentName = () =>
+    screen.getAllByRole('combobox', { name: 'Switch environment' })[0]!.textContent?.trim()
+  const pickEnvironment = async (name: string) => {
+    await userEvent.click(screen.getAllByRole('combobox', { name: 'Switch environment' })[0]!)
+    await userEvent.click(await screen.findByRole('option', { name: new RegExp(name) }))
+  }
+
+  it('keeps the environment when the user keeps editing the draft', async () => {
+    const view = render(DetailVersion, {
+      props: { versions, environments, versionId: 'C3DRAFT1', environment: 'Production' }
+    })
+    await fireEvent.update(view.getByRole('textbox', { name: 'Name' }), 'web-app-2')
+    await pickEnvironment('Preview')
+    await userEvent.click(await screen.findByRole('button', { name: 'Keep editing' }))
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Keep editing' })).toBeNull())
+    expect(view.emitted('version-change')).toBeUndefined()
+    expect(view.emitted('update:environment')).toBeUndefined()
+    expect(environmentName()).toBe('Production')
+  })
+
+  it('moves the environment at once when it serves nothing, and with its version otherwise', async () => {
+    const view = render(DetailVersion, {
+      props: { versions, environments, versionId: 'C1LIVE01' }
+    })
+    await pickEnvironment('Staging')
+    expect(view.emitted('version-change')).toBeUndefined()
+    await pickEnvironment('Preview')
+    await waitFor(() =>
+      expect(view.emitted('update:environment')).toEqual([['Staging'], ['Preview']])
+    )
+    expect(view.emitted('update:versionId')).toEqual([['C0OLD001']])
+  })
+
+  it('waits for the app to land on the version when it prevents version-change', async () => {
+    const view = render(DetailVersion, {
+      props: {
+        versions,
+        environments,
+        versionId: 'C1LIVE01',
+        'onVersion-change': (event: Event) => event.preventDefault()
+      }
+    })
+    await pickEnvironment('Preview')
+    await waitFor(() => expect(view.emitted('version-change')).toHaveLength(1))
+    expect(view.emitted('update:environment')).toBeUndefined()
+    expect(environmentName()).toBe('Production')
+    await view.rerender({ versionId: 'C0OLD001' })
+    await waitFor(() => expect(view.emitted('update:environment')).toEqual([['Preview']]))
+  })
+
+  it('closes an open description edit when the version changes', async () => {
+    const view = render(DetailVersion, {
+      props: { versions, versionId: 'C3DRAFT1', historyOpen: true }
+    })
+    const history = view.getByTestId('version-detail-history')
+    const edit = async (text: string) => {
+      await fireEvent.click(within(history).getByRole('button', { name: 'Edit version info' }))
+      await fireEvent.update(within(history).getByRole('textbox', { name: 'Description' }), text)
+    }
+    await edit('Text of the draft')
+    await view.rerender({ versionId: 'C2FAILED' })
+    expect(within(history).queryByRole('textbox', { name: 'Description' })).toBeNull()
+    await fireEvent.click(within(history).getByRole('button', { name: 'Edit version info' }))
+    const field = within(history).getByRole('textbox', { name: 'Description' })
+    expect((field as HTMLTextAreaElement).value).toBe('Tune the cache')
+    await view.rerender({ versionId: 'C1LIVE01' })
+    expect(history.textContent).toContain('Initial release')
+  })
+
+  it('keeps the description of a version that stops being editable while it is edited', async () => {
+    const view = render(DetailVersion, {
+      props: { versions, versionId: 'C3DRAFT1', historyOpen: true }
+    })
+    const history = view.getByTestId('version-detail-history')
+    await fireEvent.click(within(history).getByRole('button', { name: 'Edit version info' }))
+    await view.rerender({ versions: [version('C3DRAFT1', 'deployed', 'Tune the cache')] })
+    expect(history.textContent).toContain('Tune the cache')
+  })
+
+  it('offers Deploy on a build newer than the deployed version and lists it first', async () => {
+    const view = render(DetailVersion, {
+      props: {
+        versions: [version('C4BUILT1', 'ready', 'Add a rule'), ...versions.slice(2)],
+        versionId: 'C4BUILT1',
+        historyOpen: true
+      }
+    })
+    const bar = view.getByTestId('version-detail-bar')
+    expect(bar.textContent).toContain('Viewing a built version')
+    expect(bar.textContent).toContain('Add a rule')
+    expect(bar.textContent).not.toContain("can't tell")
+    expect(view.container.textContent).not.toContain('earlier version')
+    expect(screen.queryByRole('button', { name: /Revert to/ })).toBeNull()
+    const history = view.getByTestId('version-detail-history').textContent!
+    expect(history).toContain('C4BUILT1')
+    expect(history.indexOf('C4BUILT1')).toBeLessThan(history.indexOf('C1LIVE01'))
+    await fireEvent.click(view.getByTestId('version-detail-bar__actions__primary'))
+    const dialog = await screen.findByRole('alertdialog', { name: 'Deploy C4BUILT1?' })
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Deploy C4BUILT1' }))
+    expect(view.emitted<unknown[]>('action')?.[0]?.[1]).toEqual({
+      action: 'deploy',
+      versionId: 'C4BUILT1'
+    })
+  })
+})
+
+describe('detail-version list drawers', () => {
+  it('offers the device groups of the version, plus the ones a setting already names', async () => {
+    const group = {
+      id: '9',
+      name: 'smart-tv',
+      userAgent: '(SmartTV)',
+      author: 'Jane Doe',
+      modifiedAt: '2026-11-08T12:00:00Z'
+    }
+    const view = render(DetailVersion, {
+      props: { tab: 'cache-settings', lists: { deviceGroups: { records: [group] } } }
+    })
+    await fireEvent.click(view.getByRole('button', { name: 'product-pages' }))
+    await screen.findByRole('dialog', { name: 'Edit cache settings' })
+    await userEvent.click(screen.getByRole('button', { name: /Advanced cache key/ }))
+    await userEvent.click(await screen.findByRole('combobox', { name: 'Device groups' }))
+    for (const name of ['smart-tv', 'mobile', 'tablet'])
+      expect(await screen.findByRole('option', { name })).toBeTruthy()
+    expect(screen.queryByRole('option', { name: 'crawlers' })).toBeNull()
+  })
+
+  it('moves focus to the first invalid field when Add is pressed far from it', async () => {
+    const view = render(DetailVersion, { props: { tab: 'cache-settings' } })
+    await fireEvent.click(view.getByRole('button', { name: 'Add cache settings' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Add cache settings' })
+    const submit = drawer.querySelector<HTMLButtonElement>('button[type="submit"]')!
+    submit.focus()
+    await fireEvent.click(submit)
+    await waitFor(() =>
+      expect(document.activeElement).toBe(within(drawer).getByRole('textbox', { name: 'Name' }))
+    )
+    expect(view.emitted('item-submit')).toBeUndefined()
+  })
+
+  const openInstance = async (functionName: string) => {
+    const view = render(DetailVersion, { props: { tab: 'functions-instances' } })
+    await fireEvent.click(view.getByRole('button', { name: 'Add function instance' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Add function instance' })
+    await fireEvent.update(within(drawer).getByRole('textbox', { name: 'Name' }), 'thumbnails')
+    await userEvent.click(within(drawer).getByRole('combobox', { name: 'Function' }))
+    await userEvent.click(await screen.findByRole('option', { name: functionName }))
+    return { view, drawer, submit: drawer.querySelector<HTMLElement>('button[type="submit"]')! }
+  }
+
+  it('validates the arguments a function schema requires before it submits', async () => {
+    const { view, drawer, submit } = await openInstance('image-resizer')
+    const width = await within(drawer).findByLabelText(/^Width/)
+    await fireEvent.click(submit)
+    await waitFor(() => expect(width.getAttribute('aria-invalid')).toBe('true'))
+    await waitFor(() => expect(document.activeElement).toBe(width))
+    expect(view.emitted('item-submit')).toBeUndefined()
+    await userEvent.fill(width, '640')
+    submit.click()
+    submit.click()
+    await waitFor(() => expect(view.emitted('item-submit')).toHaveLength(1))
+    expect(view.emitted<unknown[]>('item-submit')?.[0]?.[1]).toMatchObject({
+      list: 'functions-instances',
+      record: { name: 'thumbnails', functionId: 'image-resizer', args: { width: 640 } }
+    })
+  })
+
+  it('takes only a JSON object as the arguments of a function with no schema', async () => {
+    const list = {
+      id: '1',
+      name: 'headers',
+      functionId: 'header-rewrite',
+      args: [1] as unknown as Record<string, unknown>,
+      active: true,
+      author: 'Jane Doe',
+      modifiedAt: '2026-11-08T12:00:00Z'
+    }
+    const view = render(DetailVersion, {
+      props: { tab: 'functions-instances', lists: { functionInstances: { records: [list] } } }
+    })
+    await fireEvent.click(view.getByRole('button', { name: 'headers' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Edit function instance' })
+    await fireEvent.click(drawer.querySelector('button[type="submit"]')!)
+    expect(await screen.findByText('Write the arguments as a JSON object.')).toBeTruthy()
+    expect(view.emitted('item-submit')).toBeUndefined()
+  })
+})
+
+describe('detail-version Source tab', () => {
+  it('reports Refresh, Columns and Upload files, and raises no note once upload is prevented', async () => {
+    const view = render(DetailVersion, {
+      props: { tab: 'source', onUpload: (event: Event) => event.preventDefault() }
+    })
+    await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Columns' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Upload files' }))
+    expect(view.emitted<unknown[]>('refresh')?.[0]?.[1]).toBe('source')
+    expect(view.emitted<unknown[]>('columns')?.[0]?.[1]).toBe('source')
+    expect(view.emitted('upload')).toHaveLength(1)
+    expect(document.body.textContent).not.toContain('ship with the next build')
+  })
+
+  it('offers no Upload files on a read-only version', () => {
+    const view = render(DetailVersion, { props: { tab: 'source', versionId: 'AEO25I38' } })
+    expect(view.queryByRole('button', { name: 'Upload files' })).toBeNull()
+  })
+})

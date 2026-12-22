@@ -6,7 +6,7 @@
     { id: 'US', value: 24.1 },
     { id: 'DE', value: 12.7 },
     { id: 'IN', value: 9.3 },
-    { id: 'JP', value: 6.2 },
+    { id: 'FR', value: 6.2 },
     { id: 'AU', value: 2.9 }
   ]
 </script>

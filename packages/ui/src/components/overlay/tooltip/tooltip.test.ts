@@ -98,7 +98,7 @@ describe('Tooltip', () => {
     })
 
     describe('closing behaviors', () => {
-      it('mouseleave closes an open tooltip', async () => {
+      it('the pointer leaving closes an open tooltip', async () => {
         const { getByTestId } = render(composed())
         await settle()
 
@@ -158,13 +158,13 @@ describe('Tooltip', () => {
         await fireEvent.keyDown(document, { key: 'Escape' })
         await settle()
 
-        await fireEvent.mouseEnter(trigger)
+        await fireEvent.pointerEnter(trigger)
         await new Promise((resolve) => setTimeout(resolve, 400))
         await settle()
         expect(trigger.getAttribute('data-state')).toBe('closed')
 
-        await fireEvent.mouseLeave(trigger)
-        await fireEvent.mouseEnter(trigger)
+        await fireEvent.pointerLeave(trigger)
+        await fireEvent.pointerEnter(trigger)
         await vi.waitFor(() => expect(trigger.getAttribute('data-state')).toBe('open'))
       })
 
@@ -225,13 +225,13 @@ describe('Tooltip', () => {
         const trigger = getByTestId('tooltip')
         await fireEvent.focusIn(trigger)
         await settle()
-        await fireEvent.mouseLeave(trigger)
-        await fireEvent.mouseEnter(panel()!)
+        await fireEvent.pointerLeave(trigger)
+        await fireEvent.pointerEnter(panel()!)
         await new Promise((resolve) => setTimeout(resolve, 200))
         await settle()
         expect(panel()).not.toBeNull()
 
-        await fireEvent.mouseLeave(panel()!)
+        await fireEvent.pointerLeave(panel()!)
         await new Promise((resolve) => setTimeout(resolve, 200))
         await settle()
         expect(panel()).toBeNull()
@@ -274,7 +274,62 @@ describe('Tooltip', () => {
     })
 
     describe('hover open delay', () => {
-      it('mouseenter opens only after the configured delay', async () => {
+      const withFakeTimers = async (run: (trigger: HTMLElement) => Promise<void>) => {
+        vi.useFakeTimers()
+        try {
+          const { getByTestId } = render(composed())
+          await nextTick()
+          await run(getByTestId('tooltip'))
+        } finally {
+          vi.useRealTimers()
+        }
+      }
+
+      const advance = async (ms: number) => {
+        vi.advanceTimersByTime(ms)
+        await settle()
+      }
+
+      it('a touch tap does not open it', () =>
+        withFakeTimers(async (trigger) => {
+          const touch = { pointerType: 'touch' }
+          await fireEvent.pointerEnter(trigger, touch)
+          await fireEvent.pointerDown(trigger, touch)
+          await fireEvent.pointerUp(trigger, touch)
+          await fireEvent.pointerLeave(trigger, touch)
+          await fireEvent.mouseEnter(trigger)
+          await fireEvent.click(trigger)
+          await advance(2000)
+          expect(panel()).toBeNull()
+        }))
+
+      it('a click before the delay keeps it closed until the pointer leaves', () =>
+        withFakeTimers(async (trigger) => {
+          await fireEvent.pointerEnter(trigger)
+          await advance(100)
+          await fireEvent.click(trigger)
+          await advance(1000)
+          expect(panel()).toBeNull()
+
+          await fireEvent.pointerLeave(trigger)
+          await fireEvent.pointerEnter(trigger)
+          await advance(200)
+          expect(panel()).not.toBeNull()
+        }))
+
+      it('opens on the first hover after Escape and focus leaving the trigger', () =>
+        withFakeTimers(async (trigger) => {
+          await fireEvent.focusIn(trigger)
+          await settle()
+          expect(trigger.getAttribute('data-state')).toBe('open')
+          await fireEvent.keyDown(document, { key: 'Escape' })
+          await fireEvent.focusOut(trigger, { relatedTarget: document.body })
+          await fireEvent.pointerEnter(trigger)
+          await advance(200)
+          expect(trigger.getAttribute('data-state')).toBe('open')
+        }))
+
+      it('hover opens only after the configured delay', async () => {
         vi.useFakeTimers()
         try {
           const { getByTestId } = render(composed({ delay: 200 }))
@@ -282,7 +337,7 @@ describe('Tooltip', () => {
 
           const trigger = getByTestId('tooltip')
           // scheduleOpen sets a timeout; nothing opens synchronously.
-          await fireEvent.mouseEnter(trigger)
+          await fireEvent.pointerEnter(trigger)
           await nextTick()
           expect(trigger.getAttribute('data-state')).toBe('closed')
           expect(panel()).toBeNull()
@@ -396,6 +451,40 @@ describe('Tooltip', () => {
 
         expect(trigger.getAttribute('data-state')).toBe('closed')
         expect(panel()).toBeNull()
+      })
+    })
+
+    describe('disabled while open', () => {
+      it('closes once and leaves Escape to the layer under it', async () => {
+        const onUpdate = vi.fn()
+        const { getByTestId, rerender } = render(Tooltip, {
+          props: { content: 'Hint', disabled: false, 'onUpdate:open': onUpdate },
+          slots: { default: () => h('button', { type: 'button' }, 'Trigger') }
+        })
+        await settle()
+        await fireEvent.focusIn(getByTestId('tooltip'))
+        await settle()
+        expect(panel()).not.toBeNull()
+
+        await rerender({ disabled: true })
+        await settle()
+        expect(getByTestId('tooltip').getAttribute('data-state')).toBe('closed')
+        await vi.waitFor(() => expect(panel()).toBeNull())
+        expect(onUpdate.mock.calls).toEqual([[true], [false]])
+        const escape = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })
+        document.dispatchEvent(escape)
+        expect(escape.defaultPrevented).toBe(false)
+      })
+
+      it('emits nothing when it was closed', async () => {
+        const onUpdate = vi.fn()
+        const { rerender } = render(Tooltip, {
+          props: { content: 'Hint', disabled: false, 'onUpdate:open': onUpdate },
+          slots: { default: () => h('button', { type: 'button' }, 'Trigger') }
+        })
+        await rerender({ disabled: true })
+        await settle()
+        expect(onUpdate).not.toHaveBeenCalled()
       })
     })
 
@@ -521,6 +610,8 @@ describe('Tooltip', () => {
         // Scope axe to the trigger: validates the aria-describedby attribute value
         // and role semantics on the component's own root element.
         await expectNoA11yViolations(trigger)
+        expect(panel()!.id).not.toBe('')
+        expect(trigger.querySelector('button')!.getAttribute('aria-describedby')).toBe(panel()!.id)
       })
     })
 

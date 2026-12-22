@@ -130,10 +130,25 @@
     return !errors.name && !errors.httpPorts && !errors.originId && !errors.hostHeader
   }
 
+  const focusFirstError = async () => {
+    const id = errors.name
+      ? 'ev-name'
+      : errors.httpPorts
+        ? 'ev-httpPorts'
+        : errors.originId
+          ? 'ev-origin'
+          : 'ev-hostHeader'
+    await nextTick()
+    document.getElementById(id)?.focus()
+  }
+
   const submit = (event: Event) => {
     if (props.submitting || props.reloading) return
     alertMessage.value = ''
-    if (!validate()) return
+    if (!validate()) {
+      focusFirstError()
+      return
+    }
     emit('submit', event, { ...form, httpPorts: [...form.httpPorts] })
   }
 </script>
@@ -171,6 +186,7 @@
                       <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                         <div class="flex w-full flex-col gap-(--spacing-xs)">
                           <Input
+                            id="ev-name"
                             v-model="form.name"
                             size="large"
                             class="w-full"

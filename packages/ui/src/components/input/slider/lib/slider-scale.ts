@@ -38,10 +38,12 @@ export function fillStyleOf(fractions: number[], range: boolean, vertical: boole
 export const thumbStyleOf = (fraction: number, vertical: boolean) =>
   vertical ? { bottom: offsetOf(fraction) } : { insetInlineStart: offsetOf(fraction) }
 
+const stepsIn = (scale: SliderScale) => Math.floor((scale.max - scale.min) / scale.step + 1e-9)
+
 export function snapTo(scale: SliderScale, value: number): number {
   const steps = Math.round((value - scale.min) / scale.step)
-  const onGrid = roundToDecimals(scale.min + steps * scale.step, scale.min, scale.step)
-  return Math.min(scale.max, Math.max(scale.min, onGrid))
+  const reachable = Math.max(0, Math.min(stepsIn(scale), steps))
+  return roundToDecimals(scale.min + reachable * scale.step, scale.min, scale.step)
 }
 
 export function referencesIn(scale: SliderScale, values: number[]): number[] {
@@ -53,7 +55,7 @@ export function referencesIn(scale: SliderScale, values: number[]): number[] {
 export function stepValuesOf(scale: SliderScale, ticks: boolean): number[] {
   const span = scale.max - scale.min
   if (!ticks || span <= 0 || scale.step <= 0) return []
-  const positions = Math.floor(span / scale.step) + 1
+  const positions = stepsIn(scale) + 1
   if (positions > MAX_TICK_POSITIONS) return []
   return Array.from({ length: positions }, (_, index) => scale.min + index * scale.step)
 }

@@ -61,7 +61,7 @@
    "type": "'small' | 'medium' | 'large'",
    "default": "'medium'",
    "required": "false",
-   "doc": "`small` marks a deeper page (14px semibold title); `medium` is 16px; `large` steps up to 18px (`text-title-lg`)"
+   "doc": "`small` marks a deeper page (14px semibold title); `medium` is 16px; `large` is 16px and steps up to 18px (`text-title-lg`) from `md`"
   },
   {
    "name": "titleId",

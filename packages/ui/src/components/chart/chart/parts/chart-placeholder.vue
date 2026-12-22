@@ -43,6 +43,8 @@
   }>()
 
   defineSlots<{
+    /** Replaces the content of the label card; the ghost stays behind it. */
+    default(): unknown
     /** Actions under the label, such as Clear filters or a setup link. */
     actions(): unknown
   }>()
@@ -203,45 +205,47 @@
     </svg>
 
     <div
-      :role="failed ? 'alert' : undefined"
-      :data-testid="cardId"
+      :role="failed && !Boolean($slots['default']) ? 'alert' : undefined"
+      :data-testid="Boolean($slots['default']) ? `${testId}__placeholder-card` : cardId"
       :class="CARD_CLASS"
     >
-      <p
-        :data-testid="`${cardId}__title`"
-        class="m-0 flex items-center gap-(--spacing-2xs) text-label-md text-(--text-default) data-[failed]:text-(--text-danger)"
-        :data-failed="failed || null"
-      >
-        <i
-          v-if="failed"
-          aria-hidden="true"
-          class="az az-circle-alert text-(--danger-mark)"
-        />
-        {{ title }}
-      </p>
-      <p
-        v-if="description"
-        :data-testid="`${cardId}__description`"
-        class="m-0 text-body-sm text-(--text-muted)"
-      >
-        {{ description }}
-      </p>
-      <div
-        v-if="(failed && retryable) || $slots['actions']"
-        :data-testid="`${cardId}__actions`"
-        class="mt-(--spacing-2xs) flex flex-wrap items-center justify-center gap-(--spacing-xs)"
-      >
-        <Button
-          v-if="failed && retryable"
-          :label="t('chart.retry')"
-          variant="secondary"
-          size="small"
-          icon="az az-refresh"
-          :data-testid="`${testId}__retry`"
-          @click="emit('retry', $event)"
-        />
-        <slot name="actions" />
-      </div>
+      <slot>
+        <p
+          :data-testid="`${cardId}__title`"
+          class="m-0 flex items-center gap-(--spacing-2xs) text-label-md text-(--text-default) data-[failed]:text-(--text-danger)"
+          :data-failed="failed || null"
+        >
+          <i
+            v-if="failed"
+            aria-hidden="true"
+            class="az az-circle-alert text-(--danger-mark)"
+          />
+          {{ title }}
+        </p>
+        <p
+          v-if="description"
+          :data-testid="`${cardId}__description`"
+          class="m-0 text-body-sm text-(--text-muted)"
+        >
+          {{ description }}
+        </p>
+        <div
+          v-if="(failed && retryable) || $slots['actions']"
+          :data-testid="`${cardId}__actions`"
+          class="mt-(--spacing-2xs) flex flex-wrap items-center justify-center gap-(--spacing-xs)"
+        >
+          <Button
+            v-if="failed && retryable"
+            :label="t('chart.retry')"
+            variant="secondary"
+            size="small"
+            icon="az az-refresh"
+            :data-testid="`${testId}__retry`"
+            @click="emit('retry', $event)"
+          />
+          <slot name="actions" />
+        </div>
+      </slot>
     </div>
   </div>
 </template>

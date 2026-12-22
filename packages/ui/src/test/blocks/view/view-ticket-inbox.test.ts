@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import { sampleTicketsOf } from '../../../../blocks/view/view-ticket-inbox/sample'
 import TicketInboxEmpty from '../../../../blocks/view/view-ticket-inbox/variants/empty.vue'
 import TicketInboxError from '../../../../blocks/view/view-ticket-inbox/variants/error.vue'
 import TicketInboxFiltered from '../../../../blocks/view/view-ticket-inbox/variants/filtered.vue'
@@ -204,5 +205,24 @@ describe('view/view-ticket-inbox status labels (A8-B04-5)', () => {
     })
     expect(row.textContent).toContain('Aberto')
     expect(row.textContent).not.toMatch(/\bOpen\b/)
+  })
+})
+
+describe('view/view-ticket-inbox refresh and single close (A9-B07-5, A9-B07-14)', () => {
+  it('keeps the tickets on screen while a refresh runs', async () => {
+    const view = render(ViewTicketInbox, { props: { tickets: sampleTicketsOf('all-open') } })
+    const rows = () => view.container.querySelectorAll('[data-focus-row]').length
+    await waitFor(() => expect(rows()).toBeGreaterThan(0))
+    const before = rows()
+    await view.rerender({ loading: true })
+    expect(rows()).toBe(before)
+  })
+
+  it('names one ticket in the singular when it closes', async () => {
+    const view = render(ViewTicketInbox, { props: { defaultSelectedKeys: ['4812'] } })
+    await fireEvent.click(await waitFor(() => view.getByRole('button', { name: 'Close (1)' })))
+    const dialog = await waitFor(() => screen.getByRole('alertdialog', { name: 'Close 1 ticket' }))
+    expect(within(dialog).getByRole('button', { name: 'Close 1 ticket' })).toBeTruthy()
+    expect(dialog.textContent).not.toContain('They leave')
   })
 })

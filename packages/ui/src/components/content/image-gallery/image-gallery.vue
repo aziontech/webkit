@@ -5,6 +5,7 @@
   import { resolveDirection } from '../../../composables/use-direction'
   import { useLocale } from '../../../composables/use-locale/use-locale'
   import * as en from '../../../locales/en'
+  import { isModified } from '../../../utils/radio-list'
   import Button from '../../action/button/button.vue'
   import IconButton from '../../action/icon-button/icon-button.vue'
   import EmptyState from '../../feedback/empty-state/empty-state.vue'
@@ -56,6 +57,8 @@
   const attrs = useAttrs()
   const { t, formatNumber } = useLocale({ imageGallery: en.imageGallery })
 
+  const rootEl = ref<HTMLElement | null>(null)
+  const alertEl = ref<HTMLElement | null>(null)
   const open = ref(false)
   const activeIndex = ref(0)
   const brokenSources = ref<ReadonlySet<string>>(new Set())
@@ -119,17 +122,16 @@
     open.value = true
   }
 
-  async function go(index: number, from?: 'previous' | 'next') {
+  async function go(index: number) {
+    const steps = [...(footerEl.value?.querySelectorAll('button') ?? [])]
+    const focused = steps.find((step) => step === document.activeElement)
     activeIndex.value = Math.min(Math.max(index, 0), total.value - 1)
-    if (!from) return
     await nextTick()
-    const used = footerEl.value?.querySelector<HTMLButtonElement>(`[data-slot="${from}"]`)
-    if (!used?.disabled) return
-    const other = from === 'next' ? 'previous' : 'next'
-    footerEl.value?.querySelector<HTMLButtonElement>(`[data-slot="${other}"]`)?.focus()
+    if (focused?.disabled) steps.find((step) => !step.disabled)?.focus()
   }
 
   function onViewerKeydown(event: KeyboardEvent) {
+    if (total.value < 2 || event.shiftKey || isModified(event)) return
     const rtl = resolveDirection(event.currentTarget as Element) === 'rtl'
     const step =
       event.key === 'ArrowRight' ? (rtl ? -1 : 1) : event.key === 'ArrowLeft' ? (rtl ? 1 : -1) : 0
@@ -160,6 +162,15 @@
     { immediate: true }
   )
 
+  watch(
+    () => props.error,
+    async (error) => {
+      if (error || !alertEl.value?.contains(document.activeElement)) return
+      await nextTick()
+      rootEl.value?.focus()
+    }
+  )
+
   watch([activeIndex, open], ([index, isOpen], [, wasOpen]) => {
     if (isOpen && wasOpen && total.value > 1)
       announce(
@@ -183,6 +194,8 @@
 
 <template>
   <div
+    ref="rootEl"
+    tabindex="-1"
     data-slot="image-gallery"
     v-bind="$attrs"
     :data-testid="testId"
@@ -191,9 +204,10 @@
     :data-error="error ? '' : null"
     :data-empty="empty ? '' : null"
     :aria-busy="loading || undefined"
-    class="@container/image-gallery flex min-w-0 flex-col"
+    class="@container/image-gallery flex min-w-0 flex-col rounded-(--shape-card) outline-none focus-ring-offset"
   >
     <div
+      ref="alertEl"
       role="alert"
       :data-testid="`${testId}__alert`"
     >
@@ -342,7 +356,7 @@
                 :aria-label="t('imageGallery.previous')"
                 variant="outline"
                 :disabled="activeIndex === 0"
-                @click="go(activeIndex - 1, 'previous')"
+                @click="go(activeIndex - 1)"
               />
               <IconButton
                 data-slot="next"
@@ -351,7 +365,7 @@
                 :aria-label="t('imageGallery.next')"
                 variant="outline"
                 :disabled="activeIndex === total - 1"
-                @click="go(activeIndex + 1, 'next')"
+                @click="go(activeIndex + 1)"
               />
             </template>
           </div>

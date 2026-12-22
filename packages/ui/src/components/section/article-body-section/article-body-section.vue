@@ -110,7 +110,13 @@
   /** One rendered block of the body. */
   export type ArticleBodySectionBlock =
     | { kind: 'heading'; depth: 2 | 3; id: string; text: string }
-    | { kind: 'list'; items: string[]; ordered?: boolean; runs?: ArticleBodySectionRun[][] }
+    | {
+        kind: 'list'
+        items: string[]
+        ordered?: boolean
+        start?: number
+        runs?: ArticleBodySectionRun[][]
+      }
     | { kind: 'paragraph'; text: string; runs?: ArticleBodySectionRun[] }
     | { kind: 'code'; text: string; lang?: string }
     | { kind: 'math'; text: string }
@@ -200,9 +206,11 @@
     const target = proseEl.value?.querySelector<HTMLElement>(`#${CSS.escape(item.id)}`)
     if (!target) return
     event.preventDefault()
+    target.tabIndex = -1
+    target.focus({ preventScroll: true })
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
-    window.history.replaceState(null, '', `#${item.id}`)
+    window.history.replaceState(window.history.state, '', `#${item.id}`)
     spiedId.value = item.id
   }
 
@@ -333,7 +341,7 @@
 
             <article
               ref="proseEl"
-              class="min-w-0 lg:col-start-2 [&_h2]:scroll-mt-(--spacing-2xl) [&_h3]:scroll-mt-(--spacing-2xl)"
+              class="min-w-0 lg:col-start-2 [&_h2]:scroll-mt-(--spacing-2xl) [&_h3]:scroll-mt-(--spacing-2xl) [&_:is(h2,h3)]:outline-none"
             >
               <DocProse>
                 <template
@@ -360,10 +368,12 @@
                     v-else-if="block.kind === 'math'"
                     :tex="block.text"
                     display
+                    class="mt-(--spacing-md)"
                   />
                   <component
                     :is="block.ordered ? 'ol' : 'ul'"
                     v-else-if="block.kind === 'list'"
+                    :start="block.start"
                   >
                     <li
                       v-for="(item, itemIndex) in block.items"

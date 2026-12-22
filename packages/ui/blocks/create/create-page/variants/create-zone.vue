@@ -4,6 +4,7 @@
 
   import { PAGE_COPY } from '../lib/page-copy'
   import CreateZoneForm, { type CreateZoneValues } from '../parts/create-zone-form.vue'
+  import { sampleZoneFile, sampleZoneValues } from '../sample'
 
   const loading = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -21,6 +22,8 @@
 
 <template>
   <CreateZoneForm
+    :default-values="sampleZoneValues"
+    :records-source="PAGE_COPY.quotedFile(sampleZoneFile)"
     :loading="loading"
     @submit="onSubmit"
   />

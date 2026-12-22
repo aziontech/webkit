@@ -11,7 +11,7 @@
   import { toast } from '@aziontech/ui/toast'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import { computed, nextTick, reactive, watch } from 'vue'
+  import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { GENERAL_COPY, type GeneralCopy } from './general-copy'
   import AppearanceGroup from './parts/appearance-group.vue'
@@ -131,7 +131,15 @@
     emit('submit', event, { ...form })
   }
 
-  const failed = computed(() => props.saveError !== '' && !props.saving)
+  const failure = ref(dirty.value ? props.saveError : '')
+  const failed = computed(() => failure.value !== '' && dirty.value && !props.saving)
+
+  watch([() => props.saving, () => props.saveError], ([saving, message]) => {
+    failure.value = saving || !dirty.value ? '' : message
+  })
+  watch(dirty, (changed) => {
+    if (!changed) failure.value = ''
+  })
 
   watch(
     () => props.saving,
@@ -245,7 +253,7 @@
       leave-to-class="translate-y-2 opacity-0"
     >
       <SaveBar
-        v-if="dirty || saving || failed"
+        v-if="dirty || saving"
         shortcut="meta+s"
         @save="submit"
       >
@@ -263,7 +271,7 @@
             class="min-w-0 text-body-sm text-(--text-default)"
           >
             <span class="text-label-md">{{ copy.settingsNotSaved }}</span>
-            {{ saveError }}
+            {{ failure }}
           </p>
         </template>
         <template #actions>

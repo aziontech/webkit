@@ -3,14 +3,14 @@ name: toggle-group
 category: action
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2904-5892
   node_id: 2904:5892
-checksum: 33e7c11d7abd4e4ba019ce18e78327bb7bc7f0a022888e65b79731227775f489
+checksum: 9ac39b42ffdb285faa12503b700c27a353b02fd1e5e01c50461fcc250364d9a6
 created: 2026-11-09
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # ToggleGroup — Component Spec
@@ -156,13 +156,14 @@ ToggleGroup is a connected group of buttons that picks exactly one value out of 
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `focus-ring` on each segment.
-- Keyboard map: the group is one tab stop (roving `tabindex`): `Tab` lands on the selected segment, or on the first enabled one when nothing is selected, and the next `Tab` leaves the group; `Enter` / `Space` select the focused segment; `ArrowRight` / `ArrowDown` and `ArrowLeft` / `ArrowUp` move the selection to the next / previous enabled segment, wrapping at the ends, and `Home` / `End` to the first / last enabled one (the APG radio group map), and focus moves with it so the newly checked radio is announced. An arrow pressed with `Alt`, `Ctrl` or `Meta` is left to the browser.
+- Keyboard map: the group is one tab stop (roving `tabindex`): `Tab` lands on the selected segment, or on the first enabled one when nothing is selected, and the next `Tab` leaves the group; `Enter` / `Space` select the focused segment; `ArrowRight` / `ArrowDown` and `ArrowLeft` / `ArrowUp` move the selection to the next / previous enabled segment, counted from the focused one, wrapping at the ends, and `Home` / `End` to the first / last enabled one (the APG radio group map), and focus moves with it so the newly checked radio is announced. An arrow pressed with `Alt`, `Ctrl` or `Meta` is left to the browser.
 - ARIA: root `role="radiogroup"` named by `ariaLabel` (`aria-label` is omitted when it is empty) or by a consumer `aria-labelledby` pointing at a visible label; each segment `role="radio"` with `aria-checked`; the indicator and the lock icon are `aria-hidden="true"`; a locked option adds a visually hidden `Locked` (`toggleGroup.locked`) after its label, so its name says why it is unavailable (`Enterprise Locked`), not only the glyph.
 - Icon-only segments (`showLabels` false): the icon is `aria-hidden="true"` and the option label stays in the segment as visually hidden text, so the radio keeps its accessible name; the same label is the segment's `title`.
 - Disabled options use the native `disabled` attribute, so they are skipped by arrow navigation, never take the tab stop and cannot be clicked.
+- Windows high contrast (`forced-colors`): the theme draws a 2px `SelectedItem` outline on the checked segment, so the selection shows without its fill.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons): selected text uses `var(--text-default)` on `var(--bg-selected)`, unselected text `var(--text-muted)` on `var(--bg-surface)`.
 - `motion-reduce:transition-none` on the segment color transition and on the indicator slide.
-- Touch target: segments fill the group height minus its padding (40px group at `size="large"`); under `pointer-coarse` a touch-target span extends each segment's hit area to 44px tall.
+- Touch target: segments fill the group height minus its padding (40px group at `size="large"`); each segment carries an invisible `aria-hidden` child (`data-slot="touch-target"`) that extends its hit area in height only, to at least 24px on a fine pointer (a `small` or `medium` segment is drawn 18px or 22px tall) and to 44px under `pointer-coarse`.
 - WAI-ARIA patterns: `radio-group`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
@@ -178,8 +179,9 @@ ToggleGroup is a connected group of buttons that picks exactly one value out of 
 | Key                  | English source   | Override prop                  |
 | -------------------- | ---------------- | ------------------------------ |
 | `toggleGroup.option` | `Option {index}` | an option `label` (or `value`) |
+| `toggleGroup.locked` | `Locked`         | —                              |
 
-- Option labels are consumer copy; the catalog string is only the fallback for an option with neither `label` nor `value`.
+- Option labels are consumer copy; `toggleGroup.option` is only the fallback for an option with neither `label` nor `value`, and `toggleGroup.locked` is the hidden word a locked option adds to its name.
 
 ## Responsive
 
@@ -197,10 +199,10 @@ ToggleGroup is a connected group of buttons that picks exactly one value out of 
 - Default
 - Sizes: composite story rendering every `size` value side-by-side.
 - Disabled: the whole choice is unavailable: `disabled` disables every option: the selected one keeps its fill, so the current choice still shows, and every label dims.
-- WithDisabledOption: a group with one disabled option, showing the lock affordance and that arrow navigation skips it. Justified: disabled is per option; the root `disabled` prop disables the whole group the same way.
+- WithDisabledOption: a group with one disabled option, which arrow navigation skips; `disabled` alone draws no lock. Justified: disabled is per option; the root `disabled` prop disables the whole group the same way.
 - WithLockedOption: a choice that a plan or a permission blocks: set `locked: true` beside `disabled: true` on that option: it draws the trailing lock and adds Locked to the option's name for screen readers.
-- Icons: options with an `icon`: one group shows icon and label, one is icon-only (`showLabels` false). Justified: the icon-only form changes how each option is named and cannot be shown in the Default frame.
-- IconOnly: use where the glyphs are well known, such as a List and Grid view switch.
+- Icons: one group where an option carries an `icon` beside its label.
+- IconOnly: use where the glyphs are well known, such as a List and Grid view switch (`showLabels` false). Justified: the icon-only form changes how each option is named and cannot be shown in the Default frame.
 - Fluid: the group with `fluid` inside a wider container. Justified: `fluid` changes the layout of the whole group and cannot be shown in the Default frame.
 
 ## Constraints — DO NOT

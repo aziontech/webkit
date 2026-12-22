@@ -263,7 +263,7 @@
             <ol class="flex w-full flex-col gap-(--spacing-2xs)">
               <li
                 v-for="(item, local) in task.steps"
-                :key="item.hotspotId"
+                :key="stepIndex(taskIndex, local)"
                 data-slot="tutorial-step"
                 :tabindex="stepIndex(taskIndex, local) === context.step.value ? -1 : undefined"
                 :aria-current="

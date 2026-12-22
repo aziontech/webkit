@@ -409,6 +409,15 @@ describe('Wizard', () => {
       expect(steps[1].hasAttribute('data-invalid')).toBe(false)
     })
 
+    it('keeps aria-current on the current step while it is invalid', async () => {
+      const view = await mount({ start: 0, invalidStep: 0 })
+      const [first, second] = railButtons(view)
+
+      expect(view.getAllByTestId('stepper-step')[0].getAttribute('data-status')).toBe('error')
+      expect(first.getAttribute('aria-current')).toBe('step')
+      expect(second.getAttribute('aria-current')).toBeNull()
+    })
+
     it('clears the error state once the step is no longer invalid', async () => {
       const view = await mount({ start: 1, invalidStep: 0 })
       await view.rerender({ start: 1, invalidStep: -1 })
@@ -736,6 +745,26 @@ describe('Wizard', () => {
       expect(Math.abs(primary!.left - footer.left)).toBeLessThan(1)
     })
 
+    it('centres the line over a choice step, clear of its content', async () => {
+      const view = render(
+        defineComponent({
+          components: { Choice },
+          template: `<div style="width: 400px"><Choice /></div>`
+        })
+      )
+      await nextTick()
+      await nextTick()
+      const choice = getComputedStyle(progressOf(view))
+      expect(choice.textAlign).toBe('center')
+      expect(choice.paddingBottom).toBe('16px')
+
+      await userEvent.click(view.getByRole('radio', { name: 'Europe' }))
+      await nextTick()
+      const form = getComputedStyle(progressOf(view))
+      expect(form.textAlign).toBe('start')
+      expect(form.paddingBottom).toBe('4px')
+    })
+
     it('translates the line', async () => {
       const view = render(inBox(400, 'pt-BR'))
       await nextTick()
@@ -754,6 +783,17 @@ describe('Wizard', () => {
     expect((view.getByRole('textbox', { name: /Name/ }) as HTMLInputElement).value).toBe('')
     expect(view.container.textContent).toContain('Choose a region')
     expect(view.container.textContent).not.toContain('South America')
+  })
+
+  it('draws the Optional line of an unreached step in the ink of its title', async () => {
+    const view = render(Optional)
+    await nextTick()
+    const step = view.getAllByTestId('stepper-step')[1]
+    const line = within(step).getByText('Optional')
+    expect(step.hasAttribute('data-disabled')).toBe(true)
+    expect(getComputedStyle(line).color).toBe(
+      getComputedStyle(within(step).getByText('Settings')).color
+    )
   })
 
   describe('data-slot extension point', () => {

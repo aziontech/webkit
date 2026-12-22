@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import { computed } from 'vue'
+  import { computed, nextTick, ref } from 'vue'
 
   import { CONFIGURABLE_COPY, type ConfigurableCopy } from '../configurable-copy'
 
@@ -23,6 +23,15 @@
   const editing = defineModel<boolean>('editing', { default: false })
 
   const copy = computed<ConfigurableCopy>(() => ({ ...CONFIGURABLE_COPY, ...props.labels }))
+
+  const controlsEl = ref<HTMLElement | null>(null)
+
+  const onReset = async (event: MouseEvent) => {
+    emit('reset', event)
+    await nextTick()
+    if (!props.customized)
+      controlsEl.value?.querySelector<HTMLElement>('button[aria-pressed]')?.focus()
+  }
 </script>
 
 <template>
@@ -33,14 +42,17 @@
     >
       {{ copy.editHelp }}
     </p>
-    <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
+    <div
+      ref="controlsEl"
+      class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)"
+    >
       <Button
         v-if="customized"
         :label="copy.resetLayout"
         variant="ghost"
         size="medium"
         icon="az az-replay"
-        @click="(event: MouseEvent) => emit('reset', event)"
+        @click="onReset"
       />
       <Button
         :label="editing ? copy.done : copy.editLayout"

@@ -94,6 +94,7 @@
   const panel = ref<InstanceType<typeof SelectPanel> | null>(null)
 
   const navigate = (key: string) => panel.value?.navigate(key)
+  const enterPanel = () => panel.value?.enterPanel() ?? false
 
   const focusTarget = computed(() => ctx.controlEl.value ?? ctx.triggerEl.value)
   const typed = () => ctx.searchable.value
@@ -105,9 +106,11 @@
   }
 
   ctx.navigate.value = navigate
+  ctx.enterPanel.value = enterPanel
 
   onBeforeUnmount(() => {
     if (ctx.navigate.value === navigate) ctx.navigate.value = null
+    if (ctx.enterPanel.value === enterPanel) ctx.enterPanel.value = null
   })
 
   watch(
@@ -142,6 +145,10 @@
   const onCreateClick = (event: globalThis.MouseEvent) => {
     ctx.create(event)
     ctx.focusControl()
+  }
+
+  const onStatePress = () => {
+    if (typed()) ctx.focusControl()
   }
 
   const onAction = (event: MouseEvent | KeyboardEvent) => {
@@ -266,6 +273,7 @@
         :data-alone="rowCount() === 0 || undefined"
         class="px-(--spacing-2xs) pb-(--spacing-2xs) data-[alone]:pt-(--spacing-2xs) data-[type=load-more]:px-0 data-[type=load-more]:pb-0"
         :data-testid="`${testId}__list-state`"
+        @click.capture="onStatePress"
         @retry="emit('retry', $event)"
         @load-more="emit('load-more', $event)"
       />

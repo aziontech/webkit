@@ -6,7 +6,7 @@
 - Source: `blocks/detail/detail-source/detail-source.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-source")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [CodeBlock](../../components/code-block.md), [CodeEditor](../../components/code-editor.md), [CopyButton](../../components/copy-button.md), [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), `ResizableHandle`, `ResizablePane`, `ResizableRoot`, [ScrollArea](../../components/scroll-area.md), [Skeleton](../../components/skeleton.md), [Table](../../components/table.md), `TableCellLink`, [ToggleGroup](../../components/toggle-group.md), [Tree](../../components/tree.md)
+- Components: [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [CodeBlock](../../components/code-block.md), [CodeEditor](../../components/code-editor.md), [CopyButton](../../components/copy-button.md), [EmptyState](../../components/empty-state.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), `ResizableHandle`, `ResizablePane`, `ResizableRoot`, [ScrollArea](../../components/scroll-area.md), [Skeleton](../../components/skeleton.md), [Table](../../components/table.md), `TableCellLink`, [ToggleGroup](../../components/toggle-group.md), [Tree](../../components/tree.md), `use-locale`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -87,7 +87,7 @@ The block takes its files through props and emits Save changes; it fetches nothi
 - **Files pane:** the source name as the heading, "Changed files" in Diff; search placeholder "Go to file"; empty "No files" with "This version has no source files."; no match `No files match "<query>".`.
 - **Bar actions:** "View changes", "View files", "Edit", "Cancel", "Save changes", "Saving changes…" while `saving`; disabled reason "No changes to save"; toggle "Unified", "Split".
 - **After Save changes:** the app confirms through `toast` with the object and the outcome, e.g. "2 files saved.", and reports a failure with what to do next, e.g. "The files were not saved. Try again."
-- **Meta:** "<n> lines, <size>"; on a folder "<n> folders, <n> files"; in Diff "Modified: <n> additions, <n> deletions" or "Added: …", singular for one.
+- **Meta:** "<n> lines, <size>", with the lines the pane numbers (the newline that ends a file is a line only in Edit); on a folder "<n> folders, <n> files"; in Diff "Modified: <n> additions, <n> deletions" or "Added: …", singular for one.
 - **Tree marks:** "Edited" for a draft; "+<added> −<removed>" in Diff.
 - **Folder list:** columns "Name", "Lines" ("Changes" in Diff), "Size"; a folder's size "<n> items"; the up row ".." with "Parent folder" under it.
 - **No file:** "No file open" with "Select a file to read it."; in Diff "No changes" with "This version changes no files."

@@ -61,16 +61,16 @@ export function editorPanes(
 }
 
 export const monacoOptions = (
+  props: { showLineNumbers: boolean; padLineNumbers: boolean; diff: boolean },
   readonly: boolean,
-  lineNumbers: boolean,
-  pad: boolean,
   ariaLabel: string
 ): Record<string, unknown> => ({
   readOnly: readonly,
   domReadOnly: readonly,
-  lineNumbers: lineNumbers ? (pad ? padLineNumber : 'on') : 'off',
+  lineNumbers: props.showLineNumbers ? (props.padLineNumbers ? padLineNumber : 'on') : 'off',
   lineNumbersMinChars: 4,
-  lineDecorationsWidth: 2,
+  lineDecorationsWidth: props.diff ? 18 : 2,
+  renderOverviewRuler: false,
   minimap: { enabled: false },
   renderFinalNewline: 'on' as const,
   automaticLayout: true,

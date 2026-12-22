@@ -1,6 +1,7 @@
 import { markRaw, ref } from 'vue'
 
 import type { SchemaFormMapRow } from '../injection-key'
+import { itemMove, moveKeys, type SchemaFormPathMove } from '../lib/schema-paths'
 import type { SchemaFormNode } from '../schema'
 
 export interface UseSchemaFormCollectionsReturn {
@@ -14,11 +15,16 @@ export interface UseSchemaFormCollectionsReturn {
 const objectOf = (rows: SchemaFormMapRow[]) =>
   Object.fromEntries(rows.filter((row) => row.key.trim()).map((row) => [row.key.trim(), row.value]))
 
+const indexesOf = (previous: object[], next: object[]) =>
+  new Map(next.map((token, index) => [previous.indexOf(token), index]))
+
 export function useSchemaFormCollections(
   valueAt: (path: string) => unknown,
-  setValue: (node: SchemaFormNode, next: unknown) => void
+  setValue: (node: SchemaFormNode, next: unknown) => void,
+  onMove: (move: SchemaFormPathMove) => void
 ): UseSchemaFormCollectionsReturn {
   const repeatTokens = new Map<string, object[]>()
+  const mapRowsStore = new Map<string, SchemaFormMapRow[]>()
   const listAt = (path: string): unknown[] => {
     const current = valueAt(path)
     return Array.isArray(current) ? current : []
@@ -35,18 +41,23 @@ export function useSchemaFormCollections(
     return tokens
   }
 
+  const moveItems = (path: string, previous: object[], next: object[]) => {
+    if (previous.every((token, index) => next[index] === token)) return
+    const move = itemMove(path, indexesOf(previous, next))
+    moveKeys(repeatTokens, move)
+    moveKeys(mapRowsStore, move)
+    onMove(move)
+  }
+
   const setRepeat = (node: SchemaFormNode, next: object[]) => {
     const previous = repeatTokens.get(node.path) ?? []
     const items = listAt(node.path)
-    const list = next.map((token) => {
-      const index = previous.indexOf(token)
-      return index >= 0 ? (items[index] ?? {}) : {}
-    })
+    const list = next.map((token) => items[previous.indexOf(token)] ?? {})
+    moveItems(node.path, previous, next)
     repeatTokens.set(node.path, next)
     setValue(node, list.length ? list : undefined)
   }
 
-  const mapRowsStore = new Map<string, SchemaFormMapRow[]>()
   const mapVersion = ref(0)
 
   const mapRowsOf = (node: SchemaFormNode): SchemaFormMapRow[] => {

@@ -41,6 +41,7 @@
   "files": [
     "sample.ts",
     "composables/use-csv-import.ts",
+    "lib/column-constraints.ts",
     "lib/column-types.ts",
     "lib/csv.ts",
     "lib/draft-table.ts",

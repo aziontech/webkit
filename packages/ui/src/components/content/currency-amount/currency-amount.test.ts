@@ -1,12 +1,61 @@
+import '../../../test/reflow.css'
+
 import { render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
 
 import Default from '../../../../examples/currency-amount/default.vue'
 import Sizes from '../../../../examples/currency-amount/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import CurrencyAmount from './currency-amount.vue'
 
+function baselineOf(el: HTMLElement) {
+  const probe = document.createElement('span')
+  probe.style.cssText = 'display: inline-block; width: 0; height: 0'
+  el.append(probe)
+  const { bottom } = probe.getBoundingClientRect()
+  probe.remove()
+  return bottom
+}
+
+afterEach(async () => {
+  await page.viewport(1280, 800)
+})
+
 describe('CurrencyAmount', () => {
+  it.each([390, 700, 1280])(
+    'sets the large suffix on the baseline of the figure at %ipx',
+    async (width) => {
+      await page.viewport(width, 800)
+      const { getByTestId } = render(CurrencyAmount, {
+        props: { value: '25', suffix: '/mo', size: 'large' }
+      })
+      const figure = baselineOf(getByTestId('currency-amount__value'))
+      const suffix = baselineOf(getByTestId('currency-amount__suffix'))
+      expect(Math.abs(figure - suffix)).toBeLessThanOrEqual(0.5)
+    }
+  )
+
+  it('keeps the slash of the suffix first in a right-to-left page', () => {
+    const { getByTestId } = render({
+      components: { CurrencyAmount },
+      template: '<div dir="rtl"><CurrencyAmount value="25" suffix="/mo" size="large" /></div>'
+    })
+    const suffix = getByTestId('currency-amount__suffix')
+    const text = suffix.firstChild!
+    const slash = text.textContent!.indexOf('/')
+    const leftOf = (index: number) => {
+      const range = document.createRange()
+      range.setStart(text, index)
+      range.setEnd(text, index + 1)
+      return range.getBoundingClientRect().left
+    }
+    expect(leftOf(slash)).toBeLessThan(leftOf(slash + 1))
+    expect(suffix.getBoundingClientRect().right).toBeLessThanOrEqual(
+      getByTestId('currency-amount__amount').getBoundingClientRect().left
+    )
+  })
+
   it('renders the default testid on the root', () => {
     const { getByTestId } = render(CurrencyAmount)
     // No consumer data-testid -> the component's fallback.

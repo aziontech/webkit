@@ -127,7 +127,7 @@ File: `examples/feature-item/without-icon.vue`
 
 #### Linked
 
-Set `href` when the claim has a page of its own: the whole claim is the link and its headline closes on an arrow, so a band of claims carries no row of "learn more" buttons under it. The link covers the nearest positioned ancestor, so the cell it sits in is the hover and click target.
+Set `href` when the claim has a page of its own: the whole claim is the link and its headline closes on an arrow, so a band of claims carries no row of "learn more" buttons under it. The hover and click target is the claim itself plus a little space above and below it; for a whole cell that links, use the `link` of `BentoGrid.Cell`.
 
 File: `examples/feature-item/linked.vue`
 

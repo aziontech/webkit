@@ -75,5 +75,5 @@
  "useWhen": ["To open every blog post and every success story page."],
  "avoidWhen": ["For a list of articles: use `article-index-section`.","For a closing row of related articles: use `article-cards-section`."],
  "related": ["`doc-prose`: the reading-measure typography the body renders in.","`doc-table-of-contents`: the outline rail fed by the body's headings."],
- "bestPractices": ["Write the body as plain blocks: headings, paragraphs and `-` lists separated by blank lines; inline markdown is rendered as text.","Mark the last breadcrumb entry `active` (it renders `aria-current=\"page\"`)."]
+ "bestPractices": ["Write the body as plain blocks: headings, paragraphs and `-` lists separated by blank lines; links, `**strong**`, `*emphasis*`, `` `code` `` and `$maths$` render inside paragraphs and list items.","Mark the last breadcrumb entry `active` (it renders `aria-current=\"page\"`)."]
 }

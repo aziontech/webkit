@@ -2,6 +2,7 @@
   import { computed, ref, useAttrs, useId, watch } from 'vue'
 
   import { useAppNavigation } from '../../../composables/use-app-navigation'
+  import { useRouteFocus } from '../../../composables/use-route-focus'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import type { StatusIndicatorSeverity } from '../../feedback/status-indicator/status-indicator.vue'
@@ -127,10 +128,13 @@
   const mainId = `${useId()}-main`
 
   const pageKey = ref(0)
+  const mainEl = ref<globalThis.HTMLElement | null>(null)
 
   watch(currentPage, (_next, previous) => {
     if (previous) pageKey.value += 1
   })
+
+  useRouteFocus(mainEl, pageKey)
 
   const paletteGroups = computed(() => {
     const groups = props.navigation.menus.map((menu) => ({
@@ -224,9 +228,10 @@
     <main
       :id="mainId"
       :key="pageKey"
+      ref="mainEl"
       :data-testid="`${testId}__main`"
       :data-navigated="pageKey > 0 || null"
-      class="data-[navigated]:animate-page-enter motion-reduce:animate-none flex min-w-0 flex-1 flex-col"
+      class="data-[navigated]:animate-page-enter motion-reduce:animate-none [&_h1:focus]:outline-none flex min-w-0 flex-1 flex-col"
     >
       <slot />
     </main>

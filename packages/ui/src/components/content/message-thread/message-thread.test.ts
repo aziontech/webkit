@@ -360,6 +360,13 @@ describe('MessageThread', () => {
       expect(label.querySelector('i')).not.toBeNull()
     })
 
+    it('keeps the history glyph on the line of the event sentence', () => {
+      const line = render(EventExample).getByTestId('message-thread-item__event')
+      expect(line.querySelector('.az-history')!.parentElement!.textContent!.trim()).toBe(
+        'John Smith assigned the ticket to Networking'
+      )
+    })
+
     it('lists the To recipient in the Email example', () => {
       expect(render(Email).getByTestId('message-thread-item__recipients').textContent).toContain(
         'support@example.com'

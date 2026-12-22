@@ -49,15 +49,15 @@ describe('ToggleGroup', () => {
     expect(getByTestId('toggle-group').getAttribute('data-size')).toBe(expected)
   })
 
-  it('grows every segment hit area to 44px tall on coarse pointers, never sideways into a neighbour', () => {
+  it('grows every segment hit area to 24px tall, 44px on coarse pointers, never sideways into a neighbour', () => {
     const { getAllByRole } = render(ToggleGroup, {
       props: { options: OPTIONS, ariaLabel: 'Choose one' }
     })
 
     for (const option of getAllByRole('radio')) {
       const target = option.querySelector('[data-slot="touch-target"]')
-      expect(target?.className).toContain('pointer-coarse:block')
-      expect(target?.className).toContain('inset-y-[min(0rem,calc(50%-22px))]')
+      expect(target?.className).toContain('inset-y-[min(0rem,calc(50%-12px))]')
+      expect(target?.className).toContain('pointer-coarse:inset-y-[min(0rem,calc(50%-22px))]')
       expect(target?.className).toContain('inset-x-0')
     }
   })
@@ -230,14 +230,14 @@ describe('ToggleGroup', () => {
       props: { options: OPTIONS }
     })
 
-    const [first] = getAllByTestId('toggle-group__option')
+    const [first, second] = getAllByTestId('toggle-group__option')
 
     // Starts on "one" (index 0). ArrowRight -> "two".
     await fireEvent.keyDown(first, { key: 'ArrowRight' })
     expect(emitted()['update:modelValue'][0]).toEqual(['two'])
 
     // Now selected is "two"; ArrowLeft -> "one".
-    await fireEvent.keyDown(first, { key: 'ArrowLeft' })
+    await fireEvent.keyDown(second, { key: 'ArrowLeft' })
     expect(emitted()['update:modelValue'][1]).toEqual(['one'])
   })
 
@@ -253,11 +253,11 @@ describe('ToggleGroup', () => {
       props: { options: OPTIONS }
     })
 
-    const [first] = getAllByTestId('toggle-group__option')
+    const [first, second, third] = getAllByTestId('toggle-group__option')
     await fireEvent.keyDown(first, { key: 'ArrowDown' })
-    await fireEvent.keyDown(first, { key: 'End' })
-    await fireEvent.keyDown(first, { key: 'ArrowUp' })
-    await fireEvent.keyDown(first, { key: 'Home' })
+    await fireEvent.keyDown(second, { key: 'End' })
+    await fireEvent.keyDown(third, { key: 'ArrowUp' })
+    await fireEvent.keyDown(second, { key: 'Home' })
     expect(emitted()['update:modelValue']).toEqual([['two'], ['three'], ['two'], ['one']])
   })
 
@@ -288,6 +288,20 @@ describe('ToggleGroup', () => {
     // Starts on "one" (index 0). ArrowLeft wraps to "three" (last).
     await fireEvent.keyDown(first, { key: 'ArrowLeft' })
     expect(emitted()['update:modelValue'][0]).toEqual(['three'])
+  })
+
+  it.each([
+    ['nothing is selected', OPTIONS, '', 'ArrowLeft', 'three'],
+    ['nothing is selected', OPTIONS, '', 'ArrowRight', 'two'],
+    ['the selected option is disabled', OPTIONS_WITH_DISABLED, 'two', 'ArrowLeft', 'three'],
+    ['the selected option is disabled', OPTIONS_WITH_DISABLED, 'two', 'ArrowRight', 'three']
+  ])('moves from the focused option when %s', async (_, options, modelValue, key, expected) => {
+    const { getAllByTestId, emitted } = render(ToggleGroup, { props: { options, modelValue } })
+    const [first] = getAllByTestId('toggle-group__option')
+    expect(first.getAttribute('tabindex')).toBe('0')
+    first.focus()
+    await fireEvent.keyDown(first, { key })
+    expect(emitted()['update:modelValue']).toEqual([[expected]])
   })
 
   it('does not emit when a disabled option is clicked', async () => {

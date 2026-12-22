@@ -58,12 +58,20 @@
       integration?: SolutionIntegration
       /** The applications that run the integration. Left out, the sample renders. */
       installs?: SolutionInstall[]
+      /** The applications it can be installed on. Left out, the ones in `installs`, or the sample without `integration`. */
+      applications?: string[]
       /** The application an install or update is running on; empty when none runs. */
       running?: string
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<MarketplaceCopy>
     }>(),
-    { integration: undefined, installs: undefined, running: '', labels: () => ({}) }
+    {
+      integration: undefined,
+      installs: undefined,
+      applications: undefined,
+      running: '',
+      labels: () => ({})
+    }
   )
 
   const emit = defineEmits<{
@@ -87,7 +95,13 @@
   const installs = computed(
     () => props.installs ?? (props.integration ? [] : sampleSolutionInstalls)
   )
-  const APPLICATIONS = sampleSolutionApplications
+  const applications = computed(
+    () =>
+      props.applications ??
+      (props.integration
+        ? installs.value.map((item) => item.application)
+        : sampleSolutionApplications)
+  )
   const installedVersion = (app: string) =>
     installs.value.find((item) => item.application === app)?.version
   const outdated = (app: string) => {
@@ -95,7 +109,7 @@
     return Boolean(version) && version !== integration.value.version
   }
   const options = computed(() =>
-    APPLICATIONS.map((app) => ({
+    applications.value.map((app) => ({
       value: app,
       installed: Boolean(installedVersion(app)),
       outdated: outdated(app)

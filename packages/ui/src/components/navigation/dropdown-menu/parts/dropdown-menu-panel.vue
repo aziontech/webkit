@@ -48,6 +48,12 @@
     if (el) panelBodyEl.value = el
   })
 
+  const leaving = ref(false)
+
+  watch(ctx.isOpen, (open) => {
+    leaving.value = !open
+  })
+
   function onAnchorRef(el: unknown) {
     emit('anchor', el as globalThis.HTMLElement | null)
   }
@@ -58,6 +64,7 @@
 
   function onAfterLeave() {
     panelBodyEl.value = null
+    leaving.value = false
   }
 
   const portalLocale = usePortalLocale()
@@ -76,7 +83,7 @@
     :disabled="!teleportReady"
   >
     <span
-      v-if="anchored && ctx.isOpen.value"
+      v-if="anchored && (ctx.isOpen.value || leaving)"
       :ref="onAnchorRef"
       aria-hidden="true"
       :style="anchorStyle"

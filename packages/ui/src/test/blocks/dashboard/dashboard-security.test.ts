@@ -82,6 +82,24 @@ describe('dashboard/dashboard-security', () => {
     expect(table?.textContent).not.toContain('203.0.113.42')
   })
 
+  it('says no request was blocked when the source IP list is empty and nobody searched', async () => {
+    const view = render(Security, { props: { sourceIps: [] } })
+    const table = () => byTestId('data-table', view.container as HTMLElement)?.textContent
+    await waitFor(() => expect(table()).toContain('No blocked requests in this period'))
+    expect(table()).not.toContain('Change the search.')
+    await fireEvent.update(
+      view.getByRole('textbox', { name: 'Search addresses, networks or attacks' }),
+      'kubernetes'
+    )
+    await waitFor(() => expect(table()).toContain('No matching rows'))
+  })
+
+  it('says nothing needs attention instead of a blank card with 0 open', async () => {
+    const view = render(Security, { props: { attention: [] } })
+    await waitFor(() => expect(view.container.textContent).toContain('Nothing needs attention'))
+    expect(view.container.textContent).not.toContain('0 open')
+  })
+
   it('shows the add rule set empty state when every region is empty', () => {
     const view = render(Security, {
       props: {

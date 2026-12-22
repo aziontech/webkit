@@ -119,6 +119,8 @@ Every prop, event and type, with the go-live code: [account-personal-tokens/api.
 - **Status:** `Active`, `Expires in 3 days`, `Expired`, `Revoked`. **Last used:** relative time, or `Never used`.
 - **Reveal:** title `Copy your new token`; warning `Copy the token and store it somewhere safe, such as a secret manager. After you close this dialog, it cannot be shown again; create a new one if it is lost.`
 - **Revoke:** title `Revoke token`; description `Scripts and tools that use “<name>” stop working right away. You cannot undo this.`; button `Revoke token`; toast `Token “<name>” revoked. Requests that use it are now refused.`
+- **Delete:** title `Delete token`; an expired or revoked token reads `“<name>” no longer works; deleting removes it from this list.` (`deleteDescription`), and a live one, offered only without `revocable`, reads `Scripts and tools that use “<name>” stop working right away. You cannot undo this.` (`deleteLiveDescription`).
+- **Drawer description:** `The token acts as you, with your permissions, until it expires or you revoke it.` (`drawerDescription`); without `revocable` it says `or you delete it.` (`drawerDescriptionDeleteOnly`).
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
 
 ## Accessibility

@@ -76,6 +76,7 @@ export const ENVIRONMENT_COPY = {
   domains: 'Domains',
   domainsDescription: (name: string) => `The addresses that route to ${name}.`,
   addDomain: 'Add domain',
+  settingsLoading: 'Loading the environment settings.',
   addDomainLoading: 'The environment is still loading.',
   columnDomain: 'Domain',
   columnCertificate: 'Certificate',
@@ -86,7 +87,7 @@ export const ENVIRONMENT_COPY = {
     id
       ? `No environment has the ID ${id}. It may have been deleted, or it belongs to another account.`
       : 'This environment may have been deleted, or it belongs to another account.',
-  backToWorkloads: 'Back to workloads',
+  backToServices: 'Back to services',
   saving: 'Saving changes…',
   unsaved: 'You have unsaved changes.',
   discard: 'Discard',

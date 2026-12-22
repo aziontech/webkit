@@ -12,6 +12,7 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import Tabs from '@aziontech/ui/tabs'
+  import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { computed, ref, useId, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../lib/resource-copy'
@@ -66,10 +67,12 @@
   }>()
 
   const activeTab = ref('settings')
-  const record = props.record ?? { ...sampleDeployableResource, domains: sampleDeployableDomains }
-  const savedName = computed(() => props.record?.name ?? record.name)
+  const sampleRecord = { ...sampleDeployableResource, domains: sampleDeployableDomains }
+  const record = computed(() => props.record ?? sampleRecord)
+  const savedName = computed(() => record.value.name)
+  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
   const nameId = useId()
-  const nameEl = ref<InstanceType<typeof Input> | null>(null)
+  const formEl = ref<HTMLFormElement | null>(null)
 
   const {
     form,
@@ -77,7 +80,7 @@
     dirty,
     save,
     discard,
-    nameError,
+    missing,
     removeDomain,
     addDomain,
     renameDomain,
@@ -90,8 +93,12 @@
       error: () => props.error,
       submit: (event, values) => emit('submit', event, values)
     },
-    () => nameEl.value?.focus()
+    {
+      failure: () => ({ title: copy.value.settingsSaveFailed, retry: copy.value.retry }),
+      focusInvalid: () => void focusFirstInvalid(formEl.value)
+    }
   )
+  const nameError = computed(() => missing.value.includes('name'))
   const domainOpen = ref(false)
   const editedDomain = ref<DeployableDomainRow | null>(null)
   const takenDomains = computed(() =>
@@ -107,8 +114,6 @@
     if (editedDomain.value) renameDomain(editedDomain.value.id, domain)
     else addDomain(domain)
   }
-
-  const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
   const shownTab = computed({
     get: () => activeTab.value,
@@ -197,7 +202,8 @@
           />
 
           <form
-            class="mt-(--layout-section-gap) flex min-w-0 flex-col"
+            ref="formEl"
+            class="layout-section-start flex min-w-0 flex-col"
             :aria-label="copy.deployableFormLabel"
             novalidate
             @submit.prevent="save"
@@ -221,7 +227,6 @@
                         <div class="flex w-full flex-col gap-(--spacing-xs)">
                           <Input
                             :id="nameId"
-                            ref="nameEl"
                             v-model="form.name"
                             size="large"
                             class="w-full"

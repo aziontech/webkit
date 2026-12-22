@@ -14,6 +14,7 @@
     type DeployDrawerTarget,
     type DeployDrawerValues
   } from '../blocks/create-deploy-drawer.vue'
+  import { findWorkload } from '../lib/certificates'
   import { useDemoState } from '../lib/demo-state'
   import { useDeployTargets } from '../lib/deploy-targets'
   import { useMockRequest } from '../lib/mock-request'
@@ -25,7 +26,7 @@
   const route = useRoute()
   const router = useRouter()
   const id = String(route.params.id ?? '')
-  const workload = findProjectRecord(id)
+  const workload = findProjectRecord(id) ?? findWorkload(id)
   const name = workload?.name ?? id
   const workloadPath = `/console/workloads/${id}`
 
@@ -57,7 +58,8 @@
   })
 
   onMounted(() => {
-    open.value = true
+    if (workload) open.value = true
+    else void router.replace(workloadPath)
   })
 
   const onSubmit = (_event: Event, values: DeployDrawerValues) => {

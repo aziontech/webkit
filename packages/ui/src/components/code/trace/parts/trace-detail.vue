@@ -128,7 +128,7 @@
     >
       <p class="text-label-sm text-(--text-default)">{{ t('trace.events') }}</p>
       <dl
-        class="m-0 grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-x-(--spacing-md) gap-y-(--spacing-2xs)"
+        class="m-0 grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-baseline gap-x-(--spacing-md) gap-y-(--spacing-2xs)"
       >
         <template
           v-for="item in events"
@@ -137,7 +137,7 @@
           <dt class="truncate text-label-sm text-(--text-muted) tabular-nums">
             <bdi>{{ item.time }}</bdi>
           </dt>
-          <dd class="m-0 min-w-0 text-label-code-sm break-words text-(--text-default)">
+          <dd class="m-0 min-w-0 text-body-code-sm break-words text-(--text-default)">
             <bdi>{{ item.name }}</bdi>
           </dd>
         </template>
@@ -150,7 +150,7 @@
     >
       <p class="text-label-sm text-(--text-default)">{{ t('trace.attributes') }}</p>
       <dl
-        class="m-0 grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-x-(--spacing-md) gap-y-(--spacing-2xs)"
+        class="m-0 grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-baseline gap-x-(--spacing-md) gap-y-(--spacing-2xs)"
       >
         <template
           v-for="item in attributes"
@@ -159,7 +159,7 @@
           <dt class="truncate text-label-sm text-(--text-muted)">
             <bdi>{{ item.key }}</bdi>
           </dt>
-          <dd class="m-0 min-w-0 text-label-code-sm break-words text-(--text-default)">
+          <dd class="m-0 min-w-0 text-body-code-sm break-words text-(--text-default)">
             <bdi>{{ item.value }}</bdi>
           </dd>
         </template>

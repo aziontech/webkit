@@ -187,6 +187,19 @@ describe('CopyPromptButton', () => {
     expect(hidden.getByTestId('copy-prompt-button')).toBeTruthy()
   })
 
+  it('emits the text it copied when the value changes while the write is pending', async () => {
+    let finish = () => {}
+    const spy = vi
+      .spyOn(navigator.clipboard, 'writeText')
+      .mockReturnValue(new Promise<void>((resolve) => (finish = resolve)))
+    const view = render(CopyPromptButton, { props: { value: 'first' } })
+    await fireEvent.click(view.getByRole('button'))
+    expect(spy).toHaveBeenCalledWith('first')
+    await view.rerender({ value: 'second' })
+    finish()
+    await waitFor(() => expect(view.emitted('copy')).toEqual([[expect.any(MouseEvent), 'first']]))
+  })
+
   it('copies the value, emits copy, shows and announces Copied, then resets', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const spy = mockClipboard()

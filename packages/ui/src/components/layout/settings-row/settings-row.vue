@@ -37,7 +37,7 @@
     required?: boolean
   }
 
-  withDefaults(defineProps<SettingsRowProps>(), {
+  const props = withDefaults(defineProps<SettingsRowProps>(), {
     description: '',
     variant: 'field',
     depth: 0,
@@ -66,6 +66,12 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'settings-row')
 
+  const stack = computed(() => {
+    if (props.variant === 'stacked') return 'always'
+    if (props.variant === 'compact') return props.stackable ? 'md' : null
+    return props.stackable ? 'lg' : 'md'
+  })
+
   const DEPTH_CLASS =
     'data-[depth=1]:border-s data-[depth=2]:border-s data-[depth=1]:border-(--border-default) data-[depth=2]:border-(--border-default) data-[depth=1]:ps-(--spacing-md) ' +
     'data-[depth=2]:ps-(--spacing-md) data-[depth=2]:ms-(--spacing-md)'
@@ -73,26 +79,19 @@
   const TEXT_CLASS =
     'flex flex-col ' +
     '[&>[data-slot=item-description]]:line-clamp-none [&>[data-slot=item-description]]:text-wrap ' +
+    '@max-md/settings-row:data-[stack=md]:ms-0 @max-md/settings-row:data-[stack=md]:border-s-0 @max-md/settings-row:data-[stack=md]:ps-0 ' +
+    '@max-lg/settings-row:data-[stack=lg]:ms-0 @max-lg/settings-row:data-[stack=lg]:border-s-0 @max-lg/settings-row:data-[stack=lg]:ps-0 ' +
     DEPTH_CLASS
 
   const STACK_CLASS =
-    'contents data-[variant=stacked]:flex data-[variant=stacked]:w-full data-[variant=stacked]:flex-col data-[variant=stacked]:items-stretch data-[variant=stacked]:gap-(--spacing-sm) ' +
+    'contents w-full min-w-0 flex-col items-stretch gap-(--spacing-xs) data-[stack=always]:flex data-[stack=always]:gap-(--spacing-sm) ' +
+    '@max-md/settings-row:data-[stack=md]:flex @max-lg/settings-row:data-[stack=lg]:flex ' +
     DEPTH_CLASS
 
   const CONTROL_CLASS =
     'contents ' +
     'data-[variant=field]:flex data-[variant=field]:min-w-0 data-[variant=field]:max-w-(--container-3xs) data-[variant=field]:flex-1 data-[variant=field]:justify-end ' +
-    '@max-md/settings-row:data-[variant=field]:max-w-none @max-md/settings-row:data-[variant=field]:basis-full @max-md/settings-row:data-[variant=field]:justify-start ' +
-    '@max-lg/settings-row:data-[variant=field]:data-[stackable]:max-w-none @max-lg/settings-row:data-[variant=field]:data-[stackable]:basis-full ' +
-    '@max-lg/settings-row:data-[variant=field]:data-[stackable]:justify-start ' +
-    '@max-md/settings-row:data-[variant=field]:data-[depth=1]:ps-[calc(var(--spacing-md)+var(--border-width-default))] ' +
-    '@max-md/settings-row:data-[variant=field]:data-[depth=2]:ps-[calc(var(--spacing-md)*2+var(--border-width-default))] ' +
-    '@max-lg/settings-row:data-[variant=field]:data-[stackable]:data-[depth=1]:ps-[calc(var(--spacing-md)+var(--border-width-default))] ' +
-    '@max-lg/settings-row:data-[variant=field]:data-[stackable]:data-[depth=2]:ps-[calc(var(--spacing-md)*2+var(--border-width-default))] ' +
-    '@max-md/settings-row:data-[variant=compact]:data-[stackable]:flex @max-md/settings-row:data-[variant=compact]:data-[stackable]:basis-full ' +
-    '@max-md/settings-row:data-[variant=compact]:data-[stackable]:justify-start ' +
-    '@max-md/settings-row:data-[variant=compact]:data-[stackable]:data-[depth=1]:ps-[calc(var(--spacing-md)+var(--border-width-default))] ' +
-    '@max-md/settings-row:data-[variant=compact]:data-[stackable]:data-[depth=2]:ps-[calc(var(--spacing-md)*2+var(--border-width-default))]'
+    '@max-md/settings-row:data-[stack=md]:max-w-none @max-lg/settings-row:data-[stack=lg]:max-w-none'
 </script>
 
 <template>
@@ -108,12 +107,13 @@
     class="@container/settings-row items-start"
   >
     <div
-      :data-variant="variant"
-      :data-depth="variant === 'stacked' ? depth : undefined"
+      :data-stack="stack"
+      :data-depth="depth"
       :class="STACK_CLASS"
     >
       <ItemContent>
         <div
+          :data-stack="stack"
           :data-depth="variant === 'stacked' ? undefined : depth"
           :class="TEXT_CLASS"
         >
@@ -123,7 +123,7 @@
               v-if="required"
               :data-testid="`${testId}__required`"
               aria-hidden="true"
-              class="text-label-sm text-(--text-default)"
+              class="-ms-(--spacing-2xs) text-label-sm text-(--text-default)"
               >*</span
             >
             <Hint
@@ -142,8 +142,7 @@
       </ItemContent>
       <div
         :data-variant="variant"
-        :data-stackable="stackable || null"
-        :data-depth="depth"
+        :data-stack="stack"
         :class="CONTROL_CLASS"
       >
         <ItemActions

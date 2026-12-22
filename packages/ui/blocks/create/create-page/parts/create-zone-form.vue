@@ -15,20 +15,12 @@
 
   import { type CreatePageDomainErrors, validateDomainForm } from '../domain-validation'
   import { PAGE_COPY, type PageCopy } from '../lib/page-copy'
+  import { type ParsedZone, parseZoneFile, type ZoneRecord } from '../lib/parse-zone-file'
+  import { sampleZoneFile, sampleZoneValues } from '../sample'
   import { useCreateForm } from '../use-create-form'
   import CreationFrame from './creation-frame.vue'
 
-  /** One record of the imported zone file. */
-  export interface ZoneRecord {
-    /** The owner name, `@` for the zone origin. */
-    name: string
-    /** The record type: A, CNAME, MX… */
-    type: string
-    /** The record data. */
-    value: string
-    /** Time to live in seconds. */
-    ttl: number
-  }
+  export type { ZoneRecord } from '../lib/parse-zone-file'
 
   /** The zone Create zone sends. */
   export interface CreateZoneValues {
@@ -44,12 +36,11 @@
     records: ZoneRecord[]
   }
 
-  interface ParsedZone {
-    origin: string
-    records: ZoneRecord[]
-  }
-
   export interface CreateZoneFormProps {
+    /** The values the form starts from, the records of a zone file already read included; `{}` starts blank. Left out, the sample renders. */
+    defaultValues?: Partial<CreateZoneValues>
+    /** Where the starting records came from, named in the hint of Records; empty reads the imported zone file. */
+    recordsSource?: string
     /** The create request is in flight: the form locks and Save spins. */
     loading?: boolean
     /** Why the create request failed, shown in an inline error with Try again under the page title. */
@@ -63,6 +54,8 @@
   }
 
   const props = withDefaults(defineProps<CreateZoneFormProps>(), {
+    defaultValues: undefined,
+    recordsSource: '',
     loading: false,
     error: '',
     listHref: '/edge-dns',
@@ -81,7 +74,13 @@
     { label: copy.value.createZone }
   ])
 
-  const form = reactive({ name: 'example.com', domain: 'example.com', dnssec: false, active: true })
+  const start: Partial<CreateZoneValues> = props.defaultValues ?? sampleZoneValues
+  const form = reactive({
+    name: start.name ?? '',
+    domain: start.domain ?? '',
+    dnssec: start.dnssec ?? false,
+    active: start.active ?? true
+  })
   const errors = reactive<CreatePageDomainErrors>({
     name: '',
     nameKind: 'required',
@@ -91,54 +90,11 @@
   const advancedOpen = ref(false)
   const zoneFilePicker = useFilePicker({ accept: '.zone,.txt,.db,text/plain' })
 
-  const records = ref<ZoneRecord[]>([
-    { name: '@', type: 'A', value: '192.0.2.10', ttl: 3600 },
-    { name: 'www', type: 'CNAME', value: 'example.com.', ttl: 3600 },
-    { name: 'api', type: 'A', value: '198.51.100.24', ttl: 300 },
-    { name: '@', type: 'MX', value: '10 mail.example.com.', ttl: 3600 },
-    { name: '@', type: 'TXT', value: '"v=spf1 include:_spf.example.com ~all"', ttl: 3600 }
-  ])
-  const importedFrom = ref(copy.value.quotedFile('example.com.zone'))
-
-  const RECORD_TYPES = ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'SRV', 'CAA', 'PTR', 'NS', 'SOA']
-  const KEPT_BY_PROVIDER = ['SOA', 'NS']
-
-  const readRecord = (parts: string[], typeAt: number, ttl: number): ZoneRecord | null => {
-    const [name] = parts
-    const type = parts[typeAt]
-    if (!name || !type || KEPT_BY_PROVIDER.includes(type)) return null
-    const recordTtl = parts.slice(1, typeAt).find((part) => /^\d+$/.test(part))
-    return {
-      name,
-      type,
-      value: parts.slice(typeAt + 1).join(' '),
-      ttl: recordTtl ? Number(recordTtl) : ttl
-    }
-  }
-
-  const parseZoneFile = (text: string): ParsedZone => {
-    let origin = ''
-    let ttl = 3600
-    const parsed: ZoneRecord[] = []
-    for (const raw of text.split(/\r?\n/)) {
-      const line = raw.replace(/;.*$/, '').trim()
-      if (!line) continue
-      const parts = line.split(/\s+/)
-      if (parts[0] === '$ORIGIN') {
-        origin = (parts[1] ?? '').replace(/\.$/, '')
-        continue
-      }
-      if (parts[0] === '$TTL') {
-        ttl = Number.parseInt(parts[1] ?? '', 10) || ttl
-        continue
-      }
-      const typeAt = parts.findIndex((part, index) => index > 0 && RECORD_TYPES.includes(part))
-      if (typeAt < 1) continue
-      const record = readRecord(parts, typeAt, ttl)
-      if (record) parsed.push(record)
-    }
-    return { origin, records: parsed }
-  }
+  const records = ref<ZoneRecord[]>((start.records ?? []).map((record) => ({ ...record })))
+  const importedFrom = ref(
+    props.recordsSource ||
+      (props.defaultValues ? copy.value.importedZoneFile : copy.value.quotedFile(sampleZoneFile))
+  )
 
   const RECORD_PREVIEW = 50
   const recordKey = (record: ZoneRecord) => `${record.name}|${record.type}|${record.value}`
@@ -192,30 +148,40 @@
     applyParsed(parsed, copy.value.pastedZoneFile)
   }
 
-  const restoreRecords = (snapshot: ZoneRecord[], source: string) => {
-    records.value = snapshot
-    importedFrom.value = source
+  const restoreSource = (source: string) => {
+    if (!importedFrom.value) importedFrom.value = source
   }
 
   const removeRecord = (index: number) => {
-    const snapshot = [...records.value]
     const source = importedFrom.value
     const [record] = records.value.splice(index, 1)
     if (!records.value.length) importedFrom.value = ''
     if (!record) return
+    const undo = () => {
+      if (records.value.some((entry) => recordKey(entry) === recordKey(record))) return
+      records.value.splice(Math.min(index, records.value.length), 0, record)
+      restoreSource(source)
+    }
     toast.info(copy.value.recordRemoved(record.type, record.name), {
-      action: { label: copy.value.undo, onClick: () => restoreRecords(snapshot, source) }
+      action: { label: copy.value.undo, onClick: undo }
     })
   }
 
   const discardImport = () => {
-    const snapshot = [...records.value]
+    const discarded = [...records.value]
     const source = importedFrom.value
-    const count = snapshot.length
     records.value = []
     importedFrom.value = ''
-    toast.info(copy.value.recordsDiscarded(count), {
-      action: { label: copy.value.undo, onClick: () => restoreRecords(snapshot, source) }
+    const undo = () => {
+      const restored = new Set(discarded.map(recordKey))
+      records.value = [
+        ...discarded,
+        ...records.value.filter((record) => !restored.has(recordKey(record)))
+      ]
+      restoreSource(source)
+    }
+    toast.info(copy.value.recordsDiscarded(discarded.length), {
+      action: { label: copy.value.undo, onClick: undo }
     })
   }
 
@@ -223,7 +189,7 @@
 
   const formEl = ref<HTMLFormElement | null>(null)
 
-  const { guard, failure, submitting, submitButton, leave, submit } = useCreateForm({
+  const { guard, failure, attempt, submitting, submitButton, leave, submit } = useCreateForm({
     source: () => ({ form, records: records.value }),
     formEl,
     shortcutLabel: () => copy.value.createZone,
@@ -256,6 +222,7 @@
     :submit-label="copy.save"
     :submitting="submitting"
     :failure="failure"
+    :attempt="attempt"
     :failure-title="copy.zoneError"
     :labels="labels"
     :submit-button="submitButton"

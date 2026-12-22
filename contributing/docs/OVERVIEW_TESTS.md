@@ -263,7 +263,7 @@ Two mechanisms, verified in CI (`governance.yml` → build job):
 
 | Command (repo root)                                                        | What it runs                                                         |
 | -------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `pnpm test:browser-webkit`                                                 | full browser-mode suite, headless                                    |
+| `pnpm test:ui`                                                             | full browser-mode suite, headless                                    |
 | `pnpm test:ui:watch`                                                       | watch mode                                                           |
 | `pnpm test:ui:ui`                                                          | Vitest UI with a **headed** browser (debugging)                      |
 | `pnpm test:ui:coverage`                                                    | suite + V8 coverage report (`text` + `lcov`)                         |

@@ -2,6 +2,7 @@
   import { computed, onMounted, ref, useAttrs } from 'vue'
 
   import { useFieldAttrs } from '../../../composables/use-field-attrs'
+  import { passPress } from '../../../composables/use-shortcuts/lib/pass-press'
   import { FormValue } from '../parts/form-value'
 
   defineOptions({
@@ -66,10 +67,14 @@
   }
 
   function onKeydown(event: globalThis.KeyboardEvent) {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+      passPress(event, buttonEl.value?.parentElement)
+      return
+    }
     if (isDisabled.value) return
     if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault()
-      onToggle()
+      if (!event.repeat) onToggle()
     }
   }
 

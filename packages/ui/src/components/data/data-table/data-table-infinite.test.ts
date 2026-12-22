@@ -124,6 +124,44 @@ describe('DataTable', () => {
           expect(document.activeElement).toBe(view.getByTestId('data-table-load-more__load'))
         )
       })
+
+      it('leaves focus where the person moved it while the rows loaded', async () => {
+        const host = infiniteHost(make(0, 3), { onRowClick: () => {} })
+        const view = render(host.Host)
+        const search = document.createElement('input')
+        document.body.appendChild(search)
+        view.getByTestId('data-table-load-more__load').focus()
+        await userEvent.keyboard('{Enter}')
+        await nextTick()
+        search.focus()
+        host.data.value = [...host.data.value, ...make(100, 2)]
+        host.loadingMore.value = false
+        await nextTick()
+        await new Promise((resolve) => setTimeout(resolve, 30))
+        expect(document.activeElement).toBe(search)
+        search.remove()
+      })
+    })
+
+    it('asks once when a page fails, and again after a press or once new rows land', async () => {
+      const host = infiniteHost(make(0, 3))
+      const { getByTestId } = render(host.Host)
+      const pause = () => new Promise((resolve) => setTimeout(resolve, 100))
+      await waitFor(() => expect(host.calls.value).toBe(1))
+      await nextTick()
+      host.loadingMore.value = false
+      await pause()
+      expect(host.calls.value).toBe(1)
+
+      await fireEvent.click(getByTestId('data-table-load-more__load'))
+      expect(host.calls.value).toBe(2)
+      await nextTick()
+      host.loadingMore.value = false
+      await pause()
+      expect(host.calls.value).toBe(2)
+
+      host.data.value = [...host.data.value, ...make(3, 2)]
+      await waitFor(() => expect(host.calls.value).toBe(3))
     })
 
     it('renders no load-more band without more rows and none while the table is loading', async () => {

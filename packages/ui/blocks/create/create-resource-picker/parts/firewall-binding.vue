@@ -9,7 +9,7 @@
   import Switch from '@aziontech/ui/switch'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { onRadioListKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
-  import { computed, reactive, ref, watch } from 'vue'
+  import { computed, reactive, watch } from 'vue'
 
   import { usePagedList } from '../composables/use-paged-list'
   import type { ResourcePickerOption } from '../create-resource-picker.vue'
@@ -18,6 +18,8 @@
   import PickerWireRows from './picker-wire-rows.vue'
 
   export interface FirewallBindingProps {
+    /** The resource the firewall protects; a new firewall's name starts from it. Left out, the sample renders. */
+    projectName?: string
     /** The firewalls that can be bound; searched and paged in the browser. Left out, the sample renders. */
     firewalls?: ResourcePickerOption[]
     /** The next page is loading: skeleton rows follow the visible ones and Load more spins. */
@@ -29,6 +31,7 @@
   }
 
   const props = withDefaults(defineProps<FirewallBindingProps>(), {
+    projectName: 'web-app',
     firewalls: undefined,
     loading: false,
     error: '',
@@ -40,19 +43,35 @@
     'load-more': [event: MouseEvent]
   }>()
 
+  /** Whether a firewall is bound: the opt-in switch. */
+  const bound = defineModel<boolean>('bound', { default: true })
+
+  /** Bind an existing firewall or create a new one. */
+  const mode = defineModel<string>('mode', { default: 'new' })
+
+  /** The name of the new firewall. */
+  const name = defineModel<string>('name', { default: '' })
+
+  /** The chosen existing firewall. */
+  const selectedKey = defineModel<string>('selectedKey', { default: '' })
+
+  /** The modules turned on for the new firewall; a locked one is always on and never listed. */
+  const moduleKeys = defineModel<string[]>('moduleKeys', { default: () => ['waf'] })
+
   const copy = computed<ResourcePickerCopy>(() => ({ ...RESOURCE_PICKER_COPY, ...props.labels }))
 
   const firewallModes = computed(() => [
     { label: copy.value.existingFirewall, value: 'existing' },
     { label: copy.value.newFirewall, value: 'new' }
   ])
-  const projectName = 'web-app'
 
   const usePicker = () => {
-    const chosen = ref('')
     const message = computed(() => props.error)
     const loading = computed(() => props.loading)
-    const { showMore, ...list } = usePagedList(() => props.firewalls ?? sampleFirewalls, chosen)
+    const { showMore, ...list } = usePagedList(
+      () => props.firewalls ?? sampleFirewalls,
+      selectedKey
+    )
 
     const loadMore = (event: MouseEvent) => {
       if (loading.value || !list.remaining.value) return
@@ -60,24 +79,21 @@
       emit('load-more', event)
     }
 
-    return reactive({ ...list, chosen, message, loading, loadMore })
+    return reactive({ ...list, chosen: selectedKey, message, loading, loadMore })
   }
 
-  const enabled = ref(true)
-  const mode = ref('new')
-  const name = ref('')
-  const modules = reactive<Record<string, boolean>>({
-    waf: true,
-    networkShield: false,
-    botManager: false
-  })
   const firewallPicker = usePicker()
 
+  const onModule = (key: string, on: boolean) => {
+    const others = moduleKeys.value.filter((entry) => entry !== key)
+    moduleKeys.value = on ? [...others, key] : others
+  }
+
   watch(
-    [enabled, mode],
+    [bound, mode],
     () => {
-      if (enabled.value && mode.value === 'new' && !name.value)
-        name.value = projectName + '-firewall'
+      if (bound.value && mode.value === 'new' && !name.value)
+        name.value = `${props.projectName}-firewall`
     },
     { immediate: true }
   )
@@ -97,19 +113,19 @@
             variant="compact"
           >
             <Switch
-              v-model="enabled"
+              v-model="bound"
               :aria-label="copy.firewallToggle"
             />
           </SettingsRow>
         </Item.List>
 
         <div
-          :data-state="enabled ? 'open' : 'closed'"
+          :data-state="bound ? 'open' : 'closed'"
           class="grid grid-rows-[0fr] transition-all duration-moderate-02 ease-expressive-entrance data-[state=open]:grid-rows-[1fr] motion-reduce:transition-none"
         >
           <div
             class="min-w-0 overflow-hidden"
-            :inert="!enabled"
+            :inert="!bound"
           >
             <div class="border-t border-(--border-default)">
               <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-md) pb-0">
@@ -276,7 +292,8 @@
                     <Switch
                       v-else
                       key="editable"
-                      v-model="modules[module.key]"
+                      @update:model-value="(on: boolean) => onModule(module.key, on)"
+                      :model-value="moduleKeys.includes(module.key)"
                       :aria-label="module.title"
                     />
                   </SettingsRow>

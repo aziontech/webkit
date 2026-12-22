@@ -27,22 +27,22 @@
     state: VersionDetailState
     /** Why the version cannot change, shown in the read-only notice; empty uses a line for its state. */
     readonlyReason?: string
-    /** The page can't tell which version serves, so a built version reads as one to deploy, never to revert to. */
-    liveUnknown?: boolean
+    /** A built version to deploy, never to revert to: it is newer than the live one, or the live one is not known. */
+    toDeploy?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<VersionCopy>
   }
 
   const props = withDefaults(defineProps<SettingsPanelProps>(), {
     readonlyReason: '',
-    liveUnknown: false,
+    toDeploy: false,
     labels: () => ({})
   })
 
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
   const isDraft = computed(() => isEditableState(props.state))
   const notice = computed(() =>
-    readonlyNotice(props.state, props.readonlyReason, copy.value, props.liveUnknown)
+    readonlyNotice(props.state, props.readonlyReason, copy.value, props.toDeploy)
   )
 
   const form = defineModel<VersionDetailSettings>('form', { required: true })
@@ -124,7 +124,7 @@
 
             <component
               :is="isDraft ? 'fieldset' : 'div'"
-              class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
+              class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0"
             >
               <legend
                 v-if="isDraft"

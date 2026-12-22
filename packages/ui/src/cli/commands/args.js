@@ -35,34 +35,40 @@ const VALUE_FLAGS = new Set([
   '--page'
 ])
 
+const NEGATIVE_NUMBER = /^-\d/
+
+const isValue = (arg) => arg !== undefined && (!arg.startsWith('-') || NEGATIVE_NUMBER.test(arg))
+
 function splitValues(args) {
   const values = {}
+  const missingValues = []
   const rest = []
   for (let i = 0; i < args.length; i++) {
     const a = args[i]
-    if (VALUE_FLAGS.has(a)) {
+    if (!VALUE_FLAGS.has(a)) {
+      rest.push(a)
+    } else if (isValue(args[i + 1])) {
       values[a] = args[i + 1]
       i += 1
-      continue
+    } else {
+      missingValues.push(a)
     }
-    rest.push(a)
   }
-  return { values, rest }
+  return { values, missingValues, rest }
 }
 
 export function parseArgs(argv) {
-  const args = argv.slice(2)
-  const command = args.find((a) => !a.startsWith('-')) || null
-  const { values, rest } = splitValues(args)
+  const { values, missingValues, rest } = splitValues(argv.slice(2))
 
   const flagList = rest.filter((a) => a.startsWith('-'))
   const unknown = flagList.filter((f) => !KNOWN_FLAGS.has(f))
   const flags = new Set(flagList)
-  const positionals = rest.filter((a) => a !== command && !a.startsWith('-'))
+  const [command = null, ...positionals] = rest.filter((a) => !a.startsWith('-'))
 
   return {
     command,
     unknown,
+    missingValues,
     dryRun: flags.has('--dry-run'),
     recommended: flags.has('--recommended') && !flags.has('--strict'),
     yes: flags.has('--yes') || flags.has('-y'),

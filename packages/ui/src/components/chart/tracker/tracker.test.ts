@@ -1,10 +1,12 @@
 import { fireEvent, render } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
 
 import EmptyExample from '../../../../examples/tracker/empty.vue'
 import LoadingExample from '../../../../examples/tracker/loading.vue'
 import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { takesKey } from '../../../test/takes-key'
 import Tracker, { type TrackerItem } from './tracker.vue'
 
 const week: TrackerItem[] = [
@@ -83,6 +85,20 @@ describe('Tracker', () => {
 
     await fireEvent.keyDown(root, { key: 'ArrowLeft' })
     expect(activeIndexOf(view)).toBe(3)
+  })
+
+  it('takes Escape only with a block active and clears a keyboard reading when focus leaves', async () => {
+    const view = mount()
+    const root = view.getByTestId('tracker')
+    root.focus()
+    expect(await takesKey(root, 'Escape')).toBe(false)
+    await fireEvent.keyDown(root, { key: 'ArrowRight' })
+    expect(await takesKey(root, 'Escape')).toBe(true)
+    await fireEvent.keyDown(root, { key: 'ArrowRight' })
+    expect(activeIndexOf(view)).toBe(0)
+    root.blur()
+    await nextTick()
+    expect(activeIndexOf(view)).toBe(-1)
   })
 
   it('dims every block except the active one', async () => {

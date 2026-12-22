@@ -7,6 +7,7 @@ import {
   type ComputedRef,
   type MaybeRefOrGetter,
   nextTick,
+  readonly,
   type Ref,
   ref,
   toValue,
@@ -43,6 +44,8 @@ export interface UseCreateFormReturn<T> {
   guard: UseLeaveGuardReturn<T>
   /** Why the last request failed, shown inline under the page title; empty when it did not. */
   failure: ComputedRef<string>
+  /** How many requests have ended; keys the failure alert so a repeated failure is announced again. */
+  attempt: Readonly<Ref<number>>
   /** True while the request runs. */
   submitting: ComputedRef<boolean>
   /** What makes a Button this form's submit: its type, its loading state and the shortcut it answers to. Bind it with `v-bind`. */
@@ -116,5 +119,5 @@ export function useCreateForm<T>(options: UseCreateFormOptions<T>): UseCreateFor
     options.formEl.value?.querySelector('[role="alert"]')?.scrollIntoView({ block: 'nearest' })
   })
 
-  return { guard, failure, submitting, submitButton, leave, submit }
+  return { guard, failure, attempt: readonly(attempt), submitting, submitButton, leave, submit }
 }

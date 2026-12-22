@@ -1,6 +1,6 @@
 # ShellAiChat (`shell/shell-ai-chat`)
 
-> The app shell of a standalone AI chat product, as the Claude and ChatGPT apps draw it: `AppLayout` with no header bar, a resizable and collapsible `Sidebar` at the inline start (the Azion AI mark and a New chat icon button in its header, `ConversationHistory` with Search, New chat, Projects and the chats grouped by date as its body, and the account at its foot as a `DropdownMenu` with Settings, Get help and Log out), and the chat as the single `main`, filling the screen. When the rail is collapsed, and below 768 px of its own width where the rail becomes a drawer, a quiet row at the top holds Open chats and New chat. The open chat is `v-model:activeKey`; New chat clears it and emits `new-chat`. The chats, projects and account come in as props (the sample when left out), `loading` and `error` reach the history list, and every visible string reads from the copy catalog that `labels` replaces key by key. Composed once around the chat page (`ai/ai-chat` in the default slot); the primary state shows a stand-in welcome with the full `PromptInput` (attach, dictate, the model picker with favorites, the Effort sub-menu and the Ultracode switch).
+> The app shell of a standalone AI chat product, as the Claude and ChatGPT apps draw it: `AppLayout` with no header bar, a resizable and collapsible `Sidebar` at the inline start (the Azion AI mark and a New chat icon button in its header, `ConversationHistory` with Search, Projects and the chats grouped by date as its body, and the account at its foot as a `DropdownMenu` with Settings, Get help and Log out), and the chat as the single `main`, filling the screen. When the rail is collapsed, and below 768 px of its own width where the rail becomes a drawer, a quiet row at the top holds Open chats and New chat. The open chat is `v-model:activeKey`; New chat clears it and emits `new-chat`. The chats, projects and account come in as props (the sample when left out), `loading` and `error` reach the history list, and every visible string reads from the copy catalog that `labels` replaces key by key. Composed once around the chat page (`ai/ai-chat` in the default slot); the primary state shows a stand-in welcome with the full `PromptInput` (attach, dictate, the model picker with favorites, the Effort sub-menu and the Ultracode switch).
 
 - Surface: app
 - Source: `blocks/shell/shell-ai-chat/shell-ai-chat.vue` in `@aziontech/ui`
@@ -35,7 +35,7 @@ Resizable and collapsible (`shortcut`: Ctrl+B or ⌘B), never inside the drawer.
 
 ### C. New chat — `IconButton` with a `Tooltip` (required)
 
-A ghost `IconButton` named `New chat` (`az az-square-pen`) at the end of the rail header, with its `Tooltip`; the top row repeats it while the rail is hidden, next to Open chats (`az az-menu`).
+A ghost `IconButton` named `New chat` (`az az-square-pen`) at the end of the rail header, with its `Tooltip`; the top row repeats it while the rail is hidden, next to Open chats (`az az-menu`). The history below draws no New chat of its own (`creatable` stays off), so the rail holds one.
 
 ### D. Account — `DropdownMenu` over an `Avatar` (required)
 
@@ -43,7 +43,7 @@ The account row at the foot of the rail: `Avatar` with the initials, the name an
 
 ### E. Chats — `ConversationHistory` (required)
 
-The rail's body: Search, New chat, Projects and the chats grouped by date with their age. The open chat is `v-model:activeKey`; choosing a chat closes the drawer on a phone. New chat clears `activeKey` and emits `new-chat`.
+The rail's body: Search, Projects and the chats grouped by date with their age. The open chat is `v-model:activeKey`; choosing a chat closes the drawer on a phone. New chat clears `activeKey` and emits `new-chat`.
 
 ### F. Chat — `PromptInput` in the page body (required)
 
@@ -58,7 +58,7 @@ The block fetches nothing. The chats, projects and account are props; a prop lef
 | `chats` | `ConversationHistoryItem[]` | The reader's conversations, any order. |
 | `projects` | `ConversationHistoryProject[]` | The projects listed above the conversations. |
 | `account` | `ShellAiChatAccount` | The signed-in account at the foot of the rail: name, email and plan. |
-| `now` | `string` | The reference time for the history groups and ages. |
+| `now` | `string` | The reference time for the history groups and ages. Left out, the current time, or the sample clock while the sample chats show. |
 | `loading` | `boolean` | The history is loading: the rail holds placeholder rows. |
 | `error` | `string` | Why the history could not load, shown in place of the chats. |
 | `v-model:active-key` | `string \| null` | The open chat; New chat clears it. |
@@ -66,7 +66,7 @@ The block fetches nothing. The chats, projects and account are props; a prop lef
 
 | Event | Payload | When |
 | --- | --- | --- |
-| `new-chat` | `(event)` | New chat in the rail header, the history or the top row. |
+| `new-chat` | `(event)` | New chat in the rail header or the top row. |
 | `search-open` | `(event)` | Search in the history toolbar; open the app's chat search. |
 | `account-select` | `(event, value)` | An account menu item: `settings`, `help` or `logout`. |
 | `retry` | `(event)` | Try again on a history that failed to load (`error`). |

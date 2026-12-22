@@ -3,10 +3,10 @@ name: newsletter-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 created: 2026-11-05
-last_updated: 2026-12-04
-checksum: 37f83a704af61a39b88f2f807c1c971b4fba0a19d37bae8a36362e081737afaa
+last_updated: 2026-12-22
+checksum: d454482112c68591c67423970532c682663132da9e5d420ac01e543de217f113
 template: 2
 ---
 
@@ -115,8 +115,8 @@ The closing band whose ask is a newsletter sign-up: the overline and a large hea
 - Visual states: `default`, `invalid`, `loading`, `submitted`, `failed`
 - `invalid`: the field is `invalid` with `form.requiredMessage` when empty or `form.invalidMessage` when malformed, under the field; the field is `required` from the first render, so only a failed submit turns it red; focus returns to the field; typing clears it; nothing is emitted
 - `loading` (prop): the field is disabled, the button shows its loading state and a submit emits nothing
-- `submitted` (prop): the form is replaced by a success `Alert` with `form.successMessage`, which takes focus when focus was in the form
-- `failed` (prop): a danger `Alert` with `form.errorMessage` shows under the form, which stays editable
+- `submitted` (prop): the form is replaced by a success `Alert` with `form.successMessage`, which takes focus when focus was in the form at the submit, also when `loading` disabled the focused field
+- `failed` (prop): a danger `Alert` with `form.errorMessage` shows under the form, which stays editable; the control the visitor submitted from gets its focus back when `loading` ends
 - `hatch` off: the band renders without its closing frame, so the closing band stacked below draws the page's one close
 - The eyebrow carries the `//` prefix that marks every marketing section header (decision EB-1).
 

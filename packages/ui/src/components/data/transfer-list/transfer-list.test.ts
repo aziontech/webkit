@@ -504,6 +504,7 @@ describe('TransferList', () => {
         )
         await fireEvent.click(firstOption)
         expect(firstOption.getAttribute('aria-selected')).toBe('false')
+        expect(firstOption.getAttribute('aria-disabled')).toBe('true')
       })
     })
 
@@ -799,6 +800,32 @@ describe('TransferList', () => {
       await fireEvent.click(view.getByTestId('transfer-list-controls__move-all-to-source'))
       expect(targetKeys.value).toEqual([])
       expect(labels(view, 'source')).toEqual(['Functions', 'WAF', 'Cache'])
+    })
+
+    it('keeps the targetKeys that have no loaded option through a move in either direction', async () => {
+      const { component, targetKeys } = OptionsTree(['cache', 'archived', 'functions'])
+      const view = render(component)
+      await fireEvent.click(within(view.getByTestId('transfer-list-source__list')).getByText('WAF'))
+      await fireEvent.click(view.getByTestId('transfer-list-controls__move-to-target'))
+      expect(targetKeys.value).toEqual(['cache', 'archived', 'functions', 'waf'])
+      await fireEvent.dblClick(
+        within(view.getByTestId('transfer-list-target__list')).getByText('Cache')
+      )
+      expect(targetKeys.value).toEqual(['archived', 'functions', 'waf'])
+      await fireEvent.click(view.getByTestId('transfer-list-controls__move-all-to-source'))
+      expect(targetKeys.value).toEqual(['archived'])
+    })
+
+    it('disables Move selected while the selected item is out of the list, and restores it', async () => {
+      const { component, targetKeys } = OptionsTree([])
+      const view = render(component)
+      const move = view.getByTestId('transfer-list-controls__move-to-target')
+      await fireEvent.click(within(view.getByTestId('transfer-list-source__list')).getByText('WAF'))
+      expect(move.hasAttribute('disabled')).toBe(false)
+      targetKeys.value = ['waf']
+      await waitFor(() => expect(move.hasAttribute('disabled')).toBe(true))
+      targetKeys.value = []
+      await waitFor(() => expect(move.hasAttribute('disabled')).toBe(false))
     })
 
     it('renders the With options example', async () => {

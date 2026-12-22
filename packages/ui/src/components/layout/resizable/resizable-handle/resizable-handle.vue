@@ -52,15 +52,11 @@
     return null
   }
 
+  const movable = () => (props.disabled ? null : target())
+
   const current = computed(() => {
-    const el = handleEl.value
-    if (!el || !ctx) return null
-    void ctx.revision.value
-    const before = ctx.paneFor(el.previousElementSibling)
-    if (before && !before.flexible()) return before
-    const after = ctx.paneFor(el.nextElementSibling)
-    if (after && !after.flexible()) return after
-    return null
+    void ctx?.revision.value
+    return target()?.pane ?? null
   })
 
   const valueNow = computed(() => (current.value?.collapsed() ? 0 : (current.value?.basis() ?? 0)))
@@ -73,8 +69,7 @@
   })
 
   const startResize = (event: globalThis.PointerEvent) => {
-    if (props.disabled) return
-    const hit = target()
+    const hit = movable()
     if (!hit) return
 
     const horizontal = orientation.value === 'horizontal'
@@ -93,9 +88,9 @@
   }
 
   const nudge = (direction: number) => {
-    if (props.disabled) return
-    const hit = target()
+    const hit = movable()
     if (!hit) return
+    if (hit.pane.collapsed() && direction * hit.sign < 0) return
     const from = hit.pane.collapsed()
       ? hit.pane.basis()
       : Math.min(hit.pane.basis(), hit.pane.measure())
@@ -103,15 +98,13 @@
   }
 
   const toExtreme = (edge: 'min' | 'max') => {
-    if (props.disabled) return
-    const hit = target()
+    const hit = movable()
     if (!hit) return
-    hit.pane.setBasis(edge === 'min' ? hit.pane.min() : hit.pane.max())
+    hit.pane.setBasis(hit.pane[edge]())
   }
 
   const toggleCollapse = () => {
-    if (props.disabled) return
-    const hit = target()
+    const hit = movable()
     if (!hit || !hit.pane.collapsible()) return
     hit.pane.setBasis(hit.pane.collapsed() ? hit.pane.min() : 0)
   }

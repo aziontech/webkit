@@ -15,6 +15,17 @@ export interface VersionedResource {
   versions: ReleaseImpactVersion[]
 }
 
+/** Whether the projects the release reaches are known. */
+export type ReleaseImpactState = 'ready' | 'loading' | 'partial' | 'unavailable'
+
+/** What the confirmation and the success alert say about a release. */
+export interface ReleaseReach {
+  state: ReleaseImpactState
+  release: string
+  projects: number
+  environments: string
+}
+
 export const LATEST = 'latest'
 
 export const resourceTypes: Record<ReleaseImpactResourceType, ResourceTypeMeta> = {
@@ -37,6 +48,46 @@ export const cloneResource = (card: ReleaseImpactResource): ReleaseImpactResourc
     }))
   }))
 })
+
+const reachedProjects = (copy: ReleaseImpactCopy, reach: ReleaseReach) => {
+  const count = copy.projectsCount(reach.projects)
+  return reach.state === 'partial' ? copy.atLeast(count) : count
+}
+
+const isCounted = (reach: ReleaseReach) =>
+  reach.projects > 0 && (reach.state === 'ready' || reach.state === 'partial')
+
+export const confirmMessage = (copy: ReleaseImpactCopy, reach: ReleaseReach) => {
+  if (isCounted(reach)) {
+    return copy.confirmBody(reach.release, reachedProjects(copy, reach), reach.environments)
+  }
+  if (reach.state === 'loading') return copy.confirmBodyComputing(reach.release)
+  if (reach.state === 'ready') return copy.confirmBodyNoProjects(reach.release)
+  return copy.confirmBodyUnknown(reach.release)
+}
+
+export const successMessage = (copy: ReleaseImpactCopy, reach: ReleaseReach) =>
+  isCounted(reach)
+    ? copy.deploySucceeded(reach.release, reachedProjects(copy, reach))
+    : copy.deploySucceededNoCount(reach.release)
+
+export const setDependencyVersion = (
+  cards: ReleaseImpactResource[],
+  type: ReleaseImpactResourceType,
+  name: string,
+  versionId: string
+) => {
+  const rows = cards
+    .flatMap((card) => card.groups)
+    .filter((group) => group.type === type)
+    .flatMap((group) => group.rows)
+    .filter((row) => row.name === name)
+  for (const row of rows) {
+    if (versionId === LATEST || row.versions.some((version) => version.id === versionId)) {
+      row.versionId = versionId
+    }
+  }
+}
 
 export const versionLabel = (card: VersionedResource, id: unknown, latest: string) => {
   if (id === LATEST) return latest

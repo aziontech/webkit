@@ -303,6 +303,21 @@ describe('ConfirmDialog', () => {
       expect(onConfirm).toHaveBeenCalledTimes(1)
     })
 
+    it('keeps focus in the field while the action Enter started runs, and after it fails', async () => {
+      const { rerender } = render(ConfirmDialog, { props: phraseProps })
+      await settle()
+      const field = byTestId('confirm-dialog__phrase') as HTMLInputElement
+      await userEvent.type(field, 'acme-store{Enter}')
+      await rerender({ loading: true })
+      await settle()
+      expect(field.readOnly).toBe(true)
+      expect(document.activeElement).toBe(field)
+      await rerender({ loading: false })
+      await settle()
+      expect(field.readOnly).toBe(false)
+      expect(document.activeElement).toBe(field)
+    })
+
     it('explains a phrase that does not match when Enter is pressed', async () => {
       const onConfirm = vi.fn()
       render(ConfirmDialog, { props: { ...phraseProps, onConfirm } })

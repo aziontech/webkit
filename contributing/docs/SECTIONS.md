@@ -136,7 +136,7 @@ One export per block in `packages/ui/package.json`, and one `.size-limit.json` b
 ## Authoring a section through the pipeline
 
 1. Read the section's page entry (the sample's page JSON, or `examples/<name>/site-*.json` when it exists): `props` → the Props table; nested shapes → exported types; the sample's markup → the component template; its interaction → local state.
-2. Write `.specs/<name>.md` from `.specs/_template.md`: `category: sections`, `structure: monolithic`, `status: draft`, no `checksum`, no `figma:`; drop `## Sub-components`; Events and Slots tables are `_none_`; `## Usage` imports `@aziontech/ui/<name>`; the Constraints block verbatim. Then run `spec-validator`.
+2. Write `.specs/<name>.md` from `.specs/_template.md`: `category: section`, `structure: monolithic`, `status: draft`, no `checksum`, no `figma:`; drop `## Sub-components`; Events and Slots tables are `_none_`; `## Usage` imports `@aziontech/ui/<name>`; the Constraints block verbatim. Then run `spec-validator`.
    - The spec parser reads the first `interface …Props {` block line by line: never inline an object type in `Props`, never name a helper type `*Props`.
    - `Motion & Animations: _none_` is only valid when the file carries no `transition-*` / `animate-*` at all; otherwise list each class, and each must exist in the catalog's animations.
 3. `/component-create <name>`: the export key is the flat `./<name>`; the template is transcribed from the sample with relative imports; there is no `figma:` block, so the Code Connect step is a documented skip.

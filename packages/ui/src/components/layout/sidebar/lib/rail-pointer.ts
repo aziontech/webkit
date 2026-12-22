@@ -18,17 +18,24 @@ export const grabPointer = (event: globalThis.PointerEvent): (() => void) => {
 }
 
 export const listenWindow = (
+  pointerId: number,
   onMove: (event: globalThis.PointerEvent) => void,
   onEnd: () => void
 ): (() => void) => {
-  globalThis.addEventListener('pointermove', onMove)
-  globalThis.addEventListener('pointerup', onEnd)
-  globalThis.addEventListener('pointercancel', onEnd)
+  const onPointermove = (event: globalThis.PointerEvent) => {
+    if (event.pointerId === pointerId) onMove(event)
+  }
+  const onPointerend = (event: globalThis.PointerEvent) => {
+    if (event.pointerId === pointerId) onEnd()
+  }
+  globalThis.addEventListener('pointermove', onPointermove)
+  globalThis.addEventListener('pointerup', onPointerend)
+  globalThis.addEventListener('pointercancel', onPointerend)
   globalThis.addEventListener('blur', onEnd)
   return () => {
-    globalThis.removeEventListener('pointermove', onMove)
-    globalThis.removeEventListener('pointerup', onEnd)
-    globalThis.removeEventListener('pointercancel', onEnd)
+    globalThis.removeEventListener('pointermove', onPointermove)
+    globalThis.removeEventListener('pointerup', onPointerend)
+    globalThis.removeEventListener('pointercancel', onPointerend)
     globalThis.removeEventListener('blur', onEnd)
   }
 }

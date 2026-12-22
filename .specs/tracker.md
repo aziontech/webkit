@@ -3,10 +3,10 @@ name: tracker
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 created: 2026-11-10
-last_updated: 2026-12-11
-checksum: e44e59cc11bba39edbacf9860d2e3093e7fe08b4e05ded53a75f0e158b030c5b
+last_updated: 2026-12-22
+checksum: e886d466f831eea8a29f0078d34947fed450012556ecdbe1699f539eb5050f3b
 ---
 
 # Tracker — Component Spec
@@ -144,9 +144,9 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 ## Accessibility (WCAG 2.1 AA)
 
 - The strip is one tab stop: `role="group"` named by `ariaLabel`, else by the enclosing ChartCard title (`aria-labelledby`), with `aria-roledescription="status history"`. Inside a ChartCard with a description it is also described by that description, before its own summary.
-- Keyboard map: Left / Right move the active block, Home / End jump to the ends, Escape clears.
+- Keyboard map: Left / Right move the active block, Home / End jump to the ends, Escape clears the active block. Escape is taken only while there is something to clear, so an idle strip leaves the key to the Dialog or Drawer around it. A reading set from the keyboard clears when focus leaves; one set by the pointer or by a synced chart stays.
 - Touch: a tap on the strip makes the block under it active and keeps the readout open until a tap outside the tracker; the strip takes `touch-action: pan-y`, so a sideways drag scrubs across the blocks while a vertical drag still scrolls the page.
-- The active block's `label` is announced through the page's one polite live region (`useAnnouncer`); the visual readout is `aria-hidden`.
+- The active block's `label` is announced through the page's one polite live region (`useAnnouncer`), only while this strip's own pointer or keyboard set it: a strip that follows a sibling chart's index stays silent. The visual readout is `aria-hidden`.
 - Browse mode: a visually hidden list holds one entry per period label, and a visually hidden summary (`tracker.summary` / `tracker.summaryWorst`: `90 periods. Worst: Nov 8 · Partial outage`) describes the strip through `aria-describedby`, as the table twins of `chart`, `donut-chart` and `map-chart` do.
 - Severity never rests on color alone: the label names the state.
 - Visible focus: `focus-ring` with a 1px `--bg-surface` offset on the strip (the offset takes the surface color, so it never shows as a white gap in the dark theme).

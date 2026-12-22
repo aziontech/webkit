@@ -3,13 +3,13 @@ name: accordion
 category: content
 structure: composition
 status: implemented
-spec_version: 11
+spec_version: 12
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=480-876
   node_id: '480:876'
-checksum: 62eeb4c9ffbefc3906fa02e499fe232cb2f7e7bad65726d35ce725e96dfef700
+checksum: 95453b89f0662a9091aa19bb80fdd9e06b8e092c5eee0e53e206ef52eb56c43f
 created: 2026-06-26
-last_updated: 2026-12-03
+last_updated: 2026-12-22
 ---
 
 # Accordion — Component Spec
@@ -103,7 +103,7 @@ The root ships a **compound API**: an `index.ts` (beside `accordion.vue`) attach
 - `accordion-trigger/accordion-trigger.vue`: The clickable header row (Figma "Header"): renders the title plus the `az az-chevron-down` glyph, toggles the item through the injected context, and exposes `aria-expanded` / `aria-controls`. To satisfy the ARIA accordion pattern, the `<button>` is wrapped in a heading element.
   - Props: `headingLevel?: 2 | 3 | 4 | 5 | 6` (default `3`: heading level of the wrapping `<h{headingLevel}>` for correct document outline).
   - Slot: `default`: header title content.
-- `accordion-content/accordion-content.vue`: The collapsible panel. Mounts only when its item is open, reads the content/trigger ids from context, and exposes `role="region"` + `aria-labelledby`. The panel is a one-column grid whose clipping wrapper holds the padded body, so the height reveal closes to zero.
+- `accordion-content/accordion-content.vue`: The collapsible panel. Always rendered, with `hidden="until-found"` while its item is closed (plain `hidden` when the item is disabled); reads the content/trigger ids from context, and exposes `role="region"` + `aria-labelledby`. The panel is a one-column grid whose clipping wrapper holds the padded body, so the height reveal closes to zero.
   - Props: `padded?: boolean` (default `true`: pads the body on the trigger's inset, after the chevron when it leads, with `--spacing-xs` above and `--spacing-md` below; set false for edge-to-edge content such as a `LogViewer` or table rows).
   - Slot: `default`: panel body content.
 
@@ -210,7 +210,7 @@ Props below belong to the root `Accordion`. Sub-component props are documented i
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `focus-ring-offset` on each `Accordion.Trigger`.
-- Keyboard map: `Tab` / `Shift+Tab` move between triggers and into open content; `Enter` / `Space` toggle the focused item; `Arrow Down` / `Arrow Up` move focus to the next / previous trigger; `Home` / `End` move focus to the first / last trigger. The order is the document order of the items, and an item disabled after mount drops out of it at once. When a panel that holds focus closes (a controlled close, a button inside it), focus returns to its trigger.
+- Keyboard map: `Tab` / `Shift+Tab` move between triggers and into open content; `Enter` / `Space` toggle the focused item through the button's native click, so holding a key never flips it repeatedly and a `click` listener on the trigger hears the keyboard too; `Arrow Down` / `Arrow Up` move focus to the next / previous trigger; `Home` / `End` move focus to the first / last trigger. The order is the document order of the items, and an item disabled after mount drops out of it at once. When a panel that holds focus closes (a controlled close, a button inside it), focus returns to its trigger.
 - ARIA: each trigger is a `<button>` with `aria-expanded` reflecting open state and `aria-controls` referencing its content; the trigger button is wrapped in a heading element (`<h{headingLevel}>`, default `h3`); the content panel has `role="region"` and `aria-labelledby` referencing its trigger. A closed panel is `hidden="until-found"`, which keeps it out of the accessibility tree and the tab order like an unmounted one, while find in page still reaches its text. A `disabled` item sets `disabled` + `aria-disabled` on its trigger.
 - Contrast ≥4.5:1 for text (title `--text-default`, body `--text-muted` on the surface) / ≥3:1 for the chevron glyph, including the disabled state (`--text-disabled`).
 - `motion-reduce:transition-none motion-reduce:animate-none` on the chevron rotation and content reveal.

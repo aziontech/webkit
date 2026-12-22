@@ -53,9 +53,11 @@
   )
   const rootEl = ref<HTMLElement | null>(null)
   let focusFrom: number | null = null
+  let askedAt: number | null = null
   const requestMore = (event: Event = new Event('load-more')): void => {
     if (!props.moreRows || props.loadingMore || ctx.loading.value) return
     requested.value = true
+    askedAt = rowTotal.value
     const active = globalThis.document?.activeElement
     focusFrom = active && rootEl.value?.contains(active) ? rowTotal.value : null
     emit('load-more', event)
@@ -66,6 +68,8 @@
     await nextTick()
     const root = rootEl.value
     if (from === null || !root) return
+    const active = globalThis.document.activeElement
+    if (active && active !== globalThis.document.body && !root.contains(active)) return
     if (rowTotal.value > from && focusRowAt(root, from)) return
     root.querySelector<HTMLElement>('button')?.focus()
   }
@@ -79,12 +83,16 @@
     if (!el || !armed.value || typeof IntersectionObserver === 'undefined') return
     observer = new IntersectionObserver(
       (entries) => {
-        if (entries[entries.length - 1]?.isIntersecting) requestMore()
+        if (!entries[entries.length - 1]?.isIntersecting) askedAt = null
+        else if (askedAt !== rowTotal.value) requestMore()
       },
       { root: scrollParent(el), rootMargin: `${LAZY_MARGIN}px` }
     )
     observer.observe(el)
   }
+  watch([rowTotal, () => props.moreRows, ctx.loading], () => {
+    askedAt = null
+  })
   watch([sentinelEl, armed, rowTotal], observe, { flush: 'post' })
   watch(
     () => props.loadingMore,

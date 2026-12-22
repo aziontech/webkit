@@ -31,7 +31,7 @@ const FRAME_CLASS =
 const TOUCH_TARGET_CLASS = 'absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block'
 
 const ADORNMENT_CLASS =
-  'inline-flex shrink-0 items-center justify-center text-label-sm pointer-coarse:text-body-md text-(--text-muted)'
+  'inline-flex shrink-0 items-center justify-center text-label-sm pointer-coarse:text-body-md text-(--text-muted) [[data-disabled]>&]:text-(--text-disabled)'
 
 const focusOnPress = (event: globalThis.MouseEvent) => {
   const frame = event.currentTarget as globalThis.HTMLElement

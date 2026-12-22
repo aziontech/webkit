@@ -55,7 +55,7 @@
    "type": "LogViewerLineLevel[]",
    "default": "[]",
    "required": "false",
-   "doc": "Levels the header offers as filter toggles, each with its line count; a level with no line is still offered. Empty hides the level filter."
+   "doc": "Levels the header offers as filter toggles, each with its line count; a level with no line is still offered. Empty offers only the `warn` toggle, while the log has a warning line."
   },
   {
    "name": "error",

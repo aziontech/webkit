@@ -17,7 +17,7 @@
     isFiltered,
     type RecordListProps
   } from '../detail-version-lists'
-  import { sampleCacheSettings } from '../sample'
+  import { sampleCacheSettings, sampleDeviceGroups } from '../sample'
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
   import CacheBrowserGroup from './cache-browser-group.vue'
   import CacheEdgeGroup from './cache-edge-group.vue'
@@ -30,12 +30,15 @@
   import TableEmpty from './table-empty.vue'
 
   export interface CacheSettingsTabProps extends RecordListProps<CacheSetting> {
+    /** Names of the version's device groups; left out, the sample groups. */
+    deviceGroups?: string[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<VersionCopy>
   }
 
   const props = withDefaults(defineProps<CacheSettingsTabProps>(), {
     records: undefined,
+    deviceGroups: undefined,
     loading: false,
     saving: false,
     error: '',
@@ -75,6 +78,12 @@
     openRecord,
     sent
   } = useRecordList(props, () => sampleCacheSettings)
+  const deviceGroupNames = computed(() => [
+    ...new Set([
+      ...(props.deviceGroups ?? sampleDeviceGroups.map((group) => group.name)),
+      ...(editing.value?.deviceGroups ?? [])
+    ])
+  ])
   const rows = computed(() =>
     cacheSettings.value.map((setting) => ({
       ...setting,
@@ -259,6 +268,7 @@
         />
         <CacheKeyGroup
           :form="form"
+          :device-groups="deviceGroupNames"
           :labels="labels"
         />
       </RecordDrawer>

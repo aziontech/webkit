@@ -26,13 +26,20 @@
   import ListTabHeader from './list-tab-header.vue'
 
   export interface SourceFilesProps {
+    /** The version is not an editable draft: no Upload files. */
+    readonly?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<VersionCopy>
   }
 
-  const props = withDefaults(defineProps<SourceFilesProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<SourceFilesProps>(), {
+    readonly: false,
+    labels: () => ({})
+  })
 
   const emit = defineEmits<{
+    /** Upload files was pressed; prevent it to open your own upload in place of the note. */
+    upload: [event: MouseEvent]
     /** Refresh was pressed above the list. */
     refresh: [event: MouseEvent]
     /** Columns was pressed above the list. */
@@ -142,8 +149,11 @@
   const query = ref(emptyFilter())
   const tableEl = ref<TableExposed | null>(null)
 
-  const upload = () =>
+  const upload = (event: MouseEvent) => {
+    emit('upload', event)
+    if (event.defaultPrevented) return
     toast.info(copy.value.uploadFiles, { description: copy.value.uploadNote(bucket) })
+  }
   const properties = computed(() => filterProperties(fileColumns.value, rows.value))
   const filtered = computed(() => isFiltered(query.value))
   const matchingRows = computed(() =>
@@ -168,7 +178,7 @@
         <ListTabHeader
           :title="copy.sourceTitle"
           :description="copy.sourceDescription(bucket)"
-          :action-label="copy.uploadFiles"
+          :action-label="readonly ? '' : copy.uploadFiles"
           action-icon="az az-upload"
           @action="upload"
         />
@@ -249,10 +259,13 @@
                     size="medium"
                     icon="az az-object-storage"
                     :title="copy.noSourceFiles"
-                    :description="copy.emptyBucket(bucket)"
+                    :description="
+                      readonly ? copy.emptyBucketReadonly(bucket) : copy.emptyBucket(bucket)
+                    "
                   >
                     <template #actions>
                       <Button
+                        v-if="!readonly"
                         :label="copy.uploadFiles"
                         variant="outline"
                         size="medium"

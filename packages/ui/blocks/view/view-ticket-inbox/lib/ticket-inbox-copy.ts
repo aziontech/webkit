@@ -59,9 +59,10 @@ export const TICKET_INBOX_COPY = {
   mergeDisabledReason: 'Select two or more tickets to merge them.',
   ticketToKeep: 'Ticket to keep',
   close: (count: number) => `Close (${count})`,
-  closeTitle: (count: number) => `Close ${count} tickets`,
-  closeDescription: 'They leave the open views. A reply from the requester opens a ticket again.',
-  closeConfirm: (count: number) => `Close ${count} tickets`
+  closeTitle: (count: number) => `Close ${count} ${count === 1 ? 'ticket' : 'tickets'}`,
+  closeDescription:
+    'A closed ticket leaves the open views. A reply from the requester opens it again.',
+  closeConfirm: (count: number) => `Close ${count} ${count === 1 ? 'ticket' : 'tickets'}`
 }
 
 export type TicketInboxCopy = typeof TICKET_INBOX_COPY

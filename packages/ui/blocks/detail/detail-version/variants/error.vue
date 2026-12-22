@@ -7,6 +7,6 @@
   <DetailVersion
     version-id="AEO25I38"
     :resource="sampleResource"
-    error="Couldn't load version AEO25I38. Check your connection and retry."
+    error="Check your connection and try again."
   />
 </template>

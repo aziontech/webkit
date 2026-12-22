@@ -6,16 +6,16 @@
 <path d="M13.0812 3.5L6.99995 7L0.918701 3.5H13.0812Z" fill="white"/>
 <defs>
 <linearGradient id="paint0_linear_4218_23" x1="6.99995" y1="7" x2="6.99995" y2="14" gradientUnits="userSpaceOnUse">
-<stop offset="0.16" stop-opacity="0.39"/>
-<stop offset="0.658" stop-opacity="0.8"/>
+<stop offset="0.16" stop-color="currentColor" stop-opacity="0.39"/>
+<stop offset="0.658" stop-color="currentColor" stop-opacity="0.8"/>
 </linearGradient>
 <linearGradient id="paint1_linear_4218_23" x1="13.0812" y1="3.52158" x2="7" y2="7.0875" gradientUnits="userSpaceOnUse">
-<stop offset="0.182" stop-opacity="0.31"/>
-<stop offset="0.715" stop-opacity="0"/>
+<stop offset="0.182" stop-color="currentColor" stop-opacity="0.31"/>
+<stop offset="0.715" stop-color="currentColor" stop-opacity="0"/>
 </linearGradient>
 <linearGradient id="paint2_linear_4218_23" x1="6.99995" y1="6.51926e-08" x2="0.9187" y2="10.5" gradientUnits="userSpaceOnUse">
-<stop stop-opacity="0.6"/>
-<stop offset="0.667" stop-opacity="0.22"/>
+<stop stop-color="currentColor" stop-opacity="0.6"/>
+<stop offset="0.667" stop-color="currentColor" stop-opacity="0.22"/>
 </linearGradient>
 </defs>
 </svg>

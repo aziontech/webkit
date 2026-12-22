@@ -3,13 +3,13 @@ name: phone-input
 category: input
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2048-5713
   node_id: 2048:5713
-checksum: f55f32a58bdf53583e96ff3789ffcce2a15a885770b924ddc3f5f79066e3f845
+checksum: cb6b60f1bcfcb908d50e4293a61f4721e2a88ecfb40445cfe1a42ae6a76b10e0
 created: 2026-11-10
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # PhoneInput — Component Spec
@@ -77,7 +77,7 @@ International phone-number control: an `InputGroup` with a searchable country `S
 | `placeholder`       | `string`                         | `''`                        | false    | Placeholder of the tel input; empty shows none (never the national mask, per the example-data rule).                                                                                                                                                        |
 | `size`              | `'small' \| 'medium' \| 'large'` | `'medium'`                  | false    | Size forwarded to the InputGroup and the dial-code Select trigger. Heights: small=28px, medium=32px, large=40px.                                                                                                                                            |
 | `disabled`          | `boolean`                        | `false`                     | false    | Disables both the dial-code Select and the internal input.                                                                                                                                                                                                  |
-| `readonly`          | `boolean`                        | `false`                     | false    | Marks the internal input read-only; dial-code Select is also disabled while readonly.                                                                                                                                                                       |
+| `readonly`          | `boolean`                        | `false`                     | false    | Marks the internal input read-only; the dial-code Select shows its country read-only and does not open.                                                                                                                                                     |
 | `required`          | `boolean`                        | `false`                     | false    | Sets required and aria-required on the phone number input; it draws no border of its own.                                                                                                                                                                   |
 | `invalid`           | `boolean`                        | `false`                     | false    | Applies the invalid border on the InputGroup and sets aria-invalid on the input.                                                                                                                                                                            |
 | `name`              | `string`                         | `''`                        | false    | Form field name. Set, a hidden input submits the full E.164 number (dial code followed by the digits, empty while there are none) under this name; the visible input carries no name, so a native `form` never posts a national number without its country. |
@@ -86,7 +86,7 @@ International phone-number control: an `InputGroup` with a searchable country `S
 
 Notes on the built-in `countries` list: it offers every country and territory with a calling code, the 245 regions of Google's libphonenumber metadata (libphonenumber-js 1.13.16), with the dial code each one uses (several share one: `+1` for the United States, Canada and the Caribbean numbering plan, `+44` for the United Kingdom, Guernsey, Jersey and the Isle of Man, `+7` for Russia and Kazakhstan). Every region, Brazil and the United States included, sits in English alphabetical order of its name; there is no pinned shortlist, so a scan from the top always reads A to Z. Names are plain English (`and`, never `&`; `Saint`, never `St.`; `Congo (DRC)` and `Congo`). The masks of the 34 countries the list had before 6.0 are kept as reviewed; every other region takes its national number lengths for mobile and fixed-line numbers from libphonenumber, formatted like its example mobile number where libphonenumber gives one and in groups of three or four digits otherwise. Consumers who need a different set pass a custom `countries` array. The list lives in a co-located `countries.ts` inside the component folder; it is data, not a public export. Every region has a flag in the sprite (`src/images/country-flags.webp`, drawn from the MIT-licensed `country-flag-icons` 3x2 set), which also backs `@aziontech/ui/styles/country-flags`.
 
-Masks: `#` is a digit slot and every other character is a literal. Digits are always the **national significant number**, no dial code, no trunk prefix (`0`), so `dialCode + digits` is the E.164 number. What is typed, pasted or autofilled is read that way: a leading `+` or `00` followed by the selected country's dial code is dropped (`+44 7911 123456` and `0044 7911 123456` give `7911123456`), then one leading trunk `0` (`07911 123456`), except in the countries whose numbers themselves start with 0 (Italy, San Marino, Vatican City, Côte d'Ivoire, Republic of the Congo, Gabon). With several masks, the field formats with the shortest mask whose slot count covers the digits typed so far, caps input at the longest mask's slot count, and treats the number as complete when its digit count equals one of the masks' slot counts. The mask formats the number as it is typed; it is never shown as a placeholder.
+Masks: `#` is a digit slot and every other character is a literal. Digits are always the **national significant number**, no dial code, no trunk prefix (`0`), so `dialCode + digits` is the E.164 number. What is typed, pasted or autofilled is read that way: a leading `+` or `00` followed by the selected country's dial code is dropped (`+44 7911 123456` and `0044 7911 123456` give `7911123456`), then one leading trunk `0` (`07911 123456`), except in the countries whose numbers themselves start with 0 (Italy, San Marino, Vatican City, Côte d'Ivoire, Republic of the Congo, Gabon). A `+1` country also drops a leading `1` from eleven digits (`1-415-555-0100`). Pasted or autofilled text that starts with `+` or `00` and the dial code of **another** country selects that country, as `update:country` reports: the selected country stays when it shares the code (`+1` in Canada), else the main country of a shared code is taken (United States, United Kingdom, Russia, Finland, Réunion, Curaçao), else the first in the list. When no country in `countries` has the code, the text is refused and the field keeps its value, so a cut number is never reported as complete. With several masks, the field formats with the shortest mask whose slot count covers the digits typed so far, caps input at the longest mask's slot count, and treats the number as complete when its digit count equals one of the masks' slot counts. The mask formats the number as it is typed; it is never shown as a placeholder.
 
 ## v-model
 
@@ -110,7 +110,7 @@ Masks: `#` is a digit slot and every other character is a literal. Digits are al
 
 - Visual states delegated to `InputGroup`: `default`, `hover`, `focus-within`, `invalid`, `required`, `disabled`.
 - `invalid`, `disabled` and `required` combine the prop with the enclosing `Field`.
-- The dial-code `Select` is disabled whenever the control is `disabled` **or** `readonly`.
+- The dial-code `Select` is disabled while the control is `disabled` and read-only while it is `readonly`: its country and dial code keep full contrast, the trigger stays focusable with `aria-readonly`, and the list does not open.
 - The closed trigger mirrors a row of the list: the country's flag in the trigger's `#leading` slot, its name as the value (truncated with an ellipsis when the trigger is narrow), and its dial code in muted text in the trigger's `#trailing` slot at the inline end, which never shrinks. The country part sizes to its content and takes at most 60% of the field, so the number keeps at least 40%.
 - Narrow fields: the root is a size container (`@container/phone-input`); below 21rem (336px) the trigger hides the country name (`data-slot="value"`) and shows only the flag and the dial code, so phones from 320 to 430px keep room to type the number. The open list always shows the full names, and the trigger keeps its accessible name.
 - Opening the list: the selected country is the active option. When it is already in view the list does not scroll; otherwise the list scrolls so the selected country sits at the top of the list, under its scroll padding, never centred.
@@ -126,12 +126,12 @@ _none_: motion is owned by `InputGroup` (colour transitions) and `Select` (dropd
 
 ## Tokens
 
-| Region            | Token (TOKENS.md)     |
-| ----------------- | --------------------- |
-| input text        | `var(--text-default)` |
-| input placeholder | `var(--text-muted)`   |
-| input padding.x   | `var(--spacing-md)`   |
-| input typography  | `.text-label-sm`      |
+| Region            | Token (TOKENS.md)                                         |
+| ----------------- | --------------------------------------------------------- |
+| input text        | `var(--text-default)`                                     |
+| input placeholder | `var(--text-muted)`, `var(--text-disabled)` when disabled |
+| input padding.x   | `var(--spacing-sm)`                                       |
+| input typography  | `.text-label-sm`                                          |
 
 ## Theme gaps
 
@@ -142,7 +142,7 @@ _none_: motion is owned by `InputGroup` (colour transitions) and `Select` (dropd
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: the `InputGroup` focus-within ring.
-- Keyboard map: `Tab` moves from the dial-code `Select` to the tel input; inside the `Select`, arrows navigate, typing filters, `Enter` picks and returns focus to the input, `Esc` closes. In the tel input the caret keeps its place among the digits while the mask reformats (an edit in the middle does not jump to the end), and `Backspace` just after a mask literal (`-`, `)`, a space) deletes the digit before it.
+- Keyboard map: `Tab` moves from the dial-code `Select` to the tel input; inside the `Select`, arrows navigate, typing filters, `Enter` picks and returns focus to the input, `Esc` closes. In the tel input the caret keeps its place among the digits while the mask reformats (an edit in the middle does not jump to the end), and `Backspace` just after a mask literal (`-`, `)`, a space) deletes the digit before it, and `Delete` just before one deletes the digit after it.
 - ARIA: the tel input has `type="tel"`, `inputmode="tel"`, `autocomplete="tel-national"`, `aria-invalid`, `aria-required`, the `id` / `aria-describedby` of the enclosing `Field`, and the consumer's `aria-label` / `aria-labelledby` when it sits outside a `Field` (they name the number field, never the wrapper); the dial-code trigger has `aria-label="Country dial code"` (`phoneInput.dialCode`). The control provides an empty Field context below it so the inner search input never takes the field id.
 - Contrast ≥4.5:1 for input and dial-code text.
 - Touch target: the field is drawn 28 / 32 / 40 px tall by `size`; on a coarse pointer the number field carries an invisible `aria-hidden` layer (`data-slot="touch-target"`, shown only under `pointer-coarse:`) that extends its hit area to at least 44 px tall past the `InputGroup` frame, and a press on it focuses the field (not when disabled). The dial-code trigger carries the `Select` trigger's own touch target.

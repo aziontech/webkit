@@ -110,6 +110,16 @@ function useOptionLabels(options: () => readonly SelectRootOption[] | undefined)
   return { labels, registerLabel }
 }
 
+function closeWhenLocked(
+  locked: () => boolean,
+  isOpen: Readonly<Ref<boolean>>,
+  open: Ref<boolean | undefined>
+) {
+  watch(locked, (now) => {
+    if (now && isOpen.value) open.value = false
+  })
+}
+
 export function useSelectRoot(
   name: string,
   props: UseSelectRootProps,
@@ -128,6 +138,8 @@ export function useSelectRoot(
   const contentId = `${name}-${useId()}`
   const isOpen = computed(() => open.value ?? props.defaultOpen)
 
+  closeWhenLocked(locked, isOpen, open)
+
   const stateAttrs = computed(() => ({
     'data-state': isOpen.value ? 'open' : 'closed',
     'data-size': props.size,
@@ -144,7 +156,7 @@ export function useSelectRoot(
     triggerEl: ref<globalThis.HTMLElement | null>(null),
     open: isOpen,
     setOpen: (value) => {
-      if (!locked()) open.value = value
+      if (!value || !locked()) open.value = value
     },
     locked,
     readonly: computed(() => props.readonly),

@@ -140,22 +140,61 @@
   const heading = computed(() => stepHeading(step.value, copy.value, resetEmail.value))
   const primaryAction = computed(() => stepPrimaryAction(step.value, copy.value))
 
-  let pendingFocus = ''
-
-  const focusField = (id: string) =>
-    nextTick(() => {
-      const field = document.getElementById(id)
-      pendingFocus = field ? '' : id
-      field?.focus()
-    })
-
-  const onStepEnter = () => {
-    if (pendingFocus) document.getElementById(pendingFocus)?.focus()
-    pendingFocus = ''
+  const STEP_FIELDS: Record<SignInStep, string> = {
+    email: 'login-email',
+    password: 'login-password',
+    reset: 'reset-email',
+    sent: 'reset-sent',
+    'new-password': 'new-password'
   }
 
+  let pendingFocus = ''
+  let openedStep = step.value
+  let resending = false
+  let lastRequest: ((event: MouseEvent) => void) | null = null
+
+  const focusPending = () => {
+    const field = pendingFocus ? document.getElementById(pendingFocus) : null
+    if (!field || field.matches(':disabled')) return
+    pendingFocus = ''
+    field.focus()
+  }
+
+  const focusField = (id: string) => {
+    pendingFocus = id
+    void nextTick(focusPending)
+  }
+
+  const enterStep = (next: SignInStep) => {
+    openedStep = next
+    resending = false
+    lastRequest = null
+    focusField(STEP_FIELDS[next])
+  }
+
+  const goTo = (next: SignInStep) => {
+    cardNotice.value = null
+    step.value = next
+    enterStep(next)
+  }
+
+  watch(step, (next) => {
+    if (next !== openedStep) enterStep(next)
+  })
+
+  const rejectEntry = (field: string) => {
+    cardNotice.value = null
+    focusField(field)
+  }
+
+  const resentNotice = (): CardNotice => ({
+    severity: 'success',
+    label: fillCopy(copy.value.resent, { email: resetEmail.value })
+  })
+
   const showOutcome = () => {
-    cardNotice.value = noticeFromProps()
+    const resent = resending && !props.loading && !props.error
+    cardNotice.value = resent ? resentNotice() : noticeFromProps()
     if (!badCredentials()) return
     password.value = ''
     errors.password = copy.value.badCredentials
@@ -167,78 +206,97 @@
     if (step.value === 'email' || step.value === 'password') focusField(`login-${step.value}`)
   })
 
-  watch([() => props.error, () => props.notice], showOutcome)
+  watch([() => props.error, () => props.notice], () => {
+    if (!props.loading || props.error || props.notice) showOutcome()
+  })
   watch(
     () => props.loading,
     (now, before) => {
-      if (before && !now) showOutcome()
+      if (now && resending && !cardNotice.value?.retry) cardNotice.value = null
+      if (!before || now) return
+      showOutcome()
+      resending = false
+      void nextTick(focusPending)
     }
   )
 
   const backToEmail = () => {
-    cardNotice.value = null
-    step.value = 'email'
     password.value = ''
     errors.password = ''
+    goTo('email')
   }
 
   const forgotPassword = () => {
-    cardNotice.value = null
     returnStep.value = step.value === 'password' ? 'password' : 'email'
     resetEmail.value = email.value
     errors.resetEmail = ''
     errors.password = ''
-    step.value = 'reset'
+    goTo('reset')
   }
 
-  const backToSignIn = () => {
-    cardNotice.value = null
-    step.value = returnStep.value
+  const backToSignIn = () => goTo(returnStep.value)
+
+  const requestProvider = (event: MouseEvent, provider: SignInProvider) => {
+    lastRequest = (again) => requestProvider(again, provider)
+    emit('provider-click', event, provider)
+  }
+
+  const requestContinue = (event: Event) => {
+    lastRequest = requestContinue
+    emit('continue', event, email.value.trim())
+  }
+
+  const requestReset = (event: Event) => {
+    lastRequest = requestReset
+    emit('reset-request', event, resetEmail.value.trim())
+  }
+
+  const requestResend = async (event: MouseEvent) => {
+    lastRequest = requestResend
+    resending = true
+    emit('resend', event, resetEmail.value)
+    await nextTick()
+    if (resending && !props.loading && !props.error) showOutcome()
   }
 
   const resendEmail = (event: MouseEvent) => {
-    emit('resend', event, resetEmail.value)
-    cardNotice.value = {
-      severity: 'success',
-      label: fillCopy(copy.value.resent, { email: resetEmail.value })
-    }
+    cardNotice.value = null
+    void requestResend(event)
   }
 
   const openResetLink = () => {
-    cardNotice.value = null
     newPassword.value = ''
     confirmPassword.value = ''
     errors.newPassword = ''
     errors.confirmPassword = ''
-    step.value = 'new-password'
+    goTo('new-password')
   }
 
   const signIn = (event: Event) => {
     errors.password = password.value ? '' : copy.value.passwordRequired
     if (errors.password) {
-      focusField('login-password')
+      rejectEntry('login-password')
       return
     }
-    cardNotice.value = null
+    lastRequest = signIn
     emit('submit', event, { email: email.value.trim(), password: password.value })
   }
 
   const submitEmail = (event: Event) => {
     errors.email = emailError(email.value, copy.value)
-    if (errors.email) focusField('login-email')
+    if (errors.email) rejectEntry('login-email')
     else {
-      emit('continue', event, email.value.trim())
-      step.value = 'password'
-      focusField('login-password')
+      goTo('password')
+      requestContinue(event)
     }
   }
 
   const submitReset = (event: Event) => {
     errors.resetEmail = emailError(resetEmail.value, copy.value)
-    if (errors.resetEmail) focusField('reset-email')
+    if (errors.resetEmail) rejectEntry('reset-email')
     else {
-      emit('reset-request', event, resetEmail.value.trim())
-      step.value = 'sent'
+      goTo('sent')
+      requestReset(event)
     }
   }
 
@@ -250,11 +308,12 @@
         ? ''
         : copy.value.mismatch
     if (errors.newPassword || errors.confirmPassword)
-      focusField(errors.newPassword ? 'new-password' : 'confirm-password')
+      rejectEntry(errors.newPassword ? 'new-password' : 'confirm-password')
     else {
       email.value = resetEmail.value
       password.value = ''
       returnStep.value = 'password'
+      lastRequest = submitNewPassword
       emit('password-reset', event, newPassword.value)
     }
   }
@@ -269,8 +328,14 @@
 
   const onPrimary = (event: Event) => {
     if (verifying.value) return
+    resending = false
     cardNotice.value = null
     stepActions[step.value](event)
+  }
+
+  const onRetry = (event: MouseEvent) => {
+    const fallback = step.value === 'sent' ? requestReset : stepActions[step.value]
+    ;(lastRequest ?? fallback)(event)
   }
 </script>
 
@@ -298,7 +363,7 @@
         :notice="cardNotice"
         :retry-label="copy.retry"
         :loading="verifying"
-        @retry="signIn"
+        @retry="onRetry"
       />
 
       <fieldset
@@ -309,7 +374,7 @@
         <Transition
           mode="out-in"
           enter-active-class="animate-content-enter motion-reduce:animate-none"
-          @enter="onStepEnter"
+          @enter="focusPending"
         >
           <div
             v-if="step === 'email'"
@@ -319,7 +384,7 @@
               :copy="copy"
               :loading="providersLoading"
               :last-used="lastUsed"
-              @provider-click="(event, provider) => emit('provider-click', event, provider)"
+              @provider-click="requestProvider"
             />
 
             <div>

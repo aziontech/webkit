@@ -3,6 +3,7 @@
 
   import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useElementListener } from '../../../composables/use-element-listener'
+  import { isTransientLayerOpen } from '../../../composables/use-overlay-layer/lib/overlay-stack'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import IconButton from '../../action/icon-button/icon-button.vue'
@@ -81,7 +82,8 @@
   )
 
   function onKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Escape' || event.defaultPrevented) return
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+    if (isTransientLayerOpen()) return
     event.preventDefault()
     emit('close', event)
   }

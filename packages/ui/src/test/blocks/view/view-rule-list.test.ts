@@ -7,8 +7,10 @@ import { useRuleEditing } from '../../../../blocks/view/view-rule-list/composabl
 import type { RuleSeed } from '../../../../blocks/view/view-rule-list/lib/rule-builder'
 import RuleBuilderDrawer from '../../../../blocks/view/view-rule-list/parts/rule-builder-drawer.vue'
 import {
+  sampleApplicationRules,
   sampleFirewallRules,
-  sampleRuleCatalog
+  sampleRuleCatalog,
+  sampleRuleDetails
 } from '../../../../blocks/view/view-rule-list/sample'
 import EditRule from '../../../../blocks/view/view-rule-list/variants/edit-rule.vue'
 import Loading from '../../../../blocks/view/view-rule-list/variants/loading.vue'
@@ -480,6 +482,8 @@ describe('view/view-rule-list block', () => {
     const adding = document.querySelector('[role="dialog"]') as HTMLElement
     await fireEvent.update(adding.querySelector<HTMLInputElement>('#rule-name')!, 'Geo block')
     const variable = adding.querySelector<HTMLInputElement>('input[role="combobox"]')!
+    await fireEvent.click(submit(adding))
+    await waitFor(() => expect(document.activeElement).toBe(variable))
     await fireEvent.update(variable, '${uri}')
     await fireEvent.blur(variable)
     await fireEvent.click(submit(adding))
@@ -778,6 +782,31 @@ describe('view/view-rule-list rule builder drawer contract (A8-B04-2, A8-B04-7)'
     await waitFor(() => expect(open.value).toBe(false))
   })
 
+  it('stays open on Escape, with no Close, while the app saves (A9-B07-3)', async () => {
+    const view = render(RuleBuilderDrawer, { props: { open: true, seed, saving: true } })
+    const drawer = await waitFor(() => dialog()!)
+    await fireEvent.keyDown(drawer, { key: 'Escape' })
+    expect(within(drawer).queryByRole('button', { name: 'Close' })).toBeNull()
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(view.emitted('update:open')).toBeUndefined()
+    await view.rerender({ saving: false, saveError: 'The rule name is taken.' })
+    await waitFor(() => expect(drawer.textContent).toContain('The rule name is taken.'))
+    await fireEvent.keyDown(drawer, { key: 'Escape' })
+    await waitFor(() => expect(view.emitted('update:open')).toEqual([[false]]))
+  })
+
+  it('focuses the missing variable, not the filled name (A9-B07-6)', async () => {
+    const condition = { join: null, variable: '', operator: 'starts-with' as const, argument: '/' }
+    render(RuleBuilderDrawer, {
+      props: { open: true, seed: { ...seed, criteria: [{ conditions: [condition] }] } }
+    })
+    const drawer = await waitFor(() => dialog()!)
+    await fireEvent.click(save(drawer))
+    await waitFor(() => expect(document.activeElement?.getAttribute('aria-invalid')).toBe('true'))
+    expect(document.activeElement?.id).not.toBe('rule-name')
+    expect(drawer.contains(document.activeElement)).toBe(true)
+  })
+
   it('reads the phases and operators from labels and the behaviors from the catalog', async () => {
     render(RuleBuilderDrawer, {
       props: {
@@ -798,5 +827,94 @@ describe('view/view-rule-list rule builder drawer contract (A8-B04-2, A8-B04-7)'
     expect(drawer.textContent).toContain('é igual a')
     expect(drawer.textContent).toContain('Entregar')
     expect(drawer.textContent).not.toContain('Request phase')
+  })
+})
+
+describe('view/view-rule-list rule behaviors (A9-B07-7, A9-B07-8)', () => {
+  const seedWith = (phase: RuleSeed['phase'], ...types: string[]): RuleSeed => ({
+    name: 'Docs rewrite',
+    description: '',
+    phase,
+    criteria: [
+      { conditions: [{ join: null, variable: '${uri}', operator: 'starts-with', argument: '/' }] }
+    ],
+    behaviors: types.map((type) => ({ type })),
+    status: 'Active'
+  })
+  const behaviorsShown = () =>
+    Array.from(document.querySelectorAll('[role="dialog"] [data-control="type"]')).map((trigger) =>
+      trigger.textContent?.trim()
+    )
+  const controls = (name: string) =>
+    Array.from(document.querySelectorAll<HTMLElement>(`[role="dialog"] [data-control="${name}"]`))
+  const openBuilder = async (...types: string[]) => {
+    render(RuleBuilderDrawer, { props: { open: true, seed: seedWith('request', ...types) } })
+    await waitFor(() => expect(controls('type')).toHaveLength(types.length))
+  }
+
+  it('moves a behavior several steps with the arrow keys, keeps focus on its handle and announces it', async () => {
+    await openBuilder('enable-gzip', 'bypass-cache', 'deliver')
+    controls('handle')[2]!.focus()
+    await userEvent.keyboard('{ArrowUp}')
+    await waitFor(() => expect(document.activeElement).toBe(controls('handle')[1]))
+    await waitFor(() => expect(announced()).toContain('Deliver moved to position 2 of 3.'))
+    await userEvent.keyboard('{ArrowUp}')
+    await waitFor(() => expect(document.activeElement).toBe(controls('handle')[0]))
+    expect(behaviorsShown()[0]).toBe('Deliver')
+    await userEvent.keyboard('{ArrowUp}')
+    expect(behaviorsShown()[0]).toBe('Deliver')
+    expect(document.activeElement).toBe(controls('handle')[0])
+  })
+
+  it('keeps focus on the moved behavior when its move button turns off, and on a neighbor after a removal', async () => {
+    await openBuilder('bypass-cache', 'deliver')
+    controls('up')[1]!.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(behaviorsShown()).toEqual(['Deliver', 'Bypass Cache'])
+    await waitFor(() => expect(document.activeElement).toBe(controls('handle')[0]))
+    await fireEvent.click(
+      within(document.body).getAllByRole('button', { name: 'Remove behavior' })[0]!
+    )
+    expect(behaviorsShown()).toEqual(['Bypass Cache'])
+    await waitFor(() => expect(document.activeElement).toBe(controls('type')[0]))
+  })
+
+  it('keeps the behaviors of a response rule opened after a request rule, even one outside the catalog', async () => {
+    const view = render(RuleBuilderDrawer, {
+      props: { open: true, seed: seedWith('request', 'deliver') }
+    })
+    await waitFor(() => expect(behaviorsShown()).toEqual(['Deliver']))
+    await view.rerender({ open: false })
+    await view.rerender({ open: true, seed: seedWith('response', 'bypass-cache', 'custom-step') })
+    await waitFor(() => expect(behaviorsShown()).toEqual(['Bypass Cache', 'custom-step']))
+    await fireEvent.click(within(document.body).getByRole('button', { name: /^Save/ }))
+    const [[, form]] = view.emitted<[Event, { behaviors: { type: string }[] }]>('apply')!
+    expect(form.behaviors.map((behavior) => behavior.type)).toEqual(['bypass-cache', 'custom-step'])
+  })
+
+  it('drops the argument when the operator takes none', async () => {
+    const view = render(RuleBuilderDrawer, {
+      props: { open: true, seed: seedWith('request', 'deliver') }
+    })
+    await waitFor(() => expect(behaviorsShown()).toEqual(['Deliver']))
+    const criteria = document.body.querySelector<HTMLElement>('[data-row] button[role="combobox"]')!
+    await userEvent.click(criteria)
+    await userEvent.click(await within(document.body).findByRole('option', { name: 'exists' }))
+    await waitFor(() => expect(criteria.textContent).toContain('exists'))
+    expect(criteria.isConnected).toBe(true)
+    await fireEvent.click(within(document.body).getByRole('button', { name: /^Save/ }))
+    const [[, form]] =
+      view.emitted<[Event, { criteria: { operator: string; argument: string }[][] }]>('apply')!
+    expect(form.criteria[0]?.[0]).toMatchObject({ operator: 'exists', argument: '' })
+  })
+
+  it('gives every sample rule only behaviors its phase offers', () => {
+    const phases = Object.fromEntries(sampleApplicationRules.map((rule) => [rule.id, rule.phase]))
+    for (const [id, details] of Object.entries(sampleRuleDetails)) {
+      for (const { type } of details?.behaviors ?? []) {
+        const definition = sampleRuleCatalog.behaviors.find((behavior) => behavior.value === type)
+        if (phases[id]) expect(definition?.phases, `${id} ${type}`).toContain(phases[id])
+      }
+    }
   })
 })

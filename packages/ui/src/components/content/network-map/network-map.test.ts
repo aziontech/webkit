@@ -14,7 +14,7 @@ import Regions from '../../../../examples/network-map/regions.vue'
 import Traffic from '../../../../examples/network-map/traffic.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { NETWORK_MAP_CITIES, NETWORK_MAP_VIEWS } from './lib/cities'
-import { haloRadius } from './lib/draw'
+import { drawLand, drawNodes, haloRadius, type Paint, placeLabels } from './lib/draw'
 import { type Frame, globeProjector, landDots, mapProjector, routePairs } from './lib/geometry'
 import NetworkMap from './network-map.vue'
 
@@ -163,6 +163,39 @@ describe('NetworkMap', () => {
     await vi.waitFor(() => expect(getByTestId(TESTID)).not.toHaveAttribute('data-moving'))
   })
 
+  it('replays the motion for a new view, not for an equal view object', async () => {
+    const view = render(NetworkMap, {
+      props: { animated: true, region: { longitude: 0, latitude: 0, zoom: 2 } },
+      attrs: { style: 'position: relative; width: 640px; height: 320px' }
+    })
+    const root = view.getByTestId(TESTID)
+    const canvas = view.container.querySelector('canvas')!
+    await vi.waitFor(() => expect(canvas.getAnimations()).toHaveLength(1))
+    canvas.getAnimations()[0]!.finish()
+    await vi.waitFor(() => expect(root).not.toHaveAttribute('data-moving'))
+
+    await view.rerender({ region: { longitude: 0, latitude: 0, zoom: 2 } })
+    await nextTick()
+    expect(root).not.toHaveAttribute('data-moving')
+
+    await view.rerender({ region: { longitude: 40, latitude: 0, zoom: 2 } })
+    await nextTick()
+    expect(root).toHaveAttribute('data-moving')
+  })
+
+  it('draws the city names rightward from their dots on a right-to-left page', async () => {
+    const drawn = new Set<string>()
+    vi.spyOn(CanvasRenderingContext2D.prototype, 'fillText').mockImplementation(function (
+      this: CanvasRenderingContext2D
+    ) {
+      drawn.add(`${this.direction} ${this.textAlign}`)
+    })
+    render({ render: () => h('div', { dir: 'rtl' }, [h(Cities)]) })
+    await vi.waitFor(() => expect(drawn.size).toBeGreaterThan(0))
+
+    expect([...drawn]).toEqual(['ltr left'])
+  })
+
   it('turns the globe into place by an amount duration sets', async () => {
     const pixels = async (props: Record<string, unknown>) => {
       const view = await mount({ projection: 'globe', density: 'none', ...props })
@@ -290,6 +323,50 @@ describe('NetworkMap', () => {
       const halo = haloRadius(context, projection.radius, projection.cx, projection.cy)
       expect(projection.cy - halo).toBeGreaterThanOrEqual(-0.001)
       expect(projection.cx + halo).toBeLessThanOrEqual(240.001)
+    })
+  })
+
+  describe('city names', () => {
+    const REGION = NETWORK_MAP_VIEWS['latin-america']
+    const paintOf = (flat: boolean): Paint => {
+      const canvas = document.createElement('canvas')
+      canvas.width = FRAME.width
+      canvas.height = FRAME.height
+      return {
+        ...(flat ? mapProjector(REGION, FRAME) : globeProjector(REGION, FRAME)),
+        context: canvas.getContext('2d') as CanvasRenderingContext2D,
+        flat,
+        time: 0,
+        energy: 0,
+        ink: 'black',
+        accent: 'black',
+        muted: 'black',
+        font: '12px sans-serif',
+        opacity: 1
+      }
+    }
+    const inked = ({ context }: Paint, x: number, y: number, width: number, height: number) =>
+      context.getImageData(x, y, width, height).data.some((value) => value > 0)
+
+    it.each([
+      ['map', true],
+      ['globe', false]
+    ])('leaves no land dot or edge location behind a name on the %s', (_, flat) => {
+      const bare = paintOf(flat)
+      const inland = NETWORK_MAP_CITIES.filter((city) => ['Manaus', 'Brasília'].includes(city.name))
+      const labels = placeLabels(bare, inland, FRAME.width, FRAME.height)
+      expect(labels.length).toBeGreaterThan(0)
+      drawLand(bare)
+
+      const cleared = paintOf(flat)
+      drawLand(cleared, labels)
+      drawNodes(cleared, labels)
+      for (const label of labels) {
+        const box = [label.x, label.y - 6, label.width, 12] as const
+        expect(inked(bare, ...box)).toBe(true)
+        expect(inked(cleared, ...box)).toBe(false)
+      }
+      expect(inked(cleared, 0, 0, FRAME.width, FRAME.height)).toBe(true)
     })
   })
 

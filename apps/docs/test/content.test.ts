@@ -85,11 +85,11 @@ test('a Do and Don’t heading pair, and a labelled list, become one pair part',
   const headings = markdownParts(md, ['## Do', '', '- a', '', "## Don't", '', '- b'].join('\n'))
   assert.equal(headings.length, 1)
   assert.ok('pair' in headings[0] && headings[0].pair.type === 'guidance')
-  const list = markdownParts(md, ["- **Don't:** b", '- **Do:** a'].join('\n'))
+  const list = markdownParts(md, ["- **Don't:** use `b`", '- **Do:** `a` first'].join('\n'))
   assert.ok('pair' in list[0])
   if ('pair' in list[0]) {
-    assert.match(list[0].pair.do, /a/)
-    assert.match(list[0].pair.dont, /b/)
+    assert.match(list[0].pair.do, /<p><code[^>]*>a<\/code> first<\/p>/)
+    assert.match(list[0].pair.dont, /<p>Use <code[^>]*>b<\/code><\/p>/)
   }
 })
 

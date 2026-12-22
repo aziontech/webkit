@@ -105,7 +105,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - Layout: logical padding; the mark sits at the inline start of the chip and the card. In a response (`StreamingResponse`), one normal space separates the chip from the word before, none from the punctuation after (`.` `,` `;` `:` `)`).
 - Icons: site icons and favicons do not mirror; the external-link glyph stays as drawn.
 - Keyboard: none.
-- User data: site names, titles and publishers render with the document direction.
+- User data: site names, titles and publishers render with the document direction; the `+N` count is `dir="ltr"`, so the plus sign stays before the number.
 
 ## Responsive
 

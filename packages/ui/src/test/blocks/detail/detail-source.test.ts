@@ -1,10 +1,12 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
+import { h } from 'vue'
 
 import DetailSource from '../../../../blocks/detail/detail-source/detail-source.vue'
 import Diff from '../../../../blocks/detail/detail-source/variants/diff.vue'
 import Edit from '../../../../blocks/detail/detail-source/variants/edit.vue'
 import Readonly from '../../../../blocks/detail/detail-source/variants/readonly.vue'
+import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
 import { expectNoA11yViolations } from '../../axe'
 
 afterEach(() => cleanup())
@@ -44,7 +46,20 @@ describe('detail/detail-source block', () => {
 
   it('names the file in the bar with its line count and size', () => {
     const view = render(DetailSource, { props: { files, selectedKey: 'src/router.js' } })
-    expect(view.container.textContent).toContain('2 lines, 32 B')
+    expect(view.container.textContent).toContain('1 line, 32 B')
+    expect(view.getByText('1 line, 32 B').tagName).toBe('BDI')
+  })
+
+  it('counts the lines each view numbers, the final newline only in the editor', async () => {
+    const view = render(DetailSource, { props: { files, selectedKey: 'README.md' } })
+    expect(view.container.textContent).toContain('1 line, 13 B')
+    await fireEvent.click(view.getByRole('button', { name: 'Edit' }))
+    await waitFor(() => expect(view.container.textContent).toContain('2 lines, 13 B'))
+    await fireEvent.click(view.getByRole('button', { name: 'Cancel' }))
+    await fireEvent.click(await view.findByRole('button', { name: 'View changes' }))
+    await waitFor(() =>
+      expect(view.container.textContent).toContain('Added: 1 addition, 0 deletions')
+    )
   })
 
   it('opens a folder from its crumb as a list and goes back up', async () => {
@@ -110,6 +125,14 @@ describe('detail/detail-source block', () => {
     expect(view.emitted('retry')).toHaveLength(1)
   })
 
+  it('writes the file size in the locale of the app', () => {
+    const big = [{ path: 'big.js', code: 'a'.repeat(1536) }]
+    const view = render(() =>
+      h(ConfigProvider, { locale: 'pt-BR' }, () => h(DetailSource, { files: big }))
+    )
+    expect(view.container.textContent).toMatch(/1,5\skB/)
+  })
+
   it('replaces any string through labels, down to the parts', () => {
     const view = render(DetailSource, {
       props: {
@@ -126,6 +149,6 @@ describe('detail/detail-source block', () => {
     expect(view.getByRole('heading', { level: 1 }).textContent).toBe('Código de acme-store')
     expect(view.getByRole('button', { name: 'Editar' })).toBeInTheDocument()
     expect(view.getByRole('textbox', { name: 'Ir para arquivo' })).toBeInTheDocument()
-    expect(view.container.textContent).toContain('2 linhas')
+    expect(view.container.textContent).toContain('1 linhas')
   })
 })

@@ -5,6 +5,8 @@
   import { useEnterFrom } from '../../../composables/use-enter-from'
   import { useItemRegistry } from '../../../composables/use-item-registry'
   import { cn } from '../../../utils/cn'
+  import { idToken } from '../../../utils/id-token'
+  import { useTabsSelection } from './composables/use-tabs-selection'
   import {
     type TabsContext,
     TabsInjectionKey,
@@ -38,8 +40,6 @@
   const attrs = useAttrs()
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'tabs')
 
-  const valueProp = computed(() => valueModel.value)
-
   function getEnabledTabs(tabs: readonly TabsTabRegistration[]) {
     return tabs.filter((tab) => !tab.disabled)
   }
@@ -63,25 +63,13 @@
   }
 
   const baseId = useId()
-  const internalValue = ref<TabsValue | null>(props.defaultValue)
   const registry = useItemRegistry<TabsTabRegistration, TabsValue>()
   const tabs = computed(() =>
     registry.items.value.flatMap((item) => (item.data ? [item.data] : []))
   )
   const dir = useDirection()
 
-  const isControlled = computed(() => valueProp.value !== undefined)
-
-  const activeValue = computed<TabsValue | null>({
-    get: () => (isControlled.value ? (valueProp.value ?? null) : internalValue.value),
-    set: (next) => {
-      if (!isControlled.value) {
-        internalValue.value = next
-      }
-
-      valueModel.value = next
-    }
-  })
+  const { activeValue, seed, release } = useTabsSelection(valueModel, props.defaultValue, tabs)
 
   const setValue = (next: TabsValue | null) => {
     activeValue.value = next
@@ -89,20 +77,14 @@
 
   const registerTab = (registration: TabsTabRegistration) => {
     registry.register(registration.value, registration)
-
-    if (activeValue.value === null && !registration.disabled) {
-      setValue(registration.value)
-    }
+    seed(registration)
   }
 
   const attachTab = registry.attach
 
   const unregisterTab = (tabValue: TabsValue) => {
     registry.unregister(tabValue)
-
-    if (!isControlled.value && internalValue.value === tabValue) {
-      internalValue.value = getEnabledTabs(tabs.value)[0]?.value ?? null
-    }
+    release(tabValue)
   }
 
   const focusTab = (tabValue: TabsValue) => {
@@ -110,11 +92,6 @@
     tab?.el.value?.focus()
   }
 
-  const idToken = (tabValue: TabsValue) =>
-    String(tabValue).replace(
-      /[^A-Za-z0-9-]/g,
-      (char) => `_${char.codePointAt(0)?.toString(16) ?? ''}_`
-    )
   const tabId = (tabValue: TabsValue) => `${baseId}-tab-${idToken(tabValue)}`
   const panelId = (tabValue: TabsValue) => `${baseId}-panel-${idToken(tabValue)}`
 

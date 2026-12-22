@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
-  import type { ConversationHistoryItem } from '@aziontech/ui/conversation-history'
   import DrawerBody from '@aziontech/ui/drawer-body'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import DrawerHeader from '@aziontech/ui/drawer-header'
@@ -13,11 +12,11 @@
   import PopoverTrigger from '@aziontech/ui/popover-trigger'
   import { toast } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { computed, ref, watch } from 'vue'
+  import { computed, nextTick, ref, watch } from 'vue'
 
   import { AI_CHAT_COPY, type AiChatCopy } from '../lib/ai-chat-copy'
   import type { AiChatProject, AiChatThread } from '../lib/ai-chat-history'
-  import AiChatHistoryList from './ai-chat-history-list.vue'
+  import AiChatHistoryLists from './ai-chat-history-lists.vue'
   import AiChatProjectFilter from './ai-chat-project-filter.vue'
 
   const props = withDefaults(
@@ -70,6 +69,8 @@
   const viewMode = ref<'detailed' | 'compact'>('detailed')
   const addProjectOpen = ref(false)
   const settledOpen = ref(false)
+  const panelSearchEl = ref<InstanceType<typeof Input> | null>(null)
+  const drawerSearchEl = ref<InstanceType<typeof Input> | null>(null)
 
   const projectTemplates = computed<Omit<AiChatProject, 'id'>[]>(() => [
     { code: 'WL', title: copy.value.newWorkload, kind: 'workload', icon: 'az az-workloads' },
@@ -92,7 +93,6 @@
   ])
 
   const projectMap = computed(() => new Map(projectList.value.map((item) => [item.id, item])))
-  const threadMap = computed(() => new Map(threadList.value.map((item) => [item.id, item])))
 
   const matchingThreads = computed(() => {
     const needle = search.value.trim().toLowerCase()
@@ -106,22 +106,22 @@
     })
   })
 
-  const toHistoryItem = (thread: AiChatThread): ConversationHistoryItem => ({
-    id: thread.id,
-    title: thread.title,
-    updatedAt: thread.updatedAt,
-    description: viewMode.value === 'detailed' ? thread.environment : undefined
-  })
+  const narrowed = computed(() => Boolean(search.value.trim() || selectedProject.value))
 
-  const activeItems = computed(() =>
-    matchingThreads.value.filter((item) => !item.settled && !item.snoozed).map(toHistoryItem)
-  )
-  const snoozedItems = computed(() =>
-    matchingThreads.value.filter((item) => item.snoozed && !item.settled).map(toHistoryItem)
-  )
-  const settledItems = computed(() =>
-    matchingThreads.value.filter((item) => item.settled).map(toHistoryItem)
-  )
+  const listBindings = computed(() => ({
+    threads: matchingThreads.value,
+    projectMap: projectMap.value,
+    viewMode: viewMode.value,
+    filtered: narrowed.value,
+    now: props.now,
+    labels: props.labels
+  }))
+
+  function clearFilters(field: InstanceType<typeof Input> | null) {
+    search.value = ''
+    selectedProject.value = ''
+    void nextTick(() => field?.focus())
+  }
 
   watch(active, () => {
     drawerOpen.value = false
@@ -209,6 +209,7 @@
         class="flex items-center gap-(--spacing-2xs) border-b border-(--border-default) pb-(--spacing-xs)"
       >
         <Input
+          ref="panelSearchEl"
           v-model="search"
           size="small"
           :placeholder="copy.search"
@@ -288,69 +289,15 @@
         </Tooltip>
       </div>
 
-      <AiChatHistoryList
+      <AiChatHistoryLists
         v-model="active"
-        :items="activeItems"
-        :thread-map="threadMap"
-        :project-map="projectMap"
-        :view-mode="viewMode"
-        :now="now"
-        :labels="labels"
+        v-model:settled-open="settledOpen"
+        v-bind="listBindings"
         @snooze="toggleSnooze"
         @settle="toggleSettle"
         @discard="discardDraft"
+        @clear="clearFilters(panelSearchEl)"
       />
-
-      <div
-        v-if="snoozedItems.length"
-        class="flex flex-col gap-(--spacing-2xs) pt-(--spacing-xs)"
-      >
-        <span class="px-(--spacing-xs) text-label-xs text-(--text-muted)">
-          {{ copy.snoozedCount(snoozedItems.length) }}
-        </span>
-        <AiChatHistoryList
-          v-model="active"
-          :items="snoozedItems"
-          :aria-label="copy.snoozedConversations"
-          :thread-map="threadMap"
-          :project-map="projectMap"
-          :view-mode="viewMode"
-          :now="now"
-          :labels="labels"
-          @snooze="toggleSnooze"
-          @settle="toggleSettle"
-          @discard="discardDraft"
-        />
-      </div>
-
-      <div
-        v-if="settledItems.length"
-        class="flex flex-col gap-(--spacing-2xs) pt-(--spacing-xs)"
-      >
-        <Button
-          :label="copy.settledCount(settledItems.length)"
-          :icon="settledOpen ? 'az az-chevron-down' : 'az az-chevron-right'"
-          icon-position="trailing"
-          variant="ghost"
-          size="small"
-          class="w-full"
-          @click="settledOpen = !settledOpen"
-        />
-        <AiChatHistoryList
-          v-if="settledOpen"
-          v-model="active"
-          :items="settledItems"
-          :aria-label="copy.settledConversations"
-          :thread-map="threadMap"
-          :project-map="projectMap"
-          :view-mode="viewMode"
-          :now="now"
-          :labels="labels"
-          @snooze="toggleSnooze"
-          @settle="toggleSettle"
-          @discard="discardDraft"
-        />
-      </div>
     </div>
   </aside>
 
@@ -366,6 +313,7 @@
       <div class="flex flex-col gap-(--spacing-xs) px-(--spacing-md) pb-(--spacing-xs)">
         <div class="flex items-center gap-(--spacing-2xs)">
           <Input
+            ref="drawerSearchEl"
             v-model="search"
             size="small"
             :placeholder="copy.search"
@@ -401,17 +349,14 @@
         <div
           class="[--ai-chat-history-actions-width:--spacing(24)] pointer-coarse:[--ai-chat-history-actions-width:--spacing(9)]"
         >
-          <AiChatHistoryList
+          <AiChatHistoryLists
             v-model="active"
-            :items="activeItems"
-            :thread-map="threadMap"
-            :project-map="projectMap"
-            :view-mode="viewMode"
-            :now="now"
-            :labels="labels"
+            v-model:settled-open="settledOpen"
+            v-bind="listBindings"
             @snooze="toggleSnooze"
             @settle="toggleSettle"
             @discard="discardDraft"
+            @clear="clearFilters(drawerSearchEl)"
           />
         </div>
       </DrawerBody>

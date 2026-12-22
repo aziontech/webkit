@@ -151,8 +151,9 @@ export function createMessageHelpers(
     const value = lookup(messages(), key) ?? lookup(fallback, key)
     if (value === undefined) return key
     if (typeof value === 'string') return fill(value, params)
-    const count = Number(params?.['count'] ?? 0)
-    return fill(selectForm(count, value), { ...params, count })
+    const count = params?.['count']
+    if (count === undefined) return fill(value.other, { ...params, count: 0 })
+    return fill(selectForm(Number(count), value), { ...params, count: Number(count) })
   }
 
   return { t, fill, selectForm, formatNumber }

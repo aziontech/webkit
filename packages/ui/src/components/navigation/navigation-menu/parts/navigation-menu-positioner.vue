@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, type CSSProperties, provide, ref, useAttrs, watch } from 'vue'
+  import { computed, type CSSProperties, provide, ref, shallowRef, useAttrs, watch } from 'vue'
 
   import { useDirection } from '../../../../composables/use-direction'
   import { cn } from '../../../../utils/cn'
@@ -56,7 +56,19 @@
   const positionerEl = ref<HTMLElement | null>(null)
   const arrowEl = ref<HTMLElement | null>(null)
 
-  const anchorEl = computed(() => (props.trackAnchor ? root.activeTriggerEl.value : null))
+  const firstAnchorEl = shallowRef<HTMLElement | null>(null)
+
+  watch(
+    [root.activeTriggerEl, root.menuPopupMounted],
+    ([trigger, mounted]) => {
+      firstAnchorEl.value = mounted ? (firstAnchorEl.value ?? trigger) : null
+    },
+    { immediate: true }
+  )
+
+  const anchorEl = computed(() =>
+    props.trackAnchor ? root.activeTriggerEl.value : firstAnchorEl.value
+  )
   const direction = useDirection(() => root.activeTriggerEl.value ?? positionerEl.value)
 
   const positionerOptions = computed(() => ({

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/vue'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import type { ReleaseImpactResource } from '../../../../blocks/create/create-release-impact/create-release-impact.vue'
@@ -203,6 +203,68 @@ describe('create-release-impact links and cancel', () => {
     const [event, ids] = view.emitted<[MouseEvent, string[]]>('continue')?.[0] ?? []
     expect(event).toBeInstanceOf(MouseEvent)
     expect(ids).toEqual(['storefront-shared'])
+  })
+})
+
+describe('create-release-impact reach', () => {
+  const confirmText = async () => {
+    await fireEvent.click(screen.getByRole('button', { name: /Deploy release/ }))
+    return (await screen.findByRole('alertdialog')).textContent ?? ''
+  }
+
+  it.each([
+    [{ loading: true }, 'The impact is still being computed'],
+    [{ error: 'The impact could not be read.' }, 'The impact is unknown'],
+    [{ impact: [] }, 'No projects deploy with these settings yet.'],
+    [{ truncated: true }, 'on at least 3 projects in Production and Preview'],
+    [{}, 'on 3 projects in Production and Preview']
+  ])('confirms with what is known about the reach: %o', async (props, sentence) => {
+    render(CreateReleaseImpact, { props })
+    const text = await confirmText()
+    expect(text).toContain(sentence)
+    expect(text).not.toContain('0 projects')
+  })
+
+  it('gives no project count in the success alert while the impact is unknown', () => {
+    render(CreateReleaseImpact, { props: { deployed: true, error: 'Not read.' } })
+    expect(screen.getByText(/Release deployed\. .* serve traffic now\./)).toBeTruthy()
+    expect(screen.queryByText(/0 projects/)).toBeNull()
+  })
+
+  it('changes a shared dependency under every resource that references it', async () => {
+    const [service, policy] = sampleResources
+    const versions = [{ id: 'AB2C9D1E', current: true, builtAt: '2026-11-07T12:00:00Z' }]
+    const view = render(CreateReleaseImpact, {
+      props: {
+        resources: [
+          service,
+          { ...policy, groups: service.groups },
+          {
+            ...policy,
+            type: 'storage',
+            name: 'pinned-assets',
+            groups: [
+              { type: 'module', rows: [{ name: 'auth-gateway', versionId: 'AB2C9D1E', versions }] }
+            ]
+          }
+        ] as ReleaseImpactResource[]
+      }
+    })
+    const [first, second] = screen.getAllByRole('combobox', { name: 'Version of auth-gateway' })
+    await fireEvent.click(first)
+    await fireEvent.click(await screen.findByRole('option', { name: /AA8F3G2H/ }))
+    await waitFor(() => expect(first.textContent).toContain('AA8F3G2H'))
+    expect(second.textContent).toContain('AA8F3G2H')
+    await confirmText()
+    const dialog = screen.getByRole('alertdialog')
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Deploy release' }))
+    const [, deployed] = view.emitted('deploy')?.[0] as [MouseEvent, ReleaseImpactResource[]]
+    const picked = deployed.map(
+      (resource) =>
+        resource.groups.flatMap((group) => group.rows).find((row) => row.name === 'auth-gateway')
+          ?.versionId
+    )
+    expect(picked).toEqual(['AA8F3G2H', 'AA8F3G2H', 'AB2C9D1E'])
   })
 })
 

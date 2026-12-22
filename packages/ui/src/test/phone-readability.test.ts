@@ -50,17 +50,20 @@ describe('content stays readable at phone and desktop widths', () => {
       const stage = container.querySelector<HTMLElement>('[tabindex="0"]')!
       stage.focus()
       const host = container.querySelector<HTMLElement>('[data-testid="chart-tooltip"]')!
+      let measured = 0
       for (let step = 0; step < 12; step += 1) {
         await fireEvent.keyDown(stage, { key: dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight' })
         await settle()
         await new Promise((done) => setTimeout(done, 250))
         const panel = host.querySelector<HTMLElement>('[data-side]')
         if (!panel) continue
+        measured += 1
         const box = panel.getBoundingClientRect()
         const frame = host.getBoundingClientRect()
         expect(box.left, `step ${step}`).toBeGreaterThanOrEqual(frame.left - 1)
         expect(box.right, `step ${step}`).toBeLessThanOrEqual(frame.right + 1)
       }
+      expect(measured).toBeGreaterThan(0)
     }
   )
 

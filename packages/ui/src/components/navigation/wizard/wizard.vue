@@ -227,7 +227,8 @@
           <p
             ref="progressEl"
             :data-testid="`${testId}__progress`"
-            class="hidden text-body-sm text-(--text-muted) @max-2xl/wizard:block @max-2xl/wizard:pb-(--spacing-2xs)"
+            :data-type="choosing ? 'choice' : null"
+            class="hidden text-body-sm text-(--text-muted) data-[type=choice]:text-center @max-2xl/wizard:block @max-2xl/wizard:pb-(--spacing-2xs) @max-2xl/wizard:data-[type=choice]:pb-(--spacing-md)"
           >
             {{ progressText }}
           </p>

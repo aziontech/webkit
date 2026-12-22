@@ -17,7 +17,7 @@ json_url: https://design.azion.run/components/currency-amount.json
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [currency-amount.json](currency-amount.json)
 
-The suffix carries the code typeface (`text-label-code-*`), which keeps the unit visually subordinate to the figure and aligns the whole set with the way the system typesets metered values. The size ladder is the house one (`small` / `medium` / `large`) and each step is a different reading distance: `small` is an amount inside a table row or a list cell, `medium` an amount stated as a fact on a card, `large` the headline figure of a pricing card. `large` bottom-aligns the suffix against the figure rather than centring it, because a 56px numeral centred against a 14px unit reads as two unrelated pieces of text.
+The suffix carries the code typeface (`text-label-code-*`), which keeps the unit visually subordinate to the figure and aligns the whole set with the way the system typesets metered values. The size ladder is the house one (`small` / `medium` / `large`) and each step is a different reading distance: `small` is an amount inside a table row or a list cell, `medium` an amount stated as a fact on a card, `large` the headline figure of a pricing card. `large` sets the suffix on the baseline of the figure, at every width, rather than centring it, because a 56px numeral centred against a 14px unit reads as two unrelated pieces of text.
 
 ## Usage
 
@@ -78,11 +78,11 @@ The suffix carries the code typeface (`text-label-code-*`), which keeps the unit
 
 - Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
 - ARIA: root uses appropriate roles (`button`, `dialog`, `status`, etc.) per sub-component.
-- Right-to-left: the prefix and the value sit in one group with `dir="auto"`, so `$184.20` keeps its order on a right-to-left page; the suffix follows the page direction.
+- Right-to-left: the prefix and the value sit in one group with `dir="ltr"`, so `$184.20` keeps its order on a right-to-left page; the suffix is placed after it in the page direction.
 
 ## Right-to-left
 
-- The symbol and the figure sit in one `dir="ltr"` group (`currency-amount__amount`), so `$20` never flips to `20$` in a right-to-left page. The suffix stays outside the group and follows the amount in the page's reading order.
+- The symbol and the figure sit in one `dir="ltr"` group (`currency-amount__amount`), so `$20` never flips to `20$` in a right-to-left page. The suffix stays outside the group and follows the amount in the page's reading order; its own text takes `dir="auto"`, so `/mo` never reads `mo/`.
 
 ## Examples
 

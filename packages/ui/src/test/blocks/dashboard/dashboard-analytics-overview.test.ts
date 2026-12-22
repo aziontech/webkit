@@ -62,4 +62,16 @@ describe('dashboard/dashboard-analytics MetricsOverview', () => {
     const failed = render(DashboardAnalytics, { props: { labels, error: 'Timed out.' } })
     expect(failed.getByRole('button', { name: 'Tentar de novo' })).toBeTruthy()
   })
+
+  it('holds the card opened by default while loading, and keeps it closed after a failure', async () => {
+    const view = render(DashboardAnalytics, {
+      props: { defaultExpanded: 'requests', loading: true }
+    })
+    const dialog = await view.findByRole('dialog')
+    expect(dialog.textContent).not.toContain('No traffic yet')
+    await view.rerender({ loading: false, error: 'The API answered 503.' })
+    await waitFor(() => expect(view.queryByRole('dialog')).toBeNull())
+    await view.rerender({ error: '' })
+    expect(await view.findByRole('dialog')).toBeTruthy()
+  })
 })

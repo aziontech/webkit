@@ -105,7 +105,7 @@ The block takes its figures and rows through props and emits every action; it fe
 | `applications`       | `HomeDashboardResource[] \| null` | The Applications panel rows; `null` hides the panel.                                                                                                    |
 | `domains`            | `HomeDashboardResource[] \| null` | The Domains panel rows; `null` hides the panel.                                                                                                         |
 | `recents`            | `HomeDashboardResource[] \| null` | The Recents panel rows, most recent first, each with its `typeLabel` and product `icon`; `null` hides the panel.                                        |
-| `domainAvailability` | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field.                                                 |
+| `domainAvailability` | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field, and an `error` with Try again.                  |
 | `checkingDomain`     | `boolean`                         | The domain check is in flight; the popover shows `Checking` even when an older answer matches. The block never answers itself.                          |
 | `labels`             | `HomeDashboardLabels`             | Copy that replaces the English defaults, key by key.                                                                                                    |
 | `loading`            | `boolean`                         | Home's data is loading: the tiles and the panels hold a `Skeleton`.                                                                                     |
@@ -117,12 +117,12 @@ Pass `[]` for all four lists on an account that owns nothing: the page becomes t
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `default` | One page section under the resource panels, such as `dashboard/dashboard-configurable` with `headingLevel` 2. Filled, the populated Home stops fitting the screen at `xl`: the panels take their rows' height and the root scrolls as one page. The first-access screen does not render it. |
 
-| Event             | Payload         | When                                                                             |
-| ----------------- | --------------- | -------------------------------------------------------------------------------- |
-| `retry`           | `(event)`       | Try again in the page's error alert.                                             |
-| `create-project`  | `(event)`       | Create project on the first-access screen.                                       |
-| `check-domain`    | `(event, name)` | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
-| `register-domain` | `(event, name)` | Register under an available domain.                                              |
+| Event             | Payload         | When                                                                                                                                               |
+| ----------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `retry`           | `(event)`       | Try again in the page's error alert.                                                                                                               |
+| `create-project`  | `(event)`       | Create project on the first-access screen.                                                                                                         |
+| `check-domain`    | `(event, name)` | A valid domain stayed in the field for 900 ms, Enter was pressed before that, or Try again after a failed check; answer with `domainAvailability`. |
+| `register-domain` | `(event, name)` | Register under an available domain.                                                                                                                |
 
 Every row and panel heading is a link (`href`), so navigation needs no event. To go live, render the block from a page that owns the requests and pass what they return:
 
@@ -135,9 +135,18 @@ Every row and panel heading is a link (`href`), so navigation needs no event. To
   const { data, pending, error, refresh } = useHome()
   const availability = ref<HomeDashboardDomainAvailability>()
   const checking = ref(false)
+  let latest = ''
   const checkDomain = async (_event: Event, name: string) => {
+    latest = name
     checking.value = true
-    availability.value = { name, registered: await isRegistered(name) }
+    let answer: HomeDashboardDomainAvailability
+    try {
+      answer = { name, registered: await isRegistered(name) }
+    } catch {
+      answer = { name, registered: false, error: `Couldn't check ${name}. Check your connection.` }
+    }
+    if (latest !== name) return
+    availability.value = answer
     checking.value = false
   }
 </script>
@@ -159,6 +168,8 @@ Every row and panel heading is a link (`href`), so navigation needs no event. To
   />
 </template>
 ```
+
+Keep the `latest` guard: a slow answer for an earlier domain must not replace the one on screen. Answer a failed check too, with `error`, or the popover stays on `Checking`.
 
 Then delete `sample.ts` and its import.
 
@@ -209,7 +220,7 @@ whose workloads, applications and recents are all empty opens the first-access s
 ## Don't
 
 - Don't add charts to Home; link to the dashboard that has them.
-- Don't put more than four usage tiles in the band.
+- Don't put more than five usage tiles in the band; four is the default.
 - Don't hand-build the band's card, grid or dividers around the tiles; `StatTileGroup` draws them.
 - Don't pass figures as strings or flags as `'true'` / `'false'`: a tile's `value` and `delta` are
   numbers, and the string `'false'` is truthy.
@@ -231,6 +242,7 @@ whose workloads, applications and recents are all empty opens the first-access s
 
 - The usage band is labelled `Usage` and the panels `Resources`; the layout owns the header, the rail and the one `main`.
 - Every icon-only control has an `aria-label` and a `Tooltip`.
+- The domain check is read by the page announcer (`useAnnouncer`): `Checking <domain>...`, then the answer. Escape closes the popover; Enter or a click in the field opens it again on the same answer.
 - Every resource row is one link in the tab order; its focus ring is the row's.
 - On a new account the prompt opens the layout's command palette, which also opens with ⌘K / Ctrl K.
 - Entrance animations honour `prefers-reduced-motion`.
@@ -238,10 +250,10 @@ whose workloads, applications and recents are all empty opens the first-access s
 ## States
 
 - Default: populated Home for an account that owns resources (`metrics`, `workloads`, `applications`, `domains`, `recents`): usage band, resource panels.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Try again; tiles show a dash over a quiet band and every other region keeps its header over a quiet gray band, while Recents keeps its rows
 - Empty: `workloads`, `applications`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, the two doors (create a project, add a domain with an availability check).
 - Summary: the classic overview; metric tiles with the window caption, the resources and recent activity tables, and the aside with monthly usage and a featured marketplace template.
-- Loading: `loading`; the usage tiles and the panels hold a skeleton of their content at their loaded size.
+- Loading: `loading` with `recents`; the usage tiles and the other panels hold a skeleton of their content at their loaded size, and Recents keeps its rows.
 
 ## Related
 

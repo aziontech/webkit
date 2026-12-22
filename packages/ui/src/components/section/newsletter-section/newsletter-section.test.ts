@@ -156,6 +156,45 @@ describe('NewsletterSection', () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(view.getByRole('status')))
   })
 
+  const sendWithEnter = async () => {
+    const view = band()
+    const input = field(view.getByLabelText)
+    await userEvent.type(input, 'name@example.com{Enter}')
+    await view.rerender({ loading: true })
+    await vi.waitFor(() => expect(input.disabled).toBe(true))
+    input.blur()
+    return { view, input }
+  }
+
+  it('moves focus to the success message after Enter in the field that loading disabled', async () => {
+    const { view } = await sendWithEnter()
+
+    await view.rerender({ loading: false, submitted: true })
+
+    await vi.waitFor(() => expect(document.activeElement).toBe(view.getByRole('status')))
+  })
+
+  it('returns focus to the field when the send fails', async () => {
+    const { view, input } = await sendWithEnter()
+
+    await view.rerender({ loading: false, failed: true })
+
+    await vi.waitFor(() => expect(document.activeElement).toBe(input))
+  })
+
+  it('leaves focus where the visitor moved it while the address was sending', async () => {
+    const { view } = await sendWithEnter()
+    const elsewhere = document.createElement('button')
+    document.body.append(elsewhere)
+    elsewhere.focus()
+
+    await view.rerender({ loading: false, submitted: true })
+    await new Promise((resolve) => setTimeout(resolve, 20))
+
+    expect(document.activeElement).toBe(elsewhere)
+    elsewhere.remove()
+  })
+
   it('replaces the form with the success message when submitted', () => {
     const { getByRole, queryByRole } = band({ submitted: true })
 

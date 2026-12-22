@@ -1,9 +1,9 @@
-import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { readFileSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 
 import { ALL_DEPS } from '../init/deps.js'
-import { read } from '../init/project-files.js'
+import { packageDir } from '../package-dir.js'
 import {
   brokenVueTscIn,
   TYPESCRIPT_RANGE,
@@ -11,7 +11,7 @@ import {
   VUE_TSC_KNOWN_GOOD,
   vueTscState
 } from '../toolchain.js'
-import { installedVersion } from './project.js'
+import { installedVersion, parsedPackage } from './project.js'
 
 function vueState(vue) {
   if (!vue) return ['warn', 'vue is not installed — Azion UI needs vue ^3.5.']
@@ -116,17 +116,16 @@ function caretSatisfies(range, version) {
   return v[1] > r[1] || (v[1] === r[1] && v[2] >= r[2])
 }
 
-function nestedTheme(projectDir) {
-  const azionUiDir = join(projectDir, 'node_modules', '@aziontech', 'ui')
+function nestedTheme(projectDir, azionUiDir) {
   const nestedDir = join(azionUiDir, 'node_modules', '@aziontech', 'theme')
-  const topDir = join(projectDir, 'node_modules', '@aziontech', 'theme')
-  const sameCopy =
-    existsSync(nestedDir) && existsSync(topDir) && realpathSync(nestedDir) === realpathSync(topDir)
-  return sameCopy ? null : installedVersion(azionUiDir, '@aziontech/theme')
+  const nested = parsedPackage(nestedDir)
+  if (!nested) return null
+  const usedDir = packageDir(projectDir, '@aziontech/theme')
+  const sameCopy = usedDir && realpathSync(nestedDir) === realpathSync(usedDir)
+  return sameCopy ? null : nested.version || null
 }
 
-function themeProblems(projectDir, azionUiPkg, themeRange, theme) {
-  const nested = nestedTheme(projectDir)
+function themeProblems({ nested, azionUiPkg, themeRange, theme }) {
   const problems = []
   if (nested) {
     problems.push(
@@ -147,12 +146,13 @@ function themeProblems(projectDir, azionUiPkg, themeRange, theme) {
 }
 
 export function themeVersionCheck({ projectDir, add }) {
-  const azionUiPkgPath = join(projectDir, 'node_modules', '@aziontech', 'ui', 'package.json')
-  const azionUiPkg = existsSync(azionUiPkgPath) ? JSON.parse(read(azionUiPkgPath)) : null
+  const azionUiDir = packageDir(projectDir, '@aziontech/ui')
+  const azionUiPkg = azionUiDir && parsedPackage(azionUiDir)
   if (!azionUiPkg) return
   const themeRange = azionUiPkg.peerDependencies?.['@aziontech/theme']
   const theme = installedVersion(projectDir, '@aziontech/theme')
-  const problems = themeProblems(projectDir, azionUiPkg, themeRange, theme)
+  const nested = nestedTheme(projectDir, azionUiDir)
+  const problems = themeProblems({ nested, azionUiPkg, themeRange, theme })
   add(
     'theme version',
     problems.length ? 'fail' : 'ok',

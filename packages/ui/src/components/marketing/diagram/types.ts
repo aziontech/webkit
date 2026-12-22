@@ -17,7 +17,7 @@ export interface DiagramNode {
   key: string
   /** How the leaf is drawn. */
   type: DiagramNodeType
-  /** Main text of the leaf; the name row of a card, the hover title of an icon-only tile. */
+  /** Main text of the leaf; the name row of a card, the caption under an icon tile. */
   title: string
   /** What the leaf is: beside the glyph on a card's header row, under the title on an item. */
   eyebrow?: string

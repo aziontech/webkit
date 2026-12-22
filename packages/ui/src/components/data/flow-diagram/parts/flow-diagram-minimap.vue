@@ -2,7 +2,7 @@
   import { computed, ref } from 'vue'
 
   import type { FlowDiagramMapRect } from '../composables/use-flow-diagram-view'
-  import type { MapBox } from '../lib/edge-route'
+  import type { MapBox, MapExtent } from '../lib/edge-route'
 
   defineOptions({ name: 'FlowDiagramMinimap' })
 
@@ -10,7 +10,7 @@
     /** Where each node and frame sits on the map, before zoom. */
     boxes: MapBox[]
     /** Size of the map, before zoom. */
-    extent: { width: number; height: number }
+    extent: MapExtent
     /** The part of the map the box shows. */
     view: FlowDiagramMapRect
     /** Id of the selected node. */
@@ -27,7 +27,10 @@
   const svgEl = ref<SVGSVGElement | null>(null)
   const pointer = ref<number | null>(null)
 
-  const viewBox = computed(() => `0 0 ${props.extent.width} ${props.extent.height}`)
+  const viewBox = computed(() => {
+    const { x, y, width, height } = props.extent
+    return `${x} ${y} ${width} ${height}`
+  })
   const frames = computed(() => props.boxes.filter((box) => box.frame))
   const nodes = computed(() => props.boxes.filter((box) => !box.frame))
 

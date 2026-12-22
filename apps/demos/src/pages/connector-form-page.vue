@@ -1,17 +1,18 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
   import { computed, ref } from 'vue'
-  import { useRoute, useRouter } from 'vue-router'
+  import { useRoute } from 'vue-router'
 
   import ConnectorForm, {
     type ViewConnectorsFormValues
   } from '../blocks/view-connectors-connector-form.vue'
+  import { useSettledLeave } from '../lib/leave'
   import { buckets } from '../lib/object-storage'
   import { connectorFormValues, findConnector, saveConnector } from '../lib/products'
   import NotFoundPage from './not-found-page.vue'
 
   const route = useRoute()
-  const router = useRouter()
+  const { leave, leaveLater } = useSettledLeave()
   const creating = computed(() => route.name === 'connector-create')
   const id = computed(() => String(route.params.id ?? ''))
   const values = computed(() => (creating.value ? undefined : connectorFormValues(id.value)))
@@ -20,14 +21,16 @@
   const bucketNames = computed(() => buckets.value.map((bucket) => bucket.name))
 
   const onSubmit = (_event: Event, submitted: ViewConnectorsFormValues) => {
+    const created = creating.value
+    const target = id.value
+    const leaveForm = leaveLater()
     saving.value = true
     setTimeout(() => {
-      const created = creating.value
-      const saved = saveConnector(created ? null : id.value, submitted)
+      const saved = saveConnector(created ? null : target, submitted)
       toast.success(created ? `${submitted.name} created.` : `${submitted.name} saved.`, {
         closable: true
       })
-      if (created) router.push(`/console/connectors/${saved}`)
+      if (created) leaveForm(`/console/connectors/${saved}`)
       saving.value = false
     }, 600)
   }
@@ -44,6 +47,6 @@
     :buckets="bucketNames"
     :saving="saving"
     @submit="onSubmit"
-    @cancel="router.push('/console/connectors')"
+    @cancel="leave('/console/connectors')"
   />
 </template>

@@ -87,6 +87,7 @@ const en = {
   dont: "Don't",
   related: 'Related',
   galleryExamples: '{count} examples',
+  galleryExampleOne: '{count} example',
   galleryLayout: 'Example layout',
   galleryTwoColumns: 'Two columns',
   galleryOneColumn: 'One column',

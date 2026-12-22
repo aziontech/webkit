@@ -74,13 +74,13 @@
     />
     <Breadcrumb
       :items="crumbs"
-      class="min-w-0 flex-1"
+      class="min-w-32 flex-1"
       @navigate="(event: MouseEvent, href: string) => emit('navigate', event, href)"
     />
     <span
       v-if="meta"
       class="text-body-sm text-(--text-muted) max-md:hidden"
-      >{{ meta }}</span
+      ><bdi>{{ meta }}</bdi></span
     >
     <Button
       v-if="comparable && view === 'read'"

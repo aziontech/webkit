@@ -236,6 +236,18 @@ describe('DocLayout', () => {
     expect(document.activeElement?.id).toBe('deploy-with-cli')
   })
 
+  it('keeps the disclosure open when an entry is opened in a new tab', async () => {
+    const { findByTestId } = mount()
+    const disclosure = (await findByTestId('doc-layout__outline-disclosure')) as HTMLDetailsElement
+    await userEvent.click(disclosure.querySelector('summary')!)
+    document.addEventListener('click', (event) => event.preventDefault(), { once: true })
+    await fireEvent.click(within(disclosure).getByRole('link', { name: 'Deploy with Azion CLI' }), {
+      metaKey: true
+    })
+    expect(disclosure.open).toBe(true)
+    expect(document.activeElement?.id).not.toBe('deploy-with-cli')
+  })
+
   it('renders the aside content under the article for narrow viewports', async () => {
     const { findByTestId, getByRole } = mount({}, { aside: () => h('p', 'Ready to build?') })
     const inline = await findByTestId('doc-layout__aside-inline')
@@ -316,6 +328,35 @@ describe('DocLayout', () => {
       )
     )
     expect(router.push).toHaveBeenCalledWith('/docs/guides')
+  })
+
+  const openDrawer = async (view: ReturnType<typeof mount>) => {
+    await userEvent.click(
+      within(view.getByRole('banner')).getByRole('button', {
+        name: 'Open documentation navigation'
+      })
+    )
+    return within(await waitFor(() => within(document.body).getByRole('dialog')))
+  }
+
+  it('offers the drawer for sections alone, with no loose divider', async () => {
+    const drawer = await openDrawer(mount({ navigation: [] }))
+    const sections = drawer.getByRole('navigation', { name: 'Documentation sections' })
+    expect(within(sections).getByRole('link', { name: 'Guides' })).toBeTruthy()
+    expect(sections.hasAttribute('data-divided')).toBe(false)
+    expect(drawer.queryByTestId('sidebar-menu')).toBeNull()
+  })
+
+  it('offers the drawer for a navigation footer alone', async () => {
+    const drawer = await openDrawer(
+      mount({ navigation: [], sections: [] }, { 'navigation-footer': () => h('span', 'Theme') })
+    )
+    expect(drawer.getByText('Theme')).toBeTruthy()
+  })
+
+  it('has no menu button when there is nothing to open', () => {
+    const { queryByRole } = mount({ navigation: [], sections: [] })
+    expect(queryByRole('button', { name: 'Open documentation navigation' })).toBeNull()
   })
 
   it('has no axe violations', async () => {

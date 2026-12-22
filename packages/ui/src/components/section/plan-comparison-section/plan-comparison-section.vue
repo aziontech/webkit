@@ -188,7 +188,7 @@
     rowIndex === (props.sections[sectionIndex]?.rows.length ?? 0) - 1
 
   const PLAN_HEADER_CELL_CLASS =
-    'sticky top-(--layout-sticky-top) z-20 h-full border-b border-s border-(--border-default) bg-(--bg-canvas) p-(--spacing-sm) align-top ' +
+    'sticky top-(--layout-sticky-top) z-20 h-full border-b border-s border-(--border-default) bg-(--bg-canvas) p-(--spacing-sm) text-start align-top ' +
     'lg:p-(--spacing-lg) [font-weight:inherit] max-lg:data-folded:hidden'
 
   const ROW_HEADER_CELL_CLASS =
@@ -393,14 +393,14 @@
                   </Tooltip>
                   <span class="sr-only">{{ excludedText }}</span>
                 </template>
-                <span v-else-if="row.values[index]">{{ row.values[index] }}</span>
+                <bdi v-else-if="row.values[index]">{{ row.values[index] }}</bdi>
               </td>
             </template>
           </tr>
           <tr v-if="bodyIndex === bodies.length - 1 && closingOf(section)">
             <td
               :colspan="columns.length + 1"
-              class="border-t border-(--border-default) px-(--spacing-lg) py-(--spacing-md)"
+              class="border-t border-(--border-default) px-(--spacing-sm) py-(--spacing-md) lg:px-(--spacing-lg)"
             >
               <Link
                 :label="closingOf(section)?.label"
@@ -416,7 +416,7 @@
         <tr>
           <td
             :colspan="columns.length + 1"
-            class="border-y border-(--border-default) px-(--spacing-lg) py-(--spacing-md)"
+            class="border-y border-(--border-default) px-(--spacing-sm) py-(--spacing-md) lg:px-(--spacing-lg)"
           >
             <Link
               :label="primaryAction.label"

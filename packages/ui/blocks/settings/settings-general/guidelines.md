@@ -38,7 +38,7 @@ Language is a large `LanguageSelect`; Time zone, Date format and Week starts on 
 
 ### F. Save — `SaveBar`, `Button`, `Kbd` (required)
 
-One floating `SaveBar` (its default variant) with an outlined Discard and the primary Save rises once the form differs from what was saved, while a save runs, or after one fails. Save checks the name (required) and the website (a domain, when filled), moves focus to the first field in error, and emits `submit`. A rejected save says "The settings weren't saved." with the reason in the bar's leading slot, beside the Save that retries. The keycap inside Save shows ⌘ S while shortcuts are on.
+One floating `SaveBar` (its default variant) with an outlined Discard and the primary Save rises once the form differs from what was saved or while a save runs. Save checks the name (required) and the website (a domain, when filled), moves focus to the first field in error, and emits `submit`. A rejected save says "The settings weren't saved." with the reason in the bar's leading slot, beside the Save that retries; Discard, or undoing the edit, clears it. The keycap inside Save shows ⌘ S while shortcuts are on.
 
 ### G. First load — `Skeleton`, `Alert` (Loading and Error)
 

@@ -4,6 +4,7 @@
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import { cn } from '../../../../utils/cn'
+  import { safeHref } from '../../../../utils/safe-href'
   import { useSidebarMenuContext } from '../composables/use-sidebar-menu-context'
   import { useSidebarMenuTip } from '../composables/use-sidebar-menu-tip'
   import HostOutlet from '../parts/host-outlet.vue'
@@ -35,10 +36,12 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'sidebar-menu-back')
 
+  const link = computed(() => safeHref(props.href))
+
   const isVisible = computed(
     () =>
       ctx.backHost.value !== null ||
-      props.href !== '' ||
+      link.value !== null ||
       (!ctx.mounted.value && ctx.levels.value.length > 0)
   )
 
@@ -55,7 +58,7 @@
 
   const { rail, tip } = useSidebarMenuTip(text)
 
-  const isTrail = computed(() => !props.href && !rail.value)
+  const isTrail = computed(() => !link.value && !rail.value)
 
   const rootLabel = computed(() => props.label || t('sidebarMenu.label'))
 
@@ -210,16 +213,16 @@
         v-bind="tip.props"
       >
         <component
-          :is="href ? 'a' : 'button'"
+          :is="link ? 'a' : 'button'"
           :ref="registerElement"
           data-slot="sidebar-menu-back"
           v-bind="$attrs"
-          :href="href || undefined"
-          :type="href ? undefined : 'button'"
+          :href="link ?? undefined"
+          :type="link ? undefined : 'button'"
           :data-testid="testId"
           :data-rail="rail ? '' : undefined"
           :class="rootClass"
-          @click="href || ctx.pop()"
+          @click="link || ctx.pop()"
         >
           <span
             class="relative flex size-8 shrink-0 items-center justify-center"

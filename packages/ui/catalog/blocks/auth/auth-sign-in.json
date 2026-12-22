@@ -2,7 +2,7 @@
  "variants": [
   {
    "name": "SignUp",
-   "summary": "The sign-up screen: create an account with a work email, Google or GitHub. Sign up emits `submit` `(event, { email, password })`; the app answers with `loading`.",
+   "summary": "The sign-up screen: create an account with a work email, Google or GitHub. Sign up emits `submit` `(event, { email, password })`; the app answers with `loading`, then `error` when the request failed (a notice with Try again).",
    "file": "blocks/auth/auth-sign-in/variants/sign-up.vue"
   },
   {

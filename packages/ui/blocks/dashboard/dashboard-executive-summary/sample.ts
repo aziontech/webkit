@@ -149,7 +149,7 @@ export const sampleTrends: ExecutiveSummaryDashboardTrends = {
   },
   'cost-per-request': {
     change: {
-      label: '−25.0%',
+      label: '-25.0%',
       severity: 'success',
       icon: 'az az-arrow-down-right'
     },

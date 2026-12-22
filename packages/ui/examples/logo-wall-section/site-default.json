@@ -18,7 +18,8 @@
       },
       {
         "name": "Netshoes",
-        "logo": "/marketing-components/logos/netshoes-extended-color.svg",
+        "logo": "/marketing-components/logos/netshoes-extended-reversed.svg",
+        "logoLight": "/marketing-components/logos/netshoes-extended-color.svg",
         "href": "https://www.azion.com/en/success-case/netshoes/"
       },
       {

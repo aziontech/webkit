@@ -21,7 +21,7 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import type { UsersInvitation, UsersRole, UsersTeam } from '../account-users.vue'
-  import { roleHintOf, teamsLabelOf, USERS_ROLES } from '../account-users-format'
+  import { roleHintOf, roleLabel, teamsLabelOf, USERS_ROLES } from '../account-users-format'
   import { USERS_COPY, type UsersCopy } from '../users-copy'
   import UsersLeaveDialog from './users-leave-dialog.vue'
 
@@ -158,7 +158,7 @@
                     :key="role.value"
                     :value="role.value"
                   >
-                    {{ role.value }}
+                    {{ roleLabel(copy, role.value) }}
                   </Select.Item>
                 </Select.Content>
               </Select>

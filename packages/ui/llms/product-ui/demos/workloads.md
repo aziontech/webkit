@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/workloads"
 
 > The list of workloads, the page of one workload, and the domains they answer on. It takes a person from finding a workload to deploying it and putting a domain on it.
 
-- Install: `npx @aziontech/ui add flow/workloads` (241 files)
+- Install: `npx @aziontech/ui add flow/workloads` (244 files)
 - Open: https://design.azion.run/demos/console/workloads
 - MCP: `search_demos("workloads and domains")`
 
@@ -38,7 +38,7 @@ demo_url: "https://design.azion.run/demos/console/workloads"
 8. **Create domain**, `/console/domains/create`. Give the domain a name and a hostname, then save. It joins the Domains list. Page: `src/pages/domain-create-page.vue`. Blocks: [`create/create-page`](../../blocks/create/create-page.md).
 9. **Add domain**, `/console/workloads/new`. In a drawer over the list, pick an environment, then a free platform domain or your own domain. Add stores the domain and opens Domains. Page: `src/pages/workload-add-domain-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`create/create-drawer`](../../blocks/create/create-drawer.md), [`shell/shell-console`](../../blocks/shell/shell-console.md), [`view/view-table`](../../blocks/view/view-table.md).
 10. **Deploy a workload**, `/console/workloads/:id/deploy`. Pick the versions and the environment, then deploy. Production opens the deploying page. Preview opens the Deployments tab with the new row on top. Page: `src/pages/workload-deploy-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`create/create-deploy-drawer`](../../blocks/create/create-deploy-drawer.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
-11. **Production checklist**, `/console/workloads/:id/checklist`. Finish the steps left before production: a custom domain, a security policy and error pages. Each action marks its step done, and the page remembers it. Page: `src/pages/workload-checklist-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-production-checklist`](../../blocks/detail/detail-production-checklist.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
+11. **Production checklist**, `/console/workloads/:id/checklist`. Finish the steps left before production: a custom domain, a security policy and error pages. Each action marks its step done, and the page remembers it. Page: `src/pages/workload-checklist-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-production-checklist`](../../blocks/detail/detail-production-checklist.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 12. **A domain**, `/console/domains/:id`. Read the status, workload and certificate of a domain. Delete domain asks you to type the domain. Page: `src/pages/domain-page.vue`. Blocks: [`account/account-hierarchy`](../../blocks/account/account-hierarchy.md), [`detail/detail-resource`](../../blocks/detail/detail-resource.md), [`shell/shell-console`](../../blocks/shell/shell-console.md).
 
 ## States
@@ -72,7 +72,7 @@ demo_url: "https://design.azion.run/demos/console/workloads"
 
 ## Files
 
-The command writes 241 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
+The command writes 244 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -97,6 +97,8 @@ The command writes 241 files: the pages and shared files below, the copies of 20
 - `src/components/organization-create-drawer.vue`
 - `src/components/workspace-create-drawer.vue`
 - `src/components/workspace-switch-dialog.vue`
+- `src/lib/assistant-views.ts`
+- `src/lib/assistant.ts`
 - `src/lib/certificates.ts`
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
@@ -106,6 +108,7 @@ The command writes 241 files: the pages and shared files below, the copies of 20
 - `src/lib/download.ts`
 - `src/lib/home.ts`
 - `src/lib/in-app-links.ts`
+- `src/lib/leave.ts`
 - `src/lib/mock-request.ts`
 - `src/lib/navigation.ts`
 - `src/lib/organization-marks.ts`

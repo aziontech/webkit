@@ -3,11 +3,11 @@ name: tag-editor
 category: input
 structure: monolithic
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
-checksum: 04302dacabdd3bc94c42f13f198e628a8d809e6c32ffd39eb7407997310a9021
+checksum: 931975e9ba12efcbda1f94ea9042243767ce6604785bd10be941121f36a76b66
 created: 2026-11-11
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # TagEditor — Component Spec
@@ -105,7 +105,7 @@ Extension points: the consumer `class` and other attributes land on the root (`v
 
 ## States
 
-- Visual states: `default`, `empty`, `at limit` (Add disabled, and Undo unavailable with `tagEditor.limitReached` as its `disabledReason`, so it stays focusable and says why), `invalid` (per cell), `marked for removal` (controls disabled, a muted note laid over the end of the value field on the disabled fill, truncated to at most 60 % of the field so the value stays readable, and an Undo icon button (`az-undo`, tooltip `tagEditor.undo`) in place of Remove, the same 32 px as the trash button, so the row keeps the action column of every other row), `disabled` (every control disabled, Add included, and no tags-left line under Add, since no tag can be added)
+- Visual states: `default`, `empty`, `at limit` (Add disabled, and Undo unavailable with `tagEditor.limitReached` as its `disabledReason`, so it stays focusable and says why), `invalid` (per cell), `marked for removal` (controls disabled, a short muted note (`tagEditor.markedNote`) laid over the end of the value field on the disabled fill, at most 60 % of the field so the value stays readable, and an Undo icon button (`az-undo`, tooltip `tagEditor.undo`) in place of Remove, the same 32 px as the trash button, so the row keeps the action column of every other row), `disabled` (every control disabled, Add included, and no tags-left line under Add, since no tag can be added)
 - `data-disabled` mirrors `disabled` (the prop or the surrounding field's); `data-invalid` mirrors the field's `invalid`.
 - `empty`: no rows; the `tagEditor.emptyTitle` line (part `tag-editor__editor__empty`, rendered by `attribute-editor`) shows above Add, and Add stays available.
 - `disabled` drops the tags-left line (part `tag-editor__editor__limit`) and, with it, the `aria-describedby` of Add that points at it.
@@ -121,10 +121,10 @@ _none_
 
 ## Tokens
 
-| Region                  | Token (TOKENS.md)                    |
-| ----------------------- | ------------------------------------ |
+| Region                  | Token (TOKENS.md)                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------ |
 | marked-for-removal note | `.text-body-sm`, `var(--text-muted)` on `var(--bg-disabled)`, end corners `var(--shape-control)` |
-| everything else         | inherited from `attribute-editor`    |
+| everything else         | inherited from `attribute-editor`                                                                |
 
 ## Theme gaps
 
@@ -136,7 +136,7 @@ _none_
 
 - Visible focus: every control keeps its own ring.
 - Keyboard map: as `attribute-editor`; while disabled, Tab skips every field and Add new tag (native `disabled`) and no Remove is rendered; Remove on a saved tag (which marks it) moves focus to that row's Undo and announces `This tag will be removed when you save.`, and Undo moves focus back to the row's Remove, since the pressed button is replaced; a field with suggestions is a `combobox` and opens its list on focus and ArrowDown, Enter picks the highlighted suggestion, Escape closes the list (as `combobox`).
-- ARIA: rows, labels, errors and announcements come from `attribute-editor`; Remove and Undo are named by the tag key ("Remove tag env", "Undo removal of tag env"), by position only while the key is empty; a marked tag keeps a visible note ("This tag will be removed when you save.").
+- ARIA: rows, labels, errors and announcements come from `attribute-editor`; Remove and Undo are named by the tag key ("Remove tag env", "Undo removal of tag env"), by position only while the key is empty; a marked tag keeps a visible note ("Removed on save"), short enough to show whole in a phone-wide field; the full sentence is announced.
 - Contrast ≥4.5:1 from the semantic text tokens; disabled fields and buttons use the disabled tokens of `Input`, `Combobox` and `Button`.
 - Touch target: Remove and Undo are 32 px buttons (`medium`), with the 44 px hit area of `IconButton` on a coarse pointer.
 - Inside a `Field`: the root is a `role="group"` that reads the field through `useFieldControl`: `id` from the field, `aria-labelledby` from `Field.Title`, `aria-describedby` from `Field.Description` / `Field.Error` (plus `requiredTextId` when required and a `Field.Label` renders the hidden "Required" text), `aria-invalid` + `data-invalid` from the field's `invalid`, and the field's `disabled` disables every row. Each cell keeps its own inner field from `attribute-editor`, so the row inputs never take the outer field's id.
@@ -154,6 +154,7 @@ _none_
 | `tagEditor.undo`             | Undo                                                   | —                                |
 | `tagEditor.undoLabel`        | Undo removal of tag {index}                            | —                                |
 | `tagEditor.markedForRemoval` | This tag will be removed when you save.                | —                                |
+| `tagEditor.markedNote`       | Removed on save                                        | —                                |
 | `tagEditor.emptyTitle`       | No tags associated with the resource.                  | —                                |
 | `tagEditor.remaining`        | You can add {count} more tag(s) (plural)               | —                                |
 | `tagEditor.limitReached`     | You have reached the limit of {count} tag(s). (plural) | `limit`                          |

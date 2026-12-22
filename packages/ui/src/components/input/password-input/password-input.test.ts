@@ -48,6 +48,20 @@ describe('PasswordInput', () => {
     expect(input.tagName).toBe('INPUT')
   })
 
+  it('keeps phones and spell checkers off a revealed password, unless the consumer asks', async () => {
+    const { getByTestId, getByRole, rerender } = render(PasswordInput, {
+      props: { modelValue: 'hunter2' }
+    })
+    await fireEvent.click(getByRole('button'))
+    const input = getByTestId('password-input')
+    expect(input.getAttribute('type')).toBe('text')
+    const hints = () =>
+      ['autocapitalize', 'autocorrect', 'spellcheck'].map((name) => input.getAttribute(name))
+    expect(hints()).toEqual(['none', 'off', 'false'])
+    await rerender({ autocapitalize: 'words', autocorrect: 'on', spellcheck: 'true' })
+    expect(hints()).toEqual(['words', 'on', 'true'])
+  })
+
   it('reflects the modelValue prop on the input value', () => {
     const { getByTestId } = render(PasswordInput, {
       props: { modelValue: 'hunter2' }

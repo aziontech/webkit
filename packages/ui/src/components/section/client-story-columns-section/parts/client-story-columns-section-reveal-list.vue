@@ -52,15 +52,19 @@
     return false
   }
 
-  const onLeave = (event: FocusEvent | MouseEvent) => {
-    const next = (event as FocusEvent).relatedTarget as Node | null
-    if (event.type === 'focusout' && next && (event.currentTarget as HTMLElement).contains(next))
-      return
+  const onMouseleave = () => {
+    active.value = Array.from(listEl.value?.children ?? []).findIndex((card) =>
+      card.querySelector(':focus-visible')
+    )
+  }
+
+  const onFocusout = (event: FocusEvent) => {
+    if (listEl.value?.contains(event.relatedTarget as Node | null)) return
     active.value = -1
   }
 
-  useElementListener(listEl, 'mouseleave', onLeave)
-  useElementListener(listEl, 'focusout', onLeave)
+  useElementListener(listEl, 'mouseleave', onMouseleave)
+  useElementListener(listEl, 'focusout', onFocusout)
 
   let observer: ResizeObserver | undefined
   onMounted(() => {

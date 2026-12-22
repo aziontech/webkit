@@ -3,10 +3,10 @@ name: donut-chart
 category: chart
 structure: monolithic
 status: implemented
-checksum: 6ee6acf23dba9ac2bc42f5171e361ac11dd0ea445586b16da3e35c28b406ada3
-spec_version: 6
+checksum: 592958b802fd9df716cc7f9f00b970fadce0c4cb1ac8d62c6b9bde892aab08eb
+spec_version: 7
 created: 2026-10-20
-last_updated: 2026-12-19
+last_updated: 2026-12-22
 ---
 
 # DonutChart — Component Spec
@@ -94,10 +94,10 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## v-model
 
-| Model                  | Type             | Default | Emits                 | Notes                                          |
-| ---------------------- | ---------------- | ------- | --------------------- | ---------------------------------------------- |
-| `v-model:activeIndex`  | `number \| null` | `null`  | `update:activeIndex`  | The slice under the pointer or keyboard focus. |
-| `v-model:hiddenSeries` | `string[]`       | `[]`    | `update:hiddenSeries` | Ids of slices the legend has hidden.           |
+| Model                  | Type             | Default | Emits                 | Notes                                                                                |
+| ---------------------- | ---------------- | ------- | --------------------- | ------------------------------------------------------------------------------------ |
+| `v-model:activeIndex`  | `number \| null` | `null`  | `update:activeIndex`  | The slice under the pointer or keyboard focus. An index with no slice reads as none. |
+| `v-model:hiddenSeries` | `string[]`       | `[]`    | `update:hiddenSeries` | Ids of slices the legend has hidden.                                                 |
 
 ## Events
 
@@ -158,9 +158,10 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 ## Accessibility (WCAG 2.1 AA)
 
 - Root is a `<figure>`; the ring is one tab stop, `role="group"` with `aria-roledescription="chart"`, named by `ariaLabel`, else by the enclosing ChartCard title (`aria-labelledby`); inside a ChartCard with a description it is also described by that description, before its own summary.
-- Keyboard map: Left / Right (or Up / Down) move between slices, with Left and Right swapped under `dir="rtl"` (`logicalArrowKey`, as `chart`, `tracker` and `map-chart`), Home / End jump, Enter / Space fire `slice-click`, Escape clears.
+- Keyboard map: Left / Right (or Up / Down) move between slices, with Left and Right swapped under `dir="rtl"` (`logicalArrowKey`, as `chart`, `tracker` and `map-chart`), Home / End jump, Enter / Space fire `slice-click`, Escape clears the active slice. Escape is taken only while there is something to clear, so an idle chart leaves the key to the Dialog or Drawer around it. A reading set from the keyboard clears when focus leaves; one set by the pointer or by a synced chart stays.
 - Legend entries draw 24 px but take pointer input over 40 px (a transparent `before:` hit area); on a coarse pointer they grow to 44 px tall, since stacked rows would overlap a hit area (TT01).
-- The active slice name, value and share are announced through the page's one polite live region (`useAnnouncer`).
+- Touch: a tap on a slice fires `slice-click` and keeps the slice active after the finger lifts, until a tap outside the ring; a mouse or a hovering pen clears it on leave.
+- The active slice name, value and share are announced through the page's one polite live region (`useAnnouncer`), only while this chart's own pointer or keyboard set the slice.
 - A data table twin is always rendered, visually hidden unless `tableView`.
 - The ring SVG is `aria-hidden`; the legend names every slice with its value and share, so identity never rests on color.
 - Legend entries are buttons with `aria-pressed`, at least 24px tall; visible focus ring (`focus-ring`).

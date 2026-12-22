@@ -6,6 +6,8 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import Default from '../../../../examples/dialog/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeDialogPattern } from '../../../test/patterns'
+import ConfirmDialog from '../confirm-dialog/confirm-dialog.vue'
+import Drawer from '../drawer'
 import PanelHeader from '../panel/panel-header.vue'
 import Dialog from './dialog.vue'
 import DialogClose from './dialog-close.vue'
@@ -657,6 +659,43 @@ describe('Dialog', () => {
       await fireEvent.keyDown(document, { key: 'Escape' })
       await settle()
       expect(byTestId('outer')!.getAttribute('data-state')).toBe('closed')
+    })
+
+    const layer = (el: HTMLElement) => {
+      const token = [...el.classList].find((name) => /^z-\d+$/.test(name))
+      return Number(token?.slice(2))
+    }
+
+    const expectCovers = (over: HTMLElement, under: HTMLElement) => {
+      expect(layer(over)).toBeGreaterThanOrEqual(layer(under))
+      expect(under.compareDocumentPosition(over) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    }
+
+    it('the backdrop of a dialog over a dialog covers the panel underneath, not its own', async () => {
+      render(nested)
+      await settle()
+      const outer = panel()!
+      await fireEvent.click(byTestId('open-inner')!)
+      await settle()
+      const inner = [
+        ...document.body.querySelectorAll<HTMLElement>('[data-testid="dialog-content"]')
+      ].at(-1)!
+      const innerBackdrop = inner.previousElementSibling as HTMLElement
+      expect(inner).not.toBe(outer)
+      expectCovers(innerBackdrop, outer)
+      expectCovers(inner, innerBackdrop)
+    })
+
+    it('the backdrop of a ConfirmDialog over a Drawer covers the drawer', async () => {
+      render(() => [
+        h(Drawer, { defaultOpen: true }, () =>
+          h(Drawer.Content, null, () => h(Drawer.Title, null, () => 'Edit'))
+        ),
+        h(ConfirmDialog, { open: true, title: 'Discard changes?' })
+      ])
+      await settle()
+      const confirm = document.body.querySelector<HTMLElement>('[role="alertdialog"]')!
+      expectCovers(confirm.previousElementSibling as HTMLElement, byTestId('drawer-content')!)
     })
 
     it('Tab stays in the top dialog', async () => {

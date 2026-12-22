@@ -1164,10 +1164,15 @@ describe('DatePicker', () => {
       expect(getByRole('button', { name: 'Billing period' })).toBe(trigger)
       expect(trigger.getAttribute('aria-invalid')).toBe('true')
       expect(trigger.disabled).toBe(true)
+      await waitFor(() => expect(trigger).toHaveAccessibleDescription('Select a date UTC dates.'))
+    })
+
+    it('describes the trigger with the chosen date when the Field label names it', async () => {
+      const { getByTestId } = render(Disabled)
+      const trigger = getByTestId('date-picker__trigger')
+      expect(trigger).toHaveAccessibleName('Start date')
       await waitFor(() =>
-        expect(
-          document.getElementById(trigger.getAttribute('aria-describedby') ?? '')?.textContent
-        ).toContain('UTC dates.')
+        expect(trigger).toHaveAccessibleDescription(expect.stringContaining('Oct 8, 2026'))
       )
     })
 

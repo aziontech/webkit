@@ -12,7 +12,7 @@
   "@aziontech/ui/help-panel-group",
   "@aziontech/ui/help-panel-footer"
  ],
- "purpose": "The content of a help side region: a topic's title, a few sections of short guidance, and the \"Learn more\" links that leave for the documentation. Guided tutorials belong to `tutorial-panel`. It is the thing that goes **inside** a side region, not the region itself: the consumer places it in a `Drawer` or in the page's side rail, and that host owns opening, closing and the close button. It owns no open state, so it has no `Trigger` / `Content` and no `data-state=\"open|closed\"`. Its anatomy is the anatomy of a help page (`Header`, `Section`, `Links`) composed by hand, so a topic can omit the links or carry one section or five.",
+ "purpose": "The content of a help side region: a topic's title, a few sections of short guidance, and the \"Learn more\" links that leave for the documentation. Guided tutorials belong to `tutorial-panel`. It is the thing that goes **inside** a side region, not the region itself: the consumer places it in a `Drawer` or in the page's side rail, and that host owns opening, closing and the close button. It owns no open state, so it has no `Trigger` / `Content` and no `data-state=\"open|closed\"`. Its anatomy is the anatomy of a help page (`Header`, `Group`, `Footer`) composed by hand, so a topic can omit the links or carry one section or five.",
  "setup": null,
  "useWhen": [
   "Use HelpPanel for static page help (title, guidance, Learn more links) in the app layout's tools region.",
@@ -36,7 +36,7 @@
  ],
  "bestPractices": [
   "One topic per panel. When the reader moves to another part of the page, swap the panel's content: do not stack two headers.",
-  "Keep each `Section` to a short paragraph or a short list. If the reader has to scroll a section, the content belongs in the docs and the panel should link to it.",
+  "Keep each `Group` to a short paragraph or a short list. If the reader has to scroll a section, the content belongs in the docs and the panel should link to it.",
   "Title sections with the question the reader is asking (`What is a workload?`), not with a noun (`Overview`).",
   "Put links to the documentation in `HelpPanel.Footer`, at the end, not inline in every section.",
   "Close affordances belong to the host. Do not put a close button in `HelpPanel.Header`; the `Drawer` or side rail already has one.",

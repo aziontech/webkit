@@ -57,7 +57,7 @@
   {
    "name": "submit",
    "payload": "(event: SubmitEvent, payload: SitePageSubmit)",
-   "notes": "A section's form passed its own validation (`hero-form-section`, `newsletter-section`); the site sends it and feeds `loading` / `submitted` / `error` back through that entry's `props`."
+   "notes": "A section's form passed its own validation (`hero-form-section`, `newsletter-section`); the site sends it and feeds `loading` / `submitted` / `failed` back through that entry's `props`."
   }
  ],
  "slots": [],

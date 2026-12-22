@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it } from 'vitest'
 
 import DetailDnsZone from '../../../../blocks/detail/detail-dns-zone/detail-dns-zone.vue'
+import { DNS_ZONE_COPY } from '../../../../blocks/detail/detail-dns-zone/dns-zone-copy'
+import { parseZoneFile } from '../../../../blocks/detail/detail-dns-zone/dns-zone-file'
 import ImportZoneFileDrawer from '../../../../blocks/detail/detail-dns-zone/parts/import-zone-file-drawer.vue'
 import ImportZoneFile from '../../../../blocks/detail/detail-dns-zone/variants/import-zone-file.vue'
 import Records from '../../../../blocks/detail/detail-dns-zone/variants/records.vue'
@@ -114,6 +116,20 @@ describe('detail/detail-dns-zone', () => {
     })
   })
 
+  it('moves focus to the first invalid field when a save fails', async () => {
+    const view = render(DetailDnsZone)
+    const name = view.getByRole('textbox', { name: 'Name' })
+    await fireEvent.update(name, '')
+    const save = await view.findByRole('button', { name: 'Save' })
+    save.focus()
+    await fireEvent.click(save)
+    await waitFor(() => expect(document.activeElement).toBe(name))
+    save.focus()
+    await fireEvent.keyDown(save, { key: 's', ctrlKey: true })
+    await waitFor(() => expect(document.activeElement).toBe(name))
+    expect(view.emitted('submit')).toBeUndefined()
+  })
+
   it('sets the DNSSEC values beside their title, stacking only on narrow rows', () => {
     const view = render(DetailDnsZone)
     for (const name of ['Key tag', 'Algorithm', 'Digest type', 'Digest']) {
@@ -134,6 +150,61 @@ describe('detail/detail-dns-zone', () => {
     const view = render(Records)
     expect(view.getByRole('button', { name: 'Preferences' })).toBeTruthy()
     expect(view.queryByRole('button', { name: 'Columns' })).toBeNull()
+  })
+})
+
+describe('detail-dns-zone zone file', () => {
+  const parse = (...lines: string[]) => parseZoneFile(lines.join('\n'), DNS_ZONE_COPY).lines
+
+  it('joins the strings of a TXT record that spans lines in parentheses', () => {
+    const lines = parse(
+      'default._domainkey IN TXT ( "v=DKIM1; k=rsa; " ; key',
+      '    "p=MIIBIjANBg" )  ; end',
+      'www 300 IN A 192.0.2.7'
+    )
+    expect(lines).toHaveLength(2)
+    expect(lines[0]).toMatchObject({
+      line: 1,
+      name: 'default._domainkey',
+      type: 'TXT',
+      status: 'ready',
+      value: 'v=DKIM1; k=rsa; p=MIIBIjANBg'
+    })
+    expect(lines[1]).toMatchObject({ line: 3, name: 'www', value: '192.0.2.7', status: 'ready' })
+  })
+
+  it('keeps parentheses, spaces and escaped quotes inside a quoted value', () => {
+    const lines = parse('note IN TXT "open (  \\"now\\""', 'www IN A 192.0.2.7')
+    expect(lines.map((line) => line.value)).toEqual(['open (  "now"', '192.0.2.7'])
+  })
+
+  it('reads an escaped semicolon of an unquoted value', () => {
+    expect(parse('key IN TXT v=DKIM1\\;p=MIIB ; note')[0]).toMatchObject({
+      value: 'v=DKIM1;p=MIIB',
+      status: 'ready'
+    })
+  })
+
+  it('reads a multi-line SOA as one skipped line and the owner of the lines after it', () => {
+    const lines = parse(
+      '@ IN SOA ns1.example.com. admin.example.com. (',
+      '  2026111201 ; serial (today)',
+      '  7200 3600 1209600 3600 )',
+      '  IN MX 10 mail.example.com.'
+    )
+    expect(lines).toHaveLength(2)
+    expect(lines[0]).toMatchObject({ line: 1, type: 'SOA', status: 'skipped' })
+    expect(lines[1]).toMatchObject({ line: 4, name: '@', type: 'MX', status: 'ready' })
+  })
+
+  it('marks a parenthesis that never closes as an error', () => {
+    const lines = parse('key IN TXT ( "v=DKIM1; "', '  "p=MIIB"')
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).toMatchObject({
+      line: 1,
+      status: 'error',
+      reason: DNS_ZONE_COPY.reasonUnclosed
+    })
   })
 })
 

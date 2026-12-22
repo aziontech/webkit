@@ -400,4 +400,53 @@ describe('account/account-billing', () => {
     saving.value = false
     await waitFor(() => expect(field('billing-information-email')).toBeNull())
   })
+
+  it('shows a failed save only in the drawer that sent it, and not when it opens again', async () => {
+    const view = render(AccountBilling, {
+      props: {
+        tab: 'payment-methods',
+        paymentMethods: samplePaymentMethods,
+        paymentInformation: samplePaymentInformation
+      }
+    })
+    const failure = 'The billing API answered 500.'
+    const openInformation = async () => {
+      await fireEvent.click(buttonByText('Update'))
+      await waitFor(() => expect(field('billing-information-email')).toBeTruthy())
+    }
+    const cancel = async () => {
+      await fireEvent.click(buttonByText('Cancel', dialog() as HTMLElement))
+      await waitFor(() => expect(dialog()).toBeNull())
+    }
+    await openInformation()
+    await fireEvent.click(submitIn())
+    await view.rerender({ saving: true })
+    await view.rerender({ saving: false, saveError: failure })
+    await waitFor(() => expect(dialog()?.textContent).toContain(failure))
+    await cancel()
+    await fireEvent.click(buttonByText('Add payment method'))
+    await waitFor(() => expect(dialog()?.textContent).toContain('Card number'))
+    expect(dialog()?.textContent).not.toContain(failure)
+    await cancel()
+    await openInformation()
+    expect(dialog()?.textContent).not.toContain(failure)
+    await fireEvent.click(submitIn())
+    await waitFor(() => expect(dialog()?.textContent).toContain(failure))
+  })
+
+  it('never reports a failed card action as done when a later request ends', async () => {
+    const success = vi.spyOn(toast, 'success')
+    const view = render(AccountBilling, {
+      props: { tab: 'payment-methods', paymentMethods: samplePaymentMethods }
+    })
+    await userEvent.click(view.getByRole('button', { name: /Actions for Visa •••• 4431/ }))
+    await userEvent.click(await view.findByRole('menuitem', { name: 'Set as default' }))
+    await waitFor(() => expect(view.emitted('set-default')).toHaveLength(1))
+    await view.rerender({ pending: true })
+    await view.rerender({ pending: false, actionError: 'The billing API answered 500.' })
+    await view.rerender({ pending: true, actionError: '' })
+    await view.rerender({ pending: false })
+    expect(success).not.toHaveBeenCalled()
+    success.mockRestore()
+  })
 })

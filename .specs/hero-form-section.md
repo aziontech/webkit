@@ -3,10 +3,10 @@ name: hero-form-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 15
+spec_version: 16
 created: 2026-11-05
-last_updated: 2026-12-17
-checksum: 51a8b0e6051be71f2f863affd42b33d55e017902e52d7f62624b97050fa7959f
+last_updated: 2026-12-22
+checksum: cce16819f82b6610d5e6aa14ec9bdf483596f8829d7e4ecdf65a3db448cb21cb
 template: 2
 ---
 
@@ -78,7 +78,7 @@ The opening band of a lead-capture page, where the form is the reason for the pa
     ]"
     form-aria-label="Contact sales"
     :fields="[
-      { name: 'firstname', variant: 'text', label: 'First name', half: true, required: true },
+      { name: 'firstname', type: 'text', label: 'First name', half: true, required: true },
       { name: 'email', type: 'email', label: 'Work email', required: true }
     ]"
     submit-label="Contact sales"
@@ -138,8 +138,8 @@ The opening band of a lead-capture page, where the form is the reason for the pa
 - A field with no known `type` (missing, or written as `variant`) renders as a text field and, in development, logs a console warning naming it
 - `invalid`: on submit, an empty required field shows `messages.missing` and a malformed email `messages.invalidEmail` under the field; focus moves to the first field in error; editing the field clears it; nothing is emitted
 - `loading` (prop): the button shows its loading state, every field is disabled (the scope locks off the one flag) and a submit emits nothing; `data-loading` on the root
-- `submitted` (prop): the form is replaced by a bordered `EmptyState` (success icon, `messages.success` as its title, `messages.successDescription` under it) that keeps at least the height the form had, so the band does not collapse; it takes focus when focus was in the form; `data-submitted` on the root
-- `failed` (prop): a danger `Alert` with `messages.error` shows under the button; the form stays editable; `data-failed` on the root
+- `submitted` (prop): the form is replaced by a bordered `EmptyState` (success icon, `messages.success` as its title, `messages.successDescription` under it) that keeps at least the height the form had, so the band does not collapse; it takes focus when focus was in the form at the submit, also when `loading` disabled the focused field; `data-submitted` on the root
+- `failed` (prop): a danger `Alert` with `messages.error` shows under the button; the form stays editable and the field the visitor submitted from gets its focus back when `loading` ends; `data-failed` on the root
 - A field with `visuallyHiddenLabel` renders its `Field.Label` visually hidden (`sr-only`), so the control keeps its accessible name and the page shows only the placeholder
 - The headline caps at `--container-md` while the description and highlights keep the `lg` column
 - `descriptionLink` renders inline after `description`, underlined, followed by `descriptionAfter`, so the copy reads as one sentence
@@ -182,7 +182,12 @@ The opening band of a lead-capture page, where the form is the reason for the pa
 
 ## Internationalization
 
-No built-in strings: every label, placeholder, message and action is a prop from the page JSON (`fields`, `messages`, `submitLabel`, `formAriaLabel`).
+| Key                       | English source      | Override prop |
+| ------------------------- | ------------------- | ------------- |
+| `heroFormSection.search`  | `Search`            | —             |
+| `heroFormSection.noMatch` | `No results found.` | —             |
+
+- Both keys belong to the option search of a select field. Every other label, placeholder, message and action is a prop from the page JSON (`fields`, `messages`, `submitLabel`, `formAriaLabel`).
 
 - Formatting: none of its own; the phone field formats the number for its country (owned by `phone-input`).
 

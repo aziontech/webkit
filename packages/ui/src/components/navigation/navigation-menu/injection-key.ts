@@ -20,6 +20,8 @@ export interface NavigationMenuItemContext {
 
 export interface NavigationMenuListHighlightContext {
   setTarget: (element: HTMLElement | null) => void
+  setCurrent: (element: HTMLElement) => void
+  releaseCurrent: (element: HTMLElement) => void
   onTargetPointerleave: (event: PointerEvent, element: HTMLElement | null) => void
 }
 

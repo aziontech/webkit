@@ -76,7 +76,7 @@ json_url: https://design.azion.run/components/faq-section.json
 
 - Visual states: `default`, `open` (one answer at a time, owned by the composed accordion)
 - Empty: when `items` is empty the band renders nothing but its root
-- An answer renders `[label](href)` as a link, `**text**` as bold and `*text*` as italic; any other text is shown as written
+- An answer renders `[label](href)` as a link, `**text**` as bold and `*text*` as italic; any other text is shown as written, an asterisk beside a space included (`*.example.com and *.example.org`)
 - An answer with a blank line or `- ` lines renders as stacked paragraphs and an ARIA list (`role="list"` / `listitem`, inside the accordion's paragraph); a single-paragraph answer renders as inline text, as before
 
 ## Accessibility

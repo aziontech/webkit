@@ -154,4 +154,16 @@ describe('useUnsavedChanges', () => {
     scopes.splice(0).forEach((scope) => scope.stop())
     expect(beforeUnload()).toBe(false)
   })
+
+  it.each([true, false])(
+    'settles a waiting leave when the form unmounts, with beforeUnload %s',
+    async (beforeUnload) => {
+      const { form, guard } = setup({ name: 'edge', tags: [] }, { beforeUnload })
+      form.value.name = 'changed'
+      const leaving = guard.confirmLeave()
+      scopes.splice(0).forEach((scope) => scope.stop())
+      const pending = new Promise((resolve) => setTimeout(resolve, 50, 'pending'))
+      await expect(Promise.race([leaving, pending])).resolves.toBe(false)
+    }
+  )
 })

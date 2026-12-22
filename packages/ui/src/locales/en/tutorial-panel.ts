@@ -2,7 +2,7 @@ export const tutorialPanel = {
   title: 'Tutorials',
   description: 'Learn the product by doing a real task, one step at a time.',
   listLabel: 'Available tutorials',
-  emptyTitle: 'No tutorials yet.',
+  emptyTitle: 'No tutorials yet',
   start: 'Start tutorial',
   restart: 'Restart tutorial',
   exit: 'Exit tutorial',

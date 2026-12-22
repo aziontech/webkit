@@ -101,7 +101,22 @@ describe('StreamingResponse', () => {
         'para',
         '- item',
         '  continued',
-        '```js x',
+        '1. Install:',
+        '   ```bash title="cli"',
+        '   azion build',
+        '',
+        '   - flag',
+        '   ```',
+        '   Then:',
+        '2. ```js',
+        '   const b = 1',
+        '   ```',
+        '   - nested',
+        '     ````md',
+        '     ```',
+        '     ````',
+        '',
+        '```inline```',
         '~~~ts',
         'const a = 1',
         '',
@@ -113,6 +128,71 @@ describe('StreamingResponse', () => {
         state = parseMarkdownIncremental(source.slice(0, end), state)
         expect(state.blocks, `after ${end} chars`).toEqual(parseMarkdown(source.slice(0, end)))
       }
+    })
+
+    it('keeps a fence inside its list item, without the indent of the fence', () => {
+      expect(
+        parseMarkdown(
+          '1. Install the CLI:\n   ```bash\n   npm i -g azion\n\n     - a flag\n   ```\n   Then check it.\n2. Log in'
+        )
+      ).toEqual([
+        {
+          type: 'list',
+          ordered: true,
+          start: 1,
+          items: [
+            {
+              children: [{ type: 'text', value: 'Install the CLI:' }],
+              blocks: [
+                {
+                  type: 'code',
+                  language: 'bash',
+                  value: 'npm i -g azion\n\n  - a flag',
+                  closed: true
+                },
+                { type: 'paragraph', children: [{ type: 'text', value: 'Then check it.' }] }
+              ]
+            },
+            { children: [{ type: 'text', value: 'Log in' }] }
+          ]
+        }
+      ])
+    })
+
+    it('reads a fence in a nested item, on the marker line and after a nested list', () => {
+      const [list] = parseMarkdown(
+        '- Build\n  - Run:\n    ```sh\n    azion build\n    ```\n  ```sh\n  azion deploy\n  ```\n- ```js\n  const a = 1\n  ```\n- Done'
+      )
+      if (list?.type !== 'list') throw new Error('expected a list')
+      expect(list.items).toHaveLength(3)
+      expect(list.items[0]?.list?.items[0]?.blocks).toMatchObject([
+        { type: 'code', value: 'azion build', closed: true }
+      ])
+      expect(list.items[0]?.blocks).toMatchObject([{ type: 'code', value: 'azion deploy' }])
+      expect(list.items[1]).toEqual({
+        children: [],
+        blocks: [{ type: 'code', language: 'js', value: 'const a = 1', closed: true }]
+      })
+    })
+
+    it('strips the indent of a fence set off from its item by a blank line', () => {
+      const blocks = parseMarkdown(
+        '1. Install:\n\n    ```bash\n    azion build\n    ```\n\n2. Log in'
+      )
+      expect(blocks.map((block) => block.type)).toEqual(['list', 'code', 'list'])
+      expect(blocks[1]).toMatchObject({ language: 'bash', value: 'azion build', closed: true })
+      expect(blocks[2]).toMatchObject({ start: 2 })
+    })
+
+    it('opens a fence with an info string and closes it only with a bare marker as long', () => {
+      expect(parseMarkdown('```js title="a.js"\nconst a = 1\n```\nDone')).toEqual([
+        { type: 'code', language: 'js', value: 'const a = 1', closed: true },
+        { type: 'paragraph', children: [{ type: 'text', value: 'Done' }] }
+      ])
+      expect(parseMarkdown('````md\n```js\nconst a = 1\n```\n````')).toEqual([
+        { type: 'code', language: 'md', value: '```js\nconst a = 1\n```', closed: true }
+      ])
+      expect(parseMarkdown('```azion build```').map((block) => block.type)).toEqual(['paragraph'])
     })
 
     it('keeps settled blocks as the same objects while text is appended', () => {
@@ -218,6 +298,22 @@ describe('StreamingResponse', () => {
     expect(table).toHaveAttribute('data-doc-chrome')
   })
 
+  it.each([true, false])(
+    'draws only the header of a table with no rows yet (streaming: %s)',
+    async (streaming) => {
+      const { findByTestId, getByTestId } = render(StreamingResponse, {
+        props: { content: '| Region | Hits |\n| --- | --', streaming }
+      })
+      const table = await findByTestId('streaming-response__table')
+      expect(table).toMatchTextContent('Region')
+      const empty = getByTestId('streaming-response__table__empty')
+      expect(empty.childElementCount).toBe(0)
+      expect(empty.offsetHeight).toBe(0)
+      expect(getComputedStyle(table.querySelector('tr')!).borderBottomWidth).toBe('0px')
+      expect(table.querySelector('table')!.getBoundingClientRect().height).toBeGreaterThan(0)
+    }
+  )
+
   it('draws a closed fence as the standard bordered CodeBlock with the language and copy in its header', async () => {
     const { findByTestId, getByTestId } = render(StreamingResponse, {
       props: { content: '```bash\nazion deploy\n```' }
@@ -307,6 +403,36 @@ describe('StreamingResponse', () => {
     expect(scroller?.classList.contains('focus-ring-inset')).toBe(true)
     await rerender({ content: '```bash\nazion purge\n```', streaming: false })
     expect(queryByTestId('streaming-response__pending-code')).toBeNull()
+  })
+
+  it('draws the fence of a list item as a CodeBlock inside the item, pending while it streams', async () => {
+    const open = '1. Install the CLI:\n   ```bash\n   npm i -g azion'
+    const { container, findByTestId, getByTestId, rerender } = render(StreamingResponse, {
+      props: { content: open, streaming: true }
+    })
+    const pending = getByTestId('streaming-response__pending-code')
+    expect(pending.closest('li')).toBe(container.querySelector('ol > li'))
+    expect(pending).toMatchTextContent('npm i -g azion')
+    await rerender({ content: `${open}\n   \`\`\`\n2. Log in`, streaming: true })
+    const block = await findByTestId('code-block')
+    expect(block.closest('li')).toBe(container.querySelector('ol > li'))
+    expect(block).toHaveAttribute('data-doc-chrome')
+    expect(block.querySelector('button')).toBeTruthy()
+    const items = container.querySelectorAll('ol > li')
+    expect(items).toHaveLength(2)
+    expect(items[1]).toMatchTextContent('Log in')
+    expect(block.getBoundingClientRect().top).toBeGreaterThan(
+      items[0]!.getBoundingClientRect().top + 16
+    )
+  })
+
+  it('sets a third-level heading apart from the list before it', () => {
+    const { container, getByRole } = render(StreamingResponse, {
+      props: { content: '- one\n- two\n\n### Check it with curl\n\nRun it from outside.' }
+    })
+    const heading = getComputedStyle(getByRole('heading', { name: 'Check it with curl' }))
+    expect(parseFloat(heading.paddingTop)).toBeGreaterThanOrEqual(24)
+    expect(getComputedStyle(container.querySelector('h5 + p')!).paddingTop).toBe('8px')
   })
 
   it('hides a half-typed closing fence while the code streams', () => {

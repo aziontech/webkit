@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import test from 'node:test'
+import test, { after } from 'node:test'
 
 import { build, splitCatalog } from '../../scripts/build-catalog.mjs'
 
@@ -19,13 +28,23 @@ const {
   searchBlocks,
   validateUsage
 } = await import('../../src/catalog/queries.js')
-const { readHeadCatalog } = await import('../../scripts/lib/catalog-parts.mjs')
+const { withComponentDocs } = await import('../../scripts/lib/catalog-parts.mjs')
 
-const SPLIT_PATH = fileURLToPath(new URL('../../catalog.json', import.meta.url))
+const PKG = fileURLToPath(new URL('../..', import.meta.url))
+const COMMITTED_PATH = join(PKG, 'catalog.json')
 const full = await build()
 const dir = mkdtempSync(join(tmpdir(), 'azion-ui-catalog-'))
-const MONOLITH_PATH = join(dir, 'catalog.json')
+after(() => rmSync(dir, { recursive: true, force: true }))
+const MONOLITH_PATH = join(dir, 'monolith.json')
+const SPLIT_PATH = join(dir, 'catalog.json')
+const parts = splitCatalog(full)
 writeFileSync(MONOLITH_PATH, JSON.stringify(full))
+writeFileSync(SPLIT_PATH, JSON.stringify(parts.catalog))
+for (const [file, part] of Object.entries(parts.files)) {
+  mkdirSync(dirname(join(dir, file)), { recursive: true })
+  writeFileSync(join(dir, file), JSON.stringify(part))
+}
+for (const sources of ['blocks', 'examples']) symlinkSync(join(PKG, sources), join(dir, sources))
 
 function load(path) {
   process.env.AZION_UI_CATALOG_PATH = path
@@ -35,13 +54,12 @@ function load(path) {
 
 const split = load(SPLIT_PATH)
 const monolith = load(MONOLITH_PATH)
-rmSync(dir, { recursive: true, force: true })
 
 const BLOCK_IDS = Object.keys(full.blocks)
 const COMPONENT_IDS = ['button', 'field', 'table', 'select', 'chart', 'dialog', 'overline']
 
 test('catalog.json is an index under 870 KB once the SFCs, examples, prose and API tables move to catalog/', () => {
-  assert.ok(statSync(SPLIT_PATH).size < 870_000, `${statSync(SPLIT_PATH).size} bytes`)
+  assert.ok(statSync(COMMITTED_PATH).size < 870_000, `${statSync(COMMITTED_PATH).size} bytes`)
   for (const e of Object.values(split.imports)) {
     for (const k of [
       'purpose',
@@ -201,8 +219,10 @@ test('asset parts and block parts are written under kebab-case file names in cat
   assert.ok(Object.values(catalog.blocks).every((b) => b.file.startsWith('catalog/blocks/')))
 })
 
-test('scripts that diff the public API read props, events and slots back from catalog/', () => {
-  const head = readHeadCatalog(fileURLToPath(new URL('../..', import.meta.url)))
+test('a split catalog reads its props, events and slots back from catalog/', () => {
+  const head = withComponentDocs(JSON.parse(readFileSync(SPLIT_PATH, 'utf8')), (file) =>
+    readFileSync(join(dir, file), 'utf8')
+  )
   for (const id of COMPONENT_IDS.filter((name) => full.imports[name])) {
     for (const k of ['props', 'events', 'slots', 'models']) {
       assert.deepEqual(head.imports[id][k], full.imports[id][k], `${id}.${k}`)
@@ -213,14 +233,11 @@ test('scripts that diff the public API read props, events and slots back from ca
 test('a -root entry shares its compound docs file, and no two docs files are the same', () => {
   const index = JSON.parse(readFileSync(SPLIT_PATH, 'utf8'))
   assert.equal(index.imports['table-root'].docsFile, 'catalog/components/table.json')
-  assert.equal(
-    load(SPLIT_PATH).getDetails('table-root').purpose,
-    full.imports['table-root'].purpose
-  )
-  const dir = fileURLToPath(new URL('../../catalog/components', import.meta.url))
+  assert.equal(split.getDetails('table-root').purpose, full.imports['table-root'].purpose)
+  const components = join(dir, 'catalog/components')
   const seen = new Map()
-  for (const name of readdirSync(dir)) {
-    const text = readFileSync(join(dir, name), 'utf8')
+  for (const name of readdirSync(components)) {
+    const text = readFileSync(join(components, name), 'utf8')
     assert.equal(seen.get(text), undefined, `${name} repeats ${seen.get(text)}`)
     seen.set(text, name)
   }

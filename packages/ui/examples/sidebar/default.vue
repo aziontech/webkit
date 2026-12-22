@@ -194,7 +194,7 @@
                   <div class="flex min-w-0 flex-col">
                     <span class="truncate text-label-md text-(--text-default)">Alex Morgan</span>
                     <span class="truncate text-body-xs text-(--text-muted)"
-                      >rafael.umman@example.com</span
+                      >alex.morgan@example.com</span
                     >
                   </div>
                 </template>

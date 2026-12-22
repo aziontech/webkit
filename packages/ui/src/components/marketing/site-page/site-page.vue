@@ -108,6 +108,7 @@
     const { id, props: bound } = resolveSectionEntry(entry._id, entry.props)
     return (
       id.startsWith('closing-call-to-action-section') ||
+      id === 'newsletter-section' ||
       (id === 'template-gallery-section' && bound['closing'] === true)
     )
   }

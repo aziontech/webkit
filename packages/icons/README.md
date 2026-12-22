@@ -13,10 +13,10 @@
 
 ## Overview
 
-| Set                   | Base class | Icons | What it holds                                                      |
-| --------------------- | ---------- | ----- | ------------------------------------------------------------------ |
-| **azionicons**        | `az`       | 418   | Azion products and platform, interface glyphs, single-colour logos |
-| **azionicons colour** | `az-color` | 35    | Third-party logos in their own colours                             |
+| Set                   | Base class | What it holds                                                      |
+| --------------------- | ---------- | ------------------------------------------------------------------ |
+| **azionicons**        | `az`       | Azion products and platform, interface glyphs, single-colour logos |
+| **azionicons colour** | `az-color` | Third-party logos in their own colours                             |
 
 Monochrome icons ship as a **woff2 icon font** with matching CSS classes, so they take the text colour and work in plain HTML, Vue, React or any web project. A woff2 glyph has one colour, so multicolour logos ship separately as `background-image` CSS classes (`<i class="az-color az-google"></i>`) and as inline SVG strings. See [Colored icons](#colored-icons).
 
@@ -96,7 +96,7 @@ import manifest from '@aziontech/icons/manifest' // → dist/icons.json (the doc
 
 ## Old names (WebKit 5)
 
-Until Azion UI 6 the classes were `ai ai-<name>`, `ai-cor ai-<name>` and the PrimeIcons `pi pi-<name>`. In 6.0, the one clean break, they are all gone: `ai` read as "artificial intelligence" and `cor` is Portuguese, so the base classes are `az` and `az-color`; product icons take today's product names (`ai ai-edge-functions` → `az az-functions`, `ai ai-edge-storage` → `az az-object-storage`); interface glyphs take Lucide names (`pi pi-times` → `az az-x`). Run `npx @aziontech/ui migrate` to rewrite an app; the full map is `src/cli/migrations/v6-icons.json` in `@aziontech/ui`, and the renames are listed in [`docs/ICONS.md`](docs/ICONS.md) (section "Old names").
+Until Azion UI 6 the classes were `ai ai-<name>`, `ai-cor ai-<name>` and the PrimeIcons `pi pi-<name>`. In 6.0, the one clean break, they are all gone: `ai` read as "artificial intelligence" and `cor` is Portuguese, so the base classes are `az` and `az-color`; product icons take today's product names (`ai ai-edge-functions` → `az az-functions`, `ai ai-edge-storage` → `az az-object-storage`); interface glyphs take Lucide names (`pi pi-times` → `az az-x`). Run `npx @aziontech/ui migrate v6` to rewrite an app; the full map is `src/cli/migrations/v6-icons.json` in `@aziontech/ui`, and the renames are listed in [`docs/ICONS.md`](docs/ICONS.md) (section "Old names").
 
 ---
 
@@ -183,7 +183,7 @@ The same icons are also available as inline SVG strings at [`@aziontech/icons/co
 
 > Colored icons are **not** recolored by `color` / `currentColor` — that is the whole point. For a themeable, single-color version of a framework logo, use the monochrome font icon instead (`az az-react`, `az az-vue`, `az az-nextjs`, `az az-svelte`, `az az-nitro`, `az az-stencil`, …).
 
-Available colored icons: `az-color az-angular`, `az-color az-astro`, `az-color az-azure-devops`, `az-color az-bitbucket`, `az-color az-claude`, `az-color az-cursor`, `az-color az-deepseek`, `az-color az-devin`, `az-color az-discord`, `az-color az-flutter`, `az-color az-gemini`, `az-color az-gitlab`, `az-color az-google`, `az-color az-graphql`, `az-color az-grok`, `az-color az-html`, `az-color az-javascript`, `az-color az-kotlin`, `az-color az-meta`, `az-color az-microsoft-copilot`, `az-color az-mistral`, `az-color az-nextjs`, `az-color az-nuxt`, `az-color az-openai`, `az-color az-perplexity`, `az-color az-qwen`, `az-color az-react`, `az-color az-redwood`, `az-color az-solidjs`, `az-color az-svelte`, `az-color az-terraform`, `az-color az-typescript`, `az-color az-vue`, `az-color az-windsurf`, `az-color az-x-brand`, `az-color az-youtube`.
+Every coloured icon is listed in [`docs/ICONS.md`](docs/ICONS.md), which ships in the package as `dist/ICONS.md`; the same list as data is `@aziontech/icons/color-catalog`.
 
 ---
 
@@ -303,7 +303,7 @@ Here's how that your SVG needs to looks in code:
 ├── src/
 │   ├── icons.json            # one documented entry per icon (source of truth)
 │   └── svg-raw/
-│       ├── az/               # monochrome SVG sources (418 icons → font)
+│       ├── az/               # monochrome SVG sources (→ font)
 │       └── az-color/         # colour logos (inline SVG, NOT fonted)
 ├── scripts/
 │   ├── build-icons.mjs       # Build orchestrator: validate → fonts → docs → catalogs

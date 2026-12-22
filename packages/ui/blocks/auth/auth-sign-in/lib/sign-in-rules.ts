@@ -63,6 +63,15 @@ export const noticeFor = (error: string, notice: string, copy: SignInCopy): Card
   return null
 }
 
+export const signUpFailureNotice = (error: string, copy: SignInCopy) =>
+  noticeFor(error, '', {
+    ...copy,
+    serviceUnavailable: copy.signUpUnavailable,
+    serverError: copy.signUpServerError,
+    timeout: copy.signUpTimeout,
+    rateLimited: copy.signUpRateLimited
+  })
+
 export const codeNotice = (verified: string, message: string, error: string): CardNotice | null => {
   if (verified) return { severity: 'success', label: verified }
   if (!message) return null

@@ -52,7 +52,7 @@ Each tile and card title carries a `Hint` (`Everything billed to the organizatio
 
 ### G. Area or Bar — `ToggleGroup` (optional)
 
-Switches the stacked trend between Area and Bar. Labelled `Chart form for Spend by category`. Below the `sm` width the toggle leaves the header, so the card title keeps its width, and Area and Bar become a `Chart form` radio group in the card's More options menu.
+Switches the stacked trend between Area and Bar. Labelled `Chart form for Spend by category`. While the dashboard's own width is under 40rem (a phone, or a narrow window beside an open sidebar) the toggle leaves the header, so the card title keeps its width, and Area and Bar become a `Chart form` radio group in the card's More options menu.
 
 ### H. More options — `DropdownMenu` (optional)
 

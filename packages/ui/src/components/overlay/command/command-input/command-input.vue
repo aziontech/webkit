@@ -37,6 +37,12 @@
     fieldEl.value?.focus()
   }
 
+  function onRowMousedown(event: MouseEvent) {
+    if (event.target instanceof Element && event.target.closest('input, button')) return
+    event.preventDefault()
+    focusField()
+  }
+
   function goBack() {
     ctx.popPage()
     nextTick(focusField)
@@ -73,6 +79,7 @@
     :data-testid="testId"
     data-slot="command-input"
     :data-page="onPage ? ctx.page.value : undefined"
+    @mousedown="onRowMousedown"
   >
     <Button
       v-if="onPage"

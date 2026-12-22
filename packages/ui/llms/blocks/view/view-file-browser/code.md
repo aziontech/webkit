@@ -15,7 +15,6 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-file-browser/parts/file-name-cell.vue`
 - `blocks/view/view-file-browser/parts/file-row-actions.vue`
 - `blocks/view/view-file-browser/parts/folder-empty.vue`
-- `blocks/view/view-file-browser/parts/folder-error-card.vue`
 - `blocks/view/view-file-browser/parts/move-drawer.vue`
 - `blocks/view/view-file-browser/parts/new-folder-drawer.vue`
 - `blocks/view/view-file-browser/parts/transfer-card.vue`

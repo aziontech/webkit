@@ -41,14 +41,16 @@
       size="small"
     />
 
-    <GeneralGroupCard
-      v-bind="props.general"
-      @submit="(event, values) => emit('submit', event, { group: 'general', values })"
-    />
+    <div class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
+      <GeneralGroupCard
+        v-bind="props.general"
+        @submit="(event, values) => emit('submit', event, { group: 'general', values })"
+      />
 
-    <NotificationsGroupCard
-      v-bind="props.notifications"
-      @submit="(event, values) => emit('submit', event, { group: 'notifications', values })"
-    />
+      <NotificationsGroupCard
+        v-bind="props.notifications"
+        @submit="(event, values) => emit('submit', event, { group: 'notifications', values })"
+      />
+    </div>
   </div>
 </template>

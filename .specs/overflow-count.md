@@ -3,11 +3,11 @@ name: overflow-count
 category: content
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: bb8226ab24746932c96a886176a88acf524e0c45ef2b25da7029725ad37a3c6e
+checksum: ea8a7272ce28c28fea13e49648d2306f5e4ebb71faa1e5ff470452b63e75faca
 created: 2026-11-11
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # OverflowCount — Component Spec
@@ -39,7 +39,7 @@ A small `+N` chip that stands for the items a slot cannot show, and opens a popo
 
 - Show the first item (or as many as fit) beside the chip; the chip counts only the hidden ones, and `items` passes only those.
 - Name the items with `noun` (`{ one: 'domain', other: 'domains' }`) so the summary reads `12 domains`, not `12 items`.
-- Give an item an `href` only when it opens something; an item without one renders as plain text.
+- Give an item an `href` only when it opens something; an item without one, or whose `href` is not a safe web link (`javascript:`, `host:port`), renders as plain text.
 - Use the `item` slot for a router link or a richer entry; keep every entry to one truncating line.
 
 ## Usage
@@ -110,7 +110,7 @@ _none_
 
 - The trigger is a button named `Show all <count> <noun>`, or `Show 1 <noun>` when one item is hidden (the visible `+N` alone does not say what it counts); `aria-expanded` and `aria-controls` come from `Popover`.
 - On a coarse pointer the trigger answers a tap across 44px (an invisible `data-slot="touch-target"` layer, as `Button` has), while the chip keeps its drawn size.
-- Keyboard: `Enter`/`Space` opens, `Esc` closes and returns focus to the chip, `Tab` moves through the search box, the links and Load more.
+- Keyboard: `Enter`/`Space` opens, `Esc` closes and returns focus to the chip, `Tab` moves through the search box, the links and Load more. The last Load more removes its own button, so focus moves to the first link it loaded, or to the panel when that entry has nothing to focus.
 - The summary is announced through `useAnnouncer` (the page's one polite live region) after a search or Load more; the popover renders no live region of its own.
 - A link that opens a new tab carries a visually hidden `(opens in a new tab)`.
 - The trigger stops its click from bubbling, so opening the list inside a clickable table row does not fire the row's `row-click`; the wrapper itself is not interactive and lets other clicks through.

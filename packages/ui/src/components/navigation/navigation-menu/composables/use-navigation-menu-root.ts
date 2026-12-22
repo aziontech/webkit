@@ -187,10 +187,13 @@ function createValueState(
     toValue(isControlled) ? (toValue(controlledValue) ?? null) : (internalValue.value ?? null)
   )
 
-  const notifyOpened = async () => {
+  let changes = 0
+
+  const notifyOpened = async (openedValue: ItemValue) => {
+    const change = changes
     await nextTick()
     await waitForOpenTransition(popupEl.value)
-    emit('open-transition-end', true)
+    if (change === changes && value.value === openedValue) emit('open-transition-end', true)
   }
 
   const setValue = (nextValue: ItemValue | null, details: ChangeDetails) => {
@@ -206,16 +209,16 @@ function createValueState(
     )
     if (direction !== undefined) activationDirection.value = direction
     if (!toValue(isControlled)) internalValue.value = nextValue
+    changes += 1
     activeTriggerEl.value = nextValue == null ? null : (registry.findTriggerEl(nextValue) ?? null)
     emit('update:modelValue', nextValue, details)
-    if (nextValue != null) void notifyOpened()
+    if (nextValue != null) void notifyOpened(nextValue)
   }
 
   watch(
-    () => toValue(controlledValue),
-    (next) => {
-      if (toValue(isControlled) && next != null)
-        activeTriggerEl.value = registry.findTriggerEl(next) ?? activeTriggerEl.value
+    () => (value.value == null ? undefined : registry.findTriggerEl(value.value)),
+    (el) => {
+      if (el) activeTriggerEl.value = el
     }
   )
 
@@ -239,12 +242,16 @@ function watchPopupClose(
   popupEl: Readonly<Ref<HTMLElement | null>>,
   emit: NavigationMenuRootEmit
 ) {
+  let changes = 0
+
   watch(
     () => open.value,
     async (isOpen) => {
+      const change = ++changes
       if (isOpen || !popup.mounted.value) return
       await nextTick()
       await waitForCloseTransition(popupEl.value)
+      if (change !== changes) return
       popup.setMounted(false)
       emit('open-transition-end', false)
     }

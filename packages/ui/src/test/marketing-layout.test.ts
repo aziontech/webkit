@@ -10,6 +10,9 @@ import ApplicationSceneDefault from '../../examples/assets-console-application-s
 import TraceSceneDefault from '../../examples/assets-console-trace-scene/default.vue'
 import ConsoleShowcaseDefault from '../../examples/console-showcase-section/default.vue'
 import MarqueeDefault from '../../examples/marquee/default.vue'
+import MediaTileDefault from '../../examples/media-tile/default.vue'
+import MediaTileUnpadded from '../../examples/media-tile/unpadded.vue'
+import Marquee from '../components/marketing/marquee/marquee.vue'
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
 
@@ -63,6 +66,46 @@ describe('marketing element layouts (styled)', () => {
       }
     }
   )
+
+  it.each(['ltr', 'rtl'])(
+    'Marquee centres its still marks and a wrapped label on one axis in %s',
+    async (dir) => {
+      await commands.emulateMedia({ reducedMotion: 'reduce' })
+      await page.viewport(390, 900)
+      const view = render(Marquee, {
+        props: {
+          label: 'Trusted by teams running critical workloads in production',
+          marks: ['itau', 'itau-unknown']
+        },
+        attrs: { dir }
+      })
+      const root = view.getByTestId('marquee')
+      const strip = root.querySelector('ul')!
+      await vi.waitFor(() => expect(box(strip.children[0]!).width).toBeGreaterThan(0))
+      expect(getComputedStyle(strip).paddingInlineEnd).toBe('0px')
+      const label = root.querySelector('[data-slot="eyebrow"]')!
+      expect(getComputedStyle(label).textAlign).toBe('center')
+      const centre = (el: Element) => (box(el).left + box(el).right) / 2
+      const columns = (centre(strip.children[0]!) + centre(strip.children[1]!)) / 2
+      expect(Math.abs(columns - centre(root))).toBeLessThanOrEqual(1)
+    }
+  )
+
+  it.each([
+    ['padded', MediaTileDefault],
+    ['unpadded', MediaTileUnpadded]
+  ] as const)('MediaTile centres its %s scene in the frame on a phone', async (_name, example) => {
+    const root = await mountAt(example, 390)
+    const tileFrame = root.querySelector('[data-testid="media-tile__frame"]')!
+    const media = await vi.waitFor(() => {
+      const found = root.querySelector('[data-testid="media-tile__media"]')!.firstElementChild
+      expect(found && visible(found)).toBe(true)
+      return found!
+    })
+    const middle = (el: Element) => (box(el).top + box(el).bottom) / 2
+    expect(box(tileFrame).height).toBeGreaterThan(box(media).height + 16)
+    expect(Math.abs(middle(media) - middle(tileFrame))).toBeLessThanOrEqual(1)
+  })
 
   it.each([
     ['three views', ConsoleShowcaseDefault, 1, false],

@@ -3,11 +3,11 @@ name: button
 category: action
 structure: monolithic
 status: implemented
-spec_version: 17
+spec_version: 18
 template: 2
-checksum: 4827d44025c41b9d968d260402602455bf3e3cc834d7ce4412763e0349ce31ef
+checksum: 7ef5788b9e1fc2f83c3c64d347733e6e12f685da4b9212d37fee74fb90ae9c2a
 created: 2026-05-22
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # Button — Component Spec
@@ -52,7 +52,7 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 - When a button is disabled for a reason the person can act on (a missing permission, an unfinished step), say it in `disabledReason` instead of leaving a dead control.
 - Use `iconPosition="leading"` for a glyph that names the action and `"trailing"` for one that points where it goes; add `animated` only on marketing CTAs with a trailing icon.
 - Put brand or product marks in the `leading` slot; `icon` takes an Azion icon class.
-- `label` is required and is the accessible name; never pass an empty string to get an icon-only control.
+- Give the button a visible name through `label` or the default slot; it is the accessible name. For an icon-only control use `IconButton`.
 
 ## Usage
 
@@ -117,7 +117,7 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 - Visual states: `default`, `hover`, `focus-visible`, `active` (pressed), `disabled`
 - Hover and pressed are two stacked state layers: hover fades in the `::before` layer, pressed (`:active`) adds the `::after` layer on top, one step darker than hover. `primary` and `danger` use `--bg-hover` for both; `outline` and `ghost` hover with `--bg-mask` and press with `--bg-hover`; `secondary` draws both layers in `--secondary-foreground` at 12 %, so its hover lightens the dark fill in the light theme and darkens the light fill in the dark theme.
 - `data-disabled` mirrors the `disabled` prop; `data-loading` the `loading` prop; `data-inert` is set while disabled or loading
-- An inert link (an `href` while disabled or loading) renders `<a>` without its `href`, with `role="link"`, `aria-disabled="true"` and `tabindex="-1"`, so a middle click, the context menu, Copy link or a drag never follow it; the `href` comes back when it is active again.
+- An inert link (an `href` while disabled or loading) renders `<a>` without its `href`, with `role="link"`, `aria-disabled="true"` and `tabindex="-1"`, so a middle click, the context menu, Copy link or a drag never follow it; the `href` comes back when it is active again. With `disabledReason` on a disabled link it takes `tabindex="0"` instead, so the keyboard reaches the reason.
 - Focusable disabled: an `aria-disabled="true"` attribute (with `disabled` false) keeps the button in the tab order but makes it inert (`data-disabled`, `data-inert`, the disabled look, no `click`), for a control whose availability changes while focus moves past it
 - While inert, the label takes `--text-disabled` and the shape stays: an `outline` button keeps its frame in `--border-muted` on `--bg-surface`, a `ghost` button stays transparent, and `primary`, `secondary` and `danger` take `--bg-disabled` (the same treatment as `IconButton`, so a toolbar shows one disabled look)
 - `data-size` mirrors `size`; every variant, size and inert utility switches on these `data-*` attributes in one flat class (no class presets in script)

@@ -125,7 +125,7 @@
               >
                 <dt class="text-label-sm text-(--text-muted)">{{ field.label }}</dt>
                 <dd class="m-0 truncate text-body-xs text-(--text-default)">
-                  {{ field.value }}
+                  <bdi>{{ field.value }}</bdi>
                 </dd>
               </div>
             </dl>

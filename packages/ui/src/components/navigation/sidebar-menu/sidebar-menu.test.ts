@@ -794,6 +794,15 @@ describe('SidebarMenu', () => {
       await expectNoA11yViolations(view.container)
     })
 
+    it('an unsafe href never makes Back a link: it keeps the trail', async () => {
+      const view = render(nested('href="javascript:alert(1)" label="Documentation"'))
+      expect(view.queryByTestId('sidebar-menu-back')).toBeNull()
+      await fireEvent.click(view.getByText('Settings'))
+      const back = await waitFor(() => view.getByTestId('sidebar-menu-back'))
+      expect(back.tagName).toBe('NAV')
+      expect(view.container.querySelector('[href^="javascript"]')).toBeNull()
+    })
+
     it('a link Back is reached by Tab and followed with Enter, without leaving a level', async () => {
       const clicks = vi.fn()
       const paths: string[][] = []

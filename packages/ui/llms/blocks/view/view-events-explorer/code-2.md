@@ -6,6 +6,7 @@
 
 The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add view/view-events-explorer`.
 
+- `blocks/view/view-events-explorer/lib/event-query.ts`
 - `blocks/view/view-events-explorer/lib/events-explorer-copy.ts`
 - `blocks/view/view-events-explorer/lib/time-zones.ts`
 - `blocks/view/view-events-explorer/parts/document-panel.vue`

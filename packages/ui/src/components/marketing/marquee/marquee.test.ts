@@ -301,6 +301,19 @@ describe('Marquee', () => {
     expect(container.querySelectorAll('ul')).toHaveLength(0)
   })
 
+  it('drops the label and the band ground when there is nothing to show', async () => {
+    const { getByTestId, queryByText, rerender } = render(Marquee, {
+      props: { variant: 'band', label: 'Trusted by', marks: [] }
+    })
+
+    expect(queryByText('Trusted by')).toBeNull()
+    expect(getByTestId(TESTID)).toHaveAttribute('data-empty')
+
+    await rerender({ items: ITEMS })
+    expect(queryByText('Trusted by')).toBeInTheDocument()
+    expect(getByTestId(TESTID)).not.toHaveAttribute('data-empty')
+  })
+
   describe('items', () => {
     it('prints each claim as text in both copies of the row', () => {
       const { container, getAllByText } = render(Marquee, { props: { items: ITEMS } })

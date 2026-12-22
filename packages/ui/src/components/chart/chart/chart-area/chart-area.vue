@@ -49,6 +49,7 @@
     const layout = ctx.category.value
     const scale = ctx.valueScale.value
     const base = ctx.baseline.value
+    const floored = (value: number) => Math.min(scale(value), base)
     const list = ctx.resolveSeries(ids.value)
     const count = ctx.labels.value.length
     const layers = props.stacked
@@ -61,12 +62,12 @@
       const layer = layers[order]
       const upper = entry.values.map((value, index) => {
         if (!isFiniteNumber(value)) return null
-        const top = layer ? (layer.upper[index] ?? value) : value
-        return [layout.position(index), scale(top)] as const
+        const top = layer ? floored(layer.upper[index] ?? value) : scale(value)
+        return [layout.position(index), top] as const
       })
       const lower = entry.values.map((value, index) => {
         if (!isFiniteNumber(value)) return null
-        const bottom = layer ? scale(layer.lower[index] ?? 0) : base
+        const bottom = layer ? floored(layer.lower[index] ?? 0) : base
         return [layout.position(index), bottom] as const
       })
       return {

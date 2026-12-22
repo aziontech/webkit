@@ -115,6 +115,27 @@ describe('MarkdownEditor', () => {
     })
   })
 
+  describe('fences', () => {
+    const run = (value: string, start: number, end: number, format: 'code' | 'code-block') => {
+      const edit = formatMarkdown({ value, start, end }, format, 'url')
+      const next = value.slice(0, edit.from) + edit.text + value.slice(edit.to)
+      return [next, next.slice(edit.selectStart, edit.selectEnd)]
+    }
+
+    it('puts the closing fence on its own line', () => {
+      expect(run('Run npm test now', 4, 12, 'code-block')).toEqual([
+        'Run \n```\nnpm test\n```\n now',
+        'npm test'
+      ])
+      expect(run('hello', 0, 0, 'code-block')).toEqual(['```\n\n```\nhello', ''])
+      expect(run('one\ntwo three', 0, 7, 'code')).toEqual([
+        '```\none\ntwo\n```\n three',
+        'one\ntwo'
+      ])
+      expect(run('one\ntwo', 0, 3, 'code-block')[0]).toBe('```\none\n```\ntwo')
+    })
+  })
+
   describe('toolbar', () => {
     it('is a labelled toolbar that controls the field, with one tab stop', () => {
       const { getByRole, field } = mountEditor()
@@ -415,6 +436,28 @@ describe('MarkdownEditor', () => {
       expect(rendered.querySelector('strong')).toMatchTextContent('Jane')
       expect(rendered).toHaveClass('text-body-xs')
       await waitFor(() => expect(box).not.toHaveAttribute('aria-busy'), { timeout: 5000 })
+    })
+
+    it('names and describes the focusable note like the field', async () => {
+      const example = render(ReadonlyExample)
+      const note = example.getByRole('group', { name: 'Internal note' })
+      expect(note).toBe(example.getByTestId('markdown-editor__preview-box'))
+      await waitFor(() =>
+        expect(note).toHaveAccessibleDescription('Notes are locked once the ticket is closed.')
+      )
+      example.unmount()
+
+      const plain = mountReadonly('Hi')
+      expect(plain.getByRole('group', { name: 'Message' })).toHaveAttribute('tabindex', '0')
+      plain.unmount()
+
+      const named = render(MarkdownEditor, {
+        props: { modelValue: 'Hi', readonly: true, ariaLabel: 'Reply' },
+        attrs: { id: 'reply', name: 'reply' }
+      })
+      const reply = named.getByRole('group', { name: 'Reply' })
+      expect(reply).toHaveAttribute('id', 'reply')
+      expect(reply).not.toHaveAttribute('name')
     })
 
     it('renders the Readonly example as the note, with no field and no toolbar', async () => {

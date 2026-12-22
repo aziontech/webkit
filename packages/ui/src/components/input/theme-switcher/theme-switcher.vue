@@ -5,6 +5,7 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { cn } from '../../../utils/cn'
+  import { isModified } from '../../../utils/radio-list'
   import Tooltip from '../../overlay/tooltip/tooltip.vue'
 
   defineOptions({
@@ -67,38 +68,31 @@
     segmentEls.value[index]?.focus()
   }
 
-  function onKeydown(event: globalThis.KeyboardEvent, index: number) {
-    if (props.disabled) {
-      return
-    }
-
+  function targetOf(key: string, index: number): number | null {
     const last = MODES.length - 1
-    let target: number
-
-    switch (logicalArrowKey(event.key, dir.value)) {
+    switch (logicalArrowKey(key, dir.value)) {
       case 'ArrowRight':
       case 'ArrowDown':
-        target = index === last ? 0 : index + 1
-        break
+        return index === last ? 0 : index + 1
       case 'ArrowLeft':
       case 'ArrowUp':
-        target = index === 0 ? last : index - 1
-        break
+        return index === 0 ? last : index - 1
       case 'Home':
-        target = 0
-        break
+        return 0
       case 'End':
-        target = last
-        break
+        return last
       case ' ':
       case 'Enter':
-        event.preventDefault()
-        select(MODES[index].value)
-        return
+        return index
       default:
-        return
+        return null
     }
+  }
 
+  function onKeydown(event: globalThis.KeyboardEvent, index: number) {
+    if (props.disabled || isModified(event)) return
+    const target = targetOf(event.key, index)
+    if (target === null) return
     event.preventDefault()
     select(MODES[target].value)
     focusSegment(target)

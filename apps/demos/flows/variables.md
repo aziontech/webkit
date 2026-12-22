@@ -29,7 +29,7 @@ Filter the list, or press Create variable and add one or more pairs by hand, wit
 
 ## Adapt it
 
-- `src/pages/variables-page.vue` keeps the rows in memory, seeded from `src/blocks/edit-variables.sample.ts`, so changes last until you leave the page. Load `variables` from your API and send each `save`, `clone` and `delete` to it.
+- `src/lib/variables.ts` keeps the rows in memory for the session, seeded from `src/blocks/edit-variables.sample.ts`. Load `variables` from your API there and send each `save`, `clone` and `delete` to it.
 - Set `saving` and `deleting` from those requests. Pass `saveError` or `deleteError` when one fails: the drawer or the dialog stays open and shows the reason.
 - A saved secret that is edited with an empty value arrives in `save` with `value` undefined. Keep the stored secret in that case.
 - Drop the `now` prop, which fixes the clock for the sample dates. Set `loading` and `error` from your request, fetch again on `retry`, and remove the `useDemoState` lines, which only open the states above.

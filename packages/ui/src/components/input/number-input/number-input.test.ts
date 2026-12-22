@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { type Component, defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/number-input/default.vue'
 import Disabled from '../../../../examples/number-input/disabled.vue'
@@ -12,6 +12,8 @@ import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
 import { pasteEvent } from '../../../test/paste-event'
 import { describeSpinbuttonPattern } from '../../../test/patterns'
+import Field from '../field/field.vue'
+import FieldError from '../field/field-error/field-error.vue'
 import NumberInputRoot from './number-input.vue'
 
 const describedText = (control: Element) =>
@@ -634,6 +636,27 @@ describe('NumberInput', () => {
       expect(getByTestId('number-input').getAttribute('aria-invalid')).toBe('true')
       expect(describedText(getByTestId('number-input'))).toContain('Use 10 instances or fewer')
     })
+  })
+
+  it('keeps the Field error next to a consumer aria-describedby', async () => {
+    const { getByTestId } = render(
+      defineComponent({
+        setup: () => () => [
+          h('p', { id: 'unit-note' }, 'In milliseconds.'),
+          h(Field, { invalid: true }, () => [
+            h(NumberInputRoot as Component, {
+              'aria-label': 'Timeout',
+              'aria-describedby': 'unit-note'
+            }),
+            h(FieldError, () => 'Enter a timeout.')
+          ])
+        ]
+      })
+    )
+    await nextTick()
+    const text = describedText(getByTestId('number-input'))
+    expect(text).toContain('In milliseconds.')
+    expect(text).toContain('Enter a timeout.')
   })
 
   describe('direction of the typed value', () => {

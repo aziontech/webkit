@@ -88,7 +88,7 @@ The block takes its records through props and emits every action; it fetches not
 | `pending`            | `boolean`                     | A set-default or remove request is in flight; the toast waits for it to finish.                                                                                                                                                                                                    |
 | `actionError`        | `string`                      | Why the last set-default or remove failed; shown in the error toast with Try again.                                                                                                                                                                                                |
 | `saving`             | `boolean`                     | A drawer's save is in flight: its fields lock and its submit spins; the drawer closes when it ends with no `saveError`.                                                                                                                                                            |
-| `saveError`          | `string`                      | Why the save failed, in a danger `Alert` in the open drawer, which stays open with the entries kept.                                                                                                                                                                               |
+| `saveError`          | `string`                      | Why the save failed, in a danger `Alert` in the drawer that sent it, which stays open with the entries kept; gone when a drawer opens again.                                                                                                                                       |
 | `labels`             | `BillingLabels`               | Copy that replaces the English defaults, key by key (`billing-copy.ts`).                                                                                                                                                                                                           |
 
 | Event                        | Payload           | When                                                                               |
@@ -116,6 +116,7 @@ To go live, render the block from a page that owns the request and pass what it 
 
   const { data, pending, error, refresh } = useBilling()
   const { saving, saveError, addCard, savePaymentInformation } = useBillingWrites()
+  const { changing, changeError, setDefaultCard, removeCard } = useCardActions()
   const loadError =
     'Your billing data could not be loaded. Nothing was charged or changed; try again.'
 </script>
@@ -128,8 +129,8 @@ To go live, render the block from a page that owns the request and pass what it 
     :payment-information="data?.paymentInformation"
     :updated-at="data?.fetchedAt"
     :loading="pending"
-    :pending="saving"
-    :action-error="saveError"
+    :pending="changing"
+    :action-error="changeError"
     :error="error ? loadError : ''"
     :saving="saving"
     :save-error="saveError"

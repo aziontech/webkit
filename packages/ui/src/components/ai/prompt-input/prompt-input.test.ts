@@ -1,8 +1,8 @@
 import '../../../test/reflow.css'
 
 import userEvent from '@testing-library/user-event'
-import { render, screen, within } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { render, screen, waitFor, within } from '@testing-library/vue'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { commands, server, userEvent as keys } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
@@ -16,6 +16,7 @@ import { pasteEvent } from '../../../test/paste-event'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import { filterOptions, findQuery } from './composables/use-prompt-input-menu'
 import PromptInputCompound from './index'
+import { findReference, withoutReference } from './lib/references'
 import PromptInput from './prompt-input.vue'
 
 function harness(props: Record<string, unknown> = {}, slots: Record<string, () => unknown> = {}) {
@@ -465,6 +466,73 @@ describe('PromptInput', () => {
       expect(view.getByText(/Sent “a\/b \/ex” with no references/)).toBeTruthy()
     })
 
+    it('stays closed on the token Escape dismissed, and opens again on the next one', async () => {
+      const view = render(ShortcutMenus)
+      const input = textbox()
+      await typeInto(input, '/ex')
+      await keys.keyboard('{Escape}')
+      await typeInto(input, 'p')
+      expect(listbox()).toBeNull()
+      await keys.keyboard('{Enter}')
+      await settle()
+      expect(view.getByText(/Sent “\/exp” with no references/)).toBeTruthy()
+      await typeInto(input, '/')
+      expect(listbox()).toHaveAccessibleName('Commands')
+      await keys.keyboard('{Escape}')
+      await typeInto(input, 'x @')
+      expect(listbox()).toHaveAccessibleName('Resources')
+    })
+
+    it('leaves the field on Shift+Tab without inserting an option', async () => {
+      const view = render({ render: () => [h('button', 'Before'), h(ShortcutMenus)] })
+      const input = textbox()
+      await typeInto(input, '/ex')
+      expect(listbox()).toBeTruthy()
+      if (server.browser === 'webkit') view.getByRole('button', { name: 'Before' }).tabIndex = 0
+      await keys.keyboard('{Shift>}{Tab}{/Shift}')
+      await settle()
+      expect(input.value).toBe('/ex')
+      expect(listbox()).toBeNull()
+      expect(document.activeElement).not.toBe(input)
+    })
+
+    it('tells references whose names start the same apart', async () => {
+      const web = { trigger: '@', value: '1', label: 'checkout-web' }
+      const checkout = { trigger: '@', value: '2', label: 'checkout' }
+      const team = { trigger: '@', value: '3', label: 'checkout team' }
+      const all = [web, checkout, team]
+      expect(withoutReference('@checkout-web @checkout ', checkout, all)).toBe('@checkout-web ')
+      expect(withoutReference('@checkout @checkout-web ', checkout, all)).toBe('@checkout-web ')
+      expect(withoutReference('@checkout @checkout-web ', web, all)).toBe('@checkout ')
+      expect(withoutReference('@checkout team, @checkout.', checkout, all)).toBe(
+        '@checkout team, .'
+      )
+      expect(findReference('@checkout-web', checkout, [checkout])).toBe(-1)
+      expect(findReference('ops@checkout', checkout, all)).toBe(-1)
+      expect(findReference('(@checkout)', checkout, all)).toBe(1)
+      expect(findReference('@checkoutの設定', checkout, all)).toBe(0)
+      expect(findReference('@checkoutão', checkout, all)).toBe(-1)
+
+      const sent: string[][] = []
+      const Host = defineComponent({
+        setup() {
+          const text = ref('@checkout-web fails')
+          const references = ref([web, checkout])
+          return () =>
+            h(PromptInput, {
+              modelValue: text.value,
+              references: references.value,
+              onSubmit: (_event: Event, payload: { references: { label: string }[] }) =>
+                sent.push(payload.references.map((item) => item.label))
+            })
+        }
+      })
+      render(Host)
+      textbox().focus()
+      await keys.keyboard('{Enter}')
+      expect(sent).toEqual([['checkout-web']])
+    })
+
     it('removing a reference chip removes its text', async () => {
       const view = render(ShortcutMenus)
       const input = textbox()
@@ -760,8 +828,11 @@ describe('PromptInput', () => {
       expect(queryByRole('button', { name: 'Start voice conversation' })).toBeNull()
       expect(dictate).toBeDisabled()
       expect(dictate.querySelector('.az-microphone-off')).toBeTruthy()
+      expect(document.activeElement).toBe(getByRole('textbox'))
+      getByRole('button', { name: 'End voice conversation' }).focus()
       await userEvent.click(getByRole('button', { name: 'End voice conversation' }))
       await nextTick()
+      expect(document.activeElement).toBe(getByRole('textbox'))
       expect(events.map((event) => event.name)).toEqual(['voice-end'])
       expect(events[0]!.args[0]).toBeInstanceOf(MouseEvent)
       expect(dictate).toBeEnabled()
@@ -960,6 +1031,79 @@ describe('PromptInput', () => {
       expect(scope.favorites!.value).toEqual(['terra', 'luna'])
       expect(scope.model!.value).toBe('sol')
       await keys.keyboard('{Escape}')
+    })
+
+    const starred = (scope: Scope) => ({
+      ...bind(scope, 'model'),
+      ...bind(scope, 'favorites', 'favoriteKeys'),
+      providers: [{ value: 'acme', label: 'Acme AI' }],
+      models: [
+        { value: 'sol', label: 'Sol 6.1', provider: 'acme' },
+        { value: 'terra', label: 'Terra 6.1', provider: 'acme' },
+        { value: 'luna', label: 'Luna 5', provider: 'acme' }
+      ]
+    })
+    const favoritesState = { model: 'sol', favorites: ['sol', 'terra', 'luna'] }
+
+    it('keeps focus in the favorites list when a star or the shortcut removes the row', async () => {
+      const { findByTestId } = composer({ ...favoritesState }, (scope) => ({
+        slots: { end: () => h(P.ModelPicker, starred(scope)) }
+      }))
+      await userEvent.click(await findByTestId('prompt-input-model-picker'))
+      const panel = within(await screen.findByTestId('prompt-input-model-picker__panel'))
+      await userEvent.click(panel.getByRole('button', { name: 'Favorites' }))
+      const star = (model: string) =>
+        panel.getByRole('button', { name: `Remove from favorites: ${model}` })
+      star('Terra 6.1').focus()
+      await keys.keyboard('{Enter}')
+      await nextTick()
+      expect(document.activeElement).toBe(star('Luna 5'))
+      await keys.keyboard('{Enter}')
+      await nextTick()
+      expect(document.activeElement).toBe(star('Sol 6.1'))
+      const row = panel.getByRole('button', { name: 'Sol 6.1' })
+      row.focus()
+      const modifier = row.getAttribute('aria-keyshortcuts')!.split('+')[0]
+      await keys.keyboard(`{${modifier}>}d{/${modifier}}`)
+      await nextTick()
+      expect(document.activeElement).toBe(panel.getByRole('searchbox'))
+      await keys.keyboard('{Escape}')
+    })
+
+    it('announces a star change in the phone dialog and keeps focus on a star', async () => {
+      const { findByTestId } = composer({ ...favoritesState }, (scope) => ({
+        slots: { end: () => h(P.ModelPicker, starred(scope)) }
+      }))
+      await userEvent.click(await findByTestId('prompt-input-model-picker__compact'))
+      const sheet = within(await screen.findByTestId('prompt-input-model-picker__dialog'))
+      const dialog = screen.getByRole('dialog')
+      await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
+      const star = (region: string, name: string) =>
+        within(sheet.getByRole('region', { name: region })).getByRole('button', { name })
+      for (const [model, next] of [
+        ['Sol 6.1', 'Terra 6.1'],
+        ['Terra 6.1', 'Luna 5']
+      ]) {
+        star('Favorites', `Remove from favorites: ${model}`).focus()
+        await keys.keyboard('{Enter}')
+        await nextTick()
+        expect(announced()).toBe(`${model} removed from favorites`)
+        expect(document.activeElement).toBe(star('Favorites', `Remove from favorites: ${next}`))
+      }
+      await keys.keyboard('{Enter}')
+      await nextTick()
+      expect(sheet.queryByRole('region', { name: 'Favorites' })).toBeNull()
+      expect(document.activeElement).toBe(star('Acme AI', 'Add to favorites: Luna 5'))
+      await keys.keyboard('{Escape}')
+    })
+
+    it('names the access picker by its title alone while no mode is chosen', async () => {
+      const { findByTestId } = composer({}, () => ({
+        slots: {
+          footer: () => h(P.AccessPicker, { options: [{ value: 'full', label: 'Full access' }] })
+        }
+      }))
+      expect(await findByTestId('prompt-input-access-picker')).toHaveAccessibleName('Permissions')
     })
 
     it('drops the favorite shortcut when keyboard shortcuts are off', async () => {
@@ -1292,6 +1436,202 @@ describe('PromptInput', () => {
       expect(announced()).toBe('Dictation stopped')
       scope.SpeechRecognition = saved[0]
       scope.webkitSpeechRecognition = saved[1]
+    })
+
+    describe('browser dictation', () => {
+      interface Session {
+        onresult: ((event: unknown) => void) | null
+        onerror: ((event: { error: string }) => void) | null
+        onend: (() => void) | null
+        aborted: boolean
+      }
+      const host = window as unknown as Record<string, unknown>
+      let saved: unknown
+      let sessions: Session[] = []
+
+      beforeEach(() => {
+        saved = host.SpeechRecognition
+        sessions = []
+        host.SpeechRecognition = class {
+          lang = ''
+          onresult = null
+          onerror = null
+          onend = null
+          aborted = false
+          constructor() {
+            sessions.push(this as unknown as Session)
+          }
+          start() {}
+          stop() {}
+          abort() {
+            this.aborted = true
+          }
+        }
+      })
+      afterEach(() => {
+        host.SpeechRecognition = saved
+      })
+
+      const hear = async (session: Session, transcript: string, isFinal: boolean) => {
+        session.onresult?.({
+          resultIndex: 0,
+          results: [Object.assign([{ transcript }], { isFinal })]
+        })
+        await nextTick()
+      }
+
+      async function dictate(text = '') {
+        const view = composer({ text }, (scope) => ({
+          props: { ...bind(scope, 'text'), onSubmit: () => (scope.text!.value = '') },
+          slots: { end: () => h(P.DictateButton) }
+        }))
+        await nextTick()
+        await userEvent.click(view.getByRole('button', { name: 'Dictate' }))
+        return { ...view, text: () => view.scope.text!.value }
+      }
+
+      it('ends when the prompt is sent, and never brings the sent text back', async () => {
+        const view = await dictate()
+        const [session] = sessions
+        const { onend } = session!
+        await hear(session!, 'purge the cache', true)
+        await userEvent.type(view.getByRole('textbox'), '{Enter}')
+        await nextTick()
+        expect(view.text()).toBe('')
+        expect(session!.aborted).toBe(true)
+        expect(view.getByRole('button', { name: 'Dictate' })).toBeTruthy()
+        expect(announced()).toBe('Dictation stopped')
+        await hear(session!, 'purge the cache', true)
+        expect(session!.onend).toBeNull()
+        expect(onend).toBeTruthy()
+        expect(view.text()).toBe('')
+      })
+
+      it('keeps what the reader types while dictating', async () => {
+        const view = await dictate()
+        const [session] = sessions
+        await hear(session!, 'purge the cash', true)
+        view.scope.text!.value = 'purge the cache'
+        await nextTick()
+        await hear(session!, 'now', false)
+        expect(view.text()).toBe('purge the cache now')
+        view.scope.text!.value = 'purge the cache now, please'
+        await nextTick()
+        await hear(session!, 'now', true)
+        expect(view.text()).toBe('purge the cache now, please')
+        await hear(session!, 'thanks', true)
+        expect(view.text()).toBe('purge the cache now, please thanks')
+        view.scope.text!.value = 'purge the cache'
+        await nextTick()
+        session!.onend!()
+        await nextTick()
+        expect(view.text()).toBe('purge the cache')
+      })
+
+      it('ends when a typed prompt is sent before anything was heard', async () => {
+        const view = await dictate()
+        await userEvent.type(view.getByRole('textbox'), 'purge the cache{Enter}')
+        await nextTick()
+        expect(view.text()).toBe('')
+        expect(sessions[0]!.aborted).toBe(true)
+        expect(view.getByRole('button', { name: 'Dictate' })).toBeTruthy()
+      })
+
+      it('goes on when the recognizer takes back all it heard', async () => {
+        const view = await dictate()
+        await hear(sessions[0]!, 'uh', false)
+        await hear(sessions[0]!, '', false)
+        expect(view.text()).toBe('')
+        expect(sessions[0]!.aborted).toBe(false)
+        await hear(sessions[0]!, 'purge the cache', true)
+        expect(view.text()).toBe('purge the cache')
+      })
+
+      it('repeats no word when the reader edits twice within one utterance', async () => {
+        const view = await dictate()
+        const [session] = sessions
+        await hear(session!, 'purge', false)
+        view.scope.text!.value = 'Purge:'
+        await nextTick()
+        await hear(session!, 'purge the', false)
+        expect(view.text()).toBe('Purge: the')
+        view.scope.text!.value = 'Now purge: the'
+        await nextTick()
+        await hear(session!, 'purge the cache', true)
+        expect(view.text()).toBe('Now purge: the cache')
+      })
+
+      it('ignores the late end of a session that was replaced', async () => {
+        const view = await dictate()
+        const first = sessions[0]!
+        const { onend } = first
+        await userEvent.click(view.getByRole('button', { name: 'Stop dictation' }))
+        await userEvent.click(view.getByRole('button', { name: 'Dictate' }))
+        expect(sessions).toHaveLength(2)
+        expect(first.aborted).toBe(true)
+        expect(first.onend).toBeNull()
+        expect(onend).toBeTruthy()
+        expect(view.getByRole('button', { name: 'Stop dictation' })).toBeTruthy()
+        view.unmount()
+        expect(sessions[1]!.aborted).toBe(true)
+        expect(sessions[1]!.onresult).toBeNull()
+      })
+
+      it('announces why dictation failed', async () => {
+        const view = await dictate()
+        sessions[0]!.onerror!({ error: 'not-allowed' })
+        sessions[0]!.onend!()
+        await nextTick()
+        expect(view.getByRole('button', { name: 'Dictate' })).toBeTruthy()
+        expect(announced()).toBe('Microphone access is blocked')
+      })
+    })
+
+    describe('focus after a removal', () => {
+      const press = async (button: HTMLElement) => {
+        button.focus()
+        await userEvent.keyboard('{Enter}')
+        await nextTick()
+        await nextTick()
+      }
+
+      it('moves to the text area from a file, and keeps the other rows mounted', async () => {
+        const { getByRole, findByRole } = composer(
+          { files: ['a.txt', 'b.txt', 'c.txt'].map((name) => ({ file: sample(name) })) },
+          (scope) => ({ props: bind(scope, 'files', 'files') })
+        )
+        const remove = await findByRole('button', { name: 'Remove a.txt' })
+        const last = getByRole('button', { name: 'Remove c.txt' })
+        await press(remove)
+        expect(document.activeElement).toBe(getByRole('textbox'))
+        expect(getByRole('button', { name: 'Remove c.txt' })).toBe(last)
+      })
+
+      it('moves to the text area from a reference', async () => {
+        const { getByRole, findByRole } = composer(
+          { refs: [{ trigger: '@', value: 'site', label: 'site' }] },
+          (scope) => ({ props: bind(scope, 'refs', 'references') })
+        )
+        await press(await findByRole('button', { name: /Remove @site/ }))
+        expect(document.activeElement).toBe(getByRole('textbox'))
+      })
+
+      it.each(['Tools', 'AttachButton'] as const)(
+        'moves to the text area from a tool chip of %s',
+        async (part) => {
+          const { getByRole, findByRole } = composer({ tools: ['search'] }, (scope) => ({
+            slots: {
+              [part === 'Tools' ? 'footer' : 'actions']: () =>
+                h(P[part], {
+                  ...bind(scope, 'tools'),
+                  tools: [{ value: 'search', label: 'Web search' }]
+                })
+            }
+          }))
+          await press(await findByRole('button', { name: /Remove Web search/ }))
+          expect(document.activeElement).toBe(getByRole('textbox'))
+        }
+      )
     })
 
     it('renders the full composer example with no axe violations', async () => {

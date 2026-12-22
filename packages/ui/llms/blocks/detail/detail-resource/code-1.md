@@ -27,4 +27,3 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/detail/detail-resource/parts/service-summary-card.vue`
 - `blocks/detail/detail-resource/parts/service-deployment-settings.vue`
 - `blocks/detail/detail-resource/parts/topology-panel.vue`
-- `blocks/detail/detail-resource/parts/application-tab-panels.vue`

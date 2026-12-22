@@ -223,6 +223,14 @@ describe('shell/shell-docs topics', () => {
     expect(view.getByRole('link', { name: /Gatsby Blog/ })).toBeTruthy()
   })
 
+  it('marks its page in the navigation rail', async () => {
+    const view = inShell(Topic)
+    await waitFor(() => {
+      const current = view.container.querySelectorAll('nav [aria-current="page"][href]')
+      expect([...current].map((link) => link.getAttribute('href'))).toEqual(['/docs/functions'])
+    })
+  })
+
   it('fills the shell outline from its headings', async () => {
     const view = inShell(Topic)
     const rail = await view.findByTestId('doc-layout__aside')

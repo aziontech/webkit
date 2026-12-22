@@ -3,10 +3,10 @@ name: settings-row
 category: layout
 structure: monolithic
 status: implemented
-checksum: c482e839e249be9be796504c0bafb4c94b899296e91b6e9a84d1de6daf0631ae
-spec_version: 11
+checksum: 0737adcb09f764146475a090654c52bf6c7e34f813db7d469a0e9e83b59e3dab
+spec_version: 12
 created: 2026-11-10
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # SettingsRow — Component Spec
@@ -117,10 +117,10 @@ One setting inside a flush `Card`: an `Item` whose content carries the title and
 
 ## States
 
-- Visual states: `default`, `hinted` (a `Hint` glyph after the title when `hint` is set), `required` (after the title, the same marker a required `Field.Label` renders: a lone `*` hidden from assistive tech)
+- Visual states: `default`, `hinted` (a `Hint` glyph after the title when `hint` is set), `required` (after the title, the same marker a required `Field.Label` renders: a lone `*`, `--spacing-2xs` after the title, hidden from assistive tech)
 - `data-row-variant` mirrors `variant` and `data-depth` mirrors `depth` on the root; `data-stackable` is set when `stackable` is on
 - Alignment: the copy and the control align to the top of the row, so a title stays level with the first line of a tall control.
-- Responsive: the row is the `@container/settings-row`. The description wraps in full at every width, filling the measure it has (`text-wrap: wrap`, not the balanced wrap of `Item.Description`, which broke a two-line description near half the row on a phone; not `pretty` either, which Safari also draws as short lines and Firefox does not support); it is never clamped or cut with an ellipsis. From `@md` of the row up, a `field` control keeps the end cell, capped at the 3xs container; below `@md` (a phone) it moves under the copy at full width. With `stackable` the move happens below `@lg` instead. A `compact` control stays at the end side at every width, except a `compact` row with `stackable`, whose button moves under the copy below `@md` at its natural width, starting at the copy's indent; a `stacked` control is always under the copy.
+- Responsive: the row is the `@container/settings-row`. The description wraps in full at every width, filling the measure it has (`text-wrap: wrap`, not the balanced wrap of `Item.Description`, which broke a two-line description near half the row on a phone; not `pretty` either, which Safari also draws as short lines and Firefox does not support); it is never clamped or cut with an ellipsis. From `@md` of the row up, a `field` control keeps the end cell, capped at the 3xs container; below `@md` (a phone) it moves under the copy at full width. With `stackable` the move happens below `@lg` instead. A `compact` control stays at the end side at every width, except a `compact` row with `stackable`, whose button moves under the copy below `@md` at its natural width, starting at the copy's indent; a `stacked` control is always under the copy. Whenever the control is under the copy, the `depth` rule runs beside both without a break; while it sits at the end side, the rule marks the copy.
 
 ## Motion & Animations
 

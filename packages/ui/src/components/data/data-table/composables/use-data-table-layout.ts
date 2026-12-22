@@ -95,6 +95,19 @@ const anyColumnGrows = (o: DataTableLayoutOptions): boolean =>
       measuredWidthOf(o, columnId(c)) == null
   ) || Object.keys(o.resizeWidths.value).length > 0
 
+const principalGrowsAlone = (o: DataTableLayoutOptions): boolean => {
+  if (Object.keys(o.resizeWidths.value).length > 0) return false
+  const shown = o.headers.value.filter(({ column }) => metaOf(column).type !== 'action')
+  const flexible = shown.filter(
+    ({ column }) => fixedWidthOf(o, column.id) == null && measuredWidthOf(o, column.id) == null
+  )
+  return (
+    flexible.length === 1 &&
+    flexible.every(({ column }) => metaOf(column).principal) &&
+    shown.some(isMeasured(o))
+  )
+}
+
 const everyWidthChosen = (o: DataTableLayoutOptions): boolean => {
   if (o.resizingColumnId.value != null) return false
   const columns = visibleColumns(o).filter((c) => c.type !== 'action' && !c.frozen)
@@ -193,7 +206,8 @@ const measuredStyleOf = (
     return
   }
   const floorWidth = o.floorWidths.value[column.id] ?? 0
-  const grow = anyColumnGrows(o) ? 0 : spareWeightOf(o, column, meta.grow ?? 1, isMeasured(o))
+  const settled = anyColumnGrows(o) && !principalGrowsAlone(o)
+  const grow = settled ? 0 : spareWeightOf(o, column, meta.grow ?? 1, isMeasured(o))
   style['contain'] = 'inline-size'
   style['flex'] = `${grow} 1 ${measured}px !important`
   style['minWidth'] = `${Math.min(measured, Math.max(declaredMinOf(o, column.id), floorWidth))}px`
@@ -206,6 +220,10 @@ const floorStyleOf = (
 ): void => {
   const floorWidth = o.floorWidths.value[column.id]
   style['contain'] = 'inline-size'
+  if (metaOf(column).principal && principalGrowsAlone(o)) {
+    const weight = (metaOf(column).grow ?? 1) * SPARE_WIDTH_SHARE * SPARE_WIDTH_SHARE
+    style['flex'] = `${weight} 0 5rem !important`
+  }
   if (!floorWidth) return
   style['minWidth'] =
     (metaOf(column).grow ?? 1) > 1 ? `max(${floorWidth}px, var(--size-44))` : `${floorWidth}px`

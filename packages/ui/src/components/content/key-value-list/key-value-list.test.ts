@@ -69,6 +69,19 @@ describe('KeyValueList', () => {
       )
     })
 
+    it('keeps a value with a CopyButton on the text line of its neighbours', () => {
+      const { container } = render({
+        components: { Columns },
+        template: '<div style="width: 1200px"><Columns /></div>'
+      })
+      const [first, second] = Array.from(container.querySelectorAll('dd'))
+      const text = first.querySelector('span')!.getBoundingClientRect()
+      const other = second.getBoundingClientRect()
+      const middle = (box: DOMRect) => box.top + box.height / 2
+      expect(Math.abs(middle(text) - middle(other))).toBeLessThanOrEqual(1)
+      expect(Math.abs(first.getBoundingClientRect().height - other.height)).toBeLessThanOrEqual(1)
+    })
+
     it('writes the creation time in the en-US 12-hour pattern Timestamp uses', () => {
       const view = render(Default)
       const created = view
@@ -222,6 +235,22 @@ describe('KeyValueList', () => {
       const view = render(SplitLoading)
       const skeleton = view.getByTestId('skeleton')
       expect(skeleton.getBoundingClientRect().width).toBeGreaterThan(40)
+    })
+
+    it('keeps the split skeleton on the line of a long label in a narrow card', () => {
+      const view = render({
+        components: { KeyValueList, KeyValueListItem },
+        template: `
+          <div style="width: 266px">
+            <KeyValueList variant="split" loading aria-label="Security">
+              <KeyValueListItem label="Multi-factor authentication">On</KeyValueListItem>
+            </KeyValueList>
+          </div>
+        `
+      })
+      const term = view.container.querySelector('dt') as HTMLElement
+      const skeleton = view.getByTestId('skeleton')
+      expect(skeleton.getBoundingClientRect().top).toBeLessThan(term.getBoundingClientRect().bottom)
     })
   })
 
@@ -393,6 +422,65 @@ describe('KeyValueList', () => {
       const value = row.querySelector('dd') as HTMLElement
       expect(value.getBoundingClientRect().right).toBeLessThan(term.getBoundingClientRect().left)
     })
+
+    it.each([
+      ['rtl', 'stacked', 'right'],
+      ['rtl', 'split', 'left'],
+      ['ltr', 'stacked', 'left'],
+      ['ltr', 'split', 'right']
+    ] as const)('keeps every line of a wrapped value in %s %s on the %s', (dir, variant, edge) => {
+      const { container } = render({
+        components: { KeyValueList, KeyValueListItem },
+        setup: () => ({ dir, variant }),
+        template: `
+          <div :dir="dir" style="width: 260px">
+            <KeyValueList :variant="variant" aria-label="Policy">
+              <KeyValueListItem label="Policy">
+                <span class="flex flex-col">
+                  <span data-line>Versioned</span>
+                  <span>Each version keeps its own URL, so several are reachable at once.</span>
+                </span>
+              </KeyValueListItem>
+              <KeyValueListItem label="Parts">
+                <span style="width: 240px">Wide</span><span data-line>Narrow</span>
+              </KeyValueListItem>
+            </KeyValueList>
+          </div>
+        `
+      })
+      const list = container.querySelector('dl') as HTMLElement
+      const lines = Array.from(container.querySelectorAll('[data-line]'))
+      expect(lines).toHaveLength(2)
+      for (const line of lines) {
+        const range = document.createRange()
+        range.selectNodeContents(line)
+        const gap = range.getBoundingClientRect()[edge] - list.getBoundingClientRect()[edge]
+        expect(Math.abs(gap)).toBeLessThanOrEqual(1)
+      }
+    })
+  })
+
+  it.each([
+    ['stacked', 'left'],
+    ['split', 'right']
+  ] as const)('keeps an rtl value of an ltr %s list on the %s', (variant, edge) => {
+    const { container } = render({
+      components: { KeyValueList, KeyValueListItem },
+      setup: () => ({ variant }),
+      template: `
+        <div style="width: 260px">
+          <KeyValueList :variant="variant" aria-label="Policy">
+            <KeyValueListItem label="Parts">
+              <span style="width: 240px">سياسة النشر</span><span data-line>نشط</span>
+            </KeyValueListItem>
+          </KeyValueList>
+        </div>
+      `
+    })
+    const list = container.querySelector('dl') as HTMLElement
+    const line = container.querySelector('[data-line]') as HTMLElement
+    const gap = line.getBoundingClientRect()[edge] - list.getBoundingClientRect()[edge]
+    expect(Math.abs(gap)).toBeLessThanOrEqual(1)
   })
 
   describe('documented examples', () => {

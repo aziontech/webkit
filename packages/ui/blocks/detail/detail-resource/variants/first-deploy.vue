@@ -1,17 +1,27 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import ConfigProvider from '@aziontech/ui/config-provider'
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
 
   import FirstDeployServiceCard from '../parts/first-deploy-service-card.vue'
   import SummaryFact from '../parts/summary-fact.vue'
   import SummaryFacts from '../parts/summary-facts.vue'
   import SummaryStateBand from '../parts/summary-state-band.vue'
   import SummarySubjectBand from '../parts/summary-subject-band.vue'
-  import { firstDeployServices } from '../sample'
+  import { type FirstDeployService, firstDeployServices, sampleNow } from '../sample'
 
   const emit = defineEmits<{
     /** Connect Git repository was pressed. */
     'connect-repository': [event: MouseEvent]
+    /** Settings was picked in the resource actions menu. */
+    'resource-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
+    /** An item of a service actions menu was picked, `copy-url` or `settings`, with its service. */
+    'service-action': [
+      event: MouseEvent | KeyboardEvent,
+      value: DropdownMenuItemValue,
+      service: FirstDeployService
+    ]
   }>()
 
   const menu = [[{ value: 'settings', label: 'Settings', icon: 'az az-settings' }]]
@@ -24,8 +34,9 @@
 </script>
 
 <template>
-  <div
+  <ConfigProvider
     data-block="detail/detail-resource"
+    :now="sampleNow"
     class="flex min-w-0 flex-col gap-(--spacing-lg)"
   >
     <Card :padded="false">
@@ -34,6 +45,7 @@
           icon="az az-globe"
           actions-label="Resource actions"
           :menu="menu"
+          @select="(event, value) => emit('resource-action', event, value)"
         >
           <template #subject>
             <span class="truncate text-body-sm text-(--text-muted)">Not deployed yet</span>
@@ -101,6 +113,7 @@
       v-for="service in firstDeployServices"
       :key="service.id"
       :service="service"
+      @select="(event, value) => emit('service-action', event, value, service)"
     />
-  </div>
+  </ConfigProvider>
 </template>

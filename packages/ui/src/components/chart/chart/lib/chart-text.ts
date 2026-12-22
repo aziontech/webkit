@@ -31,7 +31,15 @@ export function chartSummary(
       ? t('chart.referenceBand', { label, from: text.value(entry.low), to: text.value(entry.high) })
       : t('chart.referenceLine', { label, value: text.value(entry.high) })
   })
-  return [t('chart.summary', { series, points: labels.length, range }), ...notes].join(' ')
+  const points = labels.length
+  const summary = t('chart.summary', {
+    series,
+    points,
+    range,
+    seriesCount: t('chart.seriesCount', { count: series }),
+    pointCount: t('chart.pointCount', { count: points })
+  })
+  return [summary, ...notes].join(' ')
 }
 
 export function chartReadings(

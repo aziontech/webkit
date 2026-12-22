@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
   import CopyButton from '@aziontech/ui/copy-button'
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import { computed } from 'vue'
 
@@ -19,6 +20,11 @@
   }
 
   const props = withDefaults(defineProps<FirstDeployServiceCardProps>(), { labels: () => ({}) })
+
+  const emit = defineEmits<{
+    /** An item of the actions menu was picked, `copy-url` or `settings`. */
+    select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
+  }>()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
@@ -54,6 +60,7 @@
         :actions-label="copy.serviceActions"
         :menu="menu"
         :labels="labels"
+        @select="(event, value) => emit('select', event, value)"
       />
 
       <SummaryFacts columns="sm:grid-cols-4">

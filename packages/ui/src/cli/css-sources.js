@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { dirname, join, relative, resolve, sep } from 'node:path'
 
 import { appLayout, inSrc } from './app-layout.js'
+import { packageDir } from './package-dir.js'
 
 export const SOURCES_FILE = 'src/azion-ui.sources.css'
 export const SOURCES_IMPORT = "@import './azion-ui.sources.css';"
@@ -94,17 +95,6 @@ export function appSourceFiles(projectDir) {
   return out.sort()
 }
 
-function findAzionUiDir(projectDir) {
-  let dir = resolve(projectDir)
-  for (;;) {
-    const candidate = join(dir, 'node_modules', '@aziontech', 'ui')
-    if (isFile(join(candidate, 'package.json'))) return candidate
-    const parent = dirname(dir)
-    if (parent === dir) return null
-    dir = parent
-  }
-}
-
 function exportTargetOf(entry) {
   if (typeof entry === 'string') return entry
   if (entry && typeof entry === 'object') return entry.default ?? entry.import ?? ''
@@ -156,7 +146,7 @@ export function planSources(projectDir, opts = {}) {
   const subpaths = new Set(
     opts.subpaths ?? appSourceFiles(projectDir).flatMap((f) => azionUiSubpaths(readText(f)))
   )
-  const azionUiDir = opts.azionUiDir ?? findAzionUiDir(projectDir)
+  const azionUiDir = opts.azionUiDir ?? packageDir(projectDir, PKG_NAME)
   const files = azionUiDir ? azionUiClosure(azionUiDir, [...subpaths].sort()) : []
   const content = renderSources(dirname(path), files)
   const current = existsSync(path) ? readText(path) : null

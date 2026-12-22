@@ -7,6 +7,7 @@
     type CreateTicketPayload,
     type CreateTicketValues
   } from '../blocks/create-ticket.vue'
+  import { useSettledLeave } from '../lib/leave'
   import {
     contactsOf,
     createTicket,
@@ -17,6 +18,7 @@
 
   const route = useRoute()
   const router = useRouter()
+  const { leave, leaveLater } = useSettledLeave()
   const submitting = ref(false)
   const created = ref<CreateTicketCreated>()
   const contacts = computed(contactsOf)
@@ -30,10 +32,11 @@
 
   const back = () =>
     route.query.requester
-      ? router.push(`/console/support/customers/${String(route.query.requester)}`)
-      : router.push('/console/support')
+      ? leave(`/console/support/customers/${String(route.query.requester)}`)
+      : leave('/console/support')
 
   const onCreate = (_event: Event, payload: CreateTicketPayload) => {
+    const leaveForm = leaveLater()
     submitting.value = true
     created.value = undefined
     setTimeout(async () => {
@@ -42,7 +45,7 @@
       created.value = { id: ticket.id, subject: ticket.subject }
       if (payload.addAnother) return
       await nextTick()
-      router.push(`/console/support/tickets/${ticket.id}`)
+      leaveForm(`/console/support/tickets/${ticket.id}`)
     }, 600)
   }
 </script>

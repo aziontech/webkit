@@ -162,6 +162,7 @@ describe('BarList', () => {
       slots: { error: '<p>Custom error</p>' }
     })
     expect(custom.getByText('Custom error')).toBeTruthy()
+    expect(custom.getByTestId('bar-list__placeholder').querySelector('svg')).toBeTruthy()
     expect(custom.queryByTestId('bar-list__empty')).toBeNull()
   })
 
@@ -194,6 +195,7 @@ describe('BarList', () => {
     view.unmount()
     const custom = render(BarList, { props: { items: [] }, slots: { empty: '<p>Nothing yet</p>' } })
     expect(custom.getByText('Nothing yet')).toBeTruthy()
+    expect(custom.getByTestId('bar-list__placeholder').querySelector('svg')).toBeTruthy()
     expect(custom.queryByTestId('bar-list__empty')).toBeNull()
   })
 

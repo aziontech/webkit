@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 11
+spec_version: 12
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-19
-checksum: 897dc233418664b58c4cbcff13d275a35e3c347158fa4d0448af50c11eaef403
+last_updated: 2026-12-22
+checksum: 27334e6b12b716109a36bf66a3a2bcef955c4b965afe2555489126c3b4200024
 ---
 
 # Citation — Component Spec
@@ -75,7 +75,6 @@ _None. Exports: `"./citation"`. Composed DS components: `hover-card`, and the `s
 parts `sources/parts/sources-mark.vue` (the round mark) and `sources/parts/sources-link.vue` (one
 source row, the same row the `Sources` panel draws)._
 
-
 | Prop      | Type            | Default | Required | JSDoc                                                                                                                              |
 | --------- | --------------- | ------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `indexes` | `number[]`      | —       | true     | 1-based numbers of the sources this reference cites, in order: `[1]` gives `[1]`, `[1][3]` and `[1, 3]` give `[1, 3]`.             |
@@ -101,20 +100,20 @@ _No slots._
 
 ## Motion & Animations
 
-| Trigger    | Animation / Transition                                        | Token     | Reduced-motion fallback         |
-| ---------- | ------------------------------------------------------------- | --------- | ------------------------------- |
-| chip hover | `transition-colors duration-fast-02 ease-productive-entrance` | `fast-02` | `motion-reduce:transition-none` |
+| Trigger        | Animation / Transition                                        | Token     | Reduced-motion fallback         |
+| -------------- | ------------------------------------------------------------- | --------- | ------------------------------- |
+| chip hover     | `transition-colors duration-fast-02 ease-productive-entrance` | `fast-02` | `motion-reduce:transition-none` |
 | card row hover | `transition-colors duration-fast-02 ease-productive-entrance` | `fast-02` | `motion-reduce:transition-none` |
 
 The card's entrance is `HoverCard`'s own, with its reduced-motion fallback.
 
 ## Tokens
 
-| Region | Token                                                                                                                                                                                                |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| chip   | `var(--bg-selected)`, hover and open `var(--bg-active)`, `var(--shape-control)`, padding `var(--spacing-2xs)` (4 px) at the inline start, `var(--spacing-xs)` (8 px) at the end, gap `var(--spacing-2xs)` |
-| text   | `.text-label-sm`, `var(--text-default)`; the `+N` count `var(--text-muted)`                                                                                                                          |
-| mark   | 14 px circle; favicon or icon on `var(--bg-surface-raised)` with `var(--border-default)`; a letter on `var(--chart-series-1)` … `var(--chart-series-8)` (by source index) mixed 30% into `var(--bg-surface-raised)`, ringed in the series colour |
+| Region | Token                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| chip   | `var(--bg-selected)`, hover and open `var(--bg-active)`, `var(--shape-control)`, padding `var(--spacing-2xs)` (4 px) at the inline start, `var(--spacing-xs)` (8 px) at the end, gap `var(--spacing-2xs)`                                                                                                                                                                                                                                                                                                                                   |
+| text   | `.text-label-sm`, `var(--text-default)`; the `+N` count `var(--text-muted)`                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| mark   | 14 px circle; favicon or icon on `var(--bg-surface-raised)` with `var(--border-default)`; a letter on `var(--chart-series-1)` … `var(--chart-series-8)` (by source index) mixed 30% into `var(--bg-surface-raised)`, ringed in the series colour                                                                                                                                                                                                                                                                                            |
 | card   | `HoverCard`'s panel, the list pulled out by `var(--spacing-md)` to its edges; 1px `var(--border-default)` between items; each item padded `var(--spacing-2xs)`; row padding `var(--spacing-2xs)` inline and `var(--spacing-xs)` block, `var(--shape-control)`, hover `var(--bg-hover)`; title `.text-label-md` `var(--text-default)`, line `.text-body-xs` `var(--text-muted)`; the list's `-m-(--spacing-md)` pull relies on `HoverCardContent`'s own `var(--spacing-md)` padding, so a change there moves the dividers off the card edges |
 
 ## Theme gaps
@@ -148,7 +147,7 @@ _None._
 - Layout: logical padding; the mark sits at the inline start of the chip and the card. In a response (`StreamingResponse`), one normal space separates the chip from the word before, none from the punctuation after (`.` `,` `;` `:` `)`).
 - Icons: site icons and favicons do not mirror; the external-link glyph stays as drawn.
 - Keyboard: none.
-- User data: site names, titles and publishers render with the document direction.
+- User data: site names, titles and publishers render with the document direction; the `+N` count is `dir="ltr"`, so the plus sign stays before the number.
 
 ## Responsive
 

@@ -340,6 +340,47 @@ describe('HeroFormSection', () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(view.getByRole('status')))
   })
 
+  const sendFromEmail = async () => {
+    const view = band()
+    await userEvent.type(view.getByLabelText(/First name/, { selector: 'input' }), 'Jane')
+    const email = view.getByLabelText(/Work email/, { selector: 'input' })
+    await userEvent.type(email, 'jane.doe@example.com{Enter}')
+    expect(view.emitted('submit')).toHaveLength(1)
+    await view.rerender({ loading: true })
+    email.blur()
+    expect(document.activeElement).toBe(document.body)
+    return { view, email }
+  }
+
+  it('moves focus to the success message after Enter in a field that loading disabled', async () => {
+    const { view } = await sendFromEmail()
+
+    await view.rerender({ loading: false, submitted: true })
+
+    await vi.waitFor(() => expect(document.activeElement).toBe(view.getByRole('status')))
+  })
+
+  it('gives focus back to the field the visitor submitted from when the send fails', async () => {
+    const { view, email } = await sendFromEmail()
+
+    await view.rerender({ loading: false, failed: true })
+
+    await vi.waitFor(() => expect(document.activeElement).toBe(email))
+  })
+
+  it('leaves focus where the visitor moved it while the form was sending', async () => {
+    const { view } = await sendFromEmail()
+    const elsewhere = document.createElement('button')
+    document.body.append(elsewhere)
+    elsewhere.focus()
+
+    await view.rerender({ loading: false, submitted: true })
+    await new Promise((resolve) => setTimeout(resolve, 20))
+
+    expect(document.activeElement).toBe(elsewhere)
+    elsewhere.remove()
+  })
+
   it('replaces the form with the success message when submitted', () => {
     const { getByRole, queryByRole } = band({ submitted: true })
 
@@ -459,5 +500,34 @@ describe('HeroFormSection', () => {
     })
 
     await expectNoA11yViolations(container)
+  })
+
+  it('shows and announces a select search with no match outside the listbox', async () => {
+    const { getByTestId } = band({
+      fields: [{ name: 'topic', type: 'select', label: 'Topic', options: ['Sales', 'Support'] }]
+    })
+    await userEvent.click(getByTestId('hero-form-section-select__trigger'))
+    const search = await vi.waitFor(() => {
+      const field = document.body.querySelector<HTMLInputElement>(
+        '[data-testid="hero-form-section-select__search"] input, input[data-testid="hero-form-section-select__search"]'
+      )
+      expect(field).not.toBeNull()
+      return field as HTMLInputElement
+    })
+
+    await userEvent.type(search, 'zzz')
+
+    const state = await vi.waitFor(() => {
+      const node = document.body.querySelector(
+        '[data-testid="hero-form-section-select__content__list-state"]'
+      )
+      expect(node?.textContent?.trim()).toBeTruthy()
+      return node as HTMLElement
+    })
+    expect(state.closest('[role="listbox"]')).toBeNull()
+    expect(document.body.querySelector('[role="listbox"] [role="status"]')).toBeNull()
+    expect(document.querySelector('[data-azion-announcer]')?.textContent).toContain(
+      state.textContent!.trim()
+    )
   })
 })

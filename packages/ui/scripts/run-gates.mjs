@@ -283,11 +283,12 @@ export const GATES = [
   {
     id: 'typecheck',
     inputs: TYPECHECK_INPUTS,
-    label: 'TypeScript check (vue-tsc on the package, tsc on the visual suite)',
+    label: 'TypeScript check (vue-tsc on the package and the docs site, tsc on the visual suite)',
     root: true,
     steps: [
       ['pnpm', 'run', 'typecheck:ui'],
-      ['pnpm', 'run', 'typecheck:visual']
+      ['pnpm', 'run', 'typecheck:visual'],
+      ['pnpm', 'run', 'typecheck:docs']
     ]
   },
   {

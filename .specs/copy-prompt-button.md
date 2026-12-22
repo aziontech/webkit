@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 18
 template: 2
-checksum: 744ae0b13dba36f14b5fd81d4b7b88373efe6e07315d2927ab6ceb149eaf21fa
+checksum: a752e5a20b6eb3b13fc158b0d271c7d06f2612f21663589d4da784b94dc5c08e
 created: 2026-11-12
 last_updated: 2026-12-22
 ---
@@ -70,16 +70,16 @@ The "Copy prompt" button of a docs or product home: one dark chip that copies a 
 
 ## Props
 
-| Prop             | Type                      | Default                         | Required | JSDoc                                                                                                                                                                                                       |
-| ---------------- | ------------------------- | ------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`          | `string`                  | —                               | true     | The prompt copied to the clipboard on activation.                                                                                                                                                           |
-| `label`          | `string`                  | `''`                            | false    | Visible text and accessible name while idle; empty uses the catalog's `Copy prompt`.                                                                                                                        |
-| `copiedLabel`    | `string`                  | `''`                            | false    | Visible text announced after a copy; empty uses the catalog's `Copied`.                                                                                                                                     |
+| Prop             | Type                      | Default                         | Required | JSDoc                                                                                                                                                                                                                                                                                     |
+| ---------------- | ------------------------- | ------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`          | `string`                  | —                               | true     | The prompt copied to the clipboard on activation.                                                                                                                                                                                                                                         |
+| `label`          | `string`                  | `''`                            | false    | Visible text and accessible name while idle; empty uses the catalog's `Copy prompt`.                                                                                                                                                                                                      |
+| `copiedLabel`    | `string`                  | `''`                            | false    | Visible text announced after a copy; empty uses the catalog's `Copied`.                                                                                                                                                                                                                   |
 | `agents`         | `CopyPromptButtonAgent[]` | Claude, ChatGPT, Gemini, Cursor | false    | The agents whose marks follow the label, in order; each is `{ name, icon?, logo? }`, drawn from `logo` through `ThirdPartyLogo` when set and from the `icon` glyph otherwise (the default marks are `az` glyphs; `az-color` icons keep their brand colour); an empty list draws no marks. |
-| `size`           | `CopyPromptButtonSize`    | `'large'`                       | false    | Size token, the steps of `Button`: `large` (40px) beside a large primary action, `medium` (32px) in a console card or toolbar, `small` (28px) in a dense row. `CopyPromptButtonSize` is `'small' \| 'medium' \| 'large'`. |
-| `disabled`       | `boolean`                 | `false`                         | false    | Disables the button; `copy` is not emitted.                                                                                                                                                                 |
-| `disabledReason` | `string`                  | `''`                            | false    | Why the copy is unavailable. While `disabled`, the button stays focusable and carries this text as its title.                                                                                               |
-| `closable`       | `boolean`                 | `false`                         | false    | Shows a dismiss button inside the chip's end edge, on hover and focus; activating it removes the chip from the layout and emits `close`. |
+| `size`           | `CopyPromptButtonSize`    | `'large'`                       | false    | Size token, the steps of `Button`: `large` (40px) beside a large primary action, `medium` (32px) in a console card or toolbar, `small` (28px) in a dense row. `CopyPromptButtonSize` is `'small' \| 'medium' \| 'large'`.                                                                 |
+| `disabled`       | `boolean`                 | `false`                         | false    | Disables the button; `copy` is not emitted.                                                                                                                                                                                                                                               |
+| `disabledReason` | `string`                  | `''`                            | false    | Why the copy is unavailable. While `disabled`, the button stays focusable and carries this text as its title.                                                                                                                                                                             |
+| `closable`       | `boolean`                 | `false`                         | false    | Shows a dismiss button inside the chip's end edge, on hover and focus; activating it removes the chip from the layout and emits `close`.                                                                                                                                                  |
 
 ## v-model
 
@@ -107,30 +107,30 @@ _none_
 
 ## Motion & Animations
 
-| Trigger              | Animation / Transition                                                                                                                                                                                                                 | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                   |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- |
-| on mount | the glow layer turns once and rests (4.2 s, so it stops by itself within 5 s, WCAG 2.2.2): `animate-spin-settle` | catalog `spin-settle`, as `HighlightButton` | `motion-reduce:animate-none` |
-| hover / press | the gradient and scrim layers' `transition-opacity duration-moderate-02 ease-productive-entrance`, the pressed layer's `transition-opacity duration-fast-02 ease-productive-entrance`, and the content's `transition-transform duration-fast-02 ease-productive-entrance` to `scale-97` while pressed | semantic (fast-02, moderate-02 · productive entrance) | `motion-reduce:transition-none` |
-| copied / back to idle | the shown label: `transition duration-moderate-02 ease-productive-entrance` to `opacity-100 blur-none`; the hidden one: `duration-moderate-01 ease-productive-exit` to `opacity-0 blur-xs` and `translate-y-1` / `-translate-y-1`; the check: `transition-transform duration-moderate-02 ease-expressive-entrance` from `scale-50` | semantic (moderate-01, moderate-02 · productive entrance and exit, expressive entrance) | `motion-reduce:transition-none` (the label swaps at once)   |
-| dismiss reveal       | the close button fades in while the frame is hovered or holds focus: `transition-opacity duration-fast-02 ease-productive-entrance` from `opacity-0` to `opacity-100`; always shown on a coarse pointer | semantic (fast-02 · productive entrance) | `motion-reduce:transition-none` |
-| tooltip open / close | owned by `Tooltip` (its popup scale-in and scale-out)                                                                                                                                                                                  | semantic                                               | `motion-reduce:animate-none` (in `Tooltip`)               |
+| Trigger               | Animation / Transition                                                                                                                                                                                                                                                                                                             | Token (see `contributing/docs/TOKENS.md` § Animations)                                  | Reduced-motion fallback                                   |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| on mount              | the glow layer turns once and rests (4.2 s, so it stops by itself within 5 s, WCAG 2.2.2): `animate-spin-settle`                                                                                                                                                                                                                   | catalog `spin-settle`, as `HighlightButton`                                             | `motion-reduce:animate-none`                              |
+| hover / press         | the gradient and scrim layers' `transition-opacity duration-moderate-02 ease-productive-entrance`, the pressed layer's `transition-opacity duration-fast-02 ease-productive-entrance`, and the content's `transition-transform duration-fast-02 ease-productive-entrance` to `scale-97` while pressed                              | semantic (fast-02, moderate-02 · productive entrance)                                   | `motion-reduce:transition-none`                           |
+| copied / back to idle | the shown label: `transition duration-moderate-02 ease-productive-entrance` to `opacity-100 blur-none`; the hidden one: `duration-moderate-01 ease-productive-exit` to `opacity-0 blur-xs` and `translate-y-1` / `-translate-y-1`; the check: `transition-transform duration-moderate-02 ease-expressive-entrance` from `scale-50` | semantic (moderate-01, moderate-02 · productive entrance and exit, expressive entrance) | `motion-reduce:transition-none` (the label swaps at once) |
+| dismiss reveal        | the close button fades in while the frame is hovered or holds focus: `transition-opacity duration-fast-02 ease-productive-entrance` from `opacity-0` to `opacity-100`; always shown on a coarse pointer                                                                                                                            | semantic (fast-02 · productive entrance)                                                | `motion-reduce:transition-none`                           |
+| tooltip open / close  | owned by `Tooltip` (its popup scale-in and scale-out)                                                                                                                                                                                                                                                                              | semantic                                                                                | `motion-reduce:animate-none` (in `Tooltip`)               |
 
 ## Tokens
 
-| Region   | Token (TOKENS.md)                                                                                                                                                         |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| frame    | `var(--secondary-mask)` border |
-| glow     | `var(--text-default)`, `var(--brand-blue)` and `var(--primary)` on a 90° axis, blurred |
-| gradient | `var(--color-brand-accent-900)`, `var(--color-brand-accent-100)`, `var(--color-brand-accent-600)` on a 120° axis |
-| scrim    | `var(--bg-backdrop)` |
-| pressed  | `var(--bg-hover)` state layer                                                                                                                                             |
-| label    | `.text-button-lg` at `large`, `.text-button-md` at `medium` and `small`; `var(--text-default)`                                                                                                                                  |
-| copied   | the check at `.text-body-sm`, the label in `var(--text-default)`                                                                                                          |
+| Region   | Token (TOKENS.md)                                                                                                                                                                                                                                                      |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| frame    | `var(--secondary-mask)` border                                                                                                                                                                                                                                         |
+| glow     | `var(--text-default)`, `var(--brand-blue)` and `var(--primary)` on a 90° axis, blurred                                                                                                                                                                                 |
+| gradient | `var(--color-brand-accent-900)`, `var(--color-brand-accent-100)`, `var(--color-brand-accent-600)` on a 120° axis                                                                                                                                                       |
+| scrim    | `var(--bg-backdrop)`                                                                                                                                                                                                                                                   |
+| pressed  | `var(--bg-hover)` state layer                                                                                                                                                                                                                                          |
+| label    | `.text-button-lg` at `large`, `.text-button-md` at `medium` and `small`; `var(--text-default)`                                                                                                                                                                         |
+| copied   | the check at `.text-body-sm`, the label in `var(--text-default)`                                                                                                                                                                                                       |
 | marks    | the agent's mark (an `az` glyph at `.text-label-lg` at `large` and `.text-label-md` below, or an `az-color` glyph), or a `logo` file through `ThirdPartyLogo variant="current"`, in the label's ink; each in a box of 20px at `large` and 16px at `medium` and `small` |
-| shape    | `var(--shape-button)`                                                                                                                                                     |
-| spacing  | on both sides `var(--spacing-md)` at `large`, `var(--spacing-sm)` at `medium`, `var(--spacing-xs)` at `small`; `var(--spacing-xs)` gap (`var(--spacing-sm)` from `sm` at `large`); 36px reserved at the end for the dismiss button with `closable` |
-| focus    | `var(--ring-color)` ring, offset on `var(--bg-canvas)`                                                                                                                    |
-| disabled | `var(--bg-disabled)`, `var(--text-disabled)` |
+| shape    | `var(--shape-button)`                                                                                                                                                                                                                                                  |
+| spacing  | on both sides `var(--spacing-md)` at `large`, `var(--spacing-sm)` at `medium`, `var(--spacing-xs)` at `small`; `var(--spacing-xs)` gap (`var(--spacing-sm)` from `sm` at `large`); 36px reserved at the end for the dismiss button with `closable`                     |
+| focus    | `var(--ring-color)` ring, offset on `var(--bg-canvas)`                                                                                                                                                                                                                 |
+| disabled | `var(--bg-disabled)`, `var(--text-disabled)`                                                                                                                                                                                                                           |
 
 ## Theme gaps
 
@@ -154,17 +154,17 @@ _none_
 
 ## Internationalization
 
-| Key                          | English source                                  | Override prop         |
-| ---------------------------- | ----------------------------------------------- | --------------------- |
-| `copyPromptButton.label`     | `Copy prompt`                                   | `label`               |
-| `copyPromptButton.copied`    | `Copied`                                        | `copiedLabel`         |
-| `copyPromptButton.worksWith` | `Works with {agents}`                           | `agents`              |
-| `copyPromptButton.tooltip`   | `Copies a setup prompt for your AI coding tool` | — (provider messages) |
-| `copyPromptButton.dismiss`   | `Dismiss`                                       | — (provider messages) |
-| `copyButton.fallbackTitle`   | `Copy manually`                                 | — (provider messages) |
-| `copyButton.fallbackField`   | `Value to copy`                                 | — (provider messages) |
-| `copyButton.fallbackHint`    | `Press Ctrl+C to copy.` (`Press ⌘C to copy.` on macOS) | — (provider messages) |
-| `copyButton.fallbackHintTouch` | `Touch and hold the text, then choose Copy.`  | — (provider messages) |
+| Key                            | English source                                         | Override prop         |
+| ------------------------------ | ------------------------------------------------------ | --------------------- |
+| `copyPromptButton.label`       | `Copy prompt`                                          | `label`               |
+| `copyPromptButton.copied`      | `Copied`                                               | `copiedLabel`         |
+| `copyPromptButton.worksWith`   | `Works with {agents}`                                  | `agents`              |
+| `copyPromptButton.tooltip`     | `Copies a setup prompt for your AI coding tool`        | — (provider messages) |
+| `copyPromptButton.dismiss`     | `Dismiss`                                              | — (provider messages) |
+| `copyButton.fallbackTitle`     | `Copy manually`                                        | — (provider messages) |
+| `copyButton.fallbackField`     | `Value to copy`                                        | — (provider messages) |
+| `copyButton.fallbackHint`      | `Press Ctrl+C to copy.` (`Press ⌘C to copy.` on macOS) | — (provider messages) |
+| `copyButton.fallbackHintTouch` | `Touch and hold the text, then choose Copy.`           | — (provider messages) |
 
 - Agent names are brand names and are not translated.
 

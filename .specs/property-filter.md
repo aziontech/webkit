@@ -3,11 +3,11 @@ name: property-filter
 category: data
 structure: monolithic
 status: implemented
-spec_version: 14
+spec_version: 15
 template: 2
-checksum: b83d33822702b151f6479890de76e72250e4061d40e8f4e24045413572fd66a2
+checksum: 6360bc0f13a5fc6a43bfd6b6660d45bb09abeeebfaefe95ae385cd1185613606
 created: 2026-11-11
-last_updated: 2026-12-16
+last_updated: 2026-12-22
 ---
 
 # PropertyFilter — Component Spec
@@ -215,8 +215,9 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 - Keyboard map (query mode): typing opens the suggestions for the word at the caret; `ArrowDown`/`ArrowUp` move the active option (wrapping); `Enter` applies the active option (it replaces the word and moves the caret after it) or submits the query; `Escape` closes the suggestions, then clears the text; `ArrowLeft`/`ArrowRight`, `Home`/`End` and clicks move the caret and the suggestions follow it; `Backspace` only edits text. In both modes the active option is scrolled into view as it moves (`block: 'nearest'`), and keys are IME-safe: `Enter` and `Escape` are ignored while an input method is composing (they pick or dismiss its candidate).
 - An `aria-describedby` (and an `aria-keyshortcuts`) passed to `PropertyFilter` lands on the field (the `combobox`), not on the wrapper, so a note the host draws outside the filter (`CollectionControls`' note about properties that do not filter) describes the element that takes focus; every other attribute stays on the wrapper. Since spec v13.
 - In query mode an invalid query sets `aria-invalid` on the field and adds the message under the field to its `aria-describedby`, after any id the host passed, and the message is spoken through the page's one live region (`useAnnouncer`, `CODE_QUALITY.md` § 3.8) when it appears or changes; the token group is not rendered.
-- Keyboard map (tokens mode): typing opens the suggestions; `ArrowDown`/`ArrowUp` move the active option (wrapping); `Enter` applies the active option or commits the typed text: the whole name of a property (its label or its key, any case, nothing after it) moves on to that property's operators as picking it would, a complete `property operator value` adds that token, and other text becomes a free-text token when `freeText`. Adding a token (by `Enter`, a click or the `value` slot) closes the suggestions, so the list never covers the new token; typing or `ArrowDown` opens them again (F12-PV-3); `Escape` closes the suggestions, then clears the text; `Backspace` in an empty field removes the last token (with `grouped`: cancels a pending new group first, then removes the last token of the last group).
+- Keyboard map (tokens mode): typing opens the suggestions; `ArrowDown`/`ArrowUp` move the active option (wrapping); `Enter` applies the active option or commits the typed text: the whole name of a property (its label or its key, any case, nothing after it) moves on to that property's operators as picking it would, a complete `property operator value` adds that token (with `=` and `!=`, the label of an option, any case, adds that option's value), and other text becomes a free-text token when `freeText`, also when it starts with a property's name (`Status page`); an unfinished operator (`Status !`) or a missing value (`Status =`) adds nothing. Adding a token (by `Enter`, a click or the `value` slot) closes the suggestions, so the list never covers the new token; typing or `ArrowDown` opens them again (F12-PV-3); `Escape` closes the suggestions, then clears the text; `Backspace` in an empty field removes the last token (with `grouped`: cancels a pending new group first, then removes the last token of the last group).
 - Operator suggestions sit in named `group`s (Equality, Comparison, Text match) inside the listbox; the arrows move across groups as one list.
+- Focus after a removal: removing a token moves focus to the remove button now at its place (or the last one); removing the last token and Clear filters return focus to the field with the suggestions closed.
 - `grouped`: each group is a `group` named `Filter group <n>`; its Match all / Match any toggle is named `Combine filters in group <n>`; Add group is a button that returns focus to the field.
 - `value` slot: its wrapper is a `group` named `Value of <property>`; the editor inside owns its own keyboard.
 - ARIA: the field is a `combobox` (`aria-autocomplete="list"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`); the suggestions are a named `listbox` of `option`s with `aria-selected` on the active one; the tokens sit in a named `group`; each token's remove button is named `Remove <token>`; the match count is plain text, and each new count is spoken through the page's one live region (`useAnnouncer`, `propertyFilter.matches`) instead of a `status` region of its own (`CODE_QUALITY.md` § 3.8).

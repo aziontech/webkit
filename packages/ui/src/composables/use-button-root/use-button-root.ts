@@ -50,7 +50,7 @@ export function useButtonRoot(
     props.disabled && props.disabledReason
       ? {
           disabled: href === null ? false : undefined,
-          tabindex: attrs['tabindex'],
+          tabindex: attrs['tabindex'] ?? (href === null ? undefined : 0),
           title: props.disabledReason
         }
       : {}

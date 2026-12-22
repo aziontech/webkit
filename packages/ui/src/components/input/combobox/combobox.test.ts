@@ -1,6 +1,7 @@
 import userEvent from '@testing-library/user-event'
-import { fireEvent, render, waitFor } from '@testing-library/vue'
+import { fireEvent, render, screen, waitFor } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
+import { userEvent as browser } from 'vitest/browser'
 import { defineComponent, h, nextTick, reactive, ref } from 'vue'
 
 import Default from '../../../../examples/combobox/default.vue'
@@ -15,6 +16,7 @@ import Server from '../../../../examples/combobox/server.vue'
 import Sizes from '../../../../examples/combobox/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeComboboxPattern } from '../../../test/patterns'
+import Dialog from '../../overlay/dialog'
 import Field from '../field'
 import Combobox from './combobox.vue'
 import ComboboxLoadMore from './combobox-load-more/combobox-load-more.vue'
@@ -617,6 +619,240 @@ describe('Combobox', () => {
       expect(
         document.body.querySelector('[data-testid="combobox-load-more__state__load-more"]')
       ).toBeNull()
+      view.unmount()
+    })
+  })
+
+  describe('commit and reopen', () => {
+    it('Clear drops the typed text without committing or creating it', async () => {
+      const view = render(Combobox, {
+        props: { options, ariaLabel: 'Variable', clearable: true }
+      })
+      const input = view.getByRole('combobox') as HTMLInputElement
+      await browser.click(input)
+      await browser.keyboard('FOO')
+      await browser.click(view.getByRole('button', { name: 'Clear' }))
+      expect(input.value).toBe('')
+      expect(view.emitted()['create']).toBeUndefined()
+      expect(view.emitted()['update:modelValue']).toBeUndefined()
+      expect(document.activeElement).toBe(input)
+      view.unmount()
+    })
+
+    it('a click on the focused field or its icon opens the list again', async () => {
+      const view = render(Combobox, { props: { options, ariaLabel: 'Variable' } })
+      const input = view.getByRole('combobox')
+      await browser.click(input)
+      await browser.click(optionEls()[0]!)
+      expect(input.getAttribute('aria-expanded')).toBe('false')
+      await browser.click(input)
+      expect(input.getAttribute('aria-expanded')).toBe('true')
+      await browser.keyboard('{Escape}')
+      expect(input.getAttribute('aria-expanded')).toBe('false')
+      await fireEvent.click(view.getByTestId('combobox').querySelector('[data-slot="leading"]')!)
+      expect(input.getAttribute('aria-expanded')).toBe('true')
+      view.unmount()
+    })
+
+    it.each(['Enter', 'Tab', 'blur'])(
+      'does not commit the typed value of a disabled option on %s',
+      async (leave) => {
+        const view = render(Combobox, { props: { options, ariaLabel: 'Variable' } })
+        const input = view.getByRole('combobox') as HTMLInputElement
+        await fireEvent.focus(input)
+        await fireEvent.update(input, 'NODE_ENV')
+        expect(optionEls()).toHaveLength(1)
+        if (leave === 'blur') await fireEvent.blur(input)
+        else await fireEvent.keyDown(input, { key: leave })
+        expect(view.emitted()['update:modelValue']).toBeUndefined()
+        expect(view.emitted()['create']).toBeUndefined()
+        expect(input.value).toBe('')
+        view.unmount()
+      }
+    )
+
+    it('leaves the keys of an IME composition to the input method', async () => {
+      const view = render(Combobox, { props: { options, ariaLabel: 'Variable' } })
+      const input = view.getByRole('combobox')
+      await fireEvent.focus(input)
+      await fireEvent.update(input, 'にほん')
+      for (const key of ['Enter', 'Tab', 'Escape', 'ArrowDown']) {
+        await fireEvent.keyDown(input, { key, isComposing: true })
+      }
+      await fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 })
+      expect(view.emitted()['create']).toBeUndefined()
+      expect(input.getAttribute('aria-expanded')).toBe('true')
+      expect(input.hasAttribute('aria-activedescendant')).toBe(false)
+      await fireEvent.keyDown(input, { key: 'Enter' })
+      expect(view.emitted()['create']).toHaveLength(1)
+      view.unmount()
+    })
+  })
+
+  describe('server filtering', () => {
+    const searches = (view: ReturnType<typeof render>) =>
+      (view.emitted<[string]>('search') ?? []).map(([text]) => text)
+
+    it('emits an empty search once when the typed text ends, only with filter off', async () => {
+      const server = render(Combobox, {
+        props: { options, ariaLabel: 'Region', filter: false, allowCustom: false, clearable: true }
+      })
+      const input = server.getByRole('combobox')
+      await fireEvent.focus(input)
+      await fireEvent.blur(input)
+      expect(searches(server)).toEqual([])
+      await fireEvent.focus(input)
+      await fireEvent.update(input, 'zzz')
+      await fireEvent.blur(input)
+      expect(searches(server)).toEqual(['zzz', ''])
+      await fireEvent.update(input, 'api')
+      await fireEvent.click(server.getByRole('button', { name: 'Clear' }))
+      expect(searches(server)).toEqual(['zzz', '', 'api', ''])
+      server.unmount()
+
+      const local = render(Combobox, { props: { options, ariaLabel: 'Region' } })
+      await fireEvent.focus(local.getByRole('combobox'))
+      await fireEvent.update(local.getByRole('combobox'), 'api')
+      await fireEvent.blur(local.getByRole('combobox'))
+      expect(searches(local)).toEqual(['api'])
+      local.unmount()
+    })
+
+    it('keeps the label of the value while the options no longer hold it', async () => {
+      const view = render(Combobox, {
+        props: {
+          options,
+          ariaLabel: 'Variable',
+          filter: false,
+          allowCustom: false,
+          modelValue: 'LOG_LEVEL'
+        }
+      })
+      const input = view.getByRole('combobox') as HTMLInputElement
+      expect(input.value).toBe('Log level')
+      await fireEvent.focus(input)
+      await fireEvent.update(input, 'api')
+      await view.rerender({ options: [{ value: 'API_URL' }] })
+      await fireEvent.keyDown(input, { key: 'Escape' })
+      await fireEvent.keyDown(input, { key: 'Escape' })
+      expect(input.value).toBe('Log level')
+      view.unmount()
+    })
+
+    it('lists every region again in the Server example after an unmatched text', async () => {
+      const view = render(Server)
+      const input = view.getByRole('combobox', { name: 'Region' }) as HTMLInputElement
+      await browser.click(input)
+      await browser.keyboard('zzz')
+      await waitFor(() => expect(optionEls()).toHaveLength(0), { timeout: 2000 })
+      await browser.keyboard('{Tab}')
+      expect(input.value).toBe('')
+      await browser.click(input)
+      await waitFor(() => expect(optionEls()).toHaveLength(5), { timeout: 2000 })
+      view.unmount()
+    })
+  })
+
+  describe('panel buttons by keyboard', () => {
+    const button = (id: string) => document.body.querySelector<HTMLElement>(`[data-testid="${id}"]`)
+    const loadMoreButton = () => button('combobox-load-more__state__load-more')
+
+    it('Tab reaches Try again, Enter presses it and focus returns to the field', async () => {
+      const view = render(ErrorExample)
+      const input = view.getByRole('combobox', { name: 'Region' })
+      input.focus()
+      await nextTick()
+      await browser.keyboard('{Tab}')
+      expect(document.activeElement).toBe(button('list-state__retry'))
+      expect(input.getAttribute('aria-expanded')).toBe('true')
+      await browser.keyboard('{Enter}')
+      expect(document.activeElement).toBe(input)
+      await waitFor(() => expect(optionEls()).toHaveLength(4), { timeout: 2000 })
+      expect(document.activeElement).toBe(input)
+      view.unmount()
+    })
+
+    it('Tab reaches Load more; Shift+Tab and Escape return to the field', async () => {
+      const view = render(LoadMore)
+      const input = view.getByRole('combobox', { name: 'Origin region' })
+      input.focus()
+      await nextTick()
+      await browser.keyboard('{Tab}')
+      expect(document.activeElement).toBe(loadMoreButton())
+      await browser.keyboard('{Shift>}{Tab}{/Shift}')
+      expect(document.activeElement).toBe(input)
+      expect(input.getAttribute('aria-expanded')).toBe('true')
+      await browser.keyboard('{Tab}{Escape}')
+      expect(document.activeElement).toBe(input)
+      expect(input.getAttribute('aria-expanded')).toBe('false')
+      await browser.keyboard('{ArrowDown}{Tab}{Enter}')
+      expect(document.activeElement).toBe(input)
+      await waitFor(() => expect(optionEls()).toHaveLength(6), { timeout: 2000 })
+      view.unmount()
+    })
+
+    it.each(['Tab past the button', 'a press elsewhere'])(
+      '%s commits the typed text and closes the list',
+      async (leave) => {
+        const view = render(
+          defineComponent({
+            components: { Combobox },
+            setup: () => ({ value: ref('') }),
+            template:
+              '<div><Combobox v-model="value" error="Failed." aria-label="Variable" @retry="() => {}" /><button type="button">After</button><p>{{ value }}</p></div>'
+          })
+        )
+        const input = view.getByRole('combobox')
+        await browser.click(input)
+        await browser.keyboard('FOO{Tab}')
+        expect(document.activeElement).toBe(button('list-state__retry'))
+        expect(view.container.querySelector('p')?.textContent).toBe('')
+        const after = view.getByRole('button', { name: 'After' })
+        if (leave.startsWith('Tab')) await browser.keyboard('{Tab}')
+        else after.focus()
+        await waitFor(() => expect(input.getAttribute('aria-expanded')).toBe('false'))
+        expect(document.activeElement).toBe(after)
+        expect(view.container.querySelector('p')?.textContent).toBe('FOO')
+        view.unmount()
+      }
+    )
+
+    it('Tab reaches the button inside a dialog, and Escape on it keeps the dialog open', async () => {
+      const view = render(
+        defineComponent({
+          components: {
+            Combobox,
+            Dialog,
+            DialogContent: Dialog.Content,
+            DialogTitle: Dialog.Title
+          },
+          setup: () => ({ open: ref(true) }),
+          template:
+            '<Dialog v-model:open="open"><DialogContent><DialogTitle>Edit</DialogTitle><Combobox error="Failed." aria-label="Variable" @retry="() => {}" /></DialogContent></Dialog>'
+        })
+      )
+      const input = await waitFor(() => screen.getByRole('combobox', { name: 'Variable' }))
+      await browser.click(input)
+      await browser.keyboard('{Tab}')
+      expect(document.activeElement).toBe(button('list-state__retry'))
+      await browser.keyboard('{Escape}')
+      expect(document.activeElement).toBe(input)
+      expect(input.getAttribute('aria-expanded')).toBe('false')
+      expect(screen.getByRole('dialog')).toBeTruthy()
+      await browser.keyboard('{ArrowDown}{Tab}{Tab}')
+      await waitFor(() => expect(input.getAttribute('aria-expanded')).toBe('false'))
+      expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true)
+      view.unmount()
+    })
+
+    it('Tab past Load more commits the highlighted option', async () => {
+      const view = render(LoadMore)
+      const input = view.getByRole('combobox', { name: 'Origin region' }) as HTMLInputElement
+      input.focus()
+      await nextTick()
+      await browser.keyboard('{ArrowDown}{Tab}{Tab}')
+      expect(input.value).toBe('US East (Virginia)')
+      expect(input.getAttribute('aria-expanded')).toBe('false')
       view.unmount()
     })
   })

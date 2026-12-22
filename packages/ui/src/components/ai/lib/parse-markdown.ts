@@ -1,4 +1,6 @@
 import { type MarkdownInline, parseInline } from './parse-inline'
+import { buildList, BULLET, ORDERED } from './parse-list'
+import { FENCE, readFence } from './read-fence'
 
 export type { MarkdownInline } from './parse-inline'
 export { parseInline, plainText } from './parse-inline'
@@ -6,6 +8,7 @@ export { parseInline, plainText } from './parse-inline'
 export interface MarkdownListItem {
   children: MarkdownInline[]
   list?: MarkdownList
+  blocks?: MarkdownBlock[]
 }
 
 export interface MarkdownList {
@@ -25,10 +28,7 @@ export type MarkdownBlock =
   | { type: 'table'; header: MarkdownInline[][]; rows: MarkdownInline[][][] }
   | { type: 'rule' }
 
-const FENCE = /^ {0,3}(```|~~~)\s*([\w+#.-]*)\s*$/
 const HEADING = /^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/
-const BULLET = /^ {0,3}[-*+]\s+(.*)$/
-const ORDERED = /^ {0,3}(\d{1,9})[.)]\s+(.*)$/
 const QUOTE = /^ {0,3}>\s?(.*)$/
 const MATH = /^ {0,3}(\$\$|\\\[)(.*)$/
 const RULE = /^ {0,3}([-*_])(\s*\1){2,}\s*$/
@@ -81,26 +81,11 @@ let lines: string[] = []
 let row = 0
 let blocks: MarkdownBlock[] = []
 
-function parseFence(line: string): boolean {
-  const fence = FENCE.exec(line)
+function parseFence(): boolean {
+  const fence = readFence(lines, row)
   if (!fence) return false
-  const marker = fence[1] as string
-  const body: string[] = []
-  let closed = false
-  while (++row < lines.length) {
-    const current = lines[row] as string
-    if (current.trim().startsWith(marker)) {
-      closed = true
-      row += 1
-      break
-    }
-    body.push(current)
-  }
-  if (!closed) {
-    const last = (body[body.length - 1] ?? '').trim()
-    if (last === '' || (marker.startsWith(last) && /^[`~]+$/.test(last))) body.pop()
-  }
-  blocks.push({ type: 'code', language: fence[2] || 'text', value: body.join('\n'), closed })
+  blocks.push(fence.block)
+  row = fence.end
   return true
 }
 
@@ -177,59 +162,6 @@ function parseQuote(line: string): boolean {
   return true
 }
 
-const indentOf = (line: string): number => line.length - line.trimStart().length
-
-interface ListMarker {
-  ordered: boolean
-  start: number
-  text: string
-}
-
-function listMarker(line: string): ListMarker | null {
-  const trimmed = line.trimStart()
-  const bullet = BULLET.exec(trimmed)
-  if (bullet) return { ordered: false, start: 1, text: bullet[1] ?? '' }
-  const ordered = ORDERED.exec(trimmed)
-  return ordered ? { ordered: true, start: Number(ordered[1]), text: ordered[2] ?? '' } : null
-}
-
-interface ListDraft {
-  text: string
-  nested: string[]
-}
-
-function lineAt(source: string[], at: number): string {
-  return source[at] ?? ''
-}
-
-function buildList(source: string[], from: number): { list: MarkdownList; end: number } {
-  const first = listMarker(lineAt(source, from)) ?? { ordered: false, start: 1, text: '' }
-  const base = indentOf(lineAt(source, from))
-  const drafts: ListDraft[] = []
-  let at = from
-  while (at < source.length) {
-    const current = lineAt(source, at)
-    const indent = indentOf(current)
-    const marker = listMarker(current)
-    const last = drafts[drafts.length - 1]
-    if (marker && indent <= base + 1) {
-      if (marker.ordered !== first.ordered) break
-      drafts.push({ text: marker.text, nested: [] })
-    } else if (current.trim() && indent > base && last) {
-      if (last.nested.length || marker) last.nested.push(current)
-      else last.text += `\n${current.trim()}`
-    } else break
-    at += 1
-  }
-  const items = drafts.map<MarkdownListItem>((draft) => {
-    const item: MarkdownListItem = { children: parseInline(draft.text) }
-    if (draft.nested.length && listMarker(lineAt(draft.nested, 0)))
-      item.list = buildList(draft.nested, 0).list
-    return item
-  })
-  return { list: { type: 'list', ordered: first.ordered, start: first.start, items }, end: at }
-}
-
 function parseList(line: string): boolean {
   if (!BULLET.test(line) && !ORDERED.test(line)) return false
   const { list, end } = buildList(lines, row)
@@ -274,7 +206,7 @@ function parseBlocks(source: string[]): { blocks: MarkdownBlock[]; starts: numbe
     else {
       starts[blocks.length] = offsets[row] as number
       if (!(
-        parseFence(line) ||
+        parseFence() ||
         parseMath() ||
         parseHeading(line) ||
         parseTable(line) ||

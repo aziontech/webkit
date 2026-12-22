@@ -98,7 +98,7 @@
         v-if="required"
         :data-testid="`${testId}__required`"
         aria-hidden="true"
-        class="text-label-sm text-(--text-default)"
+        class="text-label-sm"
         >*</span
       >
       <span

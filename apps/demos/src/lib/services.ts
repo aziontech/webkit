@@ -123,5 +123,6 @@ export const serviceSummary = (service: ServiceRecord): ServiceSummary => ({
   author: service.author,
   authorAvatar: service.authorAvatar,
   createdAt: service.createdAt,
-  active: service.active
+  active: service.active,
+  deploymentSetting: sampleService.deploymentSetting
 })

@@ -3,6 +3,7 @@
     type ComponentPublicInstance,
     computed,
     inject,
+    onBeforeUnmount,
     onMounted,
     shallowRef,
     useAttrs,
@@ -174,6 +175,7 @@
   }
 
   onMounted(register)
+  onBeforeUnmount(() => sub.registerTrigger(props.type, props.label, null))
   watch([() => props.type, () => props.label, hasReference, rail], register, { flush: 'post' })
 
   const reveal = (open = !sub.open.value) => {

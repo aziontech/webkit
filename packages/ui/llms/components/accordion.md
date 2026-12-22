@@ -154,7 +154,7 @@ The clickable header row (Figma "Header"): renders the title plus the `az az-che
 
 Import: `import AccordionContent from '@aziontech/ui/accordion-content'`
 
-The collapsible panel. Mounts only when its item is open, reads the content/trigger ids from context, and exposes `role="region"` + `aria-labelledby`. The panel is a one-column grid whose clipping wrapper holds the padded body, so the height reveal closes to zero.
+The collapsible panel. Always rendered, with `hidden="until-found"` while its item is closed (plain `hidden` when the item is disabled); reads the content/trigger ids from context, and exposes `role="region"` + `aria-labelledby`. The panel is a one-column grid whose clipping wrapper holds the padded body, so the height reveal closes to zero.
 - Props: `padded?: boolean` (default `true`: pads the body on the trigger's inset, after the chevron when it leads, with `--spacing-xs` above and `--spacing-md` below; set false for edge-to-edge content such as a `LogViewer` or table rows).
 - Slot: `default`: panel body content.
 
@@ -182,7 +182,7 @@ The collapsible panel. Mounts only when its item is open, reads the content/trig
 
 ## Accessibility
 
-- Keyboard map: `Tab` / `Shift+Tab` move between triggers and into open content; `Enter` / `Space` toggle the focused item; `Arrow Down` / `Arrow Up` move focus to the next / previous trigger; `Home` / `End` move focus to the first / last trigger. The order is the document order of the items, and an item disabled after mount drops out of it at once. When a panel that holds focus closes (a controlled close, a button inside it), focus returns to its trigger.
+- Keyboard map: `Tab` / `Shift+Tab` move between triggers and into open content; `Enter` / `Space` toggle the focused item through the button's native click, so holding a key never flips it repeatedly and a `click` listener on the trigger hears the keyboard too; `Arrow Down` / `Arrow Up` move focus to the next / previous trigger; `Home` / `End` move focus to the first / last trigger. The order is the document order of the items, and an item disabled after mount drops out of it at once. When a panel that holds focus closes (a controlled close, a button inside it), focus returns to its trigger.
 - ARIA: each trigger is a `<button>` with `aria-expanded` reflecting open state and `aria-controls` referencing its content; the trigger button is wrapped in a heading element (`<h{headingLevel}>`, default `h3`); the content panel has `role="region"` and `aria-labelledby` referencing its trigger. A closed panel is `hidden="until-found"`, which keeps it out of the accessibility tree and the tab order like an unmounted one, while find in page still reaches its text. A `disabled` item sets `disabled` + `aria-disabled` on its trigger.
 - WAI-ARIA patterns: `accordion`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 

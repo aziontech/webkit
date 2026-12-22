@@ -3,10 +3,10 @@ name: diagram
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 6
-checksum: fea4e1551c0418e804b4af37005062d8c822b61dd80bb444a79d4f270557f5af
+spec_version: 7
+checksum: c478a72db3d4873fb6ba0113ab6211ab02ea124f775307d6e3985eba0075cffc
 created: 2026-10-21
-last_updated: 2026-12-11
+last_updated: 2026-12-22
 ---
 
 # Diagram — Component Spec
@@ -188,7 +188,7 @@ _None: every node is drawn from `spec`._
 
 ## Examples
 
-- Default: a named diagram from the library (`name`), with Controls to switch between every registered name.
+- Default: a named diagram from the library (`name`); the `DiagramName` type lists every registered name.
 - Nodes: composite story drawing one node of each type (`pill`, `card`, `item`, `tile`, `app`) in one diagram. Justified addition: the node type is the component's one visual axis, carried in the data rather than a `type` prop, so no Types story covers it.
 - Spec: a one-off request path passed as `spec`, from a client through an application to the lit product and its outcomes, with labelled, active edges. Justified addition: `spec` is the second way in, for a diagram the library does not have, and Default shows only `name`.
 - Groups: a framed group with a grid of tiles and a dashed, tinted group, connected to the nodes beside them. Justified addition: groups and grids are the layout primitives a Default row does not show.

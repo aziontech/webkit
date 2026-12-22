@@ -102,7 +102,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 
 ## Accessibility
 
-- Keyboard map: `Tab` focuses; `Space` / `Enter` toggles. When `disabled`, the native `<button disabled>` root is skipped by `Tab` and both keys are inert; when `readonly`, it is focusable and both keys are inert.
+- Keyboard map: `Tab` focuses; `Space` / `Enter` toggles once per press (a held key does not repeat it); `Enter` with `⌘` or `Ctrl` never toggles and goes to the form's or page's shortcut. When `disabled`, the native `<button disabled>` root is skipped by `Tab` and both keys are inert; when `readonly`, it is focusable and both keys are inert.
 - ARIA: `role="switch"` on the root; `aria-checked` mirrors `data-checked`; `aria-disabled` mirrors `data-disabled`; `aria-readonly` mirrors `data-readonly`. The lock icon in `variant="privacy"` is decorative: `aria-hidden="true"`.
 - WAI-ARIA patterns: `switch`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 

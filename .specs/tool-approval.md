@@ -3,12 +3,12 @@ name: tool-approval
 category: ai
 structure: monolithic
 status: implemented
-checksum: 8a6e776a048076bcdce822d01d66b82f4d5835ffe4d38b3044cb2c2d3da48546
+checksum: 7be6fb1cea483f417793779d0986674c95caea6bf84a69cc281bcfb7eca4f0ff
 stability: preview
-spec_version: 15
+spec_version: 16
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # ToolApproval — Component Spec
@@ -133,7 +133,6 @@ _None. Exports: `"./tool-approval"`; types `ToolApprovalStatus`, `ToolApprovalVa
 Composed DS components: `button`, `status-indicator`, `input` (the phrase field); for `editable`, `field-root`, `textarea` and `field-error` under a plain `<label>` (no `field-label`, to keep its `Hint` out of the bundle); the title and description reuse
 `StreamingResponse`'s inline renderer so backticks render as code (no HTML). Exposes `focus()`._
 
-
 | Prop                 | Type                                               | Default     | Required | JSDoc                                                                                                                                       |
 | -------------------- | -------------------------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `title`              | `string`                                           | —           | true     | The question, naming the action: ``Allow `npm test`?``, `Approve deployment to production?`. Backticks render as code.                      |
@@ -183,29 +182,29 @@ Composed DS components: `button`, `status-indicator`, `input` (the phrase field)
 
 ## Motion & Animations
 
-| Trigger                | Animation / Transition                                                                                                                                                                                                                                      | Token                                               | Reduced-motion fallback                                              |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------- |
-| Details hover          | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                                                                               | `fast-02`                                           | `motion-reduce:transition-none`                                      |
-| Details open/close     | Vue `Transition` on the region: `grid-rows-[0fr]` ↔ `grid-rows-[1fr]`, its child fading `opacity-0` ↔ `opacity-100` with `*:transition-opacity`; enter `transition-all duration-fast-02 ease-productive-entrance`, leave the same with `ease-productive-exit` (one class string per state, the shared disclosure form) | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none` |
-| Details chevron        | `transition-transform duration-fast-02 ease-productive-entrance`, `data-[state=open]:rotate-90`, `rtl:data-[state=open]:-rotate-90`                                                                                                                          | `fast-02`                                           | `motion-reduce:transition-none`                                      |
+| Trigger            | Animation / Transition                                                                                                                                                                                                                                                                                                 | Token                                               | Reduced-motion fallback         |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
+| Details hover      | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                                                                                                                                          | `fast-02`                                           | `motion-reduce:transition-none` |
+| Details open/close | Vue `Transition` on the region: `grid-rows-[0fr]` ↔ `grid-rows-[1fr]`, its child fading `opacity-0` ↔ `opacity-100` with `*:transition-opacity`; enter `transition-all duration-fast-02 ease-productive-entrance`, leave the same with `ease-productive-exit` (one class string per state, the shared disclosure form) | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none` |
+| Details chevron    | `transition-transform duration-fast-02 ease-productive-entrance`, `data-[state=open]:rotate-90`, `rtl:data-[state=open]:-rotate-90`                                                                                                                                                                                    | `fast-02`                                           | `motion-reduce:transition-none` |
 
 `Button` handles its loading spinner.
 
 ## Tokens
 
-| Region          | Token                                                                                                                                                  |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| frame           | `var(--bg-surface)`, a 1 px `var(--border-default)` border (danger pending: `var(--danger-border)`), `var(--shape-card)` |
-| header          | padding `var(--spacing-md)`, gap `var(--spacing-sm)`; title row gap `var(--spacing-sm)` |
-| tool glyph box  | 32 px, `var(--shape-control)`, `var(--bg-surface-raised)`, 1 px `var(--border-default)` in every variant; the shield glyph `.text-body-md`, `var(--text-muted)` (danger pending: `var(--danger-mark)`) |
-| Details toggle  | `.text-body-sm`, `var(--text-muted)`, hover `var(--text-default)`, `var(--shape-control)`, at least 32 px tall; the chevron in a 16 px box, `var(--spacing-2xs)` from the label |
-| Details region  | padding `var(--spacing-md)` at the inline sides and the bottom |
-| footer          | a 1 px `var(--border-default)` top border; padding `var(--spacing-sm)` / `var(--spacing-md)`; `var(--spacing-xs)` between the buttons; medium buttons |
-| title           | `.text-heading-xs`, `var(--text-default)`                                                                                                              |
-| description     | `.text-body-sm`, `var(--text-muted)`                                                                                                                   |
-| phrase input    | `Input` tokens in a `Field`; the phrase in the label `.text-label-code-sm` on `var(--bg-surface-raised)`                                               |
-| arguments field | `Textarea` tokens (`monospace`); label `.text-label-sm`, `var(--text-default)`; error `FieldError` tokens                                              |
-| padding/gaps    | `var(--spacing-md)`, `var(--spacing-sm)`, `var(--spacing-xs)`                                                                                          |
+| Region          | Token                                                                                                                                                                                                                |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| frame           | `var(--bg-surface)`, a 1 px `var(--border-default)` border (danger pending: `var(--danger-border)`), `var(--shape-card)`                                                                                             |
+| header          | padding `var(--spacing-md)`, gap `var(--spacing-sm)`; title row gap `var(--spacing-sm)`                                                                                                                              |
+| tool glyph box  | 32 px, `var(--shape-control)`, `var(--bg-surface-raised)`, 1 px `var(--border-default)` in every variant; the shield glyph `.text-body-md`, `var(--text-muted)` (danger pending: `var(--danger-mark)`)               |
+| Details toggle  | `.text-body-sm`, `var(--text-muted)`, hover `var(--text-default)`, `var(--shape-control)`, at least 32 px tall; the chevron in a 16 px box, `var(--spacing-2xs)` from the label                                      |
+| Details region  | padding `var(--spacing-md)` at the inline sides and the bottom                                                                                                                                                       |
+| footer          | a 1 px `var(--border-default)` top border; padding `var(--spacing-sm)` / `var(--spacing-md)`; `var(--spacing-xs)` between the buttons; medium buttons                                                                |
+| title           | `.text-heading-xs`, `var(--text-default)`                                                                                                                                                                            |
+| description     | `.text-body-sm`, `var(--text-muted)`                                                                                                                                                                                 |
+| phrase input    | `Input` tokens in a `Field`; the phrase in the label `.text-label-code-sm`, `var(--text-default)` on `var(--bg-hover)` with a `var(--border-default)` inset ring, the same chip as code in the title and description |
+| arguments field | `Textarea` tokens (`monospace`); label `.text-label-sm`, `var(--text-default)`; error `FieldError` tokens                                                                                                            |
+| padding/gaps    | `var(--spacing-md)`, `var(--spacing-sm)`, `var(--spacing-xs)`                                                                                                                                                        |
 
 ## Theme gaps
 
@@ -217,24 +216,24 @@ _None._
 - Keyboard map: `Tab` through the Details toggle (`Enter` / `Space` open and close it), the body, the arguments field (with `editable`), the phrase field, Deny, Approve; in the arguments field `Enter` adds a line and `Tab` leaves it; `Enter` / `Space` activate Deny and Approve. No focus trap, no initial focus (Cloudscape: the one-time decision card is not a dialog).
 - ARIA: the Details toggle is a `button` with `aria-expanded` and `aria-controls` on its region; the tool glyph is `aria-hidden`; `role="group"` labelled by its `h3` title and described by the description; both fields have visible `<label>`s; the invalid arguments field and a mismatched phrase field are `aria-invalid` and described by their `FieldError` (`role="alert"`); the phrase field sets `autocapitalize="off"`; the outcome is announced through the page's one polite live region (`useAnnouncer`); outcomes are text, never color alone.
 - WAI-ARIA patterns: `disclosure`. The Details toggle and its region follow it, checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
-- Contrast: documented token pairs only. `--text-default` and `--text-muted` on `--bg-surface` (title, description, Details toggle) and `--text-muted` on `--bg-surface-raised` (the glyph box) pass WCAG 2.1 AA and their APCA targets; the shield in a pending danger request is `--danger-mark` on `--bg-surface-raised` (3:1 and APCA Lc 45 for an icon); the disabled Approve takes the `Button` disabled pair, exempt from contrast as an inactive control, and its state is also in the card's text (`Type {phrase} to confirm`). The outcome is always text.
+- Contrast: documented token pairs only. `--text-default` and `--text-muted` on `--bg-surface` (title, description, Details toggle), `--text-muted` on `--bg-surface-raised` (the glyph box) and `--text-default` on `--bg-hover` (the code chips) pass WCAG 2.1 AA and their APCA targets; the shield in a pending danger request is `--danger-mark` on `--bg-surface-raised` (3:1 and APCA Lc 45 for an icon); the disabled Approve takes the `Button` disabled pair, exempt from contrast as an inactive control, and its state is also in the card's text (`Type {phrase} to confirm`). The outcome is always text.
 - Extension points: the root carries `data-slot="tool-approval"` and the `data-testid` fallback `tool-approval` (a consumer `data-testid` wins), a consumer `class` reaches the root, and `ToolApprovalProps`, `ToolApprovalStatus` and `ToolApprovalVariant` are exported.
 
 ## Internationalization
 
-| Key                             | English source                                            | Override prop  |
-| ------------------------------- | --------------------------------------------------------- | -------------- |
-| `toolApproval.approve`          | `Approve`                                                 | `approveLabel` |
-| `toolApproval.deny`             | `Deny`                                                    | `denyLabel`    |
-| `toolApproval.approved`         | `Approved`                                                | —              |
-| `toolApproval.denied`           | `Denied`                                                  | —              |
-| `toolApproval.expired`          | `Request expired`                                         | —              |
-| `toolApproval.pending`          | `Needs approval`                                          | —              |
-| `toolApproval.details`          | `Details`                                                 | —              |
-| `toolApproval.confirmLabel`     | `Type {phrase} to confirm`                                | —              |
-| `toolApproval.arguments`        | `Arguments`                                               | —              |
-| `toolApproval.invalidArguments` | `These arguments are not valid. Correct them to approve.` | —              |
-| `toolApproval.phraseMismatch`   | `This does not match {phrase}. Type it exactly to confirm.` | —            |
+| Key                             | English source                                              | Override prop  |
+| ------------------------------- | ----------------------------------------------------------- | -------------- |
+| `toolApproval.approve`          | `Approve`                                                   | `approveLabel` |
+| `toolApproval.deny`             | `Deny`                                                      | `denyLabel`    |
+| `toolApproval.approved`         | `Approved`                                                  | —              |
+| `toolApproval.denied`           | `Denied`                                                    | —              |
+| `toolApproval.expired`          | `Request expired`                                           | —              |
+| `toolApproval.pending`          | `Needs approval`                                            | —              |
+| `toolApproval.details`          | `Details`                                                   | —              |
+| `toolApproval.confirmLabel`     | `Type {phrase} to confirm`                                  | —              |
+| `toolApproval.arguments`        | `Arguments`                                                 | —              |
+| `toolApproval.invalidArguments` | `These arguments are not valid. Correct them to approve.`   | —              |
+| `toolApproval.phraseMismatch`   | `This does not match {phrase}. Type it exactly to confirm.` | —              |
 
 - Formatting: none.
 

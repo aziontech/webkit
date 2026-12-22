@@ -123,6 +123,10 @@ describe('state/state-edge-error-page', () => {
       await vi.waitFor(() => expect(diagram.querySelectorAll('svg path')).toHaveLength(2))
       const scroller = diagram.querySelector<HTMLElement>('[data-testid$="__viewport"]')!
       expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth)
+      const names = [
+        ...diagram.querySelectorAll<HTMLElement>('[data-slot="flow-diagram-header"] .truncate')
+      ]
+      for (const name of names) expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth)
     }
   )
 

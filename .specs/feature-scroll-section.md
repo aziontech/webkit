@@ -3,10 +3,10 @@ name: feature-scroll-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 created: 2026-11-04
-last_updated: 2026-12-17
-checksum: b0e28ba0985a8aaa10ed75c1a8341fb1d84c6e745a25c26cb98d3ac751c0fc4d
+last_updated: 2026-12-22
+checksum: f37681d27774f956a6c7dffbdd8dda5d815baaecf6ba04413f253c7389bff63a
 ---
 
 # FeatureScrollSection — Component Spec
@@ -90,6 +90,7 @@ The walkthrough band of a product page: a large section title over one screen pe
 
 - Visual states: `default`
 - Below the large breakpoint the features render as a three-column grid of media tiles; from it up they render as a `MediaScroll` whose active step is `media-scroll`'s own
+- A tile runs its title into the description, so below the large breakpoint a title with no closing punctuation gets a period; the large layout sets the same title as a heading, as written
 - Below the large breakpoint the grid holds two columns from `sm`; with an odd count the last tile (`data-wide`) spans both, so the frame never ends on an empty cell. A walkthrough with a `code` sample keeps one column below the large breakpoint, so a code window shows about 60 columns before it scrolls, and every `code` sample drops its own side inset there, so the code window takes the tile's full width.
 - The server renders both layouts (CSS shows the right one); once mounted only the layout that matches the width stays in the document, so the band never carries two copies of every scene and illustration
 - Empty: when `items` is empty the band renders nothing, not the header, not the frames

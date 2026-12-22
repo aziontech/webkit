@@ -44,3 +44,26 @@ export function setAt(
 }
 
 export const parentPath = (path: string) => path.split('.').slice(0, -1).join('.')
+
+export type SchemaFormPathMove = (path: string) => string | null
+
+export function itemMove(base: string, indexes: ReadonlyMap<number, number>): SchemaFormPathMove {
+  const prefix = `${base}.`
+  return (path) => {
+    if (!path.startsWith(prefix)) return path
+    const [index, ...rest] = segmentsOf(path.slice(prefix.length))
+    if (!isIndex(index)) return path
+    const next = indexes.get(Number(index))
+    return next === undefined ? null : [base, next, ...rest].join('.')
+  }
+}
+
+export function moveKeys<T>(map: Map<string, T>, move: SchemaFormPathMove): void {
+  const entries = [...map]
+  if (entries.every(([path]) => move(path) === path)) return
+  map.clear()
+  for (const [path, item] of entries) {
+    const next = move(path)
+    if (next !== null) map.set(next, item)
+  }
+}

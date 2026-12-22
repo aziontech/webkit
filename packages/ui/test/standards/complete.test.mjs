@@ -61,20 +61,21 @@ const write = (root, rel, content) => {
 const spec = (name, status, examples) =>
   `---\nname: ${name}\nstatus: ${status}\n---\n\n## Purpose\n\nx\n\n## Examples\n\n${examples}\n\n## Constraints — DO NOT\n\n- x\n`
 
+const FIXTURE_CATALOG = {
+  imports: {
+    button: { kind: 'component' },
+    tabs: { kind: 'component' },
+    'tabs-item': { kind: 'subcomponent', parent: 'tabs' },
+    accordion: { kind: 'component' },
+    'accordion-root': { kind: 'root', rootOf: 'accordion' },
+    chart: { kind: 'component' },
+    panel: { kind: 'component' }
+  }
+}
+
 function fixtureRepo() {
   const root = mkdtempSync(join(tmpdir(), 'complete-'))
   const pkg = 'packages/ui'
-  write(root, `${pkg}/catalog.json`, {
-    imports: {
-      button: { kind: 'component' },
-      tabs: { kind: 'component' },
-      'tabs-item': { kind: 'subcomponent', parent: 'tabs' },
-      accordion: { kind: 'component' },
-      'accordion-root': { kind: 'root', rootOf: 'accordion' },
-      chart: { kind: 'component' },
-      panel: { kind: 'component' }
-    }
-  })
   write(root, `${pkg}/package.json`, {
     exports: {
       './button': {
@@ -121,7 +122,7 @@ function fixtureRepo() {
 test('collectFindings reports each missing piece once, keyed by subject and check', () => {
   const root = fixtureRepo()
   try {
-    const keys = [...collectFindings(root).keys()].sort()
+    const keys = [...collectFindings(root, FIXTURE_CATALOG).keys()].sort()
     assert.deepEqual(keys, [
       'button::examples-count',
       'chart::size-budget',
@@ -346,11 +347,15 @@ test('raisedBudgets matches a moved entry by name when its path changed', () => 
   assert.deepEqual(raisedBudgets(before, fresh), [])
 })
 
-test('baseRef uses the PR base, skips non-PR CI runs, falls back locally', () => {
+test('baseRef uses the PR base, the pushed-over commit on a push, and falls back locally', () => {
   assert.deepEqual(baseRef({ GITHUB_BASE_REF: 'main', GITHUB_ACTIONS: 'true' }), {
     ref: 'origin/main'
   })
+  const before = 'a'.repeat(40)
+  assert.deepEqual(baseRef({ GITHUB_ACTIONS: 'true', PUSH_BEFORE_SHA: before }), { ref: before })
   assert.ok(baseRef({ GITHUB_ACTIONS: 'true' }).skip)
+  assert.ok(baseRef({ GITHUB_ACTIONS: 'true', PUSH_BEFORE_SHA: '' }).skip)
+  assert.ok(baseRef({ GITHUB_ACTIONS: 'true', PUSH_BEFORE_SHA: '0'.repeat(40) }).skip)
   assert.deepEqual(
     baseRef({}, () => null),
     { ref: 'origin/main' }
@@ -362,4 +367,13 @@ test('baseRef uses the PR base, skips non-PR CI runs, falls back locally', () =>
     }
   )
   assert.equal(FALLBACK_BASE, 'origin/main')
+})
+
+test('governance.yml hands the pushed-over commit to the size ratchet', () => {
+  const workflow = readFileSync(
+    new URL('../../../../.github/workflows/governance.yml', import.meta.url),
+    'utf8'
+  )
+  const step = workflow.split('run check:size-ratchet')[1].split('- name:')[0]
+  assert.match(step, /PUSH_BEFORE_SHA: \$\{\{ github\.event\.before \}\}/)
 })

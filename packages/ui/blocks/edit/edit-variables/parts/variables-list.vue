@@ -88,6 +88,7 @@
     totalCount,
     filtersActive,
     clearFilters,
+    matchingItems,
     loading: fetching
   } = useCollection({
     items: () => props.rows,
@@ -106,9 +107,13 @@
   const empty = computed<boolean>(
     () => !props.loading && (status.value === 'empty' || status.value === 'no-match')
   )
-  const exportCsv = () => tableEl.value?.exportCsv({ filename: 'variables.csv' })
-
   const displayValue = (row: VariablesRow) => (row.secret ? SECRET_MASK : row.value)
+
+  const exportCsv = () =>
+    tableEl.value?.exportCsv({
+      filename: 'variables.csv',
+      rows: matchingItems.value.map((row) => ({ ...row, value: displayValue(row) }))
+    })
 
   const onRowOpen = (event: MouseEvent | KeyboardEvent, row: VariablesRow) => {
     if (event instanceof KeyboardEvent) emit('row-action', event, 'edit', row)

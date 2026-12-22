@@ -3,10 +3,10 @@ name: doc-page-header
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 9
-checksum: bf3d23bc526fdde45e6d07cd703b5ef0849e3bc47b9623785e0a47c9a4963320
+spec_version: 10
+checksum: 88b6f52c56c1743edb49e66ba5484833ec085baf63eeb5be03eec3d0bbb69107
 created: 2026-08-22
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # DocPageHeader — Component Spec
@@ -118,14 +118,14 @@ A component page with previous / next arrows on the title's line: the title keep
 
 ## Slots
 
-| Slot          | Scope | Notes                                                                                                       |
-| ------------- | ----- | ----------------------------------------------------------------------------------------------------------- |
-| `breadcrumbs` | —     | The trail; replaces the built-in `Breadcrumb` fed by the `breadcrumbs` prop.                                |
-| `title`       | —     | The page's name; replaces the built-in `h1`, for a title that is more than a string.                        |
-| `description` | —     | Rich deck content (a link, an inline command in `code`); the `description` prop is its plain-text fallback. |
-| `title-trailing` | —  | A short fact beside the name, such as a Preview `Tag`. It sits outside the title scroller, so it never scrolls away: right after the name while the name fits, pinned at the strip's end before the `actions` once the name scrolls. |
-| `actions`     | —     | A control on the title's line (a `DocPager`); filled, the title keeps one line beside it at every width. Empty by default; the meta line carries the page's actions. |
-| `details`     | —     | Rows between the deck and the meta line — a page's own facts, tags or references.                           |
+| Slot             | Scope | Notes                                                                                                                                                                                                                                |
+| ---------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `breadcrumbs`    | —     | The trail; replaces the built-in `Breadcrumb` fed by the `breadcrumbs` prop.                                                                                                                                                         |
+| `title`          | —     | The page's name; replaces the built-in `h1`, for a title that is more than a string.                                                                                                                                                 |
+| `description`    | —     | Rich deck content (a link, an inline command in `code`); the `description` prop is its plain-text fallback.                                                                                                                          |
+| `title-trailing` | —     | A short fact beside the name, such as a Preview `Tag`. It sits outside the title scroller, so it never scrolls away: right after the name while the name fits, pinned at the strip's end before the `actions` once the name scrolls. |
+| `actions`        | —     | A control on the title's line (a `DocPager`); filled, the title keeps one line beside it at every width. Empty by default; the meta line carries the page's actions.                                                                 |
+| `details`        | —     | Rows between the deck and the meta line — a page's own facts, tags or references.                                                                                                                                                    |
 
 ## States
 
@@ -178,7 +178,7 @@ _none_
 - ARIA: the root is a `header`. The title is the page's single `h1`, so authored content must start at `h2`. The "last updated" glyph is decorative (`aria-hidden`) because the words "Last updated" sit beside it, and an ISO date is wrapped in `<time datetime>` after the words "Last updated" so the machine-readable value survives formatting; a ready-made string ("Updated this morning") renders alone, with neither the prefix nor a `time` element.
 - The ISO date is parsed and rendered in **UTC** on purpose: read as local time, a bare `2026-06-30` becomes the 29th for every reader west of Greenwich.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
-- Touch target: each meta-line entry is a standard `small` button (28px) with its own hover surface; the title scroller pans with a finger (it is not a control and has no minimum size); the `actions` controls own their targets.
+- Touch target: each meta-line entry is a standard `small` button (28px) with its own hover surface; the title scroller pans with a finger (it is not a control and has no minimum size); the `actions` controls own their targets. On a coarse pointer wrapped entries sit `--spacing-md` apart, so each keeps its 44 px target.
 - The fade is a mask, never a colour: it reveals the canvas behind it, so it matches both themes, and under forced colours the text stays readable with no gradient painted over it.
 - Extension points: `data-slot="doc-page-header"` and the `data-testid` fallback `doc-page-header` on the root, `data-slot="doc-page-header-title"` and `${testId}__title` on the scroller, the exported `DocPageHeaderProps`; a consumer `class` reaches the root through `$attrs`.
 - An action with `target: '_blank'` gets an `aria-label` of its label plus ` (opens in a new tab)` (`common.newTab`), so it announces that it opens a new tab.

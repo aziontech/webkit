@@ -184,6 +184,7 @@
       />
     </span>
     <span
+      v-if="isCard || icon || description || $slots['default'] || $slots['tag']"
       class="flex min-w-0 flex-col items-start gap-(--spacing-2xs) group-data-[variant=card]/radio-item:self-stretch"
     >
       <span

@@ -13,6 +13,12 @@ import { expectNoA11yViolations } from '../../axe'
 
 afterEach(() => cleanup())
 
+const retype = async (field: HTMLElement, text: string) => {
+  await userEvent.clear(field)
+  await userEvent.type(field, text)
+  expect((field as HTMLInputElement).value).toBe(text)
+}
+
 const saveBar = () => document.querySelector('[data-testid="save-bar"]')
 
 const pressSave = () =>
@@ -113,7 +119,7 @@ describe('account/account-user-profile', () => {
 
   it('filters the history to the day picked in the graph, and shows all days again', async () => {
     const view = render(UserProfile)
-    const day = view.container.querySelector<HTMLElement>('[data-date="2026-11-22"]')!
+    const day = view.container.querySelector<HTMLElement>('[data-date="2026-11-09"]')!
     await fireEvent.click(day)
     await waitFor(() => expect(view.getByRole('button', { name: 'Show all days' })).toBeTruthy())
     expect(view.getByText('Deployed 14 releases across 3 Applications')).toBeTruthy()
@@ -126,21 +132,19 @@ describe('account/account-user-profile', () => {
     const view = render(UserProfile, { props: { activeTab: 'profile' } })
     expect(saveBar()).toBeNull()
     const first = view.getByLabelText('First name') as HTMLInputElement
-    await userEvent.clear(first)
-    await userEvent.type(first, 'Janet')
+    await retype(first, 'Alex')
     await waitFor(() => expect(saveBar()).not.toBeNull())
     await fireEvent.click(view.getByRole('button', { name: 'Discard' }))
     await waitFor(() => expect(saveBar()).toBeNull())
     expect(first.value).toBe(sampleProfile.firstName)
 
-    await userEvent.clear(first)
-    await userEvent.type(first, 'Janet')
+    await retype(first, 'Alex')
     await waitFor(() => expect(saveBar()).not.toBeNull())
     await fireEvent.click(view.getByRole('button', { name: 'Save' }))
     const payload = view.emitted<unknown[]>('save')!.at(-1)![0] as {
       profile: { firstName: string }
     }
-    expect(payload.profile.firstName).toBe('Janet')
+    expect(payload.profile.firstName).toBe('Alex')
   })
 
   it('asks the browser before a reload drops an unsaved edit, and not once it is discarded', async () => {
@@ -152,8 +156,7 @@ describe('account/account-user-profile', () => {
     }
     expect(unload()).toBe(false)
     const first = view.getByLabelText('First name') as HTMLInputElement
-    await userEvent.clear(first)
-    await userEvent.type(first, 'Janet')
+    await retype(first, 'Alex')
     await waitFor(() => expect(saveBar()).not.toBeNull())
     expect(unload()).toBe(true)
     await fireEvent.click(view.getByRole('button', { name: 'Discard' }))
@@ -168,7 +171,7 @@ describe('account/account-user-profile', () => {
     const view = render(UserProfile, {
       props: { activeTab: 'profile', preferences: { ...samplePreferences, keyboardShortcuts } }
     })
-    await userEvent.type(view.getByLabelText('First name'), 'x')
+    await retype(view.getByLabelText('First name'), 'Alex')
     await waitFor(() => expect(saveBar()).not.toBeNull())
     pressSave()
     expect(view.emitted('save') ?? []).toHaveLength(saves)
@@ -213,6 +216,25 @@ describe('account/account-user-profile', () => {
     expect(payload.notifications.releaseNotes).toBe(true)
   })
 
+  it('places the last token use where the tokens sentence puts it', async () => {
+    const view = render(UserProfile, {
+      props: {
+        activeTab: 'security',
+        securityPolicy: { ...sampleSecurityPolicy, activeTokensCount: 2, lastTokenClient: 'CLI' },
+        labels: {
+          tokensSummary: (count: number, client: string) =>
+            `${client} usou {time}, de ${count} ativos.`
+        }
+      }
+    })
+    const sentence = view.getByText(/^CLI usou/)
+    expect(sentence.querySelector('time')).not.toBeNull()
+    expect(sentence.textContent?.trim()).toMatch(/^CLI usou \S.*\S, de 2 ativos\.$/)
+
+    await view.rerender({ labels: { tokensSummary: (count: number) => `${count} ativos.` } })
+    expect(view.getByText('2 ativos.').textContent?.trim()).toMatch(/^2 ativos\. \S/)
+  })
+
   it('changes the password on its own, with each error on its field', async () => {
     const view = render(UserProfile, { props: { activeTab: 'security' } })
     await fireEvent.click(view.getByRole('button', { name: 'Change password' }))
@@ -224,8 +246,7 @@ describe('account/account-user-profile', () => {
     expect(view.getByText("The passwords don't match.")).toBeTruthy()
     expect(saveBar()).toBeNull()
     const confirm = view.getByLabelText('Confirm new password')
-    await userEvent.clear(confirm)
-    await userEvent.type(confirm, 'New-Passw0rd-2026')
+    await retype(confirm, 'New-Passw0rd-2026')
     await fireEvent.click(view.getByRole('button', { name: 'Change password' }))
     const [, change] = view.emitted<unknown[]>('change-password')!.at(-1)!
     expect(change).toEqual({ currentPassword: 'old-Passw0rd!', newPassword: 'New-Passw0rd-2026' })
@@ -255,6 +276,25 @@ describe('account/account-user-profile', () => {
     expect(view.emitted<boolean[]>('mfa-change')!.at(-1)).toEqual([false])
   })
 
+  it('puts the multi-factor switch back when the page passes the old state after a failure', async () => {
+    const policy = { ...sampleSecurityPolicy, mfaEnabled: false, mfaEnforced: false }
+    const view = render(UserProfile, { props: { activeTab: 'security', securityPolicy: policy } })
+    const mfa = () => view.getByRole('switch', { name: 'Multi-factor authentication' })
+    await fireEvent.click(mfa())
+    expect(view.emitted('mfa-change')).toEqual([[true]])
+    expect(mfa().getAttribute('aria-checked')).toBe('true')
+    await view.rerender({ securityPolicy: { ...policy } })
+    expect(mfa().getAttribute('aria-checked')).toBe('false')
+  })
+
+  it('opens on the newest year it is given, also when the years arrive later', async () => {
+    const years = [{ ...sampleYears[0]!, year: 2027 }, ...sampleYears]
+    const view = render(UserProfile, { props: { years: [], loading: true } })
+    await view.rerender({ years, loading: false })
+    expect(await view.findByText('Platform contributions in 2027')).toBeTruthy()
+    expect(view.emitted('update:selectedYear')).toEqual([[2027]])
+  })
+
   it('draws a placeholder on a settings tab while the profile loads', () => {
     const view = render(UserProfile, { props: { activeTab: 'profile', loading: true } })
     expect(view.queryByLabelText('First name')).toBeNull()
@@ -263,8 +303,7 @@ describe('account/account-user-profile', () => {
   it('blocks a save with an empty name or a bad email, with the error on the field', async () => {
     const view = render(UserProfile, { props: { activeTab: 'profile' } })
     const email = view.getByLabelText('Email') as HTMLInputElement
-    await userEvent.clear(email)
-    await userEvent.type(email, 'jane.doe')
+    await retype(email, 'jane.doe')
     await userEvent.clear(view.getByLabelText('First name'))
     await waitFor(() => expect(saveBar()).not.toBeNull())
     await fireEvent.click(view.getByRole('button', { name: 'Save' }))

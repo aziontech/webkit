@@ -3,11 +3,11 @@ name: chart
 category: chart
 structure: composition
 status: implemented
-checksum: 1c2e433cc9ff8252450628eedf4952f32edad64615afeb6914ceaaef57ff55de
-spec_version: 19
+checksum: 5249753b6250127157763c8db151d73e85945ca9e0b0f29e7b55a5534cc61952
+spec_version: 20
 template: 2
 created: 2026-10-20
-last_updated: 2026-12-19
+last_updated: 2026-12-22
 ---
 
 # Chart — Component Spec
@@ -56,7 +56,7 @@ A cartesian chart (lines, areas, stacked areas, bars, mixed bars and lines, and 
 - Place `Chart.Brush` before the marks so the selection band sits under them. The page owns what a range means: bind `range` to `null` and filter on `update:range` when the data changes with the selection.
 - Use `labelScale="linear"` only with numeric or Date labels; keep `category` for buckets that are evenly spaced.
 - Name every `Chart.Reference` with a `label` (`SLO 300 ms`, `Quota`): the label is drawn at the inline end of the line and read in the chart summary, so the limit never rests on a dashed line alone. Color it with a `severity` only when crossing it means that state (`danger` for a hard limit, `warning` for an alert threshold); a plain target stays `neutral`. Place a labelled `Chart.Reference` after the series it frames: parts paint in order, so the label's canvas halo then sits over the line instead of under it, and the band's light tint does not hide the line.
-- Place a band (`from` + `to`) before the marks so it sits under them, and a line after the marks so it stays readable over them.
+- Place a band (`from` + `to`) without a label before the marks so it sits under them, and a line after the marks so it stays readable over them.
 - Draw event volume over contiguous time buckets (a log's histogram, requests per minute) with `Chart.Bar type="histogram"`: solid columns that touch, segments without gaps, the tallest column at the top. Keep the default bars for separate categories that are compared one against another.
 
 ## Usage
@@ -150,7 +150,7 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
   - Events: _none_.
   - Slots: _none_.
 - `chart-bar/chart-bar.vue`: bars at most 24px thick, a rounded data end and a square baseline, a 2px surface gap between touching bars; grouped or stacked; horizontal when the root is horizontal. `type="histogram"` draws solid columns instead: each column fills its category band less a 1px gap, stacked segments touch with no surface gap, both ends are square, and the value axis ends at the tallest column (no nice-ceiling headroom) unless the root sets `max`.
-  - Props: `ids?: string[]` (default `[]`), `stacked?: boolean` (default `false`), `showLabels?: boolean` (default `false`, the formatted value at each bar end, for ordered bars), `type?: 'default' | 'histogram'` (default `'default'`, `histogram` for event volume over contiguous time buckets).
+  - Props: `ids?: string[]` (default `[]`), `stacked?: boolean` (default `false`), `showLabels?: boolean` (default `false`, the formatted value at each bar end on a `var(--bg-surface)` halo, so a gridline never crosses it, for ordered bars), `type?: 'default' | 'histogram'` (default `'default'`, `histogram` for event volume over contiguous time buckets).
   - Events: _none_.
   - Slots: _none_.
 - `chart-scatter/chart-scatter.vue`: one dot per value (r 4, a 1.5px `var(--bg-surface)` ring), r 6 at the active index; no connecting line. With `labelScale="linear"` the dots sit at their label value, so it reads as a scatter plot.
@@ -226,11 +226,11 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
 
 ## v-model
 
-| Model                  | Type                       | Default | Emits                 | Notes                                                                                             |
-| ---------------------- | -------------------------- | ------- | --------------------- | ------------------------------------------------------------------------------------------------- |
-| `v-model:activeIndex`  | `number \| null`           | `null`  | `update:activeIndex`  | The category index under the pointer or keyboard focus. Bind it to sync crosshairs across charts. |
-| `v-model:hiddenSeries` | `string[]`                 | `[]`    | `update:hiddenSeries` | Ids of series the legend has hidden. A hidden series keeps its color slot.                        |
-| `v-model:range`        | `[number, number] \| null` | `null`  | `update:range`        | The selected span of category indexes, first to last, when a `Chart.Brush` is placed.             |
+| Model                  | Type                       | Default | Emits                 | Notes                                                                                                                                                 |
+| ---------------------- | -------------------------- | ------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v-model:activeIndex`  | `number \| null`           | `null`  | `update:activeIndex`  | The category index under the pointer or keyboard focus. Bind it to sync crosshairs across charts. An index with no category reads as no active index. |
+| `v-model:hiddenSeries` | `string[]`                 | `[]`    | `update:hiddenSeries` | Ids of series the legend has hidden. A hidden series keeps its color slot.                                                                            |
+| `v-model:range`        | `[number, number] \| null` | `null`  | `update:range`        | The selected span of category indexes, first to last, when a `Chart.Brush` is placed.                                                                 |
 
 ## Events
 
@@ -309,9 +309,9 @@ The entrance is a composition assembling on first paint with a per-series stagge
 ## Accessibility (WCAG 2.1 AA)
 
 - Root is a `<figure>` named by `ariaLabel` or by the enclosing ChartCard title (`aria-labelledby`) and described by its ChartCard description or a generated summary.
-- The plot cell is one tab stop: `role="group"` with `aria-roledescription="chart"`. Keyboard map: Left / Right (Up / Down when horizontal) move the active index, Home / End jump to the ends, Up / Down (Left / Right when horizontal) move the focus from series to series so the announcement reads only that series and the others dim, Enter / Space fire `point-click`, Escape clears the draft span, then the focused series, then the active index, then the range. With a `Chart.Brush`: Shift with the index keys extends a span from the active index, Enter commits it (or the active index alone) to `v-model:range`. The tooltip follows keyboard focus exactly as it follows the pointer.
+- The plot cell is one tab stop: `role="group"` with `aria-roledescription="chart"`. Keyboard map: Left / Right (Up / Down when horizontal) move the active index, Home / End jump to the ends, Up / Down (Left / Right when horizontal) move the focus from series to series so the announcement reads only that series and the others dim, Enter / Space fire `point-click`, Escape clears the draft span, then the focused series, then the active index, then the range. Escape is taken only while there is something to clear, so an idle chart leaves the key to the Dialog or Drawer around it. With a `Chart.Brush`: Shift with the index keys extends a span from the active index, Enter commits it (or the active index alone) to `v-model:range`. The tooltip follows keyboard focus exactly as it follows the pointer: a draft span, a focused series and a reading set from the keyboard clear when focus leaves the plot; a reading set by the pointer or by a synced chart, and a committed range, stay.
 - The span is announced through the page's one polite live region (`useAnnouncer`) while it is drawn (`Selecting from … to …`) and once committed (`Selected from … to …`).
-- The label and every visible series value at the active index are announced through the page's one polite live region (`useAnnouncer`).
+- The label and every visible series value at the active index are announced through the page's one polite live region (`useAnnouncer`). When charts share `v-model:activeIndex`, only the chart whose pointer or keyboard moved the index announces; a chart that follows the index stays silent.
 - A data table twin (labels by series) is always rendered, visually hidden unless `tableView`; every value is reachable without hover. Above 1,000 categories the hidden twin keeps an even sample of at most 1,000 rows (the first and last category included) so a 10k-point chart mounts within its runtime budget; every value stays reachable with the arrow keys and the announcements, and `tableView` shows every row.
 - Every SVG part is `aria-hidden`; a `Chart.Reference` reaches assistive tech through the chart summary, which appends each reference (`Rate limit at 1.5K.`, `Normal range from 200 to 400.`); identity never rests on color alone: the legend names each series and the tooltip pairs each value with its name.
 - Legend entries are buttons with `aria-pressed`, at least 24px tall.
@@ -322,22 +322,24 @@ The entrance is a composition assembling on first paint with a per-series stagge
 
 ## Internationalization
 
-| Key                       | English source                                 | Override prop         |
-| ------------------------- | ---------------------------------------------- | --------------------- |
-| `chart.emptyTitle`        | `No data available`                            | `emptyTitle`          |
-| `chart.noData`            | `no data`                                      | —                     |
-| `chart.label`             | `Label`                                        | —                     |
-| `chart.roleDescription`   | `chart`                                        | —                     |
-| `chart.summary`           | `{series} series over {points} points{range}.` | `ariaLabel` (caption) |
-| `chart.summaryRange`      | `, from {from} to {to}`                        | —                     |
-| `chart.otherSeries`       | `Other`                                        | `otherLabel`          |
-| `chart.rangeDraft`        | `Selecting from {from} to {to}`                | —                     |
-| `chart.rangeSelected`     | `Selected from {from} to {to}`                 | —                     |
-| `chart.total`             | `Total`                                        | —                     |
-| `chart.reference`         | `Reference`                                    | `label` (Reference)   |
-| `chart.referenceLine`     | `{label} at {value}.`                          | —                     |
-| `chart.referenceBand`     | `{label} from {from} to {to}.`                 | —                     |
-| `chart.referenceCategory` | `{label} at {at}.`                             | —                     |
+| Key                       | English source                             | Override prop         |
+| ------------------------- | ------------------------------------------ | --------------------- |
+| `chart.emptyTitle`        | `No data available`                        | `emptyTitle`          |
+| `chart.noData`            | `no data`                                  | —                     |
+| `chart.label`             | `Label`                                    | —                     |
+| `chart.roleDescription`   | `chart`                                    | —                     |
+| `chart.summary`           | `{seriesCount} over {pointCount}{range}.`  | `ariaLabel` (caption) |
+| `chart.seriesCount`       | `{count} series` (plural)                  | —                     |
+| `chart.pointCount`        | `{count} points` (plural: `{count} point`) | —                     |
+| `chart.summaryRange`      | `, from {from} to {to}`                    | —                     |
+| `chart.otherSeries`       | `Other`                                    | `otherLabel`          |
+| `chart.rangeDraft`        | `Selecting from {from} to {to}`            | —                     |
+| `chart.rangeSelected`     | `Selected from {from} to {to}`             | —                     |
+| `chart.total`             | `Total`                                    | —                     |
+| `chart.reference`         | `Reference`                                | `label` (Reference)   |
+| `chart.referenceLine`     | `{label} at {value}.`                      | —                     |
+| `chart.referenceBand`     | `{label} from {from} to {to}.`             | —                     |
+| `chart.referenceCategory` | `{label} at {at}.`                         | —                     |
 
 - Formatting: `Intl.NumberFormat` (compact values) and `Intl.DateTimeFormat` (Date labels, in `timeZone`) with the locale from `ConfigProvider`.
 
@@ -351,8 +353,8 @@ The entrance is a composition assembling on first paint with a per-series stagge
 ## Responsive
 
 - Container queries: none; the plot measures its own box and fills its container (`height` is a minimum).
-- Narrow (≤ 640 px or a narrow container): category labels thin to the width they have, with one stride for the whole axis (every n-th label from the first), so the kept labels stay evenly spaced; the legend wraps. A numeric `linear` axis draws round ticks (1, 2, 2.5 or 5 × 10ⁿ apart) inside the data range instead of the data's own values.
-- Touch: legend buttons 44 px tall on a coarse pointer; with a brush the plot sets `touch-action: pan-y`, so a horizontal drag selects and a vertical drag scrolls the page. A tap (touch or pen) sets the active index under the finger, so the tooltip and crosshair show and stay after the finger lifts; a tap outside the plot clears it, and the tap's click fires `point-click` for that point. With a `Chart.Brush`, a tap does not select: a finger starts a span only once it crosses into another category, so reading one bucket's tooltip never filters to it. Hover-only readings are also reachable from the keyboard and in the table twin.
+- Narrow (≤ 640 px or a narrow container): category labels thin to the width they have, with one stride for the whole axis (every n-th label from the first), so the kept labels stay evenly spaced; the legend wraps. A numeric `linear` axis draws round ticks (1, 2, 2.5 or 5 × 10ⁿ apart) inside the data range instead of the data's own values. A linear label that would pass the chart's edge ends at its tick instead of centring on it.
+- Touch: legend buttons 44 px tall on a coarse pointer; with a brush the plot sets `touch-action: pan-y`, so a horizontal drag selects and a vertical drag scrolls the page. A tap (touch or pen) sets the active index under the finger, so the tooltip and crosshair show and stay after the finger lifts (a pen that only hovers clears its reading when it leaves); a tap outside the plot clears it, and the tap's click fires `point-click` for that point. With a `Chart.Brush`, a tap does not select: a finger starts a span only once it crosses into another category, so reading one bucket's tooltip never filters to it. Hover-only readings are also reachable from the keyboard and in the table twin.
 - Reflow: no horizontal scroll at 320 px; the hidden twin sits in an `sr-only` box.
 
 ## Performance

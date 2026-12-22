@@ -21,7 +21,7 @@
     versionLabel
   } from '../lib/release-impact'
   import { RELEASE_IMPACT_COPY, type ReleaseImpactCopy } from '../lib/release-impact-copy'
-  import type { ReleaseImpactResource } from '../types'
+  import type { ReleaseImpactResource, ReleaseImpactResourceType } from '../types'
 
   export interface ReleaseResourceCardProps {
     /** A deploy is running: the controls lock. */
@@ -37,6 +37,11 @@
     failure: '',
     labels: () => ({})
   })
+
+  const emit = defineEmits<{
+    /** A dependency's version was picked; the page sets it on every resource that references it. */
+    'dependency-version': [type: ReleaseImpactResourceType, name: string, versionId: string]
+  }>()
 
   /** The resource, its inclusion and the version it deploys at. */
   const card = defineModel<ReleaseImpactResource>('card', { required: true })
@@ -295,10 +300,13 @@
                       </Tooltip>
                     </div>
                     <Select
-                      v-model="row.versionId"
+                      :model-value="row.versionId"
                       size="medium"
                       :disabled="deploying"
                       :display-value="(value) => versionLabel(row, value, copy.trackLatest)"
+                      @update:model-value="
+                        (value) => emit('dependency-version', group.type, row.name, String(value))
+                      "
                     >
                       <Select.Trigger
                         class="w-full"

@@ -120,8 +120,8 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `top` | — | A scene in the window above the copy (`ConsoleMockup`, a diagram). The design sample's hero scenes render here. |
-| `bottom` | — | A scene in the window under the copy; it enters after the copy (`animate-content-enter`, off under reduced motion) and fades at the inline edges on narrow containers. In the `center` layout the band then sizes to its content instead of filling a screen, so the scene sits right under the actions rather than at the foot of the screen. |
+| `top` | — | A scene in the window above the copy (`ConsoleMockup`, a diagram). The design sample's hero scenes render here. A `ConsoleMockup` or console scene fills its host, so give it a host with a height. |
+| `bottom` | — | A scene in the window under the copy; it enters after the copy (`animate-content-enter`, off under reduced motion) and fades at the inline edges on narrow containers. A `ConsoleMockup` or console scene placed directly in it gets a window of its own: 20rem tall, 30rem from `md`, capped at `--container-3xl` and centered. In the `center` layout the band then sizes to its content instead of filling a screen, so the scene sits right under the actions rather than at the foot of the screen. |
 
 ## Assets
 

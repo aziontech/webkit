@@ -1,14 +1,16 @@
 <script setup lang="ts">
-  import { computed, nextTick, provide, reactive, ref, useAttrs, useSlots, watch } from 'vue'
+  import { computed, nextTick, provide, reactive, ref, useAttrs, useSlots } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import FieldGroup from '../field/field-group/field-group.vue'
   import { useSchemaFormCollections } from './composables/use-schema-form-collections'
+  import { useSchemaFormFeedback } from './composables/use-schema-form-feedback'
   import { useSchemaFormOptions } from './composables/use-schema-form-options'
   import { useSchemaFormReconcile } from './composables/use-schema-form-reconcile'
   import { SchemaFormInjectionKey } from './injection-key'
   import { sectionsHolding } from './lib/schema-form-sections'
+  import { moveKeys } from './lib/schema-paths'
   import SchemaFormNodes from './parts/schema-form-nodes.vue'
   import {
     buildNodes,
@@ -99,13 +101,10 @@
 
   const attrs = useAttrs()
   const slots = useSlots()
-  const { t } = useTranslate({ schemaForm: en.schemaForm })
+  const { t, locale } = useTranslate({ schemaForm: en.schemaForm })
 
   const rootEl = ref<HTMLElement | null>(null)
-  const touched = reactive(new Set<string>())
-  const dismissed = reactive(new Set<string>())
-  const drafts = reactive(new Map<string, { text: string; snapshot: string }>())
-  const openSections = reactive(new Set<string>())
+  const openSections = reactive(new Map<string, true>())
   const submitted = ref(false)
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'schema-form')
@@ -117,12 +116,11 @@
 
   const value = computed<SchemaFormValue>(() => model.value ?? {})
   const valueAt = (path: string) => getAt(value.value, path)
-  const snapshotOf = (path: string) => JSON.stringify(valueAt(path) ?? null)
 
   const tree = computed(() => expand(nodes.value, value.value, props.ui))
   const leaves = computed(() => leavesOf(tree.value.nodes))
 
-  useSchemaFormReconcile(
+  const { moveHeld } = useSchemaFormReconcile(
     nodes,
     value,
     () => props.ui,
@@ -131,42 +129,33 @@
     }
   )
 
-  watch(
-    value,
-    () => {
-      for (const [path, draft] of drafts) {
-        if (snapshotOf(path) !== draft.snapshot) drafts.delete(path)
-      }
-    },
-    { deep: true }
-  )
-
-  watch(
-    () => props.errors,
-    () => dismissed.clear(),
-    { deep: true }
-  )
+  const feedback = useSchemaFormFeedback({ value, valueAt, errors: () => props.errors })
 
   const write = (path: string, next: unknown) => {
     model.value = setAt(value.value, path, next)
-    dismissed.add(path)
+    feedback.dismiss(path)
   }
 
   const setValue = (node: SchemaFormNode, next: unknown) => {
-    drafts.delete(node.path)
+    feedback.dropDraft(node.path)
     write(node.path, next === '' || next === null ? undefined : next)
   }
 
   const setDraft = (node: SchemaFormNode, text: string, parsed: unknown) => {
     write(node.path, parsed)
-    drafts.set(node.path, { text, snapshot: snapshotOf(node.path) })
+    feedback.keepDraft(node.path, text, parsed)
   }
 
-  const { optionStates, searchOptions } = useSchemaFormOptions(leaves)
-  const collections = useSchemaFormCollections(valueAt, setValue)
+  const { optionStates, searchOptions, reloadOptions, moveOptions } = useSchemaFormOptions(leaves)
+  const collections = useSchemaFormCollections(valueAt, setValue, (move) => {
+    feedback.moveFeedback(move)
+    moveHeld(move)
+    moveOptions(move)
+    moveKeys(openSections, move)
+  })
 
   const issueOf = (node: SchemaFormNode): SchemaFormIssue | null =>
-    validateNode(node, valueAt(node.path), drafts.get(node.path)?.text)
+    validateNode(node, valueAt(node.path), feedback.draftOf(node.path), locale.value)
 
   const messageOf = (issue: SchemaFormIssue, node: SchemaFormNode) => {
     const message =
@@ -177,10 +166,11 @@
   }
 
   const errorOf = (node: SchemaFormNode) => {
-    const server = props.errors[node.path]
-    if (server && !dismissed.has(node.path)) return server
+    const server = feedback.serverErrorOf(node.path)
+    if (server) return server
     if (node.readOnly) return ''
-    if (!submitted.value && !(props.validateOn === 'blur' && touched.has(node.path))) return ''
+    if (!submitted.value && !(props.validateOn === 'blur' && feedback.isTouched(node.path)))
+      return ''
     const issue = issueOf(node)
     return issue ? messageOf(issue, node) : ''
   }
@@ -189,7 +179,7 @@
     const next = event.relatedTarget as HTMLElement | null
     const field = event.currentTarget as HTMLElement | null
     if (next && (field?.contains(next) || next.closest('[role="listbox"]'))) return
-    touched.add(node.path)
+    feedback.touch(node.path)
   }
 
   provide(SchemaFormInjectionKey, {
@@ -198,7 +188,7 @@
     valueAt,
     setValue,
     setDraft,
-    draftOf: (path) => drafts.get(path)?.text,
+    draftOf: feedback.draftOf,
     errorOf,
     isDisabled: () => props.disabled,
     isReadonly: (node) => props.readonly || node.readOnly,
@@ -206,11 +196,13 @@
     openSections,
     optionStates,
     searchOptions,
+    reloadOptions,
     ...collections
   })
 
   const focusFirst = async (path: string) => {
-    for (const section of sectionsHolding(tree.value.nodes, path)) openSections.add(section.path)
+    for (const section of sectionsHolding(tree.value.nodes, path))
+      openSections.set(section.path, true)
     await nextTick()
     const field = rootEl.value?.querySelector<HTMLElement>(`[data-path="${CSS.escape(path)}"]`)
     field
@@ -233,8 +225,7 @@
 
   const clearValidation = () => {
     submitted.value = false
-    touched.clear()
-    drafts.clear()
+    feedback.clearFeedback()
   }
 
   defineExpose({ validate, clearValidation })

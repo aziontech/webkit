@@ -9,6 +9,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/detail/detail-invocations/detail-invocations.vue` (`Completed`)
 - `blocks/detail/detail-invocations/sample.ts`
 - `blocks/detail/detail-invocations/invocations-format.ts`
+- `blocks/detail/detail-invocations/invocations-path.ts`
 - `blocks/detail/detail-invocations/parts/invocation-request-path.vue`
 - `blocks/detail/detail-invocations/parts/invocation-summary-card.vue`
 - `blocks/detail/detail-invocations/invocations-copy.ts`

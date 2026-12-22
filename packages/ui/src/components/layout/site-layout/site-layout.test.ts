@@ -158,6 +158,48 @@ describe('SiteLayout', () => {
     expect(probe.__siteLayoutProbe).toBeUndefined()
   })
 
+  describe('focus on route change', () => {
+    const titles: Record<string, string> = { '/': 'Home', '/products/functions': 'Functions page' }
+    const mountRouted = async () => {
+      const router = await testRouter('/')
+      vi.spyOn(router, 'push').mockImplementation((to) => router.replace(to))
+      const view = mount(
+        {},
+        {
+          default: () => [
+            h('h1', titles[router.currentRoute.value.path]),
+            h('a', { href: '/products/functions' }, 'See Functions')
+          ]
+        },
+        router
+      )
+      return { router, view }
+    }
+    const heading = () =>
+      within(document.body).getByRole('heading', { level: 1, name: 'Functions page' })
+
+    it('moves focus from a link in the page to the h1 of the new page', async () => {
+      const { router, view } = await mountRouted()
+      view.getByRole('link', { name: 'See Functions' }).focus()
+      await router.replace('/products/functions')
+      await waitFor(() => expect(document.activeElement).toBe(heading()))
+      expect(heading().getAttribute('tabindex')).toBe('-1')
+    })
+
+    it('ends on the h1 after a palette pick, not on the search button', async () => {
+      const { view } = await mountRouted()
+      await userEvent.click(
+        within(view.getByRole('banner')).getByRole('button', { name: 'Search' })
+      )
+      const dialog = await waitFor(() => within(document.body).getByRole('dialog'))
+      await userEvent.type(within(dialog).getByRole('combobox'), 'Funct')
+      await userEvent.keyboard('{Enter}')
+      await waitFor(() => expect(document.activeElement).toBe(heading()))
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      expect(document.activeElement).toBe(heading())
+    })
+  })
+
   it('reports items of the search slot as search-select', async () => {
     const onSearchSelect = vi.fn()
     mount(

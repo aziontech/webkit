@@ -4,11 +4,11 @@ category: ai
 structure: composition
 status: implemented
 stability: preview
-spec_version: 11
-checksum: 9c0eadf0e29f27229c2bbde9bbea40bad5b33048395ac06f7267a5291cd1a214
+spec_version: 12
+checksum: bc1f804a4c9fc804ad1d2bbbb57e0e29e1e3befe12ff605229ed36d6c25791b7
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # ChatMessage — Component Spec
@@ -104,7 +104,7 @@ hover over the user's bubble). Alignment comes from the enclosing `Conversation`
 
 Compound API through `index.ts` (`ChatMessage.Actions`, `ChatMessage.Feedback`); standalone entries
 `chat-message-root`, `chat-message-actions`, `chat-message-feedback`. The root provides
-`{ from, status, contentText }` (`injection-key.ts`; `contentText()` reads the `StreamingResponse` text, `lib/content-text.ts`); `useChatMessageContext()` throws outside a `ChatMessage`. `./chat-message` exports `useChatMessageContext` and the `ChatMessageContext` type, so an app can write its own context-aware part (`CODE_QUALITY.md` § 3.5).
+`{ from, status, contentText }` (`injection-key.ts`; `contentText()` reads the `StreamingResponse` text, or the whole content without one, `lib/content-text.ts`: it keeps line breaks, puts each block and table row on its own line and code as written, and leaves out citations and code block headers); `useChatMessageContext()` throws outside a `ChatMessage`. `./chat-message` exports `useChatMessageContext` and the `ChatMessageContext` type, so an app can write its own context-aware part (`CODE_QUALITY.md` § 3.5).
 
 - `chat-message-actions/chat-message-actions.vue`: `role="group"` row of actions on one line (it never wraps); renders nothing unless `status` is `success`. Built-in actions are turned on by props and keep one order: `leading`, Copy, Edit, Feedback, Read aloud, Share, Try again, `default`, More, `trailing`. It measures its own width: below 480 px (`data-compact`) Feedback's two choices and Try again move into More, so a phone shows Copy, Read aloud, Share and More. More is a `DropdownMenu` (an ellipsis `IconButton`, `More actions`) holding the moved actions and Branch in new chat: Good response and Bad response in a first group, `menuitemradio` like Feedback's menu (choosing one closes More), then Try again and Branch in new chat in a second; it renders only when it holds an item. On a user message the row sits at the inline end and is transparent until the message is hovered or holds focus (always visible on a coarse pointer).
   - Props: `ariaLabel?: string` (default `''`: empty uses `Message actions`); `copyable?: boolean` (default `false`: shows Copy, a `CopyButton`); `copyText?: string` (default `''`: what Copy copies; empty copies `contentText()`); `editable?: boolean` (default `false`: shows Edit on a user message, which opens the root's editor); `showFeedback?: boolean` (default `false`: shows Feedback, a `ChatMessage.Feedback` bound to `v-model:feedback`); `showReadAloud?: boolean` (default `false`: shows Read aloud); `readAloudText?: string` (default `''`: the text Read aloud speaks; empty reads `contentText()`); `shareable?: boolean` (default `false`: shows Share); `retryable?: boolean` (default `false`: shows Try again); `branchable?: boolean` (default `false`: adds Branch in new chat to More); `disabled?: boolean` (default `false`: locks Edit, Try again and Branch in new chat).
@@ -132,6 +132,7 @@ packages/ui/src/components/ai/chat-message/
 ├── index.ts
 ├── injection-key.ts
 ├── composables/use-chat-message-context.ts
+├── composables/use-chat-message-editor.ts
 ├── lib/content-text.ts
 ├── lib/feedback-icon.ts
 ├── parts/chat-message-read-aloud.vue
@@ -155,15 +156,15 @@ packages/ui/src/components/ai/chat-message/
 
 ## v-model
 
-| Model             | Type      | Default | Emits            | Notes                                                                                                                                     |
-| ----------------- | --------- | ------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Model             | Type      | Default | Emits            | Notes                                                                                                                                       |
+| ----------------- | --------- | ------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `v-model:editing` | `boolean` | `false` | `update:editing` | A user message is open for editing. Edit in `ChatMessage.Actions` sets it; Cancel, `Escape` and Submit clear it. Ignored on other messages. |
 
 ## Events
 
-| Event   | Payload                                              | When                                                                                                                               |
-| ------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `retry` | `(event: MouseEvent)`                                | The reader pressed Try again on a failed response.                                                                                 |
+| Event   | Payload                                              | When                                                                                                                                |
+| ------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `retry` | `(event: MouseEvent)`                                | The reader pressed Try again on a failed response.                                                                                  |
 | `edit`  | `(event: MouseEvent \| KeyboardEvent, text: string)` | The reader sent an edited prompt (Submit, or `Enter` in the editor); `text` is trimmed. The app runs `setMessages` + `sendMessage`. |
 
 ## Slots
@@ -182,7 +183,7 @@ packages/ui/src/components/ai/chat-message/
 - `error`: the content (whatever streamed) stays; an error line with a danger glyph and a Try again `Button` follows.
 - `success`: the `actions` slot renders (`__actions`, `data-from`).
 - Not applicable: `disabled`, `readonly`, `invalid`, `empty` and `loading` as states of the root (a waiting message is `status="pending"`; the row's `disabled` is `ChatMessage.Actions`', which locks Edit, Try again and Branch in new chat). Nothing opens or closes, so there is no `data-state`.
-- Editing (`v-model:editing` on a user message): the column takes the full width (`data-editing`) and the bubble becomes `__editor`, holding the chat's own `PromptInput` (`__field`, `Edit your message`, 1 to 12 rows, loaded as a lazy chunk) in its text-only form: no attach, model, access or tools controls, only the text, a ghost medium Cancel (`__cancel`) in its `end` slot and its Submit control, disabled while the text is empty. `Enter` or Submit sends, `Shift` + `Enter` adds a line, `Escape` or Cancel closes it. The field opens with the prompt's text and takes focus; the actions are hidden meanwhile; closing returns focus to the control that opened it.
+- Editing (`v-model:editing` on a user message): the column takes the full width (`data-editing`) and the bubble becomes `__editor`, holding the chat's own `PromptInput` (`__field`, `Edit your message`, 1 to 12 rows, loaded as a lazy chunk) in its text-only form: no attach, model, access or tools controls, only the text, a ghost medium Cancel (`__cancel`) in its `end` slot and its Submit control, disabled while the text is empty. `Enter` or Submit sends, `Shift` + `Enter` adds a line, `Escape` or Cancel closes it. The field opens with the prompt's text, line breaks kept, and takes focus, also when the message mounts with `editing` already on (the body renders first, then the field) or leaves `pending` with it on; `Escape` closes an open tooltip before the editor; the actions are hidden meanwhile; closing returns focus to the control that opened it.
 
 ## Motion & Animations
 
@@ -194,15 +195,15 @@ packages/ui/src/components/ai/chat-message/
 
 ## Tokens
 
-| Region              | Token                                                                                                                                                                         |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| user bubble surface | `var(--bg-surface-raised)` with a 1 px `var(--border-muted)` border, `var(--shape-card)` (the radius of `PromptInput` and every card) with the inline-end bottom corner square, at most 70 % wide |
-| bubble padding      | `var(--spacing-md)` / `var(--spacing-sm)`                                                                                                                                     |
-| content             | `.text-body-prose-md`, `var(--text-default)`; blocks `var(--spacing-md)` apart                                                                                                |
-| system line         | `.text-body-sm`, `var(--text-muted)`                                                                                                                                          |
-| error line          | `.text-body-sm`, `var(--text-danger)`                                                                                                                                         |
-| gaps                | `var(--spacing-sm)`, `var(--spacing-xs)`, `var(--spacing-2xs)`                                                                                                                |
-| grouped message     | `var(--spacing-md)` off the gap above it                                                                                                                                      |
+| Region              | Token                                                                                                                                                                                                                             |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| user bubble surface | `var(--bg-surface-raised)` with a 1 px `var(--border-muted)` border, `var(--shape-card)` (the radius of `PromptInput` and every card) with the inline-end bottom corner square, at most 70 % wide                                 |
+| bubble padding      | `var(--spacing-md)` / `var(--spacing-sm)`                                                                                                                                                                                         |
+| content             | `.text-body-prose-md`, `var(--text-default)`; blocks `var(--spacing-md)` apart                                                                                                                                                    |
+| system line         | `.text-body-sm`, `var(--text-muted)`                                                                                                                                                                                              |
+| error line          | `.text-body-sm`, `var(--text-danger)`                                                                                                                                                                                             |
+| gaps                | `var(--spacing-sm)`, `var(--spacing-xs)`, `var(--spacing-2xs)`                                                                                                                                                                    |
+| grouped message     | `var(--spacing-md)` off the gap above it                                                                                                                                                                                          |
 | action row          | medium ghost `IconButton`s (32 px; 44 px target on a coarse pointer), icons `.text-body-lg` in `var(--text-muted)`, `var(--text-default)` on hover and when pressed; the assistant row starts `var(--spacing-xs)` before the text |
 
 ## Theme gaps
@@ -214,7 +215,7 @@ _None._
 - Visible focus: the composed controls (`IconButton`, `Button`, `CopyButton`, the menu items) draw their own theme focus utilities (`focus-ring`, `focus-ring-inset`); the message adds none, and links in the content take `DocProse`'s outline in `--ring-color` (see `streaming-response`).
 - Keyboard map: `Tab` through links in the content, then the actions in order; Enter / Space activate; Feedback and More open their menus with Enter, Space or the arrow keys (arrows move, Enter chooses, `Esc` closes and returns focus to the button). In the editor, `Escape` cancels, `Enter` sends and `Shift` + `Enter` adds a line.
 - The user message's actions are transparent, never hidden from the tab order: focusing one shows the row.
-- ARIA: `<article aria-label="<author> at <time>">` so each message has a unique name (Cloudscape), repeated in a visually hidden line at its start for browse mode; `aria-busy` while loading or streaming; actions are a `role="group"` named `Message actions`; Feedback is a menu button (`aria-haspopup="menu"`, `aria-expanded`) whose chosen item is `aria-checked`, the feedback status is spoken through the page announcer; the editor field is named `Edit your message`.
+- ARIA: `<article aria-label="<author> at <time>">` so each message has a unique name (Cloudscape), repeated in a visually hidden line at its start for browse mode; `aria-busy` while loading or streaming; actions are a `role="group"` named `Message actions`; Feedback is a menu button (`aria-haspopup="menu"`, `aria-expanded`) whose chosen item is `aria-checked`, the feedback status is spoken through the page announcer, in a narrow row too, where the choice is made in More; the editor field is named `Edit your message`.
 - Announcement: when an assistant or system message turns `success` or `error` (or mounts finished after the conversation is ready), its text is read once through the `Conversation` live region.
 - Never rely on alignment alone: every message names its author in its accessible name and hidden line (or is `grouped` after one that does).
 - Contrast, documented pairs only (`rules/azion-ui-tokens.md`): `--text-default` on `--bg-surface-raised` (the user bubble), `--text-muted` on `--bg-canvas` or the host's `--bg-surface` (the system line, the hover time, the action icons: Lc 45 for the glyphs, 4.5:1 for the text), `--text-danger` on the same surface (the error line). Nothing muted sits on the bubble.
@@ -258,7 +259,7 @@ _None._
 
 - Container queries: none; user bubbles cap at 70 % of the thread width, assistant content fills it.
 - Narrow: the action row stays one line; below 480 px of its own width it moves Good response, Bad response and Try again into More (measured with a resize observer, so a response in a narrow drawer gets the phone row too).
-- Touch: every action is a 32 px `IconButton` with a 44 px target on a coarse pointer; a prompt's Copy and Edit are always visible on a coarse pointer.
+- Touch: every action is a 32 px `IconButton` with a 44 px target on a coarse pointer; a prompt's Copy and Edit are always visible on a coarse pointer. The action row spaces its buttons `--spacing-sm` apart on a coarse pointer, so no hit area is cut by its neighbour.
 - Reflow: long words break (`break-words`); code and tables scroll in their own blocks.
 
 ## Performance

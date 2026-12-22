@@ -3,11 +3,11 @@ name: kbd
 category: content
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: fbfefa6f3576c715adbc660087e39dba63621a22be3fe80f9d92c75f63a9da17
+checksum: 7cbff004f5f2940c4c9cd883f5254eb005692fc1158abfa2f84106a5d87632dd
 created: 2026-07-23
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # Kbd — Component Spec
@@ -137,7 +137,7 @@ _none_
 
 - A keycap never wraps inside itself (`inline-flex`); a `separate` sequence wraps between keycaps only where the surrounding text wraps.
 - No touch target and no hover affordance: Kbd is non-interactive.
-- Inside a button, the keycap hides on a coarse pointer (`pointer-coarse:in-[button]:hidden`): a touch phone has no keyboard to press it with. On a fine pointer it stays, and a disabled button greys it with its label (`in-[button:disabled]:text-(--text-disabled)`), so the button never reads half enabled.
+- Inside a button, the keycap hides on a coarse pointer (`pointer-coarse:in-[button]:hidden`): a touch phone has no keyboard to press it with. On a fine pointer it stays, and a button that is disabled, disabled with a reason or loading greys it with its label (`in-[button:is(:disabled,[aria-disabled=true])]:text-(--text-disabled)`), so the button never reads half enabled.
 
 ## Performance
 

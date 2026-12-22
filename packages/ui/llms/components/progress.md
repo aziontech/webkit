@@ -81,13 +81,13 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - `data-variant` mirrors `variant`: `rounded` | `flat`.
 - `data-size` mirrors the `size` prop: `tiny` | `small` | `medium` | `large`
 - `data-indeterminate` is present while `indeterminate` is `true`
-- `data-severity` mirrors the `severity` prop when it is set (`neutral` | `info` | `success` | `warning` | `danger`), on the root and the fill.
+- `data-severity` mirrors the `severity` prop when it is set (`neutral` | `info` | `success` | `warning` | `danger`), on the root and the fill. It also colours the sweeping segments while `indeterminate`.
 
 ## Accessibility
 
 - Non-interactive: the bar is not focusable and takes no keyboard input.
 - Name: the bar takes `aria-label` or `aria-labelledby` from the consumer; with neither it is named by the locale catalog (`progress.label`, "Progress"), so a bare bar never fails `aria-progressbar-name`.
-- ARIA: root uses `role="progressbar"`. Determinate sets `aria-valuemin="0"`, `aria-valuemax="<max>"`, `aria-valuenow="<value>"`; indeterminate omits `aria-valuenow` and sets `aria-busy="true"`.
+- ARIA: root uses `role="progressbar"`. Determinate sets `aria-valuemin="0"`, `aria-valuemax="<max>"`, `aria-valuenow="<value>"`, with the value clamped to 0 through `max` like the fill (a `max` of 0 reads and draws as empty); indeterminate omits `aria-valuenow` and sets `aria-busy="true"`.
 
 ## Right-to-left
 
@@ -182,6 +182,6 @@ File: `examples/progress/indeterminate.vue`
 
 #### Simulation
 
-Shows how the bar follows a changing `value`: click **Next** to raise it by 20% each step, and the reset icon button returns it to 0%. The determinate fill updates immediately on each change; determinate progress is not animated, because motion is reserved for the indeterminate loading state.
+Shows how the bar follows a changing `value`: click **Next** to raise it by 20% each step, and the reset icon button returns it to 0%. The fill slides to each new value, and jumps to it when the person prefers reduced motion.
 
 File: `examples/progress/simulation.vue`

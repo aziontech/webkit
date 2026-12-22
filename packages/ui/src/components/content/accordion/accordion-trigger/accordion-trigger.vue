@@ -39,12 +39,6 @@
 
   const onKeydown = (event: globalThis.KeyboardEvent) => {
     switch (event.key) {
-      case 'Enter':
-      case ' ':
-        if (itemCtx.disabled.value) return
-        event.preventDefault()
-        ctx.toggle(itemCtx.value)
-        break
       case 'ArrowDown':
         event.preventDefault()
         ctx.focusSibling(itemCtx.value, 1)

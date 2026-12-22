@@ -69,12 +69,14 @@
     startEditing,
     cancelEditing,
     submitValues,
+    shownError,
     dirty,
     leaveGuard
   } = useAccountPaymentMethodCard(
     editingCard,
     values,
     () => props.disabled || props.loading,
+    () => props.error,
     formEl
   )
 
@@ -94,7 +96,7 @@
     class="w-full max-w-(--layout-measure-form)"
   >
     <template #default>
-      <div class="flex flex-col gap-(--spacing-lg) px-(--spacing-lg) py-(--spacing-lg)">
+      <div class="flex flex-col gap-(--spacing-lg) px-(--spacing-md) py-(--spacing-lg)">
         <CardOnFile
           v-if="!editingCard"
           :change-id="ids.change"
@@ -109,7 +111,7 @@
           :form="cardForm"
           :disabled="disabled"
           :loading="loading"
-          :error="error"
+          :error="shownError"
           :labels="labels"
           @submit="updateCard"
           @cancel="cancelEditing"

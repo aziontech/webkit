@@ -116,6 +116,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - `region` centers the view on its longitude and latitude and magnifies it by its zoom. On `map`, `world` frames the whole landmass; on `globe`, it shows the Americas and the Atlantic. A named region's view is the same on both projections.
 - `globe` hides the far side; dots, cities and labels fade toward the rim. `map` wraps the world at 180° from the view's center.
 - `scale` sizes the drawing around the `position` anchor (the globe's diameter, or the whole world's width on the map, relative to the box); 0 or below falls back to `1`. `offsetX` / `offsetY` move it after that by a fraction of its own width / height.
+- The landmass dots and edge locations behind a label are left out, so the name reads on the plain ground.
 
 ## Accessibility
 

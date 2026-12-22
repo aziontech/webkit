@@ -9,11 +9,13 @@ import { defineComponent, h, nextTick } from 'vue'
 import ScanResults from '../../blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue'
 import RulesList from '../../blocks/view/view-rule-list/view-rule-list.vue'
 import ViewTable from '../../blocks/view/view-table/view-table.vue'
+import TicketList from '../../examples/countdown/ticket-list.vue'
 import DataGridDefault from '../../examples/data-grid/default.vue'
 import DataGridReadonly from '../../examples/data-grid/readonly.vue'
 import DataGridRowSelection from '../../examples/data-grid/row-selection.vue'
 import DataTableDefault from '../../examples/data-table/default.vue'
 import DataTableFixedLayout from '../../examples/data-table/fixed-layout-with-column-sizes.vue'
+import DataTableStickyColumn from '../../examples/data-table/sticky-column.vue'
 import PropertyFilterCollection from '../../examples/property-filter/with-collection.vue'
 import TableCellPresets from '../../examples/table/cell-presets.vue'
 import TableDefault from '../../examples/table/default.vue'
@@ -465,6 +467,72 @@ describe('a column cut at the end edge never shows a partial value', () => {
       expect(status.getBoundingClientRect().right).toBeLessThanOrEqual(
         endEdge(viewport, 'ltr') + 0.5
       )
+      unmount()
+    }
+  })
+})
+
+describe('the column floors of the examples hold their values', () => {
+  const cutValues = (container: Element, columns: string[]): string[] => {
+    const heads = Array.from(
+      container.querySelectorAll('thead th'),
+      (el) => el.textContent?.trim() ?? ''
+    )
+    return Array.from(container.querySelectorAll('tbody tr')).flatMap((row) =>
+      columns.flatMap((column) => {
+        const cell = row.children[heads.findIndex((head) => head.startsWith(column))]!
+        return [cell, ...cell.querySelectorAll('*')]
+          .filter((el) => getComputedStyle(el).textOverflow === 'ellipsis')
+          .filter((el) => el.scrollWidth > el.clientWidth)
+          .map((el) => `${column}: ${el.textContent?.trim()}`)
+      })
+    )
+  }
+
+  it.each([
+    { name: 'default', view: DataTableDefault, columns: ['Name', 'Status'] },
+    {
+      name: 'fixed-layout-with-column-sizes',
+      view: DataTableFixedLayout,
+      columns: ['Name', 'Status', 'ID', 'Last Editor', 'Last Modified']
+    },
+    {
+      name: 'sticky-column',
+      view: DataTableStickyColumn,
+      columns: ['Name', 'Status', 'ID', 'Protocol', 'Last Editor', 'Created', 'Last Modified']
+    }
+  ])('$name cuts no value at 358, 565 or 1200', async ({ view, columns }) => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      for (const width of [358, 565, 1200]) {
+        const { container, unmount } = mount(() => h(view as Component), dir, width)
+        await settle()
+        expect(cutValues(container, columns), `${dir} ${width}`).toEqual([])
+        unmount()
+      }
+    }
+  })
+
+  it('scrolls the sticky-column example under its pinned columns on a desktop', async () => {
+    const { container } = mount(() => h(DataTableStickyColumn as Component), 'ltr', 1200)
+    await settle()
+    const { viewport } = parts(container, 'data-table')
+    expect(viewport.scrollWidth).toBeGreaterThan(viewport.clientWidth)
+  })
+
+  it('keeps the countdown tag inside its cell padding on a phone', async () => {
+    for (const dir of ['ltr', 'rtl'] as const) {
+      const { container, unmount } = mount(() => h(TicketList as Component), dir, 358)
+      await settle()
+      const tags = Array.from(container.querySelectorAll('[data-testid="countdown"]'))
+      expect(tags).toHaveLength(4)
+      for (const tag of tags) {
+        const cell = tag.closest('td')!
+        const padding = Number.parseFloat(getComputedStyle(cell).paddingInlineEnd)
+        const box = cell.getBoundingClientRect()
+        const r = tag.getBoundingClientRect()
+        const slack = dir === 'rtl' ? r.left - box.left : box.right - r.right
+        expect(slack, `${dir} ${tag.textContent}`).toBeGreaterThanOrEqual(padding - 0.5)
+      }
       unmount()
     }
   })

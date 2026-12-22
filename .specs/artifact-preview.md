@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 8
+spec_version: 9
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-18
-checksum: a4c2a76c52fd160387b0f65179c1cd39c37c55d0f1c8bbb6e2ea96c2575d9ac0
+last_updated: 2026-12-22
+checksum: 356b4b00eff5bfc72175011f575069393596251f71d8c9c0da4e5fc32c24c3d7
 ---
 
 # ArtifactPreview — Component Spec
@@ -94,7 +94,7 @@ Extension points: the root `article` carries `data-slot="artifact-preview"` and 
 | -------------- | --------- | -------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
 | `title`        | `string`  | —              | true     | File name or title of what was generated (`cache-rules.json`).                                                  |
 | `description`  | `string`  | `''`           | false    | One line on what it is or does.                                                                                 |
-| `meta`         | `string`  | `''`           | false    | Facts that help recognize it: size, rows, language (`2.4 KB, JSON`).                                           |
+| `meta`         | `string`  | `''`           | false    | Facts that help recognize it: size, rows, language (`2.4 KB, JSON`).                                            |
 | `icon`         | `string`  | `'az az-file'` | false    | Icon class for the file type.                                                                                   |
 | `copyValue`    | `string`  | `''`           | false    | Text the Copy control puts on the clipboard. Empty hides Copy.                                                  |
 | `downloadHref` | `string`  | `''`           | false    | URL of the file for the Download control. Empty hides Download.                                                 |
@@ -167,7 +167,7 @@ _None._
 
 - Container queries: none.
 - Narrow: title and description truncate; actions stay.
-- Touch: actions are `IconButton` / small `Button` (44 px on coarse pointers).
+- Touch: actions are `IconButton` / small `Button` (44 px on coarse pointers). They sit `--spacing-md` apart on a coarse pointer.
 - Reflow: the body scrolls inside the card.
 
 ## Performance

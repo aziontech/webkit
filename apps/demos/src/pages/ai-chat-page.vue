@@ -35,6 +35,7 @@
     holdFirstSend,
     newChatProject,
     saveChatThread,
+    savedAnswer,
     startChat,
     takeFirstSend
   } from '../lib/copilot-chats'
@@ -182,12 +183,15 @@
     return question?.parts.map((part) => (part.type === 'text' ? part.content : '')).join('') ?? ''
   }
 
+  const answerAt = (index: number) =>
+    savedAnswer(messages.value[index]?.id ?? '') ?? answerFor(questionBefore(index))
+
   const withSources = computed<AiChatMessage[]>(() =>
     messages.value.map((message, index) =>
       message.role === 'assistant' && !message.parts.some((part) => part.type === 'tool-call')
         ? {
             ...message,
-            metadata: { ...message.metadata, sources: answerFor(questionBefore(index)).sources }
+            metadata: { ...message.metadata, sources: answerAt(index).sources }
           }
         : message
     )
@@ -204,7 +208,7 @@
   const followUps = computed(() => {
     const last = withSources.value[withSources.value.length - 1]
     if (isLoading.value || last?.role !== 'assistant' || !last.metadata?.sources) return []
-    return answerFor(questionBefore(withSources.value.length - 1)).followUps
+    return answerAt(withSources.value.length - 1).followUps
   })
 
   function runAction(action: GenerativeAction) {

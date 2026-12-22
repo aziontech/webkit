@@ -110,7 +110,7 @@
    "name": "Default",
    "title": "Default",
    "group": "Variants",
-   "summary": "Use `variant=\"wall\"` (the default) for the customers band: the overline and headline over a nine-mark logo wall, with one signed quote from Zoop in the aside and a link out to its case study. A band with no logos and no quote renders only its title.",
+   "summary": "Use `variant=\"wall\"` (the default) for the customers band: the overline and headline over a nine-mark logo wall, with one signed quote from Zoop in the aside and a link out to its case study. A band with no logos and no quote renders nothing at all.",
    "file": "examples/logo-wall-section/default.vue"
   },
   {

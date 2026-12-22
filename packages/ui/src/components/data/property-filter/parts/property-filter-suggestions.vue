@@ -3,7 +3,7 @@
 
   import { useAnchoredPopover } from '../../../../composables/use-anchored-popover'
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
-  import { usePortalLocale, useTranslate } from '../../../../composables/use-translate'
+  import { intlLocale, usePortalLocale, useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import Spinner from '../../../feedback/spinner/spinner.vue'
   import { groupSections, type Suggestion } from '../lib/suggestion'
@@ -47,7 +47,7 @@
   )
 
   const sections = computed(() => groupSections(props.suggestions, props.uid, t))
-  const numberFormat = computed(() => new Intl.NumberFormat(locale.value))
+  const numberFormat = computed(() => new Intl.NumberFormat(intlLocale(locale.value)))
 
   const { resolvedSide, resolvedAlign, panelStyle } = useAnchoredPopover({
     triggerRef: () => props.anchor,

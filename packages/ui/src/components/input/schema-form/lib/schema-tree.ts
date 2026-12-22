@@ -35,7 +35,8 @@ export function expand(
     return [{ ...node, entries }]
   }
   const visitNode = (node: SchemaFormNode): SchemaFormNode[] => {
-    const parent = getAt(value, parentPath(node.path))
+    const path = parentPath(node.path)
+    const parent = path ? getAt(value, path) : value
     if (node.when && !node.when(value, isRecord(parent) ? parent : {})) {
       hidden.push(...valuePaths([node]))
       return []

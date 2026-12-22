@@ -38,7 +38,7 @@ export interface UseListboxContentOptions {
   textFieldSelector: string
   /** Element that takes focus back on close and on Tab; defaults to the trigger. */
   focusTarget?: Readonly<Ref<globalThis.HTMLElement | null>>
-  /** Keeps focus in the focus target on Tab instead of moving on, for a typed field. */
+  /** Tab past the last control of the panel returns to the focus target instead of moving on, for a typed field. */
   holdTab?: MaybeRefOrGetter<boolean>
   /** Leaves focus where it is on open unless a first or last intent asks for an option. */
   keepFocusOnOpen?: MaybeRefOrGetter<boolean>
@@ -50,25 +50,44 @@ export interface UseListboxContentReturn {
   onKeydown: (event: globalThis.KeyboardEvent) => void
   /** Moves focus among the visible options: ArrowDown, ArrowUp, Home or End. */
   navigate: (key: string) => void
+  /** Moves focus to the first control outside the list; false when the panel has none. */
+  enterPanel: () => boolean
 }
 
 const NAVIGATION_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End'])
 
-function tabStaysInPanel(
-  event: globalThis.KeyboardEvent,
-  root: globalThis.HTMLElement | null,
-  holdTab: boolean | undefined
-) {
+const controlsOutsideList = (root: globalThis.HTMLElement) =>
+  tabbableIn(root).filter((el) => !el.closest('[role="listbox"]'))
+
+function focusOutsideList(root: globalThis.HTMLElement | null) {
+  const first = root ? controlsOutsideList(root)[0] : undefined
+  first?.focus()
+  return Boolean(first)
+}
+
+function documentPress(onPress: (event: globalThis.PointerEvent) => void, isOpen: () => boolean) {
+  let disposed = false
+  const stop = () => globalThis.document?.removeEventListener('pointerdown', onPress, true)
+  onScopeDispose(() => {
+    disposed = true
+    stop()
+  })
+  return {
+    listen: () => {
+      if (!disposed && isOpen()) document.addEventListener('pointerdown', onPress, true)
+    },
+    stop
+  }
+}
+
+function tabStaysInPanel(event: globalThis.KeyboardEvent, root: globalThis.HTMLElement | null) {
   const from = event.target
-  if (event.key !== 'Tab' || holdTab || !root || !(from instanceof globalThis.Node)) return false
+  if (event.key !== 'Tab' || !root || !(from instanceof globalThis.Node)) return false
   const side = event.shiftKey
     ? globalThis.Node.DOCUMENT_POSITION_PRECEDING
     : globalThis.Node.DOCUMENT_POSITION_FOLLOWING
-  const stops = tabbableIn(root).filter(
-    (el) =>
-      el !== from &&
-      !el.closest('[role="listbox"]') &&
-      Boolean(from.compareDocumentPosition(el) & side)
+  const stops = controlsOutsideList(root).filter(
+    (el) => el !== from && Boolean(from.compareDocumentPosition(el) & side)
   )
   const next = event.shiftKey ? stops.at(-1) : stops[0]
   if (!next) return false
@@ -86,7 +105,7 @@ function listboxKeydown(
   root: globalThis.HTMLElement | null
 ): void {
   const key = event.key
-  if (tabStaysInPanel(event, root, holdTab)) return
+  if (tabStaysInPanel(event, root)) return
   if (key === 'Escape' || key === 'Tab') {
     if (key === 'Escape' || event.shiftKey || holdTab) event.preventDefault()
     return close(key === 'Tab')
@@ -133,7 +152,7 @@ export function useListboxContent(options: UseListboxContentOptions): UseListbox
   const onKeydown = (event: globalThis.KeyboardEvent) =>
     listboxKeydown(event, close, toValue(options.holdTab), typeahead, navigate, root.value)
 
-  const onDocumentPointerdown = outsidePress(root, triggerEl, isOpen, setOpen)
+  const press = documentPress(outsidePress(root, triggerEl, isOpen, setOpen), isOpen)
 
   watch(
     () => isOpen(),
@@ -149,10 +168,10 @@ export function useListboxContent(options: UseListboxContentOptions): UseListbox
           typeahead,
           toValue(options.filled)
         )
-        document.addEventListener('pointerdown', onDocumentPointerdown, true)
+        press.listen()
       } else {
         const hadFocus = !!root.value?.contains(document.activeElement)
-        document.removeEventListener('pointerdown', onDocumentPointerdown, true)
+        press.stop()
         if (hadFocus) {
           await nextTick()
           focusBack()
@@ -161,13 +180,7 @@ export function useListboxContent(options: UseListboxContentOptions): UseListbox
     }
   )
 
-  onMounted(() => {
-    if (isOpen()) document.addEventListener('pointerdown', onDocumentPointerdown, true)
-  })
+  onMounted(press.listen)
 
-  onScopeDispose(() => {
-    globalThis.document?.removeEventListener('pointerdown', onDocumentPointerdown, true)
-  })
-
-  return { onKeydown, navigate }
+  return { onKeydown, navigate, enterPanel: () => focusOutsideList(root.value) }
 }

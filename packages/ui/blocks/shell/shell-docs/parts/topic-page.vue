@@ -108,8 +108,12 @@
           :level="2"
           >{{ copy.topicRelatedHeading }}</DocHeading
         >
-        <RegistrationFrame class="w-full bg-(--bg-surface)">
-          <ItemList data-doc-chrome>
+        <RegistrationFrame
+          data-doc-block
+          data-doc-chrome
+          class="w-full bg-(--bg-surface)"
+        >
+          <ItemList>
             <DocItem
               v-for="item in related"
               :key="item.href"

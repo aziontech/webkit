@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import { defineComponent } from 'vue'
 
 import Default from '../../../../examples/split-button/default.vue'
@@ -275,6 +276,53 @@ describe('SplitButton', () => {
       expect(view.emitted('update:selectedKey')?.[0]).toEqual(['Deploy preview'])
     })
 
+    it('disables the primary segment while the action it mirrors is disabled', async () => {
+      const onClick = vi.fn()
+      const view = render(SplitButton, {
+        props: {
+          label: 'Deploy',
+          items: model,
+          updateLabelOnSelect: true,
+          selectedKey: 'rollback',
+          disabledReason: 'Read-only role',
+          onClick
+        }
+      })
+      const primary = view.getByTestId('split-button__primary') as HTMLButtonElement
+      expect(primary.textContent).toContain('Rollback release')
+      expect(primary.disabled).toBe(true)
+      expect(primary.hasAttribute('title')).toBe(false)
+      await fireEvent.click(primary)
+      expect(onClick).not.toHaveBeenCalled()
+
+      await openMenu(view)
+      await fireEvent.click(options()[0]!)
+      await waitFor(() => expect(primary.textContent).toContain('Deploy to staging'))
+      expect(primary.disabled).toBe(false)
+    })
+
+    it('keeps focus on the toggle when a picked action starts loading', async () => {
+      const view = render(
+        defineComponent({
+          components: { SplitButton },
+          data: () => ({ model, loading: false }),
+          template: `<SplitButton label="Deploy" :items="model" :loading="loading" @item-click="loading = true" />`
+        })
+      )
+      const toggle = view.getByTestId('split-button__more')
+      toggle.focus()
+      await userEvent.keyboard('{Enter}')
+      await waitFor(() => expect(panel()?.contains(document.activeElement)).toBe(true))
+      await userEvent.keyboard('{Enter}')
+      await waitFor(() =>
+        expect(view.getByTestId('split-button').getAttribute('data-loading')).toBe('true')
+      )
+      await waitFor(() => expect(panel()).toBeNull())
+      expect(document.activeElement).toBe(toggle)
+      await userEvent.keyboard('{Enter}')
+      expect(panel()).toBeNull()
+    })
+
     // ---- Suppression: disabled / loading ---------------------------------------------
     it.each([
       ['disabled', { disabled: true }],
@@ -360,7 +408,10 @@ describe('SplitButton', () => {
     it('blocks both segments in the Loading example', () => {
       const view = render(Loading)
       expect(view.getByTestId('split-button').hasAttribute('data-loading')).toBe(true)
-      expect((view.getByTestId('split-button__more') as HTMLButtonElement).disabled).toBe(true)
+      const toggle = view.getByTestId('split-button__more') as HTMLButtonElement
+      expect(toggle.getAttribute('aria-disabled')).toBe('true')
+      expect(toggle.hasAttribute('data-inert')).toBe(true)
+      expect(toggle.disabled).toBe(false)
     })
 
     it('disables both segments in the Disabled example', () => {
@@ -412,8 +463,12 @@ describe('SplitButton', () => {
     it('runs the primary action from the trailing-slot example', async () => {
       const view = render(WithShortcut)
       await fireEvent.update(view.getByRole('textbox', { name: 'Reply' }), 'The fix is live.')
-      await fireEvent.click(view.getByTestId('split-button__primary'))
+      const primary = view.getByTestId('split-button__primary')
+      primary.focus()
+      await fireEvent.click(primary)
       expect(view.container.textContent).toContain('Replies sent: 1')
+      expect(primary.getAttribute('aria-disabled')).toBe('true')
+      expect(document.activeElement).toBe(primary)
     })
   })
 })

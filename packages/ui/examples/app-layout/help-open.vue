@@ -56,7 +56,9 @@
         <Breadcrumb :items="crumbs" />
       </template>
 
-      <main class="flex flex-col gap-(--spacing-lg) p-(--spacing-md)">
+      <main
+        class="flex flex-col gap-(--spacing-lg) px-(--layout-boundary-inline) py-(--spacing-md)"
+      >
         <PageHeader
           title="Firewall"
           description="The rules that decide which requests reach your workloads."

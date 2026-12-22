@@ -47,11 +47,11 @@
   ]
 
   const columns = [
-    { accessorKey: 'name', header: 'Name', width: 180 },
-    { accessorKey: 'status', header: 'Status', width: 130 },
-    { accessorKey: 'id', header: 'ID', sortable: false, width: 160 },
-    { accessorKey: 'editor', header: 'Last Editor', sortable: false, width: 300 },
-    { accessorKey: 'modified', header: 'Last Modified', width: 220 },
+    { accessorKey: 'name', header: 'Name', width: 180, minWidth: 144 },
+    { accessorKey: 'status', header: 'Status', width: 130, minWidth: 112 },
+    { accessorKey: 'id', header: 'ID', sortable: false, width: 160, minWidth: 80 },
+    { accessorKey: 'editor', header: 'Last Editor', sortable: false, width: 300, minWidth: 168 },
+    { accessorKey: 'modified', header: 'Last Modified', width: 220, minWidth: 184 },
     { id: 'actions', header: '', type: 'action', sortable: false }
   ]
 
@@ -69,7 +69,7 @@
   const statusSeverity = (status) =>
     status === 'Active' ? 'success' : status === 'Degraded' ? 'warning' : 'danger'
 
-  const onRowClick = (_row) => {}
+  const onRowClick = (_event, _row) => {}
   const onRowAction = (_payload) => {}
 </script>
 
@@ -99,7 +99,7 @@
       <span class="sr-only">Actions</span>
     </template>
     <template #cell-actions="{ row }">
-      <DropdownMenuRoot @select="({ value }) => onRowAction({ id: row.id, action: { value } })">
+      <DropdownMenuRoot @select="(_event, value) => onRowAction({ id: row.id, action: { value } })">
         <DropdownMenuTrigger>
           <IconButton
             icon="az az-ellipsis"

@@ -140,17 +140,22 @@
 
   const unregisterPanel = parent.registerSubPanel(() => panelEl.value)
 
-  watch(isOpen, async (open) => {
-    if (!open) {
-      level.setActiveSub(null)
-      return
-    }
-    await nextTick()
-    if (sub.focusOnOpen.value) {
+  watch(isOpen, (open) => {
+    if (open) return
+    level.setActiveSub(null)
+    sub.focusOnOpen.value = false
+  })
+
+  watch(
+    () => isOpen.value && sub.focusOnOpen.value,
+    async (wanted) => {
+      if (!wanted) return
+      await nextTick()
+      if (!isOpen.value || !sub.focusOnOpen.value) return
       focusFirstOption()
       sub.focusOnOpen.value = false
     }
-  })
+  )
 
   onBeforeUnmount(() => {
     stopFollowing()

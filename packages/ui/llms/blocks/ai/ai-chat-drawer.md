@@ -125,6 +125,7 @@ Every prop, event and type, with the go-live code: [ai-chat-drawer/api.md](ai-ch
 - Keep the page visible and unchanged while the drawer is open.
 - Keep the conversation when the drawer closes and reopens during the visit.
 - Use `layout="start"` for every message in the drawer.
+- Leave the typed draft and its attached files in the composer when the reader picks a starter prompt or a follow-up: only the suggestion's text is sent.
 
 ## Don't
 
@@ -139,7 +140,7 @@ In full on the API page: [ai-chat-drawer/api.md](ai-chat-drawer/api.md#copy).
 
 ## Accessibility
 
-- On open, focus goes to the prompt, never to New chat, so a stray Enter sends nothing and wipes nothing. The drawer returns focus to Agent when it closes; `DrawerTitle` names the dialog.
+- On open, focus goes to the prompt, never to New chat, so a stray Enter sends nothing and wipes nothing. When a response finishes, focus returns to the prompt only if it is idle or already in the composer, never away from the page beside the drawer. The drawer returns focus to Agent when it closes; `DrawerTitle` names the dialog.
 - Agent exposes `aria-expanded`.
 - The log is a named `role="log"` with live behavior off; finished responses are announced once through the conversation's polite region.
 - New chat is an icon button with an accessible name; it is disabled while the thread is empty.
@@ -178,18 +179,3 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
 ## Files
 
 The code ships in `@aziontech/ui`: open each file, copy the block with `npx @aziontech/ui add ai/ai-chat-drawer`, or read every file on [ai-chat-drawer/code.md](ai-chat-drawer/code.md).
-
-- `blocks/ai/ai-chat-drawer/ai-chat-drawer.vue` (`Empty`)
-- `blocks/ai/ai-chat-drawer/sample.ts`
-- `blocks/ai/ai-chat-drawer/parts/ai-chat-connection-status.vue`
-- `blocks/ai/ai-chat-drawer/parts/ai-chat-media-segment.vue`
-- `blocks/ai/ai-chat-drawer/parts/ai-chat-structured-fields.vue`
-- `blocks/ai/ai-chat-drawer/parts/ai-chat-tool-segment.vue`
-- `blocks/ai/ai-chat-drawer/parts/ai-chat-turn.vue`
-- `blocks/ai/ai-chat-drawer/parts/drawer-chat-composer.vue`
-- `blocks/ai/ai-chat-drawer/parts/drawer-chat-header.vue`
-- `blocks/ai/ai-chat-drawer/parts/drawer-chat-start.vue`
-- `blocks/ai/ai-chat-drawer/parts/workload-overview.vue`
-- `blocks/ai/ai-chat-drawer/chat-drawer-copy.ts`
-- `blocks/ai/ai-chat-drawer/chat-drawer-workload.ts`
-- `blocks/ai/ai-chat-drawer/composables/use-drawer-composer-focus.ts`

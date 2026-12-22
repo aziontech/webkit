@@ -205,6 +205,9 @@ describe('StoryIndexSection', () => {
     expect((getByRole('textbox', { name: SEARCH.searchAriaLabel }) as HTMLInputElement).value).toBe(
       ''
     )
+    await expect
+      .poll(() => document.activeElement)
+      .toBe(getByRole('textbox', { name: SEARCH.searchAriaLabel }))
   })
 
   it('renders the load-more button when moreLabel is set', () => {
@@ -291,6 +294,29 @@ describe('StoryIndexSection', () => {
     await userEvent.click(within(applied).getByRole('button'))
     expect(queryByTestId(`${TESTID}__applied`)).toBeNull()
     expect(cardNames(getByRole)).toHaveLength(items.length)
+  })
+
+  it('moves focus to the neighbouring chip when one is removed, then to the filter button', async () => {
+    const { getByTestId } = band()
+
+    await pick('Industry', 'Tech')
+    await pick('Solution', 'Build')
+    const chipButtons = () => within(getByTestId(`${TESTID}__applied`)).getAllByRole('button')
+    await waitFor(() => expect(chipButtons()).toHaveLength(2))
+
+    await userEvent.click(chipButtons()[0]!)
+    await waitFor(() => expect(chipButtons()).toHaveLength(1))
+    await waitFor(() => expect(document.activeElement).toBe(chipButtons()[0]))
+    expect(getByTestId(`${TESTID}__applied`).textContent).toContain('Solution: Build')
+
+    await userEvent.click(chipButtons()[0]!)
+    await waitFor(() => expect(document.activeElement).toBe(getByTestId(`${TESTID}__filter`)))
+  })
+
+  it('sets the no-match title one level under the band title', () => {
+    const { getByRole } = band({ items: [] })
+
+    expect(getByRole('heading', { level: 3, name: EMPTY.emptyTitle })).toBeInTheDocument()
   })
 
   it('searches the options only of a select with more than seven', async () => {

@@ -10,7 +10,7 @@
 
   import { useInteractive } from '../composables/use-interactive'
   import { format, messages as t } from '../lib/i18n'
-  import { resolvedTheme, settings } from '../lib/settings'
+  import { resolvedTheme, restored, settings } from '../lib/settings'
   import type { StageItem, StageTheme, StageWidth } from '../lib/stage'
   import type { Highlighted } from '../lib/types'
   import BlockFrame from './block-frame.vue'
@@ -310,7 +310,7 @@
           :folder="folder"
           :load="loadCode"
         />
-        <FramePlaceholder v-else-if="app && !interactive" />
+        <FramePlaceholder v-else-if="app && !(interactive && restored)" />
         <BlockFrame
           v-else
           :key="frameKey"

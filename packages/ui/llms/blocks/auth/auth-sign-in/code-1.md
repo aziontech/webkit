@@ -36,4 +36,3 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/auth/auth-sign-in/parts/sign-in-footer.vue`
 - `blocks/auth/auth-sign-in/parts/signed-in-as.vue`
 - `blocks/auth/auth-sign-in/parts/scope-list.vue`
-- `blocks/auth/auth-sign-in/parts/sign-up-card.vue`

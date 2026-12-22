@@ -4,11 +4,13 @@ import { userEvent } from 'vitest/browser'
 
 import CreateInDrawer from '../../../../blocks/create/create-drawer/create-drawer.vue'
 import AddRecordDrawer from '../../../../blocks/create/create-drawer/parts/add-record-drawer.vue'
+import CertificateDrawer from '../../../../blocks/create/create-drawer/parts/certificate-drawer.vue'
 import DeploymentSettingsDrawer from '../../../../blocks/create/create-drawer/parts/deployment-settings-drawer.vue'
 import FunctionInstanceDrawer from '../../../../blocks/create/create-drawer/parts/function-instance-drawer.vue'
 import OriginsPage from '../../../../blocks/create/create-drawer/parts/origins-page.vue'
 import Certificate from '../../../../blocks/create/create-drawer/variants/certificate.vue'
 import CreateEnvironment from '../../../../blocks/create/create-drawer/variants/create-environment.vue'
+import EditDomain from '../../../../blocks/create/create-drawer/variants/edit-domain.vue'
 import FunctionInstance from '../../../../blocks/create/create-drawer/variants/function-instance.vue'
 import InstanceError from '../../../../blocks/create/create-drawer/variants/instance-error.vue'
 import InstanceLoading from '../../../../blocks/create/create-drawer/variants/instance-loading.vue'
@@ -104,6 +106,32 @@ describe('create-drawer#Certificate', () => {
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull(), wait)
     expect(document.querySelector('[role="alertdialog"]')).toBeNull()
+  })
+})
+
+describe('create-drawer#Certificate live data', () => {
+  it('opens blank with empty defaults', async () => {
+    render(CertificateDrawer, { props: { defaultValues: {} } })
+    const panel = await openDrawer(/Create certificate/)
+    expect(within(panel).getByRole<HTMLInputElement>('textbox', { name: /^Name\b/ }).value).toBe('')
+    expect(panel.querySelector('textarea')?.value).toBe('')
+  })
+
+  it('counts the expiry from now, and an expired certificate stops Save', async () => {
+    const view = render(CertificateDrawer, { props: { now: '2026-12-22T00:00:00Z' } })
+    const panel = await openDrawer(/Create certificate/)
+    expect(panel.textContent).toContain('Valid for 709 more days')
+    await view.rerender({ now: '2029-01-01T00:00:00Z' })
+    expect(within(panel).getByText('Expired')).toBeTruthy()
+    await fireEvent.update(
+      panel.querySelectorAll('textarea')[1] as HTMLTextAreaElement,
+      '-----BEGIN PRIVATE KEY-----'
+    )
+    await fireEvent.click(buttonIn(panel, 'Save'))
+    await waitFor(() =>
+      expect(panel.querySelectorAll('textarea')[0]?.getAttribute('aria-invalid')).toBe('true')
+    )
+    expect(view.emitted('submit')).toBeUndefined()
   })
 })
 
@@ -244,6 +272,46 @@ describe('create-drawer', () => {
       ]
     })
     await waitFor(() => expect(select.textContent).toContain('Canary'))
+  })
+
+  it('keeps the edited environment when the list loads after the drawer opened', async () => {
+    const option = (value: string) => ({
+      value,
+      label: value,
+      deploymentPolicy: 'versioned_urls' as const
+    })
+    const view = render(CreateInDrawer, {
+      props: {
+        defaultOpen: true,
+        mode: 'edit',
+        environments: [],
+        defaultValues: { domain: 'acme-store', environment: 'Staging' }
+      }
+    })
+    const dialog = await screen.findByRole('dialog')
+    await view.rerender({ environments: [option('Production'), option('Staging')] })
+    const select = within(dialog).getByRole('combobox', { name: /Environment/ })
+    await waitFor(() => expect(select.textContent).toContain('Staging'))
+    await view.rerender({
+      environments: [option('Production'), option('Staging'), option('Canary')]
+    })
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+    expect(view.emitted<unknown[]>('submit')?.[0]?.[1]).toMatchObject({ environment: 'Staging' })
+  })
+
+  it('puts the chosen certificate back after a visit to the free platform domain', async () => {
+    render(EditDomain)
+    await userEvent.click(screen.getByRole('button', { name: 'Actions for www.example.com' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }))
+    const dialog = await screen.findByRole('dialog')
+    const certificate = () => within(dialog).getByRole('combobox', { name: /Certificate/ })
+    expect(certificate().textContent).toContain('example.com wildcard')
+    await fireEvent.click(within(dialog).getByRole('radio', { name: /free/i }))
+    await waitFor(() =>
+      expect(within(dialog).queryByRole('combobox', { name: /Certificate/ })).toBeNull()
+    )
+    await fireEvent.click(within(dialog).getByRole('radio', { name: /my own/i }))
+    await waitFor(() => expect(certificate().textContent).toContain('example.com wildcard'))
   })
 
   it('keeps the values after a failed save and retries from the alert', async () => {
@@ -460,6 +528,34 @@ describe('create-drawer#FunctionInstance', () => {
     expect(dialogs()).toHaveLength(1)
   })
 
+  it('blocks Save on invalid JSON until the JSON or a field replaces it', async () => {
+    const view = render(FunctionInstanceDrawer)
+    await fireEvent.click(screen.getByRole('button', { name: 'Edit resize-product-images' }))
+    const drawer = await waitFor(() => {
+      expect(dialogs()).toHaveLength(1)
+      return lastDialog()
+    })
+    const panel = within(drawer)
+    await fireEvent.click(panel.getByRole('radio', { name: 'JSON' }))
+    const editor = await waitFor(() => {
+      const node = drawer.querySelector<HTMLTextAreaElement>('textarea')
+      expect(node).not.toBeNull()
+      return node as HTMLTextAreaElement
+    })
+    await fireEvent.update(editor, '{ "width": ')
+    await fireEvent.click(panel.getByRole('radio', { name: 'Fields' }))
+    await panel.findByLabelText(/Width/)
+    await fireEvent.click(panel.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(drawer.querySelector('textarea')).not.toBeNull())
+    expect(view.emitted('submit')).toBeUndefined()
+    await fireEvent.click(panel.getByRole('radio', { name: 'Fields' }))
+    await fireEvent.update(await panel.findByLabelText(/Width/), '640')
+    await fireEvent.click(panel.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(view.emitted('submit')).toHaveLength(1))
+    const [[, record]] = view.emitted('submit') as [[Event, { args: { width: number } }]]
+    expect(record.args.width).toBe(640)
+  })
+
   it('confirms Delete with the consequence and removes the row with a toast', async () => {
     render(FunctionInstance)
     await fireEvent.click(screen.getByRole('button', { name: 'Delete resize-product-images' }))
@@ -469,7 +565,11 @@ describe('create-drawer#FunctionInstance', () => {
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Edit resize-product-images' })).toBeNull()
     )
-    expect(await screen.findByText('resize-product-images deleted.')).toBeTruthy()
+    expect(
+      await screen.findByText('resize-product-images deleted.', {
+        ignore: '[aria-live], script, style'
+      })
+    ).toBeTruthy()
   })
 
   it('closes an untouched edit at once on Escape', async () => {

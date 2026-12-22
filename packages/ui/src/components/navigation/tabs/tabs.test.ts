@@ -1,6 +1,6 @@
 import '../../../test/reflow.css'
 
-import { fireEvent, render } from '@testing-library/vue'
+import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { commands, userEvent as keyboardUser } from 'vitest/browser'
 import { createSSRApp, defineComponent, h, nextTick, ref } from 'vue'
@@ -73,6 +73,78 @@ describe('Tabs', () => {
       })
       render(Host)
       shown.value = false
+      await nextTick()
+      expect(onUpdate).not.toHaveBeenCalled()
+    })
+
+    it('selects the first enabled tab once when v-model starts at null', async () => {
+      const active = ref<string | null>(null)
+      const onUpdate = vi.fn()
+      const view = render(
+        defineComponent({
+          components: { TabsRoot, TabsList, TabsTrigger },
+          setup: () => ({ active, onUpdate }),
+          template: `
+            <TabsRoot v-model="active" @update:model-value="onUpdate">
+              <TabsList>
+                <TabsTrigger value="a" label="A" disabled />
+                <TabsTrigger value="b" label="B" />
+                <TabsTrigger value="c" label="C" />
+              </TabsList>
+            </TabsRoot>`
+        })
+      )
+      await nextTick()
+      expect(active.value).toBe('b')
+      expect(onUpdate).toHaveBeenCalledTimes(1)
+      expect(view.getByRole('tab', { name: 'B' })).toHaveAttribute('aria-selected', 'true')
+    })
+
+    const Closable = (bound: boolean, onUpdate: (value: string) => void) => {
+      const keys = ref(['a', 'b', 'c'])
+      const active = ref('a')
+      const Host = defineComponent({
+        components: { TabsRoot, TabsList, TabsTrigger, TabsContent },
+        setup: () => ({ keys, active, onUpdate }),
+        template: `
+          <TabsRoot ${bound ? 'v-model="active"' : ''} @update:model-value="onUpdate">
+            <TabsList><TabsTrigger v-for="key in keys" :key="key" :value="key" :label="key" /></TabsList>
+            <TabsContent v-for="key in keys" :key="key" :value="key">Panel {{ key }}</TabsContent>
+          </TabsRoot>`
+      })
+      return { Host, keys }
+    }
+
+    it('moves an uncontrolled root to the first tab when the picked tab is removed', async () => {
+      const onUpdate = vi.fn()
+      const { Host, keys } = Closable(false, onUpdate)
+      const view = render(Host)
+      await fireEvent.click(view.getByRole('tab', { name: 'c' }))
+      expect(view.getByRole('tab', { name: 'c' })).toHaveAttribute('aria-selected', 'true')
+      onUpdate.mockClear()
+
+      keys.value = ['a', 'b']
+      await waitFor(() =>
+        expect(view.getByRole('tab', { name: 'a' })).toHaveAttribute('aria-selected', 'true')
+      )
+      expect(onUpdate).toHaveBeenCalledTimes(1)
+      expect(view.getByText('Panel a').closest('[role="tabpanel"]')).not.toHaveAttribute('hidden')
+
+      onUpdate.mockClear()
+      view.unmount()
+      await nextTick()
+      expect(onUpdate).not.toHaveBeenCalled()
+    })
+
+    it('emits nothing when the picked tab of a v-model root is removed', async () => {
+      const onUpdate = vi.fn()
+      const { Host, keys } = Closable(true, onUpdate)
+      const view = render(Host)
+      await fireEvent.click(view.getByRole('tab', { name: 'c' }))
+      onUpdate.mockClear()
+
+      keys.value = ['a', 'b']
+      await nextTick()
       await nextTick()
       expect(onUpdate).not.toHaveBeenCalled()
     })
@@ -1057,6 +1129,23 @@ describe('Tabs', () => {
         expect(next.getAttribute('aria-label')).toBe('Next tabs')
         await expectNoA11yViolations(container)
       })
+    })
+
+    it('follows the active tab when the text direction flips', async () => {
+      const dir = ref('ltr')
+      const { container } = render(
+        defineComponent({
+          components: { Row },
+          setup: () => ({ dir }),
+          template: `<div :dir="dir" style="width: 760px"><Row value="trace" /></div>`
+        })
+      )
+      await settle()
+      expectIndicatorOnTab(container, 'Trace')
+      dir.value = 'rtl'
+      await settle()
+      await settle()
+      expectIndicatorOnTab(container, 'Trace')
     })
 
     it('sits on the active tab of a scrolled right-to-left list', async () => {

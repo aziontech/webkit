@@ -140,7 +140,7 @@ Then delete `sample.ts` and its import.
 
 - **Translate or reword through `labels`:** every string lives in `lib/release-impact-copy.ts`; pass `labels` with any key (`{ deployRelease: 'Implantar release' }`) to replace it.
 - **Title:** "Review and deploy". **Commit:** "Deploy release"; in progress "Deploying…".
-- **Confirmation:** "Deploy this release?" and one sentence with the resources, versions and reach.
+- **Confirmation:** "Deploy this release?" and one sentence with the resources, versions and reach. While the impact is computing, or when it could not be read, the sentence says so and names no count; a truncated list says "at least 3 projects".
 - **Selecting settings:** title "Select deployment settings"; search "Search 6 Deployment Settings"; "2 selected", "Select all", "Clear"; workloads "4 workloads affected" or "No workloads deploy with it yet"; no match "No Deployment Settings match" with "Clear search"; footer "Select at least one Deployment Setting to continue."
 - **Versions:** "Track latest Ready", "resolves at deploy", "Pin a ready version", tag "Current".
 - **Blockers:** "<name> has no Ready version, so the release cannot be deployed."

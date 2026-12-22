@@ -2,6 +2,8 @@ import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
 import { readonly, type Ref, ref, watch } from 'vue'
 
 export interface UseVersionDescriptionOptions {
+  /** Id of the version the history opens on; a switch closes the editor. */
+  versionId: () => string
   /** The comment of the version the history opens on. */
   comment: () => string
   /** The `history-open` model. */
@@ -30,9 +32,12 @@ export function useVersionDescription(
   const { draftText, editing } = options
 
   watch(
-    options.comment,
-    (next) => {
-      description.value = next
+    [options.versionId, options.comment] as const,
+    ([id, comment], [previousId]) => {
+      description.value = comment
+      if (id === previousId) return
+      editing.value = false
+      draftText.value = comment
     },
     { immediate: true }
   )

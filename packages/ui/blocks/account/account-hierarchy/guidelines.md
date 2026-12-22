@@ -74,14 +74,14 @@ The block takes its records through props and emits every action; it fetches not
 | `error`        | `ResourceErrorInput`                 | Why the load failed, shown in the danger `Alert` with Try again. A typed `ResourceError` with 401 or 403 shows a lock `EmptyState` (no Try again), 404 or 410 a not-found one (`resourceErrorKind` of `@aziontech/ui/utils/resource-error`). |
 | `labels`       | `AccountHierarchyLabels`             | Copy that replaces the English defaults of `hierarchy-copy.ts`, key by key.                                                                                                                                                                  |
 
-| Event     | Payload                               | When                                                                                  |
-| --------- | ------------------------------------- | ------------------------------------------------------------------------------------- |
-| `refresh` | `(event)`                             | Refresh.                                                                              |
-| `retry`   | `(event)`                             | Try again in the error alert.                                                         |
-| `move`    | `(event, { resources, destination })` | Move was confirmed; the rows already sit under the new parent.                        |
-| `labels`  | `(event, { resources, add, remove })` | Save labels was confirmed; the rows already show the new labels.                      |
-| `delete`  | `(event, resources)`                  | Delete was confirmed; `resources` holds everything removed, what was inside included. |
-| `undo`    | `(event, { action, resources })`      | Undo in the toast after a move or a delete; the rows are already back.                |
+| Event     | Payload                               | When                                                                                                                                  |
+| --------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `refresh` | `(event)`                             | Refresh.                                                                                                                              |
+| `retry`   | `(event)`                             | Try again in the error alert.                                                                                                         |
+| `move`    | `(event, { resources, destination })` | Move was confirmed; the rows already sit under the new parent. A resource selected with its parent is not listed: it moves inside it. |
+| `labels`  | `(event, { resources, add, remove })` | Save labels was confirmed; the rows already show the new labels.                                                                      |
+| `delete`  | `(event, resources)`                  | Delete was confirmed; `resources` holds everything removed, what was inside included.                                                 |
+| `undo`    | `(event, { action, resources })`      | Undo in the toast after a move or a delete; the rows are already back.                                                                |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
@@ -144,7 +144,7 @@ Then delete `sample.ts` and its import.
 - The chevron is pointer-only and hidden from assistive technology; the row's `aria-expanded` is the state.
 - The action row is a `role="group"` named `Resource actions` (plain Tab order, no arrow-key toolbar).
 - A change of selection announces the inspector heading through the page announcer (`useAnnouncer`). Its role bindings are a list named `Role bindings`, and each says where it is set in words, never by its mark alone.
-- The drawers and the delete dialog trap focus and return it to the button that opened them.
+- The drawers and the delete dialog trap focus and return it to the button that opened them. Close details moves focus to Show details in the toolbar.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits the Move and Labels drawers, the same as Move and Save labels; Save labels takes it only once a label is chosen. Both buttons carry `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States

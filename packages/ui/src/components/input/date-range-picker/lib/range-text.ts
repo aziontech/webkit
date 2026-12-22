@@ -1,3 +1,4 @@
+import { intlLocale } from '../../../../composables/use-translate'
 import type { MessageKey, MessageParams } from '../../../../i18n/types'
 import { formatValueLabel } from '../../date-picker/format'
 import {
@@ -61,7 +62,7 @@ export const durationText = (
   duration: DateRangeDuration,
   unitDisplay: 'long' | 'short' = 'long'
 ): string =>
-  new Intl.NumberFormat(locale, {
+  new Intl.NumberFormat(intlLocale(locale), {
     style: 'unit',
     unit: duration.unit,
     unitDisplay
@@ -79,7 +80,7 @@ export const refreshText = (t: DateRangeTranslate, seconds: number): string => {
 export const intervalText = (t: DateRangeTranslate, locale: string, seconds: number): string => {
   if (seconds <= 0) return t('dateRangePicker.refreshOff')
   const unit = intervalUnit(seconds)
-  return new Intl.NumberFormat(locale, {
+  return new Intl.NumberFormat(intlLocale(locale), {
     style: 'unit',
     unit,
     unitDisplay: 'short'

@@ -42,7 +42,7 @@
         v-if="charge"
         class="flex flex-col"
       >
-        <div class="flex flex-col gap-(--spacing-md) px-(--spacing-lg) py-(--spacing-lg)">
+        <div class="flex flex-col gap-(--spacing-md) px-(--spacing-md) py-(--spacing-lg)">
           <div
             v-for="row in charge.rows"
             :key="row.label"
@@ -63,7 +63,7 @@
         <Separator />
 
         <div
-          class="flex flex-wrap items-baseline justify-between gap-(--spacing-sm) px-(--spacing-lg) py-(--spacing-lg)"
+          class="flex flex-wrap items-baseline justify-between gap-(--spacing-sm) px-(--spacing-md) py-(--spacing-lg)"
         >
           <span class="text-title-sm text-(--text-default)">{{ copy.total }}</span>
           <span class="flex items-baseline gap-(--spacing-xs)">

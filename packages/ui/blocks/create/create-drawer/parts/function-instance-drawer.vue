@@ -177,7 +177,9 @@
   watch(
     () => form.args,
     (value) => {
-      if (view.value === 'fields') json.value = stringify(value)
+      if (view.value !== 'fields') return
+      json.value = stringify(value)
+      jsonMarkers.value = []
     }
   )
 

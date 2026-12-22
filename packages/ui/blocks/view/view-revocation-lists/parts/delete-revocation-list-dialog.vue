@@ -40,7 +40,7 @@
     const revoked = countLabel(list.revokedCount, copy.value.certificateNoun, formatNumber)
     if (!list.usedBy.length) return copy.value.deleteConsequenceUnused(revoked)
     const names = formatList(list.usedBy.map((workload) => workload.name))
-    return copy.value.deleteConsequence(names, list.usedBy.length, revoked)
+    return copy.value.deleteConsequence(names, list.usedBy.length, revoked, list.revokedCount)
   })
 </script>
 

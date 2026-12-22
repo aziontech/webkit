@@ -66,6 +66,9 @@
   })
 
   const isProjectOpen = (id: string): boolean => props.expandAll || openKeys.value.includes(id)
+  const toggleProject = (id: string): void => {
+    if (!props.expandAll) openKeys.value = toggleIn(openKeys.value, id)
+  }
 
   const actionsEl = ref<HTMLElement | null>(null)
   const engaged = ref(false)
@@ -132,7 +135,7 @@
           :row="row"
           :open="isProjectOpen(row.project.id)"
           :data-testid="`${ctx.testId.value}__project`"
-          @toggle="openKeys = toggleIn(openKeys, row.project.id)"
+          @toggle="toggleProject(row.project.id)"
         />
       </ul>
     </template>

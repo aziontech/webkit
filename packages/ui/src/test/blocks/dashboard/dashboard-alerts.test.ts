@@ -207,4 +207,26 @@ describe('dashboard/dashboard-alerts', () => {
     )
     host.remove()
   })
+
+  it('reads a count of 0 on every level as no open alerts, never NaN%', async () => {
+    const levels = [
+      { id: 'critical' as const, count: 0 },
+      { id: 'high' as const, count: 0 }
+    ]
+    const view = render(DashboardAlerts, { props: { openByLevel: levels } })
+    expect(view.container.textContent).not.toContain('NaN')
+    await waitFor(() => expect(view.container.textContent).toContain('No open alerts'))
+    cleanup()
+    const quiet = render(DashboardAlerts, {
+      props: {
+        kpis: {},
+        series: [],
+        openByLevel: levels,
+        types: [],
+        entities: [],
+        alerts: []
+      }
+    })
+    expect(quiet.getByTestId('dashboard-alerts__empty')).toBeTruthy()
+  })
 })

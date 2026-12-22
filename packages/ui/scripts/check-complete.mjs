@@ -4,11 +4,12 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import { build } from './build-catalog.mjs'
 import { exportTarget } from './lib/exports.mjs'
 import { getSection, parseSpecFile } from '../../../contributing/hooks/lib/spec.mjs'
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
-export const DEFAULT_ROOT = resolve(SCRIPT_DIR, '../../..')
+const DEFAULT_ROOT = resolve(SCRIPT_DIR, '../../..')
 export const BASELINE = join(SCRIPT_DIR, 'complete-baseline.json')
 
 export const CHECKS = {
@@ -107,9 +108,8 @@ function loadSpec(root, name) {
   return { status: frontmatter?.status ?? null, body: body ?? '' }
 }
 
-export function collectFindings(root = DEFAULT_ROOT) {
+export function collectFindings(root, catalog) {
   const pkgDir = join(root, 'packages/ui')
-  const catalog = readJson(join(pkgDir, 'catalog.json'))
   const exportsMap = Object.fromEntries(
     Object.entries(readJson(join(pkgDir, 'package.json')).exports ?? {}).map(([k, v]) => [
       k,
@@ -219,8 +219,8 @@ export function summarize(keys) {
   return counts
 }
 
-function main(argv) {
-  const findings = collectFindings()
+async function main(argv) {
+  const findings = collectFindings(DEFAULT_ROOT, await build())
   const current = [...findings.keys()].sort()
   const counts = Object.entries(summarize(current))
     .map(([k, n]) => `${k} ${n}`)
@@ -295,5 +295,5 @@ function fail(introduced, stale, findings) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  process.exit(main(process.argv.slice(2)))
+  process.exit(await main(process.argv.slice(2)))
 }

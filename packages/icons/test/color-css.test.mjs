@@ -24,6 +24,10 @@ const built = (() => {
   }
 })()
 
+const DARK_INK =
+  /--az-color-dark-image: var\(--az-color-dark\) url\("data:image\/svg\+xml,[^"]*%23FAFAFA/
+const ruleOf = (css, selector) => css.split(`${selector} {`)[1]?.split('}')[0] ?? ''
+
 test('the default entry is the font only; the colour logos are opt-in exports', () => {
   const build = readFileSync(join(ROOT, 'scripts/build-icons.mjs'), 'utf8')
   const barrel = build.match(/const barrelContent = `([^`]*)`/)[1]
@@ -42,13 +46,44 @@ test('every colour logo is one Tailwind utility, so only the used ones compile',
   assert.match(built.utilities, /^\.az-color \{/m)
 })
 
+test('the Cursor cube follows the theme, so its shaded faces stay visible in dark', () => {
+  const svg = readFileSync(join(ROOT, 'src/svg-raw/az-color/az-cursor.svg'), 'utf8')
+  for (const [stop] of svg.matchAll(/<stop\b[^>]*>/g))
+    assert.match(stop, /stop-color="currentColor"/)
+  assert.match(ruleOf(built.all, '.az-color.az-cursor'), DARK_INK)
+})
+
 test('a theme-aware logo keeps its dark ink in the utility', () => {
   const inked = colorNames.filter((name) =>
-    new RegExp(`\\[data-theme=dark\\] \\.az-color\\.${name}[ ,]`).test(built.all)
+    /currentColor/i.test(readFileSync(join(ROOT, `src/svg-raw/az-color/${name}.svg`), 'utf8'))
   )
   assert.ok(inked.length > 0)
   for (const name of inked) {
-    const block = built.utilities.split(`@utility ${name} {`)[1].split('\n}\n')[0]
-    assert.match(block, /:is\(\[data-theme=dark\], \.dark\) &\.az-color \{/, name)
+    assert.match(ruleOf(built.all, `.az-color.${name}`), DARK_INK, name)
+    const utility = built.utilities.split(`@utility ${name} {`)[1].split('\n}\n')[0]
+    assert.match(utility, DARK_INK, name)
+    assert.equal(utility.match(/url\("data:/g).length, 2, `${name} holds one drawing per ink`)
+  }
+})
+
+test('the dark ink follows the same scopes as the theme: pinned, system and unpinned', () => {
+  const scopes = readFileSync(join(ROOT, '../theme/src/tokens/theme-colors.js'), 'utf8')
+  for (const css of [built.all, built.utilities]) {
+    for (const scope of ['DARK_SELECTOR', 'SYSTEM_SELECTOR', 'UNPINNED_ROOT', 'LIGHT_SELECTOR']) {
+      const selector = scopes.match(new RegExp(`${scope} = '([^']+)'`))[1]
+      for (const part of selector.split(', ')) {
+        const value = scope === 'LIGHT_SELECTOR' ? 'initial' : ''
+        const escaped = part.replace(/[[\]().]/g, '\\$&')
+        assert.match(
+          css,
+          new RegExp(`${escaped}(?:,\\s*[^{]+)? \\{\\s*--az-color-dark: ${value};`),
+          part
+        )
+      }
+    }
+    assert.match(
+      css,
+      /@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme=light\]\)/
+    )
   }
 })

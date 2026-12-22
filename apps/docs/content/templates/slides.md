@@ -74,12 +74,12 @@ Leading is an exact value in points (PowerPoint: Line Spacing › Exactly; Googl
 
 ## Logo on the deck
 
-| Where             | Lockup and ink                                | Size and place                                              |
-| ----------------- | --------------------------------------------- | ----------------------------------------------------------- |
-| Cover             | Default, orange                               | 40 px tall (200 px wide) at x 96, y 96                      |
-| Every other slide | Default, orange                               | 24 px tall (120 px wide) at x 96, y 1004, in the footer row |
-| Closing slide     | Tagline, orange on dark                       | 56 px tall (1,036 px wide), centered at y 480               |
-| Partner slide     | Azion first, then partners (Brand › Partners) | Logos on one baseline, each in its own equal box            |
+| Where             | Lockup and ink                                   | Size and place                                              |
+| ----------------- | ------------------------------------------------ | ----------------------------------------------------------- |
+| Cover             | Default, orange                                  | 40 px tall (200 px wide) at x 96, y 96                      |
+| Every other slide | Default, orange                                  | 24 px tall (120 px wide) at x 96, y 1004, in the footer row |
+| Closing slide     | Tagline, orange on dark                          | 56 px tall (1,036 px wide), centered at y 480               |
+| Partner slide     | Azion first, then partners (Brand › Co-branding) | Logos on one baseline, each in its own equal box            |
 
 Take the files from Brand › Logo (`/logos/azion-logo-<lockup>-<ink>.svg`); never retype "AZION" or crop the "A" out of the wordmark. Keep half the logo's height clear on every side. The extended "technologies" lockup never goes on a slide.
 

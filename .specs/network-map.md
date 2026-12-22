@@ -3,10 +3,10 @@ name: network-map
 category: content
 structure: monolithic
 status: implemented
-spec_version: 4
-checksum: 91b3b79e91efc9886dc24bef16ee8d02a490cda5c88aeaa2ee4b03862a95f8c9
+spec_version: 5
+checksum: c0cb3a4511258ac2313da39c29c08523f208daae363b8eee70fac4f272ebfcad
 created: 2026-09-26
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # Network Map — Component Spec
@@ -112,7 +112,8 @@ A decorative, full-bleed layer that draws the dotted world with Azion's network 
 - `globe` hides the far side; dots, cities and labels fade toward the rim. `map` wraps the world at 180° from the view's center.
 - `scale` sizes the drawing around the `position` anchor (the globe's diameter, or the whole world's width on the map, relative to the box); 0 or below falls back to `1`. `offsetX` / `offsetY` move it after that by a fraction of its own width / height.
 - `top` / `bottom` / `left` / `right` fade the layer toward that edge: full ink from the opposite edge up to `--network-map-fade-start`, zero at `--network-map-fade-end`. `top` / `bottom` default to 16% / 55%; `left` / `right` to 50% / 80%; `edges` to 12% at both sides; `vignette` to 40% / 100% from the center.
-- Labels are drawn in the root's `text-label-sm` type, skipped when they would leave the box, collide with a label already drawn, or sit near the globe's rim.
+- The landmass dots and edge locations behind a label are left out, so the name reads on the plain ground.
+- Labels are drawn in the root's `text-label-sm` type, skipped when they would leave the box, collide with a label already drawn, or sit near the globe's rim. A name always starts at the right of its dot, in right-to-left too, because the map does not mirror.
 
 ## Motion & Animations
 
@@ -121,7 +122,7 @@ A decorative, full-bleed layer that draws the dotted world with Azion's network 
 | `animated` set, the first time the layer is in view: the globe turns into place, hubs pulse, packets cross the traffic arcs | One 4.8 s Web Animation on the canvas is the clock; each frame reads its time. The turn eases out over 4.2 s (`duration` sets how far it turns); pulses and packets ease out over the last 1.2 s | — (one-off canvas motion, no token)                    | No clock: the settled frame is drawn at once |
 | `region` or `projection` changes while `animated` and in view                                                               | The view eases to the new region over 1.6 s on a new 4.8 s clock                                                                                                                                 | —                                                      | The view jumps to the new region             |
 
-Static by default. The motion plays once per mount (and again when `animated` is switched on or the region changes), ends on the same frame a static layer draws, and runs only while the canvas is animating, so an idle layer costs nothing. `map` has no turn; its hubs pulse and its packets cross the arcs.
+Static by default. The motion plays once per mount (and again when `animated` is switched on or the region changes; a new view object with the same numbers is no change), ends on the same frame a static layer draws, and runs only while the canvas is animating, so an idle layer costs nothing. `map` has no turn; its hubs pulse and its packets cross the arcs.
 
 ## Tokens
 

@@ -52,7 +52,9 @@ export function useAgentQuestionReview({
       (record) => record.number === (reviewed.value?.number ?? props.questionNumber)
     )
   )
-  const shownTitle = computed<string>(() => reviewed.value?.title ?? props.title)
+  const shownTitle = computed<string>(
+    () => (reviewed.value?.title ?? props.title) || t('agentQuestion.untitled')
+  )
   const shownDescription = computed<string>(() => reviewed.value?.description ?? props.description)
 
   async function onReview(event: MouseEvent | KeyboardEvent, id: string): Promise<void> {
@@ -66,7 +68,7 @@ export function useAgentQuestionReview({
       t('agentQuestion.reviewed', {
         index: target.number,
         count: props.questionCount,
-        title: target.title,
+        title: target.title || t('agentQuestion.untitled'),
         outcome: outcomeOf(settledStatus(target), target.answer, t)
       })
     )

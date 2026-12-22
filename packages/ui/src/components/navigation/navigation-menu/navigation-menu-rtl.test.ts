@@ -6,6 +6,7 @@ import { defineComponent } from 'vue'
 
 import NavigationMenu from './navigation-menu.vue'
 import NavigationMenuItem from './navigation-menu-item.vue'
+import NavigationMenuLink from './navigation-menu-link.vue'
 import NavigationMenuList from './navigation-menu-list.vue'
 import NavigationMenuTrigger from './navigation-menu-trigger.vue'
 import NavigationMenuArrow from './parts/navigation-menu-arrow.vue'
@@ -72,6 +73,33 @@ describe('NavigationMenu', () => {
       await waitFor(() => expect(first.getBoundingClientRect().left).toBeGreaterThan(ltrLeft + 100))
       await waitFor(() => expect(onItem()).toBeLessThanOrEqual(1))
       host.remove()
+    })
+
+    it('stays on its item after an earlier item grows', async () => {
+      const view = render(
+        defineComponent({
+          components: {
+            NavigationMenu,
+            NavigationMenuItem,
+            NavigationMenuLink,
+            NavigationMenuList
+          },
+          props: { first: { type: String, default: 'One' } },
+          template: `<NavigationMenu aria-label="Primary" class="w-full"><NavigationMenuList>
+            <NavigationMenuItem><NavigationMenuLink href="https://example.com/a">{{ first }}</NavigationMenuLink></NavigationMenuItem>
+            <NavigationMenuItem><NavigationMenuLink href="https://example.com/b" active>Pricing</NavigationMenuLink></NavigationMenuItem>
+          </NavigationMenuList></NavigationMenu>`
+        })
+      )
+      const current = view.getByRole('link', { name: 'Pricing' })
+      const selector = view.getByTestId('navigation-menu-list__selector')
+      const offset = () =>
+        Math.abs(selector.getBoundingClientRect().left - current.getBoundingClientRect().left)
+      await waitFor(() => expect(offset()).toBeLessThanOrEqual(1))
+      const before = current.getBoundingClientRect().left
+      await view.rerender({ first: 'A longer first item' })
+      expect(current.getBoundingClientRect().left).toBeGreaterThan(before + 20)
+      await waitFor(() => expect(offset()).toBeLessThanOrEqual(1))
     })
   })
 })

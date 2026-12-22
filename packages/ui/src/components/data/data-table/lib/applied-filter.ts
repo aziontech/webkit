@@ -1,3 +1,4 @@
+import { shiftMonths } from '../../../../utils/shift-months'
 import type { TableFilterOperator, TableFilterValue } from '../../table/injection-key'
 
 const PERIOD_MS: Record<string, number> = {
@@ -15,11 +16,7 @@ const timeOf = (raw: unknown): number | null => {
 }
 
 const periodStart = (period: string): number | null => {
-  if (period === '3m') {
-    const date = new Date()
-    date.setMonth(date.getMonth() - 3)
-    return date.getTime()
-  }
+  if (period === '3m') return shiftMonths(new Date(), -3).getTime()
   const span = PERIOD_MS[period]
   return span === undefined ? null : Date.now() - span
 }

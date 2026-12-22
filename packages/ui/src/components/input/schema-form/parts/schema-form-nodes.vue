@@ -32,7 +32,7 @@
 
   const toggleSection = (node: SchemaFormNode) => {
     if (openSections.has(node.path)) openSections.delete(node.path)
-    else openSections.add(node.path)
+    else openSections.set(node.path, true)
   }
 
   const SUMMARY_SKIP = new Set([

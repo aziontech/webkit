@@ -26,6 +26,7 @@
       <Kbd
         :keys="['arrow-left', 'arrow-right']"
         variant="separate"
+        size="small"
       />
       <span>to switch tabs</span>
     </div>

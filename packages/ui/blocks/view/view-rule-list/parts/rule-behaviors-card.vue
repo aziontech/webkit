@@ -6,7 +6,8 @@
   import Input from '@aziontech/ui/input'
   import Select from '@aziontech/ui/select'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { computed, ref, watch } from 'vue'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { computed, nextTick, ref, watch } from 'vue'
 
   import type { UseBehaviorDragReturn } from '../composables/use-behavior-drag'
   import type { UseRuleBehaviorsReturn } from '../composables/use-rule-behaviors'
@@ -85,6 +86,34 @@
     },
     { flush: 'sync' }
   )
+
+  const { announce } = useAnnouncer()
+  const focusIn = (behavior: Behavior | undefined, ...controls: string[]) =>
+    nextTick(() => {
+      const row = listEl.value?.querySelector(`[data-behavior-id="${behavior?.id}"]`)
+      controls
+        .map((name) => row?.querySelector<HTMLElement>(`[data-control="${name}"]:not(:disabled)`))
+        .find(Boolean)
+        ?.focus()
+    })
+  const onMove = (index: number, direction: number, control: string) => {
+    const behavior = props.form.behaviors[index]
+    const target = index + direction
+    if (props.submitting || !behavior || !props.form.behaviors[target]) return
+    moveBehavior(index, direction)
+    announce(
+      copy.value.behaviorMoved(
+        behaviorLabel(behavior.type),
+        target + 1,
+        props.form.behaviors.length
+      )
+    )
+    focusIn(behavior, control, 'handle')
+  }
+  const onRemove = (index: number) => {
+    removeBehavior(index)
+    focusIn(props.form.behaviors[index] ?? props.form.behaviors.at(-1), 'handle', 'type')
+  }
 </script>
 
 <template>
@@ -93,7 +122,7 @@
       <div
         class="transition-all duration-moderate-02 ease-productive-entrance data-resizing:overflow-hidden motion-reduce:transition-none"
       >
-        <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-md)">
+        <div class="@container/behaviors flex flex-col gap-(--spacing-lg) p-(--spacing-md)">
           <div class="flex items-center gap-(--spacing-xs)">
             <span class="text-overline-sm text-(--text-muted)">{{ copy.then }}</span>
             <span class="h-px flex-1 bg-(--border-default)" />
@@ -101,18 +130,19 @@
 
           <div
             ref="listEl"
-            class="relative flex flex-col gap-(--spacing-sm)"
+            class="relative flex flex-col gap-(--spacing-md) @2xl/behaviors:gap-(--spacing-sm)"
           >
             <div
               v-for="(behavior, bIdx) in form.behaviors"
               :key="behavior.id"
               data-drag-row
+              :data-behavior-id="behavior.id"
               :data-index="bIdx"
               :data-dragging="isDragging('behavior', bIdx) || null"
               :data-drop="isDropTarget('behavior', bIdx) || null"
               :class="BEHAVIOR_ROW_CLASS"
             >
-              <div class="w-full min-w-0">
+              <div class="w-full min-w-0 @sm/behaviors:col-span-2 @2xl/behaviors:col-span-1">
                 <Select
                   :model-value="behavior.type"
                   size="large"
@@ -122,7 +152,10 @@
                   @update:model-value="setBehaviorType(bIdx, $event)"
                   @update:open="onBehaviorPanel(behavior.id, $event)"
                 >
-                  <Select.Trigger :aria-label="copy.behavior" />
+                  <Select.Trigger
+                    data-control="type"
+                    :aria-label="copy.behavior"
+                  />
                   <Select.Content>
                     <template #search>
                       <Input
@@ -226,11 +259,12 @@
                   tabindex="0"
                   :aria-label="copy.dragBehavior"
                   draggable="true"
+                  data-control="handle"
                   :class="DRAG_HANDLE_CLASS"
                   @dragstart="onDragstart('behavior', bIdx, $event)"
                   @dragend="onDragend"
-                  @keydown.up.prevent="moveBehavior(bIdx, -1)"
-                  @keydown.down.prevent="moveBehavior(bIdx, 1)"
+                  @keydown.up.prevent="onMove(bIdx, -1, 'handle')"
+                  @keydown.down.prevent="onMove(bIdx, 1, 'handle')"
                 >
                   <i
                     class="az az-menu"
@@ -242,9 +276,10 @@
                     icon="az az-chevron-up"
                     variant="outline"
                     size="large"
+                    data-control="up"
                     :aria-label="copy.moveBehaviorUp"
                     :disabled="submitting || bIdx === 0"
-                    @click="moveBehavior(bIdx, -1)"
+                    @click="onMove(bIdx, -1, 'up')"
                   />
                 </Tooltip>
                 <Tooltip :content="copy.moveBehaviorDown">
@@ -252,9 +287,10 @@
                     icon="az az-chevron-down"
                     variant="outline"
                     size="large"
+                    data-control="down"
                     :aria-label="copy.moveBehaviorDown"
                     :disabled="submitting || bIdx === form.behaviors.length - 1"
-                    @click="moveBehavior(bIdx, 1)"
+                    @click="onMove(bIdx, 1, 'down')"
                   />
                 </Tooltip>
                 <Tooltip :content="copy.removeBehavior">
@@ -264,7 +300,7 @@
                     size="large"
                     :aria-label="copy.removeBehavior"
                     :disabled="submitting || form.behaviors.length <= 1"
-                    @click="removeBehavior(bIdx)"
+                    @click="onRemove(bIdx)"
                   />
                 </Tooltip>
               </div>

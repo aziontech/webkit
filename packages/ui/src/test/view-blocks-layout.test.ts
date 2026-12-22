@@ -4,9 +4,11 @@ import { render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
+import ViewCard from '../../blocks/view/view-card/view-card.vue'
 import EventsExplorerEventDocument from '../../blocks/view/view-events-explorer/variants/event-document.vue'
 import EventsExplorerQuery from '../../blocks/view/view-events-explorer/variants/query.vue'
 import EventsExplorerSessions from '../../blocks/view/view-events-explorer/variants/sessions.vue'
+import ViewEventsExplorer from '../../blocks/view/view-events-explorer/view-events-explorer.vue'
 import FileBrowserInsideAFolder from '../../blocks/view/view-file-browser/variants/inside-a-folder.vue'
 import FileBrowserUploading from '../../blocks/view/view-file-browser/variants/uploading.vue'
 import MarketplaceSolutionPage from '../../blocks/view/view-marketplace/variants/solution-page.vue'
@@ -68,6 +70,63 @@ describe('view blocks, styled layout', () => {
     const scroller = header.closest<HTMLElement>('[data-testid$="__scroll"]')
     const edge = (scroller ?? view.container).getBoundingClientRect().right
     expect(header.getBoundingClientRect().right).toBeLessThanOrEqual(edge + 1)
+  })
+
+  it('keeps every toolbar control on the line of the query field above its match count (events explorer)', async () => {
+    await atWidth(1280)
+    const view = render(EventsExplorerQuery)
+    await settle()
+    const field = view.getByRole('combobox', { name: 'Query events' }).getBoundingClientRect()
+    const refresh = view.getByTestId('refresh-button').getBoundingClientRect()
+    const middle = (box: DOMRect) => box.top + box.height / 2
+    expect(Math.abs(middle(field) - middle(refresh))).toBeLessThanOrEqual(1)
+  })
+
+  it('sets the error count and the 5xx codes in the error text colour on a light page (events explorer)', async () => {
+    await atWidth(1280)
+    const view = render(ViewEventsExplorer)
+    await settle()
+    const swatch = document.createElement('i')
+    swatch.style.color = 'var(--text-danger)'
+    view.container.append(swatch)
+    const danger = getComputedStyle(swatch).color
+    const codes = view.container.querySelectorAll('td [data-severity="danger"]')
+    const status = [...codes].filter((code) => /^5\d\d$/.test(code.textContent?.trim() ?? ''))
+    expect(status.length).toBeGreaterThan(0)
+    for (const code of status) expect(getComputedStyle(code).color).toBe(danger)
+    const errors = view.container.querySelector('dd[data-raised]')!
+    expect(getComputedStyle(errors).color).toBe(danger)
+  })
+
+  it('cuts a long event message at its end in right-to-left (events explorer)', async () => {
+    await atWidth(1280)
+    document.documentElement.dir = 'rtl'
+    const view = render(ViewEventsExplorer)
+    await settle()
+    const messages = view.getAllByText(/^Blocked SQL injection attempt/)
+    const cut = messages.filter(clipped)
+    expect(cut.length).toBeGreaterThan(0)
+    for (const message of cut) {
+      expect(getComputedStyle(message).direction).toBe('ltr')
+      const range = document.createRange()
+      range.setStart(message.firstChild!, 0)
+      range.setEnd(message.firstChild!, 1)
+      expect(range.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+        message.getBoundingClientRect().left - 1
+      )
+    }
+  })
+
+  it.each([390, 1280])('reads every status in full at %ipx (view card)', async (width) => {
+    await atWidth(width)
+    const view = render(ViewCard)
+    await settle()
+    const labels = view.getAllByText('Degraded')
+    expect(labels.length).toBeGreaterThan(0)
+    for (const label of labels) expect(clipped(label)).toBe(false)
+    const cell = labels[0]!.closest('td')!.getBoundingClientRect()
+    expect(cell.width).toBeGreaterThanOrEqual(119)
+    expect(cell.width).toBeLessThanOrEqual(180)
   })
 
   it('lets the folder path take the free width of its row (file browser)', async () => {

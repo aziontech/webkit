@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
+import { createSSRApp, defineComponent, h, nextTick, ref } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 import Default from '../../../../examples/countdown/default.vue'
 import Expiry from '../../../../examples/countdown/expiry.vue'
@@ -188,6 +189,41 @@ describe('Countdown', () => {
     expect(screen.getByTestId('countdown')).toHaveAttribute('data-severity', 'danger')
     expect(visible()).toBe('Overdue by 5m')
   })
+
+  it.each([
+    ['overdue', -5 * MINUTE, 'danger', 'az-circle-alert'],
+    ['warning', 30 * MINUTE, 'warning', 'az-triangle-alert']
+  ])(
+    'draws the %s state it reached between the server render and hydration',
+    async (state, left, severity, icon) => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      onTestFinished(() => void vi.useRealTimers())
+      vi.setSystemTime(NOW)
+      const App = defineComponent({
+        render: () => h(Countdown, { deadline: NOW + 2 * HOUR })
+      })
+      const host = document.createElement('div')
+      host.innerHTML = await renderToString(createSSRApp(App))
+      expect(host.querySelector('i')).toHaveClass('az-clock')
+      document.body.append(host)
+      vi.setSystemTime(NOW + 2 * HOUR - left)
+      const app = createSSRApp(App)
+      app.config.warnHandler = () => {}
+      const silence = vi.spyOn(console, 'error').mockImplementation(() => {})
+      app.mount(host)
+      onTestFinished(() => {
+        silence.mockRestore()
+        app.unmount()
+        host.remove()
+      })
+      await nextTick()
+      const root = host.querySelector('[data-testid="countdown"]')
+      expect(root).toHaveAttribute('data-severity', severity)
+      expect(root?.hasAttribute('data-overdue')).toBe(state === 'overdue')
+      expect(host.querySelector('i')).toHaveClass(icon)
+      expect(host.querySelector('i')).not.toHaveClass('az-clock')
+    }
+  )
 
   it('writes the phrase in the provider locale', () => {
     render(

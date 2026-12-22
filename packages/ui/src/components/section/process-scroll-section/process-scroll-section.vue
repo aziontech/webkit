@@ -40,8 +40,9 @@
     ariaLabel?: string
     /**
      * From the large breakpoint, pins the band under the site header while the page scrolls and
-     * slides the card row sideways until its last card is in view; below it, or under reduced
-     * motion, the row scrolls sideways on its own.
+     * slides the card row sideways until its last card is in view; under reduced motion it does
+     * not pin and the cards share one row in equal columns. Below that breakpoint the row always
+     * scrolls sideways on its own.
      */
     pinned?: boolean
     /** Height of the sticky site header a pinned band sticks under; defaults to the SiteHeaderSection bar's token, any CSS length. */

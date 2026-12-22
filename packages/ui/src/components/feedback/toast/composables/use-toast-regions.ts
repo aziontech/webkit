@@ -18,15 +18,15 @@ import type { ToastPosition, ToastStore } from './use-toast-store'
 export interface UseToastRegionsReturn {
   setRegionEl: (position: ToastPosition, el: unknown) => void
   regionLabel: ComputedRef<string>
-  /** Dismisses a toast; when focus was inside it, focus moves on as on `Escape`. */
-  dismiss: (id: string) => void
+  /** Called before the stack changes: when the change takes the focused control away, focus moves to the front toast, else back to where `Alt+T` took it from. */
+  keepFocus: () => void
 }
 
 const listenToRegion = (
   el: HTMLElement,
   onMouseenter: () => void,
   onLeave: () => void,
-  onFocusin: () => void,
+  onFocusin: (event: FocusEvent) => void,
   onFocusout: (event: FocusEvent) => void,
   onKeydown: (event: KeyboardEvent) => void
 ) => {
@@ -66,10 +66,6 @@ const focusFront = (regionEl: HTMLElement | undefined) => {
 
 const isHotkey = (event: KeyboardEvent) => event.altKey && event.code === 'KeyT'
 
-const focusNextToast = (regionEl: HTMLElement | undefined, id: string) =>
-  Boolean(regionEl?.querySelector(`[data-toast-id]:not([data-toast-id="${CSS.escape(id)}"])`)) &&
-  focusFront(regionEl)
-
 const createReturnFocus = () => {
   let target: HTMLElement | null = null
   return {
@@ -84,6 +80,19 @@ const createReturnFocus = () => {
       return true
     }
   }
+}
+
+const keepFocusIn = (returnFocus: ReturnType<typeof createReturnFocus>) => {
+  const active = typeof document === 'undefined' ? null : document.activeElement
+  const card = active?.closest<HTMLElement>('[data-toast-id]')
+  const regionEl = card?.closest<HTMLElement>('[data-toast-region]')
+  if (!card || !regionEl) return
+  void nextTick(() => {
+    const now = document.activeElement
+    const isLeaving = card.hasAttribute('data-removing') && card.contains(now)
+    if (now && now !== document.body && !isLeaving) return
+    if (!focusFront(regionEl)) returnFocus.restore()
+  })
 }
 
 function regionLabelOf(shortcutsEnabled: ComputedRef<boolean>): ComputedRef<string> {
@@ -133,7 +142,7 @@ export function useToastRegions(
   isActive: ComputedRef<boolean>,
   onEnter: (position: ToastPosition) => void,
   onLeave: () => void,
-  onFocusin: (position: ToastPosition) => void,
+  onFocusin: (position: ToastPosition, event: FocusEvent) => void,
   onFocusout: (event: FocusEvent) => void
 ): UseToastRegionsReturn {
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
@@ -142,7 +151,7 @@ export function useToastRegions(
       el,
       () => onEnter(position),
       onLeave,
-      () => onFocusin(position),
+      (event) => onFocusin(position, event),
       onFocusout,
       onRegionKeydown
     )
@@ -170,17 +179,7 @@ export function useToastRegions(
       return
     }
     const id = escapedToastId(event)
-    if (id) dismiss(id)
-  }
-
-  const dismiss = (id: string) => {
-    const active = document.activeElement
-    const card =
-      active instanceof HTMLElement ? active.closest<HTMLElement>('[data-toast-id]') : null
-    const regionEl = card?.closest<HTMLElement>('[data-toast-region]') ?? undefined
-    store.dismiss(id)
-    if (card?.dataset['toastId'] !== id) return
-    void nextTick(() => focusNextToast(regionEl, id) || returnFocus.restore())
+    if (id) store.dismiss(id)
   }
 
   listenToDocumentKeys(onHotkey)
@@ -189,5 +188,9 @@ export function useToastRegions(
     () => store.resume('window')
   )
 
-  return { setRegionEl, regionLabel: regionLabelOf(shortcutsEnabled), dismiss }
+  return {
+    setRegionEl,
+    regionLabel: regionLabelOf(shortcutsEnabled),
+    keepFocus: () => keepFocusIn(returnFocus)
+  }
 }

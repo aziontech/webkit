@@ -3,10 +3,10 @@ name: hero
 category: marketing
 structure: composition
 status: implemented
-spec_version: 9
-checksum: 7e59781df4695d2175c1c347bbff02760cca576a78be4dcad32108ce224364a3
+spec_version: 10
+checksum: cbd8354926728e317ff836011b0649e6e7c57c0595ce3370f245c6f532fd96c6
 created: 2026-09-22
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # Hero — Component Spec
@@ -153,7 +153,7 @@ The root `Hero` owns the band: the full-bleed section, the capped column, the bo
 - `data-floor` present when `floorTexture` paints the floor window. The window then takes a fluid default height (`clamp(9rem, 30dvh, 34rem)`) so a `screen` band still measures one screen on a laptop and caps at the design's field where there is room; with no floor texture it stays `auto` and is sized by its slotted child. Below `md`, when the brand `marquee` stands under the floor, the default drops to `clamp(4rem, 12dvh, 8rem)` so the customer proof is not pushed below the first screen of a phone. `--hero-banner-bottom-height` (or `bottomHeight`) overrides either; it is a length (`clamp(8rem, 22dvh, 16rem)`), never a percentage, which resolves against the band's own auto height and collapses the window onto its content, and `--hero-banner-floor-ink` (0.6) sets how strongly the texture reads
 - The floor holds the `bottom` window and the `marquee` strip in one block, so a single ground covers both: `--hero-banner-floor-bg` (transparent by default) paints it, which is how a design plinths the floor a shade off the band's own canvas
 - The `marquee` strip stands on `--bg-canvas` edge to edge, so a `texture` backdrop or `background` slot never shows through the marks; a `--hero-banner-floor-bg` plinth replaces that ground so the floor still reads as one block
-- `marquee` loads the strip on demand, so a band without one pulls in neither the strip nor its mark registry
+- `marquee` loads the strip on demand, so a band without one pulls in neither the strip nor its mark registry; with no `marqueeMarks` the band draws no strip and no `marqueeLabel`
 - `marqueeLabel` names what the strip is evidence of; left empty the marks stand alone, which is the right register when the band's copy has already said it
 
 ## Motion & Animations

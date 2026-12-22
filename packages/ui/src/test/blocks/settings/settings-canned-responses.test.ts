@@ -223,6 +223,26 @@ describe('settings/settings-canned-responses block', () => {
     )
   })
 
+  it('opens the next response without the failure of the last save', async () => {
+    const view = render(SettingsCannedResponses, {
+      props: { responses: [response], editorOpen: true, editingKey: 'cr-1' }
+    })
+    await openDialog()
+    const failure = () => dialog()?.querySelector('[data-testid="alert"]') ?? null
+    const fail = async () => {
+      await view.rerender({ saving: true, saveError: '' })
+      await view.rerender({ saving: false, saveError: 'The response was not saved.' })
+      await waitFor(() => expect(failure()?.textContent).toContain('was not saved'))
+    }
+    await fail()
+    await view.rerender({ editorOpen: false })
+    await waitFor(() => expect(dialog()).toBeNull())
+    await view.rerender({ editorOpen: true, editingKey: null })
+    await openDialog()
+    expect(failure()).toBeNull()
+    await fail()
+  })
+
   it('emits duplicate from the row menu and removes only after confirmation', async () => {
     const view = render(SettingsCannedResponses)
     await fireEvent.click(view.getByRole('button', { name: /Actions for Refund confirmed/ }))

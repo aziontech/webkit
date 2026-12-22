@@ -63,7 +63,6 @@ const CI_ONLY = {
   'pnpm install --frozen-lockfile': 'setup',
   'pnpm exec playwright install --with-deps chromium': 'setup',
   'pnpm run check:audit': 'needs the npm advisory service; run pnpm gates at the root',
-  'pnpm run typecheck:docs': 'pnpm gates at the root',
   'pnpm check:pack': 'about 35 s of npm pack',
   'pnpm build:icons':
     'builds the icon font the styled browser tests load; build:docs builds it too',
@@ -118,6 +117,30 @@ test('every governance workflow step is a local gate or a named CI-only check', 
   for (const line of Object.keys(CI_ONLY)) {
     assert.ok(ciRuns.includes(line), `CI_ONLY lists "${line}", which governance.yml no longer runs`)
   }
+})
+
+const filterPaths = (name) => {
+  const block = workflow.match(new RegExp(`\\n {12}${name}:\\n((?: {14}- .+\\n)+)`))?.[1] ?? ''
+  return [...block.matchAll(/- '(.+)'/g)].map((m) => m[1])
+}
+
+const jobText = (id) =>
+  workflow.split(new RegExp(`\\n {2}${id}:\\n`))[1].split(/\n {2}[\w-]+:\n/)[0]
+
+test('the docs and visual type checks run on a change to their own app', () => {
+  const job = jobText('types')
+  assert.match(job, /run: pnpm run typecheck:docs\n/)
+  assert.match(job, /run: pnpm run typecheck:visual\n/)
+  const filters = [...job.match(/\n {4}if: (.+)\n/)[1].matchAll(/outputs\.(\w+) == 'true'/g)]
+  const paths = filters.flatMap((m) => filterPaths(m[1]))
+  for (const path of ['packages/ui/**', 'apps/docs/**', 'apps/visual/**'])
+    assert.ok(paths.includes(path), path)
+})
+
+test('the component suite runs when the theme or the icons its styled suites compile change', () => {
+  assert.match(jobText('tests'), /needs\.changes\.outputs\.tests == 'true'/)
+  for (const path of ['packages/ui/**', 'packages/theme/**', 'packages/icons/**', 'pnpm-lock.yaml'])
+    assert.ok(filterPaths('tests').includes(path), path)
 })
 
 test('the gates cover the checks that failed CI most often', () => {

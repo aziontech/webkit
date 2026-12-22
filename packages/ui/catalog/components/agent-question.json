@@ -6,7 +6,7 @@
    "type": "string",
    "default": "—",
    "required": "true",
-   "doc": "The question the agent asks, ending with a question mark. Backticks render as code."
+   "doc": "The question the agent asks, ending with a question mark. Backticks render as code. An empty one reads `agentQuestion.untitled`."
   },
   {
    "name": "description",

@@ -119,7 +119,8 @@
     'data-[variant=circle]:rounded-full ' +
     'data-[size=small]:size-6 data-[size=large]:size-12 data-[size=large]:text-label-md ' +
     'data-[content=label]:border data-[content=label]:border-(--border-default) ' +
-    'data-[content=image]:border data-[content=image]:border-(--border-default)'
+    'data-[content=image]:border data-[content=image]:border-(--border-default) ' +
+    'data-[content=icon]:border data-[content=icon]:border-(--border-default)'
 
   const PRESENCE_CLASS =
     'absolute bottom-0 end-0 size-3 overflow-hidden rounded-full border-2 border-current text-[color:var(--avatar-presence-ring,var(--bg-surface))] ' +

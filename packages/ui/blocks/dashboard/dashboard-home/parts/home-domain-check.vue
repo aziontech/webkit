@@ -3,7 +3,8 @@
   import Input from '@aziontech/ui/input'
   import Popover from '@aziontech/ui/popover'
   import Spinner from '@aziontech/ui/spinner'
-  import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
+  import { useAnnouncer } from '@aziontech/ui/use-announcer'
+  import { computed, nextTick, onMounted, onScopeDispose, reactive, ref, watch } from 'vue'
 
   import type { HomeDashboardDomainAvailability } from '../dashboard-home.vue'
   import { HOME_COPY, type HomeCopy } from '../home-copy'
@@ -39,6 +40,16 @@
     const answer = props.domainAvailability
     return !check.pending && !props.checking && answer?.name === check.name ? answer : null
   })
+  const verdictText = computed(() => {
+    const answer = verdict.value
+    if (!answer) return ''
+    if (answer.error) return answer.error
+    return answer.registered
+      ? copy.value.domainTaken(check.name)
+      : copy.value.domainAvailable(check.name)
+  })
+  const { announce, prepare } = useAnnouncer()
+  const formEl = ref<HTMLFormElement | null>(null)
   const fieldWidth = ref(0)
   let checkTimer: ReturnType<typeof globalThis.setTimeout> | undefined
 
@@ -48,6 +59,13 @@
     lastInput = event
     const form = (event.target as Element | null)?.closest?.('form')
     if (form) fieldWidth.value = Math.round(form.offsetWidth)
+  }
+
+  const runCheck = () => {
+    globalThis.clearTimeout(checkTimer)
+    check.pending = false
+    announce(copy.value.domainChecking(check.name))
+    emit('check-domain', lastInput, check.name)
   }
 
   watch(domain, (value) => {
@@ -61,16 +79,42 @@
     check.open = true
     check.pending = true
     check.name = next
-    checkTimer = globalThis.setTimeout(() => {
-      check.pending = false
-      emit('check-domain', lastInput, next)
-    }, CHECK_DEBOUNCE_MS)
+    checkTimer = globalThis.setTimeout(runCheck, CHECK_DEBOUNCE_MS)
   })
+
+  watch(verdictText, announce)
+  onMounted(prepare)
 
   onScopeDispose(() => globalThis.clearTimeout(checkTimer))
 
   const onCheckOpen = (value: boolean) => {
     if (!value) check.open = false
+  }
+
+  const reopen = () => {
+    if (check.open || !check.name || domain.value.trim().toLowerCase() !== check.name) return false
+    check.open = true
+    announce(verdictText.value)
+    return true
+  }
+
+  const focusField = () => formEl.value?.querySelector('input')?.focus({ preventScroll: true })
+
+  const onFieldClick = async () => {
+    if (!reopen()) return
+    await nextTick()
+    await nextTick()
+    focusField()
+  }
+
+  const onSubmit = () => {
+    reopen()
+    if (check.open && (check.pending || verdict.value?.error)) runCheck()
+  }
+
+  const onRetry = () => {
+    focusField()
+    runCheck()
   }
 </script>
 
@@ -85,8 +129,9 @@
   >
     <Popover.Trigger class="w-full">
       <form
+        ref="formEl"
         class="w-full"
-        @submit.prevent
+        @submit.prevent="onSubmit"
       >
         <Input
           v-model="domain"
@@ -94,6 +139,7 @@
           size="medium"
           :aria-label="copy.domainAriaLabel"
           @input="measureField"
+          @click.stop="onFieldClick"
         />
       </form>
     </Popover.Trigger>
@@ -125,15 +171,20 @@
             class="flex flex-col gap-(--spacing-sm) p-(--spacing-sm)"
           >
             <p class="text-body-sm text-(--text-default)">
-              <template v-if="verdict.registered">
-                {{ copy.domainTaken(check.name) }}
-              </template>
-              <template v-else>
-                {{ copy.domainAvailable(check.name) }}
-              </template>
+              {{ verdictText }}
             </p>
             <Button
-              v-if="!verdict.registered"
+              v-if="verdict.error"
+              key="retry"
+              :label="copy.retry"
+              variant="secondary"
+              size="medium"
+              class="w-full"
+              @click="onRetry"
+            />
+            <Button
+              v-else-if="!verdict.registered"
+              key="register"
               :label="copy.register"
               variant="secondary"
               size="medium"

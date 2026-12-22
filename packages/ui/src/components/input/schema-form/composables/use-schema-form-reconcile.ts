@@ -1,8 +1,13 @@
 import { type ComputedRef, watch } from 'vue'
 
+import { moveKeys, type SchemaFormPathMove } from '../lib/schema-paths'
 import { expand, getAt, leavesOf, type SchemaFormNode, type SchemaFormUi, setAt } from '../schema'
 
 type FormValue = Record<string, unknown>
+
+export interface UseSchemaFormReconcileReturn {
+  moveHeld: (move: SchemaFormPathMove) => void
+}
 
 const PASSES = 5
 
@@ -47,7 +52,7 @@ export function useSchemaFormReconcile(
   value: ComputedRef<FormValue>,
   ui: () => Record<string, SchemaFormUi>,
   commit: (next: FormValue) => void
-): void {
+): UseSchemaFormReconcileReturn {
   const stash = new Map<string, unknown>()
   let seen = new Set<string>()
 
@@ -67,4 +72,11 @@ export function useSchemaFormReconcile(
   )
 
   watch(value, reconcile, { deep: true })
+
+  const moveHeld = (move: SchemaFormPathMove) => {
+    moveKeys(stash, move)
+    seen = new Set([...seen].map(move).filter((path) => path !== null))
+  }
+
+  return { moveHeld }
 }

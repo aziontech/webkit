@@ -54,12 +54,13 @@ export function useCommandActive(
   }
 
   const goBack = (event: globalThis.KeyboardEvent) => {
-    if (event.key === 'Escape' && query.value !== '' && !event.isComposing) query.value = ''
+    if (event.key === 'Escape' && query.value !== '') query.value = ''
     else if ((event.key === 'Backspace' && query.value !== '') || !popPage()) return
     event.preventDefault()
   }
 
   const onInputKeydown = (event: globalThis.KeyboardEvent) => {
+    if (event.isComposing || event.keyCode === 229) return
     const { key } = event
     if (MOVE_KEYS.has(key)) {
       event.preventDefault()

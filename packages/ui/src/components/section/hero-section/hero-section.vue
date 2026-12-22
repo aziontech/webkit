@@ -290,7 +290,8 @@
 
   const SCENE_CLASS =
     'flex animate-content-enter justify-center pb-(--spacing-2xl) [--content-enter-delay:var(--transition-duration-fast-02)] ' +
-    'motion-reduce:animate-none'
+    'motion-reduce:animate-none has-[>[data-slot^=console-mockup]]:mx-auto has-[>[data-slot^=console-mockup]]:box-content has-[>[data-slot^=console-mockup]]:h-80 ' +
+    'has-[>[data-slot^=console-mockup]]:max-w-(--container-3xl) has-[>[data-slot^=console-mockup]]:px-(--spacing-md) md:has-[>[data-slot^=console-mockup]]:h-[30rem]'
 </script>
 
 <template>
@@ -319,48 +320,53 @@
       :marquee-label="marqueeLabel || t('heroSection.carouselLabel')"
       :aria-label="headline"
     >
-      <HeroTitle
-        :align="isCentered ? 'center' : 'start'"
-        :mobile-align="variant === 'copy-beside-art' ? 'center' : undefined"
-        :max-width="titleWidth"
-        :eyebrow="eyebrow"
-        :eyebrow-prefix="eyebrow ? eyebrowPrefix : ''"
-        :title-highlight="titleHighlight"
-        :title="title"
-        :description="description"
-        size="large"
+      <div
+        :data-spaced="variant === 'copy-on-top-art' || null"
+        class="data-[spaced]:py-(--spacing-2xl)"
       >
-        <template
-          v-if="primary || secondary"
-          #actions
+        <HeroTitle
+          :align="isCentered ? 'center' : 'start'"
+          :mobile-align="variant === 'copy-beside-art' ? 'center' : undefined"
+          :max-width="titleWidth"
+          :eyebrow="eyebrow"
+          :eyebrow-prefix="eyebrow ? eyebrowPrefix : ''"
+          :title-highlight="titleHighlight"
+          :title="title"
+          :description="description"
+          size="large"
         >
-          <Button
-            v-if="primary"
-            :label="primary.label"
-            :href="primary.href"
-            :target="primary.target"
-            :aria-label="newTabName(primary)"
-            variant="secondary"
-            size="large"
-            :icon="primary.trailing ? 'az az-chevron-right' : ''"
-            :icon-position="primary.trailing ? 'trailing' : 'leading'"
-            :animated="Boolean(primary.trailing)"
-          />
-          <Button
-            key="button-2"
-            v-if="secondary"
-            :label="secondary.label"
-            :href="secondary.href"
-            :target="secondary.target"
-            :aria-label="newTabName(secondary)"
-            variant="outline"
-            size="large"
-            :icon="secondary.trailing ? 'az az-chevron-right' : ''"
-            :icon-position="secondary.trailing ? 'trailing' : 'leading'"
-            :animated="Boolean(secondary.trailing)"
-          />
-        </template>
-      </HeroTitle>
+          <template
+            v-if="primary || secondary"
+            #actions
+          >
+            <Button
+              v-if="primary"
+              :label="primary.label"
+              :href="primary.href"
+              :target="primary.target"
+              :aria-label="newTabName(primary)"
+              variant="secondary"
+              size="large"
+              :icon="primary.trailing ? 'az az-chevron-right' : ''"
+              :icon-position="primary.trailing ? 'trailing' : 'leading'"
+              :animated="Boolean(primary.trailing)"
+            />
+            <Button
+              key="button-2"
+              v-if="secondary"
+              :label="secondary.label"
+              :href="secondary.href"
+              :target="secondary.target"
+              :aria-label="newTabName(secondary)"
+              variant="outline"
+              size="large"
+              :icon="secondary.trailing ? 'az az-chevron-right' : ''"
+              :icon-position="secondary.trailing ? 'trailing' : 'leading'"
+              :animated="Boolean(secondary.trailing)"
+            />
+          </template>
+        </HeroTitle>
+      </div>
 
       <template
         v-if="slots.top"

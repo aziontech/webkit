@@ -293,6 +293,19 @@ describe('ClientStoryColumnsSection', () => {
       expect(items[0]).toHaveAttribute('data-state', 'closed')
     })
 
+    it('returns to the card with keyboard focus when the pointer leaves the list', async () => {
+      const { getByRole, getAllByRole } = render(RevealHover)
+      const items = getAllByRole('listitem')
+      await userEvent.tab()
+      await fireEvent.mouseEnter(within(items[2]).getByRole('link'))
+      expect(items[2]).toHaveAttribute('data-state', 'open')
+
+      await fireEvent.mouseLeave(getByRole('list'))
+
+      expect(items[2]).toHaveAttribute('data-state', 'closed')
+      expect(items[0]).toHaveAttribute('data-state', 'open')
+    })
+
     it('opens the card under the pointer', async () => {
       const { getAllByRole } = render(RevealHover)
       const items = getAllByRole('listitem')

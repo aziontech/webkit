@@ -20,8 +20,6 @@ json_url: https://design.azion.run/components/transfer-list.json
 
 It has no Figma source: the visual surface is a first draft to validate. Compound, composition API: the root (`<TransferList>`) owns the bound data (`v-model` = `[sourceItems, targetItems]`) and the shared selection/move state, and provides it through `provide`/`inject`. The consumer composes the anatomy (`<TransferList.Source>`, `<TransferList.Controls>`, `<TransferList.Target>`) and the context-aware `<TransferList.Controls>` wires the move buttons with no props. Each list is data-driven: items come from the root's bound pair and render through the list's `#item` slot (repeated data stays as props, not hand-authored rows). For the common case of picking values from a known set, the root also takes `options` (the full list of choices, `{ value, label }`) with `v-model:targetKeys` (the values on the target side): the source is every option whose value is not in `targetKeys`, in `options` order; the target is the options of `targetKeys`, in that order; each row shows the option's label when no `#item` slot is given. Each list renders the list state contract (`loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`, `retry`, `load-more`) through the shared `ListState` part, so a list loaded from the server shows its failed, empty and load-more states the same way as every other list in the library. Double-clicking an option moves it to the opposite list (emitting `item-double-click`); this auto-move can be turned off with `move-on-double-click`. The two lists sit side by side on wider viewports and stack vertically (with the controls as a horizontal row between them) on narrow ones; the move arrows point left/right side-by-side and up/down when stacked.
 
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Examples](#examples)
-
 ## Usage
 
 Composition: one import of the root; every part is reached via dot-notation (`<TransferList.Source>`, `<TransferList.Controls>`, `<TransferList.Target>`). The root binding must be PascalCase (`TransferList`).
@@ -193,7 +191,7 @@ The context-aware control column between the lists. Renders the four move button
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
 | `v-model` | `[unknown[], unknown[]]` | `() => [[], []]` | `update:modelValue` | Bound pair of lists as `[sourceItems, targetItems]`, two-way through `defineModel`. Each move writes the new pair back; without a bound `v-model` the component keeps the pair as local state. Not used when `options` is set. |
-| `v-model:targetKeys` | `string[]` | `() => []` | `update:targetKeys` | With `options`: the values on the target side, in their order. A move writes the new list back (moved values appended); without a binding it is local state. |
+| `v-model:targetKeys` | `string[]` | `() => []` | `update:targetKeys` | With `options`: the values on the target side, in their order. A move writes the new list back (moved values appended); a value with no option (not loaded yet) is not shown and stays in the list; without a binding it is local state. |
 
 ## States
 
@@ -213,56 +211,10 @@ The context-aware control column between the lists. Renders the four move button
 ## Accessibility
 
 - Keyboard map: `Tab` moves between the two listboxes and the control column, one tab stop per listbox (roving `tabindex`: the last focused option, the first by default); within a listbox `ArrowDown`/`ArrowUp` move focus, `Home`/`End` go to the first and last option, `Space`/`Enter` toggle the focused option's selection, `Shift`+`ArrowDown`/`ArrowUp` extend the selection to the next option, and typing a printable character moves focus to the next option whose label starts with what was typed in the last half second (a repeated letter cycles through the options with that letter; the shared listbox typeahead); the move controls are activated with `Enter`/`Space`. Double-click on an option is a pointer affordance for moving it to the opposite list; the same move is reachable via select + the move controls (no keyboard-only feature is double-click-only).
-- ARIA: each list is `role="listbox"` with `aria-label` from its title text; options are `role="option"` with `aria-selected`; the source/target listboxes set `aria-multiselectable="true"`; every move control is an icon-only button with an explicit `aria-label`; `aria-disabled` mirrors `disabled` on both listboxes, and a disabled root becomes `role="group"` with `aria-disabled="true"`, so the titles dimmed by the root's `opacity-60` belong to a disabled control (WCAG 1.4.3 inactive-component exemption) instead of reading as low-contrast live text.
+- ARIA: each list is `role="listbox"` with `aria-label` from its title text; options are `role="option"` with `aria-selected`; the source/target listboxes set `aria-multiselectable="true"`; every move control is an icon-only button with an explicit `aria-label`; `aria-disabled` mirrors `disabled` on both listboxes and on every option (not-allowed cursor, no hover fill), and a disabled root becomes `role="group"` with `aria-disabled="true"`, so the titles dimmed by the root's `opacity-60` belong to a disabled control (WCAG 1.4.3 inactive-component exemption) instead of reading as low-contrast live text.
 - A loading list (`loading` or `loadingMore`) sets `aria-busy="true"`; the state part sits outside the listbox, its Try again and Load more are buttons reached by `Tab` after the list, and each state change is spoken once through the shared announcer (no `aria-live` in the component). Control hover transitions pair with `motion-reduce:transition-none`.
 - WAI-ARIA patterns: `listbox`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
 
-Each example ships in `@aziontech/ui`: open its file for the code.
-
-### Default
-
-Use a transfer list to pick a subset from a list: two lists with select-and-move and move-all controls. Double-clicking an item moves it to the opposite list and fires `item-double-click`; set `moveOnDoubleClick` to `false` to keep the event and cancel the auto-move.
-
-File: `examples/transfer-list/default.vue`
-
-### States
-
-#### Loading
-
-Set `loading` on a list while its items load: that list shows a spinner and is marked busy, every move is locked, and the other list stays interactive. Set it on both lists when both sides load.
-
-File: `examples/transfer-list/loading.vue`
-
-#### Disabled
-
-Use `disabled` when the picks cannot change: selection and all move controls are inert.
-
-File: `examples/transfer-list/disabled.vue`
-
-#### Error
-
-Pass `error` when a list failed to load: the failed state shows the message with Try again, which emits `retry`, and is announced once. Each list takes this list state contract on its own.
-
-File: `examples/transfer-list/error.vue`
-
-#### Empty
-
-Use `empty-title` and `empty-description` to tell the person what an empty list is for, here the target before anything is picked.
-
-File: `examples/transfer-list/empty.vue`
-
-#### Load more
-
-Set `more-rows` when a list has another page: a Load more button follows the rows and emits `load-more`. While the page loads, `loading-more` swaps the button for a loading row and marks the list busy; the app appends the page and clears `more-rows` when none is left.
-
-File: `examples/transfer-list/load-more.vue`
-
-### Content
-
-#### With options
-
-Use `options` with `v-model:target-keys` when the app holds a list of values: the two lists are derived from the picked values and each row shows its option label, no `#item` slot needed.
-
-File: `examples/transfer-list/with-options.vue`
+7 examples: Default, Loading, Disabled, Error, Empty, Load more, With options. Each one with its summary and code: [transfer-list/examples.md](transfer-list/examples.md).

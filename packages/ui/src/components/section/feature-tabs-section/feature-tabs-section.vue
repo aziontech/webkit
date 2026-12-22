@@ -2,6 +2,7 @@
   import { computed, useAttrs } from 'vue'
 
   import { resolveScene, type SceneRef } from '../../../assets/scene-registry'
+  import { safeProps } from '../../../utils/safe-props'
   import type { CodeBlockTab } from '../../code/code-block/code-block.vue'
   import Illustration from '../../content/illustration/illustration.vue'
   import type { ModuleHeaderAction } from '../../layout/module-header/module-header.vue'
@@ -160,7 +161,7 @@
             >
               <component
                 :is="sceneComponent"
-                v-bind="{ ...scene?.props, tab: tabs[index]?.value, active }"
+                v-bind="{ ...safeProps(scene?.props), tab: tabs[index]?.value, active }"
                 class="size-full"
               />
             </div>

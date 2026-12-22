@@ -4,6 +4,7 @@
 
   import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useChartLabelling } from '../../../composables/use-chart-labelling'
+  import { useChartReading } from '../../../composables/use-chart-reading'
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
   import { useElementListener } from '../../../composables/use-element-listener'
   import { useHasListener } from '../../../composables/use-has-listener'
@@ -11,7 +12,7 @@
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
-  import { categoryLayout, type ChartSemanticSeverity, colorToken } from '../lib'
+  import { categoryLayout, type ChartSemanticSeverity, colorToken, stepIndex } from '../lib'
   import { bucketCapacity, bucketOf, trackerBuckets } from './lib/tracker-buckets'
 
   defineOptions({ name: 'Tracker', inheritAttrs: false })
@@ -63,6 +64,11 @@
   const { t } = useTranslate({ tracker: en.tracker, chart: en.chart })
   const { announce } = useAnnouncer()
   const rootEl = ref<globalThis.HTMLDivElement | null>(null)
+  const { driven, setActive, setActiveByKey, clearActive } = useChartReading({
+    focusEl: rootEl,
+    model: activeIndex,
+    hasActive: () => activeBucket.value !== null
+  })
   const stripEl = ref<globalThis.HTMLDivElement | null>(null)
   const { width: stripWidth } = useElementSize(stripEl)
 
@@ -127,7 +133,7 @@
   const announcement = computed(() => {
     if (props.loading) return ''
     if (isEmpty.value) return t('tracker.noData')
-    return activeBucket.value === null ? '' : bucketLabel(activeBucket.value)
+    return activeBucket.value !== null && driven.value ? bucketLabel(activeBucket.value) : ''
   })
   watch(announcement, (text) => announce(text))
 
@@ -160,24 +166,15 @@
     }
   )
 
-  function setActiveIndex(index: number | null) {
-    if (activeIndex.value !== index) activeIndex.value = index
-  }
-
-  const setActiveBucket = (index: number) => setActiveIndex(buckets.value[index]?.worst ?? null)
+  const worstOf = (bucket: number) => buckets.value[bucket]?.worst ?? null
 
   function onKeydown(event: globalThis.KeyboardEvent) {
     const last = count.value - 1
     if (last < 0) return
-    const current = activeBucket.value
     const key = logicalArrowKey(event.key, dir.value)
-    if (key === 'ArrowRight') setActiveBucket(current === null ? 0 : Math.min(last, current + 1))
-    else if (key === 'ArrowLeft')
-      setActiveBucket(current === null ? last : Math.max(0, current - 1))
-    else if (event.key === 'Home') setActiveBucket(0)
-    else if (event.key === 'End') setActiveBucket(last)
-    else if (event.key === 'Escape') setActiveIndex(null)
-    else return
+    const target = stepIndex(key, activeBucket.value, last, ['ArrowRight'], ['ArrowLeft'])
+    if (target !== undefined) setActiveByKey(worstOf(target))
+    else if (key !== 'Escape' || !clearActive()) return
     event.preventDefault()
   }
 
@@ -187,11 +184,8 @@
     const strip = stripEl.value
     if (!strip || !count.value) return
     const rect = strip.getBoundingClientRect()
-    setActiveBucket(
-      categoryLayout(count.value, 0, rect.width, true).indexAt(
-        dir.value === 'rtl' ? rect.right - event.clientX : event.clientX - rect.left
-      )
-    )
+    const offset = dir.value === 'rtl' ? rect.right - event.clientX : event.clientX - rect.left
+    setActive(worstOf(categoryLayout(count.value, 0, rect.width, true).indexAt(offset)))
   }
 
   let release = (): void => {}
@@ -199,7 +193,7 @@
   function onTapOutside(event: globalThis.PointerEvent) {
     if (event.target instanceof globalThis.Node && rootEl.value?.contains(event.target)) return
     release()
-    setActiveIndex(null)
+    setActive(null)
   }
 
   function onPointerdown(event: globalThis.PointerEvent) {
@@ -215,7 +209,7 @@
 
   function onPointerleave(event: globalThis.PointerEvent) {
     if (event.pointerType === 'touch') return
-    setActiveIndex(null)
+    setActive(null)
   }
 
   const ERROR_CLASS =

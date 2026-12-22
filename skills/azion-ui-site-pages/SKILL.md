@@ -55,13 +55,13 @@ Run the stages in order; ask the person at every fork the rule does not decide.
 4. **Start from the page block.** Home, pricing, product, blog list and contact have a ready-made
    page composition: `page/page-home`, `page/page-pricing`, `page/page-product`, `page/page-blog`
    and `page/page-contact` (`search_blocks` with the page type, then `npx @aziontech/ui add
-page/page-<type>`). Each is one `SitePage` over the page JSON in its `sample.ts`, in the page
+   page/page-<type>`). Each is one `SitePage` over the page JSON in its `sample.ts`, in the page
    type's section order; swap the entries' `props` for the briefed content and drop the bands with
    no content. Each block's guidelines (`npx @aziontech/ui view page/page-<type>`) list its
    sections in order. Another page type composes from the sections, as below.
 5. **Compose.** For each band of the page type's pattern (SD-22, SD-23, or the hero matrix for
    other pages), find the section with the MCP (`suggest_component`, `list_components` category
-   `sections`) and seed its entry verbatim from its site JSON example (SD-01, SD-02). Write the page
+   `section`) and seed its entry verbatim from its site JSON example (SD-01, SD-02). Write the page
    as `SitePage` JSON, `{ hero, sections }`. A band no section covers stops the run: list it as a
    section for Azion UI to add (SD-11).
 6. **Hero.** Pick the variant from the matrix, set `titleLength` from the headline (SD-07: `short`

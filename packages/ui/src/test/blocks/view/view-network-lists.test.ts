@@ -92,6 +92,15 @@ describe('view/view-network-lists block', () => {
     await waitFor(() => expect(view.container.textContent).toContain('No matching network lists'))
   })
 
+  it('shows the starting search as a token the reader can remove', async () => {
+    const view = render(ViewNetworkLists, { props: { defaultText: 'partner' } })
+    await waitFor(() => expect(rows()).toHaveLength(1))
+    const token = view.container.querySelector<HTMLElement>('[data-testid$="__token"]')
+    expect(token?.textContent).toContain('partner')
+    await fireEvent.click(token!.querySelector('[data-testid$="__remove"]')!)
+    await waitFor(() => expect(rows()).toHaveLength(10))
+  })
+
   it('emits row-action for Clone and on Enter', async () => {
     const view = render(ViewNetworkLists, { props: { networkLists: sampleNetworkLists } })
     await waitFor(() => expect(rows().length).toBe(10))
@@ -148,5 +157,15 @@ describe('view/view-network-lists detail', () => {
     expect(view.emitted('retry')).toHaveLength(1)
     const variant = render(DetailError)
     expect(variant.container.textContent).toContain("Couldn't load the network list.")
+  })
+})
+
+describe('view/view-network-lists refresh (A9-B07-5)', () => {
+  it('keeps the rows on screen while a refresh runs', async () => {
+    const view = render(ViewNetworkLists, { props: { networkLists: sampleNetworkLists } })
+    await waitFor(() => expect(rows().length).toBeGreaterThan(0))
+    const before = rows().length
+    await view.rerender({ loading: true })
+    expect(rows().length).toBe(before)
   })
 })

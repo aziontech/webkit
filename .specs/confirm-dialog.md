@@ -3,10 +3,10 @@ name: confirm-dialog
 category: overlay
 structure: monolithic
 status: implemented
-checksum: 0bdd338724ba290724603d8b81795bf2d230cd9c7b9b3732105782aa364d0083
-spec_version: 13
+checksum: 4d917a99659203da9cdc4ddf69a2bb7563fa401b6284a5e36e8912aaae02acf4
+spec_version: 14
 created: 2026-11-10
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # ConfirmDialog — Component Spec
@@ -76,22 +76,22 @@ A small confirmation dialog: a title, one sentence of description, and a Cancel 
 
 ## Props
 
-| Prop                 | Type                    | Default    | Required | JSDoc                                                                                                                                       |
-| -------------------- | ----------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`              | `string`                | `—`        | true     | The question or the outcome, as the dialog title.                                                                                           |
-| `description`        | `string`                | `''`       | false    | One sentence that says what happens on confirm.                                                                                             |
-| `confirmLabel`       | `string`                | `''`       | false    | Label of the confirm button. Empty uses the locale catalog (`Confirm`).                                                                     |
-| `cancelLabel`        | `string`                | `''`       | false    | Label of the cancel button. Empty uses the locale catalog (`Cancel`).                                                                       |
-| `variant`            | `'danger' \| 'primary'` | `'danger'` | false    | Kind of the confirm button.                                                                                                                 |
-| `size`               | `'small' \| 'medium'`   | `'small'`  | false    | Width of the dialog: small for every confirmation, medium for a delete with an alert and the typed name or a body with a form or code.      |
-| `loading`            | `boolean`               | `false`    | false    | Shows a spinner on the confirm button while the action runs; Cancel, `Esc` and the overlay stop closing the dialog until it clears.         |
-| `disabled`           | `boolean`               | `false`    | false    | Disables the confirm button, for a confirmation that needs input first.                                                                     |
-| `confirmationPhrase` | `string`                | `''`       | false    | A phrase the reader must type, exactly and with the same case, before confirm enables; usually the resource name. Empty asks for no typing. |
-| `defaultOpen`        | `boolean`               | `false`    | false    | Initial open state when uncontrolled (`v-model:open` unbound).                                                                              |
+| Prop                 | Type                    | Default    | Required | JSDoc                                                                                                                                                                        |
+| -------------------- | ----------------------- | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`              | `string`                | `—`        | true     | The question or the outcome, as the dialog title.                                                                                                                            |
+| `description`        | `string`                | `''`       | false    | One sentence that says what happens on confirm.                                                                                                                              |
+| `confirmLabel`       | `string`                | `''`       | false    | Label of the confirm button. Empty uses the locale catalog (`Confirm`).                                                                                                      |
+| `cancelLabel`        | `string`                | `''`       | false    | Label of the cancel button. Empty uses the locale catalog (`Cancel`).                                                                                                        |
+| `variant`            | `'danger' \| 'primary'` | `'danger'` | false    | Kind of the confirm button.                                                                                                                                                  |
+| `size`               | `'small' \| 'medium'`   | `'small'`  | false    | Width of the dialog: small for every confirmation, medium for a delete with an alert and the typed name or a body with a form or code.                                       |
+| `loading`            | `boolean`               | `false`    | false    | Shows a spinner on the confirm button while the action runs; Cancel and `Esc` stop closing the dialog until it clears, and the phrase field turns read-only and keeps focus. |
+| `disabled`           | `boolean`               | `false`    | false    | Disables the confirm button, for a confirmation that needs input first.                                                                                                      |
+| `confirmationPhrase` | `string`                | `''`       | false    | A phrase the reader must type, exactly and with the same case, before confirm enables; usually the resource name. Empty asks for no typing.                                  |
+| `defaultOpen`        | `boolean`               | `false`    | false    | Initial open state when uncontrolled (`v-model:open` unbound).                                                                                                               |
 
 ## v-model
 
-- **`v-model:open`**: `boolean`, default `undefined` (uncontrolled, starts at `defaultOpen`), the same open contract as `Dialog`. Whether the dialog is open; the trigger, `Esc`, the overlay and Cancel update it. `update:open` with `false` is the one signal that fires on every close; `cancel` fires only for the Cancel button. While `loading`, only the consumer closes it (set `open` to `false` from `@confirm` once the action settles).
+- **`v-model:open`**: `boolean`, default `undefined` (uncontrolled, starts at `defaultOpen`), the same open contract as `Dialog`. Whether the dialog is open; the trigger, `Esc` and Cancel update it; a backdrop press never closes it. `update:open` with `false` is the one signal that fires on every close; `cancel` fires only for the Cancel button. While `loading`, only the consumer closes it (set `open` to `false` from `@confirm` once the action settles).
 
 ## Events
 
@@ -102,11 +102,11 @@ A small confirmation dialog: a title, one sentence of description, and a Cancel 
 
 ## Slots
 
-| Slot      | Scope                   | Notes                                                               |
-| --------- | ----------------------- | ------------------------------------------------------------------- |
-| `trigger` | —                       | The control that opens the dialog.                                  |
+| Slot      | Scope                   | Notes                                                                                |
+| --------- | ----------------------- | ------------------------------------------------------------------------------------ |
+| `trigger` | —                       | The control that opens the dialog.                                                   |
 | `default` | —                       | Body content under the header: a field, an alert, a list of what the action affects. |
-| `actions` | `{ close: () => void }` | Replaces the Cancel and confirm buttons; receives a close function. |
+| `actions` | `{ close: () => void }` | Replaces the Cancel and confirm buttons; receives a close function.                  |
 
 ## States
 
@@ -119,13 +119,13 @@ _none_: the open and close motion is owned by `dialog`.
 
 ## Tokens
 
-| Region      | Token (TOKENS.md)                                                          |
-| ----------- | -------------------------------------------------------------------------- |
-| actions gap | `var(--spacing-sm)`                                                        |
-| description | `.text-body-sm`, `var(--text-muted)` (`DialogDescription`), in the header under the title, `var(--spacing-xs)` apart |
+| Region      | Token (TOKENS.md)                                                                                                                                                                                                                                                  |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| actions gap | `var(--spacing-sm)`                                                                                                                                                                                                                                                |
+| description | `.text-body-sm`, `var(--text-muted)` (`DialogDescription`), in the header under the title, `var(--spacing-xs)` apart                                                                                                                                               |
 | body        | `PanelBody`: `.text-body-sm`, `var(--spacing-lg)`, `min-h-24`; rendered only with default slot content or `confirmationPhrase`, otherwise the header drops its bottom rule (the footer's top rule is the one divider) and pads `var(--spacing-lg)` above and below |
-| width       | `small`: `var(--container-sm)`; `medium`: `var(--container-xl)` (`Dialog`) |
-| phrase      | `CopyText` `size="small"`, gap `var(--spacing-2xs)`                        |
+| width       | `small`: `var(--container-sm)`; `medium`: `var(--container-xl)` (`Dialog`)                                                                                                                                                                                         |
+| phrase      | `CopyText` `size="small"`, gap `var(--spacing-2xs)`                                                                                                                                                                                                                |
 
 ## Theme gaps
 

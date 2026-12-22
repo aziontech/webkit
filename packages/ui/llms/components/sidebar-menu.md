@@ -20,6 +20,8 @@ json_url: https://design.azion.run/components/sidebar-menu.json
 
 How it works, in full: [sidebar-menu/api.md](sidebar-menu/api.md#overview).
 
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
+
 ## Usage
 
 In `Sidebar` (the `<nav>` landmark) the menu takes `role="presentation"`, so no `aria-label`; in a non-landmark host (a drawer, a `<div>`) keep `aria-label`, no `role` (every example does).
@@ -40,7 +42,7 @@ In `Sidebar` (the `<nav>` landmark) the menu takes `role="presentation"`, so no 
       </SidebarMenu.Group>
       <SidebarMenu.Group label="Azion platform">
         <SidebarMenu.Sub default-open>
-          <SidebarMenu.SubTrigger label="Getting started" icon="az az-book" type="inline" />
+          <SidebarMenu.SubTrigger label="Getting started" type="inline" />
           <SidebarMenu.SubContent>
             <SidebarMenu.Item label="Installation" href="/docs/install" />
           </SidebarMenu.SubContent>
@@ -48,7 +50,9 @@ In `Sidebar` (the `<nav>` landmark) the menu takes `role="presentation"`, so no 
         <SidebarMenu.Sub>
           <SidebarMenu.SubTrigger label="Settings" icon="az az-settings" type="drill" />
           <SidebarMenu.SubContent>
-            <SidebarMenu.Item label="General" href="/settings/general" />
+            <SidebarMenu.Group>
+              <SidebarMenu.Item label="General" href="/settings/general" />
+            </SidebarMenu.Group>
           </SidebarMenu.SubContent>
         </SidebarMenu.Sub>
       </SidebarMenu.Group>
@@ -82,8 +86,8 @@ Tree-shaking: `@aziontech/ui/sidebar-menu-root` and each part's own entry (`@azi
 - The host owns width, padding and scrolling (no outer margin). In a page body `azion-ui/no-page-navigation-menu` warns, as does `ConsoleLayout` in development on a repeated rail row.
 - Padding lives **inside the row** (`px-(--spacing-sm)`, `min-h-8`); every `<ul>` is a bare `m-0 list-none p-0 flex flex-col`, so hover spans the width.
 - **The rail means parentage, not membership**: only an inline `SubContent` draws it; a `Group` neither draws nor indents.
-- Indentation is the nested list's `padding-left`, never a row margin. One step is `--sidebar-menu-indent` = `calc(var(--spacing-sm) + var(--spacing-md))` (28 px, the reference sidebar's step); the 40 px icon column would align a child's label but read as more indentation.
-- **One content column, `var(--spacing-sm)`:** group titles, icon **glyphs** (box padded `var(--spacing-2xs)`, centred in `size-8`; a glyph `SubTrigger` is drill only) and icon-less labels (`pl-(--spacing-sm)`) start on it; each nesting shifts it by exactly one `--sidebar-menu-indent`: 12 px on level 1 for all four row types, 40 px on level 2.
+- Indentation is the nested list's `padding-left`, never a row margin. One step is `--sidebar-menu-indent` = `calc(var(--spacing-sm) + var(--spacing-xs))` (20 px); the 40 px icon column would align a child's label but read as more indentation.
+- **One content column, `var(--spacing-sm)`:** group titles, icon **glyphs** (box padded `var(--spacing-2xs)`, centred in `size-8`; a glyph `SubTrigger` is drill only) and icon-less labels (`pl-(--spacing-sm)`) start on it; each nesting shifts it by exactly one `--sidebar-menu-indent`: 12 px on level 1 for all four row types, 32 px on level 2.
 - **The rail descends from that column** (`--sidebar-menu-rail-x` = `var(--spacing-sm)`): the elbow is borders, never a glyph or SVG, on the row's `::before` (`w-(--spacing-sm) h-4 -left-(--spacing-sm) border-l border-b border-(--border-default) rounded-bl-(--shape-control)`), the continuation on `::after`, hidden on `:last-child`. It spans `--sidebar-menu-indent - --sidebar-menu-rail-x` to the child **row's left edge**: **the rail lives in the gutter, never under a row.** Its tokens never vary by breakpoint (no `--spacing-lg` / `--spacing-xl`).
 - **No icon, no icon box** (else the label leaves the column).
 - Hover and active are `::before` / `::after` **ghost layers** (`component-states.md`): no `transition-colors` on the row root, no `background-color` swap dropping the selected fill.
@@ -162,7 +166,7 @@ Props, events and slots, with their types and defaults: [sidebar-menu/api.md](si
   - `Group` is a `<section>` named by its title through `aria-labelledby` (`useId()`), or `aria-label` without a visible title. Its title is text: **no** `aria-expanded`, no control.
   - An inline `SubTrigger` puts `aria-expanded` + `aria-controls` on **the control that toggles the children** (the arrow when an `href` makes the label a link, else the label), never both. When the label owns them, the arrow is `aria-hidden` + `tabindex="-1"` (a redundant pointer target); an announced one is `Expand <label>` / `Collapse <label>`.
   - A drill `SubTrigger` has **no** `aria-expanded`: it replaces the view. Its announced arrow is `Open <label> menu`. Push focuses the last crumb of the `Back` trail and labels the pushed `<ul>` with the trigger's label; pop refocuses the row (the arrow of a linked row, else the label). A non-current level still mounted for the slide carries **`aria-hidden` and `inert`** together, leaving the accessibility tree and tab order.
-  - `Back` is a `<nav aria-label="Menu path">` with an ordered list: each crumb a `<button>` named by its visible text (2.5.3 Label in Name), separators `aria-hidden`, the current level `aria-current="location"`. In the icon rail it is one `<button>` (`Back to <level>`). With an `href` it is an `<a href>` named by its text, tabbable at every level, no `aria-current`: `Enter` follows it, `Space` does not.
+  - `Back` is a `<nav aria-label="Menu path">` with an ordered list: each crumb a `<button>` named by its visible text (2.5.3 Label in Name), separators `aria-hidden`, the current level `aria-current="location"`. In the icon rail it is one `<button>` (`Back to <level>`). With an `href` it is an `<a href>` named by its text, tabbable at every level, no `aria-current`: `Enter` follows it, `Space` does not. An unsafe `href` (`javascript:`, `data:`, `//host`) counts as none.
   - An active `SidebarMenu.Item` anchor carries `aria-current="page"`; a disabled row carries `aria-disabled` and leaves the tab order.
   - A label in another language sets `lang` on `SidebarMenu.Item` / `SidebarMenu.SubTrigger` (or its `SidebarMenuNode`), carried by the label element (3.1.2 Language of Parts).
   - The connector rail and chevrons are `aria-hidden="true"`.

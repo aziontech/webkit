@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
+import { h } from 'vue'
 
 import SettingsApiKey from '../../../../blocks/settings/settings-api-key/settings-api-key.vue'
 import Empty from '../../../../blocks/settings/settings-api-key/variants/empty.vue'
@@ -8,6 +9,7 @@ import NoAccess from '../../../../blocks/settings/settings-api-key/variants/no-a
 import SaveError from '../../../../blocks/settings/settings-api-key/variants/save-error.vue'
 import Saving from '../../../../blocks/settings/settings-api-key/variants/saving.vue'
 import Testing from '../../../../blocks/settings/settings-api-key/variants/testing.vue'
+import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
 import { expectNoA11yViolations } from '../../axe'
 
 const groups = [
@@ -177,6 +179,7 @@ describe('settings/settings-api-key', () => {
     expect(keyField()).toBeDisabled()
     expect(keyField().value).toBe('acme-replacement-key')
     expect(within(openPanel()!).getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    expect(within(openPanel()!).queryByRole('button', { name: 'Close' })).toBeNull()
   })
 
   it('shows a failed save in the drawer and keeps the typed key', async () => {
@@ -187,6 +190,37 @@ describe('settings/settings-api-key', () => {
     expect(keyField().value).toBe('acme-replacement-key')
     expect(keyField()).toBeEnabled()
     await expectNoA11yViolations(openPanel()!)
+  })
+
+  it('opens the next drawer without the last failure, and shows the same failure again', async () => {
+    const view = render(SettingsApiKey, {
+      props: { groups, savedKeys: [], editingKey: 'github', apiKey: 'not-a-real-key' }
+    })
+    const fail = async () => {
+      await view.rerender({ loading: true, error: '' })
+      expect(within(openPanel()!).queryByRole('alert')).toBeNull()
+      await view.rerender({ loading: false, error: 'The store is offline.' })
+      await waitFor(() =>
+        expect(within(openPanel()!).getByRole('alert').textContent).toContain('is offline')
+      )
+    }
+    await waitFor(() => expect(openPanel()).not.toBeNull())
+    await fail()
+    await view.rerender({ editingKey: '' })
+    await waitFor(() => expect(openPanel()).toBeNull())
+    await view.rerender({ editingKey: 'gitlab' })
+    await waitFor(() => expect(openPanel()?.textContent).toContain('Add key for GitLab'))
+    expect(within(openPanel()!).queryByRole('alert')).toBeNull()
+    await fail()
+  })
+
+  it('writes the Added date in the locale of the app', () => {
+    const view = render(() =>
+      h(ConfigProvider, { locale: 'pt-BR' }, () =>
+        h(SettingsApiKey, { groups, savedKeys: [githubKey] })
+      )
+    )
+    expect(row(view.container, 'github').textContent).toContain('27 de set. de 2026')
   })
 
   it('asks before removing, emits remove and moves focus to Add key once it is gone', async () => {

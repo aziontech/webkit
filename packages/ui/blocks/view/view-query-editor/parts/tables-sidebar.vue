@@ -23,6 +23,8 @@
     loading?: boolean
     /** The tables cannot be listed: the panel says so, the search turns off and Create table leaves. */
     unavailable?: boolean
+    /** The tables failed to load: the panel says they are not available, never that none exist. */
+    failed?: boolean
     /** The table search the panel opens with. */
     defaultSearch?: string
     /** Why creating a table is unavailable; set, Create table stays focusable, disabled, with this text as its reason. */
@@ -34,6 +36,7 @@
   const props = withDefaults(defineProps<TablesSidebarProps>(), {
     loading: false,
     unavailable: false,
+    failed: false,
     defaultSearch: '',
     createTableDisabledReason: '',
     labels: () => ({})
@@ -123,7 +126,7 @@
       </template>
       <div>
         <p
-          v-if="unavailable && !loading"
+          v-if="(unavailable || failed) && !loading"
           class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
         >
           {{ copy.tablesUnavailableTitle }}

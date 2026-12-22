@@ -110,11 +110,11 @@
   defineSlots<{
     /** The parts: Grid, Axis, Brush, Line, Area, Bar, Scatter, Reference, Crosshair, Tooltip, Legend, in paint order. */
     default(): unknown
-    /** Replaces the default empty placeholder. */
+    /** Replaces the label card of the empty placeholder. */
     empty(): unknown
-    /** Actions under the default empty placeholder, such as a Clear filters button or a setup link. */
+    /** Actions on the label card of the empty placeholder, such as a Clear filters button or a setup link. */
     'empty-actions'(): unknown
-    /** Replaces the default failed placeholder. */
+    /** Replaces the label card of the failed placeholder. */
     error(): unknown
   }>()
 
@@ -155,20 +155,20 @@
     () => !props.loading && !props.error && !isEmpty.value && !props.tableView
   )
 
-  const { draft, committed, focusedSeries, emphasized, setActiveIndex, setEmphasized } =
-    useChartInteraction({
-      stageEl,
-      activeIndex,
-      range,
-      count,
-      vertical,
-      direction,
-      hasBrush: registry.hasBrush,
-      category: () => category.value,
-      visibleSeries,
-      pick: (event, index) =>
-        emit('point-click', event, chartPoint(labels.value, visibleSeries.value, index))
-    })
+  const interaction = useChartInteraction({
+    stageEl,
+    activeIndex,
+    range,
+    count,
+    vertical,
+    direction,
+    hasBrush: registry.hasBrush,
+    category: () => category.value,
+    visibleSeries,
+    pick: (event, index) =>
+      emit('point-click', event, chartPoint(labels.value, visibleSeries.value, index))
+  })
+  const { draft, shownIndex } = interaction
 
   const { size, plot, valueTicks, valueScale, baseline, category, selection } = useChartScales({
     registry,
@@ -198,10 +198,8 @@
     visibleSeries,
     references: registry.referenceList,
     selection,
-    activeIndex,
-    focusedSeries,
-    draft,
-    committed,
+    ...interaction,
+    activeIndex: shownIndex,
     showMarks
   })
 
@@ -222,16 +220,16 @@
     valueTicks,
     baseline,
     category,
-    activeIndex,
-    emphasized,
+    activeIndex: shownIndex,
+    emphasized: interaction.emphasized,
     entered,
     selection,
     brushing: computed(() => draft.value !== null),
     formatValue: valueText,
     formatLabel: labelText,
     resolveSeries,
-    setActiveIndex,
-    setEmphasized,
+    setActiveIndex: interaction.setActiveIndex,
+    setEmphasized: interaction.setEmphasized,
     toggleSeries,
     registerMark: registry.registerMark,
     registerAxis: registry.registerAxis,
@@ -252,7 +250,7 @@
     data-plain-ground
     :data-testid="testId"
     :data-orientation="orientation"
-    :data-active="activeIndex !== null || null"
+    :data-active="shownIndex !== null || null"
     :data-label-scale="labelScale"
     :data-brushing="draft !== null || null"
     :loading="loading"

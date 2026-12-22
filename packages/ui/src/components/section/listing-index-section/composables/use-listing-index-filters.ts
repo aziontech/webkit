@@ -12,6 +12,7 @@ import type {
 
 export interface ListingIndexFilterSource {
   readonly data: ListingIndexSectionRow[]
+  readonly groups: string[]
   readonly facets: ListingIndexSectionFacet[]
   readonly sorts: ListingIndexSectionSort[]
   readonly filterLabel: string
@@ -38,8 +39,10 @@ export function useListingIndexFilters(
 ): UseListingIndexFiltersReturn {
   const { t } = useTranslate({ listingIndexSection: en.listingIndexSection })
 
+  const listable = computed(() => source.data.filter((row) => source.groups.includes(row.group)))
+
   const matches = computed(() =>
-    filterRows(source.data, selected.value, query.value, source.sorts, sort.value)
+    filterRows(listable.value, selected.value, query.value, source.sorts, sort.value)
   )
 
   const { announce } = useAnnouncer()

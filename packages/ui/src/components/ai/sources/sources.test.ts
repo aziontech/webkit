@@ -73,6 +73,7 @@ describe('Sources', () => {
     expect(marks[0]?.closest('[aria-hidden="true"]')).not.toBeNull()
     expect(getByTestId('sources__extra')).toHaveAttribute('data-extra', '+2')
     expect(getByTestId('sources__extra').textContent).toBe('')
+    expect(getByTestId('sources__extra')).toHaveAttribute('dir', 'ltr')
     expect(getByRole('button', { name: '5 sources' })).toMatchTextContent('Sources')
     await expectNoA11yViolations(container)
   })

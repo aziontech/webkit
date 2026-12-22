@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, useAttrs, useId, useSlots, watch } from 'vue'
+  import { computed, ref, useAttrs, useId, useSlots, watch } from 'vue'
 
   import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useLazyChunks } from '../../../composables/use-lazy-chunks'
@@ -9,6 +9,7 @@
   import IconButton from '../../action/icon-button/icon-button.vue'
   import OutcomeIcon from '../outcome-icon/outcome-icon.vue'
   import Progress from '../progress/progress.vue'
+  import { useUploadFocus } from './composables/use-upload-focus'
 
   export type UploadProgressOperation = 'upload' | 'move' | 'delete'
 
@@ -34,7 +35,7 @@
     title?: string
     /** Fixes the card to the inline-end bottom corner of the viewport; false renders it in the flow. */
     floating?: boolean
-    /** Shows Cancel on running and waiting files and Cancel all in the header. */
+    /** Shows Cancel on running and waiting files and Cancel all in the footer. */
     cancelable?: boolean
   }
 
@@ -69,6 +70,10 @@
   const listId = useId()
   const titleId = useId()
 
+  const rootEl = ref<HTMLElement | null>(null)
+  const toggleEl = ref<InstanceType<typeof IconButton> | null>(null)
+  useUploadFocus(rootEl, toggleEl)
+
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'upload-progress'
   )
@@ -88,19 +93,21 @@
     () => props.items.filter((item) => item.status === 'error').length
   )
 
-  const status = computed<'running' | 'success' | 'error'>(() =>
-    total.value === 0 || finished.value < total.value
-      ? 'running'
-      : failed.value > 0
-        ? 'error'
-        : 'success'
-  )
+  const status = computed<'running' | 'success' | 'error' | 'canceled'>(() => {
+    if (total.value === 0 || finished.value < total.value) return 'running'
+    if (failed.value > 0) return 'error'
+    return succeeded.value > 0 ? 'success' : 'canceled'
+  })
+
+  const progressOf = (item: UploadProgressItem): number =>
+    Math.min(100, Math.max(0, item.progress ?? 0)) || 0
+
+  const OUTCOME_SEVERITY = { success: 'success', error: 'danger', canceled: 'neutral' } as const
 
   const percent = computed<number>(() => {
     if (!total.value) return 0
     const sum = props.items.reduce(
-      (acc, item) =>
-        acc + (isFinished(item) ? 100 : Math.min(100, Math.max(0, item.progress ?? 0))),
+      (acc, item) => acc + (item.status !== 'error' && isFinished(item) ? 100 : progressOf(item)),
       0
     )
     return Math.round(sum / total.value)
@@ -122,6 +129,7 @@
         count: total.value
       })
     }
+    if (status.value === 'canceled') return t('uploadProgress.canceled')
     const outcome = t(`uploadProgress.${DONE_KEY[props.operation]}`, { count: succeeded.value })
     return failed.value
       ? t('uploadProgress.outcomeWithFailures', {
@@ -143,7 +151,7 @@
     if (item.status === 'success') return t('uploadProgress.done')
     if (item.status === 'canceled') return t('uploadProgress.canceled')
     if (item.status === 'running' && typeof item.progress === 'number') {
-      return formatNumber(item.progress / 100, { style: 'percent' })
+      return formatNumber(progressOf(item) / 100, { style: 'percent' })
     }
     if (item.status === 'running') return t('uploadProgress.processing')
     return ''
@@ -169,6 +177,7 @@
 
 <template>
   <section
+    ref="rootEl"
     data-slot="upload-progress"
     v-bind="rootAttrs"
     :aria-label="t('uploadProgress.label')"
@@ -181,7 +190,8 @@
     <div class="flex min-w-0 items-center gap-(--spacing-xs)">
       <OutcomeIcon
         v-if="status !== 'running'"
-        :severity="status === 'success' ? 'success' : 'danger'"
+        :severity="OUTCOME_SEVERITY[status]"
+        :aria-label="status === 'canceled' ? t('uploadProgress.canceled') : undefined"
         size="medium"
         animated
       />
@@ -204,6 +214,7 @@
         >{{ percentText }}</span
       >
       <IconButton
+        ref="toggleEl"
         :icon="isCollapsed ? 'az az-chevron-up' : 'az az-chevron-down'"
         variant="ghost"
         size="small"
@@ -267,14 +278,14 @@
                   ><bdi>{{ item.name }}</bdi></span
                 >
                 <span
-                  v-if="item.error"
+                  v-if="item.status === 'error'"
                   class="flex items-center gap-(--spacing-2xs) text-label-sm text-(--text-danger)"
                 >
                   <i
                     class="az az-circle-x shrink-0 text-(--danger-mark)"
                     aria-hidden="true"
                   />
-                  <span class="min-w-0">{{ item.error }}</span>
+                  <span class="min-w-0">{{ item.error || t('uploadProgress.itemFailed') }}</span>
                 </span>
                 <span
                   v-else
@@ -319,7 +330,7 @@
             </div>
             <Progress
               v-if="item.status === 'running'"
-              :value="item.progress ?? 0"
+              :value="progressOf(item)"
               :indeterminate="typeof item.progress !== 'number'"
               size="small"
               variant="rounded"

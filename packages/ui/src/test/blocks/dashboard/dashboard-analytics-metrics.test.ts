@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ANALYTICS_COPY } from '../../../../blocks/dashboard/dashboard-analytics/analytics-copy'
 import type { Period, Product } from '../../../../blocks/dashboard/dashboard-analytics/metrics-data'
@@ -8,6 +8,18 @@ import MetricsPage from '../../../../blocks/dashboard/dashboard-analytics/parts/
 import SearchTable from '../../../../blocks/dashboard/dashboard-analytics/parts/search-table.vue'
 
 afterEach(() => cleanup())
+
+type View = ReturnType<typeof render>
+
+const openMenu = async (view: View, card: string) => {
+  await fireEvent.click(view.getByRole('button', { name: `More options for ${card}` }))
+  await waitFor(() => expect(document.querySelector('[role="menu"]')).not.toBeNull())
+}
+
+const menuItem = (name: string) =>
+  [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((item) =>
+    item.textContent?.includes(name)
+  )!
 
 const period: Period = {
   value: '1h',
@@ -158,5 +170,61 @@ describe('dashboard/dashboard-analytics Metrics', () => {
     ).toBeTruthy()
     expect(view.getByTestId('metrics-page__view-events').textContent).toContain('Abrir em Events')
     expect(view.container.textContent).toContain('Métricas')
+  })
+
+  it('shows quiet cards with no empty copy when the request failed', async () => {
+    const view = render(MetricsPage, {
+      props: { error: 'The API answered 503.', view: 'status-codes' }
+    })
+    expect(view.container.textContent).not.toContain('No traffic yet')
+    expect(view.container.textContent).not.toContain('No matching rows')
+    expect(view.container.querySelectorAll('[data-slot="unavailable-band"]')).toHaveLength(2)
+    await openMenu(view, 'Status codes')
+    expect(menuItem('Download CSV').getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('reads a loaded breakdown with no rows as no traffic, not as a filter miss', () => {
+    const view = render(MetricsPage, {
+      props: {
+        view: 'status-codes',
+        data: { labels: [], tiles: {}, panels: {}, breakdowns: { 'status-upstream': [] } }
+      }
+    })
+    expect(view.container.textContent).toContain('No traffic yet')
+    expect(view.container.textContent).not.toContain('No matching rows')
+  })
+
+  it('copies the query of the panel it was asked for, over the custom range', async () => {
+    const copied = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+    const view = render(MetricsPage, {
+      props: {
+        period: 'custom',
+        range: {
+          type: 'absolute',
+          start: '2026-12-01T00:00:00.000Z',
+          end: '2026-12-03T00:00:00.000Z'
+        }
+      }
+    })
+    expect(view.container.textContent).toContain('vs previous period')
+    expect(view.container.textContent).not.toContain('vs previous 24 hours')
+    await openMenu(view, 'Data transferred')
+    await fireEvent.click(menuItem('Copy query'))
+    await waitFor(() => expect(copied).toHaveBeenCalledTimes(1))
+    expect(copied.mock.calls[0]![0]).toContain('sum: bytesSent')
+    expect(copied.mock.calls[0]![0]).toContain(
+      'begin: "2026-12-01T00:00:00", end: "2026-12-03T00:00:00"'
+    )
+    await openMenu(view, 'Status codes')
+    await fireEvent.click(menuItem('Copy query'))
+    await waitFor(() => expect(copied).toHaveBeenCalledTimes(2))
+    expect(copied.mock.calls[1]![0]).toContain('groupBy: [ts, status]')
+    copied.mockRestore()
+  })
+
+  it('disables Copy query on a figure the API has no field for', async () => {
+    const view = render(MetricsPage, { props: { product: 'functions' } })
+    await openMenu(view, 'Errors')
+    expect(menuItem('Copy query').getAttribute('aria-disabled')).toBe('true')
   })
 })

@@ -5,12 +5,13 @@ import type {
 import type { AiChatMessage, AiChatSendContent } from '@aziontech/ui/utils/ai-chat'
 import { reactive, ref } from 'vue'
 
-import { sampleLongThread } from '../blocks/ai-chat.sample'
+import { sampleLongThread, sampleLongThreadFollowUps } from '../blocks/ai-chat.sample'
 import {
   sampleAgentChats,
   sampleAgentOpenKeys,
   sampleAgentProjects
 } from '../blocks/shell-console.sample'
+import type { Answer } from './assistant'
 
 export const copilotChats = ref<ConversationHistoryItem[]>(
   sampleAgentChats.map((item) => ({ ...item }))
@@ -56,6 +57,20 @@ export function chatThread(id: string): AiChatMessage[] {
   if (!chat || !answer) return []
   const at = new Date(chat.updatedAt)
   return [message(`${id}-q`, 'user', chat.title, at), message(`${id}-a`, 'assistant', answer, at)]
+}
+
+export function savedAnswer(messageId: string): Pick<Answer, 'sources' | 'followUps'> | undefined {
+  const long = sampleLongThread.find((entry) => entry.id === messageId)
+  if (long) {
+    const last = long === sampleLongThread.at(-1)
+    return {
+      sources: long.metadata?.sources ?? [],
+      followUps: last ? sampleLongThreadFollowUps : []
+    }
+  }
+  return Object.keys(ANSWERS).some((id) => messageId === `${id}-a`)
+    ? { sources: [], followUps: [] }
+    : undefined
 }
 
 export function saveChatThread(id: string, messages: readonly AiChatMessage[]) {

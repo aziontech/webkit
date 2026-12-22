@@ -3,11 +3,11 @@ name: article-cards-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
 created: 2026-11-05
-last_updated: 2026-12-17
-checksum: b155a06257e3dfddc15889ed34c34d1fd1f596cb2d50f6d5d0231fca193f4c36
+last_updated: 2026-12-22
+checksum: 0bd7ff22fdf9dc93e0793fc87a1d6328469069e2d2220eb21084e160e0d86646
 ---
 
 # ArticleCardsSection — Component Spec
@@ -126,9 +126,9 @@ A titled row of three linked article cards on one hairline frame grid with no gu
 
 ## Internationalization
 
-| Key                                 | English source         | Override prop |
-| ----------------------------------- | ---------------------- | ------------- |
-| `articleCardsSection.opensInNewTab` | `(opens in a new tab)` | —             |
+| Key             | English source         | Override prop |
+| --------------- | ---------------------- | ------------- |
+| `common.newTab` | `(opens in a new tab)` | —             |
 
 - Formatting: none. Every other string is editorial copy that arrives through props.
 

@@ -4,6 +4,7 @@
   import type { SceneRef } from '../../../assets/scene-registry'
   import { useMediaQuery } from '../../../composables/use-media-query'
   import { resolveItemScenes } from '../../../utils/item-scenes'
+  import { safeProps } from '../../../utils/safe-props'
   import Button from '../../action/button/button.vue'
   import Illustration from '../../content/illustration/illustration.vue'
   import Texture from '../../content/texture/texture.vue'
@@ -14,6 +15,7 @@
   import MediaTile from '../../marketing/media-tile/media-tile.vue'
   import { useNewTabName } from '../lib/use-new-tab-name'
   import SectionBand from '../parts/section-band.vue'
+  import { closeSentence } from './lib/close-sentence'
 
   defineOptions({
     name: 'FeatureScrollSection',
@@ -30,7 +32,7 @@
     trailing?: boolean
     /** Link target of the action; `_blank` opens it in a new tab. */
     target?: '_blank' | '_self'
-    /** Button variant; defaults to secondary, and transparent draws a quiet text button. */
+    /** Button variant; defaults to secondary, and ghost draws a quiet text button. */
     variant?: FeatureScrollSectionActionVariant
   }
 
@@ -179,7 +181,7 @@
             <MediaTile
               variant="plain"
               class="flex-1"
-              :title="item.title"
+              :title="item.description ? closeSentence(item.title) : item.title"
               :description="item.description"
             >
               <template #media>
@@ -189,7 +191,7 @@
                 >
                   <component
                     :is="scenes[index]"
-                    v-bind="{ ...item.scene?.props, active: false }"
+                    v-bind="{ ...safeProps(item.scene?.props), active: false }"
                   />
                 </div>
                 <div
@@ -256,7 +258,7 @@
                 >
                   <component
                     :is="scenes[index]"
-                    v-bind="{ ...items[index].scene?.props, active }"
+                    v-bind="{ ...safeProps(items[index].scene?.props), active }"
                   />
                 </div>
                 <SectionCodeWindow

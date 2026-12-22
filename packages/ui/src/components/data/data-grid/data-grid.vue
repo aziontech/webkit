@@ -11,9 +11,10 @@
   import { useDataGridCursor } from './composables/use-data-grid-cursor'
   import { useDataGridEdit } from './composables/use-data-grid-edit'
   import { useDataGridKeyboard } from './composables/use-data-grid-keyboard'
+  import { useDataGridPointer } from './composables/use-data-grid-pointer'
   import { useDataGridResize } from './composables/use-data-grid-resize'
   import { CELL_CLASS, FADE_END_CLASS, FADE_START_CLASS, ROOT_CLASS } from './lib/grid-classes'
-  import { type DataGridBooleanLabels, displayText, HEADER } from './lib/grid-values'
+  import { type DataGridBooleanLabels, displayText, HEADER, rowKeys } from './lib/grid-values'
   import DataGridEditor from './parts/data-grid-editor.vue'
   import DataGridHeader from './parts/data-grid-header.vue'
   import type { DataGridCellEdit, DataGridColumn } from './types'
@@ -106,9 +107,6 @@
     widthsKey,
     frozenWidth
   } = cells
-  const cursor = useDataGridCursor(() => rows.value.length, cells)
-  const { active, bounds, inRange, focusActive } = cursor
-
   const record = (row: TRow): Record<string, unknown> => row as Record<string, unknown>
   const recordAt = (index: number): Record<string, unknown> | undefined => {
     const row = rows.value[index]
@@ -116,6 +114,9 @@
   }
   const idOf = (row: TRow): string => String(record(row)[props.rowKey] ?? '')
   const keyOf = (row: TRow, index: number): string => idOf(row) || `#${index}`
+  const keys = rowKeys(() => rows.value, idOf)
+  const cursor = useDataGridCursor(keys, cells)
+  const { active, bounds, inRange, focusActive } = cursor
 
   const selectedSet = computed<Set<string>>(() => new Set(selectedKeys.value))
   const selectedRows = computed<TRow[]>(() =>
@@ -164,14 +165,16 @@
     apply(event, [{ index, column, value }])
 
   const edit = useDataGridEdit(cells, {
+    rows: keys,
     record: recordAt,
     write,
     toggleRow,
     focusActive,
     move: cursor.move,
-    labels
+    labels,
+    locale: () => locale.value
   })
-  const { editing, draft, invalid, isEditing, startEdit } = edit
+  const { editing, draft, invalid, isEditing } = edit
 
   const rowState = (row: number): string => {
     const { top, bottom, start, end } = bounds.value
@@ -198,6 +201,7 @@
     rowCount: () => rows.value.length,
     record: recordAt,
     labels,
+    locale: () => locale.value,
     apply,
     place: cursor.place,
     focusActive,
@@ -213,16 +217,10 @@
     write,
     copyRange
   })
+  const { onCellPointerdown } = useDataGridPointer(gridEl, cells, cursor, edit)
 
   const onCellFocus = (row: number, col: number): void => {
     if (!cursor.isActive(row, col)) cursor.place({ row, col }, { row, col })
-  }
-
-  const onCellPointerdown = (event: PointerEvent, row: number, col: number): void => {
-    if (isEditing(row, col)) return
-    const again = cursor.isActive(row, col) && !event.shiftKey
-    cursor.move(row, col, event.shiftKey)
-    if (again && event.pointerType !== 'mouse') startEdit(event, row, col)
   }
 
   const add = (event: Event): void => emit('row-add', event)

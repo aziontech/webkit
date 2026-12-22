@@ -84,7 +84,7 @@
    "name": "Default",
    "title": "Default",
    "group": "Variants",
-   "summary": "Use for a row of customer quotes that reads as one ruled strip, as the home page shows them: `variant=\"strip\"`, the default, with five large cards that meet with no gutter. They are wider together than the row, so the track scrolls, both controls are live and the row fades at the end that continues. Drag the track, swipe it, or focus it and use the arrow keys: the step controls are one way in, not the only one. Each control disables itself at its end of the track, so a reader is never offered a step that does nothing.",
+   "summary": "Use for a row of customer quotes that reads as one ruled strip, as the home page shows them: `variant=\"strip\"`, the default, with five large cards that meet with no gutter. They are wider together than the row, so the track scrolls and the row fades at the end that continues. Drag the track, swipe it, or focus it and use the arrow keys: the step controls are one way in, not the only one. Each control shows only while there is more on its side, so at rest only Next is visible and a reader is never offered a step that does nothing.",
    "file": "examples/carousel/default.vue"
   },
   {

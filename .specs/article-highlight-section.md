@@ -3,11 +3,11 @@ name: article-highlight-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
 created: 2026-11-05
-last_updated: 2026-12-11
-checksum: c92972e15a16bad3f18e61f9b64a59199ad53c14cb72a70eeff8e2e3e1950c0c
+last_updated: 2026-12-22
+checksum: 04be01d50376a9af27c5d65df618ef8c2e0f1492d9e51649b4b486c8420f0de3
 ---
 
 # ArticleHighlightSection — Component Spec
@@ -34,7 +34,7 @@ The band that opens a blog under its hero. One article is shown large (its cover
 
 - Feature three to five articles; the wall sets one column per article from `lg`, so five sit in one row of five as on azion.com's blog.
 - Give a `highlightImage` cropped for the panel when the cover does not read at that size.
-- Bind `v-model` (the selected index) to open on an article other than the first; the band never advances on its own, so it holds whatever the reader or the page picked.
+- Bind `v-model` (the selected index) to open on an article other than the first; without `autoplay` the band never advances on its own, so it holds whatever the reader or the page picked.
 
 ## Usage
 
@@ -141,13 +141,6 @@ The band that opens a blog under its hero. One article is shown large (its cover
 - `motion-reduce:transition-none` on every transition.
 - Touch target: every wall title is a full-cell button.
 
-## Right-to-left
-
-- Layout: logical utilities only (`ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`, `text-start`), so the layout mirrors under `dir="rtl"`.
-- Icons: the external-link arrow does not mirror.
-- Keyboard: `ArrowRight`/`ArrowLeft` move between the highlighted articles, swapped under `dir="rtl"` (`logicalArrowKey`).
-- User data: article titles in another script keep their own direction.
-
 ## Internationalization
 
 | Key                     | English source    | Override prop |
@@ -163,12 +156,13 @@ The band that opens a blog under its hero. One article is shown large (its cover
 - Layout: logical utilities only (`border-e`, `start-0`, `text-start`); the progress line grows from the inline start.
 - Icons: the button's chevron mirrors (owned by `button`).
 - Keyboard: arrow keys follow the reading direction through `logicalArrowKey` (`ArrowLeft` is next under `rtl`); the slide direction mirrors with `rtl:`.
-- User data: none.
+- User data: article titles in another script keep their own direction.
 
 ## Responsive
 
 - Container queries: none; from `lg` the panel splits cover and copy and the wall runs one column per article (three to five).
 - Narrow (< `lg`): the cover stacks over the copy; the wall is one column below `sm` and two from `sm`, where an odd last title spans the row so the wall never shows an empty cell; `fill` has no effect.
+- Below `sm` the wall titles take the inline inset of the panel copy above them, so one column has one text edge.
 - Touch: every wall title is a full-cell button; autoplay pauses only under hover or keyboard focus, and a tap selects.
 - Reflow: no horizontal scroll at 320 px; the hidden sizer is `min-w-0`.
 

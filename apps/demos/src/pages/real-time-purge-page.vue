@@ -1,15 +1,15 @@
 <script setup lang="ts">
   import { toast } from '@aziontech/ui/toast'
   import { ref } from 'vue'
-  import { useRouter } from 'vue-router'
 
   import { PAGE_COPY } from '../blocks/create-page.page-copy'
   import CreatePurgeForm, {
     type CreatePurgeValues
   } from '../blocks/create-page-create-purge-form.vue'
+  import { useSettledLeave } from '../lib/leave'
   import { useMockRequest } from '../lib/mock-request'
 
-  const router = useRouter()
+  const { leave } = useSettledLeave()
   const purge = useMockRequest(900)
   const started = ref(0)
 
@@ -27,6 +27,6 @@
     class="max-h-(--demo-viewport-height)"
     :loading="purge.loading.value"
     @submit="onSubmit"
-    @cancel="router.push('/console')"
+    @cancel="leave('/console')"
   />
 </template>

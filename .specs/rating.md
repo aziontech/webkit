@@ -4,11 +4,11 @@ category: input
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: fc7f218fe121007c82b90854891c80dd6d7d4f2fc9903b4d5fdd7107edaa8343
+checksum: 20a2581fa149de963788b229a5a1c1eec85b647d2fefe197e731fbd0527c07c3
 created: 2026-11-23
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # Rating — Component Spec
@@ -81,17 +81,17 @@ Rating is a row of stars that picks a whole score from 1 to `max` (5 by default)
 
 ## Props
 
-| Prop        | Type                             | Default    | Required | JSDoc                                                                                                                          |
-| ----------- | -------------------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `max`       | `number`                         | `5`        | false    | Number of stars, the highest score. Rounded to a whole number and kept between 1 and 10.                                       |
-| `size`      | `'small' \| 'medium' \| 'large'` | `'medium'` | false    | Star size: 16, 20 or 24 px glyphs in 24, 28 or 32 px targets. `RatingSize`, exported.                                          |
-| `name`      | `string`                         | `''`       | false    | Form field name shared by every star radio; the score submits under it. Empty uses a generated name so the radios still group. |
-| `readonly`  | `boolean`                        | `false`    | false    | Shows the score instead of asking for it: no radios, the value rounded to the nearest half star, announced as one image.       |
-| `disabled`  | `boolean`                        | `false`    | false    | Disables every star and the clear button; the row shows at 50 % opacity with a not-allowed cursor.                             |
-| `required`  | `boolean`                        | `false`    | false    | Requires a score: sets `aria-required` on the group and `required` on the radios, so a native form blocks an empty submit.     |
-| `invalid`   | `boolean`                        | `false`    | false    | Marks the rating invalid: sets `aria-invalid` on the group and draws the empty stars in the danger mark colour.                |
-| `clearable` | `boolean`                        | `false`    | false    | Shows a clear button after the stars that resets the score to 0 and moves focus to the first star. Not shown while `readonly`. |
-| `scoreLabels` | `string[]`                     | `[]`       | false    | Text for each score, in order from 1 star: shown after the stars for the picked or hovered score and read with each star (`Good` after `4 stars`). Not shown while `readonly`. |
+| Prop          | Type                             | Default    | Required | JSDoc                                                                                                                                                                             |
+| ------------- | -------------------------------- | ---------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `max`         | `number`                         | `5`        | false    | Number of stars, the highest score. Rounded to a whole number and kept between 1 and 10.                                                                                          |
+| `size`        | `'small' \| 'medium' \| 'large'` | `'medium'` | false    | Star size: 16, 20 or 24 px glyphs in 24, 28 or 32 px targets. `RatingSize`, exported.                                                                                             |
+| `name`        | `string`                         | `''`       | false    | Form field name shared by every star radio; the score submits under it. Empty uses a generated name so the radios still group.                                                    |
+| `readonly`    | `boolean`                        | `false`    | false    | Shows the score instead of asking for it: no radios, the value rounded to the nearest half star, announced as one image.                                                          |
+| `disabled`    | `boolean`                        | `false`    | false    | Disables every star and the clear button; the row shows at 50 % opacity with a not-allowed cursor.                                                                                |
+| `required`    | `boolean`                        | `false`    | false    | Requires a score: sets `aria-required` on the group and `required` on the radios, so a native form blocks an empty submit.                                                        |
+| `invalid`     | `boolean`                        | `false`    | false    | Marks the rating invalid: sets `aria-invalid` on the group and draws the empty stars in the danger mark colour.                                                                   |
+| `clearable`   | `boolean`                        | `false`    | false    | Shows a clear button after the stars that resets the score to 0 and moves focus to the first star. Hidden, with its place kept, while the score is 0. Not shown while `readonly`. |
+| `scoreLabels` | `string[]`                       | `[]`       | false    | Text for each score, in order from 1 star: shown after the stars for the picked or hovered score and read with each star (`Good` after `4 stars`). Not shown while `readonly`.    |
 
 `RatingProps` is exported as the named props interface.
 
@@ -103,8 +103,8 @@ Rating is a row of stars that picks a whole score from 1 to `max` (5 by default)
 
 ## Events
 
-| Event    | Payload                                             | Description                                                                                                                                                                                                                                 |
-| -------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Event    | Payload                                               | Description                                                                                                                                                                                                                                |
+| -------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `select` | `(event: MouseEvent \| KeyboardEvent, value: number)` | A star was picked on purpose: a click or a tap (also on the star already selected), or `Enter` / `Space` on the focused star. Not fired while the arrow keys move the score, nor while `disabled`. `value` is the picked score, 1 … `max`. |
 
 ## Slots
@@ -126,26 +126,26 @@ _none_
 ## Motion & Animations
 
 | Trigger                     | Animation / Transition                                                           | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| --------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------- |
-| fill change (pick, preview) | `transition-colors duration-fast-02 ease-productive-entrance` on each star glyph | inline (matches catalog)                          | `motion-reduce:transition-none` |
+| --------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| fill change (pick, preview) | `transition-colors duration-fast-02 ease-productive-entrance` on each star glyph | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 The clear button is an `IconButton` (`variant="ghost"`, `size="small"` at every rating size, icon `az az-x`) and keeps its own transitions.
 
 ## Tokens
 
-| Region                                        | Token (TOKENS.md)                                                                                      |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| filled and half star                          | `var(--warning-mark)`                                                                                  |
-| empty star                                    | `var(--text-muted)`                                                                                    |
-| empty star (invalid)                          | `var(--danger-mark)`                                                                                   |
-| star target (hover)                           | `var(--bg-hover)`                                                                                      |
-| star target radius                            | `var(--shape-button)`                                                                                  |
-| gap between stars and clear                   | `var(--spacing-2xs)`                                                                                   |
-| score label text                              | `var(--text-default)`, `text-label-sm` / `text-label-md` / `text-label-lg` by `size`                    |
-| gap before the score label                    | `var(--spacing-2xs)` gap plus `var(--spacing-2xs)` start padding                                       |
-| focus ring                                    | `var(--ring-color)` offset on `var(--bg-canvas)`                                                       |
-| disabled                                      | 50 % opacity on the whole row, `cursor-not-allowed` (as `radio-group-item` and `checkbox`)             |
-| star glyph size (small / medium / large)      | `text-[1rem]` / `text-[1.25rem]` / `text-[1.5rem]` with `leading-none` (icon font size, as `doc-card`) |
+| Region                                        | Token (TOKENS.md)                                                                                                                 |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| filled and half star                          | `var(--warning-mark)`                                                                                                             |
+| empty star                                    | `var(--text-muted)`                                                                                                               |
+| empty star (invalid)                          | `var(--danger-mark)`                                                                                                              |
+| star target (hover)                           | `var(--bg-hover)`                                                                                                                 |
+| star target radius                            | `var(--shape-button)`                                                                                                             |
+| gap between stars and clear                   | `var(--spacing-2xs)`                                                                                                              |
+| score label text                              | `var(--text-default)`, `text-label-sm` / `text-label-md` / `text-label-lg` by `size`                                              |
+| gap before the score label                    | `var(--spacing-2xs)` gap plus `var(--spacing-2xs)` start padding                                                                  |
+| focus ring                                    | `var(--ring-color)` offset on `var(--bg-canvas)`                                                                                  |
+| disabled                                      | 50 % opacity on the whole row, `cursor-not-allowed` (as `radio-group-item` and `checkbox`)                                        |
+| star glyph size (small / medium / large)      | `text-[1rem]` / `text-[1.25rem]` / `text-[1.5rem]` with `leading-none` (icon font size, as `doc-card`)                            |
 | star target (small / medium / large / coarse) | `size-6` / `size-7` / `size-8` / `pointer-coarse:group-data-[size=*]/rating:size-11` (one per size, so it outranks the size step) |
 
 `--warning-mark` is the amber the theme documents for an icon on a surface at the icon target (APCA Lc 45, WCAG 3:1) on `--bg-canvas`, `--bg-surface` and `--bg-surface-raised` in both themes; `--primary` is documented only as a solid mark (Lc 30), so it is not used for the star glyph. Colour is never the only cue: a filled star is a filled glyph (`az-star-fill`), an empty one an outline (`az-star`), a half star `az-star-half-fill`.
@@ -159,8 +159,8 @@ The clear button is an `IconButton` (`variant="ghost"`, `size="small"` at every 
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `ring-2 ring-(--ring-color) ring-offset-1 ring-offset-(--bg-canvas)` on the focused star's target (the native radio inside is invisible).
-- Keyboard map (APG radio group, native radios sharing one `name`): `Tab` enters on the checked star, or, when none is checked, on the first star (`Shift+Tab` enters on the last), and the next `Tab` moves to the clear button when shown, then out; `ArrowRight` / `ArrowDown` select the next star and `ArrowLeft` / `ArrowUp` the previous one, wrapping at the ends, all handled by the browser (it swaps `ArrowLeft` / `ArrowRight` under `dir="rtl"`); the component adds no key handling of its own; `Space` selects the focused star and fires `select`; `Enter` fires `select` with the focused star (the arrow keys never do); `Enter` / `Space` on the clear button reset the score to 0 and move focus to the first star.
-- Clear affordance: a separate `IconButton` ("Clear rating"), chosen over "click the selected star again" because a native radio cannot be unchecked from the keyboard, a toggle on re-click is not announced to screen readers and surprises people who double-click; the button is named, focusable and disabled while the score is 0.
+- Keyboard map (APG radio group, native radios sharing one `name`): `Tab` enters on the checked star, or, when none is checked, on the first star (`Shift+Tab` enters on the last), and the next `Tab` moves to the clear button when shown, then out; `ArrowRight` / `ArrowDown` select the next star and `ArrowLeft` / `ArrowUp` the previous one, wrapping at the ends, all handled by the browser (it swaps `ArrowLeft` / `ArrowRight` under `dir="rtl"`); the component adds no key handling of its own; `Space` selects the focused star and fires `select`; `Enter` fires `select` with the focused star (the arrow keys never do); a key held with `Alt`, `Ctrl` or `⌘` is left to the browser and the page's shortcuts; `Enter` / `Space` on the clear button reset the score to 0 and move focus to the first star.
+- Clear affordance: a separate `IconButton` ("Clear rating"), chosen over "click the selected star again" because a native radio cannot be unchecked from the keyboard, a toggle on re-click is not announced to screen readers and surprises people who double-click; the button is named and focusable; while the score is 0 there is nothing to clear, so it is disabled and hidden (`data-empty`, `invisible`) with its place kept, and the row does not shift when a score is picked.
 - ARIA: root `role="radiogroup"` with `aria-labelledby` (the `Field` label ids) or the consumer's `aria-label`, `aria-describedby` (the `Field.Description` / `Field.Error` ids), `aria-required` and `aria-invalid`; each star is a native `type="radio"` input with `aria-label` "1 star" … "5 stars" and, when `scoreLabels` gives it a text, `aria-describedby` pointing at that text, so the star reads "4 stars, Good"; the visible score label is `aria-hidden` (the radios already carry it); the glyphs are `aria-hidden`. While `readonly` the root is `role="img"`, renders no inputs, and is named by `aria-labelledby`: the `Field` label ids (when inside a `Field`) followed by a visually hidden summary, "Rated 4.5 out of 5" ("Not rated" at 0), whose `{value}` is the half-rounded value the stars show (4.37 reads "4.5"); a consumer `aria-label` is not used in this mode, put context in the text beside it.
 - Contrast: star glyphs in documented icon pairs (`--warning-mark`, `--text-muted`, `--danger-mark` on the surfaces); filled and empty differ in shape as well as colour. The disabled row (50 % opacity) is an inactive control, exempt from WCAG 1.4.3 / 1.4.11, as in `radio-group` and `checkbox`.
 - `motion-reduce:transition-none` on the star glyph transition.

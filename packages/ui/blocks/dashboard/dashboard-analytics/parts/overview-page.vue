@@ -112,7 +112,7 @@
     runCardOption(
       value,
       {
-        query: timeQuery(card.dataset, card.measure, currentPeriod.value),
+        query: timeQuery(card.dataset, card.measure, currentPeriod.value, card.groupBy),
         filename: `${card.id}-${currentPeriod.value.value}.csv`,
         columns: seriesColumns(card.series, copy.value),
         rows: () => seriesRows(card.series, currentPeriod.value.labels)

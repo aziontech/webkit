@@ -2,7 +2,8 @@ import { defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref, watch } 
 
 const INLINE_CLASS = 'inline-block max-w-full align-baseline contain-paint'
 const DISPLAY_CLASS =
-  'block w-full overflow-x-auto overflow-y-hidden py-(--spacing-2xs) text-center ' + 'focus-ring'
+  'block w-full overflow-x-auto overflow-y-hidden py-(--spacing-2xs) text-center focus-ring ' +
+  '[&_.katex-display]:my-0!'
 const SOURCE_CLASS = 'whitespace-pre-wrap text-(--text-muted)'
 
 export default defineComponent({

@@ -16,6 +16,7 @@ export interface UseChartReadoutOptions {
   focusedSeries: Readonly<Ref<string | null>>
   draft: Readonly<Ref<ChartRange | null>>
   committed: Readonly<Ref<boolean>>
+  driven: Readonly<Ref<boolean>>
   showMarks: Readonly<Ref<boolean>>
 }
 
@@ -36,7 +37,7 @@ export function useChartReadout(options: UseChartReadoutOptions): UseChartReadou
     if (options.committed.value && selection.value)
       return chartRangeText(text, 'chart.rangeSelected', labels.value, selection.value)
     const index = options.activeIndex.value
-    if (index === null) return ''
+    if (index === null || !options.driven.value) return ''
     const focused = options.focusedSeries.value
     return chartReadings(text, labels.value[index], visibleSeries.value, focused, index)
   })

@@ -15,6 +15,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/detail/detail-environment/parts/environment-domains.vue`
 - `blocks/detail/detail-environment/parts/environment-not-found.vue`
 - `blocks/detail/detail-environment/parts/environment-save-bar.vue`
+- `blocks/detail/detail-environment/parts/environment-settings-skeleton.vue`
 - `blocks/detail/detail-environment/parts/environment-settings.vue`
 - `blocks/detail/detail-environment/parts/environment-summary-card.vue`
 - `blocks/detail/detail-environment/parts/environment-tab-bar.vue`

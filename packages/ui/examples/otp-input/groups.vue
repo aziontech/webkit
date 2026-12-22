@@ -7,7 +7,7 @@
 </script>
 
 <template>
-  <Field>
+  <Field class="w-full max-w-(--container-xs)">
     <Field.Label>Verification code</Field.Label>
     <OtpInput
       v-model="code"

@@ -1,6 +1,7 @@
 import { render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
-import { defineComponent, h, ref } from 'vue'
+import { createSSRApp, defineComponent, h, nextTick, ref } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 import BlockedExample from '../../../../examples/mcp-app-frame/blocked.vue'
 import DefaultExample from '../../../../examples/mcp-app-frame/default.vue'
@@ -46,8 +47,9 @@ describe('McpAppFrame', () => {
     ).toBeTruthy()
   })
 
-  it('renders inline HTML in an isolated frame under a content policy', () => {
+  it('renders inline HTML in an isolated frame under a content policy', async () => {
     const { container } = render(McpAppFrame, { props: { resource: widget(''), title } })
+    await nextTick()
     const frame = frameOf(container)!
     expect(frame).toHaveAttribute('title', title)
     expect(frame).toHaveAttribute('sandbox', 'allow-scripts')
@@ -77,6 +79,29 @@ describe('McpAppFrame', () => {
     expect(root).toHaveAttribute('aria-busy', 'true')
     expect(announced()).toBe(`Loading ${title}`)
     await ready(getByTestId)
+  })
+
+  it('starts an inline widget after hydration, so its load and first message are not lost', async () => {
+    const received: unknown[] = []
+    const props = {
+      resource: widget(notify("'started'")),
+      title,
+      onMessage: (message: McpAppFrameMessage) => received.push(message)
+    }
+    const host = document.createElement('div')
+    document.body.append(host)
+    host.innerHTML = await renderToString(createSSRApp(McpAppFrame, props))
+    expect(frameOf(host)).toBeNull()
+    expect(host.querySelector('[data-testid="mcp-app-frame__loading"]')).toBeTruthy()
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    const app = createSSRApp(McpAppFrame, props)
+    app.mount(host)
+    await waitFor(() => expect(host.firstElementChild).not.toHaveAttribute('data-loading'))
+    await waitFor(() =>
+      expect(received).toEqual([{ type: 'notify', payload: { message: 'started' } }])
+    )
+    app.unmount()
+    host.remove()
   })
 
   it('keeps the widget out of the parent document and its storage', async () => {
@@ -170,6 +195,7 @@ describe('McpAppFrame', () => {
       const { container, getByTestId, unmount } = render(McpAppFrame, {
         props: { resource: widget(''), title }
       })
+      await nextTick()
       const frame = frameOf(container)!
       let loads = 0
       frame.addEventListener('load', () => (loads += 1))
@@ -225,6 +251,7 @@ describe('McpAppFrame', () => {
     const { container } = render(McpAppFrame, {
       props: { resource: { uri: 'ui://a/b', mimeType: 'text/html', blob: encoded }, title }
     })
+    await nextTick()
     expect(frameOf(container)!.getAttribute('srcdoc')).toContain('<p>Olá</p>')
     const broken = render(McpAppFrame, {
       props: { resource: { uri: 'ui://a/b', mimeType: 'text/html', blob: '%%%' }, title },

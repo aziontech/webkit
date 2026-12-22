@@ -1,11 +1,11 @@
 # ViewTemplateBrowser (`view/view-template-browser`)
 
-> The template catalog people start a project from: a medium page heading with the outlined Documentation action, one `PropertyFilter` that searches the name and the description and filters by Category and Framework, then one section per category (Frameworks, Starters, Functions) with a grid of template tiles. Each tile is an `IntegrationCard` with the framework mark, the name as a button that opens the preview, two lines of description and the framework as a badge; the whole tile is the target, and the grid follows the content width through container queries. The preview is a large right `Drawer`: the mark and the name in the header, the description, a `KeyValueList` of framework, category, repository and last update, and the template's README in a `Card` through `DocProse`; its footer holds View repository and the primary Deploy, which leads to the deploy template flow (`create/create-deploy-template`), where the deploy runs and reports by toast. The filter lives in the URL through `useCollection`. A search that matches nothing shows No matching templates with Clear filters; while the catalog loads the tiles are skeletons; a catalog that fails to load shows a danger `Alert` with Try again and an Import from Git way out. Built from `PageHeader`, `Button`, `PropertyFilter`, `Card`, `IntegrationCard`, `EmptyState`, `ListState`, `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter`, `KeyValueList` and `DocProse`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The template catalog people start a project from: a medium page heading with the outlined Documentation action, one `PropertyFilter` that searches the name and the description and filters by Category and Framework, then one section per category (Frameworks, Starters, Functions) with a grid of template tiles. Each tile is an `IntegrationCard` with the framework mark, the name as a button that opens the preview, two lines of description and the framework as a badge; the whole tile is the target, and the grid follows the content width through container queries. The preview is a large right `Drawer`: the mark and the name in the header, the description, a `KeyValueList` of framework, category, repository and last update, and the template's README in a `Card` through `DocProse`; its footer holds View repository and the primary Deploy, which leads to the deploy template flow (`create/create-deploy-template`), where the deploy runs and reports by toast. The filter lives in the URL through `useCollection`. A search that matches nothing shows No matching templates with Clear filters; while the catalog loads the tiles are skeletons; a catalog that fails to load shows a danger `Alert` with Try again and an Import from Git way out. Built from `PageHeader`, `Button`, `PropertyFilter`, `Card`, `IntegrationCard`, `EmptyState`, `ListState`, `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter`, `KeyValueList`, `DocProse` and `CodeBlock`. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/view/view-template-browser/view-template-browser.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-template-browser")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [DocProse](../../components/doc-prose.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [EmptyState](../../components/empty-state.md), [IntegrationCard](../../components/integration-card.md), [KeyValueList](../../components/key-value-list.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Skeleton](../../components/skeleton.md), `use-collection`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeBlock](../../components/code-block.md), [DocProse](../../components/doc-prose.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [EmptyState](../../components/empty-state.md), [IntegrationCard](../../components/integration-card.md), [KeyValueList](../../components/key-value-list.md), [ListState](../../components/list-state.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Skeleton](../../components/skeleton.md), `use-collection`
 - Skills: `azion-ui-lists`, `azion-ui-create-surface`, `azion-ui-states`
 
 ## Asked as
@@ -52,15 +52,15 @@ When `status` is `no-match`, the sections give way to a medium `ListState` (`fil
 
 ### E. Preview drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter` (required)
 
-A large right `Drawer` controlled by `v-model:open`, opened by the tile. `PanelHeader` carries the mark, the template name as `DrawerTitle` and the drawer's own close button; `PanelBody` scrolls; `PanelFooter` holds the actions at the end: View repository (outlined, trailing external-link icon, new tab) and the primary Deploy. Deploy is a link to the deploy template flow with the template's id; the drawer never runs the deploy itself.
+A large right `Drawer` controlled by `v-model:open`, opened by the tile. `PanelHeader` carries the mark, the template name as `DrawerTitle` and the drawer's own close button; `PanelBody` scrolls; `PanelFooter` holds the actions at the end: View repository (outlined, trailing external-link icon, new tab; only when the template has a `repositoryUrl`) and the primary Deploy. Deploy is a link to the deploy template flow with the template's id; the drawer never runs the deploy itself.
 
 ### F. Template facts — `KeyValueList` (required)
 
 Under the description, a two-column `KeyValueList` named "Template details": Framework, Category, Repository (in `bdi`) and Updated. Keep it to facts that help choose; settings belong to the deploy form.
 
-### G. README — `Card`, `DocProse` (required)
+### G. README — `Card`, `DocProse` (optional)
 
-A `section` labelled by its "README" heading, with the template's README in a `Card` through `DocProse`, so markdown rendered to plain HTML gets the documentation type scale. Headings inside start at `h4`, under the drawer's own headings. The sample README starts at its first section: the one-line description already sits under the drawer header, so it is not repeated as the README's first paragraph.
+A `section` labelled by its "README" heading, with the template's README, given through the `readme` slot (which receives the `template`), in a `Card` through `DocProse`, so markdown rendered to plain HTML gets the documentation type scale. Headings inside start at `h4`, under the drawer's own headings. With your own `templates` and no `readme` slot the section is not shown; the sample README shows only with the sample catalog. The sample README starts at its first section: the one-line description already sits under the drawer header, so it is not repeated as the README's first paragraph.
 
 ### H. Loading catalog — `Card`, `Skeleton` (required)
 
@@ -81,7 +81,12 @@ The block takes its records through props and emits every action; it fetches not
 | `error` | `string` | Why the catalog failed to load, shown in the danger `Alert` with Try again over the Import from Git state. |
 | `importHref` | `string` | Where Import from Git leads when the catalog could not load; `/create/import` when left out. |
 | `defaultText` | `string` | Search text the filter starts with, shown as a free-text token. |
-| `defaultPreview` | `string` | Id of the template whose preview drawer starts open. |
+| `defaultPreview` | `string` | Id of the template whose preview drawer starts open, once the catalog has loaded. |
+
+| Slot | Props | What it does |
+| --- | --- | --- |
+| `header` |  | Replaces the page heading. |
+| `readme` | `{ template }` | The previewed template's README; left out, the preview of your own templates shows no README. |
 
 | Event | Payload | When |
 | --- | --- | --- |
@@ -104,11 +109,15 @@ To go live, render the block from a page that owns the request and pass what it 
     :loading="pending"
     :error="error ? loadError : ''"
     @retry="refresh"
-  />
+  >
+    <template #readme="{ template }">
+      <TemplateReadme :id="template.id" />
+    </template>
+  </ViewTemplateBrowser>
 </template>
 ```
 
-Then delete `sample.ts` and its import.
+`TemplateReadme` is your component that renders the repository's README as HTML; give each template its `repositoryUrl` for View repository. Then delete `sample.ts` and its import.
 
 ## Do
 

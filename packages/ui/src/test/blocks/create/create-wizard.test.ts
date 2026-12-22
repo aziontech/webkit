@@ -288,6 +288,35 @@ describe('create-wizard frame, pipeline and options', () => {
 })
 
 describe('create-wizard#Review', () => {
+  const policies = [{ value: '4821', label: 'acme-edge', description: 'acme-site', ready: false }]
+
+  it('names the policy by its label and sends its key', async () => {
+    const view = render(MultipageCreate, {
+      props: {
+        policies,
+        defaultPolicy: '4821',
+        defaultStep: 'module',
+        defaultValues: { name: 'office', items: '13335' }
+      }
+    })
+    expect(screen.getAllByText(/acme-edge/).length).toBeGreaterThan(1)
+    for (let step = 0; step < 3; step += 1) {
+      await fireEvent.click(screen.getByRole('button', { name: /^Next/ }))
+      await nextTick()
+    }
+    expect(screen.getByText(/IP filtering is off on acme-edge/)).toBeTruthy()
+    expect(screen.queryByText(/^Runs on/)).toBeNull()
+    expect(screen.queryByText(/4821/)).toBeNull()
+    await fireEvent.click(screen.getByRole('button', { name: /^Create access list/ }))
+    expect((view.emitted('submit') as [[Event, object]])[0][1]).toMatchObject({ policy: '4821' })
+  })
+
+  it('says a list bound to no policy is unbound, and never that it runs somewhere', () => {
+    render(MultipageCreate, { props: { defaultStep: 'review', defaultValues: { name: 'office' } } })
+    expect(screen.getByText(/^Bound to no policy\./)).toBeTruthy()
+    expect(screen.queryByText(/^Runs on/)).toBeNull()
+  })
+
   it('shows what gets created and jumps back to a step with Edit', async () => {
     render(Review)
     expect(screen.getByText('Runs on acme-production.')).toBeTruthy()
@@ -400,6 +429,31 @@ describe('create-wizard ServiceWizard data contract', () => {
     expect(submit.getAttribute('aria-busy')).not.toBe('true')
     await view.rerender({ loading: true })
     expect(submit.getAttribute('aria-busy')).toBe('true')
+  })
+
+  it.each(['---', '日本'])('refuses the prefix %s, which leaves no name', async (prefix) => {
+    const view = render(ServiceWizard)
+    await fireEvent.click(screen.getByRole('radio', { name: /web-app/ }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    await fireEvent.update(await screen.findByRole('textbox', { name: /^Domain prefix/ }), prefix)
+    await fireEvent.click(screen.getByRole('button', { name: 'Create and deploy' }))
+    expect(
+      await screen.findByText('Use at least one letter from a to z or one number.')
+    ).toBeTruthy()
+    expect(view.emitted('submit')).toBeUndefined()
+  })
+
+  it('names the bound project by its label and sends its key', async () => {
+    const view = render(ServiceWizard, {
+      props: { projects: [{ value: '4821', label: 'acme-store' }] }
+    })
+    await fireEvent.click(screen.getByRole('radio', { name: /acme-store/ }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    await fireEvent.update(await screen.findByRole('textbox', { name: /^Domain prefix/ }), 'store')
+    expect(screen.queryByText('4821')).toBeNull()
+    expect(screen.getByText('acme-store')).toBeTruthy()
+    await fireEvent.click(screen.getByRole('button', { name: 'Create and deploy' }))
+    expect((view.emitted('submit') as [[Event, object]])[0][1]).toMatchObject({ project: '4821' })
   })
 
   it('asks the app for the next page of projects and shows it once loadingMore ends', async () => {

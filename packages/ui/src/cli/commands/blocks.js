@@ -13,13 +13,16 @@ import { catalogFor, resolveAzionUi } from '../source.js'
 import { colorize, diffStats } from '../text-diff.js'
 import { err, json, out, useColor } from './output.js'
 
-function refreshSourcesAfterAdd(projectDir) {
+function refreshSources(projectDir, quiet) {
   const plan = planSources(projectDir)
-  if (plan.current === null || !plan.resolved) return
-  if (writeSources(plan)) out(`updated ${plan.file} — ${plan.files.length} Azion UI file(s)\n`)
+  if (plan.current === null || !plan.resolved || !writeSources(plan)) return null
+  if (!quiet) out(`updated ${plan.file} — ${plan.files.length} Azion UI file(s)\n`)
+  return plan.file
 }
 
-function addReport(plan, parsed, written) {
+const sourcesField = (sources) => (sources ? { sources } : {})
+
+function addReport(plan, parsed, { written, sources }) {
   return {
     ok: plan.ok,
     dryRun: parsed.dryRun,
@@ -29,6 +32,7 @@ function addReport(plan, parsed, written) {
     imports: plan.imports,
     route: plan.route,
     written,
+    ...sourcesField(sources),
     errors: plan.errors,
     warnings: plan.warnings || [],
     ...(plan.suggestions?.length ? { suggestions: plan.suggestions } : {})
@@ -74,14 +78,14 @@ function printFlows() {
 
 function applyPlan(projectDir, plan, parsed, apply) {
   const written = plan.ok && !parsed.dryRun ? apply(projectDir, plan) : []
-  if (written.length && !parsed.json) refreshSourcesAfterAdd(projectDir)
-  return written
+  const sources = written.length ? refreshSources(projectDir, parsed.json) : null
+  return { written, sources }
 }
 
 const filesWith = (plan, status) =>
   [...plan.files, plan.routesFile].filter((file) => file.status === status).map((f) => f.path)
 
-function flowReport(id, plan, parsed, written) {
+function flowReport(id, plan, parsed, { written, sources }) {
   return {
     ok: plan.ok,
     dryRun: parsed.dryRun,
@@ -100,7 +104,8 @@ function flowReport(id, plan, parsed, written) {
           packages: plan.packages
         }
       : { error: plan.reason }),
-    written
+    written,
+    ...sourcesField(sources)
   }
 }
 
@@ -180,9 +185,9 @@ function runAddFlow(projectDir, id, parsed) {
     return 0
   }
   const plan = planAddFlow(projectDir, id, { force: parsed.force, pages: pageList(parsed.pages) })
-  const written = applyPlan(projectDir, plan, parsed, applyAddFlow)
+  const applied = applyPlan(projectDir, plan, parsed, applyAddFlow)
   if (parsed.json) {
-    json(flowReport(id, plan, parsed, written))
+    json(flowReport(id, plan, parsed, applied))
     return plan.ok ? 0 : 1
   }
   if (!plan.ok) {
@@ -206,9 +211,9 @@ export function runAdd(projectDir, id, parsed) {
     withGuidelines: parsed.withGuidelines,
     force: parsed.force
   })
-  const written = applyPlan(projectDir, plan, parsed, applyAdd)
+  const applied = applyPlan(projectDir, plan, parsed, applyAdd)
   if (parsed.json) {
-    json(addReport(plan, parsed, written))
+    json(addReport(plan, parsed, applied))
     return plan.ok ? 0 : 1
   }
   for (const w of plan.warnings || []) err(`WARN  ${w}\n`)
@@ -252,9 +257,9 @@ export function runRemove(projectDir, target, parsed) {
     return 1
   }
   const removed = parsed.dryRun ? [] : applyRemove(projectDir, plan)
-  if (removed.length && !parsed.json) refreshSourcesAfterAdd(projectDir)
+  const sources = removed.length ? refreshSources(projectDir, parsed.json) : null
   if (parsed.json) {
-    json({ ...plan, dryRun: parsed.dryRun, removed })
+    json({ ...plan, dryRun: parsed.dryRun, removed, ...sourcesField(sources) })
     return 0
   }
   printRemoved(plan, parsed.dryRun)

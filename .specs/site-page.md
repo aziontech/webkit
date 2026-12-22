@@ -3,11 +3,11 @@ name: site-page
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: 06c26825e28962ff4813cc163f33e8e69750db9901d7f050629c3f6dfbff87df
+checksum: e542198acb451aea0deda08151356005db8ab9aeda17c1a160b4aa2ebe799cd3
 created: 2026-11-12
-last_updated: 2026-12-11
+last_updated: 2026-12-22
 ---
 
 # SitePage — Component Spec
@@ -67,7 +67,7 @@ It reverses the earlier rule in `contributing/docs/SECTIONS.md` ("the package sh
     hero: [
       {
         _id: 'hero-section',
-        props: { variant: 'centered-band', title: 'Deliver content fast, worldwide' }
+        props: { variant: 'center-band', title: 'Deliver content fast, worldwide' }
       }
     ],
     sections: [
@@ -103,9 +103,9 @@ Exported types, beside the component:
 
 ## Events
 
-| Event    | Payload                                         | Notes                                                                                                                                                                                    |
-| -------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `submit` | `(event: SubmitEvent, payload: SitePageSubmit)` | A section's form passed its own validation (`hero-form-section`, `newsletter-section`); the site sends it and feeds `loading` / `submitted` / `error` back through that entry's `props`. |
+| Event    | Payload                                         | Notes                                                                                                                                                                                     |
+| -------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `submit` | `(event: SubmitEvent, payload: SitePageSubmit)` | A section's form passed its own validation (`hero-form-section`, `newsletter-section`); the site sends it and feeds `loading` / `submitted` / `failed` back through that entry's `props`. |
 
 ## Slots
 
@@ -113,13 +113,13 @@ Exported types, beside the component:
 
 ## States
 
-- No state of its own; each section owns its states (`loading`, `submitted`, `error` on a form band come from its `props`).
+- No state of its own; each section owns its states (`loading`, `submitted`, `failed` on a form band come from its `props`).
 - An unknown `_id` or scene name renders nothing in its place and warns once per name in development.
 - A colour logo (`az-color az-<name>`) inside the page whose class the app stylesheet does not hold (the logo is named only in the page data) paints nothing; once the colour stylesheet is loaded, the page warns once per logo in development and names the `@source inline("<name>");` line that adds it.
 - A retired `_id` renders with its successor through `sitePageSectionAliases`, with the props transform applied.
 - An old prop name or value of a section (`kind: 'centered'` on a hero) renders as its 6.0 successor (`variant: 'center'`).
 - Closing bands: a closing band followed directly by another is bound with `hatch: false` (an explicit `hatch` in its `props` is overridden), so stacked closings share the lower band's closing frame; a `closing-call-to-action-section` with `variant: 'frame'` takes no gap before it; when the last column entry is a closing band that draws its frame, the trailing gap is omitted.
-- Page data is untrusted: a key of a section's or a scene's `props` that runs code once bound (any `on…` listener, `innerHTML`, `outerHTML`, `innerText`, `textContent`, `srcdoc`, in any case) is dropped before binding, as `DocMarkdown` does for its attributes.
+- Page data is untrusted: a key of a section's or a scene's `props` that runs code once bound (any `on…` listener, `innerHTML`, `outerHTML`, `innerText`, `textContent`, `srcdoc`, in any case, or any key with a Vue binding prefix, `.` or `^`) is dropped before binding, in a section's props, in its `scenes` and in a scene nested inside a section's props, as `DocMarkdown` does for its attributes.
 - A section or scene still loading renders nothing in its place until its chunk arrives.
 - A section or scene whose chunk fails to load (network failure, deploy skew) or takes longer than 10 s renders nothing in its place, the rest of the page keeps rendering, and a development warning names the `_id` or scene; it does not retry (`defineAsyncComponent` with `timeout` and `onError`).
 

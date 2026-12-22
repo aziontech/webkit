@@ -55,7 +55,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Shows a clear button after the stars that resets the score to 0 and moves focus to the first star. Not shown while `readonly`."
+   "doc": "Shows a clear button after the stars that resets the score to 0 and moves focus to the first star. Hidden, with its place kept, while the score is 0. Not shown while `readonly`."
   },
   {
    "name": "scoreLabels",

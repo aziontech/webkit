@@ -117,7 +117,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 ## States
 
 - Visual states: `default`
-- Four templates or fewer fit without scrolling: the wall (`data-few`) sizes to its cards instead of holding the 44rem scrolling panel, so no empty framed space sits under them.
+- Four templates or fewer fit without scrolling: the wall (`data-few`) sizes to its cards instead of holding the 44rem scrolling panel, so no empty framed space sits under them, and stretches to the height of the copy beside it, so the corner marks of the wall and of its cell coincide.
 - A card without an `href` is not interactive: no hand pointer, no hover light
 - Empty: when no template carries a title the band renders nothing, not the split, not the marquee, not the closing frame
 - `closing`: the tall hatched closing frame (`data-hatch="true"`, decorative) follows the band; `hatch` off drops it
@@ -139,7 +139,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - The composed `media-split` splits on its own width: from a band 60rem wide the ask and the template grid sit side by side as two equal halves, in a docs preview as on a full-width page; a narrower band (a phone, a tablet, a narrow column) stacks the ask over the grid.
 - The headline keeps two lines from the split up: in a band 60 to 72rem wide the large copy cell pads `var(--spacing-xl)` instead of `var(--spacing-2xl)` (owned by `media-split`), which leaves the `heading-xl` headline room for its longest line. It wraps naturally (`text-wrap: balance` from the type scale); no line breaks are written into the copy.
 - The template grid keeps two columns inside its half; titles and descriptions wrap, and each deploy button stays inside its card.
-- Once the band splits, the grid scrolls inside its `scroll-area`, 44rem tall with faded edges (the root is a size container for this); a narrower band lets every card flow in the page, with no nested scroll box and no fade cutting a card.
+- Once the band splits, the grid scrolls inside its `scroll-area`, 44rem tall, and fades only the edges that have more cards past them (the root is a size container for this); a narrower band lets every card flow in the page, with no nested scroll box and no fade cutting a card.
 - No horizontal scroll at 320 px.
 
 ## Examples
@@ -148,7 +148,7 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 
 ### Default
 
-Use the band to pitch a set of ready-made starters, like the Retail page's band: the storefront pitch beside a scrolling wall of eight deploy templates, closed by a marquee of compatible frameworks and clouds. Marks flagged `invertInDark` invert under the dark theme. A band with no templates renders nothing at all. Every card with an `href` links as a whole: a click anywhere on it follows the template, while its deploy button stays the one tab stop. The band carries an `anchor`.
+Use the band to pitch a set of ready-made starters, like the Retail page's band: the storefront pitch beside four deploy templates, closed by a marquee of compatible frameworks and clouds. Up to four templates fit without scrolling; from five on, the wall scrolls. Marks flagged `invertInDark` invert under the dark theme. A band with no templates renders nothing at all. Every card with an `href` links as a whole: a click anywhere on it follows the template, while its deploy button stays the one tab stop. The band carries an `anchor`.
 
 File: `examples/template-gallery-section/default.vue`
 

@@ -2,9 +2,8 @@
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import { toast } from '@aziontech/ui/toast'
-  import { installLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { copyText } from '@aziontech/ui/utils/clipboard'
-  import { computed, onBeforeUnmount, ref } from 'vue'
+  import { computed, ref } from 'vue'
   import { useRouter } from 'vue-router'
 
   import { RESOURCE_COPY, resourceTabsOf } from '../blocks/detail-resource.resource-copy'
@@ -79,7 +78,6 @@
   const router = useRouter()
   const tab = useTabRoute('application', TABS)
   const tabs = resourceTabsOf(RESOURCE_COPY)
-  onBeforeUnmount(installLeaveGuard(router))
 
   const project = computed(() => applicationProject(props.application))
   const overview = computed<ApplicationOverviewApplication>(() => {
@@ -101,9 +99,10 @@
 
   const onApplicationAction = async (_event: Event, value: unknown) => {
     if (value === 'settings') tab.value = 'settings'
-    if (value === 'copy-url' && (await copyText(`https://${props.application.domain}`))) {
+    if (value !== 'copy-url') return
+    if (await copyText(`https://${props.application.domain}`))
       toast.success('URL copied.', { closable: true })
-    }
+    else toast.error('The URL could not be copied.', { closable: true })
   }
 
   const expanded = ref(['firewall'])

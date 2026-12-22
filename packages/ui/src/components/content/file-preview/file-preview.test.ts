@@ -14,7 +14,7 @@ import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import FilePreview from './file-preview.vue'
-import { decodeBase64Text, filePreviewType } from './lib/file-type'
+import { decodeBase64Text, filePreviewType, formatJson } from './lib/file-type'
 
 const TEST_ID = 'file-preview'
 
@@ -337,6 +337,35 @@ describe('FilePreview', () => {
     expect(image.getAttribute('src')).toMatch(/^blob:/)
   })
 
+  it.each([
+    ['no media type', '', ''],
+    ['a generic media type', 'application/octet-stream', ''],
+    ['a data URL', '', 'data:image/svg+xml;base64,']
+  ])('draws a base64 SVG given with %s', async (_, mimeType, prefix) => {
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="12"><path d="M0 0h24v12H0z"/></svg>'
+    const view = render(FilePreview, {
+      props: {
+        fileName: prefix ? 'logo.png' : 'logo.svg',
+        mimeType,
+        base64: prefix + toBase64(svg)
+      }
+    })
+    const image = await view.findByRole<HTMLImageElement>('img', { name: /logo/ })
+    await waitFor(() => expect(image.naturalWidth).toBe(24))
+    expect(view.getByTestId(TEST_ID).getAttribute('data-type')).toBe('image')
+  })
+
+  it('moves focus to the named root when Load preview leaves with focus', async () => {
+    const view = render(FilePreview, {
+      props: { fileName: 'a.png', src: 'https://media.example.org/a.png', deferRemote: true }
+    })
+    const load = await view.findByRole('button', { name: 'Load preview' })
+    load.focus()
+    await fireEvent.click(load)
+    await waitFor(() => expect(document.activeElement).toBe(view.getByTestId(TEST_ID)))
+  })
+
   it('decodes base64 text and JSON as UTF-8 when there is no content', () => {
     const view = render(FilePreview, {
       props: { fileName: 'notes.txt', base64: toBase64('Olá, São Paulo') }
@@ -366,6 +395,25 @@ describe('FilePreview', () => {
       expect(view.getByRole('button', { name: 'Download' })).toBeTruthy()
     }
   )
+
+  describe('formatJson', () => {
+    it('re-indents without changing what the file holds', () => {
+      expect(
+        formatJson('{"id":12345678901234567890, "v":1.0,"a":1,"a":2,"s":"\\"{[,:]}\\\\ ","n":-1e5}')
+      ).toBe(
+        '{\n  "id": 12345678901234567890,\n  "v": 1.0,\n  "a": 1,\n  "a": 2,\n  "s": "\\"{[,:]}\\\\ ",\n  "n": -1e5\n}'
+      )
+    })
+
+    it('matches the usual two-space layout and leaves broken JSON alone', () => {
+      const value = { empty: {}, list: [], nested: [[1, { deep: [true, null] }], ''], text: 'á b' }
+      const pretty = JSON.stringify(value, null, 2)
+      expect(formatJson(JSON.stringify(value))).toBe(pretty)
+      expect(formatJson(JSON.stringify(value, null, '\t'))).toBe(pretty)
+      expect(formatJson('{ "a": 1, }')).toBe('{ "a": 1, }')
+      expect(formatJson(' "text" ')).toBe('"text"')
+    })
+  })
 
   describe('filePreviewType', () => {
     it('reads the media type first, then the extension', () => {

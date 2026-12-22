@@ -1,3 +1,5 @@
+import { intlLocale } from '../../../../composables/use-translate'
+
 type AgeUnit = 'minute' | 'hour' | 'day' | 'week' | 'year'
 
 const STEPS: [AgeUnit, number][] = [
@@ -14,7 +16,11 @@ const formatOf = (locale: string, unit: AgeUnit): Intl.NumberFormat => {
   const key = `${locale}|${unit}`
   let format = formats.get(key)
   if (!format) {
-    format = new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'narrow' })
+    format = new Intl.NumberFormat(intlLocale(locale), {
+      style: 'unit',
+      unit,
+      unitDisplay: 'narrow'
+    })
     formats.set(key, format)
   }
   return format

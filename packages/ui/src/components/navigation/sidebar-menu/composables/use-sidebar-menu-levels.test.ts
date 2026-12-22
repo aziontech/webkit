@@ -53,6 +53,25 @@ describe('useSidebarMenuLevels', () => {
     scope.stop()
   })
 
+  it('returns focus to the trigger of a level opened before and reached again by a swap', async () => {
+    const [first, second] = [document.createElement('button'), document.createElement('button')]
+    document.body.append(first, second)
+    const { path, levels, scope } = setup()
+    levels.push({ id: 'components', label: 'Components' }, first)
+    levels.pop()
+    levels.push({ id: 'blocks', label: 'Blocks' }, second)
+    levels.swap({ id: 'components', label: 'Components' })
+    await Promise.resolve()
+    second.focus()
+    levels.pop()
+    expect(path.value).toEqual([])
+    await Promise.resolve()
+    expect(document.activeElement).toBe(first)
+    first.remove()
+    second.remove()
+    scope.stop()
+  })
+
   it('names a registered level and plays the enter motion from the path', () => {
     const { levels, scope } = setup(['zones'])
     levels.registerLevel('zones', 'Zones', null)

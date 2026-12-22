@@ -171,6 +171,18 @@ export function plan(request, options) {
   }
 }
 
+const TOKENS = ['GH_TOKEN', 'GITHUB_TOKEN']
+const SECRETS = [...TOKENS, 'ANTHROPIC_API_KEY']
+
+const without = (names, env) =>
+  Object.fromEntries(Object.entries(env).filter(([name]) => !names.includes(name)))
+
+export const agentEnv = (env = process.env) => without(TOKENS, env)
+
+export const checkEnv = (env = process.env) => without(SECRETS, env)
+
+export const publishEnv = (env = process.env) => without(['ANTHROPIC_API_KEY'], env)
+
 function run(command, args, opts = {}) {
   const result = spawnSync(command, args, {
     cwd: ROOT,
@@ -203,7 +215,11 @@ function stop(request, options, step, reason) {
 }
 
 function runGates() {
-  return GATES.map((gate) => ({ command: gate.join(' '), ...run(gate[0], gate.slice(1)) }))
+  const env = checkEnv()
+  return GATES.map((gate) => ({
+    command: gate.join(' '),
+    ...run(gate[0], gate.slice(1), { env })
+  }))
 }
 
 function execute(request, options, steps, logs) {
@@ -225,12 +241,14 @@ function execute(request, options, steps, logs) {
       return 0
     }
     const [bin, ...args] = agent(agentPrompt(request, options.runId))
-    const result = run(bin, args, { stdio: 'inherit' })
+    const result = run(bin, args, { stdio: 'inherit', env: agentEnv() })
     if (!result.ok) return stop(request, options, 'agent', `${bin} exited with an error`)
   }
   let gates = []
   for (let attempt = 0; attempt <= options.retries; attempt++) {
-    const hooks = ids.includes('hooks') ? replay({ pipeline: true }) : { blocks: [] }
+    const hooks = ids.includes('hooks')
+      ? replay({ pipeline: true, env: checkEnv() })
+      : { blocks: [] }
     gates = ids.includes('gates') ? runGates() : []
     const failures = [
       ...hooks.blocks.map((block) => ({
@@ -243,7 +261,7 @@ function execute(request, options, steps, logs) {
     if (attempt === options.retries || !agent)
       return stop(request, options, 'gates', failures.map((f) => f.command).join('; '))
     const [bin, ...args] = agent(fixPrompt(options.runId, failures))
-    run(bin, args, { stdio: 'inherit' })
+    run(bin, args, { stdio: 'inherit', env: agentEnv() })
   }
   let usage = 'Not dispatched.'
   const usagePrompt = join(logs, `${options.runId}.usage-prompt.txt`)
@@ -298,7 +316,10 @@ function execute(request, options, steps, logs) {
         body
       ]
     ]) {
-      if (!run(bin, args).ok) return stop(request, options, 'pr', `${bin} ${args[0]} failed`)
+      const env = bin === 'git' && args[0] !== 'push' ? checkEnv() : publishEnv()
+      if (!run(bin, args, { env }).ok) {
+        return stop(request, options, 'pr', `${bin} ${args[0]} failed`)
+      }
     }
   }
   return 0

@@ -68,7 +68,6 @@
 
 <template>
   <form
-    class="layout-section-start"
     :aria-label="copy.previewToolbar"
     novalidate
     @submit.prevent="submit"

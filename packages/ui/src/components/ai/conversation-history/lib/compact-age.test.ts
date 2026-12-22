@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { compactAge } from './compact-age'
+import { formatCount } from './pull-requests'
 
 const now = Date.parse('2026-11-11T15:00:00')
 const ago = (minutes: number) => now - minutes * 60_000
@@ -17,5 +18,7 @@ describe('compactAge', () => {
 
   it('follows the locale', () => {
     expect(compactAge(ago(10), now, 'pt-BR')).toBe('10 min')
+    expect(compactAge(ago(10), now, 'ar-EG')).toContain('10')
+    expect(formatCount('fa', 12)).toBe('12')
   })
 })

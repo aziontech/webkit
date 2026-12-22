@@ -121,6 +121,7 @@ test('only the package-scoped compilers and linters narrow their inputs', () => 
   )
   assert.equal(GATES.find((g) => g.id === 'typecheck').inputs, TYPECHECK_INPUTS)
   assert.equal(matchesInputs('apps/visual/tests/lib.ts', TYPECHECK_INPUTS), true)
+  assert.equal(matchesInputs('apps/docs/src/main.ts', TYPECHECK_INPUTS), true)
   assert.equal(matchesInputs('apps/visual/tests/lib.ts', PACKAGE_INPUTS), false)
   assert.equal(matchesInputs('packages/ui/a.ts', PACKAGE_INPUTS), true)
   assert.equal(matchesInputs('ROADMAP.md', PACKAGE_INPUTS), false)

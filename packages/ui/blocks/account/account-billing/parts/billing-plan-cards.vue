@@ -249,7 +249,9 @@
                     </span>
                   </div>
                 </div>
-                <span class="text-amount-sm text-(--text-default)">{{ metric.value }}</span>
+                <span class="text-label-lg tabular-nums text-(--text-default)">
+                  <bdi>{{ metric.value }}</bdi>
+                </span>
               </template>
             </li>
           </ul>

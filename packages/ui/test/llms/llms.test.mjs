@@ -14,7 +14,10 @@ const components = Object.keys(catalog.imports).filter(
   (n) => catalog.imports[n].kind === 'component'
 )
 
-test('llms/ on disk matches the generator', () => {
+const settledOnBase =
+  process.env.GATES_PROFILE === 'branch' && 'pnpm sync:base regenerates llms/ on the base'
+
+test('llms/ on disk matches the generator', { skip: settledOnBase }, () => {
   assert.deepEqual(checkLlms(files), [])
 })
 

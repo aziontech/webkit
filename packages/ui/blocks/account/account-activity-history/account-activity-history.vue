@@ -13,7 +13,7 @@
     resourceErrorKind,
     resourceErrorMessage
   } from '@aziontech/ui/utils/resource-error'
-  import { computed, ref } from 'vue'
+  import { computed, onMounted, ref, watch } from 'vue'
 
   import { ACTIVITY_HISTORY_COPY, type ActivityHistoryCopy } from './activity-history-copy'
   import ActivityControls from './parts/activity-controls.vue'
@@ -103,10 +103,16 @@
           description: copy.value.notFoundDescription
         }
   )
-  const referenceTime = computed(() => (props.now ?? sampleNow).getTime())
-  const clock = computed(
-    () => props.now ?? (props.events || props.loading || props.error ? undefined : sampleNow)
-  )
+  const usesSample = computed(() => !props.events && !props.loading && !props.error)
+  const readAt = ref(0)
+  onMounted(() => {
+    readAt.value = Date.now()
+  })
+  watch([() => props.events, range], () => {
+    readAt.value = Date.now()
+  })
+  const clock = computed(() => props.now ?? (usesSample.value ? sampleNow : undefined))
+  const referenceTime = computed(() => clock.value?.getTime() ?? readAt.value)
 
   const { relativeOptions, inRange, widenLabel, widenRange } = useAccountActivityHistory({
     range,

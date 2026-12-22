@@ -7,14 +7,15 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { safeHref } from '../../../utils/safe-href'
-  import ToggleGroup from '../../action/toggle-group/toggle-group.vue'
   import Avatar from '../../content/avatar/avatar.vue'
   import type { ThirdPartyLogoMark } from '../../content/third-party-logo/third-party-logo.vue'
   import Input from '../../input/input/input.vue'
   import RegistrationFrame from '../../layout/registration-frame/registration-frame.vue'
+  import { focusFilters } from '../lib/focus-filters'
   import { LINKED_SURFACE_CLASS, linkedRel, STRETCHED_LINK_CLASS } from '../lib/linked-cell'
   import SectionBand from '../parts/section-band.vue'
   import StoryIndexSectionFacetSelect from '../story-index-section/parts/story-index-section-facet-select.vue'
+  import ArticleIndexSectionCategories from './parts/article-index-section-categories.vue'
   import ArticleIndexSectionEmpty from './parts/article-index-section-empty.vue'
   import ArticleIndexSectionMore from './parts/article-index-section-more.vue'
 
@@ -153,7 +154,12 @@
 
   const rootEl = useTemplateRef<InstanceType<typeof SectionBand>>('rootEl')
 
-  const category = ref<string | undefined>(props.allLabel)
+  const picked = ref<string>()
+
+  const category = computed<string | undefined>({
+    get: () => props.categories.find((label) => label === picked.value) ?? props.allLabel,
+    set: (value) => (picked.value = value)
+  })
 
   const query = ref('')
   const listEl = ref<HTMLElement | null>(null)
@@ -184,12 +190,12 @@
   ])
 
   const valueOf = (facet: ArticleIndexSectionFacet): string =>
-    selection.value[facet.id] ?? facet.allLabel
+    facet.options.find((option) => option === selection.value[facet.id]) ?? facet.allLabel
 
   const filtering = computed(() =>
     faceted.value
       ? props.facets.some((facet) => valueOf(facet) !== facet.allLabel)
-      : (category.value ?? props.allLabel) !== props.allLabel || query.value.trim().length > 0
+      : category.value !== props.allLabel || query.value.trim().length > 0
   )
 
   const keeps = (item: ArticleIndexSectionItem): boolean => {
@@ -200,8 +206,8 @@
       })
     }
     const term = query.value.trim().toLowerCase()
-    const picked = category.value ?? props.allLabel
-    if (picked !== props.allLabel && !(item.categories ?? []).includes(picked)) return false
+    const kept = category.value ?? props.allLabel
+    if (kept !== props.allLabel && !(item.categories ?? []).includes(kept)) return false
     if (!term) return true
     return (
       item.title.toLowerCase().includes(term) ||
@@ -223,7 +229,7 @@
   const controlSize = computed(() => (coarse.value ? 'large' : 'medium'))
 
   const { announce, prepare: prepareAnnouncer } = useAnnouncer()
-  watch([category, query, selection], () => {
+  watch([picked, query, selection], () => {
     resetPages()
     announce(t('articleIndexSection.results', { count: matches.value.length }))
   })
@@ -233,16 +239,17 @@
     if (faceted.value || !props.categoryParam) return
     const requested = new URLSearchParams(window.location.search).get(props.categoryParam)
     if (!requested || !props.categories.includes(requested)) return
-    category.value = requested
+    picked.value = requested
     await nextTick()
     const root: HTMLElement | undefined = rootEl.value?.$el
     root?.scrollIntoView()
   })
 
   const clearFilters = (): void => {
-    category.value = props.allLabel
+    picked.value = undefined
     query.value = ''
     selection.value = {}
+    void focusFilters(rootEl.value)
   }
 
   const choicesOf = (facet: ArticleIndexSectionFacet) =>
@@ -254,10 +261,6 @@
       [facet.id]: typeof value === 'string' ? value : facet.allLabel
     }
   }
-
-  const CATEGORY_STRIP_CLASS =
-    'min-w-0 overflow-x-auto max-lg:pe-(--spacing-2xl) max-lg:[mask-image:linear-gradient(to_right,black_calc(100%-var(--spacing-2xl)*2),transparent_calc(100%-var(--spacing-xs)))] ' +
-    'max-lg:rtl:[mask-image:linear-gradient(to_left,black_calc(100%-var(--spacing-2xl)*2),transparent_calc(100%-var(--spacing-xs)))]'
 
   const ROW_CLASS = `group/row relative grid md:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] ${LINKED_SURFACE_CLASS}`
 
@@ -306,18 +309,13 @@
           :data-titled="Boolean(title) || null"
           class="flex min-w-0 flex-col gap-(--spacing-md) lg:flex-1 lg:flex-row lg:items-center lg:justify-between lg:data-[titled]:flex-none"
         >
-          <div
+          <ArticleIndexSectionCategories
             v-if="showCategories"
-            :class="CATEGORY_STRIP_CLASS"
-          >
-            <ToggleGroup
-              v-model="category"
-              :options="options"
-              :aria-label="categoryAriaLabel || undefined"
-              :size="controlSize"
-              class="w-max max-w-none"
-            />
-          </div>
+            v-model="category"
+            :options="options"
+            :label="categoryAriaLabel"
+            :size="controlSize"
+          />
 
           <div
             v-if="showSearch"
@@ -476,6 +474,7 @@
       v-else-if="emptyTitle"
       key="empty"
       :title="emptyTitle"
+      :heading-level="title ? 3 : 2"
       :description="emptyDescription"
       :action-label="emptyActionLabel"
       @clear="clearFilters"

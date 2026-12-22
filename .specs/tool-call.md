@@ -3,12 +3,12 @@ name: tool-call
 category: ai
 structure: monolithic
 status: implemented
-checksum: 61699b984f9a99f47fef83a35e99f47a6de3b4ee62787ad1fc514597a4a118cd
+checksum: 889f247201029342a230c58d3f3498d59dbb92d9f8098a0e60782c40513b91d1
 stability: preview
-spec_version: 12
+spec_version: 13
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # ToolCall — Component Spec
@@ -75,7 +75,6 @@ input and output in a collapsible panel. It is the record of what the agent did;
 
 _None. Exports: `"./tool-call"`; types `ToolCallStatus` and `ToolCallProps`. Composed DS components: `status-indicator`._
 
-
 | Prop          | Type                                                                                      | Default     | Required | JSDoc                                                                                                                                                                                                |
 | ------------- | ----------------------------------------------------------------------------------------- | ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`        | `string`                                                                                  | —           | true     | The tool or command identifier, shown in code font (`list_workloads`).                                                                                                                               |
@@ -110,24 +109,24 @@ _No events._
 
 ## Motion & Animations
 
-| Trigger                     | Animation / Transition                                                                                                                                                                                                                                                                                                                                        | Token                                               | Reduced-motion fallback         |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
+| Trigger                     | Animation / Transition                                                                                                                                                                                                                                                                                                                                                                                                                         | Token                                               | Reduced-motion fallback         |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
 | details open/close          | Vue `Transition` on the details panel: `grid-rows-[0fr]` ↔ `grid-rows-[1fr]`, its child fading `opacity-0` ↔ `opacity-100` with `*:transition-opacity`; enter `transition-all duration-fast-02 ease-productive-entrance`, leave the same with `ease-productive-exit` (one class string per state, the shared disclosure form); the gap above the panel is its own `var(--spacing-2xs)` margin inside the clipping wrapper, so it grows with it | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none` |
-| chevron open/close          | `transition-transform duration-fast-02 ease-productive-entrance`, `data-[state=open]:rotate-90`, `rtl:data-[state=open]:-rotate-90`                                                                                                                                                                                                                            | `fast-02`                                           | `motion-reduce:transition-none` |
-| title hover                 | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                                                                                                                                                                                 | `fast-02`                                           | `motion-reduce:transition-none` |
-| running / streaming spinner | `Spinner` inside `StatusIndicator`                                                                                                                                                                                                                                                                                                                            | component                                           | handled by `Spinner`            |
+| chevron open/close          | `transition-transform duration-fast-02 ease-productive-entrance`, `data-[state=open]:rotate-90`, `rtl:data-[state=open]:-rotate-90`                                                                                                                                                                                                                                                                                                            | `fast-02`                                           | `motion-reduce:transition-none` |
+| title hover                 | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                                                                                                                                                                                                                                                                  | `fast-02`                                           | `motion-reduce:transition-none` |
+| running / streaming spinner | `Spinner` inside `StatusIndicator`                                                                                                                                                                                                                                                                                                                                                                                                             | component                                           | handled by `Spinner`            |
 
 ## Tokens
 
-| Region        | Token                                                                                                                                                |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Region        | Token                                                                                                                                                                                                                          |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | frame         | none: a quiet row in the assistant column, at least 40 px tall; details hang under a 1 px `border-s var(--border-default)` rule set `var(--spacing-sm)` in (the centre of the glyph box), content `var(--spacing-md)` after it |
-| title         | `.text-body-sm`, `var(--text-muted)` > hover `var(--text-default)`                                                                                   |
-| wrench glyph  | `az az-wrench` `.text-body-xs`, `var(--text-muted)`, centred in a 24 px box: `var(--shape-control)`, `var(--bg-surface-raised)`, 1 px `var(--border-default)` |
-| chevron       | `az az-chevron-right` `.text-body-xs` in a 16 px box                                                                                                 |
-| name          | `.text-body-code-sm` with a 1 px block padding (room for descenders), `var(--bg-surface-raised)`, `var(--text-muted)`                                |
-| section label | `.text-label-sm`, `var(--text-muted)`                                                                                                                |
-| padding       | `var(--spacing-sm)`, `var(--spacing-xs)`                                                                                                             |
+| title         | `.text-body-sm`, `var(--text-muted)` > hover `var(--text-default)`                                                                                                                                                             |
+| wrench glyph  | `az az-wrench` `.text-body-xs`, `var(--text-muted)`, centred in a 24 px box: `var(--shape-control)`, `var(--bg-surface-raised)`, 1 px `var(--border-default)`                                                                  |
+| chevron       | `az az-chevron-right` `.text-body-xs` in a 16 px box                                                                                                                                                                           |
+| name          | `.text-body-code-sm` with a 1 px block padding (room for descenders), `var(--bg-surface-raised)` with a `var(--border-default)` inset ring, `var(--text-muted)`                                                                |
+| section label | `.text-label-sm`, `var(--text-muted)`                                                                                                                                                                                          |
+| padding       | `var(--spacing-sm)`, `var(--spacing-xs)`                                                                                                                                                                                       |
 
 ## Theme gaps
 

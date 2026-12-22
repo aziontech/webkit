@@ -3,10 +3,10 @@ name: feature-widgets-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 created: 2026-11-04
-last_updated: 2026-12-17
-checksum: 740f9e262631f5bb956f92ec5b35c13e494079d2a9c1c5daffac48a663cbbdb6
+last_updated: 2026-12-22
+checksum: fa3b5313232f9e49f96651a1933a5622ea1ac6203e18b64034ff8b8ab2e41b97
 ---
 
 # FeatureWidgetsSection — Component Spec
@@ -54,7 +54,7 @@ The "three ways to start" band of a product page: a centered section title with 
     :secondary-action="{ label: 'Docs', href: '/docs', trailing: true }"
     :items="[
       {
-        title: 'Ask your coding agent',
+        title: 'Ask your coding agent.',
         description: 'Connect the Azion MCP servers to your agent.',
         illustration: 'deploy-secure-mcp-server',
         copy: {
@@ -63,7 +63,7 @@ The "three ways to start" band of a product page: a centered section title with 
         }
       },
       {
-        title: 'Build it in the Console',
+        title: 'Build it in the Console.',
         description: 'Write the handler in the editor and create it.',
         illustration: 'build-applications',
         action: { label: 'Docs', href: '/docs' }
@@ -101,7 +101,7 @@ The "three ways to start" band of a product page: a centered section title with 
 - Visual states: `default`
 - Empty: when `items` is empty the band renders nothing, not the header, not the frame
 - The header renders only when `title` is set; the two actions ride with it
-- A cell's copy button writes `copy.text` to the clipboard on activation, then reads `copiedLabel` (or the catalog's `Copied`) with a check icon for two seconds before it returns to its label; the timer is cleared when the band unmounts. A failed write leaves the label as it was
+- A cell's copy button writes `copy.text` to the clipboard on activation, then reads `copiedLabel` (or the catalog's `Copied`) with a check icon for two seconds before it returns to its label; the timer is cleared when the band unmounts. A write the browser refuses leaves the label as it was and opens the manual-copy panel of `copy-button` on the button, with the text selected in a read-only field
 - The cell's copy text (`data-slot="copy-text"`) is `dir="auto"`: a prompt is natural language, so one written in Arabic or Hebrew reads right to left with its punctuation in place
 - A cell with both `action` and `copy` renders the link button first, then the copy button
 - Media per cell: `scene` wins over `illustration`; the scene receives `hover: true` while the pointer is over its cell (also on `pointermove`, so a pointer left still while the page scrolls under it counts). A scene name that is not registered draws nothing

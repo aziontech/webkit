@@ -3,10 +3,10 @@ name: transfer-list
 category: data
 structure: composition
 status: implemented
-spec_version: 8
-checksum: 64b231625346fa3602ab5efd3025ccf1975ea4180467dc16d4810528a7a09382
+spec_version: 9
+checksum: 52165cfb2ddd7dee2022bc4fc9c206f17e8533db6726c92705bae293c42734b4
 created: 2026-06-25
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # Transfer List — Component Spec
@@ -156,10 +156,10 @@ Each part is also a standalone import (`import TransferListSource from '@azionte
 
 ## v-model
 
-| Model                | Type                     | Default          | Emits               | Notes                                                                                                                                                                                                                          |
-| -------------------- | ------------------------ | ---------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `v-model`            | `[unknown[], unknown[]]` | `() => [[], []]` | `update:modelValue` | Bound pair of lists as `[sourceItems, targetItems]`, two-way through `defineModel`. Each move writes the new pair back; without a bound `v-model` the component keeps the pair as local state. Not used when `options` is set. |
-| `v-model:targetKeys` | `string[]`               | `() => []`       | `update:targetKeys` | With `options`: the values on the target side, in their order. A move writes the new list back (moved values appended); without a binding it is local state.                                                                   |
+| Model                | Type                     | Default          | Emits               | Notes                                                                                                                                                                                                                                    |
+| -------------------- | ------------------------ | ---------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v-model`            | `[unknown[], unknown[]]` | `() => [[], []]` | `update:modelValue` | Bound pair of lists as `[sourceItems, targetItems]`, two-way through `defineModel`. Each move writes the new pair back; without a bound `v-model` the component keeps the pair as local state. Not used when `options` is set.           |
+| `v-model:targetKeys` | `string[]`               | `() => []`       | `update:targetKeys` | With `options`: the values on the target side, in their order. A move writes the new list back (moved values appended); a value with no option (not loaded yet) is not shown and stays in the list; without a binding it is local state. |
 
 ## Events
 
@@ -230,10 +230,10 @@ The root also **exposes** `move`, `moveAll`, `hasSelection`, and `count` on its 
 
 - Visible focus: `focus-ring-offset` on each option and on every move control.
 - Keyboard map: `Tab` moves between the two listboxes and the control column, one tab stop per listbox (roving `tabindex`: the last focused option, the first by default); within a listbox `ArrowDown`/`ArrowUp` move focus, `Home`/`End` go to the first and last option, `Space`/`Enter` toggle the focused option's selection, `Shift`+`ArrowDown`/`ArrowUp` extend the selection to the next option, and typing a printable character moves focus to the next option whose label starts with what was typed in the last half second (a repeated letter cycles through the options with that letter; the shared listbox typeahead, R2-A-10); the move controls are activated with `Enter`/`Space`. Double-click on an option is a pointer affordance for moving it to the opposite list; the same move is reachable via select + the move controls (no keyboard-only feature is double-click-only).
-- ARIA: each list is `role="listbox"` with `aria-label` from its title text; options are `role="option"` with `aria-selected`; the source/target listboxes set `aria-multiselectable="true"`; every move control is an icon-only button with an explicit `aria-label`; `aria-disabled` mirrors `disabled` on both listboxes, and a disabled root becomes `role="group"` with `aria-disabled="true"`, so the titles dimmed by the root's `opacity-60` belong to a disabled control (WCAG 1.4.3 inactive-component exemption) instead of reading as low-contrast live text.
+- ARIA: each list is `role="listbox"` with `aria-label` from its title text; options are `role="option"` with `aria-selected`; the source/target listboxes set `aria-multiselectable="true"`; every move control is an icon-only button with an explicit `aria-label`; `aria-disabled` mirrors `disabled` on both listboxes and on every option (not-allowed cursor, no hover fill), and a disabled root becomes `role="group"` with `aria-disabled="true"`, so the titles dimmed by the root's `opacity-60` belong to a disabled control (WCAG 1.4.3 inactive-component exemption) instead of reading as low-contrast live text.
 - Contrast ≥4.5:1 (text) / ≥3:1 (borders + icons), including the disabled state.
 - A loading list (`loading` or `loadingMore`) sets `aria-busy="true"`; the state part sits outside the listbox, its Try again and Load more are buttons reached by `Tab` after the list, and each state change is spoken once through the shared announcer (no `aria-live` in the component). Control hover transitions pair with `motion-reduce:transition-none`.
-- Touch target: every move control is a `large` `IconButton`, at least 24 × 24 px with a fine pointer and 44 × 44 px on a coarse pointer.
+- Touch target: every move control is a `large` `IconButton`, at least 24 × 24 px with a fine pointer and 44 × 44 px on a coarse pointer. Each option pads its block sides with `--spacing-sm` on a coarse pointer, so the row is at least 44 px tall.
 - WAI-ARIA patterns: `listbox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples

@@ -221,6 +221,7 @@
 <template>
   <figure
     ref="rootEl"
+    data-slot="console-mockup-shell"
     v-bind="$attrs"
     :data-testid="testId"
     :data-opaque="variant === 'window' || null"

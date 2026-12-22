@@ -109,6 +109,18 @@ describe('BreadcrumbItem', () => {
       expect(root.getAttribute('tabindex')).toBe('-1')
     })
 
+    it('has no destination while disabled, so no click of any button can open it', async () => {
+      const { getByTestId, rerender } = render(BreadcrumbItem, {
+        props: { label: 'Home', href: '/home', disabled: true }
+      })
+      const root = getByTestId('breadcrumb-item')
+      expect(root.hasAttribute('href')).toBe(false)
+      expect(root.getAttribute('role')).toBe('link')
+      await rerender({ disabled: false })
+      expect(root.getAttribute('href')).toBe('/home')
+      expect(root.hasAttribute('role')).toBe(false)
+    })
+
     it('does not set aria-disabled or data-disabled when enabled', () => {
       const { getByTestId } = render(BreadcrumbItem, {
         props: { label: 'Home' }

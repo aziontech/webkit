@@ -7,7 +7,10 @@
 </script>
 
 <template>
-  <Field disabled>
+  <Field
+    disabled
+    class="w-full max-w-(--container-xs)"
+  >
     <Field.Label>Authentication code</Field.Label>
     <OtpInput v-model="code" />
     <Field.Description>Checking the code.</Field.Description>

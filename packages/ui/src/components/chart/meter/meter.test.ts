@@ -1,5 +1,6 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { h } from 'vue'
 
 import Danger from '../../../../examples/meter/danger.vue'
 import Default from '../../../../examples/meter/default.vue'
@@ -38,6 +39,32 @@ describe('Meter', () => {
     expect(getByRole('meter', { name: 'Storage used' })).toBeTruthy()
     expect(getByTestId('meter__value').getAttribute('aria-hidden')).toBe('true')
     expect(getByTestId('meter__value').textContent).toBe('7 of 10')
+  })
+
+  it('keeps the value in one isolated run, so a unit stays with its number in right-to-left', () => {
+    const { getByTestId } = render({
+      render: () =>
+        h('div', { dir: 'rtl' }, [
+          h(Meter, {
+            label: 'Storage used',
+            value: 7,
+            max: 10,
+            formatValue: (value: number) => `${value} GB`
+          })
+        ])
+    })
+
+    const run = getByTestId('meter__value').querySelector('bdi')
+    expect(run?.textContent).toBe('7 GB of 10 GB')
+    const text = run!.firstChild!
+    const leftOf = (index: number) => {
+      const range = document.createRange()
+      range.setStart(text, index)
+      range.setEnd(text, index + 1)
+      return range.getBoundingClientRect().left
+    }
+    expect(leftOf(0)).toBeLessThan(leftOf(2))
+    expect(leftOf(2)).toBeLessThan(leftOf(8))
   })
 
   it('takes aria-label when there is no visible label, and falls back to the locale name', () => {

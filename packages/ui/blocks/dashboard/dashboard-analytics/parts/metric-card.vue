@@ -7,7 +7,7 @@
   import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { computed } from 'vue'
+  import { computed, ref } from 'vue'
 
   import { ANALYTICS_COPY, type AnalyticsCopy } from '../analytics-copy'
 
@@ -45,6 +45,8 @@
     expandable?: boolean
     /** Disables the Expand button. */
     blank?: boolean
+    /** Disables Copy query, for a figure the API has no query for. */
+    queryDisabled?: boolean
     /** Disables Download CSV. */
     exportDisabled?: boolean
     /** Why the card could not load; the card shows a quiet band in place of its content, and the page alert carries the message. */
@@ -66,6 +68,7 @@
     fit: 'wide',
     expandable: true,
     blank: false,
+    queryDisabled: false,
     exportDisabled: false,
     error: '',
     footerLabel: '',
@@ -83,13 +86,32 @@
   defineSlots<{ default(): unknown }>()
 
   const copy = computed<AnalyticsCopy>(() => ({ ...ANALYTICS_COPY, ...props.labels }))
+
+  const FORM_PREFIX = 'form:'
+
+  const headerFormsEl = ref<HTMLElement | null>(null)
+  const formsInMenu = ref(false)
+
+  const onMenuOpen = (open: boolean) => {
+    if (!open) return
+    formsInMenu.value =
+      !props.expandable &&
+      props.forms.length > 0 &&
+      headerFormsEl.value?.getClientRects().length === 0
+  }
+
+  const onSelect = (event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {
+    const picked = props.forms.find((option) => `${FORM_PREFIX}${option.value}` === value)
+    if (picked) form.value = String(picked.value)
+    else emit('select', event, value)
+  }
 </script>
 
 <template>
   <ChartCard :span="span">
     <ChartCard.Header>
       <span class="inline-flex min-w-0 flex-auto items-center gap-(--spacing-2xs)">
-        <ChartCard.Title>{{ title }}</ChartCard.Title>
+        <ChartCard.Title class="grow-0">{{ title }}</ChartCard.Title>
         <Hint
           v-if="hint"
           :content="hint"
@@ -97,6 +119,7 @@
       </span>
       <ChartCard.Action>
         <span
+          ref="headerFormsEl"
           :data-wide="wide ? '' : undefined"
           class="hidden items-center gap-(--spacing-xs) @min-[40rem]/dashboard:flex"
           :class="{
@@ -125,7 +148,7 @@
           />
         </span>
         <div class="shrink-0">
-          <div class="flex items-center gap-(--spacing-2xs)">
+          <div class="flex items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-md)">
             <Tooltip
               v-if="expandable"
               :content="copy.expand"
@@ -142,7 +165,8 @@
             <DropdownMenu
               side="bottom"
               align="end"
-              @select="(event, value) => emit('select', event, value)"
+              @update:open="onMenuOpen"
+              @select="onSelect"
             >
               <DropdownMenu.Trigger>
                 <IconButton
@@ -152,10 +176,25 @@
                   :aria-label="copy.moreOptionsFor(title)"
                 />
               </DropdownMenu.Trigger>
+              <DropdownMenu.Group
+                v-if="formsInMenu"
+                :label="copy.chartForm"
+              >
+                <DropdownMenu.Item
+                  v-for="option in forms"
+                  :key="String(option.value)"
+                  type="radio"
+                  :value="`${FORM_PREFIX}${option.value}`"
+                  :label="String(option.label ?? option.value)"
+                  :selected="form === String(option.value)"
+                />
+              </DropdownMenu.Group>
               <DropdownMenu.Group>
                 <DropdownMenu.Item
                   value="query"
                   :label="copy.copyQuery"
+                  :disabled="queryDisabled"
+                  :disabled-reason="copy.queryUnavailable"
                 />
                 <DropdownMenu.Item
                   value="export"

@@ -1,7 +1,8 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/vue'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import DetailInvocations from '../../../../blocks/detail/detail-invocations/detail-invocations.vue'
+import { sampleInvocations } from '../../../../blocks/detail/detail-invocations/sample'
 import Failed from '../../../../blocks/detail/detail-invocations/variants/error.vue'
 import Running from '../../../../blocks/detail/detail-invocations/variants/running.vue'
 import { useToastRegion } from '../../toast-region'
@@ -35,6 +36,34 @@ describe('invocations', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
+
+  it('puts loading and error in place of the runs it was given', async () => {
+    const view = render(DetailInvocations, {
+      props: { invocations: sampleInvocations, loading: true }
+    })
+    expect(view.getByTestId('detail-invocations__loading')).toBeTruthy()
+    expect(view.container.textContent).not.toContain('inv_8f2c1a9d')
+    expect(view.queryByRole('region', { name: 'Trace' })).toBeNull()
+    await view.rerender({ loading: false, error: 'The API answered 503.' })
+    expect(view.getByTestId('detail-invocations__error')).toBeTruthy()
+    expect(view.queryByRole('region', { name: 'Logs' })).toBeNull()
+    await view.rerender({ error: '' })
+    expect(view.container.textContent).toContain('inv_8f2c1a9d')
+  })
+
+  it.each(['Failed', 'Completed'] as const)(
+    'says Not reached for the origin a %s run never called',
+    (status) => {
+      const base = sampleInvocations.find((run) => run.status === status)!
+      const run = { ...base, spans: base.spans.filter((span) => span.id !== 'origin') }
+      const view = render(DetailInvocations, { props: { invocations: [run] } })
+      const path = within(view.getByRole('region', { name: 'Request path' }))
+      expect(path.getAllByText('Not reached')).toHaveLength(2)
+      expect(path.queryByText('Timed out')).toBeNull()
+      expect(path.queryByText('Answered')).toBeNull()
+      expect(path.queryByRole('button', { name: 'Show origin-assets in the trace' })).toBeNull()
+    }
+  )
 
   it('shows an empty state when there are no invocations', () => {
     const view = render(DetailInvocations, { props: { invocations: [] } })
@@ -70,6 +99,14 @@ describe('invocations', () => {
 })
 
 describe('detail/detail-invocations', () => {
+  it('isolates its figures so right-to-left keeps the unit after the number', () => {
+    const view = render(DetailInvocations)
+    for (const label of ['Duration', 'Time in function']) {
+      const figure = view.getAllByText(label)[0]!.nextElementSibling!
+      expect(figure.querySelector('bdi')?.textContent).toBe('412 ms')
+    }
+  })
+
   it('keeps the printed lines of a running invocation on screen while it streams', async () => {
     const view = render(Running)
     await waitFor(() =>

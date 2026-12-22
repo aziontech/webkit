@@ -82,6 +82,7 @@
     const viewport = viewportEl.value
     const scroll = KEY_SCROLLS[event.key]
     if (!viewport || !scroll || event.target !== viewport) return
+    if (event.altKey || event.ctrlKey || event.metaKey) return
     const [axis, to] = scroll
     const { orientation } = props
     if (

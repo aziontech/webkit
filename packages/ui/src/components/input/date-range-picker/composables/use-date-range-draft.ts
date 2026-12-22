@@ -1,5 +1,6 @@
 import { computed, type ComputedRef, type Ref } from 'vue'
 
+import { wholeDays } from '../../date-picker/format'
 import type { DateRangeDuration, DateRangeValue, RelativeOption } from '../date-range'
 import { draftErrorOf, draftValueOf } from '../lib/range-draft'
 import type { DateRangePanel } from '../lib/range-panel'
@@ -15,7 +16,7 @@ export interface UseDateRangeDraftReturn {
 export function useDateRangeDraft(
   panel: Ref<DateRangePanel>,
   options: ComputedRef<RelativeOption[]>,
-  props: { maxDuration?: DateRangeDuration },
+  props: { maxDuration?: DateRangeDuration; showTime: boolean },
   text: { t: DateRangeTranslate; locale: Ref<string> },
   bounds: { min: () => Date; max: () => Date; now: () => Date }
 ): UseDateRangeDraftReturn {
@@ -24,7 +25,11 @@ export function useDateRangeDraft(
     const amount = Number(panel.value.amount)
     return Number.isInteger(amount) && amount > 0 ? amount : null
   })
-  const draft = computed(() => ({ ...panel.value, amount: parsedAmount.value }))
+  const draft = computed(() => ({
+    ...panel.value,
+    range: props.showTime ? panel.value.range : wholeDays(panel.value.range),
+    amount: parsedAmount.value
+  }))
   const draftValue = computed(() => draftValueOf(draft.value, options.value))
   const tooLong = computed<string>(() =>
     props.maxDuration

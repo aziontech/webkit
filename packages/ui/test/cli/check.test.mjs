@@ -244,6 +244,46 @@ test('check passes a wired project and enforces --max-warnings', () => {
 const sfcEntry = (manifest) =>
   manifest.blocks['top-bar/top-bar-auth'].files.find((f) => f.path === 'src/views/top-bar-auth.vue')
 
+test('check fails a file ESLint could not parse and still runs the built-in scan on it', () => {
+  const dir = makeProject(
+    {
+      'eslint.config.js': 'export default []\n',
+      'src/broken.vue': '<template><div class="ml-2" /></template>\n',
+      'src/clean.vue': '<template><div class="ml-2" /></template>\n'
+    },
+    { installAzionUi: true }
+  )
+  try {
+    const results = [
+      {
+        filePath: join(dir, 'src/broken.vue'),
+        messages: [{ ruleId: null, fatal: true, line: 3, message: 'Unexpected token' }]
+      },
+      { filePath: join(dir, 'src/clean.vue'), messages: [] }
+    ]
+    const shim = join(dir, 'node_modules/.bin/eslint')
+    mkdirSync(dirname(shim), { recursive: true })
+    writeFileSync(
+      shim,
+      `#!${process.execPath}\nprocess.stdout.write(${JSON.stringify(JSON.stringify(results))})\n`,
+      { mode: 0o755 }
+    )
+    const r = cliJson(dir, 'check')
+    assert.equal(r.code, 1)
+    const [fatal, ...rest] = by(r.json, 'lint')
+    assert.deepEqual(rest, [])
+    assert.equal(fatal.file, 'src/broken.vue')
+    assert.equal(fatal.line, 3)
+    assert.match(fatal.message, /could not parse it: Unexpected token/)
+    assert.deepEqual(
+      by(r.json, 'style').map((f) => f.file),
+      ['src/broken.vue']
+    )
+  } finally {
+    cleanup(dir)
+  }
+})
+
 test('check warns when a copied block drifted from the canonical one', () => {
   const dir = initialised({ 'src/main.ts': "import './azion-ui.css'\n" })
   try {

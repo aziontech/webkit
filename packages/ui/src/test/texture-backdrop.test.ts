@@ -58,6 +58,27 @@ describe('Texture is a backdrop for text only', () => {
     expect(painted(container.querySelector('[data-slot="texture"]'))).toBe(true)
   })
 
+  it.each(['ltr', 'rtl'])('covers the box with both waves once they settle in %s', (dir) => {
+    const { container } = render({
+      render: () =>
+        h('div', { dir, class: 'relative mx-auto h-64 w-[20rem]' }, [
+          h(Texture, { variant: 'pixelate' })
+        ])
+    })
+    const texture = container.querySelector<HTMLElement>('[data-slot="texture"]')!
+    const box = texture.getBoundingClientRect()
+    const waves = Array.from(texture.querySelectorAll<HTMLElement>(':scope > div > div'))
+    expect(waves).toHaveLength(2)
+    for (const wave of waves) {
+      const drift = wave.getAnimations()
+      expect(drift).toHaveLength(1)
+      drift[0]!.finish()
+      const area = wave.getBoundingClientRect()
+      expect(area.left).toBeLessThanOrEqual(box.left + 0.5)
+      expect(area.right).toBeGreaterThanOrEqual(box.right - 0.5)
+    }
+  })
+
   it('drops itself when the content beside it holds a chart', () => {
     const { container } = band(chart)
     expect(container.querySelector('[data-plain-ground]')).not.toBeNull()

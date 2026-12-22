@@ -125,9 +125,9 @@ Two-way values (`v-model:activeIndex`) are in [v-model](#v-model).
 ## Accessibility
 
 - The strip is one tab stop: `role="group"` named by `ariaLabel`, else by the enclosing ChartCard title (`aria-labelledby`), with `aria-roledescription="status history"`. Inside a ChartCard with a description it is also described by that description, before its own summary.
-- Keyboard map: Left / Right move the active block, Home / End jump to the ends, Escape clears.
+- Keyboard map: Left / Right move the active block, Home / End jump to the ends, Escape clears the active block. Escape is taken only while there is something to clear, so an idle strip leaves the key to the Dialog or Drawer around it. A reading set from the keyboard clears when focus leaves; one set by the pointer or by a synced chart stays.
 - Touch: a tap on the strip makes the block under it active and keeps the readout open until a tap outside the tracker; the strip takes `touch-action: pan-y`, so a sideways drag scrubs across the blocks while a vertical drag still scrolls the page.
-- The active block's `label` is announced through the page's one polite live region (`useAnnouncer`); the visual readout is `aria-hidden`.
+- The active block's `label` is announced through the page's one polite live region (`useAnnouncer`), only while this strip's own pointer or keyboard set it: a strip that follows a sibling chart's index stays silent. The visual readout is `aria-hidden`.
 - Browse mode: a visually hidden list holds one entry per period label, and a visually hidden summary (`tracker.summary` / `tracker.summaryWorst`: `90 periods. Worst: Nov 8 · Partial outage`) describes the strip through `aria-describedby`, as the table twins of `chart`, `donut-chart` and `map-chart` do.
 - Severity never rests on color alone: the label names the state.
 - Status colors clear 3:1 against the chart surfaces in both themes.

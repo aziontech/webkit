@@ -1,3 +1,4 @@
+import { userEvent } from '@testing-library/user-event'
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
@@ -5,6 +6,7 @@ import { h } from 'vue'
 import Home from '../../../../blocks/dashboard/dashboard-home/dashboard-home.vue'
 import HomeFailed from '../../../../blocks/dashboard/dashboard-home/variants/error.vue'
 import HomeSummary from '../../../../blocks/dashboard/dashboard-home/variants/summary.vue'
+import { announced } from '../../announcer'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -73,7 +75,8 @@ describe('dashboard/dashboard-home', () => {
       (button) => button.textContent?.trim() === 'Try again'
     )
     expect(retries.length).toBe(1)
-    expect(view.queryByRole('link', { name: /marketing-site/ })).toBeNull()
+    expect(view.queryByRole('link', { name: /hello-world/ })).toBeNull()
+    expect(view.getByRole('link', { name: /marketing-site/ })).toBeTruthy()
   })
 })
 
@@ -227,6 +230,59 @@ describe('dashboard/dashboard-home data', () => {
     await waitFor(() =>
       expect(document.body.textContent).toContain('acme.example.com is available.')
     )
+  })
+
+  it('reads the domain check to a screen reader and opens a dismissed answer again', async () => {
+    const name = 'acme.example.com'
+    const view = render(Home, {
+      props: { workloads: [], applications: [], domains: [], recents: [] }
+    })
+    const field = view.getByRole('textbox', { name: 'Domain to add' })
+    const panel = () => document.querySelector('[data-testid="popover-content"]')
+    field.focus()
+    await fireEvent.update(field, name)
+    await waitFor(() => expect(panel()).not.toBeNull())
+    expect(announced()).not.toContain('Checking')
+    await fireEvent.submit(field.closest('form')!)
+    expect(view.emitted('check-domain')).toHaveLength(1)
+    expect(announced()).toBe(`Checking ${name}...`)
+    await view.rerender({ domainAvailability: { name, registered: true } })
+    expect(announced()).toBe(`${name} is already registered. Try another name.`)
+
+    await userEvent.click(field)
+    expect(panel()).not.toBeNull()
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(panel()).toBeNull())
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(panel()?.textContent).toContain('already registered'))
+    expect(view.emitted('check-domain')).toHaveLength(1)
+
+    await view.rerender({ domainAvailability: { name, registered: false } })
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(panel()).toBeNull())
+    await userEvent.click(field)
+    await waitFor(() => expect(panel()?.textContent).toContain('is available'))
+    await waitFor(() => expect(view.getByRole('button', { name: 'Register' })).toBeTruthy())
+    expect(document.activeElement).toBe(field)
+  })
+
+  it('shows a failed domain check with Try again, which checks once more', async () => {
+    const name = 'acme.example.com'
+    const view = render(Home, {
+      props: { workloads: [], applications: [], domains: [], recents: [] }
+    })
+    const field = view.getByRole('textbox', { name: 'Domain to add' })
+    await fireEvent.update(field, name)
+    await fireEvent.submit(field.closest('form')!)
+    await view.rerender({
+      domainAvailability: { name, registered: false, error: `Couldn't check ${name}.` }
+    })
+    await waitFor(() => expect(announced()).toBe(`Couldn't check ${name}.`))
+    const retry = await view.findByRole('button', { name: 'Try again' })
+    expect(view.queryByRole('button', { name: 'Register' })).toBeNull()
+    await userEvent.click(retry)
+    expect(view.emitted('check-domain')).toHaveLength(2)
+    expect(document.activeElement).toBe(field)
   })
 
   it('never shows the sample while loading, and emits retry', async () => {

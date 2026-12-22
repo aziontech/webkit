@@ -197,6 +197,23 @@ describe('CodeEditor', () => {
       ])
     }, 60_000)
 
+    it('gives the change signs their own lane and draws no overview strip in the diff', async () => {
+      await mounted()
+      const host = editors()[1]!.host
+      await waitFor(
+        () => {
+          for (const sign of ['.insert-sign', '.delete-sign']) {
+            const lanes = [...host.querySelectorAll(sign)]
+            expect(lanes.length, sign).toBeGreaterThan(0)
+            for (const lane of lanes)
+              expect(lane.getBoundingClientRect().width, sign).toBeGreaterThanOrEqual(16)
+          }
+        },
+        { timeout: 10_000 }
+      )
+      expect(host.querySelector('.diffOverview')).toBeNull()
+    }, 60_000)
+
     it('colours function calls with the function token and zero-pads the function editor', async () => {
       await mounted()
       const functionEditor = editors()[2]!

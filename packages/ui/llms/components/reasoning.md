@@ -94,6 +94,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 ## Accessibility
 
 - Keyboard map: `Tab` to the trigger, `Enter` / `Space` toggles; `Tab` to Skip thinking.
+- Focus: when Skip thinking leaves while it holds focus (`streaming` or `skippable` turns false), focus moves to the trigger, not the page.
 - ARIA: a `button` with `aria-expanded` and `aria-controls` the trace; glyphs `aria-hidden`; the completed label (`Thought for 14 seconds`) is announced through the page's one polite live region (`useAnnouncer`) when thinking ends. The trace is not live.
 - WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 

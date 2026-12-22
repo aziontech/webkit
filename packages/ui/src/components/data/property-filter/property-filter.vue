@@ -240,6 +240,7 @@
   const clearAll = (): void => {
     tokenState.clearAll()
     draft.value = ''
+    focusInput(true)
   }
 
   const onBlur = (): void => {
@@ -294,7 +295,7 @@
       >
         <template #leading>
           <i
-            class="az az-filter text-(--text-muted)"
+            class="az az-filter"
             aria-hidden="true"
           />
         </template>
@@ -355,6 +356,7 @@
       :test-id="testId"
       @add-group="startGroup"
       @clear="clearAll"
+      @emptied="focusInput(true)"
     />
   </div>
 </template>

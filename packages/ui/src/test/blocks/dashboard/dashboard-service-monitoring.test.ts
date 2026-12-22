@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import ServiceMonitoring, {
   type ServiceMonitoringService
 } from '../../../../blocks/dashboard/dashboard-service-monitoring/dashboard-service-monitoring.vue'
+import { sampleServices } from '../../../../blocks/dashboard/dashboard-service-monitoring/sample'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -14,11 +15,9 @@ describe('dashboard/dashboard-service-monitoring', () => {
     const view = render(ServiceMonitoring)
     expect(view.getByRole('heading', { level: 1, name: 'Service monitoring' })).toBeTruthy()
     expect(view.getAllByRole('radiogroup').length).toBe(1)
-    expect(view.container.textContent).toContain('p95 latency vs previous 24 hours')
+    expect(view.container.textContent).toContain('p95 vs previous 24 hours')
     await fireEvent.click(view.getByRole('radio', { name: '6h' }))
-    await waitFor(() =>
-      expect(view.container.textContent).toContain('p95 latency vs previous 6 hours')
-    )
+    await waitFor(() => expect(view.container.textContent).toContain('p95 vs previous 6 hours'))
   })
 
   it('prints the latency unit apart from the figure and hides the delta of a service that is down', () => {
@@ -83,6 +82,45 @@ describe('dashboard/dashboard-service-monitoring', () => {
     expect(view.container.textContent).not.toContain('web-app-prod')
     await fireEvent.click(view.getAllByRole('button', { name: 'Try again' })[0])
     expect(view.emitted('retry')).toHaveLength(1)
+  })
+
+  it('counts the sample alerts from the sample clock', () => {
+    const view = render(ServiceMonitoring)
+    expect(view.getByTestId('open-alerts__list').textContent).toContain('Opened 12 minutes ago')
+  })
+
+  it('writes an ISO time as relative and keeps text that is not a date', () => {
+    const alert = {
+      severity: 'danger' as const,
+      level: 'Critical',
+      title: 'Status 5xx above 5%',
+      service: 'acme-checkout'
+    }
+    const hourAgo = new Date(Date.now() - 3_600_000).toISOString()
+    const view = render(ServiceMonitoring, {
+      props: {
+        alerts: [
+          { ...alert, id: 'a', openedAt: hourAgo },
+          { ...alert, id: 'b', openedAt: '12 minutes ago' }
+        ]
+      }
+    })
+    const text = view.getByTestId('open-alerts__list').textContent
+    expect(text).toContain('Opened 1 hour ago')
+    expect(text).toContain('Opened 12 minutes ago')
+  })
+
+  it('holds the tile row with placeholders while loading and one band on failure when no service is known', async () => {
+    const view = render(ServiceMonitoring, { props: { services: [], loading: true } })
+    const tiles = () => view.container.querySelectorAll('[data-testid="stat-tile"]')
+    expect(tiles()).toHaveLength(6)
+    const bands = () => view.container.querySelectorAll('[data-slot="unavailable-band"]').length
+    await view.rerender({ loading: false, error: 'Check your connection and retry.' })
+    expect(tiles()).toHaveLength(0)
+    const withoutServices = bands()
+    await view.rerender({ services: sampleServices })
+    expect(tiles()).toHaveLength(sampleServices.length)
+    expect(bands()).toBe(withoutServices - 1)
   })
 
   it('emits the window it switches to', async () => {

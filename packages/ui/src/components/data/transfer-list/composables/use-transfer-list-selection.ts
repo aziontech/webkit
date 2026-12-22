@@ -47,7 +47,9 @@ export function useTransferListSelection(
   const isSelected = (side: TransferListSide, index: number): boolean =>
     selection.value[side].has(keyAt(side, index))
 
-  const hasSelection = (side: TransferListSide): boolean => selection.value[side].size > 0
+  const hasSelection = (side: TransferListSide): boolean =>
+    selection.value[side].size > 0 &&
+    options.items(side).some((_, index) => isSelected(side, index))
 
   const locked = (side: TransferListSide): boolean => toValue(options.disabled) || isLoading(side)
 

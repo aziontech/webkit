@@ -3,11 +3,11 @@ name: job-posting-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 template: 2
-checksum: 76840e55de81ed5fb6ae1a07b11e835adf9bb89fd4f97873572607a407e7d8a6
+checksum: 0a1d3b07dbd0bb699d8d23e996bf30218a5bb94ae3c3d36cfdc97b53a4ee3b3a
 created: 2026-11-14
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # JobPostingSection — Component Spec
@@ -74,7 +74,7 @@ The body of a careers posting page, under the posting's title band: the descript
     :sections="[
       {
         title: 'About the role',
-        blocks: [{ variant: 'text', text: 'You will build the tools our engineers ship with.' }]
+        blocks: [{ type: 'text', text: 'You will build the tools our engineers ship with.' }]
       }
     ]"
     :form="{
@@ -82,7 +82,7 @@ The body of a careers posting page, under the posting's title band: the descript
       title: 'Apply for this position',
       submitLabel: 'Submit application',
       fields: [
-        { name: 'name', variant: 'text', label: 'Name', required: true },
+        { name: 'name', type: 'text', label: 'Name', required: true },
         { name: 'email', type: 'email', label: 'Email address', required: true }
       ]
     }"
@@ -115,7 +115,7 @@ The body of a careers posting page, under the posting's title band: the descript
 | `title`           | `string`                     | `''`        | false    | Title of the posting, restated at the top of the rail; the band renders nothing when empty.                                                                                                                                                                                   |
 | `facets`          | `JobPostingSectionFacet[]`   | `[]`        | false    | Facts about the posting listed in the rail, in order; each is `{ label, icon? }`.                                                                                                                                                                                             |
 | `applyLabel`      | `string`                     | `''`        | false    | Label of the rail button that links to the application form; the button is left out when empty.                                                                                                                                                                               |
-| `sections`        | `JobPostingSectionSection[]` | `[]`        | false    | The description, one row per section in order; each is `{ title, blocks }` where a block is `{ variant: 'text', text }` or `{ type: 'list', items }`.                                                                                                                         |
+| `sections`        | `JobPostingSectionSection[]` | `[]`        | false    | The description, one row per section in order; each is `{ title, blocks }` where a block is `{ type: 'text', text }` or `{ type: 'list', items }`.                                                                                                                            |
 | `secondaryAction` | `ModuleHeaderAction`         | `undefined` | false    | Link in the confirmation dialog back to the open positions; `{ label, href }`. Omitted when absent.                                                                                                                                                                           |
 | `loading`         | `boolean`                    | `false`     | false    | The site is sending the application: the submit button shows its loading state, every control is disabled and a submit is ignored.                                                                                                                                            |
 | `submitted`       | `boolean`                    | `false`     | false    | The site sent the application: the confirmation dialog opens.                                                                                                                                                                                                                 |
@@ -136,9 +136,9 @@ The body of a careers posting page, under the posting's title band: the descript
 - Visual states: `default`, `invalid`, `loading`, `submitted`, `failed`
 - `invalid`: on submit, an empty required field shows `messages.missing`, a malformed email `messages.invalidEmail` and a URL that does not start with `http://` or `https://` `messages.invalidUrl` under the field; focus moves to the first field in error; editing the field (or picking a file) clears its message; nothing is emitted
 - `loading` (prop): the submit button shows its loading state, the `fieldset` and every control are disabled and a submit emits nothing; `data-loading` on the root
-- `submitted` (prop): when it turns on, the confirmation dialog opens with `messages.successTitle`, `messages.successDescription`, the `secondaryAction` link and a `messages.done` button; closing the dialog (Done, the close button, `Escape` or the overlay) clears the form; `data-submitted` on the root
-- `failed` (prop): a danger `Alert` with `messages.error` shows under the submit button; the form stays editable; `data-failed` on the root
-- File field: an inline `file-dropzone` with a browse button takes one file; once picked, the file shows in a `file-token-group` whose remove button clears it and brings the dropzone back, and removing the file returns focus to the browse button. A dropped file that does not match `accept` is rejected: the field turns invalid with `messages.rejected` (or the catalog's `jobPostingSection.rejected`) under it, cleared by the next pick
+- `submitted` (prop): when it turns on, the confirmation dialog opens with `messages.successTitle`, `messages.successDescription`, the `secondaryAction` link and a `messages.done` button; closing the dialog (Done, the close button, `Escape` or the overlay) clears the form, the picked phone country included, and returns focus to the control the visitor submitted from; `data-submitted` on the root
+- `failed` (prop): a danger `Alert` with `messages.error` shows under the submit button; the form stays editable and the control the visitor submitted from gets its focus back when `loading` ends; `data-failed` on the root
+- File field: an inline `file-dropzone` with a browse button takes one file; once picked with the browse button, the file shows in a `file-token-group` and focus moves to its remove button, which clears it and brings the dropzone back, and removing the file returns focus to the browse button. A dropped file that does not match `accept` is rejected: the field turns invalid with `messages.rejected` (or the catalog's `jobPostingSection.rejected`) under it, cleared by the next pick
 - Description: each section row after the first draws a rule above it (`data-ruled`); a `list` block is a bulleted list
 - Rail: beside the description and sticky under the site header (`var(--layout-sticky-top)`) from the large breakpoint up, a block above the description below it; the apply button renders only when `applyLabel` is set
 - Disabled, readonly: not states of the band; `loading` is the only lock

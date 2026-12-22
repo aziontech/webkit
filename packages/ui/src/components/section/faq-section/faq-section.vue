@@ -42,7 +42,8 @@
     entries: FaqSectionAnswerRun[][]
   }
 
-  const INLINE_MARKDOWN = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*/g
+  const INLINE_MARKDOWN =
+    /\[([^\]]+)\]\(([^)\s]+)\)|\*\*(?!\s)([^*]*[^*\s])\*\*|\*(?!\s)([^*]*[^*\s])\*/g
 
   const EXTERNAL_HREF = /^https?:\/\//
 

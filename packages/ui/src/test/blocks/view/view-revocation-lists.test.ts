@@ -2,6 +2,7 @@ import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
+import { REVOCATION_LISTS_COPY } from '../../../../blocks/view/view-revocation-lists/lib/revocation-lists-copy'
 import RevocationListDetail from '../../../../blocks/view/view-revocation-lists/parts/revocation-list-detail.vue'
 import {
   sampleRevocationListDetail,
@@ -296,5 +297,106 @@ describe('view/view-revocation-lists focus return (A8-B04-6)', () => {
     } finally {
       uninstall()
     }
+  })
+})
+
+describe('view/view-revocation-lists save (A9-B07-3, A9-B07-4, A9-B07-10)', () => {
+  it('stays open on Escape and hides Close while saving, then keeps the entries with the error', async () => {
+    const view = render(ViewRevocationLists, {
+      props: { createOpen: true, defaultPem: sampleRevocationListPem }
+    })
+    const drawer = await dialog()
+    const field = drawer.querySelector<HTMLInputElement>('input')!
+    await fireEvent.update(field, 'partners-2026-11')
+    await view.rerender({ saving: true })
+    await fireEvent.keyDown(drawer, { key: 'Escape' })
+    await waitFor(() => expect(button(drawer, 'Close')).toBeFalsy())
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(view.emitted('update:createOpen')).toBeUndefined()
+    await view.rerender({ saving: false, saveError: 'The API answered 503.' })
+    await waitFor(() => expect(drawer.textContent).toContain('The API answered 503.'))
+    expect(field.value).toBe('partners-2026-11')
+  })
+
+  it('loads the page again in server mode once a save ends with no error', async () => {
+    let calls = 0
+    const view = render(ViewRevocationLists, {
+      props: {
+        now: sampleNow,
+        createOpen: true,
+        fetch: async () => {
+          calls += 1
+          return { items: sampleRevocationLists, total: sampleRevocationLists.length }
+        }
+      }
+    })
+    await waitFor(() => expect(rows().length).toBe(5))
+    const before = calls
+    await view.rerender({ saving: true })
+    await view.rerender({ saving: false, saveError: 'The API answered 503.' })
+    expect(calls).toBe(before)
+    await view.rerender({ saving: true, saveError: '' })
+    await view.rerender({ saving: false })
+    await waitFor(() => expect(calls).toBe(before + 1))
+  })
+
+  it('returns focus to Create revocation list after an earlier Replace', async () => {
+    const view = render(ViewRevocationLists, { props: { now: sampleNow } })
+    await waitFor(() => expect(rows().length).toBe(5))
+    await menuItem('devices-crl', 'Replace')
+    await fireEvent.keyDown(await dialog(), { key: 'Escape' })
+    await waitFor(() => expect(document.body.querySelector('[role=dialog]')).toBeNull())
+    const create = view.getByRole('button', { name: 'Create revocation list' })
+    create.focus()
+    await fireEvent.click(create)
+    const drawer = await dialog()
+    await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true))
+    await fireEvent.keyDown(drawer, { key: 'Escape' })
+    await waitFor(() => expect(document.body.querySelector('[role=dialog]')).toBeNull())
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(document.activeElement).toBe(create)
+  })
+})
+
+describe('view/view-revocation-lists refresh and delete copy (A9-B07-5, A9-B07-14)', () => {
+  it('keeps the lists on screen while a refresh runs', async () => {
+    const view = render(ViewRevocationLists, {
+      props: { revocationLists: sampleRevocationLists, now: sampleNow }
+    })
+    await waitFor(() => expect(rows().length).toBe(5))
+    await view.rerender({ loading: true })
+    expect(rows().length).toBe(5)
+  })
+
+  it('keeps the lists on screen while the server refreshes them', async () => {
+    let answer: (() => void) | undefined
+    let calls = 0
+    const page = { items: sampleRevocationLists, total: sampleRevocationLists.length }
+    const view = render(ViewRevocationLists, {
+      props: {
+        now: sampleNow,
+        fetch: () => {
+          calls += 1
+          return calls === 1
+            ? Promise.resolve(page)
+            : new Promise<typeof page>((resolve) => (answer = () => resolve(page)))
+        }
+      }
+    })
+    await waitFor(() => expect(rows().length).toBe(5))
+    await fireEvent.click(view.getByRole('button', { name: /^Refresh/ }))
+    await waitFor(() => expect(answer).toBeTypeOf('function'))
+    expect(rows().length).toBe(5)
+    answer!()
+  })
+
+  it('conjugates both verbs of the delete consequence by the count of workloads', () => {
+    const { deleteConsequence } = REVOCATION_LISTS_COPY
+    expect(deleteConsequence('iot-gateway', 1, '24 certificates', 24)).toBe(
+      'iot-gateway stops rejecting the 24 certificates it revokes, and accepts those client certificates again.'
+    )
+    expect(deleteConsequence('acme-store and partner-api', 2, '1 certificate', 1)).toBe(
+      'acme-store and partner-api stop rejecting the 1 certificate it revokes, and accept that client certificate again.'
+    )
   })
 })

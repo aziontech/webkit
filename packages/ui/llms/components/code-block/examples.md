@@ -116,7 +116,7 @@ File: `examples/code-block/with-animated-lines.vue`
 
 ### Uneven tabs
 
-Tabs that hold a different number of lines, the only case where the block changes height on a swap. It animates between the two heights while the new snippet enters line by line, so neither the block nor the page under it jumps a whole row set in one frame.
+Tabs that hold a different number of lines, the only case where the block changes height on a swap. The block takes the new height in one step while the new snippet enters line by line; give the tabs snippets of similar length when the page under it must not move.
 
 File: `examples/code-block/uneven-tabs.vue`
 

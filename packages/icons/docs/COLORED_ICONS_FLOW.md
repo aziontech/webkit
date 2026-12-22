@@ -8,11 +8,11 @@
 
 ## TL;DR — the three answers
 
-| Question                                 | Answer                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Is it duplicated compilation?**        | The two colored steps aren't _redundant_ (they serve different consumption modes), **but the colored SVG payload is duplicated across two `dist` files** — `azionicons-color.css` (~32 KB) and `color-catalog.json` (~32 KB) both embed the same 35 SVGs. Each script also re-reads `az-color/` from disk independently. The **monochrome** catalog embeds _no_ SVG (names only), so this duplication is unique to the colored path. |
-| **How is the SVG used in the icon?**     | Two delivery modes. **(a) CSS class** — the SVG becomes a `background-image` data-URI on `.az-color.az-<name>`, sized to `1em`, used as `<i class="az-color az-google"></i>`. **(b) Inline SVG string** — `color-catalog.json` stores the raw `<svg>` markup, which a consumer injects into the DOM (e.g. `colored-icon.vue` via a render function + `innerHTML`).                                                                   |
-| **Compiled to `font-family` or base64?** | **Neither, for colored.** Colored icons are **percent-encoded (URL-encoded) UTF-8 SVG data-URIs** (`data:image/svg+xml,%3Csvg…`) — _not_ base64 — plus raw inline SVG in the catalog. **`font-family` is the _monochrome_ path only** (woff2 glyphs via `@font-face` + `content: '\fXXX'`).                                                                                                                                          |
+| Question                                 | Answer                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Is it duplicated compilation?**        | The two colored steps aren't _redundant_ (they serve different consumption modes), **but the colored SVG payload is duplicated across two `dist` files** — `azionicons-color.css` and `color-catalog.json` both embed every colored SVG. Each script also re-reads `az-color/` from disk independently. The **monochrome** catalog embeds _no_ SVG (names only), so this duplication is unique to the colored path. |
+| **How is the SVG used in the icon?**     | Two delivery modes. **(a) CSS class** — the SVG becomes a `background-image` data-URI on `.az-color.az-<name>`, sized to `1em`, used as `<i class="az-color az-google"></i>`. **(b) Inline SVG string** — `color-catalog.json` stores the raw `<svg>` markup, which a consumer injects into the DOM (e.g. `colored-icon.vue` via a render function + `innerHTML`).                                                  |
+| **Compiled to `font-family` or base64?** | **Neither, for colored.** Colored icons are **percent-encoded (URL-encoded) UTF-8 SVG data-URIs** (`data:image/svg+xml,%3Csvg…`) — _not_ base64 — plus raw inline SVG in the catalog. **`font-family` is the _monochrome_ path only** (woff2 glyphs via `@font-face` + `content: '\fXXX'`).                                                                                                                         |
 
 ---
 
@@ -24,7 +24,7 @@ So the package splits by _colorability_:
 
 |               | Monochrome (`az`)                             | Colored (`az-color`)                                                     |
 | ------------- | --------------------------------------------- | ------------------------------------------------------------------------ |
-| Source        | `src/svg-raw/az/` (418)                       | `src/svg-raw/az-color/` (35)                                             |
+| Source        | `src/svg-raw/az/`                             | `src/svg-raw/az-color/`                                                  |
 | SVG fill      | `fill="currentColor"` (recolorable)           | `fill="#DA0B36"`, gradients, `fill="white"` (fixed palette)              |
 | Compiler      | **fantasticon** → woff2 font                  | custom scripts → CSS data-URI + JSON                                     |
 | Delivery      | `@font-face` glyph                            | `background-image` data-URI **+** inline SVG                             |
@@ -41,8 +41,8 @@ So the package splits by _colorability_:
 ```mermaid
 flowchart TD
     subgraph SRC["src/svg-raw/ (source of truth)"]
-        AI["az/ — 421 monochrome<br/>fill=currentColor"]
-        COR["az-color/ — 35 colored<br/>hex fills + gradients"]
+        AI["az/ — monochrome<br/>fill=currentColor"]
+        COR["az-color/ — colored<br/>hex fills + gradients"]
     end
 
     BUILD["scripts/build-icons.mjs<br/>(orchestrator, 7 steps)"]
@@ -103,14 +103,14 @@ flowchart TD
 
 **Two things are duplicated, one thing is not.**
 
-**✅ Duplicated: the colored SVG _payload_ (in `dist`).** The same 35 vectors are serialized into **both**:
+**✅ Duplicated: the colored SVG _payload_ (in `dist`).** The same vectors are serialized into **both**:
 
-- `dist/azionicons-color.css` — as percent-encoded `background-image` data-URIs (**~31.9 KB**)
-- `dist/color-catalog.json` — as raw inline `<svg>` strings (**~32.3 KB**)
+- `dist/azionicons-color.css` — as percent-encoded `background-image` data-URIs
+- `dist/color-catalog.json` — as raw inline `<svg>` strings
 
 A consumer that pulls **both** (the icons-gallery does — CSS for the `<i>` grid, catalog for search/preview) ships the colored vector data **twice**. It gzips well and each mode is usually used alone, so the practical cost is small — but the bytes are genuinely duplicated.
 
-**✅ Duplicated: the source _read_ (at build time).** `build-color-css.mjs` and `build-color-catalog.mjs` each read the colour entries of `src/icons.json` and do a per-file `readFileSync`. Because both follow the same list, **the two outputs cannot drift** — they're always the same icon set. Cost is negligible (17 files).
+**✅ Duplicated: the source _read_ (at build time).** `build-color-css.mjs` and `build-color-catalog.mjs` each read the colour entries of `src/icons.json` and do a per-file `readFileSync`. Because both follow the same list, **the two outputs cannot drift** — they're always the same icon set. Cost is negligible.
 
 **❌ Not duplicated / not redundant: the _purpose_.** The two outputs are not interchangeable:
 
@@ -122,7 +122,7 @@ A consumer that pulls **both** (the icons-gallery does — CSS for the `<i>` gri
 
 So: the **compilation steps are justified** (two real consumption modes), but the **colored SVG bytes are duplicated across two artifacts** — and unlike the mono path, whose `catalog.json` stores only names (glyph outlines live solely in the woff2), the colored path has no single source of truth in `dist`.
 
-> **If dedup ever matters:** make one artifact the source and derive the other — e.g. generate `azionicons-color.css` _from_ `color-catalog.json` (or drop the CSS and have consumers render only from the catalog). Today it's a deliberate trade: two ergonomic entry points at the cost of ~32 KB of overlap.
+> **If dedup ever matters:** make one artifact the source and derive the other — e.g. generate `azionicons-color.css` _from_ `color-catalog.json` (or drop the CSS and have consumers render only from the catalog). Today it's a deliberate trade: two ergonomic entry points at the cost of the overlap.
 
 ---
 
@@ -265,4 +265,4 @@ This keeps gradients, `clipPath`, and multiple fills as inspectable nodes — wh
 - **One source of truth** (`src/svg-raw/`), **two pipelines** split by colorability.
 - **Monochrome → font** (`fantasticon`, woff2, `font-family`, recolorable, `content:'\fXXX'`).
 - **Colored → CSS data-URI + inline JSON** (no font; **percent-encoded**, not base64).
-- **Duplication is real but narrow**: the colored SVG payload lives in _both_ `azionicons-color.css` and `color-catalog.json` (~32 KB each), and each build script re-reads `az-color/` independently. The steps aren't redundant (distinct consumption modes) — the _bytes_ overlap. The monochrome catalog avoids this by storing names only.
+- **Duplication is real but narrow**: the colored SVG payload lives in _both_ `azionicons-color.css` and `color-catalog.json`, and each build script re-reads `az-color/` independently. The steps aren't redundant (distinct consumption modes) — the _bytes_ overlap. The monochrome catalog avoids this by storing names only.

@@ -2,8 +2,17 @@ import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import type { SchemaEditorTable } from '../../../../blocks/edit/edit-schema/edit-schema.vue'
+import type {
+  SchemaEditorNewTable,
+  SchemaEditorTable
+} from '../../../../blocks/edit/edit-schema/edit-schema.vue'
 import EditSchema from '../../../../blocks/edit/edit-schema/edit-schema.vue'
+import { tableDefinition } from '../../../../blocks/edit/edit-schema/lib/column-constraints'
+import {
+  sampleCsv,
+  sampleRelations,
+  sampleTables
+} from '../../../../blocks/edit/edit-schema/sample'
 import AddColumn from '../../../../blocks/edit/edit-schema/variants/add-column.vue'
 import ChangeType from '../../../../blocks/edit/edit-schema/variants/change-type.vue'
 import ImportCsv from '../../../../blocks/edit/edit-schema/variants/import-csv.vue'
@@ -52,6 +61,64 @@ describe('edit/edit-schema Create table', () => {
       'kim, j@example.com'
     )
     expect(tableNameInput().value).toBe('subscribers')
+  })
+
+  const newTable = (view: ReturnType<typeof render>) =>
+    (view.emitted('create-table') as [Event, SchemaEditorNewTable][] | undefined)?.at(-1)?.[1]
+
+  const createFromCsv = async () => {
+    const view = render(EditSchema, {
+      props: { defaultCsv: sampleCsv, defaultDraft: { relations: sampleRelations } }
+    })
+    await waitFor(() => expect(drawer()).not.toBeNull())
+    return view
+  }
+
+  it('sends the CSV rows and the foreign key under the new name of a renamed column', async () => {
+    const view = await createFromCsv()
+    await fireEvent.update(columnNames()[1]!, 'buyer_id')
+    await fireEvent.update(columnNames()[5]!, 'signup_at')
+    await waitFor(() =>
+      expect(
+        Array.from(drawer().querySelectorAll('[data-testid="select-trigger"]')).some((trigger) =>
+          trigger.textContent?.includes('buyer_id')
+        )
+      ).toBe(true)
+    )
+    await fireEvent.click(submitButton('Create'))
+    const table = newTable(view)!
+    expect(table.relations.map((relation) => relation.column)).toEqual(['buyer_id'])
+    expect(table.rows).toHaveLength(6)
+    expect(table.rows[0]).toEqual({
+      id: '1',
+      buyer_id: '1',
+      email: 'ada@example.com',
+      plan: 'pro',
+      active: 'true',
+      signup_at: '2026-03-02'
+    })
+  })
+
+  it('leaves a removed column out of the rows and asks to complete its foreign key', async () => {
+    const view = await createFromCsv()
+    await fireEvent.update(columnNames()[4]!, '')
+    await fireEvent.update(columnNames()[1]!, '')
+    await fireEvent.click(submitButton('Create'))
+    await waitFor(() =>
+      expect(drawer().textContent).toContain(
+        'Choose the column, the table and the column it references.'
+      )
+    )
+    expect(newTable(view)).toBeUndefined()
+    await fireEvent.update(columnNames()[1]!, 'customer_id')
+    await fireEvent.click(submitButton('Create'))
+    expect(Object.keys(newTable(view)!.rows[0]!)).toEqual([
+      'id',
+      'customer_id',
+      'email',
+      'plan',
+      'joined_at'
+    ])
   })
 
   it('draws the columns and foreign keys with AttributeEditor and moves a column', async () => {
@@ -185,6 +252,12 @@ describe('edit/edit-schema Type picker', () => {
       (trigger) => trigger.textContent?.includes('varchar') || trigger.textContent?.includes('text')
     )!
 
+  it('marks the Name field of the Add column drawer as required', async () => {
+    render(AddColumn)
+    const name = await waitFor(() => drawer().querySelector<HTMLInputElement>('input')!)
+    expect(name.required || name.getAttribute('aria-required') === 'true').toBe(true)
+  })
+
   it('shows only the type name in the Add column and Change type triggers', async () => {
     const { unmount } = render(AddColumn)
     await waitFor(() => expect(typeTrigger().textContent).toContain('varchar'))
@@ -270,6 +343,26 @@ describe('edit/edit-schema Change type and Truncate', () => {
     expect(drawer().querySelector('form[aria-label="Change the type of amount"]')).not.toBeNull()
     expect(drawer().querySelector('[aria-label="Statements that will run"]')).not.toBeNull()
     expect(submitButton('Change type').disabled).toBe(true)
+  })
+
+  it('keeps the primary key, NOT NULL and defaults in the statements that will run', async () => {
+    const columns = sampleTables[0]!.columns
+    expect(tableDefinition(columns)).toBe(
+      'id int8 PRIMARY KEY NOT NULL, name text NOT NULL, email varchar NOT NULL, created_at timestamptz DEFAULT now()'
+    )
+    expect(
+      tableDefinition([
+        { name: 'a', type: 'int8', primaryKey: true, notNull: true, defaultValue: '' },
+        { name: 'b', type: 'int8', primaryKey: true, notNull: true, defaultValue: '' }
+      ])
+    ).toBe('a int8 NOT NULL, b int8 NOT NULL, PRIMARY KEY (a, b)')
+    render(EditSchema, {
+      props: { tables: sampleTables, dialog: 'alter', defaultAlterColumn: 'email' }
+    })
+    await waitFor(() => expect(drawer()).not.toBeNull())
+    await waitFor(() =>
+      expect(drawer().querySelector('textarea')?.value).toContain('id int8 PRIMARY KEY NOT NULL')
+    )
   })
 
   it('emits change-type with the column and the new type once it differs', async () => {

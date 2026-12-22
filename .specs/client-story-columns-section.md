@@ -3,10 +3,10 @@ name: client-story-columns-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 created: 2026-11-04
-last_updated: 2026-12-17
-checksum: d6e510dccf817d7f143acd63479e1450ff7a8b871520e1cb431bbe096d09a48c
+last_updated: 2026-12-22
+checksum: d3b3fc22ac529f8d0999a55c1793a493c865a8e87da11776d793ea1fa12e7aab
 ---
 
 # ClientStoryColumnsSection — Component Spec
@@ -91,7 +91,7 @@ Three featured success stories side by side: each column is a client's mark on a
 
 - Visual states: `default`, `hover` on each column (the face reveals the link line, the story fill rises), and `focus-visible` on its mark link (both halves take the same `var(--bg-hover)` fill as on hover, with the link's inset ring; R1-N2-5)
 - At rest, in the default layout, each story carries the link label and an arrow under its line, so a card says it is a link before it is hovered
-- The face colours are bound as the `--wall-face` and `--wall-ink` custom properties from `brand`, or from the client registry by `name` when `brand` is left out; `data-treatment` on every mark drives its ink, in both layouts
+- The face colour is bound as the `--client-story-columns-section-wall-face` custom property from `brand`, or from the client registry by `name` when `brand` is left out; `data-treatment` on every mark drives its ink, in both layouts
 - `reveal="hover"`: each list item carries `data-state=open|closed`; one card is open at a time on large screens, every card is open below the large breakpoint; a closed card on large screens shows the link label ("Read story") at its foot, so a visitor at rest knows each card holds a story
 - Empty: when `cells` is empty the band renders nothing
 

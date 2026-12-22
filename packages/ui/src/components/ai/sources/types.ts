@@ -7,17 +7,17 @@ export interface SourcesItem {
   title: string
   /** Where the source lives; external links open in a new tab. A javascript, data or other unsafe URL is dropped and the title shows as plain text. */
   href?: string
-  /** A snippet of the page or one line on what it is, kept with the source; the source lists draw the site, publisher and date instead. */
+  /** A snippet of the page or one line on what it is, drawn under the title in the source list; without it the line shows the site, publisher and date. */
   description?: string
-  /** Name of the site (`Azion`, `GitHub`), shown on the inline citation and first on the line under the title. Empty shows the host of `href` without `www.`. */
+  /** Name of the site (`Azion`, `GitHub`), shown on the inline citation and, when there is no `description`, first on the line under the title. Empty shows the host of `href` without `www.`. */
   site?: string
   /** URL of the site's favicon, drawn in a small circle. Empty, unsafe or failing to load draws `icon`, else the site's first letter on a colour of its own. */
   image?: string
   /** Icon class of the site's mark (`az az-github`), drawn when there is no `image`. */
   icon?: string
-  /** Organisation behind the page (`Acme Inc.`), shown between the site and the date on the line under the title. */
+  /** Organisation behind the page (`Acme Inc.`), shown between the site and the date on the line under the title when there is no `description`. */
   publisher?: string
-  /** When the page was published, shown as a medium date in the reader's locale after the publisher; a date-only ISO string (`2026-06-16`) reads as that calendar day. */
+  /** When the page was published, shown as a medium date in the reader's locale after the publisher when there is no `description`; a date-only ISO string (`2026-06-16`) reads as that calendar day. */
   publishedAt?: string | number | Date
   /** `false` lists the source under More (searched, not cited in the text); left out, it counts as cited. */
   cited?: boolean

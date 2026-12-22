@@ -3,14 +3,14 @@ name: highlight-button
 category: action
 structure: monolithic
 status: implemented
-checksum: ae97cf2f3dffd22daf1ff93996a55aab0d20058707616a724be081e762081a33
-spec_version: 16
+checksum: 5054fe580927b43912ba54bde63b613f455081744212281da8c869558796e552
+spec_version: 17
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4313-20621
   node_id: 4313:20500
 created: 2026-06-01
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # Button Highlight — Component Spec
@@ -142,7 +142,7 @@ Visually emphasized action trigger built on a violet gradient with a multicolor 
 
 - Visible focus: the `focus-ring-offset` theme utility (a 2px `--ring-color` ring, offset on `--bg-canvas`).
 - Keyboard map: `Tab` focuses; `Enter` / `Space` activates.
-- ARIA: `<button>` role by default; renders `<a>` when `href` is set with `aria-disabled` / `aria-busy` mirroring `disabled` / `loading`. An inert link (disabled or loading) drops its `href` and takes `role="link"` and `tabindex="-1"`, so a middle click, the context menu or a drag never follow it.
+- ARIA: `<button>` role by default; renders `<a>` when `href` is set with `aria-disabled` / `aria-busy` mirroring `disabled` / `loading`. An inert link (disabled or loading) drops its `href` and takes `role="link"` and `tabindex="-1"`, so a middle click, the context menu or a drag never follow it. With `disabledReason` on a disabled link it takes `tabindex="0"` instead, so the keyboard reaches the reason.
 - Contrast: the label is `--text-default` in the page theme on the violet base (50 %) and the turning glow under the `--bg-surface` scrim at 70 %. Measured in the browser on the docs frame, against the background beside the label, sampled through the whole turn: at rest and while the glow turns 11.1:1 (light) and 12.9:1 (dark); on hover, sweep included, 8.9:1 and 7.9:1 (8.0:1 and 9.2:1 under reduced motion, where the scrim goes to 75 %); pressed 9.4:1 and 10.2:1 (6.8:1 and 7.4:1 under reduced motion). Disabled pairs `--text-disabled` with `--bg-disabled`.
 - `motion-reduce:transition-none` on every transition class.
 - Pause, Stop, Hide (WCAG 2.2.2): the glow turns once and stops by itself after 4.2 seconds, resting on the static glow; `motion-reduce:animate-none` keeps it still from the start.

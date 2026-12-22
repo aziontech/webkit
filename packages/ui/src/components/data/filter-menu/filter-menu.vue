@@ -13,7 +13,7 @@
   import PopoverTrigger from '../../overlay/popover/popover-trigger/popover-trigger.vue'
   import { useFilterMenuChannel } from './composables/use-filter-menu-channel'
   import { useFilterMenuLabels } from './composables/use-filter-menu-labels'
-  import { hasFocusIn, levelRows, moveRowFocus, returnFocus } from './lib/panel-focus'
+  import { focusLevel, hasFocusIn, levelRows, moveRowFocus, returnFocus } from './lib/panel-focus'
   import { withRange } from './lib/range'
   import { ROW_CLASS } from './lib/row-class'
   import FilterMenuRows from './parts/filter-menu-rows.vue'
@@ -60,7 +60,10 @@
 
   const attrs = useAttrs()
   const { t, dir, locale, optionsOf, summaryText } = useFilterMenuLabels()
-  const { request } = useFilterMenuChannel(() => props.fields, { listen: true })
+  const { request } = useFilterMenuChannel(() => props.fields, {
+    listen: true,
+    trigger: () => triggerEl()
+  })
 
   const activeId = ref<string | null>(null)
   const customId = ref<string | null>(null)
@@ -172,9 +175,11 @@
 
   const clear = (field: FilterMenuField): void => {
     model.value = clearField(model.value, field)
+    void nextTick(() => focusLevel(panelEl.value, levelKey.value))
   }
 
   const show = (fieldId?: string, origin?: HTMLElement | null): void => {
+    if (props.disabled) return
     returnFocusEl.value = origin ?? null
     const field = fieldId ? props.fields.find((entry) => entry.id === fieldId) : undefined
     if (field) enter(field.id)
@@ -211,7 +216,7 @@
 
   watch(levelKey, async () => {
     await nextTick()
-    levelRows(panelEl.value, levelKey.value)[0]?.focus()
+    focusLevel(panelEl.value, levelKey.value)
   })
 
   defineExpose({

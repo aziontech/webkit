@@ -30,7 +30,9 @@
       :split-panel-title="selected ? selected.id : ''"
       storage-key="example-services-layout"
     >
-      <main class="flex flex-col gap-(--spacing-lg) p-(--spacing-md)">
+      <main
+        class="flex flex-col gap-(--spacing-lg) px-(--layout-boundary-inline) py-(--spacing-md)"
+      >
         <PageHeader
           title="Services"
           description="Select a service to see its details beside the list."

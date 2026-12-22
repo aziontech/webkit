@@ -103,7 +103,7 @@ describe('Table', () => {
       const view = render(TableCellLink, { props: { label: 'storefront', to: '/workloads/1' } })
       const target = view.getByRole('link').querySelector('[data-slot="touch-target"]')
       expect(target?.getAttribute('aria-hidden')).toBe('true')
-      expect(target?.className).toContain('inset-y-[min(0rem,calc(50%-12px))]')
+      expect(target?.className).toContain('absolute inset-[min(0rem,calc(50%-12px))]')
       expect(target?.className).toContain('pointer-coarse:inset-[min(0rem,calc(50%-22px))]')
       cleanup()
       const plain = render(TableCellLink, { props: { label: 'storefront' } })
@@ -439,6 +439,28 @@ describe('Table', () => {
       expect(view.queryByRole('button')).toBeNull()
       cleanup()
       expect(render(TableCellTags).getByText('—')).toBeTruthy()
+    })
+
+    it('CellTags refits on resize when its tags arrive after mount', async () => {
+      const host = document.createElement('div')
+      host.style.width = '900px'
+      document.body.append(host)
+      const items = ['production', 'staging', 'edge-cache', 'internal']
+      const view = render(TableCellTags, { props: { items: [] as string[] }, container: host })
+      const tags = () => view.queryAllByTestId('table-cell-tags__tag')
+      for (let round = 0; round < 2; round += 1) {
+        host.style.width = '900px'
+        await view.rerender({ items })
+        await waitFor(() => expect(tags()).toHaveLength(4))
+        await new Promise((resolve) => setTimeout(resolve, 100))
+        host.style.width = '120px'
+        view.getByTestId('table-cell-tags').style.width = '120px'
+        await waitFor(() => expect(tags().length).toBeLessThan(4))
+        await view.rerender({ items: [] })
+        await waitFor(() => expect(tags()).toHaveLength(0))
+      }
+      view.unmount()
+      host.remove()
     })
 
     it('CellTags shares one size observer across every cell', async () => {

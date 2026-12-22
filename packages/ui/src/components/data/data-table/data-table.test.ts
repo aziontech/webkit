@@ -21,6 +21,7 @@ import { hostable } from '../../../test/hostable'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import FilterMenu from '../filter-menu/index'
+import { fromQuery } from '../table/filter-menu-bridge'
 import Table from '../table/index'
 import type { TableAppliedFilter } from '../table/injection-key'
 import TableBody from '../table/table-body/table-body.vue'
@@ -938,7 +939,8 @@ describe('DataTable', () => {
           data: rows,
           columns: [
             { accessorKey: 'name', header: 'Name' },
-            { accessorKey: 'status', header: 'Status', minWidth: 80 }
+            { accessorKey: 'status', header: 'Status', minWidth: 80 },
+            { accessorKey: 'id', header: 'Editor' }
           ]
         }
       })
@@ -1147,6 +1149,97 @@ describe('DataTable', () => {
       await drag(handles(container)[0]!, 20)
       const [, nameAfter] = getAllByRole('columnheader').map((head) => head.style)
       expect(nameAfter!.flex).toMatch(/^0 1 \d+px/)
+    })
+
+    it('ends the drag when the browser cancels the touch', async () => {
+      const onResize = vi.fn()
+      const { container } = render(DataTable, {
+        props: { data: rows, columns: resizeColumns, onColumnResize: onResize }
+      })
+      const handle = handles(container)[0]!
+      const x = handle.getBoundingClientRect().left
+      const touch = (type: string, clientX?: number): Event => {
+        const event = new Event(type, { bubbles: true, cancelable: true })
+        return Object.assign(event, { touches: clientX === undefined ? [] : [{ clientX }] })
+      }
+      handle.dispatchEvent(touch('touchstart', x))
+      document.dispatchEvent(touch('touchmove', x - 20))
+      document.dispatchEvent(touch('touchcancel'))
+      expect(onResize).toHaveBeenCalledTimes(1)
+      const swipe = touch('touchmove', x - 80)
+      document.dispatchEvent(swipe)
+      document.dispatchEvent(touch('touchend'))
+      expect(swipe.defaultPrevented).toBe(false)
+      expect(onResize).toHaveBeenCalledTimes(1)
+    })
+
+    it('follows the pointer in right-to-left, where the divider sits on the left edge', async () => {
+      const onResize = vi.fn()
+      const { container } = render(DataTable, {
+        props: { data: rows, columns: resizeColumns, onColumnResize: onResize }
+      })
+      container.setAttribute('dir', 'rtl')
+      const width = (): number => container.querySelector('th')!.getBoundingClientRect().width
+      const start = width()
+      await drag(handles(container)[0]!, 40)
+      const narrowed = onResize.mock.lastCall![1].width as number
+      await drag(handles(container)[0]!, -30)
+      const widened = onResize.mock.lastCall![1].width as number
+      expect(narrowed).toBeLessThanOrEqual(Math.round(start))
+      expect(widened).toBeGreaterThan(narrowed)
+    })
+
+    describe('widths the app passes back', () => {
+      const passBack = async (base: number | undefined) => {
+        const saved = ref<Record<string, number>>({})
+        const Host = defineComponent({
+          setup: () => () =>
+            h(DataTable, {
+              data: rows,
+              columns: resizeColumns.map((column) => {
+                const width =
+                  saved.value[column.accessorKey ?? ''] ??
+                  (column.accessorKey === 'name' ? base : undefined)
+                return width === undefined ? column : { ...column, width }
+              }),
+              onColumnResize: (_event: Event, column: { id: string; width: number }) => {
+                saved.value = { ...saved.value, [column.id]: column.width }
+              }
+            })
+        })
+        const view = render(Host)
+        const flex = (): string => view.getAllByRole('columnheader')[0]!.style.flex
+        await nextTick()
+        const before = flex()
+        await drag(handles(view.container)[0]!, 37)
+        const width = saved.value['name'] ?? 0
+        expect(flex()).toContain(`${width}px`)
+        return { saved, flex, before, width }
+      }
+
+      it('lets go of a dragged width when the app resets the column', async () => {
+        const { saved, flex, width } = await passBack(undefined)
+        saved.value = {}
+        await waitFor(() => expect(flex()).not.toContain(`${width}px`))
+      })
+
+      it('goes back to the width the column declares when the app resets it', async () => {
+        const { saved, flex, width } = await passBack(300)
+        expect(width).not.toBe(300)
+        saved.value = {}
+        await waitFor(() => expect(flex()).toContain('300px'))
+      })
+    })
+
+    it('keeps a dragged width for the session when the app passes none back', async () => {
+      const onResize = vi.fn()
+      const view = render(DataTable, {
+        props: { data: rows, columns: resizeColumns, onColumnResize: onResize }
+      })
+      await drag(handles(view.container)[0]!, 37)
+      const { width } = onResize.mock.lastCall![1] as { width: number }
+      await view.rerender({ columns: resizeColumns.map((column) => ({ ...column })) })
+      expect(view.getAllByRole('columnheader')[0]!.style.flex).toContain(`${width}px`)
     })
 
     it('emits nothing for a click on the handle that does not move', async () => {
@@ -1807,6 +1900,17 @@ describe('DataTable', () => {
     })
   })
 
+  it('reads a typed boolean filter in any case', () => {
+    const fields = [{ id: 'enabled', label: 'Enabled', type: 'boolean' as const }]
+    const typed = (value: string) =>
+      fromQuery(
+        { tokens: [{ propertyKey: 'enabled', operator: '=', value }], operation: 'and' },
+        [],
+        fields
+      )[0]?.value
+    expect([typed('True'), typed('true'), typed('False')]).toEqual([true, true, false])
+  })
+
   describe('filter events carry the DOM event first', () => {
     beforeAll(async () => {
       await Promise.all([
@@ -2042,8 +2146,10 @@ describe('DataTable', () => {
           'button'
         )
       ].at(-1)!
+      remove.focus()
       await fireEvent.click(remove)
       await waitFor(() => expect(queryByTestId('filter-menu-chip-group__chip-region')).toBeNull())
+      await waitFor(() => expect(document.activeElement).toBe(menuTrigger()))
       expect(menuTrigger().getAttribute('aria-label')).toBe('Filter')
     })
 

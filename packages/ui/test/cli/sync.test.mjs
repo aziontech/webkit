@@ -15,6 +15,7 @@ import {
 import { planDoctor } from '../../src/cli/doctor.js'
 import { planInit } from '../../src/cli/plan.js'
 import { CLAUDE_FRAGMENT, planSync } from '../../src/cli/sync.js'
+import { cli } from './lib/cli-project.mjs'
 
 const VERSION = '5.0.0'
 
@@ -459,5 +460,38 @@ test('planSync reads the repo-root layout (agents/, fragments/AGENTS.md)', () =>
   } finally {
     rmSync(project, { recursive: true, force: true })
     rmSync(templatesDir, { recursive: true, force: true })
+  }
+})
+
+test('doctor and sync say to delete a file Azion UI no longer ships, and doctor passes once it is gone', () => {
+  const project = makeProject()
+  const bundleOf = () => planDoctor(project).find((c) => c.check === 'agent files')
+  try {
+    applyPlan(project, planInit(project, {}))
+    const orphanPath = join(project, '.agents/rules/azion-ui-retired.md')
+    const content = stamp('# Rule: retired\n', {
+      source: 'rules/azion-ui-retired.md',
+      version: VERSION
+    })
+    writeFileSync(orphanPath, content)
+
+    const orphaned = bundleOf()
+    assert.equal(orphaned.status, 'fail')
+    assert.match(orphaned.detail, /delete: \.agents\/rules\/azion-ui-retired\.md/)
+    assert.doesNotMatch(orphaned.detail, /run `npx @aziontech\/ui sync`/)
+    assert.match(cli(project, 'sync').stdout, /azion-ui-retired\.md \(orphan\) — .*delete the file/)
+
+    writeFileSync(orphanPath, content.replace(/^<!-- azion-ui-sync .*\n/m, ''))
+    assert.equal(bundleOf().status, 'ok')
+
+    writeFileSync(orphanPath, content)
+    rmSync(join(project, '.agents/rules/azion-ui-imports.md'))
+    assert.match(bundleOf().detail, /run `npx @aziontech\/ui sync`[\s\S]*missing:[\s\S]*delete:/)
+
+    rmSync(orphanPath)
+    cli(project, 'sync')
+    assert.equal(bundleOf().status, 'ok')
+  } finally {
+    rmSync(project, { recursive: true, force: true })
   }
 })

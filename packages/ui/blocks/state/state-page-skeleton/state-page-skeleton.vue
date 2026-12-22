@@ -129,15 +129,14 @@
           :data-wide="panel === 4 || null"
           class="flex min-w-0 flex-col gap-(--spacing-xs) xl:min-h-0 data-wide:sm:col-span-2 data-wide:lg:col-span-3 data-wide:xl:col-span-2"
         >
-          <div
-            class="flex min-h-(--size-6) items-center gap-(--spacing-xs) px-[calc(var(--spacing-md)+1px)]"
-          >
-            <span
-              v-if="panel === 1 || panel === 4"
-              class="shrink-0"
-            />
+          <div class="flex min-h-(--size-6) items-center justify-between gap-(--spacing-xs)">
             <Skeleton
               width="5rem"
+              height="0.875rem"
+            />
+            <Skeleton
+              v-if="panel <= 2"
+              width="3rem"
               height="0.875rem"
             />
           </div>
@@ -151,10 +150,12 @@
                 size="small"
               >
                 <Item.Content>
-                  <div
-                    :data-indented="panel === 1 || panel === 4 || null"
-                    class="flex h-(--size-5) flex-col justify-center data-indented:ps-[calc(var(--size-4)+var(--spacing-xs))]"
-                  >
+                  <div class="flex h-(--size-5) items-center gap-(--spacing-xs)">
+                    <Skeleton
+                      class="shrink-0"
+                      width="1rem"
+                      height="1rem"
+                    />
                     <Skeleton
                       :width="row % 2 ? '55%' : '42%'"
                       height="0.875rem"

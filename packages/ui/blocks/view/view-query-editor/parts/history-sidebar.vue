@@ -1,8 +1,10 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item-root'
+  import ListState from '@aziontech/ui/list-state'
   import Sidebar from '@aziontech/ui/sidebar-root'
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref } from 'vue'
@@ -76,12 +78,28 @@
         </div>
       </template>
       <div>
-        <p
+        <ListState
           v-if="!filteredHistory.length"
-          class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)"
+          size="medium"
+          :count="filteredHistory.length"
+          :filtered="history.length > 0 && historySearch.trim() !== ''"
+          :empty-title="copy.noQueries"
+          :no-match="copy.noQueriesMatch(historySearch.trim())"
         >
-          {{ copy.noQueries }}
-        </p>
+          <template #empty>
+            <p class="px-(--spacing-xs) py-(--spacing-sm) text-body-sm text-(--text-muted)">
+              {{ copy.noQueries }}
+            </p>
+          </template>
+          <template #no-match-actions>
+            <Button
+              :label="copy.clearSearch"
+              variant="secondary"
+              size="small"
+              @click="historySearch = ''"
+            />
+          </template>
+        </ListState>
         <div
           v-else
           class="flex flex-col gap-(--spacing-2xs)"

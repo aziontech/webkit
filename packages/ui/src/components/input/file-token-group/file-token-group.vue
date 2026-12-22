@@ -244,13 +244,17 @@
           :id="messageId(index)"
           :data-testid="`${testId}__message`"
           :data-status="item.error ? 'error' : 'warning'"
-          class="group/message m-0 flex items-center gap-(--spacing-2xs) text-label-sm text-(--text-default) data-[status=error]:text-(--text-danger)"
+          class="group/message m-0 flex items-start gap-(--spacing-2xs) text-label-sm text-(--text-default) data-[status=error]:text-(--text-danger)"
         >
-          <i
-            :class="item.error ? 'az az-circle-x' : 'az az-triangle-alert'"
-            class="shrink-0 text-(--warning-mark) group-data-[status=error]/message:text-(--danger-mark)"
+          <span
+            class="flex h-lh shrink-0 items-center"
             aria-hidden="true"
-          />
+          >
+            <i
+              :class="item.error ? 'az az-circle-x' : 'az az-triangle-alert'"
+              class="text-(--warning-mark) group-data-[status=error]/message:text-(--danger-mark)"
+            />
+          </span>
           <span class="min-w-0">{{ item.error || item.warning }}</span>
         </p>
       </li>

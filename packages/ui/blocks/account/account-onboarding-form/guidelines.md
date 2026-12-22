@@ -61,7 +61,7 @@ Under the picker: `Generated from the organization's name. Select its color.`
 
 ### L. Plan step — `Tag`, `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter`, `PlanFeatureList`, `ToggleGroup`, `Select`, `Checkbox`, `PaymentBrand`, `PaymentCardForm`, `Separator`, `Link` (required)
 
-The plans are full-width `RadioGroup` cards (`parts/plan-step.vue`), one per row: what the person is working on and the plan's description at the start, its name `Tag` over its price at the end. Free selects directly; Pro or Enterprise opens the upgrade `Drawer`, the Checkout of `account/account-change-plan-drawer` (What's included as a `PlanFeatureList`, the billing period `ToggleGroup`, the payment method with its `PaymentBrand` and, after Change, a `PaymentCardForm` (card number; expiry and security code; name on card; country) that Update and Upgrade check with its `validate()`, the billing address `Select`s and the `Checkbox` that reuses the account's address, the pricing `Link`s), and selects only once Upgrade is pressed, which also moves on to the last step.
+The plans are full-width `RadioGroup` cards (`parts/plan-step.vue`), one per row: what the person is working on and the plan's description at the start, its name `Tag` over its price at the end. Free selects directly; Pro or Enterprise opens the upgrade `Drawer`, the Checkout of `account/account-change-plan-drawer` (What's included as a `PlanFeatureList`, the billing period `ToggleGroup`, the payment method with its `PaymentBrand` and, after Change, a `PaymentCardForm` (card number; expiry and security code; name on card; country) that Update and Upgrade check with its `validate()`, the billing address `Select`s and the `Checkbox` that reuses the account's address, the pricing `Link`s), and selects only once Upgrade is pressed, which also moves on to the last step. Cancel drops what was changed in the drawer and keeps the plan, period, address and card confirmed before.
 
 ### M. Work step — `Switch`, `Alert` (required)
 
@@ -71,20 +71,20 @@ The usage and role questions as `RadioGroup` cards, a `Field.Label` choice card 
 
 The block takes the signed-in account, the plans and the create request's state through props and emits the answers; it fetches nothing and fakes no request. `OnboardingFormValues`, `OnboardingFormPlan`, `OnboardingFormAccount` and `OnboardingFormProps` are exported from `account-onboarding-form.vue`, and `sample.ts` holds the sample account and plans the block renders when `account` or `plans` is left out. The form keeps its own draft across the three steps.
 
-| Prop            | Type                    | What it does                                                                                                                                          |
-| --------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `account`       | `OnboardingFormAccount` | The signed-in account: its email in the wireframe, the address the upgrade drawer reuses and the card on file.                                        |
-| `plans`         | `OnboardingFormPlan[]`  | The plan rows. A plan with `charge` opens the upgrade drawer (its `features` and charge per period); one without selects directly.                    |
-| `defaultValues` | `OnboardingFormDraft`   | Answers the form opens with (a draft restored from storage).                                                                                          |
-| `step`          | `number`                | The open step, `0` to `2` (`v-model:step` to own it, for a route per step).                                                                           |
-| `loading`       | `boolean`               | The create request is in flight: the last step locks and Create organization spins. When it turns off with no `error`, `Organization created.` shows. |
-| `error`         | `string`                | Why the organization was not created, shown in the danger `Alert` with Try again; the answers are kept.                                               |
+| Prop            | Type                    | What it does                                                                                                                                                        |
+| --------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `account`       | `OnboardingFormAccount` | The signed-in account: its email in the wireframe, the address the upgrade drawer reuses and the card on file (`cardLast4`, and `cardBrand` when it is not a Visa). |
+| `plans`         | `OnboardingFormPlan[]`  | The plan rows. A plan with `charge` opens the upgrade drawer (its `features` and charge per period); one without selects directly.                                  |
+| `defaultValues` | `OnboardingFormDraft`   | Answers the form opens with (a draft restored from storage).                                                                                                        |
+| `step`          | `number`                | The open step, `0` to `2` (`v-model:step` to own it, for a route per step).                                                                                         |
+| `loading`       | `boolean`               | The create request is in flight: the last step locks and Create organization spins. When it turns off with no `error`, `Organization created.` shows.               |
+| `error`         | `string`                | Why the organization was not created, shown in the danger `Alert` with Try again; the answers are kept.                                                             |
 
-| Event         | Payload           | When                                                                                               |
-| ------------- | ----------------- | -------------------------------------------------------------------------------------------------- |
-| `submit`      | `(event, values)` | Create organization (or Try again in the alert) with both answers given; `values` is every answer. |
-| `update:step` | `(step)`          | The open step changed.                                                                             |
-| `cancel`      | `(event)`         | Cancel setup in the bar; the answers are cleared and the form is back on step 1.                   |
+| Event         | Payload           | When                                                                                                                                                                                                                                                                                                   |
+| ------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `submit`      | `(event, values)` | Create organization (or Try again in the alert) with every step answered; a missing answer opens its step instead. `values` is every answer: `billingPeriod`, `billingAddress` and `card` come from the last confirmed upgrade, and `card` is the new card typed there or `null` for the card on file. |
+| `update:step` | `(step)`          | The open step changed.                                                                                                                                                                                                                                                                                 |
+| `cancel`      | `(event)`         | Cancel setup in the bar; the answers are cleared and the form is back on step 1.                                                                                                                                                                                                                       |
 
 To go live, render the block from a route that owns the request and pass what it returns:
 
@@ -152,7 +152,7 @@ Then delete `sample.ts` and its import.
 - The step heading is the page `h1`; it labels the `form` and takes focus on every step change, so the new step is read out.
 - The `Progress` bar is named `Step 1 of 3` and its value follows the step.
 - Enter in a field submits the form, the same as Continue.
-- A Continue that cannot advance (a required field empty, no plan picked) moves focus to the first invalid field and scrolls it into view.
+- A Continue or Create organization that cannot advance (a required field empty, no plan picked, a question unanswered) moves focus to the first invalid field and scrolls it into view; when the missing answer is on another step, that step opens first.
 - The fields sit in a `fieldset` with a hidden legend.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits the upgrade drawer from any field, the same as Upgrade; Upgrade carries `aria-keyshortcuts` and a `Kbd` keycap.
 

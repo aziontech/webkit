@@ -96,9 +96,9 @@
                     width="var(--size-12)"
                     height="var(--size-3)"
                   />
-                  <span class="in-data-[loading]:sr-only">{{
+                  <bdi class="in-data-[loading]:sr-only">{{
                     phaseCount(group.items.length, group.total, searching, copy, loading)
-                  }}</span>
+                  }}</bdi>
                 </span>
               </span>
             </Accordion.Trigger>

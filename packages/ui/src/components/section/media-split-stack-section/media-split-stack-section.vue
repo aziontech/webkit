@@ -198,7 +198,7 @@
             :illustration-aria-label="band.illustrationLabel ?? ''"
             :hovered="hovered === index"
             :data-fit="(media[index]?.kind === 'illustration' && !band.illustrationFill) || null"
-            class="data-[fit]:mx-auto data-[fit]:w-4/5"
+            class="data-[fit]:mx-auto data-[fit]:my-(--spacing-xl) data-[fit]:w-4/5 @min-[60rem]/media-split:data-[fit]:my-0"
           />
         </template>
         <template

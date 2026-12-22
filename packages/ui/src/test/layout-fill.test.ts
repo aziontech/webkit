@@ -4,6 +4,7 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 
+import NotificationsExample from '../../examples/app-layout/notifications.vue'
 import FillPageExample from '../../examples/console-layout/fill-page.vue'
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
@@ -44,4 +45,21 @@ describe('data-layout-fill (styled)', () => {
       expect(lines.scrollHeight).toBeGreaterThan(lines.clientHeight)
     })
   }
+})
+
+describe.each([1280, 390])('AppLayout side inset at %i (styled)', (width) => {
+  it('starts the notifications, the breadcrumbs and the page on one edge', async () => {
+    const view = render(
+      defineComponent({
+        render: () => h('div', { style: { width: `${width}px` } }, [h(NotificationsExample)])
+      })
+    )
+    await settle()
+    const start = (box: Element) =>
+      box.getBoundingClientRect().left + parseFloat(getComputedStyle(box).paddingInlineStart)
+    const page = start(view.getByRole('main'))
+
+    expect(start(view.getByTestId('app-layout__notifications'))).toBe(page)
+    expect(start(view.getByTestId('app-layout__breadcrumbs'))).toBe(page)
+  })
 })

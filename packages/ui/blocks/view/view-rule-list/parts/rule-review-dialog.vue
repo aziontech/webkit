@@ -95,6 +95,7 @@
           type="button"
           :label="copy.cancel"
           variant="outline"
+          size="medium"
           :disabled="saving"
           @click="open = false"
         />
@@ -102,6 +103,7 @@
           type="button"
           :label="saveFailed ? copy.saveAgain : copy.save"
           variant="primary"
+          size="medium"
           :loading="saving"
           @click="(event: MouseEvent) => emit('save', event)"
         />

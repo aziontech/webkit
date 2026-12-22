@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, onMounted, ref, useAttrs } from 'vue'
+  import { computed, onMounted, ref, useAttrs, useTemplateRef } from 'vue'
 
   import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useLazyChunks } from '../../../composables/use-lazy-chunks'
@@ -23,6 +23,7 @@
   import TableRow from '../../data/table/table-row/table-row.vue'
   import EmptyState from '../../feedback/empty-state/empty-state.vue'
   import ModuleHeader from '../../layout/module-header/module-header.vue'
+  import { focusFilters } from '../lib/focus-filters'
   import { LINKED_SURFACE_CLASS, STRETCHED_LINK_CLASS } from '../lib/linked-cell'
   import SectionBand from '../parts/section-band.vue'
   import StoryIndexSectionFacetSelect from '../story-index-section/parts/story-index-section-facet-select.vue'
@@ -160,6 +161,7 @@
     return typeof id === 'string' ? id : 'listing-index-section'
   })
 
+  const rootEl = useTemplateRef<InstanceType<typeof SectionBand>>('rootEl')
   const query = ref(props.defaultQuery)
   const sort = ref(props.sorts[0]?.value ?? '')
   const selected = ref<Record<string, string>>(
@@ -192,6 +194,11 @@
   const { matches, applied, filterButtonLabel, updateFacet, updateSort, clearFilters } =
     useListingIndexFilters(props, { query, sort, selected })
 
+  const onClear = (): void => {
+    clearFilters()
+    void focusFilters(rootEl.value)
+  }
+
   const listed = computed(() => listing.groupRows(props.groups, matches.value))
 
   const phoneChunks = useLazyChunks({ rowHeight: 1, chunkSize: 1, threshold: 0 })
@@ -210,6 +217,7 @@
 <template>
   <SectionBand
     v-bind="$attrs"
+    ref="rootEl"
     :data-testid="testId"
     data-slot="listing-index-section"
     :anchor="anchor"
@@ -435,6 +443,7 @@
 
     <EmptyState
       v-else-if="emptyTitle"
+      :heading-level="title ? 3 : 2"
       :title="emptyTitle"
       :description="emptyDescription"
     >
@@ -446,7 +455,7 @@
           :label="emptyActionLabel"
           variant="secondary"
           size="large"
-          @click="clearFilters"
+          @click="onClear"
         />
       </template>
     </EmptyState>

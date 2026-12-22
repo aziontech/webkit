@@ -154,7 +154,7 @@ Then delete `sample.ts` and its import.
 ## Accessibility
 
 - The drag handle moves a card with the arrow keys; the resize corner changes span with Left and Right and height with Up and Down (`DashboardGrid` handles both and mirrors them under right-to-left).
-- Focus returns to the moved card's handle after a reorder.
+- Focus returns to the moved card's handle after a reorder. Move up and Move down keep focus too, and hand it to the other button when the card reaches the first or last place; Reset layout hands it to `Edit layout` or `Done`.
 - `DashboardGrid` announces every move and resize in its own polite live region; the page announces the reset and the menu moves through `useAnnouncer`, never through a live region of its own.
 - The board is a list named `Traffic overview cards`, one item per card.
 - `Edit layout` exposes its mode with `aria-pressed`.

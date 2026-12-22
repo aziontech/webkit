@@ -3,11 +3,11 @@ name: listing-index-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 template: 2
 created: 2026-11-05
-last_updated: 2026-12-11
-checksum: da207088f30c753fe84016b2a31873c93b17f9a7e74c4ca021bcde9e18996369
+last_updated: 2026-12-22
+checksum: a04b95b05b3f998d2ff7287c930a1f031fda714c2a211c5b6a99347f06e83cee
 ---
 
 # ListingIndexSection — Component Spec
@@ -126,12 +126,12 @@ The full, browsable listing of a page such as the Careers jobs list: a headline 
 
 - Visual states: `default`, `filtered`, `empty`
 - Filtered: the search matches a row when any of its values contains the query, ignoring case; every facet set to a value keeps only the rows carrying it; the order select sorts on its column or keeps the source order
-- Empty: when the search and facets match no row, `empty-state` replaces the table and the list, and its `emptyActionLabel` button clears the search and every facet; without `emptyTitle`, nothing is shown in their place
+- Empty: when the search and facets match no row, `empty-state` replaces the table and the list, and its `emptyActionLabel` button clears the search and every facet and moves keyboard focus to the search field (on touch, or without one, the first filter control); its title is an `h3` under the band's `title`, an `h2` without one; without `emptyTitle`, nothing is shown in their place
 - Seeded search: `defaultQuery` fills the search field on first render, so a page can open on a search (the `no-results` example opens on one that matches nothing); the visitor edits or clears it like a typed search, and the empty-state button clears it too
 - Seeded: on mount a facet takes the value of `?<id>=` in the URL when it is one of its options
 - Absent: when `data` is empty the band renders nothing, not the header, not the toolbar
 - The table renders from the small breakpoint up, the list below it; below the large breakpoint the search field shows `searchShortPlaceholder`
-- Folded toolbar (below the large breakpoint): a filter button (`aria-expanded`, `aria-controls`) beside the search field shows or hides the facet and order selects, stacked (the panel carries `data-state="open|closed"`); its label carries the number of applied facets; every facet set to a value renders a removable `chip` (`<facet label>: <option label>`) whose remove clears that facet. From the large breakpoint the selects sit on the toolbar row and the button and chips are hidden (CSS only, so server and client markup match)
+- Folded toolbar (below the large breakpoint): a filter button (`aria-expanded`, `aria-controls`) beside the search field shows or hides the facet and order selects, stacked (the panel carries `data-state="open|closed"`); its label carries the number of applied facets; every facet set to a value renders a removable `chip` (`<facet label>: <option label>`) whose remove clears that facet and moves focus to the next chip, else the previous one, else the filter button. From the large breakpoint the selects sit on the toolbar row and the button and chips are hidden (CSS only, so server and client markup match)
 - Option search: a facet or order select with more than seven options renders a search field above its options and a `status` line when nothing matches
 - Marked: a row with `mark` draws the client's logo (flattened to one ink that inverts in the dark theme) before the name in the table and above the title in the list
 - Whole-row navigation: a click on a table row outside its link is forwarded to the link, keeping `ctrl`/`meta`/`shift`/`alt`; a click that ends a text selection is not forwarded

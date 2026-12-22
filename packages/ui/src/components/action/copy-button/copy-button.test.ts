@@ -78,6 +78,20 @@ describe('CopyButton', () => {
   })
 
   describe('copy emission', () => {
+    it('emits the text it copied when the value changes while the write is pending', async () => {
+      let finish = () => {}
+      const writeText = vi
+        .spyOn(navigator.clipboard, 'writeText')
+        .mockReturnValue(new Promise<void>((resolve) => (finish = resolve)))
+      const { getByRole, emitted, rerender } = render(CopyButton, { props: { value: 'first' } })
+      await fireEvent.click(getByRole('button', { name: 'Copy' }))
+      expect(writeText).toHaveBeenCalledWith('first')
+      await rerender({ value: 'second' })
+      finish()
+      await waitFor(() => expect(emitted().copy).toBeTruthy())
+      expect((emitted().copy[0] as unknown[])[1]).toBe('first')
+    })
+
     it('writes the value to the clipboard and emits copy with that value', async () => {
       const writeText = stubClipboardResolved()
       const { getByRole, emitted } = render(CopyButton, {

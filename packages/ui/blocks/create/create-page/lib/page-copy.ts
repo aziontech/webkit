@@ -55,6 +55,7 @@ export const PAGE_COPY = {
   selectPorts: 'Select ports',
   httpPortsMissing: 'Select at least one HTTP port.',
   httpsPorts: 'HTTPS ports',
+  httpsPortsMissing: 'Select at least one HTTPS port.',
   httpsPortsDescription: 'Applies when the service serves HTTPS traffic.',
   origins: 'Origins',
   originType: 'Origin type',
@@ -219,6 +220,7 @@ export const PAGE_COPY = {
   noRecordsDescription: 'Expected a zone file in the BIND form, like www IN CNAME example.com.',
   quotedFile: (name: string) => `“${name}”`,
   pastedZoneFile: 'the pasted zone file',
+  importedZoneFile: 'the imported zone file',
   recordRemoved: (type: string, name: string) => `${type} record ${name} removed.`,
   recordsDiscarded: (count: number) =>
     count === 1 ? '1 imported record discarded.' : `${count} imported records discarded.`,

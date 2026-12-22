@@ -3,11 +3,11 @@ name: tutorial-panel
 category: content
 structure: composition
 status: implemented
-spec_version: 11
+spec_version: 12
 template: 2
-checksum: 4f1b12684b16ed600def2d077c832c68ea0df11086ba5b484198aa3e8c174caa
+checksum: 5a7fc3f7bd529078a0f9b0180264c86e00e37fbc54e3d9b4ba9209b425150890
 created: 2026-11-11
-last_updated: 2026-12-19
+last_updated: 2026-12-22
 ---
 
 # TutorialPanel — Component Spec
@@ -154,11 +154,11 @@ not hold it reports its step as dismissed, so its popover is closed and its mark
 
 - `tutorial-panel-provider/tutorial-panel-provider.vue`: Holds the tutorials, the running tutorial (`v-model:activeKey`), the current step (`v-model:step`, flat across tasks), whether the reader dismissed the current step, and the hotspots on the page. Renders only its slot (no element).
   - Props: `tutorials?: TutorialPanelTutorial[]` (default `[]`).
-  - Models (`defineModel`): `v-model:activeKey` (`string \| null`, default `null`, the parent owns it when bound, the provider keeps it locally when not), `v-model:step` (`number`, default `0`, same rule; equals the step count once the tutorial is finished).
+  - Models (`defineModel`): `v-model:activeKey` (`string \| null`, default `null`, the parent owns it when bound, the provider keeps it locally when not), `v-model:step` (`number`, default `0`, same rule; equals the step count once the tutorial is finished). Setting `activeKey` from one tutorial to another opens the new one at step 0 with its popover open, unless `step` changes with it; from `null`, `step` is kept, so a saved run resumes where it was.
   - Events: `update:activeKey` (`string \| null`) and `update:step` (`number`) from the models; `start` (`(event: Event, id: string)`, the tutorial id, on Start and Restart), `exit` (`(event: Event, id: string)`, on Exit or Back to tutorials), `complete` (`(event: Event, id: string)`: on Finish of the last step). Each fires from a button the reader activated (in the panel or a hotspot popover, through the context), so the DOM event comes first and the tutorial id second.
   - Slot: `default`: the page, with the panel and every hotspot inside.
 
-- `tutorial-panel-hotspot/tutorial-panel-hotspot.vue`: **companion part** (composes `Popover` and `Button`; exported on its own, not attached): marks a real control as a step. It wraps the control and, while a tutorial that names its `hotspotId` runs, draws a small marker beside it. The current step's marker pulses and opens the step in a popover: the step's title (`Popover.Title`, `.text-title-sm`), `Step n of N` with the task's name, the instructions, and Previous / Next (Finish on the last step). Outside a running tutorial, or outside a provider, it renders only the wrapped control, so hotspots can stay on a page for good.
+- `tutorial-panel-hotspot/tutorial-panel-hotspot.vue`: **companion part** (composes `Popover` and `Button`; exported on its own, not attached): marks a real control as a step. It wraps the control and, while a tutorial that names its `hotspotId` runs, draws a small marker beside it. The current step's marker pulses and opens the step in a popover: the step's title (`Popover.Title`, `.text-title-sm`), `Step n of N` with the task's name, the instructions, and Previous / Next (Finish on the last step). Outside a running tutorial, or outside a provider, it renders only the wrapped control, so hotspots can stay on a page for good. When several steps name the same `hotspotId`, their one marker shows the current step while the tutorial is on one of them, and the first of them otherwise.
   - Props: `hotspotId: string` (required): matches the `hotspotId` of a tutorial step; `side?: 'start' | 'end'` (default `'end'`, type `TutorialPanelHotspotSide`), which side of the wrapped control the marker sits on, in reading direction.
   - Events: none: moves go through the provider.
   - Slot: `default`: the real control the step is about.
@@ -187,9 +187,8 @@ packages/ui/src/components/content/tutorial-panel/
 │   └── tutorial-panel-provider.vue
 ├── tutorial-panel-hotspot/
 │   └── tutorial-panel-hotspot.vue        (companion part)
-├── tutorial-panel-tasks/
-│   └── tutorial-panel-tasks.vue          (internal)
-└── tutorial-panel-task/
+└── parts/
+    ├── tutorial-panel-tasks.vue          (internal)
     └── tutorial-panel-task.vue           (internal)
 ```
 
@@ -253,7 +252,7 @@ _No events on the panel: every action goes through the provider, which emits `st
 | typography (counts, current step)   | `.text-label-sm`, `.text-label-md`                             |
 | title ink                           | `var(--text-default)`                                          |
 | muted ink                           | `var(--text-muted)`                                            |
-| completion icon                     | `var(--text-success)`                                          |
+| completion icon                     | `var(--success-mark)`                                          |
 | list item and completion surface    | `var(--bg-surface)`                                            |
 | list item border                    | `var(--border-default)`                                        |
 | shape                               | `var(--shape-card)`                                            |
@@ -286,7 +285,7 @@ _None._
 | `tutorialPanel.title`                | `Tutorials`                                                   | `title`       |
 | `tutorialPanel.description`          | `Learn the product by doing a real task, one step at a time.` | `description` |
 | `tutorialPanel.listLabel`            | `Available tutorials`                                         | —             |
-| `tutorialPanel.emptyTitle`           | `No tutorials yet.`                                           | —             |
+| `tutorialPanel.emptyTitle`           | `No tutorials yet`                                            | —             |
 | `tutorialPanel.start`                | `Start tutorial`                                              | —             |
 | `tutorialPanel.restart`              | `Restart tutorial`                                            | —             |
 | `tutorialPanel.exit`                 | `Exit tutorial`                                               | —             |

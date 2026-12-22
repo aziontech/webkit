@@ -19,7 +19,7 @@
       findResource(route.params.id) ??
       (isWorkload.value ? findWorkload(route.params.id) : undefined)
   )
-  const routeTab = useTabRoute(isWorkload.value ? 'workload-detail' : 'resource', [
+  const routeTab = useTabRoute(() => (isWorkload.value ? 'workload-detail' : 'resource'), [
     'overview',
     'versions',
     'build',

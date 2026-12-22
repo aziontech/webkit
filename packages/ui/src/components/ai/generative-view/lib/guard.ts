@@ -1,5 +1,5 @@
 import type { GenerativeIssue } from '../../../../utils/generative'
-import { safeHref, safeWebUrl } from '../../../../utils/safe-href'
+import { inAppPath, safeHref, safeWebUrl } from '../../../../utils/safe-href'
 
 const BLOCKED = new Set([
   'class',
@@ -40,7 +40,7 @@ function unsafeUrl(key: string, value: unknown): boolean {
   if (typeof value !== 'string' || !isUrlProp(name)) return false
   if (!isSourceProp(name)) return safeHref(value) === null
   if (value === '') return false
-  return safeWebUrl(value) === null && !/^\/[^/\\]/.test(value)
+  return safeWebUrl(value) === null && inAppPath(value) === null
 }
 
 const ICON_NAME = /^$|^az az-[a-z0-9-]+$/

@@ -67,9 +67,42 @@ export function filePreviewType(mimeType: string, fileName: string): FilePreview
   )
 }
 
+const DATA_URL = /^data:([^;,]*)[^,]*;base64,/i
+
+export function imageBlobType(mimeType: string, base64: string, fileName: string): string {
+  const declared = [mimeType, DATA_URL.exec(base64)?.[1] ?? ''].find((type) =>
+    /^image\//i.test(type)
+  )
+  return declared ?? (extensionOf(fileName) === 'svg' ? 'image/svg+xml' : '')
+}
+
+const JSON_TOKEN = /"[^"\\]*(?:\\.[^"\\]*)*"|[{}[\],:]|[^\s{}[\],:"]+/g
+
+function indentJson(source: string): string {
+  let depth = 0
+  let previous = ''
+  let output = ''
+  const newLine = () => `\n${'  '.repeat(depth)}`
+
+  for (const [token] of source.matchAll(JSON_TOKEN)) {
+    const opened = previous === '{' || previous === '['
+    if (token === '}' || token === ']') {
+      depth -= 1
+      output += opened ? token : newLine() + token
+    } else {
+      if (opened || previous === ',') output += newLine()
+      output += token === ':' ? ': ' : token
+      if (token === '{' || token === '[') depth += 1
+    }
+    previous = token
+  }
+  return output
+}
+
 export function formatJson(content: string): string {
   try {
-    return JSON.stringify(JSON.parse(content), null, 2)
+    JSON.parse(content)
+    return indentJson(content)
   } catch {
     return content
   }
@@ -77,7 +110,7 @@ export function formatJson(content: string): string {
 
 export function decodeBase64(base64: string): Uint8Array<ArrayBuffer> | null {
   try {
-    const binary = atob(base64.replace(/^data:[^,]*;base64,/i, '').replace(/\s+/g, ''))
+    const binary = atob(base64.replace(DATA_URL, '').replace(/\s+/g, ''))
     const bytes = new Uint8Array(binary.length)
     for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index)
     return bytes

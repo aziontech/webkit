@@ -33,7 +33,7 @@ export const flowDiagram = {
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   fit: 'Fit the diagram',
-  emptyTitle: 'Nothing is connected yet.',
+  emptyTitle: 'Nothing is connected yet',
   loading: 'Loading the diagram',
   errorTitle: "Couldn't load the diagram",
   retry: 'Try again',

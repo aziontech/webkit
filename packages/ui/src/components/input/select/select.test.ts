@@ -1815,6 +1815,15 @@ describe('Select', () => {
       expect(tags).toEqual(['Recommended', undefined, undefined, 'New'])
     })
   })
+
+  it.each(['disabled', 'readonly'])('closes the open list when %s turns on', async (flag) => {
+    const view = render(Host)
+    await userEvent.click(view.getByRole('combobox'))
+    await vi.waitFor(() => expect(getContent()).not.toBeNull())
+    await view.rerender({ [flag]: true })
+    await vi.waitFor(() => expect(getContent()).toBeNull())
+    expect(view.getByRole('combobox').getAttribute('aria-expanded')).toBe('false')
+  })
 })
 
 describeListboxPattern(Default)

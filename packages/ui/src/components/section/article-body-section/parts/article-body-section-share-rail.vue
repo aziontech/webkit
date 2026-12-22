@@ -84,7 +84,8 @@
   }
 
   const viewMarkdown = (): void => {
-    const url = URL.createObjectURL(new Blob([pageMarkdown()], { type: 'text/plain' }))
+    const page = new Blob([pageMarkdown()], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(page)
     window.open(url, '_blank', 'noopener')
     setTimeout(() => URL.revokeObjectURL(url), 10000)
   }

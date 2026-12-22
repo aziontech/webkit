@@ -102,28 +102,36 @@
 
   const copy = computed<CustomPagesCopy>(() => ({ ...CUSTOM_PAGES_COPY, ...props.labels }))
   const creating = computed(() => props.mode === 'create')
+  const unread = computed(
+    () => !creating.value && !props.customPage && (props.loading || props.error !== '')
+  )
   const seed = () =>
-    copyCustomPage(props.customPage ?? (creating.value ? blankCustomPage() : sampleCustomPage))
+    copyCustomPage(
+      props.customPage ?? (creating.value || unread.value ? blankCustomPage() : sampleCustomPage)
+    )
 
   const form = ref<ViewCustomPagesFormValues>(seed())
   const submitted = ref(false)
   const formEl = ref<HTMLFormElement | null>(null)
 
   const errors = computed(() => (submitted.value ? customPageErrors(form.value, copy.value) : {}))
-  const title = computed(() =>
-    creating.value ? copy.value.createCustomPage : props.customPage?.name || sampleCustomPage.name
-  )
+  const title = computed(() => {
+    if (creating.value) return copy.value.createCustomPage
+    if (unread.value) return copy.value.nounSingular
+    return props.customPage?.name || sampleCustomPage.name
+  })
+  const description = computed(() => {
+    if (creating.value) return copy.value.createDescription
+    return unread.value ? '' : copy.value.errorPageCount(form.value.pages.length)
+  })
 
   const guard = useLeaveGuard(() => form.value, { enabled: () => !props.saving })
 
-  watch(
-    () => props.customPage,
-    () => {
-      form.value = seed()
-      submitted.value = false
-      guard.commit(copyCustomPage(form.value))
-    }
-  )
+  watch([() => props.customPage, unread], () => {
+    form.value = seed()
+    submitted.value = false
+    guard.commit(copyCustomPage(form.value))
+  })
 
   const leave = async (event: Event) => {
     if (await guard.confirmLeave()) emit('cancel', event)
@@ -162,7 +170,7 @@
     <div class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col">
       <PageHeader
         :title="title"
-        :description="creating ? copy.createDescription : copy.errorPageCount(form.pages.length)"
+        :description="description"
         size="small"
       >
         <template

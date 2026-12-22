@@ -17,3 +17,6 @@ export const stageSlug = (title: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
+
+export const stagePlaces = (items: Pick<StageItem, 'blocks'>[], href: string): number[] =>
+  items.flatMap((item, at) => (item.blocks?.some((block) => block.href === href) ? [at + 1] : []))

@@ -9,6 +9,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/edit/edit-schema/edit-schema.vue` (`CreateTable`)
 - `blocks/edit/edit-schema/sample.ts`
 - `blocks/edit/edit-schema/composables/use-csv-import.ts`
+- `blocks/edit/edit-schema/lib/column-constraints.ts`
 - `blocks/edit/edit-schema/lib/column-types.ts`
 - `blocks/edit/edit-schema/lib/csv.ts`
 - `blocks/edit/edit-schema/lib/draft-table.ts`

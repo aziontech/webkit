@@ -259,14 +259,27 @@ test('readExamples keys a folder by its examples.json#component', () => {
 })
 
 test('checkBlockMetadata reports a block without a catalog entry, empty intents and unknown skills', () => {
-  const catalogBlocks = {
+  const blocks = {
     'platform/x': { source: 'blocks/platform/x/x.vue', intents: [], skills: ['no-such-skill'] }
   }
-  const { errors, warnings } = checkBlockMetadata(catalogBlocks, ['platform/y'])
+  const { errors, warnings, notes } = checkBlockMetadata({}, blocks, {})
   assert.equal(errors.length, 2)
   assert.match(errors[0], /no entry/)
   assert.match(errors[1], /no-such-skill/)
   assert.equal(warnings.length, 1)
+  assert.deepEqual(notes, [])
+})
+
+test('a new block missing from the committed catalog passes in the branch profile, its own block.json still checked', () => {
+  const env = { GATES_PROFILE: 'branch' }
+  const good = { 'view/view-x': { intents: ['x'], skills: ['azion-ui-layout'] } }
+  const passed = checkBlockMetadata({}, good, env)
+  assert.deepEqual(passed.errors, [])
+  assert.deepEqual(passed.warnings, [])
+  assert.match(passed.notes[0], /view\/view-x: no entry .* pnpm sync:base/)
+  const bad = checkBlockMetadata({}, { 'view/view-x': { skills: ['no-such-skill'] } }, env)
+  assert.equal(bad.errors.length, 1)
+  assert.equal(bad.warnings.length, 1)
 })
 
 test('checkSummaryComponents flags a backticked component the primary and variant SFCs do not import', () => {

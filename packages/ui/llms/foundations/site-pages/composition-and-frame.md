@@ -4,7 +4,7 @@
 
 ## SD-01 · Sections come only from the Azion UI page sections
 
-Every band on a page is an Azion UI page section (`list_components` with category `sections`, or `llms/components/*-section.md`), in a `variant` its spec documents.
+Every band on a page is an Azion UI page section (`list_components` with category `section`, or `llms/components/*-section.md`), in a `variant` its spec documents.
 
 - **Don't:** a pricing page draws a plan matrix from `Table` and `Card` in the page file; a hero uses a `variant` value its spec does not list.
 - **Do:** the matrix is `plan-comparison-section`; the hero's `variant` is one of the values in `hero-section`'s Props table.

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed } from 'vue'
+  import { computed, nextTick, ref } from 'vue'
 
   import type { PropertyFilterToken } from '../../../../composables/use-collection/lib/property-filter'
   import { useTranslate } from '../../../../composables/use-translate'
@@ -35,6 +35,7 @@
   const emit = defineEmits<{
     'add-group': [event: MouseEvent]
     clear: [event: MouseEvent]
+    emptied: [event: MouseEvent]
   }>()
 
   const { t } = useTranslate({ propertyFilter: en.propertyFilter })
@@ -45,10 +46,34 @@
     { label: t('propertyFilter.matchAll'), value: 'and' },
     { label: t('propertyFilter.matchAny'), value: 'or' }
   ])
+
+  const rowEl = ref<HTMLElement | null>(null)
+
+  const removeButtons = (): HTMLElement[] =>
+    Array.from(
+      rowEl.value?.querySelectorAll<HTMLElement>(
+        `[data-testid="${CSS.escape(props.testId)}__token__remove"]`
+      ) ?? []
+    )
+
+  const removeAt = async (event: MouseEvent, remove: () => void): Promise<void> => {
+    const buttons = removeButtons()
+    const position = buttons.findIndex((button) => button === event.currentTarget)
+    remove()
+    if (buttons.length < 2) {
+      emit('emptied', event)
+      return
+    }
+    await nextTick()
+    if (document.activeElement && document.activeElement !== document.body) return
+    const left = removeButtons()
+    left[Math.min(Math.max(position, 0), left.length - 1)]?.focus()
+  }
 </script>
 
 <template>
   <div
+    ref="rowEl"
     role="group"
     :aria-label="t('propertyFilter.tokens')"
     :data-testid="`${testId}__tokens`"
@@ -60,7 +85,8 @@
     >
       <span
         v-if="index > 0"
-        class="text-label-sm text-(--text-muted)"
+        :data-disabled="disabled || null"
+        class="text-label-sm text-(--text-muted) data-[disabled]:text-(--text-disabled)"
         >{{ operation === 'or' ? t('propertyFilter.or') : t('propertyFilter.and') }}</span
       >
       <Chip
@@ -71,7 +97,7 @@
         size="medium"
         removable
         class="max-w-full"
-        @remove="filter.removeToken(index)"
+        @remove="(event) => removeAt(event, () => filter.removeToken(index))"
       />
     </template>
     <template
@@ -80,7 +106,8 @@
     >
       <span
         v-if="tokens.length || groupIndex > 0"
-        class="text-label-sm text-(--text-muted)"
+        :data-disabled="disabled || null"
+        class="text-label-sm text-(--text-muted) data-[disabled]:text-(--text-disabled)"
         >{{ operation === 'or' ? t('propertyFilter.or') : t('propertyFilter.and') }}</span
       >
       <div
@@ -95,7 +122,8 @@
         >
           <span
             v-if="index > 0"
-            class="text-label-sm text-(--text-muted)"
+            :data-disabled="disabled || null"
+            class="text-label-sm text-(--text-muted) data-[disabled]:text-(--text-disabled)"
             >{{ group.operation === 'or' ? t('propertyFilter.or') : t('propertyFilter.and') }}</span
           >
           <Chip
@@ -106,7 +134,7 @@
             size="medium"
             removable
             class="max-w-full"
-            @remove="filter.removeGroupToken(groupIndex, index)"
+            @remove="(event) => removeAt(event, () => filter.removeGroupToken(groupIndex, index))"
           />
         </template>
         <ToggleGroup
@@ -124,7 +152,8 @@
     <template v-if="pendingGroup">
       <span
         v-if="conditionCount > 0"
-        class="text-label-sm text-(--text-muted)"
+        :data-disabled="disabled || null"
+        class="text-label-sm text-(--text-muted) data-[disabled]:text-(--text-disabled)"
         >{{ operation === 'or' ? t('propertyFilter.or') : t('propertyFilter.and') }}</span
       >
       <Chip

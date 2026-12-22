@@ -2,6 +2,7 @@ import '../../../test/reflow.css'
 
 import { render, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
 
 import Default from '../../../../examples/page-header/default.vue'
 import DetailPage from '../../../../examples/page-header/detail-page.vue'
@@ -52,6 +53,22 @@ describe('PageHeader', () => {
 
     expect(getByTestId('page-header').getAttribute('data-size')).toBe(size)
     expect(getByTestId('page-header__title').getAttribute('data-size')).toBe(size)
+  })
+
+  it.each([
+    [390, 16],
+    [1280, 18]
+  ])('draws the large title at least as big as the medium one at %spx', async (width, large) => {
+    const before = [window.innerWidth, window.innerHeight] as const
+    try {
+      await page.viewport(width, 844)
+      const sizes = within(render(Sizes).container as HTMLElement)
+        .getAllByTestId('page-header__title')
+        .map((title) => [title.dataset['size'], parseFloat(getComputedStyle(title).fontSize)])
+      expect(Object.fromEntries(sizes)).toEqual({ large, medium: 16, small: 14 })
+    } finally {
+      await page.viewport(...before)
+    }
   })
 
   it('titles a top-level page at 16px medium and a deeper page at 14px semibold (CT-1)', () => {

@@ -77,6 +77,29 @@ describe('DocChangelogEntry', () => {
       expect(getByTestId('doc-changelog-entry').id).toBe('v24-edge-release')
     })
 
+    it.each([
+      ['Configuração: Março', 'configuracao-marco'],
+      ['日本語 2.0', '日本語-20'],
+      ['हिन्दी', 'हिन्दी'],
+      ['⚠️ Breaking snake_case', 'breaking-snake_case']
+    ])('gives the label %s a readable slug', (label, id) => {
+      const { getByTestId } = render(DocChangelogEntry, { props: { label } })
+      expect(getByTestId('doc-changelog-entry').id).toBe(id)
+    })
+
+    it('gives entries with no letter or digit in the label their own ids', () => {
+      const { getAllByTestId, getAllByRole } = render({
+        components: { DocChangelogEntry },
+        template: '<div><DocChangelogEntry label="🎉" /><DocChangelogEntry label="🚀" /></div>'
+      })
+      const ids = getAllByTestId('doc-changelog-entry').map((el) => el.id)
+      expect(ids.every(Boolean)).toBe(true)
+      expect(new Set(ids).size).toBe(2)
+      expect(getAllByRole('link').map((el) => el.getAttribute('href'))).toEqual(
+        ids.map((id) => `#${id}`)
+      )
+    })
+
     it('prefers an explicit anchor prop over the label slug', () => {
       const { getByTestId, getByRole } = render(DocChangelogEntry, {
         props: { label: 'August 19, 2026', anchor: 'release-2' }

@@ -71,8 +71,10 @@ export const latestWall = (
 
 export const pickDay = (range: DatePickerRange, date: Date): DatePickerRange => {
   if (!range.start || range.end) return { start: withTime(date, null, false), end: null }
-  if (startOfDay(date) < startOfDay(range.start)) {
-    return { start: withTime(date, null, false), end: withTime(range.start, range.start, true) }
+  const first = startOfDay(range.start)
+  if (startOfDay(date) < first) {
+    const time = range.start.getTime() === first.getTime() ? null : range.start
+    return { start: withTime(date, null, false), end: withTime(range.start, time, true) }
   }
   return { start: range.start, end: withTime(date, null, true) }
 }

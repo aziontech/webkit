@@ -3,11 +3,11 @@ name: button-group
 category: action
 structure: monolithic
 status: implemented
-spec_version: 13
+spec_version: 14
 template: 2
-checksum: e8a1452e3957845c971479dc6fcc7637f19762303740f7133e61b68d80335d7f
+checksum: 07aae3960c43382d54839d6b0d91003419574c37e3f69bc6b1b8e92e28597d3c
 created: 2026-11-11
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # ButtonGroup — Component Spec
@@ -47,6 +47,7 @@ A toolbar of icon actions that belong to one surface (a code panel, a table head
 - The `ariaLabel` prop is optional in the types on purpose: vue-tsc does not camelize `aria-*` attributes onto props, so a required `ariaLabel` made the obvious `aria-label="…"` fail to type-check in a fresh create-vue app. The lint rule `azion-ui/require-accessible-name` keeps the name required instead: it flags a `ButtonGroup` with neither `aria-label` nor `aria-labelledby`.
 - Keep the most used actions first; `visibleCount` moves the tail into More actions, never the head.
 - Use a toggle only for a state the user can see change (wrapped lines); flip `pressed` in your `@toggle` handler: the component never stores it.
+- Give a disabled item a `disabledReason` when the person can act on the cause (a permission, a missing selection): the item stays reachable by keyboard and its tooltip reads the reason after the label.
 - Set `loading` on an action while its request runs instead of disabling the whole group.
 - Use `variant="ghost"` on a surface that already has a border (a panel header) and `outline` on the canvas; use `contained` to set the buttons in one framed box, with a divider between each pair.
 - Do not mix text buttons into the group; a text action belongs beside it as its own `Button`.
@@ -109,7 +110,7 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 
 `contained` is a public value of `variant` (decision CR-ACT-3, F15-SP-6), added in a minor release: no existing value changes, and a consumer that passes `ghost` or `outline` is unaffected.
 
-Item shapes: `{ id, label, icon, disabled?, loading? }` (action, `type` omitted or `'icon-button'`), `{ type: 'toggle', id, label, icon, pressedIcon?, pressed?, disabled? }`, `{ type: 'menu', id, label, icon, options: { id, label, disabled? }[], disabled? }`.
+Item shapes: `{ id, label, icon, disabled?, disabledReason?, loading? }` (action, `type` omitted or `'icon-button'`), `{ type: 'toggle', id, label, icon, pressedIcon?, pressed?, disabled?, disabledReason? }`, `{ type: 'menu', id, label, icon, options: { id, label, disabled?, disabledReason? }[], disabled?, disabledReason? }`. `disabledReason` says why a disabled item or option is unavailable; it has no effect while the item is enabled.
 
 ## Events
 
@@ -128,7 +129,7 @@ _No slots._ Items are data (`items`); the root has no slots.
 - Root data attributes: `data-variant`, `data-size`; each item `data-slot="button-group-item"` with `data-id="<id>"`.
 - `contained`: the root draws the frame (`--border-default` border, `--bg-surface`, `--shape-button` corners) at the button height of `size`, border included (28, 32 or 40 px), with no gap; every child but the last draws one `--border-default` divider on its end side, so no line is doubled. The buttons inside render as `ghost`, take the inner height, and only the first and last keep rounded outer corners; the group does not wrap.
 - Not applicable: group-level `disabled` and `loading` (set per item: an action takes `disabled` and `loading`, a toggle and a menu take `disabled`), `readonly`, `invalid`, `error`; with `items` empty the toolbar renders no buttons.
-- Overflow: a toggle moved into the More actions menu is a `DropdownMenuItem type="checkbox"` (`menuitemcheckbox` with `aria-checked` from `pressed`, its check drawn by the menu), so its toggle role and its off state survive; choosing it keeps the menu open. A menu item becomes a labelled group of its options.
+- Overflow: a toggle moved into the More actions menu is a `DropdownMenuItem type="checkbox"` (`menuitemcheckbox` with `aria-checked` from `pressed`, its check drawn by the menu), so its toggle role and its off state survive; choosing it keeps the menu open. A menu item becomes a labelled group of its options, which take its `disabled` and `disabledReason`. A loading action keeps its state: its row draws the spinner in place of its icon, carries `aria-busy` and cannot be chosen.
 
 ## Motion & Animations
 
@@ -153,10 +154,10 @@ _none_: tooltips, menus and the loading spinner bring their own motion with `mot
 ## Accessibility (WCAG 2.1 AA)
 
 - `role="toolbar"` with `aria-orientation="horizontal"` and a mandatory accessible name: `aria-label` (static or bound) or `aria-labelledby`. `azion-ui/require-accessible-name` flags a ButtonGroup with neither, and an empty name renders no `aria-label` attribute.
-- Keyboard map: one tab stop (the last focused item, else the first enabled); `ArrowRight` / `ArrowLeft` move and wrap (swapped under `dir="rtl"` through `logicalArrowKey`); `Home` / `End` jump to the ends; `Enter` / `Space` activate; on a menu item `Enter`, `Space` or `ArrowDown` open the menu, `Escape` closes it and returns focus to its button.
-- Each icon button's accessible name is its `label`; the tooltip shows the same text on hover and focus.
+- Keyboard map: one tab stop (the last focused item, else the first focusable); `ArrowRight` / `ArrowLeft` move and wrap (swapped under `dir="rtl"` through `logicalArrowKey`); `Home` / `End` jump to the ends; one of these keys pressed with `Alt`, `Ctrl` or `Meta` is left to the browser; `Enter` / `Space` activate; on a menu item `Enter`, `Space` or `ArrowDown` open the menu, `Escape` closes it and returns focus to its button.
+- Each icon button's accessible name is its `label`; the tooltip shows the same text on hover and focus, followed by the `disabledReason` of a disabled item.
 - Toggles expose `aria-pressed`; the pressed fill is backed by an outline in forced colors. In the overflow menu they are `menuitemcheckbox` items with `aria-checked`.
-- Disabled items leave the roving order; loading actions keep focus and announce through the button's busy state.
+- A disabled item with no `disabledReason` leaves the roving order. With one it stays in the order as `aria-disabled`, carries the reason as its `title`, and its tooltip, which describes the button while open, reads the label and the reason; an overflow row carries the reason as its description. Loading actions keep focus and announce through the button's busy state.
 - Visible focus: each button draws the `focus-ring-offset` ring of `IconButton` (2 px `--ring-color`, 2 px clear). The ring and its offset must not be clipped or covered by a neighbour inside the frame: the root sets no `overflow` clip, so `contained` draws its frame without hiding the ring.
 - Contrast: icon buttons follow `IconButton` (≥ 3:1 for the glyph) and the focus ring needs ≥ 3:1 (non-text); documented pairs only: `--text-default` on `--bg-selected` for a pressed toggle, `--border-default` for the contained frame and dividers on `--bg-surface`.
 - Touch target: 44 px minimum hit area on coarse pointers (see Responsive).
@@ -194,7 +195,7 @@ _none_: tooltips, menus and the loading spinner bring their own motion with `mot
 - Default: an editor toolbar: two actions, a toggle and a menu.
 - Outline: `variant="outline"` for a toolbar that sits beside other outlined controls, such as the actions above a table.
 - Sizes: the whole scale side by side: `small` (28px) in a card header or a dense row, `medium` (32px) beside medium fields, `large` (40px, the default) above a panel.
-- WithOverflow: `visibleCount` with the rest in More actions, including a disabled action and a pressed toggle.
+- WithOverflow: `visibleCount` with the rest in More actions, including a disabled action with its reason and a pressed toggle.
 - Contained: `variant="contained"`: the actions in one framed box with dividers between them.
 
 Justification: each example is the only one that shows its anatomy. Default is the `ghost` variant at `large`, WithOverflow is `outline` at `small`, so Contained is the only place `contained` appears: it changes the group's own frame (one box, dividers, no gap, no wrapping), which no button variant shows, and it is drawn at `medium`, so the three examples together cover the three variants and the three sizes. The overflow is a distinct anatomy the consumer must see.

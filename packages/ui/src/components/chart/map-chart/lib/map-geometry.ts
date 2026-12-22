@@ -17,6 +17,8 @@ const RY = 276.7
 const CELL = /M(\d+) (\d+)h(\d+)/g
 
 export const BINS = 5
+const MIN_RADIUS = 8
+const RADIUS_SPAN = 24
 
 export interface MapBox {
   x: number
@@ -25,12 +27,27 @@ export interface MapBox {
   height: number
 }
 
+interface MapFrame {
+  left: number
+  right: number
+  top: number
+  bottom: number
+}
+
+const EVERYWHERE: MapFrame = {
+  left: -Infinity,
+  right: Infinity,
+  top: -Infinity,
+  bottom: Infinity
+}
+
 export interface MapItem<R, P> {
   kind: 'region' | 'point'
   id: string
   name: string
   value: number
   anchor: [number, number] | null
+  radius?: number
   region?: R
   point?: P
 }
@@ -67,31 +84,39 @@ function binOf(value: number, min: number, max: number): number {
 
 export const binColor = (bin: number): string => `var(--chart-sequential-${bin + 3})`
 
-function anchorOf(cells: string): [number, number] | null {
+function anchorOf(cells: string, frame: MapFrame = EVERYWHERE): [number, number] | null {
   let sumX = 0
   let sumY = 0
   let count = 0
   for (const match of cells.matchAll(CELL)) {
-    const width = Number(match[3])
-    sumX += (Number(match[1]) + width / 2) * width
-    sumY += (Number(match[2]) + 2.5) * width
+    const x = Math.max(Number(match[1]), frame.left)
+    const width = Math.min(Number(match[1]) + Number(match[3]), frame.right) - x
+    const y = Number(match[2]) + 2.5
+    if (width <= 0 || y < frame.top || y > frame.bottom) continue
+    sumX += (x + width / 2) * width
+    sumY += y * width
     count += width
   }
   return count ? [sumX / count, sumY / count] : null
 }
 
+const largestOf = (points: readonly MapChartPoint[]): number =>
+  maxOf(points.map((point) => point.value))
+
+const bubbleRadius = (value: number, largest: number): number =>
+  MIN_RADIUS + (largest > 0 ? RADIUS_SPAN * Math.sqrt(Math.max(0, value) / largest) : 0)
+
 export function mapBubbles<P extends MapChartPoint>(points: readonly P[]) {
   const valued = points.filter((point) => isFiniteNumber(point.value))
-  const max = maxOf(valued.map((p) => p.value))
+  const largest = largestOf(valued)
   return valued
     .map((point) => {
       const [x, y] = project(point.lat, point.lon)
-      const ratio = max > 0 ? Math.sqrt(Math.max(0, point.value) / max) : 0
       return {
         id: point.id,
         x,
         y,
-        r: 8 + 24 * ratio,
+        r: bubbleRadius(point.value, largest),
         color: colorToken(point.color ?? 1),
         source: point
       }
@@ -118,8 +143,9 @@ export function mapItems<R extends MapChartRegion & { value: number }, P extends
         region
       }
     })
-  const pointItems = points
-    .filter((point) => isFiniteNumber(point.value))
+  const valued = points.filter((point) => isFiniteNumber(point.value))
+  const largest = largestOf(valued)
+  const pointItems = valued
     .sort((a, b) => b.value - a.value)
     .map<MapItem<R, P>>((point) => ({
       kind: 'point',
@@ -127,21 +153,31 @@ export function mapItems<R extends MapChartRegion & { value: number }, P extends
       name: point.name,
       value: point.value,
       anchor: project(point.lat, point.lon),
+      radius: bubbleRadius(point.value, largest),
       point
     }))
   return [...regionItems, ...pointItems]
 }
 
 export function stagePosition(
-  anchor: [number, number],
+  item: MapItem<MapChartRegion, MapChartPoint>,
+  cells: Readonly<Record<string, string>> | null,
   box: MapBox,
   width: number,
   height: number
-): { x: number; y: number } {
-  const scale = Math.min(width / box.width, height / box.height || Number.POSITIVE_INFINITY)
-  const offsetX = (width - box.width * scale) / 2
-  const offsetY = (height - box.height * scale) / 2
-  return { x: offsetX + (anchor[0] - box.x) * scale, y: offsetY + (anchor[1] - box.y) * scale }
+): { x: number; y: number } | null {
+  if (!item.anchor || !width || !height) return null
+  const scale = Math.min(width / box.width, height / box.height)
+  const left = box.x + (box.width - width / scale) / 2
+  const top = box.y + (box.height - height / scale) / 2
+  const frame = { left, top, right: left + width / scale, bottom: top + height / scale }
+  const x = Math.min(Math.max(item.anchor[0], frame.left), frame.right)
+  const y = Math.min(Math.max(item.anchor[1], frame.top), frame.bottom)
+  const reach = item.radius ?? 0
+  const framed = Math.max(Math.abs(item.anchor[0] - x), Math.abs(item.anchor[1] - y)) <= reach
+  const shape = item.region && cells?.[item.region.id.toUpperCase()]
+  const anchor = framed ? ([x, y] as const) : shape ? anchorOf(shape, frame) : null
+  return anchor && { x: (anchor[0] - left) * scale, y: (anchor[1] - top) * scale }
 }
 
 export function valueDomain(values: number[]): { min: number; max: number } {

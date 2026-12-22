@@ -42,7 +42,7 @@
   "When a button is disabled for a reason the person can act on (a missing permission, an unfinished step), say it in `disabledReason` instead of leaving a dead control.",
   "Use `iconPosition=\"leading\"` for a glyph that names the action and `\"trailing\"` for one that points where it goes; add `animated` only on marketing CTAs with a trailing icon.",
   "Put brand or product marks in the `leading` slot; `icon` takes an Azion icon class.",
-  "`label` is required and is the accessible name; never pass an empty string to get an icon-only control."
+  "Give the button a visible name through `label` or the default slot; it is the accessible name. For an icon-only control use `IconButton`."
  ],
  "props": [
   {
@@ -245,7 +245,7 @@
    "name": "WithIcon",
    "title": "With icon",
    "group": "Icons",
-   "summary": "An icon and a label: `icon` takes an Azion icon class, and `icon-position` defaults to `leading`, where the icon names the action. `label` is required; for an icon-only control use `IconButton`.",
+   "summary": "An icon and a label: `icon` takes an Azion icon class, and `icon-position` defaults to `leading`, where the icon names the action. Give the button a visible name through `label` or the default slot; for an icon-only control use `IconButton`.",
    "file": "examples/button/with-icon.vue"
   },
   {

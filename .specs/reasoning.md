@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 7
-checksum: 05b02b8695af694a70257e09fb94c0e4ef1863798edd199400b7efb50cbed51a
+spec_version: 8
+checksum: b92f2da51a547bdafa3a7d3159778c7909eeb8ac5b491db9f8f06ef3ca1054b5
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # Reasoning — Component Spec
@@ -63,7 +63,7 @@ for the response now.
 
 | Prop          | Type      | Default     | Required | JSDoc                                                                                                                                 |
 | ------------- | --------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `streaming`   | `boolean` | `false`     | false    | The model is still reasoning: the label reads `Thinking` and shimmers; when it turns false the label shows how long it took.         |
+| `streaming`   | `boolean` | `false`     | false    | The model is still reasoning: the label reads `Thinking` and shimmers; when it turns false the label shows how long it took.          |
 | `duration`    | `number`  | `undefined` | false    | Seconds the reasoning took, when the server reports it. Without it the component measures from `streaming` turning on to turning off. |
 | `defaultOpen` | `boolean` | `false`     | false    | Initial open state when uncontrolled; collapsed is the default in a chat, where the response is the main content.                     |
 | `skippable`   | `boolean` | `false`     | false    | Offers `Skip thinking` while streaming, for a model that can answer before it finishes reasoning.                                     |
@@ -93,12 +93,12 @@ for the response now.
 
 ## Motion & Animations
 
-| Trigger            | Animation / Transition                                                          | Token                 | Reduced-motion fallback         |
-| ------------------ | ------------------------------------------------------------------------------- | --------------------- | ------------------------------- |
-| streaming label    | `animate-shimmer` on a `text-muted` to `text-default` gradient clipped to the label, under `motion-safe:` | `shimmer` | `motion-reduce:animate-none`; the label stays in `--text-muted` |
-| chevron open/close | `transition-transform duration-fast-02 ease-productive-entrance` on the trailing chevron, which turns 90° (mirrored in right-to-left) | `fast-02` | `motion-reduce:transition-none` |
-| body open / close  | Vue `<Transition>` on the `v-show` body: `transition-all` from `grid-rows-[0fr]` to `grid-rows-[1fr]`, its child fading `opacity-0` to `opacity-100` with `*:transition-opacity` (the inline disclosure fold), `ease-productive-entrance` in and `ease-productive-exit` out | `fast-02` | `motion-reduce:transition-none` |
-| label color hover  | `transition-colors`                                                             | `fast-02`             | `motion-reduce:transition-none` |
+| Trigger            | Animation / Transition                                                                                                                                                                                                                                                      | Token     | Reduced-motion fallback                                         |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | --------------------------------------------------------------- |
+| streaming label    | `animate-shimmer` on a `text-muted` to `text-default` gradient clipped to the label, under `motion-safe:`                                                                                                                                                                   | `shimmer` | `motion-reduce:animate-none`; the label stays in `--text-muted` |
+| chevron open/close | `transition-transform duration-fast-02 ease-productive-entrance` on the trailing chevron, which turns 90° (mirrored in right-to-left)                                                                                                                                       | `fast-02` | `motion-reduce:transition-none`                                 |
+| body open / close  | Vue `<Transition>` on the `v-show` body: `transition-all` from `grid-rows-[0fr]` to `grid-rows-[1fr]`, its child fading `opacity-0` to `opacity-100` with `*:transition-opacity` (the inline disclosure fold), `ease-productive-entrance` in and `ease-productive-exit` out | `fast-02` | `motion-reduce:transition-none`                                 |
+| label color hover  | `transition-colors`                                                                                                                                                                                                                                                         | `fast-02` | `motion-reduce:transition-none`                                 |
 
 ## Tokens
 
@@ -116,6 +116,7 @@ _None._
 
 - Visible focus: the `focus-ring` utility on the trigger.
 - Keyboard map: `Tab` to the trigger, `Enter` / `Space` toggles; `Tab` to Skip thinking.
+- Focus: when Skip thinking leaves while it holds focus (`streaming` or `skippable` turns false), focus moves to the trigger, not the page.
 - ARIA: a `button` with `aria-expanded` and `aria-controls` the trace; glyphs `aria-hidden`; the completed label (`Thought for 14 seconds`) is announced through the page's one polite live region (`useAnnouncer`) when thinking ends. The trace is not live.
 - Contrast ≥4.5:1 on the muted label and trace.
 - WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.

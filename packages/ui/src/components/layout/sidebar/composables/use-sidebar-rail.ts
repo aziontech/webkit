@@ -121,12 +121,13 @@ const nudgeWidth = ({ collapsed, width, railMin, clamp }: RailContext, delta: nu
     if (delta > 0) collapsed.value = false
     return
   }
-  const next = (width.value ?? railMin.value) + delta
-  if (next < railMin.value - COLLAPSE_SNAP) {
+  const current = width.value ?? railMin.value
+  if (delta < 0 && current <= railMin.value) {
+    width.value = railMin.value
     collapsed.value = true
     return
   }
-  width.value = clamp(next)
+  width.value = clamp(current + delta)
 }
 
 function useRailDrag(context: RailContext) {
@@ -169,6 +170,7 @@ function useRailDrag(context: RailContext) {
   }
 
   const startResize = (event: globalThis.PointerEvent) => {
+    if (event.button !== 0 || resizing.value) return
     const fromCollapsed = collapsed.value
     resizing.value = true
     dragMoved = false
@@ -178,7 +180,7 @@ function useRailDrag(context: RailContext) {
     pullProgress.value = fromCollapsed ? 0 : 1
     peekWidth.value = fromCollapsed ? collapsedWidth.value : 0
     const release = grabPointer(event)
-    const unlisten = listenWindow(onPointermove, endResize)
+    const unlisten = listenWindow(event.pointerId, onPointermove, endResize)
     stop = () => {
       release()
       unlisten()

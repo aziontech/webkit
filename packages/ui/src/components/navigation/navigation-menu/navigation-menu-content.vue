@@ -1,5 +1,13 @@
 <script setup lang="ts">
-  import { computed, type CSSProperties, nextTick, ref, useAttrs, watch } from 'vue'
+  import {
+    computed,
+    type CSSProperties,
+    nextTick,
+    ref,
+    type StyleValue,
+    useAttrs,
+    watch
+  } from 'vue'
 
   import { cn } from '../../../utils/cn'
   import {
@@ -25,6 +33,13 @@
   defineSlots<{ default(): unknown }>()
 
   const attrs = useAttrs()
+  const passthroughAttrs = computed(() => {
+    const rest = { ...attrs }
+    delete rest.class
+    delete rest.style
+    delete rest['data-testid']
+    return rest
+  })
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'navigation-menu-content'
   )
@@ -130,14 +145,14 @@
     :to="viewportTarget"
   >
     <div
-      :id="item.contentId"
       ref="contentEl"
-      :class="cn(ROOT_CLASS, attrs.class as string | undefined)"
-      :style="contentStyle"
-      :data-testid="testId"
       data-slot="navigation-menu-content"
-      v-bind="contentDataAttrs"
       role="region"
+      v-bind="{ ...passthroughAttrs, ...contentDataAttrs }"
+      :id="item.contentId"
+      :class="cn(ROOT_CLASS, attrs.class as string | undefined)"
+      :style="[attrs.style as StyleValue, contentStyle]"
+      :data-testid="testId"
       :aria-labelledby="item.triggerId"
     >
       <slot />

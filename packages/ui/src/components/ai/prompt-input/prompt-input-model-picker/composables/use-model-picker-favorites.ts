@@ -4,6 +4,7 @@ import { useAnnouncer } from '../../../../../composables/use-announcer/use-annou
 import { useShortcutsEnabled } from '../../../../../composables/use-shortcuts/use-shortcuts-enabled'
 import { useTranslate } from '../../../../../composables/use-translate'
 import * as en from '../../../../../locales/en'
+import { keepFavoriteFocus } from '../../lib/favorite-focus'
 import { toggleKey } from '../../lib/favorite-keys'
 import type { PromptInputMenuOption } from '../../types'
 
@@ -40,7 +41,9 @@ export function useModelPickerFavorites(
 
   function toggleFavorite(option: PromptInputMenuOption): void {
     const adding = !isFavorite(option)
-    favoriteKeys.value = toggleKey(favoriteKeys.value, String(option.value))
+    void keepFavoriteFocus(String(option.value), () => {
+      favoriteKeys.value = toggleKey(favoriteKeys.value, String(option.value))
+    })
     announce(
       t(adding ? 'promptInput.favoriteAdded' : 'promptInput.favoriteRemoved', {
         model: option.label

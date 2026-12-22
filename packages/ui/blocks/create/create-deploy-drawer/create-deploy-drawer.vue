@@ -168,7 +168,7 @@
     projectMode: 'existing',
     projectId: '',
     environment: environmentChoices.value[0]?.name ?? '',
-    ...(props.defaultValues ?? (props.resources ? {} : sampleDefaultValues))
+    ...(props.defaultValues ?? (pending.value || props.resources ? {} : sampleDefaultValues))
   }))
 
   type Dependency = DeployDrawerDependency
@@ -223,11 +223,25 @@
     }),
     { enabled: open, onDiscard: apply }
   )
+  leaveGuard.commit(initial.value)
+
+  const reset = () => {
+    apply(initial.value)
+    leaveGuard.commit(initial.value)
+  }
 
   watch(open, (isOpen) => {
-    if (!isOpen) return
-    apply(initial.value)
-    leaveGuard.commit()
+    if (isOpen) reset()
+  })
+
+  watch([pending, () => JSON.stringify(initial.value)], () => {
+    if (open.value && !pending.value && !leaveGuard.isDirty.value) reset()
+  })
+
+  const blockedReason = computed(() => {
+    if (props.blocker) return props.blocker
+    if (pending.value || props.build || environment.value) return ''
+    return environmentChoices.value.length ? copy.value.pickTarget : copy.value.noTarget
   })
 
   const { announce, prepare } = useAnnouncer()
@@ -244,6 +258,7 @@
       pending.value ||
       !!props.build ||
       !!props.blocker ||
+      !environment.value ||
       props.impactedLoading ||
       props.dependenciesLoadingKeys.length > 0
   )
@@ -274,7 +289,7 @@
     v-model:open="open"
     :title="title"
     :blocked="blocked"
-    :reason-id="blocker ? blockerId : ''"
+    :reason-id="blockedReason ? blockerId : ''"
     :confirm-close="leaveGuard.confirmLeave"
     :trigger="trigger"
     :labels="labels"
@@ -401,7 +416,7 @@
     </Transition>
     <template #footer-start>
       <p
-        v-if="blocker"
+        v-if="blockedReason"
         :id="blockerId"
         class="flex min-w-0 items-start gap-(--spacing-xs) text-body-sm text-(--text-default)"
       >
@@ -409,7 +424,7 @@
           class="az az-triangle-alert mt-0.5 shrink-0 text-body-xs text-(--warning-mark)"
           aria-hidden="true"
         />
-        <span>{{ blocker }}</span>
+        <span>{{ blockedReason }}</span>
       </p>
       <p
         v-else-if="changeCount && !build"

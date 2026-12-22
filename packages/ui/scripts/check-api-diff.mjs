@@ -3,9 +3,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { build } from './build-catalog.mjs'
 import { literalValues, loadMigrations, renamedSubpath, ruleOf } from './check-migrations.mjs'
 import { REPO_ROOT, listAtBase, resolveBase, showAtBase } from './lib/base-ref.mjs'
-import { readBaseCatalog, readHeadCatalog } from './lib/catalog-parts.mjs'
+import { buildBaseCatalog } from './lib/catalog-parts.mjs'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const COMPONENT_KINDS = new Set(['component', 'root', 'subcomponent'])
@@ -389,9 +390,9 @@ export function releasedExportsAt(ref) {
   return new Set(Object.keys(JSON.parse(raw).exports || {}).map((k) => k.replace(/^\.\//, '')))
 }
 
-export function run({ against = null, env = process.env } = {}) {
+export async function run({ against = null, env = process.env } = {}) {
   const base = resolveBase({ against, env })
-  const baseCatalog = readBaseCatalog(base)
+  const baseCatalog = buildBaseCatalog(base)
   if (!baseCatalog) {
     return {
       skipped: 'no base ref with a committed packages/ui/catalog.json',
@@ -399,7 +400,7 @@ export function run({ against = null, env = process.env } = {}) {
       failures: []
     }
   }
-  const headCatalog = readHeadCatalog(PKG)
+  const headCatalog = await build()
   const baseSurface = surfaceFromCatalog(baseCatalog)
   const headSurface = surfaceFromCatalog(headCatalog)
   const changes = diffSurface(baseSurface, headSurface)
@@ -429,7 +430,7 @@ const invoked = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(im
 if (invoked) {
   const args = process.argv.slice(2)
   const i = args.indexOf('--against')
-  const result = run({ against: i >= 0 ? args[i + 1] : null })
+  const result = await run({ against: i >= 0 ? args[i + 1] : null })
   if (result.skipped) {
     console.log(
       `API diff skipped: ${result.skipped}; check-migrations still compares against scripts/api-snapshot.json.`

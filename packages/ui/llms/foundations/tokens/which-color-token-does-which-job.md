@@ -6,7 +6,7 @@ A color token names a job, not a hue. Use the component that already does the jo
 
 | Job | Tokens | Used by |
 | --- | --- | --- |
-| Main action | `--primary`, `--primary-foreground` | `Button variant="primary"`, `Checkbox` checked, `Progress` fill, `Tag variant="primary"`, `StatusIndicator severity="alt"` |
+| Main action | `--primary`, `--primary-foreground` | `Button variant="primary"`, `Checkbox` checked, `Progress` fill, `Tag variant="primary"` |
 | Second action | `--secondary`, `--secondary-foreground` | `Button variant="secondary"`, `IconButton`, `Badge variant="secondary"` |
 | Brand tint | `--primary-mask`, `--primary-selected` | `RadioGroup` selected card |
 | Accent: a live state or connection, never an action | `--accent`, `--accent-foreground` | `Switch` on, `Slider` fill, `Tag variant="accent"`, resize handles in `Sidebar` and `Resizable`, a dragged `Table` row, `FlowDiagram` edges and ports |
@@ -24,4 +24,4 @@ A color token names a job, not a hue. Use the component that already does the jo
 | Form field outline | `--border-input` | the resting and disabled outline of `Input`, `Textarea`, `Select`, `MultiSelect`, `NumberInput`, `PasswordInput`, `OtpInput`, the date fields, `Checkbox`, `RadioGroup`, `Switch` |
 | Charts | `--chart-*` | the chart components; series, status and severity colors are not interchangeable |
 
-Defined but not used by any component yet: `--accent-mask`, `--accent-selected`, `--bg-surface-overlay`, `--severity-info`. Do not build on them until a component does.
+Defined but not used by any component yet: `--accent-selected`, `--severity-info`. Do not build on them until a component does. `--accent-mask` is only the fill of a disabled switch that is on, and `--bg-surface-overlay` a striped table row in light or a small neutral badge.

@@ -10,14 +10,8 @@
   import { useVersionNavigation } from './composables/use-version-navigation'
   import { useVersionSettings } from './composables/use-version-settings'
   import { useVersionTabs } from './composables/use-version-tabs'
-  import {
-    defaultTrail,
-    hasPanel,
-    isLiveUnknown,
-    saveActions,
-    unknownVersion,
-    versionTabs
-  } from './detail-version-states'
+  import { useViewedVersion } from './composables/use-viewed-version'
+  import { defaultTrail, hasPanel, saveActions, versionTabs } from './detail-version-states'
   import {
     isEditableState,
     saveActionOf,
@@ -145,6 +139,7 @@
     'open-version': [event: Event, versionId: string]
     action: [event: MouseEvent | KeyboardEvent, request: VersionDetailActionRequest]
     retry: [event: MouseEvent]
+    upload: [event: MouseEvent]
     refresh: [event: MouseEvent, list: VersionDetailList]
     columns: [event: MouseEvent, list: VersionDetailList]
   }>()
@@ -178,27 +173,16 @@
   const blocked = computed(() => !!props.error || (props.loading && !versions.value.length))
   const revertDiff = computed(() => props.revertDiff ?? sampleRevertDiff)
   const environments = computed(() => props.environments ?? [])
-  const viewed = computed<VersionDetailVersion>(
-    () =>
-      versions.value.find((entry) => entry.id === versionId.value) ??
-      versions.value[0] ??
-      unknownVersion(versionId.value)
-  )
+  const { viewed, version, earlier, newBuild, toDeploy } = useViewedVersion({
+    versions: () => versions.value,
+    versionId: () => versionId.value,
+    liveUnknownReason: () => props.liveUnknownReason
+  })
   const clock = computed(() => props.now ?? (props.versions === undefined ? sampleNow : undefined))
   const viewedState = computed<VersionDetailState>(() =>
     props.building && isEditableState(viewed.value.state) ? 'building' : viewed.value.state
   )
   const editable = computed(() => isEditableState(viewedState.value) && !props.creating)
-  const deployed = computed(() => versions.value.find((entry) => entry.state === 'deployed'))
-  const version = computed(() =>
-    viewed.value.state === 'ready' ? (deployed.value ?? viewed.value) : viewed.value
-  )
-  const earlier = computed(() =>
-    versions.value.slice(versions.value.findIndex((entry) => entry.id === version.value.id) + 1)
-  )
-  const liveUnknown = computed(() =>
-    isLiveUnknown(viewed.value, version.value, props.liveUnknownReason)
-  )
   const {
     tabs,
     label: tabLabel,
@@ -211,7 +195,7 @@
   const barActions = computed(() =>
     versionActions(viewedState.value, {
       saveActions: props.actions ?? saveActions(props.deploysOnBuild, copy.value),
-      revertTo: props.revertable && !liveUnknown.value ? viewed.value.name : undefined,
+      revertTo: props.revertable && !toDeploy.value ? viewed.value.name : undefined,
       copy: copy.value
     })
   )
@@ -230,6 +214,7 @@
   const { description, openHistory, saveDescription } = useVersionDescription({
     draftText,
     editing,
+    versionId: () => version.value.id,
     comment: () => version.value.comment,
     historyOpen: historyExpanded,
     onSave: (event, text) => emit('save-description', event, text)
@@ -346,7 +331,7 @@
                     :version-name="viewed.name"
                     :state="viewedState"
                     :readonly-reason="readonlyReason"
-                    :live-unknown="liveUnknown"
+                    :to-deploy="toDeploy"
                     :labels="labels"
                   />
                   <CreatingWire
@@ -371,6 +356,7 @@
                         :lists="lists"
                         :readonly="!editable"
                         :labels="labels"
+                        @upload="(event) => emit('upload', event)"
                         @refresh="(event, list) => emit('refresh', event, list)"
                         @columns="(event, list) => emit('columns', event, list)"
                         @item-submit="(event, item) => emit('item-submit', event, item)"
@@ -399,6 +385,7 @@
                   :creating="creating"
                   :reverting="reverting"
                   :building="viewedState === 'building'"
+                  :new-build="newBuild"
                   :actions="barActions"
                   :live-unknown-reason="liveUnknownReason"
                   :labels="labels"

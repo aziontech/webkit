@@ -49,7 +49,7 @@ What each part takes: [create-wizard/api.md](create-wizard/api.md#building-block
 
 ## Data
 
-The block keeps the form as a local draft, validates each step and emits `submit` with the values; it sends no request. `CreateWizardPolicy`, `CreateWizardValues`, `CreateWizardSubmission` and `CreateWizardProps` are exported from `create-wizard.vue`, and `sample.ts` holds the sample policies the chooser lists when `policies` is left out. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in an error toast with Try again; on success the page shows the toast and opens the list.
+The block keeps the form as a local draft, validates each step and emits `submit` with the values; it sends no request. `CreateWizardPolicy`, `CreateWizardValues`, `CreateWizardSubmission` and `CreateWizardProps` are exported from `create-wizard.vue`, and `sample.ts` holds the sample policies the chooser lists when `policies` is left out. The page owns the request: it sets `loading` while it runs, and on failure sets `error`, which the block shows in an error toast with Try again; on success the page opens the list inside `leaveWithoutAsking`, so the leave guard does not ask about a list that was just created, and shows the toast.
 
 Prop: `policies`, `defaultStep`, `defaultPolicy`, `defaultValues`, `loading`, `error`, `stages`, `accountName`, `homeHref`, `leaveDescription`, `listHref`, `labels`.
 

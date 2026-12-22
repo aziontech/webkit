@@ -200,6 +200,7 @@ export type AiChatConnection = 'disconnected' | 'connecting' | 'connected' | 'er
 /** A question the agent asked through a generic interrupt, as the block draws it. */
 export interface AiChatQuestion {
   id: string
+  /** The question; empty when the interrupt has no message, and `AgentQuestion` then shows its own from the catalog. */
   title: string
   options: AgentQuestionOption[]
   status: AgentQuestionStatus

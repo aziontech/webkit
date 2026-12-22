@@ -19,8 +19,22 @@ describe('safeProps', () => {
     ).toEqual({ title: 'Plans', headingLevel: 2 })
   })
 
+  it('drops every key with a Vue binding prefix, which sets a property or attribute unchecked', () => {
+    expect(
+      safeProps({
+        '.innerHTML': '<img src=x onerror=alert(1)>',
+        '.onclick': 'alert(1)',
+        '^onclick': 'alert(1)',
+        '^srcdoc': '<script></script>',
+        '^href': 'javascript:alert(1)',
+        title: 'Plans'
+      })
+    ).toEqual({ title: 'Plans' })
+  })
+
   it('returns an empty object when there are no props', () => {
     expect(safeProps()).toEqual({})
+    expect(safeProps(null)).toEqual({})
   })
 
   it('keeps names that only start like a blocked property', () => {

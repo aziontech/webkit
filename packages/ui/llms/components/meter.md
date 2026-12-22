@@ -91,6 +91,7 @@ json_url: https://design.azion.run/components/meter.json
 ## Right-to-left
 
 - The fill grows from the inline start (`start-0`), so it starts at the right under `dir="rtl"`; the label and value swap sides with the flex row.
+- The value is a `bdi`, so `7.2 GB of 10 GB` keeps its order in a right-to-left page.
 
 ## Responsive
 

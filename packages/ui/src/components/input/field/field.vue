@@ -86,6 +86,7 @@
     'data-[orientation=horizontal]:[&>[data-slot=field-label-row]]:flex-auto ' +
     'data-[orientation=responsive]:flex-col ' +
     '@md:data-[orientation=responsive]:flex-row @md:data-[orientation=responsive]:items-center ' +
+    '@md:data-[orientation=responsive]:[&>[data-slot^=field-label]]:max-w-1/2 @md:data-[orientation=responsive]:[&>[data-slot^=field-label]]:shrink-0 ' +
     'data-[disabled]:cursor-not-allowed'
 </script>
 

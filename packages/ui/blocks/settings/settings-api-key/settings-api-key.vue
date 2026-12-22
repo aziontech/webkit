@@ -152,6 +152,13 @@
       if (!next) editingKey.value = ''
     }
   })
+  const saveFailure = ref(editingKey.value ? props.error : '')
+  watch(editingKey, (provider) => {
+    if (provider) saveFailure.value = ''
+  })
+  watch([() => props.loading, () => props.error], ([saving, failure]) => {
+    saveFailure.value = saving || !editingKey.value ? '' : failure
+  })
   const drawerTarget = computed(() => providerOf(editingKey.value))
   const drawerSaved = computed(() => savedOf(editingKey.value))
   const removeLabel = computed(() => providerOf(removeProvider.value)?.label ?? '')
@@ -303,7 +310,7 @@
       :provider="drawerTarget"
       :saved="drawerSaved"
       :saving="loading"
-      :error="error"
+      :error="saveFailure"
       :storage-note="storageNote || copy.storageNote"
       :labels="labels"
       @submit="onSave"

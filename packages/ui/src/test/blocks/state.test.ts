@@ -145,6 +145,23 @@ describe('state state-async-submit and state-form-validation', () => {
     expect(view.container.textContent).not.toContain('This origin no longer exists.')
   })
 
+  it('state-form-validation service form: Save focuses the first field in error', async () => {
+    const view = render(SectionRejected, { props: { originError: '' } })
+    const save = () => fireEvent.click(view.getByRole('button', { name: /^Save/ }))
+    const host = view.getByRole('textbox', { name: 'Host header' })
+    const name = view.getByRole('textbox', { name: 'Name' })
+    await fireEvent.update(host, '')
+    await save()
+    await waitFor(() => expect(document.activeElement).toBe(host))
+    await view.rerender({ origins: sampleReloadedOrigins })
+    await save()
+    await waitFor(() => expect(document.activeElement?.id).toBe('ev-origin'))
+    await fireEvent.update(name, '')
+    await save()
+    await waitFor(() => expect(document.activeElement).toBe(name))
+    expect(view.emitted('submit')).toBeUndefined()
+  })
+
   it('state-form-validation rewords the form and the Section variants through labels', async () => {
     const view = render(FormValidation, {
       props: { labels: { title: 'Criar variável', create: 'Criar', keyLabel: 'Chave' } }

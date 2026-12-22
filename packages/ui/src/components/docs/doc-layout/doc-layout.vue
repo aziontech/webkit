@@ -196,7 +196,7 @@
         <AppHeaderStart class="shrink-0!">
           <div class="flex min-w-0 items-center justify-start gap-(--spacing-xs)">
             <IconButton
-              v-if="navigation.length"
+              v-if="navigation.length || sectionLinks.length || $slots['navigation-footer']"
               icon="az az-menu"
               variant="outline"
               size="medium"
@@ -269,6 +269,7 @@
             class="[--sidebar-width:var(--container-2xs)]"
           >
             <SidebarMenu
+              v-if="navigation.length"
               v-model:path="menuPath"
               v-model:open-keys="menuExpanded"
               :groups="appMenu.menuGroups"
@@ -335,7 +336,7 @@
     </div>
 
     <Drawer
-      v-if="navigation.length"
+      v-if="navigation.length || sectionLinks.length || $slots['navigation-footer']"
       v-model:open="drawerOpen"
       side="start"
       size="small"
@@ -350,7 +351,8 @@
             orientation="vertical"
             :aria-label="t('docLayout.sections')"
             :data-testid="`${testId}__drawer-sections`"
-            class="w-full border-b border-(--border-muted) p-(--spacing-md) lg:hidden"
+            :data-divided="navigation.length ? '' : null"
+            class="w-full border-(--border-muted) p-(--spacing-md) data-[divided]:border-b lg:hidden"
           >
             <NavigationMenuList>
               <NavigationMenuItem
@@ -366,6 +368,7 @@
             </NavigationMenuList>
           </NavigationMenu>
           <SidebarMenu
+            v-if="navigation.length"
             v-model:path="menuPath"
             v-model:open-keys="menuExpanded"
             :groups="appMenu.menuGroups"

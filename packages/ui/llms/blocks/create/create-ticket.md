@@ -68,7 +68,7 @@ A danger `Alert` under the page title, above the bands, scrolled into view when 
 
 ### Leaving — `ConfirmDialog`
 
-`parts/ticket-discard-dialog.vue` with the shared `useLeaveGuard`: Cancel, Back, Escape (`useEscapeToCancel`) and any route change the app's router makes (`installLeaveGuard(router)` once in the app) leave at once from a clean form and ask Keep editing or Discard changes from a changed one. It starts closed.
+`parts/ticket-discard-dialog.vue` with the shared `useLeaveGuard`: Cancel, Back, Escape (`useEscapeToCancel`) and any route change the app's router makes (`installLeaveGuard(router)` once in the app) leave at once from a clean form and ask Keep editing or Discard changes from a changed one. It starts closed. After a plain Save the page navigates inside `leaveWithoutAsking` from `@aziontech/ui/use-leave-guard`, so the guard does not ask about a ticket that already exists, and with `router.replace`, so the browser Back never returns to the filled form.
 
 ### Result — through `toast`
 

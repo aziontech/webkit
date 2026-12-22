@@ -89,11 +89,12 @@
           <span class="shrink-0 text-(--text-muted) tabular-nums">{{
             `${t('codeEditor.line', { line: marker.line })} `
           }}</span>
-          <bdi
+          <span
             :data-testid="`${testId}__problem-message`"
             class="min-w-0 flex-1 break-words"
-            >{{ marker.message }}</bdi
           >
+            <bdi>{{ marker.message }}</bdi>
+          </span>
         </button>
       </li>
     </ul>

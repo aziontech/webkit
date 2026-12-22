@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 8
+spec_version: 9
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-18
-checksum: 4d0bea5eace86fcbaa8702a072a794d34e8aeda1f626fd02d99da8c8c0a193ad
+last_updated: 2026-12-22
+checksum: 75fc9ad5db793ab2e6f0dddaacfb2b05a92bcfa397a4bff4c5124bae4e67b98f
 ---
 
 # ArtifactCanvas — Component Spec
@@ -103,15 +103,15 @@ Extension points: the root `section` carries `data-slot="artifact-canvas"` and t
 
 ## Props
 
-| Prop           | Type                              | Default      | Required | JSDoc                                                                                                   |
-| -------------- | --------------------------------- | ------------ | -------- | ------------------------------------------------------------------------------------------------------- |
-| `title`        | `string`                          | —            | true     | File name or title of the artifact (`top-orders.sql`); names the panel.                                 |
-| `meta`         | `string`                          | `''`         | false    | Facts that help recognize it, after the title: language, size, rows (`SQL, 12 lines`).                 |
+| Prop           | Type                              | Default      | Required | JSDoc                                                                                                                                                 |
+| -------------- | --------------------------------- | ------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`        | `string`                          | —            | true     | File name or title of the artifact (`top-orders.sql`); names the panel.                                                                               |
+| `meta`         | `string`                          | `''`         | false    | Facts that help recognize it, after the title: language, size, rows (`SQL, 12 lines`).                                                                |
 | `type`         | `'code' \| 'table' \| 'document'` | `'document'` | false    | What the artifact is; sets `data-type` and the fallback icon, which a known file extension in `title` overrides. The body is always the owner's slot. |
-| `versions`     | `number`                          | `1`          | false    | How many versions exist. With more than one, the toolbar shows the `ResponseBranches` pager.            |
-| `copyValue`    | `string`                          | `''`         | false    | Text the Copy control puts on the clipboard, of the version shown. Empty hides Copy.                    |
-| `downloadHref` | `string`                          | `''`         | false    | URL of the version shown, for Download (`download` takes the title). Empty hides Download.              |
-| `streaming`    | `boolean`                         | `false`      | false    | A new version is being generated: the pager locks, the body is `aria-busy` and a polite status says so. |
+| `versions`     | `number`                          | `1`          | false    | How many versions exist. With more than one, the toolbar shows the `ResponseBranches` pager.                                                          |
+| `copyValue`    | `string`                          | `''`         | false    | Text the Copy control puts on the clipboard, of the version shown. Empty hides Copy.                                                                  |
+| `downloadHref` | `string`                          | `''`         | false    | URL of the version shown, for Download (`download` takes the title). Empty hides Download.                                                            |
+| `streaming`    | `boolean`                         | `false`      | false    | A new version is being generated: the pager locks, the body is `aria-busy` and a polite status says so.                                               |
 
 ## v-model
 
@@ -169,10 +169,11 @@ Extension points: the root `section` carries `data-slot="artifact-canvas"` and t
 - The root is a `section` named by its title (`aria-labelledby`), so it is a region landmark (`top-orders.sql`). The title is an `h2` with `tabindex="-1"`, the target of `focus()`.
 - Close is an `IconButton` named `Close <title>`; Copy `Copy <title>`; Download `Download <title>`. The pager is `ResponseBranches` (`Artifact versions`, `Previous version`, `Next version`, a polite `2 of 3`).
 - The body is a focusable scroll region named `<title> content`, so keyboard readers can scroll a long artifact; it is `aria-busy` while streaming.
-- Keyboard: `Tab` order is the header actions and Close, then the toolbar, then the body; `Escape` anywhere inside closes the panel unless an inner control already handled it (`defaultPrevented`). Resizing is `Resizable.Handle`'s (arrow keys, Home, End).
+- Keyboard: `Tab` order is the header actions and Close, then the toolbar, then the body; `Escape` anywhere inside closes the panel unless an inner control already handled it (`defaultPrevented`), a tooltip, hover card or suggestion list is open (that `Escape` closes it, the next one the panel) or text is being composed. Resizing is `Resizable.Handle`'s (arrow keys, Home, End).
 - The streaming status is announced once when generation starts, through the page's one polite live region (`useAnnouncer`).
 - Contrast, documented pairs only (`rules/azion-ui-tokens.md` § Contrast): the title in `--text-default` and the meta in `--text-muted` on `--bg-surface` (the root); the icon in `--text-muted` on `--bg-surface-raised` (the tile); the streaming pulse changes opacity only and keeps the same pair. The dividers are `--border-default`.
 - Focus: the title, the body region and every control draw the theme focus ring (`focus-ring`, `focus-ring-inset` on the scroll region).
+
 ## Internationalization
 
 | Key                        | English source             | Override prop |
@@ -197,7 +198,7 @@ Extension points: the root `section` carries `data-slot="artifact-canvas"` and t
 
 - Container queries: none; the canvas fills its pane (`h-full w-full`), and the toolbar wraps.
 - Narrow: under the `md` breakpoint the owner shows the canvas in a full-height `Drawer` instead of a pane; the component is the same.
-- Touch: icon controls are `IconButton` small, drawn 28 px; on a coarse pointer its invisible touch-target span makes the hit area 44 × 44 px. The `Close`, `Copy` and `Download` controls and the pager inherit it.
+- Touch: icon controls are `IconButton` small, drawn 28 px; on a coarse pointer its invisible touch-target span makes the hit area 44 × 44 px. The `Close`, `Copy` and `Download` controls and the pager inherit it. The header actions sit `--spacing-md` apart on a coarse pointer.
 - Reflow: no horizontal page scroll at 320 px; wide content scrolls inside the body.
 
 ## Performance

@@ -2,6 +2,7 @@ import userEvent from '@testing-library/user-event'
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import Still from '../../../../examples/client-quotes-section/still.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ClientQuotesSection from './client-quotes-section.vue'
 
@@ -166,5 +167,14 @@ describe('ClientQuotesSection', () => {
     const link = getByRole('link', { name: 'Read the stories (opens in a new tab)' })
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('fills the client row and leads with the second client in the Still example', () => {
+    const { getAllByRole, queryByRole } = render(Still)
+
+    const tabs = getAllByRole('tab')
+    expect(tabs).toHaveLength(6)
+    expect(tabs[1]).toHaveAttribute('aria-selected', 'true')
+    expect(queryByRole('button', { name: /pause/i })).toBeNull()
   })
 })

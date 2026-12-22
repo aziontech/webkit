@@ -8,6 +8,7 @@
     useAppNavigation
   } from '../../../composables/use-app-navigation'
   import { useAppNavigationMenu } from '../../../composables/use-app-navigation-menu'
+  import { useRouteFocus } from '../../../composables/use-route-focus'
   import { useRouterLinks } from '../../../composables/use-router-links'
   import { useShortcuts } from '../../../composables/use-shortcuts'
   import { useTranslate } from '../../../composables/use-translate'
@@ -27,7 +28,6 @@
   import type { SidebarCollapsible } from '../sidebar/sidebar.vue'
   import { useConsoleLayoutActivity } from './composables/use-console-layout-activity'
   import { useConsoleLayoutNavAudit } from './composables/use-console-layout-nav-audit'
-  import { useConsoleLayoutRouteFocus } from './composables/use-console-layout-route-focus'
   import {
     ConsoleLayoutInjectionKey,
     type ConsoleLayoutTrail,
@@ -232,7 +232,7 @@
     if (previous) navDrawer.close()
   })
 
-  useConsoleLayoutRouteFocus(mainEl, pageKey)
+  useRouteFocus(mainEl, pageKey)
 
   if (dev)
     useConsoleLayoutNavAudit(

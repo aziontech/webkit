@@ -3,7 +3,8 @@ import '../../../test/reflow.css'
 import placeholderClip from '@aziontech/ui/assets/placeholder-clip.webm'
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, ref } from 'vue'
 
 import Autoplay from '../../../../examples/doc-frame/autoplay.vue'
 import Clip from '../../../../examples/doc-frame/clip.vue'
@@ -12,6 +13,9 @@ import Image from '../../../../examples/doc-frame/image.vue'
 import WithHint from '../../../../examples/doc-frame/with-hint.vue'
 import WithRichCaption from '../../../../examples/doc-frame/with-rich-caption.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import Dialog from '../../overlay/dialog/dialog.vue'
+import DialogContent from '../../overlay/dialog/dialog-content.vue'
+import DialogTitle from '../../overlay/dialog/dialog-title.vue'
 import DocFrame from './doc-frame.vue'
 
 // Browser mode loads no Tailwind — border/fade/FLIP belong to the visual gate; asserted
@@ -316,6 +320,23 @@ describe('DocFrame', () => {
       }
     })
 
+    it.each([
+      ['AbortError', 'Pause animation: The loop'],
+      ['NotAllowedError', 'Play animation: The loop']
+    ])('names the control for a start rejected with %s', async (name, label) => {
+      const play = vi
+        .spyOn(HTMLMediaElement.prototype, 'play')
+        .mockRejectedValue(new DOMException('', name))
+      try {
+        render(DocFrame, { props: { src: placeholderClip, alt: 'The loop', autoplay: true } })
+        await flush()
+        expect(play).toHaveBeenCalled()
+        expect(pauseControls()[0]?.getAttribute('aria-label')).toBe(label)
+      } finally {
+        play.mockRestore()
+      }
+    })
+
     it('shows no pause control on a clip the reader plays with its own controls', () => {
       render(DocFrame, { props: { src: '/media/flow-diagram.webm', alt: 'The flow' } })
       expect(pauseControls()).toHaveLength(0)
@@ -368,6 +389,40 @@ describe('DocFrame', () => {
         await flush()
         expect(zoomDialog()).toBeNull()
         expect(document.activeElement).toBe(trigger)
+      } finally {
+        restore()
+      }
+    })
+
+    it('holds the focus and takes the first Escape inside a Dialog', async () => {
+      const restore = emulateReducedMotion()
+      try {
+        const open = ref(true)
+        const Host = defineComponent({
+          render: () =>
+            h(
+              Dialog,
+              { open: open.value, 'onUpdate:open': (next: boolean) => (open.value = next) },
+              () =>
+                h(DialogContent, null, () => [
+                  h(DialogTitle, null, () => 'Template'),
+                  h(DocFrame, { src: '/docs/shot.png', alt: 'A capture' })
+                ])
+            )
+        })
+        const { findByTestId } = render(Host)
+        await userEvent.click(await findByTestId('doc-frame__zoom-trigger'))
+        await flush()
+        await flush()
+        await userEvent.keyboard('{Tab}')
+        expect(zoomDialog()?.contains(document.activeElement)).toBe(true)
+        await userEvent.keyboard('{Escape}')
+        await flush()
+        expect(zoomDialog()).toBeNull()
+        expect(open.value).toBe(true)
+        await userEvent.keyboard('{Escape}')
+        await flush()
+        expect(open.value).toBe(false)
       } finally {
         restore()
       }

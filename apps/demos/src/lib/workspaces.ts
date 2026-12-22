@@ -95,15 +95,16 @@ const workspacesUnder = (id: string) => {
   return found
 }
 
-export const switchWorkspace = (id: string) => {
+export const workspaceIn = (id: string) => {
   const target = findAccount(id)
-  if (!target) return undefined
-  const workspace =
-    target.type === 'workspace'
-      ? target
-      : [...workspacesUnder(target.id)].sort(
-          (first, second) => accessedAt(second) - accessedAt(first)
-        )[0]
+  if (!target || target.type === 'workspace') return target
+  return workspacesUnder(target.id).sort(
+    (first, second) => accessedAt(second) - accessedAt(first)
+  )[0]
+}
+
+export const switchWorkspace = (id: string) => {
+  const workspace = workspaceIn(id)
   if (!workspace) return undefined
   currentWorkspaceId.value = workspace.id
   hierarchy.value = hierarchy.value.map((entry) =>

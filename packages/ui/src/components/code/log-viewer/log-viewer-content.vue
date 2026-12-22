@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, h, ref, useAttrs, watch } from 'vue'
+  import { type ComponentPublicInstance, computed, h, nextTick, ref, useAttrs, watch } from 'vue'
 
   import { useLazyChunks } from '../../../composables/use-lazy-chunks'
   import { useTranslate } from '../../../composables/use-translate'
@@ -72,6 +72,17 @@
     () => !ctx.loading.value && !ctx.error.value && ctx.filteredLines.value.length > 0
   )
 
+  const bodyEl = ref<ComponentPublicInstance | null>(null)
+
+  const onClearSearch = async () => {
+    if (ctx.clearSearch()) return
+    await nextTick()
+    const body: unknown = bodyEl.value?.$el
+    if (!(body instanceof HTMLElement)) return
+    if (!body.hasAttribute('tabindex')) body.setAttribute('tabindex', '-1')
+    body.focus()
+  }
+
   const columns = computed(() => {
     let time = 0
     let level = 0
@@ -118,9 +129,11 @@
   const LINE_MESSAGE_CLASS =
     'relative z-1 flex min-w-0 flex-1 items-center gap-(--spacing-xs) text-(--text-default) ' +
     'data-[level=error]:text-(--danger-foreground) ' +
-    'data-[type=success]:gap-(--spacing-xs) ' +
+    'data-[type=success]:gap-(--spacing-xs) sm:data-[type=framework-version]:flex-wrap ' +
     'data-[level=warn]:text-(--warning-foreground) ' +
     'max-sm:whitespace-nowrap'
+
+  const LINE_PART_CLASS = 'min-w-0 break-words max-sm:shrink-0 max-sm:whitespace-nowrap'
 </script>
 
 <template>
@@ -174,6 +187,7 @@
 
     <ScrollArea
       v-if="showLines"
+      ref="bodyEl"
       orientation="both"
       fade
       dir="ltr"
@@ -241,12 +255,13 @@
                 :data-level="line.level"
               >
                 <template v-if="line.type === 'framework-version'">
-                  <span class="shrink-0 whitespace-nowrap">
+                  <span :class="LINE_PART_CLASS">
                     <Highlight :text="line.message" />
                   </span>
                   <span
                     v-if="line.suffix"
-                    class="shrink-0 whitespace-nowrap text-(--text-muted)"
+                    class="text-(--text-muted)"
+                    :class="LINE_PART_CLASS"
                   >
                     <Highlight :text="line.suffix" />
                   </span>
@@ -278,14 +293,15 @@
                 <span
                   :data-testid="`${ctx.testId.value}__line-message`"
                   dir="auto"
-                  class="relative z-1 flex min-w-0 flex-1 items-center gap-(--spacing-xl) text-(--text-default) max-sm:whitespace-nowrap"
+                  class="relative z-1 flex min-w-0 flex-1 items-center gap-x-(--spacing-xl) gap-y-(--spacing-2xs) text-(--text-default) max-sm:whitespace-nowrap sm:flex-wrap"
                 >
-                  <span class="min-w-16 shrink-0 whitespace-nowrap">
+                  <span class="min-w-16 break-words max-sm:shrink-0 max-sm:whitespace-nowrap">
                     <Highlight :text="line.message" />
                   </span>
                   <span
                     v-if="line.folderType"
-                    class="shrink-0 whitespace-nowrap text-(--text-muted)"
+                    class="text-(--text-muted)"
+                    :class="LINE_PART_CLASS"
                   >
                     <Highlight :text="line.folderType" />
                   </span>
@@ -298,15 +314,17 @@
                     <span>
                       <Highlight :text="line.size" />
                     </span>
-                    <span
-                      class="text-(--text-muted)"
-                      aria-hidden="true"
-                      >|</span
-                    >
-                    <span class="text-(--text-muted)">{{ t('logViewer.gzip') }}</span>
-                    <span>
-                      <Highlight :text="line.gzipSize ?? ''" />
-                    </span>
+                    <template v-if="line.gzipSize">
+                      <span
+                        class="text-(--text-muted)"
+                        aria-hidden="true"
+                        >|</span
+                      >
+                      <span class="text-(--text-muted)">{{ t('logViewer.gzip') }}</span>
+                      <span>
+                        <Highlight :text="line.gzipSize" />
+                      </span>
+                    </template>
                   </span>
                 </span>
               </template>
@@ -318,6 +336,7 @@
 
     <ListState
       v-else
+      ref="bodyEl"
       size="medium"
       :data-testid="`${testId}__state`"
       class="h-full min-h-[var(--log-viewer-state-height,15rem)] justify-center bg-(--bg-canvas) px-(--spacing-md) py-(--spacing-sm) data-[type=loading]:py-(--spacing-xl)"
@@ -347,7 +366,7 @@
           variant="secondary"
           size="small"
           :disabled="ctx.disabled.value"
-          @click="ctx.setSearch('')"
+          @click="onClearSearch"
         />
       </template>
     </ListState>

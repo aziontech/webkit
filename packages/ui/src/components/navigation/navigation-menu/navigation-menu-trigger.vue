@@ -68,12 +68,6 @@
 
   const resolveElement = () => resolveHostElement(controlEl.value)
 
-  const syncHighlight = () => {
-    if (isLink.value && isActive.value) {
-      listHighlight?.setTarget(resolveElement())
-    }
-  }
-
   const registeredLinkEl = ref<HTMLElement | null>(null)
 
   const syncLinkRegistration = (element: HTMLElement | null) => {
@@ -186,13 +180,19 @@
     )
   }
 
-  onMounted(() => {
-    syncTriggerRegistration()
-    syncHighlight()
-  })
+  onMounted(syncTriggerRegistration)
 
   watch(controlEl, syncTriggerRegistration)
-  watch(isActive, syncHighlight)
+
+  watch(
+    () => (isLink.value && isActive.value ? resolveElement() : null),
+    (element, _previous, onCleanup) => {
+      if (!element) return
+      listHighlight?.setCurrent(element)
+      onCleanup(() => listHighlight?.releaseCurrent(element))
+    },
+    { flush: 'post' }
+  )
 
   watch(itemOpen, (open) => {
     if (!open) {

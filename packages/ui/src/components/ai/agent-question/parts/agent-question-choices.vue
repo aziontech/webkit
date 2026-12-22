@@ -172,7 +172,7 @@
       @update:model-value="setSingle"
     >
       <template #option="{ option }">
-        <bdi class="me-(--spacing-xl)">{{ option.label }}</bdi>
+        <span class="block me-(--spacing-xl)"><bdi>{{ option.label }}</bdi></span>
         <span
           v-if="letterOf(options.indexOf(option))"
           aria-hidden="true"

@@ -20,6 +20,8 @@ export interface UseNavigationMenuListHighlightReturn {
   selectorStyle: ComputedRef<CSSProperties>
   visible: ComputedRef<boolean>
   setTarget: (target: NavigationMenuHighlightTarget) => void
+  setCurrent: (element: HTMLElement) => void
+  releaseCurrent: (element: HTMLElement) => void
   onTargetPointerleave: (event: PointerEvent, target: NavigationMenuHighlightTarget) => void
   onListPointerleave: (event: PointerEvent) => void
   syncToActiveTrigger: () => void
@@ -27,6 +29,9 @@ export interface UseNavigationMenuListHighlightReturn {
 }
 
 type HighlightRoot = Pick<UseNavigationMenuContextReturn, 'activeTriggerEl' | 'menuOpen'>
+
+const isHovered = (element: HTMLElement | null) =>
+  Boolean(element?.matches(':hover') && globalThis.matchMedia('(hover: hover)').matches)
 
 function createHighlightTarget(resolveContainer: () => HTMLElement | null) {
   const activeTargetEl = shallowRef<HTMLElement | null>(null)
@@ -62,7 +67,7 @@ function createHighlightTarget(resolveContainer: () => HTMLElement | null) {
 
   const setTarget = (target: NavigationMenuHighlightTarget) => {
     const element = resolveHostElement(target)
-    if (!element) return
+    if (!element || !resolveContainer()?.contains(element)) return
     activeTargetEl.value = element
     measureTarget(element)
   }
@@ -76,12 +81,14 @@ function createHighlightTarget(resolveContainer: () => HTMLElement | null) {
   return { activeTargetEl, selectorStyle, visible, hide, setTarget, remeasure }
 }
 
-function observeContainerResize(resolveContainer: () => HTMLElement | null, onResize: () => void) {
+function observeLayout(resolveContainer: () => HTMLElement | null, onChange: () => void) {
   let resizeObserver: ResizeObserver | undefined
+  let mutationObserver: MutationObserver | undefined
 
   const disconnect = () => {
     resizeObserver?.disconnect()
-    resizeObserver = undefined
+    mutationObserver?.disconnect()
+    resizeObserver = mutationObserver = undefined
   }
 
   watch(
@@ -89,31 +96,22 @@ function observeContainerResize(resolveContainer: () => HTMLElement | null, onRe
     (element) => {
       disconnect()
       if (!element || typeof globalThis.ResizeObserver === 'undefined') return
-      resizeObserver = new globalThis.ResizeObserver(onResize)
-      resizeObserver.observe(element)
-    },
-    { immediate: true }
-  )
-
-  onScopeDispose(disconnect)
-}
-
-function observeDirection(resolveContainer: () => HTMLElement | null, onChange: () => void) {
-  let mutationObserver: MutationObserver | undefined
-
-  const disconnect = () => {
-    mutationObserver?.disconnect()
-    mutationObserver = undefined
-  }
-
-  watch(
-    resolveContainer,
-    (element) => {
-      disconnect()
-      const owner = element?.closest('[dir]') ?? element?.ownerDocument.documentElement
-      if (!owner || typeof globalThis.MutationObserver === 'undefined') return
-      mutationObserver = new globalThis.MutationObserver(onChange)
-      mutationObserver.observe(owner, { attributes: true, attributeFilter: ['dir'] })
+      const list = element.querySelector('ul')
+      const sizes = (resizeObserver = new globalThis.ResizeObserver(onChange))
+      const observeItems = () => {
+        for (const item of list?.children ?? []) sizes.observe(item)
+      }
+      sizes.observe(element)
+      observeItems()
+      mutationObserver = new globalThis.MutationObserver(() => {
+        observeItems()
+        onChange()
+      })
+      mutationObserver.observe(element.closest('[dir]') ?? element.ownerDocument.documentElement, {
+        attributes: true,
+        attributeFilter: ['dir']
+      })
+      if (list) mutationObserver.observe(list, { childList: true })
     },
     { immediate: true }
   )
@@ -133,6 +131,27 @@ export function useNavigationMenuListHighlight(
     if (root.activeTriggerEl.value) setTarget(root.activeTriggerEl.value)
   }
 
+  let currentEl: HTMLElement | null = null
+
+  const rest = () => {
+    const openEl = root.menuOpen.value ? root.activeTriggerEl.value : null
+    const target = [openEl, currentEl].find((el) => el && resolveContainer()?.contains(el))
+    if (target) setTarget(target)
+    else hide()
+  }
+
+  const setCurrent = (element: HTMLElement) => {
+    if (!resolveContainer()?.contains(element)) return
+    currentEl = element
+    rest()
+  }
+
+  const releaseCurrent = (element: HTMLElement) => {
+    if (currentEl !== element) return
+    currentEl = null
+    if (activeTargetEl.value === element) hide()
+  }
+
   const leftTowardsList = (event: PointerEvent) => {
     const related = event.relatedTarget as Node | null
     return Boolean(related && resolveContainer()?.contains(related))
@@ -140,24 +159,14 @@ export function useNavigationMenuListHighlight(
 
   const onTargetPointerleave = (event: PointerEvent, target: NavigationMenuHighlightTarget) => {
     if (leftTowardsList(event)) return
-    if (root.menuOpen.value && root.activeTriggerEl.value) {
-      setTarget(root.activeTriggerEl.value)
-      return
-    }
-    if (resolveHostElement(target) === activeTargetEl.value) hide()
+    if (root.menuOpen.value || resolveHostElement(target) === activeTargetEl.value) rest()
   }
 
   const onListPointerleave = (event: PointerEvent) => {
-    if (leftTowardsList(event)) return
-    if (root.menuOpen.value) {
-      syncToActiveTrigger()
-      return
-    }
-    hide()
+    if (!leftTowardsList(event)) rest()
   }
 
-  observeContainerResize(resolveContainer, remeasure)
-  observeDirection(resolveContainer, remeasure)
+  observeLayout(resolveContainer, remeasure)
 
   watch(
     () => root.activeTriggerEl.value,
@@ -170,6 +179,7 @@ export function useNavigationMenuListHighlight(
     () => root.menuOpen.value,
     (open) => {
       if (open) syncToActiveTrigger()
+      else if (!isHovered(activeTargetEl.value)) rest()
     }
   )
 
@@ -177,6 +187,8 @@ export function useNavigationMenuListHighlight(
     selectorStyle,
     visible,
     setTarget,
+    setCurrent,
+    releaseCurrent,
     onTargetPointerleave,
     onListPointerleave,
     syncToActiveTrigger,

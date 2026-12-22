@@ -22,6 +22,7 @@ describe('shell/shell-ai-chat', () => {
     const view = render(ShellAiChat)
     const rail = view.getByRole('navigation', { name: 'Azion AI' })
     expect(within(rail).getByText('Purge the cache after a deploy')).toBeTruthy()
+    expect(within(rail).getAllByRole('button', { name: 'New chat' })).toHaveLength(1)
     expect(view.getAllByRole('main')).toHaveLength(1)
     expect(within(view.getByRole('main')).getByRole('heading', { level: 1 })).toHaveTextContent(
       'What can I help with, Jane?'
@@ -64,6 +65,21 @@ describe('shell/shell-ai-chat', () => {
     await userEvent.click(within(bar).getByRole('button', { name: 'Open chats' }))
     const drawer = await screen.findByRole('dialog', { name: 'Chats' })
     expect(within(drawer).getByText('Purge the cache after a deploy')).toBeTruthy()
+  })
+
+  it('groups the chats it is given by the current time when now is left out', () => {
+    const view = render(ShellAiChat, {
+      props: {
+        chats: [
+          { id: 'a', title: 'Roll back production', updatedAt: new Date().toISOString() },
+          { id: 'b', title: 'Old cache rules', updatedAt: '2026-12-03T11:10:00Z' }
+        ],
+        projects: []
+      }
+    })
+    const today = view.container.querySelector<HTMLElement>('[data-group="today"]')!
+    expect(within(today).getByText('Roll back production')).toBeTruthy()
+    expect(within(today).queryByText('Old cache rules')).toBeNull()
   })
 
   it('emits the account item the reader picks', async () => {

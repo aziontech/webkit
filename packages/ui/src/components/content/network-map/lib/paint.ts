@@ -6,7 +6,8 @@ import {
   drawNodes,
   drawRoutes,
   drawSphere,
-  type Paint
+  type Paint,
+  placeLabels
 } from './draw'
 import { type Frame, globeProjector, mapProjector } from './geometry'
 
@@ -67,11 +68,12 @@ export function paintNetworkMap(
 ) {
   const paint = painter(surface, scene, view, motion)
   paint.context.clearRect(0, 0, surface.width, surface.height)
+  const labels = placeLabels(paint, scene.named, surface.width, surface.height)
   drawSphere(paint)
-  drawLand(paint)
-  if (scene.edges) drawNodes(paint)
+  drawLand(paint, labels)
+  if (scene.edges) drawNodes(paint, labels)
   drawRoutes(paint, scene.pairs)
   drawCities(paint, scene.cities)
-  if (scene.named.length) drawLabels(paint, scene.named, surface.width, surface.height)
+  drawLabels(paint, labels)
   paint.context.globalAlpha = 1
 }

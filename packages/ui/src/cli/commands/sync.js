@@ -1,5 +1,5 @@
 import { applyPlan } from '../apply.js'
-import { planSync, resolveBundleRoot } from '../sync.js'
+import { ORPHAN_HINT, planSync, resolveBundleRoot } from '../sync.js'
 import { err, out } from './output.js'
 
 const SYNC_LABELS = {
@@ -20,7 +20,8 @@ function printSyncTable(plan) {
     if (!entry.action) continue
     acted += 1
     const forced = entry.action.forced === true
-    out(`${syncLabel(entry.state, forced)} ${entry.path} (${entry.state})\n`)
+    const hint = entry.state === 'orphan' ? ` — ${ORPHAN_HINT}` : ''
+    out(`${syncLabel(entry.state, forced)} ${entry.path} (${entry.state})${hint}\n`)
   }
   for (const [name, fragment] of [
     ['AGENTS.md', plan.fragment],

@@ -60,7 +60,7 @@ On its own page: [site-pages/composition-and-frame.md](site-pages/composition-an
 
 ## Heroes
 
-A hero is one of two families. A **band hero** is a ruled strip at the top of the column: `hero-section` `variant` `title-band`, `center-band` and `compact-band`. A **screen hero** fills the first screen: `center`, `copy-beside-art`, `copy-on-top-art` and `pixel-floor`. Which variant each page type opens with is the matrix in `hero-section`'s When to use. Every hero carries one primary action followed by one outlined action (`primaryAction`, `secondaryAction`), labelled from SD-04.
+A hero is one of two families. A **band hero** is a ruled strip at the top of the column: `hero-section` `variant` `title-band`, `center-band` and `compact-band`. A **screen hero** fills the first screen: `center`, `copy-beside-art` and `copy-on-top-art`. Which variant each page type opens with is the matrix in `hero-section`'s When to use. Every hero carries one primary action followed by one outlined action (`primaryAction`, `secondaryAction`), labelled from SD-04.
 
 On its own page: [site-pages/heroes.md](site-pages/heroes.md). It covers: SD-05 · A band hero is followed by no gap; SD-06 · The client marquee belongs to the screen hero; SD-07 · A hero headline holds two lines, never three; SD-09 · Every hero has an eyebrow with the `//` prefix.
 

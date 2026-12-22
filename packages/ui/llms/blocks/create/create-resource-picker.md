@@ -79,7 +79,7 @@ The block takes its resources through props, keeps the answer in `v-model`s and 
 | --- | --- | --- |
 | `create` | `{ error, create }` | Replaces the inline Name field in New; left empty, the Name field is the default. |
 
-The OptionalBinding band (`parts/firewall-binding.vue`) takes the same contract: `firewalls` (left out, the sample renders), `loading` for the next page and `error` for the required message, and it emits `load-more` with the event; it runs no timer, so the app sets `loading` while it fetches the next page.
+The OptionalBinding band (`parts/firewall-binding.vue`) takes the same contract: `firewalls` (left out, the sample renders), `loading` for the next page and `error` for the required message, and it emits `load-more` with the event; it runs no timer, so the app sets `loading` while it fetches the next page. The answer comes through its models: `v-model:bound` (the opt-in switch), `v-model:mode` (`existing` or `new`), `v-model:selected-key` (the chosen firewall), `v-model:name` and `v-model:module-keys` (the new firewall's name and the modules turned on, `['waf']` by default). `project-name` is the resource it protects; the new name starts from it.
 
 To go live, render the block from the create flow that owns the request and the answer:
 

@@ -1,5 +1,6 @@
+import userEvent from '@testing-library/user-event'
 import { render, within } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import Default from '../../../../examples/subheader/default.vue'
 import Sizes from '../../../../examples/subheader/sizes.vue'
@@ -58,6 +59,32 @@ describe('Subheader', () => {
     expect(getByTestId('subheader__title').getAttribute('data-size')).toBe(size)
     expect(getByTestId('subheader__title').className).toContain('text-(--text-default)')
     expect(getByTestId('subheader__title').className).not.toContain('text-label')
+  })
+
+  it('copies the address of the moment, not the one the band mounted at', async () => {
+    const user = userEvent.setup()
+    const before = location.href
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+    const view = within(
+      render(Subheader, { props: { title: 'Payments', anchor: 'payments' } })
+        .container as HTMLElement
+    )
+    const button = view.getByRole('button', { name: 'Copy link to the Payments section' })
+    const url = new URL(before)
+    url.hash = ''
+    url.searchParams.set('period', 'month')
+    history.replaceState(history.state, '', url)
+    try {
+      await user.click(button)
+      expect(writeText).toHaveBeenLastCalledWith(`${url.href}#payments`)
+      url.searchParams.set('period', 'year')
+      history.replaceState(history.state, '', url)
+      await user.keyboard('[Space]')
+      expect(writeText).toHaveBeenLastCalledWith(`${url.href}#payments`)
+    } finally {
+      history.replaceState(history.state, '', before)
+      writeText.mockRestore()
+    }
   })
 
   it('renders the info slot right after the title, outside the h2', () => {

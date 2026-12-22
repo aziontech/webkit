@@ -83,9 +83,10 @@
 
   const onResourceAction = async (_event: Event, value: unknown) => {
     if (value === 'settings') openSettings()
-    if (value === 'copy-url' && (await copyText(`https://${resource.value.domain}`))) {
+    if (value !== 'copy-url') return
+    if (await copyText(`https://${resource.value.domain}`))
       toast.success('URL copied.', { closable: true })
-    }
+    else toast.error('The URL could not be copied.', { closable: true })
   }
 
   const openDeploy = () => {

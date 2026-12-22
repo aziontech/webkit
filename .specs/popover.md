@@ -3,13 +3,13 @@ name: popover
 category: overlay
 structure: composition
 status: implemented
-spec_version: 16
+spec_version: 17
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=482-954
   node_id: 482:954
-checksum: bf75b1946c53bebce5ed7f3d5cc173b8201bdd11ad1e9d793cc623fe5a5e40d9
+checksum: 0acf1dcfd6f0c03bd816fdf31cb664faefdb864eff9ef5a5c3c9676bf3ff89f3
 created: 2026-06-30
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # Popover — Component Spec
@@ -260,7 +260,7 @@ _None._ Resolved 2026-11-18: the title uses `.text-title-sm`, the flat 14px medi
 - `motion-reduce:animate-none` on `animate-popup-scale-*`; `motion-reduce:transition-none` on `transition-colors` for hover/focus states.
 - Touch target: the trigger is the consumer's control and keeps its own target; the close `IconButton` follows `IconButton`'s own target sizing.
 - Teleported content: the teleported `role="dialog"` panel binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
-- `PopoverHeader` keeps its `header` tag with `role="none"`, so an open popover does not expose a `banner` landmark (pinned by `src/test/screen-reader.test.ts`).
+- `PopoverHeader` and `PopoverFooter` keep their `header` and `footer` tags with `role="none"`, so an open popover does not expose a `banner` or `contentinfo` landmark (pinned by `src/test/screen-reader.test.ts`).
 - WAI-ARIA patterns: `popover` (a non-modal dialog). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples

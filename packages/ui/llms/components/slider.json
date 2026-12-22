@@ -144,7 +144,7 @@
   {
    "name": "change",
    "payload": "TValue",
-   "notes": "Commit signal: emitted on pointer release after a drag or a track press that changed the value, and after each keyboard step, with the committed value (a tuple for a range). Lets the consumer persist once per interaction instead of once per drag frame (`update:modelValue` fires continuously). A value event, so no DOM event in the payload (see `contributing/rules/event-payloads.md`). Not emitted while `disabled` or `readonly`."
+   "notes": "Commit signal: emitted on pointer release after a drag or a track press that changed the value, after each keyboard step, and after a screen reader adjusts the native range without a key press, with the committed value (a tuple for a range). Lets the consumer persist once per interaction instead of once per drag frame (`update:modelValue` fires continuously). A value event, so no DOM event in the payload (see `contributing/rules/event-payloads.md`). Not emitted while `disabled` or `readonly`."
   }
  ],
  "slots": [],

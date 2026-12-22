@@ -308,6 +308,41 @@ describe('Resizable', () => {
       expect(pane.dataset.state).toBe('open')
     })
 
+    it.each([
+      { side: 'after', shrink: 'ArrowRight', grow: 'ArrowLeft' },
+      { side: 'before', shrink: 'ArrowLeft', grow: 'ArrowRight' }
+    ])(
+      'only the growing arrow opens a collapsed pane $side the handle (A9-C15-6)',
+      async ({ side, shrink, grow }) => {
+        const flexible = h(ResizablePane, null, { default: () => 'document' })
+        const sized = () =>
+          h(
+            ResizablePane,
+            { basis: 200, min: 160, max: 600, collapsible: true, 'data-testid': 'sized' },
+            { default: () => 'preview' }
+          )
+        const handleNode = () => h(ResizableHandle, { 'aria-label': 'Resize the preview' })
+        const { getByRole, getByTestId } = render(Resizable, {
+          slots: {
+            default: () =>
+              side === 'after'
+                ? [flexible, handleNode(), sized()]
+                : [sized(), handleNode(), flexible]
+          }
+        })
+        await nextTick()
+        const handle = getByRole('separator')
+        await fireEvent.keyDown(handle, { key: 'Enter' })
+        expect(getByTestId('sized').dataset.state).toBe('closed')
+        await fireEvent.keyDown(handle, { key: shrink })
+        await fireEvent.keyDown(handle, { key: shrink, shiftKey: true })
+        expect(getByTestId('sized').dataset.state).toBe('closed')
+        expect(handle.getAttribute('aria-valuenow')).toBe('0')
+        await fireEvent.keyDown(handle, { key: grow })
+        expect(getByTestId('sized').dataset.state).toBe('open')
+      }
+    )
+
     it('has no expanded model: only open drives the pane', async () => {
       const { getAllByTestId } = await setup({ expanded: false, collapsible: true })
       expect(getAllByTestId('resizable-pane')[1].dataset.state).toBe('open')

@@ -114,6 +114,7 @@ Each mega-menu lists its panel as columns of groups, and the sheet's drill-down 
 ## States
 
 - Visual states: `default`; the sheet is `open` or closed (local state, owned by `drawer`)
+- A group with an `href` is a link in both places: its header in the panel, and the first row of the group in the sheet, in place of the header text
 - Closing the sheet resets its drill path; following a leaf of the tree closes the sheet
 - The sheet closes on its own when the viewport reaches `xl` (80rem), where the bar shows every entry and the menu button is gone
 - The bar reads its own inline inset on mount and on resize, so the four-column panel's collision padding lands it on the page column's leading edge
@@ -136,7 +137,7 @@ Each mega-menu lists its panel as columns of groups, and the sheet's drill-down 
 - Container queries: none; the bar switches at viewport breakpoints.
 - Narrow (below `xl`, 80rem): the menus, links and contact leave the bar for the sheet behind the menu button; below `sm` the secondary action steps out unless `secondaryActionOnPhones`. When the bar's content box is under 20rem (a 320 px phone) the AZION wordmark gives way to the reduced "A" mark, so the sign-up button never covers it. Reaching `xl` while the sheet is open closes it.
 - Search: the `search-trigger` is first in the end group at every width. While the bar's content box is 47rem (752 px) or wider it is the field: magnifier, `Search` and the `⌘K` keycap (`Ctrl K` off Apple platforms, drawn by `kbd`); narrower (tablet and phone) it folds to a 32 × 32 px magnifier button named "Search", with the label as a tooltip and a 44 px touch area, beside the call to action. It never moves into the sheet. On a touch screen (`pointer: coarse`) the keycap is hidden at every width, since there is no keyboard to press it; the field keeps its label. Every form opens the same palette: the click and ⌘K / Ctrl K both emit `search`.
-- Touch: medium buttons and icon buttons extend to 44 × 44 px on a coarse pointer; the home mark carries an invisible `aria-hidden` touch target that extends its hit area to 44×44 px on a coarse pointer; the phone navigation rows are `SidebarMenu` rows (44 px on a coarse pointer); the mega-menu opens on click as well as hover.
+- Touch: medium buttons and icon buttons extend to 44 × 44 px on a coarse pointer; the home mark carries an invisible `aria-hidden` touch target that extends its hit area to 44×44 px on a coarse pointer; the phone navigation rows are `SidebarMenu` rows (44 px on a coarse pointer); the mega-menu opens on click as well as hover. On a fine pointer the home mark's hit area is 24 × 24 px.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; the sheet scrolls inside `scroll-area`.
 
 ## Internationalization

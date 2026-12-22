@@ -7,6 +7,7 @@ import DefaultExample from '../../../../examples/contribution-graph/default.vue'
 import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeGridPattern } from '../../../test/patterns'
+import { takesKey } from '../../../test/takes-key'
 import ContributionGraph, { type ContributionGraphItem } from './contribution-graph.vue'
 import { buildCalendarGrid } from './lib/calendar-grid'
 
@@ -95,6 +96,12 @@ describe('ContributionGraph', () => {
     const view = mount({ selectedDate: '2026-11-22' })
     await fireEvent.keyDown(cellOn(view, '2026-11-22'), { key: 'Escape' })
     expect(view.emitted('update:selectedDate')?.[0]).toEqual([null])
+  })
+
+  it('leaves Escape to the page when no day is selected', async () => {
+    const view = mount()
+    expect(await takesKey(cellOn(view, '2026-11-22'), 'Escape')).toBe(false)
+    expect(view.emitted('update:selectedDate')).toBeUndefined()
   })
 
   it('moves by week and by day with the keyboard, inside the year', async () => {
@@ -225,6 +232,30 @@ describe('ContributionGraph', () => {
     scroller.scrollLeft = 0
     await fireEvent.scroll(scroller)
     expect(frame.hasAttribute('data-overflow-start')).toBe(false)
+  })
+
+  it('keeps the scroll position and the focused day when the same days arrive again', async () => {
+    const view = mount()
+    const frame = view.getByTestId('contribution-graph__fade-start').parentElement as HTMLElement
+    const scroller = frame.firstElementChild as HTMLElement
+    scroller.style.overflowX = 'auto'
+    scroller.style.width = '160px'
+    const day = cellOn(view, '2026-01-05')
+    day.focus()
+    await fireEvent.keyDown(day, { key: 'ArrowDown' })
+    scroller.scrollLeft = 12
+    await view.rerender({ items: sampleItems.map((item) => ({ ...item })) })
+    await nextTick()
+    await nextTick()
+    expect(scroller.scrollLeft).toBe(12)
+    expect(cellOn(view, '2026-01-06').tabIndex).toBe(0)
+    expect(view.getByTestId('contribution-graph__readout').textContent).toContain('Jan 6')
+
+    await view.rerender({ year: 2025 })
+    await nextTick()
+    await nextTick()
+    expect(scroller.scrollLeft).toBeGreaterThan(12)
+    expect(cellOn(view, '2025-12-31').tabIndex).toBe(0)
   })
 
   it('says it is loading to assistive tech through the page announcer', () => {

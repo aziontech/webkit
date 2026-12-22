@@ -650,6 +650,85 @@ describe('Command', () => {
       await vi.waitFor(() => expect(document.activeElement).toBe(getByTestId('opener')))
     })
 
+    it('leaves Enter and Escape to the input method while it composes text', async () => {
+      const onSelect = vi.fn()
+      render(composed({ defaultOpen: true, onSelect }))
+      await settle()
+      expect(activeText()).toBe('Deploy Project')
+      for (const init of [{ isComposing: true }, { keyCode: 229 }]) {
+        await fireEvent.keyDown(input(), { key: 'Enter', ...init })
+        await fireEvent.keyDown(input(), { key: 'Escape', ...init })
+        await settle()
+      }
+      expect(onSelect).not.toHaveBeenCalled()
+      expect(byTestId('command')?.getAttribute('data-state')).toBe('open')
+    })
+
+    it.each(['icon', 'escape'])(
+      'a press on the search row (%s) focuses the field',
+      async (part) => {
+        await openPalette()
+        const row = byTestId('command-input')!
+        const target = part === 'escape' ? row.querySelector('kbd')! : row.querySelector('i')!
+        const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+        input().blur()
+        target.dispatchEvent(event)
+        expect(event.defaultPrevented).toBe(true)
+        expect(document.activeElement).toBe(input())
+      }
+    )
+
+    describe('the global shortcut', () => {
+      const mac = /mac/i.test(navigator.platform)
+      const press = (init: ConstructorParameters<typeof KeyboardEvent>[1] = {}) => {
+        const event = new KeyboardEvent('keydown', {
+          key: 'k',
+          code: 'KeyK',
+          metaKey: mac,
+          ctrlKey: !mac,
+          bubbles: true,
+          cancelable: true,
+          ...init
+        })
+        document.body.dispatchEvent(event)
+        return event
+      }
+      const state = () => byTestId('command')?.getAttribute('data-state')
+
+      it('toggles once while the keys are held, and keeps the browser default off', async () => {
+        render(composed())
+        await settle()
+        press()
+        await settle()
+        expect(state()).toBe('open')
+        expect(press({ repeat: true }).defaultPrevented).toBe(true)
+        await settle()
+        expect(state()).toBe('open')
+      })
+
+      it.each([{ shiftKey: true }, { altKey: true }, { metaKey: true, ctrlKey: true }])(
+        'ignores the combination with an extra modifier (%o)',
+        async (init) => {
+          render(composed())
+          await settle()
+          expect(press(init).defaultPrevented).toBe(false)
+          await settle()
+          expect(state()).toBe('closed')
+        }
+      )
+
+      it('ignores a press another handler already took', async () => {
+        const take = (event: KeyboardEvent) => event.preventDefault()
+        document.body.addEventListener('keydown', take)
+        render(composed())
+        await settle()
+        press()
+        await settle()
+        document.body.removeEventListener('keydown', take)
+        expect(state()).toBe('closed')
+      })
+    })
+
     it('Tab stays inside the palette', async () => {
       await openPalette()
       await userEvent.keyboard('{Tab}')
@@ -695,7 +774,7 @@ describe('Command', () => {
       itemUpdates = 0
       await fireEvent.keyDown(input, { key: 'ArrowDown' })
       await settle()
-      expect(document.body.querySelector('[data-active]')).toMatchTextContent('page-1')
+      expect(document.body.querySelector('[data-active]')).toMatchTextContent('page-2')
       expect(itemUpdates).toBeLessThanOrEqual(2)
     })
 
@@ -1026,7 +1105,7 @@ describe('Command', () => {
       expect(byTestId('command-item__page')).not.toBeNull()
 
       input().focus()
-      await userEvent.keyboard('{ArrowDown}{Enter}')
+      await userEvent.keyboard('{Enter}')
       await settle()
       expect(onSelect).not.toHaveBeenCalled()
       expect(view.getByTestId('page-value').textContent).toBe('projects')
@@ -1043,7 +1122,7 @@ describe('Command', () => {
       const view = render(paged())
       await settle()
       input().focus()
-      await userEvent.keyboard('{ArrowDown}{Enter}')
+      await userEvent.keyboard('{Enter}')
       await settle()
       await userEvent.keyboard('{Backspace}')
       await settle()
@@ -1083,6 +1162,16 @@ describe('Command', () => {
       await settle()
       expect(panel()).not.toBeNull()
       expect(visibleTexts()).toEqual(['Switch Project', 'Create Project'])
+    })
+
+    it('Escape that cancels a composition stays on the nested page', async () => {
+      render(paged(undefined, 'projects'))
+      await settle()
+      await fireEvent.keyDown(input(), { key: 'Escape', isComposing: true })
+      await fireEvent.keyDown(input(), { key: 'Escape', keyCode: 229 })
+      await settle()
+      expect(panel()).not.toBeNull()
+      expect(visibleTexts()).toEqual(['acme-store', 'docs-site'])
     })
 
     it('has no WCAG violations on a nested page', async () => {
@@ -1174,6 +1263,36 @@ describe('Command', () => {
       props.items = [...all, { value: 'first', label: 'Dialog' }]
       await settle()
       expect(activeText()).toBe('Edit Delete Dialog')
+    })
+
+    it('makes the first item active when items arrive in an empty list, so Enter runs it', async () => {
+      const onSelect = vi.fn()
+      const props = reactive({ items: [] as CommandItemData[], loading: true, onSelect })
+      render(fromData(props))
+      await settle()
+      const input = screen.getByRole('combobox')
+      expect(input).not.toHaveAttribute('aria-activedescendant')
+      props.items = data
+      props.loading = false
+      await settle()
+      expect(input).toHaveAttribute('aria-activedescendant')
+      await fireEvent.keyDown(input, { key: 'Enter' })
+      expect(onSelect).toHaveBeenCalledWith(expect.anything(), 'deploy')
+    })
+
+    it('makes the first late result active after a query that matched nothing', async () => {
+      const props = reactive({ items: data })
+      render(fromData(props))
+      await settle()
+      const input = screen.getByRole('combobox')
+      await fireEvent.update(input, 'staging')
+      await settle()
+      expect(input).not.toHaveAttribute('aria-activedescendant')
+      props.items = [...data, { value: 'staging', label: 'Staging' }]
+      await settle()
+      expect(
+        document.body.querySelector('[role="option"][aria-selected="true"]')?.textContent?.trim()
+      ).toBe('Staging')
     })
 
     it('filters, ranks and selects data items like composed ones', async () => {
@@ -1303,7 +1422,6 @@ describe('Command', () => {
       render(lazy())
       await settle()
       await keyboardOnly()
-      await userEvent.keyboard('{ArrowDown}')
       await userEvent.keyboard('{ArrowUp}')
       await vi.waitFor(() => expect(activeOption()?.textContent?.trim()).toBe('Resource 299'))
       expect(options()).toHaveLength(300)

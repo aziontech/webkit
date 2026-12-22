@@ -33,7 +33,7 @@
     submit: [event: Event, values: PolicySettingsRecord]
   }>()
 
-  const record = props.record ?? samplePolicy
+  const record = computed(() => props.record ?? samplePolicy)
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
@@ -53,7 +53,11 @@
     loading: () => props.loading,
     error: () => props.error,
     submit: (event, values) => emit('submit', event, values),
-    validate
+    validate,
+    failure: () => ({ title: copy.value.settingsSaveFailed, retry: copy.value.retry }),
+    onReset: () => {
+      nameError.value = false
+    }
   })
 
   watch(

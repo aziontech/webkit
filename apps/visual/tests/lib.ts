@@ -209,6 +209,12 @@ const BASELINES = join(ROOT, 'apps/visual/baselines')
 export const pendingBaseline = (path: string) =>
   !existsSync(join(BASELINES, path)) && test.info().config.updateSnapshots !== 'all'
 
+/** The committed baselines of one folder that no registered shot compares any more. */
+export const unusedBaselines = (folder: string, used: Set<string>) =>
+  walk(join(BASELINES, folder), (name) => name.endsWith('.png'))
+    .map((file) => relative(BASELINES, file).split('\\').join('/'))
+    .filter((path) => !used.has(path))
+
 /** Marks a new shot pending, not failed, until /baselines-regenerate records its baseline. */
 export const skipPendingBaseline = (path: string) =>
   test.fixme(

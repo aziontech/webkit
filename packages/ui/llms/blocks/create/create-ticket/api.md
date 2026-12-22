@@ -29,8 +29,13 @@ The block keeps the form as a local draft, validates it on submit and emits `cre
 
 ```vue
 <script setup lang="ts">
+  import { leaveWithoutAsking } from '@aziontech/ui/use-leave-guard'
+  import { ref } from 'vue'
+  import { useRouter } from 'vue-router'
+
   import CreateTicket, { type CreateTicketCreated, type CreateTicketPayload } from './create-ticket.vue'
 
+  const router = useRouter()
   const { contacts, groups, agents, tags, pending: loading } = useTicketDirectory()
   const { mutate, pending, error } = useCreateTicket()
   const created = ref<CreateTicketCreated>()
@@ -38,7 +43,7 @@ The block keeps the form as a local draft, validates it on submit and emits `cre
   const create = async (_event: Event, { ticket, addAnother }: CreateTicketPayload) => {
     const saved = await mutate(ticket)
     if (addAnother) created.value = { id: saved.id, subject: saved.subject }
-    else router.push(`/tickets/${saved.id}`)
+    else await leaveWithoutAsking(() => router.replace(`/tickets/${saved.id}`))
   }
 </script>
 

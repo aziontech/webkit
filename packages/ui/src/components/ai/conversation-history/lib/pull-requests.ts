@@ -1,3 +1,4 @@
+import { intlLocale } from '../../../../composables/use-translate'
 import type { ConversationHistoryPullRequest, ConversationHistoryPullRequestState } from './types'
 
 export const PULL_REQUESTS_TRIGGER_CLASS =
@@ -14,7 +15,7 @@ const counts = new Map<string, Intl.NumberFormat>()
 export function formatCount(locale: string, value: number): string {
   let format = counts.get(locale)
   if (!format) {
-    format = new Intl.NumberFormat(locale)
+    format = new Intl.NumberFormat(intlLocale(locale))
     counts.set(locale, format)
   }
   return format.format(value)

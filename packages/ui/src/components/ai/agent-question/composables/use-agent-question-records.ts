@@ -11,6 +11,7 @@ export interface UseAgentQuestionRecordsOptions {
 export interface UseAgentQuestionRecordsReturn {
   records: ComputedRef<readonly AnswerRecord[]>
   settledStatus: (record: AnswerRecord) => AgentQuestionStatus
+  markSkipped: (skipped: boolean) => void
 }
 
 export function useAgentQuestionRecords({
@@ -18,6 +19,7 @@ export function useAgentQuestionRecords({
   answerText
 }: UseAgentQuestionRecordsOptions): UseAgentQuestionRecordsReturn {
   const records = ref<AnswerRecord[]>([])
+  const skippedNumbers = ref<number[]>([])
 
   watch(
     () =>
@@ -32,8 +34,10 @@ export function useAgentQuestionRecords({
     ([number, count, title, description, answer, status]) => {
       if (number < 1 || count < 2) {
         records.value = []
+        skippedNumbers.value = []
         return
       }
+      skippedNumbers.value = skippedNumbers.value.filter((skipped) => skipped <= count)
       const kept = records.value.filter(
         (record) => record.number !== number && record.number <= count
       )
@@ -49,8 +53,14 @@ export function useAgentQuestionRecords({
     if (record.status !== 'pending' && record.status !== 'running' && record.status !== 'error') {
       return record.status
     }
+    if (skippedNumbers.value.includes(record.number)) return 'skipped'
     return record.answer.trim() ? 'success' : 'skipped'
   }
 
-  return { records: computed(() => records.value), settledStatus }
+  function markSkipped(skipped: boolean): void {
+    const others = skippedNumbers.value.filter((number) => number !== props.questionNumber)
+    skippedNumbers.value = skipped ? [...others, props.questionNumber] : others
+  }
+
+  return { records: computed(() => records.value), settledStatus, markSkipped }
 }

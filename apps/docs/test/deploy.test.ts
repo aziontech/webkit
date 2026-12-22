@@ -241,6 +241,30 @@ test('a version that stopped half way resumes in its folder and uploads only wha
   assert.deepEqual(await unfinishedVersions(storage()), [])
 })
 
+test('a resumed version keeps nothing of the build that was interrupted', async () => {
+  build({ 'index.html': 'home', 'button.html': 'live', 'same.html': 'same' })
+  await publishVersion({ storage: storage(), dir, id: 'v6-20270101000000', previous: null })
+  const previous = await readVersion(storage(), 'v6-20270101000000')
+  const put = (path: string, text: string) =>
+    objects.set(`v6-20270102000000/${path}`, { body: Buffer.from(text), type: 'text/html' })
+  put('button.html', 'next')
+  put('same.html', 'same')
+  put('withdrawn.html', 'withdrawn')
+
+  const plan = await publishVersion({
+    storage: storage(),
+    dir,
+    id: 'v6-20270102000000',
+    previous
+  })
+  assert.deepEqual(plan.copy.sort(), ['button.html', 'index.html', 'same.html'])
+  assert.equal(plan.resumed, 1)
+  assert.equal(objects.get('v6-20270102000000/button.html')?.body.toString(), 'live')
+  assert.equal(objects.get('v6-20270102000000/same.html')?.body.toString(), 'same')
+  assert.ok(!objects.has('v6-20270102000000/withdrawn.html'), 'a page this build has not')
+  assert.equal(objects.get('v6-20270101000000/button.html')?.body.toString(), 'live')
+})
+
 test('the throttle halves on a busy answer, pauses everyone, and climbs back one at a time', async () => {
   const throttle = createThrottle({ start: 8, min: 2, max: 10 })
   await throttle.acquire()

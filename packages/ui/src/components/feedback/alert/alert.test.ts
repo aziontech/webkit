@@ -11,6 +11,9 @@ import Success from '../../../../examples/alert/success.vue'
 import Warning from '../../../../examples/alert/warning.vue'
 import WithTitle from '../../../../examples/alert/with-title.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import Dialog from '../../overlay/dialog/dialog.vue'
+import DialogContent from '../../overlay/dialog/dialog-content.vue'
+import DialogTitle from '../../overlay/dialog/dialog-title.vue'
 import Alert from './alert.vue'
 
 // @testing-library/vue mounts through @vue/test-utils, which stubs <Transition>
@@ -336,6 +339,50 @@ describe('Alert', () => {
       expect((emitted('close')[0] as unknown[])[0]).toBeInstanceOf(KeyboardEvent)
     })
 
+    it('takes the Escape it handles, so the dialog around it needs a second one (A9-C12-5)', async () => {
+      const open = ref(true)
+      const view = render(
+        {
+          render: () =>
+            h(
+              Dialog,
+              { open: open.value, 'onUpdate:open': (next: boolean) => (open.value = next) },
+              {
+                default: () =>
+                  h(DialogContent, null, {
+                    default: () => [
+                      h(DialogTitle, null, { default: () => 'Edit domain' }),
+                      h(Alert, { label: 'Check the name', closable: true })
+                    ]
+                  })
+              }
+            )
+        },
+        realTransition
+      )
+      const alert = await waitFor(() => view.getByTestId('alert'))
+      alert.focus()
+      await fireEvent.keyDown(alert, { key: 'Escape' })
+      await waitFor(() => expect(view.queryByTestId('alert')).toBeNull())
+      expect(open.value).toBe(true)
+      await fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+      await waitFor(() => expect(open.value).toBe(false))
+    })
+
+    it('leaves an Escape its own action already handled alone (A9-C12-5)', async () => {
+      const { getByTestId, getByText } = render(Alert, {
+        props: { label: 'Check the name', closable: true },
+        slots: {
+          actions: () =>
+            h('button', { onKeydown: (event: KeyboardEvent) => event.preventDefault() }, 'Menu')
+        },
+        ...realTransition
+      })
+      await fireEvent.keyDown(getByText('Menu'), { key: 'Escape' })
+      await new Promise((resolve) => setTimeout(resolve, 300))
+      expect(getByTestId('alert')).toBeTruthy()
+    })
+
     it('does not dismiss on Escape when not closable', async () => {
       const { getByTestId, emitted } = render(Alert, {
         props: { label: 'No escape' }
@@ -530,6 +577,30 @@ describe('Alert', () => {
         close.getBoundingClientRect().bottom
       )
     })
+
+    it.each(['small', 'medium'] as const)(
+      'centres the %s close button on the first line of a wrapped message (A9-V36-1)',
+      (size) => {
+        const view = render(Alert, {
+          props: {
+            label: 'The certificate expires in 3 days. Renew it before the domain stops serving.',
+            closable: true,
+            size
+          },
+          container: boxOf(320)
+        })
+        const content = view.getByTestId('alert__content')
+        const text = document.createRange()
+        text.selectNodeContents(content)
+        const lines = text.getClientRects()
+        const close = view.getByTestId('alert__close').getBoundingClientRect()
+
+        expect(lines.length).toBeGreaterThan(1)
+        expect(
+          Math.abs((lines[0]!.top + lines[0]!.bottom - close.top - close.bottom) / 2)
+        ).toBeLessThanOrEqual(1.5)
+      }
+    )
 
     it.each(['ltr', 'rtl'])('starts the wrapped action on the message edge in %s', (dir) => {
       const host = boxOf(320)

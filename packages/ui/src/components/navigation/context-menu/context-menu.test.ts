@@ -1,7 +1,7 @@
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { defineComponent, h, nextTick } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/context-menu/default.vue'
 import Disabled from '../../../../examples/context-menu/disabled.vue'
@@ -16,6 +16,14 @@ const panel = () => document.body.querySelector<HTMLElement>('[data-testid="cont
 const area = () => document.body.querySelector<HTMLElement>('[data-testid="context-menu-trigger"]')
 
 const rows = () => Array.from(document.body.querySelectorAll<HTMLElement>('li'))
+
+const addStyle = (css: string) => {
+  const style = document.createElement('style')
+  style.textContent = css
+  document.head.append(style)
+  onTestFinished(() => style.remove())
+  return style
+}
 
 describe('ContextMenu', () => {
   it('renders the root and the area with derived test ids, and a consumer test id wins', async () => {
@@ -207,6 +215,62 @@ describe('ContextMenu', () => {
     await fireEvent.mouseDown(document.body)
     await waitFor(() => expect(panel()).toBeNull())
     expect(updates).toEqual([true, false])
+  })
+
+  it('stays where it opened while it plays its exit', async () => {
+    addStyle('.fixed { position: fixed }')
+    const style = addStyle(
+      '@keyframes exit-probe { to { opacity: 0 } } .popup-leave { animation: exit-probe 4s }'
+    )
+
+    render(Default, { global: { stubs: { transition: false } } })
+    await fireEvent.contextMenu(rows()[1]!, { clientX: 140, clientY: 90 })
+    await waitFor(() => expect(isPlaced(panel())).toBe(true))
+    const before = panel()!.getBoundingClientRect()
+    expect(before.left).toBeCloseTo(140, 0)
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(area()?.dataset['state']).toBe('closed'))
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    const during = panel()!.getBoundingClientRect()
+    expect(during.left).toBeCloseTo(before.left, 0)
+    expect(during.top).toBeCloseTo(before.top, 0)
+
+    await new Promise((resolve) => setTimeout(resolve, 900))
+    expect(panel()).not.toBeNull()
+    await fireEvent.contextMenu(rows()[1]!, { clientX: 200, clientY: 120 })
+    await waitFor(() => {
+      const again = document.body.querySelectorAll('[data-testid="context-menu__panel"]')
+      expect(again).toHaveLength(1)
+      expect(again[0]!.getBoundingClientRect().left).toBeCloseTo(before.left + 60, 0)
+    })
+    style.remove()
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(panel()).toBeNull())
+    expect(document.body.querySelector('span.pointer-events-none.fixed.size-0')).toBeNull()
+  })
+
+  it('opens at the area corner through v-model:open after a right-click opened it', async () => {
+    addStyle('.fixed { position: fixed }')
+    const open = ref(false)
+    const Host = defineComponent({
+      setup: () => () =>
+        h(
+          ContextMenu,
+          { open: open.value, 'onUpdate:open': (value: boolean) => (open.value = value) },
+          () => [
+            h(ContextMenu.Trigger, { style: 'display:block' }, () => h('p', 'Area')),
+            h(ContextMenu.Group, null, () => [h(ContextMenu.Item, { value: 'a', label: 'A' })])
+          ]
+        )
+    })
+    render(Host)
+    await fireEvent.contextMenu(area()!, { clientX: 180, clientY: 60 })
+    await waitFor(() => expect(panel()!.getBoundingClientRect().left).toBeCloseTo(180, 0))
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(panel()).toBeNull())
+    open.value = true
+    await waitFor(() => expect(isPlaced(panel())).toBe(true))
+    expect(panel()!.getBoundingClientRect().left).toBeLessThan(20)
   })
 
   it('a touch long-press opens the menu', async () => {

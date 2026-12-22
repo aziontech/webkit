@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { useMediaQuery, useMounted } from '@vueuse/core'
-  import { computed, onMounted, ref, useAttrs, watch } from 'vue'
+  import { computed, onMounted, ref, useAttrs, useTemplateRef, watch } from 'vue'
 
   import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useLoadMore } from '../../../composables/use-load-more'
@@ -10,6 +10,7 @@
   import RegistrationFrame from '../../layout/registration-frame/registration-frame.vue'
   import ArticleIndexSectionEmpty from '../article-index-section/parts/article-index-section-empty.vue'
   import ArticleIndexSectionMore from '../article-index-section/parts/article-index-section-more.vue'
+  import { focusFilters } from '../lib/focus-filters'
   import { linkedCell } from '../lib/linked-cell'
   import SectionBand from '../parts/section-band.vue'
   import StoryIndexSectionFacetSelect from './parts/story-index-section-facet-select.vue'
@@ -118,6 +119,7 @@
   const { t } = useTranslate({ storyIndexSection: en.storyIndexSection, common: en.common })
 
   const query = ref(props.defaultQuery)
+  const rootEl = useTemplateRef<InstanceType<typeof SectionBand>>('rootEl')
   const listEl = ref<HTMLElement | null>(null)
 
   const selection = ref<Record<string, string | undefined>>({})
@@ -212,6 +214,7 @@
   const clear = (): void => {
     query.value = ''
     selection.value = {}
+    void focusFilters(rootEl.value)
   }
 
   const cardLabel = (item: StoryIndexSectionItem): string => {
@@ -238,6 +241,7 @@
 <template>
   <SectionBand
     v-bind="$attrs"
+    ref="rootEl"
     :data-testid="testId"
     data-slot="story-index-section"
     :anchor="anchor"
@@ -342,6 +346,7 @@
       v-else-if="emptyTitle"
       key="empty"
       :title="emptyTitle"
+      :heading-level="title ? 3 : 2"
       :action-label="emptyActionLabel"
       @clear="clear"
     />

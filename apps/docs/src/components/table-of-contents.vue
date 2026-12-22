@@ -4,6 +4,7 @@
   import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
   import { messages } from '../lib/i18n'
+  import { sectionInView } from '../lib/outline'
 
   const props = withDefaults(
     defineProps<{ items: { id: string; text: string; depth: number }[]; compact?: boolean }>(),
@@ -19,14 +20,28 @@
   let settle = 0
   let pending: { target: HTMLElement; smooth: boolean; corrections: number } | null = null
 
+  const BAND = 0.3
+
+  function headingBoxes() {
+    return props.items.flatMap(({ id }) => {
+      const element = document.getElementById(id)
+      if (!element?.getClientRects().length) return []
+      const { top, bottom } = element.getBoundingClientRect()
+      return [{ id, top, bottom }]
+    })
+  }
+
   function observe() {
     observer?.disconnect()
     observer = new IntersectionObserver(
       (entries) => {
+        if (scrolling) return
         const visible = entries.find((entry) => entry.isIntersecting)
-        if (visible && !scrolling) active.value = visible.target.id
+        active.value =
+          visible?.target.id ??
+          sectionInView(headingBoxes(), window.innerHeight * BAND, active.value)
       },
-      { rootMargin: '0px 0px -70% 0px' }
+      { rootMargin: `0px 0px -${(1 - BAND) * 100}% 0px` }
     )
     for (const item of props.items) {
       const element = document.getElementById(item.id)

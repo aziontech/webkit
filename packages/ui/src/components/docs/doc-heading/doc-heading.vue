@@ -71,7 +71,7 @@
       v-if="target"
       :href="`#${target}`"
       data-doc-anchor
-      class="group/anchor rounded-(--shape-flat) text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)"
+      class="group/anchor relative rounded-(--shape-flat) text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)"
       @click="nav($event, { id: target })"
     >
       <span class="decoration-(--border-strong) underline-offset-4 group-hover/anchor:underline">
@@ -80,6 +80,11 @@
       <i
         :class="ANCHOR_ICON_CLASS"
         aria-hidden="true"
+      />
+      <span
+        aria-hidden="true"
+        data-slot="touch-target"
+        class="absolute inset-x-0 inset-y-[min(0rem,calc(50%-12px))] pointer-coarse:inset-[min(0rem,calc(50%-22px))]"
       />
     </a>
     <template v-else>

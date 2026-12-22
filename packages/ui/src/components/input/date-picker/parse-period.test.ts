@@ -20,6 +20,16 @@ describe('parsePeriod', () => {
       expect(day(parsePeriod('Jan 1 to Jan 5', NOW)?.end)).toEqual([2026, 1, 5])
     })
 
+    it('stays on the last day of a shorter month', () => {
+      const march = new Date(2026, 2, 31, 12, 0)
+      const leap = new Date(2028, 1, 29, 12, 0)
+      expect(day(parsePeriod('last month', march)?.start)).toEqual([2026, 2, 28])
+      expect(day(parsePeriod('1 month', march)?.start)).toEqual([2026, 2, 28])
+      expect(day(parsePeriod('3 months', new Date(2026, 4, 31))?.start)).toEqual([2026, 2, 28])
+      expect(day(parsePeriod('1 year', leap)?.start)).toEqual([2027, 2, 28])
+      expect(day(parsePeriod('last year', leap)?.start)).toEqual([2027, 2, 28])
+    })
+
     it('reads month-first numeric dates and printed dates', () => {
       expect(day(parseFixedDate('1/2/2026', NOW))).toEqual([2026, 1, 2])
       expect(day(parseFixedDate('Jun 1, 2026', NOW))).toEqual([2026, 6, 1])

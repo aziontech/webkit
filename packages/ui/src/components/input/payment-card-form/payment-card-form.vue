@@ -28,6 +28,7 @@
     expiryDigits,
     expiryDisplay,
     expiryModel,
+    insertedExpiryDigits,
     thisMonth
   } from './lib/card-value'
   import { applyMaskedInput } from './lib/masked-input'
@@ -178,8 +179,8 @@
   }
 
   const onExpiryInput = (event: Event) => {
-    const digits = applyMaskedInput(event, stripToDigits(card.value.expiry), (raw) => {
-      const next = expiryDigits(raw)
+    const digits = applyMaskedInput(event, stripToDigits(card.value.expiry), (raw, appending) => {
+      const next = appending ? insertedExpiryDigits(raw) : expiryDigits(raw)
       return { digits: next, display: expiryDisplay(next) }
     })
     update('expiry', expiryModel(digits))
@@ -294,7 +295,7 @@
           />
           <InputGroupAddon
             aria-hidden="true"
-            class="[&_[data-slot=payment-brand]]:border-0 [&_[data-slot=payment-brand]]:bg-transparent"
+            class="[&_[data-slot=payment-brand]]:border-0 [&_[data-slot=payment-brand]]:bg-transparent [[data-disabled]>&]:[&_[data-slot=payment-brand]]:text-(--text-disabled)"
           >
             <PaymentBrand
               :brand="brandId"

@@ -3,11 +3,11 @@ name: copy-text
 category: content
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: 9370e3e2cb2b39ffe3b9a60b450dcee6427961199ad9637d1d2a3589fd4939fb
+checksum: 7960b4169e207da86dda3df04d61420ddd1258c6c7bdb40de1790ef9f1ab0e1e
 created: 2026-11-16
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # Copy Text — Component Spec
@@ -80,7 +80,7 @@ CopyText shows one code value (a CSS custom property, a utility class, a CNAME, 
 
 - Visual states: `idle`, `copied` (owned by the composed `CopyButton`: check glyph, tooltip and `role="status"` announcement for 2 s), `focus-visible` on the copy button.
 - `data-size` mirrors `size` on the root.
-- `data-wrap` is present while `wrapLines` is on; the copy button then sits at the top of the first line.
+- `data-wrap` is present while `wrapLines` is on; the copy button then stays level with the first line.
 - The composed `CopyButton` carries `data-state` (`idle` | `copied`).
 - Clipboard blocked: the composed `CopyButton` opens its manual-copy popover (see `.specs/copy-button.md`); CopyText adds nothing.
 - Empty `value`: the box renders empty and the copy click is a no-op (CopyButton ignores an empty value).
@@ -99,6 +99,7 @@ CopyText shows one code value (a CSS custom property, a utility class, a CNAME, 
 | ----------------------- | -------------------------------------- |
 | typography (medium)     | `.text-label-code-md`                  |
 | typography (small)      | `.text-label-code-sm`                  |
+| typography (small wrap) | `.text-body-code-sm`                   |
 | surface                 | `var(--bg-surface)`                    |
 | border                  | `var(--border-muted)`                  |
 | text                    | `var(--text-default)`                  |
@@ -143,8 +144,9 @@ CopyText shows one code value (a CSS custom property, a utility class, a CNAME, 
 ## Responsive
 
 - Container queries: none; the box is inline and as wide as its value, capped at `max-w-full`.
-- Narrow (≤ 640 px or a narrow container): the value never wraps (`whitespace-nowrap`, no break at hyphens) and truncates in the middle, keeping its last characters; the copy button never shrinks. With `wrapLines` the value breaks anywhere onto more lines instead, and resets `white-space` so it still wraps inside a `nowrap` ancestor such as a table cell.
+- Narrow (≤ 640 px or a narrow container): the value never wraps (`whitespace-pre`, so every space shows, also where the value splits; a line break shows as a space) and truncates in the middle, keeping its last characters; the copy button never shrinks. With `wrapLines` the value breaks anywhere onto more lines instead, and resets `white-space` so it still wraps inside a `nowrap` ancestor such as a table cell.
 - The truncating value keeps 2 px of block padding (`py-0.5`) inside its clip, because the code typography sets a line height of 1: without it the clip cuts descenders (`g` in `--bg-canvas` reads as `q`).
+- The wrapped value pads its block sides (4 px at `small`, 9 px at `medium`), so its first line is centred on the copy button and no line touches the border.
 - Touch: the copy button is always visible (no hover-only affordance); 28 / 32 px with a 44 px hit area on `pointer: coarse`.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom, the value truncates instead.
 

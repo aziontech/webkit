@@ -3,11 +3,11 @@ name: doc-markdown
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: 66e2c668b83e09c1dfafff54b6b82b5f895355b5fb937da07bd9c45ed4663066
+checksum: 7b73f20057abb6200f33e89abacee1324bb4b9e0330065141bc24ebdc9148840
 created: 2026-11-14
-last_updated: 2026-12-11
+last_updated: 2026-12-22
 ---
 
 # DocMarkdown — Component Spec
@@ -37,7 +37,7 @@ Renders a documentation page written in Markdown with Mintlify-style MDX compone
 - `DocPageHeader`: takes the frontmatter's `title` and `description`.
 - `DocCallout`, `DocSteps`, `DocStep`, `DocCardGroup`, `DocCard`, `DocItem`, `DocAccordionGroup`, `DocAccordion`, `Tabs` (a `<Tabs>` tag renders `Tabs` with one `Tabs.Trigger` and `Tabs.Content` per `<Tab title>` child), `DocCodeGroup`, `DocFrame`, `DocPrompt`, `DocChangelogEntry`, `FlowDiagram`: what the tags mount.
 - `BarList`, `Chart`, `DonutChart`, `GaugeChart`, `MapChart`, `SparkChart`, `StatTile`, `StatTileGroup`, `Tracker`: the chart tags, under their own names (decision RV-C2-1). A `<Chart>` tag takes its marks as tags inside it (`<ChartGrid />`, `<ChartAxis />`, `<ChartArea />`, `<ChartBar />`, `<ChartLine />`, `<ChartScatter />`, `<ChartReference />`, `<ChartCrosshair />`, `<ChartTooltip />`, `<ChartLegend />`), and a `<StatTileGroup>` its `<StatTile />` tags; the tags inside render as the root's parts, without the prose styles or the block spacing.
-- `KeyValueList`, `Quote`, `Stats`, `Faq`, `ThirdPartyLogo`, `PricingCard`, `IntegrationCard`, `PlanFeatureList`, `Embed`, `Illustration`, `Diagram`, `ConsoleMockup`, `NetworkMap`, `Carousel`: content components under their own names (decision RV-K2-1), each loaded as an async chunk. A `<KeyValueList>` takes `<KeyValueListItem label="…">` and `<KeyValueListGroup label="…">` tags inside it, and the text between a part's tags is its value, with inline Markdown (bold, emphasis, code, links as `Link`). A `<Carousel>` takes `<CarouselItem>` tags whose content is other tags (a `<Quote />`, a `<Card />`), and `DocMarkdown` adds the previous and next controls. `ConsoleMockup` and `NetworkMap` fill their container, so `DocMarkdown` sets each in a framed box (16:9 and 2:1).
+- `KeyValueList`, `Quote`, `Stats`, `Faq`, `ThirdPartyLogo`, `PricingCard`, `IntegrationCard`, `PlanFeatureList`, `Embed`, `Illustration`, `Diagram`, `ConsoleMockup`, `NetworkMap`, `Carousel`: content components under their own names (decision RV-K2-1), each loaded as an async chunk. A `<KeyValueList>` takes `<KeyValueListItem label="…">` and `<KeyValueListGroup label="…">` tags inside it, and the text between a part's tags is its value, with inline Markdown (bold, emphasis, code, links as `Link`). A `<KeyValueListItem>` whose whole value is one link renders it as a `TableCellLink` (decision DL7), like any value that opens something; a link inside a longer value is an inline `Link`. A `<Carousel>` takes `<CarouselItem>` tags whose content is other tags (a `<Quote />`, a `<Card />`), and `DocMarkdown` adds the previous and next controls. `ConsoleMockup` and `NetworkMap` fill their container, so `DocMarkdown` sets each in a framed box (16:9 and 2:1).
 - `AgentCard`, `CallToAction`: `DocAgentCard` and `DocCallToAction` (decision RV-K2-1); the text inside `<CallToAction>` is its offer copy.
 - `HoverCard`: an inline `<Tooltip tip title linkLabel href>` tag renders as a HoverCard: the term is a dotted-underlined button, the card shows the title, the definition and an optional link.
 - `StatusIndicator`: an inline `<StatusIndicator severity label loading />` tag renders the status dot and label in running text or a `KeyValueListItem` value, so a status reads the same as in Vue and page JSON (decision A5P3-L02-1); a `severity` outside the shared set falls back to the component default.
@@ -49,6 +49,9 @@ Renders a documentation page written in Markdown with Mintlify-style MDX compone
 - Wrap it in `DocProse`; inside `DocLayout` the headings it renders register with the layout's outline, so the page passes nothing. Read the frontmatter (and, for a standalone `DocTableOfContents`, the headings) from the same source: `const { headings, frontmatter } = parseDocMarkdown(source)`.
 - Write one component tag per line block; a one-line callout (`<Note>Copy.</Note>`) is fine. Attribute values are strings, numbers, booleans or braced JSON: a list (`tags={["API", "CLI"]}`) or arrays and objects of data (`nodes={[{ "id": "you", "title": "You" }]}`, unquoted keys and single quotes accepted); a braced value that is not JSON stays literal text.
 - Repeated headings are fine: the second `Test it` gets the id `test-it-2`, so anchors and the outline stay unique.
+- A link or a `<Tooltip>` in a heading renders as its text: the heading is already one link to its own anchor. Put the link in the first sentence below it. A slug folds Latin accents (`Configuração` → `configuracao`) and keeps the letters of other scripts; a heading with no letter or digit gets `section-<n>`.
+- Indent what belongs to a list item (a wrapped line, a second paragraph, a code block, a nested list or a tag) under its text: it renders inside the item and the numbering runs on. A list that starts at another number keeps it.
+- Write a pipe inside a table cell as `\|`, inline code included.
 - Use `components` to swap the component a tag mounts (your own `Card`) or to add a block tag your docs use; never fork the parser.
 - Write in-app links as root-relative paths (`/docs/domains`): they follow the app's router. `javascript:`, protocol-relative and other unsafe URLs render as their link text.
 
@@ -99,7 +102,7 @@ You need an Acme account. Run \`acme login\` first.
 - Visual states: `default` only; the component renders what the source holds.
 - Lazy tags: a code group, tabs, an accordion, a frame, an item row or a prompt renders once its async chunk loads (in place on the server and on hydration).
 - Empty: an empty `source` renders the empty root (no placeholder; the page owns its empty state).
-- Unknown or malformed input: an unknown capitalized tag, an unclosed tag or an unsupported attribute expression stays literal text rather than disappearing; an unclosed tag runs to the end of the source.
+- Unknown or malformed input: an unknown capitalized tag, an unclosed tag or an unsupported attribute expression stays literal text rather than disappearing; an unclosed tag runs to the end of the source. A tag inside inline code stays code.
 - Links: a root-relative `href` is followed with the app's router (`useAppNavigation`); an `http(s)` link opens in a new tab with `rel="noopener noreferrer"` and an announced suffix; a URL that is not `http(s)`, `mailto`, root-relative or a `#fragment` renders as plain text (the shared `safeHref` of the AI layer's Markdown reader).
 - Not applicable: `loading`, `error`, `disabled`, `readonly`, `invalid` (static content).
 
@@ -137,7 +140,7 @@ You need an Acme account. Run \`acme login\` first.
 - Contrast: table header text `var(--text-muted)` and body text `var(--text-default)` on `var(--bg-surface)` meet 4.5:1 in both themes; no disabled state.
 - Pattern: native document semantics; no WAI-ARIA APG widget of its own.
 - Maths: KaTeX's MathML is what a screen reader reads (its HTML is `aria-hidden`); a display formula is a focusable horizontal scroller.
-- Inside a callout, an item row or a prompt, paragraphs render as block spans so no `p` nests inside the component's own paragraph.
+- Inside a callout, an item row or a prompt, paragraphs render as block spans so no `p` nests inside the component's own paragraph, and a list inside an item row or a prompt renders as lines that start with `-` or their number.
 
 ## Internationalization
 

@@ -94,7 +94,7 @@ json_url: https://design.azion.run/components/highlight-button.json
 ## Accessibility
 
 - Keyboard map: `Tab` focuses; `Enter` / `Space` activates.
-- ARIA: `<button>` role by default; renders `<a>` when `href` is set with `aria-disabled` / `aria-busy` mirroring `disabled` / `loading`. An inert link (disabled or loading) drops its `href` and takes `role="link"` and `tabindex="-1"`, so a middle click, the context menu or a drag never follow it.
+- ARIA: `<button>` role by default; renders `<a>` when `href` is set with `aria-disabled` / `aria-busy` mirroring `disabled` / `loading`. An inert link (disabled or loading) drops its `href` and takes `role="link"` and `tabindex="-1"`, so a middle click, the context menu or a drag never follow it. With `disabledReason` on a disabled link it takes `tabindex="0"` instead, so the keyboard reaches the reason.
 - Pause, Stop, Hide (WCAG 2.2.2): the glow turns once and stops by itself after 4.2 seconds, resting on the static glow; `motion-reduce:animate-none` keeps it still from the start.
 - Extension points: the root carries `data-slot="highlight-button"` and the `data-testid` fallback `highlight-button` (the consumer's `data-testid` wins); the hit-area span carries `data-slot="touch-target"`. Consumer attributes and `class` land on the root (`class` is not merged with tailwind-merge). The typed surface is the exported `HighlightButtonProps`, `HighlightButtonSize` and `HighlightButtonTarget`.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): stays a native button.

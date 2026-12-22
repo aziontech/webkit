@@ -84,10 +84,20 @@ function tlsFromEnv() {
   return key && cert ? { key: readFileSync(key), cert: readFileSync(cert) } : null
 }
 
+function decodePath(pathname) {
+  try {
+    return decodeURIComponent(pathname)
+  } catch {
+    return null
+  }
+}
+
 function locator(root, spa) {
   const locate = (pathname) => {
     if (pathname.split('/').some((segment) => segment.startsWith('.'))) return null
-    const file = normalize(join(root, decodeURIComponent(pathname)))
+    const decoded = decodePath(pathname)
+    if (decoded === null) return null
+    const file = normalize(join(root, decoded))
     if (!file.startsWith(root)) return null
     if (existsSync(file) && statSync(file).isFile()) return file
     const page = join(file, 'index.html')

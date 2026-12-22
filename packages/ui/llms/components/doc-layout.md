@@ -96,7 +96,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - `DocHeading`: headings whose anchor links the layout scrolls to, clearing the sticky header; an anchored level 2 or 3 heading registers itself as an outline entry.
 - `DocChangelogEntry`: each entry registers itself as a level 2 outline entry.
 - `useHeadingOutline` (`@aziontech/ui/use-heading-navigation`): the registration a custom heading calls to join the outline.
-- `DocPageHeader`, `DocProse`, `DocPagination`: the article parts rendered in the default slot.
+- `DocPageHeader`, `DocProse`, `DocPreviousNext`: the article parts rendered in the default slot.
 - `Sidebar`, `SidebarMenu`: the navigation rail; `navigation` is mapped onto `SidebarMenu` groups.
 - `SearchTrigger`, `Command`: the header search and the palette it opens.
 - `shell/shell-docs`: the block that shows this layout with a sample docs tree.
@@ -107,7 +107,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `navigation` | `DocLayoutNavGroup[]` | `[]` | The docs tree: groups of rows, each `{ id, label, icon?, href?, tagValue?, disabled?, kind?, defaultOpen?, children? }`; an in-app `href` is followed with the router. |
+| `navigation` | `DocLayoutNavGroup[]` | `[]` | The docs tree: groups of rows, each `{ id, label, icon?, href?, tagValue?, disabled?, type?, defaultOpen?, children? }`; an in-app `href` is followed with the router. |
 | `activeKey` | `string` | `''` | Id of the current row. Empty matches the current route against each row's `href`. |
 | `sections` | `DocLayoutSection[]` | `[]` | The header's section links (`Reference`, `Guides`), each `{ label, href? }`; shown from `lg`. |
 | `home` | `string` | `'/'` | Where the Azion Docs mark links. |
@@ -145,8 +145,8 @@ Two-way values (`v-model:searchOpen`, `v-model:navigationOpen`, `v-model:navigat
 
 ## States
 
-- Visual states: `default`; from `lg` the rail is `expanded` or `collapsed` (`Sidebar` `data-collapsed`, the edge affordance shown) and `resizing` while dragged; below `lg` the rail is a drawer (`open` / `closed`) opened from the header; the end rail shows from `xl` when the page registered at least one heading (the `aside` slot renders under the outline, never on its own); below `xl` the same outline is a collapsed "On this page" disclosure (a native `details`, `open` / closed) above the article that closes when an entry is chosen, and the `aside` content renders under the article; the palette `open` / `closed`.
-- Outline: built from the headings the page registers, in document order, updated as a page mounts, changes or leaves (a route change swaps the entries); no heading registers on the server, so the server render and the first client render carry no outline rail and it appears once the page mounts. The entry of the heading nearest the top of the viewport (under the header) carries `aria-current="location"`; choosing an entry or a heading anchor scrolls the heading under the header and updates the address hash.
+- Visual states: `default`; from `lg` the rail is `expanded` or `collapsed` (`Sidebar` `data-collapsed`, the edge affordance shown) and `resizing` while dragged; below `lg` the rail is a drawer (`open` / `closed`) opened from the header, with the menu button shown when the layout has any of `navigation`, `sections` or the `navigation-footer` slot; the end rail shows from `xl` when the page registered at least one heading (the `aside` slot renders under the outline, never on its own); below `xl` the same outline is a collapsed "On this page" disclosure (a native `details`, `open` / closed) above the article that closes when an entry is chosen, and the `aside` content renders under the article; the palette `open` / `closed`.
+- Outline: built from the headings the page registers, in document order, updated as a page mounts, changes or leaves (a route change swaps the entries); no heading registers on the server, so the server render and the first client render carry no outline rail and it appears once the page mounts. The entry of the heading nearest the top of the viewport (under the header) carries `aria-current="location"`; choosing an entry or a heading anchor scrolls the heading under the header and updates the address hash; a click with a modifier key (⌘ or Ctrl, Shift, Alt) is left to the browser, so it opens the section in a new tab.
 - Unsafe `href` on a navigation row, crumb, section or palette page (`javascript:`, `data:`, any non-web scheme, `//host`): the row renders with no link and choosing it, by pointer or keyboard, follows nothing; `navigate` still fires, so the handler decides.
 - Not applicable: `loading`, `empty`, `error`, `disabled`, `readonly`, `invalid` (the article owns its states).
 
@@ -162,7 +162,7 @@ Two-way values (`v-model:searchOpen`, `v-model:navigationOpen`, `v-model:navigat
 - Resize: dragging and the arrow keys follow the inline direction (`Sidebar` mirrors them under `dir="rtl"`); the collapse and expand glyphs mirror.
 - Icons: the mark is not mirrored; `SidebarMenu` and `DocTableOfContents` mirror their own glyphs.
 - Keyboard: arrow handling is `SidebarMenu`'s and `Command`'s, both direction-aware.
-- User data: labels render with `dir="auto"` inside `SidebarMenu`, `DocTableOfContents` and `Command`.
+- User data: labels follow the page direction in `SidebarMenu`, `DocTableOfContents` and `Command`; none sets a `dir` of its own.
 
 ## Responsive
 

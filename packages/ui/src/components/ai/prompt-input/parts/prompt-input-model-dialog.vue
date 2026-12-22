@@ -15,6 +15,7 @@
   import PanelFooter from '../../../overlay/panel/panel-footer.vue'
   import PanelHeader from '../../../overlay/panel/panel-header.vue'
   import { toggleKey } from '../lib/favorite-keys'
+  import { useModelPickerFavorites } from '../prompt-input-model-picker/composables/use-model-picker-favorites'
   import type { PromptInputMenuOption } from '../types'
 
   defineOptions({ name: 'PromptInputModelDialog', inheritAttrs: false })
@@ -56,6 +57,10 @@
   }
 
   const { t } = useTranslate({ promptInput: en.promptInput })
+  const { isFavorite, favoriteName, toggleFavorite } = useModelPickerFavorites(
+    favoriteKeys,
+    ref(false)
+  )
   const uid = useId()
   const query = ref('')
 
@@ -108,23 +113,9 @@
     return item.provider ? providerMap.value.get(item.provider) : undefined
   }
 
-  function isFavorite(option: PromptInputMenuOption): boolean {
-    return favoriteKeys.value.includes(option.value)
-  }
-
-  function toggleFavorite(option: PromptInputMenuOption): void {
-    favoriteKeys.value = toggleKey(favoriteKeys.value, String(option.value))
-  }
-
   function setToggle(option: PromptInputMenuOption, on: boolean): void {
     if (toggleKeys.value.includes(option.value) !== on)
       toggleKeys.value = toggleKey(toggleKeys.value, String(option.value))
-  }
-
-  function starName(option: PromptInputMenuOption): string {
-    return t(isFavorite(option) ? 'promptInput.removeFavoriteFor' : 'promptInput.addFavoriteFor', {
-      model: option.label
-    })
   }
 
   watch(open, (isOpen) => {
@@ -205,8 +196,9 @@
               </Button>
               <IconButton
                 :icon="isFavorite(option) ? 'az az-star-fill' : 'az az-star'"
-                :aria-label="starName(option)"
+                :aria-label="favoriteName(option)"
                 :aria-pressed="isFavorite(option)"
+                :data-favorite-key="option.value"
                 :data-testid="`${testId}__favorite`"
                 variant="ghost"
                 size="medium"

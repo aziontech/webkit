@@ -15,5 +15,7 @@
 </script>
 
 <template>
-  <StreamingResponse :content="content" />
+  <div class="w-full max-w-(--container-xl)">
+    <StreamingResponse :content="content" />
+  </div>
 </template>

@@ -78,6 +78,7 @@
   "files": [
     "sample.ts",
     "use-settings-draft.ts",
+    "use-save-failure.ts",
     "use-deploy-on-save.ts",
     "parts/settings-save-bar.vue",
     "parts/settings-tab-page.vue",

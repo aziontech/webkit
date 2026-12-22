@@ -36,12 +36,12 @@
     :data-testid="testId"
     :data-cursor="cursor || null"
     :data-single-line="singleLine || null"
-    class="group/eyebrow relative w-fit max-w-full text-pretty ps-(--spacing-2xs) pe-(--spacing-2xs) text-overline-md data-[cursor]:pe-0"
+    class="group/eyebrow relative w-fit max-w-full text-pretty text-overline-md"
   >
     <span
       v-if="prefix"
       aria-hidden="true"
-      class="me-(--spacing-2xs) text-(--text-default) group-data-[single-line]/eyebrow:whitespace-nowrap after:content-['\2060']"
+      class="me-(--spacing-2xs) [unicode-bidi:isolate] text-(--text-default) group-data-[single-line]/eyebrow:whitespace-nowrap after:content-['\2060']"
       >{{ prefix }}</span
     ><span
       :data-testid="`${testId}__label`"
@@ -50,7 +50,7 @@
         v-if="cursor"
         aria-hidden="true"
         :data-testid="`${testId}__cursor`"
-        class="ms-(--spacing-2xs) -my-1 inline-block h-5 w-1 align-middle bg-(--brand-blue) animate-blink-settle motion-reduce:animate-none"
+        class="ms-(--spacing-2xs) -my-1 inline-block h-5 w-1 align-[calc(0.35em-0.375rem)] bg-(--brand-blue) animate-blink-settle motion-reduce:animate-none"
     /></span>
   </div>
 </template>

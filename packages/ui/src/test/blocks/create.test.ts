@@ -7,12 +7,15 @@ import { page } from 'vitest/browser'
 import CreateDeployDrawer from '../../../blocks/create/create-deploy-drawer/create-deploy-drawer.vue'
 import CreateDeployDrawerBuilding from '../../../blocks/create/create-deploy-drawer/variants/building.vue'
 import CreateDeployDrawerDependencies from '../../../blocks/create/create-deploy-drawer/variants/dependencies.vue'
+import CreateDrawer from '../../../blocks/create/create-drawer/create-drawer.vue'
 import CreateDrawerItemRows from '../../../blocks/create/create-drawer/variants/item-rows.vue'
 import CreateDrawerSaveError from '../../../blocks/create/create-drawer/variants/save-error.vue'
 import CreateHub from '../../../blocks/create/create-hub/create-hub.vue'
 import CreateHubConnectError from '../../../blocks/create/create-hub/variants/connect-error.vue'
 import CreateOrganization from '../../../blocks/create/create-page/variants/create-organization.vue'
 import CreateService from '../../../blocks/create/create-page/variants/create-service.vue'
+import CreateReleaseImpact from '../../../blocks/create/create-release-impact/create-release-impact.vue'
+import CreateTicket from '../../../blocks/create/create-ticket/create-ticket.vue'
 import EditFunctionArguments from '../../../blocks/edit/edit-function/variants/arguments.vue'
 import { useToastRegion } from '../toast-region'
 
@@ -144,6 +147,30 @@ describe('create blocks, styled', () => {
     expect(Math.abs(contentEnd - submit!.right)).toBeLessThan(1)
   })
 
+  it('gives the ticket Cancel and Save equal widths on a phone, with neither label cut', async () => {
+    await atWidth(390)
+    render(CreateTicket)
+    const actions = within(screen.getByTestId('save-bar__actions'))
+    const cancel = actions.getByRole('button', { name: 'Cancel' })
+    const save = actions.getByRole('button', { name: 'Save' })
+    const widths = [cancel, save].map((button) => button.getBoundingClientRect().width)
+    expect(Math.abs(widths[0]! - widths[1]!)).toBeLessThan(1)
+    expect(cancel.getBoundingClientRect().right).toBeLessThan(save.getBoundingClientRect().left)
+    for (const el of [cancel, ...cancel.querySelectorAll<HTMLElement>('*')])
+      if (el.textContent?.trim() === 'Cancel')
+        expect(el.scrollWidth).toBeLessThanOrEqual(el.clientWidth || el.scrollWidth)
+  })
+
+  it('splits the release bar evenly between Cancel and Deploy release on a phone', async () => {
+    await atWidth(390)
+    render(CreateReleaseImpact)
+    const actions = within(screen.getByTestId('save-bar__actions'))
+    const cancel = actions.getByText('Cancel').closest('a, button')!.getBoundingClientRect()
+    const deploy = actions.getByRole('button', { name: 'Deploy release' }).getBoundingClientRect()
+    expect(Math.abs(cancel.width - deploy.width)).toBeLessThan(1)
+    expect(Math.abs(cancel.top - deploy.top)).toBeLessThan(1)
+  })
+
   it('lines the drawer save error up with the fields below it', async () => {
     await atWidth(1280)
     render(CreateDrawerSaveError)
@@ -156,6 +183,29 @@ describe('create blocks, styled', () => {
     const f = field.getBoundingClientRect()
     expect(Math.abs(a.left - f.left)).toBeLessThan(1.5)
     expect(Math.abs(a.right - f.right)).toBeLessThan(1.5)
+  })
+
+  it('draws the domain field at the height of the environment select above it', async () => {
+    await atWidth(1280)
+    render(CreateDrawerSaveError)
+    const dialog = await screen.findByRole('dialog')
+    const group = within(dialog)
+      .getByDisplayValue('acme-store')
+      .closest<HTMLElement>('[data-slot="input-group"]')!
+    const select = within(dialog).getAllByRole('combobox')[0]!
+    expect(group.offsetHeight).toBe(40)
+    expect(select.offsetHeight).toBe(group.offsetHeight)
+  })
+
+  it('hugs the Add domain label in a column stack from md, and fills the row on a phone', async () => {
+    await atWidth(1280)
+    const { container } = render(CreateDrawer)
+    container.className = 'flex flex-col'
+    const trigger = screen.getByRole('button', { name: 'Add domain' })
+    const widthOf = (el: Element) => el.getBoundingClientRect().width
+    expect(widthOf(trigger)).toBeLessThan(widthOf(container) / 2)
+    await atWidth(390)
+    expect(widthOf(trigger)).toBe(widthOf(container))
   })
 
   it.each(['ltr', 'rtl'] as const)(

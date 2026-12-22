@@ -9,6 +9,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/edit/edit-resource/edit-resource.vue` (`ProjectSettings`)
 - `blocks/edit/edit-resource/sample.ts`
 - `blocks/edit/edit-resource/use-settings-draft.ts`
+- `blocks/edit/edit-resource/use-save-failure.ts`
 - `blocks/edit/edit-resource/use-deploy-on-save.ts`
 - `blocks/edit/edit-resource/parts/settings-save-bar.vue`
 - `blocks/edit/edit-resource/parts/settings-tab-page.vue`
@@ -19,4 +20,3 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/edit/edit-resource/lib/resource-copy.ts`
 - `blocks/edit/edit-resource/lib/option-label.ts`
 - `blocks/edit/edit-resource/lib/ttl-duration.ts`
-- `blocks/edit/edit-resource/parts/cache-key-group.vue`

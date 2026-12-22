@@ -125,6 +125,7 @@
 
     <div
       v-if="isPixelate"
+      dir="ltr"
       :class="PIXELATE_CLASS"
     >
       <div :class="WAVE_A_CLASS" />

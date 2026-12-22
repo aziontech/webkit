@@ -44,7 +44,7 @@
   >
     <template #default>
       <fieldset
-        class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 px-(--spacing-lg) py-(--spacing-lg)"
+        class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 px-(--spacing-md) py-(--spacing-lg)"
         :disabled="submitting"
       >
         <legend class="sr-only">{{ copy.addressTitle }}</legend>

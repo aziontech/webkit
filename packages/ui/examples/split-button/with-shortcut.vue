@@ -60,6 +60,7 @@
         size="medium"
         :items="items"
         :disabled="!reply.trim()"
+        disabled-reason="Write a reply first."
         :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
         @click="send"
         @item-click="send"

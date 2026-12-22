@@ -291,6 +291,61 @@ describe('SettingsRow', () => {
       }
     )
 
+    const ruleOf = (view: ReturnType<typeof mountIn>) => {
+      const ruled = Array.from(
+        view.getByTestId('settings-row').querySelectorAll<HTMLElement>('*')
+      ).filter(
+        (element) =>
+          getComputedStyle(element).display !== 'contents' &&
+          element.hasAttribute('data-depth') &&
+          parseFloat(getComputedStyle(element).borderInlineStartWidth) > 0
+      )
+      expect(ruled).toHaveLength(1)
+      return ruled[0]!.getBoundingClientRect()
+    }
+
+    it.each([
+      [1, 320, 'field', false],
+      [2, 320, 'field', false],
+      [1, 520, 'field', true],
+      [2, 520, 'field', true],
+      [1, 320, 'compact', true],
+      [2, 320, 'compact', true]
+    ] as const)(
+      'runs the depth-%s rule past the copy and the control once they stack at %spx (%s, stackable %s)',
+      (depth, width, variant, stackable) => {
+        const view = mountIn(width, { variant, depth, stackable })
+        const rule = ruleOf(view)
+        const title = view.getByTestId('settings-row__title').getBoundingClientRect()
+        const description = view.getByTestId('settings-row__description').getBoundingClientRect()
+        const control = view.getByTestId('settings-row__control').getBoundingClientRect()
+        const row = view.getByTestId('settings-row').getBoundingClientRect()
+
+        expect(control.top).toBeGreaterThan(title.bottom)
+        expect(control.top - description.bottom).toBeCloseTo(8, 0)
+        expect(rule.top).toBeLessThanOrEqual(title.top)
+        expect(rule.bottom).toBeGreaterThanOrEqual(control.bottom)
+        expect(rule.right).toBeLessThanOrEqual(row.right)
+      }
+    )
+
+    it('rules only the copy while the control sits beside it', () => {
+      const view = mountIn(900, { depth: 2 })
+      const rule = ruleOf(view)
+      expect(rule.right).toBeLessThanOrEqual(
+        view.getByTestId('settings-row__control').getBoundingClientRect().left
+      )
+    })
+
+    it('sets the required mark 4px after the title, as a field label does', () => {
+      const view = mountIn(900, { required: true })
+      const text = document.createRange()
+      const mark = view.getByTestId('settings-row__required').getBoundingClientRect()
+      text.setStart(view.getByTestId('settings-row__title'), 0)
+      text.setEndBefore(view.getByTestId('settings-row__required'))
+      expect(mark.left - text.getBoundingClientRect().right).toBeCloseTo(4, 0)
+    })
+
     it('keeps a stackable control beside the copy in a wide box', () => {
       expect(beside(mountIn(900, { stackable: true }))).toBe(true)
     })

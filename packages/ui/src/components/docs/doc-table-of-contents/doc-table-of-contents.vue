@@ -13,7 +13,7 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { safeHref } from '../../../utils/safe-href'
-  import { buildRail, measureRail, RAIL_INDENT, RAIL_STROKE } from './toc-rail'
+  import { buildRail, measureRail, outlineDepth, RAIL_INDENT, RAIL_STROKE } from './toc-rail'
 
   /**
    * "On this page" rail. The rail is one svg path and the active marker a dash
@@ -28,7 +28,7 @@
     id: string
     /** The visible heading text. */
     text: string
-    /** Heading level; 3 and deeper indent under the preceding level 2. */
+    /** Heading level, 2 or 3; deeper levels are drawn as 3. */
     depth: number
   }
 
@@ -134,7 +134,7 @@
   const total = ref(0)
 
   const railWidth = computed(() => {
-    const deepest = props.items.reduce((max, item) => Math.max(max, item.depth), 2)
+    const deepest = props.items.reduce((max, item) => Math.max(max, outlineDepth(item.depth)), 2)
     return (deepest - 2) * RAIL_INDENT + RAIL_STROKE
   })
 
@@ -287,7 +287,7 @@
                 if (element) entryEls[index] = element as HTMLElement
               }
             "
-            :data-depth="item.depth"
+            :data-depth="outlineDepth(item.depth)"
             :data-active="item.id === activeKey || null"
             class="flex data-[depth=3]:ps-(--spacing-xs)"
             @pointerenter="moveHighlight(index)"

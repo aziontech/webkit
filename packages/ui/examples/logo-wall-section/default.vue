@@ -7,6 +7,7 @@
   import magaluExtendedColor from '@aziontech/ui/assets/magalu-extended-color.svg'
   import marisaExtendedColor from '@aziontech/ui/assets/marisa-extended-color.svg'
   import netshoesExtendedColor from '@aziontech/ui/assets/netshoes-extended-color.svg'
+  import netshoesExtendedReversed from '@aziontech/ui/assets/netshoes-extended-reversed.svg'
   import rennerExtendedColor from '@aziontech/ui/assets/renner-extended-color.svg'
   import zoopExtendedColor from '@aziontech/ui/assets/zoop-extended-color.svg'
   import LogoWallSection from '@aziontech/ui/logo-wall-section'
@@ -31,7 +32,8 @@
       },
       {
         name: 'Netshoes',
-        logo: netshoesExtendedColor,
+        logo: netshoesExtendedReversed,
+        logoLight: netshoesExtendedColor,
         href: 'https://www.azion.com/en/success-case/netshoes/'
       },
       {

@@ -43,7 +43,7 @@
           {
             value: 'override',
             label: 'Override with TTL',
-            description: 'Cache for the TTL below, whatever the origin says.'
+            description: 'Cache for the TTL above, whatever the origin says.'
           }
         ]"
         :disabled="disabled"

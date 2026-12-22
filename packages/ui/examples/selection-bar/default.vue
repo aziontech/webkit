@@ -16,8 +16,8 @@
 
   const columns = [
     { accessorKey: 'name', header: 'Name', grow: 2 },
-    { accessorKey: 'size', header: 'Size', align: 'end' },
-    { accessorKey: 'modified', header: 'Last Modified' }
+    { accessorKey: 'size', header: 'Size', align: 'end', minWidth: 96 },
+    { accessorKey: 'modified', header: 'Last Modified', minWidth: 120 }
   ]
 
   const selectedKeys = ref(['logo-svg', 'hero-webp', 'pricing-pdf'])

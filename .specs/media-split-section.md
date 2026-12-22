@@ -3,11 +3,11 @@ name: media-split-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 13
+spec_version: 14
 template: 2
 created: 2026-11-05
-last_updated: 2026-12-11
-checksum: 0c95110f5290b3715f41bbcbeec39e3e2ed894eb765ff91f7fb9c59c92fc1f19
+last_updated: 2026-12-22
+checksum: d3a1db9a36ef3682f801738d2ae76cf99a250c8b7c5e48f429953c9d2e39fdfa
 ---
 
 # MediaSplitSection — Component Spec
@@ -144,7 +144,7 @@ _none_
 ## Responsive
 
 - Container queries: none; `media-split` stacks the media under the copy below `lg`.
-- Vertical: a console picture under the copy is at most `var(--container-3xl)` wide, centred, so a wide band never grows its cards past the frame's height and the whole scene stays inside the frame.
+- Vertical: a console picture under the copy is at most `var(--container-3xl)` wide, centred, so a wide band never grows its cards past the frame's height and the whole scene stays inside the frame. Below `md`, where the `workload-topology` screen stacks its chain, that picture is a 2:3 portrait at most `var(--container-md)` wide, tall enough for the whole stack; every other console picture keeps its `var(--size-80)` minimum height.
 - Narrow (≤ 640 px): one column; a widget and an illustration scale down with the cell.
 - Touch: a widget shows its finished state instead of the hover beat.
 - Reflow: no horizontal scroll at 320 px.

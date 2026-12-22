@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
-import { defineComponent, nextTick, ref } from 'vue'
+import { defineComponent, nextTick, ref, toRef } from 'vue'
 
 import CompletedExample from '../../../../examples/tutorial-panel/completed.vue'
 import DefaultExample from '../../../../examples/tutorial-panel/default.vue'
@@ -173,6 +173,44 @@ describe('TutorialPanel', () => {
     expect(getByTestId('state').textContent).toContain('exit:first-site')
   })
 
+  it('walks through steps that share one hotspot', async () => {
+    const shared: TutorialPanelTutorial[] = [
+      {
+        id: 'name-it',
+        title: 'Name your application',
+        tasks: [
+          {
+            title: 'Fill the name',
+            steps: [
+              { title: 'Name it', content: 'Type a name.', hotspotId: 'name' },
+              { title: 'Pick a suffix', content: 'Add a suffix.', hotspotId: 'name' }
+            ]
+          }
+        ]
+      }
+    ]
+    const press = async (part: string) => {
+      openStep()
+        ?.querySelector<HTMLElement>(`[data-testid="tutorial-panel-hotspot__${part}"]`)
+        ?.click()
+      await tick()
+    }
+    const { container, getByRole } = render(Page, { props: { list: shared } })
+    getByRole('button', { name: 'Start tutorial' }).click()
+    await tick()
+    expect(markers()).toHaveLength(1)
+    expect(openStep()?.textContent).toContain('Step 1 of 2')
+    await press('next')
+    expect(openStep()?.textContent).toContain('Pick a suffix')
+    expect(openStep()?.textContent).toContain('Step 2 of 2')
+    expect(document.activeElement).toBe(openStep())
+    await press('previous')
+    expect(openStep()?.textContent).toContain('Step 1 of 2')
+    await press('next')
+    await press('next')
+    expect(panelOf(container).dataset['view']).toBe('complete')
+  })
+
   it('dismisses a step with Escape, keeps the marker, and reopens it from the marker', async () => {
     const { getByRole } = render(Page)
     getByRole('button', { name: 'Start tutorial' }).click()
@@ -188,6 +226,58 @@ describe('TutorialPanel', () => {
     ;(markers()[2] as HTMLElement).click()
     await tick()
     expect(openStep()?.textContent).toContain('Deploy')
+  })
+
+  describe('started by setting activeKey', () => {
+    const Bound = defineComponent({
+      components: { TutorialPanel, TutorialPanelProvider, TutorialPanelHotspot },
+      props: { active: { type: String, default: null }, step: { type: Number, default: 0 } },
+      setup: (props) => ({ tutorials, key: toRef(props, 'active'), index: toRef(props, 'step') }),
+      template: `
+        <TutorialPanelProvider :active-key="key" :step="index" :tutorials="tutorials" v-bind="$attrs">
+          <TutorialPanelHotspot hotspot-id="create"><button type="button">Create</button></TutorialPanelHotspot>
+          <TutorialPanelHotspot hotspot-id="dns"><button type="button">DNS</button></TutorialPanelHotspot>
+          <TutorialPanel />
+        </TutorialPanelProvider>
+      `
+    })
+    const mount = async (active: string | null, step = 0) => {
+      const view = render(Bound, {
+        props: { active: active ?? undefined, step },
+        attrs: { 'onUpdate:step': (next: number) => void view.rerender({ step: next }) }
+      })
+      await tick()
+      return view
+    }
+
+    it('runs the next tutorial from its first step after one finished', async () => {
+      const view = await mount('first-site', 3)
+      expect(panelOf(view.container).getAttribute('data-view')).toBe('complete')
+      await view.rerender({ active: 'domains' })
+      await tick()
+      expect(panelOf(view.container).getAttribute('data-view')).not.toBe('complete')
+      expect(openStep()?.textContent).toContain('Copy the record')
+    })
+
+    it('opens the step of the next tutorial after the reader closed one', async () => {
+      const view = await mount('first-site')
+      await userEvent.keyboard('{Escape}')
+      ;(openStep()?.querySelector('[data-testid$="__close"]') as HTMLElement | null)?.click()
+      await tick()
+      expect(openStep()).toBeNull()
+      await view.rerender({ active: 'domains' })
+      await tick()
+      expect(openStep()?.textContent).toContain('Copy the record')
+    })
+
+    it('keeps the step of a saved run', async () => {
+      const view = await mount(null, 1)
+      await view.rerender({ active: 'first-site' })
+      await tick()
+      expect(panelOf(view.container).querySelector('[aria-current="step"]')?.textContent).toContain(
+        'Name it'
+      )
+    })
   })
 
   it('focuses the step in the panel when its hotspot is not on the page', async () => {
@@ -221,8 +311,8 @@ describe('TutorialPanel', () => {
 
   it('shows the ListState empty state with no tutorials', async () => {
     const { findByText, getByTestId } = render(Page, { props: { list: [] } })
-    expect(await findByText('No tutorials yet.')).toBeTruthy()
-    expect(getByTestId('tutorial-panel__state__empty')).toMatchTextContent('No tutorials yet.')
+    expect(await findByText('No tutorials yet')).toBeTruthy()
+    expect(getByTestId('tutorial-panel__state__empty')).toMatchTextContent('No tutorials yet')
   })
 
   it('keeps the running tutorial and step locally when v-model is unbound', async () => {

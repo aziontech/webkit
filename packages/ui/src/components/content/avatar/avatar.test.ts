@@ -244,6 +244,12 @@ describe('Avatar', () => {
     expect(root.classList.contains('data-[content=image]:border-(--border-default)')).toBe(true)
   })
 
+  it('edges the icon fallback with the default border', () => {
+    const root = render(Avatar).getByTestId('avatar')
+    expect(root).toHaveAttribute('data-content', 'icon')
+    expect(root.classList.contains('data-[content=icon]:border-(--border-default)')).toBe(true)
+  })
+
   it('is square by default and round only when variant is circle', () => {
     const square = render(Avatar, { props: { label: 'JD' } })
     expect(square.getByTestId('avatar')).toHaveAttribute('data-variant', 'square')

@@ -17,6 +17,8 @@ json_url: https://design.azion.run/components/button.json
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [button.json](button.json)
 
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [Assets](#assets) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Examples](#examples)
+
 ## Usage
 
 ```vue
@@ -71,7 +73,7 @@ json_url: https://design.azion.run/components/button.json
 - When a button is disabled for a reason the person can act on (a missing permission, an unfinished step), say it in `disabledReason` instead of leaving a dead control.
 - Use `iconPosition="leading"` for a glyph that names the action and `"trailing"` for one that points where it goes; add `animated` only on marketing CTAs with a trailing icon.
 - Put brand or product marks in the `leading` slot; `icon` takes an Azion icon class.
-- `label` is required and is the accessible name; never pass an empty string to get an icon-only control.
+- Give the button a visible name through `label` or the default slot; it is the accessible name. For an icon-only control use `IconButton`.
 
 ## Common mistakes
 
@@ -130,7 +132,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 - Visual states: `default`, `hover`, `focus-visible`, `active` (pressed), `disabled`
 - `data-disabled` mirrors the `disabled` prop; `data-loading` the `loading` prop; `data-inert` is set while disabled or loading
-- An inert link (an `href` while disabled or loading) renders `<a>` without its `href`, with `role="link"`, `aria-disabled="true"` and `tabindex="-1"`, so a middle click, the context menu, Copy link or a drag never follow it; the `href` comes back when it is active again.
+- An inert link (an `href` while disabled or loading) renders `<a>` without its `href`, with `role="link"`, `aria-disabled="true"` and `tabindex="-1"`, so a middle click, the context menu, Copy link or a drag never follow it; the `href` comes back when it is active again. With `disabledReason` on a disabled link it takes `tabindex="0"` instead, so the keyboard reaches the reason.
 - Focusable disabled: an `aria-disabled="true"` attribute (with `disabled` false) keeps the button in the tab order but makes it inert (`data-disabled`, `data-inert`, the disabled look, no `click`), for a control whose availability changes while focus moves past it
 - With `disabledReason` set on a `disabled` button, the root carries `aria-disabled` instead of the native `disabled` attribute, so it keeps its place in the tab order; `click` is still suppressed and the look is the disabled one. The reason is the root's `title`: the browser shows it on hover and assistive technology reads it as the button's description. The button depends on no overlay: a styled `Tooltip` around it is the consumer's choice, and it now opens on focus too, because the button can take focus.
 - When `loading` turns on and `loadingLabel` is set, it is announced once through the shared polite live region (`useAnnouncer`). With no `loadingLabel` only `aria-busy` marks the state: the button has no built-in string.
@@ -231,7 +233,7 @@ File: `examples/button/disabled-reason.vue`
 
 #### With icon
 
-An icon and a label: `icon` takes an Azion icon class, and `icon-position` defaults to `leading`, where the icon names the action. `label` is required; for an icon-only control use `IconButton`.
+An icon and a label: `icon` takes an Azion icon class, and `icon-position` defaults to `leading`, where the icon names the action. Give the button a visible name through `label` or the default slot; for an icon-only control use `IconButton`.
 
 File: `examples/button/with-icon.vue`
 

@@ -135,6 +135,55 @@ describe('view/view-file-browser block', () => {
     await waitFor(() => expect(firstCells(view.container as HTMLElement)).toContain('robots.txt'))
   })
 
+  it('clears the filter when a folder opens, so its files show', async () => {
+    const view = render(ViewFileBrowser, { props: { defaultSearch: 'logs' } })
+    await waitFor(() => expect(firstCells(view.container as HTMLElement)).toEqual(['logs/']))
+    expect(view.container.querySelector('[data-testid$="__token"]')).not.toBeNull()
+    await fireEvent.click(view.getByRole('button', { name: 'logs/' }))
+    await waitFor(() =>
+      expect(firstCells(view.container as HTMLElement)).toEqual(['..', 'access.log', 'error.log'])
+    )
+    expect(view.container.querySelector('[data-testid$="__token"]')).toBeNull()
+  })
+
+  it('drops a deleted file from the selection and its bar', async () => {
+    const view = render(ViewFileBrowser, {
+      props: {
+        entries: [
+          { name: 'index.html', kind: 'file', bytes: 10 },
+          { name: '404.html', kind: 'file', bytes: 10 }
+        ],
+        selectedKeys: ['index.html'],
+        movable: true
+      }
+    })
+    expect(view.getByTestId('selection-bar').textContent).toContain('1 selected')
+    await fireEvent.click(view.getByRole('button', { name: 'Actions for index.html' }))
+    await fireEvent.click(await view.findByRole('menuitem', { name: 'Delete' }))
+    const dialog = await view.findByRole('alertdialog')
+    await fireEvent.update(within(dialog).getByRole('textbox'), 'index.html')
+    const confirm = within(dialog).getByRole('button', { name: 'Delete file' })
+    await waitFor(() => expect(confirm.hasAttribute('disabled')).toBe(false))
+    await fireEvent.click(confirm)
+    expect(view.emitted('update:selectedKeys')?.at(-1)).toEqual([[]])
+    await waitFor(() => expect(view.queryByTestId('selection-bar')).toBeNull())
+  })
+
+  it('counts only the selected files still listed after a refresh', async () => {
+    const entries = [
+      { name: 'index.html', kind: 'file' as const },
+      { name: '404.html', kind: 'file' as const }
+    ]
+    const view = render(ViewFileBrowser, {
+      props: { entries, selectedKeys: ['index.html', '404.html'], movable: true }
+    })
+    expect(view.getByTestId('selection-bar').textContent).toContain('2 selected')
+    await view.rerender({ entries: entries.slice(1) })
+    expect(view.getByTestId('selection-bar').textContent).toContain('1 selected')
+    await view.rerender({ entries: [{ name: 'robots.txt', kind: 'file' }] })
+    expect(view.queryByTestId('selection-bar')).toBeNull()
+  })
+
   it('tells a filter miss apart from an empty folder and clears it', async () => {
     const view = render(ViewFileBrowser)
     await userEvent.type(view.getByRole('combobox', { name: 'Filter files' }), 'kubernetes{Enter}')

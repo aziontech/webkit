@@ -127,7 +127,8 @@
         t('pagination.info', {
           start: rangeStart.value,
           end: rangeEnd.value,
-          total: props.total ?? 0
+          total: props.total ?? 0,
+          count: props.total ?? 0
         })
       )
     )
@@ -182,7 +183,14 @@
     <div class="flex min-w-0 items-center">
       <slot name="info">
         <PaginationDescription v-if="dataDriven">
-          {{ t('pagination.info', { start: rangeStart, end: rangeEnd, total: total ?? 0 }) }}
+          {{
+            t('pagination.info', {
+              start: rangeStart,
+              end: rangeEnd,
+              total: total ?? 0,
+              count: total ?? 0
+            })
+          }}
         </PaginationDescription>
       </slot>
     </div>

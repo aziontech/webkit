@@ -1,5 +1,14 @@
 <script setup lang="ts">
-  import { computed, markRaw, onMounted, provide, ref, useAttrs, useSlots } from 'vue'
+  import {
+    type ComponentPublicInstance,
+    computed,
+    markRaw,
+    provide,
+    ref,
+    shallowRef,
+    useAttrs,
+    useSlots
+  } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -7,10 +16,13 @@
   import IconButton from '../../action/icon-button/icon-button.vue'
   import Tooltip from '../../overlay/tooltip/tooltip.vue'
   import ScrollArea from '../scroll-area/scroll-area.vue'
+  import { useSidebarFocus } from './composables/use-sidebar-focus'
   import { useSidebarKeys } from './composables/use-sidebar-keys'
   import { useSidebarLeave } from './composables/use-sidebar-leave'
+  import { useSidebarMode } from './composables/use-sidebar-mode'
   import { SIDEBAR_ICON_RAIL_TOKEN, useSidebarRail } from './composables/use-sidebar-rail'
   import { useSidebarRailMotion } from './composables/use-sidebar-rail-motion'
+  import { useSidebarSettled } from './composables/use-sidebar-settled'
   import { SidebarInjectionKey } from './injection-key'
   import {
     COLUMN_EXPAND_CLASS,
@@ -106,23 +118,10 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'sidebar')
 
-  const collapseMode = computed<SidebarCollapsible | null>(() => {
-    if (props.collapsible === 'icon' || props.collapsible === 'column') return props.collapsible
-    return props.collapsible ? 'offcanvas' : null
-  })
+  const { collapseMode, iconMode, columnMode, trackMode, hasTrigger, railEnabled, leavesLayout } =
+    useSidebarMode(props)
 
-  const iconMode = computed(() => collapseMode.value === 'icon')
-
-  const columnMode = computed(() => collapseMode.value === 'column')
-
-  const trackMode = computed(() => iconMode.value || columnMode.value)
-
-  const hasTrigger = computed(() => collapseMode.value !== null && !columnMode.value)
-
-  const railEnabled = computed(() => props.resizable || collapseMode.value !== null)
-
-  const hydrated = ref(false)
-  const settled = ref(false)
+  const { hydrated, settled } = useSidebarSettled()
 
   const railApi = useSidebarRail({
     collapsed,
@@ -151,7 +150,7 @@
   const { leaving, onPanelTransitionend } = useSidebarLeave({
     collapsed,
     resizing,
-    enabled: () => collapseMode.value === 'offcanvas',
+    enabled: leavesLayout,
     settled: () => settled.value
   })
 
@@ -191,6 +190,20 @@
     expandFromRail
   )
 
+  const collapseEl = shallowRef<ComponentPublicInstance | null>(null)
+  const expandEl = shallowRef<ComponentPublicInstance | null>(null)
+
+  useSidebarFocus({
+    collapsed,
+    resizing,
+    enabled: () => !iconMode.value,
+    railEl,
+    handleEl,
+    expandHandleEl,
+    collapseEl,
+    expandEl
+  })
+
   defineExpose({ measure })
 
   const isCollapsed = computed(() => collapsed.value && railEnabled.value && !resizing.value)
@@ -201,17 +214,6 @@
   })
 
   const isOut = computed(() => isCollapsed.value && !iconMode.value)
-
-  const settle = () => {
-    settled.value = true
-  }
-
-  onMounted(() => {
-    hydrated.value = true
-    const raf = globalThis.requestAnimationFrame
-    if (typeof raf === 'function') raf(() => raf(settle))
-    else settle()
-  })
 
   const setRailEl = (el: unknown) => (railEl.value = (el as globalThis.HTMLElement | null) ?? null)
 
@@ -346,6 +348,7 @@
             :side="rail ? 'end' : 'top'"
           >
             <IconButton
+              ref="collapseEl"
               :icon="rail ? 'az az-panel-left-open' : 'az az-panel-left-close'"
               :aria-label="rail ? labels.expand : labels.collapse"
               :aria-keyshortcuts="keyShortcuts"
@@ -405,7 +408,7 @@
     leave-active-class="animate-fade-out motion-reduce:animate-none"
   >
     <nav
-      v-if="collapseMode === 'offcanvas' && collapsed"
+      v-if="leavesLayout && collapsed"
       :aria-label="labels.root"
       :data-resizing="resizing ? '' : undefined"
       :data-preview="previewing ? '' : undefined"
@@ -436,6 +439,7 @@
           side="end"
         >
           <IconButton
+            ref="expandEl"
             icon="az az-panel-left-open"
             :aria-label="labels.expand"
             variant="outline"

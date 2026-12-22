@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { commands } from 'vitest/browser'
 import { effectScope, nextTick, ref } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
@@ -159,5 +160,14 @@ describe('useLeaveGuard', () => {
     expect(router.currentRoute.value.path).toBe('/edge/1')
     await leaveWithoutAsking(() => router.replace('/edge'))
     expect(router.currentRoute.value.path).toBe('/edge')
+  })
+
+  it('keeps no form of a finished server render', async () => {
+    const file = 'src/test/leave-guard.fixture.vue'
+    const first = await commands.renderOnServer(file)
+    const second = await commands.renderOnServer(file)
+    expect(first.error).toBeNull()
+    expect(first.html).toContain('clean')
+    expect(second.html).toContain('clean')
   })
 })

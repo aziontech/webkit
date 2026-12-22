@@ -84,7 +84,11 @@ const WHOLE_FILE = new Map<string, FileHighlighter>([
     name,
     highlightMarkup
   ]),
-  ...['css', 'scss', 'less'].map((name): [string, FileHighlighter] => [name, highlightCss])
+  ['css', (code) => highlightCss(code)],
+  ...['scss', 'less'].map((name): [string, FileHighlighter] => [
+    name,
+    (code) => highlightCss(code, true)
+  ])
 ])
 
 const wholeFile = (language: string | undefined) => WHOLE_FILE.get((language ?? '').toLowerCase())

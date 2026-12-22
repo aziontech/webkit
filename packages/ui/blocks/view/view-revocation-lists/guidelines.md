@@ -83,7 +83,7 @@ The block takes its records through props and emits every action; it calls no AP
 | `deleting`        | `boolean`                               | The delete request is in flight; the dialog closes when it ends with no `deleteError`.                                                                                    |
 | `deleteError`     | `string`                                | Why the delete was refused.                                                                                                                                               |
 | `defaultPem`      | `string`                                | The PEM the drawer opens with.                                                                                                                                            |
-| `fetch`           | `(params) => Promise<{ items, total }>` | Server mode, in place of `revocationLists`; Refresh, Try again and a finished delete call it again.                                                                       |
+| `fetch`           | `(params) => Promise<{ items, total }>` | Server mode, in place of `revocationLists`; Refresh, Try again and a finished create, replace or delete call it again.                                                    |
 | `labels`          | `ViewRevocationListsLabels`             | Copy that replaces the English defaults of `lib/revocation-lists-copy.ts`, key by key; the detail part takes the same prop.                                               |
 
 | Model                | Type             | What it holds                                    |

@@ -44,13 +44,15 @@ export const EVENTS_EXPLORER_COPY = {
 
   summaryEvents: 'Events',
   summaryErrors: 'Errors',
-  errorsAriaLabel: (errors: number, share: string) => `${errors} errors, ${share}`,
+  errorsAriaLabel: (errors: number, share: string, formatted = String(errors)) =>
+    `${formatted} ${errors === 1 ? 'error' : 'errors'}, ${share}`,
   avgRequestTime: 'Avg request time',
   errorShare: (percent: string) => `${percent}% of events`,
   errorShareNone: 'none',
   chartTooltipFooter: 'Click to filter to this bucket, or drag to select a span.',
   noEventsInWindow: (window: string) => `No events in the ${window}.`,
-  busiestBucket: (time: string, count: number) => `Busiest bucket at ${time} with ${count} events.`,
+  busiestBucket: (time: string, count: number, formatted = String(count)) =>
+    `Busiest bucket at ${time} with ${formatted} ${count === 1 ? 'event' : 'events'}.`,
   chartLabel: (window: string, summary: string) =>
     `Event volume, ${window}. ${summary} Drag across the chart, or hold Shift with the arrow keys and press Enter, to filter the log to a span.`,
 
@@ -75,10 +77,13 @@ export const EVENTS_EXPLORER_COPY = {
   fieldValues: 'Values',
   noFieldsMatch: (term: string) => `No fields match "${term}".`,
   valuesUnknownAriaLabel: (label: string) => `${label} values unknown`,
-  filterByFieldAriaLabel: (label: string, count: number) => `Filter by ${label}, ${count} values`,
+  filterByFieldAriaLabel: (label: string, count: number, formatted = String(count)) =>
+    `Filter by ${label}, ${formatted} ${count === 1 ? 'value' : 'values'}`,
   topValues: (label: string) => `${label} · top values`,
-  moreValues: (count: number) => `${count} more values in this window.`,
-  distinctValues: (count: number) => `${count} distinct values`,
+  moreValues: (count: number, formatted = String(count)) =>
+    `${formatted} more ${count === 1 ? 'value' : 'values'} in this window.`,
+  distinctValues: (count: number, formatted = String(count)) =>
+    `${formatted} distinct ${count === 1 ? 'value' : 'values'}`,
 
   documentTab: 'Document',
   trace: 'Trace',

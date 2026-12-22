@@ -54,7 +54,7 @@
           />
         </div>
         <div
-          class="mt-(--layout-section-gap) flex flex-col gap-(--layout-section-gap)"
+          class="layout-section-start flex flex-col gap-(--layout-section-gap)"
           aria-hidden="true"
         >
           <div

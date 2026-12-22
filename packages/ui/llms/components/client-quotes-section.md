@@ -63,7 +63,7 @@ json_url: https://design.azion.run/components/client-quotes-section.json
 
 ## Do
 
-- Three to six items; the tabs need room for each client's mark.
+- Three to six items; the tabs need room for each client's mark. Six fill the wall's row from `lg` up; fewer leave empty cells at its end.
 - Give each item either a registry `mark` or a `logo` URL with `clientName`, not both.
 - On azion.com the client wall is in each brand's colours, not one ink: give each client its logo file from the package, `import gpa from '@aziontech/ui/assets/gpa-extended-color.svg'`, then `logo: gpa`. On the dark site use `-extended-color.svg` where the colour logo reads on black (GPA, Zoop, HeroSpark, Magalu) and `-extended-reversed.svg` where the colour logo has dark lettering (Axur, Contabilizei, Dafiti, Global Fashion Group as `gfg`); on a light page use `-extended-color.svg`. A registry `mark` (one ink, follows the theme) is for a client that ships no logo file. `catalog.json` lists every file under `imports` with `"kind": "asset"`.
 - Every item needs its quotation (`text`): a card is a tab that features it, and an item without one is skipped. Do not invent a quotation to fill the wall; list the clients you have quotes for, or use `logo-wall-section` for one quotation beside a logo wall.
@@ -124,6 +124,6 @@ File: `examples/client-quotes-section/default.vue`
 
 ### Still
 
-Turn `autoplay` off when the page must not move, and set `v-model` (the selected index) when it must lead with a given customer: this band holds one quote and opens on the second client.
+Turn `autoplay` off when the page must not move, and set `v-model` (the selected index) when it must lead with a given customer: this band stands still and opens on the second client.
 
 File: `examples/client-quotes-section/still.vue`

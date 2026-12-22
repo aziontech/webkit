@@ -2,6 +2,7 @@
   import { useResizeObserver } from '@vueuse/core'
   import { computed, h, inject, onMounted, onScopeDispose, ref, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../../composables/use-announcer/use-announcer'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import { defineClientLazy } from '../../../../utils/client-lazy'
@@ -80,6 +81,7 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ chatMessage: en.chatMessage, common: en.common })
+  const { announce } = useAnnouncer()
   const { from, status, edit, contentText } = useChatMessageContext()
 
   const rowEl = ref<HTMLElement | null>(null)
@@ -117,7 +119,9 @@
   }
 
   function rate(value: ChatMessageFeedbackValue): void {
-    feedback.value = feedback.value === value ? null : value
+    const next = feedback.value === value ? null : value
+    feedback.value = next
+    if (next) announce(t('chatMessage.feedbackThanks'))
   }
 
   function onSelect(event: MouseEvent | KeyboardEvent, value: string | number): void {
@@ -170,7 +174,7 @@
   watch(() => props.copyText, refreshCopy)
 
   const ACTIONS_CLASS =
-    'relative z-1 flex min-h-8 w-full min-w-0 flex-nowrap items-center gap-(--spacing-2xs) data-[from=user]:w-auto data-[from=user]:justify-end ' +
+    'relative z-1 flex min-h-8 w-full min-w-0 flex-nowrap items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm) data-[from=user]:w-auto data-[from=user]:justify-end ' +
     '[&_button[data-size=medium]_[data-transition]]:size-5 [&_button[data-size=medium]_i]:text-body-lg ' +
     '[&_button[data-size=medium]:not([data-inert])_i]:text-(--text-muted) ' +
     '[&_button[data-size=medium]:not([data-inert]):hover_i]:text-(--text-default)'

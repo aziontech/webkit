@@ -87,13 +87,15 @@ export function useChartPointer(options: UseChartPointerOptions): void {
     draft.value = null
   })
   useElementListener(stageEl, 'pointerleave', (event) => {
-    if (!isTouch(event) && !draft.value) setActiveIndex(null)
+    const held = isTouch(event) && touchActive.value
+    if (!held && !draft.value) setActiveIndex(null)
   })
-  useEventListener(globalThis.document, 'pointerdown', (event: PointerEvent) => {
+  const onPressOutside = (event: PointerEvent): void => {
     if (!touchActive.value || stageEl.value?.contains(event.target as Node)) return
     touchActive.value = false
     if (!draft.value) setActiveIndex(null)
-  })
+  }
+  useEventListener(globalThis.document, 'pointerdown', onPressOutside, { capture: true })
   useElementListener(stageEl, 'click', (event) => {
     if (swallowClick) {
       swallowClick = false

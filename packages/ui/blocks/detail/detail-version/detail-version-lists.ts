@@ -72,7 +72,7 @@ export interface VersionDetailLists {
 }
 
 /** A list tab the page renders, as named in its events. */
-export type VersionDetailList = VersionDetailItem['list']
+export type VersionDetailList = VersionDetailItem['list'] | 'source'
 
 /** The payload of `item-submit` and `item-remove`. */
 export type VersionDetailItem =

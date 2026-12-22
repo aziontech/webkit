@@ -169,6 +169,7 @@
     <ShellConsole
       v-bind="sampleShellConsole"
       :labels="labels"
+      :hierarchy="knownAccounts"
       :workspace-key="currentAccount.id"
       @account-select="onAccountSelect"
       @sign-out="(event) => emit('sign-out', event)"

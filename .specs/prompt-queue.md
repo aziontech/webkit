@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 6
+spec_version: 7
 template: 2
 created: 2026-11-19
-last_updated: 2026-12-18
-checksum: 44024ce492f6672c5effc438121bc1d310c8119ef41c8fe957de2a11c3062e2a
+last_updated: 2026-12-22
+checksum: 5c23612d0f026d2d71d7263b32b5f6338a437eae059fbb9700b43259d9267694
 ---
 
 # PromptQueue — Component Spec
@@ -78,31 +78,31 @@ _No slots._
 
 ## States
 
-- Empty: no box; `data-empty` on the root. The component holds no live region of its own.
+- Empty: no box; `data-empty` on the root, which is hidden (`data-[empty]:hidden`) so it takes no gap in the owner's stack while it stays mounted. The component holds no live region of its own.
 - Populated: the box with the count line and one row per item on a timeline rail: a 20 px rail column with a hollow 8 px marker centred on the first text line and a 1 px connector down to the next item (none after the last), the text, and an outlined remove button aligned to the top of the row.
 - Clamped item: a message longer than two lines shows a chevron disclosure under it (a 16 px box holding `az az-chevron-right`, then `Show more`); it unfolds that message in place (`data-state="open"` on the text, the chevron turned 90°) and reads `Show less` to fold it back, so the reader can review the whole message before it is sent. The text frame animates between its two-line height and the full height; the two-line clamp (`data-clamp`) returns once the fold ends.
 - Not applicable: `disabled`, `loading`, `invalid`, `readonly` and `error`, and no component-level `open` state: a message leaves only through the owner, and the list has no value to validate.
 
 ## Motion & Animations
 
-| Trigger                   | Animation / Transition        | Token     | Reduced-motion fallback         |
-| ------------------------- | ----------------------------- | --------- | ------------------------------- |
-| remove button hover/focus | `IconButton`'s own transition | `fast-02` | `motion-reduce:transition-none` |
+| Trigger                   | Animation / Transition                                                                                          | Token                                               | Reduced-motion fallback         |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
+| remove button hover/focus | `IconButton`'s own transition                                                                                   | `fast-02`                                           | `motion-reduce:transition-none` |
 | unfold / fold a message   | `transition-all` from `0fr` (two lines) to `1fr` (`ease-productive-entrance`), back with `ease-productive-exit` | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none` |
-| disclosure chevron        | `transition-transform`, `rotate-90` (`-rotate-90` under `rtl`) | `fast-02`, `productive-entrance` | `motion-reduce:transition-none` |
-| toggle hover/focus        | `transition-colors` | `fast-02`, `productive-entrance` | `motion-reduce:transition-none` |
+| disclosure chevron        | `transition-transform`, `rotate-90` (`-rotate-90` under `rtl`)                                                  | `fast-02`, `productive-entrance`                    | `motion-reduce:transition-none` |
+| toggle hover/focus        | `transition-colors`                                                                                             | `fast-02`, `productive-entrance`                    | `motion-reduce:transition-none` |
 
 ## Tokens
 
-| Region      | Token                                                                                                                                                           |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| box         | the composer's surface: `var(--bg-surface-raised)` at 88% over what scrolls behind, `backdrop-blur-md`, `border border-(--border-default)`, `var(--shape-card)` |
-| box padding | `var(--spacing-xs)` on every side; count line and list gap `var(--spacing-2xs)`; `var(--spacing-sm)` under every item but the last; rail to text `var(--spacing-xs)` |
+| Region      | Token                                                                                                                                                                                                                                                                                                                                               |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| box         | the composer's surface: `var(--bg-surface-raised)` at 88% over what scrolls behind, `backdrop-blur-md`, `border border-(--border-default)`, `var(--shape-card)`                                                                                                                                                                                     |
+| box padding | `var(--spacing-xs)` on every side; count line and list gap `var(--spacing-2xs)`; `var(--spacing-sm)` under every item but the last; rail to text `var(--spacing-xs)`                                                                                                                                                                                |
 | rail        | marker `border border-(--text-muted)`, `rounded-full`, 8 px in a 20 × 28 px box (a text token on purpose: the marker is a solid mark that needs the Lc 30 / 3:1 mark contrast, which `--text-muted` passes and the border tokens, at Lc 15, do not); connector `w-px` `var(--border-default)`; the count line's clock sits in the same 20 px column |
-| heading     | `.text-label-sm`, `var(--text-muted)`; glyph `az az-clock` `var(--text-muted)`                                                                                  |
-| item text   | `.text-body-sm`, `var(--text-default)`, two lines at most (`line-clamp-2`) until expanded; disclosure toggle `.text-label-sm`, `var(--text-muted)`, hover `var(--text-default)`, `focus-ring`, 24 px tall (44 px target on a coarse pointer) |
-| attachments | `.text-label-sm`, `var(--text-muted)`; glyph `az az-paperclip`                                                                                                  |
-| remove      | `IconButton` `variant="outline"` `size="small"` `icon="az az-x"`, top-aligned (`self-start`)                                                                    |
+| heading     | `.text-label-sm`, `var(--text-muted)`; glyph `az az-clock` `var(--text-muted)`                                                                                                                                                                                                                                                                      |
+| item text   | `.text-body-sm`, `var(--text-default)`, two lines at most (`line-clamp-2`) until expanded; disclosure toggle `.text-label-sm`, `var(--text-muted)`, hover `var(--text-default)`, `focus-ring`, 24 px tall (44 px target on a coarse pointer)                                                                                                        |
+| attachments | `.text-label-sm`, `var(--text-muted)`; glyph `az az-paperclip`                                                                                                                                                                                                                                                                                      |
+| remove      | `IconButton` `variant="outline"` `size="small"` `icon="az az-x"`, top-aligned (`self-start`)                                                                                                                                                                                                                                                        |
 
 ## Theme gaps
 
@@ -137,7 +137,7 @@ _None._
 - Layout: logical utilities; the rail sits at the inline start and the remove button at the inline end.
 - Icons: `az-clock`, `az-paperclip`, `az-x` are not directional; the disclosure `az-chevron-right` mirrors with the theme's directional glyphs and turns `-90°` when open under `rtl`, so it points down in both directions.
 - Keyboard: Tab follows queue order.
-- User data: message text has `dir="auto"`.
+- User data: message text has `dir="auto"` and keeps the page's start edge (`text-align: match-parent`), beside its marker.
 
 ## Responsive
 

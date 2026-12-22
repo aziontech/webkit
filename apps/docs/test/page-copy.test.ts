@@ -196,3 +196,17 @@ test('the available-in hint names each surface in one sentence', () => {
     'GenerativeView renders when you import it in a Vue app.'
   )
 })
+
+test('every page that copies says so: it uses the shared copy with a toast, on a route that mounts the toaster', () => {
+  const shell = read('components/docs-shell.vue')
+  const routes = /COPY_ROUTES = new Set\(\[([^\]]*)\]\)/.exec(shell)?.[1] ?? ''
+  const router = read('router.ts')
+  for (const name of ['component', 'block', 'demo', 'icons']) {
+    assert.match(router, new RegExp(`name: '${name}'`), name)
+    assert.match(routes, new RegExp(`'${name}'`), `${name} mounts no toaster`)
+  }
+  for (const page of ['component-gallery-page', 'block-page', 'demo-page'])
+    assert.match(read(`pages/${page}.vue`), /await copyPage\(/, page)
+  const silent = vueFiles('').filter((file) => /await copyText\(/.test(read(file)))
+  assert.deepEqual(silent, [])
+})

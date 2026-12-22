@@ -1,5 +1,6 @@
 <script setup>
   import SparkChart from '@aziontech/ui/spark-chart'
+  import Tag from '@aziontech/ui/tag'
 </script>
 
 <template>
@@ -23,9 +24,13 @@
       <span class="w-16 shrink-0 text-end text-label-md text-(--text-default) tabular-nums"
         >3.4M</span
       >
-      <span class="w-14 shrink-0 text-end text-label-sm text-(--success-foreground) tabular-nums"
-        >+8.2%</span
-      >
+      <div class="flex w-14 shrink-0 justify-end">
+        <Tag
+          severity="success"
+          size="small"
+          label="+8.2%"
+        />
+      </div>
     </li>
     <li
       class="flex flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-2xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
@@ -44,9 +49,13 @@
       <span class="w-16 shrink-0 text-end text-label-md text-(--text-default) tabular-nums"
         >48.2K</span
       >
-      <span class="w-14 shrink-0 text-end text-label-sm text-(--success-foreground) tabular-nums"
-        >-12.4%</span
-      >
+      <div class="flex w-14 shrink-0 justify-end">
+        <Tag
+          severity="success"
+          size="small"
+          label="-12.4%"
+        />
+      </div>
     </li>
     <li
       class="flex flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-2xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
@@ -65,9 +74,13 @@
       <span class="w-16 shrink-0 text-end text-label-md text-(--text-default) tabular-nums"
         >96.2%</span
       >
-      <span class="w-14 shrink-0 text-end text-label-sm text-(--success-foreground) tabular-nums"
-        >+1.6%</span
-      >
+      <div class="flex w-14 shrink-0 justify-end">
+        <Tag
+          severity="success"
+          size="small"
+          label="+1.6%"
+        />
+      </div>
     </li>
     <li
       class="flex flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-2xs) px-(--spacing-md) py-(--spacing-sm)"
@@ -84,11 +97,15 @@
         />
       </div>
       <span class="w-16 shrink-0 text-end text-label-md text-(--text-default) tabular-nums"
-        >132 ms</span
+        ><bdi dir="ltr">132 ms</bdi></span
       >
-      <span class="w-14 shrink-0 text-end text-label-sm text-(--success-foreground) tabular-nums"
-        >-4.3%</span
-      >
+      <div class="flex w-14 shrink-0 justify-end">
+        <Tag
+          severity="success"
+          size="small"
+          label="-4.3%"
+        />
+      </div>
     </li>
   </ul>
 </template>

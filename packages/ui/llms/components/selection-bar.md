@@ -128,7 +128,7 @@ json_url: https://design.azion.run/components/selection-bar.json
 
 - Container queries: the root is `@container/selection-bar`; one row from `@md`, the panel full width with wrapped actions below it.
 - Narrow (≤ 640 px or a narrow container): the panel spans the region, the count and Clear selection on the first row, the actions on the next at the inline end; `env(safe-area-inset-bottom)` stays clear.
-- Touch: targets reach 44 px on `pointer: coarse` through the buttons' hit area; no hover-only affordance.
+- Touch: targets reach 44 px on `pointer: coarse` through the buttons' hit area; no hover-only affordance. When the bar wraps, its rows sit `--spacing-md` apart on a coarse pointer so the hit areas do not overlap.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; the actions wrap.
 
 ## Internationalization

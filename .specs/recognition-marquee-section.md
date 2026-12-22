@@ -3,10 +3,10 @@ name: recognition-marquee-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 created: 2026-11-04
-last_updated: 2026-12-10
-checksum: 77e253d5982fa16bb7eb503d0613c4a336b28f6269c90c13844f68520f283c5f
+last_updated: 2026-12-22
+checksum: 8615b02cb5c7c844c0fb3d07d4a662eda6fae4141e855482ed4e0ff333dda521
 template: 2
 ---
 
@@ -97,7 +97,7 @@ The analyst-recognition band: a section title over a framed strip of signed quot
 - Visual states: `default`, paused while the strip is hovered or holds focus, or while its pause control is pressed (the track carries `data-paused`)
 - Empty: when `items` is empty the band renders nothing
 - An item with a `tag` draws an accent `Tag` over its quote; an item with an `action` draws a ghost link button under the attribution (a trailing chevron when `trailing`)
-- The list is rendered twice for a seamless loop; the duplicate is `inert` and hidden under reduced motion, where the region scrolls by hand instead
+- The list repeats, at least once, until the strip is covered, so a short row loops without a gap; every duplicate is `inert` and hidden under reduced motion, where the region scrolls by hand instead
 
 ## Motion & Animations
 

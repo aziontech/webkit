@@ -2,11 +2,11 @@ import { computed, type ComputedRef, type MaybeRefOrGetter, toValue } from 'vue'
 
 import {
   type FilteringProperty,
-  parseFilterText,
   type PropertyFilterToken,
   tokenText
 } from '../../../../composables/use-collection/lib/property-filter'
 import { operatorLabel, type Suggestion, type Translate } from '../lib/suggestion'
+import { parseDraft, typedValue } from '../lib/typed-value'
 import { usePropertyFilterTokenSuggestions } from './use-property-filter-token-suggestions'
 import {
   type PropertyFilterValueLoader,
@@ -38,9 +38,7 @@ export function usePropertyFilterDraft(
   options: UsePropertyFilterDraftOptions
 ): UsePropertyFilterDraftReturn {
   const { t, addToken } = options
-  const parsed = computed(() =>
-    parseFilterText(toValue(options.draft), toValue(options.properties))
-  )
+  const parsed = computed(() => parseDraft(toValue(options.draft), toValue(options.properties)))
   const valueStage = computed<PropertyFilterValueStage | null>(() => {
     const { property, operator, value } = parsed.value
     return property && operator && !toValue(options.query) ? { property, operator, value } : null
@@ -52,10 +50,11 @@ export function usePropertyFilterDraft(
   const editorStage = computed(() =>
     valueStage.value?.property.customValue ? valueStage.value : null
   )
+  const remote = (): boolean => Boolean(toValue(options.loadValues))
   const suggestions = usePropertyFilterTokenSuggestions({
     ...options,
     parsed,
-    remote: () => Boolean(toValue(options.loadValues)),
+    remote,
     loadedValues
   })
 
@@ -78,8 +77,10 @@ export function usePropertyFilterDraft(
     const typed = toValue(options.draft).trim()
     const named = operator ? undefined : propertyNamed(typed)
     if (named) options.setDraft(`${named.label} `)
-    else if (property && operator && value) addToken({ propertyKey: property.key, operator, value })
-    else if (!property && typed && toValue(options.freeText))
+    else if (property && operator && value) {
+      const known = (remote() ? loadedValues.value : property.options) ?? []
+      addToken({ propertyKey: property.key, operator, value: typedValue(known, operator, value) })
+    } else if (!property && typed && toValue(options.freeText))
       addToken({ operator: ':', value: typed })
   }
 

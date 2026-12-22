@@ -170,6 +170,48 @@ describe('HoverCard', () => {
     expect(card()).toBeNull()
   })
 
+  it('stays open when the pointer leaves while keyboard focus is on the trigger or in the card', async () => {
+    render(LinkHost)
+    await userEvent.keyboard('{Tab}')
+    await waitFor(() => expect(card()).not.toBeNull(), OPENS)
+    pointer(trigger(), 'pointerenter')
+    pointer(trigger(), 'pointerleave')
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(card()).not.toBeNull()
+
+    await userEvent.keyboard('{Tab}')
+    expect(document.activeElement).toBe(inCard('profile'))
+    pointer(card(), 'pointerenter')
+    pointer(card(), 'pointerleave')
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(card()).not.toBeNull()
+    expect(document.activeElement).toBe(inCard('profile'))
+  })
+
+  it('stays open when focus leaves while the pointer rests on the trigger, then closes with it', async () => {
+    render(Host, { props: { syntheticPointer: true } })
+    await userEvent.keyboard('{Tab}')
+    await waitFor(() => expect(card()).not.toBeNull(), OPENS)
+    pointer(trigger(), 'pointerenter')
+    await userEvent.keyboard('{Tab}')
+    expect(document.activeElement?.getAttribute('data-testid')).toBe('after')
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(card()).not.toBeNull()
+    pointer(trigger(), 'pointerleave')
+    await waitFor(() => expect(card()).toBeNull(), OPENS)
+  })
+
+  it('describes the link when the card starts open', async () => {
+    render(() =>
+      h(HoverCard, { defaultOpen: true }, () => [
+        h(HoverCard.Trigger, null, () => h('a', { href: '#jane' }, 'Jane Doe')),
+        h(HoverCard.Content, null, () => h('p', 'Owner of production'))
+      ])
+    )
+    await waitFor(() => expect(card()?.id).toBeTruthy())
+    expect(link().getAttribute('aria-describedby')).toBe(card()?.id)
+  })
+
   it('a touch pointer does not open the card', async () => {
     const Offset = defineComponent({
       setup: () => () => h('div', { style: 'padding-top: 60vh' }, [h(Host)])

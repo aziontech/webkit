@@ -37,7 +37,9 @@
   const contentId = computed(() => ctx.contentId(props.value))
 
   provide(AccordionItemInjectionKey, {
-    value: props.value,
+    get value() {
+      return props.value
+    },
     disabled,
     open,
     triggerId,
@@ -46,7 +48,9 @@
 
   const id = Symbol('AccordionItem')
   ctx.register(id, {
-    value: props.value,
+    get value() {
+      return props.value
+    },
     get disabled() {
       return props.disabled
     },

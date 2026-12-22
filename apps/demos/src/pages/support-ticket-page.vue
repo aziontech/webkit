@@ -100,6 +100,7 @@
         )
       )
         toast.success('Link copied.', { closable: true })
+      else toast.error('The link could not be copied.', { closable: true })
     }
     if (action === 'print') globalThis.print()
     if (action === 'spam' || action === 'delete') {

@@ -128,7 +128,7 @@ Two-way values (`v-model:activeKey`) are in [v-model](#v-model).
 
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
-| `v-model:activeKey` | `string \| null` | `null` | `update:activeKey` | The region or point under the pointer or keyboard focus. |
+| `v-model:activeKey` | `string \| null` | `null` | `update:activeKey` | The region or point under the pointer or keyboard focus. A key with no place reads as none. |
 
 ## States
 
@@ -144,8 +144,9 @@ Two-way values (`v-model:activeKey`) are in [v-model](#v-model).
 ## Accessibility
 
 - Root is a `<figure>`; the map is one tab stop: `role="group"` with `aria-roledescription="map"`, named by `ariaLabel` or the ChartCard title, described by a summary (`5 places on the map, 104K in total.`).
-- Keyboard map: Right / Down move to the next place and Left / Up to the previous (countries first, then locations, each from the highest value), Home / End jump to the ends, Enter / Space fire `region-click` or `point-click`, Escape clears.
-- The active place and its value are announced through the page's one polite live region (`useAnnouncer`); the tooltip follows focus as it follows the pointer.
+- Keyboard map: Right / Down move to the next place and Left / Up to the previous (countries first, then locations, each from the highest value), Home / End jump to the ends, Enter / Space fire `region-click` or `point-click`, Escape clears the active place. Escape is taken only while there is something to clear, so an idle chart leaves the key to the Dialog or Drawer around it. A reading set from the keyboard clears when focus leaves; one set by the pointer or by a synced chart stays.
+- The active place and its value are announced through the page's one polite live region (`useAnnouncer`), only while this map's own pointer or keyboard set it; the tooltip follows focus as it follows the pointer.
+- A place outside the framed `view`, or a country with no shape on the land grid (Japan and the smallest countries), stays in the keyboard walk, the announcement and the table, but draws no tooltip and dims nothing. A country only partly in the frame is anchored on the part that shows.
 - A data table twin (name, value) is always rendered, visually hidden unless `tableView`.
 - The SVG is `aria-hidden`; value never rests on color alone: the legend states the range, the tooltip and table give each value.
 

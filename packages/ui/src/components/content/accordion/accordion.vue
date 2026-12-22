@@ -2,6 +2,7 @@
   import { computed, provide, ref, useAttrs, useId } from 'vue'
 
   import { useItemRegistry } from '../../../composables/use-item-registry'
+  import { idToken } from '../../../utils/id-token'
   import {
     type AccordionIconPosition,
     AccordionInjectionKey,
@@ -115,8 +116,8 @@
     focusTrigger(edge === 'first' ? enabled[0] : enabled[enabled.length - 1])
   }
 
-  const triggerId = (value: string) => `${baseId}-trigger-${value}`
-  const contentId = (value: string) => `${baseId}-content-${value}`
+  const triggerId = (value: string) => `${baseId}-trigger-${idToken(value)}`
+  const contentId = (value: string) => `${baseId}-content-${idToken(value)}`
 
   provide(AccordionInjectionKey, {
     value: computed(() => openValue.value),

@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path'
 import { formatCheck, withNavigation } from '../../src/cli/check.js'
 import { parseUrls, runNavigationCheck } from '../../src/cli/navigation-check.js'
 import { navigationFindings, routeOf } from '../../src/cli/navigation-levels.js'
-import { CLI, cleanup, makeProject, PKG_ROOT } from './lib/cli-project.mjs'
+import { CLI, cleanup, cli, makeProject, PKG_ROOT } from './lib/cli-project.mjs'
 
 const FIXTURES = join(PKG_ROOT, 'test', 'cli', 'fixtures', 'navigation-levels')
 const PAGE = 'http://localhost:5173/policies/acme/private-access/access-rules'
@@ -200,6 +200,52 @@ test('check --url fails the fixture app through the CLI', { skip: noBrowser }, a
     assert.deepEqual(clean, [])
   } finally {
     server.close()
+    cleanup(dir)
+  }
+})
+
+test('check --url refuses a value that is not a full address before it runs', () => {
+  const dir = makeProject()
+  try {
+    for (const url of ['/resources', 'localhost:5173/resources', 'http://']) {
+      const run = cli(dir, 'check', '--no-lint', '--url', `http://localhost:5173/,${url}`)
+      assert.equal(run.code, 2)
+      assert.match(run.stderr, /--url takes full addresses/)
+      assert.ok(run.stderr.includes(`(got ${url})`))
+      assert.equal(run.stdout, '')
+    }
+  } finally {
+    cleanup(dir)
+  }
+})
+
+test('a URL the browser cannot open is a finding, never a rejection', async () => {
+  const page = {
+    goto: async () => {
+      throw new Error('Cannot navigate to invalid URL')
+    },
+    close: async () => {}
+  }
+  const chromium = { launch: async () => ({ newPage: async () => page, close: async () => {} }) }
+  const findings = await runNavigationCheck(PKG_ROOT, ['/resources'], { chromium })
+  assert.equal(findings.length, 1)
+  assert.match(findings[0].message, /invalid URL/)
+})
+
+test('--url drives the browser of an app that installs only @playwright/test', async () => {
+  const dir = makeProject({
+    'node_modules/@playwright/test/package.json': JSON.stringify({
+      name: '@playwright/test',
+      version: '1.0.0',
+      main: 'index.cjs'
+    }),
+    'node_modules/@playwright/test/index.cjs':
+      "exports.chromium = { launch: async () => { throw new Error('stub engine') } }\n"
+  })
+  try {
+    const [finding] = await runNavigationCheck(dir, ['http://localhost:1/'])
+    assert.match(finding.message, /Chromium did not start \(stub engine\)/)
+  } finally {
     cleanup(dir)
   }
 })

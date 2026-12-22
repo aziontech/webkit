@@ -1,7 +1,13 @@
 import { computed, type ComputedRef, type MaybeRefOrGetter, type Ref, toValue } from 'vue'
 
 import type { PhoneInputCountry } from '../lib/country-data'
-import { formatNational, isComplete, maxDigits, nationalDigits } from '../lib/phone-mask'
+import {
+  countryOfPasted,
+  formatNational,
+  isComplete,
+  maxDigits,
+  nationalDigits
+} from '../lib/phone-mask'
 
 /** Snapshot of the number emitted by phone-change. */
 export interface PhoneInputValue {
@@ -35,8 +41,12 @@ export interface UsePhoneInputValueReturn {
   displayValue: ComputedRef<string>
   /** The number as the form reads it. */
   phone: ComputedRef<PhoneInputValue>
-  /** Stores what was typed as national digits (a pasted dial code and a trunk 0 dropped), capped at the country's longest mask, and returns the masked text. */
-  typeDigits: (raw: string) => string
+  /**
+   * Stores what was typed as national digits, capped at the country's longest mask, and returns the
+   * masked text. Pasted text with another country's dial code switches to that country, or changes
+   * nothing when the list has none.
+   */
+  typeDigits: (raw: string, pasted?: boolean) => string
   /** Selects a country and drops the digits its longest mask cannot hold. */
   pickCountry: (code: string) => void
 }
@@ -67,13 +77,14 @@ export function usePhoneInputValue(options: UsePhoneInputValueOptions): UsePhone
     }
   })
 
-  const typeDigits = (raw: string): string => {
-    const next = nationalDigits(selectedCountry.value, raw).slice(
-      0,
-      maxDigits(selectedCountry.value)
-    )
+  const typeDigits = (raw: string, pasted = false): string => {
+    const current = selectedCountry.value
+    const target = pasted ? countryOfPasted(raw, current, toValue(options.countries)) : current
+    if (!target) return displayValue.value
+    const next = nationalDigits(target, raw).slice(0, maxDigits(target))
+    if (target.code !== current.code) country.value = target.code
     digits.value = next
-    return formatNational(selectedCountry.value, next)
+    return formatNational(target, next)
   }
 
   const pickCountry = (code: string): void => {

@@ -6,12 +6,19 @@ import { page } from 'vitest/browser'
 
 import DashboardAlerts from '../../../blocks/dashboard/dashboard-alerts/dashboard-alerts.vue'
 import AlertsLoading from '../../../blocks/dashboard/dashboard-alerts/variants/loading.vue'
+import DashboardAnalytics from '../../../blocks/dashboard/dashboard-analytics/dashboard-analytics.vue'
 import AnalyticsUsage from '../../../blocks/dashboard/dashboard-analytics/variants/usage.vue'
 import BreakdownLoading from '../../../blocks/dashboard/dashboard-breakdown/variants/loading.vue'
+import HealthScore from '../../../blocks/dashboard/dashboard-health-score/dashboard-health-score.vue'
 import RealUser from '../../../blocks/dashboard/dashboard-health-score/variants/real-user.vue'
 import DashboardHome from '../../../blocks/dashboard/dashboard-home/dashboard-home.vue'
+import HomeFailed from '../../../blocks/dashboard/dashboard-home/variants/error.vue'
+import HomeLoading from '../../../blocks/dashboard/dashboard-home/variants/loading.vue'
+import ScanResults from '../../../blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue'
+import Security from '../../../blocks/dashboard/dashboard-security/dashboard-security.vue'
 import SourceIpNoMatch from '../../../blocks/dashboard/dashboard-security/variants/source-ip-no-match.vue'
 import ServiceMonitoring from '../../../blocks/dashboard/dashboard-service-monitoring/dashboard-service-monitoring.vue'
+import DashboardSwitcher from '../../../blocks/dashboard/dashboard-switcher/dashboard-switcher.vue'
 
 afterEach(async () => {
   cleanup()
@@ -39,6 +46,21 @@ describe('dashboard blocks layout', () => {
     const tiles = [...view.container.querySelectorAll('[data-testid="stat-tile"]')]
     expect(tiles.length).toBeGreaterThan(0)
     for (const tile of tiles) expect(tile.getAttribute('data-variant')).toBe('sans')
+  })
+
+  it('keeps Updating and the period Select on one line, so a refetch moves nothing', async () => {
+    const view = render(DashboardAnalytics)
+    await settle()
+    const select = view.getByTestId('page-header__actions').querySelector('[data-slot="select"]')!
+    const before = box(select)
+    const header = box(view.getByTestId('page-header')).height
+    await view.rerender({ refetching: true })
+    await settle()
+    const after = box(select)
+    const updating = box(view.getByTestId('period-header__updating'))
+    expect(Math.abs(after.width - before.width)).toBeLessThan(1)
+    expect(Math.abs(box(view.getByTestId('page-header')).height - header)).toBeLessThan(1)
+    expect(updating.right).toBeLessThan(after.left)
   })
 
   it('writes the usage table bytes the way the bar list beside it does', async () => {
@@ -139,5 +161,100 @@ describe('dashboard blocks layout', () => {
       const text = view.getAllByText(name)[0]!
       expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth + 1)
     }
+  })
+
+  it.each(['ltr', 'rtl'] as const)(
+    'starts the health score on the edge of its caption in %s',
+    async (dir) => {
+      document.documentElement.dir = dir
+      const view = render(HealthScore)
+      await settle()
+      const score = view.getByTestId('dashboard-health-score__score')
+      const side = dir === 'rtl' ? 'right' : 'left'
+      expect(Math.round(box(score)[side])).toBe(Math.round(box(score.parentElement!)[side]))
+      expect(box(score).width).toBeLessThan(box(score.parentElement!).width)
+    }
+  )
+
+  it('starts the Home panels on one line with or without a View all link', async () => {
+    const view = render(DashboardHome)
+    await settle()
+    const tops = ['Workloads', 'Applications', 'Domains'].map((label) =>
+      Math.round(box(panelOf(view.container, label).querySelector('ul')!).top)
+    )
+    expect(new Set(tops).size).toBe(1)
+  })
+
+  it.each([
+    ['loading', HomeLoading],
+    ['error', HomeFailed]
+  ])('lists the recents in the Home %s variant', async (_name, variant) => {
+    const view = render(variant)
+    await settle()
+    expect(panelOf(view.container, 'Recents').querySelectorAll('a').length).toBeGreaterThan(0)
+    expect(view.queryByText('Nothing opened yet')).toBeNull()
+  })
+
+  it('stretches the Held and flagged card to the height of its row', async () => {
+    const view = render(ScanResults)
+    await settle()
+    const card = view.getByText('Held and flagged').closest('[data-slot="card"]')!
+    const sources = view.getByText('Sources').closest('[data-slot="chart-card"]')!
+    expect(Math.round(box(card).height)).toBe(Math.round(box(sources).height))
+  })
+
+  it('starts the Needs attention rows on the edge of the card title', async () => {
+    const view = render(Security)
+    await settle()
+    const title = view.getByText('Needs attention')
+    const list = view.getByRole('list', { name: 'Needs attention' })
+    const icon = list.querySelector('[data-slot="item-media"]')!
+    expect(Math.abs(box(icon).left - box(title).left)).toBeLessThanOrEqual(1)
+  })
+
+  it.each([390, 1280])('keeps the security hints beside their titles at %ipx', async (width) => {
+    await page.viewport(width, 900)
+    document.body.style.margin = '0'
+    const view = render(Security)
+    await settle()
+    const headers = [...view.container.querySelectorAll('[data-slot="chart-card-header"]')]
+    expect(headers.length).toBeGreaterThan(0)
+    for (const header of headers) {
+      const title = header.querySelector('[data-slot="chart-card-title"]')!
+      const hint = title.nextElementSibling!
+      const action = title.parentElement!.nextElementSibling!
+      expect(box(hint).left - box(title).right).toBeLessThanOrEqual(6)
+      expect(box(action).top).toBeLessThan(box(title).bottom)
+      expect(box(action).left).toBeGreaterThan(box(hint).left)
+    }
+  })
+
+  it('fills the time window toggle on a phone, hugs it on a desktop and prints the delta label whole', async () => {
+    await page.viewport(390, 844)
+    const view = render(ServiceMonitoring)
+    await settle()
+    const group = view.getByRole('radiogroup')
+    const options = within(group).getAllByRole('radio')
+    expect(box(group).right - box(options.at(-1)!).right).toBeLessThan(8)
+    for (const label of view.getAllByText('p95 vs previous 24 hours')) {
+      expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth)
+    }
+    await page.viewport(1280, 900)
+    await settle()
+    expect(box(group).width).toBeLessThan(240)
+    expect(new Set(options.map((option) => Math.round(box(option).top))).size).toBe(1)
+  })
+
+  it('draws the period select and Refresh in one outline colour', async () => {
+    const view = render(DashboardSwitcher)
+    await settle()
+    const root = view.container.querySelector<HTMLElement>('section')!.parentElement!
+    root.style.setProperty('--border-input', 'rgb(1, 2, 3)')
+    await settle()
+    const period = view.getByRole('combobox', { name: 'Period' })
+    const refresh = view.getByRole('button', { name: 'Refresh' })
+    await expect
+      .poll(() => getComputedStyle(period).borderTopColor)
+      .toBe(getComputedStyle(refresh).borderTopColor)
   })
 })

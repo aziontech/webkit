@@ -7,7 +7,7 @@
 </script>
 
 <template>
-  <Field>
+  <Field class="w-full max-w-(--container-xs)">
     <Field.Label>Recovery code</Field.Label>
     <OtpInput
       v-model="recovery"

@@ -95,6 +95,8 @@ export function useUnsavedChanges<T>(
 
   const { cancel, ...dialog } = useLeaveDialog(isDirty, enabled, savable, discard, options.onSave)
 
+  if (getCurrentScope()) onScopeDispose(cancel)
+
   if (options.beforeUnload !== false && typeof window !== 'undefined') {
     const onBeforeunload = (event: BeforeUnloadEvent) => {
       if (!enabled() || !isDirty.value) return
@@ -105,7 +107,6 @@ export function useUnsavedChanges<T>(
     if (getCurrentScope()) {
       onScopeDispose(() => {
         window.removeEventListener('beforeunload', onBeforeunload)
-        cancel()
       })
     }
   }

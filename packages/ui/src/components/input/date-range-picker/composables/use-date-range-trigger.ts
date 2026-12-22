@@ -4,7 +4,6 @@ import {
   type DateRangeValue,
   endsNow,
   type RelativeOption,
-  resolveDateRange,
   type ResolveDateRangeOptions,
   stepDateRange
 } from '../date-range'
@@ -14,12 +13,11 @@ export interface UseDateRangeTriggerReturn {
   triggerParts: ComputedRef<{ text: string; zone: string }>
   triggerText: ComputedRef<string>
   triggerLabel: ComputedRef<string>
+  liveNote: ComputedRef<string>
   step: (direction: -1 | 1) => void
   canStepBack: ComputedRef<boolean>
   canStepForward: ComputedRef<boolean>
 }
-
-const span = (range: { start: Date; end: Date }) => range.end.getTime() - range.start.getTime()
 
 export function useDateRangeTrigger(
   model: Ref<DateRangeValue | null>,
@@ -43,14 +41,23 @@ export function useDateRangeTrigger(
   const full = computed<string>(() =>
     [parts.value.text, parts.value.zone].filter(Boolean).join(' ')
   )
-  const resolved = computed(() => resolveDateRange(model.value, bounds.now(), options.value))
+  const stepped = (direction: -1 | 1): { start: number; end: number } | null => {
+    const next = stepDateRange(model.value, direction, bounds.now(), options.value)
+    return next?.type === 'absolute'
+      ? { start: Date.parse(next.start), end: Date.parse(next.end) }
+      : null
+  }
+  const liveNote = computed<string>(() => {
+    const refresh = refreshText(t, text.refresh())
+    return refresh ? `, ${refresh}` : ''
+  })
   return {
+    liveNote,
     triggerParts: parts,
     triggerText: full,
     triggerLabel: computed<string>(() => {
-      const refresh = refreshText(t, text.refresh())
       const shown = full.value || props.placeholder || t('dateRangePicker.placeholder')
-      return `${props.ariaLabel || t('dateRangePicker.label')}: ${shown}${refresh ? `, ${refresh}` : ''}`
+      return `${props.ariaLabel || t('dateRangePicker.label')}: ${shown}${liveNote.value}`
     }),
     step: (direction) => {
       if (state.disabled.value) return
@@ -58,14 +65,12 @@ export function useDateRangeTrigger(
       if (next) model.value = next
     },
     canStepBack: computed<boolean>(() => {
-      const range = resolved.value
-      if (!range || state.disabled.value) return false
-      return range.start.getTime() - span(range) >= bounds.min().getTime()
+      const previous = state.disabled.value ? null : stepped(-1)
+      return Boolean(previous && previous.start >= bounds.min().getTime())
     }),
     canStepForward: computed<boolean>(() => {
-      const range = resolved.value
-      if (!range || state.disabled.value || endsNow(model.value)) return false
-      return range.end.getTime() + span(range) <= (props.max ?? bounds.now()).getTime()
+      const next = state.disabled.value || endsNow(model.value) ? null : stepped(1)
+      return Boolean(next && next.end <= (props.max ?? bounds.now()).getTime())
     })
   }
 }

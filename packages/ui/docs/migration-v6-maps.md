@@ -249,14 +249,14 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | removed | `closing-call-to-action-agents` | ClosingCallToActionSection from @aziontech/ui/closing-call-to-action-section with variant="primary" and the same audiences, typedLead, typedWords and description |
 | removed | `closing-call-to-action-templates` | TemplateGallerySection from @aziontech/ui/template-gallery-section with closing; the same title, actions, templates and deployLabel |
 | removed | `customer-spotlight` | ClientStoryColumnsSection from @aziontech/ui/client-story-columns-section with reveal="hover"; items become cells and each card's description becomes story |
-| removed | `sticky-carousel` | ProcessScrollSection from @aziontech/ui/process-scroll-section with pinned and title-variant="centered"; items become steps |
+| removed | `sticky-carousel` | ProcessScrollSection from @aziontech/ui/process-scroll-section with pinned and title-align="center"; items become steps |
 | removed | `quote-carousel` | ClientQuotesSection from @aziontech/ui/client-quotes-section, or Quote cards in a CardCarouselSection |
 | removed | `step-grid` | StepsListSection from @aziontech/ui/steps-list-section with variant="card" and title-align="split"; items become steps |
 | removed | `compare-support-tiers` | PlanComparisonSection from @aziontech/ui/plan-comparison-section; pass the tiers as plans |
 | removed | `article-index-blog` | ArticleIndexSection from @aziontech/ui/article-index-section (filters defaults to category-search) |
 | removed | `article-index-resource-hub` | ArticleIndexSection from @aziontech/ui/article-index-section with filters="facets" |
-| removed | `use-case-links` | CapabilityGridSection from @aziontech/ui/capability-grid-section with title-variant="left"; items keep icon, title, description and href |
-| removed | `resource-grid` | CapabilityGridSection from @aziontech/ui/capability-grid-section with title-variant="horizontal"; items keep title, description and href |
+| removed | `use-case-links` | CapabilityGridSection from @aziontech/ui/capability-grid-section with title-align="start"; items keep icon, title, description and href |
+| removed | `resource-grid` | CapabilityGridSection from @aziontech/ui/capability-grid-section with title-align="split"; items keep title, description and href |
 | removed | `content-columns` | CapabilityGridSection from @aziontech/ui/capability-grid-section; items keep title and description, columns is 3 or 4 |
 | removed | `code-split` | MediaSplitSection from @aziontech/ui/media-split-section with the same codeTabs, defaultFile and actions |
 | removed | `sticky-scroll-code` | FeatureScrollSection from @aziontech/ui/feature-scroll-section; items keep title, description, code and action |

@@ -118,6 +118,21 @@ describe('useButtonRoot', () => {
     expect(root.getAttribute('aria-disabled')).toBe('true')
   })
 
+  it('keeps a disabled link with a reason focusable and inert', async () => {
+    const onActivate = vi.fn()
+    const { getByTestId } = render(host(onActivate), {
+      props: { href: 'https://example.com', disabled: true, disabledReason: 'Deploy it first' }
+    })
+    const root = getByTestId('host-button')
+    expect(root.tagName).toBe('A')
+    expect(root.hasAttribute('href')).toBe(false)
+    root.focus()
+    expect(document.activeElement).toBe(root)
+    expect(root.tabIndex).toBe(0)
+    await fireEvent.click(root)
+    expect(onActivate).not.toHaveBeenCalled()
+  })
+
   it('keeps the consumer rel and tabindex where the root does not set them', () => {
     const { getByTestId } = render(host(vi.fn()), {
       props: { href: 'https://example.com' },

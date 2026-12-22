@@ -25,7 +25,7 @@
   "`date-picker`: its internal parts give the trigger, the panel, the month grid and the date and time fields (the searchable time zone selector is DateRangePicker's own), so both look and behave the same. DatePicker picks one date (optionally with a time); DateRangePicker owns every range.",
   "`timestamp`: displays a moment in time; both read the `ConfigProvider` `timeZone`.",
   "`config-provider`: its `timeZone` is the zone the picker formats in while `v-model:time-zone` is unbound.",
-  "`field`: inside a `Field`, the trigger takes the field's label (`for` points at it), description, `invalid` and `disabled`.",
+  "`field`: inside a `Field`, the trigger takes the field's label (`for` points at it), description (after its own range and refresh interval), `invalid` and `disabled`.",
   "`property-filter`: the query bar it sits next to in an events toolbar.",
   "`chart`: the histogram whose brush usually writes an absolute range back into this picker."
  ],

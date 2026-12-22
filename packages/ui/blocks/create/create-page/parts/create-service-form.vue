@@ -113,22 +113,24 @@
     debugRules: false
   })
   const httpsEnabled = computed(() => form.protocolUsage !== 'http')
-  const errors = reactive({ name: '', httpPorts: '', address: '', hostHeader: '' })
+  const errors = reactive({ name: '', httpPorts: '', httpsPorts: '', address: '', hostHeader: '' })
   const nameEl = ref<InstanceType<typeof Input> | null>(null)
 
   const validate = () => {
     errors.name = form.name.trim() ? '' : copy.value.required
     errors.httpPorts = form.httpPorts.length ? '' : copy.value.httpPortsMissing
+    errors.httpsPorts =
+      httpsEnabled.value && !form.httpsPorts.length ? copy.value.httpsPortsMissing : ''
     errors.address = form.address.trim() ? '' : copy.value.required
     errors.hostHeader = form.hostHeader.trim() ? '' : copy.value.required
-    return !errors.name && !errors.httpPorts && !errors.address && !errors.hostHeader
+    return Object.values(errors).every((message) => !message)
   }
 
   if (props.validated) validate()
 
   const formEl = ref<HTMLFormElement | null>(null)
 
-  const { guard, failure, submitting, submitButton, leave, submit } = useCreateForm({
+  const { guard, failure, attempt, submitting, submitButton, leave, submit } = useCreateForm({
     source: () => form,
     formEl,
     shortcutLabel: () => copy.value.createService,
@@ -162,6 +164,7 @@
     :submit-label="copy.save"
     :submitting="submitting"
     :failure="failure"
+    :attempt="attempt"
     :failure-title="copy.serviceError"
     lock-cancel
     :labels="labels"
@@ -215,6 +218,7 @@
                   class="w-full"
                   name="protocolUsage"
                   :aria-label="copy.protocolUsage"
+                  @update:model-value="errors.httpsPorts = ''"
                 >
                   <RadioGroup.Item
                     v-for="option in protocolUsageChoices"
@@ -249,24 +253,28 @@
               </Field>
             </SettingsRow>
             <SettingsRow
+              :required="httpsEnabled"
               stackable
               :title="copy.httpsPorts"
               :description="copy.httpsPortsDescription"
             >
-              <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
+              <Field :invalid="!!errors.httpsPorts">
                 <MultiSelect
                   :options="httpsPorts"
                   v-model="form.httpsPorts"
                   size="large"
                   class="w-full"
-                  placeholder="443"
+                  :placeholder="copy.selectPorts"
+                  :required="httpsEnabled"
                   :disabled="!httpsEnabled"
                   :display-value="portsLabel(httpsPorts)"
+                  @update:model-value="errors.httpsPorts = ''"
                 >
                   <MultiSelect.Trigger :aria-label="copy.httpsPorts" />
                   <MultiSelect.Content />
                 </MultiSelect>
-              </div>
+                <Field.Error v-if="errors.httpsPorts">{{ errors.httpsPorts }}</Field.Error>
+              </Field>
             </SettingsRow>
           </Item.List>
         </template>

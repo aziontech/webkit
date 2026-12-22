@@ -125,7 +125,7 @@
           <div
             v-if="hasStart()"
             :data-testid="`${testId}__social`"
-            class="order-1 flex min-w-0 flex-wrap items-center gap-(--spacing-2xs)"
+            class="order-1 flex min-w-0 flex-wrap items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-md)"
           >
             <div
               v-if="slots.brand"
@@ -143,7 +143,7 @@
                 <span
                   aria-hidden="true"
                   data-slot="touch-target"
-                  class="absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block"
+                  class="absolute inset-[min(0rem,calc(50%-12px))] pointer-coarse:inset-[min(0rem,calc(50%-22px))]"
                 />
               </a>
               <slot

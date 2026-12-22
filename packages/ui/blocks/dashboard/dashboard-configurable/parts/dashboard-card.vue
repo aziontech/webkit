@@ -79,7 +79,7 @@
           />
         </span>
         <div class="shrink-0 @3xl/dashboard-grid:hidden">
-          <div class="flex items-center gap-(--spacing-2xs)">
+          <div class="flex items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-md)">
             <IconButton
               icon="az az-arrow-up"
               variant="outline"

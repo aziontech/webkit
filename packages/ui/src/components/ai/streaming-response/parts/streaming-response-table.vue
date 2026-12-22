@@ -50,6 +50,8 @@
     :data="data"
     :columns="columns"
     :data-testid="testId"
+    :data-header-only="rows.length === 0 || null"
+    class="data-[header-only]:[&_tr]:border-b-0"
     wrap-lines
     bordered
     density="compact"
@@ -74,5 +76,6 @@
         :sources="sources"
       />
     </template>
+    <template #empty />
   </DataTable>
 </template>

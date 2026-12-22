@@ -3,11 +3,11 @@ name: file-preview
 category: content
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: 5af2a3f129fb1d7c3a747ed479348ef641b9687b8c02739eeea7462364033d7e
+checksum: 89c85f861bb82f47ca3e36fab88e39316e784e1fc64284a1f9cf294ff8445ff5
 created: 2026-11-16
-last_updated: 2026-12-11
+last_updated: 2026-12-22
 ---
 
 # FilePreview — Component Spec
@@ -102,12 +102,13 @@ The preview of one stored file in a storage or object browser, or of a document 
 - A PDF with a source is an `object` (`type="application/pdf"`) in the browser's PDF viewer. An http(s) or relative source is drawn as given; a `blob:` or `data:` source is read and drawn only when its bytes are typed `application/pdf`, through the component's own PDF-typed copy (revoked like the base64 one), and base64 bytes always become a PDF-typed object URL, so an HTML or SVG file never runs as a document under a `.pdf` name or a PDF `mimeType` (no script runs with the page's origin, with or without a Content-Security-Policy). The `object` is `var(--container-lg)` tall, with the ring token on keyboard focus; its fallback content is the no-preview state. Where the browser reports no PDF viewer (`navigator.pdfViewerEnabled` is `false`), or the PDF has no source, `data-type` stays `pdf` (glyph and type in the header) and only the body shows the no-preview state.
 - Server render: `navigator` and `URL.createObjectURL` exist only in the browser, so the server and the first client render show a PDF's body as the no-preview state, and an image or PDF given only as `base64` with no source yet. After mount the component makes the object URL from `base64` and swaps the PDF `object` in when a viewer exists and a source resolves.
 - An audio or video file keeps its `data-type` and glyph and shows the no-preview body; no player.
-- `base64` is plain base64 or a base64 data URL (`data:application/pdf;base64,…`, the prefix is dropped). Text is decoded as UTF-8. `base64` that does not decode draws nothing: an image falls back to the no-preview state, a PDF shows the no-preview body, text shows the empty-file line.
+- `base64` is plain base64 or a base64 data URL (`data:application/pdf;base64,…`, the prefix is dropped). Image bytes take their type from an `image/*` `mimeType`, else from the data URL's prefix, else `image/svg+xml` for a `.svg` name. Text is decoded as UTF-8. `base64` that does not decode draws nothing: an image falls back to the no-preview state, a PDF shows the no-preview body, text shows the empty-file line.
 - Held remote file: with `deferRemote`, an `src` that is http or https on another origin than the page draws no image or PDF; the body is a small `EmptyState` (shield glyph) that names the host (`This file loads from media.example.org`) with a Load preview button, and the file loads only when it is pressed. A relative, `blob:` or `data:` source, a same-origin URL and `base64` never wait. The page origin is read after mount, so the server and the first client render hold any absolute http(s) URL. A new `src` waits again. This keeps model or tool output from making the browser call an outside address on render (A7-204); a Content-Security-Policy is the second line: list the media hosts the page trusts in `img-src` and `object-src` (or `default-src`), and `'self'` plus `data:` and `blob:` for files the app holds.
 - `data-loading` mirrors `loading`; the body is a `Skeleton` in a `role="status"` region and `aria-busy` is set.
 - `error` set: the body is an `EmptyState` with the error text; Download stays available.
 - An image that fails to load, or has no source, falls back to the no-preview state.
 - Text over `maxLength` sets `data-truncated` and shows the truncation note.
+- JSON that parses is only re-indented (2 spaces): its strings, numbers and duplicate keys show exactly as the file has them.
 - A text or JSON file with no content shows the empty-file line.
 
 ## Motion & Animations
@@ -142,7 +143,7 @@ _none_
 - The PDF `object` is named `Preview of <file>` (`title` and `aria-label`), so a screen reader announces the embedded document; the browser's viewer owns the keyboard inside it.
 - The text body is a focusable, scrollable region (`tabindex="0"`, `role="region"`, named `Contents of <file>`) so a keyboard user can scroll it.
 - Loading is a `role="status"` region named `Loading preview`; the root has `aria-busy`.
-- A held remote file's Load preview is a real `Button` with a visible label, and the host it names is plain text in the empty state.
+- A held remote file's Load preview is a real `Button` with a visible label, and the host it names is plain text in the empty state. When the pressed button held focus, focus moves to the root (`tabindex="-1"`, named by the file) as the button leaves.
 - Download is a real `Button` with a visible label; the glyph is decorative (`aria-hidden`).
 - Keyboard: `Tab` reaches the `actions` slot, Download, the text body and the PDF viewer; arrow keys scroll the text body.
 - Contrast ≥4.5:1 for the name, the meta line and the text.

@@ -16,7 +16,10 @@
 </script>
 
 <template>
-  <Field class="w-full max-w-70">
+  <Field
+    disabled
+    class="w-full max-w-70"
+  >
     <Field.Label>Regions</Field.Label>
     <MultiSelectRoot
       v-model="value"

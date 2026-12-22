@@ -133,7 +133,13 @@
                   aria-hidden="true"
                 />
               </span>
-              <span class="min-w-0 flex-1 truncate text-start">{{ project.title }}</span>
+              <span class="min-w-0 flex-1 text-start"
+                ><span
+                  dir="auto"
+                  class="block truncate [text-align:-webkit-match-parent] [text-align:match-parent]"
+                  >{{ project.title }}</span
+                ></span
+              >
               <i
                 :class="[
                   project.inCloud ? 'az az-cloud' : 'az az-server',
@@ -147,7 +153,7 @@
               :class="
                 project.pinned
                   ? 'opacity-100'
-                  : 'opacity-0 group-hover/proj:opacity-100 focus-within:opacity-100'
+                  : 'opacity-0 group-hover/proj:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100'
               "
             >
               <IconButton

@@ -149,16 +149,23 @@
         label: menu.label,
         lang: menu.lang,
         type: 'drill',
-        groups: groups.map((group, groupIndex) => ({
-          label: groups.length > 1 ? group.label : undefined,
-          items: group.items.map((item, index) => ({
+        groups: groups.map((group, groupIndex) => {
+          const headerNodes: SidebarMenuNode[] =
+            group.label && group.href
+              ? [{ id: `${menu.value}-${groupIndex}`, label: group.label, href: group.href }]
+              : []
+          const itemNodes: SidebarMenuNode[] = group.items.map((item, index) => ({
             id: `${menu.value}-${groupIndex}-${index}`,
             label: item.label,
             lang: item.lang,
             href: item.href,
             disabled: !item.href
           }))
-        }))
+          return {
+            label: groups.length > 1 && headerNodes.length === 0 ? group.label : undefined,
+            items: [...headerNodes, ...itemNodes]
+          }
+        })
       }
     })
     const linkNodes: SidebarMenuNode[] = props.links.map((link, index) => ({
@@ -262,7 +269,7 @@
             <span
               aria-hidden="true"
               data-slot="touch-target"
-              class="absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block"
+              class="absolute inset-[min(0rem,calc(50%-12px))] pointer-coarse:inset-[min(0rem,calc(50%-22px))]"
             />
             <Brand
               variant="default"

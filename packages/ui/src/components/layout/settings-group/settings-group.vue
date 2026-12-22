@@ -163,7 +163,7 @@
           <span
             aria-hidden="true"
             data-slot="touch-target"
-            class="absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block"
+            class="absolute inset-[min(0rem,calc(50%-12px))] pointer-coarse:inset-[min(0rem,calc(50%-22px))]"
           />
         </button>
         <span

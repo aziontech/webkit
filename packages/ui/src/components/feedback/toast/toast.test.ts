@@ -915,6 +915,94 @@ describe('Toast', () => {
       })
     })
 
+    it('a Toaster that unmounts while hovered or focused does not hold the next one (A9-X02-7)', async () => {
+      for (const hold of ['mouseenter', 'focusin']) {
+        const first = await mountToaster({ position: 'bottom-end', duration: 0 })
+        toast('Saved', { action: { label: 'Open', onClick: () => {} } })
+        const region = await regionFor('bottom-end')
+        region!.dispatchEvent(new Event(hold))
+        first.unmount()
+        toast.dismiss()
+        const second = await mountToaster({ position: 'bottom-end', duration: 300 })
+        toast('Deployed', { duration: 300 })
+        await vi.waitFor(() => expect(useToastStore().toasts).toHaveLength(0), {
+          timeout: 3000,
+          interval: 50
+        })
+        second.unmount()
+      }
+    })
+
+    it('a toast raised again under its id while it leaves stays on screen (A9-X02-6)', async () => {
+      await mountToaster({ position: 'bottom-end' })
+      toast('Deploying storefront', { id: 'deploy', duration: 0 })
+      const region = await regionFor('bottom-end')
+      toast.dismiss('deploy')
+      await wait(100)
+      expect(region!.querySelector('[data-toast-id="deploy"]')).toHaveAttribute('data-removing')
+      toast.error('Deploy failed', { id: 'deploy', duration: 0 })
+      await wait(600)
+      expect(within(region!).getByText('Deploy failed')).toBeInTheDocument()
+      expect(region!.querySelector('[data-toast-id="deploy"]')).not.toHaveAttribute('data-removing')
+      toast.dismiss('deploy')
+      await vi.waitFor(() => expect(within(region!).queryByText('Deploy failed')).toBeNull())
+    })
+
+    it('an onClose that dismisses or raises toasts acts on the stack without the closed one (A9-C12-12)', () => {
+      const messages = () => useToastStore().toasts.map((entry) => entry.message)
+      toast.dismiss()
+
+      const all = vi.fn(() => toast.dismiss())
+      toast('One', { id: 'one', duration: 0, onClose: all })
+      toast.dismiss('one')
+      expect(all).toHaveBeenCalledTimes(1)
+
+      const own = vi.fn(() => toast.dismiss('own'))
+      toast('Own', { id: 'own', duration: 0, onClose: own })
+      toast.dismiss()
+      expect(own).toHaveBeenCalledTimes(1)
+
+      toast('Old', { duration: 0, onClose: () => toast('Next', { id: 'next', duration: 0 }) })
+      toast.dismiss()
+      expect(messages()).toEqual(['Next'])
+
+      toast('Middle', { id: 'middle', duration: 0, onClose: () => toast.dismiss('next') })
+      toast('Last', { id: 'last', duration: 0 })
+      toast.dismiss('middle')
+      expect(messages()).toEqual(['Last'])
+      toast.dismiss()
+    })
+
+    it('a promise toast waits for the outcome, then takes the duration it was given (A9-C12-6)', async () => {
+      const action = { label: 'Open', onClick: () => {} }
+      const outcomeOf = async (options: Parameters<typeof toast.promise>[2], fails = false) => {
+        let finish = () => {}
+        const work = new Promise<void>((resolve, reject) => {
+          finish = () => (fails ? reject(new Error('Offline')) : resolve())
+        })
+        const id = toast.promise(
+          work,
+          { loading: 'Deploying…', success: 'Deployed', error: 'Deploy failed' },
+          options
+        )
+        await wait(80)
+        const pending = useToastStore().toasts.find((entry) => entry.id === id)
+        expect(pending).toMatchObject({ loading: true, duration: 0 })
+        finish()
+        await wait(0)
+        return useToastStore().toasts.find((entry) => entry.id === id)
+      }
+      await mountToaster({ position: 'bottom-end', duration: 4000 })
+      expect(await outcomeOf({ duration: 30 })).toMatchObject({ message: 'Deployed', duration: 30 })
+      expect(await outcomeOf({ duration: 0 })).toMatchObject({ duration: 0 })
+      expect(await outcomeOf({ action })).toMatchObject({ duration: 10000 })
+      expect(await outcomeOf(undefined)).toMatchObject({ duration: 4000 })
+      expect(await outcomeOf({ duration: 8000 }, true)).toMatchObject({
+        message: 'Deploy failed',
+        duration: 8000
+      })
+    })
+
     it('drops a focus hold whose control was removed without a focusout (A7-R3-1)', () => {
       const store = { pause: vi.fn(), resume: vi.fn() } as unknown as ToastStore
       const holds = useToastHolds(store)
@@ -951,6 +1039,92 @@ describe('Toast', () => {
       view.getByTestId('work').focus()
       await keyboardUser.keyboard('{Alt>}t{/Alt}')
       expect(document.activeElement).toBe(within(region!).getByText('Undo').closest('button'))
+    })
+  })
+
+  describe('focus in the stack', () => {
+    const mountWithWork = async () => {
+      const view = render({
+        components: { Toaster },
+        template: `<div><button type="button" data-testid="work">Work</button><Toaster :duration="0" /></div>`
+      })
+      await nextTick()
+      await nextTick()
+      const work = view.getByTestId('work')
+      await keyboardUser.hover(work)
+      work.focus()
+      return work
+    }
+    const raise = (name: string, onClick = () => {}) =>
+      toast(name, { id: name, action: { label: `Undo ${name}`, onClick } })
+    const buttonOf = (region: HTMLElement, name: string) =>
+      within(region).getByText(`Undo ${name}`).closest('button')!
+    const cardOf = (region: HTMLElement, name: string) =>
+      region.querySelector<HTMLElement>(`[data-toast-id="${name}"]`)!
+
+    it('lays the stack out while a control in it has focus, and closes it after (A9-C12-1)', async () => {
+      const work = await mountWithWork()
+      raise('one')
+      raise('two')
+      const region = (await regionFor('bottom-end'))!
+      expect(region.dataset['state']).toBe('closed')
+      await keyboardUser.keyboard('{Alt>}t{/Alt}')
+      await vi.waitFor(() => expect(region.dataset['state']).toBe('open'))
+      await keyboardUser.keyboard('{Tab}')
+      expect(document.activeElement).toBe(buttonOf(region, 'one'))
+      expect(cardOf(region, 'one').style.overflow).toBe('visible')
+      work.focus()
+      await vi.waitFor(() => expect(region.dataset['state']).toBe('closed'))
+    })
+
+    it('keeps a queued toast out of the tab order, but never the one that has focus (A9-C12-1)', async () => {
+      const work = await mountWithWork()
+      for (const name of ['one', 'two', 'three', 'four']) raise(name)
+      const region = (await regionFor('bottom-end'))!
+      expect(cardOf(region, 'one').inert).toBe(true)
+      expect(tabbableIn(region)).not.toContain(buttonOf(region, 'one'))
+      buttonOf(region, 'two').focus()
+      raise('five')
+      await regionFor('bottom-end')
+      expect(cardOf(region, 'two').inert).toBe(false)
+      expect(cardOf(region, 'two').style.opacity).toBe('1')
+      expect(document.activeElement).toBe(buttonOf(region, 'two'))
+      work.focus()
+      await vi.waitFor(() => expect(cardOf(region, 'two').inert).toBe(true))
+    })
+
+    it('moves on when an action dismisses its own toast (A9-C12-4)', async () => {
+      const work = await mountWithWork()
+      raise('one', () => toast.dismiss('one'))
+      raise('two', () => toast.dismiss('two'))
+      const region = (await regionFor('bottom-end'))!
+      await keyboardUser.keyboard('{Alt>}t{/Alt}{Enter}')
+      await vi.waitFor(() => expect(document.activeElement).toBe(buttonOf(region, 'one')))
+      await keyboardUser.keyboard('{Enter}')
+      await vi.waitFor(() => expect(document.activeElement).toBe(work))
+    })
+
+    it('leaves focus where the action put it (A9-C12-4)', async () => {
+      const work = await mountWithWork()
+      raise('one')
+      raise('two', () => {
+        toast.dismiss('two')
+        work.focus()
+      })
+      const region = (await regionFor('bottom-end'))!
+      buttonOf(region, 'two').focus()
+      await keyboardUser.keyboard('{Enter}')
+      await regionFor('bottom-end')
+      expect(document.activeElement).toBe(work)
+    })
+
+    it('keeps focus on the toast whose action is gone after an update in place (A9-C12-4)', async () => {
+      await mountWithWork()
+      raise('one')
+      const region = (await regionFor('bottom-end'))!
+      buttonOf(region, 'one').focus()
+      toast.success('Uploaded', { id: 'one' })
+      await vi.waitFor(() => expect(document.activeElement).toBe(cardOf(region, 'one')))
     })
   })
 

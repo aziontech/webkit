@@ -9,9 +9,9 @@
   import { computed } from 'vue'
 
   import {
+    asOptions,
     type CacheSettingForm,
     deviceBehaviors,
-    deviceGroupOptions,
     deviceGroupsLabel,
     labelOf,
     methods,
@@ -21,6 +21,8 @@
   import { VERSION_COPY, type VersionCopy } from '../version-copy'
 
   export interface CacheKeyGroupProps {
+    /** Names of the device groups the setting can vary by. */
+    deviceGroups: string[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<VersionCopy>
   }
@@ -31,6 +33,7 @@
 
   const copy = computed<VersionCopy>(() => ({ ...VERSION_COPY, ...props.labels }))
   const varyOptions = computed(() => varyBehaviors(copy.value))
+  const deviceGroupOptions = computed(() => asOptions(props.deviceGroups))
   const deviceOptions = computed(() => deviceBehaviors(copy.value))
 </script>
 

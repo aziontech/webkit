@@ -4,10 +4,10 @@ category: section
 structure: monolithic
 template: 2
 status: implemented
-spec_version: 7
+spec_version: 8
 created: 2026-11-05
-last_updated: 2026-12-04
-checksum: 6d1dc6893dd9faa368b87cbbed667b22aa970023594a66cc6ee4159c3a36fea2
+last_updated: 2026-12-22
+checksum: f17d8c593d65cf5af2087b804d561d86cca9f2db3cd8ff761c5bfe4950d96f2b
 ---
 
 # SubjectGridSection — Component Spec
@@ -88,7 +88,7 @@ A library of learning subjects in a divider grid: each subject is one framed car
 ## States
 
 - Visual states: `default`
-- Three columns from the large breakpoint, one below the small one, on `card-grid`'s `fixed` layout (equal tracks whatever the count), so the closing cell spans the cells the subjects leave in the last row (`3 - count % 3` from the large breakpoint, `2 - count % 2` from the small one), never leaving a divider-coloured empty cell; with a count of three times n plus one it takes two thirds of the last row on desktop, as on azion.com's learning page
+- Up to three columns from the large breakpoint, one below the small one. With `closing` the grid takes `card-grid`'s `fixed` layout (equal tracks whatever the count), so the closing cell spans the cells the subjects leave in the last row (`3 - count % 3` from the large breakpoint, `2 - count % 2` from the small one), never leaving a divider-coloured empty cell; with a count of three times n plus one it takes two thirds of the last row on desktop, as on azion.com's learning page. Without `closing` it takes the `balanced` layout: two subjects sit in halves, four in two rows of two, and the cells an uneven last row leaves are filled with the canvas
 - Empty: when no subject carries a title and a linked article the band renders nothing, not the grid, not the closing cell
 
 ## Motion & Animations
@@ -125,7 +125,7 @@ A library of learning subjects in a divider grid: each subject is one framed car
 - ARIA: the band is a `<section>` carrying `anchor` as its `id` and named by `ariaLabel` when set, so it becomes a region landmark; each subject is an `h3` over a `role="list"` of links; the closing cell is `call-to-action`'s own section, named by its title. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): titles `var(--text-default)`, descriptions and links `var(--text-muted)`.
 - `motion-reduce:transition-none motion-reduce:transform-none`: the article link colour transition carries `motion-reduce:transition-none`.
-- Touch target: the closing actions are large `button`s; article links are text links inside a list that grow to a 44 px tall row on a coarse pointer.
+- Touch target: the closing actions are large `button`s; article links are text links inside a list that grow to a 44 px tall row on a coarse pointer. With a mouse each article link answers across at least 24 px.
 
 ## Internationalization
 
@@ -139,7 +139,7 @@ A library of learning subjects in a divider grid: each subject is one framed car
 
 ## Responsive
 
-- One subject per row on phones (`mobileColumns: 1`), three columns from the grid's breakpoint up; the closing cell spans two cells from the small breakpoint.
+- One subject per row on phones (`mobileColumns: 1`), up to three columns from the grid's breakpoint up; the closing cell spans the cells left in the last row.
 - No horizontal scroll at 320 px.
 
 ## Performance

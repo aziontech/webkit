@@ -19,7 +19,8 @@
   import { defaultCountries, type PhoneInputCountry } from './lib/country-data'
   import {
     caretAfterDigits,
-    lastDigitBefore,
+    deletePastLiteral,
+    isPastedText,
     nationalDigits,
     stripToDigits
   } from './lib/phone-mask'
@@ -46,7 +47,7 @@
     size?: PhoneInputSize
     /** Disables both the dial-code Select and the internal input. */
     disabled?: boolean
-    /** Marks the internal input read-only; dial-code Select is also disabled while readonly. */
+    /** Marks the internal input read-only; the dial-code Select shows its country read-only and does not open. */
     readonly?: boolean
     /** Sets required and aria-required on the phone number input; it draws no border of its own. */
     required?: boolean
@@ -127,19 +128,21 @@
 
   const onInput = (event: Event) => {
     const target = event.target as HTMLInputElement
-    let raw = target.value
-    let caret = target.selectionStart ?? raw.length
-    const literalOnly = stripToDigits(raw) === model.value
-    const deleting = event instanceof InputEvent && event.inputType === 'deleteContentBackward'
-    if (deleting && literalOnly) {
-      const at = lastDigitBefore(raw, caret)
-      if (at >= 0) [raw, caret] = [raw.slice(0, at) + raw.slice(at + 1), at]
-    }
+    const text = target.value
+    const [raw, caret] = deletePastLiteral(
+      event,
+      text,
+      target.selectionStart ?? text.length,
+      model.value
+    )
     const before = nationalDigits(selectedCountry.value, raw.slice(0, caret)).length
-    const formatted = typeDigits(raw)
+    const formatted = typeDigits(raw, isPastedText(event))
     if (target.value === formatted) return
     target.value = formatted
-    const position = caretAfterDigits(formatted, Math.min(before, stripToDigits(formatted).length))
+    const position =
+      caret === raw.length
+        ? formatted.length
+        : caretAfterDigits(formatted, Math.min(before, stripToDigits(formatted).length))
     target.setSelectionRange(position, position)
   }
 
@@ -184,15 +187,18 @@
   })
 
   const INPUT_CLASS =
-    'relative w-full h-full min-w-0 bg-transparent border-0 outline-none focus:ring-0 px-(--spacing-md) rtl:text-end ' +
+    'relative w-full h-full min-w-0 bg-transparent border-0 outline-none focus:ring-0 px-(--spacing-sm) rtl:text-end ' +
     'text-label-sm text-(--text-default) placeholder:text-(--text-muted) ' +
-    'disabled:cursor-not-allowed disabled:text-(--text-disabled)'
+    'disabled:cursor-not-allowed disabled:text-(--text-disabled) disabled:placeholder:text-(--text-disabled)'
 
   const flagSprite = shallowRef('')
   onMounted(() => {
-    loadFlagSprite().then((url) => {
-      flagSprite.value = url
-    })
+    loadFlagSprite().then(
+      (url) => {
+        flagSprite.value = url
+      },
+      () => {}
+    )
   })
 
   const filteredCountries = computed(() => {
@@ -225,7 +231,8 @@
       @update:open="setOpen"
       :model-value="selectedCountry.code"
       :size="size"
-      :disabled="isDisabled || readonly"
+      :disabled="isDisabled"
+      :readonly="readonly"
       :display-value="() => selectedCountry.label"
       :data-testid="`${testId}__country`"
       class="w-auto! min-w-0 max-w-[60%] shrink-0"

@@ -155,7 +155,12 @@
 
   const keyOptions = computed(() => asOptions(props.keySuggestions))
 
-  const valueOptions = (key: unknown) => asOptions(props.valueSuggestions[String(key ?? '').trim()])
+  const valueOptions = (key: unknown) => {
+    const name = String(key ?? '').trim()
+    return asOptions(
+      Object.hasOwn(props.valueSuggestions, name) ? props.valueSuggestions[name] : undefined
+    )
+  }
 
   const validate = () => {
     checkEmpty.value = true
@@ -251,7 +256,7 @@
           v-if="item.markedForRemoval"
           class="pointer-events-none absolute inset-y-0 end-0 flex max-w-[60%] items-center rounded-e-(--shape-control) bg-(--bg-disabled) px-(--spacing-sm) text-body-sm text-(--text-muted)"
           :data-testid="`${testId}__marked`"
-          ><span class="truncate">{{ t('tagEditor.markedForRemoval') }}</span></span
+          ><span class="truncate">{{ t('tagEditor.markedNote') }}</span></span
         >
       </template>
       <template #row-actions="{ item, index, remove, removable, removeLabel }">

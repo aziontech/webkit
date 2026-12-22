@@ -6,6 +6,7 @@
 
 The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add edit/edit-resource`.
 
+- `blocks/edit/edit-resource/parts/cache-key-group.vue`
 - `blocks/edit/edit-resource/parts/cache-settings-page.vue`
 - `blocks/edit/edit-resource/parts/data-stream-destination-group.vue`
 - `blocks/edit/edit-resource/parts/data-stream-input-row.vue`
@@ -20,4 +21,3 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/edit/edit-resource/parts/deployable-mtls-group.vue`
 - `blocks/edit/edit-resource/parts/deployable-protocol-group.vue`
 - `blocks/edit/edit-resource/parts/deployable-settings-page.vue`
-- `blocks/edit/edit-resource/parts/protocols-mtls-group.vue`

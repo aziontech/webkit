@@ -53,7 +53,7 @@
   const { t } = useTranslate({ common: en.common })
   const { announce } = useAnnouncer()
 
-  const audience = ref(props.audiences[0]?.value ?? '')
+  const picked = ref<string>()
   const word = ref('')
 
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -69,8 +69,13 @@
   )
 
   const current = computed(
-    () => props.audiences.find((item) => item.value === audience.value) ?? props.audiences[0]
+    () => props.audiences.find((item) => item.value === picked.value) ?? props.audiences[0]
   )
+
+  const audience = computed<string | undefined>({
+    get: () => current.value?.value,
+    set: (value) => (picked.value = value)
+  })
 
   const options = computed(() =>
     props.audiences.map((item) => ({ value: item.value, label: item.label }))
@@ -112,8 +117,12 @@
   }
 
   const sync = () => {
-    if (!mounted.value || props.typedWords.length === 0) return
+    if (!mounted.value) return
     halt()
+    if (props.typedWords.length === 0) {
+      word.value = ''
+      return
+    }
     if (paused.value) {
       word.value = props.typedWords.join(', ')
       return
@@ -134,9 +143,10 @@
     sync()
   })
 
-  watch(paused, sync)
+  watch([paused, () => props.typedWords.join('\n')], sync)
 
-  watch(current, (next) => {
+  watch(picked, () => {
+    const next = current.value
     if (!next) return
     announce(
       [next.copy?.text, ...(next.actions ?? []).map((action) => action.label)]

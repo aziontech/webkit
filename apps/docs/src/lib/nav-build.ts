@@ -241,7 +241,8 @@ export function areaPageCrumbs(t: AreaLabels, page: AreaPage, title: string): Cr
   const website = page.path.startsWith(`${WEBSITE_HOME}/`)
     ? [{ label: t.marketingWebsite, href: WEBSITE_HOME }]
     : []
-  return withoutSelf([area, ...website, { label: title }], page.path)
+  const trail = withoutSelf([area, ...website, { label: title }], page.path)
+  return trail.length > 1 ? trail : []
 }
 
 function areaCard(t: AreaLabels, to: string): AreaCard {
@@ -264,8 +265,27 @@ function areaCard(t: AreaLabels, to: string): AreaCard {
 export const areaCards = (t: AreaLabels, area: MenuArea): AreaCard[] =>
   AREA_MENUS[area].map((to) => areaCard(t, to))
 
+const UNLISTED_IN_SEARCH = new Set([
+  ...PLANNED_PAGES.map((page) => page.path),
+  ...AREA_PAGES.filter((page) => page.team).map((page) => page.path)
+])
+
 export const searchableCards = (t: AreaLabels, area: MenuArea): AreaCard[] =>
-  areaCards(t, area).filter((card) => !PLANNED_PAGES.some((page) => page.path === card.to))
+  [
+    ...AREA_MENUS[area],
+    ...(area === 'marketing' ? VISUAL_CATEGORIES.map(({ id }) => visualCategoryPath(id)) : [])
+  ]
+    .filter((path) => !UNLISTED_IN_SEARCH.has(path))
+    .map((path) => areaCard(t, path))
+
+export const searchableDemos = (t: AreaLabels, nav: Nav): AreaCard[] =>
+  nav.demoGroups(t).flatMap((group) =>
+    group.items.map((item) => ({
+      title: item.label,
+      to: item.to,
+      text: `${t.planned.productUiDemos.title}: ${group.label}`
+    }))
+  )
 
 export function areaGroups(t: AreaLabels, area: MenuArea): NavGroup[] {
   return AREA_SECTIONS[area].map((section) => ({

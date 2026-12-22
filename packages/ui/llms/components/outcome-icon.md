@@ -77,7 +77,7 @@ json_url: https://design.azion.run/components/outcome-icon.json
 ## States
 
 - `data-severity`: `success` | `danger` | `warning` | `neutral`; `data-size`: `small` | `medium` | `large`
-- `data-state`: `pending` (disc scaled down and transparent, glyph undrawn) | `settled`; a static mark is always `settled`
+- `data-state`: `pending` (disc scaled down and transparent, glyph undrawn) | `settled`; a static mark is always `settled`. `pending` applies at once and only the way back to `settled` is animated, so every severity change replays in full
 - `data-animated` mirrors the `animated` prop
 
 ## Accessibility

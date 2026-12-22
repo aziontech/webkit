@@ -145,7 +145,10 @@
       "name": "workload",
       "title": "Workload with an agent drawer",
       "description": "A workload page that opens the agent in a drawer.",
-      "routes": ["/console/workloads/storefront"]
+      "routes": ["/console/workloads/storefront"],
+      "labels": {
+        "/console/workloads/storefront": "A workload"
+      }
     },
     {
       "name": "support",

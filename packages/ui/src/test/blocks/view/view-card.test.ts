@@ -1,6 +1,10 @@
+import '../../reflow.css'
+
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { userEvent as browserUser } from 'vitest/browser'
 
+import ApplicationName from '../../../../blocks/view/view-card/parts/application-name.vue'
 import CardViewEmpty from '../../../../blocks/view/view-card/variants/empty.vue'
 import CardViewFailed from '../../../../blocks/view/view-card/variants/error.vue'
 import CardViewLoading from '../../../../blocks/view/view-card/variants/loading.vue'
@@ -155,5 +159,32 @@ describe('view/view-card block', () => {
     expect(emitted).toHaveLength(1)
     expect(emitted[0][0]).toBeInstanceOf(Event)
     expect(emitted[0][1].map((item) => item.id)).toEqual(['app-01'])
+  })
+})
+
+describe('view/view-card linked names (A9-B06-11)', () => {
+  it('draws a linked name in default text that wraps in its card and underlines on card hover', async () => {
+    const name = 'storefront checkout regional failover production application two'
+    const view = render(ApplicationName, {
+      props: { name, href: '/applications/1', framed: true }
+    })
+    const link = view.getByRole('link', { name })
+    expect(link).toHaveAttribute('href', '/applications/1')
+    expect(link.classList.contains('text-(--text-default)')).toBe(true)
+    const text = link.querySelector<HTMLElement>('[dir="auto"]')!
+    expect(text).toHaveAttribute('data-wrap')
+
+    const frame = document.createElement('div')
+    frame.className = 'group/card-list-item'
+    frame.style.width = '200px'
+    const root = view.container.firstElementChild!
+    view.container.append(frame)
+    frame.append(root)
+    expect(link.getBoundingClientRect().right).toBeLessThanOrEqual(
+      frame.getBoundingClientRect().right
+    )
+    expect(getComputedStyle(text).textDecorationLine).toBe('none')
+    await browserUser.hover(root.firstElementChild!)
+    expect(getComputedStyle(text).textDecorationLine).toBe('underline')
   })
 })

@@ -1040,7 +1040,7 @@ Cloud providers and the platforms that run an app in them: containers, clusters 
 
 ## Old names
 
-Until 6.0 the classes were `ai ai-<name>`, `ai-cor ai-<name>` and PrimeIcons `pi pi-<name>`. They are gone in 6.0: `npx @aziontech/ui migrate` rewrites every one. Where only the prefix changed, `ai` became `az` and `ai-cor` became `az-color`. These icons also changed their name:
+Until 6.0 the classes were `ai ai-<name>`, `ai-cor ai-<name>` and PrimeIcons `pi pi-<name>`. They are gone in 6.0: `npx @aziontech/ui migrate v6` rewrites every one. Where only the prefix changed, `ai` became `az` and `ai-cor` became `az-color`. These icons also changed their name:
 
 | Old class | New class | Why |
 | --- | --- | --- |

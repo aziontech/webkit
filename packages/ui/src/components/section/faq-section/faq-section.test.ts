@@ -123,6 +123,15 @@ describe('FaqSection', () => {
     expect(link.closest('p')?.textContent).not.toContain('**')
   })
 
+  it('keeps literal asterisks beside a space as text', async () => {
+    const answer = 'Use *.example.com and *.example.org, or 5 * 3 * 2, or 2 ** 3 ** 4.'
+    const { getByRole, getByText } = band({ items: [{ question: 'Which hosts?', answer }] })
+
+    await open(getByRole, 'Which hosts?')
+
+    expect(getByText(answer).querySelector('em, strong')).toBeNull()
+  })
+
   it('opens an absolute link in a new tab', async () => {
     const { getByRole } = band()
 

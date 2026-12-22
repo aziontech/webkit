@@ -45,7 +45,7 @@
       aria-hidden="true"
       data-slot="touch-target"
       :class="[
-        'absolute inset-x-0 inset-y-[min(0rem,calc(50%-12px))] pointer-coarse:hidden',
+        'absolute inset-[min(0rem,calc(50%-12px))] pointer-coarse:hidden',
         'group-data-[variant=console]/footer:pointer-coarse:block',
         'group-data-[variant=console]/footer:pointer-coarse:inset-x-[min(0rem,calc(50%-22px))]',
         'group-data-[variant=console]/footer:pointer-coarse:inset-y-0'

@@ -14,6 +14,13 @@
    "file": "examples/doc-card/with-eyebrow.vue"
   },
   {
+   "name": "WithActions",
+   "title": "With actions",
+   "group": "Content",
+   "summary": "Use the `actions` slot when the card also offers something to do, such as copying a prompt: the controls sit inside the card, and the title becomes the link that covers the rest of it.",
+   "file": "examples/doc-card/with-actions.vue"
+  },
+  {
    "name": "External",
    "title": "External",
    "group": "Behavior",

@@ -51,7 +51,9 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'progress')
 
-  const percent = computed(() => Math.min(100, Math.max(0, (props.value / props.max) * 100)))
+  const top = computed(() => Math.max(0, props.max) || 0)
+  const current = computed(() => Math.min(top.value, Math.max(0, props.value)) || 0)
+  const percent = computed(() => (current.value ? (current.value / top.value) * 100 : 0))
 
   const ROOT_CLASS =
     'relative block w-full overflow-hidden bg-(--bg-placeholder) ' +
@@ -59,16 +61,17 @@
     'data-[variant=rounded]:rounded-(--shape-control) data-[variant=flat]:rounded-(--shape-flat)'
 
   const INDICATOR_CLASS =
-    'absolute inset-0 rounded-[inherit] bg-(--primary) transition-transform duration-moderate-02 ease-productive-entrance ' +
+    'absolute inset-0 rounded-[inherit] [--progress-fill-color:var(--primary)] not-data-[indeterminate]:bg-(--progress-fill-color) transition-transform duration-moderate-02 ease-productive-entrance ' +
     'not-data-[indeterminate]:translate-x-(--progress-fill-offset) rtl:not-data-[indeterminate]:translate-x-[calc(-1*var(--progress-fill-offset))] ' +
     'motion-reduce:transition-none motion-reduce:animate-none ' +
-    'data-[severity=neutral]:bg-(--text-muted) data-[severity=info]:bg-(--info-mark) data-[severity=success]:bg-(--success-mark) ' +
-    'data-[severity=warning]:bg-(--warning-mark) data-[severity=danger]:bg-(--danger-mark) ' +
-    'data-[indeterminate]:bg-transparent data-[indeterminate]:before:absolute data-[indeterminate]:before:inset-y-0 ' +
-    "data-[indeterminate]:before:rounded-[inherit] data-[indeterminate]:before:bg-(--primary) data-[indeterminate]:before:content-[''] " +
+    'data-[severity=neutral]:[--progress-fill-color:var(--text-muted)] data-[severity=info]:[--progress-fill-color:var(--info-mark)] ' +
+    'data-[severity=success]:[--progress-fill-color:var(--success-mark)] ' +
+    'data-[severity=warning]:[--progress-fill-color:var(--warning-mark)] data-[severity=danger]:[--progress-fill-color:var(--danger-mark)] ' +
+    'data-[indeterminate]:before:absolute data-[indeterminate]:before:inset-y-0 ' +
+    "data-[indeterminate]:before:rounded-[inherit] data-[indeterminate]:before:bg-(--progress-fill-color) data-[indeterminate]:before:content-[''] " +
     'data-[indeterminate]:before:animate-progress-indeterminate ' +
     'motion-reduce:data-[indeterminate]:before:animate-none motion-reduce:before:inset-x-1/3 ' +
-    'data-[indeterminate]:after:absolute data-[indeterminate]:after:inset-y-0 data-[indeterminate]:after:rounded-[inherit] data-[indeterminate]:after:bg-(--primary) ' +
+    'data-[indeterminate]:after:absolute data-[indeterminate]:after:inset-y-0 data-[indeterminate]:after:rounded-[inherit] data-[indeterminate]:after:bg-(--progress-fill-color) ' +
     "data-[indeterminate]:after:content-[''] data-[indeterminate]:after:animate-progress-indeterminate-short " +
     'motion-reduce:data-[indeterminate]:after:animate-none motion-reduce:after:hidden'
 </script>
@@ -85,8 +88,8 @@
     :data-severity="severity"
     :data-indeterminate="indeterminate || null"
     :aria-valuemin="indeterminate ? undefined : 0"
-    :aria-valuemax="indeterminate ? undefined : max"
-    :aria-valuenow="indeterminate ? undefined : value"
+    :aria-valuemax="indeterminate ? undefined : top"
+    :aria-valuenow="indeterminate ? undefined : current"
     :aria-busy="indeterminate || undefined"
     :class="ROOT_CLASS"
   >

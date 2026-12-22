@@ -74,7 +74,7 @@ The block takes its files through props and emits Save changes; it fetches nothi
 - **Files pane:** the source name as the heading, "Changed files" in Diff; search placeholder "Go to file"; empty "No files" with "This version has no source files."; no match `No files match "<query>".`.
 - **Bar actions:** "View changes", "View files", "Edit", "Cancel", "Save changes", "Saving changes…" while `saving`; disabled reason "No changes to save"; toggle "Unified", "Split".
 - **After Save changes:** the app confirms through `toast` with the object and the outcome, e.g. "2 files saved.", and reports a failure with what to do next, e.g. "The files were not saved. Try again."
-- **Meta:** "<n> lines, <size>"; on a folder "<n> folders, <n> files"; in Diff "Modified: <n> additions, <n> deletions" or "Added: …", singular for one.
+- **Meta:** "<n> lines, <size>", with the lines the pane numbers (the newline that ends a file is a line only in Edit); on a folder "<n> folders, <n> files"; in Diff "Modified: <n> additions, <n> deletions" or "Added: …", singular for one.
 - **Tree marks:** "Edited" for a draft; "+<added> −<removed>" in Diff.
 - **Folder list:** columns "Name", "Lines" ("Changes" in Diff), "Size"; a folder's size "<n> items"; the up row ".." with "Parent folder" under it.
 - **No file:** "No file open" with "Select a file to read it."; in Diff "No changes" with "This version changes no files."

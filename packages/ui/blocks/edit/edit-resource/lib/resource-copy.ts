@@ -47,6 +47,7 @@ export const RESOURCE_COPY = {
   overwriteConfirm: 'Overwrite and save',
   goBack: 'Go back',
   projectSaveFailed: "The project settings weren't saved.",
+  settingsSaveFailed: "The settings weren't saved.",
 
   policyDescription: 'Core configuration for this policy.',
   policyNameDescription: 'Give a unique and descriptive name to identify this policy.',
@@ -274,6 +275,7 @@ export const RESOURCE_COPY = {
   crlPlaceholder: 'No revocation list',
   uploadNameInvalid: 'Use lowercase letters, numbers and hyphens only.',
   uploadNameRequired: 'Enter a name for the certificate.',
+  uploadNameTaken: 'A certificate with this name already exists.',
   uploadPemInvalid: 'Paste a PEM certificate, starting with BEGIN CERTIFICATE.',
   uploadPemRequired: 'Paste the CA certificate.',
   shortcutGroupDrawer: 'Drawer',

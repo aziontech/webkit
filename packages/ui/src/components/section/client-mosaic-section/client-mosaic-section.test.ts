@@ -52,6 +52,14 @@ const band = (props: Record<string, unknown> = {}) =>
   })
 
 describe('ClientMosaicSection', () => {
+  it('draws the mark of a stacked story one step taller', () => {
+    const { getByRole } = band({
+      stories: [stories[0], { ...stories[1], stacked: true }]
+    })
+    expect(getByRole('img', { name: 'GPA' })).toHaveAttribute('data-stacked')
+    expect(getByRole('img', { name: 'Netshoes' })).not.toHaveAttribute('data-stacked')
+  })
+
   it('renders the band under the default testid', () => {
     const { getByTestId } = band()
 
@@ -97,7 +105,7 @@ describe('ClientMosaicSection', () => {
 
     const [link] = getAllByRole('link', { name: `${LINK_LABEL}, ${stories[0]!.logoAlt}` })
     const cell = link!.closest('[data-fill]') as HTMLElement
-    expect(cell.className).not.toMatch(/hover:|focus-visible:/)
+    expect(cell.className).not.toMatch(/(?:^|[\s:])(?:hover|focus-visible):/)
   })
 
   it('renders one mark link per logo, pointing at its href', () => {

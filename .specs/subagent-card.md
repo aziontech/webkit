@@ -3,12 +3,12 @@ name: subagent-card
 category: ai
 structure: monolithic
 status: implemented
-checksum: 9440de9c1f92c52f12e45802fda8bfca8792ac996059ebe9453535abfc6fdc39
+checksum: 1647bf6ca660678de283e0c25aa9b57992b22e0461fa971db99aeebd36fc4ba8
 stability: preview
-spec_version: 7
+spec_version: 8
 template: 2
 created: 2026-11-19
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # SubagentCard — Component Spec
@@ -118,7 +118,7 @@ _None. Exports: `"./subagent-card"`; types `SubagentCardStatus` and `SubagentCar
 ## States
 
 - `data-status` mirrors `status`; `data-state="open|closed"` only when a slot makes the card expandable.
-- Status mapping: `pending` neutral, `running` info with spinner, `success` success, `error` danger, `canceled` warning.
+- Status mapping: `pending` neutral, `running` info with spinner, `success` success, `error` danger, `canceled` neutral (as in `ToolCall`).
 - Without `default` / `input` content the row is static (no toggle button).
 - The whole header (the row and the description under it) is the toggle's hit area: a click anywhere on it opens or closes the panel; `Stop` sits above that area and never toggles.
 - `Stop` renders only when `stoppable` and the status is `running` or `pending`.
@@ -138,15 +138,15 @@ _None. Exports: `"./subagent-card"`; types `SubagentCardStatus` and `SubagentCar
 
 ## Tokens
 
-| Region        | Token                                                                                                                                                   |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| frame         | none: a quiet row in the assistant column, at least 40 px tall; the panel hangs under a 1 px `border-s var(--border-default)` rule, `var(--spacing-md)` |
-| title         | `.text-body-sm`, `var(--text-muted)` → hover `var(--text-default)`                                                                                      |
-| name          | `.text-body-code-sm` with a 1 px block padding (room for descenders), `var(--bg-surface-raised)`, `var(--text-muted)`                                   |
-| description   | `.text-body-sm`, `var(--text-muted)`, indented to the title's start                                                                                     |
-| elapsed       | `.text-label-sm`, `tabular-nums`, `var(--text-muted)`                                                                                                   |
-| section label | `.text-label-sm`, `var(--text-muted)`                                                                                                                   |
-| padding       | `var(--spacing-sm)`, `var(--spacing-xs)`                                                                                                                |
+| Region        | Token                                                                                                                                                           |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| frame         | none: a quiet row in the assistant column, at least 40 px tall; the panel hangs under a 1 px `border-s var(--border-default)` rule, `var(--spacing-md)`         |
+| title         | `.text-body-sm`, `var(--text-muted)` → hover `var(--text-default)`                                                                                              |
+| name          | `.text-body-code-sm` with a 1 px block padding (room for descenders), `var(--bg-surface-raised)` with a `var(--border-default)` inset ring, `var(--text-muted)` |
+| description   | `.text-body-sm`, `var(--text-muted)`, indented to the title's start                                                                                             |
+| elapsed       | `.text-label-sm`, `tabular-nums`, `var(--text-muted)`                                                                                                           |
+| section label | `.text-label-sm`, `var(--text-muted)`                                                                                                                           |
+| padding       | `var(--spacing-sm)`, `var(--spacing-xs)`                                                                                                                        |
 
 ## Theme gaps
 

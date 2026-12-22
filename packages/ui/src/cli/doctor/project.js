@@ -1,8 +1,9 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 
 import { BUILD_OUTPUT_DIRS, read } from '../init/project-files.js'
+import { packageDir } from '../package-dir.js'
 
 const AZION_UI_PKGS = ['@aziontech/ui']
 
@@ -44,16 +45,6 @@ export function listSrcFiles(projectDir, srcDir = 'src') {
   return files
 }
 
-export function installedVersion(projectDir, dep) {
-  try {
-    const pkgPath = join(projectDir, 'node_modules', dep, 'package.json')
-    if (!existsSync(pkgPath)) return null
-    return JSON.parse(readFileSync(pkgPath, 'utf8')).version || null
-  } catch {
-    return null
-  }
-}
-
 export function parsedPackage(projectDir) {
   const raw = read(join(projectDir, 'package.json'))
   if (!raw) return null
@@ -62,6 +53,11 @@ export function parsedPackage(projectDir) {
   } catch {
     return null
   }
+}
+
+export function installedVersion(projectDir, dep) {
+  const dir = packageDir(projectDir, dep)
+  return (dir && parsedPackage(dir)?.version) || null
 }
 
 export function readText(projectDir, rel) {

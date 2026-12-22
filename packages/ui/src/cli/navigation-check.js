@@ -1,12 +1,9 @@
-import { createRequire } from 'node:module'
-import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
-
 import {
   COLLECT_NAVIGATION_SCRIPT,
   NAVIGATION_RULE,
   navigationFindings
 } from './navigation-levels.js'
+import { loadChromium } from './page.js'
 import { COLLECT_ROUTE_SCRIPT, readWaivers, UNKNOWN_PATH } from './route-checks.js'
 import { routeFindings, unknownRouteFindings } from './route-findings.js'
 import { PACKAGE_NAME } from './source.js'
@@ -25,14 +22,10 @@ export function parseUrls(value) {
     .filter(Boolean)
 }
 
-async function loadChromium(projectDir) {
-  try {
-    const require = createRequire(join(projectDir, 'package.json'))
-    const mod = await import(pathToFileURL(require.resolve('playwright')).href)
-    return mod.chromium ?? mod.default?.chromium ?? null
-  } catch {
-    return null
-  }
+const FULL_URL = /^(https?|file):\/\//i
+
+export function invalidUrls(urls) {
+  return urls.filter((url) => !FULL_URL.test(url) || !URL.canParse(url))
 }
 
 const firstLine = (error) => String(error?.message || error).split('\n')[0]
@@ -72,9 +65,9 @@ function unknownUrl(url) {
 }
 
 async function checkUnknownRoute(browser, first, timeout, context) {
-  const url = unknownUrl(first)
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
   try {
+    const url = unknownUrl(first)
     await page.goto(url, { waitUntil: 'networkidle', timeout })
     const route = await page.evaluate(COLLECT_ROUTE_SCRIPT)
     return unknownRouteFindings(route, { rail: context.rail }).map(asFinding(url))

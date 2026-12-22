@@ -29,6 +29,7 @@
     renameProject
   } from '../lib/copilot-chats'
   import { useInAppLinks } from '../lib/in-app-links'
+  import { reaches } from '../lib/leave'
   import { ACCOUNT_ROUTES, linkGroups, navigation } from '../lib/navigation'
   import { settings } from '../lib/settings'
   import { account, resources } from '../lib/store'
@@ -43,6 +44,7 @@
     organizationCreateOpen,
     switchWorkspace,
     workspaceCreateOpen,
+    workspaceIn,
     workspaceSwitchOpen
   } from '../lib/workspaces'
 
@@ -72,7 +74,7 @@
   const CREATE_ITEMS: ShellConsoleCreateItem[] = [
     { value: 'resource', label: 'Resource', href: '/console/resources/new' },
     { value: 'project', label: 'Project', href: '/console/create' },
-    { value: 'workload', label: 'Workload', href: '/console/workloads/new' },
+    { value: 'domain', label: 'Domain', href: '/console/domains/create' },
     { value: 'ticket', label: 'Ticket', href: '/console/support/tickets/new' }
   ]
 
@@ -177,12 +179,19 @@
     }
   })
 
-  const onSwitch = (id: string) => {
+  const onSwitch = async (id: string) => {
     const target = findAccount(id)
-    const workspace = switchWorkspace(id)
-    if (!target || !workspace) return
+    if (!target) return
+    if (!workspaceIn(id)) {
+      toast.info(`${target.name} has no workspace yet.`, {
+        closable: true,
+        actions: [{ label: 'Create workspace', onClick: () => openWorkspaceCreate(id) }]
+      })
+      return
+    }
+    if (!(await reaches(router, '/console'))) return
+    switchWorkspace(id)
     toast.success(`Switched to ${target.name}.`)
-    router.push('/console')
   }
 
   const mounted = reactive({ switch: false, organization: false, group: false, workspace: false })

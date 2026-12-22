@@ -1,7 +1,7 @@
 import { render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { h } from 'vue'
+import { h, nextTick } from 'vue'
 
 import Base64 from '../../../../examples/image-gallery/base64.vue'
 import Default from '../../../../examples/image-gallery/default.vue'
@@ -33,7 +33,7 @@ describe('ImageGallery', () => {
     expect(root.getAttribute('data-layout')).toBe('grid')
     expect(buttons).toHaveLength(4)
     expect(buttons[0]!.getAttribute('aria-haspopup')).toBe('dialog')
-    expect(view.getByRole('button', { name: 'DDoS protection illustration' })).toBe(buttons[1])
+    expect(view.getByRole('button', { name: 'Sand dunes under a clear sky' })).toBe(buttons[1])
     await expectNoA11yViolations(view.container)
   })
 
@@ -77,12 +77,12 @@ describe('ImageGallery', () => {
 
   it('opens the viewer on the selected image and moves with Previous and Next', async () => {
     const view = render(Default)
-    const opener = view.getByRole('button', { name: 'Usage chart illustration' })
+    const opener = view.getByRole('button', { name: 'Pine forest in front of misty hills' })
     await userEvent.click(opener)
 
     const dialog = await waitFor(() => viewer())
     const ui = within(dialog)
-    expect(ui.getByRole('heading', { name: 'Usage chart illustration' })).toBeTruthy()
+    expect(ui.getByRole('heading', { name: 'Pine forest in front of misty hills' })).toBeTruthy()
     expect(ui.getByText('3 of 4')).toBeTruthy()
 
     await userEvent.click(ui.getByRole('button', { name: 'Next image' }))
@@ -103,7 +103,7 @@ describe('ImageGallery', () => {
 
   it('follows the arrow keys, Home and End in the viewer', async () => {
     const view = render(Default)
-    await userEvent.click(view.getByRole('button', { name: 'AI gateway illustration' }))
+    await userEvent.click(view.getByRole('button', { name: 'Sailing boat in a harbor at sunset' }))
     const ui = within(await waitFor(() => viewer()))
 
     await userEvent.keyboard('{ArrowRight}')
@@ -119,12 +119,58 @@ describe('ImageGallery', () => {
     )
   })
 
+  it('hands focus to the other button when a key disables the focused one', async () => {
+    const view = render(Default)
+    await userEvent.click(view.getByRole('button', { name: 'Sailing boat in a harbor at sunset' }))
+    const ui = within(await waitFor(() => viewer()))
+    const previous = ui.getByRole('button', { name: 'Previous image' })
+    const next = ui.getByRole('button', { name: 'Next image' })
+
+    next.focus()
+    await userEvent.keyboard('{End}')
+    await waitFor(() => expect(ui.getByText('4 of 4')).toBeTruthy())
+    await waitFor(() => expect(document.activeElement).toBe(previous))
+    await userEvent.keyboard('{ArrowLeft}')
+    await waitFor(() => expect(ui.getByText('3 of 4')).toBeTruthy())
+    expect(document.activeElement).toBe(previous)
+    await userEvent.keyboard('{Home}')
+    await waitFor(() => expect(ui.getByText('1 of 4')).toBeTruthy())
+    await waitFor(() => expect(document.activeElement).toBe(next))
+  })
+
+  it('leaves arrow keys with a modifier to the browser', async () => {
+    const view = render(Default)
+    await userEvent.click(view.getByRole('button', { name: 'Sand dunes under a clear sky' }))
+    const ui = within(await waitFor(() => viewer()))
+    const press = async (init: { key: string; altKey?: boolean; metaKey?: boolean }) => {
+      const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init })
+      ui.getByRole('button', { name: 'Next image' }).dispatchEvent(event)
+      await nextTick()
+      return event.defaultPrevented
+    }
+
+    expect(await press({ key: 'ArrowLeft', altKey: true })).toBe(false)
+    expect(await press({ key: 'ArrowLeft', metaKey: true })).toBe(false)
+    expect(ui.getByText('2 of 4')).toBeTruthy()
+    expect(await press({ key: 'ArrowLeft' })).toBe(true)
+    expect(ui.getByText('1 of 4')).toBeTruthy()
+  })
+
+  it('leaves the keys to the browser when there is one image', async () => {
+    const view = render(Single)
+    await userEvent.click(view.getByRole('button', { name: 'Snowy mountains over a calm lake' }))
+    const ui = within(await waitFor(() => viewer()))
+    const event = new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true })
+    ui.getByRole('link', { name: 'Download' }).dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+  })
+
   it('swaps the arrow keys under rtl', async () => {
     const view = render(ConfigProvider, {
       props: { dir: 'rtl' },
       slots: { default: () => h(Default) }
     })
-    await userEvent.click(view.getByRole('button', { name: 'AI gateway illustration' }))
+    await userEvent.click(view.getByRole('button', { name: 'Sailing boat in a harbor at sunset' }))
     const ui = within(await waitFor(() => viewer()))
 
     await userEvent.keyboard('{ArrowLeft}')
@@ -135,13 +181,13 @@ describe('ImageGallery', () => {
 
   it('downloads through a link named after the file', async () => {
     const view = render(Single)
-    await userEvent.click(view.getByRole('button', { name: 'AI gateway illustration' }))
+    await userEvent.click(view.getByRole('button', { name: 'Snowy mountains over a calm lake' }))
     const ui = within(await waitFor(() => viewer()))
     expect(ui.queryByRole('button', { name: 'Next image' })).toBeNull()
     expect(ui.queryByText(/of 1/)).toBeNull()
 
     const link = ui.getByRole('link', { name: 'Download' })
-    expect(link.getAttribute('download')).toBe('acme-ai-gateway.svg')
+    expect(link.getAttribute('download')).toBe('acme-mountain-lake.svg')
     link.addEventListener('click', (event) => event.preventDefault())
     await userEvent.click(link)
     expect(within(document.body).getByRole('dialog')).toBeTruthy()
@@ -207,6 +253,22 @@ describe('ImageGallery', () => {
     await waitFor(() => expect(root.hasAttribute('data-error')).toBe(false))
     expect(root.hasAttribute('data-loading')).toBe(true)
     expect(view.getAllByTestId(`${TEST_ID}__placeholder`)).toHaveLength(4)
+  })
+
+  it('moves focus to the root when Try again leaves with focus, and only then', async () => {
+    const view = render(ImageGallery, { props: { error: 'Busy.', retryable: true } })
+    const retry = view.getByRole('button', { name: 'Try again' })
+    retry.focus()
+    await view.rerender({ error: 'Still busy.' })
+    expect(document.activeElement).toBe(retry)
+    await view.rerender({ error: '' })
+    await waitFor(() => expect(document.activeElement).toBe(view.getByTestId(TEST_ID)))
+
+    await view.rerender({ error: 'Busy.' })
+    view.getByTestId(TEST_ID).blur()
+    await view.rerender({ error: '' })
+    await waitFor(() => expect(view.queryByTestId(`${TEST_ID}__error`)).toBeNull())
+    expect(document.activeElement).toBe(document.body)
   })
 
   it('emits retry from Try again, and shows it only when retryable', async () => {

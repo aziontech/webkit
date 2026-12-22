@@ -137,9 +137,11 @@
       </div>
     </div>
     <div
-      class="flex min-w-0 flex-1 flex-col gap-(--spacing-xs) border-t-(length:--border-width-default) border-(--border-default) p-(--spacing-sm)"
+      class="@container flex min-w-0 flex-1 flex-col gap-(--spacing-xs) border-t-(length:--border-width-default) border-(--border-default) p-(--spacing-sm)"
     >
-      <div class="flex min-w-0 flex-wrap items-center justify-between gap-(--spacing-xs)">
+      <div
+        class="flex min-w-0 flex-col items-start gap-(--spacing-xs) @sm:flex-row @sm:items-center @sm:justify-between"
+      >
         <h3
           :id="`${anchor}-title`"
           class="min-w-0 text-title-sm"
@@ -147,7 +149,9 @@
         >
           {{ title }}
         </h3>
-        <div class="flex min-w-0 flex-wrap items-center justify-end gap-(--spacing-xs)">
+        <div
+          class="flex max-w-full min-w-0 flex-wrap items-center gap-(--spacing-xs) @sm:flex-none"
+        >
           <InstallChip />
           <Button
             :label="t.galleryViewCode"

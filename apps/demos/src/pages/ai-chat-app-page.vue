@@ -5,6 +5,7 @@
 
   import ShellAiChat from '../blocks/shell-ai-chat.vue'
   import { sampleAgentHistoryNow } from '../blocks/shell-console.sample'
+  import { AUTH_PATHS } from '../lib/auth'
   import { copilotChats, copilotProjects, isMcpAppChat, newChatProject } from '../lib/copilot-chats'
   import { useDemoState } from '../lib/demo-state'
   import { useInAppLinks } from '../lib/in-app-links'
@@ -38,7 +39,7 @@
   const ACCOUNT_ROUTES: Record<string, string> = {
     settings: '/console/settings',
     help: '/docs',
-    logout: '/console/onboarding'
+    logout: AUTH_PATHS.signIn
   }
 
   function onAccountSelect(_event: MouseEvent | KeyboardEvent, value: string) {

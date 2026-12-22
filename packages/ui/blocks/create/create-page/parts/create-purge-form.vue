@@ -130,7 +130,7 @@
 
   const formEl = ref<HTMLFormElement | null>(null)
 
-  const { guard, failure, submitting, submitButton, leave, submit } = useCreateForm({
+  const { guard, failure, attempt, submitting, submitButton, leave, submit } = useCreateForm({
     source: () => form,
     formEl,
     shortcutLabel: () => copy.value.purge,
@@ -160,6 +160,7 @@
     :submit-label="copy.purge"
     :submitting="submitting"
     :failure="failure"
+    :attempt="attempt"
     :failure-title="copy.purgeError"
     :labels="labels"
     :submit-button="submitButton"

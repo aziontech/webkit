@@ -42,7 +42,7 @@
           <i
             v-if="facet.icon"
             :class="facet.icon"
-            class="mt-(--spacing-2xs) shrink-0 text-body-sm text-(--text-muted)"
+            class="shrink-0 text-body-sm text-(--text-muted)"
             aria-hidden="true"
           />
           {{ facet.label }}

@@ -60,6 +60,8 @@ export const useFlowDiagramNodeMove = (
   return {
     moving: computed(() => Boolean(start.value?.dragged)),
     onPointerdown: (event) => {
+      const current = start.value
+      if (current?.dragged && current.pointer !== event.pointerId) return
       if (!map.movable.value || !startable(event)) return
       const from = here()
       start.value = {
@@ -85,8 +87,9 @@ export const useFlowDiagramNodeMove = (
     },
     onPointerup: (event) => {
       const from = start.value
+      if (!from || from.pointer !== event.pointerId) return
       start.value = null
-      if (!from?.dragged || from.pointer !== event.pointerId) return
+      if (!from.dragged) return
       map.place(toValue(id), event.type === 'pointercancel' ? null : at(event, from), true)
     },
     onKeydown: (event) => {

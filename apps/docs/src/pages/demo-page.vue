@@ -19,7 +19,7 @@
   import TableOfContents from '../components/table-of-contents.vue'
   import { AREA_LABEL, areaHome, demoPagePath, DEMOS_PATH } from '../lib/areas'
   import { blockInstallTabs } from '../lib/block-install'
-  import { copyText } from '../lib/copy'
+  import { copyPage } from '../lib/copy'
   import { findBlock } from '../lib/data'
   import { loadDemoSources } from '../lib/demo-sources'
   import {
@@ -33,7 +33,7 @@
     inlineCode
   } from '../lib/demos'
   import { format, messages, pageTitle } from '../lib/i18n'
-  import { type StageItem, stageSlug } from '../lib/stage'
+  import { type StageItem, stagePlaces, stageSlug } from '../lib/stage'
   import NotFound from './not-found-page.vue'
 
   const route = useRoute()
@@ -63,14 +63,16 @@
 
   const blocks = computed(() =>
     (flow.value?.blocks ?? []).map((id) => {
-      const drawn = steps.value.flatMap((step, at) => (step.blocks.includes(id) ? [at + 1] : []))
+      const drawn = stagePlaces(stages.value, `/blocks/${id}`)
       return {
         id,
         title: blockTitle(id),
         summary: findBlock(id)?.summary ?? '',
-        steps: format(drawn.length === 1 ? t.demoBlockStepOne : t.demoBlockSteps, {
-          steps: drawn.join(', ')
-        })
+        steps: drawn.length
+          ? format(drawn.length === 1 ? t.demoBlockStepOne : t.demoBlockSteps, {
+              steps: drawn.join(', ')
+            })
+          : ''
       }
     })
   )
@@ -115,7 +117,7 @@
 
   async function onMetaAction(_event: MouseEvent, action: { value?: string }) {
     if (action.value !== 'copy' || !guide.value) return
-    await copyText(guide.value.purpose, demoMarkdown(name.value))
+    await copyPage(guide.value.purpose, demoMarkdown(name.value))
   }
 
   useHead({
@@ -293,7 +295,11 @@
                 :href="`/blocks/${block.id}`"
                 :label="block.title"
               />
-              <span class="text-body-sm text-(--text-muted)">{{ block.steps }}</span>
+              <span
+                v-if="block.steps"
+                class="text-body-sm text-(--text-muted)"
+                >{{ block.steps }}</span
+              >
             </div>
             <p class="text-body-sm text-(--text-muted)">{{ block.summary }}</p>
           </li>

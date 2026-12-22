@@ -8,6 +8,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 
 - `blocks/ai/ai-chat/parts/ai-chat-history.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-history-list.vue`
+- `blocks/ai/ai-chat/parts/ai-chat-history-lists.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-remove-dialog.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-media-segment.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-metrics-view.vue`

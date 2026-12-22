@@ -3,11 +3,11 @@ name: language-select
 category: input
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
 created: 2026-11-19
-last_updated: 2026-12-18
-checksum: 9819dbc438185e2e6215b49afe01229352eb88d14ec4ec4f5015fc6f7b2e6607
+last_updated: 2026-12-22
+checksum: de36cd6f33dfba6d314c0703876a858fdfd9ede242cd5528b1c33e5e677a7cc4
 ---
 
 # LanguageSelect — Component Spec
@@ -106,7 +106,7 @@ _none_: the only event is `update:modelValue`, emitted by the `v-model` above.
 - Visual states delegated to `Select`: `default`, `hover`, `focus-visible`, `open`, `disabled`, and the `invalid` / `required` / `disabled` of an enclosing `Field`.
 - `data-state="open|closed"` lives on the `Select` trigger; `data-disabled` mirrors `disabled`; `data-variant` on the root, the trigger and the panel mirrors `variant`.
 - `variant="outline"`: the trigger is the field (`--border-input` outline, fills its container's width) and shows the picked option's flag in its `#leading` slot and its name as the value; with nothing picked it shows the placeholder and no flag.
-- `variant="ghost"`: the trigger is Select's `ghost` trigger (no border or fill until hover, sized to its content) and shows the flag and a short code, both `aria-hidden`; the name stays in the value as visually hidden text, so the combobox still announces `Português (Brasil)`. The short code is the option's BCP 47 tag in capitals, exactly as the option names it: `EN` for `en`, `PT-BR` for `pt-BR`, `EN-GB` for `en-GB` (an underscore reads as a hyphen). With nothing picked the placeholder shows.
+- `variant="ghost"`: the trigger is Select's `ghost` trigger (no border or fill until hover, sized to its content) and shows the flag and a short code, both `aria-hidden`; the name stays in the value as visually hidden text, so the combobox still announces `Português (Brasil)`. The short code is the option's BCP 47 tag in capitals, exactly as the option names it: `EN` for `en`, `PT-BR` for `pt-BR`, `EN-GB` for `en-GB` (an underscore reads as a hyphen). With nothing picked the placeholder shows; a bound tag that is not in `options` shows its code with no flag.
 - Flags are identical to PhoneInput's: the rectangular sprite flag, 16 px wide at its 22:15 ratio, no radius and no ring, at the inline start of the row.
 - `invalid` and `required` have no prop of their own: they come only from an enclosing `Field`, which `Select` reads, and show as the trigger's `data-invalid` / `aria-invalid` and `aria-required`.
 - States that cannot occur: `loading` and `error` (the options are static data, never fetched), and `readonly` (no prop; a fixed language is shown as text, or with `select` and its `readonly`).

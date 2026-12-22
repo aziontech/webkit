@@ -124,6 +124,10 @@
       :dy="vertical ? undefined : '0.32em'"
       :text-anchor="vertical ? 'middle' : ctx.rtl.value ? 'end' : 'start'"
       fill="var(--chart-label)"
+      stroke="var(--bg-surface)"
+      stroke-width="3"
+      stroke-linejoin="round"
+      paint-order="stroke"
       class="text-label-sm tabular-nums"
     >
       {{ label.text }}

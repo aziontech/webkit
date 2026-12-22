@@ -50,7 +50,7 @@ describe('TagEditor', () => {
   it('marks a saved tag for removal and restores it with Undo', async () => {
     const view = render(Harness([{ key: 'team', value: 'payments', existing: true }]))
     await fireEvent.click(view.getByRole('button', { name: 'Remove tag team' }))
-    expect(view.getByTestId('tag-editor__marked').textContent).toContain('removed when you save')
+    expect(view.getByTestId('tag-editor__marked').textContent).toBe('Removed on save')
     expect(keys(view)[0]?.disabled).toBe(true)
     await fireEvent.click(view.getByRole('button', { name: 'Undo removal of tag team' }))
     expect(view.queryByTestId('tag-editor__marked')).toBeNull()
@@ -399,5 +399,14 @@ describe('TagEditor', () => {
     expect((view.getByRole('button', { name: 'Add new tag' }) as HTMLButtonElement).disabled).toBe(
       true
     )
+  })
+
+  it('accepts a key that names an Object.prototype member', async () => {
+    const view = render(Harness([{ key: '', value: '' }]))
+    for (const key of ['constructor', 'toString']) {
+      await fireEvent.update(keys(view)[0]!, key)
+      expect(keys(view)[0]!.value).toBe(key)
+      expect(view.getAllByLabelText(/^Value/)).toHaveLength(1)
+    }
   })
 })

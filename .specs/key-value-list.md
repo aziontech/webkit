@@ -3,10 +3,10 @@ name: key-value-list
 category: content
 structure: composition
 status: implemented
-checksum: bb1cc2cd8cb42c824623474ae99caa7a12e61f652ba1b77531786699792911fd
-spec_version: 8
+checksum: f04b29374068871467fd3bab24f8084b7e414d0a0d48c711ea2b2ef1ec1952a5
+spec_version: 9
 created: 2026-11-10
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # KeyValueList — Component Spec
@@ -154,14 +154,14 @@ Markup is valid HTML in both shapes: an Item is a `<div>` wrapping one `<dt>` an
   - Props: `label: string` (required: the key, rendered in the `<dt>`).
   - Events: _none_.
   - Slots: `default`: the value (text or composed components); fallback is the empty-value marker (`<span aria-hidden="true">—</span><span class="sr-only">Not set</span>`), shown when the slot is omitted or renders nothing. `info`: optional affordance after the label text inside the `<dt>`, such as a `Hint`.
-  - While the root is `loading`, the `<dd>` renders a `Skeleton` in place of the value; the label stays visible. In the `split` variant the value cell shrinks to its content, so the skeleton there is `6rem` wide instead of the full cell.
-  - `data-testid` fallback `${rootTestId}__item`; a consumer `data-testid` on the Item wins.
+  - While the root is `loading`, the `<dd>` renders a `Skeleton` in place of the value; the label stays visible. In the `split` variant the value cell shrinks to its content, so the skeleton there is `4rem` wide instead of the full cell, narrow enough to stay beside a long label.
+  - `data-testid` fallback `key-value-list-item`; a consumer `data-testid` on the Item wins.
 - `key-value-list-group/key-value-list-group.vue`: a titled column: `<div>` > `<dt>` (label) + `<dd>` > nested `<dl>` stacking its Items in one column.
   - Props: `label: string` (required: the group's term, shown above its Items).
   - Events: _none_.
   - Slots: `default`: the group's `KeyValueList.Item` children.
   - Occupies one cell of the root grid, so `columns` sets how many groups sit side by side.
-  - `data-testid` fallback `${rootTestId}__group`; a consumer `data-testid` on the Group wins.
+  - `data-testid` fallback `key-value-list-group`; a consumer `data-testid` on the Group wins.
 
 <!-- Resulting layout:
 
@@ -230,7 +230,7 @@ The loading shimmer belongs to the composed `Skeleton`, which already suppresses
 | info slot gap after label                     | `var(--spacing-2xs)`                       |
 | `split`: label → value gap; row gap           | `var(--spacing-md)`; `var(--spacing-sm)`   |
 
-Layout notes: the `<dd>` is `flex flex-wrap items-center` with `min-w-0` and `break-words`, so composed values line up on one row and long unbroken IDs or URLs wrap instead of overflowing the cell. No surface, border or shape tokens: the container (`card`, a page band) supplies them.
+Layout notes: the `<dd>` is `flex flex-wrap items-center` with `min-w-0` and `break-words`, so composed values line up on one row and long unbroken IDs or URLs wrap instead of overflowing the cell. On a fine pointer a `CopyButton` placed directly in the value keeps its 28px box but takes a 20px line (a `--spacing-2xs` negative block margin), so its row lines up with its neighbours. No surface, border or shape tokens: the container (`card`, a page band) supplies them.
 
 ## Theme gaps
 
@@ -253,7 +253,7 @@ Layout notes: the `<dd>` is `flex flex-wrap items-center` with `min-w-0` and `br
 ## Right-to-left
 
 - Layout uses logical properties only: in the `split` variant the value sits at the inline end (`ms-auto`, `justify-end`, `text-end`), so it moves to the left edge on a right-to-left page.
-- Every value is isolated: the `<dd>` renders the default slot inside a `<bdi dir="auto">` that is its own wrapping flex box (a `display: contents` box isolates nothing in Firefox). A value takes the direction of its own text, so `$0.00 / month` and `/api/orders` keep their order on a right-to-left page in every engine; the parts of a composed value sit in that box with the same gap, in the value's direction, and each value hugs its text at the page's start (or end, in `split`) edge.
+- Every value is isolated: the `<dd>` renders the default slot inside a `<bdi dir="auto">` that is its own wrapping flex box (a `display: contents` box isolates nothing in Firefox). A value takes the direction of its own text, so `$0.00 / month` and `/api/orders` keep their order on a right-to-left page in every engine; the parts of a composed value sit in that box with the same gap, in the value's direction, and each value hugs its text at the page's start (or end, in `split`) edge, on every line when it wraps (`text-align: match-parent`, and a physical `justify-content` read from the `<dd>`, so it follows the page and not the value's own direction).
 
 ## Examples
 
@@ -277,7 +277,7 @@ Decisions taken while drafting (non-interactive run):
 - **Loading shape.** Labels stay visible and only values become `Skeleton`s, because the labels are known before the data arrives and keeping them avoids a layout jump. Open: should labels also skeleton (the brief said "Skeleton label/value pairs")?
 - **Empty value.** Fallback inside the default slot: `—` hidden from assistive tech plus a `sr-only` "Not set". The announced text is a fixed English string; open: expose it for localisation (an `emptyLabel` prop would need a spec revision).
 - **Key typography.** Keys use `.text-body-sm` muted per the brief; the `ResourceSummary` template this replaces uses `.text-label-sm` muted. Open: confirm which one, since migrating the templates will shift the key style otherwise.
-- **Repeated test ids.** Every Item shares `${rootTestId}__item` (as table rows share theirs); tests target one by text or by a consumer-supplied `data-testid`.
+- **Repeated test ids.** Every Item shares `key-value-list-item` (as table rows share theirs); tests target one by text or by a consumer-supplied `data-testid`.
 - **`aria-label` on `<dl>`.** Verify in the axe test that naming a `<dl>` passes; if axe flags it, fall back to `aria-labelledby` from a visible heading.
 
 ## Constraints — DO NOT

@@ -1,6 +1,9 @@
+import '../../../test/reflow.css'
+
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
-import { defineComponent } from 'vue'
+import { page } from 'vitest/browser'
+import { defineComponent, nextTick, ref } from 'vue'
 
 import Balanced from '../../../../examples/card-grid/balanced.vue'
 import Columns from '../../../../examples/card-grid/columns.vue'
@@ -91,6 +94,35 @@ describe('CardGrid', () => {
     it('marks itself filled once a cell renders', () => {
       const { getByTestId } = render(framed())
       expect(getByTestId(TESTID)).toHaveAttribute('data-filled', 'true')
+    })
+
+    it('counts again when a group in a v-for is replaced, from empty to filled (A9-C15-5)', async () => {
+      const groups = ref([{ id: 1, items: [] as number[] }])
+      const { getByTestId } = render(
+        defineComponent({
+          components: { CardGrid },
+          setup: () => ({ groups }),
+          template: `
+            <CardGrid v-for="group in groups" :key="group.id" variant="divider">
+              <div v-for="item in group.items" :key="item">{{ item }}</div>
+            </CardGrid>
+          `
+        })
+      )
+      const root = getByTestId(TESTID)
+      expect(root).toHaveAttribute('data-count', '0')
+      expect(root).not.toHaveAttribute('data-filled')
+
+      groups.value = [{ id: 1, items: [1, 2] }]
+      await nextTick()
+      expect(root).toHaveAttribute('data-count', '2')
+      expect(root).toHaveAttribute('data-filled', 'true')
+      expect(root).toHaveAttribute('data-fill-trailing', 'true')
+
+      groups.value = [{ id: 1, items: [1, 2, 3] }]
+      await nextTick()
+      expect(root).toHaveAttribute('data-count', '3')
+      expect(root.style.getPropertyValue('--card-grid-columns-lg')).toBe('3')
     })
 
     it('ignores a comment-only slot when deciding it is filled', () => {
@@ -298,6 +330,17 @@ describe('CardGrid', () => {
         .map((cell) => cell.querySelector('[data-variant]')?.getAttribute('data-variant'))
       expect(fills).toEqual(['canvas', 'surface', 'none'])
       expect(view.getByRole('link', { name: /Start building for free/ })).toBeTruthy()
+    })
+
+    it('fills the unpadded cell with the button in the Frame example', async () => {
+      await page.viewport(1280, 800)
+      const view = render(Frame)
+      const button = view.getByRole('link', { name: /Start building for free/ })
+      const cell = button.closest(`[data-testid="${CELL_TESTID}"]`)!
+      expect(cell.getBoundingClientRect().height).toBeGreaterThan(60)
+      expect(
+        cell.getBoundingClientRect().height - button.getBoundingClientRect().height
+      ).toBeLessThan(3)
     })
 
     it('compares two column counts in the Columns example', () => {

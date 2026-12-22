@@ -55,7 +55,10 @@
   onScopeDispose(() => observer?.disconnect())
 
   const relativeTime = useLocale().formatRelativeTime
-  const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
+  const ago = (value: string) => {
+    const date = new Date(value)
+    return Number.isNaN(date.getTime()) ? value : relativeTime(date)
+  }
 
   const ROOT_CLASS =
     'flex min-h-0 min-w-0 flex-col overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) ' +

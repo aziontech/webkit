@@ -25,7 +25,7 @@
       aria-label="Deployment log"
       class="h-full"
     >
-      <ol class="flex flex-col gap-(--spacing-2xs) p-(--spacing-sm) text-label-code-sm">
+      <ol class="flex flex-col gap-(--spacing-2xs) p-(--spacing-sm) text-body-code-sm">
         <li
           v-for="line in lines"
           :key="line.time + line.text"

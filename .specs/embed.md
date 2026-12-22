@@ -3,10 +3,10 @@ name: embed
 category: content
 structure: monolithic
 status: implemented
-spec_version: 3
-checksum: ceff9ff097e7c1a5b7c840b791df30012a045a1d8030bddfa1f5a3c6c1a27c2e
+spec_version: 4
+checksum: 6c9fe4d3ed5a9c606a1e1c30640dbb848bebc3bf5ab2c43f4027d0160714b0ac
 created: 2026-09-22
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # Embed — Component Spec
@@ -110,7 +110,7 @@ _none_
 - Touch target: not applicable; any control belongs to the embedded document.
 - The frame grants `allow="fullscreen; picture-in-picture; encrypted-media"`, so an embedded player can go full screen (which low-vision readers rely on), float in picture-in-picture and play protected video; the permissions widen no `sandbox` flag.
 - Only an absolute `https` `src` is framed, always with a fixed `sandbox` (no top-level navigation); any other `src`, `http:` included, shows the `title` as text.
-- The frame is rendered once the component is mounted in the browser, where the page origin is known: a `src` of another origin gets `allow-same-origin` so the embedded page keeps its own storage, while a `src` of the embedding page's own origin is framed without it, because `allow-scripts` with `allow-same-origin` would let a same-origin page remove its own sandbox. On the server the reserved box renders empty.
+- The frame is rendered once the component is mounted in the browser, where the page origin is known: a `src` of another origin gets `allow-same-origin` so the embedded page keeps its own storage, while a `src` of the embedding page's own origin is framed without it, because `allow-scripts` with `allow-same-origin` would let a same-origin page remove its own sandbox. A new `src` gets a new frame, so a page never loads under the previous page's sandbox. On the server the reserved box renders empty.
 
 ## Examples
 

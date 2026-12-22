@@ -188,6 +188,7 @@ Then delete `sample.ts` and its import.
 - Parse on the client shortly after the text stops changing (a 250 ms pause; a dropped file parses at once) and preview every line, ten per page, before anything is written; never import on drop.
 - Name the line number on every row, so the user can fix the file.
 - Skip with a reason what the zone manages itself (SOA, apex NS) and types it does not support; mark as errors only values that are wrong.
+- A record that spans lines in parentheses (a long TXT or DKIM key, the SOA) is one entry on its first line's number; a parenthesis that never closes is an Error, never Ready.
 - Import what is ready even when some lines fail, and say in the toast how many were left out.
 
 ## Related

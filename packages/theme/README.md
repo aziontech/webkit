@@ -253,7 +253,7 @@ Nothing in Azion UI read these, so 6.0 removes them. Replace any use in your own
 
 ### Variables renamed in 6.0
 
-Same values, new names. `npx @aziontech/ui migrate` rewrites them in `.vue`, `.css`, `.ts` and `.js` files:
+Same values, new names. `npx @aziontech/ui migrate v6` rewrites them in `.vue`, `.css`, `.ts` and `.js` files:
 
 | Old                                                                                | New                                                                                                                 |
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |

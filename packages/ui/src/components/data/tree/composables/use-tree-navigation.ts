@@ -4,6 +4,7 @@ export interface TreeNavigationItem<T> {
   id: string
   children?: T[]
   lazy?: boolean
+  loading?: boolean
 }
 
 export interface TreeNavigationEntry<T> {
@@ -35,6 +36,9 @@ export interface UseTreeNavigationReturn<T> {
 const hasChildren = <T extends TreeNavigationItem<T>>(item: T): boolean =>
   item.lazy === true || (Array.isArray(item.children) && item.children.length > 0)
 
+const shownChildren = <T extends TreeNavigationItem<T>>(item: T): T[] =>
+  hasChildren(item) && !item.loading ? (item.children ?? []) : []
+
 const isParentEntry = <T extends TreeNavigationItem<T>>(
   found: TreeNavigationEntry<T> | undefined
 ): boolean => (found ? hasChildren(found.item) : false)
@@ -59,7 +63,7 @@ const visibleIds = <T extends TreeNavigationItem<T>>(items: T[], expanded: strin
   const walk = (nodes: T[]) => {
     for (const item of nodes) {
       ids.push(item.id)
-      if (hasChildren(item) && open.has(item.id)) walk(item.children ?? [])
+      if (open.has(item.id)) walk(shownChildren(item))
     }
   }
   walk(items)
@@ -124,7 +128,7 @@ export function useTreeNavigation<T extends TreeNavigationItem<T>>(
 
   const firstChildOf = (id: string) => {
     const found = index.value.get(id)
-    return found && isParentEntry(found) ? (found.item.children?.[0]?.id ?? '') : ''
+    return found ? (shownChildren(found.item)[0]?.id ?? '') : ''
   }
 
   return {

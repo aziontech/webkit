@@ -45,7 +45,7 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'bento-grid')
 
-  const hasCells = computed(() => hasRenderedContent(slots['default']?.() ?? []))
+  const hasCells = () => hasRenderedContent(slots['default']?.() ?? [])
 
   const ROOT_CLASS =
     'grid ' +
@@ -61,7 +61,7 @@
     data-slot="bento-grid"
     v-bind="$attrs"
     :data-testid="testId"
-    :data-filled="hasCells || null"
+    :data-filled="hasCells() || null"
     :data-columns="columns"
     :data-mobile-columns="mobileColumns"
     :data-flush="flush"

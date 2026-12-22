@@ -10,7 +10,7 @@
    "name": "Sizes",
    "title": "Sizes",
    "group": "Sizes",
-   "summary": "The two sizes stacked, small and medium; there is no large. Use small inside a card or a panel; the whole block, from the adornment to the gaps, steps up with the size.",
+   "summary": "The two sizes stacked, small and medium; there is no large. Use small inside a card or a panel; the whole block, from the adornment to the gaps, steps up with the size, so the actions of a small block are small buttons too.",
    "file": "examples/empty-state/sizes.vue"
   },
   {

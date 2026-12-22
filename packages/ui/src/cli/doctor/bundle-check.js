@@ -1,6 +1,6 @@
 import { relative } from 'node:path'
 
-import { planSync, resolveBundleRoot } from '../sync.js'
+import { ORPHAN_HINT, planSync, resolveBundleRoot } from '../sync.js'
 
 const byState =
   (...states) =>
@@ -21,9 +21,17 @@ function fragmentLines(sync, at) {
 function driftLines(sync, at) {
   return [
     ...sync.entries.filter(byState('missing', 'stale')).map((e) => `${e.state}: ${at(e.path)}`),
-    ...sync.entries.filter(byState('orphan')).map((e) => `orphan: ${at(e.path)}`),
     ...fragmentLines(sync, at)
   ]
+}
+
+function orphanText(sync, at) {
+  const orphans = sync.entries.filter(byState('orphan'))
+  if (!orphans.length) return ''
+  return [
+    `${orphans.length} synced file(s) to delete — ${ORPHAN_HINT}.`,
+    ...orphans.map((e) => `delete: ${at(e.path)}`)
+  ].join('\n')
 }
 
 function bundleState(sync, where) {
@@ -32,7 +40,9 @@ function bundleState(sync, where) {
     ? `run \`npx @aziontech/ui sync\` in ${where} (the repository root that owns the agent files)`
     : 'run `npx @aziontech/ui sync`'
   if (sync.drift) {
-    return ['fail', `out of date — ${syncHint}.\n${driftLines(sync, at).join('\n')}`]
+    const lines = driftLines(sync, at)
+    const outdated = lines.length ? `out of date — ${syncHint}.\n${lines.join('\n')}` : ''
+    return ['fail', [outdated, orphanText(sync, at)].filter(Boolean).join('\n')]
   }
   const modified = sync.entries.filter(byState('modified', 'unstamped-different'))
   if (modified.length) {

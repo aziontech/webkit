@@ -3,10 +3,10 @@ name: currency-amount
 category: content
 structure: monolithic
 status: implemented
-spec_version: 5
-checksum: 26cc55801f4be06e3d9f604d2287a513653ed66f116f3cafda07b535144981fc
+spec_version: 6
+checksum: c921f8a271bbb43d542f26099d5ed72a2d3bec895eee4bed3114880fbc4ce36e
 created: 2026-05-22
-last_updated: 2026-11-15
+last_updated: 2026-12-22
 ---
 
 # CurrencyAmount — Component Spec
@@ -17,7 +17,7 @@ Use CurrencyAmount to typeset one money amount anywhere; a money metric with a d
 
 Typesets one monetary amount as three separately-styled parts (the currency symbol, the figure, and a trailing period or unit) so money reads the same everywhere in the product instead of being a formatted string each screen spells its own way. The suffix carries the code typeface (`text-label-code-*`), which keeps the unit visually subordinate to the figure and aligns the whole set with the way the system typesets metered values.
 
-The size ladder is the house one (`small` / `medium` / `large`) and each step is a different reading distance: `small` is an amount inside a table row or a list cell, `medium` an amount stated as a fact on a card, `large` the headline figure of a pricing card. `large` bottom-aligns the suffix against the figure rather than centring it, because a 56px numeral centred against a 14px unit reads as two unrelated pieces of text.
+The size ladder is the house one (`small` / `medium` / `large`) and each step is a different reading distance: `small` is an amount inside a table row or a list cell, `medium` an amount stated as a fact on a card, `large` the headline figure of a pricing card. `large` sets the suffix on the baseline of the figure, at every width, rather than centring it, because a 56px numeral centred against a 14px unit reads as two unrelated pieces of text.
 
 ## When to use
 
@@ -97,7 +97,6 @@ _none_
 | suffix text                            | `var(--text-muted)`   |
 | gap — `small`                          | `var(--spacing-2xs)`  |
 | gap — `medium` / `large`               | `var(--spacing-xs)`   |
-| suffix baseline offset — `large`       | `var(--spacing-md)`   |
 
 ## Theme gaps
 
@@ -113,11 +112,11 @@ _none_: the amount's `-0.08em` letter-spacing, previously shipped without, is no
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target: not applicable, the amount is not interactive.
-- Right-to-left: the prefix and the value sit in one group with `dir="auto"`, so `$184.20` keeps its order on a right-to-left page; the suffix follows the page direction.
+- Right-to-left: the prefix and the value sit in one group with `dir="ltr"`, so `$184.20` keeps its order on a right-to-left page; the suffix is placed after it in the page direction.
 
 ## Right-to-left
 
-- The symbol and the figure sit in one `dir="ltr"` group (`currency-amount__amount`), so `$20` never flips to `20$` in a right-to-left page. The suffix stays outside the group and follows the amount in the page's reading order.
+- The symbol and the figure sit in one `dir="ltr"` group (`currency-amount__amount`), so `$20` never flips to `20$` in a right-to-left page. The suffix stays outside the group and follows the amount in the page's reading order; its own text takes `dir="auto"`, so `/mo` never reads `mo/`.
 
 ## Examples
 

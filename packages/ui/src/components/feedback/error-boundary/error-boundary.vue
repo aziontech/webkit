@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import {
     computed,
+    defineComponent,
     nextTick,
     onErrorCaptured,
     shallowRef,
@@ -80,8 +81,22 @@
     return !active || active === globalThis.document.body || active.matches(':disabled')
   }
 
-  onErrorCaptured((error, _instance, info) => {
-    if (failure.value) return props.propagate ? undefined : false
+  let fallbackFailed = false
+
+  const FallbackScope = defineComponent({
+    name: 'ErrorBoundaryFallback',
+    setup(_scopeProps, { slots }) {
+      onErrorCaptured(() => {
+        fallbackFailed = true
+      })
+      return () => slots['default']?.()
+    }
+  })
+
+  onErrorCaptured((error, instance, info) => {
+    const fromFallback = fallbackFailed || instance?.$.type === FallbackScope
+    fallbackFailed = false
+    if (failure.value) return props.propagate || fromFallback ? undefined : false
     const moveFocus = focusWasInside()
     failure.value = { error }
     emit('error', { error, info })
@@ -122,7 +137,7 @@
     :data-error="failure ? '' : null"
     class="min-w-0 outline-none"
   >
-    <template v-if="failure">
+    <FallbackScope v-if="failure">
       <slot
         name="fallback"
         :error="failure.error"
@@ -138,7 +153,7 @@
           {{ description || t('errorBoundary.description') }}
         </Alert>
       </slot>
-    </template>
+    </FallbackScope>
     <slot
       v-else
       :key="generation"

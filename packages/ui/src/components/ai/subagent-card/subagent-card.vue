@@ -84,7 +84,6 @@
   const severity = computed<StatusIndicatorSeverity>(() => {
     if (props.status === 'success') return 'success'
     if (props.status === 'error') return 'danger'
-    if (props.status === 'canceled') return 'warning'
     if (props.status === 'running') return 'info'
     return 'neutral'
   })
@@ -298,7 +297,8 @@
       >
         <div class="min-h-0 overflow-hidden">
           <div
-            class="mt-(--spacing-2xs) flex flex-col gap-(--spacing-sm) ms-(--spacing-xs) border-s border-(--border-default) ps-(--spacing-md) pb-(--spacing-xs)"
+            :data-described="description ? '' : undefined"
+            class="mt-(--spacing-2xs) data-[described]:mt-(--spacing-sm) flex flex-col gap-(--spacing-sm) ms-(--spacing-xs) border-s border-(--border-default) ps-(--spacing-md) pb-(--spacing-xs)"
           >
             <section
               v-if="slots.input"

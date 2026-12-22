@@ -20,7 +20,7 @@
         label="Start building for free"
         icon="az az-arrow-right"
         icon-position="trailing"
-        class="h-full w-full"
+        class="min-h-full w-full"
       />
     </CardGridCell>
   </CardGridRoot>

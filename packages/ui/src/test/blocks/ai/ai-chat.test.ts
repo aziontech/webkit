@@ -23,6 +23,7 @@ import type {
   AiChatToolCallPart,
   AiChatToolResultPart
 } from '../../../utils/ai-chat'
+import { clearAnnouncer, recordAnnouncements } from '../../announcer'
 import { useToastRegion } from '../../toast-region'
 
 const DICTATION = 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window
@@ -248,6 +249,31 @@ describe('ai/ai-chat', () => {
     ])
   })
 
+  it('leaves the draft and its files in the composer when a suggestion is sent', async () => {
+    const view = render(AiChat)
+    const input = view.getByTestId('prompt-input-attach-button__input') as HTMLInputElement
+    const transfer = new DataTransfer()
+    transfer.items.add(new File(['hello'], 'notes.pdf', { type: 'application/pdf' }))
+    input.files = transfer.files
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    await userEvent.type(view.getByRole('textbox', { name: 'Prompt' }), 'Half a question')
+    await userEvent.click(
+      view.getAllByRole('button', { name: 'Deploy a Next.js app from GitHub' })[0]!
+    )
+    await view.rerender({
+      messages: thread,
+      followUps: [{ id: 'f1', label: 'What changed?' }]
+    })
+    await userEvent.click(await view.findByRole('button', { name: 'What changed?' }))
+    const sent = view.emitted('send') as [Event, unknown][]
+    expect(sent.map((call) => call[1])).toEqual([
+      'Deploy a Next.js app from GitHub',
+      'What changed?'
+    ])
+    expect(view.getByRole('textbox', { name: 'Prompt' })).toHaveValue('Half a question')
+    expect(view.getByTestId('prompt-input__files').textContent).toContain('notes.pdf')
+  })
+
   it('shows Stop while loading, emits stop and marks the stopped response', async () => {
     const view = render(AiChat, { props: { messages: thread, loading: true } })
     await userEvent.click(view.getByRole('button', { name: 'Stop generating' }))
@@ -395,6 +421,68 @@ describe('ai/ai-chat', () => {
     expect(drawer.getByText('Purge the cache after a deploy')).toBeTruthy()
     await userEvent.click(drawer.getByRole('button', { name: 'New chat' }))
     expect(view.emitted('new-chat')).toHaveLength(1)
+  })
+
+  describe('phone history', () => {
+    const openDrawer = async (view: ReturnType<typeof render>) => {
+      await userEvent.click(view.getByRole('button', { name: 'Open conversation history' }))
+      return waitFor(() => {
+        const dialog = document.body.querySelector<HTMLElement>('[role="dialog"]')
+        expect(dialog).not.toBeNull()
+        return within(dialog!)
+      })
+    }
+    const threads = [
+      { id: 'h1', title: 'Purge the cache', updatedAt: '2026-11-20T10:00:00Z' },
+      { id: 'h2', title: 'Rotate the certificate', updatedAt: '2026-11-19T10:00:00Z' }
+    ].map((item) => ({
+      ...item,
+      projectId: 'p1',
+      age: '1 day',
+      environment: 'production',
+      modelLabel: 'Auto',
+      providerIcon: 'az az-bot',
+      products: []
+    }))
+
+    it('keeps a snoozed and a settled chat within reach', async () => {
+      const view = render(AiChat, { props: { messages: thread, threads, projects: [] } })
+      const drawer = await openDrawer(view)
+      const row = (title: string) => within(drawer.getByText(title).closest('li')!)
+      await userEvent.click(row('Purge the cache').getByRole('button', { name: 'Snooze thread' }))
+      expect(await drawer.findByText('Snoozed (1)')).toBeTruthy()
+      await userEvent.click(
+        row('Rotate the certificate').getByRole('button', { name: 'Settle thread' })
+      )
+      const toggle = await drawer.findByRole('button', { name: 'Settled (1)' })
+      expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      expect(drawer.queryByText('No conversations yet')).toBeNull()
+      await userEvent.click(toggle)
+      expect(toggle).toHaveAttribute('aria-expanded', 'true')
+      await userEvent.click(
+        row('Rotate the certificate').getByRole('button', { name: 'Reopen thread' })
+      )
+      await userEvent.click(row('Purge the cache').getByRole('button', { name: 'Unsnooze thread' }))
+      await waitFor(() => expect(drawer.queryByText('Snoozed (1)')).toBeNull())
+      expect(drawer.getByText('Purge the cache')).toBeTruthy()
+      expect(drawer.getByText('Rotate the certificate')).toBeTruthy()
+    })
+
+    it('says a search matched nothing and clears it', async () => {
+      const view = render(AiChat, { props: { messages: thread, threads, projects: [] } })
+      const drawer = await openDrawer(view)
+      const search = drawer.getByRole('searchbox', { name: 'Search conversations' })
+      const spoken = recordAnnouncements()
+      await userEvent.fill(search, 'zzz')
+      await waitFor(() => expect(spoken.messages).toContain('No matching conversations'))
+      spoken.stop()
+      expect(await drawer.findByText('No matching conversations')).toBeTruthy()
+      expect(drawer.queryByText('No conversations yet')).toBeNull()
+      await userEvent.click(drawer.getByRole('button', { name: 'Clear filters' }))
+      expect(await drawer.findByText('Purge the cache')).toBeTruthy()
+      expect(search).toHaveValue('')
+      await waitFor(() => expect(document.activeElement).toBe(search))
+    })
   })
 
   describe('history panel', () => {
@@ -613,6 +701,49 @@ describe('ai/ai-chat', () => {
       await userEvent.click(within(pager).getByRole('button', { name: 'Previous version' }))
       const [[versions]] = view.emitted('version-change') as [[AiChatMessage[]]]
       expect(versions.map((message) => message.id)).toEqual(['u1', 'a1'])
+    })
+
+    it('forgets the versions of a chat when another one is opened', async () => {
+      const other: AiChatMessage[] = [
+        { id: 'b1', role: 'user', parts: [{ type: 'text', content: 'Other question' }] },
+        { id: 'b2', role: 'assistant', parts: [{ type: 'text', content: 'Other answer.' }] }
+      ]
+      for (const byApp of [false, true]) {
+        const view = render(AiChat, {
+          props: { messages: thread, activeKey: byApp ? 'h1' : null }
+        })
+        const [promptRow] = await actionRows(view)
+        await userEvent.click(within(promptRow!).getByRole('button', { name: 'Edit message' }))
+        const field = await view.findByRole('textbox', { name: 'Edit your message' })
+        await userEvent.fill(field, 'Which plan is Acme on?')
+        const editor = field.closest<HTMLElement>('[data-slot="prompt-input"]')!
+        await userEvent.click(within(editor).getByRole('button', { name: 'Submit' }))
+        if (byApp) await view.rerender({ activeKey: 'h2' })
+        else {
+          const panel = view.container.querySelector<HTMLElement>('#ai-chat-history')!
+          await userEvent.click(within(panel).getByText('Purge the cache after a deploy'))
+        }
+        await view.rerender({ messages: other })
+        await view.findByText('Other question')
+        await nextTick()
+        expect(view.queryByRole('group', { name: 'Prompt versions' })).toBeNull()
+        view.unmount()
+      }
+    })
+
+    it('keeps the versions when the app names the chat it just created', async () => {
+      const view = render(AiChat, { props: { messages: thread, activeKey: null } })
+      const row = await responseActions(view)
+      await waitFor(() => expect(row).not.toHaveAttribute('data-compact'))
+      await userEvent.click(within(row).getByRole('button', { name: 'Try again' }))
+      await view.rerender({ activeKey: 'h1' })
+      await view.rerender({
+        messages: [
+          thread[0]!,
+          { id: 'a2', role: 'assistant', parts: [{ type: 'text', content: 'Business plan.' }] }
+        ]
+      })
+      expect(await view.findByRole('group', { name: 'Response versions' })).toBeTruthy()
     })
 
     it('keeps a regenerated answer as a version paged from the action row', async () => {
@@ -1057,6 +1188,18 @@ describe('ai/ai-chat', () => {
     expect(item.id).toBe('w1')
   })
 
+  it('announces the first queued message and the emptied queue', async () => {
+    clearAnnouncer()
+    const view = render(AiChat, { props: { messages: thread, loading: true, queue: [] } })
+    expect(view.queryByRole('list', { name: 'Queued messages' })).toBeNull()
+    const spoken = recordAnnouncements()
+    await view.rerender({ queue: [{ id: 'w1', content: 'Then purge the cache' }] })
+    await waitFor(() => expect(spoken.messages).toContain('1 message queued'))
+    await view.rerender({ queue: [] })
+    await waitFor(() => expect(spoken.messages).toContain('No messages queued'))
+    spoken.stop()
+  })
+
   it('does not send while loading without a queue', async () => {
     const view = render(AiChat, { props: { messages: thread, loading: true } })
     expect(view.queryByRole('button', { name: 'Submit' })).toBeNull()
@@ -1124,6 +1267,7 @@ describe('ai/ai-chat', () => {
         }
       }
     })
+    await nextTick()
     const frame = view.container.querySelector('[data-testid="mcp-app-frame__view"]')
     expect(frame).toHaveAttribute('title', 'Plan picker')
     expect(frame).toHaveAttribute('sandbox', 'allow-scripts')

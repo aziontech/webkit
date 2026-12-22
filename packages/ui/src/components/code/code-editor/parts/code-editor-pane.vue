@@ -1,8 +1,8 @@
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import type { CodeEditorMarkerSeverity } from '../code-editor.vue'
-  import { columnsOf, indentEdit, offsetOf } from '../lib/plain-text'
+  import { applyTextEdit, columnsOf, indentEdit, offsetOf } from '../lib/plain-text'
   import { padLineNumber } from '../monaco'
 
   defineOptions({ name: 'CodeEditorPane', inheritAttrs: false })
@@ -61,6 +61,12 @@
   const scrollerEl = ref<HTMLElement | null>(null)
   let escapeArmed = false
 
+  const columns = computed(() => columnsOf(props.pane.lines))
+  const minWidth = computed(
+    () =>
+      `calc(${columns.value} * (1ch + var(--text-body-code-sm-letter-spacing, 0rem)) + 2 * var(--spacing-sm, 0rem))`
+  )
+
   const lineLabel = (line: number) => (props.padLineNumbers ? padLineNumber(line) : String(line))
 
   function onKeydown(event: KeyboardEvent): void {
@@ -77,11 +83,7 @@
     escapeArmed = false
     if (blocked || event.metaKey) return
     event.preventDefault()
-    const edit = indentEdit(el.value, el.selectionStart, el.selectionEnd, event.shiftKey)
-    const next = el.value.slice(0, edit.start) + edit.text + el.value.slice(edit.end)
-    el.value = next
-    emit('update:modelValue', next)
-    el.setSelectionRange(edit.selection[0], edit.selection[1])
+    applyTextEdit(el, indentEdit(el.value, el.selectionStart, el.selectionEnd, event.shiftKey))
   }
 
   function onBlur(): void {
@@ -121,7 +123,7 @@
 
   const INPUT_CLASS =
     'm-0 block min-w-0 flex-1 resize-none overflow-hidden border-0 bg-transparent px-(--spacing-sm) py-(--spacing-xs) text-body-code-sm ' +
-    'pointer-coarse:text-body-code-lg whitespace-pre text-(--code-syntax-identifier) caret-(--text-default) outline-none ' +
+    'pointer-coarse:text-body-code-lg whitespace-pre [tab-size:2] text-(--code-syntax-identifier) caret-(--text-default) outline-none ' +
     'placeholder:text-(--text-muted) disabled:cursor-not-allowed disabled:text-(--text-disabled)'
 </script>
 
@@ -174,7 +176,8 @@
           :id="pane.main ? controlId : undefined"
           :value="pane.value"
           :rows="pane.lines.length"
-          :cols="columnsOf(pane.lines)"
+          :cols="columns"
+          :style="{ minWidth }"
           wrap="off"
           spellcheck="false"
           autocapitalize="off"

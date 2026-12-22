@@ -12,6 +12,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/ai/ai-chat/lib/ai-chat-thread-actions.ts`
 - `blocks/ai/ai-chat/lib/ai-chat-history.ts`
 - `blocks/ai/ai-chat/lib/ai-chat-bindings.ts`
+- `blocks/ai/ai-chat/composables/use-chat-send.ts`
 - `blocks/ai/ai-chat/composables/use-composer-focus.ts`
 - `blocks/ai/ai-chat/parts/ai-chat-artifact.vue`
 - `blocks/ai/ai-chat/parts/ai-chat-artifact-pane.vue`

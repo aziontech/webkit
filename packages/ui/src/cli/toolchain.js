@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { packageDir } from './package-dir.js'
+
 export const VUE_TSC_KNOWN_GOOD = '3.4.1'
 
 export const TYPESCRIPT_RANGE = '^6.0.3'
@@ -71,19 +73,22 @@ function readJson(path) {
   }
 }
 
+function packageVersion(projectDir, name) {
+  const dir = packageDir(projectDir, name)
+  return (dir && readJson(join(dir, 'package.json'))?.version) || null
+}
+
 export function vueTscState(projectDir) {
   const pkg = readJson(join(projectDir, 'package.json')) || {}
   const field = pkg.dependencies?.['vue-tsc'] ? 'dependencies' : 'devDependencies'
   const declared = pkg[field]?.['vue-tsc'] ?? null
-  const installed = readJson(join(projectDir, 'node_modules', 'vue-tsc', 'package.json'))?.version
-  const languageCore = readJson(
-    join(projectDir, 'node_modules', '@vue', 'language-core', 'package.json')
-  )?.version
+  const installed = packageVersion(projectDir, 'vue-tsc')
+  const languageCore = packageVersion(projectDir, '@vue/language-core')
   return {
     declared,
     field,
-    installed: installed ?? null,
-    languageCore: languageCore ?? null,
+    installed,
+    languageCore,
     typescript: Boolean(declared) || existsSync(join(projectDir, 'tsconfig.json'))
   }
 }

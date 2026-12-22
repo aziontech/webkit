@@ -3,12 +3,12 @@ name: conversation
 category: ai
 structure: monolithic
 status: implemented
-checksum: 111f5a0cf81ca0cb2dd363201d14e316ae699f8ad65d357e19b58a1ac2a4f7ad
+checksum: 7c4a77701e44ffb76f654c1041bb54a42d2e39db992f8fc17e2b484f10d83963
 stability: preview
-spec_version: 14
+spec_version: 15
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # Conversation — Component Spec
@@ -109,7 +109,6 @@ Announcing: a message announces on mount only while the context's `ready` is tru
 from a request (or `loadingMore`) until the render that ends the load, so prepended messages are
 never read as new.
 
-
 | Prop           | Type                 | Default   | Required | JSDoc                                                                                                                                                       |
 | -------------- | -------------------- | --------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ariaLabel`    | `string`             | `''`      | false    | Accessible name of the message log. Empty uses the locale catalog (`Conversation`).                                                                         |
@@ -148,28 +147,28 @@ never read as new.
 
 ## Motion & Animations
 
-| Trigger                         | Animation / Transition                                                                                                                                                                                                                                     | Token                                                              | Reduced-motion fallback                                      |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------ |
-| Scroll to latest button         | `scrollTo({ behavior: 'smooth' })`                                                                                                                                                                                                                         | browser                                                            | `prefers-reduced-motion: reduce` jumps (`auto`)              |
-| A sent prompt glides to the top | `scrollTo({ behavior: 'smooth' })`                                                                                                                                                                                                                         | browser                                                            | `prefers-reduced-motion: reduce` jumps (`auto`)              |
+| Trigger                         | Animation / Transition                                                                                                                                                                                                           | Token                                                              | Reduced-motion fallback                                      |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Scroll to latest button         | `scrollTo({ behavior: 'smooth' })`                                                                                                                                                                                               | browser                                                            | `prefers-reduced-motion: reduce` jumps (`auto`)              |
+| A sent prompt glides to the top | `scrollTo({ behavior: 'smooth' })`                                                                                                                                                                                               | browser                                                            | `prefers-reduced-motion: reduce` jumps (`auto`)              |
 | Scroll to latest shows or hides | Vue `Transition`: enter `transition duration-moderate-02 ease-expressive-entrance` from `translate-y-2 scale-96 opacity-0`; leave `duration-fast-02 ease-productive-exit` back to it (the pill rises 8 px and settles from 96 %) | `moderate-02`, `fast-02`, `expressive-entrance`, `productive-exit` | `motion-reduce:transition-none` (appears and leaves at once) |
-| New content while pinned        | instant jump to the end                                                                                                                                                                                                                                    | none                                                               | same                                                         |
-| The answer grows during a turn  | none: the runway shrinks, the view stays                                                                                                                                                                                                                   | none                                                               | same                                                         |
-| Older messages prepended        | instant scroll correction (no motion)                                                                                                                                                                                                                      | none                                                               | same                                                         |
-| Loading earlier messages        | the `Button` spinner                                                                                                                                                                                                                                       | `Button`'s own                                                     | `Button`'s own `motion-reduce:` fallback                     |
+| New content while pinned        | instant jump to the end                                                                                                                                                                                                          | none                                                               | same                                                         |
+| The answer grows during a turn  | none: the runway shrinks, the view stays                                                                                                                                                                                         | none                                                               | same                                                         |
+| Older messages prepended        | instant scroll correction (no motion)                                                                                                                                                                                            | none                                                               | same                                                         |
+| Loading earlier messages        | the `Button` spinner                                                                                                                                                                                                             | `Button`'s own                                                     | `Button`'s own `motion-reduce:` fallback                     |
 
 ## Tokens
 
-| Region                | Token (TOKENS.md)                                                                                                                                                                |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| gap between messages  | `var(--spacing-lg)` (24 px from `sm`, 16 px on a phone), the same before every message                                                                                 |
+| Region                | Token (TOKENS.md)                                                                                                                                                                                                                                         |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| gap between messages  | `var(--spacing-lg)` (24 px from `sm`, 16 px on a phone), the same before every message                                                                                                                                                                    |
 | padding of the thread | `var(--spacing-md)`; bottom `--conversation-composer-height` (the composer and its `var(--spacing-lg)` fade, so the last message ends one message gap above the composer; `var(--spacing-md)` without a composer) + `--conversation-runway` during a turn |
-| top of a sent prompt  | `scroll-padding-top` on the log: `--conversation-scroll-top`, which a host under a floating header sets                                        |
-| reading width         | `--container-2xl` (the container scale, TOKENS.md) of content inside the `var(--spacing-md)` gutter, the thread and the composer alike                                                             |
-| scroll button surface | small outline `Button` with `az-arrow-down` and the visible label, a pill (`rounded-full`): `var(--bg-surface-raised)` at 88 %, `backdrop-blur-md`, `var(--shadow-md)` |
-| composer area         | fade `linear-gradient` from `--conversation-composer-fade`; padding `var(--spacing-lg)` / `var(--spacing-md)`                                   |
-| focus ring of the log | `var(--ring-color)`                                                                                                                                                    |
-| stacking              | `isolate` on the root; composer area and Scroll to latest pill `z-1`; nothing higher                                                                                   |
+| top of a sent prompt  | `scroll-padding-top` on the log: `--conversation-scroll-top`, which a host under a floating header sets                                                                                                                                                   |
+| reading width         | `--container-2xl` (the container scale, TOKENS.md) of content inside the `var(--spacing-md)` gutter, the thread and the composer alike                                                                                                                    |
+| scroll button surface | small outline `Button` with `az-arrow-down` and the visible label, a pill (`rounded-full`): `var(--bg-surface-raised)` at 88 %, `backdrop-blur-md`, `var(--shadow-md)`                                                                                    |
+| composer area         | fade `linear-gradient` from `--conversation-composer-fade`; padding `var(--spacing-lg)` / `var(--spacing-md)`                                                                                                                                             |
+| focus ring of the log | `var(--ring-color)`                                                                                                                                                                                                                                       |
+| stacking              | `isolate` on the root; composer area and Scroll to latest pill `z-1`; nothing higher                                                                                                                                                                      |
 
 ## Theme gaps
 
@@ -179,7 +178,7 @@ The `--conversation-*` names in Tokens are component-local custom properties the
 
 - Visible focus: the log is focusable (`tabindex="0"`) so keyboard users can scroll it; it shows the `focus-ring-inset` theme utility (the ring token `--ring-color`, drawn inside the log's own edge).
 - Keyboard map: `Tab` reaches the log, arrows / Page Up / Page Down scroll it; `Tab` continues into the messages' controls (the Load earlier messages button first); the Scroll to latest button is a normal button.
-- Focus: the button stays focusable while loading (`aria-disabled`); if it leaves while focused, the log takes focus.
+- Focus: the button stays focusable while loading (`aria-disabled`); if it leaves while focused, the log takes focus. The same holds for Jump to latest, which leaves when pressed or when the log reaches its end.
 - ARIA: `role="log"` with `aria-live="off"` (streaming chunks are not read) and `aria-label`; the page's one polite live region (`useAnnouncer`) receives `"<author>: <text>"` when an assistant or system message completes or fails. User messages are not announced (the reader just typed them). It also says `Loading earlier messages`, then `Earlier messages loaded` once older messages were prepended.
 - Contrast, documented pairs only (`rules/azion-ui-tokens.md`): Scroll to latest is `Button`'s outline pair, `--text-default` on `--bg-surface-raised` (mixed 88 % with the thread behind it) with a `--border-default` edge; Load earlier messages is `Button`'s ghost pair on the thread's surface; both hold 4.5:1 for text and 3:1 for the glyph, idle and loading. The log itself paints no text.
 - Extension points (`CODE_QUALITY.md` § 3.5): the root carries `data-slot="conversation"` and the `data-testid` fallback `conversation` (a consumer `data-testid` wins); a consumer `class` and every attribute reach the root through `$attrs`, and a host styles the log from outside with `--conversation-scroll-top` and `--conversation-composer-fade`. `ConversationProps` and `ConversationLayout` are exported, and the root exposes `scrollToBottom()`. The context (`injection-key.ts`) is internal: only `ChatMessage` reads it.

@@ -3,7 +3,7 @@ export const trace = {
   search: 'Search spans',
   noMatch: 'No span matches “{query}”.',
   clearSearch: 'Clear search',
-  emptyTitle: 'No spans in this trace.',
+  emptyTitle: 'No spans in this trace',
   loading: 'Loading spans',
   errorTitle: "Couldn't load the trace",
   details: 'Details of {name}',

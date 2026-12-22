@@ -570,6 +570,37 @@ describe('Field', () => {
       expect(fields).toHaveLength(2)
       for (const field of fields) expect(field.getAttribute('data-orientation')).toBe('responsive')
     })
+
+    it('keeps each label of the Responsive example on one line and starts the inputs on one edge', () => {
+      const view = render(Responsive, { container: boxOf(800) })
+      for (const label of view.getAllByTestId('field-label')) {
+        const range = document.createRange()
+        range.selectNodeContents(label)
+        expect(new Set([...range.getClientRects()].map((rect) => rect.top)).size).toBe(1)
+      }
+      const starts = view.getAllByTestId('input').map((input) => input.getBoundingClientRect().left)
+      expect(starts[0]).toBeCloseTo(starts[1]!, 1)
+    })
+
+    it('dims the marker, the placeholder and the icon of a disabled field', () => {
+      const view = render({
+        components: { Field, FieldLabel, Input },
+        template:
+          '<Field disabled required><FieldLabel>Name</FieldLabel><Input placeholder="Search"><template #leading><i data-testid="glyph" /></template></Input></Field>'
+      })
+      const probe = document.createElement('i')
+      view.container.append(probe)
+      const colorOf = (token: string): string => {
+        probe.style.color = `var(${token})`
+        return getComputedStyle(probe).color
+      }
+      const disabled = colorOf('--text-disabled')
+      expect(getComputedStyle(view.getByTestId('field-label__required')).color).toBe(
+        colorOf('--text-muted')
+      )
+      expect(getComputedStyle(view.getByTestId('input'), '::placeholder').color).toBe(disabled)
+      expect(getComputedStyle(view.getByTestId('glyph')).color).toBe(disabled)
+    })
   })
 
   describe('the hidden Required text of controls that cannot take aria-required', () => {

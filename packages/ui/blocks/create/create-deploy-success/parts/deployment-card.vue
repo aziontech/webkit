@@ -88,7 +88,7 @@
                 :href="source.href"
               />
             </span>
-            <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
+            <span class="flex min-w-0 items-center gap-(--spacing-xs)">
               <i
                 class="az az-git-branch shrink-0 text-(--text-muted)"
                 aria-hidden="true"

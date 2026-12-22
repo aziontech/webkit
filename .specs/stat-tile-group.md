@@ -3,11 +3,11 @@ name: stat-tile-group
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: aa49b1ebff92bd6b3aeeab4d76c7c23e2b212dcbc20649ae1e74af0526591393
+checksum: 6b10cdc4b9dd8e83788c8ef88a7eeb2bbe6fa45fcff962658a84ec40f7f6f827
 created: 2026-11-12
-last_updated: 2026-12-11
+last_updated: 2026-12-22
 ---
 
 # StatTileGroup — Component Spec
@@ -141,7 +141,7 @@ _No events: the group is layout; each tile is content._
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Pattern: a `role="group"` container named by `ariaLabel` when set; each cell stays a `StatTile` `<section>` named by its label, so the reading order is the slot order.
+- Pattern: a `role="group"` container named by `ariaLabel` when set; each cell stays a `StatTile`, a `role="group"` named by its label, so the reading order is the slot order.
 - Keyboard map: none of its own; focusable content inside the tiles (an info `Tooltip` in `aside`) keeps its own.
 - Dividers are borders, not content; they carry no meaning.
 - Contrast: the divider and card border use `--border-default`, the same as a separate tile.

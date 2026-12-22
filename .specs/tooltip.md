@@ -3,13 +3,13 @@ name: tooltip
 category: overlay
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4281-4543
   node_id: 4281:4543
-checksum: da480c309bcc40c122d93e1502a9ab4e2e6a1a4af60cdd330824117034953d07
+checksum: 36ab8b18fc17c9abfe61bf51083d59605970864870bb061831814a65800b9c72
 created: 2026-06-02
-last_updated: 2026-12-16
+last_updated: 2026-12-22
 ---
 
 # Tooltip — Component Spec
@@ -124,10 +124,9 @@ The panel is positioned with the standalone **`translate`** property, never `top
 
 | Region             | Token (TOKENS.md)      |
 | ------------------ | ---------------------- |
-| typography (label) | `.text-body-sm`        |
-| surface            | `var(--bg-surface)`    |
-| text               | `var(--text-default)`  |
-| border             | `var(--border-muted)`  |
+| typography (label) | `.text-body-xs`        |
+| surface            | `var(--bg-contrast)`   |
+| text               | `var(--text-contrast)` |
 | padding            | `var(--spacing-xs)`    |
 | max-width          | `var(--container-3xs)` |
 | shape              | `var(--shape-control)` |
@@ -135,17 +134,15 @@ The panel is positioned with the standalone **`translate`** property, never `top
 
 ## Theme gaps
 
-| Figma variable  | Temporary primitive     | Follow-up                                                                           |
-| --------------- | ----------------------- | ----------------------------------------------------------------------------------- |
-| `bg-contrast`   | `bg-(--bg-surface)`     | `TODO: tokenizar` (add `--bg-contrast` to TOKENS.md when contrast surface diverges) |
-| `text-contrast` | `text-(--text-default)` | `TODO: tokenizar` (add `--text-contrast` to TOKENS.md when contrast text diverges)  |
+_None._
 
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `focus-ring-offset` on the trigger wrapper.
 - Hoverable (WCAG 1.4.13): the panel takes the pointer. Leaving the trigger closes the tooltip after a 100 ms grace, and entering the panel within the grace keeps it open (so text can be read under magnification); leaving the panel closes it after the same grace. Tests: `tooltip.test.ts` › hoverable content.
-- Touch: a long-press (500 ms `pointerdown` with `pointerType` `touch`) opens the tooltip; it hides 1.5 s after the finger lifts. A mouse press never opens it.
-- Keyboard map: `Tab` onto the trigger opens the tooltip at once (no hover delay); `Escape` closes it and focus stays on the trigger; pressing the trigger (a click, or `Enter`/`Space` on a button) closes it, and it stays closed until the pointer leaves; `Tab` away closes it; the tooltip never takes or traps focus. Only keyboard focus opens it, decided by the browser's own modality: focus that does not match `:focus-visible` (a pointer press, or a script after one) does not open it, and a pointer press on the trigger is the fallback where `:focus-visible` is unsupported (the hover delay still applies); nor does focus a popup that does not hold the trigger (a `Popover`, `Dialog`, menu or list) hands back to a control that opens a popup (`aria-haspopup`, or `aria-expanded`), as when the popup closes with `Escape`. A `Tab` out of an inline listbox, a menu or a non-modal panel onto any other trigger opens it as usual. `Escape` is taken only while the tooltip is open: closing removes the trigger's `aria-describedby` at once, and a page that reads open overlays (`useEscapeToCancel`) counts a tooltip only while a control still points to it, so the next `Escape` reaches the page even while the leave animation runs. A tooltip closed by `Escape` stays closed while the pointer rests on the trigger (a browser fires `mouseenter` when the panel disappears under a still pointer); it opens on hover again only after the pointer leaves the trigger and comes back, and on the next focus as usual. Tests: `tooltip.test.ts` › keyboard map (spec), focus that is not keyboard focus.
+- Touch: a long-press (500 ms `pointerdown` with `pointerType` `touch`) opens the tooltip; it hides 1.5 s after the finger lifts. A tap never opens it, and a mouse press never opens it: a click made before the hover delay ends keeps it closed until the pointer leaves.
+- Keyboard map: `Tab` onto the trigger opens the tooltip at once (no hover delay); `Escape` closes it and focus stays on the trigger; pressing the trigger (a click, or `Enter`/`Space` on a button) closes it, and it stays closed until the pointer leaves; `Tab` away closes it; the tooltip never takes or traps focus. Only keyboard focus opens it, decided by the browser's own modality: focus that does not match `:focus-visible` (a pointer press, or a script after one) does not open it, and a pointer press on the trigger is the fallback where `:focus-visible` is unsupported (the hover delay still applies); nor does focus a popup that does not hold the trigger (a `Popover`, `Dialog`, menu or list) hands back to a control that opens a popup (`aria-haspopup`, or `aria-expanded`), as when the popup closes with `Escape`. A `Tab` out of an inline listbox, a menu or a non-modal panel onto any other trigger opens it as usual. `Escape` is taken only while the tooltip is open: closing removes the trigger's `aria-describedby` at once, and a page that reads open overlays (`useEscapeToCancel`) counts a tooltip only while a control still points to it, so the next `Escape` reaches the page even while the leave animation runs. A tooltip closed by `Escape` stays closed while the pointer rests on the trigger (a browser fires `pointerenter` when the panel disappears under a still pointer); it opens on hover again only after the pointer leaves the trigger and comes back (or on the first hover once focus has left a trigger the pointer is not on), and on the next focus as usual. Tests: `tooltip.test.ts` › keyboard map (spec), focus that is not keyboard focus.
+- Turning `disabled` on while the tooltip is open closes it. Tests: `tooltip.test.ts` › disabled while open.
 - One at a time: a tooltip that opens on hover, focus or long-press closes the one that was open, so tabbing or moving the pointer along a row of triggers never leaves two panels over the content. A tooltip the parent holds open through `v-model:open` or `defaultOpen` is not counted, so it stays open. Tests: `tooltip.test.ts` › one tooltip at a time.
 - Nested overlays: while open, the tooltip joins the shared overlay layer stack (`useOverlayLayer`) as a transient layer (it never takes focus, so it does not pause a dialog's focus trap). Inside a `Dialog`, `Drawer` or `Popover`, the first `Escape` closes only the tooltip; the next one reaches the host. Tests: `tooltip.test.ts` › inside an open Dialog, Escape closes only the tooltip.
 - ARIA: `role="tooltip"` on the panel; the slotted control references the panel via `aria-describedby` (merged into an Azion UI `Button` / `IconButton` or native control at render, otherwise forwarded onto the first focusable element in the slot after mount; on the wrapper only when the slot has none). The wrapper itself has no `role` and no tab stop. `aria-hidden="true"` when `data-state="closed"`.

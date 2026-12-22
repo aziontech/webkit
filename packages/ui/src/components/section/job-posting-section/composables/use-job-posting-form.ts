@@ -141,6 +141,7 @@ export function useJobPostingForm(
     reset: () => {
       values.value = {}
       errors.value = {}
+      countries.value = {}
       fileFields.clearFiles()
     }
   }

@@ -12,7 +12,7 @@
   import { logicalArrowKey, useDirection } from '../../../../composables/use-direction'
   import type { CodeBlockTab } from '../code-block.vue'
   import { languageIcon } from '../lib/file-icon'
-  import { layoutScale, tabTarget } from '../lib/layout'
+  import { layoutScale, revealTab, tabTarget } from '../lib/layout'
 
   defineOptions({ name: 'CodeBlockTabs', inheritAttrs: false })
 
@@ -54,6 +54,7 @@
   const visible = ref(false)
   const width = ref(0)
   const offset = ref(0)
+  const scrollable = ref(false)
   const valueIndex = computed(() => props.tabs.findIndex((tab) => tab.value === props.value))
   const selected = computed(() =>
     valueIndex.value === -1 && props.tabs.length ? 0 : valueIndex.value
@@ -69,14 +70,26 @@
   function sync(): void {
     const list = listEl.value
     const tab = tabEls.value[valueIndex.value]
+    scrollable.value = !!list && list.scrollWidth > list.clientWidth
     if (!list || !tab || valueIndex.value < 0) {
       visible.value = false
       return
     }
     const scale = layoutScale(list)
     width.value = tab.getBoundingClientRect().width / scale
-    offset.value = (tab.getBoundingClientRect().left - list.getBoundingClientRect().left) / scale
+    offset.value =
+      (tab.getBoundingClientRect().left - list.getBoundingClientRect().left) / scale +
+      list.scrollLeft
     visible.value = true
+  }
+
+  function reveal(tab: HTMLElement | undefined = tabEls.value[selected.value]): void {
+    if (listEl.value && tab) revealTab(listEl.value, tab)
+  }
+
+  function onFocus(index: number): void {
+    const tab = tabEls.value[index]
+    if (tab?.matches(':focus-visible')) reveal(tab)
   }
 
   function observe(): void {
@@ -91,6 +104,7 @@
     void nextTick(() => {
       sync()
       observe()
+      reveal()
     })
 
   function select(event: Event, value: string | undefined, focus: boolean): void {
@@ -121,6 +135,7 @@
     }
   )
   watch(() => props.value, schedule)
+  watch(scrollable, () => reveal(), { flush: 'post' })
   onBeforeUnmount(() => {
     observer?.disconnect()
     observer = null
@@ -133,8 +148,12 @@
     'data-[state=active]:text-(--text-default) ' +
     'motion-reduce:transition-none'
 
+  const LIST_CLASS =
+    'relative -m-(--spacing-2xs) flex min-w-0 flex-1 items-center gap-(--spacing-2xs) p-(--spacing-2xs) ' +
+    'data-[scrollable]:overflow-x-auto data-[scrollable]:overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+
   const INDICATOR_CLASS =
-    'pointer-events-none absolute inset-y-0 z-1 rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) shadow-(--shadow-sm) ' +
+    'pointer-events-none absolute inset-y-(--spacing-2xs) z-1 rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) shadow-(--shadow-sm) ' +
     'transition-transform duration-moderate-02 ease-productive-entrance motion-reduce:transition-none'
 </script>
 
@@ -147,7 +166,8 @@
     <div
       ref="listEl"
       role="tablist"
-      class="relative flex min-w-0 flex-1 items-center gap-(--spacing-2xs)"
+      :class="LIST_CLASS"
+      :data-scrollable="scrollable || null"
       :data-testid="`${testId}__tabs`"
     >
       <span
@@ -172,6 +192,7 @@
         :data-state="index === selected ? 'active' : 'inactive'"
         @click="(event: MouseEvent) => select(event, tab.value, false)"
         @keydown="onKeydown($event, tab.value)"
+        @focus="onFocus(index)"
       >
         <span
           v-if="$slots['tab-icon'] || fileIconOf(tab)"

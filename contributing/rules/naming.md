@@ -751,7 +751,7 @@ These cannot be decided by a machine; the reviewer holds them.
   [`prop-vocabulary.md`](./prop-vocabulary.md)).
 - **Consumers:** the ESLint rule `azion-ui/no-deprecated-name` reads
   `src/cli/migrations/v6*.json` and flags retired component imports, renamed props on Azion UI
-  tags and retired icon classes; `npx @aziontech/ui migrate` rewrites them.
+  tags and retired icon classes; `npx @aziontech/ui migrate v6` rewrites them.
 - **The switch:** `NAMING_STAGED_BLOCKS` in `naming-rules.mjs` is `false` while the rename
   lanes land; the lead sets it to `true` after they merge, and every staged rule blocks.
 - **Old → new pairs** come from the `v6*.json` maps, so the check and `azion-ui migrate` always

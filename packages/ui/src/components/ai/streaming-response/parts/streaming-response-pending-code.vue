@@ -40,6 +40,7 @@
     v-bind="$attrs"
     dir="ltr"
     :data-testid="testId"
+    data-slot="streaming-response-pending-code"
     class="@container flex flex-col overflow-clip rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface)"
   >
     <div
@@ -61,6 +62,7 @@
     ><span
       v-for="(line, index) in lines"
       :key="index"
+      data-line-code
       class="block px-(--spacing-sm) py-(--spacing-2xs) @sm:px-(--spacing-lg)"
     >{{ line || ' ' }}</span></pre>
   </div>

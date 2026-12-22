@@ -139,7 +139,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | `disabled` | `boolean` | `false` | Disables toolbar controls in LogViewerHeader. |
 | `loading` | `boolean` | `false` | Replaces the LogViewerContent log body with the ListState loading row. |
 | `loadingLabel` | `string` | `''` | Text of the ListState loading row while `loading`. Empty uses the locale catalog (`Loading…`). |
-| `levels` | `LogViewerLineLevel[]` | `[]` | Levels the header offers as filter toggles, each with its line count; a level with no line is still offered. Empty hides the level filter. |
+| `levels` | `LogViewerLineLevel[]` | `[]` | Levels the header offers as filter toggles, each with its line count; a level with no line is still offered. Empty offers only the `warn` toggle, while the log has a warning line. |
 | `error` | `string` | `''` | Message of a load that failed, shown in a danger state in place of the log body, never as empty. Empty shows the log. |
 
 Two-way values (`v-model:search`, `v-model:level`) are in [v-model](#v-model).
@@ -177,7 +177,7 @@ Props, events and slots of each part: [log-viewer/api.md](log-viewer/api.md).
 
 - Visual states: `default`, `hover` (per log line), `focus-visible`, `disabled`, `loading`, `error`, `empty`
 - `data-disabled` / `data-level` / `data-loading` / `data-error` / `data-bordered` on the LogViewer root
-- `level` is the one severity axis: the level toggles read and write `level`; the warnings shortcut is the `warn` level toggle (it sets and clears `v-model:level`), offered alone when `levels` is empty
+- `level` is the one severity axis: the level toggles read and write `level`; the warnings shortcut is the `warn` level toggle (it sets and clears `v-model:level`), offered alone when `levels` is empty and kept while it is pressed
 - `error` state: LogViewerContent renders the ListState failed state with the message in place of the log body; copy is hidden
 - Load states: loading, empty and a failed load keep one box. Each of the three bodies is at least `--log-viewer-state-height` tall (15 rem by default; `LogViewer.Steps` sets it to `0` on its step logs, so a pending or skipped step stays compact), and the header keeps its height while loading, so nothing moves when the lines land or fail; a loaded log keeps its own height. Loading, failed, empty and no match all render through `ListState`, which announces each change through `useAnnouncer`. `loading` draws its loading row with `loadingLabel`. Empty is its empty state (No log lines yet.). A failed load (`error`, `data-error`) is never shown as empty: its failed state (Couldn't load the logs, the `error` message under it) with a secondary small Try again button that emits `retry`, shown while the app listens to it, in the same shape and box as the empty one. Not enough data: one line is still a log, so there is no separate state. No match: a search with no result is the no-match state (No line matches “query”) with Clear search in its `no-match-actions`, and a level filter with no result says No log lines match the current filters.
 - `empty` state: the ListState empty state

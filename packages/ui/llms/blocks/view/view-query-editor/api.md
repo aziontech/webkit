@@ -16,7 +16,7 @@ A resizable, collapsible start `Sidebar` named Tables, 288px at rest. Below `md`
 
 ### C. Empty database — `EmptyState`, `Button` (required)
 
-A database with no tables replaces the pane with a `Card` holding an `EmptyState` (No tables yet) and a secondary Create table `Button`. The side panel says the same thing in its own words; the tabs stay.
+A database with no tables replaces the pane with a `Card` holding an `EmptyState` (No tables yet) and a secondary Create table `Button`. The side panel says the same thing in its own words; the tabs stay. While `tables` is empty and `loading` is set, `Skeleton` lines hold the pane; while it is empty and `error` is set, a danger `Alert` with Try again (emits `retry`) takes the pane and the side panel reads Tables not available, so a first load or a failed one never claims there are no tables.
 
 A database whose tables cannot be listed (`tablesUnavailableReason` set; the database does not answer the schema catalog query) is a different fact, drawn differently: the pane's `EmptyState` reads Tables not available with the reason as its description, a secondary Open editor `Button` that switches to the Editor tab (queries still run there) and an outlined Try again that emits `refresh-tables`. The side panel says Tables not available, its search turns off and its Create table leaves, because a table created from here could not be shown. Never pass `tables` `[]` for this case: No tables yet and Create table would claim a fact the page does not know.
 
@@ -30,7 +30,7 @@ Definition shows a Columns heading with an Add column `Button`, over a flush `Ca
 
 ### F. Query history — `Sidebar`, `Input`, `DropdownMenu` (required)
 
-On Editor the start `Sidebar` is named Query history, with a Search queries `Input` and one row per past query showing the statement on one line. Each row has a Query actions `DropdownMenu` with Run query and Delete query.
+On Editor the start `Sidebar` is named Query history, with a Search queries `Input` and one row per past query showing the statement on one line. Each row has an `Actions for <query>` `DropdownMenu` with Run query and Delete query. A search that matches nothing shows a `ListState` no-match state with Clear search; No queries yet is only for an empty history. Below `md`, picking a query or running it from its menu closes the panel, so the statement and its results are in view.
 
 ### G. Editor — `Button`, `CodeEditor` (required)
 
@@ -38,7 +38,7 @@ A toolbar with the primary Run query `Button` (`:loading` while it runs) and out
 
 ### H. Results — `Input`, `ToggleGroup`, `Tooltip`, `IconButton`, `DataTable`, `CodeBlock`, `Skeleton`, `Alert`, `EmptyState` (required)
 
-A Results band with its own search `Input`, a `ToggleGroup` switching Table and JSON, and Refresh, Download and Toggle columns `IconButton`s named by `Tooltip`s. Toggle columns opens a `DropdownMenu` with a checkbox row per result column; it hides columns from the table and the JSON, and the last one shown stays on. A SELECT shows its rows in a `DataTable` paged at 50 (10, 25, 50 and 100 per page), and JSON shows them in a copyable `CodeBlock`; any other statement shows a success `Alert` with what ran; a statement the database rejects shows a danger `Alert` with the reason and what to do (`The statement wasn't executed: near "SELEC", a syntax error. Check the statement and run it again.`), and the statement stays in the editor; before anything runs an `EmptyState` reads Ready to execute, and while a query runs `Skeleton` lines hold the band. The page announcer (`useAnnouncer`) reads the outcome (`3 rows returned.` or the error).
+A Results band with its own search `Input`, a `ToggleGroup` switching Table and JSON, and Refresh, Download and Toggle columns `IconButton`s named by `Tooltip`s. Toggle columns opens a `DropdownMenu` with a checkbox row per result column; it hides columns from the table and the JSON, and the last one shown stays on. A SELECT shows its rows in a `DataTable` paged at 50 (10, 25, 50 and 100 per page), and JSON shows them in a copyable `CodeBlock`; a SELECT that finds no rows shows an `EmptyState` No rows returned; any other statement shows a success `Alert` with what ran; a statement the database rejects shows a danger `Alert` with the reason and what to do (`The statement wasn't executed: near "SELEC", a syntax error. Check the statement and run it again.`), and the statement stays in the editor; before anything runs an `EmptyState` reads Ready to execute, and while a query runs `Skeleton` lines hold the band. The page announcer (`useAnnouncer`) reads the outcome (`3 rows returned.` or the error).
 
 ### I. Templates drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `Input`, `Item` (optional)
 
@@ -56,7 +56,7 @@ The page the Databases list's Create opens, taken from the design sample's creat
 
 ### L. Import data from CSV — `Drawer`, `Alert`, `DataTable`, `Button` (optional)
 
-Variant ImportCsv only; it adds `FileDropzone`, `FileTokenGroup`, `Select`, `SettingsGroup` and `PanelFooter`. `parts/import-csv-page.vue` takes `tables`, `importing` and `error` and emits `import-rows` (table, rows, skipped count), `delete-rows` and `delete-table`; the drawer closes when `importing` ends with no `error`, and the app (here the variant) inserts the rows and raises the toast with Undo. The state is the page around the block, never a copy of it: it renders the query editor block with its own `tables` and `v-model:table`, opens the drawer on `import-csv`, and hands the inserted rows back through `tables`, so the row trash, Delete table and their confirmations, the shortcuts and the keycaps stay the block's own. It keeps `tables` in step on `delete-rows` and `delete-table`. The drawer registers its file and mapping with the app's leave guard (`useLeaveGuard` through `composables/use-import-drawer.ts`, enabled while it is open and not inserting): once a file is picked or a mapping changed, Cancel, Escape, the overlay or a route change asks Keep editing or Discard in `parts/query-leave-dialog.vue`, and rows that were inserted close it without asking.
+Variant ImportCsv only; it adds `FileDropzone`, `FileTokenGroup`, `Select`, `SettingsGroup` and `PanelFooter`. `parts/import-csv-page.vue` takes `tables`, `importing` and `error` and emits `import-rows` (table, rows, skipped count), `delete-rows` and `delete-table`; while `importing` is set the drawer cannot be closed; it closes when `importing` ends with no `error`, an `error` shows in a danger `Alert` at the top of the form, and the app (here the variant) inserts the rows and raises the toast with Undo. The state is the page around the block, never a copy of it: it renders the query editor block with its own `tables` and `v-model:table`, opens the drawer on `import-csv`, and hands the inserted rows back through `tables`, so the row trash, Delete table and their confirmations, the shortcuts and the keycaps stay the block's own. It keeps `tables` in step on `delete-rows` and `delete-table`. The drawer registers its file and mapping with the app's leave guard (`useLeaveGuard` through `composables/use-import-drawer.ts`, enabled while it is open and not inserting): once a file is picked or a mapping changed, Cancel, Escape, the overlay or a route change asks Keep editing or Discard in `parts/query-leave-dialog.vue`, and rows that were inserted close it without asking.
 
 An empty table's Data view offers Insert row and Import data from CSV, and accepts a CSV dropped on the empty state; both open a large drawer `Import data into <table>` in three sections. **File**: a `FileDropzone` with Browse files, then the file as a `FileTokenGroup` token (dismiss to pick another); a header with a blank name, a header with no rows or a file that is not `.csv` is an error on the token. **Map columns**: one row per CSV column with its first value as an example, an arrow, and a `Select` of the table's columns (name, type, `required` for NOT NULL ones) plus Skip; columns are matched by name, ignoring case, when the file is read, and everything else starts on Skip. **Check rows**: a polite sentence `4 of 7 rows are ready to insert. 3 rows have errors and will be skipped.`, the errors per line (`Line 4: active “maybe” is not true or false (bool).`; at most 10, then `And N more.`) and the first five valid rows as a `DataTable` named `Import preview` under the table's column names. The footer holds Cancel and the primary `Insert 4 rows`.
 
@@ -76,9 +76,9 @@ The block takes its records through props and emits every action; it fetches not
 | `tables` | `QueryEditorTable[]` | The tables with their columns and rows. Pass `[]` for a database with none. |
 | `history` | `QueryEditorHistoryEntry[]` | Past queries, newest first. |
 | `result` | `QueryEditorResult \| null` | What the last run returned: `rows`, an `error` on a line, or a `message`. Left out, Results reads Ready to execute. |
-| `loading` | `boolean` | The tables and rows are loading: `Skeleton` lines hold the side panel and the rows table shows its loading state. |
+| `loading` | `boolean` | The tables and rows are loading: `Skeleton` lines hold the side panel, and the pane while `tables` is empty; the rows table shows its loading state. |
 | `running` | `boolean` | A query is in flight: Run query spins, the editor locks and `Skeleton` lines hold Results. |
-| `error` | `string` | Why the selected table's rows failed to load, shown in the danger `Alert` with Try again. |
+| `error` | `string` | Why the tables or the selected table's rows failed to load, shown in the danger `Alert` with Try again; with `tables` empty it takes the whole pane. |
 | `tablesUnavailableReason` | `string` | Why the tables cannot be listed; set, the Tables tab draws Tables not available with Open editor and Try again, and `tables` is ignored. |
 | `defaultTableView` | `'data' \| 'definition'` | The view of the selected table the pane opens on. |
 | `defaultSelectedKeys` | `string[]` | Rows selected when the page opens, by row key. |
@@ -101,7 +101,7 @@ The block takes its records through props and emits every action; it fetches not
 | `create-table` | `(event)` | Create table, in the side panel or the empty database. |
 | `delete-table` | `(event, table)` | Delete table in a table's menu, once the table name is typed in its `ConfirmDialog`. |
 | `refresh` | `(event)` | Refresh in the Data toolbar. |
-| `retry` | `(event)` | Try again in the rows error alert. |
+| `retry` | `(event)` | Try again in the error alert of the pane or the rows. |
 | `insert-row` | `(event, table)` | Insert, or Insert row on an empty table. |
 | `import-csv` | `(event, table)` | Import data from CSV on an empty table. |
 | `add-column` | `(event, table)` | Add column in the Definition view. |
@@ -117,7 +117,7 @@ To go live, render the block from a page that owns the database and the query ru
 
   const { tables, pending, error, refresh } = useDatabaseTables()
   const { history, run, running, result } = useQueryRunner()
-  const loadError = "Couldn't load the rows. Check your connection and retry."
+  const loadError = "Couldn't load the tables. Check your connection and retry."
 </script>
 
 <template>

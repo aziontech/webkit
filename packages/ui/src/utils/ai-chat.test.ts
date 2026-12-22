@@ -181,6 +181,7 @@ describe('ai-chat', () => {
       error: '',
       bound: true
     })
+    expect(questionOf({ kind: 'generic', id: 'q2' }).title).toBe('')
     answerInterrupt(interrupt, 'eu')
     skipInterrupt(interrupt)
     expect(resolve).toHaveBeenCalledWith('eu')

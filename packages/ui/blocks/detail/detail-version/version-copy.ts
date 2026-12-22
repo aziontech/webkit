@@ -356,6 +356,7 @@ export const VERSION_COPY = {
   noSourceFiles: 'No source files yet',
   emptyBucket: (bucket: string) =>
     `${bucket} is empty. Build this version to publish its files here, or upload them directly.`,
+  emptyBucketReadonly: (bucket: string) => `${bucket} is empty.`,
   openBucket: 'Open bucket'
 }
 

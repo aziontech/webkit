@@ -8,7 +8,7 @@ import {
   type WritableComputedRef
 } from 'vue'
 
-import type { RuleDetails, RuleForm, RuleSeed } from '../lib/rule-builder'
+import { type RuleDetails, type RuleForm, type RuleSeed, takesArgument } from '../lib/rule-builder'
 import { phaseLabel } from '../lib/rule-list'
 import { RULE_LIST_COPY, type RuleListCopy } from '../lib/rule-list-copy'
 import { sampleApplicationRules, sampleRuleDetails } from '../sample'
@@ -49,7 +49,7 @@ const detailsOf = (form: RuleForm): RuleDetails => ({
       join: index ? 'and' : null,
       variable,
       operator,
-      argument
+      argument: takesArgument(operator) ? argument : ''
     }))
   })),
   behaviors: form.behaviors.map(({ id: _id, ...behavior }) => behavior)

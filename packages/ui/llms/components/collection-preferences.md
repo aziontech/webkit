@@ -85,7 +85,7 @@ Two-way values (`v-model:open`, `v-model:preferences`) are in [v-model](#v-model
 
 | Event | Payload | Notes |
 | --- | --- | --- |
-| `confirm` | `(event: MouseEvent, value: CollectionPreferencesValue)` | Same value, for a handler that is not a model. |
+| `confirm` | `(event: MouseEvent, value: CollectionPreferencesValue)` | The values of the sections shown only, for a handler that is not a model. |
 | `cancel` | `(event: MouseEvent)` | Cancel was activated; the draft is discarded. |
 
 ### Slots
@@ -97,7 +97,7 @@ Two-way values (`v-model:open`, `v-model:preferences`) are in [v-model](#v-model
 ## v-model
 
 - **`v-model:open`**: `boolean`, default `undefined`, via `defineModel('open')`. Whether the panel is open; the trigger, Confirm, Cancel, the close button and `Esc` update it. Unbound, the panel keeps it itself and starts at `defaultOpen`.
-- **`v-model:preferences`**: `CollectionPreferencesValue`, default `{}`, via `defineModel('preferences')`. Set on Confirm with the sections shown (`update:preferences`). Unbound, the panel keeps the confirmed values itself, so it reopens on them.
+- **`v-model:preferences`**: `CollectionPreferencesValue`, default `{}`, via `defineModel('preferences')`. Confirm writes the sections shown over the current value and keeps every other key (`update:preferences`). Unbound, the panel keeps the confirmed values itself, so it reopens on them.
 
 ## States
 

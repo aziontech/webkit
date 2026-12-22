@@ -35,7 +35,7 @@ Its header says what is happening and how far it got (`Uploading 2 of 5 files`) 
 <template>
   <UploadProgress
     :items="items"
-    @cancel="(id) => {}"
+    @cancel="(event, id) => {}"
   />
 </template>
 ```
@@ -55,7 +55,7 @@ Its header says what is happening and how far it got (`Uploading 2 of 5 files`) 
 ## Do
 
 - Keep the card until the person closes it when anything failed; close it yourself a few seconds after a clean finish if you like.
-- Send `error` as the reason (`Connection lost`, `Larger than 300 MB`), not a status code.
+- Send `error` as the reason (`Connection lost`, `Larger than 300 MB`), not a status code; without it the row reads `Failed`.
 - Update `progress` no more than a few times a second; the bars animate between values.
 - Report the outcome with a toast only when the card is not in view (for example, after the person collapsed it and left the page).
 
@@ -82,7 +82,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | `operation` | `'upload' \| 'move' \| 'delete'` | `'upload'` | What the transfer does; picks the header wording and the glyph. |
 | `title` | `string` | `''` | Overrides the header text. Empty builds it from the operation and the counts. |
 | `floating` | `boolean` | `true` | Fixes the card to the inline-end bottom corner of the viewport; false renders it in the flow. |
-| `cancelable` | `boolean` | `true` | Shows Cancel on running and waiting files and Cancel all in the header. |
+| `cancelable` | `boolean` | `true` | Shows Cancel on running and waiting files and Cancel all in the footer. |
 
 Two-way values (`v-model:open`) are in [v-model](#v-model).
 
@@ -108,7 +108,8 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 
 ## States
 
-- Root `data-status`: `running` (some file pending or running, or no file yet: an empty `items` list is a transfer that has not started, never a finished one) | `success` (all finished, none failed) | `error` (all finished, at least one error).
+- Root `data-status`: `running` (some file pending or running, or no file yet: an empty `items` list is a transfer that has not started, never a finished one) | `success` (all finished, none failed, at least one succeeded) | `canceled` (all finished and every file canceled: a neutral mark and the header `Canceled`, never a success) | `error` (all finished, at least one error).
+- The overall percentage is the average over every file: a succeeded or canceled file counts as 100, a running or failed one as its last `progress` (0 when unknown), so a failure never moves the bar forward.
 - Root `data-floating` when floating; `data-state="open|closed"` for the file list.
 - Row `data-status`: `pending` | `running` | `success` | `error` | `canceled`.
 
@@ -117,8 +118,8 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 - The card is a `section` named by the catalog (`File transfers`), a region landmark that screen-reader users can jump to.
 - Each change of the header text is spoken through the page announcer (`useAnnouncer`), so each file finishing and the final outcome are announced; percentages are not announced.
 - The overall bar is a `progressbar` named by the header text; each row bar is named `<file> progress`.
-- Keyboard map: Tab reaches the collapse toggle (`aria-expanded`, `aria-controls` the list), Cancel all or Try failed again and Close, then each row's Cancel or Try again. After Close the card unmounts in the parent; the parent returns focus to the control that started the transfer.
-- State is never colour alone: rows carry a status word (`Waiting`, `Done`, `Canceled`) or the error text, and an `OutcomeIcon` in the header when finished.
+- Keyboard map: Tab reaches the collapse toggle (`aria-expanded`, `aria-controls` the list) and Close once finished, then each row's Cancel or Try again, then Cancel all or Try failed again and the `actions` buttons. After Close the card unmounts in the parent; the parent returns focus to the control that started the transfer. When the focused button goes away because its file or the transfer changed (Cancel, Try again, Cancel all, Try failed again), focus moves to the button that replaced it in the row, else to the collapse toggle.
+- State is never colour alone: rows carry a status word (`Waiting`, `Done`, `Canceled`) or the error text (`Failed` when `error` is empty; `error` shows only while the row's status is `error`), and an `OutcomeIcon` in the header when finished.
 
 ## Right-to-left
 
@@ -145,6 +146,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 | `uploadProgress.moved` | `{count} file(s) moved` (plural) | `title` |
 | `uploadProgress.deleted` | `{count} file(s) deleted` (plural) | `title` |
 | `uploadProgress.failed` | `{count} failed` (plural) | — |
+| `uploadProgress.itemFailed` | Failed | — |
 | `uploadProgress.queued` | Waiting | — |
 | `uploadProgress.done` | Done | — |
 | `uploadProgress.canceled` | Canceled | — |

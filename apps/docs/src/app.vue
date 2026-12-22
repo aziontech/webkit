@@ -7,7 +7,7 @@
   import { azionUiCatalogs as catalogs, loadAzionUiCatalog } from './lib/azion-ui-catalogs'
   import { isClientRoute } from './lib/client-link'
   import { loadDocsShell } from './lib/docs-shell-loader'
-  import { persistSettings, restoreSettings, settings } from './lib/settings'
+  import { persistSettings, restored, restoreSettings, settings } from './lib/settings'
 
   const DocsShell = defineAsyncComponent(loadDocsShell)
 
@@ -37,17 +37,13 @@
     router.push(href)
   }
 
-  let restored = false
-
   function restore() {
-    if (restored) return
-    restored = true
-    const isFrame = route.meta.bare === true
-    restoreSettings(isFrame ? new URLSearchParams(location.search) : null)
-    if (!isFrame) persistSettings()
+    if (restored.value) return
+    restoreSettings(route.meta.bare === true ? new URLSearchParams(location.search) : null)
   }
 
   if (!import.meta.env.SSR && route.meta.bare === true) restore()
+  else if (!import.meta.env.SSR) persistSettings()
 
   onMounted(() => {
     document.addEventListener('click', onClick)

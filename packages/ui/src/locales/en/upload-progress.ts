@@ -28,6 +28,7 @@ export const uploadProgress = {
     one: '{count} failed',
     other: '{count} failed'
   },
+  itemFailed: 'Failed',
   queued: 'Waiting',
   processing: 'Processing',
   done: 'Done',

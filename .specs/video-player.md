@@ -3,11 +3,11 @@ name: video-player
 category: content
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: 7117597eeafa0078e47b450cd6cf960218fa5d7166faab8c36fd1da9b87c014f
+checksum: 7b67030922108d52f86d9b793511cd36beecb85c942f7657ff344dd9147ff231
 created: 2026-11-19
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # VideoPlayer — Component Spec
@@ -89,7 +89,7 @@ A native video player with play and pause, seek with time, mute and volume, capt
 - `data-status` mirrors `status`; a file that fails to load, or no `src`, shows `error`.
 - `pending` / `running`: `Skeleton`, a message the page announcer (`useAnnouncer`) speaks on each step, `Progress` and the percentage; no controls.
 - `error`: a danger `EmptyState` (`severity="danger"`, so it is announced as an alert) titled with the localized `videoPlayer.error`, with the `error` message as its description; no playback controls. With `retryable` set it shows a Try again `Button` (`az az-refresh`, secondary, small) under the message, like the error states of Timeline and ListState.
-- `success`: the video and its controls; `data-paused`, `data-muted`.
+- `success`: the video and its controls; `data-paused`, `data-muted`. The mute, the volume and the captions the reader set carry over when the video is generated or loaded again; the time starts at zero. The media logic lives in `composables/use-video-media.ts`, which also reads the state of a server-rendered video that loaded or failed before hydration.
 
 ## Motion & Animations
 
@@ -102,16 +102,16 @@ The video never plays on its own: there is no autoplay, so nothing moves until t
 
 ## Tokens
 
-| Region           | Token (TOKENS.md)                            |
-| ---------------- | -------------------------------------------- |
-| frame            | `var(--bg-surface)`, `var(--border-default)` |
-| video backdrop   | `var(--bg-canvas)`                           |
-| shape            | `var(--shape-card)`                          |
-| controls gap     | `var(--spacing-2xs)`, `var(--spacing-xs)`    |
-| time             | `.text-label-sm`, `var(--text-muted)`        |
-| generating label | `.text-body-md`, `var(--text-default)`       |
-| percentage       | `.text-label-sm`, `var(--text-muted)`        |
-| ring             | `var(--ring-color)`                          |
+| Region           | Token (TOKENS.md)                                                          |
+| ---------------- | -------------------------------------------------------------------------- |
+| frame            | `var(--bg-surface)`, `var(--border-default)`                               |
+| video backdrop   | `var(--bg-canvas)`                                                         |
+| shape            | `var(--shape-card)`                                                        |
+| controls gap     | `var(--spacing-2xs)`, `var(--spacing-xs)`                                  |
+| time             | `.text-label-sm`, `var(--text-muted)`, `var(--spacing-2xs)` inline padding |
+| generating label | `.text-body-md`, `var(--text-default)`                                     |
+| percentage       | `.text-label-sm`, `var(--text-muted)`                                      |
+| ring             | `var(--ring-color)`                                                        |
 
 ## Theme gaps
 
@@ -123,7 +123,7 @@ The video never plays on its own: there is no autoplay, so nothing moves until t
 
 - `role="group"` named by `ariaLabel` (or Video). Native buttons and range inputs, each labelled; the seek bar reads like 1:05 of 3:20.
 - Keyboard: `Tab`, `Enter` / `Space`, arrows (seek 1 s, volume 5), `Home` / `End`; `Esc` leaves full screen.
-- No autoplay; status changes are announced, never move focus. Buttons 40 px (44 px coarse), bars 40 px.
+- No autoplay; every step into `pending` or `running` is announced, and so is a generated video that is ready (`videoPlayer.ready`). A status change never moves focus, except when it removes the control that holds it (Try again, Play): focus then goes to the player. Buttons 40 px (44 px coarse), bars 40 px.
 
 ## Internationalization
 
@@ -141,6 +141,7 @@ The video never plays on its own: there is no autoplay, so nothing moves until t
 | `videoPlayer.exitFullscreen`  | `Exit full screen`         | —             |
 | `videoPlayer.pending`         | `Waiting to generate`      | —             |
 | `videoPlayer.running`         | `Generating video`         | —             |
+| `videoPlayer.ready`           | `Video ready`              | —             |
 | `videoPlayer.error`           | `The video could not load` | `error`       |
 | `videoPlayer.retry`           | `Try again`                | —             |
 

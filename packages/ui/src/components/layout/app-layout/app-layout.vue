@@ -14,6 +14,7 @@
   import DrawerTitle from '../../overlay/drawer/drawer-title.vue'
   import PanelHeader from '../../overlay/panel/panel-header.vue'
   import { useAppLayoutStorage } from './composables/use-app-layout-storage'
+  import { useRegionFocus } from './composables/use-region-focus'
   import { useScrollRegionTabStop } from './composables/use-scroll-region-tab-stop'
   import { splitNudgeDelta } from './lib/split-nudge'
   import AppLayoutSplitPanel from './parts/app-layout-split-panel.vue'
@@ -184,18 +185,12 @@
     splitPosition.value = splitPosition.value === 'side' ? 'bottom' : 'side'
   }
 
+  const closeSplit = () => {
+    splitOpen.value = false
+  }
+
   const nudge = (event: globalThis.KeyboardEvent) => {
-    const delta = splitNudgeDelta(event, position.value, dir.value)
-    if (event.key === 'Home') {
-      event.preventDefault()
-      splitSize.value = minSize.value
-      return
-    }
-    if (event.key === 'End') {
-      event.preventDefault()
-      splitSize.value = maxSize.value
-      return
-    }
+    const delta = splitNudgeDelta(event, position.value, dir.value, maxSize.value)
     if (!delta) return
     event.preventDefault()
     splitSize.value = clamp(size.value + delta)
@@ -233,6 +228,8 @@
   const splitId = `${uid}-split`
   const contentId = `${uid}-content`
 
+  useRegionFocus({ toolsOpen, splitOpen, position, toolsTitleId, splitId, contentId })
+
   const splitPanelProps = computed(() => ({
     size: size.value,
     minSize: minSize.value,
@@ -243,7 +240,10 @@
     panelId: splitId,
     titleId: splitTitleId,
     layoutTestId: testId.value,
-    separatorRef: setSeparatorEl
+    separatorRef: setSeparatorEl,
+    onResize: startResize,
+    onTogglePosition: togglePosition,
+    onClose: closeSplit
   }))
 </script>
 
@@ -302,7 +302,7 @@
           <div
             v-if="$slots['notifications']"
             :data-testid="`${testId}__notifications`"
-            class="flex shrink-0 flex-col gap-(--spacing-xs) px-(--spacing-md) pt-(--spacing-md) empty:hidden"
+            class="flex shrink-0 flex-col gap-(--spacing-xs) px-(--layout-boundary-inline) pt-(--spacing-md) empty:hidden"
           >
             <slot name="notifications" />
           </div>
@@ -314,7 +314,7 @@
             <div
               v-if="$slots['breadcrumbs']"
               :data-testid="`${testId}__breadcrumbs`"
-              class="shrink-0 px-(--spacing-md) pt-(--spacing-md)"
+              class="shrink-0 px-(--layout-boundary-inline) pt-(--spacing-md)"
             >
               <slot name="breadcrumbs" />
             </div>
@@ -330,9 +330,6 @@
             v-if="showSplit() && position === 'bottom'"
             v-bind="splitPanelProps"
             :side="false"
-            @resize="startResize"
-            @toggle-position="togglePosition"
-            @close="splitOpen = false"
           >
             <slot name="split-panel" />
           </AppLayoutSplitPanel>
@@ -342,9 +339,6 @@
           v-if="showSplit() && position === 'side'"
           v-bind="splitPanelProps"
           side
-          @resize="startResize"
-          @toggle-position="togglePosition"
-          @close="splitOpen = false"
         >
           <slot name="split-panel" />
         </AppLayoutSplitPanel>

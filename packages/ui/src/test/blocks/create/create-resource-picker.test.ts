@@ -149,6 +149,21 @@ describe('create-resource-picker#OptionalBinding', () => {
     expect(view.emitted('load-more')).toBeUndefined()
   })
 
+  it('hands the whole answer to the app through its models', async () => {
+    const view = render(FirewallBinding, { props: { projectName: 'acme-store' } })
+    expect(view.emitted('update:name')?.at(-1)).toEqual(['acme-store-firewall'])
+    await fireEvent.click(screen.getByRole('switch', { name: 'Bot Manager' }))
+    expect(view.emitted('update:moduleKeys')?.at(-1)).toEqual([['waf', 'botManager']])
+    await fireEvent.click(screen.getByRole('switch', { name: 'WAF' }))
+    expect(view.emitted('update:moduleKeys')?.at(-1)).toEqual([['botManager']])
+    await fireEvent.click(screen.getByRole('radio', { name: 'Existing firewall' }))
+    expect(view.emitted('update:mode')?.at(-1)).toEqual(['existing'])
+    await fireEvent.click(screen.getByRole('radio', { name: /^docs-firewall/ }))
+    expect(view.emitted('update:selectedKey')?.at(-1)).toEqual(['docs-firewall'])
+    await fireEvent.click(screen.getByRole('switch', { name: 'Protect with a firewall' }))
+    expect(view.emitted('update:bound')?.at(-1)).toEqual([false])
+  })
+
   it('turning the switch off makes the binding inert', async () => {
     render(OptionalBinding)
     await fireEvent.click(screen.getByRole('switch', { name: 'Protect with a firewall' }))

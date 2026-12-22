@@ -89,7 +89,7 @@ and `text` → `ghost`.
 ## Renamed in 6.0
 
 Every prop that drifted from this table was renamed in 6.0. The full old → new map, with value
-renames, is `src/cli/migrations/v6-props.json` in the package; `npx @aziontech/ui migrate`
+renames, is `src/cli/migrations/v6-props.json` in the package; `npx @aziontech/ui migrate v6`
 applies it to your code and `azion-ui/no-deprecated-name` flags what is left.
 
 **Not banned (legitimate uses):** `type` for native pass-throughs (`<input type>`) and for

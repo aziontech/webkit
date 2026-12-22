@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: 2ba73d0fb1b0cb583537bf0b81a6d5a6d46b2063f73aaa1beb2a9e0f0f4e9a83
+checksum: 5c2b1ff4324a31a0df1fee24b2ae04b377b490ca765698cc1cd4ed106eeb6bbe
 created: 2026-11-19
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # AgentQuestion — Component Spec
@@ -155,7 +155,7 @@ the title and description render through the shared `ai/lib/markdown-inline` ren
 
 | Prop             | Type                                                                        | Default     | Required | JSDoc                                                                                                                                      |
 | ---------------- | --------------------------------------------------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `title`          | `string`                                                                    | —           | true     | The question the agent asks, ending with a question mark. Backticks render as code.                                                        |
+| `title`          | `string`                                                                    | —           | true     | The question the agent asks, ending with a question mark. Backticks render as code. An empty one reads `agentQuestion.untitled`.           |
 | `description`    | `string`                                                                    | `''`        | false    | One or two sentences on why the agent asks or what it does with the answer; backticks render as code.                                      |
 | `type`           | `'choice' \| 'text' \| 'confirm'`                                           | `'choice'`  | false    | The answer control: `choice` lists `options` as radios, `text` shows a one-line field, `confirm` shows No and Yes buttons.                 |
 | `options`        | `AgentQuestionOption[]`                                                     | `[]`        | false    | The answers of a `choice` question: `{ value, label, description?, disabled? }`, lettered A, B, C. Ignored by the other types.             |
@@ -198,7 +198,7 @@ picked option (the picked values, in option order, when `multiple`), the typed t
 - `error`: like `pending`, plus the send error in the answer field's `FieldError` (on `confirm`, which has no field, a `FieldError` under the body); the control is `invalid` and described by it.
 - `success`: a `StatusIndicator` (success) reading `Answered: <answer>`, where the answer is the picked option's label (the picked labels joined with commas when `multiple`; or the raw `modelValue` when it matches no option), the typed text, or the label of the confirm button that was pressed (`submitLabel` / `declineLabel` when set, otherwise the catalog Yes / No). The answer is isolated for bidirectional text: the card passes the answer to `{answer}` already wrapped in U+2068 FIRST STRONG ISOLATE … U+2069 POP DIRECTIONAL ISOLATE, because `StatusIndicator`'s `label` has no slot for a `bdi`; the catalog strings carry no isolates. A long answer is truncated to one line by `StatusIndicator`; the label text in the DOM and the announcement carry the full answer. An empty answer reads `Answered`.
 - `skipped`, `canceled`: a `StatusIndicator` (neutral) reading `Skipped` or `Question canceled`.
-- Review of a run: once the card has shown more than one question of a run of two or more and its current `status` is `success`, `skipped` or `canceled` (on any question, not only the last: a run canceled at question 2 of 3 reviews questions 1 and 2, because the card does not check `questionNumber` against `questionCount`), the footer adds, at the inline end, the position (`3 of 3`, muted, tabular figures) and a contained `ButtonGroup` with Previous answer and Next answer (chevrons, disabled at the ends). Each step shows that question's title, description and outcome (`Answered: …`, `Skipped`), read from what the card recorded while the props changed: nothing new is passed. The header counter and the body slot hide while reviewing (the slot belongs to the last question). The review resets to the last question when `questionNumber` or `status` changes, and the record clears when `questionNumber` drops below 1 or `questionCount` below 2. A card mounted only in its final state has recorded one question and shows no review. On a narrow card the review wraps under the outcome, still at the inline end.
+- Review of a run: once the card has shown more than one question of a run of two or more and its current `status` is `success`, `skipped` or `canceled` (on any question, not only the last: a run canceled at question 2 of 3 reviews questions 1 and 2, because the card does not check `questionNumber` against `questionCount`), the footer adds, at the inline end, the position (`3 of 3`, muted, tabular figures) and a contained `ButtonGroup` with Previous answer and Next answer (chevrons, disabled at the ends). Each step shows that question's title, description and outcome (`Answered: …`, `Skipped`), read from what the card recorded while the props changed: nothing new is passed. A question left with Skip reads `Skipped` even when an answer was picked first, until it is submitted. The header counter and the body slot hide while reviewing (the slot belongs to the last question). The review resets to the last question when `questionNumber` or `status` changes, and the record clears when `questionNumber` drops below 1 or `questionCount` below 2. A card mounted only in its final state has recorded one question and shows no review. On a narrow card the review wraps under the outcome, still at the inline end.
 - Each outcome is announced through the page's one polite live region (`useAnnouncer`); an error is announced by `FieldError` itself (`role="alert"`).
 - The answer is kept when the status goes from `error` back to `pending` (or `running`): the model is never cleared by the card.
 - A `choice` question with empty `options` renders no options; Submit stays enabled, and pressing it shows `Select an answer.` and sends nothing, so only Skip (when `skippable`) can move the run on. The block must pass options.
@@ -247,6 +247,7 @@ _None._
 | ------------------------------------ | ------------------------------------------------ | -------------- |
 | `agentQuestion.progress`             | `Question {index} of {count}`                    | —              |
 | `agentQuestion.previous`             | `Back`                                           | —              |
+| `agentQuestion.untitled`             | `The agent needs an answer to continue.`         | `title`        |
 | `agentQuestion.submit`               | `Submit`                                         | `submitLabel`  |
 | `agentQuestion.yes`                  | `Yes`                                            | `submitLabel`  |
 | `agentQuestion.no`                   | `No`                                             | `declineLabel` |

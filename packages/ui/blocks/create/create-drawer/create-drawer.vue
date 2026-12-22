@@ -151,6 +151,8 @@
   const form = reactive(initialForm())
   const errors = reactive({ domain: '', environment: '' })
   const certificateTouched = ref(Boolean(form.certificate))
+  let ownCertificate = form.certificate
+  let awaitingEnvironment = false
 
   const openDrawer = () => {
     open.value = true
@@ -166,6 +168,8 @@
     Object.assign(errors, { domain: '', environment: '' })
     Object.assign(form, initialForm())
     certificateTouched.value = Boolean(form.certificate)
+    ownCertificate = form.certificate
+    awaitingEnvironment = false
     nextTick(() => guard.commit())
   })
 
@@ -182,7 +186,10 @@
         form.certificate = ''
         return
       }
-      if (certificateTouched.value) return
+      if (certificateTouched.value) {
+        form.certificate = ownCertificate
+        return
+      }
       form.certificate = certificateForDomain(certificateOptions.value, host)
     },
     { immediate: true }
@@ -190,6 +197,7 @@
 
   const onCertificate = (value: string) => {
     certificateTouched.value = true
+    ownCertificate = value
     form.certificate = value
   }
 
@@ -218,6 +226,7 @@
   })
 
   const onCreateEnvironment = () => {
+    awaitingEnvironment = true
     environmentOpen.value = true
   }
 
@@ -228,7 +237,8 @@
 
   watch(environmentOptions, (next, previous) => {
     const added = next.find((option) => !previous.some((entry) => entry.value === option.value))
-    if (!added || !open.value) return
+    if (!added || !open.value || !awaitingEnvironment) return
+    awaitingEnvironment = false
     form.environment = added.value
     errors.environment = ''
   })
@@ -264,6 +274,7 @@
       variant="outline"
       size="medium"
       icon="az az-plus"
+      class="w-full md:w-fit"
       @click="openDrawer"
     />
   </slot>
@@ -352,7 +363,10 @@
           :invalid="!!errors.domain"
         >
           <Field.Label>{{ copy.domain }}</Field.Label>
-          <InputGroup dir="ltr">
+          <InputGroup
+            size="large"
+            dir="ltr"
+          >
             <InputGroup.Input
               v-model="form.domain"
               :placeholder="copy.domainPlaceholder"

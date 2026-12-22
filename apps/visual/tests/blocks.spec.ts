@@ -10,7 +10,8 @@ import {
   prepare,
   query,
   settle,
-  shot
+  shot,
+  unusedBaselines
 } from './lib'
 
 const PRIMARY: Mode[] = [
@@ -36,13 +37,18 @@ const SLOT_VIEW_MODES: Mode[] = [
   { theme: 'dark', width: 390 }
 ]
 
-const DOCS_PAGES = /^shell\/docs$/
+const DOCS_PAGES = /^shell\/shell-docs$/
 
 const DOCS_MODES: Mode[] = [
   { theme: 'light', width: 1440 },
   { theme: 'dark', width: 1440 },
   { theme: 'light', width: 390 },
   { theme: 'dark', width: 390 }
+]
+
+const THUMBNAIL_MODES: Mode[] = [
+  { theme: 'light', width: 1280 },
+  { theme: 'dark', width: 1280 }
 ]
 
 const STATE_MODES: Mode[] = [
@@ -52,22 +58,29 @@ const STATE_MODES: Mode[] = [
 
 const TIMED = new Set(['streaming'])
 
+const shots = new Set<string>()
+
 for (const block of blocks()) {
   const docsPages = DOCS_PAGES.test(block.id)
   const everyState = ALL_STATES.test(block.id) || docsPages
   const states = everyState ? block.states : block.states.filter((state) => state.visual)
-  const blockModes = docsPages ? DOCS_MODES : everyState ? EVERY_STATE : PRIMARY
+  const modesOf = (index: number) => {
+    if (docsPages) return index === 0 ? [...THUMBNAIL_MODES, ...DOCS_MODES] : DOCS_MODES
+    if (everyState) return EVERY_STATE
+    return index === 0 ? PRIMARY : STATE_MODES
+  }
   for (const [index, state] of states.entries()) {
     const slotViews = everyState && SLOT_VIEWS.has(state.slug)
-    const modes = everyState || index === 0 ? blockModes : STATE_MODES
+    const modes = modesOf(index)
     for (const mode of slotViews ? [...modes, ...SLOT_VIEW_MODES] : modes) {
+      const path = `blocks/${block.id}/${state.slug}--${label(mode)}.png`
+      shots.add(path)
       test(
         `block ${block.id} ${state.slug} ${label(mode)}`,
         { tag: '@screenshot' },
         async ({ page }) => {
-          const path = `blocks/${block.id}/${state.slug}--${label(mode)}.png`
           test.fixme(
-            index > 0 && !everyState && pendingBaseline(path),
+            index > 0 && !ALL_STATES.test(block.id) && pendingBaseline(path),
             `baseline pending: run /baselines-regenerate on a pushed branch to record ${path}`
           )
           const timed = TIMED.has(state.slug)
@@ -83,6 +96,8 @@ for (const block of blocks()) {
 }
 
 for (const mode of DOCS_MODES) {
+  const path = `blocks/shell/shell-docs/landing-agent-card--${label(mode)}.png`
+  shots.add(path)
   test(
     `block shell/shell-docs landing agent card ${label(mode)}`,
     { tag: '@screenshot' },
@@ -92,9 +107,7 @@ for (const mode of DOCS_MODES) {
       await settle(page)
       await page.getByTestId('doc-agent-card').scrollIntoViewIfNeeded()
       await settle(page)
-      await expect(page).toHaveScreenshot(
-        shot(`blocks/shell/shell-docs/landing-agent-card--${label(mode)}.png`)
-      )
+      await expect(page).toHaveScreenshot(shot(path))
     }
   )
 }
@@ -109,14 +122,11 @@ const OPEN_OVERLAY: Record<string, string> = {
   'edit/edit-rule-builder': 'Add rule'
 }
 
-const THUMBNAIL_MODES: Mode[] = [
-  { theme: 'light', width: 1280 },
-  { theme: 'dark', width: 1280 }
-]
-
 for (const block of blocks().filter((item) => item.id in OPEN_OVERLAY)) {
   const state = block.states[0]
   for (const mode of THUMBNAIL_MODES) {
+    const path = `blocks/${block.id}/${state.slug}-open--${label(mode)}.png`
+    shots.add(path)
     test(
       `block ${block.id} ${state.slug} open ${label(mode)}`,
       { tag: '@screenshot' },
@@ -131,10 +141,12 @@ for (const block of blocks().filter((item) => item.id in OPEN_OVERLAY)) {
           page.getByRole('dialog').or(page.getByRole('alertdialog')).first()
         ).toBeVisible()
         await settle(page)
-        await expect(page).toHaveScreenshot(
-          shot(`blocks/${block.id}/${state.slug}-open--${label(mode)}.png`)
-        )
+        await expect(page).toHaveScreenshot(shot(path))
       }
     )
   }
 }
+
+test('every committed block baseline is compared by a shot', () => {
+  expect(unusedBaselines('blocks', shots)).toEqual([])
+})

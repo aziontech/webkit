@@ -35,7 +35,7 @@
 <template>
   <div
     :data-testid="`${testId}__actions`"
-    class="flex shrink-0 items-center gap-(--spacing-2xs)"
+    class="flex shrink-0 items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-md)"
   >
     <slot />
     <CopyButton

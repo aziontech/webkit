@@ -9,6 +9,7 @@
   import EnvironmentDomains from './parts/environment-domains.vue'
   import EnvironmentNotFound from './parts/environment-not-found.vue'
   import EnvironmentSettingsForm from './parts/environment-settings.vue'
+  import EnvironmentSettingsSkeleton from './parts/environment-settings-skeleton.vue'
   import EnvironmentSummaryCard from './parts/environment-summary-card.vue'
   import EnvironmentTabBar from './parts/environment-tab-bar.vue'
   import {
@@ -298,6 +299,10 @@
                 @confirm="confirmDelete"
               />
             </EnvironmentSettingsForm>
+            <EnvironmentSettingsSkeleton
+              v-else-if="tab === 'settings'"
+              :labels="labels"
+            />
           </template>
         </section>
       </div>

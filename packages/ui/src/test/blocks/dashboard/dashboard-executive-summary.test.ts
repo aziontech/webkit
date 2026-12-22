@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import DashboardExecutiveSummary from '../../../../blocks/dashboard/dashboard-executive-summary/dashboard-executive-summary.vue'
+import { trendMinimum } from '../../../../blocks/dashboard/dashboard-executive-summary/executive-summary-metrics'
 import { sampleNotes } from '../../../../blocks/dashboard/dashboard-executive-summary/sample'
 import ExecutiveSummaryEmpty from '../../../../blocks/dashboard/dashboard-executive-summary/variants/empty.vue'
 import { useToastRegion } from '../../toast-region'
@@ -131,5 +132,25 @@ describe('dashboard/dashboard-executive-summary', () => {
     expect(view.container.textContent).toContain('Comentários')
     expect(view.getByRole('button', { name: 'Exportar' })).toBeTruthy()
     expect(view.container.textContent).toContain('Net revenue retention')
+  })
+
+  it('lowers a trend minimum so no value draws below the plot', () => {
+    expect(trendMinimum(100, 'percentage', [106, 112])).toBe(100)
+    expect(trendMinimum(100, 'percentage', [96, null, 98])).toBe(95)
+    expect(trendMinimum(0, 'score', [-12, 4])).toBe(-20)
+    expect(trendMinimum(99.8, 'uptime', [99.95, 99.52])).toBe(99.5)
+    expect(trendMinimum(99.8, 'uptime', [99.5])).toBe(99.5)
+    expect(trendMinimum(100, 'percentage', [])).toBe(100)
+  })
+
+  it('draws a retention under 100% above the axis start', async () => {
+    const view = render(DashboardExecutiveSummary, {
+      props: {
+        periods: ['Jul', 'Aug', 'Sep'],
+        trends: { retention: { values: [96, 97, 98], change: null } }
+      }
+    })
+    await waitFor(() => expect(view.container.textContent).toContain('95%'))
+    expect(view.container.textContent).not.toContain('101%')
   })
 })

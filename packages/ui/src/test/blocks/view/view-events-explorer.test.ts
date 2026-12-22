@@ -1,6 +1,6 @@
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { page, userEvent as browserUser } from 'vitest/browser'
 
 import InvestigationTabs from '../../../../blocks/view/view-events-explorer/parts/investigation-tabs.vue'
@@ -45,6 +45,20 @@ describe('view/view-events-explorer block', () => {
     })
     await waitFor(() => expect(streamed.getByRole('button', { name: 'Load more' })).toBeTruthy())
     expect(streamed.queryByTestId('data-table-pagination')).toBeNull()
+  })
+
+  it('writes its counts in the format of the locale, for screen readers too', async () => {
+    const at = new Date(now.getTime() - 60_000)
+    const view = render(ViewEventsExplorer, {
+      props: {
+        events: [record('e-1', 'Event 1')],
+        now,
+        summary: { total: 24960, errors: 12480, avgRequestTimeMs: null },
+        buckets: [{ at, end: now, total: 24960, levels: { Error: 24960 } }]
+      }
+    })
+    await waitFor(() => expect(view.getByText('12,480 errors, 50.0% of events')).toBeTruthy())
+    expect(view.container.innerHTML).toContain('with 24,960 events.')
   })
 
   it('states the time zone in the toolbar, outside the time range picker', async () => {
@@ -447,5 +461,138 @@ describe('view/view-events-explorer investigation tabs (A8-B04-9, A8-B04-11)', (
     const close = await item('Close investigation')
     expect(close.getAttribute('aria-disabled')).toBe('true')
     expect(close.getAttribute('title')).toBe('Keep at least one investigation open.')
+  })
+})
+
+const catchCsv = () => {
+  let blob: Blob | null = null
+  const spies = [
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((value) => {
+      blob = value as Blob
+      return 'blob:test'
+    }),
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {}),
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  ]
+  onTestFinished(() => spies.forEach((spy) => spy.mockRestore()))
+  return () =>
+    waitFor(async () => {
+      expect(blob).not.toBeNull()
+      return blob!.text()
+    })
+}
+
+describe('view/view-events-explorer log and filters (A9-B06)', () => {
+  const fields: EventsExplorerField[] = [
+    { id: 'time', label: 'Time', core: true },
+    { id: 'level', label: 'Level', core: true },
+    { id: 'message', label: 'Event', core: true, principal: true },
+    { id: 'host', label: 'Host', category: 'request' },
+    { id: 'path', label: 'Path', category: 'request' },
+    { id: 'region', label: 'Region', category: 'other' },
+    { id: 'zone', label: 'Zone', category: 'other' }
+  ]
+  const categories = [
+    { id: 'request', label: 'Request' },
+    { id: 'other', label: 'Other' }
+  ]
+  const openNames = (view: ReturnType<typeof render>) =>
+    view.queryAllByRole('button', { name: /^Open event: / }).map((el) => el.ariaLabel ?? '')
+
+  it('sorts and exports Time by the moment, across a month boundary (A9-B06-4)', async () => {
+    await page.viewport(1600, 900)
+    const csv = catchCsv()
+    const events = [
+      record('b', 'Second', { at: new Date(Date.UTC(2026, 11, 1, 0, 10)) }),
+      record('a', 'First', { at: new Date(Date.UTC(2026, 10, 30, 23, 50)) })
+    ]
+    const view = render(ViewEventsExplorer, {
+      props: { events, fields, categories, now: new Date(Date.UTC(2026, 11, 1, 1)) }
+    })
+    await waitFor(() => expect(openNames(view)).toHaveLength(2))
+    const timeHead = () =>
+      view
+        .getAllByRole('columnheader', { name: /Time/ })
+        .find((head) => head.hasAttribute('data-sortable'))!
+    const isAscending = () => timeHead().ariaSort
+    for (let step = 0; step < 2 && isAscending() !== 'ascending'; step += 1)
+      await fireEvent.click(within(timeHead()).getByRole('button'))
+    expect(isAscending()).toBe('ascending')
+    expect(openNames(view).map((name) => name.includes('First'))).toEqual([true, false])
+    await fireEvent.click(view.getByRole('button', { name: 'Download CSV' }))
+    const [header, first, second] = (await csv()).replace('\uFEFF', '').split('\r\n')
+    expect(header).toMatch(/^Time,Level,Event/)
+    expect(first).toMatch(/^"Nov 30, 23:50:00",Error,First/)
+    expect(second).toMatch(/^"Dec 0?1, 00:10:00",Error,Second/)
+  })
+
+  it('keeps an event that holds every searched word in any field (A9-B06-3)', async () => {
+    const view = render(ViewEventsExplorer, {
+      props: {
+        events: [
+          record('a', 'Blocked SQL injection attempt on /api/session'),
+          record('b', 'Blocked crawler')
+        ],
+        fields,
+        categories,
+        now,
+        search: 'blocked session store.example.com'
+      }
+    })
+    await waitFor(() => expect(openNames(view)).toHaveLength(1))
+    expect(openNames(view)[0]).toContain('/api/session')
+  })
+
+  it.each(['level = Error AND host : kubernetes', 'host : kubernetes'])(
+    'clears the whole typed query with Clear filters: %s (A9-B06-10)',
+    async (text) => {
+      const view = render(EventsExplorerQuery)
+      const bar = await waitFor(() => view.getByRole('combobox', { name: /query/i }))
+      await fireEvent.update(bar, text)
+      await fireEvent.keyDown(bar, { key: 'Enter' })
+      const clear = await waitFor(() => view.getByRole('button', { name: 'Clear filters' }))
+      expect(openNames(view)).toHaveLength(0)
+      await fireEvent.click(clear)
+      await waitFor(() => expect(openNames(view).length).toBeGreaterThan(0))
+      expect((bar as HTMLInputElement).value).toBe('')
+    }
+  )
+
+  it('offers no Clear filters when match rejects nothing (A9-B06-10)', async () => {
+    const events = [record('old', 'Old', { at: new Date(now.getTime() - 5 * 86_400_000) })]
+    const view = render(ViewEventsExplorer, {
+      props: { events, fields, categories, now, match: () => true }
+    })
+    await waitFor(() => expect(view.container.textContent).toContain('No events in this window'))
+    expect(view.queryByRole('button', { name: 'Clear filters' })).toBeNull()
+  })
+
+  it('keeps the keyboard focus in the fields panel when a field changes list (A9-B06-14)', async () => {
+    await page.viewport(1600, 900)
+    const view = render(ViewEventsExplorer, {
+      props: { events: [record('a', 'First')], fields, categories, now }
+    })
+    const checkbox = (name: string) => view.getByRole('checkbox', { name }) as HTMLInputElement
+    await waitFor(() => expect(checkbox('Host').checked).toBe(true))
+    const user = userEvent.setup()
+    checkbox('Host').focus()
+    await user.keyboard(' ')
+    await waitFor(() => expect(checkbox('Host').checked).toBe(false))
+    await waitFor(() => expect(document.activeElement).toBe(checkbox('Host')))
+    await user.keyboard(' ')
+    await waitFor(() => expect(checkbox('Host').checked).toBe(true))
+    await waitFor(() => expect(document.activeElement).toBe(checkbox('Host')))
+
+    await fireEvent.click(view.getByRole('button', { name: /^Other/ }))
+    await waitFor(() => checkbox('Region'))
+    checkbox('Region').focus()
+    await user.keyboard(' ')
+    await waitFor(() => expect(checkbox('Region').checked).toBe(true))
+    await fireEvent.click(view.getByRole('button', { name: /^Other/ }))
+    await waitFor(() => expect(checkbox('Zone').closest('[hidden]')).not.toBeNull())
+    checkbox('Region').focus()
+    await user.keyboard(' ')
+    await waitFor(() => expect(checkbox('Region').checked).toBe(false))
+    await waitFor(() => expect(document.activeElement).toBe(checkbox('Host')))
   })
 })

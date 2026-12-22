@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: f2a04e13385011eb7ae76f60a3d138bc304e030916d1b8de1bcf0e798687316d
+checksum: 18d080f15439fe4e6d2cf48b6168530b5e4b13bdb5ef3d5f9cb123ebf4890364
 created: 2026-12-03
-last_updated: 2026-12-19
+last_updated: 2026-12-22
 ---
 
 # GenerativeView — Component Spec
@@ -140,7 +140,7 @@ _Nothing._
 - **Pending** (`streaming` true): the engine runs with `{ partial: true }`. A node that passes the partial check but not the full one, and the last node in reading order whatever its issue, render a `Skeleton` sized per component in the view's `lib/` (2.5rem full width by default; `data-slot="generative-view-pending"`, `${testId}__pending`). A Skeleton fits here because the node names its component, so the shape that will render is known; a frame whose content is unknown until it loads (`mcp-app-frame`) shows a Spinner instead. The root carries `data-streaming` and `aria-busy="true"`. Any other issue shows its notice. When `streaming` turns false every node is valid or a notice.
 - **Loading a component**: a valid node shows the same `Skeleton` until its component has loaded. A server render and the first client render over it always hold it, whatever loaded before, so the two match; a later mount of a loaded component draws at once.
 - **Loading the catalog**, without `catalog`, every top-level node is pending until the shipped catalog loads, once per page.
-- **Catalog load failure**: one notice for the view (`generativeView.catalogErrorTitle`, `generativeView.catalogErrorIssue`), no node drawn; not cached, so the next mount or `tree` change retries.
+- **Catalog load failure**: one notice for the view (`generativeView.catalogErrorTitle`, `generativeView.catalogErrorIssue`), no node drawn; not cached, so the next mount or `tree` change retries. It never shows while `catalog` is set: passing one after the failure draws the view.
 - **Invalid node**: an `Alert` in its place (`severity="warning"`, `size="small"`, `role="status"`, `data-slot="generative-view-issue"`, `${testId}__issue`) titled `{component} can't be shown`, with `generativeView.invalidIssue` (`Check {path}.`, the last prop segment of the issue's path; no text when there is none). The engine's English message goes on `data-issue` and, in development, to the console. Its children are not drawn; siblings render.
 - **Unknown component**: the same notice, titled `{component} isn't available here`, text `generativeView.unknownIssue`.
 - **Load failure**: a loader that rejects: titled `{component} couldn't be loaded`, text `generativeView.loadErrorIssue`.

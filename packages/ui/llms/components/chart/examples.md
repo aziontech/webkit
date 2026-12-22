@@ -108,7 +108,7 @@ File: `examples/chart/table-view.vue`
 
 ### Threshold
 
-Use to show a measure against its limits: p95 latency with the normal range as a neutral band under the line and the SLO as a danger line over it. The value axis grows to show the SLO above the data, and the chart summary reads both references.
+Use to show a measure against its limits: p95 latency with a light neutral band over the normal range and the SLO as a danger line. The value axis grows to show the SLO above the data, and the chart summary reads both references.
 
 File: `examples/chart/threshold.vue`
 

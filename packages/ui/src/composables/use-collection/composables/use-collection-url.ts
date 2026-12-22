@@ -1,10 +1,10 @@
-import { type ComputedRef, onScopeDispose, watch } from 'vue'
+import { type ComputedRef, getCurrentInstance, onScopeDispose, watch } from 'vue'
 
 import { basePreferences, resolveUrl } from '../lib/config'
 import { emptyQuery } from '../lib/property-filter'
 import type { CollectionState } from '../lib/state'
 import type { CollectionColumn, UseCollectionOptions } from '../lib/types'
-import { readUrlState, writeUrlState } from '../lib/url'
+import { readsOnlyInBrowser, readUrlState, writeUrlState } from '../lib/url'
 import { whenMounted } from '../lib/when-mounted'
 
 const sameParams = (params: URLSearchParams): string =>
@@ -38,8 +38,13 @@ export function useCollectionUrl<T extends object, C extends CollectionColumn>(
     applyingUrl = false
     written = sameParams(url.adapter.read())
   }
-  applyUrl()
-  whenMounted(() => loadStored(read().pageSize))
+  const hydrating = getCurrentInstance()?.vnode.el != null
+  const applyOnMount = hydrating && readsOnlyInBrowser(url.adapter)
+  if (!applyOnMount) applyUrl()
+  whenMounted(() => {
+    if (applyOnMount) applyUrl()
+    loadStored(read().pageSize)
+  })
 
   watch(
     [filteringText, query, sorting, page, pageSize],

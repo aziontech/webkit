@@ -42,9 +42,10 @@
     isReadonly,
     onFocusout,
     optionStates,
-    searchOptions
+    searchOptions,
+    reloadOptions
   } = ctx
-  const { t } = useTranslate({ schemaForm: en.schemaForm })
+  const { t, locale } = useTranslate({ schemaForm: en.schemaForm })
 
   const RootSlot: FunctionalComponent<{ name: string; scope: SchemaFormFieldSlotProps }> = (
     slotProps,
@@ -52,7 +53,7 @@
   ) => renderSlot(ctx.slots, slotProps.name, { ...slotProps.scope }, slots['default'])
 
   const setNumber = (node: SchemaFormNode, text: string) => {
-    const parsed = parseNumber(text)
+    const parsed = parseNumber(text, locale.value)
     setDraft(node, text, parsed === undefined || Number.isNaN(parsed) ? undefined : parsed)
   }
 
@@ -61,7 +62,9 @@
     const items =
       node.itemType === 'string'
         ? lines
-        : lines.map((line) => Number(line)).filter((item) => Number.isFinite(item))
+        : lines
+            .map((line) => parseNumber(line, locale.value))
+            .filter((item) => Number.isFinite(item))
     setDraft(node, text, items.length ? items : undefined)
   }
 
@@ -87,6 +90,14 @@
 
   const optionsOf = (node: SchemaFormNode) => optionStates.get(node.path)?.options ?? []
 
+  const loadStateOf = (node: SchemaFormNode) => {
+    const state = optionStates.get(node.path)
+    return {
+      loading: state?.loading ?? false,
+      error: state?.failed ? t('schemaForm.optionsError') : ''
+    }
+  }
+
   const comboOptionsOf = (node: SchemaFormNode) =>
     optionsOf(node).map((option) => ({
       value: String(option.value),
@@ -101,7 +112,7 @@
     }
     const match = optionsOf(node).find((option) => String(option.value) === text)
     const numeric = node.type === 'number' || node.type === 'integer'
-    setValue(node, match ? match.value : numeric ? Number(text) : text)
+    setValue(node, match ? match.value : numeric ? parseNumber(text, locale.value) : text)
   }
 
   const optionLabelOf = (node: SchemaFormNode, selected: unknown) =>
@@ -179,17 +190,17 @@
         v-else-if="node.widget === 'combobox'"
         :model-value="valueAt(node.path) === undefined ? '' : String(valueAt(node.path))"
         :options="comboOptionsOf(node)"
-        :loading="optionStates.get(node.path)?.loading ?? false"
+        v-bind="loadStateOf(node)"
         :filter="false"
         :allow-custom="false"
         :clearable="!node.required && !isReadonly(node)"
-        :error="optionStates.get(node.path)?.failed ? t('schemaForm.optionsError') : ''"
         size="large"
         class="w-full"
         :placeholder="placeholderOf(node)"
         :readonly="isReadonly(node)"
         @update:model-value="setChoice(node, $event)"
         @search="searchOptions(node, $event)"
+        @retry="reloadOptions(node)"
       />
       <MultiSelect
         v-else-if="node.widget === 'multiselect'"
@@ -201,7 +212,10 @@
         @update:model-value="setValue(node, $event.length ? $event : undefined)"
       >
         <MultiSelectTrigger />
-        <MultiSelectContent>
+        <MultiSelectContent
+          v-bind="loadStateOf(node)"
+          @retry="reloadOptions(node)"
+        >
           <MultiSelectItem
             v-for="option in optionsOf(node)"
             :key="String(option.value)"

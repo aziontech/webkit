@@ -124,8 +124,8 @@ export const diffLines = (
   modified: string,
   maxEdits = MAX_EDITS
 ): LineDiffLine[] => {
-  const before = original.split('\n')
-  const after = modified.split('\n')
+  const before = original ? original.split('\n') : []
+  const after = modified ? modified.split('\n') : []
   let head = 0
   while (head < before.length && head < after.length && before[head] === after[head]) head += 1
   let tail = 0

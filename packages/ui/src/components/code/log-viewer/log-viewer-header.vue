@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, onScopeDispose, useAttrs } from 'vue'
+  import { computed, nextTick, onScopeDispose, ref, useAttrs } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -26,16 +26,31 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'log-viewer-header')
 
-  onScopeDispose(ctx.registerHeader())
+  const searchEl = ref<InstanceType<typeof Input> | null>(null)
+
+  const focusSearch = (): boolean => {
+    searchEl.value?.focus()
+    return Boolean(searchEl.value)
+  }
+
+  onScopeDispose(ctx.registerHeader(focusSearch))
 
   const showCopy = computed<boolean>(
     () => ctx.copyable.value && !ctx.loading.value && !ctx.error.value
   )
 
   const offeredLevels = computed<LogViewerLineLevel[]>(() => {
-    if (ctx.levels.value.length) return ctx.levels.value
-    return ctx.levelCounts.value.warn > 0 ? ['warn'] : []
+    const shortcut: LogViewerLineLevel[] = ctx.levelCounts.value.warn > 0 ? ['warn'] : []
+    const offered = ctx.levels.value.length ? ctx.levels.value : shortcut
+    const active = ctx.level.value
+    return active && !offered.includes(active) ? [...offered, active] : offered
   })
+
+  const onLevelClick = async (name: LogViewerLineLevel) => {
+    ctx.toggleLevel(name)
+    await nextTick()
+    if (!offeredLevels.value.includes(name)) focusSearch()
+  }
 
   const ROOT_CLASS =
     'flex shrink-0 flex-col gap-(--spacing-sm) border-b border-(--border-muted) bg-(--bg-surface) px-(--spacing-sm) py-(--spacing-sm) ' +
@@ -114,7 +129,7 @@
             :disabled="ctx.disabled.value"
             :data-testid="`${testId}__level`"
             :class="LEVEL_CLASS"
-            @click="ctx.toggleLevel(name)"
+            @click="onLevelClick(name)"
           >
             <span
               :data-level="name"
@@ -140,6 +155,7 @@
       <slot name="end">
         <slot name="search">
           <Input
+            ref="searchEl"
             size="small"
             :model-value="ctx.search.value"
             :placeholder="ctx.searchPlaceholder.value"

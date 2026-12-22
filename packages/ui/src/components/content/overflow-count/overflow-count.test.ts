@@ -98,6 +98,20 @@ describe('OverflowCount', () => {
     expect(byTestId('overflow-count__no-match')!.textContent).toContain('“nothing”')
   })
 
+  it('renders an item whose href is not a safe web link as plain text', async () => {
+    const items = [
+      { label: 'shop.example.com:8443', href: 'shop.example.com:8443' },
+      { label: 'script', href: 'javascript:alert(1)' }
+    ]
+    render(OverflowCount, { props: { items } })
+    await fireEvent.click(trigger().querySelector('button') ?? trigger())
+    await waitFor(() => expect(allByTestId('overflow-count__item')).toHaveLength(2))
+    for (const item of allByTestId('overflow-count__item')) {
+      expect(item.querySelector('a')).toBeNull()
+      expect(item.textContent).not.toContain('opens in a new tab')
+    }
+  })
+
   it('gives the +N trigger a 44px hit area on a coarse pointer', () => {
     render(OverflowCount, { props: { items: tags } })
     const hit = byTestId('overflow-count__touch-target')!
@@ -137,6 +151,48 @@ describe('OverflowCount', () => {
     await waitFor(() => expect(byTestId('overflow-count__summary')).toBeNull())
     await fireEvent.click(control)
     await waitFor(() => expect(allByTestId('overflow-count__item')).toHaveLength(10))
+  })
+
+  it.each<[string, (label: string) => string | { label: string; href: string }]>([
+    ['the first new link', (label: string) => ({ label, href: `https://example.com/${label}` })],
+    ['the panel for plain text', (label: string) => label]
+  ])('moves focus to %s when the last Load more goes away', async (_, toItem) => {
+    render(OverflowCount, { props: { items: tags.slice(0, 12).map(toItem) } })
+    await fireEvent.click(trigger().querySelector('button') ?? trigger())
+    await waitFor(() => expect(byTestId('overflow-count__load-more')).not.toBeNull())
+    byTestId('overflow-count__load-more')!.focus()
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(byTestId('overflow-count__load-more')).toBeNull())
+    const link = allByTestId('overflow-count__item')[10]!.querySelector('a')
+    await waitFor(() =>
+      expect(document.activeElement).toBe(link ?? byTestId('overflow-count__popover__panel'))
+    )
+  })
+
+  it('keeps focus on Load more while more items remain', async () => {
+    render(OverflowCount, { props: { items: tags } })
+    await fireEvent.click(trigger().querySelector('button') ?? trigger())
+    await waitFor(() => expect(byTestId('overflow-count__load-more')).not.toBeNull())
+    byTestId('overflow-count__load-more')!.focus()
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(allByTestId('overflow-count__item')).toHaveLength(20))
+    expect(document.activeElement).toBe(byTestId('overflow-count__load-more'))
+  })
+
+  it.each([
+    ['en-US', '+1,234'],
+    ['pt-BR', '+1.234']
+  ])('groups the digits of the chip in %s', (locale, text) => {
+    const items = Array.from({ length: 1234 }, (_, index) => `item-${index}`)
+    const Host = defineComponent({
+      render: () =>
+        h(
+          ConfigProvider,
+          { locale, catalogs: LOCALES },
+          { default: () => h(OverflowCount, { items }) }
+        )
+    })
+    expect(render(Host).getByText(text)).toBeTruthy()
   })
 
   it('renders the item slot', async () => {

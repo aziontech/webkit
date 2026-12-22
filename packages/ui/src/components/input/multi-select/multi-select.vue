@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="TValue = unknown">
-  import { computed, provide, ref, useAttrs } from 'vue'
+  import { computed, provide, ref, useAttrs, watch } from 'vue'
 
   import { useSelectRoot } from '../../../composables/use-select-root'
   import { useTranslate } from '../../../composables/use-translate'
@@ -106,11 +106,9 @@
     emit('search', text)
   }
 
-  const setOpen = (value: boolean) => {
-    if (root.locked()) return
-    root.setOpen(value)
-    if (!value) setQuery('')
-  }
+  watch(root.open, (open) => {
+    if (!open) setQuery('')
+  })
 
   const currentArray = (): unknown[] => (Array.isArray(model.value) ? model.value : [])
 
@@ -179,7 +177,6 @@
 
   provide(MultiSelectInjectionKey, {
     ...root,
-    setOpen,
     modelValue: model,
     toggleValue,
     isSelected,
@@ -201,7 +198,8 @@
     create,
     controlEl,
     focusControl,
-    navigate: ref<((key: string) => void) | null>(null)
+    navigate: ref<((key: string) => void) | null>(null),
+    enterPanel: ref<(() => boolean) | null>(null)
   })
 </script>
 

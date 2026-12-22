@@ -166,7 +166,7 @@ Import: `import TutorialPanelProvider from '@aziontech/ui/tutorial-panel-provide
 
 Holds the tutorials, the running tutorial (`v-model:activeKey`), the current step (`v-model:step`, flat across tasks), whether the reader dismissed the current step, and the hotspots on the page. Renders only its slot (no element).
 - Props: `tutorials?: TutorialPanelTutorial[]` (default `[]`).
-- Models (`defineModel`): `v-model:activeKey` (`string \| null`, default `null`, the parent owns it when bound, the provider keeps it locally when not), `v-model:step` (`number`, default `0`, same rule; equals the step count once the tutorial is finished).
+- Models (`defineModel`): `v-model:activeKey` (`string \| null`, default `null`, the parent owns it when bound, the provider keeps it locally when not), `v-model:step` (`number`, default `0`, same rule; equals the step count once the tutorial is finished). Setting `activeKey` from one tutorial to another opens the new one at step 0 with its popover open, unless `step` changes with it; from `null`, `step` is kept, so a saved run resumes where it was.
 - Events: `update:activeKey` (`string \| null`) and `update:step` (`number`) from the models; `start` (`(event: Event, id: string)`, the tutorial id, on Start and Restart), `exit` (`(event: Event, id: string)`, on Exit or Back to tutorials), `complete` (`(event: Event, id: string)`: on Finish of the last step). Each fires from a button the reader activated (in the panel or a hotspot popover, through the context), so the DOM event comes first and the tutorial id second.
 - Slot: `default`: the page, with the panel and every hotspot inside.
 
@@ -180,7 +180,7 @@ Holds the tutorials, the running tutorial (`v-model:activeKey`), the current ste
 
 Import: `import TutorialPanelHotspot from '@aziontech/ui/tutorial-panel-hotspot'` (companion part: import it on its own, it is not attached to the compound)
 
-**companion part** (composes `Popover` and `Button`; exported on its own, not attached): marks a real control as a step. It wraps the control and, while a tutorial that names its `hotspotId` runs, draws a small marker beside it. The current step's marker pulses and opens the step in a popover: the step's title (`Popover.Title`, `.text-title-sm`), `Step n of N` with the task's name, the instructions, and Previous / Next (Finish on the last step). Outside a running tutorial, or outside a provider, it renders only the wrapped control, so hotspots can stay on a page for good.
+**companion part** (composes `Popover` and `Button`; exported on its own, not attached): marks a real control as a step. It wraps the control and, while a tutorial that names its `hotspotId` runs, draws a small marker beside it. The current step's marker pulses and opens the step in a popover: the step's title (`Popover.Title`, `.text-title-sm`), `Step n of N` with the task's name, the instructions, and Previous / Next (Finish on the last step). Outside a running tutorial, or outside a provider, it renders only the wrapped control, so hotspots can stay on a page for good. When several steps name the same `hotspotId`, their one marker shows the current step while the tutorial is on one of them, and the first of them otherwise.
 - Props: `hotspotId: string` (required): matches the `hotspotId` of a tutorial step; `side?: 'start' | 'end'` (default `'end'`, type `TutorialPanelHotspotSide`), which side of the wrapped control the marker sits on, in reading direction.
 - Events: none: moves go through the provider.
 - Slot: `default`: the real control the step is about.
@@ -225,7 +225,7 @@ Import: `import TutorialPanelHotspot from '@aziontech/ui/tutorial-panel-hotspot'
 | `tutorialPanel.title` | `Tutorials` | `title` |
 | `tutorialPanel.description` | `Learn the product by doing a real task, one step at a time.` | `description` |
 | `tutorialPanel.listLabel` | `Available tutorials` | — |
-| `tutorialPanel.emptyTitle` | `No tutorials yet.` | — |
+| `tutorialPanel.emptyTitle` | `No tutorials yet` | — |
 | `tutorialPanel.start` | `Start tutorial` | — |
 | `tutorialPanel.restart` | `Restart tutorial` | — |
 | `tutorialPanel.exit` | `Exit tutorial` | — |

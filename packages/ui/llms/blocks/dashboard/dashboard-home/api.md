@@ -16,7 +16,7 @@ The block takes its figures and rows through props and emits every action; it fe
 | `applications` | `HomeDashboardResource[] \| null` | The Applications panel rows; `null` hides the panel. |
 | `domains` | `HomeDashboardResource[] \| null` | The Domains panel rows; `null` hides the panel. |
 | `recents` | `HomeDashboardResource[] \| null` | The Recents panel rows, most recent first, each with its `typeLabel` and product `icon`; `null` hides the panel. |
-| `domainAvailability` | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field. |
+| `domainAvailability` | `HomeDashboardDomainAvailability` | The answer to the last `check-domain`; the popover shows `Checking` until its `name` matches the field, and an `error` with Try again. |
 | `checkingDomain` | `boolean` | The domain check is in flight; the popover shows `Checking` even when an older answer matches. The block never answers itself. |
 | `labels` | `HomeDashboardLabels` | Copy that replaces the English defaults, key by key. |
 | `loading` | `boolean` | Home's data is loading: the tiles and the panels hold a `Skeleton`. |
@@ -32,7 +32,7 @@ Pass `[]` for all four lists on an account that owns nothing: the page becomes t
 | --- | --- | --- |
 | `retry` | `(event)` | Try again in the page's error alert. |
 | `create-project` | `(event)` | Create project on the first-access screen. |
-| `check-domain` | `(event, name)` | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
+| `check-domain` | `(event, name)` | A valid domain stayed in the field for 900 ms, Enter was pressed before that, or Try again after a failed check; answer with `domainAvailability`. |
 | `register-domain` | `(event, name)` | Register under an available domain. |
 
 Every row and panel heading is a link (`href`), so navigation needs no event. To go live, render the block from a page that owns the requests and pass what they return:
@@ -46,9 +46,18 @@ Every row and panel heading is a link (`href`), so navigation needs no event. To
   const { data, pending, error, refresh } = useHome()
   const availability = ref<HomeDashboardDomainAvailability>()
   const checking = ref(false)
+  let latest = ''
   const checkDomain = async (_event: Event, name: string) => {
+    latest = name
     checking.value = true
-    availability.value = { name, registered: await isRegistered(name) }
+    let answer: HomeDashboardDomainAvailability
+    try {
+      answer = { name, registered: await isRegistered(name) }
+    } catch {
+      answer = { name, registered: false, error: `Couldn't check ${name}. Check your connection.` }
+    }
+    if (latest !== name) return
+    availability.value = answer
     checking.value = false
   }
 </script>
@@ -70,6 +79,8 @@ Every row and panel heading is a link (`href`), so navigation needs no event. To
   />
 </template>
 ```
+
+Keep the `latest` guard: a slow answer for an earlier domain must not replace the one on screen. Answer a failed check too, with `error`, or the popover stays on `Checking`.
 
 Then delete `sample.ts` and its import.
 

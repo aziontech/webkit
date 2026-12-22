@@ -201,7 +201,7 @@
     if (shown('wrap-lines')) value.wrapLines = draftSwitches.value['wrap-lines']
     if (shown('striped')) value.striped = draftSwitches.value.striped
     if (shown('density')) value.density = draftDensity.value
-    preferences.value = value
+    preferences.value = { ...preferences.value, ...value }
     if (table.value && value.columns) applyToTable(table.value, value.columns)
     emit('confirm', event, value)
     open.value = false

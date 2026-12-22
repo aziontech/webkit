@@ -39,6 +39,7 @@ import MultiSelectWrappedChips from '../../examples/multi-select/wrapped-chips.v
 import NavigationMenuDefault from '../../examples/navigation-menu/default.vue'
 import NumberInputDefault from '../../examples/number-input/default.vue'
 import OverflowCountDefault from '../../examples/overflow-count/default.vue'
+import PasswordInputDefault from '../../examples/password-input/default.vue'
 import PromptInputShortcutMenus from '../../examples/prompt-input/shortcut-menus.vue'
 import RatingDefault from '../../examples/rating/default.vue'
 import ReasoningDefault from '../../examples/reasoning/default.vue'
@@ -54,7 +55,9 @@ import TraceZoom from '../../examples/trace/zoom.vue'
 import TreeDefault from '../../examples/tree/default.vue'
 import ConversationHistory from '../components/ai/conversation-history/conversation-history.vue'
 import TableCellLink from '../components/data/table/table-cell-link/table-cell-link.vue'
+import DocHeading from '../components/docs/doc-heading/doc-heading.vue'
 import ThemeSwitcher from '../components/input/theme-switcher/theme-switcher.vue'
+import Tabs from '../components/navigation/tabs'
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
 
@@ -111,6 +114,30 @@ describe('tap targets on a coarse pointer (styled)', () => {
     expect(hitSpan(link, 'y')).toBeGreaterThanOrEqual(24)
   })
 
+  it('a DocHeading anchor answers across 24px on a fine pointer and 44px on touch without growing', async () => {
+    const view = await mount({
+      render: () =>
+        ([1, 2, 3, 4] as const).map((level) =>
+          h('div', { style: 'padding-block: 2rem' }, [
+            h(DocHeading, { level, anchor: `level-${level}`, label: 'API' })
+          ])
+        )
+    })
+    const anchors = Array.from(view.container.querySelectorAll<HTMLElement>('[data-doc-anchor]'))
+    const heights = () => anchors.map((link) => link.getBoundingClientRect().height)
+    const drawn = heights()
+    expect(drawn).toHaveLength(4)
+    expect(Math.max(...drawn)).toBeLessThan(24)
+    for (const link of anchors) expect(hitSpan(link, 'y')).toBeGreaterThanOrEqual(24)
+    await commands.emulateTouch(true)
+    await settle()
+    expect(heights()).toEqual(drawn)
+    for (const link of anchors) {
+      expect(hitSpan(link, 'y')).toBeGreaterThanOrEqual(44)
+      expect(hitSpan(link, 'x')).toBeGreaterThanOrEqual(44)
+    }
+  })
+
   it('ThemeSwitcher segments answer across 24 x 24 on a fine pointer at every size without growing', async () => {
     for (const size of ['small', 'medium', 'large'] as const) {
       const view = await mount({ render: () => h(ThemeSwitcher, { size }) })
@@ -125,6 +152,27 @@ describe('tap targets on a coarse pointer (styled)', () => {
       }
       view.unmount()
     }
+  })
+
+  it('ToggleGroup options answer across 24px of height on a fine pointer at every size without growing', async () => {
+    const view = await mount(ToggleGroupSizes)
+    const options = byTestId(view.container as HTMLElement, 'toggle-group__option')
+    expect(options.some((option) => option.getBoundingClientRect().height < 24)).toBe(true)
+    for (const option of options) {
+      const width = option.getBoundingClientRect().width
+      expect(hitSpan(option, 'y')).toBeGreaterThanOrEqual(24)
+      expect(hitSpan(option, 'x')).toBeLessThanOrEqual(Math.ceil(width) + 1)
+    }
+  })
+
+  it.each([
+    ['PasswordInput', PasswordInputDefault, 'password-input'],
+    ['NumberInput', NumberInputDefault, 'number-input']
+  ])('the %s input fills the height of its field', async (_name, component, id) => {
+    const view = await mount(component)
+    const input = byTestId(view.container as HTMLElement, id)[0]!
+    const field = input.parentElement!
+    expect(input.getBoundingClientRect().height).toBe(field.clientHeight)
   })
 
   it('a Citation chip answers across 24px on a fine pointer without growing', async () => {
@@ -386,6 +434,21 @@ describe('tap targets on a coarse pointer (styled)', () => {
       const view = await mount(component)
       const row = view.container.querySelector<HTMLElement>(selector)!
       expect(row.getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
+    })
+
+    it('a tab with a short label is 44px wide', async () => {
+      await touch()
+      const view = await mount({
+        render: () =>
+          h(Tabs, { modelValue: 'all' }, () =>
+            h(Tabs.List, { 'aria-label': 'Agents' }, () =>
+              h(Tabs.Trigger, { value: 'all', label: 'All' })
+            )
+          )
+      })
+      const tab = view.container.querySelector<HTMLElement>('[role="tab"]')!
+      expect(hitSpan(tab, 'x')).toBeGreaterThanOrEqual(44)
+      expect(hitSpan(tab, 'y')).toBeGreaterThanOrEqual(44)
     })
 
     it('Select and DropdownMenu rows are 44px tall', async () => {

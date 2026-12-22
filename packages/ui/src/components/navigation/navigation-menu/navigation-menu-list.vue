@@ -55,8 +55,15 @@
 
   const useHighlight = computed(() => props.showHighlight && !isGroup.value)
 
-  const { selectorStyle, visible, setTarget, onTargetPointerleave, onListPointerleave } =
-    useNavigationMenuListHighlight(listContainerEl, root)
+  const {
+    selectorStyle,
+    visible,
+    setTarget,
+    setCurrent,
+    releaseCurrent,
+    onTargetPointerleave,
+    onListPointerleave
+  } = useNavigationMenuListHighlight(listContainerEl, root)
 
   const settled = ref(false)
   let settleFrame = 0
@@ -73,6 +80,8 @@
   if (useHighlight.value) {
     provideNavigationMenuListHighlightContext({
       setTarget,
+      setCurrent,
+      releaseCurrent,
       onTargetPointerleave
     })
   }

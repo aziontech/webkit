@@ -8,9 +8,9 @@ import {
   within
 } from '@testing-library/vue'
 import axe from 'axe-core'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { page, userEvent as pointer } from 'vitest/browser'
-import { h } from 'vue'
+import { h, nextTick } from 'vue'
 
 import Default from '../../../../examples/conversation-history/default.vue'
 import EmptyExample from '../../../../examples/conversation-history/empty.vue'
@@ -95,7 +95,7 @@ describe('ConversationHistory', () => {
     const empty = navigations[0]!
     expect(empty).not.toHaveAttribute('aria-busy')
     expect(empty).toHaveAccessibleName('Conversation history, empty')
-    expect(await within(empty).findByText('No conversations yet.')).toBeTruthy()
+    expect(await within(empty).findByText('No conversations yet')).toBeTruthy()
     expect(
       within(empty).getByText(
         'Your chats with the assistant appear here after you ask it something.'
@@ -320,7 +320,7 @@ describe('ConversationHistory', () => {
     await view.rerender({ items, now, loading: true })
     expect(announced()).toBe('Loading')
     await view.rerender({ items: [], now, loading: false })
-    expect(announced()).toBe('No conversations yet.')
+    expect(announced()).toBe('No conversations yet')
   })
 
   it('shows a failed load as a danger state with Try again, apart from the empty and no-match states', async () => {
@@ -401,6 +401,31 @@ describe('ConversationHistory', () => {
       })
       expect(groupNames(view)[0]).toBe('Today')
     })
+  })
+
+  it('keeps ages and date groups current without a fixed now', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
+    onTestFinished(() => void vi.useRealTimers())
+    vi.setSystemTime(new Date('2026-11-11T22:30:00'))
+    const view = render(ConversationHistory, {
+      props: {
+        items: [{ id: 'a', title: 'Purge one URL', updatedAt: '2026-11-11T22:30:00' }],
+        showTime: true
+      }
+    })
+    await nextTick()
+    const row = () => view.getByTestId('conversation-history__item')
+    expect(row()).toMatchTextContent('now')
+    expect(view.getByText('Today')).toBeInTheDocument()
+    vi.advanceTimersByTime(10 * 60_000)
+    await nextTick()
+    expect(row()).toMatchTextContent('10m')
+    expect(view.getByText('Today')).toBeInTheDocument()
+    vi.advanceTimersByTime(110 * 60_000)
+    await nextTick()
+    expect(row()).toMatchTextContent('2h')
+    expect(view.getByText('Yesterday')).toBeInTheDocument()
+    expect(view.queryByText('Today')).toBeNull()
   })
 
   describe('naming and test ids', () => {
@@ -590,6 +615,24 @@ describe('ConversationHistory', () => {
       expect(view.emitted('update:projectsOpen')).toBeUndefined()
     })
 
+    it('keeps the models when a header is pressed during a search', async () => {
+      const view = render(ConversationHistory, {
+        props: { items: filed, projects, now, searchable: true, openKeys: [] }
+      })
+      await userEvent.type(view.getByRole('searchbox'), 'o')
+      for (const name of ['storefront', 'Projects', 'Recents'])
+        await userEvent.click(view.getByRole('button', { name }))
+      for (const model of ['openKeys', 'projectsOpen', 'openSectionKeys'])
+        expect(view.emitted(`update:${model}`)).toBeUndefined()
+      await userEvent.clear(view.getByRole('searchbox'))
+      expect(view.getByRole('button', { name: 'storefront' })).toHaveAttribute(
+        'aria-expanded',
+        'false'
+      )
+      for (const name of ['Projects', 'Recents'])
+        expect(view.getByRole('button', { name })).toHaveAttribute('aria-expanded', 'true')
+    })
+
     it('renders no project parts without projects', () => {
       const view = render(ConversationHistory, { props: { items: filed, now } })
       expect(view.queryByRole('button', { name: 'Projects' })).toBeNull()
@@ -667,6 +710,15 @@ describe('ConversationHistory', () => {
         2
       )
       expect(view.queryByText('Delta')).toBeNull()
+    })
+
+    it('shows the empty state by date, and Settled by status, when every chat is archived', async () => {
+      const archived = chats.map((chat) => ({ ...chat, archived: true }))
+      const view = render(ConversationHistory, { props: { items: archived, now } })
+      expect(await view.findByText('No conversations yet')).toBeInTheDocument()
+      await view.rerender({ items: archived, now, groupBy: 'status', openSectionKeys: ['settled'] })
+      expect(view.queryByText('No conversations yet')).toBeNull()
+      expect(view.getByRole('button', { name: /^Delta/ })).toBeInTheDocument()
     })
 
     it('emits every chat action from the More menu with the event and the item', async () => {
@@ -803,6 +855,28 @@ describe('ConversationHistory', () => {
       await userEvent.keyboard('X{Escape}')
       expect(view.emitted('item-rename')).toHaveLength(1)
       await waitFor(() => expect(document.activeElement).toHaveAccessibleName('Charlie'))
+    })
+
+    it('leaves the rename open while an input method composes', async () => {
+      const view = render(ConversationHistory, {
+        props: { items: chats, now, itemActions: ['rename'] }
+      })
+      const menu = await openMenu(view, 'More actions for Charlie')
+      await userEvent.click(within(menu).getByRole('menuitem', { name: /^Rename/ }))
+      const field = await waitFor(() => {
+        const found = view.getByRole('textbox', { name: 'Rename Charlie' })
+        expect(document.activeElement).toBe(found)
+        return found
+      })
+      await userEvent.clear(field)
+      await userEvent.type(field, 'かんじ')
+      await fireEvent.keyDown(field, { key: 'Enter', isComposing: true })
+      await fireEvent.keyDown(field, { key: 'Escape', isComposing: true })
+      await fireEvent.keyDown(field, { key: 'Enter', keyCode: 229 })
+      expect(field).toBeInTheDocument()
+      expect(view.emitted('item-rename')).toBeUndefined()
+      await userEvent.keyboard('{Enter}')
+      expect(view.emitted('item-rename')).toHaveLength(1)
     })
 
     it('emits the project actions', async () => {

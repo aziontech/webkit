@@ -7,6 +7,7 @@
   import * as en from '../../../../locales/en'
   import Chip from '../../chip/chip.vue'
   import SelectTriggerButton from '../../select/parts/select-trigger-button.vue'
+  import { useMultiSelectFieldKeyboard } from '../composables/use-multi-select-field-keyboard'
   import { MultiSelectInjectionKey } from '../injection-key'
   import { countFittingChips, naturalChipWidth } from '../lib/chip-fit'
   import { valueKey } from '../lib/value-key'
@@ -161,48 +162,12 @@
     ctx.setOpen(true)
   }
 
-  const openAndNavigate = (key: string) => {
-    const edge = key === 'ArrowDown' ? 'Home' : 'End'
-    const wasOpen = ctx.open.value
-    ctx.setOpen(true)
-    if (wasOpen) ctx.navigate.value?.(edge)
-    else void nextTick(() => nextTick(() => ctx.navigate.value?.(edge)))
-  }
-
-  const onInputEscape = (event: globalThis.KeyboardEvent) => {
-    if (ctx.open.value) {
-      event.preventDefault()
-      ctx.setOpen(false)
-    } else if (ctx.query.value) {
-      event.preventDefault()
-      ctx.setQuery('')
-    }
-  }
-
-  const onInputKeydown = (event: globalThis.KeyboardEvent) => {
-    if (ctx.locked()) return
-    const key = event.key
-    if (key === 'ArrowDown' || key === 'ArrowUp') {
-      event.preventDefault()
-      openAndNavigate(key)
-    } else if (key === 'Enter') {
-      event.preventDefault()
-      if (ctx.showCreate.value) ctx.create(event)
-      else ctx.setOpen(true)
-    } else if (key === 'Escape') {
-      onInputEscape(event)
-    } else if (key === 'Tab') {
-      if (ctx.open.value) ctx.setOpen(false)
-    } else if (key === 'Backspace' && !ctx.query.value && selection.value.length) {
-      ctx.toggleValue(selection.value[selection.value.length - 1])
-    }
-  }
-
+  const { onInputKeydown } = useMultiSelectFieldKeyboard(ctx)
   const { onKeydown } = useListboxTrigger(ctx)
 
   const FIELD_ROOT_CLASS =
     'group relative flex w-full cursor-pointer items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) py-px data-[wrapped]:py-(--spacing-2xs) ' +
-    'ps-(--spacing-2xs) pe-(--spacing-sm) text-label-sm text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
+    'ps-(--spacing-sm) data-[variant=chips]:data-[filled]:ps-(--spacing-2xs) pe-(--spacing-sm) text-label-sm text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none hover:border-(--border-strong) ' +
     'has-[[data-control]:focus-visible]:ring-2 has-[[data-control]:focus-visible]:ring-(--ring-color) has-[[data-control]:focus-visible]:ring-offset-2 ' +
     'has-[[data-control]:focus-visible]:ring-offset-(--bg-canvas) ' +
@@ -212,13 +177,13 @@
     'data-[readonly]:cursor-default'
 
   const SEARCH_INPUT_CLASS =
-    'h-6 min-w-16 flex-1 bg-transparent ps-(--spacing-2xs) text-label-sm pointer-coarse:text-body-md group-data-[filled]:min-w-8 ' +
+    'h-6 min-w-16 flex-1 bg-transparent group-data-[variant=chips]:group-data-[filled]:ps-(--spacing-2xs) text-label-sm pointer-coarse:text-body-md group-data-[filled]:min-w-8 ' +
     'group-data-[variant=chips]:pointer-coarse:h-11 group-data-[variant=chips]:pointer-coarse:min-w-11 ' +
     'text-(--text-default) outline-none placeholder:text-(--text-muted) data-[filled]:placeholder:text-(--text-default) ' +
-    'disabled:cursor-not-allowed disabled:placeholder:text-(--text-disabled)'
+    'disabled:cursor-not-allowed disabled:placeholder:text-(--text-disabled) disabled:data-[filled]:placeholder:text-(--text-disabled)'
 
   const CONTROL_CLASS =
-    'h-6 min-w-4 flex-1 truncate pointer-coarse:h-11 pointer-coarse:min-w-11 ps-(--spacing-2xs) text-start text-label-sm ' +
+    'h-6 min-w-4 flex-1 truncate pointer-coarse:h-11 pointer-coarse:min-w-11 group-data-[variant=chips]:group-data-[filled]:ps-(--spacing-2xs) text-start text-label-sm ' +
     'text-(--text-muted) outline-none disabled:cursor-not-allowed group-data-[disabled]:text-(--text-disabled)'
 
   const FIELD_CHEVRON_CLASS =
@@ -228,7 +193,7 @@
     'data-[state=open]:rotate-180'
 
   const FLOW_CLASS =
-    'relative -m-1 flex max-h-22 min-w-0 flex-1 flex-wrap items-center gap-(--spacing-2xs) overflow-y-auto overscroll-contain ' +
+    'relative -m-1 [:not([data-slot=touch-target])+&]:ms-0 flex max-h-22 min-w-0 flex-1 flex-wrap items-center gap-(--spacing-2xs) overflow-y-auto overscroll-contain ' +
     'p-1 [scrollbar-width:thin] data-[chip-limit]:flex-nowrap data-[chip-limit]:overflow-hidden ' +
     'pointer-coarse:max-h-35 pointer-coarse:gap-x-(--spacing-sm) pointer-coarse:gap-y-0 pointer-coarse:pe-(--spacing-sm)'
 </script>

@@ -95,7 +95,7 @@
 
   usePanelStyleWriter(rootEl, panelStyle)
 
-  const { onKeydown, navigate } = useListboxContent({
+  const { onKeydown, navigate, enterPanel } = useListboxContent({
     ...props.ctx,
     ...props.listbox,
     root: rootEl,
@@ -107,6 +107,8 @@
   defineExpose({
     /** Moves focus among the visible options: ArrowDown, ArrowUp, Home or End. */
     navigate,
+    /** Moves focus to the first control outside the list; false when there is none. */
+    enterPanel,
     /** The lazy option renderer. */
     lazy
   })

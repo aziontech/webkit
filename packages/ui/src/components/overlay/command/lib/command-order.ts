@@ -120,22 +120,3 @@ export function restoreDomOrder(snapshot: CommandDomSnapshot): void {
   })
   snapshot.clear()
 }
-
-export function matchesShortcut(
-  shortcut: string,
-  event: globalThis.KeyboardEvent,
-  isMac: boolean
-): boolean {
-  const tokens = shortcut
-    .toLowerCase()
-    .split('+')
-    .map((token) => token.trim())
-    .filter(Boolean)
-  if (!tokens.length) return false
-  const modifiers = tokens.slice(0, -1)
-  if (event.key.toLowerCase() !== tokens[tokens.length - 1]) return false
-  if (modifiers.includes('meta') && !(isMac ? event.metaKey : event.ctrlKey)) return false
-  if (modifiers.includes('ctrl') && !event.ctrlKey) return false
-  if (modifiers.includes('shift') && !event.shiftKey) return false
-  return !(modifiers.includes('alt') && !event.altKey)
-}

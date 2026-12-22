@@ -6,7 +6,7 @@ and components, composables and handlers you author in this project follow the s
 so a person or an agent never has to guess which of three spellings is the right one.
 
 Old names from before 6.0 do not work: the ESLint rule `azion-ui/no-deprecated-name` flags
-them, and `npx @aziontech/ui migrate` rewrites them for you.
+them, and `npx @aziontech/ui migrate v6` rewrites them for you.
 
 ## Imports and bindings
 
@@ -40,7 +40,7 @@ them, and `npx @aziontech/ui migrate` rewrites them for you.
 | Where an icon sits in the control | `icon-position="leading\|trailing"`                            | `left`, `right`                                          |
 | Sides and alignment               | `align="start\|center\|end"`, `side="start\|end"`              | `left`, `right`, `top`, `bottom` for alignment           |
 | Optional part on or off           | `show-header`, `show-line-numbers`                             | `hide-header`                                            |
-| A capability                      | `sortable`, `copyable`, `closable`                             | `sortable`                                               |
+| A capability                      | `sortable`, `copyable`, `closable`                             | `enable-sorting`                                         |
 
 The full dictionary is [`azion-ui-prop-vocabulary.md`](./azion-ui-prop-vocabulary.md).
 
@@ -89,12 +89,12 @@ An Azion UI component's `data-testid` is its own kebab name, with no category: `
 ## Blocks
 
 A block id is `<group>/<block>` with a singular job group (`account`, `ai`, `auth`, `create`,
-`dashboard`, `detail`, `edit`, `settings`, `state`, `view`, `shell`, `top-bar`), and a variant
-is named after its state: `loading`, `empty`, `error`, `success`, `<subject>-<state>`
-(`deploy-error`), or `no-<thing>`.
+`dashboard`, `detail`, `edit`, `settings`, `state`, `view`, `shell`, `top-bar`, `page`), and a
+variant is named after its state: `loading`, `empty`, `error`, `success`, `<subject>-<state>`
+(`deploy-error`), or `no-<thing>`. Copy one by passing its name to `--variant`.
 
 ```bash
-npx @aziontech/ui add create/create-hub#repositories-loading
+npx @aziontech/ui add create/create-hub --variant RepositoriesLoading
 ```
 
 ## Naming your own code the same way
@@ -114,13 +114,13 @@ npx @aziontech/ui add create/create-hub#repositories-loading
 
 ## Don't
 
-- Never use a pre-6.0 name; run `npx @aziontech/ui migrate` instead of fixing call sites
-  by hand.
+- Never use a pre-6.0 name; run `npx @aziontech/ui migrate v6` instead of fixing call
+  sites by hand.
 - Never write `left` / `right` for a position, side or alignment: it breaks in right-to-left.
   The one exception is an edge of a picture that does not mirror (`NetworkMap` `fade` and
-  `position`, `Texture` and `ConsoleMockupShell` fades, the `RegistrationFrame` sides and
-  corners): those keep `left` / `right` because they name the picture's own edges, not the
-  reading direction.
+  `position`, `Texture` and `ConsoleMockupShell` fades): those keep `left` / `right` because they
+  name the picture's own edges, not the reading direction. `RegistrationFrame` sides and corners
+  are `start` / `end` (`top-start`, `bottom-end`).
 - Never prefix a boolean with `is` / `has`, and never name one negatively.
 - Never pass a `pi pi-*` icon class or the retired `ai`, `ai-cor` and `ai-color` base classes.
 
@@ -129,5 +129,5 @@ npx @aziontech/ui add create/create-hub#repositories-loading
 - **`azion-ui/no-deprecated-name`** (ESLint, in the presets `azion-ui init` installs) flags a
   retired component import, a renamed prop on an Azion UI tag and a retired icon class, each with
   its replacement, read from the migration maps Azion UI ships.
-- **`npx @aziontech/ui migrate`** rewrites the same names from the same maps.
+- **`npx @aziontech/ui migrate v6`** rewrites the same names from the same maps.
 - Names in the components you author are held in review.

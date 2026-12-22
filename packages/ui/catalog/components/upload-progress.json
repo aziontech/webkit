@@ -34,7 +34,7 @@
    "type": "boolean",
    "default": "true",
    "required": "false",
-   "doc": "Shows Cancel on running and waiting files and Cancel all in the header."
+   "doc": "Shows Cancel on running and waiting files and Cancel all in the footer."
   },
   {
    "name": "open",
@@ -72,5 +72,5 @@
  "useWhen": ["A bucket upload that keeps running after the upload dialog closes.","A move or delete of many objects that takes more than a second or two.","Any batch of file transfers where the person should be able to cancel one file, or retry the ones that failed."],
  "avoidWhen": ["The files picked in a form before it is submitted: use `file-token-group`.","A single action with no per-file parts (a deploy, a build): use the async-submit toast (`toast` with Edit and Redeploy).","Progress of a page load or a determinate step inside a form: use `progress`."],
  "related": ["`file-token-group`: the files picked for upload, before the transfer starts.","`progress`: the bar used for the overall and per-file progress.","`toast`: reports the outcome of a single async action."],
- "bestPractices": ["Keep the card until the person closes it when anything failed; close it yourself a few seconds after a clean finish if you like.","Send `error` as the reason (`Connection lost`, `Larger than 300 MB`), not a status code.","Update `progress` no more than a few times a second; the bars animate between values.","Report the outcome with a toast only when the card is not in view (for example, after the person collapsed it and left the page)."]
+ "bestPractices": ["Keep the card until the person closes it when anything failed; close it yourself a few seconds after a clean finish if you like.","Send `error` as the reason (`Connection lost`, `Larger than 300 MB`), not a status code; without it the row reads `Failed`.","Update `progress` no more than a few times a second; the bars animate between values.","Report the outcome with a toast only when the card is not in view (for example, after the person collapsed it and left the page)."]
 }

@@ -102,7 +102,10 @@ export function mergeOnlyRaises(raised, fresh, ...texts) {
 export function baseRef(env, resolve = resolveBase) {
   if (env.GITHUB_BASE_REF) return { ref: `origin/${env.GITHUB_BASE_REF}` }
   if (env.GITHUB_ACTIONS === 'true') {
-    return { skip: 'not a pull request (no GITHUB_BASE_REF), nothing to compare against' }
+    if (/[1-9a-f]/.test(env.PUSH_BEFORE_SHA ?? '')) return { ref: env.PUSH_BEFORE_SHA }
+    return {
+      skip: 'neither a pull request nor a push with a previous commit, nothing to compare against'
+    }
   }
   return { ref: resolve({ env })?.ref ?? FALLBACK_BASE }
 }

@@ -1,3 +1,4 @@
+import { userEvent } from '@testing-library/user-event'
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { type Component, h, nextTick, ref } from 'vue'
@@ -229,6 +230,84 @@ describe('AppLayout', () => {
     await fireEvent.click(getByRole('button', { name: 'Close panel' }))
     expect(queryByRole('region')).toBeNull()
     expect(emitted()['update:splitPanelOpen']).toEqual([[false]])
+  })
+
+  describe('focus when a region closes (A9-C15-2)', () => {
+    it('returns to the control that opened the help', async () => {
+      const user = userEvent.setup()
+      const { getByRole, getByTestId } = render(layout())
+      const opener = getByRole('button', { name: 'Help' })
+      opener.focus()
+      await user.keyboard('{Enter}')
+      getByTestId('app-layout__tools-close').focus()
+      await user.keyboard('{Enter}')
+      await waitFor(() => expect(document.activeElement).toBe(opener))
+    })
+
+    it.each([
+      ['help', { toolsOpen: true }, 'app-layout__tools-close'],
+      ['bottom split panel', { splitPanelOpen: true }, 'app-layout__split-close'],
+      [
+        'side split panel',
+        { splitPanelOpen: true, splitPanelPosition: 'side' },
+        'app-layout__split-close'
+      ]
+    ])('goes to the content when the %s was open from the start', async (_name, props, close) => {
+      const user = userEvent.setup()
+      const { getByTestId } = render(layout(props))
+      getByTestId(close).focus()
+      await user.keyboard('{Enter}')
+      const content = getByTestId('app-layout__content')
+      await waitFor(() => expect(document.activeElement).toBe(content))
+      content.blur()
+      expect(content.hasAttribute('tabindex')).toBe(false)
+    })
+
+    it('returns to the control that opened the split panel, and leaves focus outside it alone', async () => {
+      const user = userEvent.setup()
+      const open = ref(false)
+      const { getByRole, getByTestId } = render({
+        render: () =>
+          h('div', [
+            h('button', { type: 'button', onClick: () => (open.value = !open.value) }, 'Row'),
+            layout({
+              splitPanelOpen: open.value,
+              'onUpdate:splitPanelOpen': (value: boolean) => (open.value = value)
+            }).render()
+          ])
+      })
+      const row = getByRole('button', { name: 'Row' })
+      const help = getByRole('button', { name: 'Help' })
+      row.focus()
+      await user.keyboard('{Enter}')
+      getByTestId('app-layout__split-close').focus()
+      await user.keyboard('{Enter}')
+      await waitFor(() => expect(document.activeElement).toBe(row))
+
+      await user.keyboard('{Enter}')
+      help.focus()
+      open.value = false
+      await nextTick()
+      await nextTick()
+      expect(document.activeElement).toBe(help)
+    })
+
+    it('keeps the position toggle focused and the separator working through both moves', async () => {
+      const user = userEvent.setup()
+      const { getByTestId, getByRole } = render(layout({ splitPanelOpen: true }))
+      const root = getByTestId('app-layout')
+      getByTestId('app-layout__split-position').focus()
+      for (const position of ['side', 'bottom']) {
+        await user.keyboard('{Enter}')
+        await waitFor(() => expect(root.dataset.splitPanelPosition).toBe(position))
+        await waitFor(() =>
+          expect(document.activeElement).toBe(getByTestId('app-layout__split-position'))
+        )
+      }
+      const separator = getByRole('separator')
+      await fireEvent.keyDown(separator, { key: 'ArrowUp' })
+      expect(separator.getAttribute('aria-valuenow')).toBe('336')
+    })
   })
 
   it('makes the split panel body a tab stop only while it overflows with no control (A7-R3-17)', async () => {

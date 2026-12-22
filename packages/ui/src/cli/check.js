@@ -124,9 +124,21 @@ function lintFindings(projectDir) {
   const lint = runESLint(projectDir, [lintRoot(projectDir)])
   if (!lint.ok) return { ran: false, reason: lint.reason.split('\n')[0], findings: [] }
   const findings = []
+  const unparsed = new Set()
   for (const result of lint.results) {
     const rel = toPosix(relative(projectDir, result.filePath))
     for (const message of result.messages) {
+      if (message.fatal) {
+        unparsed.add(rel)
+        findings.push({
+          source: 'lint',
+          severity: 'error',
+          file: rel,
+          line: message.line,
+          message: `no azion-ui rule ran on this file, because ESLint could not parse it: ${message.message}`
+        })
+        continue
+      }
       if (!message.ruleId?.startsWith('azion-ui/')) continue
       findings.push({
         source: 'lint',
@@ -138,7 +150,7 @@ function lintFindings(projectDir) {
       })
     }
   }
-  return { ran: true, findings }
+  return { ran: true, findings, unparsed }
 }
 
 const DOCTOR_SEVERITY = { fail: 'error', warn: 'warn', skip: 'not-checked' }
@@ -168,7 +180,7 @@ function fileFindings(projectDir, files, ui, linted) {
     if (!source.includes('@aziontech/ui') && !rel.endsWith('.vue')) continue
     findings.push(...migrationFindings(rel, source, migration, canonical.get(rel), typed))
     findings.push(...importFindings(rel, source, ui.exports, renamed))
-    if (!linted.ran) findings.push(...styleFindings(rel, source))
+    if (!linted.ran || linted.unparsed.has(rel)) findings.push(...styleFindings(rel, source))
   }
   return findings
 }

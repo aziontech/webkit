@@ -30,6 +30,13 @@ v7BjiqHLNSigs9mHSq+kIKiq1syEkbuiq3g9yuLAFwIhAMLeH4vwZC+ftGD+p6Z9
 mr+L2DBwFXtW2qJfNedf/9rU
 -----END CERTIFICATE-----`
 
+export const sampleNow = Date.UTC(2026, 10, 10, 12)
+
+export const sampleCertificateValues = {
+  name: 'shop.example.com',
+  certificate: sampleCertificatePem
+}
+
 export const sampleFunctions: FunctionInstanceFunction[] = [
   {
     value: 'image-resizer',

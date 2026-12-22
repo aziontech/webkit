@@ -3,14 +3,14 @@ name: date-picker
 category: input
 structure: composition
 status: implemented
-spec_version: 21
+spec_version: 22
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5087-17336
   node_id: 5087:17336
-checksum: 4c161dfaf090bb203a8111f5653e28aea2e612973af0ce47cefffefbc8d24ee6
+checksum: dafb66ffcf3ba78814a8eb5fc010bd5d8aa1dbca8cd9038490aa9225d7888126
 created: 2026-06-25
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # DatePicker — Component Spec
@@ -215,6 +215,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 - Field labels: the visible Date label is a `<label for>` bound to its date field through `useId()`; the time field beside it carries its own `aria-label` (`Time`), so every field has a programmatic accessible name.
 - Keyboard map: the trigger toggles the popover with `Enter`/`Space` and exposes `aria-haspopup`/`aria-expanded`; `Escape` and click-outside close it and return focus to the trigger; focus is trapped in the open popover. Opening focuses the selected day (else today, else the first enabled day); `Shift+Tab` reaches the month controls. In the grid, `Tab` enters at the focused day, `Arrow` keys move focus (paging the visible month when crossing its first/last day), `Enter`/`Space` selects, `Home`/`End` move to the first/last day of the week (the grid starts on Sunday; logical, so the same under `dir="rtl"`), `PageUp`/`PageDown` change month, `Shift+PageUp`/`Shift+PageDown` change year, keeping the day of the month (clamped to the last day of a shorter month); a move that would land before `min` or after `max` leaves focus and the shown month where they are. The previous and next month arrows are disabled when that month lies wholly outside `min`/`max`, so the grid never shows a month with no day to focus. When the arrow that was pressed becomes disabled at the bound, focus moves to the grid's focused day instead of dropping to `body`. A date typed in the date field outside `min`/`max` is refused: the field returns to the staged date and nothing reaches `v-model`. The weekday column headers show the narrow letter and give screen readers the full weekday name (`Intl` `weekday: 'long'`). Every part of the grid, the fields and the time zone selector derives its test id from the root's (`${testId}__day`, `${testId}__grid`), so a consumer `data-testid` reaches them. A day outside `min`/`max` is unavailable but stays a focusable button marked `aria-disabled="true"` (never native `disabled`, which would drop focus to `body` if a bound moved under it); pressing it does nothing. In range mode (`date-range-picker`), once a start is picked the arrow keys preview the range: the band runs from the start to the focused day until `Enter`/`Space` sets the end, and `Escape` first drops that unfinished range and restores the one it replaced, closing the popover only on the next press. Tests: `date-picker.test.ts` › disables days out of the [min, max] bounds; PageUp at min and the next arrow at max keep the month and focus; moves focus to the grid when the arrow it pressed reaches the bound; refuses a typed date outside min and max; `date-range-picker.test.ts` › R2-A-6. Picking a day that closes the calendar, and `Apply`, return focus to the trigger; so does the trigger's clear control (`clearable`), which unmounts once the value is empty. The caption's Month and Year selects keep the `select` keyboard map (`Enter`/`Space`/`ArrowDown` open the list, the arrows move, typing jumps to an option, `Escape` closes only the list and leaves the popover open). Tests: `date-picker.test.ts` › Home and End, Shift+PageDown and Shift+PageUp; jumps to the month and year picked in the caption selects; bounds the year list by min and max. Cancel, Apply, Clear and the fields are all reachable by `Tab`.
 - ARIA: the month grid uses `role="grid"` with `role="row"` and `role="gridcell"` descendants; the selected cell sets `aria-selected="true"`; the current date sets `aria-current="date"`; navigation buttons carry `aria-label`; the caption's Month and Year selects are `combobox` buttons named `Month` and `Year` from the catalog, showing the visible month and year; the popover is a `dialog` named by the catalog (`Choose date`); decorative icons are `aria-hidden="true"`.
+- Inside a `Field` with no `ariaLabel` the Field label names the trigger, and its `aria-describedby` starts with the shown date (or the placeholder), so the value is announced (`Start date, button, Oct 8, 2026`).
 - In a required `Field`, the trigger's `aria-describedby` adds the Field's `requiredTextId` (the hidden "Required" text, only while a `Field.Label` renders it).
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:animate-none` on the popover and `motion-reduce:transition-none` on animated states.

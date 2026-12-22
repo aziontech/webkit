@@ -11,6 +11,7 @@
   import Progress from '../../feedback/progress/progress.vue'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
   import Slider from '../../input/slider/slider.vue'
+  import { useVideoMedia } from './composables/use-video-media'
   import { formatTime } from './lib/format-time'
 
   defineOptions({ name: 'VideoPlayer', inheritAttrs: false })
@@ -73,13 +74,31 @@
 
   const rootEl = ref<HTMLDivElement | null>(null)
   const videoEl = ref<HTMLVideoElement | null>(null)
-  const mediaFailed = ref(false)
-  const paused = ref(true)
-  const muted = ref(false)
-  const currentTime = ref(0)
-  const duration = ref(Number.NaN)
-  const volume = ref(100)
-  const captionsOn = ref(props.captions.some((caption) => caption.default === true))
+  const {
+    mediaFailed,
+    paused,
+    muted,
+    volume,
+    currentTime,
+    duration,
+    captionsOn,
+    clearFailure,
+    onPlaychange,
+    onTimeupdate,
+    onDurationchange,
+    onLoadedmetadata,
+    onVolumechange,
+    onMediaError,
+    onPlayClick,
+    onSeek,
+    onMuteClick,
+    onVolume,
+    onCaptionsClick
+  } = useVideoMedia(
+    videoEl,
+    () => props.src,
+    () => props.captions
+  )
   const fullscreen = ref(false)
   const fullscreenAvailable = ref(false)
 
@@ -125,36 +144,18 @@
     formatNumber(volume.value / 100, { style: 'percent', maximumFractionDigits: 0 })
   )
 
-  const activeTrackIndex = computed(() =>
-    Math.max(
-      0,
-      props.captions.findIndex((caption) => caption.default === true)
-    )
-  )
-
-  watch(
-    () => props.src,
-    async () => {
-      mediaFailed.value = false
-      paused.value = true
-      currentTime.value = 0
-      duration.value = Number.NaN
-      await nextTick()
-      videoEl.value?.load()
-    }
-  )
-
   const { announce } = useAnnouncer()
-  watch(generatingMessage, (message) => {
-    if (generating.value) announce(message)
+  watch(shownStatus, (status, previous) => {
+    if (generating.value) announce(generatingMessage.value)
+    else if (status === 'success' && previous !== 'error') announce(t('videoPlayer.ready'))
   })
 
-  watch(
-    () => props.captions,
-    (captions) => {
-      captionsOn.value = captions.some((caption) => caption.default === true)
-    }
-  )
+  watch(shownStatus, async () => {
+    const focused = defaultDocument?.activeElement
+    if (!focused || !rootEl.value?.contains(focused)) return
+    await nextTick()
+    if (!focused.isConnected) rootEl.value?.focus({ preventScroll: true })
+  })
 
   useEventListener(defaultDocument, 'fullscreenchange', () => {
     fullscreen.value = rootEl.value !== null && defaultDocument?.fullscreenElement === rootEl.value
@@ -165,73 +166,8 @@
   })
 
   function onRetryClick(event: MouseEvent) {
-    mediaFailed.value = false
+    clearFailure()
     emit('retry', event)
-  }
-
-  function onPlay() {
-    paused.value = false
-  }
-
-  function onPause() {
-    paused.value = true
-  }
-
-  function onTimeupdate() {
-    currentTime.value = videoEl.value?.currentTime ?? 0
-  }
-
-  function onDurationchange() {
-    duration.value = videoEl.value?.duration ?? Number.NaN
-  }
-
-  function onVolumechange() {
-    const video = videoEl.value
-    if (!video) return
-    muted.value = video.muted
-    volume.value = Math.round(video.volume * 100)
-  }
-
-  function onMediaError() {
-    mediaFailed.value = true
-  }
-
-  function onPlayClick() {
-    const video = videoEl.value
-    if (!video) return
-    if (video.paused) {
-      void video.play().catch(() => undefined)
-    } else {
-      video.pause()
-    }
-  }
-
-  function onSeek(value: number) {
-    const video = videoEl.value
-    if (!video) return
-    video.currentTime = value
-    currentTime.value = value
-  }
-
-  function onMuteClick() {
-    const video = videoEl.value
-    if (!video) return
-    video.muted = !video.muted
-  }
-
-  function onVolume(value: number) {
-    const video = videoEl.value
-    volume.value = value
-    if (!video) return
-    video.volume = value / 100
-    if (value > 0 && video.muted) video.muted = false
-  }
-
-  function onCaptionsClick() {
-    const next = !captionsOn.value
-    captionsOn.value = next
-    const track = videoEl.value?.textTracks[activeTrackIndex.value]
-    if (track) track.mode = next ? 'showing' : 'disabled'
   }
 
   function onFullscreenClick() {
@@ -249,13 +185,14 @@
     ref="rootEl"
     v-bind="$attrs"
     role="group"
+    tabindex="-1"
     :aria-label="ariaLabel || t('videoPlayer.label')"
     :aria-busy="generating || undefined"
     :data-testid="testId"
     :data-status="shownStatus"
     :data-paused="paused || null"
     :data-muted="muted || null"
-    class="@container/video-player flex w-full flex-col overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) [&:fullscreen]:rounded-none [&:fullscreen]:border-0"
+    class="@container/video-player flex w-full flex-col overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) focus-ring [&:fullscreen]:rounded-none [&:fullscreen]:border-0"
   >
     <div
       v-if="generating"
@@ -328,11 +265,11 @@
           playsinline
           tabindex="-1"
           class="h-full w-full object-contain"
-          @play="onPlay"
-          @pause="onPause"
+          @play="onPlaychange"
+          @pause="onPlaychange"
           @timeupdate="onTimeupdate"
           @durationchange="onDurationchange"
-          @loadedmetadata="onDurationchange"
+          @loadedmetadata="onLoadedmetadata"
           @volumechange="onVolumechange"
           @error="onMediaError"
         >
@@ -367,7 +304,7 @@
           :data-testid="`${testId}__time`"
           aria-hidden="true"
           dir="ltr"
-          class="whitespace-nowrap tabular-nums text-label-sm text-(--text-muted)"
+          class="px-(--spacing-2xs) whitespace-nowrap tabular-nums text-label-sm text-(--text-muted)"
         >
           {{ timeText }}
         </span>

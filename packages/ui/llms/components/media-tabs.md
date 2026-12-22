@@ -125,7 +125,7 @@ Two-way values (`v-model`) are in [v-model](#v-model).
 
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
-| `v-model` | `number` | `0` | `update:modelValue` | Index of the tab shown, two-way through `defineModel`; left unbound the band keeps its own selection, starting on the first tab. A click, a hover (with `selectOn: 'hover'`) or the autoplay timer writes the new index back. |
+| `v-model` | `number` | `0` | `update:modelValue` | Index of the tab shown, two-way through `defineModel`; left unbound the band keeps its own selection, starting on the first tab. An index outside the tabs drawn (three beside the media, five above or below it) shows the nearest one. A click, a hover (with `selectOn: 'hover'`) or the autoplay timer writes the new index back. |
 
 ## States
 

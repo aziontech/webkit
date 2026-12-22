@@ -17,7 +17,7 @@
 
   /** Kind of the confirm button: `danger` for a removal or a discard, `primary` for a commit. */
   export type ConfirmDialogVariant = 'danger' | 'primary'
-  /** Width of the dialog: small for every confirmation, medium when the footer holds three actions or the body holds a form or code. */
+  /** Width of the dialog: small for every confirmation, medium for a delete with an alert and the typed name or a body with a form or code. */
   export type ConfirmDialogSize = 'small' | 'medium'
 
   defineOptions({
@@ -203,7 +203,7 @@
             :aria-label="phraseSentence"
             :aria-describedby="mismatch ? mismatchId : undefined"
             :invalid="mismatch"
-            :disabled="loading"
+            :readonly="loading"
             :spellcheck="false"
             autocomplete="off"
             autocapitalize="off"

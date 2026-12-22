@@ -122,11 +122,14 @@
   } = useCollection({
     items,
     columns,
-    filtering: {
-      fields: ['name', 'id', 'typeLabel', 'statusLabel', 'modifiedBy'],
-      defaultText: props.defaultText
+    filtering: { fields: ['name', 'id', 'typeLabel', 'statusLabel', 'modifiedBy'] },
+    propertyFiltering: {
+      properties,
+      defaultQuery: {
+        tokens: props.defaultText ? [{ operator: ':', value: props.defaultText }] : [],
+        operation: 'and'
+      }
     },
-    propertyFiltering: { properties },
     sorting: { defaultState: [{ id: 'modifiedAt', desc: true }] },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: { storageKey: 'network-lists-table' }
@@ -244,7 +247,7 @@
             <DataTable
               ref="tableEl"
               v-bind="tableProps"
-              :loading="loading"
+              :loading="firstLoad"
               sortable
               :bordered="false"
               @row-click="onRowOpen"

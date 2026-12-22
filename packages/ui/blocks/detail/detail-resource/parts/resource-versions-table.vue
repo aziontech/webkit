@@ -4,9 +4,11 @@
   import Card from '@aziontech/ui/card'
   import type { TableColumn, TableExposed } from '@aziontech/ui/data-table'
   import DataTable from '@aziontech/ui/data-table'
+  import DataTableEmpty from '@aziontech/ui/data-table-empty'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import DropdownMenu from '@aziontech/ui/dropdown-menu'
   import IconButton from '@aziontech/ui/icon-button'
+  import ListState from '@aziontech/ui/list-state'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import type { TagSeverity, TagVariant } from '@aziontech/ui/tag'
@@ -114,7 +116,13 @@
   const latestId = computed(() => props.latestId ?? versions.value[0]?.id)
   const stateOf = (key: string): ResourceVersionState => versionStates.value[key] ?? { label: key }
 
-  const query = ref<PropertyFilterQuery>({ tokens: [], operation: 'and' })
+  const emptyQuery = (): PropertyFilterQuery => ({ tokens: [], operation: 'and' })
+  const query = ref<PropertyFilterQuery>(emptyQuery())
+  const filtered = computed<boolean>(
+    () =>
+      query.value.tokens.length > 0 ||
+      (query.value.groups ?? []).some((group) => group.tokens.length > 0)
+  )
   const properties = computed<FilteringProperty[]>(() => [
     { key: 'name', label: copy.value.version },
     { key: 'description', label: copy.value.description },
@@ -286,6 +294,32 @@
                 </DropdownMenu.Item>
               </DropdownMenu.Group>
             </DropdownMenu>
+          </template>
+          <template #empty>
+            <ListState
+              v-if="filtered"
+              key="no-match"
+              size="medium"
+              :count="0"
+              filtered
+              :no-match="copy.noMatchingVersions"
+              :no-match-description="copy.nothingMatchesFilters"
+            >
+              <template #no-match-actions>
+                <Button
+                  :label="copy.clearFilters"
+                  variant="secondary"
+                  size="small"
+                  @click="query = emptyQuery()"
+                />
+              </template>
+            </ListState>
+            <DataTableEmpty
+              v-else
+              key="empty"
+              :empty-title="copy.noVersionsTitle"
+              :empty-description="copy.noResourceVersionsDescription"
+            />
           </template>
           <template #pagination>
             <DataTablePagination

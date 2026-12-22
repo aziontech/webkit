@@ -111,6 +111,7 @@ export const DNS_ZONE_COPY = {
   reasonSoa: 'The zone keeps its own SOA.',
   reasonUnsupported: (type: string) => `${type} records are not supported.`,
   reasonNoType: 'No record type on this line.',
+  reasonUnclosed: 'The record opens a parenthesis that never closes.',
   reasonOwnNameservers: 'The zone answers with its own nameservers.'
 }
 

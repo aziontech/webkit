@@ -3,11 +3,11 @@ name: spinner
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 5
-checksum: 77880a327c233e291b94ada626d7d5b4853d4e8275047bfaefe9f4742f86827c
+spec_version: 6
+checksum: a85a1d6ff4974c58b5b59755c1adc282a88e43c587ffa8f61583bf06e4dc3ae7
 style_seam: true
 created: 2026-05-22
-last_updated: 2026-11-15
+last_updated: 2026-12-22
 ---
 
 # Spinner — Component Spec
@@ -76,7 +76,7 @@ A small rotating mark that says work is in progress, for a row, a log line or a 
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
+- Visual states: `default`
 
 ## Motion & Animations
 
@@ -93,7 +93,6 @@ A small rotating mark that says work is in progress, for a row, a log line or a 
 | text       | `var(--text-default)`  |
 | spacing    | `var(--spacing-3)`     |
 | shape      | `var(--shape-control)` |
-| ring       | `var(--ring-color)`    |
 
 ## Theme gaps
 
@@ -104,9 +103,9 @@ A small rotating mark that says work is in progress, for a row, a log line or a 
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: not applicable: the spinner is not focusable.
-- Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
+- Keyboard map: none, the spinner is not focusable.
 - ARIA: `aria-hidden="true"` by default (decorative, the surrounding element announces the wait); with `ariaLabel` set, `role="status"` and `aria-label` instead. Not focusable.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target: not applicable, the spinner is not interactive.
 

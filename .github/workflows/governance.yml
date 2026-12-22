@@ -47,6 +47,9 @@ jobs:
               - '.syncpackrc.json'
             tests:
               - 'packages/ui/**'
+              - 'packages/theme/**'
+              - 'packages/icons/**'
+              - 'pnpm-lock.yaml'
             visual:
               - 'packages/ui/**'
               - 'packages/theme/**'
@@ -251,7 +254,7 @@ jobs:
   types:
     name: Types and type coverage
     needs: changes
-    if: needs.changes.outputs.ui == 'true'
+    if: needs.changes.outputs.ui == 'true' || needs.changes.outputs.visual == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -458,11 +461,12 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: |
           gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base main --state open --json title,body --jq '.[0] // {}' > "$RUNNER_TEMP/pr.json"
+          delimiter="PR_BODY_$(openssl rand -hex 16)"
           {
             echo "title=$(jq -r '.title // ""' "$RUNNER_TEMP/pr.json")"
-            echo "body<<PR_BODY_END"
+            echo "body<<$delimiter"
             jq -r '.body // ""' "$RUNNER_TEMP/pr.json"
-            echo "PR_BODY_END"
+            echo "$delimiter"
           } >> "$GITHUB_OUTPUT"
 
       - name: PR title is a valid Conventional Commit (the squash commit release-please reads)
@@ -614,6 +618,7 @@ jobs:
         run: pnpm --filter @aziontech/ui run check:size-ratchet
         env:
           PR_BODY: ${{ github.event.pull_request.body || steps.pr.outputs.body }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
 
       - name: Authoring docs ratchet (no new out-of-standard skill or agent docs)
         run: pnpm --filter @aziontech/ui run check:authoring-docs

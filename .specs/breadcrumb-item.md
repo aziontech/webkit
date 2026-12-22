@@ -3,13 +3,13 @@ name: breadcrumb-item
 category: navigation
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6288
   node_id: 3374:6288
-checksum: e46eceba0eb09b7e0f5b3327e759164438f5332afac96a564845114245f0af12
+checksum: 946b6c23f93b9238e080b700b0dc453979d8a2be1573934899350f2cde5519b7
 created: 2026-05-25
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # Breadcrumb Item — Component Spec
@@ -84,7 +84,7 @@ Single segment in a breadcrumb trail. Ancestor segments use muted label text and
 
 - Visual states: `default`, `hover`, `focus-visible`, `disabled`
 - `data-active` mirrors the `active` prop
-- `data-disabled` mirrors the `disabled` prop
+- `data-disabled` mirrors the `disabled` prop; a disabled segment has no `href`, so neither a click, a middle click nor the browser's link menu can open it
 
 ## Motion & Animations
 
@@ -117,7 +117,7 @@ Single segment in a breadcrumb trail. Ancestor segments use muted label text and
 
 - Visible focus: `focus-ring`
 - Keyboard map: `Tab` focuses link segments; `Enter` activates.
-- ARIA: current segment uses `aria-current="page"`; disabled segments use `aria-disabled="true"`.
+- ARIA: current segment uses `aria-current="page"`; disabled segments use `role="link"` (the anchor has no `href`) and `aria-disabled="true"`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none` on color transitions.
 - Touch target: a linked segment is drawn at its text size; on a coarse pointer an invisible `data-slot="touch-target"` span extends its hit area to 44 × 44 px.

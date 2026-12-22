@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import Item from '@aziontech/ui/item'
@@ -7,7 +8,7 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Subheader from '@aziontech/ui/subheader'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import { computed } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import { RESOURCE_COPY, type ResourceCopy } from '../resource-copy'
   import { buildCommandDefaults, buildToken } from '../sample'
@@ -47,6 +48,8 @@
     dirty: boolean
     /** A save is in flight. */
     saving: boolean
+    /** Why the save failed; the edits stay. */
+    saveError?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
@@ -55,6 +58,7 @@
     repository: '',
     connectHint: '',
     connecting: false,
+    saveError: '',
     labels: () => ({})
   })
 
@@ -76,6 +80,9 @@
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
   const connected = computed(() => props.repository !== '')
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
+  const errorEl = ref<HTMLElement | null>(null)
+  watch(errorEl, (el) => el?.scrollIntoView({ block: 'center' }))
 </script>
 
 <template>
@@ -88,11 +95,21 @@
       />
 
       <form
-        class="mt-(--layout-section-gap) flex min-w-0 flex-col"
+        class="layout-section-start flex min-w-0 flex-col"
         :aria-label="copy.buildSettings"
         novalidate
         @submit.prevent="(event: Event) => emit('save', event, { ...build })"
       >
+        <div
+          v-if="saveError && !saving"
+          ref="errorEl"
+          class="mb-(--layout-section-gap)"
+        >
+          <Alert
+            severity="danger"
+            :label="saveError"
+          />
+        </div>
         <fieldset
           class="m-0 flex min-w-0 flex-col border-0 p-0"
           :disabled="saving"

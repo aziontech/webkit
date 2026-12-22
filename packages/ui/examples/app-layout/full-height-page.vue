@@ -32,7 +32,9 @@
         <Breadcrumb :items="crumbs" />
       </template>
 
-      <main class="flex min-h-full flex-col gap-(--spacing-lg) p-(--spacing-md)">
+      <main
+        class="flex min-h-full flex-col gap-(--spacing-lg) px-(--layout-boundary-inline) py-(--spacing-md)"
+      >
         <PageHeader
           title="Domains"
           description="The addresses this workload answers on."

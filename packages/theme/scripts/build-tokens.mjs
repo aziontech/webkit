@@ -241,6 +241,7 @@ const FORCED_COLORS_SELECTED = [
   'tr[aria-selected="true"]',
   '[role="gridcell"][aria-selected="true"]',
   '[role="treeitem"][aria-selected="true"]',
+  '[role="radio"][aria-checked="true"]',
   '[role="menuitemradio"][aria-checked="true"]',
   '[role="menuitemcheckbox"][aria-checked="true"]',
   '[aria-current]:not([aria-current="false"])',

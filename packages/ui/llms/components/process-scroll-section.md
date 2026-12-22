@@ -77,7 +77,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | `descriptionWidth` | `'narrow' \| 'wide'` | `'narrow'` | Column span of the paragraph: `wide` runs it across the middle column too. |
 | `steps` | `ProcessScrollSectionStep[]` | `[]` | The stages, in order; each is `{ title, description }` and gets its own numbered card. |
 | `ariaLabel` | `string` | `''` | Accessible name of the scrollable card row; defaults to the title. |
-| `pinned` | `boolean` | `false` | From the large breakpoint, pins the band under the site header while the page scrolls and slides the card row sideways until its last card is in view; below it, or under reduced motion, the row scrolls sideways on its own. |
+| `pinned` | `boolean` | `false` | From the large breakpoint, pins the band under the site header while the page scrolls and slides the card row sideways until its last card is in view; below it the row scrolls sideways on its own, and under reduced motion the band does not pin and the cards share one row in equal columns. |
 | `headerOffset` | `string` | `'var(--layout-header-height)'` | Height of the sticky site header a pinned band sticks under; defaults to the SiteHeaderSection bar's token, any CSS length. |
 
 ## Assets
@@ -120,6 +120,6 @@ File: `examples/process-scroll-section/default.vue`
 
 #### Pinned
 
-Set `pinned` when the stages are the story of the page, like the careers hiring process: five tall stages under a centered title. From the large breakpoint the band stays under the site header while the page scroll slides the cards sideways until the last one is in view; below it, or under reduced motion, the row scrolls sideways on its own.
+Set `pinned` when the stages are the story of the page, like the careers hiring process: five tall stages under a centered title. From the large breakpoint the band stays under the site header while the page scroll slides the cards sideways until the last one is in view; below it the row scrolls sideways on its own, and under reduced motion the band does not pin and the cards share one row in equal columns.
 
 File: `examples/process-scroll-section/pinned.vue`

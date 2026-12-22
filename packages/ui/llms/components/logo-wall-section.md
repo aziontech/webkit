@@ -136,7 +136,7 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 
 #### Default
 
-Use `variant="wall"` (the default) for the customers band: the overline and headline over a nine-mark logo wall, with one signed quote from Zoop in the aside and a link out to its case study. A band with no logos and no quote renders only its title.
+Use `variant="wall"` (the default) for the customers band: the overline and headline over a nine-mark logo wall, with one signed quote from Zoop in the aside and a link out to its case study. A band with no logos and no quote renders nothing at all.
 
 File: `examples/logo-wall-section/default.vue`
 

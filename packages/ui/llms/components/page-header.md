@@ -139,7 +139,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | --- | --- | --- | --- |
 | `title` | `string` |  | **Required.** The page title, rendered as the page h1. |
 | `description` | `string` | `''` | One sentence under the title that says what the page is for. |
-| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | `small` marks a deeper page (14px semibold title); `medium` is 16px; `large` steps up to 18px (`text-title-lg`) |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | `small` marks a deeper page (14px semibold title); `medium` is 16px; `large` is 16px and steps up to 18px (`text-title-lg`) from `md` |
 | `titleId` | `string` | `''` | Id set on the h1, so a landmark or form can name itself with aria-labelledby. |
 | `headingLevel` | ``PageHeaderHeadingLevel` (`1 \| 2`)` | `1` | Level of the title heading: 1 for the page's own h1, 2 for the heading of a tab or section under a page that already draws its h1 (a tabbed detail page's Settings tab). |
 

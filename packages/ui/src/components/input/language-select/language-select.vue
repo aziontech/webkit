@@ -133,7 +133,7 @@
   )
 
   const shortCode = computed(() =>
-    (selectedOption.value?.value ?? '').replace(/_/g, '-').toUpperCase()
+    (selectedOption.value?.value ?? model.value ?? '').replace(/_/g, '-').toUpperCase()
   )
 
   const namers = (type: 'language' | 'region') =>
@@ -203,9 +203,12 @@
 
   const flagSprite = shallowRef('')
   onMounted(() => {
-    loadFlagSprite().then((url) => {
-      flagSprite.value = url
-    })
+    loadFlagSprite().then(
+      (url) => {
+        flagSprite.value = url
+      },
+      () => {}
+    )
   })
 
   const searchable = computed(() => props.options.length > 7)
@@ -245,7 +248,7 @@
       :id="triggerId"
       :aria-label="triggerLabel"
       :data-testid="`${testId}__trigger`"
-      class="pointer-coarse:min-h-11 data-[variant=ghost]:[&>[data-slot=value]]:sr-only"
+      class="pointer-coarse:min-h-11 data-[variant=ghost]:[&>[data-slot=value][data-filled=true]]:sr-only"
       @keydown="onTrigger"
     >
       <template #leading>

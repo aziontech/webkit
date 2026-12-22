@@ -43,7 +43,7 @@
       <Table.Header>
         <Table.Row>
           <Table.HeadCell principal>Subject</Table.HeadCell>
-          <Table.HeadCell>First reply</Table.HeadCell>
+          <Table.HeadCell class="min-w-40">First reply</Table.HeadCell>
           <Table.HeadCell>Requester</Table.HeadCell>
         </Table.Row>
       </Table.Header>
@@ -55,7 +55,7 @@
           <Table.Cell principal
             ><span class="min-w-0 flex-1 truncate">{{ ticket.subject }}</span></Table.Cell
           >
-          <Table.Cell>
+          <Table.Cell class="min-w-40">
             <Countdown
               :deadline="ticket.due"
               :paused="ticket.paused"

@@ -21,15 +21,19 @@ export interface FilterMenuOpenRequest {
 export interface UseFilterMenuChannelOptions {
   /** The caller is a FilterMenu that answers open requests on this channel. */
   listen?: boolean
+  /** The trigger of that FilterMenu, focused when its last chip is removed. */
+  trigger?: () => HTMLElement | null
 }
 
 export interface UseFilterMenuChannelReturn {
   request: ComputedRef<FilterMenuOpenRequest | null>
   requestOpen: (fieldId: string, origin: HTMLElement | null) => void
+  triggerEl: () => HTMLElement | null
 }
 
 const channels = new WeakMap<object, Ref<FilterMenuOpenRequest | null>>()
 const listeners = new WeakMap<Ref<FilterMenuOpenRequest | null>, number>()
+const triggers = new WeakMap<Ref<FilterMenuOpenRequest | null>, () => HTMLElement | null>()
 
 const addListener = (channel: Ref<FilterMenuOpenRequest | null>, step: 1 | -1): void => {
   listeners.set(channel, Math.max(0, (listeners.get(channel) ?? 0) + step))
@@ -55,6 +59,7 @@ export function useFilterMenuChannel(
       (next, previous) => {
         if (previous) addListener(previous, -1)
         addListener(next, 1)
+        if (options.trigger) triggers.set(next, options.trigger)
       },
       { immediate: true }
     )
@@ -68,5 +73,5 @@ export function useFilterMenuChannel(
     }
     target.value = { fieldId, origin, token: (target.value?.token ?? 0) + 1 }
   }
-  return { request, requestOpen }
+  return { request, requestOpen, triggerEl: () => triggers.get(channel.value)?.() ?? null }
 }

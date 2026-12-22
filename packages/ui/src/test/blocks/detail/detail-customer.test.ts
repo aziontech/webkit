@@ -147,6 +147,7 @@ describe('detail/detail-customer', () => {
     cleanup()
     render(ErrorState)
     expect(screen.getByText("Couldn't load this customer")).toBeTruthy()
+    expect(screen.queryByTestId('page-header__icon')).toBeNull()
     cleanup()
     const failed = render(DetailCustomer, { props: { error: 'Check your connection and retry.' } })
     expect(screen.queryByText('Jane Doe')).toBeNull()

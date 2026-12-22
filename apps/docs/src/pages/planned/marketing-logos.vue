@@ -222,6 +222,7 @@
                 :key="download.key"
                 :href="download.href"
                 :download="download.file"
+                class="min-w-6"
               >
                 {{ download.label }}
               </Link>

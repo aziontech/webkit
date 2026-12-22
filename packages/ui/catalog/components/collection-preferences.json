@@ -69,7 +69,7 @@
   {
    "name": "confirm",
    "payload": "(event: MouseEvent, value: CollectionPreferencesValue)",
-   "notes": "Same value, for a handler that is not a model."
+   "notes": "The values of the sections shown only, for a handler that is not a model."
   },
   {
    "name": "cancel",

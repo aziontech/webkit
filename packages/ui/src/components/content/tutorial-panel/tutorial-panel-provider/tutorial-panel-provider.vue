@@ -111,13 +111,13 @@
     if (activeTutorial.value) claimOpenStepIfFree(ownerId)
   })
 
-  watch(
-    () => activeTutorial.value?.id,
-    (id) => {
-      if (id) claimOpenStepIfFree(ownerId)
-      else releaseOpenStep(ownerId)
-    }
-  )
+  watch([() => activeTutorial.value?.id, step], ([id, index], [previousId, previousIndex]) => {
+    if (id === previousId) return
+    dismissed.value = false
+    if (id && previousId && index === previousIndex) step.value = 0
+    if (id) claimOpenStepIfFree(ownerId)
+    else releaseOpenStep(ownerId)
+  })
 
   onBeforeUnmount(() => releaseOpenStep(ownerId))
 

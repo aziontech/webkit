@@ -147,7 +147,7 @@
     'motion-reduce:transition-none hover:text-(--text-default) focus-ring pointer-coarse:min-h-11'
 
   const STEP_TITLE_CLASS =
-    'text-start text-body-sm text-(--text-default) wrap-anywhere ' +
+    '[text-align:-webkit-match-parent] [text-align:match-parent] text-body-sm text-(--text-default) wrap-anywhere ' +
     'data-[status=canceled]:text-(--text-muted) data-[status=pending]:text-(--text-muted) data-[status=skipped]:text-(--text-muted) data-[status=success]:text-(--text-muted) ' +
     'data-[status=running]:motion-safe:bg-[linear-gradient(90deg,var(--text-muted)_0%,var(--text-muted)_35%,var(--text-default)_50%,var(--text-muted)_65%,var(--text-muted)_100%)] ' +
     'data-[status=running]:motion-safe:bg-[length:200%_100%] data-[status=running]:motion-safe:bg-clip-text data-[status=running]:motion-safe:text-transparent ' +
@@ -191,7 +191,7 @@
       :id="listId"
       :data-testid="`${testId}__steps`"
       data-slot="agent-activity-list"
-      class="m-0 flex list-none flex-col rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-sm)"
+      class="m-0 flex list-none flex-col rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-sm) empty:hidden"
       enter-active-class="transition-all duration-fast-02 ease-productive-entrance motion-reduce:transition-none"
       enter-from-class="grid-rows-[0fr] opacity-0"
       enter-to-class="grid-rows-[1fr] opacity-100"
@@ -255,7 +255,7 @@
               <span
                 v-if="step.description"
                 dir="auto"
-                class="text-start text-body-xs text-(--text-muted) wrap-anywhere"
+                class="[text-align:-webkit-match-parent] [text-align:match-parent] text-body-xs text-(--text-muted) wrap-anywhere"
               >
                 {{ step.description }}
               </span>

@@ -74,7 +74,7 @@
    "name": "WithIcon",
    "title": "With icon",
    "group": "Icons",
-   "summary": "An icon and a label: `icon` takes an Azion icon class, and `icon-position` defaults to `leading`, where the icon names the action. `label` is required; for an icon-only control use `IconButton`.",
+   "summary": "An icon and a label: `icon` takes an Azion icon class, and `icon-position` defaults to `leading`, where the icon names the action. Give the button a visible name through `label` or the default slot; for an icon-only control use `IconButton`.",
    "file": "examples/button/with-icon.vue"
   },
   {

@@ -108,12 +108,20 @@ export const isLiveUnknown = (
   reason: string
 ): boolean => viewed.state === 'ready' && (reason !== '' || version.id === viewed.id)
 
+export const isNewBuild = (
+  viewed: VersionDetailVersion,
+  versions: VersionDetailVersion[]
+): boolean =>
+  viewed.state === 'ready' &&
+  versions.findIndex((entry) => entry.id === viewed.id) <
+    versions.findIndex((entry) => entry.state === 'deployed')
+
 export const readonlyNotice = (
   state: VersionDetailState,
   reason: string,
   copy: VersionCopy,
-  liveUnknown = false
-): string => reason || (liveUnknown ? copy.readonlyBuilt : copy[READONLY_NOTICES[state]])
+  toDeploy = false
+): string => reason || (toDeploy ? copy.readonlyBuilt : copy[READONLY_NOTICES[state]])
 
 export const hasPanel = (tab: VersionDetailTab, slotted: boolean) =>
   slotted || BUILT_IN_TABS.includes(tab)

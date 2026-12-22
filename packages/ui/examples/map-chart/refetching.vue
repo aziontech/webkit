@@ -6,7 +6,7 @@
     { id: 'US', value: 31600 },
     { id: 'DE', value: 18900 },
     { id: 'IN', value: 15400 },
-    { id: 'JP', value: 9800 },
+    { id: 'FR', value: 9800 },
     { id: 'MX', value: 7600 },
     { id: 'ZA', value: 4100 },
     { id: 'AU', value: 3900 }

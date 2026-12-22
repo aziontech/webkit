@@ -193,6 +193,38 @@ describe('SiteHeaderSection', () => {
     expect(tree.getByRole('link', { name: 'Start for free' })).toBeInTheDocument()
   })
 
+  it('carries the link of a group header into the sheet as the first row of the group', async () => {
+    const { getByRole } = nav({
+      menus: [
+        {
+          value: 'products',
+          label: 'Products',
+          columns: [
+            [{ label: 'All products', href: '/products', items: [{ label: 'CDN', href: '/cdn' }] }],
+            [{ label: 'Tools', items: [{ label: 'CLI', href: '/cli' }] }]
+          ]
+        }
+      ]
+    })
+
+    await userEvent.click(getByRole('button', { name: 'Open navigation' }))
+    const sheet = await waitFor(() => body().getByRole('dialog', { name: 'Menu' }), {
+      timeout: OPEN_TIMEOUT
+    })
+    const tree = within(sheet)
+    await userEvent.click(tree.getByText('Products'))
+
+    const all = await waitFor(() => tree.getByRole('link', { name: 'All products' }), {
+      timeout: OPEN_TIMEOUT
+    })
+    expect(all.getAttribute('href')).toBe('/products')
+    expect(tree.getAllByText('All products')).toHaveLength(1)
+    const cdn = tree.getByRole('link', { name: 'CDN' })
+    expect(all.compareDocumentPosition(cdn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(tree.getByText('Tools')).toBeInTheDocument()
+    expect(tree.queryByRole('link', { name: 'Tools' })).toBeNull()
+  })
+
   it('marks a label in another language in the bar and in the sheet', async () => {
     const { getByRole } = nav({
       menus: [{ ...menus[1]!, lang: 'en' }],

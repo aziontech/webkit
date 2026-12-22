@@ -3,13 +3,13 @@ name: input-group
 category: input
 structure: composition
 status: implemented
-spec_version: 14
+spec_version: 15
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10802
   node_id: 3714:10802
-checksum: 95035a262a9c1071034803f28ab08186fc6943b53009d56a4b6aa16dfb0b7936
+checksum: 2f9168373dabcb987ba7f70390a9177ae12d381c6e107f119f3d3b7a1a30e9bd
 created: 2026-07-01
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # InputGroup — Component Spec
@@ -219,6 +219,7 @@ Root props:
 | child seam              | `border-r border-(color:--border-default)` (applied via `[&>*:not(:last-child)]:border-r`) |
 | addon surface           | `var(--bg-canvas)`                                                                         |
 | addon text              | `var(--text-muted)`                                                                        |
+| addon (disabled)        | transparent, so the root's disabled surface shows; text `var(--text-disabled)`             |
 | addon padding.x         | `var(--spacing-md)`                                                                        |
 | addon typography        | `.text-label-sm`                                                                           |
 

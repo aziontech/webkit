@@ -378,6 +378,47 @@ describe('ClosingCallToActionSection', () => {
       expect(typed()).toBe('Console')
     })
 
+    it('starts typing words that arrive late, and stops when they are taken away', async () => {
+      reduceMotion(false)
+      vi.useFakeTimers()
+      const { getByText, rerender } = render(ClosingCallToActionSectionAudiences, {
+        props: { ...audienceProps, typedWords: [] }
+      })
+      await rerender({ typedWords: ['CLI'] })
+      vi.advanceTimersByTime(90)
+      await nextTick()
+      const typed = getByText('Drive one platform from the CLI.').nextElementSibling
+      expect(typed?.textContent).toMatch(/the\s*C$/)
+
+      await rerender({ typedWords: ['CLI'] })
+      vi.advanceTimersByTime(90)
+      await nextTick()
+      expect(typed?.textContent).toMatch(/the\s*CL$/)
+
+      await rerender({ typedWords: [] })
+      expect(vi.getTimerCount()).toBe(0)
+    })
+
+    it('swaps paused words and falls back to a selected first audience with new props', async () => {
+      reduceMotion(true)
+      const { getByRole, getByText, rerender } = render(ClosingCallToActionSectionAudiences, {
+        props: audienceProps
+      })
+      await nextTick()
+      await rerender({
+        typedWords: ['Consola'],
+        audiences: [
+          { value: 'personas', label: 'Para personas' },
+          { value: 'agentes', label: 'Para agentes' }
+        ]
+      })
+
+      expect(
+        getByText('Drive one platform from the Consola.').nextElementSibling?.textContent
+      ).toContain('Consola')
+      expect(getByRole('radio', { name: 'Para personas' })).toBeChecked()
+    })
+
     it('shows the full word list at once under reduced motion', async () => {
       reduceMotion(true)
       const { getByText } = render(ClosingCallToActionSectionAudiences, { props: audienceProps })

@@ -10,11 +10,13 @@ import DrawerDefault from '../../examples/drawer/default.vue'
 import DropdownMenuDefault from '../../examples/dropdown-menu/default.vue'
 import SelectDefault from '../../examples/select/default.vue'
 import Button from '../components/action/button/button.vue'
+import ToggleGroup from '../components/action/toggle-group/toggle-group.vue'
 import StatusIndicator from '../components/feedback/status-indicator/status-indicator.vue'
 import Checkbox from '../components/input/checkbox/checkbox.vue'
 import Chip from '../components/input/chip/chip.vue'
 import Input from '../components/input/input/input.vue'
 import Switch from '../components/input/switch/switch.vue'
+import ThemeSwitcher from '../components/input/theme-switcher/theme-switcher.vue'
 import Tabs from '../components/navigation/tabs'
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
@@ -115,6 +117,23 @@ describe('forced colors (Windows high contrast)', () => {
 
     const chip = render(Chip, { props: { label: 'Region', selectable: true, selected: true } })
     expect(hasVisibleOutline(chip.container.querySelector('[aria-pressed="true"]')!)).toBe(true)
+  })
+
+  it.each<[string, Component, Record<string, unknown>]>([
+    [
+      'ToggleGroup',
+      ToggleGroup,
+      { options: [{ value: 'day' }, { value: 'week' }], modelValue: 'week', ariaLabel: 'Range' }
+    ],
+    ['ThemeSwitcher', ThemeSwitcher, { modelValue: 'dark' }]
+  ])('only the checked %s segment carries a selection outline', async (_, component, props) => {
+    const view = render(component, { props })
+    await settle()
+    const radios = view.getAllByRole('radio')
+    expect(radios.map(hasVisibleOutline)).toEqual(
+      radios.map((radio) => radio.getAttribute('aria-checked') === 'true')
+    )
+    expect(radios.filter(hasVisibleOutline)).toHaveLength(1)
   })
 
   it('the selected option of an open Select carries a selection outline', async () => {

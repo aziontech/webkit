@@ -6,7 +6,9 @@
   import { computed, onMounted } from 'vue'
 
   import DocPageHeader from '../components/docs-page-header.vue'
+  import LinkRow from '../components/link-row.vue'
   import { AREA_LABEL, areaHome, demoPagePath } from '../lib/areas'
+  import { decodeHash } from '../lib/decode-hash'
   import { demoFlowAnchor, demoFlows, demoHref, demoOpens, demoSurface } from '../lib/demos'
   import { format, messages, pageTitle } from '../lib/i18n'
 
@@ -42,7 +44,7 @@
     }),
     command: `npx @aziontech/ui add flow/${flow.name}`,
     pages: flow.items.map((item) => ({ label: item.label, href: demoHref(item.url) })),
-    blocks: flow.blocks.map((id) => ({ id, href: `/blocks/${id}` }))
+    blocks: flow.blocks.map((id) => ({ label: id, href: `/blocks/${id}` }))
   }))
 
   const groups = computed(() =>
@@ -54,8 +56,12 @@
     })).filter((group) => group.flows.length > 0)
   )
 
+  const groupLinks = computed(() =>
+    groups.value.map((group) => ({ label: group.title, href: `#${group.id}` }))
+  )
+
   onMounted(() => {
-    const id = decodeURIComponent(location.hash.slice(1))
+    const id = decodeHash(location.hash.slice(1))
     if (id.startsWith('flow-')) document.getElementById(id)?.scrollIntoView({ block: 'start' })
   })
 </script>
@@ -77,13 +83,7 @@
         :aria-label="t.onThisPage"
         class="flex flex-wrap gap-x-(--spacing-md) gap-y-(--spacing-2xs)"
       >
-        <Link
-          v-for="group in groups"
-          :key="group.id"
-          :href="`#${group.id}`"
-          :label="group.title"
-          inline
-        />
+        <LinkRow :links="groupLinks" />
       </nav>
     </div>
     <section
@@ -129,13 +129,7 @@
               class="flex flex-wrap gap-x-(--spacing-sm) gap-y-(--spacing-2xs) text-body-sm"
               lang="en"
             >
-              <Link
-                v-for="page in flow.pages"
-                :key="page.href"
-                :href="page.href"
-                :label="page.label"
-                inline
-              />
+              <LinkRow :links="flow.pages" />
             </span>
           </div>
           <template v-if="flow.blocks.length">
@@ -153,13 +147,7 @@
                   <span
                     class="flex flex-wrap gap-x-(--spacing-sm) gap-y-(--spacing-2xs) text-body-sm"
                   >
-                    <Link
-                      v-for="block in flow.blocks"
-                      :key="block.id"
-                      :href="block.href"
-                      :label="block.id"
-                      inline
-                    />
+                    <LinkRow :links="flow.blocks" />
                   </span>
                 </Accordion.Content>
               </Accordion.Item>

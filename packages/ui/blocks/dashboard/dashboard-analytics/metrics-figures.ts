@@ -1,6 +1,7 @@
 import type { ChartSeries } from '@aziontech/ui/chart'
 import type { DateRangeValue } from '@aziontech/ui/date-range-picker'
 import type { PropertyFilterQuery } from '@aziontech/ui/property-filter'
+import { useTimeRange } from '@aziontech/ui/use-time-range'
 import { computed, type Ref } from 'vue'
 
 import { type MetricFormat } from './analytics-report'
@@ -59,6 +60,10 @@ export interface UseMetricsFiguresOptions {
   view: Ref<string>
   period: Ref<string>
   formatters: Record<MetricFormat, (value: number) => string>
+  /** The custom range, when the period is `custom`. */
+  range?: () => DateRangeValue | null
+  /** The label and the comparison label of the `custom` period. */
+  customPeriod?: () => Pick<Period, 'label' | 'comparison'>
 }
 
 const tileFigure = (
@@ -93,9 +98,21 @@ const breakdownSource = (
       }))
 
 export function useMetricsFigures(options: UseMetricsFiguresOptions) {
-  const currentPeriod = computed(() => {
+  const { from, to } = useTimeRange(() => options.range?.())
+  const currentPeriod = computed<Period>(() => {
     const list = options.periods()
-    return list.find((entry) => entry.value === options.period.value) ?? list[1] ?? list[0]!
+    const listed = list.find((entry) => entry.value === options.period.value)
+    if (listed) return listed
+    const fallback = list[1] ?? list[0]!
+    const custom = options.period.value === 'custom' ? options.customPeriod?.() : undefined
+    if (!custom) return fallback
+    return {
+      ...fallback,
+      ...custom,
+      value: 'custom',
+      begin: from.value?.toISOString() ?? fallback.begin,
+      end: to.value?.toISOString() ?? fallback.end
+    }
   })
   const product = computed(() => {
     const list = options.products()

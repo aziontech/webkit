@@ -3,11 +3,11 @@ name: combobox
 category: input
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 template: 2
-checksum: faaf6d5a85ddf9cf4b9b3c9a696f8dc8b7722445e5a9230b175c6837c499ec7e
+checksum: e51c7b0796d3130fd2f8d3e9f86bd1635d500591aa75807c8eb7e143ecca332b
 created: 2026-11-11
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # Combobox — Component Spec
@@ -112,18 +112,18 @@ The list is rendered by the component itself (teleported to `body`, positioned w
 
 ## v-model
 
-| Model          | Type      | Default     | Emits               | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| -------------- | --------- | ----------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model`      | `string`  | `''`        | `update:modelValue` | The committed value via `defineModel`. Changes on pick, Enter, Tab, blur and clear, not on each keystroke.                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `v-model:open` | `boolean` | `undefined` | `update:open`       | Whether the list is open, via `defineModel('open')`: focus, typing, ArrowDown / ArrowUp, Alt+ArrowDown / ArrowUp, Escape, pick and blur update it. The list shows while it is open and has rows, is loading, has an error, has a no-match row, or has an `emptyTitle` / `emptyDescription` to show. Unbound, the field keeps it itself and starts at `defaultOpen`; bound, the parent can open or close it, and every open and close the combobox makes emits `update:open`. Opening is refused while `disabled` or `readonly`. |
+| Model          | Type      | Default     | Emits               | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------- | --------- | ----------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v-model`      | `string`  | `''`        | `update:modelValue` | The committed value via `defineModel`. Changes on pick, Enter, Tab, blur and clear, not on each keystroke.                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `v-model:open` | `boolean` | `undefined` | `update:open`       | Whether the list is open, via `defineModel('open')`: focus, a click on the field or its icon, typing, ArrowDown / ArrowUp, Alt+ArrowDown / ArrowUp, Escape, pick and blur update it. The list shows while it is open and has rows, is loading, has an error, has a no-match row, or has an `emptyTitle` / `emptyDescription` to show. Unbound, the field keeps it itself and starts at `defaultOpen`; bound, the parent can open or close it, and every open and close the combobox makes emits `update:open`. Opening is refused while `disabled` or `readonly`. |
 
 ## Events
 
-| Event    | Payload                                                             | Notes                                                                      |
-| -------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `search` | `string`                                                            | The typed text, on each keystroke while the list is open (server filters). |
-| `create` | `(event: MouseEvent \| KeyboardEvent \| FocusEvent, value: string)` | A value that matches no option was committed (`allowCustom`).              |
-| `retry`  | `(event: MouseEvent)`                                               | Try again was pressed in the failed state (`error`); repeat the request.   |
+| Event    | Payload                                                             | Notes                                                                                                                                                                                                                                                              |
+| -------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `search` | `string`                                                            | The typed text, on each keystroke while the list is open (server filters). With `filter` off it also fires once with an empty text when a search ends in a pick, a commit or a restore, so the server lists every option again; Clear always sends the empty text. |
+| `create` | `(event: MouseEvent \| KeyboardEvent \| FocusEvent, value: string)` | A value that matches no option was committed (`allowCustom`). Text that names a disabled option is never committed: the field restores the last value.                                                                                                             |
+| `retry`  | `(event: MouseEvent)`                                               | Try again was pressed in the failed state (`error`); repeat the request.                                                                                                                                                                                           |
 
 ## Slots
 
@@ -141,7 +141,7 @@ The list is rendered by the component itself (teleported to `body`, positioned w
 - `data-disabled`, `data-invalid` on the root mirror the resolved props (prop or `Field`)
 - `data-clearable` on the field's anchor while the clear button shows; the field then keeps room at its inline end for the button
 - Option rows: `data-active` (the keyboard/pointer highlight), `data-selected` (equals the committed value), `data-disabled`
-- The field shows the selected option's `label` when the value equals an option's `value`, otherwise the value itself
+- The field shows the selected option's `label` when the value equals an option's `value`, otherwise the value itself; a value whose option left `options` (a narrowed server list) keeps the label it last had
 - `data-side` (`bottom` | `top`) and `data-align` (`start`) on the panel mirror where it landed after flipping; `start` follows the text direction, so under `rtl` the panel lines up with the field's right edge
 
 ## Motion & Animations
@@ -179,9 +179,9 @@ The list is rendered by the component itself (teleported to `body`, positioned w
 ## Accessibility (WCAG 2.1 AA)
 
 - ARIA 1.2 combobox: the `<input>` has `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, `aria-controls` (the listbox id) and `aria-activedescendant` (the highlighted option); the list is `role="listbox"`, rows are `role="option"` with `aria-selected` and `aria-disabled`; grouped rows sit in `role="group"` named by their title (`aria-labelledby`).
-- Keyboard map: focus or `ArrowDown` opens the list, scrolled so the committed option (when the value is one of the options) sits in the middle of the list; `ArrowDown`/`ArrowUp` move the highlight (wrapping, skipping disabled rows); `Home`/`End` move it to the first/last option while the list is open (otherwise the caret moves); `Enter` commits the highlighted option, or the typed text when nothing is highlighted (`allowCustom`); `Escape` closes the list, and a second `Escape` restores the last committed text; `Tab` commits the highlighted option or the typed text and moves on; `Alt+ArrowUp` closes.
+- Keyboard map: focus, a click on the field or `ArrowDown` opens the list, scrolled so the committed option (when the value is one of the options) sits in the middle of the list; `ArrowDown`/`ArrowUp` move the highlight (wrapping, skipping disabled rows); `Home`/`End` move it to the first/last option while the list is open (otherwise the caret moves); `Enter` commits the highlighted option, or the typed text when nothing is highlighted (`allowCustom`); `Escape` closes the list, and a second `Escape` restores the last committed text; `Tab` commits the highlighted option or the typed text and moves on; `Alt+ArrowUp` closes. While the list shows a Try again or Load more button, `Tab` goes to that button first and the list stays open: `Enter` or `Space` presses it and focus returns to the field, `Shift+Tab` returns to the field, `Escape` closes the list and returns to the field, and `Tab` past the last button commits as above, closes the list and moves on. Keys of an IME composition are left to the input method.
 - Nested overlays: the open list joins the shared overlay layer stack (`useOverlayLayer`) as a transient layer (focus stays in the input), so inside a `Popover`, `Dialog` or `Drawer` picking a suggestion or pressing `Escape` closes only the list; the host overlay stays open.
-- Focus stays in the input the whole time; pointer clicks on rows and on the Try again and Load more buttons do not move focus (`mousedown.prevent` on the panel), and the input's blur does not close the list when focus moves into the panel.
+- Focus stays in the input except while `Tab` is on a Try again or Load more button; pointer clicks on rows and on the Try again and Load more buttons do not move focus (`mousedown.prevent` on the panel), and the input's blur does not close the list when focus moves into the panel; focus leaving the panel for anywhere but the field commits the typed text and closes it, as leaving the field does. Pressing the clear button does not blur the field, so the typed text is dropped, never committed.
 - Announcements go through the page's one live region (`useAnnouncer`, through `ListState`): the result count after each change of the typed text, the no-match text, "Loading options", the error message. The component writes no `aria-live` of its own.
 - Try again and Load more sit outside the `listbox` element, so they are never read as options.
 - The clear button is a real button with an accessible name ("Clear"), reachable by Tab only while there is a value, and returns focus to the input.

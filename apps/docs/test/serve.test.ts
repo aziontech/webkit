@@ -122,6 +122,11 @@ test('hashed app assets are cached for good, so a preview frame reuses the page 
   assert.equal(cachePolicy('/_app/logo.svg', '.svg'), null)
 })
 
+test('a malformed percent sign gets the not-found answer and the server keeps running', async () => {
+  assert.equal((await fetch(`${base}/%`)).status, 404)
+  assert.equal((await fetch(`${base}/notes.txt`)).status, 200)
+})
+
 test('a page is served no-cache', async () => {
   const response = await fetch(`${base}/`)
   assert.equal(response.headers.get('cache-control'), 'no-cache')

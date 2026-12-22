@@ -121,7 +121,9 @@
         :key="page.id"
         class="flex items-center justify-between gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-sm)"
       >
-        <span class="text-label-code-sm text-(--text-default)"
+        <span
+          dir="ltr"
+          class="text-label-code-sm text-(--text-default)"
           >{{ page.code }} {{ page.path }}</span
         >
         <span class="text-body-xs text-(--text-muted)">{{ connectorLabel(page.connectorId) }}</span>

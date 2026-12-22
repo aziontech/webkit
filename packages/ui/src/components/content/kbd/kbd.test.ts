@@ -10,6 +10,7 @@ import Separate from '../../../../examples/kbd/separate.vue'
 import Sizes from '../../../../examples/kbd/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
+import Button from '../../action/button/button.vue'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import Kbd from './kbd.vue'
 
@@ -47,7 +48,18 @@ describe('Kbd', () => {
     const { getByTestId } = render(Kbd, { slots: { default: () => 'K' } })
     const classes = getByTestId('kbd').classList
     expect(classes.contains('pointer-coarse:in-[button]:hidden')).toBe(true)
-    expect(classes.contains('in-[button:disabled]:text-(--text-disabled)')).toBe(true)
+    expect(
+      classes.contains('in-[button:is(:disabled,[aria-disabled=true])]:text-(--text-disabled)')
+    ).toBe(true)
+  })
+
+  it.each([
+    ['disabled', { disabled: true }],
+    ['disabled with a reason', { disabled: true, disabledReason: 'Nothing to save' }],
+    ['loading', { loading: true }]
+  ])('matches the greyed state of a %s Button', (_, props) => {
+    const { getByTestId } = render(Button, { props, slots: { default: () => h(Kbd, () => 'S') } })
+    expect(getByTestId('kbd').closest('button:is(:disabled,[aria-disabled=true])')).not.toBeNull()
   })
 
   it('renders the shift modifier glyph before the key', () => {
@@ -200,9 +212,7 @@ describe('Kbd', () => {
     it('draws the navigation keys small beside their words in the NavigationHint example', async () => {
       const view = render(NavigationHint)
       const roots = view.getAllByTestId('kbd')
-      expect(roots.slice(0, 3).every((root) => root.getAttribute('data-size') === 'small')).toBe(
-        true
-      )
+      expect(roots.map((root) => root.getAttribute('data-size'))).toEqual(Array(4).fill('small'))
       expect(roots[0]).toHaveAttribute('data-variant', 'separate')
       expect(view.getByText('to navigate')).toBeTruthy()
       expect(view.getByText('to switch tabs')).toBeTruthy()

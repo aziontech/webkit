@@ -13,6 +13,7 @@ import { AREA_ROUTES, demoPagePath, DEMOS_PATH, PLANNED_PAGES } from '../src/lib
 import { messages } from '../src/lib/i18n.ts'
 import { createNav } from '../src/lib/nav-build.ts'
 import { fullSidebarTree } from '../src/lib/sidebar-tree.ts'
+import { stagePlaces } from '../src/lib/stage.ts'
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -98,4 +99,17 @@ test('the demo page takes every word from the catalog', () => {
     assert.doesNotMatch(template, />\s*[A-Za-z][^<{]*</, file)
     assert.doesNotMatch(template, /\s(title|description)="[A-Za-z]/, file)
   }
+})
+
+test('the block list numbers a step as the picker does, over the steps the stage shows', () => {
+  const link = (id: string) => ({ href: `/blocks/${id}`, title: id })
+  const shown = [
+    { blocks: [link('view/view-table')] },
+    { blocks: [link('create/create-page'), link('view/view-table')] },
+    {}
+  ]
+  assert.deepEqual(stagePlaces(shown, '/blocks/view/view-table'), [1, 2])
+  assert.deepEqual(stagePlaces(shown, '/blocks/create/create-page'), [2])
+  assert.deepEqual(stagePlaces(shown, '/blocks/state/state-loading'), [])
+  assert.match(read('src/pages/demo-page.vue'), /stagePlaces\(stages\.value,/)
 })

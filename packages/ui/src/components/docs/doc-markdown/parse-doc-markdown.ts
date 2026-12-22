@@ -58,7 +58,7 @@ export type DocMarkdownAlign = 'start' | 'center' | 'end'
 export type DocMarkdownNode =
   | { type: 'heading'; depth: 1 | 2 | 3 | 4; text: string; id: string }
   | { type: 'paragraph'; text: string }
-  | { type: 'list'; ordered: boolean; items: DocMarkdownListItem[] }
+  | { type: 'list'; ordered: boolean; start?: number; items: DocMarkdownListItem[] }
   | { type: 'code'; lang: string; meta: DocMarkdownAttributes; code: string }
   | { type: 'table'; head: string[]; align: DocMarkdownAlign[]; rows: string[][] }
   | { type: 'blockquote'; children: DocMarkdownNode[] }
@@ -132,7 +132,8 @@ const DOC_MARKDOWN_BLOCK_TAGS: readonly string[] = [
 
 const DOC_MARKDOWN_INLINE_TAGS: readonly string[] = ['StatusIndicator', 'Tooltip']
 
-const INLINE_TAG = /<([A-Z][A-Za-z0-9]*)\b((?:"[^"]*"|'[^']*'|[^>"'])*?)(?:\/>|>([\s\S]*?)<\/\1>)/g
+const INLINE_TAG_OR_CODE =
+  /\\[\\`]|`[^`]*`|<([A-Z][A-Za-z0-9]*)\b((?:"[^"]*"|'[^']*'|[^>"'])*?)(?:\/>|>([\s\S]*?)<\/\1>)/g
 
 const splitFrontmatter = (
   source: string
@@ -155,7 +156,7 @@ export const parseDocInline = (
 ): DocMarkdownInline[] => {
   const tokens: DocMarkdownInline[] = []
   let last = 0
-  for (const match of text.matchAll(INLINE_TAG)) {
+  for (const match of text.matchAll(INLINE_TAG_OR_CODE)) {
     const [raw, name, attributes, inner] = match
     if (!name || !inlineTags.includes(name)) continue
     const start = match.index ?? 0
@@ -172,6 +173,26 @@ export const parseDocInline = (
   return tokens
 }
 
+const unlink = (tokens: MarkdownInline[]): MarkdownInline[] =>
+  tokens.flatMap((token) => {
+    if (token.type === 'link') return unlink(token.children)
+    if (token.type !== 'strong' && token.type !== 'em') return [token]
+    return [{ ...token, children: unlink(token.children) }]
+  })
+
+export const parseDocHeading = (text: string): DocMarkdownInline[] =>
+  parseDocInline(text).flatMap((token): DocMarkdownInline[] => {
+    if (token.type !== 'component') return unlink([token])
+    return token.name === 'Tooltip' ? unlink(token.children) : [token]
+  })
+
+const headingText = (text: string): string =>
+  parseDocHeading(text)
+    .map((token) =>
+      token.type === 'component' ? String(token.props['label'] ?? '') : plainText([token])
+    )
+    .join('')
+
 const updateAnchor = (props: DocMarkdownAttributes): string => {
   const label = String(props['label'] ?? '')
   const title = String(props['title'] ?? '')
@@ -179,26 +200,45 @@ const updateAnchor = (props: DocMarkdownAttributes): string => {
   return anchor ? String(anchor) : slugify(title ? `${label} ${title}` : label)
 }
 
-const dedupeIds = (nodes: DocMarkdownNode[], seen: Map<string, number>): void => {
-  const claim = (base: string) => {
-    const count = seen.get(base) ?? 0
-    seen.set(base, count + 1)
-    return count > 0 ? `${base}-${count + 1}` : base
+const childrenOf = (node: DocMarkdownNode): DocMarkdownNode[] => {
+  if (node.type === 'list') return node.items.flatMap((item) => item.children)
+  return node.type === 'component' || node.type === 'blockquote' ? node.children : []
+}
+
+const isUpdate = (node: DocMarkdownNode): node is Extract<DocMarkdownNode, { type: 'component' }> =>
+  node.type === 'component' &&
+  node.name === 'Update' &&
+  Boolean(node.props['anchor'] || node.props['title'] || node.props['label'])
+
+const dedupeIds = (
+  nodes: DocMarkdownNode[],
+  seen = new Map<string, number>(),
+  sections = { count: 0 }
+): void => {
+  const claim = (slug: string) => {
+    sections.count += 1
+    const base = slug || `section-${sections.count}`
+    let count = (seen.get(base) ?? 0) + 1
+    let id = count > 1 ? `${base}-${count}` : base
+    while (seen.has(id)) {
+      count += 1
+      id = `${base}-${count}`
+    }
+    seen.set(id, 1)
+    seen.set(base, count)
+    return id
   }
   for (const node of nodes) {
-    if (node.type === 'heading' && node.id) node.id = claim(node.id)
-    if (node.type === 'component' && node.name === 'Update') {
-      const base = updateAnchor(node.props)
-      if (base) node.props['anchor'] = claim(base)
-    }
-    if (node.type === 'component' || node.type === 'blockquote') dedupeIds(node.children, seen)
+    if (node.type === 'heading') node.id = claim(node.id)
+    if (isUpdate(node)) node.props['anchor'] = claim(updateAnchor(node.props))
+    dedupeIds(childrenOf(node), seen, sections)
   }
 }
 
 const headingOf = (node: DocMarkdownNode): DocMarkdownHeading | null => {
   if (node.type === 'heading')
-    return node.depth >= 2 && node.depth <= 3 && node.id
-      ? { id: node.id, text: plainText(parseInline(node.text)), depth: node.depth }
+    return node.depth >= 2 && node.depth <= 3
+      ? { id: node.id, text: headingText(node.text), depth: node.depth }
       : null
   if (node.type !== 'component' || node.name !== 'Update' || !node.props['anchor']) return null
   const text = String(node.props['title'] || node.props['label'] || '')
@@ -212,7 +252,7 @@ const collectHeadings = (
   for (const node of nodes) {
     const heading = headingOf(node)
     if (heading) acc.push(heading)
-    if (node.type === 'component' || node.type === 'blockquote') collectHeadings(node.children, acc)
+    collectHeadings(childrenOf(node), acc)
   }
   return acc
 }
@@ -230,7 +270,7 @@ export const readDocMarkdown = (
     )
   }
   const nodes = parseBlocks(reader, body.split('\n'))
-  dedupeIds(nodes, new Map())
+  dedupeIds(nodes)
   return { frontmatter, nodes, headings: collectHeadings(nodes) }
 }
 

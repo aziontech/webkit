@@ -7,7 +7,10 @@
 </script>
 
 <template>
-  <Field class="w-full max-w-(--container-md)">
+  <Field
+    disabled
+    class="w-full max-w-(--container-md)"
+  >
     <Field.Label>Reply</Field.Label>
     <MarkdownEditor
       v-model="reply"

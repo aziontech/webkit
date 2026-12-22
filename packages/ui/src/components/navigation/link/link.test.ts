@@ -70,6 +70,24 @@ describe('Link', () => {
     expect(wrap.textContent).toBe('\u2060')
   })
 
+  it('centres the external glyph on the text without growing the line', async () => {
+    await document.fonts.ready
+    const line = (target: '_self' | '_blank') => {
+      const view = render({
+        components: { Link },
+        template: `<p class="text-body-sm">Read <Link label="CLI docs" href="https://example.com" target="${target}" inline /><span data-testid="base" style="display: inline-block"></span></p>`
+      })
+      const box = view.container.querySelector('p')!.getBoundingClientRect()
+      const baseline = view.getByTestId('base').getBoundingClientRect().bottom
+      const glyph = view.queryByTestId('link__icon')?.getBoundingClientRect()
+      view.unmount()
+      return { height: box.height, baseline, glyph }
+    }
+    const { height, baseline, glyph } = line('_blank')
+    expect(glyph!.bottom - baseline).toBeCloseTo(1.75, 0)
+    expect(height).toBeCloseTo(line('_self').height, 0)
+  })
+
   it('gives a standalone link a touch hit area and an inline link none', () => {
     const standalone = render(Link, { props: { label: 'Docs', href: '/docs' } })
     expect(
@@ -228,6 +246,22 @@ describe('Link', () => {
 
     expect(emitted().click).toBeUndefined()
   })
+
+  it.each([false, true])(
+    'has no destination while disabled, so no click of any button can open it (inline=%s)',
+    async (inline) => {
+      const href = 'https://example.com/docs'
+      const { getByTestId, rerender } = render(Link, {
+        props: { href, inline, disabled: true, label: 'Docs' }
+      })
+      const root = getByTestId('link')
+      expect(root.hasAttribute('href')).toBe(false)
+      expect(root.getAttribute('role')).toBe('link')
+      await rerender({ disabled: false })
+      expect(root.getAttribute('href')).toBe(href)
+      expect(root.hasAttribute('role')).toBe(false)
+    }
+  )
 
   it('reflects the size prop on data-size and has no disabled attrs when enabled', () => {
     const { getByTestId } = render(Link, { props: { size: 'medium', disabled: false } })

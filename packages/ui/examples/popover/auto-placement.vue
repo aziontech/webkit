@@ -22,7 +22,7 @@
 <template>
   <ul
     aria-label="Workloads"
-    class="h-[20rem] w-full max-w-(--container-md) overflow-y-auto rounded-(--shape-card) border border-(--border-default)"
+    class="h-[18rem] w-full max-w-(--container-md) overflow-y-auto rounded-(--shape-card) border border-(--border-default)"
   >
     <li
       v-for="workload in workloads"

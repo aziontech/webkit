@@ -29,7 +29,7 @@
   defineProps<Props>()
 
   const FLAME_BAR_CLASS =
-    'absolute inset-y-0 start-[calc(var(--trace-span-offset)*100%)] flex w-[calc(var(--trace-span-width)*100%)] min-w-1 cursor-pointer items-center overflow-hidden ' +
+    'absolute bottom-0 h-(--size-6) pointer-coarse:h-(--size-11) start-[calc(var(--trace-span-offset)*100%)] flex w-[calc(var(--trace-span-width)*100%)] min-w-1 cursor-pointer items-center overflow-hidden ' +
     'rounded-(--shape-button) border transition-opacity duration-moderate-01 ease-productive-entrance outline-offset-1 ' +
     'focus-ring motion-reduce:transition-none ' +
     'data-dimmed:opacity-40 ' +
@@ -39,7 +39,7 @@
     'data-root:data-[status=success]:border-(--info-border) data-root:data-[status=success]:bg-(--info) ' +
     'data-[status=running]:border-(--warning-border) data-[status=running]:bg-(--warning)'
   const FLAME_BAR_LABEL_CLASS =
-    'truncate px-(--spacing-xs) text-label-sm whitespace-nowrap tabular-nums ' +
+    'relative z-1 truncate bg-inherit px-(--spacing-xs) text-label-sm whitespace-nowrap tabular-nums ' +
     'data-[status=error]:text-(--danger-foreground) data-[status=success]:text-(--success-foreground) ' +
     'data-root:data-[status=success]:text-(--info-foreground) ' +
     'data-[status=running]:text-(--warning-foreground)'
@@ -114,7 +114,7 @@
           :style="{ '--trace-event-at': String(mark.at) }"
           :data-testid="`${testId}__event`"
           aria-hidden="true"
-          class="pointer-events-none absolute -inset-y-0.5 start-[calc(var(--trace-event-at)*100%)] -ms-px w-0.5 rounded-full bg-(--text-default) ring-1 ring-(--bg-surface)"
+          class="pointer-events-none absolute -bottom-0.5 h-[calc(var(--size-6)+0.25rem)] pointer-coarse:h-[calc(var(--size-11)+0.25rem)] start-[calc(var(--trace-event-at)*100%)] -ms-px w-0.5 rounded-full bg-(--text-default) ring-1 ring-(--bg-surface)"
         />
       </template>
     </div>

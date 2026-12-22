@@ -16,7 +16,8 @@
 
   const ROOT_CLASS =
     'flex items-center self-stretch shrink-0 bg-(--bg-canvas) text-label-sm text-(color:--text-muted) px-(--spacing-md) ' +
-    '[[data-size=small]_&]:px-(--spacing-sm) [[data-size=large]_&]:px-(--spacing-md)'
+    '[[data-size=small]_&]:px-(--spacing-sm) [[data-size=large]_&]:px-(--spacing-md) ' +
+    '[[data-disabled]>&]:bg-transparent [[data-disabled]>&]:text-(--text-disabled)'
 </script>
 
 <template>

@@ -9,7 +9,7 @@ export const tokenPurpose = {
   '--secondary-foreground': 'Text and icons on a --secondary fill.',
   '--accent':
     'A live state or a connection, never an action: a switch on, a slider fill, diagram edges.',
-  '--accent-mask': 'A translucent accent tint; defined, not used by any component yet.',
+  '--accent-mask': 'The fill of a disabled switch or menu switch that is on.',
   '--accent-selected': 'A selected accent mark; defined, not used by any component yet.',
   '--accent-foreground': 'Text and icons on an --accent fill.',
   '--brand-blue': 'The azion.com blue for brand marks only, such as the eyebrow cursor.',
@@ -19,7 +19,7 @@ export const tokenPurpose = {
   '--bg-surface-raised': 'Menus, popovers and the chart tooltip that float above a surface.',
   '--bg-mask': 'The hover layer on outline and ghost buttons.',
   '--bg-surface-overlay':
-    'A third surface step; defined, not used by any component yet; text on it is --text-default.',
+    'A striped table row in light and a small neutral badge; text on it is --text-default.',
   '--bg-placeholder': 'The translucent fill a loading placeholder reserves the space with.',
   '--bg-placeholder-highlight': 'The sweep that passes over a loading placeholder.',
   '--bg-hover': 'The hover fill of an interactive row, item or control.',
@@ -65,7 +65,7 @@ export const tokenPurpose = {
   '--danger': 'The box of an error message, tag or badge, and the danger button.',
   '--danger-border': 'The edge of a danger box and the outline of an invalid field.',
   '--danger-mask':
-    'The soft tint behind a error alert; text on it stays --text-default, the icon --danger-mark.',
+    'The soft tint behind an error alert; text on it stays --text-default, the icon --danger-mark.',
   '--danger-foreground': 'Text and icons on --danger; on a surface, --danger-mark.',
   '--danger-mark': 'An error mark standing on the page: the status dot, the outcome disc.',
   '--info': 'The box of an informational message, tag or badge.',
@@ -140,7 +140,7 @@ export const tokenPurpose = {
   '--spacing-xs': 'The gap between the parts of one control, such as its label and its icon.',
   '--spacing-sm': 'The gap between related controls in a row.',
   '--spacing-md': 'The gap between the parts of one section and the padding of a control.',
-  '--spacing-lg': 'Card padding and the page boundary inset; grows at sm.',
+  '--spacing-lg': 'The padding of a card with no header and the page boundary inset; grows at sm.',
   '--spacing-xl': 'The gap between page sections; grows at sm and xl.',
   '--spacing-2xl': 'The largest gap, between marketing bands; grows at sm and xl.',
   '--layout-boundary-inline': 'The side inset of a page body.',

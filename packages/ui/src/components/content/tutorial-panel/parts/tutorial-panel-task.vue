@@ -74,7 +74,7 @@
     :data-status="status"
     :data-active="active || null"
     :aria-current="active ? 'step' : undefined"
-    class="group/task flex w-full items-start gap-(--spacing-2xs)"
+    class="group/task flex w-full items-start gap-(--spacing-xs)"
   >
     <span
       aria-hidden="true"

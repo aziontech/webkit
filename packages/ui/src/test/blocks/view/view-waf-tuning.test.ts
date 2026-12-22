@@ -188,3 +188,49 @@ describe('view/view-waf-tuning shortcut list (A8-B04-10)', () => {
     expect(listed().filter((label) => label === 'Focus search')).toHaveLength(1)
   })
 })
+
+describe('view/view-waf-tuning filter, export and selection (A9-B07-14, A9-B07-15)', () => {
+  const isOff = (el: Element) => (el as HTMLButtonElement).disabled
+
+  it('turns the filter, Minimum hits and the actions off when the matches fail to load', () => {
+    const view = render(ViewWafTuning, {
+      props: { matches: sampleMatches, error: 'Failed.', defaultSelectedKeys: ['1015'] }
+    })
+    expect(isOff(view.getByRole('combobox', { name: 'Filter matched requests' }))).toBe(true)
+    expect(isOff(view.getByLabelText('Minimum hits'))).toBe(true)
+    expect(isOff(view.getByRole('button', { name: 'Allow 1 selected' }))).toBe(true)
+    expect(isOff(view.getByRole('button', { name: 'Refresh matched requests' }))).toBe(false)
+  })
+
+  it('turns Download CSV off when the filter matches no rule', () => {
+    const view = render(ViewWafTuning, { props: { defaultSearch: 'kubernetes' } })
+    expect(isOff(view.getByRole('button', { name: 'Download CSV' }))).toBe(true)
+  })
+
+  it('keeps the checked rules when Minimum hits rises above them', async () => {
+    const view = render(ViewWafTuning, {
+      props: { matches: sampleMatches, defaultSelectedKeys: ['1302'] }
+    })
+    const minimum = view.getByLabelText('Minimum hits')
+    await fireEvent.update(minimum, '1000')
+    await fireEvent.blur(minimum)
+    await waitFor(() =>
+      expect(view.container.querySelector('table')!.textContent).not.toContain('1302')
+    )
+    await fireEvent.click(view.getByRole('button', { name: 'Allow 1 selected' }))
+    const dialog = await waitFor(() => document.querySelector<HTMLElement>('[role="dialog"]')!)
+    expect(dialog.textContent).toContain('1302')
+  })
+
+  it('does not advise widening the widest range', async () => {
+    const widest = render(ViewWafTuning, { props: { matches: [], range: '7d' } })
+    await waitFor(() =>
+      expect(widest.container.textContent).toContain(
+        'in the last 7 days. Come back as traffic arrives.'
+      )
+    )
+    widest.unmount()
+    const shorter = render(ViewWafTuning, { props: { matches: [], range: '24h' } })
+    await waitFor(() => expect(shorter.container.textContent).toContain('Widen the time range'))
+  })
+})

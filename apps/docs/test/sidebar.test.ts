@@ -465,6 +465,14 @@ test('no breadcrumb links to the page it sits on', () => {
   )
 })
 
+test('no area page shows a breadcrumb that holds only its own title', () => {
+  for (const page of AREA_PAGES)
+    assert.notEqual(areaPageCrumbs(t, page, 'Title').length, 1, page.path)
+  const start = AREA_PAGES.find((page) => page.path === '/product-ui')
+  assert.ok(start)
+  assert.deepEqual(areaPageCrumbs(t, start, 'Get started'), [])
+})
+
 test('the Marketing sections read Website, Assets and Azion Kit', () => {
   assert.equal(messages.marketingWebsite, 'Website')
   assert.equal(messages.marketingTemplates, 'Azion Kit')

@@ -8,6 +8,7 @@
   import ResizableRoot from '@aziontech/ui/resizable-root'
   import Skeleton from '@aziontech/ui/skeleton'
   import type { TreeItem } from '@aziontech/ui/tree'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
   import { useFilesPane } from './composables/use-files-pane'
@@ -17,6 +18,7 @@
     ancestorsOf,
     buildTree,
     diffStats,
+    editorLineCount,
     fileName,
     languageOf,
     lineCount,
@@ -94,6 +96,7 @@
   const diffView = defineModel<DetailSourceDiffView>('diffView', { default: 'unified' })
   const selectedKey = defineModel<string>('selectedKey', { default: '' })
 
+  const { formatFileSize } = useLocale()
   const copy = computed<SourceCopy>(() => ({ ...SOURCE_COPY, ...props.labels }))
 
   const allFiles = computed(
@@ -201,8 +204,10 @@
         text.deletions(stats.removed)
       )
     }
-    const code = view.value === 'edit' ? editorValue.value : file.value.code
-    return copy.value.fileSummary(copy.value.lines(lineCount(code)), sizeOf(code))
+    const editing = view.value === 'edit'
+    const code = editing ? editorValue.value : file.value.code
+    const count = editing ? editorLineCount(code) : lineCount(code)
+    return copy.value.fileSummary(copy.value.lines(count), formatFileSize(sizeOf(code)))
   })
 
   const tabs = computed(() =>

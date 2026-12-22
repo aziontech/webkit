@@ -103,23 +103,27 @@
         <template #cell-name="{ row }">
           <span class="flex min-w-0 items-center gap-(--spacing-xs)">
             <HierarchyResourceMark :resource="row" />
-            <span class="flex min-w-0 flex-col">
-              <span class="truncate text-label-md text-(--text-default)">{{ row.name }}</span>
-              <span
-                aria-hidden="true"
-                data-slot="narrow-summary"
-                class="truncate text-body-xs text-(--text-muted) sm:hidden"
-                dir="ltr"
-                >{{ row.id }}</span
-              >
+            <span
+              class="flex min-w-0 flex-wrap items-center gap-x-(--spacing-xs) gap-y-(--spacing-2xs)"
+            >
+              <span class="flex min-w-0 max-w-full flex-col">
+                <span class="truncate text-label-md text-(--text-default)">{{ row.name }}</span>
+                <span
+                  aria-hidden="true"
+                  data-slot="narrow-summary"
+                  class="truncate text-body-xs text-(--text-muted) sm:hidden"
+                  dir="ltr"
+                  >{{ row.id }}</span
+                >
+              </span>
+              <Tag
+                v-if="row.id === currentId"
+                :label="copy.current"
+                severity="neutral"
+                size="small"
+                class="shrink-0"
+              />
             </span>
-            <Tag
-              v-if="row.id === currentId"
-              :label="copy.current"
-              severity="neutral"
-              size="small"
-              class="shrink-0"
-            />
           </span>
         </template>
         <template #cell-id="{ row, value }">
@@ -205,11 +209,8 @@
         </template>
         <template #footer>
           <TableFooter v-if="!loading">
-            <p
-              class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
-              dir="auto"
-            >
-              {{ copy.resourcesCount(resourceCount) }}
+            <p class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)">
+              <bdi>{{ copy.resourcesCount(resourceCount) }}</bdi>
             </p>
           </TableFooter>
         </template>

@@ -64,6 +64,14 @@ export function inSrc(layout, file) {
   return layout.srcDir === '.' ? file : `${layout.srcDir}/${file}`
 }
 
+const ROOT_ALIAS = /^(?:@@|~~)\//
+const SRC_ALIAS = { nuxt: /^[@~]\//, vite: /^@\// }
+
+export function aliasedPath(layout, specifier) {
+  if (layout.framework === 'nuxt' && ROOT_ALIAS.test(specifier)) return specifier.slice(3)
+  return SRC_ALIAS[layout.framework].test(specifier) ? inSrc(layout, specifier.slice(2)) : null
+}
+
 export function srcLabel(layout) {
   return layout.srcDir === '.' ? 'the project root' : `${layout.srcDir}/`
 }

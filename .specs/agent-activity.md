@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: 16c0b75d72c75402e0042bad8b6494eb24e4ba9f7085f350889a1345a430383c
+checksum: ab96022228a55c29b799d10bb4a0b2bce3ced7aab72cfda3a91bc059b524547c
 created: 2026-11-19
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # AgentActivity — Component Spec
@@ -105,7 +105,7 @@ _No slots._
 - The disclosure (`{count} steps`, chevron) appears only with two or more steps.
 - Step glyphs: `running` a `Spinner`; `success` `az az-circle-check`; `error` `az az-circle-x`; `canceled` `az az-circle-stop`; `skipped` `az az-circle-minus`; `pending` a CSS ring at the glyph size (`rounded-full border border-dashed border-(--text-muted)`), not an icon. Pending, canceled and skipped titles are muted.
 - Outcomes: the run is failed when a step is `error`; stopped when no step is `running`, `pending` or `error` and at least one is `canceled` (the reader or the owner stopped it; the current-step rule then picks the last `canceled` step, so `data-status` is `canceled`); finished when every step is `success` or `skipped`.
-- No steps: the root renders no rows and no `data-status`; the first step announced after an empty mount is heard through the page's one polite live region.
+- No steps: the root renders no rows, no list box and no `data-status`; the first step announced after an empty mount is heard through the page's one polite live region.
 - `loading`, `disabled`, `readonly` and `invalid` do not apply: progress is carried by the `running` step status, and the toggle is the only control.
 
 ## Motion & Animations
@@ -165,10 +165,10 @@ _None._
 
 ## Right-to-left
 
-- Layout: logical utilities only (`ms-`, `ps-`, `text-start`); the glyph column sits on the inline start. The list has no guide rule.
+- Layout: logical flow only (flex rows, no physical side); the glyph column sits on the inline start. The list has no guide rule.
 - Icons: the chevron points to the inline end when closed and turns 90° open, so it turns the other way in right-to-left; the status circles are not mirrored.
 - Keyboard: none beyond the toggle.
-- User data: titles and descriptions render with `dir="auto"`, so a file name or identifier keeps its own direction.
+- User data: titles and descriptions render with `dir="auto"`, so a file name or identifier keeps its own direction, and align to the inline start of the card, beside their glyph.
 
 ## Responsive
 

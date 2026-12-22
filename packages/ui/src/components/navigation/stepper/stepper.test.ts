@@ -248,6 +248,17 @@ describe('Stepper', () => {
       expect(review.getAttribute('aria-busy')).toBeNull()
     })
 
+    it.each(['error', 'running'])('keeps aria-current on the current step in %s', (status) => {
+      const view = render(Rail, { props: { start: 'configure', configureStatus: status } })
+      const [host, configure, review] = stepsOf(view)
+
+      expect(configure.dataset.status).toBe(status)
+      expect(configure.dataset.active).toBeUndefined()
+      expect(buttonIn(configure).getAttribute('aria-current')).toBe('step')
+      expect(buttonIn(host).getAttribute('aria-current')).toBeNull()
+      expect(buttonIn(review).getAttribute('aria-current')).toBeNull()
+    })
+
     it('names each step state for screen readers', () => {
       const view = render(Rail, { props: { start: 'configure' } })
       expect(view.getByText('Completed')).toBeInTheDocument()

@@ -57,7 +57,7 @@
   const BAR_DURATION_CLASS =
     'pointer-events-none absolute start-full top-1/2 z-1 ms-(--spacing-2xs) -translate-y-1/2 text-label-sm whitespace-nowrap tabular-nums ' +
     'data-flip:start-auto data-flip:end-full data-flip:ms-0 data-flip:me-(--spacing-2xs) ' +
-    'data-wide:start-(--spacing-xs) data-wide:ms-0 ' +
+    'data-wide:start-(--spacing-xs) data-wide:-ms-0.5 data-wide:bg-inherit data-wide:px-0.5 ' +
     'text-(--text-default) not-data-wide:data-[status=error]:text-(--text-danger) ' +
     'data-wide:data-[status=error]:text-(--danger-foreground) data-wide:data-[status=success]:text-(--success-foreground) ' +
     'data-wide:data-root:data-[status=success]:text-(--info-foreground) ' +

@@ -3,6 +3,7 @@ import './reflow.css'
 import { render } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import SelectDisabled from '../../examples/select/disabled.vue'
 import Checkbox from '../components/input/checkbox/checkbox.vue'
 import Switch from '../components/input/switch/switch.vue'
 
@@ -85,5 +86,22 @@ describe('a disabled Switch reads on and off apart', () => {
     expect(on.border).not.toBe('rgba(0, 0, 0, 0)')
     expect(on.track).not.toBe(off.track)
     expect(contrast(on.handle, off.handle), `${on.handle} vs ${off.handle}`).toBeGreaterThan(1.2)
+  })
+})
+
+describe('a disabled Select dims its label and its placeholder', () => {
+  it.each(['light', 'dark'] as const)('in the %s theme', (theme) => {
+    document.documentElement.dataset['theme'] = theme
+    const { getByText, getByTestId } = render(SelectDisabled)
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--text-disabled)'
+    document.body.append(probe)
+    const disabled = getComputedStyle(probe).color
+    probe.style.color = 'var(--text-default)'
+    const enabled = getComputedStyle(probe).color
+    probe.remove()
+    expect(getComputedStyle(getByText('Select a region')).color).toBe(disabled)
+    expect(getComputedStyle(getByTestId('select-trigger')).color).toBe(disabled)
+    expect(getComputedStyle(getByText('Region')).color).not.toBe(enabled)
   })
 })

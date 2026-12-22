@@ -3,6 +3,7 @@ import { illustrationPalette, type IllustrationRole, normalizeIllustrationColor 
 const PAINTS = ['fill', 'stroke', 'stop-color']
 const PAINT_OPACITY: Record<string, string> = { fill: 'fill-opacity', stroke: 'stroke-opacity' }
 const UNPAINTED = new Set(['mask', 'clipPath', 'filter'])
+const STATUS_ROLES = new Set<IllustrationRole>(['success', 'danger', 'warning', 'info'])
 const REFERENCE = /url\(#([^)]+)\)/g
 
 export interface IllustrationScene {
@@ -19,8 +20,15 @@ function isShadow(element: globalThis.Element, paint: string): boolean {
   return opacity !== null && Number(opacity) < 1
 }
 
-function roleColor(role: IllustrationRole, color: string): string {
-  return `var(--illustration-${role}, ${color})`
+function isStatusMark(element: globalThis.Element, role: IllustrationRole): boolean {
+  if (!STATUS_ROLES.has(role) || element.localName === 'text') return false
+  const behind = element.previousElementSibling as globalThis.SVGElement | null
+  return !behind?.style.fill.includes(`--illustration-${role}-surface`)
+}
+
+function roleColor(element: globalThis.Element, role: IllustrationRole, color: string): string {
+  const token = isStatusMark(element, role) ? `${role}-mark` : `illustration-${role}`
+  return `var(--${token}, ${color})`
 }
 
 function paintRoles(element: globalThis.Element): void {
@@ -34,7 +42,7 @@ function paintRoles(element: globalThis.Element): void {
     const role = illustrationPalette[color]
     if (!role || (role === 'ground' && paint !== 'stop-color' && isShadow(element, paint))) continue
     element.removeAttribute(paint)
-    ;(element as globalThis.SVGElement).style.setProperty(paint, roleColor(role, color))
+    ;(element as globalThis.SVGElement).style.setProperty(paint, roleColor(element, role, color))
   }
   for (const child of element.children) paintRoles(child)
 }

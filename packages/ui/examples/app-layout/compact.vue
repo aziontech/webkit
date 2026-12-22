@@ -90,7 +90,7 @@
         </div>
       </template>
 
-      <main class="p-(--spacing-md)">
+      <main class="px-(--layout-boundary-inline) py-(--spacing-md)">
         <PageHeader
           title="Home"
           description="Applications and functions running in this account."

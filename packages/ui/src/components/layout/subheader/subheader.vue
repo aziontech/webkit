@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { computed, ref, useAttrs } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -44,9 +44,13 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'subheader')
 
-  const anchorUrl = computed(() =>
-    props.anchor ? `${globalThis.location?.href.split('#')[0] ?? ''}#${props.anchor}` : ''
-  )
+  const readPageUrl = () => globalThis.location?.href.split('#')[0] ?? ''
+  const pageUrl = ref(readPageUrl())
+  const anchorUrl = computed(() => (props.anchor ? `${pageUrl.value}#${props.anchor}` : ''))
+
+  const refreshPageUrl = () => {
+    pageUrl.value = readPageUrl()
+  }
 
   const ANCHOR_CLASS =
     'shrink-0 opacity-0 transition-opacity duration-moderate-01 ease-productive-entrance group-hover/heading:opacity-100 group-focus-within/heading:opacity-100 [@media(hover:none)]:opacity-100 ' +
@@ -82,6 +86,10 @@
           <span
             v-if="anchor"
             :class="ANCHOR_CLASS"
+            @pointerenter="refreshPageUrl"
+            @focusin="refreshPageUrl"
+            @pointerdown="refreshPageUrl"
+            @keydown="refreshPageUrl"
           >
             <CopyButton
               :value="anchorUrl"

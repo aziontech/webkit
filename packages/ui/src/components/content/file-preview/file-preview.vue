@@ -13,7 +13,8 @@
     decodeBase64Text,
     extensionOf,
     filePreviewType,
-    formatJson
+    formatJson,
+    imageBlobType
   } from './lib/file-type'
 
   export type { FilePreviewType } from './lib/file-type'
@@ -80,6 +81,7 @@
   const { t, formatFileSize, formatNumber } = useLocale({ filePreview: en.filePreview })
   const nameId = useId()
 
+  const rootEl = ref<HTMLElement | null>(null)
   const imageFailed = ref(false)
   const mounted = ref(false)
   const pdfViewer = ref(false)
@@ -95,7 +97,7 @@
   const declaredType = computed(() => filePreviewType(props.mimeType, props.fileName))
 
   const safeSrc = computed(() => safeHref(props.src, true) ?? '')
-  const remote = useFilePreviewRemote(safeSrc, () => props.deferRemote)
+  const remote = useFilePreviewRemote(safeSrc, () => props.deferRemote, rootEl)
   const loadableSrc = computed(() => (remote.held.value ? '' : safeSrc.value))
   const drawnSrc = computed(() => loadableSrc.value || objectUrl.value)
 
@@ -156,7 +158,10 @@
     if (declaredType.value !== 'image' && declaredType.value !== 'pdf') return
     const bytes = decodeBase64(props.base64)
     if (!bytes) return
-    const type = declaredType.value === 'pdf' ? PDF_TYPE : props.mimeType
+    const type =
+      declaredType.value === 'pdf'
+        ? PDF_TYPE
+        : imageBlobType(props.mimeType, props.base64, props.fileName)
     objectUrl.value = URL.createObjectURL(new Blob([bytes], { type }))
   }
 
@@ -200,7 +205,14 @@
   )
 
   watch(
-    () => [mounted.value, props.src, props.base64, props.mimeType, declaredType.value],
+    () => [
+      mounted.value,
+      props.src,
+      props.base64,
+      props.mimeType,
+      props.fileName,
+      declaredType.value
+    ],
     makeObjectUrl
   )
 
@@ -227,6 +239,8 @@
 
 <template>
   <section
+    ref="rootEl"
+    tabindex="-1"
     data-slot="file-preview"
     v-bind="$attrs"
     :data-testid="testId"
@@ -235,7 +249,7 @@
     :data-truncated="(!loading && !error && truncated) || null"
     :aria-labelledby="nameId"
     :aria-busy="loading || undefined"
-    class="flex min-w-0 flex-col overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface)"
+    class="flex min-w-0 flex-col overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) outline-none focus-ring-offset"
   >
     <header
       class="flex min-w-0 items-center gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"

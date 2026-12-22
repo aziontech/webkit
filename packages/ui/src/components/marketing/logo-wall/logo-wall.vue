@@ -132,7 +132,7 @@
         role="listitem"
       >
         <a
-          v-if="item.href"
+          v-if="safeHref(item.href)"
           :href="safeHref(item.href) ?? undefined"
           :aria-label="`${linkText}, ${item.alt}`"
           :class="LOGO_LINK_CLASS"

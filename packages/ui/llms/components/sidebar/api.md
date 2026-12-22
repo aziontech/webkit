@@ -4,7 +4,7 @@
 
 ## Overview
 
-It belongs here, not in each shell: the interaction is not small (a pointer drag that crosses the collapse boundary continuously, a keyboard equivalent, token-derived bounds, a phase-aware transition, an affordance that brings a collapsed rail back), every app with a sidebar wants the same one, and two shells re-implementing it drift apart. Both halves are **opt-in and independent**: `resizable` adds the drag, `collapsible` adds the collapse trigger and the edge affordance. `collapsible="icon"` collapses to an **icon rail** instead of leaving the layout, `collapsible="column"` narrows the sidebar to nothing beside a bar its host keeps, and `shortcut` adds the Ctrl+B / Cmd+B toggle. With neither set the host owns the width, as before, so existing consumers are unaffected.
+It belongs here, not in each shell: the interaction is not small (a pointer drag that crosses the collapse boundary continuously, a keyboard equivalent, token-derived bounds, a phase-aware transition, an affordance that brings a collapsed rail back), every app with a sidebar wants the same one, and two shells re-implementing it drift apart. Both halves are **opt-in and independent**: `resizable` adds the drag, `collapsible` adds the collapse trigger. The edge affordance that brings the rail back comes with either, because a drag past the minimum or a double-click on the handle collapses a `resizable` rail too. `collapsible="icon"` collapses to an **icon rail** instead of leaving the layout, `collapsible="column"` narrows the sidebar to nothing beside a bar its host keeps, and `shortcut` adds the Ctrl+B / Cmd+B toggle. With neither set the host owns the width, as before, so existing consumers are unaffected.
 
 ## Props
 

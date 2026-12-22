@@ -10,20 +10,25 @@
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
   import { useAnnouncer } from '@aziontech/ui/use-announcer'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
-  import { useLocale } from '@aziontech/ui/use-locale'
+  import { LocaleInjectionKey, useLocale } from '@aziontech/ui/use-locale'
   import { parsePemCertificate } from '@aziontech/ui/utils/pem'
-  import { computed, nextTick, reactive, ref, watch } from 'vue'
+  import { computed, inject, nextTick, reactive, ref, watch } from 'vue'
 
   import { useDrawerGuard } from '../composables/use-drawer-guard'
   import { DRAWER_COPY, type DrawerCopy } from '../lib/drawer-copy'
-  import { sampleCertificatePem } from '../sample'
+  import { sampleCertificateValues } from '../sample'
   import FormDrawer from './form-drawer.vue'
   import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
 
-  interface CertificateForm {
+  /** The values of the certificate form. */
+  export interface CertificateForm {
+    /** What the certificate is called in the list. */
     name: string
+    /** `server` for a certificate with its private key, `ca` for a trusted CA. */
     kind: string
+    /** The certificate in PEM text, with its chain. */
     certificate: string
+    /** The private key in PEM text; empty for a trusted CA. */
     privateKey: string
   }
 
@@ -39,15 +44,19 @@
     defineProps<{
       /** The save is in flight: the fieldset locks and the button spins. The app closes the drawer through `v-model:open` once it succeeds. */
       loading?: boolean
+      /** The values every open starts from; `{}` opens blank. Left out, the sample renders. */
+      defaultValues?: Partial<CertificateForm>
+      /** The moment the expiry is counted from. Left out, the ConfigProvider's `now`, else the clock when the drawer opens. */
+      now?: string | number | Date
       /** Copy that replaces the English defaults, key by key. */
       labels?: Partial<DrawerCopy>
     }>(),
-    { loading: false, labels: () => ({}) }
+    { loading: false, defaultValues: undefined, now: undefined, labels: () => ({}) }
   )
 
   const emit = defineEmits<{
     /** A valid Create certificate, with the parsed expiry: run the request, then close the drawer and confirm it. */
-    submit: [event: Event, values: CertificateForm & { name: string; notAfter: Date }]
+    submit: [event: Event, values: CertificateForm & { notAfter: Date }]
   }>()
 
   const copy = computed<DrawerCopy>(() => ({ ...DRAWER_COPY, ...props.labels }))
@@ -82,22 +91,28 @@
   const submitting = computed(() => props.loading)
   const certificatePicker = useFilePicker({ accept: '.pem,.crt,.cer,application/x-pem-file' })
   const { announce } = useAnnouncer()
-  const NOW = Date.UTC(2026, 10, 10, 12)
+  const provided = inject(LocaleInjectionKey, null)?.now
+  const openedAt = ref(0)
+  const now = computed(() =>
+    props.now === undefined ? (provided?.value ?? openedAt.value) : new Date(props.now).getTime()
+  )
 
-  watch(open, (isOpen) => {
-    if (!isOpen) return
-    Object.assign(form, blankForm(), {
-      name: 'shop.example.com',
-      certificate: sampleCertificatePem
-    })
-    submitted.value = false
-    nextTick(() => guard.commit())
-  })
+  watch(
+    open,
+    (isOpen) => {
+      if (!isOpen) return
+      openedAt.value = Date.now()
+      Object.assign(form, blankForm(), props.defaultValues ?? sampleCertificateValues)
+      submitted.value = false
+      nextTick(() => guard.commit())
+    },
+    { immediate: true }
+  )
 
   const parsed = computed(() => parsePemCertificate(form.certificate))
   const readable = computed(() => (parsed.value && !parsed.value.invalid ? parsed.value : null))
   const daysLeft = computed(() =>
-    readable.value ? Math.floor((readable.value.notAfter.getTime() - NOW) / DAY) : null
+    readable.value ? Math.floor((readable.value.notAfter.getTime() - now.value) / DAY) : null
   )
   const expiry = computed((): Expiry | null => {
     const notAfter = readable.value?.notAfter

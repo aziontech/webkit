@@ -3,11 +3,11 @@ name: doc-layout
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
-checksum: 309faf1ffabadca3a7b6b75e6f25cee0e5c607dd5c693c9d3fc898612b7702a9
+checksum: 2ca4f44d6b1d47564861cca48357e47237901c70797e3d2324cf8cce4d07554b
 created: 2026-11-12
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # DocLayout — Component Spec
@@ -32,7 +32,7 @@ The documentation chrome, composed once in the app: a sticky header (at the inli
 - `DocHeading`: headings whose anchor links the layout scrolls to, clearing the sticky header; an anchored level 2 or 3 heading registers itself as an outline entry.
 - `DocChangelogEntry`: each entry registers itself as a level 2 outline entry.
 - `useHeadingOutline` (`@aziontech/ui/use-heading-navigation`): the registration a custom heading calls to join the outline.
-- `DocPageHeader`, `DocProse`, `DocPagination`: the article parts rendered in the default slot.
+- `DocPageHeader`, `DocProse`, `DocPreviousNext`: the article parts rendered in the default slot.
 - `Sidebar`, `SidebarMenu`: the navigation rail; `navigation` is mapped onto `SidebarMenu` groups.
 - `SearchTrigger`, `Command`: the header search and the palette it opens.
 - `shell/shell-docs`: the block that shows this layout with a sample docs tree.
@@ -92,7 +92,7 @@ A page (the route's component) is only its article; its anchored headings fill t
 
 | Prop            | Type                        | Default | Required | JSDoc                                                                                                                                                                            |
 | --------------- | --------------------------- | ------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `navigation`    | `DocLayoutNavGroup[]`       | `[]`    | false    | The docs tree: groups of rows, each `{ id, label, icon?, href?, tagValue?, disabled?, kind?, defaultOpen?, children? }`; an in-app `href` is followed with the router.           |
+| `navigation`    | `DocLayoutNavGroup[]`       | `[]`    | false    | The docs tree: groups of rows, each `{ id, label, icon?, href?, tagValue?, disabled?, type?, defaultOpen?, children? }`; an in-app `href` is followed with the router.           |
 | `activeKey`     | `string`                    | `''`    | false    | Id of the current row. Empty matches the current route against each row's `href`.                                                                                                |
 | `sections`      | `DocLayoutSection[]`        | `[]`    | false    | The header's section links (`Reference`, `Guides`), each `{ label, href? }`; shown from `lg`.                                                                                    |
 | `home`          | `string`                    | `'/'`   | false    | Where the Azion Docs mark links.                                                                                                                                                 |
@@ -128,8 +128,8 @@ A page (the route's component) is only its article; its anchored headings fill t
 
 ## States
 
-- Visual states: `default`; from `lg` the rail is `expanded` or `collapsed` (`Sidebar` `data-collapsed`, the edge affordance shown) and `resizing` while dragged; below `lg` the rail is a drawer (`open` / `closed`) opened from the header; the end rail shows from `xl` when the page registered at least one heading (the `aside` slot renders under the outline, never on its own); below `xl` the same outline is a collapsed "On this page" disclosure (a native `details`, `open` / closed) above the article that closes when an entry is chosen, and the `aside` content renders under the article; the palette `open` / `closed`.
-- Outline: built from the headings the page registers, in document order, updated as a page mounts, changes or leaves (a route change swaps the entries); no heading registers on the server, so the server render and the first client render carry no outline rail and it appears once the page mounts. The entry of the heading nearest the top of the viewport (under the header) carries `aria-current="location"`; choosing an entry or a heading anchor scrolls the heading under the header and updates the address hash.
+- Visual states: `default`; from `lg` the rail is `expanded` or `collapsed` (`Sidebar` `data-collapsed`, the edge affordance shown) and `resizing` while dragged; below `lg` the rail is a drawer (`open` / `closed`) opened from the header, with the menu button shown when the layout has any of `navigation`, `sections` or the `navigation-footer` slot; the end rail shows from `xl` when the page registered at least one heading (the `aside` slot renders under the outline, never on its own); below `xl` the same outline is a collapsed "On this page" disclosure (a native `details`, `open` / closed) above the article that closes when an entry is chosen, and the `aside` content renders under the article; the palette `open` / `closed`.
+- Outline: built from the headings the page registers, in document order, updated as a page mounts, changes or leaves (a route change swaps the entries); no heading registers on the server, so the server render and the first client render carry no outline rail and it appears once the page mounts. The entry of the heading nearest the top of the viewport (under the header) carries `aria-current="location"`; choosing an entry or a heading anchor scrolls the heading under the header and updates the address hash; a click with a modifier key (⌘ or Ctrl, Shift, Alt) is left to the browser, so it opens the section in a new tab.
 - Unsafe `href` on a navigation row, crumb, section or palette page (`javascript:`, `data:`, any non-web scheme, `//host`): the row renders with no link and choosing it, by pointer or keyboard, follows nothing; `navigate` still fires, so the handler decides.
 - Not applicable: `loading`, `empty`, `error`, `disabled`, `readonly`, `invalid` (the article owns its states).
 
@@ -196,7 +196,7 @@ A page (the route's component) is only its article; its anchored headings fill t
 - Resize: dragging and the arrow keys follow the inline direction (`Sidebar` mirrors them under `dir="rtl"`); the collapse and expand glyphs mirror.
 - Icons: the mark is not mirrored; `SidebarMenu` and `DocTableOfContents` mirror their own glyphs.
 - Keyboard: arrow handling is `SidebarMenu`'s and `Command`'s, both direction-aware.
-- User data: labels render with `dir="auto"` inside `SidebarMenu`, `DocTableOfContents` and `Command`.
+- User data: labels follow the page direction in `SidebarMenu`, `DocTableOfContents` and `Command`; none sets a `dir` of its own.
 
 ## Responsive
 

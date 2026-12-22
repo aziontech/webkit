@@ -19,7 +19,12 @@ interface ZoneParseState {
   origin: string
   defaultTtl: number
   lastName: string
-  skipping: number
+}
+
+interface ZoneEntryText {
+  line: number
+  text: string
+  depth: number
 }
 
 interface ZoneRecordLine {
@@ -32,15 +37,39 @@ interface ZoneRecordLine {
 
 const SUPPORTED = ['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'CAA', 'SRV', 'NS', 'PTR']
 
-const stripComment = (line: string) => {
+const readPhysicalLine = (line: string) => {
   let quoted = false
+  let text = ''
+  let depth = 0
   for (let index = 0; index < line.length; index += 1) {
-    const char = line[index]
+    const char = line.charAt(index)
+    if (char === '\\') {
+      text += char + line.charAt(index + 1)
+      index += 1
+      continue
+    }
+    if (char === ';' && !quoted) break
     if (char === '"') quoted = !quoted
-    else if (char === ';' && !quoted) return line.slice(0, index)
+    const parenthesis = !quoted && (char === '(' || char === ')')
+    if (parenthesis) depth += char === '(' ? 1 : -1
+    text += parenthesis ? ' ' : char
   }
-  return line
+  return { text, depth }
 }
+const joinEntries = (text: string): ZoneEntryText[] => {
+  const entries: ZoneEntryText[] = []
+  text.split(/\r?\n/).forEach((rawLine, position) => {
+    const { text: line, depth } = readPhysicalLine(rawLine)
+    const open = entries.at(-1)
+    if (open && open.depth > 0) {
+      open.text += ` ${line}`
+      open.depth = Math.max(0, open.depth + depth)
+    } else if (line.trim() || depth > 0)
+      entries.push({ line: position + 1, text: line, depth: Math.max(0, depth) })
+  })
+  return entries
+}
+const tokensOf = (text: string): string[] => text.match(/"(?:[^"\\]|\\.)*"|\S+/g) ?? []
 const unroot = (name: string) => (name.length > 1 && name.endsWith('.') ? name.slice(0, -1) : name)
 const readTtl = (token: string) => {
   if (/^\d+$/.test(token)) return Number(token)
@@ -59,9 +88,6 @@ const checkValue = (copy: DnsZoneCopy, type: string, value: string) => {
   if (type === 'MX' && !/^\d+\s+\S+$/.test(value)) return copy.reasonMx
   return ''
 }
-const parenDepth = (line: string) =>
-  (line.match(/\(/g)?.length ?? 0) - (line.match(/\)/g)?.length ?? 0)
-
 const applyDirective = (tokens: string[], line: number, state: ZoneParseState): ZoneLine | null => {
   const directive = (tokens[0] ?? '').toUpperCase()
   if (directive === '$ORIGIN') {
@@ -106,12 +132,16 @@ const relativeName = (name: string, origin: string) => {
   return unrooted
 }
 
+const QUOTED = /^"(?:[^"\\]|\\.)*"$/
+const readText = (rest: string[]) => {
+  const strings = rest.filter((part) => QUOTED.test(part))
+  const text = strings.length
+    ? strings.map((part) => part.slice(1, -1)).join('')
+    : rest.join(' ').replace(/^"|"$/g, '')
+  return text.replace(/\\(\D)/g, '$1')
+}
 const readValue = (type: string, rest: string[]) =>
-  type === 'TXT'
-    ? (rest.join(' ').match(/"([^"]*)"/g) ?? [rest.join(' ')])
-        .map((part) => part.replace(/^"|"$/g, ''))
-        .join('')
-    : rest.map(unroot).join(' ')
+  type === 'TXT' ? readText(rest) : rest.map(unroot).join(' ')
 
 const skippedRecord = (
   copy: DnsZoneCopy,
@@ -146,25 +176,16 @@ const readRecord = (copy: DnsZoneCopy, record: ZoneRecordLine): ZoneLine => {
   return { line, name, type, ttl, value, status: problem ? 'error' : 'ready', reason: problem }
 }
 
-const parseLine = (rawLine: string, number: number, state: ZoneParseState): ZoneLine | null => {
-  const line = stripComment(rawLine)
-  if (!line.trim()) return null
-  if (state.skipping > 0) {
-    state.skipping += parenDepth(line)
-    return null
-  }
-  const tokens = line.trim().split(/\s+/)
-  if (tokens[0]?.startsWith('$')) return applyDirective(tokens, number, state)
-  const { name, ttl, index } = readOwner(line, tokens, state)
-  const type = (tokens[index] ?? '').toUpperCase()
-  const rest = tokens.slice(index + 1)
-  if (type === 'SOA') state.skipping = parenDepth(line)
+const parseEntry = ({ line, text }: ZoneEntryText, state: ZoneParseState): ZoneLine | null => {
+  const tokens = tokensOf(text)
+  if (tokens[0]?.startsWith('$')) return applyDirective(tokens, line, state)
+  const { name, ttl, index } = readOwner(text, tokens, state)
   return readRecord(state.copy, {
-    line: number,
+    line,
     name: relativeName(name, state.origin),
-    type,
+    type: (tokens[index] ?? '').toUpperCase(),
     ttl,
-    rest
+    rest: tokens.slice(index + 1)
   })
 }
 
@@ -172,11 +193,12 @@ export const parseZoneFile = (
   text: string,
   copy: DnsZoneCopy
 ): { origin: string; lines: ZoneLine[] } => {
-  const state: ZoneParseState = { copy, origin: '', defaultTtl: 3600, lastName: '@', skipping: 0 }
-  const lines: ZoneLine[] = []
-  text.split(/\r?\n/).forEach((rawLine, position) => {
-    const entry = parseLine(rawLine, position + 1, state)
-    if (entry) lines.push(entry)
+  const state: ZoneParseState = { copy, origin: '', defaultTtl: 3600, lastName: '@' }
+  const lines = joinEntries(text).flatMap((entry): ZoneLine[] => {
+    const parsed = parseEntry(entry, state)
+    if (entry.depth > 0)
+      return [{ ...parsed, line: entry.line, status: 'error', reason: copy.reasonUnclosed }]
+    return parsed ? [parsed] : []
   })
   return { origin: state.origin, lines }
 }

@@ -1,5 +1,5 @@
 import { fireEvent, render, waitFor } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import VariablesList, {
@@ -77,6 +77,17 @@ describe('variables#NetworkList', () => {
     )
     expect(announced()).toBe('7 entries added from the pasted list. 2 need a fix.')
     await expectNoA11yViolations(panel)
+  })
+
+  it('focuses the first invalid row on Save, not the valid Name', async () => {
+    render(NetworkList)
+    const panel = await openedDrawer()
+    await fireEvent.click(buttonIn(panel, 'Add 7 entries'))
+    await waitFor(() => expect(panel.querySelectorAll('[data-testid$="__row"]').length).toBe(7))
+    await fireEvent.click(buttonIn(panel, 'Save'))
+    await waitFor(() =>
+      expect((document.activeElement as HTMLInputElement).value).toBe('198.51.100.300')
+    )
   })
 })
 
@@ -299,6 +310,16 @@ describe('variables data contract', () => {
     expect(payload.values).toEqual([{ key: 'ACME_TOKEN', value: undefined, secret: true }])
   })
 
+  it('focuses the first pair in error, and the first Key when every row is blank', async () => {
+    render(VariablesList, { props: { variables: given } })
+    const { panel, key, value } = await openCreate()
+    await fireEvent.click(buttonIn(panel, 'Save'))
+    await waitFor(() => expect(document.activeElement).toBe(key))
+    await fireEvent.update(key, 'NEW_KEY')
+    await fireEvent.click(buttonIn(panel, 'Save'))
+    await waitFor(() => expect(document.activeElement).toBe(value))
+  })
+
   it('asks before Cancel drops a changed drawer, and never adds rows itself', async () => {
     const { emitted } = render(VariablesList, { props: { variables: given } })
     const { panel, key } = await openCreate()
@@ -411,5 +432,108 @@ describe('edit-variables keyboard', () => {
     await userEvent.type(value, 'on')
     expect(pressShortcut('Enter', value).defaultPrevented).toBe(true)
     await waitFor(() => expect(emitted().save).toHaveLength(1))
+  })
+})
+
+describe('edit-variables Download CSV', () => {
+  it('writes the mask in place of a secret value', async () => {
+    let file: Blob | undefined
+    const url = vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+      file = blob as Blob
+      return 'blob:variables'
+    })
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    try {
+      const { container } = render(VariablesList)
+      await userEvent.click(container.querySelector('[aria-label="Download CSV"]') as HTMLElement)
+      await waitFor(() => expect(file).toBeDefined())
+      const csv = await file!.text()
+      expect(csv).toContain('••••••••')
+      expect(csv).not.toContain('sk_example_4f8a2c9e')
+      expect(csv).not.toContain('p4ssw0rd-r0t4t3d')
+      expect(csv).toContain('API_BASE_URL')
+    } finally {
+      url.mockRestore()
+      click.mockRestore()
+    }
+  })
+})
+
+describe('edit-variables views and Upload', () => {
+  const view = (panel: HTMLElement, name: string) =>
+    Array.from(panel.querySelectorAll<HTMLElement>('[role="radio"]')).find(
+      (option) => option.textContent?.trim() === name
+    )!
+  const jsonField = (panel: HTMLElement) => panel.querySelector('textarea') as HTMLTextAreaElement
+
+  const upload = async (panel: HTMLElement, text: string) => {
+    const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (
+      this: HTMLInputElement
+    ) {
+      const transfer = new DataTransfer()
+      transfer.items.add(new File([text], 'sample.env', { type: 'text/plain' }))
+      this.files = transfer.files
+      this.dispatchEvent(new Event('change'))
+    })
+    try {
+      await fireEvent.click(buttonIn(panel, 'Upload'))
+    } finally {
+      click.mockRestore()
+    }
+  }
+
+  it('stays on JSON with the typed text while it cannot be read', async () => {
+    render(VariablesList)
+    const { panel } = await openCreate()
+    await userEvent.click(view(panel, 'JSON'))
+    await waitFor(() => expect(jsonField(panel)).not.toBeNull())
+    await fireEvent.update(jsonField(panel), '{"A":"1",}')
+    await userEvent.click(view(panel, 'Form'))
+    await waitFor(() => expect(document.activeElement).toBe(jsonField(panel)))
+    expect(jsonField(panel).value).toBe('{"A":"1",}')
+    expect(view(panel, 'JSON').getAttribute('aria-checked')).toBe('true')
+    expect(panel.textContent).toContain('Variables must be valid JSON.')
+    await fireEvent.update(jsonField(panel), '{"A":"1"}')
+    await userEvent.click(view(panel, 'Form'))
+    await waitFor(() =>
+      expect(panel.querySelector<HTMLInputElement>('input[id*="-key-"]')?.value).toBe('A')
+    )
+  })
+
+  it('names the lines an uploaded file had to skip', async () => {
+    render(VariablesList)
+    const { panel } = await openCreate()
+    const skipped = () => panel.querySelector('[data-testid="edit-variables__skipped-lines"]')
+    await upload(panel, 'api_token=example')
+    await waitFor(() => expect(skipped()?.textContent).toContain('Line 1 is not KEY=value'))
+    await upload(panel, 'CACHE_TTL=120\nbad line\nregion=us')
+    await waitFor(() => expect(skipped()?.textContent).toContain('Lines 2 and 3 are'))
+    await waitFor(() =>
+      expect(panel.querySelector<HTMLInputElement>('input[id*="-key-"]')?.value).toBe('CACHE_TTL')
+    )
+    await upload(panel, 'FEATURE=on')
+    await waitFor(() => expect(skipped()).toBeNull())
+  })
+})
+
+describe('edit-variables save failure', () => {
+  it('opens the next drawer without the failure of the last save', async () => {
+    render(VariablesList, { props: { saveError: 'Variables not saved. You are offline.' } })
+    const { panel, key, value } = await openCreate()
+    await userEvent.type(key, 'NEW_KEY')
+    await userEvent.type(value, 'on')
+    await fireEvent.click(buttonIn(panel, 'Save'))
+    const failure = () => document.querySelector('[data-testid="variables-save-error"]')
+    await waitFor(() => expect(failure()).not.toBeNull())
+    await userEvent.click(buttonIn(panel, 'Cancel'))
+    await waitFor(() => expect(document.querySelector('[role="alertdialog"]')).not.toBeNull())
+    await userEvent.click(buttonIn(document, 'Discard changes'))
+    await waitFor(() => expect(dialog()).toBeNull(), wait)
+    const next = await openCreate()
+    expect(failure()).toBeNull()
+    await userEvent.type(next.key, 'NEW_KEY')
+    await userEvent.type(next.value, 'on')
+    await fireEvent.click(buttonIn(next.panel, 'Save'))
+    await waitFor(() => expect(failure()).not.toBeNull())
   })
 })

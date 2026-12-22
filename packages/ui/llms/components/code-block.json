@@ -31,7 +31,7 @@
   "`scroll-area`: the scroll container the code region runs in."
  ],
  "bestPractices": [
-  "Put the source on each tab's `code`. There is no top-level `code` prop, and a tab without a `value` or a `code` is dropped.",
+  "Put the source on each tab's `code`. For one snippet without tabs, pass the root's `code` and `language` instead; they are read only while `tabs` is empty. A tab without a `value`, or with neither a `code` nor an `original`, is dropped. With nothing to copy, as in a deleted file, the copy control is not drawn.",
   "Set `language` on every tab. JavaScript/TypeScript, shell, HCL, GraphQL, Markdown, JSON/JSONC, SQL, Python, CSS (SCSS, Less) and markup (Vue, HTML, XML, SVG) are tokenised; anything else, and a block with no `language`, renders as flat text with its line comments marked (a `#` or `//` line comment takes the comment colour), and its label header reads `codeBlock.plainText` (\"Text\").",
   "Use `default-value` for the initial tab, and `v-model` only when something outside the block must follow the selected tab.",
   "Prefer `original` to a hand-written `lineChanges` list whenever both versions are at hand: the diff stays right when either version changes. Keep `unified` in narrow columns and use `split` where the block has room for two columns of code.",
@@ -289,7 +289,7 @@
    "name": "UnevenTabs",
    "title": "Uneven tabs",
    "group": "Behavior",
-   "summary": "Tabs that hold a different number of lines, the only case where the block changes height on a swap. It animates between the two heights while the new snippet enters line by line, so neither the block nor the page under it jumps a whole row set in one frame.",
+   "summary": "Tabs that hold a different number of lines, the only case where the block changes height on a swap. The block takes the new height in one step while the new snippet enters line by line; give the tabs snippets of similar length when the page under it must not move.",
    "file": "examples/code-block/uneven-tabs.vue"
   },
   {

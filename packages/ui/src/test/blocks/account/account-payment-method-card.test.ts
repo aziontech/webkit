@@ -105,6 +105,20 @@ describe('account/account-payment-method-card', () => {
     expect(change).toHaveAccessibleDescription(/once the current request finishes/)
   })
 
+  it('drops the decline once the form closes, until the next failure', async () => {
+    const view = render(AccountPaymentMethodCard, {
+      props: { editing: true, error: 'The card was declined.' }
+    })
+    expect(view.getByText('The card was declined.')).toBeTruthy()
+    await userEvent.click(view.getByRole('button', { name: 'Cancel' }))
+    await userEvent.click(await view.findByRole('button', { name: 'Change' }))
+    await waitFor(() => expect(view.getByLabelText(/^Card number/)).toBeTruthy())
+    expect(view.queryByText('The card was declined.')).toBeNull()
+    await view.rerender({ error: '' })
+    await view.rerender({ error: 'The card was declined.' })
+    expect(view.getByText('The card was declined.')).toBeTruthy()
+  })
+
   it('opens on the card number, cancels on Escape and returns focus to Change', async () => {
     const view = render(AccountPaymentMethodCard)
     await userEvent.click(view.getByRole('button', { name: 'Change' }))

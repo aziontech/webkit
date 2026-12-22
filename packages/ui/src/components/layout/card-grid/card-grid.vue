@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, useAttrs, useSlots } from 'vue'
+  import { computed, mergeProps, useAttrs, useSlots } from 'vue'
 
   import { countRenderedNodes } from '../../../utils/rendered-content'
 
@@ -62,43 +62,36 @@
   const slots = useSlots()
   const testId = computed(() => (attrs['data-testid'] as string) ?? 'card-grid')
 
-  const cellCount = computed(() => countRenderedNodes(slots['default']?.() ?? []))
-
-  const hasCells = computed(() => cellCount.value > 0)
-
-  const rowWidth = (max: number) => {
-    const count = Math.max(cellCount.value, 1)
-    return Math.ceil(count / Math.ceil(count / max))
+  const tracks = (count: number, max: number) => {
+    if (props.layout !== 'balanced') return max
+    const cells = Math.max(count, 1)
+    return Math.ceil(cells / Math.ceil(cells / max))
   }
 
-  const tracks = (max: number) => (props.layout === 'balanced' ? rowWidth(max) : max)
-
-  const trackCounts = computed(() => [
-    tracks(props.mobileColumns),
-    tracks(Math.min(props.columns, 2)),
-    tracks(props.columns)
-  ])
-
-  const fillsTrailingTracks = computed(
-    () => props.variant === 'divider' && props.layout === 'balanced' && hasCells.value
-  )
-
-  const gridStyle = computed(() => {
-    const [base, sm, lg] = trackCounts.value
-    const style: Record<string, string | number> = {
-      '--card-grid-columns-base': base,
-      '--card-grid-columns-sm': sm,
-      '--card-grid-columns-lg': lg
+  const gridAttrs = () => {
+    const count = countRenderedNodes(slots['default']?.() ?? [])
+    const fillsTrailing = props.variant === 'divider' && props.layout === 'balanced' && count > 0
+    const style: Record<string, string | number> = {}
+    const breakpoints = {
+      base: props.mobileColumns,
+      sm: Math.min(props.columns, 2),
+      lg: props.columns
     }
-    if (!fillsTrailingTracks.value) return style
-    const breakpoints = { base, sm, lg }
-    for (const [name, width] of Object.entries(breakpoints)) {
-      const rest = (width - (cellCount.value % width)) % width
+    for (const [name, max] of Object.entries(breakpoints)) {
+      const width = tracks(count, max)
+      style[`--card-grid-columns-${name}`] = width
+      if (!fillsTrailing) continue
+      const rest = (width - (count % width)) % width
       style[`--card-grid-rest-${name}`] = Math.max(rest, 1)
       style[`--card-grid-fill-${name}`] = rest > 0 ? 'block' : 'none'
     }
-    return style
-  })
+    return {
+      'data-count': count,
+      'data-filled': count > 0 || null,
+      'data-fill-trailing': fillsTrailing || null,
+      style
+    }
+  }
 
   const ROOT_CLASS =
     'grid grid-cols-[repeat(var(--card-grid-columns),minmax(0,1fr))] [--card-grid-columns:var(--card-grid-columns-base)] ' +
@@ -116,7 +109,7 @@
 <template>
   <div
     data-slot="card-grid"
-    v-bind="$attrs"
+    v-bind="mergeProps($attrs, gridAttrs())"
     :data-testid="testId"
     :data-variant="variant"
     :data-columns="columns"
@@ -124,10 +117,6 @@
     :data-divider-color="dividerColor"
     :data-flush="flush"
     :data-layout="layout"
-    :data-count="cellCount"
-    :data-filled="hasCells || null"
-    :data-fill-trailing="fillsTrailingTracks || null"
-    :style="gridStyle"
     :class="ROOT_CLASS"
   >
     <slot />

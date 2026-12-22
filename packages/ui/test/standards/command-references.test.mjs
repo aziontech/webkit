@@ -100,3 +100,23 @@ test('a missing path and a bare name are reported', () => {
   )
   assert.deepEqual(namesWithoutPath('run /token-map', ['token-map'], []), [])
 })
+
+const rootScripts = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).scripts
+
+const missingScripts = (text) =>
+  [...text.matchAll(/(?<![\w-])pnpm (?:run )?([a-z][\w-]*(?::[\w-]+)+)/g)]
+    .map((m) => m[1])
+    .filter((name) => !(name in rootScripts))
+
+test('every root script the README and the contributor docs name exists', () => {
+  const files = [
+    'README.md',
+    'contributing/commands/pr-open.md',
+    'contributing/docs/OVERVIEW_TESTS.md'
+  ]
+  const problems = files.flatMap((file) =>
+    missingScripts(readFileSync(join(ROOT, file), 'utf8')).map((name) => `${file}: pnpm ${name}`)
+  )
+  assert.deepEqual(problems, [])
+  assert.deepEqual(missingScripts('run `pnpm test:no-such-suite`'), ['test:no-such-suite'])
+})

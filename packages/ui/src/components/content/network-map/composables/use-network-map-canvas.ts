@@ -96,11 +96,13 @@ export function useNetworkMapCanvas(options: NetworkMapCanvasOptions): UseNetwor
   sight.onReducedMotion(() => sight.prefersReducedMotion() && (clock.stop(), settle()))
 
   watch(
-    [() => props.projection, target],
-    () => (sight.isVisible() ? play(view, MOVE_MS) : settle()),
-    {
-      deep: true
-    }
+    [
+      () => props.projection,
+      () => target.value.longitude,
+      () => target.value.latitude,
+      () => target.value.zoom
+    ],
+    () => (sight.isVisible() ? play(view, MOVE_MS) : settle())
   )
   watch(
     () => props.animated,

@@ -12,6 +12,8 @@
     messages: DetailTicketMessage[]
     /** Ticket number, read in the list's name. */
     ticketId: string
+    /** Photo URL of each author, by name; a name left out shows the initials. */
+    avatars?: Record<string, string>
     /** The conversation is loading. */
     loading?: boolean
     /** Copy that replaces the English defaults, key by key. */
@@ -19,6 +21,7 @@
   }
 
   const props = withDefaults(defineProps<TicketConversationProps>(), {
+    avatars: () => ({}),
     loading: false,
     labels: () => ({})
   })
@@ -52,6 +55,7 @@
         v-for="message in head"
         :key="message.id"
         :message="message"
+        :avatar-src="avatars[message.author]"
       />
       <MessageThread.Group
         v-if="earlier.length"
@@ -61,12 +65,14 @@
           v-for="message in earlier"
           :key="message.id"
           :message="message"
+          :avatar-src="avatars[message.author]"
         />
       </MessageThread.Group>
       <TicketMessage
         v-for="message in latest"
         :key="message.id"
         :message="message"
+        :avatar-src="avatars[message.author]"
       />
     </MessageThread>
   </section>

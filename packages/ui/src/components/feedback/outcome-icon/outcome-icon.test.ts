@@ -1,5 +1,8 @@
+import '../../../test/reflow.css'
+
 import { render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { commands } from 'vitest/browser'
 import { defineComponent, h, nextTick } from 'vue'
 
 import Animated from '../../../../examples/outcome-icon/animated.vue'
@@ -74,6 +77,31 @@ describe('OutcomeIcon', () => {
     expect(mark.getAttribute('data-state')).toBe('pending')
     await waitFor(() => expect(mark.getAttribute('data-state')).toBe('settled'))
     expect(view.getByRole('img', { name: 'Succeeded' })).toBeTruthy()
+  })
+
+  it('draws the glyph again on a severity change, and holds still under reduced motion', async () => {
+    const offsets = async (glyph: Element) => {
+      const seen: number[] = []
+      const end = performance.now() + 900
+      while (performance.now() < end) {
+        seen.push(parseFloat(getComputedStyle(glyph).strokeDashoffset))
+        await new Promise(requestAnimationFrame)
+      }
+      return seen
+    }
+    await commands.emulateMedia({ reducedMotion: 'no-preference' })
+    const view = render(OutcomeIcon, { props: { animated: true, severity: 'neutral' } })
+    const glyph = view.getByTestId('outcome-icon__glyph')
+    await offsets(glyph)
+    await view.rerender({ animated: true, severity: 'success' })
+    const drawn = await offsets(glyph)
+    expect(drawn[0]).toBe(1)
+    expect(drawn.some((offset) => offset > 0.02 && offset < 0.98)).toBe(true)
+    expect(drawn.at(-1)).toBe(0)
+
+    await commands.emulateMedia({ reducedMotion: 'reduce' })
+    expect(getComputedStyle(glyph).transitionProperty).toBe('none')
+    await commands.emulateMedia({ reducedMotion: null })
   })
 
   it('reads the active locale', () => {

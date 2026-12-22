@@ -1,82 +1,11 @@
 <script setup lang="ts">
-  import ConsoleLayout from '@aziontech/ui/console-layout'
-  import { toast } from '@aziontech/ui/toast'
-  import { computed, ref } from 'vue'
-  import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
+  import { useRoute } from 'vue-router'
 
-  import ResourceNotFound from '../blocks/detail-resource-resource-not-found.vue'
-  import { sampleProject } from '../blocks/edit-resource.sample'
-  import EditResource, {
-    type EditResourceProject,
-    type EditResourceTab
-  } from '../blocks/edit-resource.vue'
-  import { findProjectRecord } from '../lib/resource-tabs'
-  import { ensureResource, findResource, updateResource } from '../lib/store'
+  import EditResourceSettingsPage from './edit-resource-settings-page.vue'
 
   const route = useRoute()
-  const router = useRouter()
-  const isProject = route.name === 'project-settings'
-  const found = isProject ? findProjectRecord(route.params.id) : findResource(route.params.id)
-  const record = found && ensureResource(found)
-  const path = `/console/${isProject ? 'projects' : 'resources'}/${record?.id ?? ''}`
-  const saving = ref(false)
-  const saved = ref(false)
-  const pageEl = ref<InstanceType<typeof EditResource> | null>(null)
-
-  onBeforeRouteLeave(() => saved.value || (pageEl.value?.confirmLeave() ?? true))
-
-  const project = ref<EditResourceProject>({
-    ...sampleProject,
-    name: record?.name ?? '',
-    active: record?.status === 'Live'
-  })
-
-  const tab = computed<EditResourceTab>({
-    get: (): EditResourceTab => 'settings',
-    set: (value: EditResourceTab) => {
-      if (value === 'settings' || !record) return
-      router.push(value === 'overview' ? path : `${path}/${value}`)
-    }
-  })
-
-  const breadcrumb = computed(() => [
-    isProject
-      ? { label: 'Home', href: '/console' }
-      : { label: 'Resources', href: '/console/resources' },
-    record ? { label: record.name, href: path } : { label: 'Not found' }
-  ])
-
-  const onSubmit = (_event: Event, values: EditResourceProject) => {
-    if (!record) return
-    saving.value = true
-    setTimeout(() => {
-      project.value = values
-      saving.value = false
-      saved.value = true
-      updateResource(record.id, {
-        name: values.name.trim(),
-        status: values.active ? 'Live' : 'Inactive'
-      })
-      toast.success(`${values.name.trim()} saved.`, { closable: true })
-      router.push(path)
-    }, 900)
-  }
 </script>
 
 <template>
-  <ConsoleLayout.Breadcrumb :items="breadcrumb" />
-  <EditResource
-    v-if="record"
-    ref="pageEl"
-    v-model:tab="tab"
-    :resource="project"
-    :loading="saving"
-    @submit="onSubmit"
-  />
-  <ResourceNotFound
-    v-else
-    :name="String(route.params.id)"
-    resources-href="/console/resources"
-    :show-breadcrumb="false"
-  />
+  <EditResourceSettingsPage :key="`${String(route.name)}/${String(route.params.id)}`" />
 </template>

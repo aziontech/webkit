@@ -53,9 +53,8 @@ export const deviceBehaviors = (copy: VersionCopy) => [
   { value: 'ignore', label: copy.varyIgnore },
   { value: 'allowlist', label: copy.deviceAllowlist }
 ]
-const asOptions = (values: string[]) => values.map((value) => ({ value, label: value }))
+export const asOptions = (values: string[]) => values.map((value) => ({ value, label: value }))
 export const methods = asOptions(['POST', 'OPTIONS'])
-export const deviceGroupOptions = asOptions(['mobile', 'tablet', 'crawlers'])
 
 export const labelOf = (options: { value: string; label: string }[]) => (value: unknown) =>
   options.find((option) => option.value === value)?.label ?? String(value ?? '')

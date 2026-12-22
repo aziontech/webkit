@@ -39,6 +39,15 @@ describe('Chip', () => {
     expect(getByTestId('chip__label')).toMatchTextContent('Production')
   })
 
+  it.each([
+    ['+4', 'ltr'],
+    ['+4 more', 'auto']
+  ])('isolates the label %s from the text direction around it', (label, dir) => {
+    const { getByTestId } = render(Chip, { props: { label } })
+
+    expect(getByTestId('chip__label')).toHaveAttribute('dir', dir)
+  })
+
   it('renders default-slot content in place of the label fallback', () => {
     const { getByTestId, queryByTestId } = render(Chip, {
       props: { label: 'Fallback' },
@@ -120,7 +129,7 @@ describe('Chip', () => {
       await vi.dynamicImportSettled()
       await nextTick()
       // The tooltip wrapper is the button's parent; hovering it reveals the text.
-      await fireEvent.mouseEnter(removeBtn.parentElement as HTMLElement)
+      await fireEvent.pointerEnter(removeBtn.parentElement as HTMLElement)
       await new Promise((resolve) => setTimeout(resolve, 350))
 
       expect(document.body.textContent).toContain('Remove Env')

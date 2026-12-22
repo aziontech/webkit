@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/chart-card/default.vue'
+import Draggable from '../../../../examples/chart-card/draggable.vue'
 import Unpadded from '../../../../examples/chart-card/unpadded.vue'
 import WithControls from '../../../../examples/chart-card/with-controls.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -279,6 +280,20 @@ describe('ChartCard', () => {
         'Moved to position 3 of 3'
       )
     )
+  })
+
+  it('keeps focus on the handle in the Draggable example when a card moves left', async () => {
+    const view = render(Draggable)
+    const titles = () =>
+      view.getAllByTestId('chart-card-title').map((title) => title.textContent?.trim())
+    const handle = view.getAllByTestId('chart-card-drag-handle')[1] as HTMLElement
+    handle.focus()
+    await fireEvent.keyDown(handle, { key: 'ArrowLeft' })
+    expect(titles()[0]).toBe('Cross-site scripting threats')
+    await vi.waitFor(() => expect(document.activeElement).toBe(handle))
+    await fireEvent.keyDown(handle, { key: 'ArrowRight' })
+    expect(titles()[1]).toBe('Cross-site scripting threats')
+    expect(document.activeElement).toBe(handle)
   })
 
   it('arms native drag only while the handle is pressed', async () => {

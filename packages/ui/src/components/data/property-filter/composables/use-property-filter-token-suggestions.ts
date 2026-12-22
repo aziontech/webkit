@@ -8,6 +8,7 @@ import {
   type PropertyFilterToken
 } from '../../../../composables/use-collection/lib/property-filter'
 import { operatorLabel, sectionOf, type Suggestion, type Translate } from '../lib/suggestion'
+import { optionNamed, typedValue } from '../lib/typed-value'
 
 export type PropertyFilterDraft = {
   property?: FilteringProperty
@@ -108,13 +109,18 @@ const valueStage = (
       count: o.count,
       apply: () => addToken({ propertyKey: property.key, operator, value: o.value })
     }))
-  if (value && !source.some((o) => o.value === value)) {
+  if (value && !optionNamed(source, operator, value)) {
     out.push({
       id: 'typed',
       group: 'text',
       label: t('propertyFilter.useText', { text: `${property.label} ${operator} ${value}` }),
       description: '',
-      apply: () => addToken({ propertyKey: property.key, operator, value })
+      apply: () =>
+        addToken({
+          propertyKey: property.key,
+          operator,
+          value: typedValue(source, operator, value)
+        })
     })
   }
   return out

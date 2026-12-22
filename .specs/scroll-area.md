@@ -3,12 +3,12 @@ name: scroll-area
 category: layout
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit
-checksum: 659c5b68e2572c18eb74770a184b2985fafc2ac108c078b176e33da9a21cd3db
+checksum: c200eee57ff03a88198da82235e60c2b3288f6b0cb31e33bbd7b58ea24499720
 created: 2026-05-22
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # Scroll Area — Component Spec
@@ -111,7 +111,7 @@ _none_
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `focus-ring-offset`; with `fade`, whose mask would hide an outer ring, a 2px `inset-ring-2` in `--ring-color` instead.
-- Keyboard map: `Tab` reaches the viewport while it is a tab stop (see Best practices); on the focused viewport `ArrowUp`/`ArrowDown` scroll 40px and `PageUp`/`PageDown` one viewport height vertically, `Home`/`End` jump to the top/bottom, and `ArrowLeft`/`ArrowRight` scroll 40px horizontally, each only along an axis the `orientation` scrolls; keys pressed on a control inside are left to that control.
+- Keyboard map: `Tab` reaches the viewport while it is a tab stop (see Best practices); on the focused viewport `ArrowUp`/`ArrowDown` scroll 40px and `PageUp`/`PageDown` one viewport height vertically, `Home`/`End` jump to the top/bottom, and `ArrowLeft`/`ArrowRight` scroll 40px horizontally, each only along an axis the `orientation` scrolls; keys pressed on a control inside are left to that control, and a key with `Alt`, `Ctrl` or `Meta` to the browser (`Alt` + `ArrowLeft` goes back).
 - ARIA: the viewport sets only `aria-label` (from the prop), `tabindex`, and `role="region"` when `ariaLabel` is set (a name on a role-less `div` is not exposed; a named, focusable scroll region is the APG pattern). Every other consumer attribute (`role`, `aria-*`, `id`, listeners) is forwarded to it, so a log body can be `role="log"` with `aria-live`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.

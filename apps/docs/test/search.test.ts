@@ -1,8 +1,19 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { matchCommand } from '../../../packages/ui/src/components/overlay/command/command-match.ts'
-import { buildIndex } from '../plugins/content.ts'
+import { buildIndex, navIndex } from '../plugins/content.ts'
+import {
+  AREA_MENUS,
+  AREA_PAGES,
+  demoPagePath,
+  PLANNED_PAGES,
+  VISUAL_CATEGORIES,
+  visualCategoryPath
+} from '../src/lib/areas.ts'
+import { messages } from '../src/lib/i18n.ts'
+import { createNav, searchableCards, searchableDemos } from '../src/lib/nav-build.ts'
 import { searchKeywords } from '../src/lib/search.ts'
 import { groupLabel, spacedTitle, tokenGroupTitle } from '../src/lib/words.ts'
 
@@ -73,4 +84,43 @@ test('a group heading spells words out: Background, AI', () => {
   assert.equal(tokenGroupTitle('text'), 'Text')
   assert.equal(groupLabel('ai'), 'AI')
   assert.equal(groupLabel('top-bar'), 'Top Bar')
+})
+
+test('every page of the Product UI and Marketing menus is in the docs search', () => {
+  const index = navIndex(buildIndex())
+  const cards = [
+    ...searchableCards(messages, 'product-ui'),
+    ...searchableDemos(messages, createNav(index)),
+    ...searchableCards(messages, 'marketing')
+  ]
+  const paths = cards.map((card) => card.to)
+  assert.equal(new Set(paths).size, paths.length, 'a page is listed twice')
+  const team = [...PLANNED_PAGES, ...AREA_PAGES.filter((page) => page.team)].map(({ path }) => path)
+  for (const path of team) assert.ok(!paths.includes(path), path)
+  const menus = [...AREA_MENUS['product-ui'], ...AREA_MENUS.marketing]
+  const expected = [
+    ...menus.filter((path) => !team.includes(path)),
+    ...VISUAL_CATEGORIES.map(({ id }) => visualCategoryPath(id)),
+    ...index.demos.filter((flow) => flow.guide).map((flow) => demoPagePath(flow.name))
+  ]
+  for (const path of expected) assert.ok(paths.includes(path), path)
+
+  const first = (query: string) =>
+    cards
+      .map((card) => ({
+        to: card.to,
+        score: matchCommand(query, card.title, searchKeywords(card.title, card.text)).score
+      }))
+      .sort((a, b) => b.score - a.score)[0]?.to
+  assert.equal(first('demos'), '/product-ui/demos')
+  assert.equal(first('releases'), '/product-ui/releases')
+  assert.equal(first('product visuals'), '/marketing/assets/product-visuals')
+
+  const search = readFileSync(
+    new URL('../src/components/search-command.vue', import.meta.url),
+    'utf8'
+  )
+  assert.match(search, /writtenPages\('product-ui'\)/)
+  assert.match(search, /writtenPages\('marketing'\)/)
+  assert.match(search, /searchableDemos\(t, nav\)/)
 })

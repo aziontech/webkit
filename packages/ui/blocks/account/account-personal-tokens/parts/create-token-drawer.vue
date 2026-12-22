@@ -44,11 +44,14 @@
     formatDate: (date: Date) => string
     /** The moment a number of days from now. */
     daysFrom: (days: number) => Date
+    /** The token can be revoked later; false says Delete is what ends it. */
+    revocable?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<PersonalTokensCopy>
   }
 
   const props = withDefaults(defineProps<CreateTokenDrawerProps>(), {
+    revocable: true,
     labels: () => ({})
   })
 
@@ -107,8 +110,10 @@
     else if (await leaveGuard.confirmLeave()) open.value = false
   }
 
+  const submitted = ref(false)
   watch(open, (now) => {
     if (!now) return
+    submitted.value = props.submitting
     Object.assign(form, { name: '', description: '', expiresIn: '30', expiresAt: null })
     errors.name = ''
     errors.expiresAt = ''
@@ -149,6 +154,7 @@
       focusById(`token-scope-${firstScope}`)
       return
     }
+    submitted.value = true
     emit('create', event, {
       name,
       description: form.description.trim(),
@@ -189,14 +195,14 @@
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
             <DrawerTitle>{{ copy.createToken }}</DrawerTitle>
             <p class="text-body-sm text-(--text-muted)">
-              {{ copy.drawerDescription }}
+              {{ revocable ? copy.drawerDescription : copy.drawerDescriptionDeleteOnly }}
             </p>
           </div>
         </PanelHeader>
 
         <PanelBody>
           <Alert
-            v-if="error"
+            v-if="error && submitted"
             class="mb-(--spacing-lg)"
             severity="danger"
             :title="copy.createFailed"

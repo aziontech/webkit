@@ -118,7 +118,7 @@ The JSON is a scene a band draws by name (a `console-showcase-section` with `var
 
 ## Accessibility
 
-- Pattern: a `role="group"` container named by `ariaLabel` when set; each cell stays a `StatTile` `<section>` named by its label, so the reading order is the slot order.
+- Pattern: a `role="group"` container named by `ariaLabel` when set; each cell stays a `StatTile`, a `role="group"` named by its label, so the reading order is the slot order.
 - Keyboard map: none of its own; focusable content inside the tiles (an info `Tooltip` in `aside`) keeps its own.
 - Dividers are borders, not content; they carry no meaning.
 

@@ -159,7 +159,7 @@
   })
 
   const ROW_CLASS =
-    'flex min-h-8 items-center gap-(--spacing-xs) px-(--spacing-xs) text-start text-body-sm text-(--text-muted)'
+    'flex min-h-8 items-center gap-(--spacing-xs) px-(--spacing-xs) text-start text-body-sm'
   const FOOT_CLASS = 'flex border-t border-(--border-default) p-(--spacing-2xs)'
 </script>
 
@@ -184,7 +184,7 @@
         <div
           :class="ROW_CLASS"
           :data-size="size"
-          class="data-[size=medium]:min-h-10 data-[size=medium]:justify-center"
+          class="text-(--text-muted) data-[size=medium]:min-h-10 data-[size=medium]:justify-center"
         >
           <Spinner class="size-3.5" />
           <span>{{ loadingText }}</span>
@@ -258,7 +258,7 @@
         <div
           v-if="size === 'small'"
           :class="ROW_CLASS"
-          class="flex-wrap"
+          class="flex-wrap text-(--text-muted)"
         >
           <span>{{ emptyText }}</span>
           <span v-if="emptyDescription">{{ emptyDescription }}</span>
@@ -284,7 +284,7 @@
       <div
         v-if="size === 'small'"
         :class="ROW_CLASS"
-        class="flex-wrap"
+        class="flex-wrap text-(--text-muted)"
       >
         <span>{{ noMatchText }}</span>
         <span v-if="noMatchDescription">{{ noMatchDescription }}</span>

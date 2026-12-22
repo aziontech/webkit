@@ -1,6 +1,6 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
-import { defineComponent, h, reactive, ref } from 'vue'
+import { defineComponent, h, nextTick, reactive, ref } from 'vue'
 
 import { type SelectRootState, useSelectRoot, type UseSelectRootProps } from './index'
 
@@ -118,5 +118,23 @@ describe('useSelectRoot', () => {
   it('marks a readonly control aria-readonly (A7-R1-20)', () => {
     const { root } = mount({ readonly: true })
     expect(root.controlAttrs({})['aria-readonly']).toBe(true)
+  })
+
+  it.each(['disabled', 'readonly'] as const)(
+    'closes an open list when %s turns on',
+    async (flag) => {
+      const { root, props, open } = mount()
+      root.setOpen(true)
+      props[flag] = true
+      await nextTick()
+      expect(open.value).toBe(false)
+    }
+  )
+
+  it('lets a locked root close a list the app left open', () => {
+    const { root, open } = mount({ readonly: true })
+    open.value = true
+    root.setOpen(false)
+    expect(open.value).toBe(false)
   })
 })

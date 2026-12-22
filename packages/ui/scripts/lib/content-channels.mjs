@@ -1,10 +1,10 @@
-export const MEDIA_URL = { maxLength: 2048, pattern: '^$|^(https://|/[^/])\\S*$' }
+export const MEDIA_URL = { maxLength: 2048, pattern: '^$|^(https://|/[^/\\\\\\s])\\S*$' }
 
 export const ICON_NAME = { maxLength: 100, pattern: '^$|^az az-[a-z0-9-]+$' }
 
 const SAFE_LINK = {
   maxLength: 2048,
-  pattern: '^(https://|mailto:|tel:|/[^/])\\S*$'
+  pattern: '^(https://|mailto:|tel:|/[^/\\\\\\s])\\S*$'
 }
 
 export const isIconField = (name) => name === 'icon' || /[a-z0-9]Icon$/.test(name)

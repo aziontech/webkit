@@ -70,11 +70,12 @@ export function useSidebarMenuLevels(
     if (keep >= path.value.length) return
     const removed = path.value.slice(keep)
     const trigger = triggers.get(removed[0]) ?? null
-    for (const id of removed) triggers.delete(id)
     path.value = path.value.slice(0, keep)
     leaving.value = [...leaving.value, ...removed]
     start('pop')
-    nextTick(() => trigger?.focus())
+    nextTick(() => {
+      if (trigger?.isConnected) trigger.focus()
+    })
   }
 
   const pop = () => popTo(path.value.length - 1)

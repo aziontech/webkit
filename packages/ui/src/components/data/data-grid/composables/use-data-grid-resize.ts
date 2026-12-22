@@ -23,21 +23,30 @@ export function useDataGridResize(cells: UseDataGridCellsReturn): UseDataGridRes
   const startResize = (event: PointerEvent, column: DataGridColumn): void => {
     event.preventDefault()
     event.stopPropagation()
+    stopResize?.()
+    const { pointerId } = event
     const startX = event.clientX
     const startWidth = cells.widthOf(column)
     const sign = eventDirection(event) === 'rtl' ? -1 : 1
     resizing.value = column.id
-    const onMove = (next: PointerEvent): void =>
+    const onMove = (next: PointerEvent): void => {
+      if (next.pointerId !== pointerId) return
       cells.setWidth(column, clampWidth(column, startWidth + sign * (next.clientX - startX)))
-    const onUp = (): void => stopResize?.()
-    stopResize = () => {
+    }
+    const onUp = (next: PointerEvent): void => {
+      if (next.pointerId === pointerId) stop()
+    }
+    const stop = (): void => {
       globalThis.removeEventListener('pointermove', onMove)
       globalThis.removeEventListener('pointerup', onUp)
+      globalThis.removeEventListener('pointercancel', onUp)
       resizing.value = null
-      stopResize = null
+      if (stopResize === stop) stopResize = null
     }
+    stopResize = stop
     globalThis.addEventListener('pointermove', onMove)
     globalThis.addEventListener('pointerup', onUp)
+    globalThis.addEventListener('pointercancel', onUp)
   }
 
   const resizeKey = (event: KeyboardEvent, column: DataGridColumn): boolean => {

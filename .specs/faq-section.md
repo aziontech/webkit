@@ -3,10 +3,10 @@ name: faq-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 2
+spec_version: 3
 created: 2026-11-05
-last_updated: 2026-11-16
-checksum: be5d93dbd17c5b9d82791e96967910be51971dd889ac038886ea776310a1ee5c
+last_updated: 2026-12-22
+checksum: 176600b8eaf6694e5e64ac53daca06398cbe00687e53209d545d83d55edb06a0
 ---
 
 # FaqSection — Component Spec
@@ -80,7 +80,7 @@ The frequently asked questions band near the end of a landing page: the heading 
 
 - Visual states: `default`, `open` (one answer at a time, owned by the composed accordion)
 - Empty: when `items` is empty the band renders nothing but its root
-- An answer renders `[label](href)` as a link, `**text**` as bold and `*text*` as italic; any other text is shown as written
+- An answer renders `[label](href)` as a link, `**text**` as bold and `*text*` as italic; any other text is shown as written, an asterisk beside a space included (`*.example.com and *.example.org`)
 - An answer with a blank line or `- ` lines renders as stacked paragraphs and an ARIA list (`role="list"` / `listitem`, inside the accordion's paragraph); a single-paragraph answer renders as inline text, as before
 
 ## Motion & Animations

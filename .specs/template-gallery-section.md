@@ -4,10 +4,10 @@ category: section
 structure: monolithic
 template: 2
 status: implemented
-spec_version: 12
+spec_version: 13
 created: 2026-11-05
-last_updated: 2026-12-11
-checksum: f8c370907316e0e58a32d2e2e2383ff193bacf3fbf1f9dec77e1f85c790c598f
+last_updated: 2026-12-22
+checksum: 6e0ccdd696f893742ddfc5586e961f3ce069d5bab630c4b133c104165316f9b1
 ---
 
 # TemplateGallerySection — Component Spec
@@ -108,7 +108,7 @@ The templates band of a solution page: a framed media split whose copy side invi
 ## States
 
 - Visual states: `default`
-- Four templates or fewer fit without scrolling: the wall (`data-few`) sizes to its cards instead of holding the 44rem scrolling panel, so no empty framed space sits under them.
+- Four templates or fewer fit without scrolling: the wall (`data-few`) sizes to its cards instead of holding the 44rem scrolling panel, so no empty framed space sits under them, and stretches to the height of the copy beside it, so the corner marks of the wall and of its cell coincide.
 - A card with an `href` is a link target as a whole: a click anywhere on it follows the `href` (and a modified or middle click opens it in a new tab, as any link does), the pointer turns to the hand over it, and hovering it or focusing a link in it fills it with `var(--bg-hover)`, the shared linked-cell fill (roadmap 2.13), and lights its deploy button. With a deploy button the card keeps one tab stop (the button) and the card-wide link is a pointer-only target hidden from assistive technology; without a deploy button the card-wide link is the card's one tab stop, named by the template title
 - A card without an `href` is not interactive: no hand pointer, no hover light
 - Empty: when no template carries a title the band renders nothing, not the split, not the marquee, not the closing frame
@@ -170,7 +170,7 @@ The templates band of a solution page: a framed media split whose copy side invi
 - The composed `media-split` splits on its own width: from a band 60rem wide the ask and the template grid sit side by side as two equal halves, in a docs preview as on a full-width page; a narrower band (a phone, a tablet, a narrow column) stacks the ask over the grid.
 - The headline keeps two lines from the split up: in a band 60 to 72rem wide the large copy cell pads `var(--spacing-xl)` instead of `var(--spacing-2xl)` (owned by `media-split`), which leaves the `heading-xl` headline room for its longest line. It wraps naturally (`text-wrap: balance` from the type scale); no line breaks are written into the copy.
 - The template grid keeps two columns inside its half; titles and descriptions wrap, and each deploy button stays inside its card.
-- Once the band splits, the grid scrolls inside its `scroll-area`, 44rem tall with faded edges (the root is a size container for this); a narrower band lets every card flow in the page, with no nested scroll box and no fade cutting a card.
+- Once the band splits, the grid scrolls inside its `scroll-area`, 44rem tall, and fades only the edges that have more cards past them (the root is a size container for this); a narrower band lets every card flow in the page, with no nested scroll box and no fade cutting a card.
 - No horizontal scroll at 320 px.
 
 ## Performance

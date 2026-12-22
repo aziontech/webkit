@@ -125,6 +125,7 @@
               :href="row.href"
               variant="inline"
               size="small"
+              class="min-h-6 pointer-coarse:min-h-11"
             >
               <ThirdPartyLogo
                 v-if="row.logo"

@@ -2,6 +2,7 @@ import {
   computed,
   type ComputedRef,
   type MaybeRefOrGetter,
+  nextTick,
   onMounted,
   ref,
   toValue,
@@ -11,12 +12,13 @@ import {
 export interface UseFilePreviewRemoteReturn {
   host: ComputedRef<string>
   held: ComputedRef<boolean>
-  load: () => void
+  load: (event: MouseEvent) => void
 }
 
 export function useFilePreviewRemote(
   src: MaybeRefOrGetter<string>,
-  defer: MaybeRefOrGetter<boolean>
+  defer: MaybeRefOrGetter<boolean>,
+  root: MaybeRefOrGetter<HTMLElement | null>
 ): UseFilePreviewRemoteReturn {
   const pageOrigin = ref('')
   const loaded = ref(false)
@@ -45,11 +47,13 @@ export function useFilePreviewRemote(
 
   const held = computed(() => toValue(defer) && !loaded.value && host.value !== '')
 
-  return {
-    host,
-    held,
-    load: () => {
-      loaded.value = true
-    }
+  const load = async (event: MouseEvent) => {
+    const focused = event.currentTarget === document.activeElement
+    loaded.value = true
+    if (!focused) return
+    await nextTick()
+    toValue(root)?.focus()
   }
+
+  return { host, held, load }
 }

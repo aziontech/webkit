@@ -29,7 +29,7 @@
     labels: () => ({})
   })
 
-  const { form, saving, secure, setHttps, setHttp3 } = useDeployableSettingsContext()
+  const { form, saving, secure, missing, setHttps, setHttp3 } = useDeployableSettingsContext()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
@@ -50,6 +50,7 @@
         <Item.List>
           <SettingsRow
             :title="copy.httpPortsTitle"
+            required
             :description="copy.deployableHttpPortsDescription"
           >
             <MultiSelect
@@ -59,13 +60,18 @@
               class="w-full"
               :placeholder="copy.httpPortsPlaceholder"
               :readonly="saving"
+              required
+              :invalid="missing.includes('httpPorts')"
               :display-value="portsLabel"
             >
-              <MultiSelect.Trigger :aria-label="copy.httpPortsTitle" />
+              <MultiSelect.Trigger
+                :aria-label="copy.httpPortsTitle"
+                :aria-describedby="missing.includes('httpPorts') ? 'http-ports-message' : undefined"
+              />
               <MultiSelect.Content />
             </MultiSelect>
             <FieldError
-              v-if="!form.protocols.httpPorts.length"
+              v-if="missing.includes('httpPorts')"
               id="http-ports-message"
               >{{ copy.httpPortsRequired }}</FieldError
             >
@@ -86,6 +92,7 @@
             v-if="form.protocols.useHttps"
             key="https-ports"
             :title="copy.httpsPortsTitle"
+            required
             :description="copy.deployableHttpsPortsDescription"
           >
             <MultiSelect
@@ -95,13 +102,20 @@
               class="w-full"
               :placeholder="copy.httpsPortsPlaceholder"
               :readonly="saving"
+              required
+              :invalid="missing.includes('httpsPorts')"
               :display-value="portsLabel"
             >
-              <MultiSelect.Trigger :aria-label="copy.httpsPortsTitle" />
+              <MultiSelect.Trigger
+                :aria-label="copy.httpsPortsTitle"
+                :aria-describedby="
+                  missing.includes('httpsPorts') ? 'https-ports-message' : undefined
+                "
+              />
               <MultiSelect.Content />
             </MultiSelect>
             <FieldError
-              v-if="!form.protocols.httpsPorts.length"
+              v-if="missing.includes('httpsPorts')"
               id="https-ports-message"
               >{{ copy.httpsPortsRequired }}</FieldError
             >
@@ -122,6 +136,7 @@
             v-if="form.protocols.useHttp3"
             key="http3-ports"
             :title="copy.http3PortsTitle"
+            required
             :description="copy.http3PortsDescription"
           >
             <MultiSelect
@@ -131,13 +146,20 @@
               class="w-full"
               :placeholder="copy.http3PortsPlaceholder"
               :readonly="saving"
+              required
+              :invalid="missing.includes('http3Ports')"
               :display-value="portsLabel"
             >
-              <MultiSelect.Trigger :aria-label="copy.http3PortsTitle" />
+              <MultiSelect.Trigger
+                :aria-label="copy.http3PortsTitle"
+                :aria-describedby="
+                  missing.includes('http3Ports') ? 'http3-ports-message' : undefined
+                "
+              />
               <MultiSelect.Content />
             </MultiSelect>
             <FieldError
-              v-if="!form.protocols.http3Ports.length"
+              v-if="missing.includes('http3Ports')"
               id="http3-ports-message"
               >{{ copy.http3PortsRequired }}</FieldError
             >

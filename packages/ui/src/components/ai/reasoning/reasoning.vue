@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, ref, useAttrs, useId, watch } from 'vue'
+  import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue'
 
   import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
@@ -57,6 +57,20 @@
     open.value = !isOpen.value
   }
 
+  const headerEl = ref<HTMLElement | null>(null)
+  const triggerEl = ref<HTMLButtonElement | null>(null)
+
+  watch(
+    () => props.skippable && props.streaming,
+    async (offered) => {
+      const focused = document.activeElement
+      if (offered || !headerEl.value?.contains(focused)) return
+      await nextTick()
+      if (!focused?.isConnected) triggerEl.value?.focus()
+    },
+    { flush: 'pre' }
+  )
+
   const startedAt = ref<number | null>(props.streaming ? Date.now() : null)
   const measured = ref<number | null>(null)
 
@@ -110,8 +124,12 @@
     :data-streaming="streaming || null"
     class="flex w-full flex-col"
   >
-    <div class="flex flex-wrap items-center gap-(--spacing-sm)">
+    <div
+      ref="headerEl"
+      class="flex flex-wrap items-center gap-(--spacing-sm)"
+    >
       <button
+        ref="triggerEl"
         type="button"
         :aria-expanded="isOpen ? 'true' : 'false'"
         :aria-controls="panelId"

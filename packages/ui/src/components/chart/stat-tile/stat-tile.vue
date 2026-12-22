@@ -141,6 +141,7 @@
     return hasTrend.value ? 'sparkline' : 'not-enough-data'
   })
   const bandShown = computed(() => props.trend.length > 0)
+  const bandVisible = computed(() => bandShown.value || (group?.bands.value ?? 0) > 0)
   let releaseBand: (() => void) | null = null
   watch(
     bandShown,
@@ -246,7 +247,7 @@
         <span class="sr-only">{{ finalFigure }}</span>
 
         <Tag
-          v-if="failed && !bandShown"
+          v-if="failed && !bandVisible"
           severity="neutral"
           size="small"
           :label="t('statTile.loadError')"
@@ -300,7 +301,7 @@
       v-else-if="bandShown || group"
       :data-band="band"
       :data-band-shown="bandShown || null"
-      :data-band-row="bandShown || (group?.bands.value ?? 0) > 0 || null"
+      :data-band-row="bandVisible || null"
       :data-testid="`${testId}__empty`"
       class="relative mt-(--spacing-xs) hidden h-12 shrink-0 data-[band-row]:block"
     >

@@ -87,12 +87,12 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 - Visual states: `default`, `hover`, `focus-visible`, `disabled`
 - `data-active` mirrors the `active` prop
-- `data-disabled` mirrors the `disabled` prop
+- `data-disabled` mirrors the `disabled` prop; a disabled segment has no `href`, so neither a click, a middle click nor the browser's link menu can open it
 
 ## Accessibility
 
 - Keyboard map: `Tab` focuses link segments; `Enter` activates.
-- ARIA: current segment uses `aria-current="page"`; disabled segments use `aria-disabled="true"`.
+- ARIA: current segment uses `aria-current="page"`; disabled segments use `role="link"` (the anchor has no `href`) and `aria-disabled="true"`.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): points at `#`.
 
 ## Right-to-left

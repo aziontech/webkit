@@ -77,6 +77,16 @@
       name: nameOf(item)
     })
 
+  const keys = computed<string[]>(() => {
+    const seen = new Map<string, number>()
+    return props.items.map((item) => {
+      const name = nameOf(item)
+      const nth = seen.get(name) ?? 0
+      seen.set(name, nth + 1)
+      return `${name}-${nth}`
+    })
+  })
+
   const messageId = (index: number): string => `${baseId}-message-${index}`
 
   const isImage = (file: PromptInputFile['file']): file is globalThis.File =>
@@ -141,7 +151,7 @@
   >
     <li
       v-for="(item, index) in items"
-      :key="`${index}-${nameOf(item)}`"
+      :key="keys[index]"
       data-slot="prompt-input-file"
       :data-status="statusOf(item)"
       :data-readonly="readonly || null"
@@ -181,7 +191,7 @@
           v-if="metaOf(item) && !item.error"
           :data-testid="`${testId}__files__meta`"
           class="shrink-0 text-body-xs text-(--text-muted) tabular-nums"
-          >{{ metaOf(item) }}</span
+          ><bdi>{{ metaOf(item) }}</bdi></span
         >
       </LazyTooltip>
       <span

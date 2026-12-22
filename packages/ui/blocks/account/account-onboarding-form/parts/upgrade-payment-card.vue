@@ -7,7 +7,7 @@
     type PaymentCardFormSummary,
     type PaymentCardFormValue
   } from '@aziontech/ui/payment-card-form'
-  import { computed, nextTick, ref, useTemplateRef } from 'vue'
+  import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
 
   import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from '../onboarding-form-copy'
   import { blankCard } from '../onboarding-form-data'
@@ -20,6 +20,8 @@
     brand: PaymentBrandId
     /** The new card as typed: number and code in digits, expiry as MM/YY, country as an ISO code. */
     value: PaymentCardFormValue
+    /** The new card kept with Update or Upgrade, or null for the card on file. */
+    kept: PaymentCardFormValue | null
   }
 
   const props = withDefaults(
@@ -38,8 +40,12 @@
   const cardFormEl = useTemplateRef<InstanceType<typeof PaymentCardForm>>('cardFormEl')
   const summary = ref<PaymentCardFormSummary | null>(null)
 
+  const changeId = useId()
+  const focusChange = () => nextTick(() => document.getElementById(changeId)?.focus())
+
   const startEditing = () => {
     card.value.value = blankCard()
+    summary.value = null
     editing.value = true
     void nextTick(() => cardFormEl.value?.focus())
   }
@@ -47,18 +53,25 @@
   const cancelEditing = () => {
     card.value.value = blankCard()
     editing.value = false
+    void focusChange()
   }
 
-  const updateCard = () => {
-    if (!cardFormEl.value?.validate()) return
+  const updateCard = (): boolean => {
+    if (!cardFormEl.value?.validate()) return false
+    card.value.kept = { ...card.value.value }
     card.value.last4 = card.value.value.number.slice(-4)
-    if (summary.value) card.value.brand = summary.value.brand
+    card.value.brand = summary.value?.brand ?? 'unknown'
     editing.value = false
+    return true
+  }
+
+  const onUpdate = () => {
+    if (updateCard()) void focusChange()
   }
 
   defineExpose({
-    /** Checks the card fields while a new card is typed; true when none is typed. */
-    validate: (): boolean => !editing.value || (cardFormEl.value?.validate() ?? false)
+    /** Checks the card being typed and keeps it when it is valid; true when none is typed. */
+    keep: (): boolean => !editing.value || updateCard()
   })
 
   const SAVED_CARD_CLASS =
@@ -71,7 +84,7 @@
     :padded="false"
   >
     <template #default>
-      <div class="flex flex-col gap-(--spacing-lg) px-(--spacing-lg) py-(--spacing-lg)">
+      <div class="flex flex-col gap-(--spacing-lg) px-(--spacing-md) py-(--spacing-lg)">
         <div
           v-if="!editing"
           :class="SAVED_CARD_CLASS"
@@ -81,6 +94,7 @@
             {{ copy.endingIn(card.last4) }}
           </p>
           <Button
+            :id="changeId"
             :label="copy.change"
             variant="outline"
             size="small"
@@ -120,7 +134,7 @@
                 :label="copy.update"
                 variant="primary"
                 size="medium"
-                @click="updateCard"
+                @click="onUpdate"
               />
             </div>
           </div>

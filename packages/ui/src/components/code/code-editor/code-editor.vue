@@ -182,8 +182,7 @@
   const accessibleName = () =>
     props.ariaLabel || labelTextFor(controlId.value) || t('codeEditor.label')
 
-  const editorOptions = () =>
-    monacoOptions(isReadonly.value, props.showLineNumbers, props.padLineNumbers, accessibleName())
+  const editorOptions = () => monacoOptions(props, isReadonly.value, accessibleName())
 
   const { editor, refresh } = useCodeEditorMonaco({
     rootEl,

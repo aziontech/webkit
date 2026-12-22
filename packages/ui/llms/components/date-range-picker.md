@@ -19,6 +19,8 @@ json_url: https://design.azion.run/components/date-range-picker.json
 
 How it works, in full: [date-range-picker/api.md](date-range-picker/api.md#overview).
 
+On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
+
 ## Usage
 
 ```vue
@@ -72,7 +74,7 @@ How it works, in full: [date-range-picker/api.md](date-range-picker/api.md#overv
 - [date-picker](date-picker.md): its internal parts give the trigger, the panel, the month grid and the date and time fields (the searchable time zone selector is DateRangePicker's own), so both look and behave the same. DatePicker picks one date (optionally with a time); DateRangePicker owns every range.
 - [timestamp](timestamp.md): displays a moment in time; both read the `ConfigProvider` `timeZone`.
 - [config-provider](config-provider.md): its `timeZone` is the zone the picker formats in while `v-model:time-zone` is unbound.
-- [field](field.md): inside a `Field`, the trigger takes the field's label (`for` points at it), description, `invalid` and `disabled`.
+- [field](field.md): inside a `Field`, the trigger takes the field's label (`for` points at it), description (after its own range and refresh interval), `invalid` and `disabled`.
 - [property-filter](property-filter.md): the query bar it sits next to in an events toolbar.
 - [chart](chart.md): the histogram whose brush usually writes an absolute range back into this picker.
 
@@ -98,6 +100,8 @@ Props, events and slots, with their types and defaults: [date-range-picker/api.m
 - `data-state="open|closed"` on the root and the panel; `data-size`; `data-disabled`; `data-invalid` on the root and the trigger shell (own `invalid` or the enclosing `Field`'s, with `aria-invalid` on the trigger and the danger border); `data-empty` on the trigger with no value; `data-selected` on the chosen quick range.
 - The Next button is disabled while the range ends now (relative or `since`) or when the step would pass `max` (or now); Previous is disabled when the step would pass `min`.
 - `data-view="quick|custom"` on the Relative tab body: `quick` lists the quick ranges and the Custom range row, `custom` shows the Duration (a `number-input` with no stepper buttons) and Unit fields in their place. `data-selected` on the Custom range row and on the custom duration group when the draft is a custom duration (no quick range picked); the row then also shows that duration (`Last 2 days`).
+- With `showTime` off, Apply always emits whole days in the zone (the start at 00:00, the end at 23:59; a `since` value starts at 00:00), whatever times the bound value or End at now left in the draft.
+- A relative range of months or years stays inside the month it lands on (March 31 minus one month is February 28), and a snapped range starts at the unit's start in the zone.
 - Limits: days, months and years outside `min`/`max` are disabled in the calendar; while a start day is picked and the end is not, the days further than `maxDuration` from it are disabled too; quick ranges that start before `min` or run longer than `maxDuration` are not listed.
 - With an auto-refresh interval above 0 the trigger's accessible name ends with the interval (`…, refreshes every 30 seconds`); the trigger draws no refresh glyph.
 - `data-view="calendar|fields"` on the Absolute tab body; `data-inline-labels` on its date fields.

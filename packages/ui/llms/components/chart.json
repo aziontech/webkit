@@ -58,7 +58,7 @@
   "Place `Chart.Brush` before the marks so the selection band sits under them. The page owns what a range means: bind `range` to `null` and filter on `update:range` when the data changes with the selection.",
   "Use `labelScale=\"linear\"` only with numeric or Date labels; keep `category` for buckets that are evenly spaced.",
   "Name every `Chart.Reference` with a `label` (`SLO 300 ms`, `Quota`): the label is drawn at the inline end of the line and read in the chart summary, so the limit never rests on a dashed line alone. Color it with a `severity` only when crossing it means that state (`danger` for a hard limit, `warning` for an alert threshold); a plain target stays `neutral`. Place a labelled `Chart.Reference` after the series it frames: parts paint in order, so the label's canvas halo then sits over the line instead of under it, and the band's light tint does not hide the line.",
-  "Place a band (`from` + `to`) before the marks so it sits under them, and a line after the marks so it stays readable over them.",
+  "Place a band (`from` + `to`) without a label before the marks so it sits under them, and a line after the marks so it stays readable over them.",
   "Draw event volume over contiguous time buckets (a log's histogram, requests per minute) with `Chart.Bar type=\"histogram\"`: solid columns that touch, segments without gaps, the tallest column at the top. Keep the default bars for separate categories that are compared one against another."
  ],
  "props": [
@@ -367,7 +367,7 @@
    "name": "Threshold",
    "title": "Threshold",
    "group": "Content",
-   "summary": "Use to show a measure against its limits: p95 latency with the normal range as a neutral band under the line and the SLO as a danger line over it. The value axis grows to show the SLO above the data, and the chart summary reads both references.",
+   "summary": "Use to show a measure against its limits: p95 latency with a light neutral band over the normal range and the SLO as a danger line. The value axis grows to show the SLO above the data, and the chart summary reads both references.",
    "file": "examples/chart/threshold.vue"
   },
   {

@@ -3,14 +3,14 @@ name: multi-select
 category: input
 structure: composition
 status: implemented
-spec_version: 22
+spec_version: 23
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3899-29362
   node_id: 3899:29362
-checksum: 8a2c97cad750326f7faa30ab1065a07a47a5385099617d27958dd3b1281dd075
+checksum: e47f3fcce8f5148ce5477a7ad18e0e1b1b293ac6064433ed26253f6e190d0fc8
 created: 2026-06-25
-last_updated: 2026-12-19
+last_updated: 2026-12-22
 ---
 
 # MultiSelect — Component Spec
@@ -258,7 +258,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 | border (invalid)                     | `var(--danger-border)`                                                                                                          |
 | ring (focus)                         | `var(--ring-color)`                                                                                                             |
 | ring (invalid focus)                 | `var(--danger)`                                                                                                                 |
-| spacing (trigger horizontal padding) | `var(--spacing-sm)`                                                                                                             |
+| spacing (trigger horizontal padding) | `var(--spacing-sm)`; `var(--spacing-2xs)` at the start when the field opens with chips                                          |
 | spacing (panel list padding.x)       | `var(--spacing-2xs)`                                                                                                            |
 | spacing (panel list padding.y)       | `var(--spacing-xs)` — the vertical seam is one step up from the row inset so the first/last row does not crowd the panel border |
 | spacing (between groups)             | `var(--spacing-sm)`                                                                                                             |
@@ -284,12 +284,12 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 - Visible focus: the trigger shows a 2px ring in `--ring-color` while its control has keyboard focus (`has-[[data-control]:focus-visible]`); every option row draws `focus-ring-inset`.
 - Keyboard map (trigger): `Tab` focuses; `Space`/`Enter`/`ArrowDown` opens the panel; `Escape` closes it.
 - Keyboard map (closed trigger): `Enter`, `Space`, `ArrowDown` and `ArrowUp` open the list (focus lands as described below); `Home` opens it on the first enabled option and `End` on the last; typing a printable character opens it on the first enabled option whose label starts with that character (with a search field, focus goes to the search field instead). Clicking the trigger while the list is open closes it. `⌘ Enter` (`Ctrl Enter` off Apple) on the trigger never opens the list, with or without a page shortcut: the trigger prevents the press (so the button's own activation never fires) and dispatches a copy of it from the trigger's parent, which bubbles to the page, so a form that binds `meta+enter` (rule `azion-ui-keyboard`) submits from the trigger as it does from any other field (F12-PV-2, shared with Select through `useListboxTrigger`). Tests: `multi-select.test.ts` › Select keyboard and naming (APG select-only combobox); `multi-select.test.ts` › passes Ctrl Enter and passes Meta Enter on the closed trigger to the page (F12-AR-2).
-- Keyboard map (`searchable` field): typing filters and opens the panel; `ArrowDown` opens and focuses the first visible option, `ArrowUp` the last; `Enter` activates the `Add "…"` row when it is offered, else opens the panel; `Backspace` in an empty field removes the last selected value; `Escape` closes the panel, then clears the text; `Tab` closes and moves on. From the list, `Escape`, `Tab` and `Shift+Tab` return focus to the field instead of a trigger button.
+- Keyboard map (`searchable` field): typing filters and opens the panel; `ArrowDown` opens and focuses the first visible option, `ArrowUp` the last; `Enter` activates the `Add "…"` row when it is offered, else opens the panel; `Backspace` in an empty field removes the last selected value; `Escape` closes the panel, then clears the text; `Tab` closes and moves on. From the list, `Escape`, `Tab` and `Shift+Tab` return focus to the field instead of a trigger button. While the panel holds a control outside the list (Try again, Load more, a footer link), `Tab` from the field or from an option moves to it with the panel open, and `Tab` past the last one closes and returns to the field; pressing Try again or Load more returns focus to the field. Keys of an IME composition are left to the input method.
 - Chips: each chip's remove button is in the tab order and named `Remove <label>` (from `Chip`); removing one never opens the panel. The `+N more` chip is plain text.
 - Keyboard map (open panel): opening focuses the search field when there is one, else the first selected option, else the first enabled option; `ArrowDown`/`ArrowUp` move between enabled options and wrap; `Home`/`End` jump to first/last enabled; `Enter`/`Space` toggles the focused option and keeps the panel open; typing a printable character moves focus to the next enabled option whose label starts with the typed text (characters typed within 500 ms add up, and a repeated character cycles through the options that start with it; ignored while the search field has focus); `Escape` closes and returns focus to the trigger; `Tab` closes and moves focus to the control after the trigger; `Shift+Tab` closes and returns focus to the trigger. Tests: `multi-select.test.ts` › keyboard map (spec).
 - ARIA: trigger uses `role="combobox"` with `aria-haspopup="listbox"`, `aria-expanded` bound to open state, `aria-controls` pointing to the list. The teleported content is a plain panel holding the optional search field, the list and the optional footer; the list (not the panel) carries `role="listbox"`, so the search field sits outside it, and is named by the root's `aria-label`, else by the root's `aria-labelledby`, else by the enclosing `Field` label, else by the trigger (which always has an `id`). The list uses `role="listbox"` with `aria-multiselectable="true"`. Each option uses `role="option"` with `aria-selected` mirroring its selection. Decorative icons (`az az-chevron-down`, `az-heart`, etc.) are `aria-hidden="true"`. The checkbox indicator is decorative for screen readers (the `role="option"` + `aria-selected` carries the semantic); the inner `Checkbox` sits in an `inert`, `aria-hidden="true"` wrapper, so the option has no focusable descendant.
 - Nested overlays: the open list joins the shared overlay layer stack (`useOverlayLayer`), so inside a `Popover`, `Dialog` or `Drawer` an option click or `Escape` in the list closes only the list; the host overlay stays open.
-- `aria-invalid` and `aria-required` on the trigger mirror the matching props; `readonly` sets `aria-readonly="true"` on the focusable combobox, so a screen reader says why it does not open.
+- `aria-invalid` and `aria-required` on the trigger mirror the matching props; `readonly` sets `aria-readonly="true"` on the focusable combobox, so a screen reader says why it does not open. A list that is open when `disabled` or `readonly` turns on closes and clears the typed text.
 - With `variant="chips"` or `searchable`, the `combobox` role, `id`, name and `aria-*` move from the field to its control (the `input` gets `aria-autocomplete="list"`); the field itself is a plain container.
 - List states: the `ListState` part sits in the panel after the listbox, never inside it (its Try again and Load more buttons are not options). It announces `Loading options`, the error message, the empty or no-match text, and the result count after typing, through the page's one polite announcer (`useAnnouncer`); the content has no `aria-live` node of its own.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons + borders), including disabled state.

@@ -14,13 +14,15 @@
     formatCount: (value: number) => string
     /** Writes the data transferred by a row, in bytes; unset prints the value as it is. */
     formatBytes?: (value: number) => string
+    /** The rows are loading. */
+    loading?: boolean
     /** Title of the empty state. */
     emptyTitle: string
     /** Description of the empty state. */
     emptyDescription: string
   }
 
-  defineProps<ExpandedTableProps>()
+  withDefaults(defineProps<ExpandedTableProps>(), { formatBytes: undefined, loading: false })
 </script>
 
 <template>
@@ -31,6 +33,7 @@
     sortable
     density="compact"
     bordered
+    :loading="loading"
   >
     <template #empty>
       <EmptyState
@@ -45,7 +48,7 @@
       <span class="tabular-nums">{{ requestsCell(row, formatCount) }}</span>
     </template>
     <template #cell-dataTransferred="{ row }">
-      <span class="tabular-nums">{{ transferredCell(row, formatBytes) }}</span>
+      <bdi class="tabular-nums">{{ transferredCell(row, formatBytes) }}</bdi>
     </template>
     <template #pagination>
       <DataTablePagination :page-size="10" />

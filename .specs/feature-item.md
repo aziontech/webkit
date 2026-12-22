@@ -3,10 +3,10 @@ name: feature-item
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 4
-checksum: 2a0b02f9ee1743e4fc52d003bd32f80495a254f8b4dddfaf767aae5c45e34b48
+spec_version: 5
+checksum: bb25027b9ec23f55f3c733a7046ae2031f28a8845e175c20f8930cb35c623d61
 created: 2026-09-24
-last_updated: 2026-12-10
+last_updated: 2026-12-22
 ---
 
 # FeatureItem — Component Spec
@@ -44,7 +44,7 @@ One claim stated in three parts: a glyph, a short headline it shares a line with
 - Keep the description to one sentence. The glyph carries the recognition, the headline carries the claim, and a second sentence turns a scannable grid into a wall of prose.
 - Drop `icon` for a band whose claims are not glyph-led rather than reaching for a decorative glyph that says nothing.
 - Give the claim an `href` rather than composing a button under it. A grid of six claims that each close on their own "Learn more" reads as six calls to action instead of six claims, and the button is a second target for the destination the claim already points at.
-- A linked claim is its own positioned box: its hover and click target is the claim, grown by `var(--spacing-xs)` above and below, so it never spreads over whatever positioned ancestor holds it and never pushes past the column it sits in. For a whole cell that links, use `BentoGrid.Cell`'s own `link`.
+- A linked claim is its own positioned box: its hover and click target is the claim, grown by `var(--spacing-xs)` above and below, so it never spreads over whatever positioned ancestor holds it and never pushes past the column it sits in. For a whole cell that links, use `BentoGrid.Cell`'s own `href`.
 
 ## Usage
 

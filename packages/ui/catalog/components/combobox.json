@@ -146,12 +146,12 @@
   {
    "name": "search",
    "payload": "string",
-   "notes": "The typed text, on each keystroke while the list is open (server filters)."
+   "notes": "The typed text, on each keystroke while the list is open (server filters). With `filter` off it also fires once with an empty text when a search ends in a pick, a commit or a restore, so the server lists every option again; Clear always sends the empty text."
   },
   {
    "name": "create",
    "payload": "(event: MouseEvent | KeyboardEvent | FocusEvent, value: string)",
-   "notes": "A value that matches no option was committed (`allowCustom`)."
+   "notes": "A value that matches no option was committed (`allowCustom`). Text that names a disabled option is never committed: the field restores the last value."
   },
   {
    "name": "retry",

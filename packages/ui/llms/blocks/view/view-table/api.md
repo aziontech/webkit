@@ -79,7 +79,7 @@ The block takes its records through props, or a `fetch` function in server mode,
 | `hrefFor` | `(row) => string` | The page a row's name links to, in place of `basePath/id`. |
 | `firstUse` | `boolean` | The collection has never had an item: the `#first-use` slot replaces the table. |
 | `docsHref` | `string` | The Documentation link; empty hides it. |
-| `columns` | `TableColumn[]` | The columns; left out, Name, ID and actions, plus Status, Domains and Last modified when the rows carry them. |
+| `columns` | `TableColumn[]` | The columns; left out, Name, ID and actions, plus Status, Domains and Last modified when the rows carry them. A first load shows all of them. |
 | `properties` | `FilteringProperty[]` | The filter properties; left out, Name plus Author, Status and Domain when the rows carry them. |
 | `loading` | `boolean` | A request is in flight. With no rows it is the first load (the controls disable, the table shows skeleton rows); with rows it is a refresh. |
 | `error` | `string \| ResourceError` | Why the load failed: a 401 or 403 shows the permission state, a 404 or 410 the not-found state, anything else the failed state of the `ListState` with Try again. |

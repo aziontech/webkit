@@ -401,6 +401,76 @@ describe('Conversation', () => {
     expect(onLoadMore).toHaveBeenCalledTimes(1)
   })
 
+  it.each([
+    ['a failed load', true],
+    ['an empty last page', false]
+  ])('moves a sent prompt to the top after %s', async (_name, moreMessages) => {
+    const { getByRole, turns, state } = older(many(12))
+    await frame()
+    const log = getByRole('log')
+    readerScrollsTo(log, 0)
+    await frame()
+    state.value = { ...state.value, loadingMore: true }
+    await frame()
+    state.value = { moreMessages, loadingMore: false }
+    await frame()
+    await frame()
+    turns.value = [
+      ...turns.value,
+      { id: 100, from: 'user', text: 'How do I purge one URL?', status: 'success' },
+      { id: 101, from: 'assistant', text: 'Open', status: 'streaming' }
+    ]
+    await vi.waitFor(
+      () => {
+        const prompt = [...log.querySelectorAll('article[data-from="user"]')].at(-1)!
+        expect(prompt).toMatchTextContent('purge')
+        const offset = prompt.getBoundingClientRect().top - log.getBoundingClientRect().top
+        expect(Math.abs(offset - 16)).toBeLessThan(2)
+      },
+      { timeout: 3000 }
+    )
+  })
+
+  it('never starts a turn for a prompt that arrives with older messages', async () => {
+    const answer = many(12).map((turn) => ({
+      ...turn,
+      from: 'assistant' as const,
+      status: 'streaming' as const
+    }))
+    const { getByRole, turns, state } = older(answer)
+    await frame()
+    const log = getByRole('log')
+    readerScrollsTo(log, 200)
+    await frame()
+    state.value = { ...state.value, loadingMore: true }
+    await frame()
+    const before = log.scrollHeight - log.scrollTop
+    turns.value = [
+      { id: 900, from: 'user', text: 'How do I purge one URL?', status: 'success' },
+      ...turns.value
+    ]
+    state.value = { ...state.value, loadingMore: false }
+    await frame()
+    await frame()
+    expect(Math.abs(log.scrollHeight - log.scrollTop - before)).toBeLessThan(2)
+  })
+
+  it('moves focus to the log when Jump to latest leaves with the focus', async () => {
+    const { getByRole, getByTestId, queryByTestId } = thread(many(12))
+    await frame()
+    const log = getByRole('log')
+    readerScrollsTo(log, 0)
+    await frame()
+    getByTestId('conversation__scroll-to-latest').focus()
+    await userEvent.keyboard('{Enter}')
+    await vi.waitFor(() => expect(queryByTestId('conversation__scroll-to-latest')).toBeNull())
+    expect(document.activeElement).toBe(log)
+    await vi.waitFor(
+      () => expect(log.scrollHeight - log.scrollTop - log.clientHeight).toBeLessThanOrEqual(32),
+      { timeout: 2000 }
+    )
+  })
+
   it('moves focus to the log when the focused button leaves at the start of the thread', async () => {
     const { getByRole, state } = older(many(2))
     await frame()

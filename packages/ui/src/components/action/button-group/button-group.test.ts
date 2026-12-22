@@ -153,6 +153,127 @@ describe('ButtonGroup', () => {
     expect(toggles[0]![1]).toEqual({ id: 'wrap', pressed: false })
   })
 
+  it('shows a loading action as busy and unavailable in the More actions menu', async () => {
+    const view = render(ButtonGroup, {
+      props: {
+        items: [
+          items[0]!,
+          { id: 'export', label: 'Export', icon: 'az az-file-export', loading: true }
+        ],
+        ariaLabel: 'Actions',
+        visibleCount: 1
+      }
+    })
+    await fireEvent.click(view.getByTestId('button-group__overflow-trigger'))
+    await waitFor(() => expect(menuItems().length).toBe(1))
+    const row = menuItems()[0]!
+    expect(row.getAttribute('aria-disabled')).toBe('true')
+    expect(row.getAttribute('aria-busy')).toBe('true')
+    expect(row.querySelector('[data-slot="spinner"]')).toBeTruthy()
+    await fireEvent.click(row)
+    expect(view.emitted('click')).toBeUndefined()
+    expect(view.getByTestId('button-group__overflow-trigger')).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    )
+  })
+
+  it('leaves an arrow pressed with Alt, Ctrl or Meta to the browser', async () => {
+    const view = render(ButtonGroup, { props: { items, ariaLabel: 'Actions' } })
+    const [copy] = buttons(view.getByRole('toolbar'))
+    copy!.focus()
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey']) {
+      const notPrevented = await fireEvent.keyDown(copy!, { key: 'ArrowLeft', [modifier]: true })
+      expect(notPrevented).not.toBe(false)
+      expect(document.activeElement).toBe(copy)
+    }
+  })
+
+  describe('disabledReason', () => {
+    const reason = 'Only an owner can do this.'
+    const blocked: ButtonGroupItem[] = [
+      { id: 'copy', label: 'Copy', icon: 'az az-copy' },
+      {
+        id: 'archive',
+        label: 'Archive',
+        icon: 'az az-inbox',
+        disabled: true,
+        disabledReason: reason
+      },
+      {
+        id: 'pin',
+        type: 'toggle',
+        label: 'Pin',
+        icon: 'az az-star',
+        disabled: true,
+        disabledReason: reason
+      },
+      {
+        id: 'export',
+        type: 'menu',
+        label: 'Export',
+        icon: 'az az-file-export',
+        disabled: true,
+        disabledReason: reason,
+        options: [{ id: 'csv', label: 'As CSV' }]
+      }
+    ]
+
+    it('keeps a disabled item in the roving order with its reason and blocks it', async () => {
+      const view = render(ButtonGroup, { props: { items: blocked, ariaLabel: 'Actions' } })
+      const controls = buttons(view.getByRole('toolbar'))
+      controls[0]!.focus()
+      for (const control of controls.slice(1)) {
+        await fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' })
+        expect(document.activeElement).toBe(control)
+        await waitFor(() => expect(control.tabIndex).toBe(0))
+        expect(control.getAttribute('aria-disabled')).toBe('true')
+        expect(control.getAttribute('title')).toBe(reason)
+        await waitFor(() => {
+          const id = control.getAttribute('aria-describedby') ?? ''
+          expect(document.getElementById(id)?.textContent).toContain(reason)
+        })
+        await fireEvent.click(control)
+      }
+      expect(view.emitted('click')).toBeUndefined()
+      expect(view.emitted('toggle')).toBeUndefined()
+      expect(menuItems()).toHaveLength(0)
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('carries the reason onto the overflow rows, a menu passing its own to its options', async () => {
+      const view = render(ButtonGroup, {
+        props: { items: blocked, ariaLabel: 'Actions', visibleCount: 1 }
+      })
+      await fireEvent.click(view.getByTestId('button-group__overflow-trigger'))
+      await waitFor(() => expect(menuItems().length).toBe(3))
+      expect(menuItems().map((row) => row.getAttribute('title'))).toEqual([reason, reason, reason])
+    })
+
+    it('carries the reason of one menu option', async () => {
+      const view = render(ButtonGroup, {
+        props: {
+          items: [
+            {
+              id: 'export',
+              type: 'menu',
+              label: 'Export',
+              icon: 'az az-file-export',
+              options: [
+                { id: 'csv', label: 'As CSV' },
+                { id: 'json', label: 'As JSON', disabled: true, disabledReason: reason }
+              ]
+            }
+          ],
+          ariaLabel: 'Actions'
+        }
+      })
+      await fireEvent.click(buttons(view.getByRole('toolbar'))[0]!)
+      await waitFor(() => expect(menuItems().length).toBe(2))
+      expect(menuItems().map((row) => row.getAttribute('title'))).toEqual([null, reason])
+    })
+  })
+
   it('uses the overflowLabel override', () => {
     const view = render(ButtonGroup, {
       props: { items, ariaLabel: 'Actions', visibleCount: 0, overflowLabel: 'Options' }

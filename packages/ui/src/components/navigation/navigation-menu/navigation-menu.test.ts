@@ -7,6 +7,7 @@ import { defineComponent, ref } from 'vue'
 import ActivePage from '../../../../examples/navigation-menu/active-page.vue'
 import Default from '../../../../examples/navigation-menu/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { parkPointerForTest } from '../../../test/park-pointer'
 import { describeDisclosurePattern } from '../../../test/patterns'
 import NavigationMenu from './index'
 import NavigationMenuContent from './navigation-menu-content.vue'
@@ -959,6 +960,88 @@ describe('NavigationMenu', () => {
       expect(root).toHaveAttribute('data-track', 'nav')
     })
 
+    const PLACED = (root: string, viewport = '') => `
+      <div>
+        <NavigationMenu aria-label="Primary" ${root}>
+          <NavigationMenuList :show-highlight="false">
+            <NavigationMenuItem value="solutions">
+              <NavigationMenuTrigger style="position:fixed;top:120px;left:100px;width:100px;height:32px">Solutions</NavigationMenuTrigger>
+              <NavigationMenuContent id="mine" aria-label="Panel" data-track="panel" style="width:80px;height:40px">Solutions panel</NavigationMenuContent>
+            </NavigationMenuItem>
+            <NavigationMenuItem value="products">
+              <NavigationMenuTrigger style="position:fixed;top:120px;left:260px;width:100px;height:32px">Products</NavigationMenuTrigger>
+              <NavigationMenuContent style="width:80px;height:40px">Products panel</NavigationMenuContent>
+            </NavigationMenuItem>
+          </NavigationMenuList>
+          <NavigationMenuViewport align="start" ${viewport} />
+        </NavigationMenu>
+      </div>`
+    const offset = () => {
+      const transform = body().getByTestId('navigation-menu-positioner').style.transform
+      return (transform.match(/-?\d+px/g) ?? []).slice(0, 2).join(' ')
+    }
+
+    it('places a panel that is open on mount with default-value, and Escape returns to its trigger', async () => {
+      const { getByRole } = renderTree(PLACED('default-value="products"'))
+      await waitFor(() => expect(offset()).toBe('260px 160px'), { timeout: OPEN_TIMEOUT })
+      const panel = body().getByTestId('navigation-menu-viewport')
+      panel.tabIndex = -1
+      panel.focus()
+      await keyboardUser.keyboard('{Escape}')
+      const trigger = getByRole('button', { name: /Products/ })
+      await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'))
+      expect(document.activeElement).toBe(trigger)
+    })
+
+    it('places a panel opened by an initial v-model and closes it when focus moves outside', async () => {
+      const value = ref<string | null>('solutions')
+      render(
+        defineComponent({
+          components: COMPONENTS,
+          setup: () => ({ value }),
+          template: PLACED('v-model="value"')
+        })
+      )
+      await waitFor(() => expect(offset()).toBe('100px 160px'), { timeout: OPEN_TIMEOUT })
+      const outside = document.createElement('button')
+      document.body.append(outside)
+      outside.focus()
+      await waitFor(() => expect(value.value).toBeNull())
+      outside.remove()
+    })
+
+    it('keeps the popup on the trigger it first opened from with track-anchor off', async () => {
+      const { getByRole } = renderTree(PLACED('', ':track-anchor="false"'))
+      await fireEvent.click(getByRole('button', { name: /Products/ }))
+      await waitFor(() => expect(offset()).toBe('260px 160px'), { timeout: OPEN_TIMEOUT })
+      await fireEvent.click(getByRole('button', { name: /Solutions/ }))
+      await waitFor(() => expect(body().getByText('Solutions panel')).toBeTruthy())
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      expect(offset()).toBe('260px 160px')
+    })
+
+    it('forwards attributes to the popup and the panel, and adds no second nav landmark', async () => {
+      const { getByRole } = renderTree(
+        PLACED(
+          'default-value="solutions"',
+          'id="mega" data-track="popup" style="outline-width:3px"'
+        )
+      )
+      const panel = await waitFor(() => body().getByText('Solutions panel'))
+      const popup = body().getByTestId('navigation-menu-viewport')
+      expect(popup.id).toBe('mega')
+      expect(popup).toHaveAttribute('data-track', 'popup')
+      expect(popup.style.outlineWidth).toBe('3px')
+      expect(popup).toHaveAttribute('data-slot', 'navigation-menu-viewport')
+      expect(body().getAllByRole('navigation')).toHaveLength(1)
+
+      const trigger = getByRole('button', { name: /Solutions/ })
+      expect(panel).toHaveAttribute('data-track', 'panel')
+      expect(panel.id).toBe(trigger.getAttribute('aria-controls'))
+      expect(panel.id).not.toBe('mine')
+      expect(panel).toHaveAttribute('aria-labelledby', trigger.id)
+    })
+
     it('slides the list highlight with translate, not top and left', async () => {
       const { getByRole, getAllByTestId } = renderTree(
         COMPOSED.replace('<NavigationMenuList :show-highlight="false">', '<NavigationMenuList>')
@@ -969,6 +1052,142 @@ describe('NavigationMenu', () => {
       expect(selector.style.top).toBe('')
       expect(selector.style.left).toBe('')
       expect(selector.classList.contains('transition')).toBe(true)
+    })
+
+    describe('resting highlight', () => {
+      const HighlightMenu = defineComponent({
+        components: COMPONENTS,
+        props: { activeKey: { type: String, default: 'pricing' } },
+        template: `
+          <NavigationMenu aria-label="Primary" :active-key="activeKey">
+            <NavigationMenuList>
+              <NavigationMenuItem value="products">
+                <NavigationMenuTrigger>Products</NavigationMenuTrigger>
+                <NavigationMenuContent>
+                  <NavigationMenuLink href="https://example.com/functions" active>Functions</NavigationMenuLink>
+                </NavigationMenuContent>
+              </NavigationMenuItem>
+              <NavigationMenuItem value="pricing">
+                <NavigationMenuLink href="https://example.com/pricing">Pricing</NavigationMenuLink>
+              </NavigationMenuItem>
+              <NavigationMenuItem value="docs">
+                <NavigationMenuLink href="https://example.com/docs">Docs</NavigationMenuLink>
+              </NavigationMenuItem>
+            </NavigationMenuList>
+            <NavigationMenuViewport />
+          </NavigationMenu>
+        `
+      })
+
+      const setup = async (activeKey = 'pricing') => {
+        await parkPointerForTest()
+        const view = render(HighlightMenu, { props: { activeKey } })
+        const selector = view.getByTestId('navigation-menu-list__selector')
+        const sitsOn = (el: HTMLElement) =>
+          waitFor(() => {
+            expect(selector.style.opacity).toBe('1')
+            const list = view.getByTestId('navigation-menu-list__highlight')
+            const left = el.getBoundingClientRect().left - list.getBoundingClientRect().left
+            const top = el.getBoundingClientRect().top - list.getBoundingClientRect().top
+            const [x = 0, y = 0] = selector.style.translate.split(' ').map(parseFloat)
+            expect(x).toBeCloseTo(left, 0)
+            expect(y).toBeCloseTo(top, 0)
+          })
+        return { view, selector, sitsOn }
+      }
+
+      it('returns to the current page after the pointer leaves another link', async () => {
+        const { view, sitsOn } = await setup()
+        const pricing = view.getByRole('link', { name: 'Pricing' })
+        const docs = view.getByRole('link', { name: 'Docs' })
+        await sitsOn(pricing)
+        await fireEvent.pointerEnter(docs, { pointerType: 'mouse' })
+        await sitsOn(docs)
+        await fireEvent.pointerLeave(docs, { pointerType: 'mouse' })
+        await fireEvent.pointerLeave(view.getByTestId('navigation-menu-list__highlight'), {
+          pointerType: 'mouse'
+        })
+        await sitsOn(pricing)
+      })
+
+      it('returns to the current page when a panel closes with Escape', async () => {
+        const { view, sitsOn } = await setup()
+        const products = view.getByRole('button', { name: /Products/ })
+        products.focus()
+        await keyboardUser.keyboard('{Enter}')
+        await sitsOn(products)
+        await keyboardUser.keyboard('{Escape}')
+        await sitsOn(view.getByRole('link', { name: 'Pricing' }))
+      })
+
+      it('follows activeKey both ways and leaves when no link is current', async () => {
+        const { view, selector, sitsOn } = await setup()
+        await view.rerender({ activeKey: 'docs' })
+        await sitsOn(view.getByRole('link', { name: 'Docs' }))
+        await view.rerender({ activeKey: 'pricing' })
+        await sitsOn(view.getByRole('link', { name: 'Pricing' }))
+        await view.rerender({ activeKey: '' })
+        await waitFor(() => expect(selector.style.opacity).toBe('0'))
+      })
+    })
+
+    describe('interrupted transitions', () => {
+      const later = (ms: number) => new Promise((resolve) => globalThis.setTimeout(resolve, ms))
+
+      const setup = async () => {
+        const ended: boolean[] = []
+        const view = render(
+          defineComponent({
+            components: COMPONENTS,
+            setup: () => ({ onEnd: (open: boolean) => ended.push(open) }),
+            template: COMPOSED.replace(
+              '<NavigationMenu aria-label="Primary">',
+              '<NavigationMenu aria-label="Primary" @open-transition-end="onEnd">'
+            )
+          })
+        )
+        const trigger = view.getByRole('button', { name: /Solutions/ })
+        trigger.focus()
+        return { view, trigger, ended }
+      }
+
+      it('keeps the panel on screen when it reopens while it is still closing', async () => {
+        const { trigger, ended } = await setup()
+        await keyboardUser.keyboard('{Enter}')
+        await waitFor(() => expect(ended).toEqual([true]), { timeout: OPEN_TIMEOUT })
+        await keyboardUser.keyboard('{Escape}')
+        await later(60)
+        await keyboardUser.keyboard('{Enter}')
+        await later(800)
+        expect(trigger).toHaveAttribute('aria-expanded', 'true')
+        expect(body().getByTestId('navigation-menu-viewport').hidden).toBe(false)
+        expect(body().getByRole('link', { name: /App development/ })).toBeTruthy()
+        expect(ended).toEqual([true, true])
+      })
+
+      it('does not report the end of an opening that was cut off by a close', async () => {
+        const { ended } = await setup()
+        await keyboardUser.keyboard('{Enter}')
+        await later(60)
+        await keyboardUser.keyboard('{Escape}')
+        await waitFor(() => expect(ended).toContain(false), { timeout: OPEN_TIMEOUT })
+        await later(300)
+        expect(ended).toEqual([false])
+      })
+    })
+
+    it('Escape closes a hovered panel while focus is in a field outside the menu', async () => {
+      const view = renderTree(`<div><input aria-label="Email" />${COMPOSED}</div>`)
+      const field = view.getByRole('textbox', { name: 'Email' })
+      const trigger = view.getByRole('button', { name: /Solutions/ })
+      field.focus()
+      await fireEvent.pointerEnter(trigger, { pointerType: 'mouse' })
+      await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'true'), {
+        timeout: OPEN_TIMEOUT
+      })
+      await keyboardUser.keyboard('{Escape}')
+      await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'))
+      expect(document.activeElement).toBe(field)
     })
 
     it('names the open panel with aria-controls on its trigger', async () => {

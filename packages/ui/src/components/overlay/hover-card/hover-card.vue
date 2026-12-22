@@ -58,6 +58,7 @@
 
   const triggerEl = ref<globalThis.HTMLElement | null>(null)
   const panelEl = ref<globalThis.HTMLElement | null>(null)
+  const pointerEl = ref<globalThis.HTMLElement | null>(null)
   let openTimer: ReturnType<typeof setTimeout> | undefined
   let closeTimer: ReturnType<typeof setTimeout> | undefined
   let returningFocus = false
@@ -170,6 +171,7 @@
     panelStyle,
     triggerEl,
     panelEl,
+    pointerEl,
     scheduleOpen,
     scheduleClose,
     cancelClose,
@@ -185,7 +187,7 @@
     :data-testid="testId"
     :data-state="isOpenRef ? 'open' : 'closed'"
     :data-disabled="disabled || null"
-    class="inline-flex align-middle has-[>[data-slot=hover-card-trigger]>[data-inline]]:inline"
+    class="inline-flex align-middle has-[>[data-slot=hover-card-trigger]>[data-inline]]:inline has-[>[data-slot=hover-card-trigger]>[data-inline]]:align-baseline"
   >
     <slot />
   </span>

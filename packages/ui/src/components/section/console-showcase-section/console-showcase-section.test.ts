@@ -72,6 +72,19 @@ describe('ConsoleShowcaseSection', () => {
     expect(getByTestId('probe')).toMatchTextContent('b')
   })
 
+  it('selects the first tab when tabs arrive late or replace the chosen one', async () => {
+    const { getByRole, getByTestId, rerender } = panel({ tabs: [] })
+    await rerender({ tabs })
+    expect(getByTestId('probe')).toMatchTextContent('a')
+    await userEvent.click(getByRole('radio', { name: 'Beta' }))
+    expect(getByTestId('probe')).toMatchTextContent('b')
+
+    await rerender({ tabs: [{ value: 'c', title: 'Gamma' }, tabs[0]] })
+
+    expect(getByTestId('probe')).toMatchTextContent('c')
+    expect(getByRole('radio', { name: 'Gamma' })).toBeChecked()
+  })
+
   it('passes no tab without tabs', () => {
     const { getByTestId } = panel({ tabs: [] })
     expect(getByTestId('probe')).toMatchTextContent('none')

@@ -15,6 +15,8 @@ const DIRS = [
 ]
 const TILES = join(ROOT, 'examples/feature-tiles-section')
 
+const WIDGETS = join(ROOT, 'examples/feature-widgets-section')
+
 const CLOSED = /[.!?…]$/
 
 export const closesSentence = (title) => CLOSED.test(title.trim())
@@ -46,6 +48,19 @@ export function tileDataTitles(source, file) {
   }))
 }
 
+export function itemDataTitles(source, file) {
+  if (file.endsWith('.json')) {
+    const items = JSON.parse(source).props?.items ?? []
+    return items.map(({ title }) => ({ title, index: source.indexOf(JSON.stringify(title)) }))
+  }
+  const start = source.search(/\bitems\s*=\s*"?\[/)
+  if (start < 0) return []
+  return [...source.slice(start).matchAll(/\btitle:\s*'([^']*)'/g)].map((match) => ({
+    title: match[1],
+    index: start + match.index
+  }))
+}
+
 const walk = (dir) =>
   readdirSync(dir).flatMap((name) => {
     const path = join(dir, name)
@@ -65,14 +80,18 @@ test('a run-in caption lead closes its sentence, so the description does not run
       for (const { title, index } of mediaTileTitles(source))
         if (!closesSentence(title)) found.push(`${where(file, source, index)} "${title}"`)
     }
-  for (const name of readdirSync(TILES).filter(
-    (n) => /\.(?:vue|json)$/.test(n) && n !== 'examples.json'
-  )) {
-    const file = join(TILES, name)
-    const source = readFileSync(file, 'utf8')
-    for (const { title, index } of tileDataTitles(source, file))
-      if (!closesSentence(title)) found.push(`${where(file, source, index)} "${title}"`)
-  }
+  for (const [dir, titles] of [
+    [TILES, tileDataTitles],
+    [WIDGETS, itemDataTitles]
+  ])
+    for (const name of readdirSync(dir).filter(
+      (n) => /\.(?:vue|json)$/.test(n) && n !== 'examples.json'
+    )) {
+      const file = join(dir, name)
+      const source = readFileSync(file, 'utf8')
+      for (const { title, index } of titles(source, file))
+        if (!closesSentence(title)) found.push(`${where(file, source, index)} "${title}"`)
+    }
   assert.deepEqual(found, [], `End each run-in title with a period:\n${found.join('\n')}`)
 })
 
@@ -89,5 +108,18 @@ test('the check fires on an open lead and stays silent on a closed one', () => {
       ({ title }) => title
     ),
     ['Stay in control']
+  )
+  assert.deepEqual(
+    itemDataTitles('{"props":{"title":"Band","items":[{"title":"Ship it"}]}}', 'x.json').map(
+      ({ title }) => title
+    ),
+    ['Ship it']
+  )
+  assert.deepEqual(
+    itemDataTitles(
+      `const band = { title: 'Band' }\nconst items = [{ title: 'Ship it' }]`,
+      'x.vue'
+    ).map(({ title }) => title),
+    ['Ship it']
   )
 })

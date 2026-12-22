@@ -39,7 +39,7 @@ A right-side `Drawer` whose content is one `form` labeled Create variable or Edi
 
 ### F. Variables section — `SettingsGroup`, `Button`, `ToggleGroup` (required)
 
-A `SettingsGroup` titled Variables with a hint that says what variables are for. Its toolbar holds an outlined Upload `Button` that reads a `.env` or text file into rows, and a medium `ToggleGroup` that switches between the Form and JSON views of the same data.
+A `SettingsGroup` titled Variables with a hint that says what variables are for. Its toolbar holds an outlined Upload `Button` that reads a `.env` or text file into rows and names the lines it had to skip under the toolbar, and a medium `ToggleGroup` that switches between the Form and JSON views of the same data.
 
 ### G. Key and value rows — `AttributeEditor`, `Field`, `InputGroupRoot`, `InputGroupAddon`, `InputGroupInput`, `Input`, `Tooltip`, `IconButton`, `Checkbox`, `FieldError` (required)
 
@@ -51,7 +51,7 @@ In the PasteEnv state an outlined Paste .env `Button` (with `aria-expanded`) bes
 
 ### I. JSON view — `Textarea`, `FieldDescription` (optional)
 
-The JSON view replaces the rows with one `Textarea` labeled Variables JSON over the same entries; a `FieldError` reports a parse error in place. Switching back to Form keeps what was typed.
+The JSON view replaces the rows with one `Textarea` labeled Variables JSON over the same entries; a `FieldError` reports a parse error in place. Switching back to Form keeps what was typed; while the JSON cannot be read, the view stays on JSON and focus returns to the text.
 
 ### J. Drawer footer — `PanelFooter`, `Button` (required)
 

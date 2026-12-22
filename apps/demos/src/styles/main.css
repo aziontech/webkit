@@ -4,6 +4,10 @@
   --toast-offset-bottom: var(--demo-bar-height);
 }
 
+html {
+  scroll-padding-top: var(--layout-header-height);
+}
+
 html,
 body {
   min-height: 100%;

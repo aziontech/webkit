@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { defineAsyncComponent, ref, useId } from 'vue'
+  import { defineAsyncComponent, nextTick, ref, useId } from 'vue'
 
   import Button from '../../../action/button/button.vue'
   import Input from '../../../input/input/input.vue'
@@ -51,10 +51,22 @@
   const filtersOpen = ref(false)
 
   const panelId = useId()
+
+  const toolbarEl = ref<HTMLElement | null>(null)
+
+  const onChipRemove = async (event: MouseEvent, key: string, index: number): Promise<void> => {
+    emit('remove', event, key)
+    await nextTick()
+    const chipButtons = toolbarEl.value?.querySelectorAll<HTMLElement>('[data-slot="chip"] button')
+    const target = chipButtons?.[index] ?? chipButtons?.[index - 1]
+    const filterButton = toolbarEl.value?.querySelector<HTMLElement>('button[aria-expanded]')
+    ;(target ?? filterButton)?.focus()
+  }
 </script>
 
 <template>
   <div
+    ref="toolbarEl"
     role="search"
     class="grid gap-(--spacing-md) px-(--spacing-xl) py-(--spacing-lg) lg:grid-cols-[minmax(0,4fr)_repeat(3,minmax(0,1fr))]"
   >
@@ -100,12 +112,12 @@
       class="flex flex-wrap gap-(--spacing-xs) lg:hidden"
     >
       <Chip
-        v-for="chip in applied"
+        v-for="(chip, index) in applied"
         :key="chip.key"
         :label="chip.label"
         removable
         size="medium"
-        @remove="(event: MouseEvent) => emit('remove', event, chip.key)"
+        @remove="(event: MouseEvent) => onChipRemove(event, chip.key, index)"
       />
     </div>
   </div>

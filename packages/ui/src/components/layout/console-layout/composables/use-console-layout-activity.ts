@@ -61,7 +61,7 @@ export function useConsoleLayoutActivity(
       activities.value[0]
   )
 
-  watch(currentActivityId, (id) => {
+  watch([() => toValue(o.currentId), currentActivityId], ([, id]) => {
     if (toValue(o.activityBar) && id) o.activityKey.value = id
   })
 
@@ -71,7 +71,7 @@ export function useConsoleLayoutActivity(
       return
     }
     o.activityKey.value = id
-    o.navigationOpen.value = true
+    if (!drawer) o.navigationOpen.value = true
   }
 
   return { activities, selectedActivity, onActivitySelect }

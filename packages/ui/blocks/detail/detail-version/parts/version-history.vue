@@ -103,7 +103,7 @@
           :title="version.name"
           :actor="version.author"
           :time="version.createdAt"
-          :description="editing ? '' : description || copy.noDescription"
+          :description="canSave ? '' : description || copy.noDescription"
         >
           <template #marker>
             <Avatar
@@ -144,7 +144,7 @@
               </span>
             </div>
             <div
-              v-if="isEditableState(version.state) && editing"
+              v-if="canSave"
               ref="editorEl"
               class="flex flex-col gap-(--spacing-sm)"
             >

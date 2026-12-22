@@ -3,11 +3,11 @@ name: subheader
 category: layout
 structure: monolithic
 status: implemented
-checksum: f4943b2149f9045fdee17745da888cad2094796ca840c97d14e6f216900c2a5c
-spec_version: 8
+checksum: 621e13fe9c279efd8a59b2913aa5f6f67680377f7ad78450fd2fb457e309c8c0
+spec_version: 9
 template: 2
 created: 2026-11-10
-last_updated: 2026-12-11
+last_updated: 2026-12-22
 ---
 
 # Subheader — Component Spec
@@ -39,7 +39,7 @@ The heading of one band inside a page: an h2 with a one-line description, a copy
 - Keep the description to one sentence; put longer guidance in the band body.
 - Set `anchor` on bands people link to, so the h2 takes the id and the copy-link button appears.
 - Keep band actions to one or two outlined medium buttons.
-- Help for a band: the `description` first (level A of the in-product help standard). Subheader has no slot on its title line, so it takes no help glyph and never an `Info` link: the page's one `Info` link (`ConsoleLayout.ToolsTrigger`) sits after the h1 in `PageHeader`. A settings band that needs a click-open note uses `SettingsGroup`, whose `hint` renders a `Hint` after its title (level C).
+- Help for a band: the `description` first (level A of the in-product help standard). A band that needs more puts a help button in the `info` slot, which opens the page's `HelpPanel`; never an `Info` link: the page's one `Info` link (`ConsoleLayout.ToolsTrigger`) sits after the h1 in `PageHeader`. A settings band that needs a click-open note uses `SettingsGroup`, whose `hint` renders a `Hint` after its title (level C).
 
 ## Usage
 
@@ -119,7 +119,7 @@ _none_
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: the copy-link `CopyButton` and the actions carry their own focus ring; focusing the copy-link reveals it.
-- Keyboard map: `Tab` reaches the `info` slot's controls, the copy-link button, then the actions; `Enter`/`Space` copies the link.
+- Keyboard map: `Tab` reaches the `info` slot's controls, the copy-link button, then the actions; `Enter`/`Space` copies the link, built from the page's address when the button is hovered, focused or pressed.
 - ARIA: the `info` slot sits outside the h2, so its button's name never joins the heading's name; name it after the topic (`Help: Domains`).
 - ARIA: the copy-link button is named "Copy link to the {title} section" and announces "Link copied".
 - Contrast ≥4.5:1 for the title and the description.

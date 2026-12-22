@@ -19,8 +19,6 @@ json_url: https://design.azion.run/components/hero-form-section.json
 
 The fields are data: each entry of `fields` picks its control by `type`, so the Contact page and the Under attack page are the same block with different `fields`. The block never sends: it validates the fields locally (required fields and the email format, with the messages from `messages`) and on a valid submit emits `submit` with the event and the values keyed by field `name`; the site posts them and reports the outcome back through `loading`, `submitted` and `failed`.
 
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [Assets](#assets) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Examples](#examples)
-
 ## Usage
 
 ```vue
@@ -59,7 +57,7 @@ On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use
     ]"
     form-aria-label="Contact sales"
     :fields="[
-      { name: 'firstname', variant: 'text', label: 'First name', half: true, required: true },
+      { name: 'firstname', type: 'text', label: 'First name', half: true, required: true },
       { name: 'email', type: 'email', label: 'Work email', required: true }
     ]"
     submit-label="Contact sales"
@@ -157,8 +155,8 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - A field with no known `type` (missing, or written as `variant`) renders as a text field and, in development, logs a console warning naming it
 - `invalid`: on submit, an empty required field shows `messages.missing` and a malformed email `messages.invalidEmail` under the field; focus moves to the first field in error; editing the field clears it; nothing is emitted
 - `loading` (prop): the button shows its loading state, every field is disabled (the scope locks off the one flag) and a submit emits nothing; `data-loading` on the root
-- `submitted` (prop): the form is replaced by a bordered `EmptyState` (success icon, `messages.success` as its title, `messages.successDescription` under it) that keeps at least the height the form had, so the band does not collapse; it takes focus when focus was in the form; `data-submitted` on the root
-- `failed` (prop): a danger `Alert` with `messages.error` shows under the button; the form stays editable; `data-failed` on the root
+- `submitted` (prop): the form is replaced by a bordered `EmptyState` (success icon, `messages.success` as its title, `messages.successDescription` under it) that keeps at least the height the form had, so the band does not collapse; it takes focus when focus was in the form at the submit, also when `loading` disabled the focused field; `data-submitted` on the root
+- `failed` (prop): a danger `Alert` with `messages.error` shows under the button; the form stays editable and the field the visitor submitted from gets its focus back when `loading` ends; `data-failed` on the root
 - A field with `visuallyHiddenLabel` renders its `Field.Label` visually hidden (`sr-only`), so the control keeps its accessible name and the page shows only the placeholder
 - `descriptionLink` renders inline after `description`, underlined, followed by `descriptionAfter`, so the copy reads as one sentence
 - `paragraphs` render inside the description, after it and before the actions, each on its own line at body size, opening on its `lead` in the default text colour when set; they come before the form in the reading order at every width
@@ -184,54 +182,17 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - Touch: the fields and the buttons are large; nothing depends on hover.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
+## Internationalization
+
+| Key | English source | Override prop |
+| --- | --- | --- |
+| `heroFormSection.search` | `Search` | — |
+| `heroFormSection.noMatch` | `No results found.` | — |
+
+- Both keys belong to the option search of a select field. Every other label, placeholder, message and action is a prop from the page JSON (`fields`, `messages`, `submitLabel`, `formAriaLabel`).
+
+- Formatting: none of its own; the phone field formats the number for its country (owned by `phone-input`).
+
 ## Examples
 
-Each example ships in `@aziontech/ui`: open its file for the code.
-
-### Default
-
-Use it for a page whose job is a form, such as the Contact page. Submit with a required field empty or a malformed email to see the field messages; a valid form fires the `submit` action with the values and nothing is sent.
-
-File: `examples/hero-form-section/default.vue`
-
-### States
-
-#### Loading
-
-Set `loading` while the site sends the values: the button spins and a submit is ignored.
-
-File: `examples/hero-form-section/loading.vue`
-
-#### Submitted
-
-Set `submitted` when the site reported the values as sent: the form gives way to a bordered confirmation of `messages.success` and `messages.successDescription` in the form's footprint.
-
-File: `examples/hero-form-section/submitted.vue`
-
-#### Error
-
-Set `failed` when the site could not send the values: `messages.error` shows under the button and the form stays editable.
-
-File: `examples/hero-form-section/error.vue`
-
-### Content
-
-#### Contact line
-
-Use `descriptionLink` and `descriptionAfter` to carry a phone line inline in the copy, with two actions under it, then two `paragraphs` (the first opening on a bold lead); `messages.formTitle` heads the form.
-
-File: `examples/hero-form-section/contact-line.vue`
-
-### Compositions
-
-#### Under attack
-
-Use the incident `fields` and `items` for an under-attack page: the same block with no role and no message, a website instead.
-
-File: `examples/hero-form-section/under-attack.vue`
-
-#### Scale up
-
-Leave out the highlights and the client strip for a short page, as the Scale Up page does: no highlights and no client strip, a short headline that breaks over two lines, and a phone field that keeps its visible "Phone" label like every other field.
-
-File: `examples/hero-form-section/scale-up.vue`
+7 examples: Default, Loading, Submitted, Error, Contact line, Under attack, Scale up. Each one with its summary and code: [hero-form-section/examples.md](hero-form-section/examples.md).

@@ -102,7 +102,7 @@
         <span
           aria-hidden="true"
           data-slot="touch-target"
-          class="absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block"
+          class="absolute inset-[min(0rem,calc(50%-12px))] pointer-coarse:inset-[min(0rem,calc(50%-22px))]"
         />
       </button>
     </PopoverTrigger>
@@ -130,7 +130,7 @@
             >
               <bdi
                 dir="auto"
-                class="min-w-0 truncate text-label-md"
+                class="min-w-0 truncate text-label-md [text-align:-webkit-match-parent] [text-align:match-parent]"
                 >{{ pull.title }}</bdi
               >
               <span

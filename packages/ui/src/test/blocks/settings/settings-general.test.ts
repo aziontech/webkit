@@ -101,6 +101,18 @@ describe('settings/settings-general', () => {
     await expectNoA11yViolations(variant.container)
   })
 
+  it('drops the failure on Discard, so the next edit starts clean', async () => {
+    const view = render(SettingsGeneral, { props: { defaultDraft: { weekStart: 'monday' } } })
+    await view.rerender({ saving: true })
+    await view.rerender({ saving: false, saveError: "The request didn't reach the server." })
+    await waitFor(() => expect(view.getByRole('alert')).toBeTruthy())
+    await userEvent.click(view.getByRole('button', { name: 'Discard' }))
+    await waitFor(() => expect(saveBar()).toBeNull())
+    await userEvent.click(view.getByRole('radio', { name: 'Teal' }))
+    await waitFor(() => expect(saveBar()).toBeTruthy())
+    expect(view.queryByRole('alert')).toBeNull()
+  })
+
   it('shows Skeleton cards while loading and an Alert with Try again on a load failure', async () => {
     const loading = render(Loading)
     expect(loading.getByRole('status', { name: 'Loading the general settings' })).toBeTruthy()

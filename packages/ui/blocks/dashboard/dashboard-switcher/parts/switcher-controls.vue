@@ -61,7 +61,7 @@
     :aria-label="copy.controls"
     class="flex min-w-0 flex-col gap-(--spacing-xs)"
   >
-    <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
+    <header class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
       <div class="w-full min-w-0 @min-[40rem]/dashboard:w-(--container-3xs)">
         <Select
           v-model="view"
@@ -130,6 +130,6 @@
           />
         </Tooltip>
       </div>
-    </div>
+    </header>
   </section>
 </template>

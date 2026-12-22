@@ -121,6 +121,6 @@ File: `examples/doc-prose/sizes.vue`
 
 #### Chrome boundary
 
-Mark a subtree `data-doc-chrome` when a documentation component sits in the prose. `DocProse` styles descendants, so without a guard it would restyle the internals of every such component: a callout body, a code block's lines, an accordion trigger's heading. Every prose rule carries `:not([data-doc-chrome],[data-doc-chrome]_*)`, so the marked subtree is left alone while the prose around it is not.
+Mark a subtree `data-doc-chrome` when a documentation component sits in the prose. `DocProse` styles descendants, so without a guard it would restyle the internals of every such component: a callout body, a code block's lines, an accordion trigger's heading. Every prose rule carries `:not([data-doc-chrome],[data-doc-chrome]_*)`, so the marked subtree is left alone while the prose around it is not. Add `data-doc-block` to the same root so the component takes the block space above it.
 
 File: `examples/doc-prose/chrome-boundary.vue`

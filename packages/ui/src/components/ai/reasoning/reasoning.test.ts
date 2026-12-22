@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { render } from '@testing-library/vue'
+import { render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import PatternReasoningDefault from '../../../../examples/reasoning/default.vue'
@@ -77,6 +77,17 @@ describe('Reasoning', () => {
     expect(emitted<unknown[]>('skip')![0]![0]).toBeInstanceOf(MouseEvent)
     await rerender({ streaming: false, skippable: true })
     expect(queryByRole('button', { name: 'Skip thinking' })).toBeNull()
+  })
+
+  it('moves focus from Skip thinking to the trigger when the owner ends the reasoning', async () => {
+    const { getByRole, getByTestId, rerender } = render(Reasoning, {
+      props: { streaming: true, skippable: true },
+      slots
+    })
+    getByRole('button', { name: 'Skip thinking' }).focus()
+    await userEvent.keyboard('{Enter}')
+    await rerender({ streaming: false, skippable: true })
+    await waitFor(() => expect(document.activeElement).toBe(getByTestId('reasoning__trigger')))
   })
 
   it('gives the toggle a 44px touch target under a coarse pointer', () => {

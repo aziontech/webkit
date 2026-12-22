@@ -90,6 +90,7 @@
     "composables/use-version-navigation.ts",
     "composables/use-version-description.ts",
     "composables/use-version-tabs.ts",
+    "composables/use-viewed-version.ts",
     "parts/list-controls.vue",
     "parts/list-tab-header.vue",
     "parts/modified-by.vue",

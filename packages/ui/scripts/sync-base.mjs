@@ -44,6 +44,11 @@ export const STEPS = [
     command: ['node', 'scripts/build-catalog.mjs']
   },
   {
+    id: 'marketing-inventory',
+    label: 'New marketing and docs items (check-marketing-inventory --update)',
+    command: ['node', 'scripts/check-marketing-inventory.mjs', '--update']
+  },
+  {
     id: 'llms',
     label: 'llms/ pages (build:llms)',
     command: ['node', 'scripts/build-llms.mjs']

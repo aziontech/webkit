@@ -24,6 +24,8 @@ export interface HoverCardContext {
   triggerEl: Ref<globalThis.HTMLElement | null>
   /** The floating card element. */
   panelEl: Ref<globalThis.HTMLElement | null>
+  /** The trigger or card a mouse or pen rests on, which keeps the card open. */
+  pointerEl: Ref<globalThis.HTMLElement | null>
   /** Opens after the open delay, cancelling a pending close. */
   scheduleOpen: () => void
   /** Closes after the close delay, cancelling a pending open. */

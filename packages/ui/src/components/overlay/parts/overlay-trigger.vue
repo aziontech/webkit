@@ -65,7 +65,7 @@
   const ROOT_CLASS =
     'inline-flex w-fit shrink-0 outline-none ' +
     'focus-ring-offset ' +
-    'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50'
+    'data-[disabled]:cursor-not-allowed data-[disabled]:not-has-[[data-disabled]]:opacity-50'
 </script>
 
 <template>

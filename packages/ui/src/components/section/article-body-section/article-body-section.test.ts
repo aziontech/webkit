@@ -384,6 +384,65 @@ describe('ArticleBodySection', () => {
     ).toEqual(['First step', 'Second step'])
   })
 
+  it.each([
+    ['c++', 'c++'],
+    ['objective-c', 'objective-c'],
+    ['ts title="a.ts"', 'ts'],
+    ['', undefined]
+  ])('closes a code fence opened with the info string %j', (info, lang) => {
+    const { container, getByRole } = band({
+      body: `Intro\n\n\`\`\`${info}\nint a;\n\`\`\`\n\n## After\n\nText`
+    })
+
+    const code = container.querySelector('article pre code')
+    expect(code?.textContent).toBe('int a;')
+    expect(code?.getAttribute('data-lang') ?? undefined).toBe(lang)
+    expect(getByRole('heading', { level: 2, name: 'After' })).toBeInTheDocument()
+  })
+
+  it('keeps an unclosed fence as code to the end of the body', () => {
+    const { container } = band({ body: 'Intro\n\n```c++\nint a;\nint b;' })
+
+    expect(container.querySelector('article pre code')?.textContent).toBe('int a;\nint b;')
+  })
+
+  it('keeps blank-line separated items in one numbered list', () => {
+    const { container } = band({ body: '1. one\n\n2. two\n\n3. three\n\nAfter' })
+
+    const lists = container.querySelectorAll('article ol')
+    expect(lists).toHaveLength(1)
+    expect(lists[0]?.querySelectorAll('li')).toHaveLength(3)
+    expect(lists[0]?.hasAttribute('start')).toBe(false)
+    expect(container.querySelector('article p')?.textContent?.trim()).toBe('After')
+  })
+
+  it('continues the numbering of a list split by a code block', () => {
+    const { container } = band({ body: '1. Install\n\n```bash\nnpm i\n```\n\n2. Deploy\n\n- note' })
+
+    const lists = Array.from(container.querySelectorAll<HTMLOListElement>('article ol'))
+    expect(lists.map((list) => list.start)).toEqual([1, 2])
+    expect(container.querySelector('article ul')?.hasAttribute('start')).toBe(false)
+  })
+
+  it('keeps literal asterisks beside a space as text', () => {
+    const text = 'Use *.example.com and *.example.org, or 5 * 3 * 2, or 2 ** 3 ** 4.'
+    const { container } = band({ body: text })
+
+    expect(container.querySelector('article p')?.textContent?.trim()).toBe(text)
+    expect(container.querySelector('article p :is(em, strong)')).toBeNull()
+  })
+
+  it('opens the page as UTF-8 plain text from the copy-page menu', async () => {
+    vi.spyOn(window, 'open').mockReturnValue(null)
+    const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:page')
+    const { getByRole, findByRole } = band()
+
+    await userEvent.click(getByRole('button', { name: /more|options|menu/i }))
+    await userEvent.click(await findByRole('menuitem', { name: 'View page as markdown' }))
+
+    expect((create.mock.calls[0]?.[0] as Blob).type).toBe('text/plain;charset=utf-8')
+  })
+
   it('leads the byline with the writers and their photos', () => {
     const { getByText, getByAltText } = band({
       article: {
@@ -397,8 +456,10 @@ describe('ArticleBodySection', () => {
     expect(getByAltText('Jane Doe').getAttribute('src')).toBe('/people/jane.png')
   })
 
-  it('scrolls to a heading from the outline and writes its hash', async () => {
+  it('scrolls and moves focus to a heading from the outline and writes its hash', async () => {
     const before = window.location.href
+    const state = window.history.state
+    window.history.replaceState({ position: 3 }, '')
     try {
       const { getAllByRole } = band()
       const entry = getAllByRole('link').find(
@@ -411,8 +472,10 @@ describe('ArticleBodySection', () => {
       entry.click()
 
       await expect.poll(() => window.location.hash).toBe('#results-and-impact')
+      expect(window.history.state).toEqual({ position: 3 })
+      expect(document.activeElement?.id).toBe('results-and-impact')
     } finally {
-      window.history.replaceState(null, '', before)
+      window.history.replaceState(state, '', before)
     }
   })
 

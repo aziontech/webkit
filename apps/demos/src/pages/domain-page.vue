@@ -24,10 +24,14 @@
     const record = domain.value
     if (!record) return
     if (value === 'delete') deleteOpen.value = true
-    if (value === 'copy-domain' && (await copyText(record.domain)))
-      toast.success('Domain copied.', { closable: true })
-    if (value === 'copy-id' && (await copyText(record.id)))
-      toast.success('Domain ID copied.', { closable: true })
+    if (value === 'copy-domain') {
+      if (await copyText(record.domain)) toast.success('Domain copied.', { closable: true })
+      else toast.error('The domain could not be copied.', { closable: true })
+    }
+    if (value === 'copy-id') {
+      if (await copyText(record.id)) toast.success('Domain ID copied.', { closable: true })
+      else toast.error('The domain ID could not be copied.', { closable: true })
+    }
   }
 
   const confirmDelete = () => {

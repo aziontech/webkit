@@ -2,7 +2,7 @@
   defineOptions({ name: 'OverlayBackdrop' })
 
   const BACKDROP_CLASS =
-    'fixed inset-0 z-1000 bg-(--bg-backdrop) ' +
+    'fixed inset-0 z-1001 bg-(--bg-backdrop) ' +
     'data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out data-[state=closed]:opacity-0 ' +
     'motion-reduce:animate-none'
 </script>

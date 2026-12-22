@@ -275,6 +275,21 @@ describe('detail/detail-environment block', () => {
     const missing = render(NotFound)
     expect(missing.container.querySelector('h1')!.textContent).toContain('Environment not found')
     expect(missing.container.textContent).toContain('4417299')
+    expect(missing.getByRole('link', { name: 'Back to services' }).getAttribute('href')).toBe(
+      '/services'
+    )
+  })
+
+  it('holds a skeleton of the settings when it loads on the Settings tab', async () => {
+    const view = render(DetailEnvironment, { props: { tab: 'settings', loading: true } })
+    const skeleton = view.getByTestId('environment-settings-skeleton')
+    expect(skeleton.getAttribute('aria-busy')).toBe('true')
+    expect(skeleton.checkVisibility()).toBe(true)
+    expect(skeleton.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(4)
+    expect(skeleton.textContent).toContain('Loading the environment settings.')
+    await view.rerender({ tab: 'settings', loading: false, environment: sampleEnvironment })
+    expect(view.queryByTestId('environment-settings-skeleton')).toBeNull()
+    expect(byLabel(view.container, 'Name').value).toBe(sampleEnvironment.name)
   })
 
   it('replaces its copy through labels', () => {

@@ -7,7 +7,7 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
   import Subheader from '@aziontech/ui/subheader'
-  import { computed, ref } from 'vue'
+  import { computed, nextTick, ref } from 'vue'
 
   import { CONFIGURABLE_COPY, type ConfigurableCopy } from './configurable-copy'
   import DashboardCard from './parts/dashboard-card.vue'
@@ -93,6 +93,17 @@
   const activeIndex = ref<number | null>(null)
   const layoutEditable = computed(() => props.headingLevel === 1)
   const boardEditing = computed(() => layoutEditable.value && editing.value)
+
+  const onMove = async (event: MouseEvent, id: string, step: -1 | 1) => {
+    const button = event.currentTarget
+    moveCard(id, step)
+    await nextTick()
+    if (!(button instanceof HTMLButtonElement)) return
+    const target = button.disabled
+      ? button.parentElement?.querySelector<HTMLElement>('button:enabled')
+      : button
+    target?.focus()
+  }
 </script>
 
 <template>
@@ -177,7 +188,7 @@
             :series="seriesOf(card.id)"
             :sources="sources"
             :format-value="formatterOf(card.id)"
-            @move="(_event: MouseEvent, step: -1 | 1) => moveCard(card.id, step)"
+            @move="(event: MouseEvent, step: -1 | 1) => onMove(event, card.id, step)"
           />
         </DashboardGrid.Item>
       </DashboardGrid>

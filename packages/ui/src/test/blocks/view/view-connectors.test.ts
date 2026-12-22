@@ -1,12 +1,12 @@
 import { fireEvent, render, waitFor } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import {
   connectorErrors,
   connectorResource
 } from '../../../../blocks/view/view-connectors/lib/connector-resource'
 import ConnectorForm from '../../../../blocks/view/view-connectors/parts/connector-form.vue'
-import { sampleConnector } from '../../../../blocks/view/view-connectors/sample'
+import { sampleConnector, sampleConnectors } from '../../../../blocks/view/view-connectors/sample'
 import ConnectorsCreate from '../../../../blocks/view/view-connectors/variants/create.vue'
 import ConnectorsEmpty from '../../../../blocks/view/view-connectors/variants/empty.vue'
 import ConnectorsError from '../../../../blocks/view/view-connectors/variants/error.vue'
@@ -174,4 +174,107 @@ describe('view/view-connectors block', () => {
       uninstall()
     }
   })
+})
+
+describe('view/view-connectors refresh (A9-B07-5)', () => {
+  it('keeps the rows on screen while a refresh runs', async () => {
+    const view = render(ViewConnectors, { props: { connectors: sampleConnectors } })
+    const rows = () => view.container.querySelectorAll('[data-focus-row]').length
+    await waitFor(() => expect(rows()).toBeGreaterThan(0))
+    const before = rows()
+    await view.rerender({ loading: true })
+    expect(rows()).toBe(before)
+  })
+})
+
+const catchCsv = () => {
+  let blob: Blob | null = null
+  const spies = [
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((value) => {
+      blob = value as Blob
+      return 'blob:test'
+    }),
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {}),
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  ]
+  onTestFinished(() => spies.forEach((spy) => spy.mockRestore()))
+  return () =>
+    waitFor(async () => {
+      expect(blob).not.toBeNull()
+      return blob!.text()
+    })
+}
+
+describe('view/view-connectors labels (A9-B06-9)', () => {
+  const live = sampleConnectors.find((item) => item.type === 'live_ingest')!
+  const storage = sampleConnectors.find((item) => item.type === 'storage')!
+  const http = sampleConnectors.find((item) => item.type === 'http')!
+
+  it('matches free text against the labels a row shows, translated ones included', async () => {
+    const view = render(ViewConnectors, {
+      props: { connectors: [live, storage, http], defaultText: 'live ingest' }
+    })
+    await waitFor(() => expect(view.container.textContent).toContain(live.name))
+    expect(view.container.querySelectorAll('[data-focus-row]')).toHaveLength(1)
+    view.unmount()
+    const translated = render(ViewConnectors, {
+      props: {
+        connectors: [
+          { ...http, status: 'active' as const },
+          { ...storage, status: 'inactive' as const }
+        ],
+        defaultText: 'desligado',
+        labels: { statusInactive: 'Desligado' }
+      }
+    })
+    await waitFor(() => expect(translated.container.textContent).toContain(storage.name))
+    expect(translated.container.querySelectorAll('[data-focus-row]')).toHaveLength(1)
+  })
+
+  it.each(['client', 'fetch'])('writes the labels to the CSV in %s mode', async (mode) => {
+    const csv = catchCsv()
+    const props =
+      mode === 'fetch'
+        ? { fetch: () => Promise.resolve({ items: [live], total: 1 }) }
+        : { connectors: [live] }
+    const view = render(ViewConnectors, { props })
+    await waitFor(() => expect(view.container.textContent).toContain(live.name))
+    expect(view.container.textContent).toContain('Live Ingest')
+    await fireEvent.click(view.getByRole('button', { name: /^Download/ }))
+    const text = await csv()
+    expect(text).toContain('Live Ingest')
+    expect(text).not.toContain('live_ingest')
+  })
+
+  it('follows new labels on rows a fetch already returned', async () => {
+    const items = [{ ...http, status: 'inactive' as const }]
+    const view = render(ViewConnectors, {
+      props: { fetch: () => Promise.resolve({ items, total: 1 }) }
+    })
+    await waitFor(() => expect(view.container.textContent).toContain(http.name))
+    await view.rerender({ labels: { statusInactive: 'Desligado' } })
+    await waitFor(() => expect(view.container.textContent).toContain('Desligado'))
+  })
+})
+
+describe('view/view-connectors settings without a record (A9-B06-13)', () => {
+  it.each([{ loading: true }, { error: 'The API answered 503.' }])(
+    'never shows the sample with %o, and shows the connector once it arrives',
+    async (state) => {
+      const view = render(ConnectorForm, { props: state })
+      expect(view.getByRole('heading', { level: 1 }).textContent?.trim()).toBe('Connector')
+      expect(view.container.textContent).not.toContain(sampleConnector.name)
+      expect(view.container.textContent).not.toContain('HTTP connector')
+      await view.rerender({
+        loading: false,
+        error: '',
+        connector: { ...sampleConnector, name: 'checkout-origin' }
+      })
+      expect(view.getByRole('heading', { level: 1 }).textContent?.trim()).toBe('checkout-origin')
+      expect((view.getByRole('textbox', { name: 'Name' }) as HTMLInputElement).value).toBe(
+        'checkout-origin'
+      )
+      expect(view.queryByRole('button', { name: 'Discard' })).toBeNull()
+    }
+  )
 })

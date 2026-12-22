@@ -176,7 +176,8 @@ export function createTranslator(
     if (!(value instanceof Date)) return format.format(value, unit)
     let amount = (value.getTime() - now()) / 1000
     for (const [step, size] of RELATIVE_STEPS) {
-      if (Math.abs(amount) < size) return format.format(Math.round(amount), step)
+      const whole = Math.round(amount)
+      if (Math.max(Math.abs(amount), Math.abs(whole)) < size) return format.format(whole, step)
       amount /= size
     }
     return format.format(Math.round(amount), 'year')

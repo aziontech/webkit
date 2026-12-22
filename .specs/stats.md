@@ -3,10 +3,10 @@ name: stats
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 5
-checksum: 2c8f67d22a52f8683a7da82add1a2f77f2dabf542b06815b523d458885ca1e14
+spec_version: 6
+checksum: ae9df26e2681014c5211e17854128c7e8de3d61329d0680ea59d2b8e35f2e9e7
 created: 2026-09-22
-last_updated: 2026-12-10
+last_updated: 2026-12-22
 ---
 
 # Big Numbers — Component Spec
@@ -107,7 +107,7 @@ _none_
 | figure fit (glyph count)    | `--text-big-number-characters` |
 | figure fit (gap width)      | `--text-big-number-inset`      |
 | figure text                 | `var(--text-default)`          |
-| prefix accent               | `var(--text-default)`          |
+| prefix accent               | `var(--primary)`               |
 | suffix text                 | `var(--text-muted)`            |
 | caption text                | `var(--text-muted)`            |
 | cell rules and marks        | `var(--border-default)`        |

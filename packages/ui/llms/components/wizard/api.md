@@ -11,7 +11,7 @@ The root composes, and does not re-implement:
 - `Stepper` + `Stepper.Step` (`@aziontech/ui/stepper`) for the rail. The root renders one `Stepper.Step` per registered `Wizard.Step` and passes:
   - `value` = `String(index)`.
   - `title` = the step's `title`.
-  - `state` = `'error'` for a step marked `invalid`; otherwise `'complete'` for every step before the furthest step reached, except the active one, and `'upcoming'` for the rest. The rail derives `current` itself.
+  - `status` = `'error'` for a step marked `invalid`; otherwise `'success'` for every step before the furthest step reached, except the active one, and `'pending'` for the rest. The rail marks the current step itself, from its `v-model`.
   - `disabled` = `true` for every step after the furthest step reached, and for every step while `loading`. The furthest step reached is the highest index the `v-model` has held since mount.
   - `data-invalid` on the `Stepper.Step` root when the step is `invalid`. `Stepper.Step` draws the `error` state with the danger tokens and reads its error word (`stepper.error`, `Needs attention`) to screen readers.
 

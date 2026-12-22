@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, inject, useAttrs } from 'vue'
+  import { computed, inject, nextTick, useAttrs } from 'vue'
 
   import Avatar from '../../../content/avatar/avatar.vue'
   import Chip from '../../../input/chip/chip.vue'
@@ -7,6 +7,7 @@
   import { TableInjectionKey } from '../../table/injection-key'
   import { useFilterMenuChannel } from '../composables/use-filter-menu-channel'
   import { useFilterMenuLabels } from '../composables/use-filter-menu-labels'
+  import { focusAfterRemove, heldRemoveButton, type RemovedChip } from '../lib/chip-focus'
   import {
     appliedFields,
     clearField,
@@ -53,7 +54,7 @@
   )
   const filterOf = (field: FilterMenuField) =>
     ctx?.appliedFilters.value.find((filter) => filter.field === field.id)
-  const { requestOpen } = useFilterMenuChannel(() => props.fields)
+  const { requestOpen, triggerEl } = useFilterMenuChannel(() => props.fields)
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'filter-menu-chip-group'
@@ -73,11 +74,24 @@
     requestOpen(field.id, (event.currentTarget as HTMLElement | null) ?? null)
   }
 
+  const refocus = (held: RemovedChip, removedId: string, index: number): void => {
+    if (chips.value.some((field) => field.id === removedId)) return
+    const next = chips.value[index] ?? chips.value[index - 1]
+    focusAfterRemove(
+      held,
+      next ? `${testId.value}__chip-${next.id}__remove` : null,
+      linked.value ? null : triggerEl()
+    )
+  }
+
   const onRemove = (event: MouseEvent, field: FilterMenuField): void => {
+    const held = heldRemoveButton(event)
+    const index = chips.value.indexOf(field)
     emit('remove', event, field)
     const filter = linked.value ? filterOf(field) : undefined
-    if (filter) return ctx?.removeFilter(event, filter)
-    model.value = clearField(model.value, field)
+    if (filter) ctx?.removeFilter(event, filter)
+    else model.value = clearField(model.value, field)
+    if (held) void nextTick(() => refocus(held, field.id, index))
   }
 </script>
 
@@ -125,13 +139,14 @@
               :alt="option.label"
               :label="option.label"
               size="small"
-              :data-stacked="index > 0 || null"
-              class="size-4 ring-1 ring-(--bg-surface) data-[stacked]:-ms-1"
+              :data-stacked="Boolean(avatarsOf(field)[index - 1]?.avatar) || null"
+              class="ring-1 ring-(--bg-surface) not-first:not-data-[stacked]:ms-0.5 data-[stacked]:-ms-1"
             />
           </span>
           <bdi class="truncate">{{ summaryOf(field)?.label }}</bdi>
           <span
             v-if="summaryOf(field)?.extra"
+            dir="ltr"
             class="shrink-0 text-(--text-muted)"
           >
             {{ t('filterMenu.more', { count: summaryOf(field)?.extra ?? 0 }) }}

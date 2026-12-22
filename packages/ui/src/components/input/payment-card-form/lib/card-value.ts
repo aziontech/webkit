@@ -32,6 +32,15 @@ export function expiryDigits(raw: string): string {
   return /^[2-9]/.test(digits) ? `0${digits}`.slice(0, 4) : digits
 }
 
+const shortYear = (year: string) => year.replace(/^20(?=\d)/, '').slice(0, 2)
+
+export function insertedExpiryDigits(raw: string): string {
+  const split = /^\D*(\d{1,2})[\s/.-]+(\d*)\D*$/.exec(raw)
+  if (split && split[1] !== '0') return split[1].padStart(2, '0') + shortYear(split[2])
+  const joined = /^\s*(0[1-9]|1[0-2])(20\d{2})\s*$/.exec(raw)
+  return joined ? joined[1] + shortYear(joined[2]) : expiryDigits(raw)
+}
+
 export function expiryModel(digits: string): string {
   return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits
 }

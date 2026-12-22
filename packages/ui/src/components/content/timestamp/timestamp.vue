@@ -150,7 +150,7 @@
   })
 
   const TEXT_CLASS =
-    'relative cursor-pointer rounded-(--shape-control) text-start underline decoration-dotted ' +
+    'relative cursor-pointer rounded-(--shape-control) text-start tabular-nums underline decoration-dotted ' +
     'decoration-(--border-strong) underline-offset-4 outline-none transition-colors duration-moderate-01 ease-productive-entrance ' +
     'hover:decoration-(--text-default) focus-ring-offset ' +
     'motion-reduce:transition-none'

@@ -1,4 +1,5 @@
 import type { TreeItem } from '@aziontech/ui/tree'
+import { useLocale } from '@aziontech/ui/use-locale'
 import {
   computed,
   type ComputedRef,
@@ -29,6 +30,7 @@ export function useSourceFolder(
   view: MaybeRefOrGetter<DetailSourceView>,
   copy: MaybeRefOrGetter<SourceCopy>
 ): UseSourceFolderReturn {
+  const { formatFileSize } = useLocale()
   const folder = ref<string | null>(null)
   const children = computed(() =>
     folder.value === null ? undefined : childrenOf(toValue(items), folder.value)
@@ -50,7 +52,7 @@ export function useSourceFolder(
             icon: item.icon ?? 'az az-file',
             folder: false,
             detail: describe(file),
-            size: sizeOf(file.code)
+            size: formatFileSize(sizeOf(file.code))
           }
         : {
             path: item.id,

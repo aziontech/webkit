@@ -141,16 +141,15 @@ const remove = (id?: string) => {
     timers.forEach((timer) => clearTimeout(timer))
     timers.clear()
     expiry.clear()
-    entries.forEach((entry) => entry.onClose?.())
-    entries.splice(0, entries.length)
+    entries.splice(0).forEach((entry) => entry.onClose?.())
     return
   }
   clearTimer(id)
   expiry.delete(id)
   const index = entries.findIndex((entry) => entry.id === id)
   if (index !== -1) {
-    entries[index].onClose?.()
-    entries.splice(index, 1)
+    const [entry] = entries.splice(index, 1)
+    entry?.onClose?.()
   }
 }
 
@@ -193,14 +192,15 @@ const resumeAll = () => {
 
 const onServer = () => typeof window === 'undefined'
 
+const resolveDuration = (entry: Pick<ToastOptions, 'action' | 'actions' | 'duration'>): number => {
+  if (entry.duration !== undefined) return entry.duration
+  if (!hasActions(entry) || defaultDuration.value === 0) return defaultDuration.value
+  return Math.max(defaultDuration.value, ACTION_MIN_DURATION)
+}
+
 const add: ToastStore['add'] = (entry) => {
   if (onServer()) return entry.id
-  const fallback = hasActions(entry)
-    ? defaultDuration.value === 0
-      ? 0
-      : Math.max(defaultDuration.value, ACTION_MIN_DURATION)
-    : defaultDuration.value
-  const duration = entry.duration ?? fallback
+  const duration = resolveDuration(entry)
   const next: ToastEntry = { ...entry, severity: entry.severity ?? 'neutral', duration }
   const existing = entries.findIndex((item) => item.id === next.id)
   if (existing !== -1) {
@@ -296,7 +296,7 @@ toastFn.progress = (message, value, options) =>
   raise('neutral', message, { duration: 0, ...options, progress: value })
 
 toastFn.promise = (promise, messages, options) => {
-  const id = raise('neutral', messages.loading, { duration: 0, ...options }, true)
+  const id = raise('neutral', messages.loading, { ...options, duration: 0 }, true)
   promise.then(
     (value) => {
       const text =
@@ -305,7 +305,7 @@ toastFn.promise = (promise, messages, options) => {
         severity: 'success',
         loading: false,
         message: text,
-        duration: defaultDuration.value
+        duration: resolveDuration(options ?? {})
       })
     },
     (reason) => {
@@ -314,7 +314,7 @@ toastFn.promise = (promise, messages, options) => {
         severity: 'danger',
         loading: false,
         message: text,
-        duration: defaultDuration.value
+        duration: resolveDuration(options ?? {})
       })
     }
   )

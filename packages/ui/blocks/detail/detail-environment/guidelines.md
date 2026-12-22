@@ -2,7 +2,7 @@
 
 The page of one environment of a service (staging, production, a preview). The person lands here from the service's environment switch or a deployment to answer three questions: what is serving here now, who can reach it and how it gets new versions, and which addresses point at it. Overview answers them on one screen; Settings changes them; the Danger zone removes the environment. It is the page the create-drawer's Create environment leads to once the environment exists.
 
-This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. The service page (`detail/detail-resource`) links each environment here at `/workloads/:service/environments/:id`.
+This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. The service page (`detail/detail-resource`) links each environment here at `/services/:service/environments/:id`.
 
 ## When to use
 
@@ -60,7 +60,7 @@ Errors show after the first Save, under their field with `FieldError` tied by `a
 
 ### I. Not found — `EmptyState` (required)
 
-`parts/environment-not-found.vue`, rendered when `notFound` is set: a centred `EmptyState` whose title is the page's `h1`, "Environment not found", the ID it looked for, and Back to workloads.
+`parts/environment-not-found.vue`, rendered when `notFound` is set: a centred `EmptyState` whose title is the page's `h1`, "Environment not found", the ID it looked for, and Back to services.
 
 ## Data
 
@@ -155,7 +155,7 @@ The gaps (no environment path, no environment filter on deployments and domains)
 - Settings: the Settings tab with every band and the Danger zone.
 - SaveError: the Settings tab with unsaved edits, the policy warning, the SaveBar up and the save error at the top.
 - NoDeployments: a new environment with public access, no branch tracking and both empty cards.
-- Loading: skeletons under the tabs.
+- Loading: skeletons under the tabs; opened on Settings, its bands hold skeleton rows (`parts/environment-settings-skeleton.vue`) until the environment arrives.
 - Error: a danger `Alert` with Try again under the tabs.
 - NotFound: the Environment not found page.
 - Delete: the delete confirmation open from the Danger zone.

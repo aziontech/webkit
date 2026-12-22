@@ -288,7 +288,7 @@
                         <Button
                           :label="copy.insertPlaceholder"
                           icon="az az-code"
-                          variant="outline"
+                          :variant="saving ? 'ghost' : 'outline'"
                           size="medium"
                           type="button"
                           :disabled="saving"

@@ -104,6 +104,7 @@
 
   const hasBackdrop = () => Boolean(slots.background) || props.texture !== 'none'
   const hasMedia = () => Boolean(slots.media)
+  const hasMarquee = computed(() => props.marquee && props.marqueeMarks.length > 0)
   const hasFloorTexture = computed(() => props.floorTexture !== 'none')
 
   const ROOT_CLASS =
@@ -220,7 +221,7 @@
     </div>
 
     <div
-      v-if="slots.bottom || hasFloorTexture || marquee"
+      v-if="slots.bottom || hasFloorTexture || hasMarquee"
       data-slot="hero-bottom"
       class="relative col-[1] row-[2] w-full shrink-0 [background-color:var(--hero-banner-floor-bg,transparent)] [z-index:var(--hero-banner-z-bottom,1)]"
     >
@@ -228,7 +229,7 @@
         v-if="slots.bottom || hasFloorTexture"
         data-slot="hero-bottom-window"
         :data-floor="hasFloorTexture || null"
-        :data-strip="marquee || null"
+        :data-strip="hasMarquee || null"
         :class="BOTTOM_WINDOW_CLASS"
       >
         <Texture
@@ -247,7 +248,7 @@
       </div>
 
       <div
-        v-if="marquee"
+        v-if="hasMarquee"
         class="w-full [background-color:var(--hero-banner-floor-bg,var(--bg-canvas))]"
       >
         <Marquee

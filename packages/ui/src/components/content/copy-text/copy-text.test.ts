@@ -40,7 +40,35 @@ describe('CopyText', () => {
       expect(value.textContent).toBe('acme-store-production.example.com')
       expect(tail?.textContent).toBe('example.com')
       expect(tail?.classList.contains('shrink-0')).toBe(true)
-      expect(head?.classList.contains('truncate')).toBe(true)
+      expect(head?.classList.contains('text-ellipsis')).toBe(true)
+    })
+
+    it.each(['My site prod', 'docker run nginx', 'abcdef hij'])(
+      'shows every space of %j, also where the value splits',
+      (value) => {
+        const { getByTestId } = render(CopyText, { props: { value } })
+        const shown = getByTestId('copy-text__value')
+        const width = shown.getBoundingClientRect().width
+        const whole = document.createElement('span')
+        whole.style.whiteSpace = 'pre'
+        whole.style.position = 'absolute'
+        whole.textContent = value
+        shown.parentElement!.append(whole)
+        expect(Math.abs(width - whole.getBoundingClientRect().width)).toBeLessThan(1)
+        whole.remove()
+      }
+    )
+
+    it('shows a value with a line break on one line', () => {
+      const { getByTestId } = render(CopyText, { props: { value: 'first line\nsecond line' } })
+      const { getByTestId: single } = render(CopyText, {
+        props: { value: 'first line second line' },
+        attrs: { 'data-testid': 'single' }
+      })
+      expect(getByTestId('copy-text__value').textContent).toBe('first line second line')
+      expect(getByTestId('copy-text__value').clientHeight).toBe(
+        single('single__value').clientHeight
+      )
     })
 
     it('shows the whole value on more lines with wrapLines, never truncating it', () => {
@@ -54,6 +82,42 @@ describe('CopyText', () => {
       expect(shown.classList.contains('wrap-anywhere')).toBe(true)
       expect(shown.getAttribute('dir')).toBe('ltr')
     })
+
+    it.each(['small', 'medium'] as const)(
+      'centres the first wrapped line on the copy button and keeps every line off the border (%s)',
+      (size) => {
+        const wrapped = (value: string) => {
+          const view = render({
+            components: { CopyText },
+            setup: () => ({ value, size }),
+            template:
+              '<div style="width: 160px"><CopyText :value="value" :size="size" wrap-lines /></div>'
+          })
+          const root = view.getByTestId('copy-text')
+          const range = document.createRange()
+          range.selectNodeContents(view.getByTestId('copy-text__value'))
+          const lines = Array.from(range.getClientRects())
+          const box = root.getBoundingClientRect()
+          const button = root.querySelector('button')!.getBoundingClientRect()
+          view.unmount()
+          return { lines, box, button }
+        }
+
+        const one = wrapped('--spacing')
+        expect(one.lines).toHaveLength(1)
+        expect(
+          Math.abs(
+            (one.lines[0].top + one.lines[0].bottom) / 2 - (one.button.top + one.button.bottom) / 2
+          )
+        ).toBeLessThanOrEqual(1.5)
+        expect(one.box.height).toBeLessThanOrEqual(one.button.height + 2)
+
+        const many = wrapped('acme-store-production-europe-west.example.com')
+        expect(many.lines.length).toBeGreaterThan(1)
+        expect(many.lines[0].top - many.box.top).toBeGreaterThanOrEqual(4)
+        expect(many.box.bottom - many.lines[many.lines.length - 1].bottom).toBeGreaterThanOrEqual(4)
+      }
+    )
 
     it('renders the whole scale in the Sizes example', () => {
       const { getAllByTestId } = render(Sizes)

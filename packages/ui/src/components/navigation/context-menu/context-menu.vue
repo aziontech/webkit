@@ -53,6 +53,7 @@
   const panelEl = ref<globalThis.HTMLElement | null>(null)
   const bodyTargetEl = ref<globalThis.HTMLElement | null>(null)
   const point = ref<{ x: number; y: number } | null>(null)
+  let pointIsFresh = false
   let returnFocus: globalThis.Element | null = null
   let focusBefore: globalThis.Element | null = null
 
@@ -103,6 +104,7 @@
     returnFocus = active && areaEl.value?.contains(active) ? active : source
     focusBefore = active
     point.value = { x, y }
+    pointIsFresh = true
     setOpen(true)
     nextTick(() => {
       if (isOpenState.value) updatePosition()
@@ -137,8 +139,8 @@
   }
 
   watch(isOpenRef, (open) => {
-    if (open && !point.value) point.value = areaCorner()
-    if (!open) point.value = null
+    if (open && !pointIsFresh) point.value = areaCorner()
+    if (!open) pointIsFresh = false
   })
 
   const { context, onPanelKeydown } = useMenuRoot({

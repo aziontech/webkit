@@ -13,7 +13,7 @@
    "type": "boolean | TreeSelectable",
    "default": "false",
    "required": "false",
-   "doc": "Enables selection: `true` or `'single'` writes one id to `v-model:selected`; `'multiple'` writes ids to `v-model:selected-keys`. Every treeitem then carries `aria-selected`."
+   "doc": "Enables selection: `true` or `'single'` writes one id to `v-model:selected-key`; `'multiple'` writes ids to `v-model:selected-keys`. Every treeitem then carries `aria-selected`."
   },
   {
    "name": "editable",

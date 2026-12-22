@@ -23,6 +23,7 @@
   import PanelBody from '../../overlay/panel/panel-body.vue'
   import PanelFooter from '../../overlay/panel/panel-footer.vue'
   import PanelHeader from '../../overlay/panel/panel-header.vue'
+  import { useSubmitFocus } from '../lib/use-submit-focus'
   import SectionBand from '../parts/section-band.vue'
   import { useJobPostingForm } from './composables/use-job-posting-form'
   import JobPostingSectionDescription from './parts/job-posting-section-description.vue'
@@ -211,12 +212,34 @@
     }
   )
 
-  watch(confirming, (open, wasOpen) => {
-    if (!open && wasOpen) application.reset()
+  const formEl = ref<HTMLElement | null>(null)
+  let senderEl: HTMLElement | null = null
+
+  const { holdFocus } = useSubmitFocus(props, formEl, (sender) => {
+    senderEl = sender
+  })
+
+  watch(confirming, async (open) => {
+    if (open) return
+    application.reset()
+    await nextTick()
+    await nextTick()
+    senderEl?.focus()
+    senderEl = null
   })
 
   const focusField = (field: JobPostingSectionField) =>
     nextTick(() => document.getElementById(application.focusTarget(field))?.focus())
+
+  const pickFile = async (field: JobPostingSectionField, event: Event) => {
+    application.onFilePick(field, event)
+    if (!application.files[field.name]) return
+    await nextTick()
+    document
+      .getElementById(`${application.fieldId(field)}-files`)
+      ?.querySelector('button')
+      ?.focus()
+  }
 
   const removeFile = (field: JobPostingSectionField) => {
     application.setFile(field, null)
@@ -233,6 +256,7 @@
       focusField(first)
       return
     }
+    holdFocus()
     emit('submit', event as SubmitEvent, collected)
   }
 </script>
@@ -300,6 +324,7 @@
         >
           <div class="max-w-(--layout-measure-form) px-(--spacing-xl) py-(--spacing-2xl)">
             <form
+              ref="formEl"
               novalidate
               class="flex flex-col gap-(--spacing-xl)"
               :data-testid="`${testId}__form`"
@@ -352,6 +377,7 @@
                     </FileDropzone>
                     <FileTokenGroup
                       v-else
+                      :id="`${application.fieldId(field)}-files`"
                       :items="application.fileTokens(field)"
                       :readonly="loading"
                       @remove="removeFile(field)"
@@ -364,7 +390,7 @@
                       class="hidden"
                       aria-hidden="true"
                       tabindex="-1"
-                      @change="application.onFilePick(field, $event)"
+                      @change="pickFile(field, $event)"
                     />
                   </template>
                   <PhoneInput

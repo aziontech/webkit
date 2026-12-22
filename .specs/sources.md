@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 10
-checksum: a1f51123557b57237c92799bc416e1b7e94b44127b05e5acf9617e2ff6b238df
+spec_version: 11
+checksum: 4d2ba4449affe9f2489e335c0cd895b33d0241061f3877d07606b7e82b7a5d47
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # Sources — Component Spec
@@ -117,11 +117,11 @@ _No slots._
 
 ## Motion & Animations
 
-| Trigger              | Animation / Transition                                                                                                                                                                                                              | Token                                               | Reduced-motion fallback         |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
-| toggle and row hover | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                                                       | `fast-02`                                           | `motion-reduce:transition-none` |
+| Trigger              | Animation / Transition                                                                                                                                                                                                                                                                                               | Token                                               | Reduced-motion fallback         |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
+| toggle and row hover | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                                                                                                                                        | `fast-02`                                           | `motion-reduce:transition-none` |
 | list open/close      | Vue `Transition` on the list: `grid-rows-[0fr]` ↔ `grid-rows-[1fr]`, its child fading `opacity-0` ↔ `opacity-100` with `*:transition-opacity`; enter `transition-all duration-fast-02 ease-productive-entrance`, leave the same with `ease-productive-exit` (one class string per state, the shared disclosure form) | `fast-02`, `productive-entrance`, `productive-exit` | `motion-reduce:transition-none` |
-| chevron              | `transition-transform duration-fast-02 ease-productive-entrance`, `data-[state=open]:rotate-90`, `rtl:data-[state=open]:-rotate-90`                                                                                                  | `fast-02`                                           | `motion-reduce:transition-none` |
+| chevron              | `transition-transform duration-fast-02 ease-productive-entrance`, `data-[state=open]:rotate-90`, `rtl:data-[state=open]:-rotate-90`                                                                                                                                                                                  | `fast-02`                                           | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -129,7 +129,7 @@ _No slots._
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | toggle      | `.text-body-sm`, `var(--text-muted)`, hover `var(--text-default)`, `var(--shape-control)`, at least 32 px tall; `var(--spacing-xs)` between marks, count, label and chevron                                                            |
 | mark        | 20 px circles; favicon or icon on `var(--bg-surface-raised)` with `var(--border-default)`; a letter on `var(--chart-series-n)` mixed 30% into `var(--bg-surface-raised)`, ringed in the series colour; overlap ring `var(--bg-canvas)` |
-| row         | `var(--spacing-2xs)` inline and `var(--spacing-xs)` block padding, `var(--spacing-xs)` gap, `var(--shape-control)`, hover `var(--bg-hover)`; title `.text-label-md` `var(--text-default)`; line `.text-body-xs` `var(--text-muted)`                   |
+| row         | `var(--spacing-2xs)` inline and `var(--spacing-xs)` block padding, `var(--spacing-xs)` gap, `var(--shape-control)`, hover `var(--bg-hover)`; title `.text-label-md` `var(--text-default)`; line `.text-body-xs` `var(--text-muted)`    |
 | group label | `.text-label-sm`, `var(--text-muted)`                                                                                                                                                                                                  |
 
 ## Theme gaps
@@ -167,6 +167,7 @@ _None._
 - Layout: logical utilities; the marks overlap toward the inline end (`-ms`); rows start at the inline start.
 - Icons: site glyphs and favicons are not mirrored; the chevron is (it points to the inline end and turns down when open).
 - Keyboard: none.
+- Hidden count: `+N` is `dir="ltr"`, so its plus stays before the number.
 - User data: site names, titles and snippets render with the document direction.
 
 ## Responsive

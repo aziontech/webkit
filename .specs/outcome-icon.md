@@ -3,11 +3,11 @@ name: outcome-icon
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: 3c3ce9d7d06682fa62d016cf13c9298c101e661b3263b85880291e6bafc90357
+checksum: f63855635ada077f5b765a715caa9c40754114f77fa470139d0eeca79e480b5e
 created: 2026-11-11
-last_updated: 2026-12-09
+last_updated: 2026-12-22
 ---
 
 # OutcomeIcon — Component Spec
@@ -84,14 +84,14 @@ _none_
 ## States
 
 - `data-severity`: `success` | `danger` | `warning` | `neutral`; `data-size`: `small` | `medium` | `large`
-- `data-state`: `pending` (disc scaled down and transparent, glyph undrawn) | `settled`; a static mark is always `settled`
+- `data-state`: `pending` (disc scaled down and transparent, glyph undrawn) | `settled`; a static mark is always `settled`. `pending` applies at once and only the way back to `settled` is animated, so every severity change replays in full
 - `data-animated` mirrors the `animated` prop
 
 ## Motion & Animations
 
 | Trigger                           | Animation / Transition                                                                                                                                                                | Token                                               | Reduced-motion fallback                              |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------- |
-| appear or severity change (disc)  | `transition duration-moderate-02 ease-expressive-entrance`                                                                                                            | duration `moderate-02`, curve `expressive-entrance` | `motion-reduce:transition-none`; the flip is skipped |
+| appear or severity change (disc)  | `transition duration-moderate-02 ease-expressive-entrance`                                                                                                                            | duration `moderate-02`, curve `expressive-entrance` | `motion-reduce:transition-none`; the flip is skipped |
 | appear or severity change (glyph) | `transition-all duration-slow-01 ease-expressive-entrance`, delayed by `[transition-delay:var(--transition-duration-moderate-01)]` (the `moderate-01` value; there is no delay token) | duration `slow-01`, curve `expressive-entrance`     | `motion-reduce:transition-none`                      |
 
 ## Tokens

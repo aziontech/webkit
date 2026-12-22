@@ -2,6 +2,7 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfigProvider from '@aziontech/ui/config-provider'
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
@@ -12,6 +13,13 @@
   import SummaryStateBand from '../parts/summary-state-band.vue'
   import SummarySubjectBand from '../parts/summary-subject-band.vue'
   import { ethanBrooks, policyModules, sampleNow } from '../sample'
+
+  const emit = defineEmits<{
+    /** Rules was pressed. */
+    'open-rules': [event: MouseEvent]
+    /** An item of the policy actions menu was picked, `copy-id` or `settings`. */
+    'policy-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
+  }>()
 
   const menu = [
     [{ value: 'copy-id', label: 'Copy ID', icon: 'az az-copy' }],
@@ -33,6 +41,7 @@
           destination="Resources"
           actions-label="Policy actions"
           :menu="menu"
+          @select="(event, value) => emit('policy-action', event, value)"
         >
           <template #actions>
             <Button
@@ -40,6 +49,7 @@
               variant="secondary"
               size="medium"
               icon="az az-list"
+              @click="(event: MouseEvent) => emit('open-rules', event)"
             />
           </template>
         </SummarySubjectBand>

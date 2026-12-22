@@ -87,6 +87,7 @@
   >
     <MarqueeLoop
       v-slot="{ duplicate }"
+      fill
       :duration="loopDuration"
       :aria-label="ariaLabel"
     >

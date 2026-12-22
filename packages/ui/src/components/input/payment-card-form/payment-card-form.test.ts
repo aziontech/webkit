@@ -219,6 +219,72 @@ describe('PaymentCardForm', () => {
       expect(input.value).toBe('12 / 34')
     })
 
+    it.each([
+      ['12/2039', '12/39'],
+      ['01/2030', '01/30'],
+      ['1/39', '01/39'],
+      ['122039', '12/39'],
+      ['12 / 39', '12/39'],
+      ['1239', '12/39']
+    ])('reads a pasted expiration date %s as %s', async (pasted, expiry) => {
+      const user = userEvent.setup()
+      const { getByTestId, card } = mount()
+      const input = getByTestId('payment-card-form__expiry') as HTMLInputElement
+      await user.click(input)
+      await user.paste(pasted)
+      expect(card.value.expiry).toBe(expiry)
+      expect(input.value).toBe(expiry.replace('/', ' / '))
+      expect(input.selectionStart).toBe(input.value.length)
+    })
+
+    it.each(['12/2039', '122039', '12395'])('reads a typed expiration date %s', async (typed) => {
+      const user = userEvent.setup()
+      const { getByTestId, card } = mount()
+      await user.type(getByTestId('payment-card-form__expiry'), typed)
+      expect(card.value.expiry).toBe('12/39')
+    })
+
+    it.each(['11', '03'])('replaces a selected month with a typed %s', async (month) => {
+      const user = userEvent.setup()
+      const { getByTestId, card } = mount({}, { expiry: '12/39' })
+      const input = getByTestId('payment-card-form__expiry') as HTMLInputElement
+      input.focus()
+      input.setSelectionRange(0, 2)
+      await user.keyboard(month)
+      expect(card.value.expiry).toBe(`${month}/39`)
+    })
+
+    it('empties the expiration date with Backspace alone', async () => {
+      const user = userEvent.setup()
+      const { getByTestId, card } = mount({}, { expiry: '12/27' })
+      const input = getByTestId('payment-card-form__expiry')
+      const steps: string[] = []
+      await user.click(input)
+      for (let press = 0; press < 4; press += 1) {
+        await user.keyboard('{Backspace}')
+        steps.push(card.value.expiry)
+      }
+      expect(steps).toEqual(['12/2', '12', '1', ''])
+    })
+
+    it('deletes the digit after a separator on Delete, at a card group and in the date', async () => {
+      const user = userEvent.setup()
+      const { getByTestId, card } = mount({}, { number: '42424', expiry: '12/27' })
+      const number = getByTestId('payment-card-form__number') as HTMLInputElement
+      number.focus()
+      number.setSelectionRange(4, 4)
+      await user.keyboard('{Delete}')
+      expect(card.value.number).toBe('4242')
+      const expiry = getByTestId('payment-card-form__expiry') as HTMLInputElement
+      expiry.focus()
+      expiry.setSelectionRange(2, 2)
+      await user.keyboard('{Delete}')
+      expect(card.value.expiry).toBe('12/7')
+      expect(expiry.selectionStart).toBe(2)
+      await user.keyboard('{Delete}{Delete}')
+      expect(card.value.expiry).toBe('12')
+    })
+
     it('pads a first month digit from 2 to 9', async () => {
       const user = userEvent.setup()
       const { getByTestId, card } = mount()

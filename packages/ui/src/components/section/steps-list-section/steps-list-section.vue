@@ -99,9 +99,17 @@
     emptyCells(props.steps.length, 4) < emptyCells(props.steps.length, 3) ? 4 : 3
   )
 
+  const trailingCells = computed(() => emptyCells(props.steps.length, columns.value))
+
   const ruleDelay = (index: number) => ({
     '--steps-list-section-rule-delay': `calc(var(--transition-duration-slow-01) * ${index})`
   })
+
+  const CARDS_CLASS =
+    'group/steps m-0 grid list-none grid-cols-1 gap-px bg-(--border-default) p-0 md:grid-cols-2 ' +
+    'lg:data-[columns=3]:grid-cols-3 lg:data-[columns=4]:grid-cols-4 ' +
+    "after:hidden after:bg-(--bg-canvas) after:content-[''] md:max-lg:data-[odd]:after:block " +
+    'lg:data-[trailing]:after:block lg:after:col-span-(--steps-list-section-trailing-cells)'
 
   const RULE_CLASS =
     'absolute inset-0 origin-left scale-x-0 bg-(--primary) transition-transform duration-slow-01 ' +
@@ -138,9 +146,12 @@
       :aria-label="ariaLabel || undefined"
       :data-testid="`${testId}__list`"
       :data-columns="columns"
+      :data-odd="steps.length % 2 === 1 || null"
+      :data-trailing="trailingCells > 0 || null"
+      :style="{ '--steps-list-section-trailing-cells': Math.max(trailingCells, 1) }"
       :data-started="started || null"
       data-slot="steps-list-section-list"
-      class="group/steps m-0 grid list-none grid-cols-1 gap-px bg-(--border-default) p-0 md:grid-cols-2 lg:data-[columns=3]:grid-cols-3 lg:data-[columns=4]:grid-cols-4"
+      :class="CARDS_CLASS"
     >
       <li
         v-for="(step, index) in steps"

@@ -2,6 +2,7 @@ import { runCanary } from '../canary.js'
 import { exitCodeFor, formatCheck, runCheck, withNavigation } from '../check.js'
 import { planSources, writeSources } from '../css-sources.js'
 import { planDoctor } from '../doctor.js'
+import { invalidUrls } from '../navigation-check.js'
 import { FAIL_MODES, FORMATS, runReport } from '../report.js'
 import { resolveAzionUi } from '../source.js'
 import { err, json, out } from './output.js'
@@ -53,6 +54,13 @@ export async function runCheckCommand(projectDir, parsed) {
       err(`--max-warnings takes an integer (got ${parsed.maxWarnings})\n`)
       return 2
     }
+  }
+  const badUrls = invalidUrls(parsed.urls)
+  if (badUrls.length) {
+    err(
+      `--url takes full addresses such as http://localhost:5173/resources (got ${badUrls.join(', ')})\n`
+    )
+    return 2
   }
   const result = await withNavigation(
     runCheck(projectDir, resolveAzionUi(projectDir), {

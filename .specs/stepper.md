@@ -3,10 +3,10 @@ name: stepper
 category: navigation
 structure: composition
 status: implemented
-spec_version: 9
-checksum: 6c4c3c38e2551595a6c1b089ed2307d79d0e60fdfe5479bb8d9de09bcac7ece3
+spec_version: 10
+checksum: b58645c3f4db8543eafd791ec4819364cd8403886658bf63745f50d5cc853064
 created: 2026-09-22
-last_updated: 2026-12-19
+last_updated: 2026-12-22
 ---
 
 # Stepper — Component Spec
@@ -127,9 +127,9 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 
 ## v-model
 
-| Model     | Type     | Default | Emits               | Notes                                                                                                                                                                                                           |
-| --------- | -------- | ------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model` | `string` | `''`    | `update:modelValue` | The `value` of the step the reader is on, two-way through `defineModel`. A step whose `value` matches it derives `data-active` (`aria-current="step"`); activating an enabled step writes its own `value` back. |
+| Model     | Type     | Default | Emits               | Notes                                                                                                                                                                                                                     |
+| --------- | -------- | ------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v-model` | `string` | `''`    | `update:modelValue` | The `value` of the step the reader is on, two-way through `defineModel`. A step whose `value` matches it derives `data-active` and carries `aria-current="step"`; activating an enabled step writes its own `value` back. |
 
 ## Events
 
@@ -162,6 +162,7 @@ The five dot looks, and what each one renders:
 | `data-status="running"` | the owner set `status="running"`    | outlined in `--border-default`, `Spinner` in place of the number                                                                 | muted track          |
 
 `error` and `running` outrank active: a step that is both on screen and wrong must say it is wrong.
+That covers the look and the state word only: `aria-current="step"` follows the `v-model` whatever the status.
 Active outranks `success`, so returning to an answered step shows where the reader is rather than
 what they already did.
 
@@ -225,7 +226,7 @@ above the next dot.
 
 - Visible focus: `focus-ring-offset`
 - Keyboard map: `Tab` moves to each enabled step in order; `Enter` / `Space` activates the focused step and updates `v-model`. A `disabled` step is skipped by `Tab`. No roving tabindex: the rail is a list of links to steps, not a tablist.
-- ARIA: the root is a `<nav>` with `aria-label` over an `<ol>`; each step is an `<li>` holding a `<button type="button">`. The active step's button carries `aria-current="step"`; a `running` step carries `aria-busy="true"`; a disabled step is natively `disabled`. The dot glyph and the connector are `aria-hidden="true"`, and each button carries an `sr-only` word naming its state so the rail reads as more than a list of titles.
+- ARIA: the root is a `<nav>` with `aria-label` over an `<ol>`; each step is an `<li>` holding a `<button type="button">`. The active step's button carries `aria-current="step"`, also while the step is `error` or `running`; a `running` step carries `aria-busy="true"`; a disabled step is natively `disabled`. The dot glyph and the connector are `aria-hidden="true"`, and each button carries an `sr-only` word naming its state so the rail reads as more than a list of titles.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state
 - `motion-reduce:transition-none` on every animated state
 - Touch target: the step button is a full-width row at least 40px tall

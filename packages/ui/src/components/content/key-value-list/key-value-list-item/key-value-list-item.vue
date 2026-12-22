@@ -44,7 +44,14 @@
   const VALUE_CLASS =
     'flex min-w-0 flex-wrap items-center gap-(--spacing-xs) break-words text-body-sm text-(--text-default) ' +
     'pointer-coarse:has-[a,button,input]:min-h-11 ' +
-    'data-[variant=split]:ms-auto data-[variant=split]:justify-end data-[variant=split]:text-end'
+    'data-[variant=split]:ms-auto data-[variant=split]:justify-end data-[variant=split]:text-end ' +
+    '[--key-value-list-item-edge:left] rtl:[--key-value-list-item-edge:right] ' +
+    'data-[variant=split]:[--key-value-list-item-edge:right] rtl:data-[variant=split]:[--key-value-list-item-edge:left]'
+
+  const CONTENT_CLASS =
+    'flex min-w-0 flex-wrap items-center gap-(--spacing-xs) [text-align:-webkit-match-parent] [text-align:match-parent] ' +
+    '[justify-content:var(--key-value-list-item-edge)] ' +
+    'pointer-fine:*:data-[slot=copy-button]:-my-(--spacing-2xs)'
 </script>
 
 <template>
@@ -65,12 +72,12 @@
     >
       <Skeleton
         v-if="context.loading.value"
-        :width="context.variant.value === 'split' ? '6rem' : '100%'"
+        :width="context.variant.value === 'split' ? '4rem' : '100%'"
       />
       <bdi
         v-else-if="hasValue()"
         dir="auto"
-        class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)"
+        :class="CONTENT_CLASS"
         :data-testid="`${testId}__value`"
         ><slot
       /></bdi>

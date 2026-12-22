@@ -109,7 +109,7 @@
   })
 
   const ARTICLE_LINK_CLASS =
-    'text-body-sm text-(--text-muted) underline underline-offset-2 transition-colors duration-moderate-01 ease-productive-entrance ' +
+    'py-1 text-body-sm text-(--text-muted) underline underline-offset-2 transition-colors duration-moderate-01 ease-productive-entrance ' +
     'hover:text-(--text-default) focus-visible:rounded-(--shape-flat) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color) ' +
     'pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center motion-reduce:transition-none'
 </script>
@@ -126,7 +126,7 @@
   >
     <CardGrid
       variant="divider"
-      layout="fixed"
+      :layout="hasClosing ? 'fixed' : 'balanced'"
       :columns="3"
       :mobile-columns="1"
     >

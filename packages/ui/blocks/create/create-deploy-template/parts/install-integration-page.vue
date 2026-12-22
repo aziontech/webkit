@@ -7,44 +7,89 @@
   import Tag from '@aziontech/ui/tag'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
-  import { computed, onMounted, reactive, ref } from 'vue'
+  import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
+  import { computed, onMounted, ref, watch } from 'vue'
 
-  import CreateDeployTemplate, { type DeployTemplateLabels } from '../create-deploy-template.vue'
+  import CreateDeployTemplate, {
+    type DeployTemplateLabels,
+    type DeployTemplateTemplate
+  } from '../create-deploy-template.vue'
   import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from '../deploy-template-copy'
-  import { type DeployFormSetting, sampleIntegration, sampleIntegrationSettings } from '../sample'
+  import {
+    type DeployFormSetting,
+    sampleIntegration,
+    sampleIntegrationService,
+    sampleIntegrationSettings
+  } from '../sample'
+  import { useSeededValues } from '../use-seeded-values'
   import DeployFooter from './deploy-footer.vue'
   import DiscardDialog from './discard-dialog.vue'
 
   export interface InstallIntegrationPageProps {
+    /** The integration to add. Left out, the sample renders. */
+    template?: DeployTemplateTemplate
+    /** The service it is added to. Left out, the sample renders. */
+    service?: string
+    /** The settings it asks for; `originAddress` and `hostHeader` fill the What gets added preview. Left out, the sample renders. */
+    settings?: DeployFormSetting[]
+    /** The signed-in account, the avatar label. Left out, the sample renders. */
+    account?: string
+    /** Photo URL of the signed-in account; replaces the initials. */
+    accountSrc?: string
+    /** Where the brand in the header links. Left out, the page's own. */
+    homeHref?: string
+    /** Where the first crumb leads. */
+    crumbHref?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: DeployTemplateLabels
   }
 
-  const props = withDefaults(defineProps<InstallIntegrationPageProps>(), { labels: () => ({}) })
+  const props = withDefaults(defineProps<InstallIntegrationPageProps>(), {
+    template: undefined,
+    service: undefined,
+    settings: undefined,
+    account: undefined,
+    accountSrc: '',
+    homeHref: undefined,
+    crumbHref: '',
+    labels: () => ({})
+  })
+
+  const emit = defineEmits<{
+    /** Back to Creation Center was pressed and the person agreed to leave an edited form. */
+    back: [event: MouseEvent | KeyboardEvent]
+    /** The account button was pressed. */
+    account: [event: MouseEvent]
+    /** Browse templates was pressed. */
+    browse: [event: MouseEvent]
+    /** Add to the service was pressed with every required setting filled; `values` hold each setting by name. */
+    install: [event: MouseEvent | KeyboardEvent, values: Record<string, string>]
+  }>()
 
   const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
-  const service = 'service-01'
-  const originName = `${service}-origin`
-  const settings = sampleIntegrationSettings
+  const serviceName = computed(() => props.service ?? sampleIntegrationService)
+  const originName = computed(() => `${serviceName.value}-origin`)
+  const settings = computed(() => props.settings ?? sampleIntegrationSettings)
 
-  const values = reactive<Record<string, string>>(
-    Object.fromEntries(settings.map((setting) => [setting.name, '']))
+  const { values, seed } = useSeededValues<Record<string, string>>(() =>
+    Object.fromEntries(settings.value.map((setting) => [setting.name, setting.defaultValue]))
   )
   const submitted = ref(false)
 
+  const isMissing = (setting: DeployFormSetting) =>
+    setting.required && !(values[setting.name] ?? '').trim()
+
   const errorOf = (setting: DeployFormSetting) =>
-    submitted.value && setting.required && !(values[setting.name] ?? '').trim()
-      ? copy.value.thisFieldRequired
-      : ''
+    submitted.value && isMissing(setting) ? copy.value.thisFieldRequired : ''
 
   const preview = computed(() => {
     const origin = (values['originAddress'] ?? '').trim()
     const header = (values['hostHeader'] ?? '').trim()
     return {
-      origin: { name: originName, address: origin || copy.value.originNotSet },
+      origin: { name: originName.value, address: origin || copy.value.originNotSet },
       rule: {
         name: copy.value.ruleName,
-        description: copy.value.ruleDescription(originName)
+        description: copy.value.ruleDescription(originName.value)
       },
       behaviors: [
         copy.value.behaviorSetOrigin,
@@ -54,19 +99,29 @@
     }
   })
 
-  const install = () => {
-    submitted.value = true
-  }
-
   const guard = useLeaveGuard(() => values)
 
-  const onLeave = () => guard.confirmLeave()
+  watch(seed, (next) => guard.commit({ ...next }))
+
+  const onLeave = async (event: MouseEvent | KeyboardEvent) => {
+    if (await guard.confirmLeave()) emit('back', event)
+  }
 
   const panelEl = ref<HTMLElement | null>(null)
 
+  const install = (event: MouseEvent | KeyboardEvent) => {
+    submitted.value = true
+    if (settings.value.some(isMissing)) {
+      focusFirstInvalid(panelEl.value)
+      return
+    }
+    guard.commit()
+    emit('install', event, { ...values })
+  }
+
   useShortcuts({
     keys: 'meta+enter',
-    label: () => copy.value.addTo(service),
+    label: () => copy.value.addTo(serviceName.value),
     group: () => copy.value.shortcutGroup,
     element: panelEl,
     handler: install
@@ -84,9 +139,14 @@
 <template>
   <CreateDeployTemplate
     data-block="create/create-deploy-template"
-    :template="sampleIntegration"
+    :template="template ?? sampleIntegration"
+    :account="account"
+    :account-src="accountSrc"
+    :home-href="homeHref"
+    :crumb-href="crumbHref"
     :labels="labels"
     @back="onLeave"
+    @account="(event: MouseEvent) => emit('account', event)"
   >
     <template #details>
       <span class="truncate text-body-2xs text-(--text-muted)">{{ copy.addsTo }}</span>
@@ -95,7 +155,7 @@
           class="az az-server text-[length:inherit] leading-none"
           aria-hidden="true"
         />
-        {{ service }}
+        {{ serviceName }}
       </span>
     </template>
     <template #default>
@@ -142,7 +202,7 @@
             <p
               class="border-b border-(--border-default) p-(--spacing-md) text-body-sm text-(--text-muted)"
             >
-              {{ copy.landsOn(service) }}
+              {{ copy.landsOn(serviceName) }}
             </p>
 
             <div
@@ -209,7 +269,7 @@
 
           <template #footer>
             <DeployFooter
-              :label="copy.addTo(service)"
+              :label="copy.addTo(serviceName)"
               :labels="labels"
               @deploy="install"
             />
@@ -220,6 +280,7 @@
           :label="copy.browseTemplates"
           variant="outline"
           size="medium"
+          @click="(event: MouseEvent) => emit('browse', event)"
         />
       </div>
     </template>

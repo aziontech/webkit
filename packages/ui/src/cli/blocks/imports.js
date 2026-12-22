@@ -1,6 +1,7 @@
 import { existsSync, statSync } from 'node:fs'
-import { basename, dirname, extname, join, posix, resolve, sep } from 'node:path'
+import { basename, extname, join, posix, resolve, sep } from 'node:path'
 
+import { packageDir } from '../package-dir.js'
 import { PACKAGE_NAME } from '../source.js'
 import { read } from './manifest.js'
 import { extraFile, longExtraFile, variantFile } from './targets.js'
@@ -20,13 +21,7 @@ const pascal = (s) => s.replace(/(^|-)([a-z0-9])/g, (_, __, c) => c.toUpperCase(
 function packageInstalled(projectDir, spec) {
   const parts = spec.split('/')
   const name = spec.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]
-  let dir = resolve(projectDir)
-  for (;;) {
-    if (existsSync(join(dir, 'node_modules', name, 'package.json'))) return { name, ok: true }
-    const parent = dirname(dir)
-    if (parent === dir) return { name, ok: false }
-    dir = parent
-  }
+  return { name, ok: packageDir(projectDir, name) !== null }
 }
 
 export function checkImports(projectDir, ui, sources) {

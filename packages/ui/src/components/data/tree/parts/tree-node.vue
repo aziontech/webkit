@@ -1,18 +1,9 @@
 <script setup lang="ts">
-  import {
-    computed,
-    type FunctionalComponent,
-    h,
-    inject,
-    onMounted,
-    onUpdated,
-    ref,
-    useId,
-    watch
-  } from 'vue'
+  import { computed, type FunctionalComponent, h, inject, ref, useId } from 'vue'
 
   import { useAnnouncer } from '../../../../composables/use-announcer'
   import Skeleton from '../../../feedback/skeleton/skeleton.vue'
+  import { useTreeActionStops } from '../composables/use-tree-action-stops'
   import { TreeInjectionKey } from '../injection-key'
   import type { TreeItem } from '../tree.vue'
   import TreeNode from './tree-node.vue'
@@ -92,30 +83,7 @@
   }))
 
   const actionsEl = ref<HTMLElement | null>(null)
-
-  const ACTION_FOCUSABLE =
-    'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"]), [data-tree-parked]'
-
-  function syncActionTabOrder() {
-    const region = actionsEl.value
-    if (!region) return
-    const isStop = !grid.value && tabindex.value === 0
-    for (const el of Array.from(region.querySelectorAll<HTMLElement>(ACTION_FOCUSABLE))) {
-      if (isStop && el.hasAttribute('data-tree-parked')) {
-        const original = el.getAttribute('data-tree-parked')
-        if (original) el.setAttribute('tabindex', original)
-        else el.removeAttribute('tabindex')
-        el.removeAttribute('data-tree-parked')
-      } else if (!isStop && !el.hasAttribute('data-tree-parked')) {
-        el.setAttribute('data-tree-parked', el.getAttribute('tabindex') ?? '')
-        el.setAttribute('tabindex', '-1')
-      }
-    }
-  }
-
-  onMounted(syncActionTabOrder)
-  onUpdated(syncActionTabOrder)
-  watch(tabindex, syncActionTabOrder, { flush: 'post' })
+  useTreeActionStops(actionsEl, () => !grid.value && tabindex.value === 0)
 
   function onToggle() {
     ctx.toggle(props.item.id)

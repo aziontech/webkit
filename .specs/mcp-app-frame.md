@@ -3,12 +3,12 @@ name: mcp-app-frame
 category: ai
 structure: monolithic
 status: implemented
-checksum: df392b54650a5e813829ac583d7499bcf14d261b36f6cfc25539962d67beb063
+checksum: 55862047a1a026d91cce9187735524399bffcc071f007fa619372ee5b09a7e19
 stability: preview
-spec_version: 5
+spec_version: 6
 template: 2
 created: 2026-11-19
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # McpAppFrame — Component Spec
@@ -144,7 +144,7 @@ _No slots._
 
 - Visual states: `loading`, `ready`, `error` (blocked). The frame has no `disabled`, `readonly`, `invalid`, `empty` or open/closed state.
 - Header: the one part the frame draws itself, shown in `loading` and `ready` and replaced by the `Alert` in `error`. It holds the app icon (`az az-app-window`, `aria-hidden`), the `title` (truncated on one line) and, when the resource has a `uri`, the `uri` in code type, capped at `max-w-56` and hidden in a container narrower than the `sm` container step. It carries `${testId}__header` and is not focusable.
-- `loading` starts on mount and whenever the resource's content changes (its `uri`, `mimeType`, `text` or `blob`); a new `resolveUrl` function alone does not restart it. While `resolveUrl` is pending no `iframe` exists and the loading cover holds the place at the starting height. A `resolveUrl` result that settles after the resource changed or the component unmounted is discarded. Once the document is known (the `srcdoc` built or the URL resolved), a new `iframe` is created for it (keyed, so listeners and posts never cross two widgets) and stays rendered and in layout, with the loading cover absolutely on top, until that `iframe`'s first `load`. The loading cover (`${testId}__loading`) fills the view with `var(--bg-surface)` and centres a 16 px `Spinner` (`${testId}__spinner`, `aria-hidden`) beside the label `Loading app` (`mcpAppFrame.loadingLabel`, `.text-body-sm`, `var(--text-muted)`, truncated on one line), `var(--spacing-xs)` apart; no `Skeleton`, because the widget's layout is unknown until it loads. The root carries `data-loading` and `aria-busy="true"`; when loading restarts after mount (the resource changed), the page announcer (`useAnnouncer`) says `Loading {title}`. The first load at mount is not announced (decision R1-W2-AI-4: content present when the widget appears is not read); a blocked widget is spoken by its warning `Alert`.
+- `loading` starts on mount and whenever the resource's content changes (its `uri`, `mimeType`, `text` or `blob`); a new `resolveUrl` function alone does not restart it. While `resolveUrl` is pending no `iframe` exists and the loading cover holds the place at the starting height. A `resolveUrl` result that settles after the resource changed or the component unmounted is discarded. Once the document is known (the `srcdoc` built or the URL resolved), a new `iframe` is created for it once the component is mounted, so a server-rendered page holds only the loading cover and no `load` or first message comes before the listeners (keyed, so listeners and posts never cross two widgets) and stays rendered and in layout, with the loading cover absolutely on top, until that `iframe`'s first `load`. The loading cover (`${testId}__loading`) fills the view with `var(--bg-surface)` and centres a 16 px `Spinner` (`${testId}__spinner`, `aria-hidden`) beside the label `Loading app` (`mcpAppFrame.loadingLabel`, `.text-body-sm`, `var(--text-muted)`, truncated on one line), `var(--spacing-xs)` apart; no `Skeleton`, because the widget's layout is unknown until it loads. The root carries `data-loading` and `aria-busy="true"`; when loading restarts after mount (the resource changed), the page announcer (`useAnnouncer`) says `Loading {title}`. The first load at mount is not announced (decision R1-W2-AI-4: content present when the widget appears is not read); a blocked widget is spoken by its warning `Alert`.
 - Messages are accepted from the moment the `iframe` exists, before its `load`, because a widget sends its handshake while it starts; early size messages apply too.
 - `ready` follows the first `load` of the current `iframe`: the loading cover goes.
 - `error` (`data-error` on the root) replaces the `iframe` with an `Alert` (`severity="warning"`) naming the app that cannot be shown; the root then drops its own border and fill so the Alert's frame is the only line. Recovery (a retry) belongs to the app, next to the `tool-call` row. It happens when the resource is not inline HTML and there is no `resolveUrl`; when `resolveUrl` returns an empty string or a URL that is not absolute `https:`, throws, or rejects; when a `blob` is not valid base64 UTF-8; and on a second `load` of the same `iframe` (the widget navigated). A resolved URL that fails on the network cannot be detected (an `iframe` fires no `error` event), so its failure shows inside the frame and does not become `error`.
@@ -154,18 +154,18 @@ _No slots._
 
 ## Motion & Animations
 
-| Trigger         | Animation / Transition | Token     | Reduced-motion fallback |
-| --------------- | ---------------------- | --------- | ----------------------- |
-| loading         | none of its own: the composed `Spinner` turns | — | handled by `Spinner` |
+| Trigger | Animation / Transition                        | Token | Reduced-motion fallback |
+| ------- | --------------------------------------------- | ----- | ----------------------- |
+| loading | none of its own: the composed `Spinner` turns | —     | handled by `Spinner`    |
 
 ## Tokens
 
-| Region  | Token                                                                                                         |
-| ------- | ------------------------------------------------------------------------------------------------------------- |
-| frame   | `var(--bg-surface)`, `var(--border-default)`, `var(--shape-card)`, `var(--ring-color)`                        |
-| header  | `var(--border-default)`, `.text-title-sm`, `var(--text-default)`, `.text-body-code-sm`, `var(--text-muted)` |
+| Region  | Token                                                                                                                                           |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| frame   | `var(--bg-surface)`, `var(--border-default)`, `var(--shape-card)`, `var(--ring-color)`                                                          |
+| header  | `var(--border-default)`, `.text-title-sm`, `var(--text-default)`, `.text-body-code-sm`, `var(--text-muted)`                                     |
 | loading | `var(--bg-surface)` cover, `var(--spacing-xs)` gap, `var(--spacing-sm)` inline padding, `.text-body-sm` + `var(--text-muted)` label and spinner |
-| blocked | `Alert` tokens (`severity="warning"`)                                                                         |
+| blocked | `Alert` tokens (`severity="warning"`)                                                                                                           |
 
 ## Theme gaps
 

@@ -370,6 +370,8 @@ export const sampleErrorRate: Record<ServiceMonitoringWindow, ServiceMonitoringS
   }
 }
 
+export const sampleNow = new Date('2026-11-10T12:00:00Z')
+
 export const sampleAlerts: ServiceMonitoringAlert[] = [
   {
     id: 'stage-5xx',

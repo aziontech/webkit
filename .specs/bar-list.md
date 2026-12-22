@@ -3,9 +3,9 @@ name: bar-list
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 created: 2026-11-10
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 checksum: 01642d90f846932565f550fc5979d0e48eaca36712ddbdda52eb3eb04feff7bd
 ---
 

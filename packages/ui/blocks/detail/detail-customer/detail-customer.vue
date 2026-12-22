@@ -204,7 +204,10 @@
   >
     <div class="@container/customer layout-column layout-boundary flex min-w-0 flex-1 flex-col">
       <PageHeader :title="customer?.name ?? copy.titleFallback">
-        <template #icon>
+        <template
+          v-if="loading || customer"
+          #icon
+        >
           <Skeleton
             v-if="loading"
             width="2rem"

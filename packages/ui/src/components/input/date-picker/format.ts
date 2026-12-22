@@ -37,6 +37,11 @@ export const withTime = (date: Date, source: Date | null, isEnd: boolean): Date 
   return new Date(date.getFullYear(), date.getMonth(), date.getDate(), hours, minutes)
 }
 
+export const wholeDays = ({ start, end }: DatePickerRange): DatePickerRange => ({
+  start: start && startOfDay(start),
+  end: end && endOfDay(end)
+})
+
 const tzOption = (timezone: string): string | undefined => timezone || undefined
 
 export const formatDate = (date: Date, timezone = '', locale = 'en-US'): string =>

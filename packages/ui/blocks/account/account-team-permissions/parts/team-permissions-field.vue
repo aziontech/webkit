@@ -90,6 +90,12 @@
   const groupIds = (group: PermissionGroup): string[] => group.resources.flatMap(permissionsOf)
   const allIds = computed(() => groups.value.flatMap(groupIds))
 
+  const withUnknown = (known: string[]): string[] => [
+    ...known,
+    ...selected.value.filter((id) => !allIds.value.includes(id))
+  ]
+  const knownCount = computed(() => allIds.value.filter(isChecked).length)
+
   const has = (resource: PermissionResource, action: PermissionAction) =>
     permissionsOf(resource).includes(`${resource.key}.${action}`)
 
@@ -101,7 +107,7 @@
     const [key, action] = id.split('.')
     if (checked && action === 'edit') next.add(`${key}.view`)
     if (!checked && action === 'view') next.delete(`${key}.edit`)
-    selected.value = allIds.value.filter((item) => next.has(item))
+    selected.value = withUnknown(allIds.value.filter((item) => next.has(item)))
     error.value = ''
   }
 
@@ -113,7 +119,7 @@
   const toggleGroup = (group: PermissionGroup, checked: boolean) => {
     const ids = new Set(groupIds(group))
     selected.value = checked
-      ? allIds.value.filter((id) => ids.has(id) || isChecked(id))
+      ? withUnknown(allIds.value.filter((id) => ids.has(id) || isChecked(id)))
       : selected.value.filter((id) => !ids.has(id))
     error.value = ''
   }
@@ -133,7 +139,7 @@
   })
 
   const selectAll = () => {
-    selected.value = [...allIds.value]
+    selected.value = withUnknown(allIds.value)
     error.value = ''
   }
   const clearQuery = () => {
@@ -148,7 +154,7 @@
 <template>
   <SettingsGroup
     :label="copy.permissions"
-    :hint="copy.permissionsHint(selected.length, allIds.length)"
+    :hint="copy.permissionsHint(knownCount, allIds.length)"
   >
     <Card>
       <template #default>

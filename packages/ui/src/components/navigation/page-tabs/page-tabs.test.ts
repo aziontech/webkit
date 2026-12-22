@@ -1,6 +1,6 @@
 import { fireEvent, render, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/page-tabs/default.vue'
 import FormColumn from '../../../../examples/page-tabs/form-column.vue'
@@ -78,6 +78,24 @@ describe('PageTabs', () => {
 
     expect(value.value).toBe('settings')
     expect(getByRole('tab', { name: 'Settings' }).getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('selects the first tab when no v-model is bound', async () => {
+    const view = render(PageTabs, {
+      slots: {
+        default: () => [
+          h(TabsTrigger, { value: 'overview', label: 'Overview' }),
+          h(TabsTrigger, { value: 'settings', label: 'Settings' }),
+          h(TabsTrigger, { value: 'logs', label: 'Logs' })
+        ]
+      }
+    })
+    await nextTick()
+    const { getByRole } = within(view.container as HTMLElement)
+
+    expect(view.emitted('update:modelValue')).toEqual([['overview']])
+    expect(getByRole('tab', { name: 'Overview' }).getAttribute('aria-selected')).toBe('true')
+    expect(getByRole('tab', { name: 'Logs' }).getAttribute('aria-selected')).toBe('false')
   })
 
   it('renders the actions region only when given', () => {

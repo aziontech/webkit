@@ -23,4 +23,3 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/view/view-events-explorer/composables/use-saved-queries.ts`
 - `blocks/view/view-events-explorer/lib/event-filter-query.ts`
 - `blocks/view/view-events-explorer/lib/event-log.ts`
-- `blocks/view/view-events-explorer/lib/event-query.ts`

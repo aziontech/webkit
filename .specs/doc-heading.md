@@ -3,11 +3,11 @@ name: doc-heading
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: 94e6063e56cb473654afef66a50c54e061fa6ff0aac00812a48f52ce85099cf8
+checksum: fe15445b5057ac7fd350ab0a02a796078d5ad114c4e61a5d939ec29cbf848875
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-22
 ---
 
 # DocHeading — Component Spec
@@ -100,6 +100,7 @@ The glyph fades in with `transition-opacity duration-moderate-01`; `motion-reduc
 
 - A real `h1`–`h4`; the link name is the heading text (the glyph is `aria-hidden`).
 - Keyboard: `Tab` reaches the link, `Enter` follows it; the focus outline is visible.
+- Touch target: the link answers across at least 24px of height with a mouse and 44 by 44px on a coarse pointer, through a hidden hit area; the heading does not grow.
 - The glyph meets 3:1 as a non-text indicator only when shown; the text keeps the heading colour.
 
 ## Internationalization

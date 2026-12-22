@@ -253,6 +253,30 @@ test('spliceFragment: a lone start marker next to a fenced block is removed', ()
   assert.ok(idempotent(source, 'NEWBODY'))
 })
 
+const USER_TEXT =
+  'Line one  \nline two\n# Tight heading\n\n```bash\nnpm i\n# build it\nnpm run build\n\n\n\nx\n```'
+
+test('spliceFragment keeps every byte of the text around the block', () => {
+  const block = (body) => `${FRAGMENT_START}\n${body}\n${FRAGMENT_END}`
+  assert.equal(spliceFragment(`${USER_TEXT}\n`, 'BODY'), `${USER_TEXT}\n\n${block('BODY')}\n`)
+  assert.equal(
+    spliceFragment(`${USER_TEXT}\n\n${block('OLD')}\n\n${USER_TEXT}`, 'NEW'),
+    `${USER_TEXT}\n\n${block('NEW')}\n\n${USER_TEXT}`
+  )
+  const legacy = `${USER_TEXT}\n\n${LEGACY_MARKER}\n## Old\nOld body.\n## Mine\n${USER_TEXT}\n`
+  assert.equal(
+    spliceFragment(legacy, 'NEW'),
+    `${USER_TEXT}\n\n${block('NEW')}\n\n## Mine\n${USER_TEXT}\n`
+  )
+})
+
+test('spliceFragment leaves a file whose block is current untouched, whatever its spacing', () => {
+  const source = `${USER_TEXT}\n\n\n\n${FRAGMENT_START}\nBODY\n${FRAGMENT_END}\nright after  \n\n\n`
+  assert.equal(spliceFragment(source, 'BODY'), source)
+  const windows = source.replace(/\n/g, '\r\n')
+  assert.equal(spliceFragment(windows, 'BODY'), windows)
+})
+
 test('spliceFragment is idempotent across every case', () => {
   const legacyBody = '## @aziontech/ui design system\nOld.\n'
   const cases = [

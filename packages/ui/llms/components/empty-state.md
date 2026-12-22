@@ -136,7 +136,7 @@ File: `examples/empty-state/default.vue`
 
 #### Sizes
 
-The two sizes stacked, small and medium; there is no large. Use small inside a card or a panel; the whole block, from the adornment to the gaps, steps up with the size.
+The two sizes stacked, small and medium; there is no large. Use small inside a card or a panel; the whole block, from the adornment to the gaps, steps up with the size, so the actions of a small block are small buttons too.
 
 File: `examples/empty-state/sizes.vue`
 

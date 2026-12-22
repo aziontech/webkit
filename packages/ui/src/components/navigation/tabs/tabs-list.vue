@@ -213,6 +213,7 @@
     scheduleIndicatorSync()
     scheduleReveal()
   })
+  watch(dir, scheduleReveal)
   watch(() => context.tabs.value, scheduleIndicatorSync, { deep: true })
 
   const INDICATOR_CLASS =

@@ -33,6 +33,8 @@
     actions: VersionActions
     /** The draft is building: the bar shows the run and Cancel build. */
     building: boolean
+    /** The viewed version is built and newer than the deployed one. */
+    newBuild?: boolean
     /** Why the page cannot tell which version serves traffic; empty when it can. */
     liveUnknownReason?: string
     /** Copy that replaces the English defaults, key by key. */
@@ -40,6 +42,7 @@
   }
 
   const props = withDefaults(defineProps<VersionBarProps>(), {
+    newBuild: false,
     liveUnknownReason: '',
     labels: () => ({})
   })
@@ -56,8 +59,8 @@
     () => props.creating || props.building || props.viewed.state === 'deploying'
   )
   const editable = computed(() => isEditableState(props.viewed.state))
-  const liveUnknown = computed(() =>
-    isLiveUnknown(props.viewed, props.version, props.liveUnknownReason)
+  const liveUnknown = computed(
+    () => !props.newBuild && isLiveUnknown(props.viewed, props.version, props.liveUnknownReason)
   )
   const primary = computed(() => props.actions.primary)
   const menu = computed(() =>
@@ -82,7 +85,7 @@
     if (props.building) return copy.value.buildingVersion(name)
     if (props.reverting) return copy.value.revertingTo(name)
     if (props.viewed.state === 'deploying') return copy.value.deployingVersion(name)
-    if (liveUnknown.value) return copy.value.viewingBuilt
+    if (props.newBuild || liveUnknown.value) return copy.value.viewingBuilt
     const key = VIEWING_LABELS[props.viewed.state as keyof typeof VIEWING_LABELS]
     return key ? copy.value[key] : copy.value.stateDraft
   })
@@ -163,7 +166,7 @@
           </span>
         </div>
         <p
-          class="hidden truncate text-body-xs text-(--text-muted) md:block"
+          class="line-clamp-2 text-pretty text-body-xs text-(--text-muted) max-md:hidden"
           :title="statusLine"
         >
           {{ statusLine }}
@@ -193,35 +196,35 @@
           data-testid="version-detail-bar__actions"
           @click="(event: MouseEvent) => run(event, primary)"
         />
-        <ConfirmDialog
-          key="revert-dialog"
-          :open="confirmOpen === 'revert'"
-          :title="copy.revertTitle(viewed.name)"
-          :description="copy.revertDescription(viewed.name, version.name)"
-          :confirm-label="copy.revertTo(viewed.name)"
-          variant="primary"
-          size="medium"
-          @update:open="(open: boolean) => setOpen('revert', open)"
-          @confirm="(event: MouseEvent) => confirm(event, 'revert')"
-        >
-          <RevertDiff
-            :revert-diff="revertDiff"
-            :deployed-name="version.name"
-            :labels="labels"
-          />
-        </ConfirmDialog>
-        <ConfirmDialog
-          key="deploy-dialog"
-          :open="confirmOpen === 'deploy'"
-          :title="copy.deployTitle(viewed.name)"
-          :description="copy.deployDescription(viewed.name)"
-          :confirm-label="copy.deployVersion(viewed.name)"
-          variant="primary"
-          size="medium"
-          @update:open="(open: boolean) => setOpen('deploy', open)"
-          @confirm="(event: MouseEvent) => confirm(event, 'deploy')"
-        />
       </div>
     </div>
+    <ConfirmDialog
+      key="revert-dialog"
+      :open="confirmOpen === 'revert'"
+      :title="copy.revertTitle(viewed.name)"
+      :description="copy.revertDescription(viewed.name, version.name)"
+      :confirm-label="copy.revertTo(viewed.name)"
+      variant="primary"
+      size="medium"
+      @update:open="(open: boolean) => setOpen('revert', open)"
+      @confirm="(event: MouseEvent) => confirm(event, 'revert')"
+    >
+      <RevertDiff
+        :revert-diff="revertDiff"
+        :deployed-name="version.name"
+        :labels="labels"
+      />
+    </ConfirmDialog>
+    <ConfirmDialog
+      key="deploy-dialog"
+      :open="confirmOpen === 'deploy'"
+      :title="copy.deployTitle(viewed.name)"
+      :description="copy.deployDescription(viewed.name)"
+      :confirm-label="copy.deployVersion(viewed.name)"
+      variant="primary"
+      size="medium"
+      @update:open="(open: boolean) => setOpen('deploy', open)"
+      @confirm="(event: MouseEvent) => confirm(event, 'deploy')"
+    />
   </footer>
 </template>

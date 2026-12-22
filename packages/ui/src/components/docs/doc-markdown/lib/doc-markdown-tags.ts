@@ -121,7 +121,8 @@ function createDocTags() {
   return {
     blocks,
     chrome: [DocCallToAction, FlowDiagram],
-    inlineBody: new Set<Component>([DocCallout, DocItem, DocPrompt])
+    inlineBody: new Set<Component>([DocCallout, DocItem, DocPrompt]),
+    paragraphBody: new Set<Component>([DocItem, DocPrompt])
   }
 }
 
@@ -138,6 +139,9 @@ function createLayoutTags() {
       () => import('../../../data/table/table-head-cell/table-head-cell.vue')
     ),
     TableCell: defineAsyncComponent(() => import('../../../data/table/table-cell/table-cell.vue')),
+    TableCellLink: defineAsyncComponent(
+      () => import('../../../data/table/table-cell-link/table-cell-link.vue')
+    ),
     TabsRoot: defineAsyncComponent(() => import('../../../navigation/tabs/tabs.vue')),
     TabsList: defineAsyncComponent(() => import('../../../navigation/tabs/tabs-list.vue')),
     TabsTrigger: defineAsyncComponent(() => import('../../../navigation/tabs/tabs-trigger.vue')),
@@ -154,7 +158,8 @@ export function createDocMarkdownTags() {
     content,
     blocks,
     chrome: new Set<Component>([...doc.chrome, ...CONTENT_ROOTS.map((name) => content[name])]),
-    inlineBody: doc.inlineBody
+    inlineBody: doc.inlineBody,
+    paragraphBody: doc.paragraphBody
   }
 }
 

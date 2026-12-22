@@ -8,10 +8,10 @@
   import { usePromptInputAutosize } from './composables/use-prompt-input-autosize'
   import { usePromptInputFade } from './composables/use-prompt-input-fade'
   import { type PromptInputQuery, usePromptInputMenu } from './composables/use-prompt-input-menu'
+  import { usePromptInputRemoval } from './composables/use-prompt-input-removal'
   import { usePromptInputSubmit } from './composables/use-prompt-input-submit'
   import { focusFromBox } from './lib/box-focus'
   import { BOX_CLASS, DROP_CLASS, FOOTER_CLASS, FRAME_CLASS, TEXTAREA_CLASS } from './lib/classes'
-  import { withoutReference } from './lib/references'
   import PromptInputMenuList from './parts/prompt-input-menu-list.vue'
   import PromptInputSend from './parts/prompt-input-send.vue'
   import type {
@@ -163,6 +163,7 @@
       disabled: () => props.disabled,
       queueable: () => props.queueable,
       voice: () => props.voice,
+      voiceActive: () => props.voiceActive,
       focus,
       send: (event, payload) => emit('submit', event, payload)
     })
@@ -206,19 +207,19 @@
   watch(rejection, (text) => announce(text))
   watch(overBy, (count) => count > 0 && announce(t('promptInput.overLimit', { count })))
 
-  function removeReference(reference: PromptInputReference): void {
-    references.value = references.value.filter((item) => item !== reference)
-    model.value = withoutReference(model.value, reference)
-  }
+  const attachmentsEl = ref<HTMLElement | null>(null)
+  const { removeFile, removeReference } = usePromptInputRemoval({
+    attachmentsEl,
+    model,
+    files,
+    references,
+    rejection,
+    focus
+  })
 
   function onInput(event: Event): void {
     model.value = (event.target as HTMLTextAreaElement).value
     readQuery()
-  }
-
-  function removeFile(index: number): void {
-    files.value = files.value.filter((_item, position) => position !== index)
-    rejection.value = ''
   }
 
   function onKeydown(event: KeyboardEvent): void {
@@ -287,6 +288,7 @@
         </div>
         <div
           v-if="slots.attachments || references.length || files.length"
+          ref="attachmentsEl"
           :data-testid="`${testId}__attachments`"
           class="flex flex-wrap gap-(--spacing-xs) px-(--spacing-xs) pt-(--spacing-2xs) @max-2xl/prompt-input:col-span-3 @max-2xl/prompt-input:row-start-1"
         >

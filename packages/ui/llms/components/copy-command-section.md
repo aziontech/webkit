@@ -66,8 +66,8 @@ json_url: https://design.azion.run/components/copy-command-section.json
 ## Accessibility
 
 - The read-only block is a group named "Command" or "Prompt"; the copy button is named "Copy command" or "Copy prompt".
-- The `$` is decorative (`aria-hidden`). The command is a read-only textbox named "Command"; the prompt is a group named "Prompt" holding its text and the copy button.
-- Keyboard: `Tab` reaches the field (text can be selected) and the copy button.
+- The `$` is decorative (`aria-hidden`). The text is a plain paragraph inside the group, not a field, so it takes no focus; it can still be selected.
+- Keyboard: `Tab` reaches the copy button only.
 
 ## Right-to-left
 

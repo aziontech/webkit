@@ -97,7 +97,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - The fade stands down while the track has keyboard focus, so the focus ring it would otherwise mask is fully visible
 - The track carries `data-scrollable` too, which is what gives it the grab cursor; a track that fits shows the ordinary pointer, because there is nothing to drag
 - `data-dragging` is on the track for the length of a mouse drag: the cursor closes, snapping and smooth scrolling stand down so the row tracks the pointer exactly, and text selection is suppressed
-- A drag that travels more than a few pixels swallows the click it ends on, so releasing over a link inside a slide does not follow it
+- A drag that travels more than a few pixels swallows the click it ends on, so releasing over a link inside a slide does not follow it; pressing on a link or an image drags the row, never the link or image itself
 - Each control shows only while the track can scroll its way: at its end of the track it is `aria-disabled="true"` and `invisible` (out of sight, the tab order and the accessibility tree), so a reader is never offered a…
 - The track is focusable and shows the focus ring, because a scrollable region must be reachable by keyboard
 
@@ -111,7 +111,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 ### Default
 
-Use for a row of customer quotes that reads as one ruled strip, as the home page shows them: `variant="strip"`, the default, with five large cards that meet with no gutter. They are wider together than the row, so the track scrolls, both controls are live and the row fades at the end that continues. Drag the track, swipe it, or focus it and use the arrow keys: the step controls are one way in, not the only one. Each control disables itself at its end of the track, so a reader is never offered a step that does nothing.
+Use for a row of customer quotes that reads as one ruled strip, as the home page shows them: `variant="strip"`, the default, with five large cards that meet with no gutter. They are wider together than the row, so the track scrolls and the row fades at the end that continues. Drag the track, swipe it, or focus it and use the arrow keys: the step controls are one way in, not the only one. Each control shows only while there is more on its side, so at rest only Next is visible and a reader is never offered a step that does nothing.
 
 ```vue
 <script setup>
@@ -808,6 +808,7 @@ Use `variant="note"`, the default, for a point the reader should not skip. The c
 | --- | --- | --- |
 | `default` | — | Card copy. |
 | `icon` | — | The leading mark, when a font glyph will not do. Replaces `icon`. |
+| `actions` | — | Controls at the foot of the card, such as a `CopyPromptButton`. With them the card is a block and its title is the link, stretched over the rest of the card. |
 
 ## Assets
 
@@ -816,11 +817,13 @@ Use `variant="note"`, the default, for a point the reader should not skip. The c
 ## States
 
 - Visual states: `default`, `hover` and `focus-visible`, the last two only when the card is a link
-- The root element switches on data, not on an `as` prop: an anchor when `href` is set, a plain block otherwise
+- The root element switches on data, not on an `as` prop: an anchor when `href` is set and the `actions` slot is empty, a plain block otherwise
+- `data-stretched` marks the title link that covers the card while `actions` is filled; the actions sit above it
 - `data-doc-chrome` is the `DocProse` contract (prose rules stop at the card's edge)
 
 ## Accessibility
 
+- With `actions`, the title is the link (its name is the title alone) and each control is its own stop after it; focus on the title outlines the whole card in `--ring-color`.
 - Keyboard map: `Tab` reaches a linked card; `Enter` follows it.
 - ARIA: the accessible name is the card's own title text, the anchor wraps the content, so nothing is duplicated into an `aria-label`.
 - A card that leaves the documentation (absolute URL, `mailto:`, or explicit `target="_blank"`) carries `rel="noopener noreferrer"` and swaps the chevron for a diagonal arrow, so the destination change is visible and no…
@@ -849,7 +852,7 @@ Use a linked card to send the reader to another page of the docs: a glyph, a tit
 </template>
 ```
 
-3 more example(s) in [components/doc-card.md](components/doc-card.md).
+4 more example(s) in [components/doc-card.md](components/doc-card.md).
 
 ---
 
@@ -993,7 +996,7 @@ Use a group to offer two or more next pages side by side, here two linked cards 
 ## States
 
 - Visual states: `default`, plus `hover` / `focus-visible` on the label anchor, the label underlines and the chain glyph fades in
-- Anchor derivation: an explicit `anchor` prop wins; otherwise the id is the `label` slugified (inline markup stripped, lowercased, kebab-cased), or the `label` and `title` slugified together when a `title` is set, so e…
+- Anchor derivation: an explicit `anchor` prop wins; otherwise the id is the `label` slugified (inline markup stripped, Latin accents folded, letters of other scripts kept, lowercased, kebab-cased; a label with no lette…
 - Heading navigation degrades gracefully: the anchor calls the handler a page provided via `provideHeadingNavigation`; outside a provider the injected default is a no-op: activation never throws, and native hash navigat…
 - `data-doc-block` + `data-doc-changelog-entry` mark the entry for `DocProse` block rhythm and let an entry that follows another bridge the rule through the block gap; `data-doc-chrome` keeps prose rules off the label c…
 - Below `md` the columns stack and the rule drops; from `md` up the label column sticks (`md:sticky`) while the notes scroll past
@@ -1540,13 +1543,13 @@ Use a list of linked rows to send the reader to the next page, in the documented
 
 ## Related
 
-`DocTableOfContents`, `DocHeading`, `DocChangelogEntry`, `useHeadingOutline` (`@aziontech/ui/use-heading-navigation`), `DocPageHeader`, `DocProse`, `DocPagination`, `Sidebar`, `SidebarMenu`, `SearchTrigger`, `Command`, `shell/shell-docs`.
+`DocTableOfContents`, `DocHeading`, `DocChangelogEntry`, `useHeadingOutline` (`@aziontech/ui/use-heading-navigation`), `DocPageHeader`, `DocProse`, `DocPreviousNext`, `Sidebar`, `SidebarMenu`, `SearchTrigger`, `Command`, `shell/shell-docs`.
 
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `navigation` | `DocLayoutNavGroup[]` | `[]` | The docs tree: groups of rows, each `{ id, label, icon?, href?, tagValue?, disabled?, kind?, defaultOpen?, children? }`; an in-app `href` is followed with the router. |
+| `navigation` | `DocLayoutNavGroup[]` | `[]` | The docs tree: groups of rows, each `{ id, label, icon?, href?, tagValue?, disabled?, type?, defaultOpen?, children? }`; an in-app `href` is followed with the router. |
 | `activeKey` | `string` | `''` | Id of the current row. Empty matches the current route against each row's `href`. |
 | `sections` | `DocLayoutSection[]` | `[]` | The header's section links (`Reference`, `Guides`), each `{ label, href? }`; shown from `lg`. |
 | `home` | `string` | `'/'` | Where the Azion Docs mark links. |
@@ -1728,6 +1731,9 @@ Use it as the docs chrome around an article: section links and search in the sti
 - Wrap it in `DocProse`; inside `DocLayout` the headings it renders register with the layout's outline, so the page passes nothing. Read the frontmatter (and, for a standalone `DocTableOfContents`, the headings) from the same source: `const { headings, frontmatter } = parseDocMarkdown(source)`.
 - Write one component tag per line block; a one-line callout (`<Note>Copy.</Note>`) is fine. Attribute values are strings, numbers, booleans or braced JSON: a list (`tags={["API", "CLI"]}`) or arrays and objects of data (`nodes={[{ "id": "you", "title": "You" }]}`, unquoted keys and single quotes accepted); a braced value that is not JSON stays literal text.
 - Repeated headings are fine: the second `Test it` gets the id `test-it-2`, so anchors and the outline stay unique.
+- A link or a `<Tooltip>` in a heading renders as its text: the heading is already one link to its own anchor. Put the link in the first sentence below it. A slug folds Latin accents (`Configuração` → `configuracao`) and keeps the letters of other scripts; a heading with no letter or digit gets `section-<n>`.
+- Indent what belongs to a list item (a wrapped line, a second paragraph, a code block, a nested list or a tag) under its text: it renders inside the item and the numbering runs on. A list that starts at another number keeps it.
+- Write a pipe inside a table cell as `\|`, inline code included.
 - Use `components` to swap the component a tag mounts (your own `Card`) or to add a block tag your docs use; never fork the parser.
 - Write in-app links as root-relative paths (`/docs/domains`): they follow the app's router. `javascript:`, protocol-relative and other unsafe URLs render as their link text.
 
@@ -1772,7 +1778,7 @@ Use it as the docs chrome around an article: section links and search in the sti
 - Links: an external link announces `(opens in a new tab)` through a visually hidden suffix; link text is the author's.
 - Pattern: native document semantics; no WAI-ARIA APG widget of its own.
 - Maths: KaTeX's MathML is what a screen reader reads (its HTML is `aria-hidden`); a display formula is a focusable horizontal scroller.
-- Inside a callout, an item row or a prompt, paragraphs render as block spans so no `p` nests inside the component's own paragraph.
+- Inside a callout, an item row or a prompt, paragraphs render as block spans so no `p` nests inside the component's own paragraph, and a list inside an item row or a prompt renders as lines that start with `-` or their…
 
 ## Examples
 
@@ -2459,7 +2465,7 @@ Use it for a procedure the reader follows in order: five titled steps, the shape
 
 ## Do
 
-- Feed it depth 2 and 3 only; the rail indents each level by 8px and a third level reads as noise.
+- Feed it depth 2 and 3 only (a deeper entry is drawn as 3); the rail indents each level by 8px and a third level reads as noise.
 - Own the active heading in the page (a scroll-spy) and pass it down; do not expect the rail to guess.
 - Keep the complementary groups to peers of the page, never sections of it: a reader must not read "Join us on Discord" as part of what they are reading.
 
@@ -3255,6 +3261,7 @@ Use to frame one block of content on a page: all four rules plus the corner regi
 - Landmarks: the bar is the `SiteHeaderSection` banner named "Azion"; the sections are inside the layout's single `<main>`; the footer is the `SiteFooterSection` `contentinfo`. A page must not render a second `<main>`.
 - Skip link: the first `Tab` stop is a `SkipLink` (`Skip to content`, visible on focus); it moves focus to the `<main>` (given a generated `id`), past the bar.
 - Keyboard map: `Tab` runs skip link: bar: page: footer; `⌘K` / `Ctrl K` opens the palette (owned by `Command`); in the palette `ArrowUp` / `ArrowDown` move, `Enter` chooses, `Escape` closes and returns focus.
+- Route announcement: after an in-site route change remounts the `<main>`, the layout focuses the first `h1` of the new page one frame after render (after the palette returned focus), adding `tabindex="-1"` when missing…
 
 ## Examples
 
@@ -3695,7 +3702,7 @@ Use `map`, the default, in a hero's `background` slot when the copy should stand
 - `framed` decides who draws the rule. On, the band draws its own registration frame: vertical rules handed back to the column, a tick at its floor. Off, the rule and the corner marks belong to the `module` or `registration-frame` the page assembles it into, so a band placed in an already-framed column never lands a second hairline on the column's own.
 - Keep `title` to one line and one ask. A panel that poses two questions gets neither answered.
 - Put the controls in the `actions` slot; the panel lays them out as a row right after the copy from `md` up (a `--spacing-2xl` gap, never pushed to the far edge of a wide band, so the eye goes from the promise to its action); the copy takes a fixed measure (`--layout-measure-content`), so two panels stacked on a page start their actions at the same place whatever their headline length and stacks them full-width below it.
-- Lead with the primary action and keep secondary ones `outline` or `text`, so the panel has one obvious target.
+- Lead with the primary action and keep secondary ones `outline` or `ghost`, so the panel has one obvious target.
 - Use `eyebrow` only when the panel needs naming out of context; the headline usually carries the ask on its own.
 - In `split`, `title` states the claim and `title-muted` states its consequence: one sentence in two tones, not two headlines. The band renders them as two spans of a single `h2`, so a screen reader reads one heading.
 - In `split`, put the primary control in `actions` and the secondary one in `aside`; each cell floors its own control, which is what gives the two a shared baseline. `actions` stretches its child full-width below `md`; `aside` stretches its child at every width, so a control drawn to size to its own content goes in a wrapper there.
@@ -3855,7 +3862,7 @@ Use `panel`, the default, for the panel a page closes with: one headline, one su
 
 ### Default
 
-Use `name` when the library already has the diagram you need, here the AI Gateway cost routing. It carries its own description, so it needs no `aria-label`. Switch `name` in Controls to see every registered diagram.
+Use `name` when the library already has the diagram you need, here the AI Gateway cost routing. It carries its own description, so it needs no `aria-label`. The `DiagramName` type lists every registered name.
 
 ```vue
 <script setup>
@@ -4198,7 +4205,7 @@ The root `Hero` owns the band: the full-bleed section, the capped column, the bo
 - `data-floor` present when `floorTexture` paints the floor window.
 - The floor holds the `bottom` window and the `marquee` strip in one block, so a single ground covers both: `--hero-banner-floor-bg` (transparent by default) paints it, which is how a design plinths the floor a shade of…
 - The `marquee` strip stands on `--bg-canvas` edge to edge, so a `texture` backdrop or `background` slot never shows through the marks; a `--hero-banner-floor-bg` plinth replaces that ground so the floor still reads as…
-- `marquee` loads the strip on demand, so a band without one pulls in neither the strip nor its mark registry
+- `marquee` loads the strip on demand, so a band without one pulls in neither the strip nor its mark registry; with no `marqueeMarks` the band draws no strip and no `marqueeLabel`
 - `marqueeLabel` names what the strip is evidence of; left empty the marks stand alone, which is the right register when the band's copy has already said it
 
 ## Accessibility
@@ -4323,6 +4330,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - `data-linked` on a row mirrors a non-empty `href`; it is what gates the row's hover and focus plate (inset 1px from each edge, so two lit rows never touch) and its brand glyph, so a row with nowhere to go never answer…
 - Below the small breakpoint the block holds `mobileColumns` tracks and every column claims one of them
 - While the grid holds two tracks (a three- or four-column block between the small and large breakpoints, or `mobileColumns` `2`), a last column left alone on its row spans both tracks, so no empty cell shows the divide…
+- At the large breakpoint, a three- or four-column block whose last row is not full keeps its columns one track wide and fills the free tracks with one canvas cell
 - Empty: a block with no columns draws no rules, so an unfilled block leaves no hairline on the page
 
 ## Accessibility
@@ -4659,7 +4667,7 @@ Use it for a customer band where one of the customers speaks: six marks on the s
 - `data-variant` mirrors the `variant` prop; `band` paints the page canvas and the strip's own vertical rhythm so nothing behind it shows through while the fill still matches the band it floors, `plain` leaves it transp…
 - `data-duplicate` marks every `aria-hidden` copy after the first: the copies the loop translates into place, and the ones hidden outright under reduced motion
 - Short rows: the row repeats until half the track is at least as wide as the strip, so a strip with few marks never shows an empty run; the pass lengthens with each repeat so the speed stays the same; the strip never t…
-- Empty: when `marks` and `items` are both empty the row renders nothing, so a page with no marks to name shows no empty band
+- Empty: when `marks` and `items` are both empty the row and its `label` render nothing and `band` paints no ground or padding (`data-empty` on the root), so a page with no marks to name shows no empty band
 - Reduced motion: the track stops and wraps into a centred static grid, with the duplicate rows removed, so every mark stays reachable; below `sm` a row of marks lays out on two equal columns, so the marks never fall in…
 - Artwork is drawn once: each registered mark renders a single time as an SVG `symbol` in a hidden, `aria-hidden` drawing (`data-slot="marquee-symbols"`), and every cell of every copy is a small `svg` with a `use` refer…
 
@@ -4759,14 +4767,14 @@ Use it for a row of client marks under an eyebrow, on a plain section (`variant=
 
 | Event | Payload | Notes |
 | --- | --- | --- |
-| `active-index-change` | `number` | The open claim changed; the payload is the index now open. Fires on the scroll that moved it and on a reader selecting a claim. |
+| `active-index-change` | `number` | The open claim changed; the payload is the index now open. Fires on the scroll that moved it, on a reader selecting a claim, and with `0` when the list shrinks below the open claim. |
 
 ## Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `media` | { item: MediaScrollItem, index: number, active: boolean } | The claim's medium; replaces the image built from the item's own source. From `lg` up every claim's medium is mounted once in the media frame and kept, and `active` says which one shows, so a medium replays its entrance when `active` turns on (a scene's `active`, a code block's `animateLines`) and focus inside it is never dropped when the open claim changes. Its root fills the media frame's width (and never its height), so a scene sizes to the cell instead of keeping its phone size. |
-| `actions` | { item: MediaScrollItem, index: number, active: boolean } | The claim's own controls, pinned to the bottom edge of the open claim. From `lg` up they show only while the claim is open and are `inert` while it is collapsed, so they leave the tab order the moment the claim closes and join it the moment it opens; below `lg` every claim is open and carries its own. Nothing renders when the slot is empty. |
+| `media` | { item: MediaScrollItem, index: number, active: boolean } | The claim's medium; replaces the image built from the item's own source. From `lg` up every claim's medium is mounted once in the media frame and kept, and `active` says which one shows, so a medium replays its entrance when `active` turns on (a scene's `active`, a code block's `animateLines`) and focus inside it is never dropped when the open claim changes. Below `lg` every claim is open, so `active` is `true` for all of them. Its root fills the media frame's width (and never its height), so a scene sizes to the cell instead of keeping its phone size. |
+| `actions` | { item: MediaScrollItem, index: number, active: boolean } | The claim's own controls, pinned to the bottom edge of the open claim. From `lg` up they show only while the claim is open and are `inert` while it is collapsed, so they leave the tab order the moment the claim closes and join it the moment it opens; below `lg` every claim is open and carries its own, with `active` `true`. Nothing renders when the slot is empty. |
 | `backdrop` | — | Fills the media frame behind every claim's medium, from `lg` up. Mounted once and never swapped, so a texture or an animated surface placed here holds still while the media change over it. Nothing renders when the slot is empty. |
 
 ## Assets
@@ -5043,7 +5051,7 @@ Use it for one claim and one picture of that claim, copy leading and media closi
 
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
-| `v-model` | `number` | `0` | `update:modelValue` | Index of the tab shown, two-way through `defineModel`; left unbound the band keeps its own selection, starting on the first tab. A click, a hover (with `selectOn: 'hover'`) or the autoplay timer writes the new index back. |
+| `v-model` | `number` | `0` | `update:modelValue` | Index of the tab shown, two-way through `defineModel`; left unbound the band keeps its own selection, starting on the first tab. An index outside the tabs drawn (three beside the media, five above or below it) shows the nearest one. A click, a hover (with `selectOn: 'hover'`) or the autoplay timer writes the new index back. |
 
 ## States
 
@@ -5563,7 +5571,7 @@ Use it to let several clients speak in one band, one quotation on screen at a ti
 
 | Event | Payload | Notes |
 | --- | --- | --- |
-| `submit` | `(event: SubmitEvent, payload: SitePageSubmit)` | A section's form passed its own validation (`hero-form-section`, `newsletter-section`); the site sends it and feeds `loading` / `submitted` / `error` back through that entry's `props`. |
+| `submit` | `(event: SubmitEvent, payload: SitePageSubmit)` | A section's form passed its own validation (`hero-form-section`, `newsletter-section`); the site sends it and feeds `loading` / `submitted` / `failed` back through that entry's `props`. |
 
 ## Assets
 
@@ -5582,7 +5590,7 @@ Use it to let several clients speak in one band, one quotation on screen at a ti
 - A retired `_id` renders with its successor through `sitePageSectionAliases`, with the props transform applied.
 - An old prop name or value of a section (`kind: 'centered'` on a hero) renders as its 6.0 successor (`variant: 'center'`).
 - Closing bands: a closing band followed directly by another is bound with `hatch: false` (an explicit `hatch` in its `props` is overridden), so stacked closings share the lower band's closing frame; a `closing-call-to-…
-- Page data is untrusted: a key of a section's or a scene's `props` that runs code once bound (any `on…` listener, `innerHTML`, `outerHTML`, `innerText`, `textContent`, `srcdoc`, in any case) is dropped before binding,…
+- Page data is untrusted: a key of a section's or a scene's `props` that runs code once bound (any `on…` listener, `innerHTML`, `outerHTML`, `innerText`, `textContent`, `srcdoc`, in any case, or any key with a Vue bindi…
 - A section or scene still loading renders nothing in its place until its chunk arrives.
 - A section or scene whose chunk fails to load (network failure, deploy skew) or takes longer than 10 s renders nothing in its place, the rest of the page keeps rendering, and a development warning names the `_id` or sc…
 
@@ -5924,7 +5932,7 @@ Use the band to walk through routing architectures, as the AI Gateway page does:
 
 ## Do
 
-- Write the body as plain blocks: headings, paragraphs and `-` lists separated by blank lines; inline markdown is rendered as text.
+- Write the body as plain blocks: headings, paragraphs and `-` lists separated by blank lines; links, `**strong**`, `*emphasis*`, `` `code` `` and `$maths$` render inside paragraphs and list items.
 - Mark the last breadcrumb entry `active` (it renders `aria-current="page"`).
 
 ## When not to use
@@ -5959,10 +5967,10 @@ Use the band to walk through routing architectures, as the AI Gateway page does:
 - Scroll-spy: the first heading is active on the server and on load; after mount the active heading is the last one whose top has scrolled above the header line (120 px), updated on scroll; choosing an outline entry scr…
 - The left rail renders only the groups that are set, and is omitted when none is
 - Copying: the copy-link button and the `link` menu entry copy the current page URL (`article.href` when there is none); the copy-feed button (when `share.copyFeed` and `share.feed` are set) copies `share.feed`; the spl…
-- Copy-page menu: the `link` entry copies the URL; the `markdown` entry opens the page as plain-text markdown in a new tab; an entry whose `value` is a key of `assistants` opens that template in a new tab with `{prompt}…
+- Copy-page menu: the `link` entry copies the URL; the `markdown` entry opens the page as UTF-8 plain-text markdown in a new tab; an entry whose `value` is a key of `assistants` opens that template in a new tab with `{p…
 - An assistant template that resolves to an unsafe URL (`javascript:`, `data:`, any non-web scheme, `//host`) opens nothing.
 - Byline: with `authors`, overlapping large avatars (photo, or initials without one) lead the byline; with `author`, the names sit above the date and read time
-- Prose: fenced code blocks render as `pre`/`code`; numbered lists as `ol`; a full `http` link opens in a new tab
+- Prose: fenced code blocks render as `pre`/`code`, with any info string after the fence (its first word is the language); numbered lists as `ol`, counting from the number the list starts at, so a list split by a code b…
 - New tabs: a full `http(s)` link in the prose or the community group opens a new tab with `rel="noopener noreferrer"` and the locale's `common.newTab` words; a path, `#hash` or `mailto:` community link stays in the tab
 - The eyebrow is plain text with no `//` prefix: that prefix belongs to the hero and the pricing sections only.
 
@@ -6172,7 +6180,7 @@ Use the band to close a blog post with related posts: the `start` heading over t
 
 - Feature three to five articles; the wall sets one column per article from `lg`, so five sit in one row of five as on azion.com's blog.
 - Give a `highlightImage` cropped for the panel when the cover does not read at that size.
-- Bind `v-model` (the selected index) to open on an article other than the first; the band never advances on its own, so it holds whatever the reader or the page picked.
+- Bind `v-model` (the selected index) to open on an article other than the first; without `autoplay` the band never advances on its own, so it holds whatever the reader or the page picked.
 
 ## When not to use
 
@@ -6800,7 +6808,7 @@ Use the band to show a command-line flow, as the Functions page does: the two-co
 - Two stories and six marks fill the four-column grid exactly.
 - Use `cells` when the order matters (a story between marks, a tall story at the end of a row): give each cell its `span` and `rows` (`'1'` or `'2'`) and make the spans add up to full rows of four.
 - Pick `fill` and `logoTreatment` together: a `knockout` mark reads on `white` or `primary`, a `monochrome` one on `canvas` or `surface`. Left unset, a mark on `white` or `primary` takes `knockout` and every other mark `monochrome`.
-- Set `stacked` on a cell whose mark is a stacked lockup (squarer than a wordmark) so it draws one step taller.
+- Set `stacked` on a story or a cell whose mark is a stacked lockup (squarer than a wordmark) so it draws one step taller.
 - A story without a `photo` sits on its fill; keep photos for the stories that have one.
 
 ## When not to use
@@ -6819,7 +6827,7 @@ Use the band to show a command-line flow, as the Functions page does: the two-co
 | `ariaLabel` | `string` | `''` | Accessible name of the grid. |
 | `linkLabel` | `string` | `''` | Label of the link under every story. |
 | `anchor` | `string` | `''` | In-page id set on the band so a hash link can target it. |
-| `stories` | `ClientMosaicSectionStory[]` | `[]` | The story cells, in order; each is `{ logo, logoAlt, photo?, text, href, fill?, logoTreatment? }`. The first spans two columns and two rows, the rest one column and two rows. |
+| `stories` | `ClientMosaicSectionStory[]` | `[]` | The story cells, in order; each is `{ logo, logoAlt, photo?, text, href, fill?, logoTreatment?, stacked? }`. The first spans two columns and two rows, the rest one column and two rows. |
 | `logos` | `ClientMosaicSectionLogo[]` | `[]` | The mark cells, in order; each is `{ logo, logoAlt, href, fill?, logoTreatment? }` where `fill` is `'canvas'`, `'surface'`, `'white'` or `'primary'` and `logoTreatment` is `'color'`, `'monochrome'` or `'knockout'` (the shared `ThirdPartyLogoTreatment`). |
 | `cells` | `ClientMosaicSectionCell[]` | `[]` | The cells in placement order, story and mark cells interleaved; each is `{ logo, logoAlt, href, text?, photo?, span?, rows?, fill?, logoTreatment?, stacked? }` where a cell with `text` is a story cell, `span` and `rows` are `'1'` (default) or `'2'`, and `fill` defaults to `canvas`. When set it replaces `stories` and `logos`. |
 
@@ -6877,7 +6885,8 @@ Use the band to show customers as the home page does: two customer stories in th
         text: 'Grupo Pão de Açúcar (GPA) stops a cyberattack and reduces costs by 30%',
         href: 'https://www.azion.com/en/success-case/gpa-solved-cyberattack/',
         fill: 'surface',
-        logoTreatment: 'monochrome'
+        logoTreatment: 'monochrome',
+        stacked: true
       }
     ]"
     :logos="[
@@ -6949,7 +6958,7 @@ Use the band to show customers as the home page does: two customer stories in th
 
 ## Do
 
-- Three to six items; the tabs need room for each client's mark.
+- Three to six items; the tabs need room for each client's mark. Six fill the wall's row from `lg` up; fewer leave empty cells at its end.
 - Give each item either a registry `mark` or a `logo` URL with `clientName`, not both.
 - On azion.com the client wall is in each brand's colours, not one ink: give each client its logo file from the package, `import gpa from '@aziontech/ui/assets/gpa-extended-color.svg'`, then `logo: gpa`. On the dark site use `-extended-color.svg` where the colour logo reads on black (GPA, Zoop, HeroSpark, Magalu) and `-extended-reversed.svg` where the colour logo has dark lettering (Axur, Contabilizei, Dafiti, Global Fashion Group as `gfg`); on a light page use `-extended-color.svg`. A registry `mark` (one ink, follows the theme) is for a client that ships no logo file. `catalog.json` lists every file under `imports` with `"kind": "asset"`.
 - Every item needs its quotation (`text`): a card is a tab that features it, and an item without one is skipped. Do not invent a quotation to fill the wall; list the clients you have quotes for, or use `logo-wall-section` for one quotation beside a logo wall.
@@ -7115,7 +7124,7 @@ Use the band for customer quotes, as the site places it: six quotes in a framed 
 
 - Visual states: `default`, `hover` on each column (the face reveals the link line, the story fill rises), and `focus-visible` on its mark link (both halves take the same `var(--bg-hover)` fill as on hover, with the lin…
 - At rest, in the default layout, each story carries the link label and an arrow under its line, so a card says it is a link before it is hovered
-- The face colours are bound as the `--wall-face` and `--wall-ink` custom properties from `brand`, or from the client registry by `name` when `brand` is left out; `data-treatment` on every mark drives its ink, in both l…
+- The face colour is bound as the `--client-story-columns-section-wall-face` custom property from `brand`, or from the client registry by `name` when `brand` is left out; `data-treatment` on every mark drives its ink, i…
 - `reveal="hover"`: each list item carries `data-state=open|closed`; one card is open at a time on large screens, every card is open below the large breakpoint; a closed card on large screens shows the link label ("Read…
 - Empty: when `cells` is empty the band renders nothing
 
@@ -7841,7 +7850,7 @@ Use it to show the marketplaces where the product is sold: three cloud marketpla
 ## States
 
 - `data-variant` mirrors `variant`.
-- The first tab is selected on render.
+- The first tab is selected on render, and again when the selected one leaves `tabs`.
 - `--console-mockup-fade-start` / `--console-mockup-fade-end` are set for a `ConsoleMockup` scene when cropped.
 
 - Only the `console` panel paints the texture: `variant="diagram"` draws its scene on the plain canvas and keeps its bottom padding at every width, so a chart, diagram or any page-JSON content scene never sits…
@@ -8057,7 +8066,7 @@ Use it for the Contact page band: Sales and Support lanes, Support with its syst
 
 - The read-only block is a group named "Command" or "Prompt"; the copy button is named "Copy command" or "Copy prompt".
 - The `$` is decorative (`aria-hidden`).
-- Keyboard: `Tab` reaches the field (text can be selected) and the copy button.
+- Keyboard: `Tab` reaches the copy button only.
 
 ## Examples
 
@@ -8223,7 +8232,7 @@ Use it to list what customers build with a product, as the SQL Database page doe
 
 - Visual states: `default`, `open` (one answer at a time, owned by the composed accordion)
 - Empty: when `items` is empty the band renders nothing but its root
-- An answer renders `[label](href)` as a link, `**text**` as bold and `*text*` as italic; any other text is shown as written
+- An answer renders `[label](href)` as a link, `**text**` as bold and `*text*` as italic; any other text is shown as written, an asterisk beside a space included (`*.example.com and *.example.org`)
 - An answer with a blank line or `- ` lines renders as stacked paragraphs and an ARIA list (`role="list"` / `listitem`, inside the accordion's paragraph); a single-paragraph answer renders as inline text, as before
 
 ## Accessibility
@@ -8327,6 +8336,7 @@ Use it to answer a page's common questions, here the Retail page's. An answer ca
 
 - Visual states: `default`
 - Below the large breakpoint the features render as a three-column grid of media tiles; from it up they render as a `MediaScroll` whose active step is `media-scroll`'s own
+- A tile runs its title into the description, so below the large breakpoint a title with no closing punctuation gets a period; the large layout sets the same title as a heading, as written
 - Below the large breakpoint the grid holds two columns from `sm`; with an odd count the last tile (`data-wide`) spans both, so the frame never ends on an empty cell.
 - The server renders both layouts (CSS shows the right one); once mounted only the layout that matches the width stays in the document, so the band never carries two copies of every scene and illustration
 - Empty: when `items` is empty the band renders nothing, not the header, not the frames
@@ -8733,7 +8743,7 @@ Use it to offer the ways into a product side by side, as the Functions page does
     :columns="3"
     :items="[
       {
-        title: 'Ask your coding agent',
+        title: 'Ask your coding agent.',
         description:
           'Connect the Azion MCP servers to Claude Code, Cursor or ChatGPT, and the agent creates, instances and routes the function, with a dry run before every write.',
         illustration: 'deploy-secure-mcp-server',
@@ -8743,14 +8753,14 @@ Use it to offer the ways into a product side by side, as the Functions page does
         }
       },
       {
-        title: 'Build it in the Console',
+        title: 'Build it in the Console.',
         description:
           'Choose the application it runs on, write the handler in the editor, name it, and create it. The rule that runs it is drafted for you.',
         illustration: 'build-applications',
         action: { label: 'Docs', href: '/site/docs' }
       },
       {
-        title: 'Ship it from the terminal',
+        title: 'Ship it from the terminal.',
         description:
           'azion init scaffolds from 25 presets, azion dev serves it on localhost:3333, and azion deploy puts it on a live domain.',
         illustration: 'quick-start-with-templates',
@@ -8839,7 +8849,7 @@ Use it to offer the ways into a product side by side, as the Functions page does
 - `invalid`: on submit, an empty required field shows `messages.missing` and a malformed email `messages.invalidEmail` under the field; focus moves to the first field in error; editing the field clears it; nothing is em…
 - `loading` (prop): the button shows its loading state, every field is disabled (the scope locks off the one flag) and a submit emits nothing; `data-loading` on the root
 - `submitted` (prop): the form is replaced by a bordered `EmptyState` (success icon, `messages.success` as its title, `messages.successDescription` under it) that keeps at least the height the form had, so the band does…
-- `failed` (prop): a danger `Alert` with `messages.error` shows under the button; the form stays editable; `data-failed` on the root
+- `failed` (prop): a danger `Alert` with `messages.error` shows under the button; the form stays editable and the field the visitor submitted from gets its focus back when `loading` ends; `data-failed` on the root
 - A field with `visuallyHiddenLabel` renders its `Field.Label` visually hidden (`sr-only`), so the control keeps its accessible name and the page shows only the placeholder
 - The headline caps at `--container-md` while the description and highlights keep the `lg` column
 - `descriptionLink` renders inline after `description`, underlined, followed by `descriptionAfter`, so the copy reads as one sentence
@@ -9111,8 +9121,8 @@ Use it for a page whose job is a form, such as the Contact page. Submit with a r
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `top` | — | A scene in the window above the copy (`ConsoleMockup`, a diagram). The design sample's hero scenes render here. |
-| `bottom` | — | A scene in the window under the copy; it enters after the copy (`animate-content-enter`, off under reduced motion) and fades at the inline edges on narrow containers. In the `center` layout the band then sizes to its content instead of filling a screen, so the scene sits right under the actions rather than at the foot of the screen. |
+| `top` | — | A scene in the window above the copy (`ConsoleMockup`, a diagram). The design sample's hero scenes render here. A `ConsoleMockup` or console scene fills its host, so give it a host with a height. |
+| `bottom` | — | A scene in the window under the copy; it enters after the copy (`animate-content-enter`, off under reduced motion) and fades at the inline edges on narrow containers. A `ConsoleMockup` or console scene placed directly in it gets a window of its own: 20rem tall, 30rem from `md`, capped at `--container-3xl` and centered. In the `center` layout the band then sizes to its content instead of filling a screen, so the scene sits right under the actions rather than at the foot of the screen. |
 
 ## Assets
 
@@ -9300,7 +9310,7 @@ Use it to show who invests in the company, as the company page does: a centered 
 | `title` | `string` | `''` | Title of the posting, restated at the top of the rail; the band renders nothing when empty. |
 | `facets` | `JobPostingSectionFacet[]` | `[]` | Facts about the posting listed in the rail, in order; each is `{ label, icon? }`. |
 | `applyLabel` | `string` | `''` | Label of the rail button that links to the application form; the button is left out when empty. |
-| `sections` | `JobPostingSectionSection[]` | `[]` | The description, one row per section in order; each is `{ title, blocks }` where a block is `{ variant: 'text', text }` or `{ type: 'list', items }`. |
+| `sections` | `JobPostingSectionSection[]` | `[]` | The description, one row per section in order; each is `{ title, blocks }` where a block is `{ type: 'text', text }` or `{ type: 'list', items }`. |
 | `secondaryAction` | `ModuleHeaderAction` | `undefined` | Link in the confirmation dialog back to the open positions; `{ label, href }`. Omitted when absent. |
 | `loading` | `boolean` | `false` | The site is sending the application: the submit button shows its loading state, every control is disabled and a submit is ignored. |
 | `submitted` | `boolean` | `false` | The site sent the application: the confirmation dialog opens. |
@@ -9318,8 +9328,8 @@ Use it to show who invests in the company, as the company page does: a centered 
 - `invalid`: on submit, an empty required field shows `messages.missing`, a malformed email `messages.invalidEmail` and a URL that does not start with `http://` or `https://` `messages.invalidUrl` under the field; focus…
 - `loading` (prop): the submit button shows its loading state, the `fieldset` and every control are disabled and a submit emits nothing; `data-loading` on the root
 - `submitted` (prop): when it turns on, the confirmation dialog opens with `messages.successTitle`, `messages.successDescription`, the `secondaryAction` link and a `messages.done` button; closing the dialog (Done, the c…
-- `failed` (prop): a danger `Alert` with `messages.error` shows under the submit button; the form stays editable; `data-failed` on the root
-- File field: an inline `file-dropzone` with a browse button takes one file; once picked, the file shows in a `file-token-group` whose remove button clears it and brings the dropzone back, and removing the file returns…
+- `failed` (prop): a danger `Alert` with `messages.error` shows under the submit button; the form stays editable and the control the visitor submitted from gets its focus back when `loading` ends; `data-failed` on the root
+- File field: an inline `file-dropzone` with a browse button takes one file; once picked with the browse button, the file shows in a `file-token-group` and focus moves to its remove button, which clears it and brings th…
 - Description: each section row after the first draws a rule above it (`data-ruled`); a `list` block is a bulleted list
 - Rail: beside the description and sticky under the site header (`var(--layout-sticky-top)`) from the large breakpoint up, a block above the description below it; the apply button renders only when `applyLabel` is set
 - Disabled, readonly: not states of the band; `loading` is the only lock
@@ -9557,7 +9567,7 @@ Use it for the body of a posting page: four description sections beside the stic
 
 - Visual states: `default`, `filtered`, `empty`
 - Filtered: the search matches a row when any of its values contains the query, ignoring case; every facet set to a value keeps only the rows carrying it; the order select sorts on its column or keeps the source order
-- Empty: when the search and facets match no row, `empty-state` replaces the table and the list, and its `emptyActionLabel` button clears the search and every facet; without `emptyTitle`, nothing is shown in their place
+- Empty: when the search and facets match no row, `empty-state` replaces the table and the list, and its `emptyActionLabel` button clears the search and every facet and moves keyboard focus to the search field (on touch…
 - Seeded search: `defaultQuery` fills the search field on first render, so a page can open on a search (the `no-results` example opens on one that matches nothing); the visitor edits or clears it like a typed search, an…
 - Seeded: on mount a facet takes the value of `?<id>=` in the URL when it is one of its options
 - Absent: when `data` is empty the band renders nothing, not the header, not the toolbar
@@ -9846,7 +9856,7 @@ Use it to show the latest few records with a way into the full list, as the Care
 
 ### Default
 
-Use `variant="wall"` (the default) for the customers band: the overline and headline over a nine-mark logo wall, with one signed quote from Zoop in the aside and a link out to its case study. A band with no logos and no quote renders only its title.
+Use `variant="wall"` (the default) for the customers band: the overline and headline over a nine-mark logo wall, with one signed quote from Zoop in the aside and a link out to its case study. A band with no logos and no quote renders nothing at all.
 
 ```vue
 <script setup>
@@ -9858,6 +9868,7 @@ Use `variant="wall"` (the default) for the customers band: the overline and head
   import magaluExtendedColor from '@aziontech/ui/assets/magalu-extended-color.svg'
   import marisaExtendedColor from '@aziontech/ui/assets/marisa-extended-color.svg'
   import netshoesExtendedColor from '@aziontech/ui/assets/netshoes-extended-color.svg'
+  import netshoesExtendedReversed from '@aziontech/ui/assets/netshoes-extended-reversed.svg'
   import rennerExtendedColor from '@aziontech/ui/assets/renner-extended-color.svg'
   import zoopExtendedColor from '@aziontech/ui/assets/zoop-extended-color.svg'
   import LogoWallSection from '@aziontech/ui/logo-wall-section'
@@ -9882,7 +9893,8 @@ Use `variant="wall"` (the default) for the customers band: the overline and head
       },
       {
         name: 'Netshoes',
-        logo: netshoesExtendedColor,
+        logo: netshoesExtendedReversed,
+        logoLight: netshoesExtendedColor,
         href: 'https://www.azion.com/en/success-case/netshoes/'
       },
       {
@@ -10401,8 +10413,8 @@ Use `outcomes`, the default, to close the map band with proof from clients: the 
 - Visual states: `default`, `invalid`, `loading`, `submitted`, `failed`
 - `invalid`: the field is `invalid` with `form.requiredMessage` when empty or `form.invalidMessage` when malformed, under the field; the field is `required` from the first render, so only a failed submit turns it red; f…
 - `loading` (prop): the field is disabled, the button shows its loading state and a submit emits nothing
-- `submitted` (prop): the form is replaced by a success `Alert` with `form.successMessage`, which takes focus when focus was in the form
-- `failed` (prop): a danger `Alert` with `form.errorMessage` shows under the form, which stays editable
+- `submitted` (prop): the form is replaced by a success `Alert` with `form.successMessage`, which takes focus when focus was in the form at the submit, also when `loading` disabled the focused field
+- `failed` (prop): a danger `Alert` with `form.errorMessage` shows under the form, which stays editable; the control the visitor submitted from gets its focus back when `loading` ends
 - `hatch` off: the band renders without its closing frame, so the closing band stacked below draws the page's one close
 - The eyebrow carries the `//` prefix that marks every marketing section header.
 
@@ -10498,7 +10510,7 @@ Use the band to close a page with a newsletter signup, like the Blog close. Subm
 
 - Visual states: `default`, paused while the strip is hovered or holds focus, or while its pause control is pressed (the track carries `data-paused`)
 - Empty: when `photos` is empty the band renders nothing
-- The list is rendered twice for a seamless loop; the duplicate is `aria-hidden`, its photos carry an empty `alt`, and it is hidden under reduced motion, where the region scrolls by hand instead
+- The list repeats, at least once, until the strip is covered, so a short row loops without a gap; every duplicate is `aria-hidden`, its photos carry an empty `alt`, and it is hidden under reduced motion, where the regi…
 
 ## Accessibility
 
@@ -11087,7 +11099,7 @@ Use the band to set the plans side by side on a pricing page: Hobby, Pro and Ent
 | `descriptionWidth` | `ModuleHeaderDescriptionWidth` | `'narrow'` | Column span of the paragraph: `wide` runs it across the middle column too. |
 | `steps` | `ProcessScrollSectionStep[]` | `[]` | The stages, in order; each is `{ title, description }` and gets its own numbered card. |
 | `ariaLabel` | `string` | `''` | Accessible name of the scrollable card row; defaults to the title. |
-| `pinned` | `boolean` | `false` | From the large breakpoint, pins the band under the site header while the page scrolls and slides the card row sideways until its last card is in view; below it, or under reduced motion, the row scrolls sideways on its own. |
+| `pinned` | `boolean` | `false` | From the large breakpoint, pins the band under the site header while the page scrolls and slides the card row sideways until its last card is in view; below it the row scrolls sideways on its own, and under reduced motion the band does not pin and the cards share one row in equal columns. |
 | `headerOffset` | `string` | `'var(--layout-header-height)'` | Height of the sticky site header a pinned band sticks under; defaults to the SiteHeaderSection bar's token, any CSS length. |
 
 ## Assets
@@ -11187,7 +11199,7 @@ Use the band to walk through the stages of a process: four numbered stages on da
 - Visual states: `default`, paused while the strip is hovered or holds focus, or while its pause control is pressed (the track carries `data-paused`)
 - Empty: when `items` is empty the band renders nothing
 - An item with a `tag` draws an accent `Tag` over its quote; an item with an `action` draws a ghost link button under the attribution (a trailing chevron when `trailing`)
-- The list is rendered twice for a seamless loop; the duplicate is `inert` and hidden under reduced motion, where the region scrolls by hand instead
+- The list repeats, at least once, until the strip is covered, so a short row loops without a gap; every duplicate is `inert` and hidden under reduced motion, where the region scrolls by hand instead
 
 ## Accessibility
 
@@ -11606,6 +11618,7 @@ Use `site`, the default, for the footer of a marketing page: it spans the page l
 ## States
 
 - Visual states: `default`; the sheet is `open` or closed (local state, owned by `drawer`)
+- A group with an `href` is a link in both places: its header in the panel, and the first row of the group in the sheet, in place of the header text
 - Closing the sheet resets its drill path; following a leaf of the tree closes the sheet
 - The sheet closes on its own when the viewport reaches `xl` (80rem), where the bar shows every entry and the menu button is gone
 - The bar reads its own inline inset on mount and on resize, so the four-column panel's collision padding lands it on the page column's leading edge
@@ -12115,7 +12128,7 @@ Use `list`, the default, to stack one numbered row per stage, each with its name
 - Seeded: with `seedFromQuery`, on mount (client only) a facet takes the value of `?<id>=` in the URL when it is one of its options
 - Seeded search: `defaultQuery` fills the search field on first render (server and client alike), so a page can open on a search already applied
 - New tab: a story whose `target` is `_blank` links with `rel="noopener noreferrer"`
-- Empty: when no story matches, the grid and the load-more button give way to `empty-state`, whose action clears the search and every facet; it renders only when `emptyTitle` is set
+- Empty: when no story matches, the grid and the load-more button give way to `empty-state`, whose action clears the search and every facet and moves keyboard focus to the search field (on touch, or without one, the fir…
 - `data-last-row-sm` / `data-last-row-lg` mark the cards on the grid's last row so it drops its bottom rule
 - Client mark: drawn at the mark row's height, at most `9rem` wide, keeping its aspect ratio; when the card is narrower than that (two columns at 200% zoom) the mark shrinks to the card's width (`min-w-0`) and stays sta…
 
@@ -12251,7 +12264,7 @@ Use the index to let readers search and filter a library of customer stories: ty
 ## States
 
 - Visual states: `default`
-- Three columns from the large breakpoint, one below the small one, on `card-grid`'s `fixed` layout (equal tracks whatever the count), so the closing cell spans the cells the subjects leave in the last row (`3 - count %…
+- Up to three columns from the large breakpoint, one below the small one.
 - Empty: when no subject carries a title and a linked article the band renders nothing, not the grid, not the closing cell
 
 ## Accessibility
@@ -12263,7 +12276,7 @@ Use the index to let readers search and filter a library of customer stories: ty
 
 ### Default
 
-Use the band for a library of subjects with their articles, as the Learning Center places it: four subject cards with their articles and the closing call to action across the last two cells. Remove `closing` and the grid ends on the last subject; a band with no subjects renders nothing at all.
+Use the band for a library of subjects with their articles, as the Learning Center places it: two subject cards with their articles and the closing call to action in the last cell. Remove `closing` and the grid ends on the last subject; a band with no subjects renders nothing at all.
 
 ```vue
 <script setup>
@@ -12378,7 +12391,7 @@ Use the band for a library of subjects with their articles, as the Learning Cent
 ## States
 
 - Visual states: `default`
-- Four templates or fewer fit without scrolling: the wall (`data-few`) sizes to its cards instead of holding the 44rem scrolling panel, so no empty framed space sits under them.
+- Four templates or fewer fit without scrolling: the wall (`data-few`) sizes to its cards instead of holding the 44rem scrolling panel, so no empty framed space sits under them, and stretches to the height of the copy b…
 - A card with an `href` is a link target as a whole: a click anywhere on it follows the `href` (and a modified or middle click opens it in a new tab, as any link does), the pointer turns to the hand over it, and hoverin…
 - A card without an `href` is not interactive: no hand pointer, no hover light
 - Empty: when no template carries a title the band renders nothing, not the split, not the marquee, not the closing frame
@@ -12394,7 +12407,7 @@ Use the band for a library of subjects with their articles, as the Learning Cent
 
 ### Default
 
-Use the band to pitch a set of ready-made starters, like the Retail page's band: the storefront pitch beside a scrolling wall of eight deploy templates, closed by a marquee of compatible frameworks and clouds. Marks flagged `invertInDark` invert under the dark theme. A band with no templates renders nothing at all. Every card with an `href` links as a whole: a click anywhere on it follows the template, while its deploy button stays the one tab stop. The band carries an `anchor`.
+Use the band to pitch a set of ready-made starters, like the Retail page's band: the storefront pitch beside four deploy templates, closed by a marquee of compatible frameworks and clouds. Up to four templates fit without scrolling; from five on, the wall scrolls. Marks flagged `invertInDark` invert under the dark theme. A band with no templates renders nothing at all. Every card with an `href` links as a whole: a click anywhere on it follows the template, while its deploy button stays the one tab stop. The band carries an `anchor`.
 
 ```vue
 <script setup>

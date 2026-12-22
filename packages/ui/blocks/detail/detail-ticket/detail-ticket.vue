@@ -272,6 +272,13 @@
   const thread = computed(() => list(props.messages, sampleMessages))
   const history = computed(() => list(props.activity, sampleActivity))
   const team = computed(() => list(props.agents, sampleAgents))
+  const avatars = computed(() =>
+    Object.fromEntries(
+      [...team.value, ...(customer.value ? [customer.value] : [])].flatMap(({ name, avatar }) =>
+        avatar ? [[name, avatar]] : []
+      )
+    )
+  )
   const watching = computed(() => list(props.viewers, sampleViewers))
   const saved = computed(() => list(props.responses, sampleResponses))
   const groupList = computed(() => list(props.groups, sampleGroups))
@@ -361,6 +368,7 @@
               <TicketConversation
                 :messages="thread"
                 :ticket-id="current?.id ?? ''"
+                :avatars="avatars"
                 :loading="loading"
                 :labels="labels"
               />

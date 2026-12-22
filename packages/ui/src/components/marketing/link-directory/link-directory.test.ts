@@ -3,7 +3,7 @@ import '../../../test/reflow.css'
 import { fireEvent, render } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
-import { defineComponent } from 'vue'
+import { defineComponent, h } from 'vue'
 
 import ColumnsExample from '../../../../examples/link-directory/columns.vue'
 import UnlinkedExample from '../../../../examples/link-directory/unlinked.vue'
@@ -378,4 +378,36 @@ describe('LinkDirectory', () => {
       }
     )
   })
+
+  it.each([
+    [3, 3, 0],
+    [3, 4, 2],
+    [3, 5, 1],
+    [4, 2, 2],
+    [4, 3, 1],
+    [4, 4, 0],
+    [4, 5, 3]
+  ] as const)(
+    'fills the free tracks of a %i-column block with %i groups with the canvas',
+    async (columns, count, free) => {
+      await page.viewport(1280, 900)
+      const { getByTestId } = render(LinkDirectory, {
+        props: { columns, ariaLabel: 'Platform' },
+        slots: { default: () => Array.from({ length: count }, () => h('div', 'Group')) }
+      })
+      const nav = getByTestId(TESTID)
+      const filler = getComputedStyle(nav, '::after')
+      const track = nav.children[0]!.getBoundingClientRect().width
+
+      if (!free) {
+        expect(filler.display).toBe('none')
+        return
+      }
+      expect(filler.display).toBe('block')
+      expect(filler.backgroundColor).not.toBe(getComputedStyle(nav).backgroundColor)
+      expect(Math.abs(parseFloat(filler.width) - (track * free + free - 1))).toBeLessThan(1)
+      await page.viewport(800, 900)
+      expect(getComputedStyle(nav, '::after').display).toBe('none')
+    }
+  )
 })

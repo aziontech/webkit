@@ -116,8 +116,8 @@ Then delete `sample.ts` and its import.
 - **Header action:** "Allow selected" (disabled), then "Allow 2 selected".
 - **No match:** "No matching rules", "Nothing matches these filters.", "Clear filters".
 - **Settings labels:** "Time range", "Minimum hits".
-- **Empty after threshold:** "No rule reaches the minimum", "No rule matched 100 times or more in the last 24 hours. Lower the minimum hits or widen the time range."
-- **No match in the range:** "No matches in the last 24 hours", "This rule set matched no request in the last 24 hours. Widen the time range, or come back as traffic arrives.", with a secondary "Show the last 7 days" while a shorter range is set.
+- **Empty after threshold:** "No rule reaches the minimum", "No rule matched 100 times or more in the last 24 hours. Lower the minimum hits or widen the time range." (at the widest range, only "Lower the minimum hits.")
+- **No match in the range:** "No matches in the last 24 hours", "This rule set matched no request in the last 24 hours. Widen the time range, or come back as traffic arrives." (at the widest range, "Come back as traffic arrives."), with a secondary "Show the last 7 days" while a shorter range is set.
 - **Dialog:** title "Allow 2 rules", submit "Allow rules", reason error "Enter why these requests are legitimate."
 - **Outcome:** "6 allowed rules created." and "The allowed rules weren't created. Nothing changed in the rule set; try again."
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
@@ -138,7 +138,7 @@ Then delete `sample.ts` and its import.
 - AllowError: the same dialog with `allowError` set and the submitted reason kept (`defaultReason`): the failure `Alert` and Try again.
 - Empty: `matches` is `[]`: no match in the range; the settings row stays, the empty state names the range and offers Show the last 7 days.
 - Loading: `loading`: settings disabled, skeleton rows.
-- LoadError: `error` set: a danger `Alert` with Try again takes the table's place and Download CSV is disabled.
+- LoadError: `error` set: a danger `Alert` with Try again takes the table's place; the filter, Minimum hits, Download CSV and Allow selected are disabled, while Time range and Refresh stay live.
 - NoMatch: `defaultSearch="kubernetes"`, a free-text filter that matches no rule, IP address, country or path; the settings and filter rows stay and the table says No matching rules with Clear filters.
 
 ## Related

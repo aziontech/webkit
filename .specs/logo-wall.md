@@ -3,10 +3,10 @@ name: logo-wall
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 7
-checksum: 70ae80726115f84acebdeb3794aa9469852eb5876ef9adb566eca0b84aae4f6e
+spec_version: 8
+checksum: b9743ae1825ef165bc29a95de58de9908736ebda8a0c1ec6ea25906d48849648
 created: 2026-09-22
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # Logo Wall — Component Spec
@@ -113,6 +113,7 @@ The cells are `card-grid` frame cells, so the wall draws the same hairlines and 
 ## States
 
 - Visual states: an unlinked cell is static; a linked cell on `hover` / `focus-visible` raises a `--bg-hover` wash behind the whole square, lifts the mark by `--spacing-sm`, and fades the `linkLabel` in beneath it with a trailing arrow; on a coarse pointer, where there is no hover, a linked cell keeps a small decorative arrow in its closing lower corner so a touch reader sees the cell is a link
+- An unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`) counts as unset: the cell renders unlinked and emits no `item-click`
 - `data-aside` is present when the `aside` slot is filled; from `lg` up it splits the band into two columns and narrows the wall from six columns to two, and to three from `xl`, so a cell is the same size in both layouts
 - `data-variant` on the root is `square` or `rectangle`; `rectangle` sets every cell at 3:2 instead of 1:1
 - Columns: three below `sm` and from `sm`, six from `lg` (with `aside`: two from `lg`, three from `xl`), so a wall of six or twelve marks stays short on a phone and never leaves a ragged row; a `rectangle` wall holds three from `lg` beside `aside`

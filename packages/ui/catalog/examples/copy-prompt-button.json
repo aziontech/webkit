@@ -3,7 +3,7 @@
   {
    "name": "Default",
    "title": "Default",
-   "summary": "The outline chip beside the primary action of a docs home: the marks of the agents the prompt works with in small framed tiles, then the label. It follows the page theme, so it reads as the quieter second action next to `Get started`; the agent names reach screen readers as the description.",
+   "summary": "The dark chip beside the primary action of a docs home: the label, then the marks of the agents the prompt works with. Its glow and gradient look the same in both themes, so it stands apart from every other button; the agent names reach screen readers as the description.",
    "file": "examples/copy-prompt-button/default.vue"
   },
   {
@@ -17,7 +17,7 @@
    "name": "Disabled",
    "title": "Disabled",
    "group": "States",
-   "summary": "The prompt cannot be copied yet: `disabled` turns the frame and the label to the disabled tokens (the `az-color` marks keep their colours) and it copies nothing. When the person can fix the cause, give the reason with `disabled-reason` instead.",
+   "summary": "The prompt cannot be copied yet: `disabled` drops the glow and takes the disabled fill and text, and it copies nothing. When the person can fix the cause, give the reason with `disabled-reason` instead.",
    "file": "examples/copy-prompt-button/disabled.vue"
   },
   {

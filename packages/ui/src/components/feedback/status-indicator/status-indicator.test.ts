@@ -48,6 +48,11 @@ describe('StatusIndicator', () => {
     }
   })
 
+  it.each([true, false])('sits mid-line whatever its glyph, loading %s (A9-V36-2)', (loading) => {
+    const { getByTestId } = render(StatusIndicator, { props: { loading } })
+    expect(getByTestId('status-indicator').classList.contains('align-middle')).toBe(true)
+  })
+
   it('falls back to success when severity is undefined', () => {
     const { getByTestId } = render(StatusIndicator, { props: { severity: undefined } })
 

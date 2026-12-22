@@ -104,7 +104,7 @@ its unit (`s`, `ms`, `K`) with no delta, and a `Hint` in the aside that defines 
 thresholds. The two Core Web Vitals carry their rating as a small `Tag` in the aside: `Good` (success),
 `Needs improvement` (warning) or `Poor` (danger), at 2.5 s and 4 s for Largest contentful paint and
 200 ms and 500 ms for Interaction to next paint. Under them, a two-column grid of trend `StatTile`s, one per vital,
-each with the latest value, its unit, a sparkline of the period and the period name in the aside.
+each with the latest value, its unit, a sparkline of the period and `Last hour`, the window of that latest value, in the aside.
 A timing has no "previous period" the reader acts on here, so these tiles carry no delta and no
 `inverse`.
 
@@ -180,7 +180,7 @@ Then delete `sample.ts` and its import.
 - **Title:** `Experience score`.
 - **Band words:** one word each. `Good`, `Fair`, `Poor`.
 - **Cause:** subject, a colon, the cause in lowercase. `CRM: slow DNS lookups`.
-- **RealUser:** title `Real-user monitoring`, description `Real-user timings collected in the browser, for the selected period.`; tile labels are the timing in sentence case (`Interaction to next paint`); the aside of a trend tile is the period name (`Last 24 hours`).
+- **RealUser:** title `Real-user monitoring`, description `Real-user timings collected in the browser, for the selected period.`; tile labels are the timing in sentence case (`Interaction to next paint`); the aside of a trend tile is `Last hour`, the window of the latest value, whatever the period.
 - **Empty state:** name the period. `No open incidents in the last 24 hours` / `An incident opens when an application or a location stays poor for several samples in a row.`
 
 ## Accessibility

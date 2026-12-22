@@ -9,13 +9,19 @@ export interface UseGenerativeViewHoldReturn {
   load: () => void
 }
 
-function hostOf(source: string): string {
-  if (!/^https?:\/\//i.test(source)) return ''
+const SELF = 'https://self.invalid'
+
+function parse(source: string, base?: string): URL | null {
   try {
-    return new URL(source).host
+    return new URL(source, base)
   } catch {
-    return ''
+    return null
   }
+}
+
+function hostOf(source: string): string {
+  const url = parse(source) ?? parse(source, SELF)
+  return url && url.origin !== SELF ? url.host : ''
 }
 
 export function useGenerativeViewHold(

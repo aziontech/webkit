@@ -398,6 +398,33 @@ describe('DataTable short-value columns keep their content width', () => {
     expect(Math.abs(total() - viewport().clientWidth)).toBeLessThanOrEqual(1)
   })
 
+  it('fills the row the same way when the capped principal column declares no floor', async () => {
+    const { viewport, widthOf, total, drag } = mountShort([
+      { accessorKey: 'name', header: 'Name' },
+      { accessorKey: 'status', header: 'Status', minWidth: 96 },
+      { accessorKey: 'id', header: 'Requests', align: 'end' }
+    ])
+    await settle()
+
+    expect(Math.abs(widthOf(0) - viewport().clientWidth / 2)).toBeLessThanOrEqual(1)
+    expect(Math.abs(total() - viewport().clientWidth)).toBeLessThanOrEqual(1)
+    const requests = widthOf(2)
+    await drag(0, -100)
+    expect(widthOf(0)).toBeLessThan(viewport().clientWidth / 2 - 90)
+    expect(widthOf(2)).toBeGreaterThanOrEqual(requests - 1)
+  })
+
+  it('gives a short value nothing while the principal column is under its cap', async () => {
+    const { viewport, widthOf, total } = mountShort([
+      { accessorKey: 'name', header: 'Name', principal: true, grow: 3 },
+      { accessorKey: 'status', header: 'Status', minWidth: 640 }
+    ])
+    await settle()
+
+    expect(widthOf(1)).toBeLessThanOrEqual(641)
+    expect(Math.abs(total() - viewport().clientWidth)).toBeLessThanOrEqual(1)
+  })
+
   it('gives the width a drag frees to the text columns, not to a short value', async () => {
     const { widthOf, drag } = mountShort([
       { accessorKey: 'name', header: 'Name', principal: true },
@@ -438,6 +465,7 @@ describe('DataTable sort button on an end-aligned column', () => {
     expect(label.left - sort.right).toBeLessThanOrEqual(12)
     expect(sort.right).toBeLessThanOrEqual(label.left)
     expect(cell.right - label.right).toBeLessThanOrEqual(16)
-    expect(cell.width).toBeLessThan(200)
+    const viewport = view.getByTestId('data-table__viewport').getBoundingClientRect()
+    expect(Math.abs(viewport.right - cell.right)).toBeLessThanOrEqual(1)
   })
 })

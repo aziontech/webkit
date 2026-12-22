@@ -47,7 +47,9 @@
     'pointer-coarse:pe-(--ai-chat-history-actions-width) pointer-fine:group-hover/item:pe-(--ai-chat-history-actions-width) ' +
     'pointer-fine:group-focus-within/item:pe-(--ai-chat-history-actions-width) pointer-fine:group-data-[active]/item:pe-(--ai-chat-history-actions-width)'
 
-  const TITLE_CLASS = 'min-w-0 truncate text-label-md text-(--text-default)'
+  const PAGE_SIDE_CLASS = '[text-align:-webkit-match-parent] [text-align:match-parent]'
+
+  const TITLE_CLASS = 'block min-w-0 truncate text-label-md text-(--text-default)'
 </script>
 
 <template>
@@ -58,7 +60,7 @@
     <span class="flex h-5 min-w-0 items-center gap-(--spacing-2xs)">
       <i
         v-if="thread.draft"
-        class="az az-square-pen shrink-0 text-body-xs text-(--warning-foreground)"
+        class="az az-square-pen shrink-0 text-body-xs text-(--warning-mark)"
         aria-hidden="true"
       />
       <span
@@ -69,10 +71,15 @@
         {{ project.code }}
       </span>
       <span
-        class="min-w-0 flex-1 truncate text-label-xs text-(--text-muted)"
+        class="min-w-0 flex-1"
         :class="BESIDE_ACTIONS_CLASS"
       >
-        {{ project?.title ?? copy.noProject }}
+        <span
+          dir="auto"
+          class="block truncate text-label-xs text-(--text-muted)"
+          :class="PAGE_SIDE_CLASS"
+          >{{ project?.title ?? copy.noProject }}</span
+        >
       </span>
       <time
         class="shrink-0 text-label-xs text-(--text-muted) tabular-nums"
@@ -82,11 +89,10 @@
     </span>
 
     <span
-      class="block"
-      :class="TITLE_CLASS"
+      dir="auto"
+      :class="[TITLE_CLASS, PAGE_SIDE_CLASS]"
+      >{{ thread.title }}</span
     >
-      {{ thread.title }}
-    </span>
 
     <span class="flex h-5 min-w-0 items-center justify-end">
       <HoverCard
@@ -123,7 +129,12 @@
         </HoverCardTrigger>
         <HoverCardContent>
           <span class="flex max-w-80 min-w-60 flex-col gap-(--spacing-xs)">
-            <span class="text-label-md text-(--text-default)">{{ thread.title }}</span>
+            <span
+              dir="auto"
+              class="text-label-md text-(--text-default)"
+              :class="PAGE_SIDE_CLASS"
+              >{{ thread.title }}</span
+            >
             <span class="flex flex-col gap-(--spacing-2xs) text-body-xs text-(--text-muted)">
               <span
                 v-for="item in products"
@@ -173,7 +184,12 @@
                   aria-hidden="true"
                 />
                 <span class="shrink-0 font-mono text-(--text-default)">{{ change.ref }}</span>
-                <span class="min-w-0 flex-1 truncate">{{ change.title }}</span>
+                <span
+                  dir="auto"
+                  class="min-w-0 flex-1 truncate"
+                  :class="PAGE_SIDE_CLASS"
+                  >{{ change.title }}</span
+                >
               </span>
             </span>
           </span>
@@ -188,14 +204,18 @@
   >
     <i
       v-if="thread.draft"
-      class="az az-square-pen shrink-0 text-body-xs text-(--warning-foreground)"
+      class="az az-square-pen shrink-0 text-body-xs text-(--warning-mark)"
       aria-hidden="true"
     />
     <span
-      class="flex-1"
-      :class="[TITLE_CLASS, BESIDE_ACTIONS_CLASS]"
+      class="min-w-0 flex-1"
+      :class="BESIDE_ACTIONS_CLASS"
     >
-      {{ thread.title }}
+      <span
+        dir="auto"
+        :class="[TITLE_CLASS, PAGE_SIDE_CLASS]"
+        >{{ thread.title }}</span
+      >
     </span>
     <span
       class="flex shrink-0 items-center gap-(--spacing-xs)"

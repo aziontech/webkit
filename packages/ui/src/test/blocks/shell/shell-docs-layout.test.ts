@@ -43,6 +43,19 @@ describe('shell/shell-docs layout', () => {
     }
   )
 
+  it('sets the related list as far under its heading as the section cards', async () => {
+    const view = render(Topic)
+    await settle()
+    const gapUnder = (id: string) => {
+      const heading = view.container.querySelector(`#${id}`)!.closest('h2')!
+      return Math.round(
+        heading.nextElementSibling!.getBoundingClientRect().top -
+          heading.getBoundingClientRect().bottom
+      )
+    }
+    expect(gapUnder('related-pages')).toBe(gapUnder('in-this-section'))
+  })
+
   it.each(cases)('keeps every MCP tool name inside its cell (%i, %s)', async (width, dir) => {
     await page.viewport(width, 900)
     document.documentElement.dir = dir

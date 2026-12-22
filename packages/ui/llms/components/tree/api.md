@@ -7,7 +7,7 @@
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `items` | `TreeItem[]` | `[]` | Nodes to render; each is `{ id: string; label: string; icon?: string; description?: string; disabled?: boolean; children?: TreeItem[] }`. A node with a non-empty `children` array is a parent. |
-| `selectable` | `boolean \| TreeSelectable` | `false` | Enables selection: `true` or `'single'` writes one id to `v-model:selected`; `'multiple'` writes ids to `v-model:selected-keys`. Every treeitem then carries `aria-selected`. |
+| `selectable` | `boolean \| TreeSelectable` | `false` | Enables selection: `true` or `'single'` writes one id to `v-model:selected-key`; `'multiple'` writes ids to `v-model:selected-keys`. Every treeitem then carries `aria-selected`. |
 | `editable` | `boolean` | `false` | Lets the user rename a node in place with F2, or through the exposed `startRename(id)`; the result arrives as the `rename` event. |
 | `loading` | `boolean` | `false` | Renders Skeleton rows in place of the tree and sets `aria-busy`. |
 | `error` | `string` | `''` | Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`; below the nodes when the tree has nodes, in place of the tree when it has none. |

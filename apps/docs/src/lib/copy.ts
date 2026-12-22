@@ -1,5 +1,7 @@
+import { toast } from '@aziontech/ui/toast'
 import { copyText as writeClipboard } from '@aziontech/ui/utils/clipboard'
 
+import { messages } from './i18n'
 import { cached, keys } from './route-data'
 import type { BlockIndexItem, ComponentDoc, ComponentIndexItem, Highlighted, Row } from './types'
 import { sentenceTitle } from './words'
@@ -117,7 +119,7 @@ export function blockMarkdown(
   return parts.join('\n\n') + '\n'
 }
 
-export async function copyText(
+async function copyText(
   value: string | (() => Promise<string>),
   llms: string | null
 ): Promise<boolean> {
@@ -129,4 +131,12 @@ export async function copyText(
     } catch {}
   }
   return writeClipboard(content || (typeof value === 'string' ? value : await value()))
+}
+
+export async function copyPage(
+  value: string | (() => Promise<string>),
+  llms: string | null
+): Promise<void> {
+  if (await copyText(value, llms).catch(() => false)) toast.success(messages.copiedValue)
+  else toast.error(messages.copyFailed)
 }

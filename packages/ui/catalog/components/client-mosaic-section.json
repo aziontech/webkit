@@ -26,7 +26,7 @@
    "type": "ClientMosaicSectionStory[]",
    "default": "[]",
    "required": "false",
-   "doc": "The story cells, in order; each is `{ logo, logoAlt, photo?, text, href, fill?, logoTreatment? }`. The first spans two columns and two rows, the rest one column and two rows."
+   "doc": "The story cells, in order; each is `{ logo, logoAlt, photo?, text, href, fill?, logoTreatment?, stacked? }`. The first spans two columns and two rows, the rest one column and two rows."
   },
   {
    "name": "logos",
@@ -47,5 +47,5 @@
  "useWhen": ["On the home page, to show the best customer stories and a wall of marks in one band."],
  "avoidWhen": ["For three equal story columns: use `client-story-columns-section`.","For a plain wall with one quote: use `logo-wall-section`."],
  "related": ["`bento-grid`: the grid the cells are laid in.","`client-story-columns-section`: the three-column sibling with brand-coloured faces.","`third-party-logo`: draws every client mark in the ink its fill needs."],
- "bestPractices": ["Two stories and six marks fill the four-column grid exactly.","Use `cells` when the order matters (a story between marks, a tall story at the end of a row): give each cell its `span` and `rows` (`'1'` or `'2'`) and make the spans add up to full rows of four.","Pick `fill` and `logoTreatment` together: a `knockout` mark reads on `white` or `primary`, a `monochrome` one on `canvas` or `surface`. Left unset, a mark on `white` or `primary` takes `knockout` and every other mark `monochrome`.","Set `stacked` on a cell whose mark is a stacked lockup (squarer than a wordmark) so it draws one step taller.","A story without a `photo` sits on its fill; keep photos for the stories that have one."]
+ "bestPractices": ["Two stories and six marks fill the four-column grid exactly.","Use `cells` when the order matters (a story between marks, a tall story at the end of a row): give each cell its `span` and `rows` (`'1'` or `'2'`) and make the spans add up to full rows of four.","Pick `fill` and `logoTreatment` together: a `knockout` mark reads on `white` or `primary`, a `monochrome` one on `canvas` or `surface`. Left unset, a mark on `white` or `primary` takes `knockout` and every other mark `monochrome`.","Set `stacked` on a story or a cell whose mark is a stacked lockup (squarer than a wordmark) so it draws one step taller.","A story without a `photo` sits on its fill; keep photos for the stories that have one."]
 }

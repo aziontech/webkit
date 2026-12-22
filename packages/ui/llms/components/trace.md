@@ -95,26 +95,10 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 
 ## API
 
-### Props
+Props, events and slots, with their types and defaults: [trace/api.md](trace/api.md).
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `spans` | `TraceSpan[]` | `[]` | Spans of the trace, each `{ id, parentId?, name, service?, icon?, start, duration, status?, message?, attributes? }` in milliseconds. |
-| `ariaLabel` | `string` | `''` | Accessible name of the waterfall. Empty uses the locale catalog. |
-| `bordered` | `boolean` | `true` | Draws the outer border and radius. Off for a trace inside a card or panel that has its own. |
-| `loading` | `boolean` | `false` | Shows placeholder rows while the spans load; search and selection wait. |
-| `error` | `string` | `''` | Message of a load that failed. When set, a danger state with this message replaces the spans, never the empty state. |
-| `zoomable` | `boolean` | `false` | Shows a minimap under the axis to zoom the waterfall into a window of the run. Supports v-model:range. |
-| `highlightSlowest` | `boolean` | `false` | Flags the span that took longest, other than the root, in its row and its details. |
-| `highlightCriticalPath` | `boolean` | `false` | Draws the critical path of the run under the bars and flags the spans on it in their rows and details. |
-
-Two-way values (`v-model:selectedKey`, `v-model:range`, `v-model:view`) are in [v-model](#v-model).
-
-### Events
-
-| Event | Payload | Notes |
-| --- | --- | --- |
-| `retry` | `(event: MouseEvent)` |  |
+- Props: `spans`, `ariaLabel`, `bordered`, `loading`, `error`, `zoomable`, `highlightSlowest`, `highlightCriticalPath`, `selectedKey`, `range`, `view`
+- Events: `retry`
 
 ## v-model
 
@@ -126,9 +110,11 @@ Two-way values (`v-model:selectedKey`, `v-model:range`, `v-model:view`) are in [
 
 ## States
 
-- Views: `data-view` on the root mirrors the model. `waterfall` and `tree` render the tree grid (in `tree` the second column holds the start and duration as text, with no axis, bars, grid lines or minimap); `timeline` renders a listbox of bars in lanes, each bar a named option with its name and duration inside when the bar is wide enough (a narrower bar carries them in its `title`); the first lane of each nesting level below the root starts with a divider (`data-level-start`). While searching, the timeline marks the bars that do not match `data-dimmed` and dims them instead of hiding them; a bar outside the zoom window is `data-outside`, hidden, and left out of the keyboard order. The view switch stays enabled while `loading`.
+- Views: `data-view` on the root mirrors the model. `waterfall` and `tree` render the tree grid (in `tree` the second column holds the start and duration as text, with no axis, bars, grid lines or minimap); `timeline` renders a listbox of bars in lanes, each bar a named option with its name and duration inside when the bar is wide enough (a narrower bar carries them in its `title`); the first lane of each nesting level below the root starts with a divider (`data-level-start`), and its bars keep the height of every other bar below it. While searching, the timeline marks the bars that do not match `data-dimmed` and dims them instead of hiding them; a bar outside the zoom window is `data-outside`, hidden, and left out of the keyboard order. The view switch stays enabled while `loading`.
 - Visual states: `default`, `hover` (row), `focus-visible` (row), `selected` (row and details band), `collapsed` / `expanded` (parent rows), `searching` (rows narrowed, every match's ancestors shown), `loading` (placeholder rows in the `ListState` loading slot, `aria-busy` on the root, search disabled, no details), `empty` (the `ListState` empty state: no spans), `no-match` (the `ListState` no-match state with a Clear search action), `error` (failed load).
-- Load states: the toolbar and the axis stay in every state, so the trace keeps its frame when the spans land or fail. `loading` draws seven placeholder rows. The loading, failed and empty regions are each at least 17rem tall (`min-h-68`, the seven rows fit inside it), and the failed and empty blocks centre in it, so the spans region keeps one height across the load states. The four load states render through the shared part `ListState` (`size="medium"`, test id `trace__state`), which announces each change through `useAnnouncer`; the seven placeholder rows fill its `loading` slot. No spans is its empty state (No spans in this trace., `az az-sitemap`), and a search that hides every span is its no-match state (no adornment, No span matches “query”) with a secondary small Clear search button in `no-match-actions`. A failed load (`error`, `data-error` on the root) is never shown as empty: its failed state (Couldn't load the trace, the `error` message under it) replaces the spans, the search is disabled, the minimap and the details are hidden, and a secondary small Try again button, shown while the app listens to `retry`, emits it. Priority: loading, then error, then spans or empty. Not enough data: one span is still a trace, so there is no separate state.
+- Load states: the toolbar and the axis stay in every state, so the trace keeps its frame when the spans land or fail. `loading` draws seven placeholder rows. The loading, failed and empty regions are each at least 17rem tall (`min-h-68`, the seven rows fit inside it), and the failed and empty blocks centre in it, so the spans region keeps one height across the load states. The four load states render through the shared part `ListState` (`size="medium"`, test id `trace__state`), which announces each change through `useAnnouncer`; the seven placeholder rows fill its `loading` slot. No spans is its empty state (No spans in this trace, `az az-sitemap`), and a search that hides every span is its no-match state (no adornment, No span matches “query”) with a secondary small Clear search button in `no-match-actions`. A failed load (`error`, `data-error` on the root) is never shown as empty: its failed state (Couldn't load the trace, the `error` message under it) replaces the spans, the search is disabled, the minimap and the details are hidden, and a secondary small Try again button, shown while the app listens to `retry`, emits it. Priority: loading, then error, then spans or empty. Not enough data: one span is still a trace, so there is no separate state.
+- Event markers run the full height of the bar; a label inside the bar (the duration, or the name and duration in the timeline) sits above them on the bar's own fill, so a marker never cuts the text (only on a bar the search dims does the marker stay in front).
+- The grid lines show with the spans or the placeholder rows, never behind the empty, no-match or failed state.
 - Bar colour on `data-status` (`success`, `error`, `running`) plus `data-root` on a successful root span: root (info), `success`, `error` (danger), `running` (warning).
 - `data-selected` on the selected row; `aria-expanded` on parent rows; `data-bordered`, `data-loading` and `data-error` on the root mirror their props (`data-error` only while not loading).
 - `zoomed` (a window narrower than the run): the axis, the bars and the event markers are placed against the window; a bar outside it is hidden (`data-outside`) while its row stays; the minimap shows the window and Reset zoom.
@@ -139,7 +125,7 @@ Two-way values (`v-model:selectedKey`, `v-model:range`, `v-model:view`) are in [
 
 - View switch: a `ToggleGroup` named View (a `radiogroup` of Waterfall, Timeline and Tree) with its own arrow-key model; switching keeps the selection and the search.
 - Timeline: a named `listbox` of `option`s in start order, one in the tab order (roving `tabindex`); `ArrowRight`/`ArrowDown` move to the next span, `ArrowLeft`/`ArrowUp` to the previous (the inline arrows swap under `dir="rtl"`), `Home`/`End` to the first and last, `Enter` or `Space` selects (again: deselects). Each option is named like a row with the duration moved next to the name (`GET /checkout, 520 ms, Function, +0 ms`), so the name starts with the words the bar shows, and carries `aria-selected`; the dot between the bar's name and duration is drawn, not text. Lanes are `role="none"`.
-- Keyboard map (waterfall and tree): one row is in the tab order (roving `tabindex`); `ArrowDown`/`ArrowUp` move between visible rows; `Home`/`End` go to the first and last row; `ArrowRight` expands a collapsed parent, or moves into its first child; `ArrowLeft` collapses an expanded parent, or moves to the parent; `Enter` or `Space` selects the row (again: deselects). Close in the details returns focus to the row (in the timeline, to the bar).
+- Keyboard map (waterfall and tree): one row is in the tab order (roving `tabindex`); `ArrowDown`/`ArrowUp` move between visible rows; `Home`/`End` go to the first and last row; `ArrowRight` expands a collapsed parent, or moves into its first child; `ArrowLeft` collapses an expanded parent, or moves to the parent; `Enter` or `Space` selects the row (again: deselects). Close in the details returns focus to the row (in the timeline, to the bar). Clear search in the no-match state moves focus to the search field.
 - ARIA: the waterfall is a named `treegrid` of `row`s with `aria-level`, `aria-posinset`, `aria-setsize`, `aria-expanded` (parents only) and `aria-selected`; each row is named with its span, service, start, duration and outcome; the details band is a named `region` that describes the grid. The axis, the bars' duration labels and the expand glyph are decorative (`aria-hidden`).
 - Minimap: the two window edges are `role="slider"` thumbs named Zoom start and Zoom end, with `aria-valuemin` / `aria-valuemax` / `aria-valuenow` in milliseconds and the formatted time as `aria-valuetext`. `ArrowRight`/`ArrowUp` move an edge by 1% of the run, `ArrowLeft`/`ArrowDown` back, `PageUp`/`PageDown` by 10%, `Home`/`End` to its limits, `Escape` resets the zoom. Reset zoom is a button. The span lines drawn in the minimap are decorative.
 - Event markers are decorative; a row with events is named with their count, and the details list each event with its time. The slowest flag is named in the row (`Slowest`) and shown as a Tag in the details. The critical path lines are decorative; a span on the path is named in its row (`Critical path`), shown as a Tag in the details with its time on the path, so the path never depends on the line alone.
@@ -160,9 +146,9 @@ Two-way values (`v-model:selectedKey`, `v-model:range`, `v-model:view`) are in [
 ## Responsive
 
 - Container queries: `@container/trace`; below `@xl` a waterfall row takes two lines, the span name above its bar (axis, bars and minimap span the full width; the Span header hides); from `@xl` the name column sits beside the bars and grows from 13 rem to 20 rem with the container; the service column and the grid lines appear from `@xl`/`@3xl`.
-- Toolbar: the search and the view switch wrap onto two lines when the trace is narrower than both.
+- Toolbar: the search and the view switch wrap onto two lines when the trace is narrower than both; the search then fills its line and the switch starts under it.
 - Narrow: the timeline view needs no name column and reads best in a narrow panel; names truncate (each name carries the full name as its `title`), the duration labels stay on the bars, the details facts take two columns.
-- Touch: rows and timeline lanes are 44 px high on `pointer: coarse`; a timeline bar narrower than a touch target is still reached from the keyboard and through the Waterfall and Tree views, which show the same span; nothing depends on hover. The minimap track sets `touch-action: none` so a drag zooms instead of scrolling, and its thumbs widen to 24 px on `pointer: coarse`, with an invisible layer that takes taps across 44 px of height and 44 px of width. The span search is the small `Input`, whose own touch-target layer answers taps across 44 px.
+- Touch: rows and timeline lanes are 44 px high on `pointer: coarse`; a timeline bar narrower than a touch target is still reached from the keyboard and through the Waterfall and Tree views, which show the same span; nothing depends on hover. The minimap track sets `touch-action: none` so a drag zooms instead of scrolling, and its thumbs widen to 24 px on `pointer: coarse`, with an invisible layer that takes taps across 44 px of height and 44 px of width. The span search is the small `Input`, whose own touch-target layer answers taps across 44 px. With a mouse the thumbs are drawn 12 px wide and answer across 24 px.
 - Reflow: no horizontal scroll at 320 px.
 
 ## Internationalization
@@ -173,7 +159,7 @@ Two-way values (`v-model:selectedKey`, `v-model:range`, `v-model:view`) are in [
 | `trace.search` | Search spans | — |
 | `trace.noMatch` | No span matches “{query}”. | — |
 | `trace.clearSearch` | Clear search | — |
-| `trace.emptyTitle` | No spans in this trace. | — |
+| `trace.emptyTitle` | No spans in this trace | — |
 | `trace.loading` | Loading spans | — |
 | `trace.errorTitle` | Couldn't load the trace | — |
 | `trace.details` | Details of {name} | — |

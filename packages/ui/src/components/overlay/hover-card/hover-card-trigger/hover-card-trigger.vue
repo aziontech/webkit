@@ -1,11 +1,11 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
+  import { computed, onBeforeUnmount, ref, useAttrs } from 'vue'
 
   import { useElementListener } from '../../../../composables/use-element-listener'
-  import { triggerControl } from '../../../../utils/trigger-control'
-  import { setDescribedBy } from '../../tooltip/lib/described-by'
+  import { useDescribedTrigger } from '../../tooltip/composables/use-described-trigger'
   import { createPressGuard } from '../../tooltip/lib/focus-opens'
   import { useHoverCardContext } from '../composables/use-hover-card-context'
+  import { focusKeepsOpen, pointerKeepsOpen } from '../lib/keeps-open'
 
   defineOptions({
     name: 'HoverCardTrigger',
@@ -34,18 +34,20 @@
 
   function onPointerenter(event: globalThis.PointerEvent) {
     if (event.pointerType === 'touch') return
+    ctx.pointerEl.value = hostEl.value
     ctx.scheduleOpen()
   }
 
   function onPointerleave(event: globalThis.PointerEvent) {
     if (event.pointerType === 'touch') return
-    ctx.scheduleClose()
+    ctx.pointerEl.value = null
+    if (!focusKeepsOpen(ctx)) ctx.scheduleClose()
   }
 
   function onFocusout(event: globalThis.FocusEvent) {
     const next = event.relatedTarget as globalThis.Node | null
     if (next && (ctx.triggerEl.value?.contains(next) || ctx.panelEl.value?.contains(next))) return
-    ctx.scheduleClose()
+    if (!pointerKeepsOpen(ctx)) ctx.scheduleClose()
   }
 
   function onKeydown(event: globalThis.KeyboardEvent) {
@@ -63,14 +65,10 @@
   useElementListener(hostEl, 'focusout', onFocusout)
   useElementListener(hostEl, 'keydown', onKeydown)
 
-  watch(
-    () => (isOpen.value ? ctx.contentId : ''),
-    (id) => {
-      const host = ctx.triggerEl.value
-      if (!host) return
-      setDescribedBy(triggerControl(host), ctx.contentId, Boolean(id))
-    },
-    { flush: 'post' }
+  useDescribedTrigger(
+    () => ctx.triggerEl.value,
+    () => ctx.contentId,
+    () => isOpen.value
   )
 
   onBeforeUnmount(() => {

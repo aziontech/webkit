@@ -2,7 +2,7 @@
   import { computed, nextTick, ref, useAttrs, watch } from 'vue'
 
   import { useAnnouncer } from '../../../composables/use-announcer'
-  import { useTranslate } from '../../../composables/use-translate'
+  import { intlLocale, useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { safeHref } from '../../../utils/safe-href'
   import Button from '../../action/button/button.vue'
@@ -60,6 +60,10 @@
   )
   const total = computed<number>(() => entries.value.length)
 
+  const chipLabel = computed<string>(
+    () => `+${new Intl.NumberFormat(intlLocale(locale.value)).format(total.value)}`
+  )
+
   const nounFor = (count: number): string => {
     const noun = props.noun
     if (!noun) return t('overflowCount.noun', { count })
@@ -96,8 +100,22 @@
     t('overflowCount.showAll', { count: total.value, noun: nounFor(total.value) })
   )
 
-  const loadMore = (): void => {
+  const listEl = ref<HTMLElement | null>(null)
+
+  const focusPanel = (): void => {
+    listEl.value?.closest<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true })
+  }
+
+  const loadMore = async (): Promise<void> => {
+    const firstNew = visible.value.length
     shown.value += BATCH
+    if (remaining.value > 0) return
+    await nextTick()
+    const next = listEl.value?.children[firstNew]?.querySelector<HTMLElement>(
+      'a[href], button:not(:disabled), [tabindex]:not([tabindex="-1"])'
+    )
+    if (next) next.focus()
+    else focusPanel()
   }
 
   watch(open, (isOpen) => {
@@ -127,10 +145,7 @@
       if (!isOpen || !openedByTouch) return
       openedByTouch = false
       await nextTick()
-      const panel = globalThis.document?.querySelector<HTMLElement>(
-        `[data-testid="${testId.value}__popover__panel"]`
-      )
-      panel?.focus({ preventScroll: true })
+      focusPanel()
     },
     { flush: 'post' }
   )
@@ -164,7 +179,7 @@
         @pointerdown="onTriggerPointerdown"
       >
         <Tag
-          :label="`+${total}`"
+          :label="chipLabel"
           severity="neutral"
           size="small"
           class="shrink-0 cursor-pointer tabular-nums"
@@ -205,6 +220,7 @@
         </div>
 
         <ul
+          ref="listEl"
           :data-testid="`${testId}__list`"
           class="max-h-(--container-xs) overflow-auto overscroll-contain p-(--spacing-2xs)"
         >
@@ -220,7 +236,7 @@
               :index="index"
             >
               <a
-                v-if="entry.href"
+                v-if="safeHref(entry.href)"
                 :href="safeHref(entry.href) ?? undefined"
                 target="_blank"
                 rel="noopener noreferrer"

@@ -64,17 +64,18 @@
       }
 
       const list = listEl.value
-      const removeSelector = `[data-testid="${testId.value}__remove"]`
-      const buttons = list ? Array.from(list.querySelectorAll<HTMLElement>(removeSelector)) : []
-      const active = document.activeElement
-      const focusedIndex = buttons.findIndex((button) => button === active)
-      if (focusedIndex < 0) return
+      const focused = document.activeElement
+      const focusedIndex = Array.from(list?.children ?? []).findIndex((row) =>
+        row.contains(focused)
+      )
+      if (!focused || focusedIndex < 0) return
 
-      const focused = buttons[focusedIndex]
       await nextTick()
       if (focused.isConnected || next.length === 0 || !listEl.value) return
 
-      const remaining = listEl.value.querySelectorAll<HTMLElement>(removeSelector)
+      const remaining = listEl.value.querySelectorAll<HTMLElement>(
+        `[data-testid="${testId.value}__remove"]`
+      )
       remaining[Math.min(focusedIndex, remaining.length - 1)]?.focus()
     },
     { flush: 'pre' }
@@ -184,7 +185,7 @@
     'data-[state=closed]:grid-rows-[0fr] data-[state=closed]:ease-productive-exit data-[state=open]:grid-rows-[1fr]'
 
   const TEXT_CLASS =
-    'min-h-0 overflow-hidden wrap-anywhere text-start text-body-sm text-(--text-default) ' +
+    'min-h-0 overflow-hidden wrap-anywhere text-body-sm text-(--text-default) [text-align:-webkit-match-parent] [text-align:match-parent] ' +
     'group-data-[state]/text:min-h-[2lh] data-[clamp]:line-clamp-2'
 
   const TOGGLE_CLASS =
@@ -202,7 +203,7 @@
     :data-testid="testId"
     data-slot="prompt-queue"
     :data-empty="items.length === 0 || null"
-    class="flex flex-col"
+    class="flex flex-col data-[empty]:hidden"
   >
     <div
       v-if="items.length"

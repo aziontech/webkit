@@ -29,7 +29,7 @@
   export type MediaSplitSectionScene = {
     /** The Azion UI scene asset to draw. */
     component: MediaSplitSectionSceneName
-    /** MediaSplitSectionProps bound onto the scene. */
+    /** Props bound onto the scene. */
     props?: Record<string, unknown>
   }
 
@@ -48,7 +48,7 @@
     icon?: string
     /** Link target of the action. */
     target?: '_blank' | '_self'
-    /** Button variant; wins over the variant the band draws, and transparent draws a quiet text button. */
+    /** Button variant; wins over the variant the band draws, and ghost draws a quiet text button. */
     variant?: MediaSplitSectionActionVariant
   }
 

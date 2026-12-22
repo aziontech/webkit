@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
-import { effectScope, ref } from 'vue'
+import { defineComponent, effectScope, h, ref } from 'vue'
 
 import { useDeployRun } from '../../../../blocks/create/create-deploy-drawer/composables/use-deploy-run'
 import CreateDeployDrawer from '../../../../blocks/create/create-deploy-drawer/create-deploy-drawer.vue'
@@ -416,5 +416,119 @@ describe('create-deploy-drawer long lists', () => {
     expect(
       (await screen.findAllByText('No loaded version matches “nothing-here”.')).length
     ).toBeGreaterThan(0)
+  })
+})
+
+describe('create-deploy-drawer records that arrive late', () => {
+  const environments = ['Staging', 'Production'].map((name) => ({
+    name,
+    description: name,
+    tag: ''
+  }))
+  const service = {
+    key: 'service',
+    label: 'Service',
+    name: 'acme-store',
+    icon: 'az az-server',
+    note: '',
+    total: 1,
+    owner: true,
+    dependencies: [],
+    versions: [{ id: 'B1', name: 'B1', author: 'Jane Doe', createdAt: '2026-11-10T11:00:00Z' }]
+  }
+  const pending = {
+    resources: [],
+    projectGroups: [],
+    environments: [],
+    impacted: [],
+    defaultValues: {},
+    loading: true
+  }
+  const loaded = {
+    resources: [service],
+    environments,
+    defaultValues: { environment: 'Production' },
+    loading: false
+  }
+
+  it('applies the defaults when loading ends on an open drawer, and leaves it clean', async () => {
+    const view = render(CreateDeployDrawer, { props: { open: true, ...pending } })
+    const dialog = await screen.findByRole('dialog')
+    await view.rerender(loaded)
+    const production = await within(dialog).findByRole<HTMLInputElement>('radio', {
+      name: /Production/
+    })
+    await waitFor(() => expect(production.checked).toBe(true))
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Deploy' }))
+    expect(view.emitted<unknown[]>('submit')?.[0]?.[1]).toMatchObject({
+      environment: 'Production',
+      versions: { service: 'B1' }
+    })
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
+  it('applies the defaults to a bound environment on a drawer that starts open', async () => {
+    const environment = ref('Staging')
+    const Host = defineComponent({
+      props: { drawer: { type: Object, required: true } },
+      setup: (props) => () =>
+        h(CreateDeployDrawer, {
+          open: true,
+          ...props.drawer,
+          environment: environment.value,
+          'onUpdate:environment': (value: string) => {
+            environment.value = value
+          }
+        })
+    })
+    const view = render(Host, { props: { drawer: pending } })
+    await screen.findByRole('dialog')
+    await view.rerender({ drawer: loaded })
+    await waitFor(() => expect(environment.value).toBe('Production'))
+  })
+
+  it('keeps a choice the user already made through a refetch', async () => {
+    const view = render(CreateDeployDrawer, { props: { open: true, ...pending, ...loaded } })
+    const dialog = await screen.findByRole('dialog')
+    await fireEvent.click(within(dialog).getByRole('radio', { name: /Staging/ }))
+    await view.rerender({ loading: true })
+    await view.rerender({ loading: false })
+    const staging = await within(dialog).findByRole<HTMLInputElement>('radio', { name: /Staging/ })
+    expect(staging.checked).toBe(true)
+  })
+
+  it('never deploys without a target, and says why', async () => {
+    const view = render(CreateDeployDrawer, {
+      props: { open: true, ...pending, resources: [service], loading: false }
+    })
+    const dialog = await screen.findByRole('dialog')
+    const deploy = within(dialog).getByRole('button', { name: 'Deploy' })
+    expect(deploy.hasAttribute('disabled')).toBe(true)
+    const reason = document.getElementById(deploy.getAttribute('aria-describedby') ?? '')
+    expect(reason?.textContent).toContain('There is nowhere to deploy yet.')
+    expect(view.emitted('submit')).toBeUndefined()
+  })
+
+  it('keeps the version search on screen after the last Load more', async () => {
+    const versions = ['Jane Doe', 'Alex Morgan', 'Sam Lee'].map((author, index) => ({
+      id: `B${index}`,
+      name: `B${index}`,
+      author,
+      createdAt: '2026-11-10T11:00:00Z'
+    }))
+    const props = (count: number) => ({
+      ...loaded,
+      resources: [{ ...service, total: 3, versions: versions.slice(0, count) }]
+    })
+    const view = render(CreateDeployDrawer, { props: { open: true, ...pending, ...props(2) } })
+    const dialog = await screen.findByRole('dialog')
+    await fireEvent.click(within(dialog).getByRole('button', { name: /^Change version of / }))
+    const search = await screen.findByRole<HTMLInputElement>('textbox', {
+      name: 'Search versions'
+    })
+    await fireEvent.update(search, 'jane')
+    await view.rerender(props(3))
+    expect(search.isConnected).toBe(true)
+    expect(search.value).toBe('jane')
   })
 })

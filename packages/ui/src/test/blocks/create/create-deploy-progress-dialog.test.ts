@@ -149,6 +149,28 @@ describe('create-deploy-progress-dialog', () => {
 })
 
 describe('create-deploy-progress-dialog target list and statuses', () => {
+  it.each([
+    ['every deploy succeeded', { a: 'done', b: 'done' }],
+    ['one deploy failed', { a: 'done', b: 'failed' }]
+  ])('lists every row again when a run filtered by Remaining ends and %s', async (_, statuses) => {
+    const items = [
+      { id: 'a', name: 'settings-a', environments: 'Production' },
+      { id: 'b', name: 'settings-b', environments: 'Preview' }
+    ]
+    const view = render(CreateDeployProgressDialog, {
+      props: { items, statuses: { a: 'done', b: 'deploying' } }
+    })
+    const dialog = await screen.findByRole('dialog')
+    await fireEvent.click(within(dialog).getByText(/^Remaining 1$/))
+    const rows = () =>
+      within(within(dialog).getByRole('list', { name: 'Deployment Settings' })).getAllByRole(
+        'listitem'
+      )
+    await waitFor(() => expect(rows()).toHaveLength(1))
+    await view.rerender({ statuses })
+    await waitFor(() => expect(rows()).toHaveLength(2))
+  })
+
   it('takes handed-off targets with per-target status and message', async () => {
     const targets = [
       { id: 'a', name: 'settings-a', environments: 'Production, 1 project' },

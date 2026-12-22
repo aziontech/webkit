@@ -61,7 +61,7 @@ differs. Every rule, skill, command and agent brief is a Markdown file here, so 
 
 ```
 contributing/
-├── rules/                 # the 23 construction standards (one .md each) — see rules/README.md
+├── rules/                 # the construction standards (one .md each) — see rules/README.md
 │   └── README.md          #   ↳ index (foundational/construction · general/ui · enforcer)
 ├── hooks/                 # write-time gates — exit 2 blocks (PreToolUse, except where noted)
 │   ├── validate-authoring.mjs        # blocks off-standard component authoring
@@ -86,7 +86,7 @@ packages/ui/           # the parts of the system that live in the package
 ├── scripts/check-authoring.mjs      # CI ratchet — runs the four shared engines repo-wide
 ├── scripts/authoring-baseline.json  #   frozen debt; a new violation fails the PR
 ├── test/standards/invariant.test.mjs# the meta-check: rule ↔ enforcement can't drift
-├── src/eslint-plugin/     # consumer lints (11 rules, all error)
+├── src/eslint-plugin/     # consumer lints (all error)
 ├── src/catalog/           # catalog queries behind the CLI and @aziontech/ui-mcp (the MCP server package)
 ├── docs/GUIDELINES.md     # consumer-facing styleguide (build & use)
 └── catalog.json           # generated manifest read by the lints + MCP

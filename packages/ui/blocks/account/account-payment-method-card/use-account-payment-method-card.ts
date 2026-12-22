@@ -8,6 +8,7 @@ import {
   nextTick,
   reactive,
   type Ref,
+  ref,
   toValue,
   useId,
   watch
@@ -47,6 +48,8 @@ export interface UseAccountPaymentMethodCardReturn {
   cancelEditing: () => void
   /** Checks the form; returns the card, or null and focuses the first invalid field. */
   submitValues: () => PaymentMethodCardValues | null
+  /** The error to show: empty once the form that showed it closed, until the next Update or a new error. */
+  shownError: ComputedRef<string>
   /** True while the open form differs from the blank card it opened with. */
   dirty: ComputedRef<boolean>
   /** Asks before a route change leaves an edited form; bind its dialog. */
@@ -75,6 +78,7 @@ export function useAccountPaymentMethodCard(
   editing: Ref<boolean>,
   values: Ref<PaymentMethodCardValues>,
   locked: () => boolean,
+  error: () => string,
   formEl: MaybeRefOrGetter<PaymentMethodFormHandle | null | undefined>
 ): UseAccountPaymentMethodCardReturn {
   const form = useSyncedCardForm(values)
@@ -102,12 +106,22 @@ export function useAccountPaymentMethodCard(
 
   useEscapeToCancel(cancelEditing, { enabled: () => editing.value && !locked() })
 
+  const dismissed = ref(false)
+  const shownError = computed(() => (dismissed.value ? '' : error()))
+  watch(error, () => {
+    dismissed.value = false
+  })
   watch(editing, (next, previous) => {
-    if (!next && previous) focusById(ids.change)
+    if (next || !previous) return
+    dismissed.value = true
+    focusById(ids.change)
   })
 
-  const submitValues = () =>
-    toValue(formEl)?.validate() ? { ...form, holder: form.holder.trim() } : null
+  const submitValues = () => {
+    if (!toValue(formEl)?.validate()) return null
+    dismissed.value = false
+    return { ...form, holder: form.holder.trim() }
+  }
 
-  return { form, ids, startEditing, cancelEditing, submitValues, dirty, leaveGuard }
+  return { form, ids, startEditing, cancelEditing, submitValues, shownError, dirty, leaveGuard }
 }

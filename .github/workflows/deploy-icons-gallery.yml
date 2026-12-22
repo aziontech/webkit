@@ -57,16 +57,16 @@ jobs:
       - name: Show the Azion CLI version
         run: azion --version
 
+      - name: Build @aziontech/icons
+        run: |
+          npm run build:icons
+
       - name: Configure token
         env:
           AZION_PERSONAL_TOKEN: ${{ secrets.AZION_PERSONAL_TOKEN }}
         run: |
           azion -t "$AZION_PERSONAL_TOKEN"
           azion whoami
-
-      - name: Build @aziontech/icons
-        run: |
-          npm run build:icons
 
       - name: Build with Azion
         run: |

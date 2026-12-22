@@ -22,7 +22,7 @@ File: `examples/conversation-history/loading.vue`
 
 ### Empty
 
-Use an empty `items` list before the first chat: the sidebar shows the small `EmptyState`, `No conversations yet.` and its description, under New chat and the search field, and the chat beside it starts one right there, with What can I help with?, a `PromptInput` and suggested prompts that fill it.
+Use an empty `items` list before the first chat: the sidebar shows the small `EmptyState`, `No conversations yet` and its description, under New chat and the search field, and the chat beside it starts one right there, with What can I help with?, a `PromptInput` and suggested prompts that fill it.
 
 File: `examples/conversation-history/empty.vue`
 

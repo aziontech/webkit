@@ -3,10 +3,10 @@ name: slider
 category: input
 structure: monolithic
 status: implemented
-checksum: 4769d3b532ab44bbcf38740e9dd6b5b3e35a567432b3ef4109c284fe7f3f2ff8
-spec_version: 4
+checksum: 566ea6c9c902a6385c1f85b8fdc8786cd85d84ad4ee6f20337e75992ccba4470
+spec_version: 5
 created: 2026-11-10
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # Slider — Component Spec
@@ -84,35 +84,35 @@ Range control `Slider`: one thumb that picks a number between `min` and `max` in
 
 ## Props
 
-| Prop              | Type       | Default | Required | JSDoc                                                                                         |
-| ----------------- | ---------- | ------- | -------- | --------------------------------------------------------------------------------------------- |
-| `min`             | `number`   | `0`     | false    | Lowest selectable value; the start end of the track (left in LTR, right in RTL, bottom when vertical). |
-| `max`             | `number`   | `100`   | false    | Highest selectable value; the end of the track (right in LTR, left in RTL, top when vertical). |
-| `step`            | `number`   | `1`     | false    | Increment between selectable values, used by dragging and the arrow keys.                     |
-| `disabled`        | `boolean`  | `false` | false    | Disables interaction, removes the control from the tab order and applies the disabled tokens. |
-| `readonly`        | `boolean`  | `false` | false    | Keeps the control focusable but prevents the value from changing.                             |
-| `invalid`         | `boolean`  | `false` | false    | Applies the danger tokens and sets aria-invalid.                                              |
-| `ariaLabel`       | `string`   | `''`    | false    | Accessible name when no visible label is associated with the slider.                          |
-| `ticks`           | `boolean`  | `false` | false    | Shows a tick mark at every step when the range has at most 21 positions.                      |
-| `referenceValues` | `number[]` | `[]`    | false    | Values marked and labelled under the track; entries outside min and max are ignored.          |
-| `unit`            | `string`   | `''`    | false    | Text appended verbatim to the reference labels and to the announced value.                    |
-| `orientation`     | `SliderOrientation` | `'horizontal'` | false | Direction of the track: horizontal, or vertical with the minimum at the bottom.     |
-| `startAriaLabel`  | `string`   | `''`    | false    | Accessible name of the start thumb of a range; defaults to the slider name plus Minimum.      |
-| `endAriaLabel`    | `string`   | `''`    | false    | Accessible name of the end thumb of a range; defaults to the slider name plus Maximum.        |
+| Prop              | Type                | Default        | Required | JSDoc                                                                                                  |
+| ----------------- | ------------------- | -------------- | -------- | ------------------------------------------------------------------------------------------------------ |
+| `min`             | `number`            | `0`            | false    | Lowest selectable value; the start end of the track (left in LTR, right in RTL, bottom when vertical). |
+| `max`             | `number`            | `100`          | false    | Highest selectable value; the end of the track (right in LTR, left in RTL, top when vertical).         |
+| `step`            | `number`            | `1`            | false    | Increment between selectable values, used by dragging and the arrow keys.                              |
+| `disabled`        | `boolean`           | `false`        | false    | Disables interaction, removes the control from the tab order and applies the disabled tokens.          |
+| `readonly`        | `boolean`           | `false`        | false    | Keeps the control focusable but prevents the value from changing.                                      |
+| `invalid`         | `boolean`           | `false`        | false    | Applies the danger tokens and sets aria-invalid.                                                       |
+| `ariaLabel`       | `string`            | `''`           | false    | Accessible name when no visible label is associated with the slider.                                   |
+| `ticks`           | `boolean`           | `false`        | false    | Shows a tick mark at every step when the range has at most 21 positions.                               |
+| `referenceValues` | `number[]`          | `[]`           | false    | Values marked and labelled under the track; entries outside min and max are ignored.                   |
+| `unit`            | `string`            | `''`           | false    | Text appended verbatim to the reference labels and to the announced value.                             |
+| `orientation`     | `SliderOrientation` | `'horizontal'` | false    | Direction of the track: horizontal, or vertical with the minimum at the bottom.                        |
+| `startAriaLabel`  | `string`            | `''`           | false    | Accessible name of the start thumb of a range; defaults to the slider name plus Minimum.               |
+| `endAriaLabel`    | `string`            | `''`           | false    | Accessible name of the end thumb of a range; defaults to the slider name plus Maximum.                 |
 
 ## v-model
 
-| Model     | Type     | Default | Emits               | Notes                                                                                                                                                                                      |
-| --------- | -------- | ------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `v-model` | `TValue` (`number \| [number, number]`) | `0` | `update:modelValue` | Current value via `defineModel<TValue>({ default: 0 })`. A number gives one thumb; a `[start, end]` tuple gives a range with two thumbs, emitted as a new tuple. Emitted on every drag frame and key press. Never emitted while `disabled` or `readonly`. |
+| Model     | Type                                    | Default | Emits               | Notes                                                                                                                                                                                                                                                     |
+| --------- | --------------------------------------- | ------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v-model` | `TValue` (`number \| [number, number]`) | `0`     | `update:modelValue` | Current value via `defineModel<TValue>({ default: 0 })`. A number gives one thumb; a `[start, end]` tuple gives a range with two thumbs, emitted as a new tuple. Emitted on every drag frame and key press. Never emitted while `disabled` or `readonly`. |
 
 **Generic.** The component is generic over `TValue extends number | [number, number]` (default `number`), inferred from the bound `v-model`: a `Ref<number>` gets numbers back and a `Ref<[number, number]>` gets tuples, with no cast. `SliderValue` (`number | SliderRange`), `SliderRange` (`[number, number]`) and `SliderOrientation` are exported. The two thumbs never cross: the start thumb stops at the end value and the end thumb at the start value. When both sit on one value, the first drag direction picks the thumb (down or toward the start moves the start thumb).
 
 ## Events
 
-| Event    | Payload  | Notes                                                                                                                                                                                                                                                                                                                                                                                                             |
-| -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `change` | `TValue` | Commit signal: emitted on pointer release after a drag or a track press that changed the value, and after each keyboard step, with the committed value (a tuple for a range). Lets the consumer persist once per interaction instead of once per drag frame (`update:modelValue` fires continuously). A value event, so no DOM event in the payload (see `contributing/rules/event-payloads.md`). Not emitted while `disabled` or `readonly`. |
+| Event    | Payload  | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `change` | `TValue` | Commit signal: emitted on pointer release after a drag or a track press that changed the value, after each keyboard step, and after a screen reader adjusts the native range without a key press, with the committed value (a tuple for a range). Lets the consumer persist once per interaction instead of once per drag frame (`update:modelValue` fires continuously). A value event, so no DOM event in the payload (see `contributing/rules/event-payloads.md`). Not emitted while `disabled` or `readonly`. |
 
 ## Slots
 
@@ -134,9 +134,9 @@ Range control `Slider`: one thumb that picks a number between `min` and `max` in
 
 ## Motion & Animations
 
-| Trigger                                   | Animation / Transition                                                                     | Token (see `contributing/docs/TOKENS.md` § Animations)         | Reduced-motion fallback         |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------- |
-| thumb state colour change                 | `transition-colors duration-fast-02 ease-productive-entrance` on each thumb                | motion primitives (`duration-fast-02` · `productive-entrance`) | `motion-reduce:transition-none` |
+| Trigger                   | Animation / Transition                                                      | Token (see `contributing/docs/TOKENS.md` § Animations)         | Reduced-motion fallback         |
+| ------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------- |
+| thumb state colour change | `transition-colors duration-fast-02 ease-productive-entrance` on each thumb | motion primitives (`duration-fast-02` · `productive-entrance`) | `motion-reduce:transition-none` |
 
 The fill and the thumb position are not animated: they track the pointer every frame, and an eased fill would lag behind the thumb. The hover and drag halo is a `box-shadow`, so it switches without a transition (only transform and opacity animate).
 
@@ -174,7 +174,7 @@ The fill and the thumb position are not animated: they track the pointer every f
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: the ring is drawn on the thumb that holds the focused input, `has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-(--ring-color) has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-(--bg-canvas)`; the hover and drag halo yields to it.
-- Keyboard map, per thumb (handled by the component, so every browser agrees): `Tab` moves to each thumb in order; `ArrowUp` and the inline-next arrow (`ArrowRight` in LTR) +`step`; `ArrowDown` and the inline-previous arrow (`ArrowLeft` in LTR) −`step`; `PageUp`/`PageDown`, and `Shift` with an arrow, ten steps; `Home` goes to the lowest value the thumb can take, `End` to the highest. Under `dir="rtl"` `ArrowLeft` adds `step` and `ArrowRight` subtracts it, in both orientations (the inline arrows follow the reading direction, as the shared pattern check requires; `ArrowUp`/`ArrowDown` never flip). In a range the start thumb stops at the end value and the end thumb at the start value (WAI-ARIA multi-thumb slider), so `End` on the start thumb goes to the end value, its `aria-valuemax`. When `readonly`, `Tab` still focuses and every value key is inert. When `disabled`, the thumbs are skipped by `Tab`.
+- Keyboard map, per thumb (handled by the component, so every browser agrees): `Tab` moves to each thumb in order; `ArrowUp` and the inline-next arrow (`ArrowRight` in LTR) +`step`; `ArrowDown` and the inline-previous arrow (`ArrowLeft` in LTR) −`step`; `PageUp`/`PageDown`, and `Shift` with an arrow, ten steps; `Home` goes to the lowest value the thumb can take, `End` to the highest (the last whole step, 90 for `step` 30 over 0 to 100; a drag stops there too). Under `dir="rtl"` `ArrowLeft` adds `step` and `ArrowRight` subtracts it, in both orientations (the inline arrows follow the reading direction, as the shared pattern check requires; `ArrowUp`/`ArrowDown` never flip). In a range the start thumb stops at the end value and the end thumb at the start value (WAI-ARIA multi-thumb slider), so `End` on the start thumb goes to the end value, its `aria-valuemax`. When `readonly`, `Tab` still focuses and every value key is inert. When `disabled`, the thumbs are skipped by `Tab`.
 - ARIA: each native `<input type="range">` provides `role="slider"` and `aria-valuemin` / `aria-valuemax` / `aria-valuenow` from `min` / `max` / its value (in a range each thumb's input takes the other thumb's value as its bound, per the WAI-ARIA multi-thumb slider: the start thumb runs from `min` to the end value, the end thumb from the start value to `max`, so the announced bounds are the values the thumb can reach; the thumb geometry still maps the full `min`–`max`). `aria-orientation="vertical"` when vertical, and the input takes `writing-mode: vertical-lr`, because Chromium reads a native range input's orientation from its writing mode, not from `aria-orientation`. A single slider is named by `ariaLabel` (omitted when empty, so an associated `Field.Label` wins). A range names each thumb with `startAriaLabel` / `endAriaLabel`, or else with `aria-labelledby` pointing at the slider name (`ariaLabel`, the consumer `aria-labelledby`, or the `Field.Label`) and a hidden word, `slider.start` / `slider.end` (Minimum / Maximum, translated). `aria-valuetext="{value}{unit}"` when `unit` is set; `aria-readonly`, `aria-invalid` on every input. The marks row is `aria-hidden="true"`.
 - Contrast: thumb border and fill against the track ≥3:1 (non-text UI), reference labels ≥4.5:1, including the disabled state per the disabled tokens.
 - `motion-reduce:transition-none` on the thumb transition.

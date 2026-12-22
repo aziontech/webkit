@@ -616,6 +616,128 @@ describe('Sidebar', () => {
       expect(emitted()['update:width']?.at(-1)).toEqual([408])
     })
 
+    it.each(['ltr', 'rtl'])(
+      'the arrow toward the start at the minimum width collapses the rail, and focus follows to the splitter (%s)',
+      async (dir) => {
+        const [narrow, widen] =
+          dir === 'rtl' ? ['{ArrowRight}', '{ArrowLeft}'] : ['{ArrowLeft}', '{ArrowRight}']
+        const host = document.createElement('div')
+        host.setAttribute('dir', dir)
+        document.body.appendChild(host)
+        const { getByTestId, getByRole, emitted } = render(Sidebar, {
+          container: host,
+          props: { resizable: true, collapsible: true, width: 270 },
+          slots: { default: '<a href="/">Home</a>' }
+        })
+
+        getByTestId('sidebar__handle').focus()
+        await userEvent.keyboard(narrow!)
+        expect(emitted()['update:width']?.at(-1)).toEqual([256])
+        expect(emitted()['update:open']).toBeUndefined()
+
+        await userEvent.keyboard(narrow!)
+        expect(emitted()['update:open']?.at(-1)).toEqual([false])
+        await waitFor(() =>
+          expect(document.activeElement).toBe(
+            getByRole('separator', { name: 'Expand sidebar by dragging' })
+          )
+        )
+
+        await userEvent.keyboard(widen!)
+        expect(emitted()['update:open']?.at(-1)).toEqual([true])
+        await waitFor(() => expect(document.activeElement).toBe(getByTestId('sidebar__handle')))
+        expect(emitted()['update:width']?.at(-1)).toEqual([256])
+        host.remove()
+      }
+    )
+
+    it('resizable alone keeps a way back from a drag or a double-click that collapses it', async () => {
+      const { getByTestId, queryByTestId } = render(Sidebar, {
+        props: { resizable: true, width: 300 },
+        slots: { default: '<a href="/">Home</a>' }
+      })
+      const root = getByTestId('sidebar')
+      expect(queryByTestId('sidebar__collapse')).toBeNull()
+
+      await fireEvent.pointerDown(getByTestId('sidebar__handle'), { clientX: 300 })
+      window.dispatchEvent(new PointerEvent('pointermove', { clientX: 100 }))
+      window.dispatchEvent(new PointerEvent('pointerup'))
+      await nextTick()
+      expect(root.getAttribute('data-state')).toBe('closed')
+
+      await fireEvent.click(getByTestId('sidebar__expand'))
+      expect(root.getAttribute('data-state')).toBe('open')
+      expect(root.style.getPropertyValue('--sidebar-width')).toBe('300px')
+
+      await fireEvent.dblClick(getByTestId('sidebar__handle'))
+      expect(root.getAttribute('data-state')).toBe('closed')
+      await fireEvent.keyDown(
+        getByTestId('sidebar__expand-zone').querySelector('[role="separator"]')!,
+        { key: 'ArrowRight' }
+      )
+      expect(root.getAttribute('data-state')).toBe('open')
+    })
+
+    it('a second finger or a secondary button neither starts nor ends a drag', async () => {
+      const { getByTestId, emitted } = render(Sidebar, {
+        props: { resizable: true, width: 300 },
+        slots: { default: '<a href="/">Home</a>' }
+      })
+      const root = getByTestId('sidebar')
+      const handle = getByTestId('sidebar__handle')
+
+      await fireEvent.pointerDown(handle, { clientX: 300, button: 2 })
+      expect(root.hasAttribute('data-resizing')).toBe(false)
+
+      await fireEvent.pointerDown(handle, { clientX: 300, pointerId: 1 })
+      await fireEvent.pointerDown(handle, { clientX: 320, pointerId: 2 })
+      window.dispatchEvent(new PointerEvent('pointermove', { clientX: 400, pointerId: 2 }))
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 2 }))
+      await nextTick()
+      expect(root.hasAttribute('data-resizing')).toBe(true)
+      window.dispatchEvent(new PointerEvent('pointermove', { clientX: 330, pointerId: 1 }))
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1 }))
+      await nextTick()
+      expect(root.hasAttribute('data-resizing')).toBe(false)
+      expect(emitted()['update:width']?.at(-1)).toEqual([330])
+    })
+
+    it('moves focus with a keyboard collapse and expand, never to the body', async () => {
+      const { getByTestId } = render(Sidebar, {
+        props: { collapsible: true },
+        slots: { default: '<a href="/">Home</a>' }
+      })
+      getByTestId('sidebar__collapse').focus()
+      await userEvent.keyboard('{Enter}')
+      await waitFor(() => expect(document.activeElement).toBe(getByTestId('sidebar__expand')))
+      await userEvent.keyboard('{Enter}')
+      await waitFor(() => expect(document.activeElement).toBe(getByTestId('sidebar__collapse')))
+    })
+
+    it('Ctrl+B from a navigation row moves focus to the expand button and back', async () => {
+      const { getByTestId, getByRole } = render(Sidebar, {
+        props: { collapsible: true, shortcut: true },
+        slots: { default: '<a href="/">Home</a>' }
+      })
+      const modifier = /mac/i.test(navigator.platform || navigator.userAgent) ? 'Meta' : 'Control'
+      getByRole('link', { name: 'Home' }).focus()
+      await userEvent.keyboard(`{${modifier}>}b{/${modifier}}`)
+      await waitFor(() => expect(document.activeElement).toBe(getByTestId('sidebar__expand')))
+      await userEvent.keyboard(`{${modifier}>}b{/${modifier}}`)
+      await waitFor(() => expect(document.activeElement).toBe(getByTestId('sidebar__collapse')))
+    })
+
+    it('leaves focus outside the sidebar alone when the host toggles it', async () => {
+      const outside = document.createElement('button')
+      document.body.appendChild(outside)
+      const { rerender } = render(Sidebar, { props: { collapsible: true, open: true } })
+      outside.focus()
+      await rerender({ open: false })
+      await nextTick()
+      expect(document.activeElement).toBe(outside)
+      outside.remove()
+    })
+
     it('double-clicking the handle collapses the rail', async () => {
       const { getByTestId, emitted } = render(Sidebar, {
         props: { resizable: true, collapsible: true },
@@ -987,6 +1109,18 @@ describe('Sidebar', () => {
       expect(root.getAttribute('data-state')).toBe('open')
       expect(queryByTestId('sidebar__expand-handle')).toBeNull()
       expect(getByTestId('sidebar__handle').getAttribute('aria-valuenow')).toBe('280')
+    })
+
+    it('hands focus from a row to the collapsed separator when the host closes the column', async () => {
+      const { getByTestId, getByRole, rerender } = render(Sidebar, {
+        props: { collapsible: 'column', resizable: true, open: true },
+        slots: { default: '<a href="/">Home</a>' }
+      })
+      getByRole('link', { name: 'Home' }).focus()
+      await rerender({ open: false })
+      await waitFor(() =>
+        expect(document.activeElement).toBe(getByTestId('sidebar__expand-handle'))
+      )
     })
 
     it('expands from a press or ArrowRight on the collapsed separator', async () => {

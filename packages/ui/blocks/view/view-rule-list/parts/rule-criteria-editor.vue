@@ -30,6 +30,10 @@
   const operators = computed(() => operatorsOf(copy.value))
   const operatorLabel = (value: unknown) =>
     operators.value.find((operator) => operator.value === value)?.label ?? ''
+  const setOperator = (item: Condition, operator: string, update: (value: unknown) => void) => {
+    if (!takesArgument(operator)) item.argument = ''
+    update(operator)
+  }
 </script>
 
 <template>
@@ -63,7 +67,7 @@
         />
       </div>
     </template>
-    <template #cell-operator="{ value, update }">
+    <template #cell-operator="{ item, value, update }">
       <Select
         :options="operators"
         :model-value="value"
@@ -71,7 +75,7 @@
         class="w-full"
         :disabled="submitting"
         :display-value="operatorLabel"
-        @update:model-value="update"
+        @update:model-value="(next) => setOperator(item, String(next), update)"
       >
         <Select.Trigger />
         <Select.Content />

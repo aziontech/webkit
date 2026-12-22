@@ -54,14 +54,20 @@ export function skillExists(name, dirs = SKILL_DIRS) {
   return dirs.some((dir) => existsSync(join(dir, name, 'SKILL.md')))
 }
 
-export function checkBlockMetadata(catalogBlocks, blockIds) {
+export function checkBlockMetadata(catalogBlocks, blocks, env = process.env) {
   const errors = []
   const warnings = []
-  for (const id of blockIds) {
-    if (!catalogBlocks[id])
-      errors.push(`blocks/${id}: no entry in catalog.json#blocks (run build:catalog)`)
+  const notes = []
+  const branch = env.GATES_PROFILE === 'branch'
+  for (const id of Object.keys(blocks)) {
+    if (catalogBlocks[id]) continue
+    if (branch)
+      notes.push(
+        `blocks/${id}: no entry in catalog.json#blocks yet; pnpm sync:base adds it on the base after merge`
+      )
+    else errors.push(`blocks/${id}: no entry in catalog.json#blocks (run build:catalog)`)
   }
-  for (const [id, p] of Object.entries(catalogBlocks)) {
+  for (const [id, p] of Object.entries(blocks)) {
     if (!Array.isArray(p.intents) || p.intents.length === 0) {
       warnings.push(`${id}: "intents" is missing or empty in blocks/${id}/block.json`)
     }
@@ -69,7 +75,7 @@ export function checkBlockMetadata(catalogBlocks, blockIds) {
       if (!skillExists(skill)) errors.push(`${id}: skill "${skill}" does not exist in skills/`)
     }
   }
-  return { errors, warnings }
+  return { errors, warnings, notes }
 }
 
 export function checkSummaryComponents(blocks) {
@@ -219,10 +225,10 @@ async function main() {
   const catalog = JSON.parse(readFileSync(CATALOG_PATH, 'utf-8'))
   const catalogBlocks = catalog.blocks || {}
   const blocks = readBlocks(resolve(SCRIPT_DIR, '..'))
-  const metadata = checkBlockMetadata(catalogBlocks, Object.keys(blocks))
+  const metadata = checkBlockMetadata(catalogBlocks, blocks)
   const pending = existsSync(PENDING_PATH) ? JSON.parse(readFileSync(PENDING_PATH, 'utf-8')) : []
   const guidelines = checkBlockGuidelines(blocks, { pending, only })
-  for (const n of guidelines.notes) process.stdout.write(`ℹ ${n}\n`)
+  for (const n of [...metadata.notes, ...guidelines.notes]) process.stdout.write(`ℹ ${n}\n`)
   const errors = [
     ...(warnIntents ? metadata.errors : [...metadata.errors, ...metadata.warnings]),
     ...guidelines.errors,
@@ -286,7 +292,7 @@ async function main() {
     process.exit(1)
   }
   process.stdout.write(
-    `✓ ${Object.keys(catalogBlocks).length} blocks: intents, skills, guidelines (${pending.length} pending) and consumer lint (baseline for ${Object.keys(baseline).length} legacy blocks)\n`
+    `✓ ${Object.keys(blocks).length} blocks: intents, skills, guidelines (${pending.length} pending) and consumer lint (baseline for ${Object.keys(baseline).length} legacy blocks)\n`
   )
 }
 

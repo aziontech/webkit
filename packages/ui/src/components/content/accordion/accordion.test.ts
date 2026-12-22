@@ -1,6 +1,6 @@
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { commands } from 'vitest/browser'
+import { commands, userEvent } from 'vitest/browser'
 import { defineComponent, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/accordion/default.vue'
@@ -448,11 +448,80 @@ describe('Accordion', () => {
       const view = render(host())
       const overviewTrigger = trigger(view, 'What is Azion')
 
-      await fireEvent.keyDown(overviewTrigger, { key: 'Enter' })
+      overviewTrigger.focus()
+      await userEvent.keyboard('{Enter}')
       await waitFor(() => expect(overviewTrigger.getAttribute('aria-expanded')).toBe('true'))
 
-      await fireEvent.keyDown(overviewTrigger, { key: ' ' })
+      await userEvent.keyboard(' ')
       await waitFor(() => expect(overviewTrigger.getAttribute('aria-expanded')).toBe('false'))
+    })
+
+    it('a held key toggles once per native click, and a consumer click listener hears the keyboard', async () => {
+      const onClick = vi.fn()
+      const Listening = defineComponent({
+        components: { Accordion, AccordionItem, AccordionTrigger, AccordionContent },
+        setup: () => ({ onClick }),
+        template: `
+          <Accordion>
+            <AccordionItem value="alpha">
+              <AccordionTrigger @click="onClick">Alpha</AccordionTrigger>
+              <AccordionContent>Alpha body.</AccordionContent>
+            </AccordionItem>
+          </Accordion>`
+      })
+      const view = render(Listening)
+      const alpha = trigger(view, 'Alpha')
+
+      alpha.focus()
+      await userEvent.keyboard('{ >3}')
+      expect(alpha.getAttribute('aria-expanded')).toBe('false')
+      await userEvent.keyboard('{/ }')
+      await waitFor(() => expect(alpha.getAttribute('aria-expanded')).toBe('true'))
+      expect(onClick).toHaveBeenCalledTimes(1)
+    })
+
+    it('follows an item value that changes after mount, for clicks and arrow keys', async () => {
+      const onUpdate = vi.fn()
+      const Reused = defineComponent({
+        components: { Accordion, AccordionItem, AccordionTrigger, AccordionContent },
+        setup: () => ({ ids: ref(['alpha', 'beta', 'gamma']), onUpdate }),
+        template: `
+          <button @click="ids = ['delta', 'epsilon', 'zeta']">Replace</button>
+          <Accordion @update:model-value="onUpdate">
+            <AccordionItem v-for="(id, i) in ids" :key="i" :value="id">
+              <AccordionTrigger>{{ id }}</AccordionTrigger>
+              <AccordionContent>Body of {{ id }}.</AccordionContent>
+            </AccordionItem>
+          </Accordion>`
+      })
+      const view = render(Reused)
+      await fireEvent.click(view.getByRole('button', { name: 'Replace' }))
+
+      const epsilon = trigger(view, 'epsilon')
+      await fireEvent.click(epsilon)
+      expect(onUpdate).toHaveBeenLastCalledWith('epsilon')
+      await waitFor(() => expect(epsilon.getAttribute('aria-expanded')).toBe('true'))
+
+      epsilon.focus()
+      await fireEvent.keyDown(epsilon, { key: 'ArrowDown' })
+      expect(document.activeElement).toBe(trigger(view, 'zeta'))
+    })
+
+    it('keeps the region named and controlled when a value holds spaces', () => {
+      const Spaced = defineComponent({
+        components: { Accordion, AccordionItem, AccordionTrigger, AccordionContent },
+        template: `
+          <Accordion default-value="Getting started">
+            <AccordionItem value="Getting started">
+              <AccordionTrigger>First steps</AccordionTrigger>
+              <AccordionContent>Create an application.</AccordionContent>
+            </AccordionItem>
+          </Accordion>`
+      })
+      const view = render(Spaced)
+      const region = view.getByRole('region', { name: 'First steps' })
+      expect(trigger(view, 'First steps').getAttribute('aria-controls')).toBe(region.id)
+      expect(region.id).not.toMatch(/\s/)
     })
 
     it('ArrowDown / ArrowUp move focus between enabled triggers, skipping disabled and wrapping', async () => {

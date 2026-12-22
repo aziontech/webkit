@@ -707,6 +707,19 @@ describe('MediaSplit', () => {
       expect(open).not.toHaveBeenCalled()
     })
 
+    it('stays inert when the band has no media to carry the link', async () => {
+      const open = stubOpen()
+      const { getByRole, getByTestId, queryByRole } = render(MediaSplit, {
+        props: { title: TITLE, mediaHref: '/site/docs' }
+      })
+
+      expect(getByTestId('media-split').hasAttribute('data-media-href')).toBe(false)
+      expect(queryByRole('link')).toBeNull()
+      await fireEvent.click(getByRole('heading', { level: 2 }), { metaKey: true })
+
+      expect(open).not.toHaveBeenCalled()
+    })
+
     it('stays inert with a javascript: mediaHref', async () => {
       const open = stubOpen()
       const { getByRole, getByTestId } = render(MediaSplit, {

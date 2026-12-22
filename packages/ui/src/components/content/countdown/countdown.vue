@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { type ComponentPublicInstance, computed, onMounted, ref, useAttrs } from 'vue'
 
   import { useLocale } from '../../../composables/use-locale/use-locale'
   import { useMinuteClock } from '../../../composables/use-minute-clock'
@@ -76,6 +76,15 @@
     return 'remaining'
   })
 
+  const tagEl = ref<ComponentPublicInstance | null>(null)
+  const redraws = ref(0)
+
+  onMounted(() => {
+    const root = tagEl.value?.$el as HTMLElement | undefined
+    const icon = root?.querySelector(':scope > i')
+    if (icon && !icon.className.includes(ICONS[state.value])) redraws.value += 1
+  })
+
   const duration = (minutes: number, unitDisplay: UnitDisplay): string => {
     const [major, minor] = durationParts(minutes).map((part) =>
       formatNumber(part.value, { style: 'unit', unit: part.unit, unitDisplay })
@@ -110,6 +119,8 @@
 <template>
   <Tag
     v-if="date"
+    :key="redraws"
+    ref="tagEl"
     data-slot="countdown"
     v-bind="$attrs"
     :data-testid="testId"

@@ -1,7 +1,9 @@
 import '../../../test/reflow.css'
 
+import { render } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import CodeEditor from './code-editor.vue'
 import { themeFromTokens } from './lib/monaco-theme'
 import type { CodeEditorMonacoTheme } from './monaco'
 
@@ -62,6 +64,23 @@ const themeIn = (variant: 'light' | 'dark') => {
   const theme = themeFromTokens(host)
   host.remove()
   return theme
+}
+
+const messageSide = (dir: 'ltr' | 'rtl') => {
+  const view = render(CodeEditor, {
+    props: {
+      modelValue: 'a',
+      ariaLabel: 'Code',
+      markers: [{ line: 1, severity: 'warning', message: 'name can be null.' }]
+    },
+    container: document.body.appendChild(Object.assign(document.createElement('div'), { dir }))
+  })
+  const box = view.getByTestId('code-editor__problem-message')
+  const text = document.createRange()
+  text.selectNodeContents(box)
+  const [outer, inner] = [box.getBoundingClientRect(), text.getBoundingClientRect()]
+  expect(inner.width).toBeLessThan(outer.width / 2)
+  return dir === 'ltr' ? inner.left - outer.left : outer.right - inner.right
 }
 
 const failures = (
@@ -153,5 +172,28 @@ describe('CodeEditor', () => {
         expect(failures(marks, 3)).toEqual([])
       })
     }
+  })
+
+  describe('plain editor width', () => {
+    it.each([
+      ['a long line', 'x'.repeat(200)],
+      ['a tab-indented line', `${'\t'.repeat(40)}return true`],
+      ['tabs between words', 'a\tbb\tccc\t'.repeat(30)]
+    ])('grows to hold %s, so the frame scrolls to its end', async (_name, modelValue) => {
+      const view = render(CodeEditor, { props: { modelValue, ariaLabel: 'Code' } })
+      view.container.setAttribute('style', 'width: 320px')
+      await document.fonts.ready
+      const input = view.getByRole('textbox') as HTMLTextAreaElement
+      const scroller = view.getByTestId('code-editor__scroller')
+      expect(input.scrollWidth).toBeLessThanOrEqual(input.clientWidth)
+      expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth)
+      view.unmount()
+    })
+  })
+})
+
+describe('CodeEditor problems', () => {
+  it.each(['ltr', 'rtl'] as const)('keeps a message beside its line number (%s)', (dir) => {
+    expect(Math.abs(messageSide(dir))).toBeLessThanOrEqual(1)
   })
 })

@@ -71,9 +71,10 @@
   async function onCopy(event: MouseEvent) {
     event.stopPropagation()
 
-    if (props.disabled || !props.value) return
+    const { value } = props
+    if (props.disabled || !value) return
 
-    if (!(await copyText(props.value))) {
+    if (!(await copyText(value))) {
       fallbackRequested.value = true
       fallbackOpen.value = true
       return
@@ -81,7 +82,7 @@
 
     copied.value = true
     announce(label.value)
-    emit('copy', event, props.value)
+    emit('copy', event, value)
 
     if (copiedTimeoutId) {
       clearTimeout(copiedTimeoutId)

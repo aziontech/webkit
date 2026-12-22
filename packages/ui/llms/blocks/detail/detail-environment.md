@@ -6,7 +6,7 @@
 - Source: `blocks/detail/detail-environment/detail-environment.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-environment")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyText](../../components/copy-text.md), [DataTable](../../components/data-table.md), `DataTableSkeleton`, [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [PageTabs](../../components/page-tabs.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyText](../../components/copy-text.md), [DataTable](../../components/data-table.md), `DataTableSkeleton`, [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [PageTabs](../../components/page-tabs.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatusIndicator](../../components/status-indicator.md), [Subheader](../../components/subheader.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellStatus`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-announcer`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-navigation`, `azion-ui-form`, `azion-ui-states`, `azion-ui-tables`
 
 ## Asked as
@@ -15,7 +15,7 @@ environment page; environment overview; environment settings; environment detail
 
 The page of one environment of a service (staging, production, a preview). The person lands here from the service's environment switch or a deployment to answer three questions: what is serving here now, who can reach it and how it gets new versions, and which addresses point at it. Overview answers them on one screen; Settings changes them; the Danger zone removes the environment. It is the page the create-drawer's Create environment leads to once the environment exists.
 
-This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. The service page (`detail/detail-resource`) links each environment here at `/workloads/:service/environments/:id`.
+This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. The service page (`detail/detail-resource`) links each environment here at `/services/:service/environments/:id`.
 
 ## When to use
 
@@ -73,7 +73,7 @@ Errors show after the first Save, under their field with `FieldError` tied by `a
 
 ### I. Not found — `EmptyState` (required)
 
-`parts/environment-not-found.vue`, rendered when `notFound` is set: a centred `EmptyState` whose title is the page's `h1`, "Environment not found", the ID it looked for, and Back to workloads.
+`parts/environment-not-found.vue`, rendered when `notFound` is set: a centred `EmptyState` whose title is the page's `h1`, "Environment not found", the ID it looked for, and Back to services.
 
 ## Data
 
@@ -136,7 +136,7 @@ In full on the API page: [detail-environment/api.md](detail-environment/api.md#l
 - Settings: the Settings tab with every band and the Danger zone.
 - SaveError: the Settings tab with unsaved edits, the policy warning, the SaveBar up and the save error at the top.
 - NoDeployments: a new environment with public access, no branch tracking and both empty cards.
-- Loading: skeletons under the tabs.
+- Loading: skeletons under the tabs; opened on Settings, its bands hold skeleton rows (`parts/environment-settings-skeleton.vue`) until the environment arrives.
 - Error: a danger `Alert` with Try again under the tabs.
 - NotFound: the Environment not found page.
 - Delete: the delete confirmation open from the Danger zone.
@@ -157,7 +157,7 @@ In full on the API page: [detail-environment/api.md](detail-environment/api.md#l
 - `NoDeployments` — A new environment: No deployment in the summary, Public access, branch tracking Off, and the Deployments and Domains cards each hold an empty state with Deploy and Add domain.
 - `Loading` — The tab bar stays; the summary list, the deployments and the domains show skeletons.
 - `Error` — The environment could not load: a danger Alert with Try again under the tab bar.
-- `NotFound` — No environment has the ID: an Environment not found page with the ID and Back to workloads.
+- `NotFound` — No environment has the ID: an Environment not found page with the ID and Back to services.
 - `Delete` — The delete confirmation open from the Danger zone, naming the domains that stop resolving and asking for the environment's name.
 
 Each variant is the same screen in another state: `get_block("detail/detail-environment", { variant })`, or the file under `blocks/detail/detail-environment/variants/`.
@@ -175,6 +175,7 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/detail/detail-environment/parts/environment-domains.vue`
 - `blocks/detail/detail-environment/parts/environment-not-found.vue`
 - `blocks/detail/detail-environment/parts/environment-save-bar.vue`
+- `blocks/detail/detail-environment/parts/environment-settings-skeleton.vue`
 - `blocks/detail/detail-environment/parts/environment-settings.vue`
 - `blocks/detail/detail-environment/parts/environment-summary-card.vue`
 - `blocks/detail/detail-environment/parts/environment-tab-bar.vue`

@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { render, waitFor, within } from '@testing-library/vue'
+import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 
@@ -34,7 +34,7 @@ import ThirdPartyLogoMarkdown from '../../../../examples/third-party-logo/markdo
 import TrackerMarkdown from '../../../../examples/tracker/markdown.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import DocMarkdown, { parseDocMarkdown } from './doc-markdown.vue'
-import { parseAttributes } from './parse-doc-markdown'
+import { parseAttributes, readDocMarkdown } from './parse-doc-markdown'
 
 const mount = (source: string, extra: Record<string, unknown> = {}, options = {}) =>
   render(DocMarkdown, { props: { source, ...extra }, ...options })
@@ -91,6 +91,109 @@ describe('DocMarkdown', () => {
     expect(headers.map((cell) => cell.textContent?.trim())).toEqual(['Name', 'Size'])
     expect(headers[1]!.getAttribute('data-align')).toBe('end')
     expect(await findByRole('cell', { name: 'site-assets' })).toBeTruthy()
+  })
+
+  it('keeps wrapped lines, code and paragraphs inside their list item', () => {
+    const { nodes, headings } = readDocMarkdown(
+      [
+        '1. First',
+        '   wrapped',
+        '',
+        '   ```bash',
+        '   npm i',
+        '',
+        'flush',
+        '     deep',
+        '   ```',
+        '',
+        '   A second paragraph.',
+        '   - Nested',
+        '     line',
+        '   <Note>',
+        '',
+        '   ### Inside',
+        '   </Note>',
+        '',
+        '',
+        '2. Second',
+        '',
+        'After.'
+      ].join('\n')
+    )
+    expect(nodes).toHaveLength(2)
+    expect(nodes[1]).toEqual({ type: 'paragraph', text: 'After.' })
+    const list = nodes[0]
+    if (list?.type !== 'list') throw new Error('no list')
+    expect(list.items.map((item) => item.text)).toEqual(['First wrapped', 'Second'])
+    expect(list.items[0]?.children).toMatchObject([
+      { type: 'code', lang: 'bash', code: 'npm i\n\nflush\n  deep' },
+      { type: 'paragraph', text: 'A second paragraph.' },
+      { type: 'list', items: [{ text: 'Nested line' }] },
+      { type: 'component', name: 'Note' }
+    ])
+    expect(headings).toEqual([{ id: 'inside', text: 'Inside', depth: 3 }])
+  })
+
+  it('reads a fence that opens on the marker line of an item', () => {
+    const { nodes } = readDocMarkdown('- ```bash\n  npm i\n  ```\n- Next')
+    expect(nodes).toEqual([
+      {
+        type: 'list',
+        ordered: false,
+        items: [
+          {
+            text: '',
+            children: [{ type: 'code', lang: 'bash', meta: {}, code: 'npm i' }]
+          },
+          { text: 'Next', children: [] }
+        ]
+      }
+    ])
+  })
+
+  it('reads a quote or a heading right under an item line as a block of the item', () => {
+    const { nodes } = readDocMarkdown('- One\n  > Quoted\n- Two\n  ### Inside')
+    expect(nodes).toMatchObject([
+      {
+        type: 'list',
+        items: [
+          { text: 'One', children: [{ type: 'blockquote' }] },
+          { text: 'Two', children: [{ type: 'heading', id: 'inside' }] }
+        ]
+      }
+    ])
+  })
+
+  it('resumes ordered numbering after an unindented block', () => {
+    const { container } = mount('1. First\n\n> Aside\n\n2. Second\n3. Third')
+    const lists = [...container.querySelectorAll('ol')]
+    expect(lists.map((el) => el.start)).toEqual([1, 2])
+    expect(lists[0]?.hasAttribute('start')).toBe(false)
+  })
+
+  it('keeps an escaped pipe inside its table cell', () => {
+    const { nodes } = readDocMarkdown(
+      '| Prop | Type |\n| --- | --- |\n| `size` | `a \\| b` |\n| c | ends \\|\n| d | e \\| |'
+    )
+    expect(nodes[0]).toMatchObject({
+      rows: [
+        ['`size`', '`a | b`'],
+        ['c', 'ends |'],
+        ['d', 'e |']
+      ]
+    })
+  })
+
+  it('anchors headings in every script and numbers the ones with no letters', () => {
+    const { container } = mount(
+      '## 日本語\n\n## Configuração\n\n## 🎉\n\n<Update label="🚀">x</Update>'
+    )
+    expect([...container.querySelectorAll('h2')].map((el) => el.id)).toEqual([
+      '日本語',
+      'configuracao',
+      'section-3',
+      'section-4-label'
+    ])
   })
 
   it('mounts the documentation components for the MDX tags', async () => {
@@ -193,6 +296,77 @@ describe('DocMarkdown', () => {
     )
     const tabs = (await findAllByRole('tab')).map((tab) => tab.textContent?.trim())
     expect(tabs).toEqual(['npm', 'pnpm'])
+  })
+
+  it('names a fence with no title by its language and keeps a written label', async () => {
+    const { findByText, queryByText } = mount(
+      '```bash\nacme login\n```\n\n```bash title="login.sh"\nacme login\n```'
+    )
+    expect(await findByText('Shell')).toBeTruthy()
+    expect(await findByText('login.sh')).toBeTruthy()
+    expect(queryByText('bash')).toBeNull()
+  })
+
+  it('renders a link or a Tooltip in a heading as its text, inside the one heading anchor', () => {
+    const source =
+      '## Use the [CLI](https://example.com/cli)\n\n### Read **[the `api` guide](/api)** for <Tooltip tip="Infrastructure as code">IaC</Tooltip>'
+    const { container } = mount(source)
+    const headings = [...container.querySelectorAll('h2, h3')]
+    expect(headings.map((el) => el.textContent?.trim())).toEqual([
+      'Use the CLI',
+      'Read the api guide for IaC'
+    ])
+    expect(headings.map((el) => el.querySelectorAll('a, button').length)).toEqual([1, 1])
+    expect(headings[1]?.querySelector('strong code')?.textContent).toBe('api')
+    expect(parseDocMarkdown(source).headings.map((heading) => heading.text)).toEqual([
+      'Use the CLI',
+      'Read the api guide for IaC'
+    ])
+  })
+
+  it('never gives two headings the same id', () => {
+    const ids = (source: string) => parseDocMarkdown(source).headings.map((heading) => heading.id)
+    expect(ids('## Setup\n\n## Setup\n\n## Setup 2')).toEqual(['setup', 'setup-2', 'setup-2-2'])
+    expect(ids('## Setup 2\n\n## Setup\n\n## Setup')).toEqual(['setup-2', 'setup', 'setup-3'])
+  })
+
+  it('keeps a tag written in inline code as code, and still mounts a real tag after it', () => {
+    const { container, getAllByTestId } = mount(
+      [
+        'Write `<StatusIndicator severity="success" label="Live" />` in a cell, then save.',
+        '',
+        'Write `<Tooltip tip="A">term</Tooltip>` for a term, such as <Tooltip tip="Run `acme`">the `acme` tool</Tooltip>.'
+      ].join('\n')
+    )
+    const [status, tooltip] = [...container.querySelectorAll('p')]
+    expect(status?.textContent).toBe(
+      'Write <StatusIndicator severity="success" label="Live" /> in a cell, then save.'
+    )
+    expect(status?.querySelectorAll('code')).toHaveLength(1)
+    expect(tooltip?.querySelector('code')?.textContent).toBe('<Tooltip tip="A">term</Tooltip>')
+    expect(getAllByTestId('doc-markdown__tooltip')).toHaveLength(1)
+    expect(tooltip?.querySelector('button code')?.textContent).toBe('acme')
+  })
+
+  it('copies a Prompt of paragraphs and a list with its sentences apart', async () => {
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+    const { container, findByRole } = mount(
+      '<Prompt>\nFirst.\n\nSecond.\n\n- One\n  1. Inner\n- Two\n</Prompt>'
+    )
+    await fireEvent.click(await findByRole('button', { name: /copy/i }))
+    expect(writeText).toHaveBeenCalledWith('First. Second. - One 1. Inner - Two')
+    expect(container.querySelector('p ul, p ol, p p')).toBeNull()
+    writeText.mockRestore()
+  })
+
+  it('keeps a list inside a callout as a real list', () => {
+    const { container } = mount('<Note>\nBefore.\n\n- One\n- Two\n</Note>')
+    expect(container.querySelectorAll('[role="note"] ul > li')).toHaveLength(2)
+  })
+
+  it('keeps a tag whose opening never closes as literal text', () => {
+    const { getByTestId } = mount('Before\n\n<Card title="Domains"')
+    expect(getByTestId('doc-markdown').textContent).toContain('<Card title="Domains"')
   })
 
   it('renders an inline Tooltip inside a sentence and keeps the rest of the line', () => {
@@ -317,9 +491,9 @@ describe('DocMarkdown', () => {
     const diagram = await findByRole('group', { name: 'Request path' })
     expect(diagram.hasAttribute('data-doc-chrome')).toBe(true)
     expect(await findByText('api.example.com')).toBeTruthy()
-    expect(
-      diagram.querySelectorAll('[data-slot="flow-diagram-node"]').length
-    ).toBeGreaterThanOrEqual(3)
+    await expect
+      .poll(() => diagram.querySelectorAll('[data-slot="flow-diagram-node"]').length)
+      .toBeGreaterThanOrEqual(3)
     expect(within(diagram).getByText('Azion')).toBeTruthy()
     await expectNoA11yViolations(container)
   })
@@ -363,7 +537,7 @@ describe('DocMarkdown', () => {
   )
 
   it('renders the text between part tags as the part value, with inline Markdown', async () => {
-    const { findByTestId, getByRole } = render(KeyValueListMarkdown)
+    const { findByTestId, findByRole } = render(KeyValueListMarkdown)
     const list = await findByTestId('key-value-list')
     await waitFor(() => expect(within(list).getAllByTestId('key-value-list-item')).toHaveLength(6))
     const items = within(list).getAllByTestId('key-value-list-item')
@@ -372,10 +546,20 @@ describe('DocMarkdown', () => {
     const status = await within(items[1]!).findByTestId('status-indicator')
     expect(status.getAttribute('data-severity')).toBe('success')
     expect(status.textContent).toContain('Active')
-    const link = getByRole('link', { name: /shop\.example\.com/ })
+    const link = await findByRole('link', { name: /shop\.example\.com/ })
     expect(link.getAttribute('href')).toBe('https://shop.example.com')
     expect(link.getAttribute('target')).toBe('_blank')
+    expect(link.closest('[data-slot="table-cell-link"]')).toBeTruthy()
     expect(items[5]!.querySelector('dd')!.textContent).toContain('—')
+  })
+
+  it('keeps a link inside a longer part value as an inline Link', async () => {
+    const source =
+      '<KeyValueList>\n<KeyValueListItem label="Domain">Served from [shop.example.com](https://shop.example.com)</KeyValueListItem>\n</KeyValueList>'
+    const { findByRole } = render(DocMarkdown, { props: { source } })
+    const link = await findByRole('link', { name: /shop\.example\.com/ })
+    expect(link.hasAttribute('data-inline')).toBe(true)
+    expect(link.closest('[data-slot="table-cell-link"]')).toBeNull()
   })
 
   it('renders the slides of a Carousel tag with its controls, and tags inside a slide', async () => {

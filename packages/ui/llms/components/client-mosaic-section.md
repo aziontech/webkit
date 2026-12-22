@@ -65,7 +65,7 @@ json_url: https://design.azion.run/components/client-mosaic-section.json
 - Two stories and six marks fill the four-column grid exactly.
 - Use `cells` when the order matters (a story between marks, a tall story at the end of a row): give each cell its `span` and `rows` (`'1'` or `'2'`) and make the spans add up to full rows of four.
 - Pick `fill` and `logoTreatment` together: a `knockout` mark reads on `white` or `primary`, a `monochrome` one on `canvas` or `surface`. Left unset, a mark on `white` or `primary` takes `knockout` and every other mark `monochrome`.
-- Set `stacked` on a cell whose mark is a stacked lockup (squarer than a wordmark) so it draws one step taller.
+- Set `stacked` on a story or a cell whose mark is a stacked lockup (squarer than a wordmark) so it draws one step taller.
 - A story without a `photo` sits on its fill; keep photos for the stories that have one.
 
 ## Related
@@ -83,7 +83,7 @@ json_url: https://design.azion.run/components/client-mosaic-section.json
 | `ariaLabel` | `string` | `''` | Accessible name of the grid. |
 | `linkLabel` | `string` | `''` | Label of the link under every story. |
 | `anchor` | `string` | `''` | In-page id set on the band so a hash link can target it. |
-| `stories` | `ClientMosaicSectionStory[]` | `[]` | The story cells, in order; each is `{ logo, logoAlt, photo?, text, href, fill?, logoTreatment? }`. The first spans two columns and two rows, the rest one column and two rows. |
+| `stories` | `ClientMosaicSectionStory[]` | `[]` | The story cells, in order; each is `{ logo, logoAlt, photo?, text, href, fill?, logoTreatment?, stacked? }`. The first spans two columns and two rows, the rest one column and two rows. |
 | `logos` | `ClientMosaicSectionLogo[]` | `[]` | The mark cells, in order; each is `{ logo, logoAlt, href, fill?, logoTreatment? }` where `fill` is `'canvas'`, `'surface'`, `'white'` or `'primary'` and `logoTreatment` is `'color'`, `'monochrome'` or `'knockout'` (the shared `ThirdPartyLogoTreatment`). |
 | `cells` | `ClientMosaicSectionCell[]` | `[]` | The cells in placement order, story and mark cells interleaved; each is `{ logo, logoAlt, href, text?, photo?, span?, rows?, fill?, logoTreatment?, stacked? }` where a cell with `text` is a story cell, `span` and `rows` are `'1'` (default) or `'2'`, and `fill` defaults to `canvas`. When set it replaces `stories` and `logos`. |
 

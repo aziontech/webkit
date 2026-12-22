@@ -3,11 +3,11 @@ name: attribute-editor
 category: input
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: c86729ed23c8fc80d78e24458c6cbb44681c09a5b499d13872466cb47ffb3b1a
+checksum: 9085fc200a3af13d18534437db5a197394719c1169420308e5a8d890c4b13a94
 created: 2026-11-11
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # AttributeEditor — Component Spec
@@ -83,25 +83,25 @@ An editable list of rows with the same fields, after Cloudscape's attribute edit
 
 ## Props
 
-| Prop                | Type                             | Default     | Required | JSDoc                                                                                                                                                                                                                                                                                                   |
-| ------------------- | -------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `definition`        | `AttributeEditorColumn[]`        | `[]`        | false    | Columns of every row: key of the item field, label, placeholder, required.                                                                                                                                                                                                                              |
-| `errors`            | `AttributeEditorErrors`          | `[]`        | false    | Error per cell, aligned with the rows (nested per group in grouped mode). Empty shows none.                                                                                                                                                                                                             |
-| `addButtonLabel`    | `string`                         | `''`        | false    | Label of the Add button. Empty uses the locale catalog.                                                                                                                                                                                                                                                 |
-| `removeButtonLabel` | `string`                         | `''`        | false    | Accessible name of the Remove button, followed by the row number. Empty uses the locale catalog.                                                                                                                                                                                                        |
-| `addGroupLabel`     | `string`                         | `''`        | false    | Label of the Add group button in grouped mode. Empty uses the locale catalog.                                                                                                                                                                                                                           |
-| `emptyTitle`        | `string`                         | `''`        | false    | Text shown when there are no rows. Empty uses the locale catalog.                                                                                                                                                                                                                                       |
-| `limit`             | `number`                         | `undefined` | false    | Most rows allowed (per group in grouped mode); Add is disabled at the limit and the rows left are announced.                                                                                                                                                                                            |
-| `groupLimit`        | `number`                         | `undefined` | false    | Most groups allowed in grouped mode.                                                                                                                                                                                                                                                                    |
-| `minItems`          | `number`                         | `0`         | false    | Fewest rows kept; rows at the minimum lose their Remove button.                                                                                                                                                                                                                                         |
-| `newItem`           | `() => TItem`                    | `undefined` | false    | Builds a new row. Unset creates an item with an empty string per column key.                                                                                                                                                                                                                            |
-| `itemRemovable`     | `(item: TItem) => boolean`       | `undefined` | false    | Hides Remove on the rows it returns false for. Unset makes every row removable.                                                                                                                                                                                                                         |
-| `size`              | `'small' \| 'medium' \| 'large'` | `'medium'`  | false    | Size of the default controls and the Remove button, on the 28 / 32 / 40 rhythm.                                                                                                                                                                                                                         |
-| `disabled`          | `boolean`                        | `false`     | false    | Disables every control, Add and Remove.                                                                                                                                                                                                                                                                 |
-| `addDisabled`       | `boolean`                        | `false`     | false    | Disables Add only, for example until the last row is filled in.                                                                                                                                                                                                                                         |
-| `reorderable`       | `boolean`                        | `false`     | false    | Shows a grip and Move up / Move down on every row (and every group in grouped mode) when there is more than one; rows move by dragging the grip, with the buttons, with Arrow Up / Arrow Down on the grip or Alt+Arrow Up / Alt+Arrow Down anywhere in the row. The new order goes out through v-model. |
+| Prop                | Type                             | Default     | Required | JSDoc                                                                                                                                                                                                                                                                                                                                      |
+| ------------------- | -------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `definition`        | `AttributeEditorColumn[]`        | `[]`        | false    | Columns of every row: key of the item field, label, placeholder, required.                                                                                                                                                                                                                                                                 |
+| `errors`            | `AttributeEditorErrors`          | `[]`        | false    | Error per cell, aligned with the rows (nested per group in grouped mode). Empty shows none.                                                                                                                                                                                                                                                |
+| `addButtonLabel`    | `string`                         | `''`        | false    | Label of the Add button. Empty uses the locale catalog.                                                                                                                                                                                                                                                                                    |
+| `removeButtonLabel` | `string`                         | `''`        | false    | Accessible name of the Remove button, followed by the row number. Empty uses the locale catalog.                                                                                                                                                                                                                                           |
+| `addGroupLabel`     | `string`                         | `''`        | false    | Label of the Add group button in grouped mode. Empty uses the locale catalog.                                                                                                                                                                                                                                                              |
+| `emptyTitle`        | `string`                         | `''`        | false    | Text shown when there are no rows. Empty uses the locale catalog.                                                                                                                                                                                                                                                                          |
+| `limit`             | `number`                         | `undefined` | false    | Most rows allowed (per group in grouped mode); Add is disabled at the limit and the rows left are announced.                                                                                                                                                                                                                               |
+| `groupLimit`        | `number`                         | `undefined` | false    | Most groups allowed in grouped mode.                                                                                                                                                                                                                                                                                                       |
+| `minItems`          | `number`                         | `0`         | false    | Fewest rows kept; rows at the minimum lose their Remove button.                                                                                                                                                                                                                                                                            |
+| `newItem`           | `() => TItem`                    | `undefined` | false    | Builds a new row. Unset creates an item with an empty string per column key.                                                                                                                                                                                                                                                               |
+| `itemRemovable`     | `(item: TItem) => boolean`       | `undefined` | false    | Hides Remove on the rows it returns false for. Unset makes every row removable.                                                                                                                                                                                                                                                            |
+| `size`              | `'small' \| 'medium' \| 'large'` | `'medium'`  | false    | Size of the default controls and the Remove button, on the 28 / 32 / 40 rhythm.                                                                                                                                                                                                                                                            |
+| `disabled`          | `boolean`                        | `false`     | false    | Disables every control, Add and Remove.                                                                                                                                                                                                                                                                                                    |
+| `addDisabled`       | `boolean`                        | `false`     | false    | Disables Add only, for example until the last row is filled in.                                                                                                                                                                                                                                                                            |
+| `reorderable`       | `boolean`                        | `false`     | false    | Shows a grip and Move up / Move down on every row (and every group in grouped mode) when there is more than one; rows move by dragging the grip, with the buttons, with Arrow Up / Arrow Down on the grip or Alt+Arrow Up / Alt+Arrow Down anywhere in the row. The new order goes out through v-model.                                    |
 | `joinKey`           | `string`                         | `''`        | false    | Grouped mode: the row field that holds how the row joins the one before (`'and'` or `'or'`, the Rules Engine `conditional`). Set, every row after the first shows its own join as a button that switches it, the first row of each group keeps `null`, and each group's Add becomes an And and an Or button. Empty joins every row by and. |
-| `ariaLabel`         | `string`                         | `''`        | false    | Accessible name of the list of rows.                                                                                                                                                                                                                                                                    |
+| `ariaLabel`         | `string`                         | `''`        | false    | Accessible name of the list of rows.                                                                                                                                                                                                                                                                                                       |
 
 The component is generic over the row: `TItem extends object`, inferred from `items`, `groups`, `newItem` or `itemRemovable` (default `AttributeEditorItem`), so every slot receives `item` typed as the consumer's own interface and a `cell-<key>` slot whose key is a field of the row receives `value` typed as that field; `update` accepts whatever the slotted control emits (`unknown`), so `@update:model-value="update"` works with any Azion UI control. `definition` keys stay `string`, so a column list written as a plain array type-checks.
 
@@ -109,9 +109,9 @@ Types (exported from `@aziontech/ui/attribute-editor`): `AttributeEditorItem = R
 
 ## v-model
 
-| Model            | Type                     | Default     | Emits           | Notes                                                                                                                                                                         |
-| ---------------- | ------------------------ | ----------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model:items`  | `TItem[]`                | `[]`        | `update:items`  | Rows in list mode, via `defineModel('items')`. A row added, removed, edited or moved goes out as the new array; unbound, the editor keeps its own rows.                       |
+| Model            | Type                     | Default     | Emits           | Notes                                                                                                                                                                                                                                                    |
+| ---------------- | ------------------------ | ----------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v-model:items`  | `TItem[]`                | `[]`        | `update:items`  | Rows in list mode, via `defineModel('items')`. A row added, removed, edited or moved goes out as the new array; unbound, the editor keeps its own rows.                                                                                                  |
 | `v-model:groups` | `TItem[][] \| undefined` | `undefined` | `update:groups` | Rows in grouped mode, via `defineModel('groups')`: every inner array is a group whose rows are joined by AND (or by each row's own join with `joinKey`), and the groups are joined by OR. Setting it (even to `[]`) switches the editor to grouped mode. |
 
 ## Events
@@ -147,31 +147,31 @@ Dynamic slot `cell-<key>` (scope `AttributeEditorCellScope<TItem, TItem[key]>`: 
 
 ## Motion & Animations
 
-| Trigger                          | Animation / Transition                                                                                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| row or group added               | `<TransitionGroup>` enter class `animate-content-enter` (never on first paint: no `appear`)                                                    | `content-enter`                                        | `motion-reduce:animate-none`    |
+| Trigger                          | Animation / Transition                                                                                                                                                                                               | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| row or group added               | `<TransitionGroup>` enter class `animate-content-enter` (never on first paint: no `appear`)                                                                                                                          | `content-enter`                                        | `motion-reduce:animate-none`    |
 | row or group removed             | `<TransitionGroup>` leave class `animate-content-exit`, the exit of the enter (same distance and duration, sinking back); the leaving element drops its `data-row` / `data-group` so focus and drag never land on it | `content-exit`                                         | `motion-reduce:animate-none`    |
-| join button hover, press         | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                  | `duration-fast-02` · `ease-productive-entrance`        | `motion-reduce:transition-none` |
-| strip hover, cell focus, invalid | `transition-colors duration-moderate-01 ease-productive-entrance` on each cell frame                                                           | `duration-moderate-01` · `ease-productive-entrance`    | `motion-reduce:transition-none` |
+| join button hover, press         | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                                                        | `duration-fast-02` · `ease-productive-entrance`        | `motion-reduce:transition-none` |
+| strip hover, cell focus, invalid | `transition-colors duration-moderate-01 ease-productive-entrance` on each cell frame                                                                                                                                 | `duration-moderate-01` · `ease-productive-entrance`    | `motion-reduce:transition-none` |
 
 Reordering moves rows without animation; the controls keep their own transitions.
 
 ## Tokens
 
-| Region                     | Token (TOKENS.md)                                                                                                                                                                          |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| column header              | `.text-label-sm`, `var(--text-default)`                                                                                                                                                    |
-| empty text                 | `.text-body-sm`, `var(--text-muted)`                                                                                                                                                       |
-| and / or connector         | `.text-label-sm`, `var(--text-muted)`, `var(--border-default)`, `var(--bg-surface)`, `var(--shape-control)`                                                                                |
+| Region                     | Token (TOKENS.md)                                                                                                                                                                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| column header              | `.text-label-sm`, `var(--text-default)`, `var(--text-muted)` when disabled                                                                                                                                                                        |
+| empty text                 | `.text-body-sm`, `var(--text-muted)`                                                                                                                                                                                                              |
+| and / or connector         | `.text-label-sm`, `var(--text-muted)`, `var(--border-default)`, `var(--bg-surface)`, `var(--shape-control)`                                                                                                                                       |
 | join button                | `.text-label-sm`, `var(--text-default)`, glyph `var(--text-muted)`, `var(--border-default)`, hover `var(--border-strong)` and `var(--bg-hover)`, press `var(--bg-active)`, `var(--bg-surface)`, `var(--shape-control)`, focus `var(--ring-color)` |
-| if label                   | `.text-label-sm`, `var(--text-muted)`                                                                                                                                                      |
-| cell frame                 | `var(--border-input)`, hover `var(--border-strong)`, `var(--bg-surface)`, `var(--shape-control)`, focus `var(--ring-color)`, invalid `var(--danger-border)`, disabled `var(--bg-disabled)` |
-| limit text                 | `.text-label-sm`, `var(--text-muted)` (the hint style)                                                                                                                                     |
-| row separator when stacked | `var(--border-muted)`                                                                                                                                                                      |
-| drag outline, drop line    | `var(--accent)`                                                                                                                                                                            |
-| grip glyph                 | `var(--text-muted)`, hover `var(--text-default)`, `var(--bg-hover)`                                                                                                                        |
-| group surface              | `var(--bg-mask)` (a translucent tint that reads on the canvas, a card and a drawer; the cells keep `var(--bg-surface)`), `var(--border-default)`, `var(--shape-card)`                      |
-| gaps                       | `var(--spacing-xs)`, `var(--spacing-sm)`, `var(--spacing-md)`                                                                                                                              |
+| if label                   | `.text-label-sm`, `var(--text-muted)`                                                                                                                                                                                                             |
+| cell frame                 | `var(--border-input)`, hover `var(--border-strong)`, `var(--bg-surface)`, `var(--shape-control)`, focus `var(--ring-color)`, invalid `var(--danger-border)`, disabled `var(--bg-disabled)`                                                        |
+| limit text                 | `.text-label-sm`, `var(--text-muted)` (the hint style)                                                                                                                                                                                            |
+| row separator when stacked | `var(--border-muted)`                                                                                                                                                                                                                             |
+| drag outline, drop line    | `var(--accent)`                                                                                                                                                                                                                                   |
+| grip glyph                 | `var(--text-muted)`, hover `var(--text-default)`, `var(--bg-hover)`                                                                                                                                                                               |
+| group surface              | `var(--bg-mask)` (a translucent tint that reads on the canvas, a card and a drawer; the cells keep `var(--bg-surface)`), `var(--border-default)`, `var(--shape-card)`                                                                             |
+| gaps                       | `var(--spacing-xs)`, `var(--spacing-sm)`, `var(--spacing-md)`                                                                                                                                                                                     |
 
 ## Theme gaps
 
@@ -189,33 +189,33 @@ Reordering moves rows without animation; the controls keep their own transitions
 
 ## Internationalization
 
-| Key                             | English source                                 | Override prop       |
-| ------------------------------- | ---------------------------------------------- | ------------------- |
-| `attributeEditor.add`           | Add new item                                   | `addButtonLabel`    |
-| `attributeEditor.remove`        | Remove item                                    | `removeButtonLabel` |
-| `attributeEditor.rowAction`     | {label} {index}                                | —                   |
-| `attributeEditor.addGroup`      | Add OR group                                   | `addGroupLabel`     |
-| `attributeEditor.addAnd` / `addOr` | And / Or                                   | —                   |
-| `attributeEditor.addJoined`     | {label} joined by {word}                       | `addButtonLabel`    |
-| `attributeEditor.emptyTitle`    | No items yet.                                  | `emptyTitle`        |
-| `attributeEditor.remaining`     | You can add {count} more.                      | `#limit` slot       |
-| `attributeEditor.limitReached`  | You have reached the limit of {limit}.         | `#limit` slot       |
-| `attributeEditor.added`         | Item {index} added.                            | —                   |
-| `attributeEditor.removed`       | Item {index} removed.                          | —                   |
-| `attributeEditor.group`         | Group {index}                                  | —                   |
-| `attributeEditor.and` / `or`    | and / or                                       | —                   |
-| `attributeEditor.if`            | if                                             | —                   |
-| `attributeEditor.changeCombinator` | {word}, change combinator                   | —                   |
-| `attributeEditor.joinChanged`   | Item {index} now joined by {word}.             | —                   |
-| `attributeEditor.reorder`       | Reorder item {index}                           | —                   |
-| `attributeEditor.reorderHint`   | Drag, or press Arrow Up or Arrow Down to move. | —                   |
-| `attributeEditor.moveUp`        | Move item {index} up                           | —                   |
-| `attributeEditor.moveDown`      | Move item {index} down                         | —                   |
-| `attributeEditor.moved`         | Item {from} moved to position {to}.            | —                   |
-| `attributeEditor.reorderGroup`  | Reorder group {index}                          | —                   |
-| `attributeEditor.moveGroupUp`   | Move group {index} up                          | —                   |
-| `attributeEditor.moveGroupDown` | Move group {index} down                        | —                   |
-| `attributeEditor.groupMoved`    | Group {from} moved to position {to}.           | —                   |
+| Key                                | English source                                 | Override prop       |
+| ---------------------------------- | ---------------------------------------------- | ------------------- |
+| `attributeEditor.add`              | Add new item                                   | `addButtonLabel`    |
+| `attributeEditor.remove`           | Remove item                                    | `removeButtonLabel` |
+| `attributeEditor.rowAction`        | {label} {index}                                | —                   |
+| `attributeEditor.addGroup`         | Add OR group                                   | `addGroupLabel`     |
+| `attributeEditor.addAnd` / `addOr` | And / Or                                       | —                   |
+| `attributeEditor.addJoined`        | {label} joined by {word}                       | `addButtonLabel`    |
+| `attributeEditor.emptyTitle`       | No items yet.                                  | `emptyTitle`        |
+| `attributeEditor.remaining`        | You can add {count} more.                      | `#limit` slot       |
+| `attributeEditor.limitReached`     | You have reached the limit of {limit}.         | `#limit` slot       |
+| `attributeEditor.added`            | Item {index} added.                            | —                   |
+| `attributeEditor.removed`          | Item {index} removed.                          | —                   |
+| `attributeEditor.group`            | Group {index}                                  | —                   |
+| `attributeEditor.and` / `or`       | and / or                                       | —                   |
+| `attributeEditor.if`               | if                                             | —                   |
+| `attributeEditor.changeCombinator` | {word}, change combinator                      | —                   |
+| `attributeEditor.joinChanged`      | Item {index} now joined by {word}.             | —                   |
+| `attributeEditor.reorder`          | Reorder item {index}                           | —                   |
+| `attributeEditor.reorderHint`      | Drag, or press Arrow Up or Arrow Down to move. | —                   |
+| `attributeEditor.moveUp`           | Move item {index} up                           | —                   |
+| `attributeEditor.moveDown`         | Move item {index} down                         | —                   |
+| `attributeEditor.moved`            | Item {from} moved to position {to}.            | —                   |
+| `attributeEditor.reorderGroup`     | Reorder group {index}                          | —                   |
+| `attributeEditor.moveGroupUp`      | Move group {index} up                          | —                   |
+| `attributeEditor.moveGroupDown`    | Move group {index} down                        | —                   |
+| `attributeEditor.groupMoved`       | Group {from} moved to position {to}.           | —                   |
 
 - Formatting: the rows left go through the plural rules of the active locale.
 
@@ -228,7 +228,7 @@ Reordering moves rows without animation; the controls keep their own transitions
 
 ## Responsive
 
-- Container queries: `@container/attribute-editor` on the root. The cells sit in one joined strip under a shared header once the box can give every column at least 128 px beside the row actions; below that every cell stacks with its own visible label and its own full frame, the connector, grip and row actions share one line above the cells, and rows are divided by a line. In grouped mode the `or` connector sits in a 48 px gutter beside each group from `@md`, and above it below `@md`. The root states which width that is in `data-fit`: `md` (472 px) for a row up to 472 px wide, `xl` (644 px) up to 644 px, `3xl` (876 px) beyond, where a row is 140 px per column (168 px at `size="large"`, whose controls and a Combobox's toggle need the room, decision R1-N3-4) plus the row actions (Remove, and the grip and Move up / Move down when `reorderable`) at the control size. Two columns with Remove switch at `@md`; four columns with the reorder controls stack until `@3xl`, so a select in a cell is never squeezed to a few characters.
+- Container queries: `@container/attribute-editor` on the root. The cells sit in one joined strip under a shared header once the box can give every column at least 128 px beside the row actions; below that every cell stacks with its own visible label and its own full frame, the connector, grip and row actions share one line above the cells (the connector starts and the actions end on the cells' edges, and a row with nothing to show there has no such line), and rows are divided by a line. In grouped mode the `or` connector sits in a 48 px gutter beside each group from `@md`, and above it below `@md`. The root states which width that is in `data-fit`: `md` (472 px) for a row up to 472 px wide, `xl` (644 px) up to 644 px, `3xl` (876 px) beyond, where a row is 140 px per column (168 px at `size="large"`, whose controls and a Combobox's toggle need the room, decision R1-N3-4) plus the row actions (Remove, and the grip and Move up / Move down when `reorderable`) at the control size. Two columns with Remove switch at `@md`; four columns with the reorder controls stack until `@3xl`, so a select in a cell is never squeezed to a few characters.
 - Narrow (≤ 640 px or a narrow container): stacked cells, Remove at the end of the row.
 - A `Checkbox` or a `Switch` in a cell keeps its own size at every width, at the start of the cell and centered on its height; every other control fills the cell.
 - Touch: buttons follow `size`; nothing depends on hover (the Remove and Move tooltips repeat their accessible names). Dragging needs a pointer; on touch the Move up / Move down buttons reorder.

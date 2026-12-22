@@ -3,8 +3,7 @@
 
   import { useChartEntrance } from '../../../composables/use-chart-entrance'
   import { useChartLabelling } from '../../../composables/use-chart-labelling'
-  import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
-  import { useElementListener } from '../../../composables/use-element-listener'
+  import { useDirection } from '../../../composables/use-direction'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
@@ -16,11 +15,9 @@
     type ChartSeries,
     formatCompact,
     formatShare,
-    normalizeSeries,
-    STEP_BACKWARD,
-    STEP_FORWARD,
-    stepIndex
+    normalizeSeries
   } from '../lib'
+  import { useDonutInteraction } from './composables/use-donut-interaction'
   import { donutSlices, LIFT, RADIUS, WIDTH } from './lib/donut-slices'
 
   defineOptions({ name: 'DonutChart', inheritAttrs: false })
@@ -90,11 +87,11 @@
   defineSlots<{
     /** Replaces the center readout. */
     center(props: { total: number; active: ChartSeries | null }): unknown
-    /** Replaces the default empty placeholder. */
+    /** Replaces the label card of the empty placeholder. */
     empty(): unknown
-    /** Actions under the default empty placeholder, such as a Clear filters button or a setup link. */
+    /** Actions on the label card of the empty placeholder, such as a Clear filters button or a setup link. */
     'empty-actions'(): unknown
-    /** Replaces the default failed placeholder. */
+    /** Replaces the label card of the failed placeholder. */
     error(): unknown
   }>()
 
@@ -182,7 +179,7 @@
   )
 
   const announcement = computed(() =>
-    active.value
+    active.value && driven.value
       ? t('donutChart.sliceReading', {
           name: active.value.name,
           value: valueText(active.value.total),
@@ -200,33 +197,13 @@
     else resetEnter()
   })
 
-  function setActive(index: number | null) {
-    if (activeIndex.value !== index) activeIndex.value = index
-  }
-
-  function onRingClick(event: MouseEvent) {
-    const index = activeIndex.value
-    const slice = index === null ? undefined : slices.value[index]
-    if (slice) emit('slice-click', event, slice.entry.source)
-  }
-
-  function onKeydown(event: globalThis.KeyboardEvent) {
-    const last = slices.value.length - 1
-    if (last < 0) return
-    const current = activeIndex.value
-    const key = logicalArrowKey(event.key, dir.value)
-    const target = stepIndex(key, current, last, STEP_FORWARD, STEP_BACKWARD)
-    if (target !== undefined) setActive(target)
-    else if (event.key === 'Escape') setActive(null)
-    else if (event.key === 'Enter' || event.key === ' ') {
-      const slice = current === null ? undefined : slices.value[current]
-      if (slice) emit('slice-click', event, slice.entry.source)
-    } else return
-    event.preventDefault()
-  }
-
-  useElementListener(ringEl, 'keydown', onKeydown)
-  useElementListener(ringEl, 'click', onRingClick)
+  const { driven, shownIndex, setActive, onPointerleave } = useDonutInteraction({
+    ringEl,
+    activeIndex,
+    slices,
+    direction: dir,
+    pick: (event, slice) => emit('slice-click', event, slice.entry.source)
+  })
 
   function toggle(event: MouseEvent, id: string) {
     const target = series.value.find((entry) => entry.id === id)
@@ -304,7 +281,7 @@
         viewBox="0 0 100 100"
         aria-hidden="true"
         class="block size-full overflow-visible"
-        @pointerleave="setActive(null)"
+        @pointerleave="onPointerleave"
       >
         <circle
           v-for="(slice, index) in slices"
@@ -319,8 +296,8 @@
           :stroke-dashoffset="slice.offset"
           :data-series="slice.id"
           :data-entered="entered || null"
-          :data-active="activeIndex === index || null"
-          :data-dimmed="(activeIndex !== null && activeIndex !== index) || null"
+          :data-active="shownIndex === index || null"
+          :data-dimmed="(shownIndex !== null && shownIndex !== index) || null"
           :style="{
             '--donut-chart-dash': slice.dash,
             '--donut-chart-width': `${WIDTH[type]}`,
@@ -373,7 +350,9 @@
           @click="toggle($event, entry.id)"
         >
           <span class="min-w-0 flex-1 truncate">{{ entry.name }}</span>
-          <span class="text-label-code-md tabular-nums text-(--text-muted)">{{ entry.value }}</span>
+          <span class="text-label-code-md tabular-nums text-(--text-muted)"
+            ><bdi>{{ entry.value }}</bdi></span
+          >
           <span class="w-10 text-end text-label-code-md tabular-nums text-(--text-muted)">{{
             entry.share
           }}</span>

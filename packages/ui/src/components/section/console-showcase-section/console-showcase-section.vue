@@ -114,7 +114,12 @@
     () => (attrs['data-testid'] as string | undefined) ?? 'console-showcase-section'
   )
 
-  const current = ref<string | undefined>(props.tabs[0]?.value)
+  const picked = ref<string>()
+
+  const current = computed<string | undefined>({
+    get: () => (props.tabs.find((tab) => tab.value === picked.value) ?? props.tabs[0])?.value,
+    set: (value) => (picked.value = value)
+  })
 
   const options = computed(() => props.tabs.map((tab) => ({ value: tab.value, label: tab.title })))
 

@@ -3,13 +3,13 @@ name: number-input
 category: input
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10789&m=dev
   node_id: 3714:10789
-checksum: f9daea0622161034bf4fa21dc710949e60984c3412208509297065f63853e1a7
+checksum: cce97dceb42d425be8af4a3ff5a5846155cbc9e2a97bd59e7a7485c9da5fd0d8
 created: 2026-06-22
-last_updated: 2026-12-11
+last_updated: 2026-12-22
 ---
 
 # Input Number — Component Spec
@@ -137,7 +137,7 @@ An optional field binds a `number | null` model and sets `nullable`:
 | surface            | `var(--bg-surface)`    |
 | text               | `var(--text-default)`  |
 | placeholder        | `var(--text-muted)`    |
-| spacing.x          | `var(--spacing-md)`    |
+| spacing.x          | `var(--spacing-sm)`    |
 | shape              | `var(--shape-control)` |
 | ring               | `var(--ring-color)`    |
 | ring-offset        | `var(--bg-canvas)`     |
@@ -161,7 +161,7 @@ An optional field binds a `number | null` model and sets `nullable`:
 - ARIA: `role="spinbutton"` on the input (native `<input type="number">` provides this); `aria-valuenow`, `aria-valuemin`, `aria-valuemax` mirror the props; `aria-invalid` mirrors `invalid`; `aria-required` mirrors `required`; spinner buttons have `aria-label` ("Increment" / "Decrement") and `tabindex="-1"` so keyboard users use arrow keys.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:transition-none` on animated state changes.
-- Touch target: on a coarse pointer the two steppers sit side by side in an 80 px column (about 40 px each), and each carries an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` that extends its hit area to 44 px tall (the frame stops clipping on a coarse pointer so the hit area is not cut). On a fine pointer the steppers stay stacked at the drawn size; arrow keys are the primary interaction. The field also has `Input`'s touch target; a press on the frame focuses the input.
+- Touch target: on a coarse pointer the two steppers sit side by side in an 80 px column (about 40 px each), and each carries an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` that extends its hit area to 44 px tall (the frame stops clipping on a coarse pointer so the hit area is not cut). On a fine pointer the steppers stay stacked at the drawn size; arrow keys are the primary interaction. The input fills the field's height, and the field also has `Input`'s touch target; a press on the frame focuses the input.
 - WAI-ARIA patterns: `spinbutton`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left

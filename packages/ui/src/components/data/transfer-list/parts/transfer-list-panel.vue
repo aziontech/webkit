@@ -105,12 +105,11 @@
   }
 
   const LIST_CLASS =
-    'm-0 flex min-h-[14rem] list-none flex-col gap-(--spacing-2xs) overflow-auto rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-xs) ' +
-    'data-[disabled]:bg-(--bg-disabled)'
+    'm-0 flex grow list-none flex-col gap-(--spacing-2xs) overflow-auto p-(--spacing-xs)'
 
   const OPTION_CLASS =
-    'cursor-pointer select-none rounded-(--shape-control) px-(--spacing-sm) py-(--spacing-xs) text-body-md text-(--text-default) ' +
-    'hover:bg-(--bg-hover) focus-ring-offset ' +
+    'cursor-pointer select-none rounded-(--shape-control) px-(--spacing-sm) py-(--spacing-xs) pointer-coarse:py-(--spacing-sm) text-body-md text-(--text-default) ' +
+    'not-aria-disabled:not-data-[selected]:hover:bg-(--bg-hover) focus-ring-offset ' +
     'data-[selected]:bg-(--bg-selected) ' +
     'aria-disabled:cursor-not-allowed'
 </script>
@@ -128,7 +127,11 @@
     >
       <slot name="title">{{ title }}</slot>
     </h3>
-    <div class="relative flex min-w-0 flex-col">
+    <div
+      :data-disabled="ctx.disabled.value || null"
+      :data-testid="`${testId}__panel`"
+      class="relative flex min-h-[14rem] min-w-0 flex-col rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) data-[disabled]:bg-(--bg-disabled)"
+    >
       <TransitionGroup
         :ref="setListEl"
         tag="ul"
@@ -158,6 +161,7 @@
           role="option"
           :data-index="index"
           :aria-selected="ctx.isSelected(side, index)"
+          :aria-disabled="ctx.disabled.value || undefined"
           :tabindex="tabindexFor(index)"
           :data-selected="ctx.isSelected(side, index) || null"
           :data-testid="`${testId}__option`"

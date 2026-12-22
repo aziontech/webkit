@@ -1117,6 +1117,49 @@ describe('MultiSelect', () => {
       cleanupTeleported()
     })
 
+    it('reaches Load more by Tab from the search field and from an option', async () => {
+      const { container } = render(LoadMore)
+      const input = container.querySelector<HTMLInputElement>('input[role="combobox"]')!
+      const more = () =>
+        document.body.querySelector<HTMLElement>(
+          '[data-testid="multi-select-content__list-state__load-more"]'
+        )
+      input.focus()
+      await userEvent.keyboard('{ArrowDown}')
+      await vi.waitFor(() => expect(document.activeElement?.getAttribute('role')).toBe('option'))
+      await userEvent.keyboard('{Tab}')
+      expect(document.activeElement).toBe(more())
+      await userEvent.keyboard('{Tab}')
+      expect(document.activeElement).toBe(input)
+      await vi.waitFor(() => expect(listbox()).toBeNull())
+      await userEvent.keyboard('{Enter}')
+      await vi.waitFor(() => expect(more()).not.toBeNull())
+      await userEvent.keyboard('{Tab}')
+      expect(document.activeElement).toBe(more())
+      await userEvent.keyboard('{Enter}')
+      expect(document.activeElement).toBe(input)
+      await vi.waitFor(() => expect(visibleOptions()).toHaveLength(6))
+      expect(more()).toBeNull()
+      await userEvent.keyboard('{Tab}')
+      await vi.waitFor(() => expect(listbox()).toBeNull())
+      cleanupTeleported()
+    })
+
+    it('leaves the keys of an IME composition to the input method', async () => {
+      const { container, emitted } = render(FieldHarness, {
+        props: { searchable: true, allowCustom: true }
+      })
+      const input = container.querySelector<HTMLInputElement>('input[role="combobox"]')!
+      await fireEvent.update(input, 'にほん')
+      await fireEvent.keyDown(input, { key: 'Enter', isComposing: true })
+      await fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 })
+      expect(emitted('create')).toBeUndefined()
+      expect(input.value).toBe('にほん')
+      await fireEvent.keyDown(input, { key: 'Enter' })
+      expect(emitted('create')).toHaveLength(1)
+      cleanupTeleported()
+    })
+
     it('caps chips at chipLimit with a +N more chip', async () => {
       const { container } = render(FieldHarness, {
         props: { chipLimit: 1, initial: ['a', 'b', 'c'] }
@@ -1277,6 +1320,18 @@ describe('MultiSelect', () => {
         document.body.querySelector('[data-testid="multi-select-content__create"]')!
       )
       expect((emitted('create')?.[1] as [Event, string])[1]).toBe('Zeta')
+      cleanupTeleported()
+    })
+
+    it('closes the open list and clears the typed text when disabled turns on', async () => {
+      const { getByRole, rerender, emitted } = render(FieldHarness, { props: { searchable: true } })
+      const input = getByRole('combobox') as HTMLInputElement
+      await userEvent.type(input, 'ga')
+      await vi.waitFor(() => expect(listbox()).not.toBeNull())
+      await rerender({ disabled: true })
+      await vi.waitFor(() => expect(listbox()).toBeNull())
+      expect(input.value).toBe('')
+      expect(emitted('search').at(-1)).toEqual([''])
       cleanupTeleported()
     })
 

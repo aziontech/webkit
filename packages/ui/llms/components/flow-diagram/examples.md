@@ -22,7 +22,7 @@ File: `examples/flow-diagram/loading.vue`
 
 ### Empty
 
-Use the empty state when there are no nodes and no composed steps: the small empty state (Nothing is connected yet.) in the same box as loading and error. Fill the `empty` slot with your own copy.
+Use the empty state when there are no nodes and no composed steps: the small empty state (Nothing is connected yet) in the same box as loading and error. Fill the `empty` slot with your own copy.
 
 File: `examples/flow-diagram/empty.vue`
 

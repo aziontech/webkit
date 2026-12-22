@@ -1,6 +1,6 @@
 ---
 title: "Copy Prompt Button"
-description: "The \"Copy prompt\" button of a docs or product home: one outline chip that copies a ready-made prompt for a coding agent and, before its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and C…"
+description: "The \"Copy prompt\" button of a docs or product home: one dark chip that copies a ready-made prompt for a coding agent and, after its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and Curso…"
 import: "@aziontech/ui/copy-prompt-button"
 structure: monolithic
 stability: ga
@@ -11,13 +11,13 @@ json_url: https://design.azion.run/components/copy-prompt-button.json
 
 # Copy Prompt Button
 
-> The "Copy prompt" button of a docs or product home: one outline chip that copies a ready-made prompt for a coding agent and, before its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and Cursor by default), each in a small framed tile, the tiles overlapping. It has the look of the copy prompt in the console sidebar: the page's surface with a `--border-default` frame, the hover and pressed state layers of an outline `Button`, a press that shrinks the content slightly, and a copied state that blurs the label out and the check with `Copied` in, in the same place.
+> The "Copy prompt" button of a docs or product home: one dark chip that copies a ready-made prompt for a coding agent and, after its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and Cursor by default). It carries the AI treatment that sets it apart from every other button: a blurred glow of white, brand blue and the logo orange that turns once behind it and rests, the brand-accent gradient over the glow, and a dark scrim over both that holds the white label at contrast.
 
 - Import: `import CopyPromptButton from '@aziontech/ui/copy-prompt-button'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [copy-prompt-button.json](copy-prompt-button.json)
 
-It follows the page theme, so it sits beside a primary button as the quieter second action, and a tooltip says what it does. The marks are decorative: an agent given as an `az-color` icon glyph keeps its brand colours, and an agent given as a `logo` file is drawn by `ThirdPartyLogo` flattened to the label's ink; their names reach screen readers as the button's description ("Works with Claude, ChatGPT, Gemini, and Cursor", the names joined as a list in the locale with `Intl.ListFormat`). With `closable` a dismiss button sits inside the chip's end edge, shown on hover and focus, and dismissing removes the chip from the layout.
+It is dark in both themes: its layers and label render under `data-theme="dark"`, while the button, its border and its focus ring stay in the page theme. A tooltip says what it does, and the copied state blurs the label out and the check with `Copied` in, in the same place. The marks are decorative: an agent given as an `az-color` icon glyph keeps its brand colours, and an agent given as a `logo` file is drawn by `ThirdPartyLogo` flattened to the label's ink; their names reach screen readers as the button's description ("Works with Claude, ChatGPT, Gemini, and Cursor", the names joined as a list in the locale with `Intl.ListFormat`). With `closable` a dismiss button sits inside the chip's end edge, shown on hover and focus, and dismissing removes the chip from the layout.
 
 ## Usage
 
@@ -68,7 +68,7 @@ It follows the page theme, so it sits beside a primary button as the quieter sec
 - `DocAgentCard`: the docs-home card that places this button in its left column.
 - `DocHero`: the docs-home masthead whose `actions` slot holds `Get started` and this button.
 - `CopyButton`: the icon-only copy control; this button shares its clipboard fallback.
-- `HighlightButton`: the AI-flow button with the glow and gradient; this chip stays an outline control so the two do not repeat each other.
+- `HighlightButton`: the AI-flow action button, which follows the page theme; this chip is dark in both themes and only copies a prompt.
 - `ThirdPartyLogo`: draws an agent mark from its asset file in the chip's ink.
 
 ## API
@@ -80,7 +80,7 @@ It follows the page theme, so it sits beside a primary button as the quieter sec
 | `value` | `string` |  | **Required.** The prompt copied to the clipboard on activation. |
 | `label` | `string` | `''` | Visible text and accessible name while idle; empty uses the catalog's `Copy prompt`. |
 | `copiedLabel` | `string` | `''` | Visible text announced after a copy; empty uses the catalog's `Copied`. |
-| `agents` | `CopyPromptButtonAgent[]` | `Claude, ChatGPT, Gemini, Cursor` | The agents whose marks lead the label, in order; each is `{ name, icon?, logo? }`, drawn from `logo` through `ThirdPartyLogo` when set and from the `icon` glyph otherwise (the default marks are `az` glyphs; `az-color` icons keep their brand colour); an empty list draws no marks. |
+| `agents` | `CopyPromptButtonAgent[]` | `Claude, ChatGPT, Gemini, Cursor` | The agents whose marks follow the label, in order; each is `{ name, icon?, logo? }`, drawn from `logo` through `ThirdPartyLogo` when set and from the `icon` glyph otherwise (the default marks are `az` glyphs; `az-color` icons keep their brand colour); an empty list draws no marks. |
 | `size` | ``CopyPromptButtonSize` \| `'large'` \| false` | `Size token, the steps of `Button`: `large` (40px) beside a large primary action, `medium` (32px) in a console card or toolbar, `small` (28px) in a dense row. `CopyPromptButtonSize` is `'small'` | 'large'`. |
 | `disabled` | `boolean` | `false` | Disables the button; `copy` is not emitted. |
 | `disabledReason` | `string` | `''` | Why the copy is unavailable. While `disabled`, the button stays focusable and carries this text as its title. |
@@ -103,7 +103,8 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 
 ## States
 
-- `data-size` on the button mirrors `size` and switches its height, label type, padding, gap and mark tiles.
+- Visual states: `idle`, `hover` (the gradient and the scrim fade to 75 % and the glow shows through), `active` (pressed: the `--bg-hover` layer adds one step, and the content shrinks to 97 %, except under reduced motion), `focus-visible` (ring), `copied` (for two seconds the idle label and marks blur out and lift 4px while the check and `Copied` blur in from 4px below, both in one grid cell, so the width does not change; the check grows from half size; each state is centred in the cell, so the shorter copied label sits in the middle of the chip), `disabled` (the AI layers are not drawn, the chip leaves `data-theme="dark"` and takes the page theme's disabled fill and text, like a disabled `Button`; the cursor is `not-allowed` and there is no hover, press or shrink; an `az-color` glyph keeps its brand colours), `dismissed` (`open` is false: the chip and its dismiss button unmount).
+- `data-size` on the button mirrors `size` and switches its height, label type, padding, gap and mark size.
 - `data-state` on the button is `idle` or `copied`, and it alone drives both label states: the idle label is shown and the copied one hidden while `idle`, and the reverse while `copied`; the hidden one rests above (idle label) or below (copied), is `opacity-0`, `pointer-events-none` and `aria-hidden`. `data-disabled` mirrors `disabled`.
 - Not applicable: `loading`, `empty`, `error`, `readonly`, `invalid`, `open`/`closed` (the tooltip owns its own open state).
 
@@ -149,7 +150,7 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 
 ### Default
 
-The outline chip beside the primary action of a docs home: the marks of the agents the prompt works with in small framed tiles, then the label. It follows the page theme, so it reads as the quieter second action next to `Get started`; the agent names reach screen readers as the description.
+The dark chip beside the primary action of a docs home: the label, then the marks of the agents the prompt works with. Its glow and gradient look the same in both themes, so it stands apart from every other button; the agent names reach screen readers as the description.
 
 File: `examples/copy-prompt-button/default.vue`
 
@@ -165,7 +166,7 @@ File: `examples/copy-prompt-button/sizes.vue`
 
 #### Disabled
 
-The prompt cannot be copied yet: `disabled` turns the frame and the label to the disabled tokens (the `az-color` marks keep their colours) and it copies nothing. When the person can fix the cause, give the reason with `disabled-reason` instead.
+The prompt cannot be copied yet: `disabled` drops the glow and takes the disabled fill and text, and it copies nothing. When the person can fix the cause, give the reason with `disabled-reason` instead.
 
 File: `examples/copy-prompt-button/disabled.vue`
 

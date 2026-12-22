@@ -132,7 +132,7 @@ Public sub-component `dialog-close`: the close (X) `IconButton`. `Dialog.Content
 
 Import: `import DialogContent from '@aziontech/ui/dialog-content'`
 
-Public sub-component `dialog-content`: the modal itself. It teleports to `body` (kept mounted through the exit transition), renders the overlay (`aria-hidden`, `dialog-content__backdrop` test id; a click on it closes the dialog when `dismissible`) and the `role="dialog"` panel, traps focus, scroll-locks the page and restores focus on close.
+Public sub-component `dialog-content`: the modal itself. It teleports to `body` (kept mounted through the exit transition), renders the overlay (`aria-hidden`, `dialog-content__backdrop` test id; a click on it closes the dialog when `dismissible`) and the `role="dialog"` panel, traps focus, scroll-locks the page and restores focus on close. The overlay sits on the panel's layer (`z-1001`), so the overlay of a dialog opened over a drawer or another dialog covers the panel underneath as well as the page.
 
 ### Dialog.Description
 

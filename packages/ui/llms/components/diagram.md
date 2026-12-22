@@ -138,7 +138,7 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 
 ### Default
 
-Use `name` when the library already has the diagram you need, here the AI Gateway cost routing. It carries its own description, so it needs no `aria-label`. Switch `name` in Controls to see every registered diagram.
+Use `name` when the library already has the diagram you need, here the AI Gateway cost routing. It carries its own description, so it needs no `aria-label`. The `DiagramName` type lists every registered name.
 
 File: `examples/diagram/default.vue`
 
@@ -146,7 +146,7 @@ File: `examples/diagram/default.vue`
 
 #### Nodes
 
-Use it to pick the node `type` for each part of a diagram. `app` is the quiet window of the consumer application; `pill` is the client; `card` is a platform piece with its eyebrow, icon and status; `item` is a model or provider with a mono line under its title; `tile` is an icon-only cell whose name shows on hover.
+Use it to pick the node `type` for each part of a diagram. `app` is the quiet window of the consumer application; `pill` is the client; `card` is a platform piece with its eyebrow, icon and status; `item` is a model or provider with a mono line under its title; `tile` is an icon cell with its name written as a caption under it.
 
 File: `examples/diagram/nodes.vue`
 

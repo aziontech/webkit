@@ -92,7 +92,7 @@ json_url: https://design.azion.run/components/recognition-marquee-section.json
 - Visual states: `default`, paused while the strip is hovered or holds focus, or while its pause control is pressed (the track carries `data-paused`)
 - Empty: when `items` is empty the band renders nothing
 - An item with a `tag` draws an accent `Tag` over its quote; an item with an `action` draws a ghost link button under the attribution (a trailing chevron when `trailing`)
-- The list is rendered twice for a seamless loop; the duplicate is `inert` and hidden under reduced motion, where the region scrolls by hand instead
+- The list repeats, at least once, until the strip is covered, so a short row loops without a gap; every duplicate is `inert` and hidden under reduced motion, where the region scrolls by hand instead
 
 ## Accessibility
 

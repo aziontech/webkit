@@ -15,7 +15,15 @@
   import { computed, nextTick, ref, watch } from 'vue'
 
   import { type ReleaseRunOutcome, useReleaseRun } from './composables/use-release-run'
-  import { cloneResource, resolvedVersion } from './lib/release-impact'
+  import {
+    cloneResource,
+    confirmMessage,
+    type ReleaseImpactState,
+    type ReleaseReach,
+    resolvedVersion,
+    setDependencyVersion,
+    successMessage
+  } from './lib/release-impact'
   import { RELEASE_IMPACT_COPY, type ReleaseImpactCopy } from './lib/release-impact-copy'
   import OutcomeActions from './parts/outcome-actions.vue'
   import ReleaseImpactPanel from './parts/release-impact-panel.vue'
@@ -72,8 +80,6 @@
     labels?: ReleaseImpactLabels
   }
 
-  type ImpactState = 'ready' | 'loading' | 'partial' | 'unavailable'
-
   const props = withDefaults(defineProps<ReleaseImpactProps>(), {
     resources: undefined,
     impact: undefined,
@@ -120,7 +126,7 @@
     () => props.impact ?? (props.loading || props.error ? [] : sampleImpact)
   )
 
-  const impactState = computed<ImpactState>(() => {
+  const impactState = computed<ReleaseImpactState>(() => {
     if (props.loading) return 'loading'
     if (props.error) return 'unavailable'
     return props.truncated ? 'partial' : 'ready'
@@ -185,13 +191,12 @@
     )
   )
 
-  const confirmBody = computed(() =>
-    copy.value.confirmBody(
-      releaseLine.value,
-      copy.value.projectsCount(projects.value.length),
-      formatList(environments.value)
-    )
-  )
+  const reach = computed<ReleaseReach>(() => ({
+    state: impactState.value,
+    release: releaseLine.value,
+    projects: projects.value.length,
+    environments: formatList(environments.value)
+  }))
 
   const unavailableMessage = computed(() =>
     impactState.value === 'partial' ? copy.value.truncated : props.error
@@ -286,7 +291,7 @@
           key="alert-2"
           v-else-if="outcome === 'succeeded'"
           severity="success"
-          :label="copy.deploySucceeded(releaseLine, copy.projectsCount(projects.length))"
+          :label="successMessage(copy, reach)"
         >
           <template #actions>
             <OutcomeActions
@@ -322,6 +327,9 @@
               :failure="refused && card.name === failedResource ? failedReason : ''"
               :labels="labels"
               @update:card="(next) => (cards[index] = next)"
+              @dependency-version="
+                (type, name, versionId) => setDependencyVersion(cards, type, name, versionId)
+              "
             />
           </section>
 
@@ -377,7 +385,7 @@
           >
             <div class="min-w-0 flex-1 @xl/save-bar:flex-none">
               <Button
-                class="w-full"
+                class="w-full align-top"
                 :label="copy.cancel"
                 variant="outline"
                 size="medium"
@@ -386,20 +394,20 @@
                 @click="(event: MouseEvent) => emit('cancel', event)"
               />
             </div>
-            <ConfirmDialog
-              v-model:open="confirmOpen"
-              :title="copy.confirmTitle"
-              :description="confirmBody"
-              :confirm-label="copy.deployRelease"
-              variant="primary"
-              size="small"
-              :disabled="!canDeploy"
-              @confirm="confirmDeploy"
-            >
-              <template #trigger>
-                <div class="min-w-0 flex-1 @xl/save-bar:flex-none">
+            <div class="min-w-0 flex-1 @xl/save-bar:flex-none">
+              <ConfirmDialog
+                v-model:open="confirmOpen"
+                :title="copy.confirmTitle"
+                :description="confirmMessage(copy, reach)"
+                :confirm-label="copy.deployRelease"
+                variant="primary"
+                size="small"
+                :disabled="!canDeploy"
+                @confirm="confirmDeploy"
+              >
+                <template #trigger>
                   <Button
-                    class="w-full"
+                    class="w-full align-top"
                     variant="primary"
                     size="medium"
                     icon="az az-cloud-upload"
@@ -422,9 +430,9 @@
                       />
                     </span>
                   </Button>
-                </div>
-              </template>
-            </ConfirmDialog>
+                </template>
+              </ConfirmDialog>
+            </div>
           </div>
         </template>
       </SaveBar>

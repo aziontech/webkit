@@ -130,7 +130,7 @@ One dot, its title and description, and the connector down to the step below it.
 
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
-| `v-model` | `string` | `''` | `update:modelValue` | The `value` of the step the reader is on, two-way through `defineModel`. A step whose `value` matches it derives `data-active` (`aria-current="step"`); activating an enabled step writes its own `value` back. |
+| `v-model` | `string` | `''` | `update:modelValue` | The `value` of the step the reader is on, two-way through `defineModel`. A step whose `value` matches it derives `data-active` and carries `aria-current="step"`; activating an enabled step writes its own `value` back. |
 
 ## States
 
@@ -152,14 +152,14 @@ The five dot looks, and what each one renders:
 | `data-status="error"` | the owner set `status="error"` | filled `--danger`, `az az-x` glyph | muted track |
 | `data-status="running"` | the owner set `status="running"` | outlined in `--border-default`, `Spinner` in place of the number | muted track |
 
-`error` and `running` outrank active: a step that is both on screen and wrong must say it is wrong. Active outranks `success`, so returning to an answered step shows where the reader is rather than what they already did.
+`error` and `running` outrank active: a step that is both on screen and wrong must say it is wrong. That covers the look and the state word only: `aria-current="step"` follows the `v-model` whatever the status. Active outranks `success`, so returning to an answered step shows where the reader is rather than what they already did.
 
 The dot is 28px (`size-7`) and every glyph in it is 16px (`text-label-lg`, the `Spinner` `size-4`), so the glyph keeps 6px of air on every side. Two fixed measures hold the rail together. The title sits in a band the height of the dot, so a step with no description reads as centred against its dot rather than hanging above it; and the connector keeps a minimum segment the height of a dot, so the fill a completed step draws is always visible even when the row carries nothing but its title. The connector stops `--spacing-xs` short of both dots: it starts that far under its own dot and runs to the bottom of its step, which is that far above the next dot.
 
 ## Accessibility
 
 - Keyboard map: `Tab` moves to each enabled step in order; `Enter` / `Space` activates the focused step and updates `v-model`. A `disabled` step is skipped by `Tab`. No roving tabindex: the rail is a list of links to steps, not a tablist.
-- ARIA: the root is a `<nav>` with `aria-label` over an `<ol>`; each step is an `<li>` holding a `<button type="button">`. The active step's button carries `aria-current="step"`; a `running` step carries `aria-busy="true"`; a disabled step is natively `disabled`. The dot glyph and the connector are `aria-hidden="true"`, and each button carries an `sr-only` word naming its state so the rail reads as more than a list of titles.
+- ARIA: the root is a `<nav>` with `aria-label` over an `<ol>`; each step is an `<li>` holding a `<button type="button">`. The active step's button carries `aria-current="step"`, also while the step is `error` or `running`; a `running` step carries `aria-busy="true"`; a disabled step is natively `disabled`. The dot glyph and the connector are `aria-hidden="true"`, and each button carries an `sr-only` word naming its state so the rail reads as more than a list of titles.
 
 ## Examples
 

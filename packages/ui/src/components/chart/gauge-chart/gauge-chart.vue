@@ -238,39 +238,46 @@
         class="col-start-1 row-start-1 flex min-w-0"
         :data-testid="`${testId}__state`"
       >
-        <slot
+        <ChartPlaceholder
           v-if="hasError"
-          name="error"
+          key="chart-placeholder-1"
+          type="error"
+          shape="gauge"
+          :title="t('chart.loadError')"
+          :description="error"
+          :retryable="hasListener('retry')"
+          :test-id="testId"
+          @retry="emit('retry', $event)"
         >
-          <ChartPlaceholder
-            type="error"
-            shape="gauge"
-            :title="t('chart.loadError')"
-            :description="error"
-            :retryable="hasListener('retry')"
-            :test-id="testId"
-            @retry="emit('retry', $event)"
-          />
-        </slot>
-        <slot
-          v-else
-          name="empty"
-        >
-          <ChartPlaceholder
-            type="empty"
-            shape="gauge"
-            :title="emptyTitle || t('gaugeChart.emptyTitle')"
-            :description="emptyDescription"
-            :test-id="testId"
+          <template
+            v-if="$slots['error']"
+            #default
           >
-            <template
-              v-if="$slots['empty-actions']"
-              #actions
-            >
-              <slot name="empty-actions" />
-            </template>
-          </ChartPlaceholder>
-        </slot>
+            <slot name="error" />
+          </template>
+        </ChartPlaceholder>
+        <ChartPlaceholder
+          v-else
+          key="chart-placeholder-2"
+          type="empty"
+          shape="gauge"
+          :title="emptyTitle || t('gaugeChart.emptyTitle')"
+          :description="emptyDescription"
+          :test-id="testId"
+        >
+          <template
+            v-if="$slots['empty']"
+            #default
+          >
+            <slot name="empty" />
+          </template>
+          <template
+            v-if="$slots['empty-actions']"
+            #actions
+          >
+            <slot name="empty-actions" />
+          </template>
+        </ChartPlaceholder>
       </div>
     </div>
     <div
@@ -367,9 +374,9 @@
       :data-size="size"
       class="mt-(--spacing-2xs) flex w-full justify-between text-label-sm tabular-nums text-(--text-muted) data-[size=large]:max-w-72 data-[size=medium]:max-w-56 data-[size=small]:max-w-40"
     >
-      <span aria-hidden="true">{{ valueText(min) }}</span>
+      <span aria-hidden="true"><bdi>{{ valueText(min) }}</bdi></span>
       <span class="sr-only">{{ rangeLabel }}</span>
-      <span aria-hidden="true">{{ valueText(max) }}</span>
+      <span aria-hidden="true"><bdi>{{ valueText(max) }}</bdi></span>
     </div>
   </figure>
 </template>

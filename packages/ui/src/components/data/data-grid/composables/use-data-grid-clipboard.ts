@@ -25,6 +25,7 @@ export interface DataGridClipboardHost {
   rowCount: () => number
   record: (row: number) => Record<string, unknown> | undefined
   labels: () => DataGridBooleanLabels
+  locale: () => string
   apply: (event: Event, edits: DataGridEdit[]) => void
   place: (active: DataGridCell, anchor?: DataGridCell) => void
   focusActive: () => void
@@ -70,7 +71,7 @@ const pasteEdits = (cells: UseDataGridCellsReturn, host: DataGridClipboardHost, 
       const column = cells.columnAt(c)
       const value = area.valueAt(r, c)
       if (!column || value === undefined) continue
-      const result = parseCell(column, value, host.labels())
+      const result = parseCell(column, value, host.labels(), host.locale())
       if (cells.editable(column) && result.valid)
         edits.push({ index: r, column, value: result.value })
       else skipped++
@@ -110,7 +111,11 @@ export function useDataGridClipboard(
     const count = edits.length
     announce(
       skipped
-        ? host.t('dataGrid.pastedSkipped', { count, skipped })
+        ? host.t('dataGrid.pastedSkipped', {
+            count,
+            skipped,
+            skippedCells: host.t('dataGrid.skipped', { count: skipped })
+          })
         : host.t('dataGrid.pasted', { count })
     )
   }

@@ -37,6 +37,7 @@
   "The `ariaLabel` prop is optional in the types on purpose: vue-tsc does not camelize `aria-*` attributes onto props, so a required `ariaLabel` made the obvious `aria-label=\"…\"` fail to type-check in a fresh create-vue app. The lint rule `azion-ui/require-accessible-name` keeps the name required instead: it flags a `ButtonGroup` with neither `aria-label` nor `aria-labelledby`.",
   "Keep the most used actions first; `visibleCount` moves the tail into More actions, never the head.",
   "Use a toggle only for a state the user can see change (wrapped lines); flip `pressed` in your `@toggle` handler: the component never stores it.",
+  "Give a disabled item a `disabledReason` when the person can act on the cause (a permission, a missing selection): the item stays reachable by keyboard and its tooltip reads the reason after the label.",
   "Set `loading` on an action while its request runs instead of disabling the whole group.",
   "Use `variant=\"ghost\"` on a surface that already has a border (a panel header) and `outline` on the canvas; use `contained` to set the buttons in one framed box, with a divider between each pair.",
   "Do not mix text buttons into the group; a text action belongs beside it as its own `Button`."
@@ -133,7 +134,7 @@
    "name": "WithOverflow",
    "title": "With overflow",
    "group": "Behavior",
-   "summary": "Use when a row has more actions than room. Outlined, small buttons with `visible-count=\"3\"`: the first three items stay in the bar and the rest, a disabled action and a menu among them, move into the More actions menu, where the pressed toggle shows its check.",
+   "summary": "Use when a row has more actions than room. Outlined, small buttons with `visible-count=\"3\"`: the first three items stay in the bar and the rest, a disabled action with its `disabledReason` and a menu among them, move into the More actions menu, where the pressed toggle shows its check.",
    "file": "examples/button-group/with-overflow.vue"
   }
  ],

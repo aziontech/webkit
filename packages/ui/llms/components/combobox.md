@@ -19,8 +19,6 @@ json_url: https://design.azion.run/components/combobox.json
 
 Naming: this is the ARIA 1.2 combobox (an editable field with suggestions, free text by default). In shadcn, `Combobox` is a searchable select whose value must come from the list; get that here with `allow-custom="false"` (or `Select` with a search field). `allowCustom` and `filter` default to `true` and are recorded as exceptions to the default-false rule: inverting them would break every consumer. The list states follow the shared list state contract (`ListState`, `size="small"`): `loading`, `error`, `emptyTitle`, `emptyDescription` and `noMatch` on the root, with `retry`; paging (`moreRows`, `loadingMore`, `moreCount`, `load-more`) is the companion part `ComboboxLoadMore` in the `load-more` slot, because the root is at the 20-prop limit, as `DataTableLoadMore` is for `DataTable`; `emptyTitle` is the no-data title and `noMatch` the text when the typed text matches nothing, the names every list uses.
 
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [Assets](#assets) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
-
 ## Usage
 
 ```vue
@@ -124,8 +122,8 @@ Two-way values (`v-model`, `v-model:open`) are in [v-model](#v-model).
 
 | Event | Payload | Notes |
 | --- | --- | --- |
-| `search` | `string` | The typed text, on each keystroke while the list is open (server filters). |
-| `create` | `(event: MouseEvent \| KeyboardEvent \| FocusEvent, value: string)` | A value that matches no option was committed (`allowCustom`). |
+| `search` | `string` | The typed text, on each keystroke while the list is open (server filters). With `filter` off it also fires once with an empty text when a search ends in a pick, a commit or a restore, so the server lists every option again; Clear always sends the empty text. |
+| `create` | `(event: MouseEvent \| KeyboardEvent \| FocusEvent, value: string)` | A value that matches no option was committed (`allowCustom`). Text that names a disabled option is never committed: the field restores the last value. |
 | `retry` | `(event: MouseEvent)` | Try again was pressed in the failed state (`error`); repeat the request. |
 
 ### Slots
@@ -158,7 +156,7 @@ Import: `import ComboboxLoadMore from '@aziontech/ui/combobox-load-more'`
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
 | `v-model` | `string` | `''` | `update:modelValue` | The committed value via `defineModel`. Changes on pick, Enter, Tab, blur and clear, not on each keystroke. |
-| `v-model:open` | `boolean` | `undefined` | `update:open` | Whether the list is open, via `defineModel('open')`: focus, typing, ArrowDown / ArrowUp, Alt+ArrowDown / ArrowUp, Escape, pick and blur update it. The list shows while it is open and has rows, is loading, has an error, has a no-match row, or has an `emptyTitle` / `emptyDescription` to show. Unbound, the field keeps it itself and starts at `defaultOpen`; bound, the parent can open or close it, and every open and close the combobox makes emits `update:open`. Opening is refused while `disabled` or `readonly`. |
+| `v-model:open` | `boolean` | `undefined` | `update:open` | Whether the list is open, via `defineModel('open')`: focus, a click on the field or its icon, typing, ArrowDown / ArrowUp, Alt+ArrowDown / ArrowUp, Escape, pick and blur update it. The list shows while it is open and has rows, is loading, has an error, has a no-match row, or has an `emptyTitle` / `emptyDescription` to show. Unbound, the field keeps it itself and starts at `defaultOpen`; bound, the parent can open or close it, and every open and close the combobox makes emits `update:open`. Opening is refused while `disabled` or `readonly`. |
 
 ## States
 
@@ -168,15 +166,15 @@ Import: `import ComboboxLoadMore from '@aziontech/ui/combobox-load-more'`
 - `data-disabled`, `data-invalid` on the root mirror the resolved props (prop or `Field`)
 - `data-clearable` on the field's anchor while the clear button shows; the field then keeps room at its inline end for the button
 - Option rows: `data-active` (the keyboard/pointer highlight), `data-selected` (equals the committed value), `data-disabled`
-- The field shows the selected option's `label` when the value equals an option's `value`, otherwise the value itself
+- The field shows the selected option's `label` when the value equals an option's `value`, otherwise the value itself; a value whose option left `options` (a narrowed server list) keeps the label it last had
 - `data-side` (`bottom` | `top`) and `data-align` (`start`) on the panel mirror where it landed after flipping; `start` follows the text direction, so under `rtl` the panel lines up with the field's right edge
 
 ## Accessibility
 
 - ARIA 1.2 combobox: the `<input>` has `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, `aria-controls` (the listbox id) and `aria-activedescendant` (the highlighted option); the list is `role="listbox"`, rows are `role="option"` with `aria-selected` and `aria-disabled`; grouped rows sit in `role="group"` named by their title (`aria-labelledby`).
-- Keyboard map: focus or `ArrowDown` opens the list, scrolled so the committed option (when the value is one of the options) sits in the middle of the list; `ArrowDown`/`ArrowUp` move the highlight (wrapping, skipping disabled rows); `Home`/`End` move it to the first/last option while the list is open (otherwise the caret moves); `Enter` commits the highlighted option, or the typed text when nothing is highlighted (`allowCustom`); `Escape` closes the list, and a second `Escape` restores the last committed text; `Tab` commits the highlighted option or the typed text and moves on; `Alt+ArrowUp` closes.
+- Keyboard map: focus, a click on the field or `ArrowDown` opens the list, scrolled so the committed option (when the value is one of the options) sits in the middle of the list; `ArrowDown`/`ArrowUp` move the highlight (wrapping, skipping disabled rows); `Home`/`End` move it to the first/last option while the list is open (otherwise the caret moves); `Enter` commits the highlighted option, or the typed text when nothing is highlighted (`allowCustom`); `Escape` closes the list, and a second `Escape` restores the last committed text; `Tab` commits the highlighted option or the typed text and moves on; `Alt+ArrowUp` closes. While the list shows a Try again or Load more button, `Tab` goes to that button first and the list stays open: `Enter` or `Space` presses it and focus returns to the field, `Shift+Tab` returns to the field, `Escape` closes the list and returns to the field, and `Tab` past the last button commits as above, closes the list and moves on. Keys of an IME composition are left to the input method.
 - Nested overlays: the open list joins the shared overlay layer stack (`useOverlayLayer`) as a transient layer (focus stays in the input), so inside a `Popover`, `Dialog` or `Drawer` picking a suggestion or pressing `Escape` closes only the list; the host overlay stays open.
-- Focus stays in the input the whole time; pointer clicks on rows and on the Try again and Load more buttons do not move focus (`mousedown.prevent` on the panel), and the input's blur does not close the list when focus moves into the panel.
+- Focus stays in the input except while `Tab` is on a Try again or Load more button; pointer clicks on rows and on the Try again and Load more buttons do not move focus (`mousedown.prevent` on the panel), and the input's blur does not close the list when focus moves into the panel; focus leaving the panel for anywhere but the field commits the typed text and closes it, as leaving the field does. Pressing the clear button does not blur the field, so the typed text is dropped, never committed.
 - Announcements go through the page's one live region (`useAnnouncer`, through `ListState`): the result count after each change of the typed text, the no-match text, "Loading options", the error message. The component writes no `aria-live` of its own.
 - Try again and Load more sit outside the `listbox` element, so they are never read as options.
 - The clear button is a real button with an accessible name ("Clear"), reachable by Tab only while there is a value, and returns focus to the input.
@@ -211,72 +209,4 @@ Import: `import ComboboxLoadMore from '@aziontech/ui/combobox-load-more'`
 
 ## Examples
 
-Each example ships in `@aziontech/ui`: open its file for the code.
-
-### Default
-
-Use when the person may pick a suggestion or type a value of their own, such as a variable name inside `Field`: typing filters the suggestions, a pick fills the field, and a name that is not listed is offered as `Use "…"` and accepted as typed. The clear button empties it.
-
-File: `examples/combobox/default.vue`
-
-### Sizes
-
-#### Sizes
-
-The whole scale side by side, as `Input`: `small` (28px), `medium` (32px, the default) and `large` (40px). Match the size of the fields around it.
-
-File: `examples/combobox/sizes.vue`
-
-### States
-
-#### Disabled
-
-Use when the value cannot change right now: the `Field`'s `disabled` turns the field off and keeps the value visible.
-
-File: `examples/combobox/disabled.vue`
-
-#### Readonly
-
-Use when the person may read the value but not change it: `readonly` shows the value without the list or editing.
-
-File: `examples/combobox/readonly.vue`
-
-#### Invalid
-
-Use when the value fails validation: `invalid` on the enclosing `Field` marks the field, and a `Field.Error` says how to fix it.
-
-File: `examples/combobox/invalid.vue`
-
-#### Loading
-
-Use while the first options load: `loading` shows the spinner in the field and the loading row in the list.
-
-File: `examples/combobox/loading.vue`
-
-#### Error
-
-Use when the options failed to load: a non-empty `error` shows the message with Try again in the list (the list state contract), and the page answers `retry` by loading again.
-
-File: `examples/combobox/error.vue`
-
-#### Load more
-
-Use for a paged list of options: place `ComboboxLoadMore` in the `load-more` slot; `more-rows` shows Load more under the options, `more-count` makes it read Load N more, the page answers `load-more` by appending the next page, and `loading-more` shows the button's loading state meanwhile.
-
-File: `examples/combobox/load-more.vue`
-
-### Content
-
-#### Groups
-
-Use when the options fall into sets: options with `group` sit under their titles (Recent, Standard); a `disabled` option stays visible with its reason but cannot be picked.
-
-File: `examples/combobox/groups.vue`
-
-### Behavior
-
-#### Server
-
-Use when the server filters the options: `filter` off, `search` starts a request and `loading` shows the spinner and the loading row. With `allowCustom` off, text that matches no region restores the last valid value.
-
-File: `examples/combobox/server.vue`
+10 examples: Default, Sizes, Disabled, Readonly, Invalid, Loading, Error, Load more, Groups, Server. Each one with its summary and code: [combobox/examples.md](combobox/examples.md).

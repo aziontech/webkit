@@ -9,6 +9,7 @@ export const tagEditor = {
   undo: 'Undo',
   undoLabel: 'Undo removal of tag {index}',
   markedForRemoval: 'This tag will be removed when you save.',
+  markedNote: 'Removed on save',
   emptyTitle: 'No tags associated with the resource.',
   remaining: {
     one: 'You can add {count} more tag.',

@@ -16,7 +16,13 @@ const FLAG_SPRITE_ROWS = [
 let flagSpriteRequest: Promise<string> | null = null
 
 export function loadFlagSprite(): Promise<string> {
-  flagSpriteRequest ??= import('../images/country-flags.webp').then((m) => m.default)
+  flagSpriteRequest ??= import('../images/country-flags.webp').then(
+    (m) => m.default,
+    (cause: unknown) => {
+      flagSpriteRequest = null
+      throw cause
+    }
+  )
   return flagSpriteRequest
 }
 

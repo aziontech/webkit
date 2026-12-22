@@ -2,7 +2,7 @@ import type { Ref } from 'vue'
 
 import { eventDirection, logicalArrowKey } from '../../../../composables/use-direction'
 import { useElementListener } from '../../../../composables/use-element-listener'
-import { type DataGridCell, HEADER } from '../lib/grid-values'
+import { cellOf, type DataGridCell, HEADER } from '../lib/grid-values'
 import type { DataGridColumn } from '../types'
 import type { UseDataGridCellsReturn } from './use-data-grid-cells'
 import type { UseDataGridCursorReturn } from './use-data-grid-cursor'
@@ -45,15 +45,6 @@ const target = (key: string, row: number, col: number, last: DataGridCell, comma
 
 const isTyped = (column: DataGridColumn | undefined): column is DataGridColumn =>
   column !== undefined && (column.type ?? 'text') !== 'boolean' && column.type !== 'select'
-
-const cellOf = (node: EventTarget | null): DataGridCell | null => {
-  const cell =
-    node instanceof Element ? node.closest('[role="gridcell"], [role="columnheader"]') : null
-  const rowIndex = Number(cell?.parentElement?.getAttribute('aria-rowindex'))
-  const colIndex = Number(cell?.getAttribute('aria-colindex'))
-  if (!cell || !rowIndex || !colIndex) return null
-  return { row: rowIndex - 2, col: colIndex - 1 }
-}
 
 function useDataGridCellKeys(
   cells: UseDataGridCellsReturn,
@@ -120,7 +111,7 @@ export function useDataGridKeyboard(
     else if (key.toLowerCase() === 'a') {
       event.preventDefault()
       const last = lastCell()
-      place({ row: Math.max(last.row, 0), col: last.col }, { row: 0, col: 0 })
+      if (last.row >= 0) place(last, { row: 0, col: 0 })
     }
   }
 
@@ -139,9 +130,5 @@ export function useDataGridKeyboard(
     if (column && event.target instanceof Element && event.target.matches('[role="separator"]'))
       return onResizeKeydown(event, column, cell.col)
     onCellKeydown(event, cell.row, cell.col)
-  })
-  useElementListener(gridEl, 'dblclick', (event: MouseEvent) => {
-    const cell = cellOf(event.target)
-    if (cell) edit.startEdit(event, cell.row, cell.col)
   })
 }

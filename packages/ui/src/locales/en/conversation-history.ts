@@ -5,7 +5,7 @@ export const conversationHistory = {
   previous7: 'Previous 7 days',
   previous30: 'Previous 30 days',
   older: 'Older',
-  emptyTitle: 'No conversations yet.',
+  emptyTitle: 'No conversations yet',
   emptyDescription: 'Your chats with the assistant appear here after you ask it something.',
   errorTitle: 'Could not load the conversations',
   delete: 'Delete {title}',

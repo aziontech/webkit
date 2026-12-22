@@ -56,6 +56,7 @@ export function useBillingMethodActions(
   watch(options.pending, (now, before) => {
     const action = lastAction.value
     if (!before || now || !action) return
+    lastAction.value = null
     const copy = options.copy()
     const error = options.actionError()
     if (error) {
@@ -68,7 +69,6 @@ export function useBillingMethodActions(
       })
       return
     }
-    lastAction.value = null
     succeed(action.type, action.method)
   })
 

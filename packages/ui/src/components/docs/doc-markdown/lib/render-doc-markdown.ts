@@ -7,7 +7,7 @@ import RegistrationFrame from '../../../layout/registration-frame/registration-f
 import Link from '../../../navigation/link/link.vue'
 import type { DocCodeGroupSample } from '../../doc-code-group/doc-code-group.vue'
 import DocHeading from '../../doc-heading/doc-heading.vue'
-import { type DocMarkdownNode, parseDocInline } from '../parse-doc-markdown'
+import { type DocMarkdownNode, parseDocHeading, parseDocInline } from '../parse-doc-markdown'
 import { CALLOUT_VARIANTS, type DocMarkdownTags, FRAMED_CLASS } from './doc-markdown-tags'
 import { EXTERNAL, inline, renderTokens, text } from './render-doc-inline'
 
@@ -21,6 +21,7 @@ export interface DocMarkdownRenderContext {
 
 type Ctx = DocMarkdownRenderContext
 type ComponentNode = Extract<DocMarkdownNode, { type: 'component' }>
+type ListNode = Extract<DocMarkdownNode, { type: 'list' }>
 type CodeNode = Extract<DocMarkdownNode, { type: 'code' }>
 
 const PART_CODE_CLASS =
@@ -32,7 +33,7 @@ function toSample(node: CodeNode): DocCodeGroupSample {
     (key) => node.meta[key] === true && key !== 'lineNumbers'
   )
   return {
-    label: (typeof title === 'string' && title) || bare || node.lang || undefined,
+    label: (typeof title === 'string' && title) || bare || undefined,
     language: node.lang || undefined,
     fileName: typeof title === 'string' ? title : undefined,
     code: node.code
@@ -67,7 +68,7 @@ function renderTabs(ctx: Ctx, node: ComponentNode, key: number): VNodeChild {
   )
 }
 
-function partInline(ctx: Ctx, source: string): VNodeChild[] {
+function partInline(ctx: Ctx, source: string, inlineLinks = false): VNodeChild[] {
   return parseDocInline(source).map((token): VNodeChild => {
     if (token.type === 'code') return h('code', { class: PART_CODE_CLASS }, token.value)
     if (token.type !== 'link') return renderTokens(ctx, [token])
@@ -75,18 +76,36 @@ function partInline(ctx: Ctx, source: string): VNodeChild[] {
       label: plainText(token.children),
       href: token.href,
       size: 'small',
+      inline: inlineLinks,
       target: EXTERNAL.test(token.href) ? '_blank' : undefined
     })
   })
 }
 
-function renderParts(ctx: Ctx, nodes: DocMarkdownNode[]): VNodeChild[] {
+function renderPartText(ctx: Ctx, source: string, key: number, partName: string): VNodeChild {
+  const isFact = partName === 'KeyValueListItem'
+  const tokens = isFact ? parseDocInline(source) : []
+  const [token] = tokens
+  if (tokens.length !== 1 || token?.type !== 'link')
+    return h('span', { key }, partInline(ctx, source, isFact))
+  const { href } = token
+  return h(ctx.tags.TableCellLink, {
+    key,
+    label: plainText(token.children),
+    href,
+    onClick: EXTERNAL.test(href)
+      ? undefined
+      : (event: globalThis.MouseEvent) => ctx.follow(event, { href })
+  })
+}
+
+function renderParts(ctx: Ctx, nodes: DocMarkdownNode[], partName = ''): VNodeChild[] {
   return nodes.flatMap((child, index) => {
-    if (child.type === 'paragraph') return [h('span', { key: index }, partInline(ctx, child.text))]
+    if (child.type === 'paragraph') return [renderPartText(ctx, child.text, index, partName)]
     if (child.type !== 'component') return []
     const part = ctx.tags.blocks[child.name]
     if (!part) return []
-    const inner = renderParts(ctx, child.children)
+    const inner = renderParts(ctx, child.children, child.name)
     return [
       h(part, { key: index, ...child.props }, inner.length ? { default: () => inner } : undefined)
     ]
@@ -162,15 +181,49 @@ function renderComponent(ctx: Ctx, node: ComponentNode, key: number): VNodeChild
   }
   if (!override && ctx.tags.chrome.has(component))
     return renderChrome(ctx, node, component, values, key)
-  const children = renderNodes(ctx, node.children, !override && ctx.tags.inlineBody.has(component))
+  const inBody = !override && ctx.tags.inlineBody.has(component)
+  const children = inBody
+    ? renderBody(ctx, node.children, ctx.tags.paragraphBody.has(component))
+    : renderNodes(ctx, node.children, false)
   if (children.length) slots['default'] = () => children
   return h(component, { key, ...values }, slots)
 }
 
-function renderList(ctx: Ctx, node: Extract<DocMarkdownNode, { type: 'list' }>, key: number) {
+function renderBody(ctx: Ctx, nodes: DocMarkdownNode[], inParagraph: boolean): VNodeChild[] {
+  return nodes.flatMap((child, index) => {
+    const rendered =
+      inParagraph && child.type === 'list'
+        ? renderInlineList(ctx, child, index)
+        : renderNode(ctx, child, index, true)
+    return index ? [' ', rendered] : [rendered]
+  })
+}
+
+function renderInlineList(ctx: Ctx, node: ListNode, key: number): VNodeChild {
+  const first = node.start ?? 1
+  return h(
+    'span',
+    { key, class: 'block pt-(--spacing-xs) first:pt-0' },
+    node.items.flatMap((item, index) => {
+      const line = h('span', { key: index, class: 'block' }, [
+        node.ordered ? `${first + index}. ` : '- ',
+        ...inline(ctx, item.text),
+        ...(item.children.length
+          ? [
+              ' ',
+              h('span', { class: 'block ps-(--spacing-md)' }, renderBody(ctx, item.children, true))
+            ]
+          : [])
+      ])
+      return index ? [' ', line] : [line]
+    })
+  )
+}
+
+function renderList(ctx: Ctx, node: ListNode, key: number) {
   return h(
     node.ordered ? 'ol' : 'ul',
-    { key },
+    { key, start: node.start },
     node.items.map((item, index) =>
       h('li', { key: index }, [
         ...inline(ctx, item.text),
@@ -187,7 +240,7 @@ function renderNode(ctx: Ctx, node: DocMarkdownNode, key: number, inBody: boolea
       return h(
         DocHeading,
         { key, level: node.depth, anchor: node.id },
-        { default: () => inline(ctx, node.text) }
+        { default: () => renderTokens(ctx, parseDocHeading(node.text)) }
       )
     case 'paragraph':
       return inBody
@@ -233,7 +286,7 @@ function renderNode(ctx: Ctx, node: DocMarkdownNode, key: number, inBody: boolea
     case 'divider':
       return h('hr', { key })
     case 'math':
-      return h(MathFormula, { key, tex: node.tex, display: true })
+      return h(MathFormula, { key, tex: node.tex, display: true, class: 'mt-(--spacing-md)' })
     case 'component':
       return renderComponent(ctx, node, key)
   }

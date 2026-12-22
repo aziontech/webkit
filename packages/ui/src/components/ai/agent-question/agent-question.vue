@@ -44,7 +44,7 @@
   }
 
   export interface AgentQuestionProps {
-    /** The question the agent asks, ending with a question mark. Backticks render as code. */
+    /** The question the agent asks, ending with a question mark. Backticks render as code. An empty one reads the locale catalog's generic question. */
     title: string
     /** One or two sentences on why the agent asks or what it does with the answer; backticks render as code. */
     description?: string
@@ -135,6 +135,8 @@
   const { asking, running, filled, text, yesLabel, noLabel, errorText, answerText } =
     useAgentQuestionAnswer({ props, model, t })
 
+  const { records, settledStatus, markSkipped } = useAgentQuestionRecords({ props, answerText })
+
   const { fieldError, onSubmit, onConfirm, resetSubmitted } = useAgentQuestionSubmit({
     props,
     model,
@@ -144,7 +146,10 @@
     running,
     filled,
     errorText,
-    emitSubmit: (event, value) => emit('submit', event, value),
+    emitSubmit: (event, value) => {
+      markSkipped(false)
+      emit('submit', event, value)
+    },
     t
   })
 
@@ -154,8 +159,6 @@
     if (props.type === 'confirm' && errorText.value) ids.push(errorId)
     return ids.length ? ids.join(' ') : undefined
   })
-
-  const { records, settledStatus } = useAgentQuestionRecords({ props, answerText })
 
   const { reviewable, reviewed, reviewedIndex, shownTitle, shownDescription, onReview } =
     useAgentQuestionReview({ props, asking, records, settledStatus, t })
@@ -196,6 +199,7 @@
 
   function onSkip(event: MouseEvent): void {
     if (running.value || !asking.value) return
+    markSkipped(true)
     emit('skip', event)
   }
 

@@ -14,9 +14,8 @@
 
   import { INVOCATIONS_COPY, type InvocationsCopy } from './invocations-copy'
   import { formatInvocationDuration, formatInvocationTime } from './invocations-format'
-  import InvocationRequestPath, {
-    type InvocationPathNode as PathNode
-  } from './parts/invocation-request-path.vue'
+  import { invocationPath } from './invocations-path'
+  import InvocationRequestPath from './parts/invocation-request-path.vue'
   import InvocationSummaryCard from './parts/invocation-summary-card.vue'
   import { sampleFunction, sampleInvocations } from './sample'
 
@@ -156,70 +155,9 @@
       : []
   )
 
-  const spanTime = (id: string) => {
-    const span = run.value?.spans.find((entry) => entry.id === id)
-    return span ? formatDuration(span.duration) : copy.value.notReached
-  }
-  const path = computed<PathNode[]>(() => {
-    const c = copy.value
-    const failed = run.value?.status === 'Failed'
-    const pick = <T>(onFail: T, onRun: T, onDone: T) =>
-      failed ? onFail : running.value ? onRun : onDone
-    return [
-      {
-        key: 'service',
-        eyebrow: c.nodeService,
-        icon: 'az az-globe',
-        title: fn.value.service,
-        label: c.stateLive,
-        severity: 'success',
-        spanId: '',
-        fields: [
-          { label: c.fieldAddress, value: fn.value.serviceAddress },
-          { label: c.fieldLocation, value: run.value?.location ?? '' }
-        ]
-      },
-      {
-        key: 'resource',
-        eyebrow: c.nodeResource,
-        icon: 'az az-box',
-        title: fn.value.resource,
-        label: c.stateActive,
-        severity: 'success',
-        spanId: '',
-        fields: [
-          { label: c.fieldMatchedRule, value: fn.value.rule },
-          { label: c.fieldPhase, value: fn.value.phase }
-        ]
-      },
-      {
-        key: 'function',
-        eyebrow: c.nodeFunction,
-        icon: 'az az-functions',
-        title: fn.value.name,
-        label: pick(c.stateFailed, c.stateRunning, c.stateActive),
-        severity: pick('danger', 'warning', 'success'),
-        spanId: 'root',
-        fields: [
-          { label: c.fieldRuntime, value: fn.value.runtime },
-          { label: c.fieldTimeInFunction, value: spanTime('root') }
-        ]
-      },
-      {
-        key: 'origin',
-        eyebrow: c.nodeOrigin,
-        icon: 'az az-server',
-        title: fn.value.origin,
-        label: pick(c.stateTimedOut, c.stateWaiting, c.stateAnswered),
-        severity: pick('danger', 'warning', 'success'),
-        spanId: 'origin',
-        fields: [
-          { label: c.fieldHost, value: fn.value.originHost },
-          { label: c.fieldTimeAtOrigin, value: spanTime('origin') }
-        ]
-      }
-    ]
-  })
+  const path = computed(() =>
+    run.value ? invocationPath(copy.value, fn.value, run.value, formatDuration) : []
+  )
 
   const lines = computed<LogViewerLine[]>(() => {
     const current = run.value
@@ -300,78 +238,76 @@
           :description="copy.emptyDescription"
           data-testid="detail-invocations__empty"
         />
-        <InvocationSummaryCard
-          v-if="run"
-          :run="run"
-          :fn="fn"
-          :runs="runs"
-          :severity="severity"
-          :running="running"
-          :facts="facts"
-          :labels="labels"
-          @replay="replay"
-          @pick="pickRun"
-          @invocation-action="(event, value) => emit('invocation-action', event, value)"
-        />
-
-        <InvocationRequestPath
-          v-if="run"
-          :path="path"
-          :labels="labels"
-          @show-span="showSpan"
-        />
-
-        <section
-          v-if="run"
-          ref="traceEl"
-          :aria-label="copy.traceTitle"
-          class="flex min-w-0 scroll-mt-(--spacing-lg) flex-col gap-(--layout-group-gap)"
-        >
-          <Subheader
-            :title="copy.traceTitle"
-            :description="copy.traceDescription"
-            size="small"
+        <template v-else>
+          <InvocationSummaryCard
+            :run="run"
+            :fn="fn"
+            :runs="runs"
+            :severity="severity"
+            :running="running"
+            :facts="facts"
+            :labels="labels"
+            @replay="replay"
+            @pick="pickRun"
+            @invocation-action="(event, value) => emit('invocation-action', event, value)"
           />
-          <Trace
-            :key="run.id"
-            v-model:selected-key="selectedSpan"
-            :spans="run.spans"
-            :aria-label="copy.traceOf(run.id)"
-          />
-        </section>
 
-        <section
-          v-if="run"
-          :aria-label="copy.logsTitle"
-          class="flex min-w-0 flex-col gap-(--layout-group-gap)"
-        >
-          <Subheader
-            :title="copy.logsTitle"
-            :description="copy.logsDescription"
-            size="small"
+          <InvocationRequestPath
+            :path="path"
+            :labels="labels"
+            @show-span="showSpan"
+          />
+
+          <section
+            ref="traceEl"
+            :aria-label="copy.traceTitle"
+            class="flex min-w-0 scroll-mt-(--spacing-lg) flex-col gap-(--layout-group-gap)"
           >
-            <template
-              v-if="running"
-              #actions
+            <Subheader
+              :title="copy.traceTitle"
+              :description="copy.traceDescription"
+              size="small"
+            />
+            <Trace
+              :key="run.id"
+              v-model:selected-key="selectedSpan"
+              :spans="run.spans"
+              :aria-label="copy.traceOf(run.id)"
+            />
+          </section>
+
+          <section
+            :aria-label="copy.logsTitle"
+            class="flex min-w-0 flex-col gap-(--layout-group-gap)"
+          >
+            <Subheader
+              :title="copy.logsTitle"
+              :description="copy.logsDescription"
+              size="small"
             >
-              <StatusIndicator
-                severity="warning"
-                live
-                :label="copy.streaming"
-              />
-            </template>
-          </Subheader>
-          <LogViewer
-            :lines="lines"
-            :loading="running && !lines.length"
-            :loading-label="copy.logsLoading"
-            copyable
-          >
-            <LogViewerContent>
-              <template #empty>{{ copy.logsEmpty }}</template>
-            </LogViewerContent>
-          </LogViewer>
-        </section>
+              <template
+                v-if="running"
+                #actions
+              >
+                <StatusIndicator
+                  severity="warning"
+                  live
+                  :label="copy.streaming"
+                />
+              </template>
+            </Subheader>
+            <LogViewer
+              :lines="lines"
+              :loading="running && !lines.length"
+              :loading-label="copy.logsLoading"
+              copyable
+            >
+              <LogViewerContent>
+                <template #empty>{{ copy.logsEmpty }}</template>
+              </LogViewerContent>
+            </LogViewer>
+          </section>
+        </template>
       </div>
     </div>
   </div>

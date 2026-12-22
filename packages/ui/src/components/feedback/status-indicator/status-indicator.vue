@@ -45,8 +45,7 @@
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'status-indicator')
 
   const ROOT_CLASS =
-    'group inline-flex min-w-0 max-w-full items-center gap-(--spacing-xs) rounded-(--shape-control) text-body-sm text-(--text-default) ' +
-    'focus-ring-offset'
+    'group inline-flex min-w-0 max-w-full align-middle items-center gap-(--spacing-xs) rounded-(--shape-control) text-body-sm text-(--text-default)'
 
   const DOT_CLASS =
     'size-2 shrink-0 rounded-full ' +

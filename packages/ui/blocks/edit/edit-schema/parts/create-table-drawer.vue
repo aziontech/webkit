@@ -25,6 +25,9 @@
     duplicateNamesOf,
     relationErrorOf,
     relationIncomplete,
+    relationsByKey,
+    relationsByName,
+    rowsByName,
     tableNameProblem
   } from '../lib/draft-table'
   import { SCHEMA_COPY, type SchemaCopy } from '../lib/schema-copy'
@@ -63,18 +66,20 @@
 
   const createForm = reactive(blankTable())
   if (props.defaultDraft.name !== undefined) createForm.name = props.defaultDraft.name
-  if (props.defaultDraft.relations)
-    createForm.relations = props.defaultDraft.relations.map((relation) => ({ ...relation }))
   const createSubmitted = ref(props.defaultSubmitted)
 
   const csv = useCsvImport(copy, (file, headers, rows) => {
+    const relations = relationsByName(createForm.relations, createForm.columns)
     createForm.columns = headers.map((header) =>
       newColumn(
         header,
         inferType(rows.map((row) => row[header] ?? '')),
-        header.toLowerCase() === 'id'
+        header.toLowerCase() === 'id',
+        '',
+        header
       )
     )
+    createForm.relations = relationsByKey(relations, createForm.columns)
     if (!createForm.name.trim()) createForm.name = file.name.replace(/\.csv$/i, '')
   })
 
@@ -100,7 +105,7 @@
   )
   const relationErrors = computed(() =>
     createForm.relations.map((relation) =>
-      createSubmitted.value ? relationErrorOf(relation, copy.value) : undefined
+      createSubmitted.value ? relationErrorOf(relation, namedColumns.value, copy.value) : undefined
     )
   )
 
@@ -113,6 +118,8 @@
   })
 
   if (props.defaultCsv) csv.apply(props.defaultCsv.file, props.defaultCsv.text)
+  if (props.defaultDraft.relations)
+    createForm.relations = relationsByKey(props.defaultDraft.relations, createForm.columns)
 
   const submit = (event: Event) => {
     createSubmitted.value = true
@@ -122,7 +129,7 @@
       tableNameError.value ||
       columnsError.value ||
       duplicateNames.value.size ||
-      createForm.relations.some(relationIncomplete) ||
+      createForm.relations.some((relation) => relationIncomplete(relation, namedColumns.value)) ||
       csv.error.value
     ) {
       focusFirstInvalid(formEl.value)
@@ -138,8 +145,8 @@
     emit('submit', event, {
       name: createForm.name.trim(),
       columns,
-      relations: createForm.relations.map((relation) => ({ ...relation })),
-      rows: csv.rows.value.map((row) => ({ ...row }))
+      relations: relationsByName(createForm.relations, namedColumns.value),
+      rows: rowsByName(csv.rows.value, namedColumns.value)
     })
   }
 

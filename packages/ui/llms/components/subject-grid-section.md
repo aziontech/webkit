@@ -83,7 +83,7 @@ json_url: https://design.azion.run/components/subject-grid-section.json
 ## States
 
 - Visual states: `default`
-- Three columns from the large breakpoint, one below the small one, on `card-grid`'s `fixed` layout (equal tracks whatever the count), so the closing cell spans the cells the subjects leave in the last row (`3 - count % 3` from the large breakpoint, `2 - count % 2` from the small one), never leaving a divider-coloured empty cell; with a count of three times n plus one it takes two thirds of the last row on desktop, as on azion.com's learning page
+- Up to three columns from the large breakpoint, one below the small one. With `closing` the grid takes `card-grid`'s `fixed` layout (equal tracks whatever the count), so the closing cell spans the cells the subjects leave in the last row (`3 - count % 3` from the large breakpoint, `2 - count % 2` from the small one), never leaving a divider-coloured empty cell; with a count of three times n plus one it takes two thirds of the last row on desktop, as on azion.com's learning page. Without `closing` it takes the `balanced` layout: two subjects sit in halves, four in two rows of two, and the cells an uneven last row leaves are filled with the canvas
 - Empty: when no subject carries a title and a linked article the band renders nothing, not the grid, not the closing cell
 
 ## Accessibility
@@ -99,7 +99,7 @@ json_url: https://design.azion.run/components/subject-grid-section.json
 
 ## Responsive
 
-- One subject per row on phones (`mobileColumns: 1`), three columns from the grid's breakpoint up; the closing cell spans two cells from the small breakpoint.
+- One subject per row on phones (`mobileColumns: 1`), up to three columns from the grid's breakpoint up; the closing cell spans the cells left in the last row.
 - No horizontal scroll at 320 px.
 
 ## Examples
@@ -108,6 +108,6 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 
 ### Default
 
-Use the band for a library of subjects with their articles, as the Learning Center places it: four subject cards with their articles and the closing call to action across the last two cells. Remove `closing` and the grid ends on the last subject; a band with no subjects renders nothing at all.
+Use the band for a library of subjects with their articles, as the Learning Center places it: two subject cards with their articles and the closing call to action in the last cell. Remove `closing` and the grid ends on the last subject; a band with no subjects renders nothing at all.
 
 File: `examples/subject-grid-section/default.vue`

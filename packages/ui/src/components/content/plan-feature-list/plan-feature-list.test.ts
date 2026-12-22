@@ -47,7 +47,9 @@ describe('PlanFeatureList', () => {
   it('hides the check glyph from assistive technology', () => {
     const view = render(PlanFeatureList, { props: { items } })
 
-    for (const glyph of view.container.querySelectorAll('.az-check')) {
+    const glyphs = view.container.querySelectorAll('.az-check')
+    expect(glyphs).toHaveLength(items.length)
+    for (const glyph of glyphs) {
       expect(glyph.getAttribute('aria-hidden')).toBe('true')
     }
   })

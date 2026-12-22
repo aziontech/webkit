@@ -43,7 +43,7 @@ The styled stylesheet holds every class Tailwind finds: the `@source` folders, i
 - `packages/ui/src/test/setup.ts`: `cleanup()` + an anchor-navigation guard (a real click on an `<a href>` would navigate and tear down the test iframe). It loads **no** CSS, on purpose; see the two modes above.
 - `packages/ui/src/test/axe.ts`: `expectNoA11yViolations(container)`; semantics only, no contrast.
 - `packages/ui/src/test/park-pointer.ts`: `parkPointer()` rests the real mouse on a 4px layer in the bottom-right corner and returns the function that removes it; `parkPointerForTest()` does the same for one test. A styled test that reads a style a `:hover` rule can change, or a test that waits for an autoplay the pointer holds, calls it first, because every file runs in one page and the mouse stays where the last test left it (decision BB-10).
-- `.github/workflows/governance.yml`: the `tests` job runs Vitest browser mode sharded (×4) + retry, only when `packages/ui` changes; the `toolkit` job runs `check:tests` (existence).
+- `.github/workflows/governance.yml`: the `tests` job runs Vitest browser mode sharded (×4) + retry, only when `packages/ui`, `packages/theme`, `packages/icons` or the lockfile changes (the styled suites compile the theme); the `toolkit` job runs `check:tests` (existence).
 - Publish-safety: `packages/ui/package.json#files` negates `*.test.ts` and `src/test/**` (verified with `pnpm --filter @aziontech/ui check:pack`, which fails when the dry-run pack lists a test file). Test files never ship to npm.
 
 ## Conventions

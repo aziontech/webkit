@@ -136,7 +136,7 @@
 
   const ROW_CLASS =
     'relative flex w-full min-w-0 items-center gap-(--spacing-md) rounded-(--shape-control) pe-(--spacing-xs) ' +
-    "data-[interactive]:before:absolute data-[interactive]:before:inset-x-0 data-[interactive]:before:-inset-y-1 data-[interactive]:before:content-[''] " +
+    "data-[interactive]:before:absolute data-[interactive]:before:inset-x-0 data-[interactive]:before:-inset-y-1 data-[interactive]:before:content-[''] pointer-coarse:data-[interactive]:before:-inset-y-1.5 " +
     'text-start text-(--text-default) no-underline transition-colors duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none focus-ring focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-surface) ' +
     'data-[interactive]:cursor-pointer data-[interactive]:hover:bg-(--bg-hover)'
@@ -177,45 +177,53 @@
       v-else-if="hasError || isEmpty"
       class="flex min-h-44 items-stretch"
     >
-      <slot
+      <ChartPlaceholder
         v-if="hasError"
-        name="error"
+        key="chart-placeholder-1"
+        type="error"
+        shape="list"
+        :title="t('barList.errorTitle')"
+        :description="error"
+        :retryable="hasListener('retry')"
+        :test-id="testId"
+        @retry="emit('retry', $event)"
       >
-        <ChartPlaceholder
-          type="error"
-          shape="list"
-          :title="t('barList.errorTitle')"
-          :description="error"
-          :retryable="hasListener('retry')"
-          :test-id="testId"
-          @retry="emit('retry', $event)"
-        />
-      </slot>
-      <slot
-        v-else
-        name="empty"
-      >
-        <ChartPlaceholder
-          type="empty"
-          shape="list"
-          :title="emptyTitle || t('barList.emptyTitle')"
-          :description="emptyDescription"
-          :test-id="testId"
+        <template
+          v-if="$slots['error']"
+          #default
         >
-          <template
-            v-if="$slots['empty-actions']"
-            #actions
-          >
-            <slot name="empty-actions" />
-          </template>
-        </ChartPlaceholder>
-      </slot>
+          <slot name="error" />
+        </template>
+      </ChartPlaceholder>
+      <ChartPlaceholder
+        v-else
+        key="chart-placeholder-2"
+        type="empty"
+        shape="list"
+        :title="emptyTitle || t('barList.emptyTitle')"
+        :description="emptyDescription"
+        :test-id="testId"
+      >
+        <template
+          v-if="$slots['empty']"
+          #default
+        >
+          <slot name="empty" />
+        </template>
+        <template
+          v-if="$slots['empty-actions']"
+          #actions
+        >
+          <slot name="empty-actions" />
+        </template>
+      </ChartPlaceholder>
     </li>
     <template v-else>
       <li
         v-for="row in rows"
         :key="row.key"
-        class="min-w-0"
+        :data-interactive="row.interactive || null"
+        class="min-w-0 pointer-coarse:data-[interactive]:py-(--spacing-2xs)"
       >
         <component
           :is="row.tag"

@@ -1,6 +1,10 @@
+import type { ChartSeries } from '@aziontech/ui/chart'
+
 import type {
+  ExecutiveSummaryDashboardChange,
   ExecutiveSummaryDashboardFormat,
-  ExecutiveSummaryDashboardMetric
+  ExecutiveSummaryDashboardMetric,
+  ExecutiveSummaryDashboardTrend
 } from './dashboard-executive-summary.vue'
 import type { ExecutiveSummaryCopy } from './executive-summary-copy'
 
@@ -57,16 +61,16 @@ export const scorecardTiles = (
   }
 ]
 
-export const trendCharts = (
-  copy: ExecutiveSummaryCopy
-): {
+export interface TrendChart {
   metric: ExecutiveSummaryDashboardMetric
   title: string
   description: string
   mark: 'area' | 'line'
   format: ExecutiveSummaryDashboardFormat
   min: number
-}[] => [
+}
+
+export const trendCharts = (copy: ExecutiveSummaryCopy): TrendChart[] => [
   {
     metric: 'revenue',
     title: copy.revenue,
@@ -116,3 +120,41 @@ export const trendCharts = (
     min: 0
   }
 ]
+
+const minimumSteps: Record<ExecutiveSummaryDashboardFormat, number> = {
+  currency: 1,
+  count: 1,
+  percentage: 5,
+  score: 10,
+  uptime: 0.1,
+  cost: 0.0001
+}
+
+export const trendMinimum = (
+  minimum: number,
+  format: ExecutiveSummaryDashboardFormat,
+  values: readonly (number | null)[]
+): number => {
+  const lowest = Math.min(
+    ...values.filter((value): value is number => value !== null && Number.isFinite(value))
+  )
+  if (!Number.isFinite(lowest) || lowest >= minimum) return minimum
+  const step = minimumSteps[format]
+  const steps = Math.floor(Number((lowest / step).toFixed(6)))
+  return Number((steps * step).toFixed(6))
+}
+
+export interface TrendCard extends TrendChart {
+  change: ExecutiveSummaryDashboardChange | null
+  series: ChartSeries[]
+}
+
+export const trendCard = (
+  chart: TrendChart,
+  data: ExecutiveSummaryDashboardTrend | undefined
+): TrendCard => ({
+  ...chart,
+  min: trendMinimum(chart.min, chart.format, data?.values ?? []),
+  change: data?.change ?? null,
+  series: data ? [{ id: chart.metric, name: chart.title, values: data.values }] : []
+})

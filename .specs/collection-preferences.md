@@ -3,11 +3,11 @@ name: collection-preferences
 category: data
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: fd7d47da15635882c17d9cdc92c9b2af0807ff8bd3f788873c5422d4273ca9bc
+checksum: 98416f56a16fd2db36e140f2cac95c53db920993328c3e82a9b577de9dac1106
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-22
 ---
 
 # CollectionPreferences — Component Spec
@@ -81,14 +81,14 @@ Types: `CollectionPreferencesValue = { pageSize?: number; columns?: { id: string
 ## v-model
 
 - **`v-model:open`**: `boolean`, default `undefined`, via `defineModel('open')`. Whether the panel is open; the trigger, Confirm, Cancel, the close button and `Esc` update it. Unbound, the panel keeps it itself and starts at `defaultOpen`.
-- **`v-model:preferences`**: `CollectionPreferencesValue`, default `{}`, via `defineModel('preferences')`. Set on Confirm with the sections shown (`update:preferences`). Unbound, the panel keeps the confirmed values itself, so it reopens on them.
+- **`v-model:preferences`**: `CollectionPreferencesValue`, default `{}`, via `defineModel('preferences')`. Confirm writes the sections shown over the current value and keeps every other key (`update:preferences`). Unbound, the panel keeps the confirmed values itself, so it reopens on them.
 
 ## Events
 
-| Event     | Payload                                                  | Notes                                          |
-| --------- | -------------------------------------------------------- | ---------------------------------------------- |
-| `confirm` | `(event: MouseEvent, value: CollectionPreferencesValue)` | Same value, for a handler that is not a model. |
-| `cancel`  | `(event: MouseEvent)`                                    | Cancel was activated; the draft is discarded.  |
+| Event     | Payload                                                  | Notes                                                                     |
+| --------- | -------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `confirm` | `(event: MouseEvent, value: CollectionPreferencesValue)` | The values of the sections shown only, for a handler that is not a model. |
+| `cancel`  | `(event: MouseEvent)`                                    | Cancel was activated; the draft is discarded.                             |
 
 ## Slots
 

@@ -264,14 +264,15 @@ changes: "What to update when Azion UI changes", in [CONTRIBUTING.md](./CONTRIBU
 ### Workspace structure
 
 ```text
-azion-ui/
+webkit/
 ├── apps/
 │   ├── docs/           # Docs site: components, blocks, foundations (static pages)
 │   ├── demos/          # Routed flows assembled from blocks with `azion-ui add`
 │   ├── visual/         # Playwright visual suite with the real theme CSS
 │   └── icons-gallery/  # Interactive icon browser
 ├── packages/
-│   ├── Azion UI/         # Reusable Vue components
+│   ├── ui/             # Reusable Vue components
+│   ├── ui-mcp/         # MCP server for AI tools
 │   ├── theme/          # Tokens and theme styles
 │   └── icons/          # Icon generation and distribution
 ├── .specs/             # Component specs (source of truth for the API)
@@ -313,7 +314,7 @@ If you are new (human or AI), open these in order — together they describe the
 #### Prerequisites
 
 - **Node.js `>= 24`** — the version lives in [`.nvmrc`](./.nvmrc) and is enforced by `engines` in the root `package.json`. With a version manager, `nvm use` (or `fnm use`) picks it up.
-- **pnpm `11.x`** — the root `packageManager` field pins the exact version. Enable Corepack once and it installs that version for you:
+- **pnpm `12.x`** — the root `packageManager` field pins the exact version. Enable Corepack once and it installs that version for you:
 
 ```bash
 corepack enable
@@ -323,7 +324,7 @@ corepack enable
 
 ```bash
 git clone https://github.com/aziontech/webkit.git
-cd Azion UI
+cd webkit
 pnpm install
 ```
 
@@ -351,7 +352,7 @@ Components ship a co-located `*.test.ts` run by **Vitest in browser mode** (real
 
 ```bash
 pnpm --filter @aziontech/ui exec playwright install chromium
-pnpm test:browser-webkit
+pnpm test:ui
 ```
 
 Pixels are covered by a separate layer, with the real theme CSS: `apps/visual` (Playwright) serves the built docs site and demos and compares screenshots of the examples, blocks and demo routes, in light and dark at 390 and 1280 px, against the committed baselines.
@@ -379,7 +380,7 @@ pnpm check:icons         # Validate icon source
 pnpm dev:icons-gallery    # Icons Gallery dev server
 
 # Tests
-pnpm test:browser-webkit            # Unit suite (headless Chromium)
+pnpm test:ui                # Unit suite (headless Chromium)
 pnpm test:ui:watch      # Unit suite in watch mode
 pnpm test:ui:ui         # Vitest UI (headed browser)
 pnpm test:ui:coverage   # v8 coverage report

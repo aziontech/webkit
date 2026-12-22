@@ -87,6 +87,27 @@ describe('CollectionPreferences', () => {
     expect(view.emitted()['update:open']?.at(-1)).toEqual([false])
   })
 
+  it('keeps the saved preferences the panel does not show on Confirm', async () => {
+    const view = render(CollectionPreferences, {
+      props: {
+        open: true,
+        sections: ['density'],
+        preferences: { pageSize: 25, columnWidths: { name: 240 }, columnLines: true }
+      }
+    })
+    await settle()
+    const panel = within(dialog())
+    await fireEvent.click(panel.getByRole('radio', { name: 'Compact' }))
+    await fireEvent.click(panel.getByRole('button', { name: 'Confirm' }))
+    expect(view.emitted<unknown[]>()['update:preferences']?.[0]?.[0]).toEqual({
+      pageSize: 25,
+      columnWidths: { name: 240 },
+      columnLines: true,
+      density: 'compact'
+    })
+    expect(view.emitted<unknown[]>()['confirm']?.[0]?.[1]).toEqual({ density: 'compact' })
+  })
+
   it('discards the draft on Cancel', async () => {
     const view = render(CollectionPreferences, {
       props: { open: true, columns, pageSizeOptions: [10, 25], preferences: { pageSize: 10 } }

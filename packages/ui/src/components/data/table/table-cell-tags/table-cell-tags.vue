@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
+  import { computed, nextTick, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -73,15 +73,20 @@
   }
 
   let watched: HTMLElement[] = []
-  onMounted(() => {
-    watched = [rowEl.value, rulerEl.value].filter((el): el is HTMLElement => el !== null)
-    for (const el of watched) watchSize(el, measure)
-    measure()
-  })
-  onBeforeUnmount(() => {
+  const observe = (els: (HTMLElement | null)[]): void => {
     for (const el of watched) unwatchSize(el, measure)
-    watched = []
-  })
+    watched = els.filter((el): el is HTMLElement => el !== null)
+    for (const el of watched) watchSize(el, measure)
+  }
+  watch(
+    [rowEl, rulerEl],
+    (els) => {
+      observe(els)
+      measure()
+    },
+    { flush: 'post' }
+  )
+  onBeforeUnmount(() => observe([]))
   watch(
     () => props.items,
     async () => {
@@ -137,7 +142,7 @@
         <span
           dir="auto"
           data-tag-text
-          class="min-w-0 truncate"
+          class="-my-(--spacing-2xs) min-w-0 truncate py-(--spacing-2xs)"
           >{{ item }}</span
         >
       </Tag>

@@ -37,6 +37,13 @@ describe('detail/detail-ticket block', () => {
     expect(recipient?.textContent).toContain(`To: ${name}`)
   })
 
+  it('shows the photo the requester and the agents have on their messages', () => {
+    const view = render(DetailTicket)
+    const avatars = [...view.container.querySelectorAll('article [data-slot="avatar"]')]
+    expect(avatars).toHaveLength(3)
+    for (const avatar of avatars) expect(avatar.querySelector('img')).not.toBeNull()
+  })
+
   it('collapses the middle of a long thread and keeps the first two and last three', () => {
     const view = render(DetailTicket)
     const thread = view.getByRole('list', { name: 'Ticket 4812 conversation' })
@@ -143,6 +150,8 @@ describe('detail/detail-ticket block', () => {
     expect(view.queryByRole('textbox', { name: 'Reply to the customer' })).toBeNull()
     await fireEvent.click(view.getByRole('button', { name: 'Reopen' }))
     expect(view.container.textContent).toContain('This ticket is solved.')
+    expect(view.container.textContent).toContain('Status changed to Solved')
+    expect(view.container.textContent).not.toContain('Next reply due')
   })
 
   it('renders the internal note variant with Add note', () => {

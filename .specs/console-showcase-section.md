@@ -3,11 +3,11 @@ name: console-showcase-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 15
+spec_version: 16
 template: 2
-checksum: 94b2d34c6b7310c52b5c99959982f9280a87cb31b1a3f510e830ce9d2b43285d
+checksum: db91f1d791d7abc8e43251adb083db7d4d07687d3059eab05f5bf18f11d42313
 created: 2026-11-11
-last_updated: 2026-12-04
+last_updated: 2026-12-22
 ---
 
 # ConsoleShowcaseSection — Component Spec
@@ -94,7 +94,7 @@ A full-width framed panel that presents a product scene (a console mock or a dia
 ## States
 
 - `data-variant` mirrors `variant`.
-- The first tab is selected on render.
+- The first tab is selected on render, and again when the selected one leaves `tabs`.
 - `--console-mockup-fade-start` / `--console-mockup-fade-end` are set for a `ConsoleMockup` scene when cropped.
 
 - Only the `console` panel paints the texture (RV-T2-1): `variant="diagram"` draws its scene on the plain canvas and keeps its bottom padding at every width, so a chart, diagram or any page-JSON content scene never sits on the dots or on the band edge. A scene that is not a console window takes `variant="diagram"`.
@@ -105,12 +105,12 @@ None of its own; `Texture` stops under reduced motion.
 
 ## Tokens
 
-| Region         | Token (TOKENS.md)                        |
-| -------------- | ---------------------------------------- |
-| frame          | From `RegistrationFrame`                 |
-| texture        | From `Texture`                           |
-| spacing        | `var(--spacing-xl)`, `var(--spacing-md)` |
-| diagram height | `var(--size-96)`                         |
+| Region              | Token (TOKENS.md)                                                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| frame               | From `RegistrationFrame`                                                                                                                                                  |
+| texture             | From `Texture`                                                                                                                                                            |
+| spacing             | `var(--spacing-xl)`, `var(--spacing-md)`                                                                                                                                  |
+| diagram height      | `var(--size-96)`                                                                                                                                                          |
 | diagram scene width | at least `min(100%, var(--container-3xl))` (RV-C2-1: a chart or a stat strip that sizes to its container gets a readable width; a scene that fills the cell is unchanged) |
 
 ## Theme gaps

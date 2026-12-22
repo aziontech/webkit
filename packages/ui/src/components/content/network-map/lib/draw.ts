@@ -14,6 +14,17 @@ export interface Paint extends Projection {
   opacity: number
 }
 
+export interface NetworkMapLabel {
+  name: string
+  x: number
+  y: number
+  width: number
+  depth: number
+}
+
+const LABEL_GAP = 3
+const LABEL_HALF_HEIGHT = 7
+
 const dotSize = (paint: Paint) => Math.min(Math.max(paint.spacing * 0.42, 1), 2.6)
 
 export function haloRadius(
@@ -50,13 +61,23 @@ export function drawSphere(paint: Paint) {
   context.stroke()
 }
 
-export function drawLand(paint: Paint) {
+function isUnderLabel(point: Projected, labels: readonly NetworkMapLabel[], dot: number) {
+  const reach = dot / 2
+  return labels.some(
+    (label) =>
+      Math.abs(point.y - label.y) < LABEL_HALF_HEIGHT + reach &&
+      point.x > label.x - LABEL_GAP - reach &&
+      point.x < label.x + label.width + LABEL_GAP + reach
+  )
+}
+
+export function drawLand(paint: Paint, labels: readonly NetworkMapLabel[] = []) {
   const { context, project } = paint
   const dot = dotSize(paint)
   context.fillStyle = paint.ink
   for (const [longitude, latitude] of landDots(paint.flat)) {
     const point = project(longitude, latitude)
-    if (!point) continue
+    if (!point || isUnderLabel(point, labels, dot)) continue
     context.globalAlpha = paint.flat
       ? paint.opacity
       : Math.min(1, paint.opacity * (0.5 + point.depth))
@@ -64,13 +85,13 @@ export function drawLand(paint: Paint) {
   }
 }
 
-export function drawNodes(paint: Paint) {
+export function drawNodes(paint: Paint, labels: readonly NetworkMapLabel[] = []) {
   const { context, project } = paint
   const size = dotSize(paint) * 1.4
   context.fillStyle = paint.accent
   for (const [longitude, latitude] of NETWORK_MAP_NODES) {
     const point = project(longitude, latitude)
-    if (!point) continue
+    if (!point || isUnderLabel(point, labels, size)) continue
     context.globalAlpha = paint.flat ? 0.55 : 0.25 + point.depth * 0.55
     context.fillRect(point.x - size / 2, point.y - size / 2, size, size)
   }
@@ -142,16 +163,15 @@ export function drawRoutes(paint: Paint, pairs: readonly [NetworkMapCity, Networ
   })
 }
 
-export function drawLabels(
+export function placeLabels(
   paint: Paint,
   cities: readonly NetworkMapCity[],
   width: number,
   height: number
-) {
+): NetworkMapLabel[] {
   const { context } = paint
   context.font = paint.font
-  context.textBaseline = 'middle'
-  const taken: { x: number; y: number; w: number }[] = []
+  const labels: NetworkMapLabel[] = []
   const ordered = [...cities].sort((a, b) => Number(a.tier === 'city') - Number(b.tier === 'city'))
   for (const city of ordered) {
     const point = paint.project(city.longitude, city.latitude)
@@ -159,13 +179,25 @@ export function drawLabels(
     const x = point.x + dotSize(paint) * 5
     const w = context.measureText(city.name).width
     if (x < 8 || x + w > width - 8 || point.y < 12 || point.y > height - 12) continue
-    const overlaps = taken.some(
-      (box) => Math.abs(box.y - point.y) < 14 && x < box.x + box.w + 8 && box.x < x + w + 8
+    const overlaps = labels.some(
+      (label) =>
+        Math.abs(label.y - point.y) < 14 && x < label.x + label.width + 8 && label.x < x + w + 8
     )
     if (overlaps) continue
-    taken.push({ x, y: point.y, w })
-    context.globalAlpha = paint.flat ? 0.9 : 0.4 + point.depth * 0.6
-    context.fillStyle = paint.muted
-    context.fillText(city.name, x, point.y)
+    labels.push({ name: city.name, x, y: point.y, width: w, depth: point.depth })
+  }
+  return labels
+}
+
+export function drawLabels(paint: Paint, labels: readonly NetworkMapLabel[]) {
+  const { context } = paint
+  context.font = paint.font
+  context.textBaseline = 'middle'
+  context.direction = 'ltr'
+  context.textAlign = 'left'
+  context.fillStyle = paint.muted
+  for (const label of labels) {
+    context.globalAlpha = paint.flat ? 0.9 : 0.4 + label.depth * 0.6
+    context.fillText(label.name, label.x, label.y)
   }
 }

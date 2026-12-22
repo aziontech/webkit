@@ -226,6 +226,42 @@ describe('Carousel', () => {
       })
     })
 
+    it('hands focus to the track when the slide that holds it scrolls out of view', async () => {
+      const { container, getAllByTestId } = render(host())
+      const track = makeTrackOverflow(container)
+      const items = getAllByTestId(ITEM_TESTID)
+      await vi.waitFor(() => expect(items[2]!.hasAttribute('inert')).toBe(true))
+
+      const link = document.createElement('a')
+      link.href = 'https://example.com/docs'
+      link.textContent = 'Read more'
+      items[0]!.append(link)
+      link.focus({ preventScroll: true })
+      expect(document.activeElement).toBe(link)
+
+      track.scrollLeft = 600
+      await vi.waitFor(() => expect(items[0]!.hasAttribute('inert')).toBe(true))
+      expect(document.activeElement).toBe(track)
+    })
+
+    it('stops the native drag of a slide link only while the track is dragged', async () => {
+      const { container } = render(host())
+      const track = makeTrackOverflow(container)
+      await vi.waitFor(() => expect(track.getAttribute('data-scrollable')).toBe('true'))
+      const slide = container.querySelector('li p') as globalThis.HTMLElement
+      const nativeDrag = () => {
+        const event = new DragEvent('dragstart', { bubbles: true, cancelable: true })
+        slide.dispatchEvent(event)
+        return event.defaultPrevented
+      }
+
+      expect(nativeDrag()).toBe(false)
+      await fireEvent.pointerDown(slide, { pointerType: 'mouse', button: 0, clientX: 300 })
+      expect(nativeDrag()).toBe(true)
+      await fireEvent.pointerUp(globalThis.window, { pointerType: 'mouse', clientX: 180 })
+      expect(nativeDrag()).toBe(false)
+    })
+
     it('leaves a track that fits its row undraggable', async () => {
       const { container } = render(host())
       const track = container.querySelector('ul') as globalThis.HTMLUListElement
@@ -452,6 +488,28 @@ describe('Carousel', () => {
         heading.compareDocumentPosition(getByTestId(PREVIOUS_TESTID)) &
           globalThis.Node.DOCUMENT_POSITION_FOLLOWING
       ).toBeTruthy()
+    })
+
+    it('centres a one-line header on its step controls', () => {
+      const view = render(
+        defineComponent({
+          components: { Carousel, CarouselItem, CarouselNext, CarouselPrevious },
+          template: `
+        <Carousel aria-label="Use cases">
+          <template #header><h2 class="text-heading-sm">See how to use</h2></template>
+          <template #controls><CarouselPrevious /><CarouselNext /></template>
+          <CarouselItem>One</CarouselItem>
+        </Carousel>
+      `
+        })
+      )
+      const middle = (el: Element) => {
+        const rect = el.getBoundingClientRect()
+        return rect.top + rect.height / 2
+      }
+      const heading = view.getByRole('heading', { level: 2 })
+      const controls = heading.closest('[data-header]')?.lastElementChild as globalThis.HTMLElement
+      expect(middle(heading)).toBeCloseTo(middle(controls), 0)
     })
 
     it('renders no header row when neither a header nor controls are given', () => {

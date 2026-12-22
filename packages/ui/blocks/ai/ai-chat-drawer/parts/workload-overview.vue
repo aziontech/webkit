@@ -45,28 +45,26 @@
       </PageHeader>
       <Card>
         <template #default>
-          <div class="p-(--spacing-md)">
-            <KeyValueList
-              :columns="3"
-              :aria-label="copy.workloadDetails"
-            >
-              <KeyValueList.Item :label="copy.status">
-                <StatusIndicator
-                  :severity="workload.severity"
-                  :label="workload.status"
-                />
-              </KeyValueList.Item>
-              <KeyValueList.Item :label="copy.domains">{{ workload.domains }}</KeyValueList.Item>
-              <KeyValueList.Item :label="copy.origin">{{ workload.origin }}</KeyValueList.Item>
-              <KeyValueList.Item :label="copy.cacheHitRatio">{{
-                workload.cacheHitRatio
-              }}</KeyValueList.Item>
-              <KeyValueList.Item :label="copy.lastDeployment">{{
-                workload.lastDeployment
-              }}</KeyValueList.Item>
-              <KeyValueList.Item :label="copy.region">{{ workload.region }}</KeyValueList.Item>
-            </KeyValueList>
-          </div>
+          <KeyValueList
+            :columns="3"
+            :aria-label="copy.workloadDetails"
+          >
+            <KeyValueList.Item :label="copy.status">
+              <StatusIndicator
+                :severity="workload.severity"
+                :label="workload.status"
+              />
+            </KeyValueList.Item>
+            <KeyValueList.Item :label="copy.domains">{{ workload.domains }}</KeyValueList.Item>
+            <KeyValueList.Item :label="copy.origin">{{ workload.origin }}</KeyValueList.Item>
+            <KeyValueList.Item :label="copy.cacheHitRatio">{{
+              workload.cacheHitRatio
+            }}</KeyValueList.Item>
+            <KeyValueList.Item :label="copy.lastDeployment">{{
+              workload.lastDeployment
+            }}</KeyValueList.Item>
+            <KeyValueList.Item :label="copy.region">{{ workload.region }}</KeyValueList.Item>
+          </KeyValueList>
         </template>
       </Card>
     </div>

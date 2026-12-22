@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { onRadioListKeydown, radioListTabIndex } from './radio-list'
+import { onNativeRadioKeydown, onRadioListKeydown, radioListTabIndex } from './radio-list'
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -59,5 +59,30 @@ describe('radio list keyboard', () => {
     radios[0]!.focus()
     await userEvent.keyboard('{ArrowLeft}')
     expect(document.activeElement).toBe(radios[2])
+  })
+
+  it('leaves an arrow with a modifier to the browser', () => {
+    const { radios, clicked } = mount()
+    const native = document.createElement('input')
+    native.type = 'radio'
+    native.name = 'plan'
+    const other = native.cloneNode() as HTMLInputElement
+    radios[0]!.parentElement!.append(native, other)
+    native.addEventListener('keydown', onNativeRadioKeydown)
+    for (const host of [radios[0]!, native]) {
+      host.focus()
+      for (const modifier of ['altKey', 'ctrlKey', 'metaKey']) {
+        const event = new KeyboardEvent('keydown', {
+          key: 'ArrowLeft',
+          cancelable: true,
+          bubbles: host !== native,
+          [modifier]: true
+        })
+        host.dispatchEvent(event)
+        expect(event.defaultPrevented).toBe(false)
+      }
+      expect(document.activeElement).toBe(host)
+    }
+    expect(clicked).toEqual([])
   })
 })

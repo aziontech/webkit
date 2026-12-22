@@ -17,6 +17,7 @@ import { en, provideLocale } from '../../../composables/use-locale'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import { describeSliderPattern } from '../../../test/patterns'
+import { snapTo, stepValuesOf } from './lib/slider-scale'
 import type { SliderValue } from './slider.vue'
 import Slider from './slider.vue'
 
@@ -647,6 +648,57 @@ describe('Slider', () => {
           (inputOf(getByTestId).getAttribute('aria-describedby') ?? '').split(/\s+/)
         ).toContain(message.closest('[id]')?.id)
       )
+    })
+  })
+
+  describe('assistive technology and the end of the track', () => {
+    const nativeSet = (input: HTMLInputElement, value: string) => {
+      input.value = value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+
+    it('commits a value the native range reports without a key press', () => {
+      const { getByTestId, emitted } = render(Slider, { props: { ...LABEL, modelValue: 40 } })
+      nativeSet(inputOf(getByTestId), '45')
+      expect(emitted('change')).toEqual([[45]])
+      nativeSet(inputOf(getByTestId), '45')
+      expect(emitted('change')).toEqual([[45]])
+    })
+
+    it('commits the whole range from one native thumb', () => {
+      const { getAllByTestId, emitted } = render(Slider, {
+        props: { ...LABEL, modelValue: [20, 60] as SliderValue }
+      })
+      nativeSet(getAllByTestId('slider__input')[1] as HTMLInputElement, '70')
+      expect(emitted('change')).toEqual([[[20, 70]]])
+    })
+
+    it('commits nothing while readonly', () => {
+      const { getByTestId, emitted } = render(Slider, {
+        props: { ...LABEL, modelValue: 40, readonly: true }
+      })
+      nativeSet(inputOf(getByTestId), '45')
+      expect(emitted('change')).toBeUndefined()
+    })
+
+    it('stops on the last whole step when the step does not divide the range', async () => {
+      const { getByTestId, emitted } = render(Slider, {
+        props: { ...LABEL, step: 30, modelValue: 60 }
+      })
+      const input = inputOf(getByTestId)
+      await press(input, 'End')
+      expect(emitted('change')).toEqual([[90]])
+    })
+
+    it('snaps inside the range and reaches a fractional maximum', () => {
+      const scale = { min: 0, max: 100, step: 30 }
+      expect([95, 100, 110, 120, -40].map((value) => snapTo(scale, value))).toEqual([
+        90, 90, 90, 90, 0
+      ])
+      expect(snapTo({ min: 0, max: 0.3, step: 0.1 }, 0.3)).toBe(0.3)
+      expect(stepValuesOf({ min: 0, max: 0.3, step: 0.1 }, true)).toHaveLength(4)
+      expect(snapTo({ min: 0, max: 1, step: 0.1 }, 2)).toBe(1)
     })
   })
 })

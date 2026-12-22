@@ -51,7 +51,10 @@
         <Chart.Line />
         <Chart.Crosshair />
         <Chart.Tooltip />
-        <Chart.Legend total />
+        <Chart.Legend
+          total
+          class="mx-(--spacing-md) mb-(--spacing-md)"
+        />
       </Chart>
     </ChartCard.Content>
   </ChartCard>

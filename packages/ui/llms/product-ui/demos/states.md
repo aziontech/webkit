@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 > The screens a console shows when there is nothing normal to show: loading, first use, a failed page, a failed request to a website, a form with mistakes and an upload. Each one has its own address, so you can copy the one you need.
 
-- Install: `npx @aziontech/ui add flow/states` (210 files)
+- Install: `npx @aziontech/ui add flow/states` (213 files)
 - Open: https://design.azion.run/demos/console/states/loading
 - MCP: `search_demos("states")`
 
@@ -62,7 +62,7 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 ## Files
 
-The command writes 210 files: the pages and shared files below, the copies of 24 blocks and their parts, and one file of routes.
+The command writes 213 files: the pages and shared files below, the copies of 24 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -82,12 +82,15 @@ The command writes 210 files: the pages and shared files below, the copies of 24
 - `src/components/organization-create-drawer.vue`
 - `src/components/workspace-create-drawer.vue`
 - `src/components/workspace-switch-dialog.vue`
+- `src/lib/assistant-views.ts`
+- `src/lib/assistant.ts`
 - `src/lib/copilot-chats.ts`
 - `src/lib/copy-name.ts`
 - `src/lib/create.ts`
 - `src/lib/demo-state.ts`
 - `src/lib/deploy-run.ts`
 - `src/lib/in-app-links.ts`
+- `src/lib/leave.ts`
 - `src/lib/navigation.ts`
 - `src/lib/organization-marks.ts`
 - `src/lib/products.ts`

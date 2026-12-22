@@ -144,6 +144,7 @@
             <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
               <div class="flex w-full flex-col gap-(--spacing-xs)">
                 <Input
+                  id="ev-hostHeader"
                   v-model="form.hostHeader"
                   size="large"
                   class="w-full"

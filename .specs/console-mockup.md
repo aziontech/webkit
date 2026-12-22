@@ -3,11 +3,11 @@ name: console-mockup
 category: content
 structure: monolithic
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
-checksum: f6a0f0f4d56d7502169d2670738e15726abfd1312df43096b966d477aef99764
+checksum: 4db59beec4c9fe9212dc436bad28d92a3f231a8b5c336539b2fa017d55396fe2
 created: 2026-10-23
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # ConsoleMockup — Component Spec
@@ -117,14 +117,14 @@ _No slots: a widget is a closed drawing selected by `name`._
 
 ## Motion & Animations
 
-| Trigger                                                                          | Animation / Transition                                                                                                                                                                         | Token (see `contributing/docs/TOKENS.md` § Animations)                     | Reduced-motion fallback                                                      |
-| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| widget entrance                                                                  | `ConsoleMockupShell` parts: `data-entered:animate-content-enter`, hidden with `opacity-0` until entered, staggered one `beat` apart with `--content-enter-delay`                               | `content-enter`; the beat from `duration` in `@aziontech/theme/animations` | `motion-reduce:animate-none motion-reduce:opacity-100`, parts drawn in place |
+| Trigger                                                                          | Animation / Transition                                                                                                                                                     | Token (see `contributing/docs/TOKENS.md` § Animations)                     | Reduced-motion fallback                                                      |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| widget entrance                                                                  | `ConsoleMockupShell` parts: `data-entered:animate-content-enter`, hidden with `opacity-0` until entered, staggered one `beat` apart with `--content-enter-delay`           | `content-enter`; the beat from `duration` in `@aziontech/theme/animations` | `motion-reduce:animate-none motion-reduce:opacity-100`, parts drawn in place |
 | row inserted or removed inside a fragment                                        | Vue `<Transition>` from `-translate-y-1 opacity-0` with `transition`: enter `duration-moderate-02 ease-productive-entrance`, leave `duration-fast-02 ease-productive-exit` | catalog durations and curves                                               | `motion-reduce:transition-none`                                              |
-| result, summary or tab body swapped inside a widget                              | Vue `<Transition>` from `opacity-0` with `transition-opacity duration-moderate-02 ease-in-out`                                                                                                 | catalog durations and easing                                               | `motion-reduce:transition-none`                                              |
-| select list opened or closed inside a fragment                                   | Vue `<Transition>`: `animate-popup-scale-in` / `animate-popup-scale-out` about `--popup-origin`                                                                                                | `popup-scale-in`, `popup-scale-out`                                        | `motion-reduce:animate-none`                                                 |
-| state change inside a fragment (cursor travel, highlight, toggle, elevator step) | `transition-*` with `duration-*` and `ease-*` tokens                                                                                                                                           | catalog durations and curves                                               | `motion-reduce:transition-none`                                              |
-| transcript entry added inside `functions-start`                                  | Vue `<TransitionGroup>` from `opacity-0` with `transition-opacity duration-moderate-02 ease-productive-entrance`                                                                               | catalog durations and curves                                               | `motion-reduce:transition-none`                                              |
+| result, summary or tab body swapped inside a widget                              | Vue `<Transition>` from `opacity-0` with `transition-opacity duration-moderate-02 ease-in-out`                                                                             | catalog durations and easing                                               | `motion-reduce:transition-none`                                              |
+| select list opened or closed inside a fragment                                   | Vue `<Transition>`: `animate-popup-scale-in` / `animate-popup-scale-out` about `--popup-origin`                                                                            | `popup-scale-in`, `popup-scale-out`                                        | `motion-reduce:animate-none`                                                 |
+| state change inside a fragment (cursor travel, highlight, toggle, elevator step) | `transition-*` with `duration-*` and `ease-*` tokens                                                                                                                       | catalog durations and curves                                               | `motion-reduce:transition-none`                                              |
+| transcript entry added inside `functions-start`                                  | Vue `<TransitionGroup>` from `opacity-0` with `transition-opacity duration-moderate-02 ease-productive-entrance`                                                           | catalog durations and curves                                               | `motion-reduce:transition-none`                                              |
 
 The only keyframe animation is the shell's part entrance (`animate-content-enter`, one run per entrance); every other motion above is a transition. The running step of the deploy logs widget is marked by its spinner and a `var(--text-default)` sentence, not by a looping sweep. The root itself carries no motion; every transition lives in a widget file, each paired with its `motion-reduce:` escape.
 
@@ -186,7 +186,7 @@ The root's own tokens are the padding and fade color of the window it draws arou
 
 ## Examples
 
-- Default: a framed widget (`workloads-list`) in a panel host, with Controls.
+- Default: a framed widget (`workloads-list`) in a panel host.
 - Window: `variant="window"` on one workload screen and on one fragment.
 - Bare: `variant="bare"` on the same workload screen and fragment.
 - Still fragment: a fragment with `:cursor="false"`. **Justified addition:** `cursor` is a render path none of the other stories turns off.

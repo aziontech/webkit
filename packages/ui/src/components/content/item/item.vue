@@ -2,6 +2,7 @@
   import { computed, inject, provide, useAttrs } from 'vue'
 
   import { cn } from '../../../utils/cn'
+  import { safeHref } from '../../../utils/safe-href'
   import {
     ItemContainerInjectionKey,
     ItemInjectionKey,
@@ -47,7 +48,8 @@
 
   const variant = computed<ItemVariant>(() => container?.forceVariant ?? props.variant)
 
-  const isLink = computed(() => props.href.length > 0)
+  const link = computed(() => safeHref(props.href))
+  const isLink = computed(() => link.value !== null)
   const interactive = computed(() => isLink.value || props.clickable)
   const rootTag = computed(() => {
     if (isLink.value) return 'a'
@@ -64,12 +66,12 @@
       type: rootTag.value === 'button' ? 'button' : undefined,
       'data-slot': 'item',
       ...rest,
-      href: isLink.value ? props.href : undefined,
+      href: link.value ?? undefined,
       'data-testid': testId.value,
       'data-variant': variant.value,
       'data-size': props.size,
       class: cn(
-        'group/item relative flex w-full flex-wrap items-center',
+        'group/item relative flex w-full flex-wrap items-center not-[.flex-col]:has-[[data-slot=item-description]]:content-start',
         'rounded-(--shape-control) border border-transparent text-body-sm text-(--text-default)',
         '[&:not([data-variant=outline])]:bg-clip-padding [&:not([data-variant=outline])]:forced-colors:border-0',
         'data-[variant=outline]:border-(--border-muted) data-[variant=outline]:bg-(--bg-surface)',

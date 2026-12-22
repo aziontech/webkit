@@ -45,6 +45,11 @@ describe('AgentQuestion', () => {
     expect(long?.classList.contains('whitespace-nowrap')).toBe(false)
   })
 
+  it('names an empty question from the locale catalog', () => {
+    const { getByRole } = render(AgentQuestion, { props: { ...base, title: '' } })
+    expect(getByRole('group', { name: 'The agent needs an answer to continue.' })).toBeTruthy()
+  })
+
   it('is a group named by its question and described by its description', () => {
     const { getByRole, getByTestId, getByText } = render(AgentQuestion, {
       props: { ...base, title: 'Use `<b>x</b>`?' }
@@ -553,6 +558,36 @@ describe('AgentQuestion', () => {
     expect(getByRole('button', { name: 'Previous answer' })).toBeDisabled()
     expect(getByRole('button', { name: 'Next answer' })).toHaveFocus()
     expect(announced()).toContain('Question 1 of 3: Which environment?')
+  })
+
+  it('reviews a question that was picked and then skipped as Skipped, until it is submitted', async () => {
+    const first = {
+      ...base,
+      title: 'Which environment?',
+      multiple: false,
+      skippable: true,
+      modelValue: 'staging',
+      questionNumber: 1,
+      questionCount: 2
+    }
+    const second = { ...first, title: 'Which region?', questionNumber: 2 }
+    const view = render(AgentQuestion, { props: first })
+    await userEvent.click(view.getByRole('button', { name: 'Skip' }))
+    await view.rerender(second)
+    await view.rerender({ ...second, status: 'success' })
+    await userEvent.click(await view.findByRole('button', { name: 'Previous answer' }))
+    expect(view.getByTestId('agent-question__title')).toHaveTextContent('Which environment?')
+    expect(view.getByTestId('agent-question__outcome')).toMatchTextContent('Skipped')
+    expect(announced()).toContain('Skipped')
+
+    await view.rerender({ ...first, status: 'pending' })
+    await userEvent.click(view.getByTestId('agent-question__submit'))
+    await view.rerender({ ...second, status: 'pending' })
+    await view.rerender({ ...second, status: 'success' })
+    await userEvent.click(await view.findByRole('button', { name: 'Previous answer' }))
+    expect(view.getByTestId('agent-question__outcome')).toMatchTextContent(
+      `Answered: ${isolate('Staging')}`
+    )
   })
 
   it('counts the question in a run only when the run holds more than one', async () => {

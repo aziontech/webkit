@@ -1,4 +1,5 @@
 import { intlLocale } from '../../../composables/use-translate'
+import { shiftMonths } from '../../../utils/shift-months'
 import { endOfDay, startOfDay } from './format'
 import type { DatePickerRange } from './injection-key'
 import {
@@ -66,9 +67,7 @@ function parseRelative(text: string, now: Date, vocabulary: Vocabulary): DatePic
     return { start: new Date(now.getTime() - amount * span), end: new Date(now.getTime()) }
   }
 
-  const start = new Date(now)
-  if (unit === 'month') start.setMonth(start.getMonth() - amount)
-  else start.setFullYear(start.getFullYear() - amount)
+  const start = shiftMonths(now, unit === 'month' ? -amount : -amount * 12)
   return { start, end: new Date(now.getTime()) }
 }
 
@@ -82,16 +81,10 @@ function parseKeyword(text: string, now: Date, vocabulary: Vocabulary): DatePick
     }
     case 'lastWeek':
       return { start: new Date(now.getTime() - 7 * MS_PER_DAY), end: new Date(now.getTime()) }
-    case 'lastMonth': {
-      const start = new Date(now)
-      start.setMonth(start.getMonth() - 1)
-      return { start, end: new Date(now.getTime()) }
-    }
-    case 'lastYear': {
-      const start = new Date(now)
-      start.setFullYear(start.getFullYear() - 1)
-      return { start, end: new Date(now.getTime()) }
-    }
+    case 'lastMonth':
+      return { start: shiftMonths(now, -1), end: new Date(now.getTime()) }
+    case 'lastYear':
+      return { start: shiftMonths(now, -12), end: new Date(now.getTime()) }
     case 'thisMonth':
       return {
         start: new Date(now.getFullYear(), now.getMonth(), 1),

@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { type MaybeElement, onClickOutside } from '@vueuse/core'
-  import { computed, type CSSProperties, shallowRef, useAttrs, watch } from 'vue'
+  import { computed, type CSSProperties, shallowRef, type StyleValue, useAttrs, watch } from 'vue'
 
   import { cn } from '../../../../utils/cn'
   import { useNavigationMenuContext } from '../composables/use-navigation-menu-context'
@@ -25,6 +25,13 @@
   defineSlots<{ default(): unknown }>()
 
   const attrs = useAttrs()
+  const passthroughAttrs = computed(() => {
+    const rest = { ...attrs }
+    delete rest.class
+    delete rest.style
+    delete rest['data-testid']
+    return rest
+  })
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'navigation-menu-popover'
   )
@@ -103,19 +110,17 @@
 </script>
 
 <template>
-  <nav
+  <div
     ref="popupHostEl"
+    v-bind="{ ...passthroughAttrs, ...popupDataAttrs }"
     :hidden="popupHidden"
     :class="cn(ROOT_CLASS, attrs.class as string | undefined)"
-    :style="popupStyle"
+    :style="[attrs.style as StyleValue, popupStyle]"
     :data-testid="testId"
-    :data-slot="attrs['data-slot']"
-    v-bind="popupDataAttrs"
-    role="navigation"
     @pointerenter="onPointerenter"
     @pointerleave="onPointerleave"
     @keydown="root.onPopupKeydown"
   >
     <slot />
-  </nav>
+  </div>
 </template>

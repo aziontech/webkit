@@ -6,7 +6,7 @@
   import PageHeader from '@aziontech/ui/page-header'
   import PropertyFilter from '@aziontech/ui/property-filter'
   import { useCollection } from '@aziontech/ui/use-collection'
-  import { computed, ref } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import { TEMPLATE_BROWSER_COPY, type TemplateBrowserCopy } from './lib/template-browser-copy'
   import { categoriesOf, FRAMEWORKS } from './lib/template-catalog'
@@ -45,8 +45,10 @@
     description: string
     /** When the template changed last, as display text. */
     updated: string
-    /** Repository path, linked from View repository. */
+    /** Repository path, shown as a fact. */
     repository: string
+    /** Address View repository opens; left out, the action is not shown. */
+    repositoryUrl?: string
   }
 
   /** The page's copy; any key replaces the English default. */
@@ -87,6 +89,8 @@
   defineSlots<{
     /** The catalog's page header; left out, the block's own title, description and Documentation link. */
     header(): unknown
+    /** The previewed template's README, in the documentation type scale; left out, the preview of your own templates shows no README. */
+    readme(props: { template: TemplateBrowserTemplate }): unknown
   }>()
 
   const copy = computed<TemplateBrowserCopy>(() => ({ ...TEMPLATE_BROWSER_COPY, ...props.labels }))
@@ -140,9 +144,18 @@
     { tiles: 3, id: 'starters' }
   ]
 
-  const initial = templates.value.find((item) => item.id === props.defaultPreview)
+  const defaultTemplate = () => templates.value.find((item) => item.id === props.defaultPreview)
+  const initial = defaultTemplate()
   const selected = ref<TemplateBrowserTemplate | undefined>(initial ?? templates.value[0])
   const previewOpen = ref(initial !== undefined)
+  if (props.defaultPreview && !templates.value.length) {
+    const stop = watch(templates, (loaded) => {
+      if (!loaded.length) return
+      stop()
+      selected.value = defaultTemplate()
+      previewOpen.value = selected.value !== undefined
+    })
+  }
   const openPreview = (event: MouseEvent, item: TemplateBrowserTemplate) => {
     selected.value = item
     previewOpen.value = true
@@ -275,7 +288,18 @@
       v-if="selected"
       v-model:open="previewOpen"
       :template="selected"
+      :show-readme="!props.templates || Boolean($slots.readme)"
       :labels="labels"
-    />
+    >
+      <template
+        v-if="$slots.readme"
+        #readme="slotProps"
+      >
+        <slot
+          name="readme"
+          v-bind="slotProps"
+        />
+      </template>
+    </TemplatePreviewDrawer>
   </div>
 </template>

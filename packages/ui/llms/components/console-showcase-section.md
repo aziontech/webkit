@@ -106,7 +106,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 ## States
 
 - `data-variant` mirrors `variant`.
-- The first tab is selected on render.
+- The first tab is selected on render, and again when the selected one leaves `tabs`.
 
 - Only the `console` panel paints the texture: `variant="diagram"` draws its scene on the plain canvas and keeps its bottom padding at every width, so a chart, diagram or any page-JSON content scene never sits on the dots or on the band edge. A scene that is not a console window takes `variant="diagram"`.
 

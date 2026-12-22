@@ -30,7 +30,8 @@
       text: 'Grupo Pão de Açúcar (GPA) stops a cyberattack and reduces costs by 30%',
       href: 'https://www.azion.com/en/success-case/gpa-solved-cyberattack/',
       fill: 'surface',
-      logoTreatment: 'monochrome'
+      logoTreatment: 'monochrome',
+      stacked: true
     }
   ]
 

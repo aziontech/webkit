@@ -24,6 +24,7 @@
   import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
   import { useRouter } from 'vue-router'
 
+  import { reaches } from '../lib/leave'
   import {
     childrenOf,
     createWorkspace,
@@ -132,7 +133,7 @@
       return
     }
     saving.value = true
-    setTimeout(() => {
+    setTimeout(async () => {
       const workspace = createWorkspace({
         name: form.name.trim(),
         groupId: form.groupId,
@@ -141,10 +142,9 @@
       leaveGuard.commit()
       workspaceCreateOpen.value = false
       saving.value = false
-      if (form.switchTo) {
+      if (form.switchTo && (await reaches(router, '/console'))) {
         switchWorkspace(workspace.id)
         toast.success(`${workspace.name} created. You are now working in it.`, { closable: true })
-        router.push('/console')
         return
       }
       toast.success(`${workspace.name} created.`, { closable: true })

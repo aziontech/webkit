@@ -187,7 +187,7 @@ const HANDLERS = {
 
 async function run(argv) {
   const parsed = parseArgs(argv)
-  const { command, help, unknown } = parsed
+  const { command, help, unknown, missingValues } = parsed
 
   if (help && command === 'page') {
     out(PAGE_HELP)
@@ -199,6 +199,10 @@ async function run(argv) {
   }
   if (unknown.length) {
     err(`Unknown option(s): ${unknown.join(', ')}\n\n${HELP}`)
+    return 1
+  }
+  if (missingValues.length) {
+    err(missingValues.map((flag) => `${flag} needs a value\n`).join(''))
     return 1
   }
   if (!COMMANDS.has(command)) {

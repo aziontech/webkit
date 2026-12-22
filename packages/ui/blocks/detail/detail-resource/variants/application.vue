@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import { computed, ref } from 'vue'
 
   import { type ApplicationOverviewApplication } from '../parts/application-overview.vue'
@@ -23,6 +24,13 @@
   const props = withDefaults(defineProps<DetailResourceApplicationProps>(), {
     application: undefined
   })
+
+  const emit = defineEmits<{
+    /** An item of the application actions menu was picked, `copy-url` or `settings`. */
+    'application-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
+    /** New version was pressed on the Versions tab. */
+    'add-version': [event: MouseEvent]
+  }>()
 
   const current = computed(() => props.application ?? sampleApplication)
 
@@ -87,6 +95,8 @@
       @bind="staging.bind"
       @remove="staging.unbind"
       @create="staging.createTarget"
+      @application-action="(event, value) => emit('application-action', event, value)"
+      @add-version="(event) => emit('add-version', event)"
     />
 
     <DeployDrawer

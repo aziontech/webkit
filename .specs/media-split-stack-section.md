@@ -3,11 +3,11 @@ name: media-split-stack-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 13
+spec_version: 14
 template: 2
 created: 2026-11-05
-last_updated: 2026-12-16
-checksum: de391018582c8f0fe9caf02dbf708963e9e6e1618899b12e4e839beb9cd95c8b
+last_updated: 2026-12-22
+checksum: c649bdbd9994c69aaa789269719a912fb28e4aa52db5b025ee404e339349a14f
 ---
 
 # MediaSplitStackSection — Component Spec
@@ -85,7 +85,7 @@ A run of large media-split bands that pile up under the site header as the page 
 - Empty: when `bands` is empty the run renders nothing, not the header, not the stack
 - The header renders only when `title` is set; a band renders its button only when it has an `action`, links as a whole to its `href` (or its action's when it has none and the action does not open a new tab, so the band never opens the button's destination in a different tab), the button opening in a new tab, with `rel="noopener noreferrer"` and a new-tab note in its name, when the action's `target` is `_blank`, and renders its media cell only when it has a picture; a band's `eyebrow` sits above its headline
 - Band headlines are `h2` when the run has no header and `h3` under the section title, so the outline never repeats a level
-- Media precedence per band: `scene`, then `widget`, then `illustration`. A widget is inset from the cell's edges (`media-split`'s `mediaPadded`); a scene runs flush; an illustration runs flush too, drawn at four fifths of the cell's width and centred (`data-fit`, owner request 2026-12-10), so the drawing keeps its proportion to the band instead of a small figure in the middle of the texture; a band with `illustrationFill` draws its illustration across the whole width of the cell instead, for a map or another full-bleed drawing
+- Media precedence per band: `scene`, then `widget`, then `illustration`. A widget is inset from the cell's edges (`media-split`'s `mediaPadded`); a scene runs flush; an illustration runs flush too, drawn at four fifths of the cell's width and centred (`data-fit`, owner request 2026-12-10), so the drawing keeps its proportion to the band instead of a small figure in the middle of the texture, with `--spacing-xl` above and below it while the band is stacked, so its frame never lands on the rules; a band with `illustrationFill` draws its illustration across the whole width of the cell instead, for a map or another full-bleed drawing
 - A widget plays its beat while the pointer is over its band (`hover`), and shows its finished state on touch and under reduced motion (owned by `console-mockup`); it draws no collaborator cursor (`cursor` off), so the band reads as the product screen
 - The widget loads on demand (`defineAsyncComponent`): a run that uses none never downloads it
 

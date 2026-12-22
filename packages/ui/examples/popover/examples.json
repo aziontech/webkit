@@ -40,7 +40,7 @@
     {
       "name": "FilterBuilder",
       "group": "Compositions",
-      "summary": "Use it to build a filter in place: `Popover`, `Select`, `Input` and `Button` composed into a real use, not a new variant. The header carries the title, the description and the close button; the body is a New filter row (field select, operator select, value input); the footer holds Cancel and Apply. Light-dismiss stays on: `Escape` or a click outside closes it, since a draft filter is cheap to lose, while picking an option in a nested `Select`, whose menu teleports to `<body>`, counts as inside the panel. The header close, Cancel and Apply close it too, through `v-model:open`.",
+      "summary": "Use it to build a filter in place: `Popover`, `Select`, `Input` and `Button` composed into a real use, not a new variant. The header carries the title and the description, with no close button, so focus lands on the first field when the panel opens; the body is a New filter row (field select, operator select, value input); the footer holds Cancel and Apply. Light-dismiss stays on: `Escape` or a click outside closes it, since a draft filter is cheap to lose, while picking an option in a nested `Select`, whose menu teleports to `<body>`, counts as inside the panel. Cancel and Apply close it too, through `v-model:open`.",
       "file": "filter-builder.vue"
     }
   ]

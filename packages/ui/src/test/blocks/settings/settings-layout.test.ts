@@ -6,9 +6,13 @@ import { page } from 'vitest/browser'
 
 import SettingsApiKey from '../../../../blocks/settings/settings-api-key/settings-api-key.vue'
 import SettingsCannedResponses from '../../../../blocks/settings/settings-canned-responses/settings-canned-responses.vue'
+import SettingsForm from '../../../../blocks/settings/settings-form/settings-form.vue'
+import SavePerCard from '../../../../blocks/settings/settings-form/variants/save-per-card.vue'
+import SavePerGroup from '../../../../blocks/settings/settings-form/variants/save-per-group.vue'
 
 afterEach(async () => {
   cleanup()
+  document.documentElement.removeAttribute('dir')
   await page.viewport(1280, 900)
 })
 
@@ -43,6 +47,21 @@ describe('settings blocks on a phone', () => {
     }
   })
 
+  it('gives the description of a rejected key the same width as the other rows', async () => {
+    await page.viewport(390, 900)
+    const view = render(SettingsApiKey)
+    await settle()
+    const width = (provider: string) =>
+      view.container
+        .querySelector(`[data-provider="${provider}"] [data-slot="item-content"]`)!
+        .getBoundingClientRect().width
+    expect(width('anthropic')).toBeCloseTo(width('openai'), 0)
+    const shown = view
+      .getAllByRole('button', { name: 'Replace key for Anthropic' })
+      .filter((button) => button.getBoundingClientRect().width > 0)
+    expect(shown).toHaveLength(1)
+  })
+
   it('lays every canned response summary out the same way', async () => {
     await page.viewport(390, 900)
     const view = render(SettingsCannedResponses)
@@ -55,5 +74,44 @@ describe('settings blocks on a phone', () => {
       summaries.map((summary) => Math.round(summary.getBoundingClientRect().height))
     )
     expect([...heights]).toHaveLength(1)
+  })
+})
+
+describe('settings blocks on a wide page', () => {
+  it('starts every canned response title on the edge of its column in right-to-left', async () => {
+    await page.viewport(1280, 900)
+    document.documentElement.setAttribute('dir', 'rtl')
+    const view = render(SettingsCannedResponses)
+    await settle()
+    const texts = Array.from(
+      view.container.querySelectorAll<HTMLElement>('td span[dir="auto"]')
+    ).filter((el) => el.classList.contains('truncate'))
+    expect(texts.length).toBeGreaterThan(4)
+    for (const el of texts) {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const edge = el.parentElement!.getBoundingClientRect().right
+      const start = Math.min(range.getBoundingClientRect().right, el.getBoundingClientRect().right)
+      expect(Math.abs(edge - start), el.textContent ?? '').toBeLessThanOrEqual(2)
+    }
+  })
+
+  it.each([
+    ['SaveAll', SettingsForm, 3],
+    ['SavePerGroup', SavePerGroup, 2],
+    ['SavePerCard', SavePerCard, 2]
+  ])('stacks the sections of %s at the section step', async (_name, Block, count) => {
+    await page.viewport(1280, 900)
+    const view = render(Block)
+    await settle()
+    const cards = Array.from(view.container.querySelectorAll<HTMLElement>('[data-slot="card"]'))
+    expect(cards).toHaveLength(count)
+    const sections = cards.map((card) => card.parentElement!.closest<HTMLElement>('section, form')!)
+    const step = parseFloat(getComputedStyle(sections[0].parentElement!).rowGap)
+    expect(step).toBe(48)
+    for (let i = 1; i < sections.length; i += 1)
+      expect(
+        sections[i].getBoundingClientRect().top - sections[i - 1].getBoundingClientRect().bottom
+      ).toBeCloseTo(step, 0)
   })
 })

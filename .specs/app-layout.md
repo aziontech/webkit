@@ -3,11 +3,11 @@ name: app-layout
 category: layout
 structure: monolithic
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
-checksum: c98f54c0fe2706b7727bdbe1ae101d8cd05a53a789b632d03c6e6cdc881a003e
+checksum: 55608d0574a7c988981332e0d293fe9c91aa8864cc7556bc97d6282a0000b9f1
 created: 2026-11-11
-last_updated: 2026-12-09
+last_updated: 2026-12-22
 ---
 
 # AppLayout — Component Spec
@@ -54,6 +54,7 @@ keeps its own `Sidebar`, `AppHeader` and page content and only hands the frame t
 - Use the split panel for the selected item of a collection. Close it when the selection clears.
 - Pass `storageKey` when the reader's choices (split panel size and position, navigation and tools open) should survive a reload.
 - Flash notifications belong in the `notifications` slot, one `Alert` per message, dismissible. Use toasts for results of actions that finish in the background.
+- Give the page body the page's side inset (`layout-boundary`, or `px-(--layout-boundary-inline)` on the `<main>`), so it starts on the same edge as the notifications, the breadcrumbs and the header.
 - A page body that fills the screen (an empty state, a centred form) is `<main class="flex min-h-full flex-col">` in the default slot. Its height is what is left under the breadcrumbs, so it never scrolls by the breadcrumb row; do not subtract the breadcrumbs yourself.
 
 ## Usage
@@ -180,18 +181,19 @@ The only events are the `update:*` of the models above.
 
 ## Tokens
 
-| Region                        | Token (TOKENS.md)                                                                                            |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| canvas                        | `var(--bg-canvas)`                                                                                           |
-| tools / split panel surface   | `var(--bg-surface)`                                                                                          |
-| region borders, separator     | `var(--border-default)`                                                                                      |
-| separator hover               | `var(--border-strong)`                                                                                       |
-| separator focus / drag        | `var(--accent)`                                                                                              |
-| region header title           | `.text-heading-2xs`                                                                                          |
-| region header height          | `h-14` (56px, the rail header and `PanelHeader` row; never a spacing gap token, which grows with the window) |
-| region header padding         | `var(--spacing-md)`                                                                                          |
-| notifications gap and padding | `var(--spacing-xs)`, `var(--spacing-md)`                                                                     |
-| ring                          | `var(--ring-color)`                                                                                          |
+| Region                           | Token (TOKENS.md)                                                                                                    |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| canvas                           | `var(--bg-canvas)`                                                                                                   |
+| tools / split panel surface      | `var(--bg-surface)`                                                                                                  |
+| region borders, separator        | `var(--border-default)`                                                                                              |
+| separator hover                  | `var(--border-strong)`                                                                                               |
+| separator focus / drag           | `var(--accent)`                                                                                                      |
+| region header title              | `.text-heading-2xs`                                                                                                  |
+| region header height             | `h-14` (56px, the rail header and `PanelHeader` row; never a spacing gap token, which grows with the window)         |
+| region header padding            | `var(--spacing-md)`                                                                                                  |
+| notifications gap                | `var(--spacing-xs)`                                                                                                  |
+| notifications, breadcrumbs inset | `var(--layout-boundary-inline)` at the sides, on the edge of the header and the page body; `var(--spacing-md)` above |
+| ring                             | `var(--ring-color)`                                                                                                  |
 
 ## Theme gaps
 
@@ -203,6 +205,7 @@ The only events are the `update:*` of the models above.
 
 - Skip link: the first focusable element is a `SkipLink` (`Skip to content`, from its locale catalog), visually hidden until focused; activating it moves focus to the content region (`app-layout__content`, which takes `tabindex="-1"` for the jump), past the navigation and the header. Every layout built on `AppLayout` (`ConsoleLayout`) gets it by construction.
 - Visible focus: the separator shows `var(--accent)` and the focus ring (`focus-ring`, no offset: the separator sits on the panel edge) on `focus-visible`; the region buttons are `IconButton` with their own ring.
+- Focus when a region closes: when the tools region or the split panel closes with focus inside it, focus returns to the control that was focused when it opened, or to the content region (`tabindex="-1"` until it blurs, no scroll) when that control is gone, hidden or never was (a region open from the start or from storage). Moving the split panel to the other side with focus inside it puts focus on the moved panel's position button. Focus outside the closing region is left alone. Tests: `app-layout.test.ts` › focus when a region closes.
 - Keyboard map: `Tab` reaches the region controls in DOM order (navigation, header, content, split panel, tools). On the split separator: `ArrowUp` / `ArrowDown` grow and shrink a bottom panel; `ArrowLeft` / `ArrowRight` grow and shrink a side panel (mirrored under RTL); `Shift` makes the step 64 px instead of 16 px; `Home` / `End` go to the minimum / maximum. `Escape` closes a compact drawer (from `Drawer`) and returns focus to the control that opened it. The split panel and tools bodies are `role="group"` named by their heading, and each is a tab stop (`tabindex="0"`) only while it overflows and holds no control `Tab` reaches, the scroll-region rule of `ScrollArea` (the shared `use-holds-tabbable`), so a keyboard reader can scroll a body with no control and a body that fits or holds links and fields adds no empty stop.
 - ARIA: the tools region and the split panel are `<section aria-labelledby>` their header title (`<h2>`); the separator is `role="separator"` with `aria-orientation`, `aria-valuenow` / `aria-valuemin` / `aria-valuemax` in pixels, `aria-controls` the split panel and an accessible name from the catalog. The compact drawers are named by `navigationAriaLabel` and `toolsLabel`. The layout adds no landmark of its own around the content; the consumer's `<main>` and `Sidebar` `<nav>` are the landmarks.
 - Contrast ≥4.5:1 for the region titles; ≥3:1 for the separator against the surfaces.

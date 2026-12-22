@@ -108,6 +108,9 @@ describe('Pagination', () => {
         })
         const info = getByTestId('pagination-description')
         expect(info.textContent).toContain('Showing 1 to 10 of 30 entries')
+        const single = render(Pagination, { props: { total: 1 } })
+        expect(single.container.textContent).toContain('Showing 1 to 1 of 1 entry')
+        single.unmount()
 
         expect(getByTestId('pagination-page-size')).toBeTruthy()
         expect(getByRole('combobox', { name: 'Rows per page' })).toBeTruthy()

@@ -3,13 +3,13 @@ name: switch
 category: input
 structure: monolithic
 status: implemented
-spec_version: 20
+spec_version: 21
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2027-1247
   node_id: 2027:1247
-checksum: f6a6b2ed33a7b604ff6c11393c6df4af8174064f62af6b255c17fba5ff3b8fa9
+checksum: 6d8bb618533e59372f863a44aa166b6edfb7197ba31b93a486b2486b8e8d21ee
 created: 2026-05-22
-last_updated: 2026-12-04
+last_updated: 2026-12-22
 ---
 
 # Switch — Component Spec
@@ -140,7 +140,7 @@ The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, 
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `focus-ring-offset`.
-- Keyboard map: `Tab` focuses; `Space` / `Enter` toggles. When `disabled`, the native `<button disabled>` root is skipped by `Tab` and both keys are inert; when `readonly`, it is focusable and both keys are inert.
+- Keyboard map: `Tab` focuses; `Space` / `Enter` toggles once per press (a held key does not repeat it); `Enter` with `⌘` or `Ctrl` never toggles and goes to the form's or page's shortcut. When `disabled`, the native `<button disabled>` root is skipped by `Tab` and both keys are inert; when `readonly`, it is focusable and both keys are inert.
 - ARIA: `role="switch"` on the root; `aria-checked` mirrors `data-checked`; `aria-disabled` mirrors `data-disabled`; `aria-readonly` mirrors `data-readonly`. The lock icon in `variant="privacy"` is decorative: `aria-hidden="true"`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.

@@ -35,7 +35,7 @@
     {
       "name": "Columns",
       "group": "Layout",
-      "summary": "Use `columns` to spread many facts across a wide page: the same facts at 2, 3 and 4 columns, stacked to compare. Below md every grid collapses to one column, and 3 or 4 columns fall back to two at md.",
+      "summary": "Use `columns` to spread many facts across a wide page: the same facts at 2, 3 and 4 columns, stacked to compare. The columns follow the list's own width: it shows fewer when a cell would get narrower than 256px, and one in a narrow box.",
       "file": "columns.vue"
     },
     {

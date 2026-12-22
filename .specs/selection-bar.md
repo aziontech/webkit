@@ -3,12 +3,12 @@ name: selection-bar
 category: data
 structure: monolithic
 status: implemented
-checksum: 1387b35a81420857747eea17c57fe4d7e1b92223a36fd389581eb7bf87e08150
+checksum: 317b9f182ff915e0316fde682e2da863470c1e8bdf569aaa2cf25ef2db48978f
 stability: preview
-spec_version: 1
+spec_version: 2
 template: 2
 created: 2026-12-09
-last_updated: 2026-12-09
+last_updated: 2026-12-22
 ---
 
 # SelectionBar — Component Spec
@@ -170,7 +170,7 @@ The bar that holds the bulk actions of a multiple selection in a list, a table o
 
 - Container queries: the root is `@container/selection-bar`; one row from `@md`, the panel full width with wrapped actions below it.
 - Narrow (≤ 640 px or a narrow container): the panel spans the region, the count and Clear selection on the first row, the actions on the next at the inline end; `env(safe-area-inset-bottom)` stays clear.
-- Touch: targets reach 44 px on `pointer: coarse` through the buttons' hit area; no hover-only affordance.
+- Touch: targets reach 44 px on `pointer: coarse` through the buttons' hit area; no hover-only affordance. When the bar wraps, its rows sit `--spacing-md` apart on a coarse pointer so the hit areas do not overlap.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; the actions wrap.
 
 ## Performance

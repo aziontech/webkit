@@ -1,4 +1,5 @@
 export const RAIL_INDENT = 8
+export const outlineDepth = (depth: number): number => Math.min(Math.max(depth, 2), 3)
 const RAIL_CURVE = 10
 export const RAIL_STROKE = 2
 const CRISP = RAIL_STROKE / 2
@@ -28,7 +29,7 @@ export interface RailMeasurement {
   bands: RailSpan[]
 }
 
-const railX = (depth: number): number => (Math.max(2, depth) - 2) * RAIL_INDENT + CRISP
+const railX = (depth: number): number => (outlineDepth(depth) - 2) * RAIL_INDENT + CRISP
 
 export function buildRail(bands: RailBand[]): RailPath {
   const commands: string[] = []

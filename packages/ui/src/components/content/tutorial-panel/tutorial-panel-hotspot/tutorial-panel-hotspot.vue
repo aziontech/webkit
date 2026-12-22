@@ -48,7 +48,10 @@
 
   const entry = computed(() => {
     if (!context || !context.active.value || context.finished.value) return null
-    return context.steps.value.find((item) => item.hotspotId === props.hotspotId) ?? null
+    const steps = context.steps.value
+    const current = steps[context.step.value]
+    if (current?.hotspotId === props.hotspotId) return current
+    return steps.find((item) => item.hotspotId === props.hotspotId) ?? null
   })
 
   const total = computed<number>(() => context?.steps.value.length ?? 0)

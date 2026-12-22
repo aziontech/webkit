@@ -87,6 +87,32 @@ describe('Progress', () => {
     expect(fill.style.getPropertyValue('--progress-fill-offset')).toBe('-100%')
   })
 
+  it.each([
+    [120, 100, '100', '100', '0%'],
+    [-5, 100, '0', '100', '-100%'],
+    [0, 0, '0', '0', '-100%'],
+    [Number.NaN, 100, '0', '100', '-100%']
+  ])('value %s of %s reads and draws the same clamped amount', (value, max, now, top, offset) => {
+    const bar = render(Progress, { props: { value, max } }).getByRole('progressbar')
+    expect(bar.getAttribute('aria-valuenow')).toBe(now)
+    expect(bar.getAttribute('aria-valuemax')).toBe(top)
+    const fill = bar.firstElementChild as HTMLElement
+    expect(fill.style.getPropertyValue('--progress-fill-offset')).toBe(offset)
+  })
+
+  it('colours the sweeping segments, never the whole bar, when indeterminate has a severity', () => {
+    const solid = render(Progress, { props: { value: 40, severity: 'danger' } })
+    const danger = getComputedStyle(
+      solid.getByRole('progressbar').firstElementChild!
+    ).backgroundColor
+    solid.unmount()
+    const { getByRole } = render(Progress, { props: { indeterminate: true, severity: 'danger' } })
+    const fill = getByRole('progressbar').firstElementChild!
+    expect(getComputedStyle(fill).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+    expect(getComputedStyle(fill, '::before').backgroundColor).toBe(danger)
+    expect(getComputedStyle(fill, '::after').backgroundColor).toBe(danger)
+  })
+
   it('slides the fill in by the value / max percentage', () => {
     const { getByRole } = render(Progress, {
       props: { value: 30, max: 120 }

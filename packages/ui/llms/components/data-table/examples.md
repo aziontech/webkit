@@ -62,7 +62,7 @@ File: `examples/data-table/selected-row.vue`
 
 ### Fixed layout with column sizes
 
-Use it when every column has a known size. Each column declares an explicit pixel `width`, so the layout is fixed: columns keep their declared size instead of distributing to fill the surface, and the viewport scrolls horizontally if the widths sum past it.
+Use it when every column has a known size. Each column declares a preferred pixel `width` and a `minWidth` its content fits in: in a wide table the columns share the spare space in proportion to their widths, in a narrow one each gives way down to its `minWidth`, and the viewport scrolls horizontally only when those floors sum past it.
 
 File: `examples/data-table/fixed-layout-with-column-sizes.vue`
 
@@ -80,7 +80,7 @@ File: `examples/data-table/column-lines.vue`
 
 ### Sticky column
 
-Use it when extra columns (Protocol, Domains, Origins, Created) push the rows past the surface. The Name column is pinned to the start edge (`frozen: "start"`) and the actions menu to the end edge (`frozen: "end"`): both stay put while the middle columns scroll horizontally underneath, with a CSS-only edge fade dissolving the scrolling content under each pinned column.
+Use it when extra columns (Protocol, Domains, Origins, Created) push the rows past the surface. The Name column is pinned to the start edge (`frozen: "start"`) and the actions menu to the end edge (`frozen: "end"`): both stay put while the middle columns, held at their `minWidth`, scroll horizontally underneath, with a CSS-only edge fade dissolving the scrolling content under each pinned column.
 
 File: `examples/data-table/sticky-column.vue`
 

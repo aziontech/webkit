@@ -1,8 +1,9 @@
 <script setup>
   import ArtifactCanvas from '@aziontech/ui/artifact-canvas'
+  import Button from '@aziontech/ui/button'
   import IconButton from '@aziontech/ui/icon-button'
   import StreamingResponse from '@aziontech/ui/streaming-response'
-  import { computed, ref } from 'vue'
+  import { computed, nextTick, ref } from 'vue'
 
   const summary = [
     '# Cache migration plan',
@@ -26,6 +27,20 @@
     ].join('\n')
   ]
   const version = ref(versions.length - 1)
+  const open = ref(true)
+  const canvasEl = ref(null)
+  const rootEl = ref(null)
+
+  const show = async () => {
+    open.value = true
+    await nextTick()
+    canvasEl.value?.focus()
+  }
+  const hide = async () => {
+    open.value = false
+    await nextTick()
+    rootEl.value?.querySelector('button')?.focus()
+  }
   const status = ref('')
   const meta = computed(() => {
     const sections = versions[version.value].split('\n## ').length - 1
@@ -41,11 +56,16 @@
 </script>
 
 <template>
-  <div class="flex w-full max-w-(--container-md) flex-col gap-(--spacing-sm)">
+  <div
+    ref="rootEl"
+    class="flex w-full max-w-(--container-md) flex-col gap-(--spacing-sm)"
+  >
     <div
+      v-if="open"
       class="h-(--container-sm) overflow-hidden rounded-(--shape-card) border border-(--border-default)"
     >
       <ArtifactCanvas
+        ref="canvasEl"
         v-model:version="version"
         title="cache-migration-plan.md"
         :meta="meta"
@@ -54,6 +74,7 @@
         :copy-value="versions[version]"
         :download-href="`data:text/markdown;charset=utf-8,${encodeURIComponent(versions[version])}`"
         @copy="onCopy"
+        @close="hide"
       >
         <template #actions>
           <IconButton
@@ -71,6 +92,14 @@
         </template>
       </ArtifactCanvas>
     </div>
+    <Button
+      v-if="!open"
+      class="self-start"
+      label="Open cache-migration-plan.md"
+      variant="outline"
+      size="small"
+      @click="show"
+    />
     <p
       role="status"
       class="m-0 min-h-5 text-body-sm text-(--text-muted)"

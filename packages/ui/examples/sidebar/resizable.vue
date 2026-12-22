@@ -209,7 +209,7 @@
                           >Alex Morgan</span
                         >
                         <span class="truncate text-body-xs text-(--text-muted)"
-                          >rafael.umman@example.com</span
+                          >alex.morgan@example.com</span
                         >
                       </div>
                     </template>

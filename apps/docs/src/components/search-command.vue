@@ -5,17 +5,10 @@
   import { computed, shallowRef, watch } from 'vue'
   import { useRouter } from 'vue-router'
 
-  import {
-    AREA_PAGES,
-    type AreaId,
-    isWebsiteCategory,
-    WEBSITE_INDEX_LABEL,
-    WEBSITE_INDEXES,
-    websiteIndexPath
-  } from '../lib/areas'
+  import { AREA_PAGES, type AreaId, isWebsiteCategory, type MenuArea } from '../lib/areas'
   import { FOUNDATIONS } from '../lib/foundations'
   import { messages } from '../lib/i18n'
-  import { searchableCards } from '../lib/nav'
+  import { nav, searchableCards, searchableDemos } from '../lib/nav'
   import { PATTERN_HOMES, PATTERN_REFERENCES, PRODUCT_PATTERNS } from '../lib/patterns'
   import { searchKeywords } from '../lib/search'
   import type { DocsIndex } from '../lib/types'
@@ -44,7 +37,7 @@
     '/brand/voice-and-tone': ['voice', 'tone', 'writing']
   }
 
-  const writtenPages = (area: 'brand') =>
+  const writtenPages = (area: MenuArea) =>
     searchableCards(t, area).map((card) => page(card.to, card.title, card.text, ALIASES[card.to]))
 
   const components = (website: boolean) =>
@@ -75,7 +68,8 @@
       {
         heading: m.areaProductUi,
         items: [
-          ...areaPages('product-ui'),
+          ...writtenPages('product-ui'),
+          ...searchableDemos(t, nav).map((demo) => page(demo.to, demo.title, demo.text)),
           ...PRODUCT_PATTERNS.filter((item) => !(item.slug in PATTERN_HOMES)).map((item) =>
             page(`/patterns/${item.slug}`, item.title, item.summary)
           ),
@@ -88,13 +82,7 @@
       },
       {
         heading: m.areaMarketing,
-        items: [
-          ...areaPages('marketing'),
-          ...WEBSITE_INDEXES.map((view) =>
-            page(websiteIndexPath(view), m[WEBSITE_INDEX_LABEL[view]], '')
-          ),
-          ...components(true)
-        ]
+        items: [...writtenPages('marketing'), ...components(true)]
       },
       {
         heading: m.forAi,

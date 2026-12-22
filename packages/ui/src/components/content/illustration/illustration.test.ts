@@ -199,6 +199,16 @@ describe('Illustration', () => {
     expect(fills(host, 'path')).toEqual(['rgb(1, 2, 3)'])
   })
 
+  it('paints a status mark with the mark token and keeps the label ink on a status fill', async () => {
+    const host = await drawnFixture(
+      '--success-mark: rgb(1, 2, 3); --illustration-success: rgb(4, 5, 6)',
+      '<circle r="1" fill="#52E086"/><path d="M0 0h1" stroke="#52E086"/><g><rect width="4" height="4" fill="#0A2916"/><path class="label" d="M0 0h1v1z" fill="#52E086"/></g><text class="label" fill="#52E086">ok</text>'
+    )
+    expect(fills(host, 'circle')).toEqual(['rgb(1, 2, 3)'])
+    expect(globalThis.getComputedStyle(host.querySelector('path')!).stroke).toBe('rgb(1, 2, 3)')
+    expect(fills(host, '.label')).toEqual(['rgb(4, 5, 6)', 'rgb(4, 5, 6)'])
+  })
+
   it('fades the ai-gateway floor with a mask instead of a black overlay', async () => {
     const scene = await loadIllustrationScene(await urlOf('ai-gateway'))
     const host = globalThis.document.createElementNS('http://www.w3.org/2000/svg', 'svg')

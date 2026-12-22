@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import type { FlowDiagramNodeData } from '@aziontech/ui/flow-diagram-root'
   import { toast } from '@aziontech/ui/toast'
-  import { installLeaveGuard, leaveWithoutAsking } from '@aziontech/ui/use-leave-guard'
+  import { leaveWithoutAsking } from '@aziontech/ui/use-leave-guard'
   import { copyText } from '@aziontech/ui/utils/clipboard'
-  import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+  import { computed, nextTick, onMounted, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
   import { RESOURCE_COPY } from '../blocks/detail-resource.resource-copy'
@@ -81,7 +81,6 @@
       if (next) tab.value = next
     }
   })
-  onBeforeUnmount(installLeaveGuard(router))
 
   const path = computed(() => `/console/services/${props.service.id}`)
   const environment = ref('Production')
@@ -201,9 +200,10 @@
   const onSelect = async (_event: Event, value: unknown) => {
     if (value === 'settings') tab.value = 'settings'
     if (value === 'manage-domains') void router.push(`${path.value}/settings#domains`)
-    if (value === 'copy-url' && (await copyText(`https://${generated.value[0]}`))) {
+    if (value !== 'copy-url') return
+    if (await copyText(`https://${generated.value[0]}`))
       toast.success('URL copied.', { closable: true })
-    }
+    else toast.error('The URL could not be copied.', { closable: true })
   }
 
   const domainOpen = ref(false)

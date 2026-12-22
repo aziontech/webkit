@@ -122,11 +122,12 @@
       :data-testid="`${testId}__event`"
       class="m-0 flex flex-wrap items-center justify-center gap-x-(--spacing-xs) gap-y-(--spacing-2xs) text-center text-body-sm text-(--text-muted)"
     >
-      <i
-        class="az az-history"
-        aria-hidden="true"
-      />
-      <span class="break-words"><slot /></span>
+      <span class="min-w-0 break-words">
+        <i
+          class="az az-history me-(--spacing-2xs) align-[-0.125em]"
+          aria-hidden="true"
+        />{{ ' ' }}<slot />
+      </span>
       <Timestamp
         v-if="hasTime"
         :value="timestamp"
@@ -185,7 +186,7 @@
               >
                 <i
                   :class="CHANNEL_ICONS[channel]"
-                  class="me-(--spacing-2xs)"
+                  class="me-(--spacing-2xs) align-[-0.125em]"
                   aria-hidden="true"
                 />
                 {{ t('messageThread.via', { channel: t(`messageThread.${channel}`) }) }}

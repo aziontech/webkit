@@ -6,6 +6,7 @@
 
 The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @aziontech/ui add auth/auth-sign-in`.
 
+- `blocks/auth/auth-sign-in/parts/sign-up-card.vue`
 - `blocks/auth/auth-sign-in/parts/mfa-code-card.vue`
 - `blocks/auth/auth-sign-in/parts/mfa-setup-card.vue`
 - `blocks/auth/auth-sign-in/parts/oauth-consent-card.vue`

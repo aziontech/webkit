@@ -18,7 +18,7 @@
         :key="index"
         variant="canvas"
       >
-        <span class="text-body-md text-(--text-muted)">{{ index }} of {{ count }}</span>
+        <bdi class="text-body-md text-(--text-muted)">{{ index }} of {{ count }}</bdi>
       </CardGridCell>
     </CardGridRoot>
   </div>

@@ -159,7 +159,11 @@
                   class="az az-domains shrink-0 text-body-md leading-none text-(--text-muted)"
                   aria-hidden="true"
                 />
-                <span class="truncate text-(--text-muted)">{{ value }}</span>
+                <span
+                  class="truncate text-(--text-muted)"
+                  dir="ltr"
+                  >{{ value }}</span
+                >
               </template>
               <template #cell-status="{ row }">
                 <StatusIndicator

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, ref, useAttrs, useId, watch } from 'vue'
+  import { computed, onMounted, ref, useAttrs, useId, watch } from 'vue'
 
   import { useAnnouncer } from '../../../composables/use-announcer'
   import { useLocale } from '../../../composables/use-locale/use-locale'
@@ -8,6 +8,9 @@
   import IconButton from '../../action/icon-button/icon-button.vue'
   import Spinner from '../../feedback/spinner/spinner.vue'
   import Slider from '../../input/slider/slider.vue'
+  import { useAudioVolume } from './composables/use-audio-volume'
+  import { useErrorFocus } from './composables/use-error-focus'
+  import { usePlaybackRate } from './composables/use-playback-rate'
   import { clock, spoken } from './lib/audio-time'
 
   defineOptions({
@@ -70,17 +73,17 @@
   const { t, formatNumber, formatList } = useLocale({ audioPlayer: en.audioPlayer })
   const titleId = useId()
 
+  const rootEl = ref<globalThis.HTMLElement | null>(null)
   const audioEl = ref<globalThis.HTMLAudioElement | null>(null)
+  const { muted, volumeValue, onVolumechange, onMuteClick, onVolumeUpdate } =
+    useAudioVolume(audioEl)
   const playing = ref(false)
   const buffering = ref(false)
   const mediaError = ref(false)
-  const muted = ref(false)
-  const volume = ref(1)
   const currentTime = ref(0)
   const mediaDuration = ref<number | undefined>(undefined)
 
-  const initialRate = (rates: number[]): number => (rates.includes(1) ? 1 : (rates[0] ?? 1))
-  const rate = ref(initialRate(props.playbackRates))
+  const { rate, applyRate, nextRate } = usePlaybackRate(audioEl, () => props.playbackRates)
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'audio-player'
@@ -94,6 +97,8 @@
   })
 
   const hasError = computed(() => Boolean(props.error) || mediaError.value)
+  useErrorFocus(rootEl, () => hasError.value)
+
   const isEmpty = computed(() => !props.src && !props.loading)
   const inert = computed(() => props.disabled || isEmpty.value || hasError.value)
   const controlsDisabled = computed(() => inert.value || props.loading)
@@ -109,7 +114,6 @@
 
   const seekMax = computed(() => Math.max(1, Math.floor(knownDuration.value ?? 0)))
   const seekValue = computed(() => Math.min(seekMax.value, Math.floor(currentTime.value)))
-  const volumeValue = computed(() => (muted.value ? 0 : Math.round(volume.value * 100)))
 
   const showDownload = computed(
     () => props.downloadable && Boolean(props.src) && !props.loading && !hasError.value
@@ -152,14 +156,6 @@
     }
   )
 
-  watch(
-    () => props.playbackRates,
-    (rates) => {
-      rate.value = initialRate(rates)
-      if (audioEl.value) audioEl.value.playbackRate = rate.value
-    }
-  )
-
   function readDuration() {
     const value = audioEl.value?.duration
     if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
@@ -169,7 +165,7 @@
 
   function onLoadedmetadata() {
     readDuration()
-    if (audioEl.value) audioEl.value.playbackRate = rate.value
+    applyRate()
   }
 
   function onTimeupdate() {
@@ -189,22 +185,28 @@
 
   function onError() {
     mediaError.value = true
+    playing.value = false
     buffering.value = false
   }
 
   function onRetryClick(event: MouseEvent) {
     if (mediaError.value) {
       mediaError.value = false
+      playing.value = false
+      currentTime.value = 0
       audioEl.value?.load()
     }
     emit('retry', event)
   }
 
-  function onVolumechange() {
-    if (!audioEl.value) return
-    muted.value = audioEl.value.muted
-    volume.value = audioEl.value.volume
-  }
+  watch(controlsDisabled, (stopped) => {
+    if (stopped) audioEl.value?.pause()
+  })
+
+  onMounted(() => {
+    if (audioEl.value?.error) onError()
+    else if (audioEl.value?.readyState) onLoadedmetadata()
+  })
 
   function onPlayClick() {
     const el = audioEl.value
@@ -216,32 +218,9 @@
     }
   }
 
-  function onMuteClick() {
-    const next = !muted.value
-    muted.value = next
-    if (audioEl.value) audioEl.value.muted = next
-  }
-
-  function onVolumeUpdate(value: number) {
-    volume.value = value / 100
-    if (audioEl.value) audioEl.value.volume = value / 100
-    if (value > 0 && muted.value) {
-      muted.value = false
-      if (audioEl.value) audioEl.value.muted = false
-    }
-  }
-
   function onSeekUpdate(value: number) {
     currentTime.value = value
     if (audioEl.value) audioEl.value.currentTime = value
-  }
-
-  function onSpeedClick() {
-    const rates = props.playbackRates
-    if (!rates.length) return
-    const index = rates.indexOf(rate.value)
-    rate.value = rates[(index + 1) % rates.length] ?? rates[0] ?? 1
-    if (audioEl.value) audioEl.value.playbackRate = rate.value
   }
 
   const TRANSCRIPT_SUMMARY_CLASS =
@@ -251,6 +230,7 @@
 
 <template>
   <div
+    ref="rootEl"
     data-slot="audio-player"
     v-bind="$attrs"
     role="group"
@@ -335,7 +315,7 @@
         :disabled="controlsDisabled"
         :aria-label="t('audioPlayer.speed', { rate: rateLabel })"
         :data-testid="`${testId}__speed`"
-        @click="onSpeedClick"
+        @click="nextRate"
       >
         <bdi>{{ rateLabel }}</bdi>
       </Button>
@@ -423,7 +403,7 @@
         <span
           aria-hidden="true"
           data-slot="touch-target"
-          class="absolute hidden inset-x-0 inset-y-[min(0rem,calc(50%-20px))] pointer-coarse:block"
+          class="absolute inset-x-0 inset-y-[min(0rem,calc(50%-12px))] pointer-coarse:inset-y-[min(0rem,calc(50%-20px))]"
         />
       </summary>
       <p

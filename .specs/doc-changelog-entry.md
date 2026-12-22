@@ -3,10 +3,10 @@ name: doc-changelog-entry
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 4
-checksum: 498cc1e8fd0986aaf438446e12673e444653e38f903e3d9bab9342f40fa4398f
+spec_version: 5
+checksum: 81027ec5a827467859fd689b6c1d8d229473f4768ac4305d69436c20cbff6317
 created: 2026-08-22
-last_updated: 2026-12-03
+last_updated: 2026-12-22
 ---
 
 # DocChangelogEntry — Component Spec
@@ -83,7 +83,7 @@ One entry in a changelog: what shipped, when, and under which version. The relea
 ## States
 
 - Visual states: `default`, plus `hover` / `focus-visible` on the label anchor, the label underlines and the chain glyph fades in
-- Anchor derivation: an explicit `anchor` prop wins; otherwise the id is the `label` slugified (inline markup stripped, lowercased, kebab-cased), or the `label` and `title` slugified together when a `title` is set, so entries sharing a date stay distinct. The `h2` takes the same id with a `-label` suffix, and the section's `aria-labelledby` points at it
+- Anchor derivation: an explicit `anchor` prop wins; otherwise the id is the `label` slugified (inline markup stripped, Latin accents folded, letters of other scripts kept, lowercased, kebab-cased; a label with no letter or digit takes a generated id), or the `label` and `title` slugified together when a `title` is set, so entries sharing a date stay distinct. The `h2` takes the same id with a `-label` suffix, and the section's `aria-labelledby` points at it
 - Heading navigation degrades gracefully: the anchor calls the handler a page provided via `provideHeadingNavigation`; outside a provider the injected default is a no-op: activation never throws, and native hash navigation handles the jump
 - `data-doc-block` + `data-doc-changelog-entry` mark the entry for `DocProse` block rhythm and let an entry that follows another bridge the rule through the block gap; `data-doc-chrome` keeps prose rules off the label column
 - Below `md` the columns stack and the rule drops; from `md` up the label column sticks (`md:sticky`) while the notes scroll past
@@ -128,7 +128,7 @@ One entry in a changelog: what shipped, when, and under which version. The relea
 - Visible focus: the anchor takes `focus-visible:outline-2 focus-visible:outline-offset-2` in the ring token.
 - The chain glyph is decorative (`aria-hidden`) and revealed on `focus-visible` as well as hover, so the self-link affordance is not pointer-only.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
-- Touch target: the label anchor is a text link on its own line in the label column, with nothing else competing for the hit area.
+- Touch target: the label anchor is a text link on its own line in the label column, with nothing else competing for the hit area. A hidden `data-slot="touch-target"` span makes it answer across 24 px with a mouse and 44 px on a coarse pointer.
 
 ## Examples
 

@@ -2,7 +2,8 @@ import '../../../test/reflow.css'
 import '../../../../../icons/dist/azionicons.css'
 
 import { fireEvent, render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import { createApp, defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/switch/default.vue'
@@ -10,6 +11,7 @@ import Disabled from '../../../../examples/switch/disabled.vue'
 import Invalid from '../../../../examples/switch/invalid.vue'
 import Privacy from '../../../../examples/switch/privacy.vue'
 import Readonly from '../../../../examples/switch/readonly.vue'
+import { useShortcuts } from '../../../composables/use-shortcuts'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeSwitchPattern } from '../../../test/patterns'
 import Switch from './switch.vue'
@@ -525,6 +527,39 @@ describe('Switch', () => {
       expect(new FormData(form).get('alerts')).toBe('on')
       await fireEvent.click(getByRole('switch'))
       expect(new FormData(form).has('alerts')).toBe(false)
+    })
+  })
+
+  describe('keys', () => {
+    it('leaves Command Enter to the form it sits in', async () => {
+      const save = vi.fn()
+      const on = ref(false)
+      const { getByRole } = render(
+        defineComponent(() => {
+          useShortcuts({ keys: 'meta+enter', handler: save })
+          return () =>
+            h('div', [
+              h(Switch, {
+                'aria-label': 'Alerts',
+                modelValue: on.value,
+                'onUpdate:modelValue': (next: boolean) => (on.value = next)
+              })
+            ])
+        })
+      )
+      getByRole('switch').focus()
+      const primary = /mac/i.test(navigator.platform) ? 'Meta' : 'Control'
+      await userEvent.keyboard(`{${primary}>}{Enter}{/${primary}}`)
+      expect(save).toHaveBeenCalledTimes(1)
+      expect(on.value).toBe(false)
+    })
+
+    it('toggles once while a key is held', async () => {
+      const { getByRole, emitted } = render(Switch, { attrs: { 'aria-label': 'Alerts' } })
+      const root = getByRole('switch')
+      await fireEvent.keyDown(root, { key: ' ' })
+      await fireEvent.keyDown(root, { key: ' ', repeat: true })
+      expect(emitted('update:modelValue')).toEqual([[true]])
     })
   })
 })

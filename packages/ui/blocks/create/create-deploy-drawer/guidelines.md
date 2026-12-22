@@ -57,7 +57,7 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 ## Data
 
-The block takes the deploy targets through props and emits every action; it fetches and deploys nothing. The record types (`DeployDrawerResource`, `DeployDrawerProjectGroup`, `DeployDrawerEnvironment`, `DeployDrawerImpact`, `DeployDrawerBuild`, `DeployDrawerValues`) and `DeployDrawerProps` are exported from `create-deploy-drawer.vue`, and `sample.ts` holds the sample records the drawer renders when they are left out (never while `loading` or `error` is set). An empty list is real data: `projectGroups` or `impacted` passed as `[]` hides its section.
+The block takes the deploy targets through props and emits every action; it fetches and deploys nothing. The record types (`DeployDrawerResource`, `DeployDrawerProjectGroup`, `DeployDrawerEnvironment`, `DeployDrawerImpact`, `DeployDrawerBuild`, `DeployDrawerValues`) and `DeployDrawerProps` are exported from `create-deploy-drawer.vue`, and `sample.ts` holds the sample records the drawer renders when they are left out (never while `loading` or `error` is set). When `loading` ends on an open drawer the user has not changed, it takes `defaultValues` and the first environment again; a choice already made stays. With no environment chosen Deploy is disabled and the footer says why. An empty list is real data: `projectGroups` or `impacted` passed as `[]` hides its section.
 
 | Prop                      | Type                          | What it does                                                                                 |
 | ------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------- |
@@ -90,7 +90,7 @@ The block takes the deploy targets through props and emits every action; it fetc
 | `load-versions` | `(event, resourceKey)`      | Load more in a version menu; append older versions to that resource's `versions`.                 |
 | `load-domains`  | `(event, projectId, group)` | Load more in a domain list; append to that group's `domains` and update its `summary`.            |
 
-The search in a version menu or a domain list narrows the records already loaded; Load more emits, and the page appends the next ones.
+The search stays on screen after the last Load more. The search in a version menu or a domain list narrows the records already loaded; Load more emits, and the page appends the next ones.
 
 The `environment-alerts` slot renders under the environment choices with `{ environment, project }`, for alerts about what the chosen environment changes. A dependency with `sharedWith` carries a Shared `Tag` in a `Tooltip` naming the other services, and one info `Alert` above the list says it deploys at one version; Projects impacted shows only when there are projects, with an environment heading and a count per group once they span more than one environment.
 

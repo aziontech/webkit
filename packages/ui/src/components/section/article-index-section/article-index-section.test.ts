@@ -124,6 +124,19 @@ describe('ArticleIndexSection', () => {
       expect(queryByText(/Cloudflare Alternatives ·/)).toBeNull()
     })
 
+    it('keeps every article listed when the copy of the category picker changes', async () => {
+      const { getByRole, rerender } = band()
+
+      await rerender({ allLabel: 'Todos os artigos' })
+      expect(headlines(getByRole)).toHaveLength(3)
+      expect(getByRole('radio', { name: 'Todos os artigos' })).toBeChecked()
+
+      await userEvent.click(getByRole('radio', { name: 'Security' }))
+      expect(headlines(getByRole)).toHaveLength(1)
+      await rerender({ categories: ['Desenvolvedores'] })
+      expect(headlines(getByRole)).toHaveLength(3)
+    })
+
     it('narrows the list by category', async () => {
       const { getByRole } = band()
 
@@ -234,7 +247,9 @@ describe('ArticleIndexSection', () => {
         getByRole('textbox', { name: SEARCH.searchAriaLabel }),
         'nothing like this'
       )
-      expect(getByText('No articles match these filters')).toBeInTheDocument()
+      expect(
+        getByRole('heading', { level: 2, name: 'No articles match these filters' })
+      ).toBeInTheDocument()
       expect(getByText('Try another category.')).toBeInTheDocument()
 
       await userEvent.click(getByRole('button', { name: 'View all articles' }))
@@ -242,6 +257,9 @@ describe('ArticleIndexSection', () => {
       expect(
         (getByRole('textbox', { name: SEARCH.searchAriaLabel }) as HTMLInputElement).value
       ).toBe('')
+      await expect
+        .poll(() => document.activeElement)
+        .toBe(getByRole('textbox', { name: SEARCH.searchAriaLabel }))
     })
 
     it('names the band by its title, drawn as the h2', () => {
@@ -492,6 +510,16 @@ describe('ArticleIndexSection', () => {
         expect(headlines(getByRole)).toHaveLength(items.length)
       })
 
+      it('keeps every resource listed when a re-picked all label changes', async () => {
+        const { getByRole, rerender } = band()
+        await pick('Content type', 'Blog')
+        await pick('Content type', 'All content types')
+
+        await rerender({ facets: [{ ...facets[0], allLabel: 'Todos os tipos' }, facets[1]] })
+
+        expect(headlines(getByRole)).toHaveLength(3)
+      })
+
       it('hides the list and the button when nothing matches', async () => {
         const { queryByRole } = band()
 
@@ -560,6 +588,9 @@ describe('ArticleIndexSection', () => {
         await userEvent.click(getByRole('button', { name: 'View all resources' }))
         expect(headlines(getByRole)).toHaveLength(items.length)
         expect(getByRole('combobox', { name: 'Industry' }).textContent).toContain('All industries')
+        await expect
+          .poll(() => document.activeElement)
+          .toBe(getByRole('combobox', { name: 'Content type' }))
       })
 
       it('searches the options only of a dropdown with more than seven', async () => {

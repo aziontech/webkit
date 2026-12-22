@@ -80,6 +80,7 @@ json_url: https://design.azion.run/components/button-group.json
 - The `ariaLabel` prop is optional in the types on purpose: vue-tsc does not camelize `aria-*` attributes onto props, so a required `ariaLabel` made the obvious `aria-label="…"` fail to type-check in a fresh create-vue app. The lint rule `azion-ui/require-accessible-name` keeps the name required instead: it flags a `ButtonGroup` with neither `aria-label` nor `aria-labelledby`.
 - Keep the most used actions first; `visibleCount` moves the tail into More actions, never the head.
 - Use a toggle only for a state the user can see change (wrapped lines); flip `pressed` in your `@toggle` handler: the component never stores it.
+- Give a disabled item a `disabledReason` when the person can act on the cause (a permission, a missing selection): the item stays reachable by keyboard and its tooltip reads the reason after the label.
 - Set `loading` on an action while its request runs instead of disabling the whole group.
 - Use `variant="ghost"` on a surface that already has a border (a panel header) and `outline` on the canvas; use `contained` to set the buttons in one framed box, with a divider between each pair.
 - Do not mix text buttons into the group; a text action belongs beside it as its own `Button`.
@@ -127,15 +128,15 @@ _none_: items are data (`items`), because every item has the same anatomy (icon,
 
 - Root data attributes: `data-variant`, `data-size`; each item `data-slot="button-group-item"` with `data-id="<id>"`.
 - Not applicable: group-level `disabled` and `loading` (set per item: an action takes `disabled` and `loading`, a toggle and a menu take `disabled`), `readonly`, `invalid`, `error`; with `items` empty the toolbar renders no buttons.
-- Overflow: a toggle moved into the More actions menu is a `DropdownMenuItem type="checkbox"` (`menuitemcheckbox` with `aria-checked` from `pressed`, its check drawn by the menu), so its toggle role and its off state survive; choosing it keeps the menu open. A menu item becomes a labelled group of its options.
+- Overflow: a toggle moved into the More actions menu is a `DropdownMenuItem type="checkbox"` (`menuitemcheckbox` with `aria-checked` from `pressed`, its check drawn by the menu), so its toggle role and its off state survive; choosing it keeps the menu open. A menu item becomes a labelled group of its options, which take its `disabled` and `disabledReason`. A loading action keeps its state: its row draws the spinner in place of its icon, carries `aria-busy` and cannot be chosen.
 
 ## Accessibility
 
 - `role="toolbar"` with `aria-orientation="horizontal"` and a mandatory accessible name: `aria-label` (static or bound) or `aria-labelledby`. `azion-ui/require-accessible-name` flags a ButtonGroup with neither, and an empty name renders no `aria-label` attribute.
-- Keyboard map: one tab stop (the last focused item, else the first enabled); `ArrowRight` / `ArrowLeft` move and wrap (swapped under `dir="rtl"` through `logicalArrowKey`); `Home` / `End` jump to the ends; `Enter` / `Space` activate; on a menu item `Enter`, `Space` or `ArrowDown` open the menu, `Escape` closes it and returns focus to its button.
-- Each icon button's accessible name is its `label`; the tooltip shows the same text on hover and focus.
+- Keyboard map: one tab stop (the last focused item, else the first focusable); `ArrowRight` / `ArrowLeft` move and wrap (swapped under `dir="rtl"` through `logicalArrowKey`); `Home` / `End` jump to the ends; one of these keys pressed with `Alt`, `Ctrl` or `Meta` is left to the browser; `Enter` / `Space` activate; on a menu item `Enter`, `Space` or `ArrowDown` open the menu, `Escape` closes it and returns focus to its button.
+- Each icon button's accessible name is its `label`; the tooltip shows the same text on hover and focus, followed by the `disabledReason` of a disabled item.
 - Toggles expose `aria-pressed`; the pressed fill is backed by an outline in forced colors. In the overflow menu they are `menuitemcheckbox` items with `aria-checked`.
-- Disabled items leave the roving order; loading actions keep focus and announce through the button's busy state.
+- A disabled item with no `disabledReason` leaves the roving order. With one it stays in the order as `aria-disabled`, carries the reason as its `title`, and its tooltip, which describes the button while open, reads the label and the reason; an overflow row carries the reason as its description. Loading actions keep focus and announce through the button's busy state.
 - Extension points: the root carries `data-slot="button-group"` and the `data-testid` fallback `button-group` (the consumer's `data-testid` wins; inner ids are `button-group__item`, `__menu`, `__overflow` and `__overflow-trigger`); each button carries `data-slot="button-group-item"` and `data-id`. A consumer `class` is merged onto the root. The typed surface is the exported `ButtonGroupProps`, `ButtonGroupVariant`, `ButtonGroupSize`, `ButtonGroupItem` and the item shapes (`ButtonGroupActionItem`, `ButtonGroupToggleItem`, `ButtonGroupMenuItem`, `ButtonGroupMenuOption`).
 - WAI-ARIA patterns: `toolbar`. Each is checked by its shared pattern check from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
@@ -195,6 +196,6 @@ File: `examples/button-group/sizes.vue`
 
 #### With overflow
 
-Use when a row has more actions than room. Outlined, small buttons with `visible-count="3"`: the first three items stay in the bar and the rest, a disabled action and a menu among them, move into the More actions menu, where the pressed toggle shows its check.
+Use when a row has more actions than room. Outlined, small buttons with `visible-count="3"`: the first three items stay in the bar and the rest, a disabled action with its `disabledReason` and a menu among them, move into the More actions menu, where the pressed toggle shows its check.
 
 File: `examples/button-group/with-overflow.vue`

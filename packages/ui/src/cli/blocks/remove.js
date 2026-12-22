@@ -1,6 +1,7 @@
 import { existsSync, rmSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 
+import { aliasedPath, appLayout } from '../app-layout.js'
 import { appSourceFiles, specifiersIn } from '../css-sources.js'
 import { PACKAGE_NAME } from '../source.js'
 import { findInManifest, MANIFEST, read, readManifest, toPosix, writeManifest } from './manifest.js'
@@ -16,13 +17,15 @@ function guidelinesOf(path) {
 
 function importersOf(projectDir, removed) {
   const gone = new Set(removed.map((path) => resolve(projectDir, path)))
+  const layout = appLayout(projectDir)
   const out = []
   for (const file of appSourceFiles(projectDir)) {
     if (gone.has(file)) continue
     const text = read(file) ?? ''
     for (const spec of specifiersIn(text)) {
-      if (!spec.startsWith('.')) continue
-      const target = resolve(dirname(file), spec)
+      const aliased = aliasedPath(layout, spec)
+      if (!aliased && !spec.startsWith('.')) continue
+      const target = aliased ? resolve(projectDir, aliased) : resolve(dirname(file), spec)
       const hit = [target, `${target}.vue`, `${target}.ts`].find((candidate) => gone.has(candidate))
       if (hit) out.push({ file: toPosix(relative(projectDir, file)), imports: spec })
     }

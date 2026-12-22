@@ -158,14 +158,17 @@ describe('Trace', () => {
     expect(view.queryByRole('treegrid')).toBeNull()
     const noMatch = await view.findByTestId('trace__state__no-match')
     expect(await within(noMatch).findByText('No span matches “nothing”.')).toBeTruthy()
-    await fireEvent.click(within(noMatch).getByRole('button', { name: 'Clear search' }))
+    const clear = within(noMatch).getByRole('button', { name: 'Clear search' })
+    clear.focus()
+    await fireEvent.click(clear)
     expect(names(view)).toEqual(['root', 'a', 'a1', 'b'])
+    expect(document.activeElement).toBe(search)
   })
 
   it('shows the empty state with no spans', async () => {
     const view = render(Trace)
     const empty = await view.findByTestId('trace__state__empty')
-    expect(await within(empty).findByText('No spans in this trace.')).toBeTruthy()
+    expect(await within(empty).findByText('No spans in this trace')).toBeTruthy()
   })
 
   it('keeps the selection itself when no v-model is bound', async () => {
