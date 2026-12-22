@@ -9000,3 +9000,4 @@ Budget-raise: popover-header 0.6 KB → 0.65 KB (measured 0.60 KB): the one heig
 Budget-raise: css-button 12.1 KB → 12.25 KB (measured 12.20 KB): the theme carries the height scale, its touch steps, the bar utilities and --border-mark (A9-HGT-1, A9-BRD-1).
 Budget-raise: css-console 30.05 KB → 30.3 KB (measured 30.23 KB): the theme carries the height scale, its touch steps, the bar utilities and --border-mark (A9-HGT-1, A9-BRD-1).
 Budget-raise: css-icons 16.65 KB → 16.8 KB (measured 16.77 KB): the theme carries the height scale, its touch steps, the bar utilities and --border-mark (A9-HGT-1, A9-BRD-1).
+Budget-raise: trace 38.65 KB → 38.7 KB (measured 38.66 KB): the search row keeps touch room between its wrapped lines and takes the shared bar height (A9-HGT-1).
