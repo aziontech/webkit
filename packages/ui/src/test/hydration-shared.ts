@@ -43,7 +43,9 @@ export function useHydrationHost() {
     state.host = document.createElement('div')
     document.body.appendChild(state.host)
   })
+  const home = location.href
   afterEach(() => {
+    if (location.href !== home) history.replaceState(null, '', home)
     state.host.remove()
     for (const node of teleported.splice(0)) node.parentNode?.removeChild(node)
     vi.restoreAllMocks()

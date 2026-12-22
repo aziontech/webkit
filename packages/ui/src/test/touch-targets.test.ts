@@ -129,6 +129,7 @@ describe('tap targets on a coarse pointer (styled)', () => {
     expect(drawn).toHaveLength(4)
     expect(Math.max(...drawn)).toBeLessThan(24)
     for (const link of anchors) expect(hitSpan(link, 'y')).toBeGreaterThanOrEqual(24)
+    if (server.browser !== 'chromium') return
     await commands.emulateTouch(true)
     await settle()
     expect(heights()).toEqual(drawn)

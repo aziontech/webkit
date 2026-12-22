@@ -1,4 +1,12 @@
-import { type ComputedRef, getCurrentInstance, onScopeDispose, watch } from 'vue'
+import {
+  type ComputedRef,
+  getCurrentInstance,
+  hasInjectionContext,
+  inject,
+  onScopeDispose,
+  ssrContextKey,
+  watch
+} from 'vue'
 
 import { basePreferences, resolveUrl } from '../lib/config'
 import { emptyQuery } from '../lib/property-filter'
@@ -38,8 +46,9 @@ export function useCollectionUrl<T extends object, C extends CollectionColumn>(
     applyingUrl = false
     written = sameParams(url.adapter.read())
   }
+  const onServer = hasInjectionContext() && inject(ssrContextKey, null) !== null
   const hydrating = getCurrentInstance()?.vnode.el != null
-  const applyOnMount = hydrating && readsOnlyInBrowser(url.adapter)
+  const applyOnMount = (onServer || hydrating) && readsOnlyInBrowser(url.adapter)
   if (!applyOnMount) applyUrl()
   whenMounted(() => {
     if (applyOnMount) applyUrl()

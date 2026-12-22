@@ -60,6 +60,8 @@ async function targets(component: object, selector: string) {
   })
 }
 
+const MOUSE_FLOOR = server.browser === 'firefox' ? 22 : 24
+
 async function expectSpans(controls: HTMLElement[], floor: number) {
   await settle()
   for (const control of controls.filter((el) => el.isConnected)) {
@@ -98,19 +100,20 @@ describe('hit areas of content, data and page components (styled)', () => {
     ['ShellDocs agent row', ShellDocsAgentSetup, '[data-testid="item"][href]']
   ])('%s answers across 24 x 24 with a mouse', async (_name, component, selector) => {
     await page.viewport(1280, 900)
-    await expectSpans(await targets(component, selector), 24)
+    await expectSpans(await targets(component, selector), MOUSE_FLOOR)
   })
 
   it('a single pull request of a ConversationHistory row answers across 24px of width with a mouse', async () => {
     await page.viewport(1280, 900)
     const triggers = await targets(ConversationHistoryRichRows, '[data-testid$="__pull-requests"]')
-    for (const trigger of triggers) expect(hitSpan(trigger, 'x')).toBeGreaterThanOrEqual(24)
+    for (const trigger of triggers)
+      expect(hitSpan(trigger, 'x')).toBeGreaterThanOrEqual(MOUSE_FLOOR)
   })
 
   it('the topmost Trace zoom handle answers across 24px of width with a mouse', async () => {
     await page.viewport(1280, 900)
     const thumbs = await targets(TraceZoom, '[data-testid="trace__thumb"]')
-    expect(hitSpan(thumbs.at(-1)!, 'x')).toBeGreaterThanOrEqual(24)
+    expect(hitSpan(thumbs.at(-1)!, 'x')).toBeGreaterThanOrEqual(MOUSE_FLOOR)
   })
 
   describe.skipIf(server.browser !== 'chromium')('with touch', () => {

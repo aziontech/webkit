@@ -8952,3 +8952,4 @@ Budget-raise: console-application-scene 138.85 KB → 138.9 KB (measured 138.85 
 Budget-raise: agent-question 24.55 KB → 24.6 KB (measured 24.55 KB): audit round 9 fixed focus, keyboard, screen reader, right-to-left and first-render defects in it or in a part it draws (A9-1).
 Budget-raise: subagent-card 7.5 KB → 7.55 KB (measured 7.50 KB): audit round 9 fixed focus, keyboard, screen reader, right-to-left and first-render defects in it or in a part it draws (A9-1).
 Budget-raise: flow-diagram 25.6 KB → 25.65 KB (measured 25.60 KB): audit round 9 fixed focus, keyboard, screen reader, right-to-left and first-render defects in it or in a part it draws (A9-1).
+Budget-raise: subject-grid-section 10.65 KB → 10.7 KB (measured 10.65 KB): audit round 9 fixed focus, keyboard, screen reader, right-to-left and first-render defects in it or in a part it draws (A9-1).

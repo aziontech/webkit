@@ -4,6 +4,7 @@ import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent } from 'vue'
 
+import { parkPointerForTest } from '../../../test/park-pointer'
 import NavigationMenu from './navigation-menu.vue'
 import NavigationMenuItem from './navigation-menu-item.vue'
 import NavigationMenuLink from './navigation-menu-link.vue'
@@ -76,6 +77,7 @@ describe('NavigationMenu', () => {
     })
 
     it('stays on its item after an earlier item grows', async () => {
+      await parkPointerForTest()
       const view = render(
         defineComponent({
           components: {

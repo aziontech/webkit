@@ -576,7 +576,8 @@ describe('Field', () => {
       for (const label of view.getAllByTestId('field-label')) {
         const range = document.createRange()
         range.selectNodeContents(label)
-        expect(new Set([...range.getClientRects()].map((rect) => rect.top)).size).toBe(1)
+        const line = Number.parseFloat(getComputedStyle(label).fontSize)
+        expect(range.getBoundingClientRect().height).toBeLessThan(line * 2)
       }
       const starts = view.getAllByTestId('input').map((input) => input.getBoundingClientRect().left)
       expect(starts[0]).toBeCloseTo(starts[1]!, 1)

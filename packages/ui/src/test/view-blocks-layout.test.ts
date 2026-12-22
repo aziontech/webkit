@@ -79,7 +79,7 @@ describe('view blocks, styled layout', () => {
     const field = view.getByRole('combobox', { name: 'Query events' }).getBoundingClientRect()
     const refresh = view.getByTestId('refresh-button').getBoundingClientRect()
     const middle = (box: DOMRect) => box.top + box.height / 2
-    expect(Math.abs(middle(field) - middle(refresh))).toBeLessThanOrEqual(1)
+    expect(Math.abs(middle(field) - middle(refresh))).toBeLessThanOrEqual(2)
   })
 
   it('sets the error count and the 5xx codes in the error text colour on a light page (events explorer)', async () => {

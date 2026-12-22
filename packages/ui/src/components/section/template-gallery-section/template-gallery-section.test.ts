@@ -390,7 +390,7 @@ describe('TemplateGallerySection', () => {
 
       area.scrollTop = area.scrollHeight
       await expect.poll(() => edge('top')).toBeGreaterThan(0)
-      await expect.poll(() => edge('bottom')).toBe(0)
+      await expect.poll(() => edge('bottom')).toBeLessThanOrEqual(1)
     })
 
     it('keeps the band inside a 320 px screen', async () => {

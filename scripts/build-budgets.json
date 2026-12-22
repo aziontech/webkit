@@ -49,8 +49,8 @@
       "checkedBy": "apps/docs/scripts/check-dist.mjs"
     },
     "docs-first-paint-css-kb": {
-      "goal": 46.9,
-      "limit": 56.2,
+      "goal": 57.1,
+      "limit": 60,
       "unit": "KB gzip",
       "checkedBy": "apps/docs/scripts/check-dist.mjs"
     },

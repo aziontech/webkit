@@ -11,10 +11,10 @@ describe('WorkloadOverviewWidget (styled)', () => {
   it.each(['ltr', 'rtl'])(
     'truncates the hostname before the Visit button at phone width (%s)',
     (dir) => {
-      const { getByText } = render(() =>
+      const { getAllByText, getByText } = render(() =>
         h('div', { dir, style: 'width: 390px' }, [h(WorkloadOverviewWidget)])
       )
-      const hostname = getByText(WORKLOAD_OVERVIEW_FACTS.domain)
+      const hostname = getAllByText(WORKLOAD_OVERVIEW_FACTS.domain)[0]!
       const visit = getByText('Visit').closest('button') as HTMLElement
       const name = hostname.getBoundingClientRect()
       const button = visit.getBoundingClientRect()

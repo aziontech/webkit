@@ -76,6 +76,7 @@
     ref="rowEl"
     role="group"
     :aria-label="t('propertyFilter.tokens')"
+    :aria-disabled="disabled || undefined"
     :data-testid="`${testId}__tokens`"
     class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)"
   >

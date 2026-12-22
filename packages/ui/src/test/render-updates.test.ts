@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick, reactive } from 'vue'
 
 import budgets from '../../perf-budgets.json'
+import { parkPointerForTest } from './park-pointer'
 import Fixture from './render-updates.fixture.vue'
 import ListsFixture from './render-updates-lists.fixture.vue'
 import { LIST_CASES, type ListScenario } from './render-updates-lists-cases'
@@ -247,6 +248,7 @@ describe('render updates: changing one item of a large list re-renders only that
   for (const [name, scenario] of Object.entries(all) as [Scenario, UpdateCase][]) {
     const test = name in KNOWN_GAPS ? it.skip : it
     test(name, async () => {
+      await parkPointerForTest()
       const updates = await countUpdates(scenario)
       console.warn(`[updates] ${name}: ${updates} component updates`)
       const budget = budgets.renderUpdates[name]

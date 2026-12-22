@@ -37,7 +37,7 @@ describe('edit/edit-delete-dialog', () => {
     expect(emitted[0][0]).toBeInstanceOf(Event)
     expect(emitted[0][1]).toBe('resource-01')
     await view.rerender({ loading: true })
-    await waitFor(() => expect(input.disabled).toBe(true))
+    await waitFor(() => expect(input.readOnly).toBe(true))
     await view.rerender({ loading: false })
     await waitFor(() => expect(panel.isConnected).toBe(false), { timeout: 3000 })
   })
