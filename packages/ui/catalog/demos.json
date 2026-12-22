@@ -2887,7 +2887,7 @@
    "pages": ["src/pages/onboarding-form-page.vue"],
    "blocks": ["account/account-change-plan-drawer","account/account-onboarding-form"],
    "installBlocks": ["account/account-billing","account/account-change-plan-drawer","account/account-deployment-settings","account/account-hierarchy","account/account-mfa-settings","account/account-onboarding-form","account/account-personal-tokens","account/account-team-permissions","account/account-user-profile","account/account-users","dashboard/dashboard-home","detail/detail-environment","detail/detail-resource","settings/settings-api-key","settings/settings-general","view/view-table"],
-   "fileCount": 178,
+   "fileCount": 180,
    "shared": ["src/lib/account.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/in-app-links.ts","src/lib/organization-marks.ts","src/lib/profile.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The setup of a new account, in three steps: name the organization, select a plan, answer two questions about your work. One form keeps the answers while the address follows the step.",
@@ -3134,7 +3134,7 @@
    "pages": ["src/pages/account-cost-breakdown-page.vue","src/pages/account-organization-page.vue","src/pages/ai-chat-name-dialog.vue","src/pages/console-shell-page.vue","src/pages/not-found-page.vue","src/pages/settings-activity-page.vue","src/pages/settings-api-key-page.vue","src/pages/settings-billing-page.vue","src/pages/settings-build-deployment-page.vue","src/pages/settings-environments-page.vue","src/pages/settings-general-page.vue","src/pages/settings-mfa-page.vue","src/pages/settings-sessions-page.vue","src/pages/settings-team-create-page.vue","src/pages/settings-team-page.vue","src/pages/settings-teams-page.vue","src/pages/settings-tokens-page.vue","src/pages/settings-usage-page.vue","src/pages/settings-users-page.vue"],
    "blocks": ["account/account-hierarchy","settings/settings-general","shell/shell-console","account/account-deployment-settings","detail/detail-environment","account/account-users","account/account-team-permissions","state/state-error-page","account/account-personal-tokens","settings/settings-api-key","account/account-mfa-settings","account/account-activity-history","account/account-billing","account/account-change-plan-drawer","account/account-usage","dashboard/dashboard-breakdown"],
    "installBlocks": ["account/account-activity-history","account/account-billing","account/account-change-plan-drawer","account/account-deployment-settings","account/account-hierarchy","account/account-mfa-settings","account/account-onboarding-form","account/account-personal-tokens","account/account-team-permissions","account/account-usage","account/account-user-profile","account/account-users","ai/ai-chat","dashboard/dashboard-breakdown","dashboard/dashboard-home","detail/detail-environment","detail/detail-resource","settings/settings-api-key","settings/settings-general","shell/shell-console","state/state-error-page","view/view-table"],
-   "fileCount": 248,
+   "fileCount": 250,
    "shared": ["src/components/group-create-drawer.vue","src/components/organization-create-drawer.vue","src/components/workspace-create-drawer.vue","src/components/workspace-switch-dialog.vue","src/lib/account.ts","src/lib/assistant-views.ts","src/lib/assistant.ts","src/lib/copilot-chats.ts","src/lib/copy-name.ts","src/lib/demo-state.ts","src/lib/download.ts","src/lib/in-app-links.ts","src/lib/leave.ts","src/lib/mock-request.ts","src/lib/navigation.ts","src/lib/organization-marks.ts","src/lib/profile.ts","src/lib/settings.ts","src/lib/store.ts","src/lib/workspaces.ts"],
    "guide": {
     "purpose": "The settings of an account: how it looks, who can use it, how it deploys and what it costs. Every page has its own address, so a link can point at one setting.",
@@ -3595,7 +3595,7 @@
    "pages": ["src/pages/auth/invite-page.vue","src/pages/auth/sign-in-page.vue","src/pages/auth/sign-up-page.vue","src/pages/auth/two-step-page.vue","src/pages/auth/verify-email-page.vue"],
    "blocks": ["auth/auth-sign-in"],
    "installBlocks": ["auth/auth-sign-in"],
-   "fileCount": 41,
+   "fileCount": 42,
    "shared": ["src/lib/auth.ts","src/lib/in-app-links.ts"],
    "guide": {
     "purpose": "Every page an account needs before the console: sign in, reset the password, sign up, check the inbox, verify a code and accept an invitation. The pages share one card and lead into each other.",

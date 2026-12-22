@@ -20,8 +20,6 @@ json_url: https://design.azion.run/components/sidebar-menu.json
 
 How it works, in full: [sidebar-menu/api.md](sidebar-menu/api.md#overview).
 
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
-
 ## Usage
 
 In `Sidebar` (the `<nav>` landmark) the menu takes `role="presentation"`, so no `aria-label`; in a non-landmark host (a drawer, a `<div>`) keep `aria-label`, no `role` (every example does).
@@ -115,7 +113,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 ## Related
 
 - [sidebar](sidebar.md): the usual host (landmark, scroll region, header/footer); the menu fills its default slot; neither imports the other.
-- `sidebar-menu-item`: **is** `SidebarMenu.Item`, reachable both ways and documented here. Its redesign is a later `spec_version: 2` revision.
+- `sidebar-menu-item`: **is** `SidebarMenu.Item`, reachable both ways and documented here.
 - [navigation-menu](navigation-menu.md): the horizontal megamenu; see the testid note in Sub-components.
 - [accordion](accordion.md): a **reference only** for the collapse _shape_ (a `:css="false"` `<Transition>` driving `height` in JS; CSS cannot animate to `auto`). A nav group is not an accordion (no heading trigger, single/multiple `type` or roving arrows; its rows are navigation, not panels): `SidebarMenu` must **not** import, wrap, extend or re-export it or its parts. `Group` and `Sub` own their disclosure, timed by `menu/presets/transitions.ts`, not accordion's inline `'height 150ms ease-out'`, a token-rule violation (§ Forbidden in animations).
 - [tag](tag.md): the optional trailing badge, via `sidebar-menu-item`'s `tagValue`.
@@ -156,14 +154,14 @@ Props, events and slots, with their types and defaults: [sidebar-menu/api.md](si
 - `data-node-id` on a `Sub` from `groups`: its `SidebarMenuNode.id`, reported by `update:path`.
 - Empty (`groups` `[]`, empty slot): renders nothing; the message belongs to the host.
 - Not states: `loading`, `error`, `readonly`, `invalid`. The menu fetches nothing: a loading host draws its own `Skeleton` rows and failure; a row is only ever `disabled`.
-- Icon rail (only in a `Sidebar` with `collapsible="icon"`, via `inject(SidebarInjectionKey, null)`; no effect elsewhere): `SidebarMenu.Item` carries `data-rail`, its icon centred in a 32 px box, no tag, its label a visually hidden name repeated by a `Tooltip` (hover and focus, toward the inline end, `left` under `rtl`, with the row's `lang`). Icon-less `Item`s and inline `SubTrigger`s and `SubContent`s hide; a `Group` title goes screen-reader-only; a drill `SubTrigger` shows its icon in a `Tooltip`, no arrow, and expands the sidebar, then pushes its level (and follows its `href`).
+- Icon rail (only in a `Sidebar` with `collapsible="icon"`, via `inject(SidebarInjectionKey, null)`): `SidebarMenu.Item` carries `data-rail`, its icon centred in a 32 px box, no tag, its label a visually hidden name repeated by a `Tooltip` (hover and focus, toward the inline end, `left` under `rtl`, with the row's `lang`). Icon-less `Item`s and inline `SubTrigger`s and `SubContent`s hide; a `Group` title goes screen-reader-only; a drill `SubTrigger` shows its icon in a `Tooltip`, no arrow, and expands the sidebar, then pushes its level (and follows its `href`).
 
 ## Accessibility
 
 - Keyboard map: `Tab` / `Shift+Tab` move between rows; `Enter`/`Space` activates a row, toggles an inline `Sub` or pushes a drill level (a linked label: `Enter` only, which also follows the link); `ArrowRight` expands a collapsed inline `Sub` or pushes a drill level; `ArrowLeft` collapses an expanded inline `Sub`, or pops one drill level below the root; `Escape` pops one drill level. In the `SidebarMenuFilter` field: `Escape` clears a non-empty query before popping, `ArrowLeft` / `ArrowRight` move the caret, `ArrowDown` goes to the first row shown, `Enter` with a query activates the first match.
 - ARIA:
-  - The root is a container with `role="navigation"` and `aria-label` from `ariaLabel`, never `<nav>` (its host may be a landmark). Under `role="presentation"` / `"none"` it renders no `aria-label`: **the name goes with the role**.
-  - `Group` is a `<section>` named by its title through `aria-labelledby` (`useId()`), or `aria-label` without a visible title. Its title is text: **no** `aria-expanded`, no control.
+  - The root is a container with `role="navigation"` and `aria-label` from `ariaLabel`, never `<nav>` (its host may be a landmark). Under `role="presentation"` / `"none"` it renders no `aria-label`.
+  - `Group` is a `<section>` named by its title through `aria-labelledby` (`useId()`), or `aria-label` without a visible title. Its title is text, with **no** `aria-expanded`.
   - An inline `SubTrigger` puts `aria-expanded` + `aria-controls` on **the control that toggles the children** (the arrow when an `href` makes the label a link, else the label), never both. When the label owns them, the arrow is `aria-hidden` + `tabindex="-1"` (a redundant pointer target); an announced one is `Expand <label>` / `Collapse <label>`.
   - A drill `SubTrigger` has **no** `aria-expanded`: it replaces the view. Its announced arrow is `Open <label> menu`. Push focuses the last crumb of the `Back` trail and labels the pushed `<ul>` with the trigger's label; pop refocuses the row (the arrow of a linked row, else the label). A non-current level still mounted for the slide carries **`aria-hidden` and `inert`** together, leaving the accessibility tree and tab order.
   - `Back` is a `<nav aria-label="Menu path">` with an ordered list: each crumb a `<button>` named by its visible text (2.5.3 Label in Name), separators `aria-hidden`, the current level `aria-current="location"`. In the icon rail it is one `<button>` (`Back to <level>`). With an `href` it is an `<a href>` named by its text, tabbable at every level, no `aria-current`: `Enter` follows it, `Space` does not. An unsafe `href` (`javascript:`, `data:`, `//host`) counts as none.

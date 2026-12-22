@@ -35,7 +35,7 @@
  ],
  "related": [
   "`sidebar`: the usual host (landmark, scroll region, header/footer); the menu fills its default slot; neither imports the other.",
-  "`sidebar-menu-item`: **is** `SidebarMenu.Item`, reachable both ways and documented here (see Sub-components). Its redesign is a later `spec_version: 2` revision.",
+  "`sidebar-menu-item`: **is** `SidebarMenu.Item`, reachable both ways and documented here (see Sub-components).",
   "`navigation-menu`: the horizontal megamenu; see the testid note in Sub-components.",
   "`accordion`: a **reference only** for the collapse _shape_ (a `:css=\"false\"` `<Transition>` driving `height` in JS; CSS cannot animate to `auto`). A nav group is not an accordion (no heading trigger, single/multiple `type` or roving arrows; its rows are navigation, not panels): `SidebarMenu` must **not** import, wrap, extend or re-export it or its parts. `Group` and `Sub` own their disclosure, timed by `menu/presets/transitions.ts`, not accordion's inline `'height 150ms ease-out'`, a token-rule violation (§ Forbidden in animations).",
   "`tag`: the optional trailing badge, via `sidebar-menu-item`'s `tagValue`."

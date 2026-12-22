@@ -35,8 +35,7 @@
   "Bind `v-model:time-zone` to the user's saved preference, and show times elsewhere on the page in the same zone.",
   "Set `min` to the retention limit and `maxDuration` to the longest window the query can answer, instead of validating after Apply. The defaults (five years back to the end of today) suit logs and metrics; pass a later `max` only where a future range makes sense (a maintenance window, an alert schedule).",
   "State the time zone on the page, beside the picker and always visible (`Times in UTC`, or a Time zone `Select` when the person can change it), on every page that shows metrics and logs; the picker panel does not repeat it.",
-  "Name the picker after what it filters (`aria-label=\"Events time range\"`).",
-  "Always handle `@refresh` (see When to use)."
+  "Name the picker after what it filters (`aria-label=\"Events time range\"`)."
  ],
  "props": [
   {

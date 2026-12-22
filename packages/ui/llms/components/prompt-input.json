@@ -38,7 +38,7 @@
   "`select` (`variant=\"ghost\"`): a plain single choice the app adds to the toolbar."
  ],
  "bestPractices": [
-  "Placeholder: a suggested question without end punctuation (`Ask a question`), never the only instruction (it disappears on typing). Disclaimer and shortcuts go in `hint`; why it is disabled goes in `disabledReason`, not the placeholder or `hint`.",
+  "Placeholder: a suggested question without end punctuation (`Ask a question`), never the only instruction. Disclaimer and shortcuts go in `hint`; why it is disabled goes in `disabledReason`, not the placeholder or `hint`.",
   "Set `status` from the request so Submit turns into Stop; wire `stop` to abort it. Clear `v-model` and `v-model:files` in the `submit` handler; keep focus in the input.",
   "Set `queueable` only when the owner queues prompts sent during a response and shows it (`PromptQueue` above the composer) so the reader can remove one before it sends.",
   "Set `maxLength` only when the backend has a limit; the counter is the warning.",

@@ -13,6 +13,7 @@ The code ships in `@aziontech/ui`: open each file, or copy the block with `npx @
 - `blocks/account/account-billing/billing-copy.ts`
 - `blocks/account/account-billing/parts/billing-card-drawer.vue`
 - `blocks/account/account-billing/parts/billing-drawer.vue`
+- `blocks/account/account-billing/parts/billing-header.vue`
 - `blocks/account/account-billing/parts/billing-information-drawer.vue`
 - `blocks/account/account-billing/parts/billing-invoices.vue`
 - `blocks/account/account-billing/parts/billing-payment-details.vue`

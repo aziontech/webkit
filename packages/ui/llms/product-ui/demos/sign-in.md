@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/auth/sign-in"
 
 > Every page an account needs before the console: sign in, reset the password, sign up, check the inbox, verify a code and accept an invitation. The pages share one card and lead into each other.
 
-- Install: `npx @aziontech/ui add flow/sign-in` (41 files)
+- Install: `npx @aziontech/ui add flow/sign-in` (42 files)
 - Open: https://design.azion.run/demos/console/auth/sign-in
 - MCP: `search_demos("sign in")`
 
@@ -54,7 +54,7 @@ demo_url: "https://design.azion.run/demos/console/auth/sign-in"
 
 ## Files
 
-The command writes 41 files: the pages and shared files below, the copies of 1 blocks and their parts, and one file of routes.
+The command writes 42 files: the pages and shared files below, the copies of 1 blocks and their parts, and one file of routes.
 
 ### Pages
 

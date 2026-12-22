@@ -3,7 +3,7 @@
   import Card from '@aziontech/ui/card'
   import PageHeader from '@aziontech/ui/page-header'
   import Separator from '@aziontech/ui/separator'
-  import { computed, nextTick, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, reactive, ref } from 'vue'
 
   import { fillCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
   import {
@@ -12,6 +12,7 @@
     newPasswordError,
     signUpFailureNotice
   } from './auth-sign-in.sign-in-rules'
+  import { useRequestNotice } from './auth-sign-in.use-request-notice'
   import { useSignInCopy } from './auth-sign-in.use-sign-in-copy'
   import type { SignInProvider, SignInValues } from './auth-sign-in.vue'
   import EmailField from './auth-sign-in-email-field.vue'
@@ -67,26 +68,16 @@
     return lastProvider ? null : sentNotice(email.value.trim())
   }
 
-  const cardNotice = ref<CardNotice | null>(props.error ? outcome() : null)
+  const { cardNotice, clearNotice } = useRequestNotice({
+    loading: () => props.loading,
+    error: () => props.error,
+    outcome
+  })
   const verifying = computed(() => props.loading)
-
-  watch(
-    () => props.loading,
-    (now, before) => {
-      if (before && !now) cardNotice.value = outcome()
-    }
-  )
-  watch(
-    () => props.error,
-    (next) => {
-      if (next) cardNotice.value = outcome()
-      else if (cardNotice.value?.retry && !props.loading) cardNotice.value = null
-    }
-  )
 
   const onEmailInput = () => {
     errors.email = ''
-    cardNotice.value = null
+    clearNotice()
   }
 
   const signUp = (event: Event) => {
@@ -94,7 +85,7 @@
     errors.email = emailError(email.value, copy.value)
     errors.password = newPasswordError(password.value, copy.value)
     if (errors.email || errors.password) {
-      cardNotice.value = null
+      clearNotice()
       const id = errors.email ? 'signup-email' : 'signup-password'
       nextTick(() => document.getElementById(id)?.focus())
       return
@@ -113,7 +104,7 @@
 
   const onSubmit = (event: Event) => {
     if (verifying.value) return
-    cardNotice.value = null
+    clearNotice()
     signUp(event)
   }
 

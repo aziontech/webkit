@@ -132,13 +132,12 @@ const connectorColumnFields: Partial<Record<string, string>> = {
   status: 'statusLabel'
 }
 
-export const connectorColumnSizes: Partial<Record<string, Pick<TableColumn, 'grow' | 'minWidth'>>> =
-  {
-    type: { minWidth: 88 },
-    status: { minWidth: 96 },
-    target: { grow: 2, minWidth: 208 },
-    modifiedAt: { minWidth: 128 }
-  }
+const connectorColumnSizes: Partial<Record<string, Pick<TableColumn, 'grow' | 'minWidth'>>> = {
+  type: { minWidth: 88 },
+  status: { minWidth: 96 },
+  target: { grow: 2, minWidth: 208 },
+  modifiedAt: { minWidth: 128 }
+}
 
 export const connectorColumnsOf = (copy: ConnectorsCopy): TableColumn[] => [
   ...connectorResourceOf(copy).columns.map((column, index) => ({

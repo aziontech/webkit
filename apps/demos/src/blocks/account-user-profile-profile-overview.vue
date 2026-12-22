@@ -11,7 +11,7 @@
   import Timeline from '@aziontech/ui/timeline'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, nextTick, ref, watch } from 'vue'
+  import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
   import { USER_PROFILE_COPY, type UserProfileCopy } from './account-user-profile.user-profile-copy'
   import {
@@ -45,8 +45,17 @@
   const yearOptions = computed(() =>
     props.years.map((entry) => ({ label: String(entry.year), value: String(entry.year) }))
   )
+  const currentYear = ref<number>()
+  onMounted(() => {
+    currentYear.value = new Date().getUTCFullYear()
+  })
   const shownYear = computed(
-    () => activeYear.value?.year ?? selectedYear.value ?? new Date().getUTCFullYear()
+    () => activeYear.value?.year ?? selectedYear.value ?? currentYear.value
+  )
+  const graphTitle = computed(() =>
+    shownYear.value === undefined
+      ? copy.value.contributions
+      : copy.value.contributionsIn(shownYear.value)
   )
   const yearValue = computed({
     get: () => String(shownYear.value),
@@ -206,7 +215,7 @@
         <div class="flex flex-wrap items-start justify-between gap-(--spacing-sm)">
           <div class="flex flex-col gap-(--spacing-2xs)">
             <h2 class="text-heading-xs text-(--text-default)">
-              {{ copy.contributionsIn(shownYear) }}
+              {{ graphTitle }}
             </h2>
             <p class="text-body-sm text-(--text-muted)">
               {{ copy.contributionsDescription }}
@@ -229,7 +238,7 @@
             :items="graphItems"
             :year="shownYear"
             :loading="loading"
-            :aria-label="copy.contributionsIn(shownYear)"
+            :aria-label="graphTitle"
           />
         </div>
       </div>

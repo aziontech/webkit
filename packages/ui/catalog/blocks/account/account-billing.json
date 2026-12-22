@@ -33,5 +33,5 @@
  ],
  "sfcFile": "blocks/account/account-billing/account-billing.vue",
  "guidelinesFile": "blocks/account/account-billing/guidelines.md",
- "fileSources": ["billing-card.ts","billing-format.ts","sample.ts","billing-copy.ts","parts/billing-card-drawer.vue","parts/billing-drawer.vue","parts/billing-information-drawer.vue","parts/billing-invoices.vue","parts/billing-payment-details.vue","parts/billing-payment-methods.vue","parts/billing-plan-cards.vue","parts/billing-plan-upgrade.vue","parts/billing-load-error.vue","composables/use-billing-method-actions.ts","composables/use-close-when-saved.ts"]
+ "fileSources": ["billing-card.ts","billing-format.ts","sample.ts","billing-copy.ts","parts/billing-card-drawer.vue","parts/billing-drawer.vue","parts/billing-header.vue","parts/billing-information-drawer.vue","parts/billing-invoices.vue","parts/billing-payment-details.vue","parts/billing-payment-methods.vue","parts/billing-plan-cards.vue","parts/billing-plan-upgrade.vue","parts/billing-load-error.vue","composables/use-billing-method-actions.ts","composables/use-close-when-saved.ts"]
 }

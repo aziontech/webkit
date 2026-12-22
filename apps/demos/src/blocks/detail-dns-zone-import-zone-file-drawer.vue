@@ -251,7 +251,7 @@
                       <span
                         v-if="row.value"
                         class="truncate text-body-code-sm"
-                        >{{ row.value }}</span
+                        ><bdi dir="ltr">{{ row.value }}</bdi></span
                       >
                       <span
                         v-if="row.reason"

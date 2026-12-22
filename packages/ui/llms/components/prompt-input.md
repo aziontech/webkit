@@ -20,8 +20,6 @@ json_url: https://design.azion.run/components/prompt-input.json
 
 How it works, in full: [prompt-input/api.md](prompt-input/api.md#overview).
 
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
-
 ## Usage
 
 The controls Do places; `default.vue` adds the footer and voice.
@@ -80,7 +78,7 @@ Tree-shaking: import the root from `@aziontech/ui/prompt-input-root` and each pa
 
 ## Do
 
-- Placeholder: a suggested question without end punctuation (`Ask a question`), never the only instruction (it disappears on typing). Disclaimer and shortcuts go in `hint`; why it is disabled goes in `disabledReason`, not the placeholder or `hint`.
+- Placeholder: a suggested question without end punctuation (`Ask a question`), never the only instruction. Disclaimer and shortcuts go in `hint`; why it is disabled goes in `disabledReason`, not the placeholder or `hint`.
 - Set `status` from the request so Submit turns into Stop; wire `stop` to abort it. Clear `v-model` and `v-model:files` in the `submit` handler; keep focus in the input.
 - Set `queueable` only when the owner queues prompts sent during a response and shows it (`PromptQueue` above the composer) so the reader can remove one before it sends.
 - Set `maxLength` only when the backend has a limit; the counter is the warning.
@@ -133,13 +131,13 @@ Props, events and slots, with their types and defaults: [prompt-input/api.md](pr
 ## States
 
 - `data-status` mirrors `status`; `data-disabled`; `data-invalid` over `maxLength`; `data-dragging` on the box while files are dragged over it (only with an `AttachButton`).
-- `data-multiline` on the root and the box while stacked (text on its own row; absent, the single bar): the prompt took a second line (until cleared), `minRows` is above 1, or files, references, the `attachments` slot or an `AttachButton` tool chip show. An open shortcut menu never stacks it, so typing `/` or `@` never moves the text or adds a line.
+- `data-multiline` on the root and the box while stacked (text on its own row; absent, the single bar): the prompt took a second line (until cleared), `minRows` is above 1, or files, references, the `attachments` slot or an `AttachButton` tool chip show. An open shortcut menu never stacks it, so typing `/` or `@` never moves the text.
 - `ready`: Submit (primary `IconButton`, medium, `az az-arrow-up`), disabled with nothing to send, over the limit, a file loading or failed, or `disabled`. With `voice` and nothing to send (no text, no files), Start voice conversation (secondary, `az az-audio-lines`) replaces it; with `voiceActive` and nothing to send, End voice conversation (primary, `az az-x`) does, and `PromptInput.DictateButton` is disabled with `az az-microphone-off`.
 - `pending` / `streaming`: Stop (secondary `IconButton`, `az az-stop-fill`) replaces Submit; Enter does nothing. With `queueable` and something to send, Submit (primary) shows after Stop at the inline end and Enter and Submit emit `submit` as in `ready`; otherwise only Stop, never the voice control.
 - Near the limit (80% of `maxLength` or more): the `n/max` counter shows before Submit and describes the text area; below 80% it is not rendered.
 - Rejected files: a danger line under the box says how many were not added and why (type, size or count: the `rejected*` keys), also announced through `useAnnouncer`; cleared by the next accepted file, a removal or a submit.
 - Dictating (`DictateButton`, named for what pressing does, `Dictate` then `Stop dictation`, no `aria-pressed`; not rendered without browser speech recognition): a secondary `IconButton` (`az az-stop-fill`); `useAnnouncer` reads `Listening` on start and `Dictation stopped` (or `Microphone access is blocked`, or `Dictation stopped. Try again`) on end.
-- Disabled with a reason (`disabled` and `disabledReason`): the reason shows under the box in `--text-muted` (`data-testid` `__disabled-reason`); the text area is `aria-disabled="true"` and `readonly`, not `disabled`, so it stays in the tab order described first by the reason; typing, paste, drop, Enter and the menus do nothing; Submit, the voice control and every slot control are natively disabled. Without a reason, `disabled` disables the text area natively.
+- Disabled with a reason (`disabled` and `disabledReason`): the reason shows under the box in `--text-muted` (`data-testid` `__disabled-reason`); the text area is `aria-disabled="true"` and `readonly`, not `disabled`, so it stays in the tab order described first by the reason; typing, paste, drop, Enter and the menus do nothing; Submit, the voice control and every slot control are natively disabled. Without a reason, the text area is natively disabled.
 - No `loading` or `readonly` prop: upload state is per file (`v-model:files`), an unusable composer is `disabled`, read-only only with a `disabledReason`.
 - Shortcuts off (`ConfigProvider` `keyboardShortcuts` `false`): the model picker shows an option's `description`, not its `shortcut` hint. `Enter` and the menu triggers (the composer's own keys) still work.
 
@@ -150,10 +148,10 @@ Props, events and slots, with their types and defaults: [prompt-input/api.md](pr
 - Shortcut menus (`menus`): a trigger typed at the start of a word opens a listbox with up to eight matches. Focus stays in the text area, with `aria-autocomplete="list"` while `menus` is set (a `textarea` cannot take `role="combobox"` or `aria-expanded`), `aria-controls` on the list, `aria-activedescendant` on the highlighted option, the triggers in `aria-keyshortcuts`. `ArrowDown`/`ArrowUp` move, `Enter` or `Tab` choose; `Shift+Tab` closes the list and moves focus back without choosing; `Escape` closes it and it stays closed for that word, opening again on the next trigger; Enter does not submit while it is open. `useAnnouncer` reads `3 suggestions` or `No matches`. References are a list named `References` of removable `Chip`s.
 - Files: a `list` named `Files`; each remove button is named `Remove <name>` (`Cancel upload of <name>` while uploading) and described by the file's error or warning. The drop panel is `aria-hidden`; the attach button is the keyboard path.
 - The "+" menu (`AttachButton` with `tools`, trigger named `Attach files`) and the context and tools pickers open a `DropdownMenu` (arrows, typeahead, `Escape`, focus return): Camera, Photos and Files are `menuitem`s opening the system picker, a context a `menuitemradio`, a tool a `menuitemcheckbox` that keeps the menu open. Enabled tools: a list named `Enabled tools` of removable `Chip`s.
-- Model picker: a `Popover` (a `Dialog` on a phone); trigger with `aria-haspopup="dialog"`, named `Model: <model>, <mode>` (`Model: <model>` with no mode). Focus starts on the chosen model (`data-autofocus`); `Tab` moves through the rail (group `Providers`), the search, the model rows (`button` with `aria-pressed`) and their stars, the modes and the switches; `Enter` or `Space` chooses; `Escape` closes and returns focus to the trigger. The mode list is named by the mode label, described by `modeDescription`. When unstarring removes the row in focus (the Favorites section of the dialog, or the panel filtered to favorites), focus moves to the same control of the row now in its place, else the last row, else that model's star in its provider section, else the search field. Stars, shown while focused, are `aria-pressed` buttons named `Add to favorites: Gemini 4 Neon` (`Remove from favorites: <model>` once starred).
+- Model picker: a `Popover` (a `Dialog` on a phone); trigger with `aria-haspopup="dialog"`, named `Model: <model>, <mode>` (`Model: <model>` with no mode). Focus starts on the chosen model (`data-autofocus`); `Tab` moves through the rail (group `Providers`), the search, the model rows (`button` with `aria-pressed`) and their stars, the modes and the switches; `Enter` or `Space` chooses; `Escape` closes and returns focus to the trigger. The mode list is named by the mode label, described by `modeDescription`. When unstarring removes the row in focus (the Favorites section of the dialog, or the panel filtered to favorites), focus moves to the same control of the row now in its place, else of the last row, else to that model's star in its provider section, else to the search field. Stars, shown while focused, are `aria-pressed` buttons named `Add to favorites: Gemini 4 Neon` (`Remove from favorites: <model>` once starred).
 - Access picker: trigger named `Permissions: <mode>` (`Permissions` while no mode is chosen); the modes are a `radiogroup` named by the title, each radio by its visually hidden label; `useAnnouncer` reads a change's label and description.
-- Focus: Submit, Stop, Start and End voice conversation are named icon buttons sharing one place; a busy `queueable` composer shows Stop and Submit as two named tab stops, Stop first (the owner announces the queued prompt through `PromptQueue`; the composer adds no live region). When the focused control is swapped, removed or disabled (the owner clears the prompt after a submit, hiding a queue Submit; a request or a voice conversation starts or ends; a file, a reference or a tool chip is removed), focus moves to the text area, not the page.
-- ARIA: the `<textarea>` is named by `aria-label` (no visible label, as Cloudscape allows beside an action button), described by the disabled reason, the counter and the hint (each while shown, in that order). The disabled reason is not announced when it appears (the app announces availability changes if needed).
+- Focus: Submit, Stop, Start and End voice conversation are named icon buttons sharing one place; a busy `queueable` composer shows Stop and Submit as two named tab stops, Stop first (the owner announces the queued prompt through `PromptQueue`; the composer adds no live region). When the focused control is swapped, removed or disabled (a queue Submit once the prompt clears, a request or voice conversation starting or ending, a removed file, reference or tool chip), focus moves to the text area, not the page.
+- ARIA: the `<textarea>` is named by `aria-label` (no visible label), described by the disabled reason, the counter and the hint (each while shown, in that order). The disabled reason is not announced when it appears (the app announces it if needed).
 
 ## Right-to-left
 
@@ -164,8 +162,8 @@ Props, events and slots, with their types and defaults: [prompt-input/api.md](pr
 
 ## Responsive
 
-- Container queries (root `@container/prompt-input`, box `@container/prompt-input-box`): below a 752 px composer (`@max-2xl/prompt-input`) the toolbar folds into the stacked grid and the model picker turns icon-only and opens a dialog; from 752 px the toolbar is one row, model picker at its inline end. It reads the composer's width, not the viewport (a drawer narrows it), in CSS, so server and client HTML match.
-- Footer row: never wraps; it scrolls sideways (no scrollbar) and fades the edge with more to show (`--prompt-input-fade-start`, `--prompt-input-fade-end`, measured on scroll and resize, at most 24 px each), so no control (model picker included) sits alone on a second row (checked from 320 to 1280 px in 20 px steps). Hidden controls are reached by `Tab` or touch or trackpad scroll.
+- Container queries (root `@container/prompt-input`, box `@container/prompt-input-box`): below a 752 px composer (`@max-2xl/prompt-input`) the toolbar folds into the stacked grid and the model picker turns icon-only and opens a dialog; from 752 px the toolbar is one row, model picker at its inline end. It reads the composer's width, not the viewport's, in CSS, so server and client HTML match.
+- Footer row: never wraps; it scrolls sideways (no scrollbar) and fades the edge with more to show (`--prompt-input-fade-start`, `--prompt-input-fade-end`, measured on scroll and resize, at most 24 px each), so no control (model picker included) sits alone on a second row. Hidden controls are reached by `Tab` or touch or trackpad scroll.
 - Narrow: Submit stays at the inline end (a busy `queueable` Stop and Submit together, never wrapping apart); wrapped text stacks the composer to the full width.
 - Shortcut menu (`/`, `@`): opens above the box, or below when the space above in the visible viewport (on-screen keyboard excluded) is shorter than the list and the space below larger; the list carries `data-side="top|bottom"`.
 - Height: a resize observer (released on unmount) remeasures the text area when its width changes, so a pane that starts near zero width settles to one row.
@@ -179,39 +177,19 @@ Props, events and slots, with their types and defaults: [prompt-input/api.md](pr
 | --- | --- | --- |
 | `promptInput.label` | `Prompt` | `ariaLabel` |
 | `promptInput.placeholder` | `Ask a question` | `placeholder` |
-| `promptInput.submit` | `Submit` | — |
-| `promptInput.stop` | `Stop generating` | — |
-| `promptInput.count` | `{count}/{max}` | — |
-| `promptInput.overLimit` | `{count} characters over the limit` | — |
-| `promptInput.menuResults` | `{count} suggestion(s)` (plural) | — |
-| `promptInput.noMatch` | `No matches` | — |
-| `promptInput.menuReferences` | `References` | — |
-| `promptInput.voice` | `Start voice conversation` | — |
-| `promptInput.voiceEnd` | `End voice conversation` | — |
+| `promptInput.submit` / `stop` / `count` / `overLimit` | `Submit` / `Stop generating` / `{count}/{max}` / `{count} characters over the limit` | — |
+| `promptInput.menuResults` / `noMatch` / `menuReferences` | `{count} suggestion(s)` (plural) / `No matches` / `References` | — |
+| `promptInput.voice` / `voiceEnd` | `Start voice conversation` / `End voice conversation` | — |
 | `promptInput.attach` | `Attach files` | `ariaLabel` (AttachButton) |
 | `promptInput.drop` | `Drop files to attach` | — |
-| `promptInput.rejectedAccept` | `{count} file(s) not added: not an accepted type` (plural) | — |
-| `promptInput.rejectedSize` | `{count} file(s) not added: larger than {size}` (plural) | — |
-| `promptInput.rejectedCount` | `{count} file(s) not added: up to {max} files` (plural) | — |
+| `promptInput.rejectedAccept` / `rejectedSize` / `rejectedCount` | `{count} file(s) not added: not an accepted type` (plural) / `{count} file(s) not added: larger than {size}` (plural) / `{count} file(s) not added: up to {max} files` (plural) | — |
 | `promptInput.dictate` | `Dictate` | `ariaLabel` (DictateButton) |
-| `promptInput.dictateStop` | `Stop dictation` | — |
-| `promptInput.listening` | `Listening` | — |
-| `promptInput.dictationEnded` | `Dictation stopped` | — |
-| `promptInput.dictationBlocked` | `Microphone access is blocked` | — |
-| `promptInput.dictationFailed` | `Dictation stopped. Try again` | — |
+| `promptInput.dictateStop` / `listening` / `dictationEnded` / `dictationBlocked` / `dictationFailed` | `Stop dictation` / `Listening` / `Dictation stopped` / `Microphone access is blocked` / `Dictation stopped. Try again` | — |
 | `promptInput.model` | `Model` | — |
 | `promptInput.mode` | `Mode` | `modeLabel` (ModelPicker) |
-| `promptInput.searchModels` | `Search models` | — |
-| `promptInput.providers` | `Providers` | — |
-| `promptInput.favorites` | `Favorites` | — |
-| `promptInput.addFavorite` | `Add to favorites` | — |
-| `promptInput.removeFavorite` | `Remove from favorites` | — |
-| `promptInput.addFavoriteFor` | `Add to favorites: {model}` | — |
-| `promptInput.removeFavoriteFor` | `Remove from favorites: {model}` | — |
-| `promptInput.favoriteAdded` | `{model} added to favorites` | — |
-| `promptInput.favoriteRemoved` | `{model} removed from favorites` | — |
-| `promptInput.modelTrigger` | `Model: {model}` | — |
-| `promptInput.modelTriggerMode` | `Model: {model}, {mode}` | — |
+| `promptInput.searchModels` / `providers` / `favorites` / `addFavorite` / `removeFavorite` | `Search models` / `Providers` / `Favorites` / `Add to favorites` / `Remove from favorites` | — |
+| `promptInput.addFavoriteFor` / `removeFavoriteFor` / `favoriteAdded` / `favoriteRemoved` | `Add to favorites: {model}` / `Remove from favorites: {model}` / `{model} added to favorites` / `{model} removed from favorites` | — |
+| `promptInput.modelTrigger` / `modelTriggerMode` | `Model: {model}` / `Model: {model}, {mode}` | — |
 | `promptInput.accessTrigger` | `{title}: {mode}` (`Permissions: Full access`) | — |
 | `promptInput.noFavorites` | `No favorites yet. Star a model to keep it here.` | — |
 | `promptInput.access` | `Permissions` | `title` (AccessPicker) |
@@ -220,9 +198,7 @@ Props, events and slots, with their types and defaults: [prompt-input/api.md](pr
 | `promptInput.tools` | `Tools` | `label` (Tools) |
 | `promptInput.toolsEnabled` | `Enabled tools` | — |
 | `promptInput.addMenu` | `Add` | — |
-| `promptInput.camera` | `Camera` | — |
-| `promptInput.photos` | `Photos` | — |
-| `promptInput.files` | `Files` | — |
+| `promptInput.camera` / `photos` / `files` | `Camera` / `Photos` / `Files` | — |
 
 - Borrowed from `FileTokenGroup`: `fileTokenGroup.label` (`Files`), `fileTokenGroup.remove` (`Remove {name}`), `fileTokenGroup.cancelUpload` (`Cancel upload of {name}`) and `fileTokenGroup.uploadProgress` (`{percent}%`).
 - Joined names (the model and access triggers, the stars, the favorites announcement) are templates with placeholders, never concatenations, so a language can reorder them.

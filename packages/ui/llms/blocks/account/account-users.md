@@ -152,6 +152,7 @@ The code ships in `@aziontech/ui`: open each file, copy the block with `npx @azi
 - `blocks/account/account-users/parts/invite-user-drawer.vue`
 - `blocks/account/account-users/parts/user-profile-dialog.vue`
 - `blocks/account/account-users/parts/user-role-drawer.vue`
+- `blocks/account/account-users/parts/user-role-field.vue`
 - `blocks/account/account-users/parts/users-table.vue`
 - `blocks/account/account-users/parts/users-load-error.vue`
 - `blocks/account/account-users/parts/users-leave-dialog.vue`

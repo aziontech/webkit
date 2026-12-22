@@ -16,8 +16,8 @@
  "useWhen": [
   "Use Sidebar only when not using ConsoleLayout, which already renders the rail; put a SidebarMenu inside it.",
   "The persistent navigation column of an app shell, with an optional header (brand, workspace switcher) and footer (profile, settings) around a scrolling `SidebarMenu`.",
-  "The user should be able to resize the rail by dragging its trailing edge (`resizable`) or take it out of the layout and bring it back (`collapsible`).",
-  "Wide work surfaces where the navigation should shrink to its icons rather than disappear (`collapsible=\"icon\"`), so a destination stays one click away.",
+  "A rail the user resizes by dragging its trailing edge (`resizable`) or takes out of the layout and brings back (`collapsible`).",
+  "Wide work surfaces where the navigation shrinks to its icons (`collapsible=\"icon\"`), so a destination stays one click away.",
   "The second level of a two-bar navigation, beside an icon bar that never collapses (`collapsible=\"column\"`): the bar holds the toggle, the sidebar only narrows away and comes back.",
   "The rail's size or collapsed state must survive navigation or reloads: bind `v-model:width` and `v-model:open` and persist them in the app (a shell that remounts per route loses them)."
  ],

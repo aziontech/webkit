@@ -18,8 +18,6 @@ json_url: https://design.azion.run/components/chart.json
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
 - API as JSON: [chart.json](chart.json)
 
-On this page: [Usage](#usage) · [When to use](#when-to-use) · [When not to use](#when-not-to-use) · [Do](#do) · [Common mistakes](#common-mistakes) · [Related](#related) · [API](#api) · [v-model](#v-model) · [States](#states) · [Accessibility](#accessibility) · [Right-to-left](#right-to-left) · [Responsive](#responsive) · [Internationalization](#internationalization) · [Examples](#examples)
-
 ## Usage
 
 ```vue
@@ -115,15 +113,15 @@ The JSON is a scene a band draws by name (a `console-showcase-section` with `var
 - Keep one value axis. Index two measures to a common base or split them into two charts.
 - Let the legend carry identity for two or more series; a single series needs no legend, its title names it.
 - Leave `color` unset by default: each series takes the next categorical slot (`--chart-series-1` … `-8`) in order, and the palette follows the theme. Most series name an entity (a host, a country, a metric), not a state.
-- Set a status `color` only when the series itself means a state, and keep it to that series: blocked requests or an error rate take `color: 'danger'`, while the series around it keep their categorical slots. Never reuse a status color as series 4.
+- Set a status `color` only on a series that itself means a state (blocked requests or an error rate take `color: 'danger'`); the series around it keep their categorical slots. Never reuse a status color as series 4.
 - Color a series that counts one severity level with `color: 'severity-critical'` (`-high`, `-medium`, `-low`, `-info`) so stacked bars and legends match the `SeverityTag` in the table below the chart.
 - Keep filters and the time range in one row above the dashboard, never inside a chart.
-- While data reloads, set `refetching` so the previous marks hold at reduced opacity instead of flashing a skeleton. Only the marks dim: an SVG part that draws text (`Chart.Axis`, `Chart.Bar`, `Chart.Reference`) carries `data-text` and dims everything in it but the text instead of itself. Axis labels, bar value labels, reference labels, legend values and other text stay at full contrast, because text at 60% opacity drops `--text-muted` under 4.5:1 (2.78:1 light, 3.14:1 dark).
+- While data reloads, set `refetching` so the previous marks hold at reduced opacity instead of flashing a skeleton. Only the marks dim: an SVG part that draws text (`Chart.Axis`, `Chart.Bar`, `Chart.Reference`) carries `data-text` and dims all but its text. Axis, bar value and reference labels, legend values and other text stay at full contrast, because 60% opacity drops `--text-muted` under 4.5:1 (2.78:1 light, 3.14:1 dark).
 - Place `Chart.Brush` before the marks so the selection band sits under them. The page owns what a range means: bind `range` to `null` and filter on `update:range` when the data changes with the selection.
 - Use `labelScale="linear"` only with numeric or Date labels; keep `category` for buckets that are evenly spaced.
-- Name every `Chart.Reference` with a `label` (`SLO 300 ms`, `Quota`): the label is drawn at the inline end of the line and read in the chart summary, so the limit never rests on a dashed line alone. Color it with a `severity` only when crossing it means that state (`danger` for a hard limit, `warning` for an alert threshold); a plain target stays `neutral`. Place a labelled `Chart.Reference` after the series it frames: parts paint in order, so the label's canvas halo then sits over the line instead of under it, and the band's light tint does not hide the line.
-- Place a band (`from` + `to`) without a label before the marks so it sits under them, and a line after the marks so it stays readable over them.
-- Draw event volume over contiguous time buckets (a log's histogram, requests per minute) with `Chart.Bar type="histogram"`: solid columns that touch, segments without gaps, the tallest column at the top. Keep the default bars for separate categories that are compared one against another.
+- Name every `Chart.Reference` with a `label` (`SLO 300 ms`, `Quota`): the label is drawn at the inline end of the line and read in the chart summary, so the limit never rests on a dashed line alone. Color it with a `severity` only when crossing it means that state (`danger` for a hard limit, `warning` for an alert threshold); a plain target stays `neutral`. Place a labelled `Chart.Reference` after the series it frames (parts paint in order): the label's canvas halo then sits over the line, and the band's light tint does not hide it.
+- Place an unlabelled band (`from` + `to`) before the marks, so it sits under them, and a line after them, so it stays readable.
+- Draw event volume over contiguous time buckets (a log's histogram, requests per minute) with `Chart.Bar type="histogram"`: solid columns that touch, segments without gaps, the tallest column at the top. Keep the default bars for comparing separate categories.
 
 ## Common mistakes
 
@@ -172,26 +170,25 @@ Props, events and slots, with their types and defaults: [chart/api.md](chart/api
 
 ## States
 
-- Load states of the chart family: every state keeps the chart's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the plot. Empty (`data-empty`) draws a gray placeholder in the shape of the plot (a soft line for a vertical chart, ranked bars for a horizontal one) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A filter that matches nothing is the same state with its own copy (a no-match `emptyTitle` and a Clear filters action). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label, Couldn't load, with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one labelled value still draws (one bar, one dot), so the chart has no separate not-enough-data state; a trend too short to read belongs to `spark-chart` inside a `stat-tile`. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
-- Visual states: `default`, `loading` (Skeleton), `error` (failed placeholder), `empty` (gray placeholder of the plot under the title, the optional description and actions, filling the plot height), `refetching` (marks at 60% opacity, every label at full contrast), `table-view`, `active` (an index is hovered or focused)
+- Load states of the chart family: every state keeps the chart's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the plot. Empty (`data-empty`) draws a gray placeholder in the shape of the plot (a soft line for a vertical chart, ranked bars for a horizontal one) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label, Couldn't load, with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one labelled value still draws (one bar, one dot), so there is no such state; a trend too short to read belongs to `spark-chart` inside a `stat-tile`. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
+- Visual states: `default`, `loading` (Skeleton), `error` (failed placeholder), `empty` (gray placeholder of the plot under the label card, filling the plot height), `refetching` (marks at 60% opacity, every label at full contrast), `table-view`, `active` (an index is hovered or focused)
 - `data-loading`, `data-error`, `data-empty`, `data-refetching`, `data-table-view`, `data-active` on the root mirror the state; priority loading, then error, then empty, then marks
 - `data-orientation`: `vertical` | `horizontal`
 - `data-label-scale`: `category` | `linear`
 - `data-brushing` on the root and the brush layer while a span is being dragged or extended from the keyboard
 - `data-entered` on each mark flips after two animation frames to run its entrance transition
 - `data-dimmed` on a series when another series is emphasized from the legend
-- Reflow: the visually hidden table twin sits inside an `sr-only` box so its intrinsic width never adds horizontal overflow at 320 px.
 - Server render and hydration: the default label format prints Date labels in `timeZone`. With no `timeZone` it prints UTC on the server and in the first client render, so the axis, tooltip title and summary match, and switches to the runtime's zone on mount. Midnight detection (day labels against clock labels) uses the same zone.
 - Default Date label format follows the span and spacing of the Date labels, in the chart's locale: labels within one day print the time (`14:00`), and midnight prints the day (`Nov 9`); a sub-day series that spans several days prints the day at midnight and the day with the time elsewhere (`Nov 10, 04:00`), so every tick and tooltip title names its day; daily buckets print the day (`Nov 9`); monthly buckets print the month (`Nov`). The year is added when the labels cross a calendar year. A custom `formatLabel` replaces all of this.
 
-- Its root carries `data-plain-ground`: it is content that must sit on a plain ground, so a `Texture` beside it hides itself, and the texture-backdrop check blocks placing it on a textured band (a texture is a backdrop for text only).
+- Its root carries `data-plain-ground`: a `Texture` beside it hides itself, and the texture-backdrop check blocks it on a textured band (a texture is a backdrop for text only).
 
 ## Accessibility
 
 - Root is a `<figure>` named by `ariaLabel` or by the enclosing ChartCard title (`aria-labelledby`) and described by its ChartCard description or a generated summary.
 - The plot cell is one tab stop: `role="group"` with `aria-roledescription="chart"`. Keyboard map: Left / Right (Up / Down when horizontal) move the active index, Home / End jump to the ends, Up / Down (Left / Right when horizontal) move the focus from series to series so the announcement reads only that series and the others dim, Enter / Space fire `point-click`, Escape clears the draft span, then the focused series, then the active index, then the range. Escape is taken only while there is something to clear, so an idle chart leaves the key to the Dialog or Drawer around it. With a `Chart.Brush`: Shift with the index keys extends a span from the active index, Enter commits it (or the active index alone) to `v-model:range`. The tooltip follows keyboard focus exactly as it follows the pointer: a draft span, a focused series and a reading set from the keyboard clear when focus leaves the plot; a reading set by the pointer or by a synced chart, and a committed range, stay.
 - The span is announced through the page's one polite live region (`useAnnouncer`) while it is drawn (`Selecting from … to …`) and once committed (`Selected from … to …`).
-- The label and every visible series value at the active index are announced through the page's one polite live region (`useAnnouncer`). When charts share `v-model:activeIndex`, only the chart whose pointer or keyboard moved the index announces; a chart that follows the index stays silent.
+- The label and every visible series value at the active index are announced there too. When charts share `v-model:activeIndex`, only the chart whose pointer or keyboard moved it announces; the followers stay silent.
 - A data table twin (labels by series) is always rendered, visually hidden unless `tableView`; every value is reachable without hover. Above 1,000 categories the hidden twin keeps an even sample of at most 1,000 rows (the first and last category included) so a 10k-point chart mounts within its runtime budget; every value stays reachable with the arrow keys and the announcements, and `tableView` shows every row.
 - Every SVG part is `aria-hidden`; a `Chart.Reference` reaches assistive tech through the chart summary, which appends each reference (`Rate limit at 1.5K.`, `Normal range from 200 to 400.`); identity never rests on color alone: the legend names each series and the tooltip pairs each value with its name.
 - Legend entries are buttons with `aria-pressed`, at least 24px tall.
@@ -209,28 +206,20 @@ Props, events and slots, with their types and defaults: [chart/api.md](chart/api
 - Container queries: none; the plot measures its own box and fills its container (`height` is a minimum).
 - Narrow (≤ 640 px or a narrow container): category labels thin to the width they have, with one stride for the whole axis (every n-th label from the first), so the kept labels stay evenly spaced; the legend wraps. A numeric `linear` axis draws round ticks (1, 2, 2.5 or 5 × 10ⁿ apart) inside the data range instead of the data's own values. A linear label that would pass the chart's edge ends at its tick instead of centring on it.
 - Touch: legend buttons 44 px tall on a coarse pointer; with a brush the plot sets `touch-action: pan-y`, so a horizontal drag selects and a vertical drag scrolls the page. A tap (touch or pen) sets the active index under the finger, so the tooltip and crosshair show and stay after the finger lifts (a pen that only hovers clears its reading when it leaves); a tap outside the plot clears it, and the tap's click fires `point-click` for that point. With a `Chart.Brush`, a tap does not select: a finger starts a span only once it crosses into another category, so reading one bucket's tooltip never filters to it. Hover-only readings are also reachable from the keyboard and in the table twin.
-- Reflow: no horizontal scroll at 320 px; the hidden twin sits in an `sr-only` box.
+- Reflow: no horizontal scroll at 320 px; the hidden twin sits in an `sr-only` box, so its width never overflows.
 
 ## Internationalization
 
 | Key | English source | Override prop |
 | --- | --- | --- |
 | `chart.emptyTitle` | `No data available` | `emptyTitle` |
-| `chart.noData` | `no data` | — |
-| `chart.label` | `Label` | — |
-| `chart.roleDescription` | `chart` | — |
+| `chart.noData` / `label` / `roleDescription` | `no data` / `Label` / `chart` | — |
 | `chart.summary` | `{seriesCount} over {pointCount}{range}.` | `ariaLabel` (caption) |
-| `chart.seriesCount` | `{count} series` (plural) | — |
-| `chart.pointCount` | `{count} points` (plural: `{count} point`) | — |
-| `chart.summaryRange` | `, from {from} to {to}` | — |
+| `chart.seriesCount` / `pointCount` / `summaryRange` | `{count} series` (plural) / `{count} points` (plural: `{count} point`) / `, from {from} to {to}` | — |
 | `chart.otherSeries` | `Other` | `otherLabel` |
-| `chart.rangeDraft` | `Selecting from {from} to {to}` | — |
-| `chart.rangeSelected` | `Selected from {from} to {to}` | — |
-| `chart.total` | `Total` | — |
+| `chart.rangeDraft` / `rangeSelected` / `total` | `Selecting from {from} to {to}` / `Selected from {from} to {to}` / `Total` | — |
 | `chart.reference` | `Reference` | `label` (Reference) |
-| `chart.referenceLine` | `{label} at {value}.` | — |
-| `chart.referenceBand` | `{label} from {from} to {to}.` | — |
-| `chart.referenceCategory` | `{label} at {at}.` | — |
+| `chart.referenceLine` / `referenceBand` / `referenceCategory` | `{label} at {value}.` / `{label} from {from} to {to}.` / `{label} at {at}.` | — |
 
 - Formatting: `Intl.NumberFormat` (compact values) and `Intl.DateTimeFormat` (Date labels, in `timeZone`) with the locale from `ConfigProvider`.
 

@@ -15,7 +15,8 @@ test('the tests type-check reads every file tsconfig.test.json includes', () => 
   assert.ok(files.includes('src/test/axe.ts'))
   assert.ok(files.some((file) => /^src\/components\/.+\.test\.ts$/.test(file)))
   assert.ok(!files.some((file) => file.includes('node_modules')))
-  assert.equal(config.include.length, 4, 'a new include pattern needs a case here')
+  assert.ok(files.some((file) => /^test\/demos\/.+\.ts$/.test(file)))
+  assert.equal(config.include.length, 5, 'a new include pattern needs a case here')
 })
 
 test('every chunk holds the files that declare modules, and the rest exactly once', () => {
