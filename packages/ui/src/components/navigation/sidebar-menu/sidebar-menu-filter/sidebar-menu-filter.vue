@@ -20,6 +20,7 @@
     searchSidebarMenuTree,
     sidebarMenuLevelGroups
   } from '../lib/menu-filter'
+  import HostOutlet from '../parts/host-outlet.vue'
 
   defineOptions({
     name: 'SidebarMenuFilter',
@@ -168,10 +169,9 @@
 </script>
 
 <template>
-  <Teleport
+  <HostOutlet
     v-if="isVisible"
-    :to="ctx.filterHost.value ?? 'body'"
-    :disabled="ctx.filterHost.value === null"
+    :to="ctx.filterHost.value"
   >
     <div
       ref="rootEl"
@@ -243,5 +243,5 @@
         :count="matches"
       />
     </div>
-  </Teleport>
+  </HostOutlet>
 </template>

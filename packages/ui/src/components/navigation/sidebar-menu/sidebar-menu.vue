@@ -4,10 +4,12 @@
     type ComputedRef,
     getCurrentInstance,
     h,
+    inject,
     onMounted,
     provide,
     ref,
     shallowRef,
+    ssrContextKey,
     useAttrs,
     type VNode,
     watch
@@ -77,7 +79,7 @@
     path,
     (id) => findSidebarMenuNode(props.groups, id)?.label ?? ''
   )
-  const mounted = ref(typeof globalThis.window !== 'undefined' && !getCurrentInstance()?.vnode.el)
+  const mounted = ref(inject(ssrContextKey, null) === null && !getCurrentInstance()?.vnode.el)
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'sidebar-menu')
   const role = computed(() => `${attrs['role'] ?? 'navigation'}`)

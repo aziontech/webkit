@@ -6,6 +6,7 @@
   import { cn } from '../../../../utils/cn'
   import { useSidebarMenuContext } from '../composables/use-sidebar-menu-context'
   import { useSidebarMenuTip } from '../composables/use-sidebar-menu-tip'
+  import HostOutlet from '../parts/host-outlet.vue'
 
   defineOptions({
     name: 'SidebarMenuBack',
@@ -149,10 +150,9 @@
 </script>
 
 <template>
-  <Teleport
+  <HostOutlet
     v-if="isVisible"
-    :to="ctx.backHost.value ?? 'body'"
-    :disabled="ctx.backHost.value === null"
+    :to="ctx.backHost.value"
   >
     <nav
       v-if="isTrail"
@@ -240,5 +240,5 @@
         </component>
       </component>
     </div>
-  </Teleport>
+  </HostOutlet>
 </template>
