@@ -8509,7 +8509,7 @@
             "../lib/format-sql": "./view-query-editor.format-sql",
             "../lib/query-editor-copy": "./view-query-editor.query-editor-copy"
           },
-          "checksum": "sha256:7602e6c9438ffcaa06e517459ca0a12c0e2bc8c89a5b158129829b4e7279efb8"
+          "checksum": "sha256:097f0b1b2ca14c4ec0395e5bcaebc0243f0fb754b1fee352c4f526aacb295e62"
         },
         {
           "path": "src/blocks/view-query-editor-history-sidebar.vue",
@@ -8570,7 +8570,7 @@
             "../lib/query-editor-copy": "./view-query-editor.query-editor-copy",
             "../types": "./view-query-editor.types"
           },
-          "checksum": "sha256:99204546dc10254083f47de2583522a9b5c84d199718fcc186a54b09696b8492"
+          "checksum": "sha256:6513c567c5447ba1e9b643364e191e6e90c67f8e37543420e26cf4ecc76cd11b"
         },
         {
           "path": "src/blocks/view-query-editor-table-data-view.vue",
@@ -8580,7 +8580,7 @@
             "../lib/query-editor-copy": "./view-query-editor.query-editor-copy",
             "../types": "./view-query-editor.types"
           },
-          "checksum": "sha256:e4081076b377c7a981801bfabf2e2f0645bc5932cfdc3bd05c74ec124e9ce897"
+          "checksum": "sha256:a7b9d3d01bfc4cae8459e199abaab5d298c3d6c8dd158431d74e59b1624c8905"
         },
         {
           "path": "src/blocks/view-query-editor-table-definition.vue",
