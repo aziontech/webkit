@@ -35,7 +35,7 @@
   >
     <Item.Media>
       <span
-        class="flex size-7 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
+        class="flex size-7 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised)"
       >
         <i
           class="az az-server text-body-xs text-(--text-default)"

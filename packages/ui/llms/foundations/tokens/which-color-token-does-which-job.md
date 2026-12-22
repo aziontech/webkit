@@ -21,7 +21,8 @@ A color token names a job, not a hue. Use the component that already does the jo
 | Severity | `--severity-critical`, `-high`, `-medium`, `-low` | the bars of `SeverityTag` only |
 | Links | `--text-link`, `--text-link-hover` | `Button variant="link"`, links in text |
 | Error text on the page | `--text-danger` | `FieldError` message, a field error in `FieldDescription`, any error sentence on a surface (red.600 in light, red.200 in dark). Not `--danger-foreground`, which is text on the `--danger` fill |
-| Form field outline | `--border-input` | the resting and disabled outline of `Input`, `Textarea`, `Select`, `MultiSelect`, `NumberInput`, `PasswordInput`, `OtpInput`, the date fields, `Checkbox`, `RadioGroup`, `Switch` |
+| Field outline | `--border-input` (the same colour as `--border-default` in both themes) | the resting and disabled outline of `Input`, `Textarea`, `Select`, `MultiSelect`, `NumberInput`, `PasswordInput`, `OtpInput`, the date fields |
+| Mark outline | `--border-mark` | a small mark with nothing written in it: an empty `Checkbox`, `RadioGroup` circle or `Switch`, and the lines of `FlowDiagram` |
 | Charts | `--chart-*` | the chart components; series, status and severity colors are not interchangeable |
 
 Defined but not used by any component yet: `--accent-selected`, `--severity-info`. Do not build on them until a component does. `--accent-mask` is only the fill of a disabled switch that is on, and `--bg-surface-overlay` a striped table row in light or a small neutral badge.

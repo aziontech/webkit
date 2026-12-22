@@ -42,7 +42,7 @@
     'motion-reduce:[&>*:not(:first-child)]:transition-none'
 
   const MARK_TILE_CLASS =
-    'flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface-raised)'
+    'flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border-(length:--border-width-default) border-(--border-default) bg-(--bg-surface-raised)'
 
   const CORNER_ICON_CLASS =
     'absolute end-(--spacing-md) top-(--spacing-md) text-body-sm leading-none text-(--text-muted) transition-colors duration-moderate-01 ease-productive-entrance ' +

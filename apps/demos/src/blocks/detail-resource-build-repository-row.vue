@@ -28,7 +28,7 @@
   <Item size="small">
     <Item.Media>
       <span
-        class="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface-raised)"
+        class="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border-(length:--border-width-default) border-(--border-default) bg-(--bg-surface-raised)"
       >
         <i
           class="az az-github text-body-lg text-(--text-default)"

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import DocTableOfContents from '@aziontech/ui/doc-table-of-contents'
   import { nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 
@@ -118,17 +117,24 @@
     class="flex w-full max-w-4xl flex-col gap-(--spacing-xs) xl:hidden"
     data-docs-toc-disclosure
   >
-    <Button
-      :label="t.onThisPage"
+    <button
+      type="button"
       :aria-expanded="open"
       :aria-controls="panelId"
-      variant="outline"
-      size="medium"
-      icon="az az-chevron-down"
-      icon-position="trailing"
-      class="w-full [&_[data-slot=icon]]:ms-auto [&>[data-slot=content]]:w-full aria-expanded:[&_[data-slot=icon]]:rotate-180"
+      class="group/toc relative flex h-8 w-full cursor-pointer items-center justify-between gap-(--spacing-xs) rounded-(--shape-button) border border-(--border-default) bg-(--bg-surface) px-(--spacing-sm) text-button-md text-(--text-default) transition-colors duration-fast-02 ease-productive-entrance focus-ring-offset hover:bg-(--bg-hover) motion-reduce:transition-none"
       @click="open = !open"
-    />
+    >
+      {{ t.onThisPage }}
+      <i
+        class="az az-chevron-down text-(--text-muted) transition-transform duration-fast-02 ease-productive-entrance group-aria-expanded/toc:rotate-180 motion-reduce:transition-none"
+        aria-hidden="true"
+      />
+      <span
+        class="absolute inset-[min(0rem,calc(50%-22px))] hidden pointer-coarse:block"
+        data-slot="touch-target"
+        aria-hidden="true"
+      />
+    </button>
     <div
       v-show="open"
       :id="panelId"

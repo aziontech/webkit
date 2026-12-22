@@ -2,7 +2,7 @@
 
 > Part of [Design tokens](../tokens.md).
 
-208 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog/tokens.json` holds the same export under `values`, and the MCP tool `list_tokens` returns it per group or per token.
+209 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog/tokens.json` holds the same export under `values`, and the MCP tool `list_tokens` returns it per group or per token.
 
 ## Colours (light and dark)
 
@@ -37,7 +37,8 @@
 | `--bg-disabled` | `#E5E5E5` | `#1A1A1A` | The fill of a disabled control. |
 | `--border-default` | `#D1D1D1` | `#2B2B2B` | Dividers and the edge of cards, tables and panels. |
 | `--border-muted` | `#DADADA` | `#242424` | Quieter dividers inside a framed surface. |
-| `--border-input` | `#D1D1D1` | `#535353` | The resting and disabled outline of a field, select, checkbox, radio or switch. |
+| `--border-input` | `#D1D1D1` | `#2B2B2B` | The resting and disabled outline of a field or select: the same colour as --border-default. |
+| `--border-mark` | `#D1D1D1` | `#535353` | The outline of a small mark with nothing written in it: an empty checkbox, radio or switch, and a diagram line. |
 | `--border-strong` | `#000000` | `#FFFFFF` | A full-strength outline that must read before every other line. |
 | `--border-selected` | `#F3652B` | `#F3652B` | The outline of a selected card, chip or option. |
 | `--text-default` | `#141414` | `#FAFAFA` | Body text and headings on any surface. |
@@ -173,7 +174,7 @@
 | `--shape-button` | `6px` |  | The corner radius of buttons. |
 | `--shape-control` | `6px` |  | The corner radius of inputs, chips and small surfaces. |
 | `--shape-cell` | `2px` |  | The corner radius of tiny grid cells, such as contribution-graph squares, which a control radius turns round. |
-| `--border-width-default` | `0.8px` |  | The hairline width of every border and divider. |
+| `--border-width-default` | `1px` |  | The width of every border and divider. |
 
 ## Utilities
 

@@ -76,12 +76,18 @@ On its own page: [tokens/contrast-apca-and-wcag-2.md](tokens/contrast-apca-and-w
 
 On its own page: [tokens/chart-palettes.md](tokens/chart-palettes.md).
 
-## One outline per row
+## One border for every box
 
-Outlined controls side by side in one row (a header, a toolbar, a card header, a filter bar) share one border colour: the button outline `--border-default`, the outline of `IconButton variant="outline"`, `Button variant="outline"`, the folded `SearchTrigger` and `ToggleGroup`. `--border-input` is the form field outline; it belongs to a text field you type in and to a labelled field in a form, never to a button-like control beside outline buttons. The field form of `SearchTrigger` (the wide trigger with its label and ⌘K keycap) is a search field and keeps `--border-input`; folded to the magnifier it is a button and takes `--border-default`. A header language switch is `LanguageSelect variant="ghost"`, not a field-sized `Select`; a switcher of any other kind in a row of buttons is `Select variant="ghost"`. An `InputGroup` frames a text field: a picker, a value or icon buttons without one sit in a plain row instead (`azion-ui/require-input-group-field`).
+Every box draws the same border: `--border-default`, 1px (`border`, the same width as `--border-width-default`). That holds for a button, a text field, a select, a date picker, a card, a table and a code block, so no screen shows two greys or two widths. `--border-input` is the name a field uses for the same colour.
 
-- **Do:** a search field, a ghost `LanguageSelect`, outline icon buttons: one border colour in the row.
-- **Don't:** a field-sized `Select` (`--border-input`) between outline icon buttons (`--border-default`).
+- `--border-muted` only rules dividers inside a box (`border-b`, `border-t`), never the box itself.
+- `--border-mark` is brighter in dark and only outlines an empty checkbox, radio or switch, where the outline is all there is to see.
+- A colour with a meaning stays: `--border-selected` for a picked card, `--danger-border` for an invalid field, `--border-strong` on hover.
+
+A header language switch is `LanguageSelect variant="ghost"`, and a switcher of any other kind in a row of buttons is `Select variant="ghost"`. An `InputGroup` frames a text field: a picker, a value or icon buttons without one sit in a plain row instead (`azion-ui/require-input-group-field`).
+
+- **Do:** a search field, a `Select` and outline icon buttons, all in `--border-default`.
+- **Don't:** a card framed in `--border-muted` beside a field, or a field outlined in `--border-mark`.
 
 The styled visual suite checks it on every docs page, example and block (`row-outlines.spec.ts`).
 
@@ -121,12 +127,12 @@ A token pair is not a variant. `--accent` and `--accent-foreground` exist, but `
 
 ## Token groups
 
-804 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
+805 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
 
 One page per group:
 
 ## Semantic tokens
 
-208 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog/tokens.json` holds the same export under `values`, and the MCP tool `list_tokens` returns it per group or per token.
+209 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog/tokens.json` holds the same export under `values`, and the MCP tool `list_tokens` returns it per group or per token.
 
 On its own page: [tokens/semantic-tokens.md](tokens/semantic-tokens.md). It covers: Colours (light and dark); Spacing, layout, shape and layers; Utilities.

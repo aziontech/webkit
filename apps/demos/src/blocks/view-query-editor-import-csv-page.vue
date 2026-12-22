@@ -318,7 +318,7 @@
                   />
                   <ul
                     :aria-label="copy.columnMappingAriaLabel"
-                    class="m-0 flex list-none flex-col overflow-hidden rounded-(--shape-control) border border-(--border-muted) p-0"
+                    class="m-0 flex list-none flex-col overflow-hidden rounded-(--shape-control) border border-(--border-default) p-0"
                   >
                     <li
                       v-for="header in importHeaders"

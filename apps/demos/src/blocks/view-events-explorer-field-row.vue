@@ -69,7 +69,7 @@
 
   const COUNT_CLASS =
     'inline-flex min-h-6 min-w-6 items-center justify-center rounded-(--shape-control) border ' +
-    'border-(--border-muted) px-(--spacing-2xs) transition-colors duration-fast-02 ease-productive-entrance hover:bg-(--bg-hover) motion-reduce:transition-none'
+    'border-(--border-default) px-(--spacing-2xs) transition-colors duration-fast-02 ease-productive-entrance hover:bg-(--bg-hover) motion-reduce:transition-none'
 </script>
 
 <template>

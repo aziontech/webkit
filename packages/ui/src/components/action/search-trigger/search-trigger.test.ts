@@ -269,6 +269,9 @@ describe('SearchTrigger', () => {
           ])
       })
       await settle()
+      const [wide, folded] = getAllByTestId('search-trigger')
+      expect(wide).not.toHaveAttribute('data-folded')
+      expect(folded).toHaveAttribute('data-folded')
       const button = getComputedStyle(getByTestId('icon-button'))
       for (const trigger of getAllByTestId('search-trigger')) {
         await vi.waitFor(() =>

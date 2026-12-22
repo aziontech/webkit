@@ -109,7 +109,8 @@ A color token names a job, not a hue. Use the component that already does the jo
 | Severity | `--severity-critical`, `-high`, `-medium`, `-low` | the bars of `SeverityTag` only |
 | Links | `--text-link`, `--text-link-hover` | `Button variant="link"`, links in text |
 | Error text on the page | `--text-danger` | `FieldError` message, a field error in `FieldDescription`, any error sentence on a surface (red.600 in light, red.200 in dark). Not `--danger-foreground`, which is text on the `--danger` fill |
-| Form field outline | `--border-input` | the resting and disabled outline of `Input`, `Textarea`, `Select`, `MultiSelect`, `NumberInput`, `PasswordInput`, `OtpInput`, the date fields, `Checkbox`, `RadioGroup`, `Switch` |
+| Field outline | `--border-input` (the same colour as `--border-default` in both themes) | the resting and disabled outline of `Input`, `Textarea`, `Select`, `MultiSelect`, `NumberInput`, `PasswordInput`, `OtpInput`, the date fields |
+| Mark outline | `--border-mark` | a small mark with nothing written in it: an empty `Checkbox`, `RadioGroup` circle or `Switch`, and the lines of `FlowDiagram` |
 | Charts | `--chart-*` | the chart components; series, status and severity colors are not interchangeable |
 
 Defined but not used by any component yet: `--accent-selected`, `--severity-info`. Do not build on them until a component does. `--accent-mask` is only the fill of a disabled switch that is on, and `--bg-surface-overlay` a striped table row in light or a small neutral badge.
@@ -124,7 +125,7 @@ Every colour pair passes **both** WCAG 2.1 AA (4.5:1 text, 3:1 large text, icons
 | Other text (labels, captions, button text) | Lc 60 | `--text-muted`, links, `--text-danger`, every `-foreground` on its fill |
 | Icons | Lc 45 | a status icon standing on a surface in `--success-mark`, `--warning-mark`, `--danger-mark` (the Do / Don't check and cross); `-foreground` only on its own fill |
 | Solid marks (dots, bars, chart series) | Lc 30 | `--chart-series-*`, `--severity-*`, `--border-selected`, the ring |
-| Borders and dividers | Lc 15 | `--border-default`, `--border-muted`, `--border-input`, `--danger-border` (also WCAG 3:1, the invalid field outline) |
+| Borders and dividers | Lc 15 | `--border-default`, `--border-muted`, `--border-input`, `--border-mark`, `--danger-border` (also WCAG 3:1, the invalid field outline) |
 
 The theme test `packages/theme/test/apca-contrast.test.mjs` computes Lc for these pairs on `--bg-canvas`, `--bg-surface` and `--bg-surface-raised` in light and dark, and fails a pair below its target unless it is listed here. A new token pair, or a value change, must pass before it ships.
 
@@ -133,11 +134,12 @@ Exceptions (the one list; `accepted` means the owner chose the look, `open` wait
 | Pair | Theme | Lc | Status | Reason |
 | --- | --- | --- | --- | --- |
 | `--primary-foreground` on `--primary` | light, dark | 46.6 | accepted | The black label on the logo orange `#F3652B` matches the logo (2026-11-14). WCAG 6.71:1 passes. |
-| `--border-default` on the surfaces | dark | 0 | accepted | Dark dividers keep the original `#2B2B2B` look (2026-11-16). Form outlines stay `--border-input` `#535353`. |
+| `--border-default` on the surfaces | dark | 0 | accepted | Dark dividers keep the original `#2B2B2B` look (2026-11-16). |
+| `--border-input` on the surfaces | dark | 0 | accepted | A field draws the outline of the buttons and cards beside it. Its text, icon and label identify it; an empty mark keeps `--border-mark` `#535353`. |
 | `--border-muted` on the surfaces | dark | 0 | accepted | Dark muted dividers keep the original `#242424` look (2026-11-16). |
 | `--border-muted` on `--bg-canvas` | light | 13.3 | accepted | Light muted divider on the page canvas, target Lc 15: kept as is. |
 | `--text-muted` on `--bg-surface-raised` | dark | 59.9 | accepted | Dark muted text in menus and popovers, target Lc 60: kept as is. |
-| `--border-input` on `--bg-surface-raised` | dark | 14.6 | accepted | Dark field outline inside a raised panel, target Lc 15: kept as is. |
+| `--border-mark` on `--bg-surface-raised` | dark | 14.6 | accepted | Dark mark outline inside a raised panel, target Lc 15: kept as is. |
 | `--primary` as brand text | light | — | accepted | The logo orange `#F3652B` as text on the `Eyebrow` label, the `Quote` name, the `CompetitorComparisonSection` category heads, the `HeroTitle` highlight, the `LinkDirectory` column titles, the `Stats` prefixes and a hovered linked `FeatureItem`, the earlier look: WCAG about 2.9–3.1:1 in light, 6.3:1 in dark. Only the selectors in `a11y-accepted.json`. |
 
 Do not "fix" an accepted pair; do not add a pair to this list without the design owner's decision.
@@ -159,12 +161,18 @@ Azion UI ships **one** chart palette: the values of the `--chart-*` tokens. Ther
 - **Eight series, then Other.** A palette has at most eight series; a chart with more folds the rest into `--chart-series-other`. A palette never adds `--chart-series-9`.
 - **Where.** On your own root element, or on an Azion UI tag as a static `style`, an object-literal `:style` or `[--chart-series-1:…]` classes; `azion-ui/no-style-override` allows exactly these variables (`CHART_PALETTE_VARIABLES` in `@aziontech/ui/eslint-plugin`) and nothing else.
 
-## One outline per row
+## One border for every box
 
-Outlined controls side by side in one row (a header, a toolbar, a card header, a filter bar) share one border colour: the button outline `--border-default`, the outline of `IconButton variant="outline"`, `Button variant="outline"`, the folded `SearchTrigger` and `ToggleGroup`. `--border-input` is the form field outline; it belongs to a text field you type in and to a labelled field in a form, never to a button-like control beside outline buttons. The field form of `SearchTrigger` (the wide trigger with its label and ⌘K keycap) is a search field and keeps `--border-input`; folded to the magnifier it is a button and takes `--border-default`. A header language switch is `LanguageSelect variant="ghost"`, not a field-sized `Select`; a switcher of any other kind in a row of buttons is `Select variant="ghost"`. An `InputGroup` frames a text field: a picker, a value or icon buttons without one sit in a plain row instead (`azion-ui/require-input-group-field`).
+Every box draws the same border: `--border-default`, 1px (`border`, the same width as `--border-width-default`). That holds for a button, a text field, a select, a date picker, a card, a table and a code block, so no screen shows two greys or two widths. `--border-input` is the name a field uses for the same colour.
 
-- **Do:** a search field, a ghost `LanguageSelect`, outline icon buttons: one border colour in the row.
-- **Don't:** a field-sized `Select` (`--border-input`) between outline icon buttons (`--border-default`).
+- `--border-muted` only rules dividers inside a box (`border-b`, `border-t`), never the box itself.
+- `--border-mark` is brighter in dark and only outlines an empty checkbox, radio or switch, where the outline is all there is to see.
+- A colour with a meaning stays: `--border-selected` for a picked card, `--danger-border` for an invalid field, `--border-strong` on hover.
+
+A header language switch is `LanguageSelect variant="ghost"`, and a switcher of any other kind in a row of buttons is `Select variant="ghost"`. An `InputGroup` frames a text field: a picker, a value or icon buttons without one sit in a plain row instead (`azion-ui/require-input-group-field`).
+
+- **Do:** a search field, a `Select` and outline icon buttons, all in `--border-default`.
+- **Don't:** a card framed in `--border-muted` beside a field, or a field outlined in `--border-mark`.
 
 The styled visual suite checks it on every docs page, example and block (`row-outlines.spec.ts`).
 
@@ -204,7 +212,7 @@ A token pair is not a variant. `--accent` and `--accent-foreground` exist, but `
 
 ## Token groups
 
-804 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
+805 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
 
 | Group | Count | Tokens |
 | --- | --- | --- |
@@ -213,7 +221,7 @@ A token pair is not a variant. `--accent` and `--accent-foreground` exist, but `
 | aspect | 1 | `--aspect-video` |
 | bg | 13 | `--bg-active` · `--bg-backdrop` · `--bg-canvas` · `--bg-contrast` · `--bg-disabled` · `--bg-hover` · `--bg-mask` · `--bg-placeholder` · `--bg-placeholder-highlight` · `--bg-selected` · `--bg-surface` · `--bg-surface-overlay` · `--bg-surface-raised` |
 | blur | 7 | `--blur-2xl` · `--blur-3xl` · `--blur-lg` · `--blur-md` · `--blur-sm` · `--blur-xl` · `--blur-xs` |
-| border | 11 | `--border-default` · `--border-input` · `--border-muted` · `--border-selected` · `--border-strong` · `--border-width-0` · `--border-width-1` · `--border-width-2` · `--border-width-3` · `--border-width-4` · `--border-width-default` |
+| border | 12 | `--border-default` · `--border-input` · `--border-mark` · `--border-muted` · `--border-selected` · `--border-strong` · `--border-width-0` · `--border-width-1` · `--border-width-2` · `--border-width-3` · `--border-width-4` · `--border-width-default` |
 | brand | 2 | `--brand-blue` · `--brand-blue-foreground` |
 | breakpoint | 5 | `--breakpoint-2xl` · `--breakpoint-lg` · `--breakpoint-md` · `--breakpoint-sm` · `--breakpoint-xl` |
 | chart | 35 | `--chart-axis` · `--chart-crosshair` · `--chart-diverging-negative` · `--chart-diverging-negative-2` · `--chart-diverging-negative-3` · `--chart-diverging-neutral` · `--chart-diverging-positive` · `--chart-diverging-positive-2` · `--chart-diverging-positive-3` · `--chart-grid` · `--chart-label` · `--chart-sequential-1` · `--chart-sequential-2` · `--chart-sequential-3` · `--chart-sequential-4` · `--chart-sequential-5` · `--chart-sequential-6` · `--chart-sequential-7` · `--chart-series-1` · `--chart-series-2` · `--chart-series-3` · `--chart-series-4` · `--chart-series-5` · `--chart-series-6` · `--chart-series-7` · `--chart-series-8` · `--chart-series-other` · `--chart-status-danger` · `--chart-status-info` · `--chart-status-success` · `--chart-status-warning` · `--chart-tooltip-bg` · `--chart-tooltip-border` · `--chart-tooltip-muted` · `--chart-tooltip-text` |
@@ -250,7 +258,7 @@ A token pair is not a variant. `--accent` and `--accent-foreground` exist, but `
 
 ## Semantic tokens
 
-208 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog/tokens.json` holds the same export under `values`, and the MCP tool `list_tokens` returns it per group or per token.
+209 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog/tokens.json` holds the same export under `values`, and the MCP tool `list_tokens` returns it per group or per token.
 
 ### Colours (light and dark)
 
@@ -285,7 +293,8 @@ A token pair is not a variant. `--accent` and `--accent-foreground` exist, but `
 | `--bg-disabled` | `#E5E5E5` | `#1A1A1A` | The fill of a disabled control. |
 | `--border-default` | `#D1D1D1` | `#2B2B2B` | Dividers and the edge of cards, tables and panels. |
 | `--border-muted` | `#DADADA` | `#242424` | Quieter dividers inside a framed surface. |
-| `--border-input` | `#D1D1D1` | `#535353` | The resting and disabled outline of a field, select, checkbox, radio or switch. |
+| `--border-input` | `#D1D1D1` | `#2B2B2B` | The resting and disabled outline of a field or select: the same colour as --border-default. |
+| `--border-mark` | `#D1D1D1` | `#535353` | The outline of a small mark with nothing written in it: an empty checkbox, radio or switch, and a diagram line. |
 | `--border-strong` | `#000000` | `#FFFFFF` | A full-strength outline that must read before every other line. |
 | `--border-selected` | `#F3652B` | `#F3652B` | The outline of a selected card, chip or option. |
 | `--text-default` | `#141414` | `#FAFAFA` | Body text and headings on any surface. |
@@ -421,7 +430,7 @@ A token pair is not a variant. `--accent` and `--accent-foreground` exist, but `
 | `--shape-button` | `6px` |  | The corner radius of buttons. |
 | `--shape-control` | `6px` |  | The corner radius of inputs, chips and small surfaces. |
 | `--shape-cell` | `2px` |  | The corner radius of tiny grid cells, such as contribution-graph squares, which a control radius turns round. |
-| `--border-width-default` | `0.8px` |  | The hairline width of every border and divider. |
+| `--border-width-default` | `1px` |  | The width of every border and divider. |
 
 ### Utilities
 
@@ -650,7 +659,7 @@ End with: `theme-safe (both themes)` or `N gaps — fix before verifying`.
 | accent | 4 | `--accent` · `--accent-foreground` · `--accent-mask` · `--accent-selected` |
 | bg | 13 | `--bg-active` · `--bg-backdrop` · `--bg-canvas` · `--bg-contrast` · `--bg-disabled` · `--bg-hover` · `--bg-mask` · `--bg-placeholder` · `--bg-placeholder-highlight` · `--bg-selected` · `--bg-surface` · `--bg-surface-overlay` · `--bg-surface-raised` |
 | text | 242 | `--text-2xl` · `--text-2xl--line-height` · `--text-3xl` · `--text-3xl--line-height` · `--text-4xl` · `--text-4xl--line-height` · `--text-5xl` · `--text-5xl--line-height` · `--text-6xl` · `--text-6xl--line-height` · `--text-7xl` · `--text-7xl--line-height` · `--text-8xl` · `--text-8xl--line-height` · `--text-9xl` · `--text-9xl--line-height` · `--text-amount-lg-font-size` · `--text-amount-lg-font-weight` · `--text-amount-lg-letter-spacing` · `--text-amount-lg-line-height` · `--text-amount-lg-text-wrap-style` · `--text-amount-md-font-size` · `--text-amount-md-font-weight` · `--text-amount-md-letter-spacing` · `--text-amount-md-line-height` · `--text-amount-md-text-wrap-style` · `--text-amount-sm-font-size` · `--text-amount-sm-font-weight` · `--text-amount-sm-letter-spacing` · `--text-amount-sm-line-height` · `--text-base` · `--text-base--line-height` · `--text-big-number-lg-font-family` · `--text-big-number-lg-font-size` · `--text-big-number-lg-font-weight` · `--text-big-number-lg-line-height` · `--text-big-number-lg-white-space` · `--text-big-number-md-font-family` · `--text-big-number-md-font-size` · `--text-big-number-md-font-weight` · `--text-big-number-md-line-height` · `--text-big-number-md-white-space` · `--text-big-number-sm-font-family` · `--text-big-number-sm-font-size` · `--text-big-number-sm-font-weight` · `--text-big-number-sm-line-height` · `--text-big-number-sm-white-space` · `--text-big-number-unit-font-family` · `--text-big-number-unit-font-weight` · `--text-big-number-unit-line-height` · `--text-body-2xs-font-size` · `--text-body-2xs-font-weight` · `--text-body-2xs-letter-spacing` · `--text-body-2xs-line-height` · `--text-body-2xs-text-wrap-style` · `--text-body-code-lg-font-family` · `--text-body-code-lg-font-size` · `--text-body-code-lg-font-weight` · `--text-body-code-lg-letter-spacing` · `--text-body-code-lg-line-height` · `--text-body-code-lg-text-wrap-style` · `--text-body-code-sm-font-family` · `--text-body-code-sm-font-size` · `--text-body-code-sm-font-weight` · `--text-body-code-sm-letter-spacing` · `--text-body-code-sm-line-height` · `--text-body-code-sm-text-wrap-style` · `--text-body-lg-font-size` · `--text-body-lg-font-weight` · `--text-body-lg-letter-spacing` · `--text-body-lg-line-height` · `--text-body-lg-text-wrap-style` · `--text-body-md-font-size` · `--text-body-md-font-weight` · `--text-body-md-letter-spacing` · `--text-body-md-line-height` · `--text-body-md-text-wrap-style` · `--text-body-prose-md-font-size` · `--text-body-prose-md-font-weight` · `--text-body-prose-md-letter-spacing` · `--text-body-prose-md-line-height` · `--text-body-sm-font-size` · `--text-body-sm-font-weight` · `--text-body-sm-letter-spacing` · `--text-body-sm-line-height` · `--text-body-sm-text-wrap-style` · `--text-body-xs-font-size` · `--text-body-xs-font-weight` · `--text-body-xs-letter-spacing` · `--text-body-xs-line-height` · `--text-body-xs-text-wrap-style` · `--text-button-lg-font-family` · `--text-button-lg-font-size` · `--text-button-lg-font-weight` · `--text-button-lg-letter-spacing` · `--text-button-lg-line-height` · `--text-button-md-font-family` · `--text-button-md-font-size` · `--text-button-md-font-weight` · `--text-button-md-letter-spacing` · `--text-button-md-line-height` · `--text-contrast` · `--text-danger` · `--text-default` · `--text-disabled` · `--text-heading-2xl-font-size` · `--text-heading-2xl-font-weight` · `--text-heading-2xl-letter-spacing` · `--text-heading-2xl-line-height` · `--text-heading-2xl-text-wrap-style` · `--text-heading-2xl-word-spacing` · `--text-heading-2xs-font-size` · `--text-heading-2xs-font-weight` · `--text-heading-2xs-letter-spacing` · `--text-heading-2xs-line-height` · `--text-heading-2xs-text-wrap-style` · `--text-heading-3xl-font-size` · `--text-heading-3xl-font-weight` · `--text-heading-3xl-letter-spacing` · `--text-heading-3xl-line-height` · `--text-heading-3xl-text-wrap-style` · `--text-heading-3xl-word-spacing` · `--text-heading-code-md-font-family` · `--text-heading-code-md-font-size` · `--text-heading-code-md-font-variant-numeric` · `--text-heading-code-md-font-weight` · `--text-heading-code-md-letter-spacing` · `--text-heading-code-md-line-height` · `--text-heading-lg-font-size` · `--text-heading-lg-font-weight` · `--text-heading-lg-letter-spacing` · `--text-heading-lg-line-height` · `--text-heading-lg-text-wrap-style` · `--text-heading-md-font-size` · `--text-heading-md-font-weight` · `--text-heading-md-letter-spacing` · `--text-heading-md-line-height` · `--text-heading-md-text-wrap-style` · `--text-heading-sm-font-size` · `--text-heading-sm-font-weight` · `--text-heading-sm-letter-spacing` · `--text-heading-sm-line-height` · `--text-heading-sm-text-wrap-style` · `--text-heading-xl-font-size` · `--text-heading-xl-font-weight` · `--text-heading-xl-letter-spacing` · `--text-heading-xl-line-height` · `--text-heading-xl-text-wrap-style` · `--text-heading-xs-font-size` · `--text-heading-xs-font-weight` · `--text-heading-xs-letter-spacing` · `--text-heading-xs-line-height` · `--text-heading-xs-text-wrap-style` · `--text-label-code-lg-font-family` · `--text-label-code-lg-font-size` · `--text-label-code-lg-font-weight` · `--text-label-code-lg-letter-spacing` · `--text-label-code-lg-line-height` · `--text-label-code-md-font-family` · `--text-label-code-md-font-size` · `--text-label-code-md-font-weight` · `--text-label-code-md-letter-spacing` · `--text-label-code-md-line-height` · `--text-label-code-sm-font-family` · `--text-label-code-sm-font-size` · `--text-label-code-sm-font-weight` · `--text-label-code-sm-letter-spacing` · `--text-label-code-sm-line-height` · `--text-label-lg-font-size` · `--text-label-lg-font-weight` · `--text-label-lg-letter-spacing` · `--text-label-lg-line-height` · `--text-label-md-font-size` · `--text-label-md-font-weight` · `--text-label-md-letter-spacing` · `--text-label-md-line-height` · `--text-label-sm-font-size` · `--text-label-sm-font-weight` · `--text-label-sm-letter-spacing` · `--text-label-sm-line-height` · `--text-lg` · `--text-lg--line-height` · `--text-link` · `--text-link-border-radius` · `--text-link-color` · `--text-link-font-size` · `--text-link-hover` · `--text-link-line-height` · `--text-link-text-decoration-color` · `--text-link-text-decoration-line` · `--text-link-text-underline-offset` · `--text-link-transition` · `--text-muted` · `--text-overline-md-font-family` · `--text-overline-md-font-size` · `--text-overline-md-letter-spacing` · `--text-overline-md-line-height` · `--text-overline-md-text-transform` · `--text-overline-sm-font-family` · `--text-overline-sm-font-size` · `--text-overline-sm-letter-spacing` · `--text-overline-sm-line-height` · `--text-overline-sm-text-transform` · `--text-overline-xs-font-family` · `--text-overline-xs-font-size` · `--text-overline-xs-letter-spacing` · `--text-overline-xs-line-height` · `--text-overline-xs-text-transform` · `--text-sm` · `--text-sm--line-height` · `--text-tag-md-font-size` · `--text-tag-md-font-weight` · `--text-tag-md-letter-spacing` · `--text-tag-md-line-height` · `--text-tag-sm-font-size` · `--text-tag-sm-font-weight` · `--text-tag-sm-letter-spacing` · `--text-tag-sm-line-height` · `--text-title-lg-font-size` · `--text-title-lg-font-weight` · `--text-title-lg-letter-spacing` · `--text-title-lg-line-height` · `--text-title-lg-text-wrap-style` · `--text-title-md-font-size` · `--text-title-md-font-weight` · `--text-title-md-letter-spacing` · `--text-title-md-line-height` · `--text-title-md-text-wrap-style` · `--text-title-nested-font-size` · `--text-title-nested-font-weight` · `--text-title-nested-letter-spacing` · `--text-title-nested-line-height` · `--text-title-nested-text-wrap-style` · `--text-title-sm-font-size` · `--text-title-sm-font-weight` · `--text-title-sm-letter-spacing` · `--text-title-sm-line-height` · `--text-title-sm-text-wrap-style` · `--text-xl` · `--text-xl--line-height` · `--text-xs` · `--text-xs--line-height` |
-| border | 11 | `--border-default` · `--border-input` · `--border-muted` · `--border-selected` · `--border-strong` · `--border-width-0` · `--border-width-1` · `--border-width-2` · `--border-width-3` · `--border-width-4` · `--border-width-default` |
+| border | 12 | `--border-default` · `--border-input` · `--border-mark` · `--border-muted` · `--border-selected` · `--border-strong` · `--border-width-0` · `--border-width-1` · `--border-width-2` · `--border-width-3` · `--border-width-4` · `--border-width-default` |
 | ring | 2 | `--ring-color` · `--ring-offset` |
 | success | 5 | `--success` · `--success-border` · `--success-foreground` · `--success-mark` · `--success-mask` |
 | warning | 5 | `--warning` · `--warning-border` · `--warning-foreground` · `--warning-mark` · `--warning-mask` |
@@ -13041,7 +13050,7 @@ On the block page: [blocks/view/view-waf-tuning.md](blocks/view/view-waf-tuning.
 - `data-disabled` mirrors the `disabled` prop; `data-loading` the `loading` prop; `data-inert` is set while disabled or loading
 - An inert link (an `href` while disabled or loading) renders `<a>` without its `href`, with `role="link"`, `aria-disabled="true"` and `tabindex="-1"`, so a middle click, the context menu, Copy link or a drag never foll…
 - Focusable disabled: an `aria-disabled="true"` attribute (with `disabled` false) keeps the button in the tab order but makes it inert (`data-disabled`, `data-inert`, the disabled look, no `click`), for a control whose…
-- While inert, the label takes `--text-disabled` and the shape stays: an `outline` button keeps its frame in `--border-muted` on `--bg-surface`, a `ghost` button stays transparent, and `primary`, `secondary` and `danger…
+- While inert, the label takes `--text-disabled` and the shape stays: an `outline` button keeps its frame in `--border-default` on `--bg-surface`, a `ghost` button stays transparent, and `primary`, `secondary` and `dang…
 - `data-size` mirrors `size`; every variant, size and inert utility switches on these `data-*` attributes in one flat class (no class presets in script)
 - `data-variant` mirrors `variant`; with `variant="link"` the button has no box (no height, padding, surface or state layer), the label is `text-body-sm` in `var(--text-link)` turning `var(--text-link-hover)` and underl…
 - With `disabledReason` set on a `disabled` button, the root carries `aria-disabled` instead of the native `disabled` attribute, so it keeps its place in the tab order; `click` is still suppressed and the look is the disabled one. The reason is the root's `title`: the browser shows it on hover and assistive technology reads it as the button's description. The button depends on no overlay: a styled `Tooltip` around it is the consumer's choice, and it now opens on focus too, because the button can take focus.
@@ -13603,7 +13612,7 @@ The one AI entry point of a screen, such as Ask Azion: `size="large"` with a lea
 - Hover and pressed are two stacked state layers, as on `Button`: hover fades in `::before`, pressed (`:active`) adds `::after`, one step darker.
 - `data-disabled` mirrors the `disabled` prop (or a focusable-disabled `aria-disabled`); `data-loading` the `loading` prop; `data-inert` is set while disabled or loading
 - An inert link (an `href` while disabled or loading) renders `<a>` without its `href`, with `role="link"`, `aria-disabled="true"` and `tabindex="-1"`, so a middle click, the context menu, Copy link or a drag never foll…
-- While inert, the glyph takes `--text-disabled` and the shape stays: an `outline` button keeps its frame in `--border-muted` on `--bg-surface`, a `ghost` button stays transparent, and `primary`, `secondary` and `danger…
+- While inert, the glyph takes `--text-disabled` and the shape stays: an `outline` button keeps its frame in `--border-default` on `--bg-surface`, a `ghost` button stays transparent, and `primary`, `secondary` and `dang…
 - Focusable disabled: an `aria-disabled="true"` attribute (with `disabled` false) keeps the control in the tab order but makes it inert: `data-disabled` and `data-inert` are set, it takes the disabled look and a click e…
 - With `disabledReason` set on a `disabled` button, the root carries `aria-disabled` instead of the native `disabled` attribute, so it keeps its place in the tab order; `click` is still suppressed and the look is the disabled one. The reason is the root's `title`: the browser shows it on hover and assistive technology reads it as the button's description. It imports no overlay for this; a styled `Tooltip` around it is the consumer's choice.
 - `data-variant` mirrors `variant` and `data-size` mirrors `size` on the root; the variant utilities switch on them (no class presets)
@@ -13700,7 +13709,7 @@ The main icon-only action of a view, such as Add: `variant="primary"` at `size="
 ## States
 
 - Visual states: `default`, `hover` (border strengthens to `--border-strong`), `focus-visible` (ring), `disabled` (the disabled fill, its outline kept, the icon and label in the disabled ink).
-- Field form (the trigger wider than the folded 32 px box: `w-56`, and every non-`collapsible` trigger): a search field look with a leading search icon at the `Input` adornment size, the `Input` frame timing and the fie…
+- Field form (the trigger wider than the folded 32 px box: `w-56`, and every non-`collapsible` trigger): a search field look with a leading search icon at the `Input` adornment size, the `Input` frame timing and its out…
 - Folded form (`collapsible` in a container narrower than 47rem): the icon-only square is a toolbar control with the button outline `var(--border-default)` and the medium `IconButton` glyph, like the outline icon button…
 - `data-disabled` mirrors `disabled`; `data-collapsible` mirrors `collapsible`; `data-folded` is set while a `collapsible` trigger draws its folded, icon-only form (measured with the `ResizeObserver` below), so a check…
 - Folded (`collapsible` in a container narrower than 47rem): a `Tooltip` (`side="bottom"`, test id `<testid>__tooltip`) shows the label on hover and focus.
@@ -13844,7 +13853,7 @@ The search entry of a header: the field-shaped button that opens the command pal
 - When `updateLabelOnSelect` mirrors an action whose entry is `disabled`, the primary button is disabled too (without `disabledReason`, which explains the whole control) and `click` never fires for it; the toggle stays…
 - Empty `items`: the toggle stays enabled and the menu still opens, showing the empty state of the composed `DropdownMenu` (its catalog text, since SplitButton passes no `emptyTitle`); the primary segment is unaffected.
 - Not applicable: `readonly`, `invalid` and `error` (a SplitButton holds no value and no validation, and its menu holds no failed load); `disabled` and `loading` apply.
-- Disabled or loading, both segments take one look: the same disabled fill and text, and the seam between them drops from `--border-default` to `--border-muted`, the tone of a disabled frame, so the menu toggle does not…
+- Disabled or loading, both segments take one look: the same disabled fill and text, and the seam between them stays `--border-default`, the tone of a disabled frame, so the menu toggle does not read as a separate box.
 
 ## Accessibility
 
@@ -28847,7 +28856,7 @@ Use it around every labelled control: `Field` + `Field.Label` + `Input` + `Field
 - `data-disabled` is present when the `disabled` prop is true.
 - `data-invalid` is present when the `invalid` prop is true.
 - **Inline / invalid**: the dashed border turns `--danger-border` while idle; the active state still wins while files are dragged over it.
-- **Inline / idle**: dashed `--border-input` border (the field outline, so it reads like the other inputs and never glares) on a `--bg-surface` fill; on hover the dashes step up to `--border-strong`, as an input outline…
+- **Inline / idle**: dashed `--border-input` border (the outline of every box, so it reads like the other inputs and never glares) on a `--bg-surface` fill; on hover the dashes step up to `--border-strong`, as an input…
 - **Drop layer** (`data-slot="file-dropzone-drop"`, test id `<testId>__drop`): the one drag-over look for both variants: the same layer, the same centered content column and the same title rule (`title`, else the catalo…
 - **Inline / active**: the drop layer renders (`v-if`) over the region at `-inset-px` and `z-(--z-control)` (above the slotted Button's `z-1` label), so its 2px border lies on the region's 1px border and no second line shows. Its title is the consumer's `title`, or the catalog drop title (`Drop files to upload`) when `title` is empty, the same rule as the overlay, so a custom title reads the same at rest and during a drag. It is `aria-hidden`: the group keeps its own label. Layout does not move.
 - **Inline / disabled**: `--border-default` dashed border, `--bg-disabled` fill, icon, title and description in `--text-disabled`, `cursor-not-allowed`. The slot still renders, and the consumer disables its own Browse button.
@@ -29401,7 +29410,7 @@ The root with a single `InputGroup.Input`, named by the `Field.Label` around it.
 - Name every option with a BCP 47 tag (RFC 5646): the ISO 639 language, then the ISO 3166-1 region only when the option is a regional variant. The main variant of a language is the bare language (`en`, `es`); each regional variant adds its region (`en-GB`, `en-CA`, `pt-BR`), never an invented one (`en-UK` is not a tag; the United Kingdom is `GB`). The compact switcher shows the tag as it is, in capitals (`EN`, `EN-GB`, `PT-BR`).
 - A regional variant needs no catalog of its own: `ConfigProvider` reads `en-GB` from the `en-GB` catalog when one is registered, else from `en`. Register one only where the wording differs.
 - A tag with no region takes the flag of its likely region (`en` > `US`, `ar` > `EG`); set `country` when that is not the one you mean (`ar` > `SA`).
-- Use `variant="ghost"` in a header, a toolbar or a footer, never the field: a field outline next to the toolbar's buttons draws two border colours in one row. Use the default `outline` in a form, where the field outline is the control's boundary (WCAG 1.4.11).
+- Use `variant="ghost"` in a header, a toolbar or a footer, never the field: the switcher reads as one more quiet control of the row. Use the default `outline` in a form, where the outline marks the field.
 - Put it in a `Field` with a `Field.Label` in a form; on a toolbar or a footer, give it an `aria-label` only if the built-in `Language` name does not fit.
 
 ## When not to use
@@ -29712,7 +29721,7 @@ Use it for a reply or a note that people write in Markdown. One box holds the te
       <li
         v-for="(message, index) in sent"
         :key="index"
-        class="flex flex-col gap-(--spacing-2xs) rounded-(--shape-card) border border-(--border-muted) p-(--spacing-sm)"
+        class="flex flex-col gap-(--spacing-2xs) rounded-(--shape-card) border border-(--border-default) p-(--spacing-sm)"
       >
         <StreamingResponse :content="message.text" />
         <span
@@ -30789,7 +30798,7 @@ Use for a required phone number in a form, inside a `Field`: the trigger shows t
 - Visual states: `default`, `hover`, `focus-visible`, `checked`, `disabled`, `readonly`, `invalid`
 - Root: `role="radiogroup"`; `data-orientation` (`vertical` | `horizontal`); `data-variant` (`default` | `card`); `data-disabled`, `data-readonly`, `data-required` and `data-invalid` mirror the group state (the `Field`…
 - Item: `data-variant` mirrors the group's; `data-checked` while selected, `data-disabled` while the item or the group is disabled, `data-invalid` while the group is invalid.
-- The circle: `var(--border-input)` ring on `var(--bg-surface)`, `var(--primary)` when checked with a `var(--primary-foreground)` dot, `var(--danger-border)` when invalid, disabled tokens at 50 % opacity.
+- The circle: `var(--border-mark)` ring on `var(--bg-surface)`, `var(--primary)` when checked with a `var(--primary-foreground)` dot, `var(--danger-border)` when invalid, disabled tokens at 50 % opacity.
 - Not states of this component: `loading`, `empty`, `error` (the `Field.Error` carries the message).
 - Read-only (`readonly`) is a state of the group: every item carries `data-readonly`, keeps its checked tokens, drops the hover feedback and shows `cursor-default`; a click or an arrow key on a radio is cancelled (the c…
 
@@ -31184,7 +31193,7 @@ Use to edit a function's arguments from its JSON schema: a text field with a def
 - Drive `loading`, `error`, `moreRows` and `loadingMore` on `Select.Content` from the request that fetches the options, and fetch again on `retry` and `load-more`; the component fetches nothing.
 - Use `readonly` to show a fixed selection and `disabled` when the field is unavailable; neither opens the panel.
 - A switcher inside a line of text, such as the environment that ends a resource's breadcrumb (`Workloads › workload_01 › Production ⌄`), is `variant="ghost"` with `size="small"` and an `aria-label` on `Select.Trigger`: no border or fill until hover, sized to its value. Never restyle the trigger with `!` overrides.
-- An outline Select in a toolbar or a header (inside a `header` element or `role="toolbar"`, beside outline `Button`s and `IconButton`s) draws the toolbar's border, `--border-default`, instead of the field outline `--border-input`, so the row keeps one border colour (styling "One outline per toolbar"); it needs no prop. Inside a form it keeps the field outline.
+- An outline Select draws the one border of every box (`--border-input`, the same colour as `--border-default`), so it sits beside outline `Button`s and `IconButton`s in a toolbar or a header with no prop (styling "One border for every box").
 - Keep `variant="ghost"` out of forms: it draws no border, so it cannot show the `invalid` border; a form field is the default `outline` inside a `Field`.
 
 ## When not to use
@@ -31281,7 +31290,6 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 - Search and footer seams: the `#search` region pads `--spacing-2xs` on its top and sides and the `#footer` region on its bottom and sides, so the list's `--spacing-xs` block padding is the only gap between them and the…
 - Scroll: the panel follows the Popover's scroll rule through the same `onDismiss` path of `useAnchoredPopover` (and its `usePlacement` fallback): a scroll of the page or of an ancestor of the trigger (a Drawer body) th…
 - Long lists: without a `#search` slot, a list of more than 16 options mounts the first 16 (about two screens of the list) when it opens and the rest in chunks of 16 as they scroll near view; with a `#search` slot (whos…
-- `variant="outline"` inside a `header` or `role="toolbar"`: the trigger border is `--border-default` (the toolbar outline of the `Button`s and `IconButton`s beside it) instead of `--border-input`; `invalid` keeps `--da…
 - `variant="outline"`: the panel takes the trigger's width and at least `--container-3xs`, so a select in a narrow cell (a table column type, a grid filter) still opens a list that reads; a panel wider than its trigger…
 - `data-side` (`bottom` | `top`) and `data-align` (`start`) on the listbox panel mirror where it landed after flipping; `start` follows the text direction, so under `rtl` the panel lines up with the field's right edge
 

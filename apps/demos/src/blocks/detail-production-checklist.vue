@@ -107,7 +107,7 @@
         : copy.value.stepNotStarted
 
   const STEP_MEDIA_CLASS =
-    'flex size-8 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) text-(--text-default) transition-colors duration-fast-02 ' +
+    'flex size-8 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) text-(--text-default) transition-colors duration-fast-02 ' +
     'ease-productive-entrance ' +
     'group-data-done/item:border-(--primary) group-data-done/item:bg-transparent group-data-done/item:text-(--primary) ' +
     'motion-reduce:transition-none'

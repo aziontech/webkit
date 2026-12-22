@@ -40,7 +40,7 @@
   "Drive `loading`, `error`, `moreRows` and `loadingMore` on `Select.Content` from the request that fetches the options, and fetch again on `retry` and `load-more`; the component fetches nothing.",
   "Use `readonly` to show a fixed selection and `disabled` when the field is unavailable; neither opens the panel.",
   "A switcher inside a line of text, such as the environment that ends a resource's breadcrumb (`Workloads › workload_01 › Production ⌄`), is `variant=\"ghost\"` with `size=\"small\"` and an `aria-label` on `Select.Trigger`: no border or fill until hover, sized to its value. Never restyle the trigger with `!` overrides.",
-  "An outline Select in a toolbar or a header (inside a `header` element or `role=\"toolbar\"`, beside outline `Button`s and `IconButton`s) draws the toolbar's border, `--border-default`, instead of the field outline `--border-input`, so the row keeps one border colour (styling \"One outline per toolbar\"); it needs no prop. Inside a form it keeps the field outline.",
+  "An outline Select draws the one border of every box (`--border-input`, the same colour as `--border-default`), so it sits beside outline `Button`s and `IconButton`s in a toolbar or a header with no prop (styling \"One border for every box\").",
   "Keep `variant=\"ghost\"` out of forms: it draws no border, so it cannot show the `invalid` border; a form field is the default `outline` inside a `Field`."
  ],
  "props": [

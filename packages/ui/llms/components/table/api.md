@@ -78,7 +78,7 @@ caption / title line that names the table (`aria-labelledby`); `text-label-sm` m
 
 Import: `import TableRow from '@aziontech/ui/table-row'`
 
-`tr`, flex container. Props `selected?: boolean`, `frozen?: boolean`. Forwards native listeners (e.g. `@click`) to its root via attribute fallthrough. Bottom divider `var(--border-width-default)` / `var(--border-default)`; hover `var(--bg-canvas)`; selected `var(--bg-selected)` with its divider in `var(--border-input)`, because the dark `--border-default` is the selected fill itself. The divider colour is published as `--table-row-divider`, which frozen cells follow. The row publishes its resolved background as the `--table-row-bg` custom property so frozen cells (and their edge fade) track the row hover/selected color instead of drifting against it.
+`tr`, flex container. Props `selected?: boolean`, `frozen?: boolean`. Forwards native listeners (e.g. `@click`) to its root via attribute fallthrough. Bottom divider `var(--border-width-default)` / `var(--border-default)`; hover `var(--bg-canvas)`; selected `var(--bg-selected)` with its divider in `var(--border-mark)`, because the dark `--border-default` is the selected fill itself. The divider colour is published as `--table-row-divider`, which frozen cells follow. The row publishes its resolved background as the `--table-row-bg` custom property so frozen cells (and their edge fade) track the row hover/selected color instead of drifting against it.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
