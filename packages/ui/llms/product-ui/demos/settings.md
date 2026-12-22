@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 > The settings of an account: how it looks, who can use it, how it deploys and what it costs. Every page has its own address, so a link can point at one setting.
 
-- Install: `npx @aziontech/ui add flow/settings` (250 files)
+- Install: `npx @aziontech/ui add flow/settings` (251 files)
 - Open: https://design.azion.run/demos/console/settings
 - MCP: `search_demos("account settings")`
 
@@ -87,7 +87,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 ## Files
 
-The command writes 250 files: the pages and shared files below, the copies of 22 blocks and their parts, and one file of routes.
+The command writes 251 files: the pages and shared files below, the copies of 22 blocks and their parts, and one file of routes.
 
 ### Pages
 

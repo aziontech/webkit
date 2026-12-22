@@ -2739,7 +2739,8 @@
       "noMatch": null
     },
     "data-table-skeleton": {
-      "rows": null
+      "rows": null,
+      "showSummary": null
     },
     "data-grid": {
       "ariaLabel": null,

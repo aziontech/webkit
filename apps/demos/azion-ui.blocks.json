@@ -9284,6 +9284,15 @@
           "checksum": "sha256:f170f39a9d7c5687db80b4569e33c596c77b3026590f8ea04f67538cecb2a9fb"
         },
         {
+          "path": "src/blocks/view-table.use-resource-rows.ts",
+          "source": "blocks/view/view-table/composables/use-resource-rows.ts",
+          "variant": "Data",
+          "imports": {
+            "./use-sample": "./view-table.use-sample"
+          },
+          "checksum": "sha256:ecb4c180bf04cc1dd2b17a753f79ed1941ddc7cd41b6403cd07fb5ee00d8a3b2"
+        },
+        {
           "path": "src/blocks/view-table.use-row-delete.ts",
           "source": "blocks/view/view-table/composables/use-row-delete.ts",
           "variant": "Data",
@@ -9303,8 +9312,8 @@
           "source": "blocks/view/view-table/view-table.vue",
           "variant": "Default",
           "imports": {
+            "./composables/use-resource-rows": "./view-table.use-resource-rows",
             "./composables/use-row-delete": "./view-table.use-row-delete",
-            "./composables/use-sample": "./view-table.use-sample",
             "./lib/resource-table": "./view-table.resource-table",
             "./lib/table-copy": "./view-table.table-copy",
             "./parts/resource-delete-dialog.vue": "./view-table-resource-delete-dialog.vue",
@@ -9312,7 +9321,7 @@
             "./parts/table-view-error.vue": "./view-table-table-view-error.vue",
             "./parts/table-view-state.vue": "./view-table-table-view-state.vue"
           },
-          "checksum": "sha256:9f82db9aa433c9980f7892c5f7a8ac08a814f83a9117a665abbd7a05b097ace7"
+          "checksum": "sha256:7e0b28074069f60d1d558b200971126f81d50e5a73e366ac61d129b3d57b7cf0"
         }
       ]
     },

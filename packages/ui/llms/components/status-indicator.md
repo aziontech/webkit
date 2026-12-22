@@ -82,6 +82,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 ## States
 
 - Visual states: `default`, `loading`, `live`
+- Baseline: the label sets the indicator's baseline, so beside other text it sits on the same line with the dot and with the spinner, and the line does not grow.
 - Narrow container: the indicator shrinks to its container and the label ends in an ellipsis instead of overflowing.
 
 ## Accessibility

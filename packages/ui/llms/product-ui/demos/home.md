@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console"
 
 > The first screen after sign-in. It gets people back to work: a short usage band, then the resources they use most, every row a link. A new account sees a first-access screen in its place.
 
-- Install: `npx @aziontech/ui add flow/home` (200 files)
+- Install: `npx @aziontech/ui add flow/home` (201 files)
 - Open: https://design.azion.run/demos/console
 - MCP: `search_demos("console home")`
 
@@ -59,7 +59,7 @@ demo_url: "https://design.azion.run/demos/console"
 
 ## Files
 
-The command writes 200 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+The command writes 201 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 

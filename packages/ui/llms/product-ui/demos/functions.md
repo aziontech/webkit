@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/functions"
 
 > A function from its code to its last runs. People edit the code and arguments, change the settings, and read what each invocation did.
 
-- Install: `npx @aziontech/ui add flow/functions` (149 files)
+- Install: `npx @aziontech/ui add flow/functions` (150 files)
 - Open: https://design.azion.run/demos/console/functions
 - MCP: `search_demos("functions")`
 
@@ -62,7 +62,7 @@ demo_url: "https://design.azion.run/demos/console/functions"
 
 ## Files
 
-The command writes 149 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
+The command writes 150 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
 
 ### Pages
 

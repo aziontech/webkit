@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/onboarding"
 
 > The setup of a new account, in three steps: name the organization, select a plan, answer two questions about your work. One form keeps the answers while the address follows the step.
 
-- Install: `npx @aziontech/ui add flow/onboarding` (180 files)
+- Install: `npx @aziontech/ui add flow/onboarding` (181 files)
 - Open: https://design.azion.run/demos/console/onboarding
 - MCP: `search_demos("onboarding")`
 
@@ -51,7 +51,7 @@ demo_url: "https://design.azion.run/demos/console/onboarding"
 
 ## Files
 
-The command writes 180 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+The command writes 181 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 

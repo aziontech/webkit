@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 > The page of the signed-in person: what they did, who they are, how they sign in and what they hear about. One page holds five tabs, and each tab has its own address.
 
-- Install: `npx @aziontech/ui add flow/profile` (133 files)
+- Install: `npx @aziontech/ui add flow/profile` (134 files)
 - Open: https://design.azion.run/demos/console/profile
 - MCP: `search_demos("profile")`
 
@@ -56,7 +56,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 ## Files
 
-The command writes 133 files: the pages and shared files below, the copies of 10 blocks and their parts, and one file of routes.
+The command writes 134 files: the pages and shared files below, the copies of 10 blocks and their parts, and one file of routes.
 
 ### Pages
 

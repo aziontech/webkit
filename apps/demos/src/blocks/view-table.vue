@@ -8,6 +8,7 @@
     type TableExposed
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
+  import DataTableSkeleton from '@aziontech/ui/data-table-skeleton'
   import ListState from '@aziontech/ui/list-state'
   import PageHeader from '@aziontech/ui/page-header'
   import TableCellId from '@aziontech/ui/table-cell-id'
@@ -23,7 +24,7 @@
     useCollection
   } from '@aziontech/ui/use-collection'
   import { type ResourceErrorInput, resourceErrorKind } from '@aziontech/ui/utils/resource-error'
-  import { computed, type Ref, ref, watch } from 'vue'
+  import { computed, type Ref, ref } from 'vue'
 
   import {
     columnGroupsOf,
@@ -37,8 +38,8 @@
     severityOf
   } from './view-table.resource-table'
   import { TABLE_COPY, type TableCopy } from './view-table.table-copy'
+  import { useResourceRows } from './view-table.use-resource-rows'
   import { useRowDelete } from './view-table.use-row-delete'
-  import { useSample } from './view-table.use-sample'
   import ResourceDeleteDialog from './view-table-resource-delete-dialog.vue'
   import ResourceRowActions from './view-table-resource-row-actions.vue'
   import TableViewError from './view-table-table-view-error.vue'
@@ -178,20 +179,13 @@
   const pageTitle = computed(() => props.title || copy.value.title)
   const noun = computed(() => resolveNoun(props.noun ?? copy.value.noun, props.plural))
 
-  const { sample, pending: samplePending } = useSample(
-    () => !props.resources && !props.fetch && !props.loading && !props.error
-  )
-  const waiting = computed(() => props.loading || samplePending.value)
-  const samples = computed(() => (sample.value?.sampleResources ?? []) as TRow[])
-  const source = computed<TRow[]>(() => props.resources ?? samples.value)
   const items = ref([]) as Ref<TRow[]>
-  watch(
-    source,
-    (next) => {
-      items.value = [...next]
-    },
-    { immediate: true }
-  )
+  const { source, waiting } = useResourceRows<TRow>({
+    items,
+    resources: () => props.resources,
+    controlled: () => !!props.fetch || !!props.error,
+    loading: () => props.loading
+  })
 
   const shape = computed(() =>
     props.fetch || (waiting.value && !source.value.length) ? undefined : source.value
@@ -381,6 +375,9 @@
                 @row-click="onRowOpen"
                 @row-remove="(_event, row) => askDelete(row)"
               >
+                <template #loading>
+                  <DataTableSkeleton :show-summary="false" />
+                </template>
                 <template #cell-name="{ row }">
                   <TableCellLink
                     :label="row.name"
