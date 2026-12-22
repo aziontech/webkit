@@ -595,6 +595,7 @@ describe('MarkdownEditor', () => {
       const { container, getByRole } = render(DefaultExample)
       await userEvent.click(getByRole('textbox'))
       await userEvent.keyboard('@')
+      await vi.waitFor(() => expect(document.body.querySelector('[role="listbox"]')).not.toBeNull())
       await expectNoA11yViolations(container)
       await userEvent.keyboard('{Escape}')
       await userEvent.click(getByRole('button', { name: 'Show formatting' }))
