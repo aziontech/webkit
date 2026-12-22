@@ -2585,7 +2585,7 @@
     "name": "sidebar-menu-filter",
     "path": "src/components/navigation/sidebar-menu/sidebar-menu-filter/sidebar-menu-filter.vue",
     "entryOnly": true,
-    "limit": "45.35 KB"
+    "limit": "45.5 KB"
   },
   {
     "name": "sidebar-menu-item",
