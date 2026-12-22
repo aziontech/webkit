@@ -1,11 +1,11 @@
 import { useAnnouncer } from '@aziontech/ui/use-announcer'
+import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
 import {
   computed,
   type ComputedRef,
   inject,
   type InjectionKey,
   type MaybeRefOrGetter,
-  nextTick,
   provide,
   type Ref,
   ref,
@@ -87,9 +87,6 @@ export interface UseNetworkListFormReturn {
   /** How many entries or countries Save keeps. */
   count: () => number
 }
-
-const INVALID_FIELD =
-  ':is(input, textarea, button)[aria-invalid="true"], :is(input, textarea, button)[aria-required="true"]'
 
 const emptyEntries = () => ({ ip: [createListEntry()], asn: [createListEntry()] })
 
@@ -212,8 +209,7 @@ export function useNetworkListForm(
   const check = async (form: HTMLFormElement | null) => {
     submitted.value = true
     if (isValid()) return true
-    await nextTick()
-    form?.querySelector<HTMLElement>(INVALID_FIELD)?.focus()
+    await focusFirstInvalid(form)
     return false
   }
   const count = () =>

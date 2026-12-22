@@ -24,6 +24,7 @@ Build in this order, every time. The `azion-ui` MCP server answers every lookup.
    Never hand-build a control, and never edit a copied block: pass your content and data through its props and handle its events. A block that needs a change gets it upstream, then `add <block-id> --force`.
 
    Demo flows run on sample data: replace the sample imports and the demo store in your own pages and glue with your data, and pass it to the blocks through their props. Never change the sample in a block copy.
+
 5. **If nothing existing fits, stop and report what is missing.** Do not invent it: no hand-made control, no guessed component, prop or import path.
 6. **Done** only when `npx @aziontech/ui check --strict`, the type check (`npm run type-check` when the app has that script, otherwise `npx vue-tsc --noEmit`) and the build pass, and `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed, so every pull request runs the same checks (§ Done below).
 

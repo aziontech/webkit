@@ -93,6 +93,30 @@ export const ERROR_CODES = [
 export const codeLabel = (copy: CustomPagesCopy, code: string) =>
   code === 'default' ? copy.anyOtherError : code
 
+export type CustomPageRow = ViewCustomPagesRecord & {
+  statusLabel: string
+  codeLabels: string[]
+  record: ViewCustomPagesRecord
+}
+
+export const customPageRowsOf = (
+  copy: CustomPagesCopy,
+  records: readonly ViewCustomPagesRecord[]
+): CustomPageRow[] => {
+  const definition = customPageResourceOf(copy)
+  return records.map((record) => ({
+    ...record,
+    statusLabel: resourceCode(definition, 'status', record.status).label,
+    codeLabels: record.codes.map((code) => codeLabel(copy, code)),
+    record
+  }))
+}
+
+export const customPageColumnFields: Partial<Record<string, string>> = {
+  status: 'statusLabel',
+  codes: 'codeLabels'
+}
+
 export type CustomPageEntryErrors = Partial<Record<keyof ViewCustomPagesEntry, string>>
 
 function entryErrors(

@@ -41,7 +41,7 @@
           class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
         />
         <ul
-          v-else-if="!loading && levels.length"
+          v-else-if="!loading && openTotal"
           class="flex flex-col gap-(--spacing-md)"
         >
           <li
@@ -62,7 +62,7 @@
           v-if="!error"
           size="medium"
           :loading="loading"
-          :count="levels.length"
+          :count="openTotal"
           empty-icon="az az-circle-check"
           :empty-title="copy.noOpenAlertsTitle"
           :empty-description="copy.allClosedDescription"

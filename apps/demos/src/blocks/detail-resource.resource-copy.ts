@@ -75,6 +75,7 @@ export const RESOURCE_COPY = {
   canary: 'Canary',
   skewProtection: 'Skew protection',
   enabled: 'Enabled',
+  disabled: 'Disabled',
 
   breadcrumbServices: 'Services',
   switchEnvironment: 'Switch environment',
@@ -139,6 +140,10 @@ export const RESOURCE_COPY = {
   latest: 'Latest',
   noVersionsTitle: 'No versions yet',
   noVersionsDescription: 'Every deploy creates a version of this application.',
+  noResourceVersionsDescription: 'Every deploy creates a version of this resource.',
+  noMatchingVersions: 'No matching versions',
+  nothingMatchesFilters: 'Nothing matches your filters. Clear them to see every version.',
+  clearFilters: 'Clear filters',
   noDeploymentsTitle: 'No deployments yet',
   noDeploymentsDescription: 'Deploy this application and each run lands here.',
   filterVersions: 'Filter versions',

@@ -17,6 +17,7 @@
   const props = withDefaults(defineProps<ProductionChecklistCardProps>(), { labels: () => ({}) })
 
   const emit = defineEmits<{
+    /** The expand button or a step was pressed. */
     expand: [event: MouseEvent]
   }>()
 
@@ -64,6 +65,7 @@
           <Item
             size="small"
             clickable
+            @click="(event: MouseEvent) => emit('expand', event)"
           >
             <Item.Media>
               <i

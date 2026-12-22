@@ -236,7 +236,7 @@
                 />
                 <p
                   v-else
-                  class="flex items-baseline gap-(--spacing-2xs) tabular-nums"
+                  class="flex items-baseline gap-(--spacing-2xs) self-start tabular-nums"
                   dir="ltr"
                   data-testid="dashboard-health-score__score"
                 >

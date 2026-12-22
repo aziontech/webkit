@@ -40,8 +40,14 @@
       `${entry.name} ${entry.author}`.toLowerCase().includes(term)
     )
   })
-  watch(open, () => {
+  const hasMore = computed(() => props.row.total > props.row.versions.length)
+  const searchable = ref(hasMore.value)
+  watch(open, (isOpen) => {
     query.value = ''
+    if (isOpen) searchable.value = hasMore.value
+  })
+  watch(hasMore, (more) => {
+    if (more) searchable.value = true
   })
 
   const versionSummary = (row: DeployDrawerDependency) =>
@@ -69,7 +75,7 @@
     v-model:open="open"
     side="bottom"
     align="end"
-    :more-rows="row.total > row.versions.length"
+    :more-rows="hasMore"
     :more-count="Math.min(row.versions.length, row.total - row.versions.length)"
     :no-match="query.trim() && !shownVersions.length ? copy.noVersionMatch(query.trim()) : ''"
     @load-more="(event: MouseEvent) => emit('load-more', event)"
@@ -92,7 +98,7 @@
           {{ versionSummary(row) }}
         </p>
         <Input
-          v-if="row.total > row.versions.length"
+          v-if="searchable"
           v-model="query"
           size="medium"
           :placeholder="copy.searchVersions"

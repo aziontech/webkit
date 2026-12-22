@@ -41,7 +41,7 @@
   const caMatches = computed(() => {
     const needle = caQuery.value.trim().toLowerCase()
     return needle
-      ? trustedCas.value.filter((option) => option.label.includes(needle))
+      ? trustedCas.value.filter((option) => option.label.toLowerCase().includes(needle))
       : trustedCas.value
   })
   const pickCa = (value: string) => {

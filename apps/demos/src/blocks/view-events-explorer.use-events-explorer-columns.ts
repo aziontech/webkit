@@ -27,10 +27,10 @@ export interface EventsExplorerColumnSource {
   eventField: (id: string) => EventsExplorerField | undefined
 }
 
-const customCellFields = ['status']
+const customCellFields = ['status', 'time']
 
 const toColumn = (field: EventsExplorerField): TableColumn => ({
-  accessorKey: field.id,
+  ...(field.id === 'time' ? { id: 'time', accessorKey: 'at' } : { accessorKey: field.id }),
   header: field.label,
   sortable: true,
   ...(field.principal ? { principal: true } : {}),

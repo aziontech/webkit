@@ -131,7 +131,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 | --- | --- | --- |
 | `default` | — | Every sub-component exposes `default` for its region. |
 
-- `item.vue`: Root row container (`variant`, `size`).
+- `item.vue`: Root row container (`variant`, `size`). In a row with a description that a taller neighbour stretches, the text stays at the top beside its media.
 
 ### Item.Group
 

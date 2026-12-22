@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/chat"
 
 > A chat app with its own frame: a rail with the conversations on one side and the open one beside it. The console navigation is gone, so the conversation is the whole app.
 
-- Install: `npx @aziontech/ui add flow/chat` (83 files)
+- Install: `npx @aziontech/ui add flow/chat` (85 files)
 - Open: https://design.azion.run/demos/console/chat
 - MCP: `search_demos("chat")`
 
@@ -54,7 +54,7 @@ demo_url: "https://design.azion.run/demos/console/chat"
 
 ## Files
 
-The command writes 83 files: the pages and shared files below, the copies of 5 blocks and their parts, and one file of routes.
+The command writes 85 files: the pages and shared files below, the copies of 5 blocks and their parts, and one file of routes.
 
 ### Pages
 

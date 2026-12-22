@@ -6,7 +6,7 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Tag from '@aziontech/ui/tag'
-  import { computed, ref } from 'vue'
+  import { computed } from 'vue'
 
   import { optionLabel } from './edit-resource.option-label'
   import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
@@ -24,11 +24,10 @@
     labels: () => ({})
   })
 
-  const { form, saving } = useDeployableSettingsContext()
+  const { form, saving, advancedOpen } = useDeployableSettingsContext()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
-  const advancedOpen = ref(false)
   const settingName = (value: string) =>
     optionLabel(linkedEnvironments.flatMap((environment) => environment.options))(value)
 </script>

@@ -288,6 +288,10 @@
 
   const informationOpen = ref(false)
   const cardOpen = ref(false)
+  const savingDrawer = ref<'information' | 'card' | null>(null)
+  watch([informationOpen, cardOpen], (open) => {
+    if (open.includes(true) && !props.saving) savingDrawer.value = null
+  })
   const closeWhenSaved = useCloseWhenSaved({
     dataMode: () => dataMode.value,
     saving: () => props.saving,
@@ -295,6 +299,7 @@
   })
 
   const saveInformation = (event: Event, values: BillingPaymentInformation) => {
+    savingDrawer.value = 'information'
     emit('update-payment-information', event, values)
     closeWhenSaved(() => {
       informationOpen.value = false
@@ -305,6 +310,7 @@
   }
 
   const addCard = (event: Event, values: BillingCardValues) => {
+    savingDrawer.value = 'card'
     emit('add-payment-method', event, values)
     closeWhenSaved(() => {
       cardOpen.value = false
@@ -334,24 +340,26 @@
         :description="copy.description"
       >
         <template #actions>
-          <span
-            v-if="!blocked && updatedAt"
-            class="text-body-sm text-(--text-muted)"
-            >{{ copy.updatedAt(updatedFormat(updatedAt)) }}</span
-          >
-          <Tooltip
-            :content="copy.refresh"
-            class="shrink-0"
-          >
-            <IconButton
-              icon="az az-refresh"
-              variant="outline"
-              size="medium"
-              :loading="loading"
-              :aria-label="copy.refreshAriaLabel"
-              @click="emit('refresh', $event)"
-            />
-          </Tooltip>
+          <div class="flex items-center justify-between gap-(--spacing-sm)">
+            <span
+              v-if="!blocked && updatedAt"
+              class="text-body-sm text-(--text-muted)"
+              >{{ copy.updatedAt(updatedFormat(updatedAt)) }}</span
+            >
+            <Tooltip
+              :content="copy.refresh"
+              class="shrink-0"
+            >
+              <IconButton
+                icon="az az-refresh"
+                variant="outline"
+                size="medium"
+                :loading="loading"
+                :aria-label="copy.refreshAriaLabel"
+                @click="emit('refresh', $event)"
+              />
+            </Tooltip>
+          </div>
           <Button
             :label="copy.documentation"
             :aria-label="copy.documentationAriaLabel"
@@ -461,14 +469,14 @@
       v-model:open="informationOpen"
       :information="paymentInformation"
       :submitting="saving"
-      :error="saveError"
+      :error="savingDrawer === 'information' ? saveError : ''"
       :labels="labels"
       @submit="saveInformation"
     />
     <BillingCardDrawer
       v-model:open="cardOpen"
       :submitting="saving"
-      :error="saveError"
+      :error="savingDrawer === 'card' ? saveError : ''"
       :labels="labels"
       @submit="addCard"
     />

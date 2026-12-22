@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 > The screens a console shows when there is nothing normal to show: loading, first use, a failed page, a failed request to a website, a form with mistakes and an upload. Each one has its own address, so you can copy the one you need.
 
-- Install: `npx @aziontech/ui add flow/states` (213 files)
+- Install: `npx @aziontech/ui add flow/states` (215 files)
 - Open: https://design.azion.run/demos/console/states/loading
 - MCP: `search_demos("states")`
 
@@ -62,7 +62,7 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 ## Files
 
-The command writes 213 files: the pages and shared files below, the copies of 24 blocks and their parts, and one file of routes.
+The command writes 215 files: the pages and shared files below, the copies of 24 blocks and their parts, and one file of routes.
 
 ### Pages
 

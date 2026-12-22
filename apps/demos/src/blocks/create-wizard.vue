@@ -122,9 +122,11 @@
   })
   const errors = reactive<Partial<Record<FieldName, FieldProblem>>>({})
 
-  const moduleMissing = computed(
-    () => !!choice.value && !policies.value.find((option) => option.value === choice.value)?.ready
+  const chosenPolicy = computed(() =>
+    policies.value.find((option) => option.value === choice.value)
   )
+  const choiceName = computed(() => chosenPolicy.value?.label || choice.value)
+  const moduleMissing = computed(() => !!choice.value && !chosenPolicy.value?.ready)
 
   const definitions = computed((): StepDefinition[] => [
     {
@@ -138,7 +140,7 @@
           {
             value: 'module',
             title: copy.value.moduleTitle,
-            description: copy.value.moduleDescription(choice.value),
+            description: copy.value.moduleDescription(choiceName.value),
             fields: []
           }
         ]
@@ -292,11 +294,11 @@
     <Wizard.Step
       v-if="moduleMissing"
       :title="copy.moduleTitle"
-      :description="copy.moduleDescription(choice)"
+      :description="copy.moduleDescription(choiceName)"
     >
       <ModuleStep
         v-model="enableModule"
-        :choice="choice"
+        :choice="choiceName"
         :labels="labels"
       />
     </Wizard.Step>
@@ -417,7 +419,7 @@
         :type-label="typeLabel ?? ''"
         :list-label="listField.label"
         :entries="entries"
-        :choice="choice"
+        :choice="choiceName"
         :module-missing="moduleMissing"
         :enable-module="enableModule"
         :labels="labels"

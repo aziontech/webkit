@@ -10,6 +10,7 @@
 
   import { canFilterField, countFieldValues, type EventRow } from './view-events-explorer.event-log'
   import { EVENTS_EXPLORER_COPY, type EventsExplorerCopy } from './view-events-explorer.events-explorer-copy'
+  import { useFieldRowFocus } from './view-events-explorer.use-field-row-focus'
   import type {
     EventsExplorerField,
     EventsExplorerFieldCategory,
@@ -114,6 +115,17 @@
     )
   )
 
+  const panelEl = ref<HTMLElement | null>(null)
+  const searchEl = ref<InstanceType<typeof Input> | null>(null)
+  const { moveField } = useFieldRowFocus(panelEl, () => searchEl.value?.focus())
+
+  const toggleColumn = (id: string, list: EventsExplorerField[]) =>
+    moveField(
+      id,
+      list.map((field) => field.id),
+      () => emit('toggle-column', id)
+    )
+
   const toggleFieldValue = (id: string, value: FilterMenuValue) => {
     const current = filters.value[id] ?? []
     const next = current.includes(value)
@@ -124,7 +136,10 @@
 </script>
 
 <template>
-  <div class="flex min-h-0 w-full flex-1 flex-col bg-(--bg-surface)">
+  <div
+    ref="panelEl"
+    class="flex min-h-0 w-full flex-1 flex-col bg-(--bg-surface)"
+  >
     <div
       class="flex flex-col gap-(--spacing-sm) border-b border-(--border-default) p-(--spacing-sm)"
     >
@@ -141,6 +156,7 @@
         </Tooltip>
       </div>
       <Input
+        ref="searchEl"
         v-model="fieldSearch"
         size="medium"
         class="w-full"
@@ -182,7 +198,7 @@
           :events="events"
           :applied="filters[field.id] ?? []"
           :count-state="countState"
-          @toggle-column="emit('toggle-column', field.id)"
+          @toggle-column="toggleColumn(field.id, shownFields)"
           @toggle-value="(value) => toggleFieldValue(field.id, value)"
         />
 
@@ -227,7 +243,7 @@
                   :events="events"
                   :applied="filters[field.id] ?? []"
                   :count-state="countState"
-                  @toggle-column="emit('toggle-column', field.id)"
+                  @toggle-column="toggleColumn(field.id, category.fields)"
                   @toggle-value="(value) => toggleFieldValue(field.id, value)"
                 />
               </Accordion.Content>

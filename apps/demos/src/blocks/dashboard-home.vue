@@ -69,6 +69,8 @@
     name: string
     /** True when the domain is taken. */
     registered: boolean
+    /** Why the check failed; the popover shows it with Try again in place of the verdict. */
+    error?: string
   }
 
   /** Home's copy (greeting, tiles, panels, first access, the load error); any key replaces the English default. */

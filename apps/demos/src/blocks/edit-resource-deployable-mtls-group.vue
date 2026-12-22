@@ -28,7 +28,7 @@
     labels: () => ({})
   })
 
-  const { form, saving, armed } = useDeployableSettingsContext()
+  const { form, saving, armed, missing } = useDeployableSettingsContext()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
@@ -84,6 +84,7 @@
             v-if="armed"
             key="mtls-certificate"
             :title="copy.trustedCaTitle"
+            required
             :description="copy.deployableTrustedCaDescription"
           >
             <Select
@@ -93,16 +94,21 @@
               class="w-full"
               :placeholder="copy.deployableTrustedCaPlaceholder"
               :readonly="saving"
+              required
+              :invalid="missing.includes('certificate')"
               :display-value="certificateName"
             >
               <Select.Trigger
                 class="w-full"
                 :aria-label="copy.trustedCaTitle"
+                :aria-describedby="
+                  missing.includes('certificate') ? 'mtls-certificate-message' : undefined
+                "
               />
               <Select.Content />
             </Select>
             <FieldError
-              v-if="!form.mtls.certificate"
+              v-if="missing.includes('certificate')"
               id="mtls-certificate-message"
               >{{ copy.deployableTrustedCaRequired }}</FieldError
             >

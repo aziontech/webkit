@@ -55,7 +55,7 @@
   const { form, saving, dirty, errors, clear, save, discard, leave } = provideCacheSettings(
     () => copy.value,
     {
-      record: props.record ?? sampleCacheSetting,
+      record: () => props.record ?? sampleCacheSetting,
       loading: () => props.loading,
       error: () => props.error,
       submit: (event, values) => emit('submit', event, values)
@@ -180,7 +180,7 @@
                         class="text-body-xs text-(--text-muted)"
                         data-testid="cache-settings__browser-duration"
                       >
-                        {{ duration(form.browserMaxAge) }}
+                        <bdi>{{ duration(form.browserMaxAge) }}</bdi>
                       </p>
                     </SettingsRow>
                   </TransitionGroup>
@@ -245,7 +245,7 @@
                         class="text-body-xs text-(--text-muted)"
                         data-testid="cache-settings__edge-duration"
                       >
-                        {{ duration(form.edgeMaxAge) }}
+                        <bdi>{{ duration(form.edgeMaxAge) }}</bdi>
                       </p>
                       <FieldError
                         v-if="errors.edgeMaxAge"

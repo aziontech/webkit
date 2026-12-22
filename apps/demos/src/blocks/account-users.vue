@@ -16,9 +16,11 @@
     displayName,
     fromRowControl,
     invitedUserOf,
+    roleLabel,
     teamsLabelOf,
     usersColumnsOf,
-    usersPropertiesOf
+    usersPropertiesOf,
+    usersRowsOf
   } from './account-users.account-users-format'
   import { sampleInviteTeams, sampleTeams, sampleUsers } from './account-users.sample'
   import { USERS_COPY, type UsersCopy } from './account-users.users-copy'
@@ -149,6 +151,8 @@
     usersPropertiesOf(copy.value, source.value)
   )
 
+  const rows = computed(() => usersRowsOf(copy.value, items.value))
+
   const {
     paginationProps,
     tableProps,
@@ -157,9 +161,9 @@
     status,
     clearFilters
   } = useCollection({
-    items,
+    items: rows,
     columns,
-    filtering: { fields: ['name', 'email', 'role', 'status'] },
+    filtering: { fields: ['name', 'email', 'roleName', 'statusName'] },
     propertyFiltering: { properties, defaultQuery: props.defaultQuery },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: { storageKey: 'account-users' }
@@ -228,7 +232,7 @@
     roleOpen.value = false
     if (before === after) return
     setRole(event, user.id, after)
-    notify(copy.value.roleChanged(displayName(user), after), {
+    notify(copy.value.roleChanged(displayName(user), roleLabel(copy.value, after)), {
       description: copy.value.roleChangedDescription,
       actions: [
         { label: copy.value.undo, onClick: (undo: MouseEvent) => setRole(undo, user.id, before) }
@@ -259,7 +263,9 @@
     : undefined
   if (editOnStart) openRole(editOnStart)
 
-  const onAction = (event: Event, value: DropdownMenuItemValue, user: UsersUser) => {
+  const onAction = (event: Event, value: DropdownMenuItemValue, row: UsersUser) => {
+    const user = items.value.find((item) => item.id === row.id)
+    if (!user) return
     if (value === 'view') {
       pending.value = user
       profileOpen.value = true
@@ -312,7 +318,10 @@
     inviteOpen.value = false
     emit('invite', event, { email, role, teams })
     notify(copy.value.invitationSent(email), {
-      description: copy.value.invitationSentDescription(role, teamsLabel(teams))
+      description: copy.value.invitationSentDescription(
+        roleLabel(copy.value, role),
+        teamsLabel(teams)
+      )
     })
   }
 </script>

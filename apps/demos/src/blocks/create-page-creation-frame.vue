@@ -33,6 +33,8 @@
     failure?: string
     /** The title of that inline error. */
     failureTitle?: string
+    /** How many requests have ended; the inline error mounts again on each, so a repeated failure is announced. */
+    attempt?: number
     /** Cancel is disabled while the request runs. */
     lockCancel?: boolean
     /** The submit binding from useCreateForm. */
@@ -56,6 +58,7 @@
     accountLabel: '',
     failure: '',
     failureTitle: '',
+    attempt: 0,
     lockCancel: false
   })
 
@@ -106,6 +109,7 @@
 
             <Alert
               v-if="failure"
+              :key="attempt"
               class="mt-(--layout-section-gap)"
               severity="danger"
               :title="failureTitle"

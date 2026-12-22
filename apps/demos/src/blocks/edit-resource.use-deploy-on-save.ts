@@ -1,5 +1,5 @@
 import { useAsyncRun } from '@aziontech/ui/use-async-run'
-import { type ComputedRef, nextTick, reactive } from 'vue'
+import { type ComputedRef, type MaybeRefOrGetter, nextTick, reactive } from 'vue'
 
 import { useSettingsDraft, type UseSettingsDraftReturn } from './edit-resource.use-settings-draft'
 
@@ -24,8 +24,8 @@ export interface DeployToastText {
 
 /** The app's side of a settings page: its record, its save request and where to send the form. */
 export interface SettingsRequest<T> {
-  /** The saved record the form opens on. */
-  record: T
+  /** The saved record the form opens on; a new value resets the form. */
+  record: MaybeRefOrGetter<T>
   /** The app's save request is in flight. */
   loading: () => boolean
   /** Why the app's save failed; the edits are kept. */
@@ -103,6 +103,7 @@ export function useDeployOnSave<T extends object>(
     error: request.error,
     submit: request.submit,
     validate,
+    onReset: clearAll,
     onStart: () =>
       startRun({
         id: options.toastId,
@@ -116,11 +117,6 @@ export function useDeployOnSave<T extends object>(
     onSaved: () => settleRun(options.toastId, { status: 'succeeded', message: options.success() })
   })
 
-  const discard = () => {
-    draft.discard()
-    clearAll()
-  }
-
   return {
     form: draft.form,
     saving: draft.saving,
@@ -128,7 +124,7 @@ export function useDeployOnSave<T extends object>(
     errors,
     clear,
     save: draft.save,
-    discard,
+    discard: draft.discard,
     leave: draft.leave
   }
 }

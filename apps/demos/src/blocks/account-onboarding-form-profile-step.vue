@@ -3,7 +3,7 @@
   import FieldError from '@aziontech/ui/field-error'
   import RadioGroup from '@aziontech/ui/radio-group-root'
   import Switch from '@aziontech/ui/switch'
-  import { computed } from 'vue'
+  import { computed, useId } from 'vue'
 
   import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from './account-onboarding-form.onboarding-form-copy'
   import { roleOptionsOf, usageOptionsOf } from './account-onboarding-form.onboarding-form-data'
@@ -23,6 +23,10 @@
   const session = defineModel<boolean>('session', { required: true })
 
   const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
+  const usageErrorId = useId()
+  const roleErrorId = useId()
+  const usageMissing = computed(() => props.submitted && !usage.value)
+  const roleMissing = computed(() => props.submitted && !role.value)
   const usageOptions = computed(() => usageOptionsOf(copy.value))
   const roleOptions = computed(() => roleOptionsOf(copy.value))
 </script>
@@ -44,10 +48,16 @@
               variant="card"
               orientation="horizontal"
               :options="usageOptions"
+              :invalid="usageMissing"
               :aria-label="copy.usageQuestion"
+              :aria-describedby="usageMissing ? usageErrorId : undefined"
             />
           </div>
-          <FieldError v-if="submitted && !usage">{{ copy.selectOne }}</FieldError>
+          <FieldError
+            v-if="usageMissing"
+            :id="usageErrorId"
+            >{{ copy.selectOne }}</FieldError
+          >
         </fieldset>
 
         <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
@@ -60,10 +70,16 @@
               variant="card"
               orientation="horizontal"
               :options="roleOptions"
+              :invalid="roleMissing"
               :aria-label="copy.roleQuestion"
+              :aria-describedby="roleMissing ? roleErrorId : undefined"
             />
           </div>
-          <FieldError v-if="submitted && !role">{{ copy.selectOne }}</FieldError>
+          <FieldError
+            v-if="roleMissing"
+            :id="roleErrorId"
+            >{{ copy.selectOne }}</FieldError
+          >
         </fieldset>
 
         <Field.Label>

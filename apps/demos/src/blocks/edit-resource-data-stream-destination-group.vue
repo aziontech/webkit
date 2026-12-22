@@ -67,10 +67,7 @@
       leave-active-class="transition duration-fast-02 ease-productive-exit motion-reduce:transition-none"
       leave-to-class="-translate-y-2 opacity-0"
     >
-      <div
-        v-if="destinationError"
-        class="mb-(--spacing-sm)"
-      >
+      <div v-if="destinationError">
         <Alert
           severity="danger"
           :label="destinationError"

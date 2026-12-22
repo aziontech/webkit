@@ -227,6 +227,7 @@
 
   const { announce, prepare } = useAnnouncer()
   watch(running, (now) => {
+    if (!now && (filter.value === 'remaining' || !counts.value.failed)) filter.value = 'all'
     if (!now && open.value) announce(title.value)
   })
 
@@ -351,7 +352,7 @@
                   />
                   <i
                     v-else
-                    class="az az-sliders-horizontal text-(--text-muted)"
+                    class="az az-sliders-horizontal text-body-md leading-none text-(--text-muted)"
                     aria-hidden="true"
                   />
                 </Item.Media>

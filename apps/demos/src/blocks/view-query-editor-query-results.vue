@@ -230,8 +230,8 @@
         class="flex min-h-(--container-3xs) items-center justify-center p-(--spacing-lg)"
       >
         <EmptyState
-          :title="copy.readyTitle"
-          :description="copy.readyDescription"
+          :title="results ? copy.noRowsTitle : copy.readyTitle"
+          :description="results ? copy.noRowsDescription : copy.readyDescription"
         />
       </div>
     </div>

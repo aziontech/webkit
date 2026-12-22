@@ -130,14 +130,15 @@ const isBlank = (value: unknown) => value === undefined || value === null || val
 export const hasEventValue = (event: EventsExplorerEvent, id: string) => !isBlank(event[id])
 
 export const searchEvents = (list: EventRow[], term: string, fields: EventsExplorerField[]) => {
-  const needle = term.trim().toLowerCase()
-  if (!needle) return list
-  return list.filter((event) =>
-    fields.some((field) => {
-      const value = event[field.id]
-      return value !== undefined && value !== null && String(value).toLowerCase().includes(needle)
-    })
-  )
+  const words = term.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  if (!words.length) return list
+  return list.filter((event) => {
+    const values = fields
+      .map((field) => event[field.id])
+      .filter((value) => !isBlank(value))
+      .map((value) => String(value).toLowerCase())
+    return words.every((word) => values.some((value) => value.includes(word)))
+  })
 }
 
 export const fieldValueCounts = (list: EventRow[], id: string) => {

@@ -57,7 +57,7 @@ json_url: https://design.azion.run/components/feature-item.json
 - Keep the description to one sentence. The glyph carries the recognition, the headline carries the claim, and a second sentence turns a scannable grid into a wall of prose.
 - Drop `icon` for a band whose claims are not glyph-led rather than reaching for a decorative glyph that says nothing.
 - Give the claim an `href` rather than composing a button under it. A grid of six claims that each close on their own "Learn more" reads as six calls to action instead of six claims, and the button is a second target for the destination the claim already points at.
-- A linked claim is its own positioned box: its hover and click target is the claim, grown by `var(--spacing-xs)` above and below, so it never spreads over whatever positioned ancestor holds it and never pushes past the column it sits in. For a whole cell that links, use `BentoGrid.Cell`'s own `link`.
+- A linked claim is its own positioned box: its hover and click target is the claim, grown by `var(--spacing-xs)` above and below, so it never spreads over whatever positioned ancestor holds it and never pushes past the column it sits in. For a whole cell that links, use `BentoGrid.Cell`'s own `href`.
 
 ## Related
 
@@ -127,7 +127,7 @@ File: `examples/feature-item/without-icon.vue`
 
 #### Linked
 
-Set `href` when the claim has a page of its own: the whole claim is the link and its headline closes on an arrow, so a band of claims carries no row of "learn more" buttons under it. The hover and click target is the claim itself plus a little space above and below it; for a whole cell that links, use the `link` of `BentoGrid.Cell`.
+Set `href` when the claim has a page of its own: the whole claim is the link and its headline closes on an arrow, so a band of claims carries no row of "learn more" buttons under it. The hover and click target is the claim itself plus a little space above and below it; for a whole cell that links, use the `href` of `BentoGrid.Cell`.
 
 File: `examples/feature-item/linked.vue`
 

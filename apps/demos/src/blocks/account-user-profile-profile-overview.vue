@@ -32,7 +32,7 @@
 
   const props = withDefaults(defineProps<ProfileOverviewProps>(), { labels: () => ({}) })
 
-  const selectedYear = defineModel<number>('selectedYear', { required: true })
+  const selectedYear = defineModel<number>('selectedYear')
 
   const copy = computed<UserProfileCopy>(() => ({ ...USER_PROFILE_COPY, ...props.labels }))
 
@@ -45,7 +45,9 @@
   const yearOptions = computed(() =>
     props.years.map((entry) => ({ label: String(entry.year), value: String(entry.year) }))
   )
-  const shownYear = computed(() => activeYear.value?.year ?? selectedYear.value)
+  const shownYear = computed(
+    () => activeYear.value?.year ?? selectedYear.value ?? new Date().getUTCFullYear()
+  )
   const yearValue = computed({
     get: () => String(shownYear.value),
     set: (value: string) => {

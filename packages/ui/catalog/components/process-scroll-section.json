@@ -61,7 +61,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "From the large breakpoint, pins the band under the site header while the page scrolls and slides the card row sideways until its last card is in view; below it the row scrolls sideways on its own, and under reduced motion the band does not pin and the cards share one row in equal columns."
+   "doc": "From the large breakpoint, pins the band under the site header while the page scrolls and slides the card row sideways until its last card is in view; under reduced motion it does not pin and the cards share one row in equal columns. Below that breakpoint the row always scrolls sideways on its own."
   },
   {
    "name": "headerOffset",

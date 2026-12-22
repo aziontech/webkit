@@ -109,11 +109,11 @@ In full on the API page: [auth-sign-in/api.md](auth-sign-in/api.md#copy).
 ## States
 
 - Login: default props, email step; the file walks through password, reset, sent and new-password.
-- SignUp: a work email and a password checked by `PasswordRequirements`, or Google or GitHub. Sign up emits `submit` `(event, { email, password })` and `provider-click`; when `loading` ends with no `error` the card says where the link went (or the app routes to CheckInbox). A failed request sets `error`: `service-unavailable`, `server-error`, `timeout` and `rate-limited` carry their own sign-up copy, any other text is a danger notice, all with Try again that re-sends the kept values; `email-taken` answers like a new address. `homeHref`, `docsHref`, `signInHref`, `termsHref`, `privacyHref` and `labels` set links and words.
+- SignUp: a work email and a password checked by `PasswordRequirements`, or Google or GitHub. Sign up emits `submit` `(event, { email, password })` and `provider-click`; when `loading` ends with no `error` the card says where the link went (or the app routes to CheckInbox). A failed request sets `error`: `service-unavailable`, `server-error`, `timeout` and `rate-limited` carry their own sign-up copy, any other text is a danger notice, all with Try again that repeats the request (the kept values, or the provider); `email-taken` answers like a new address. `homeHref`, `docsHref`, `signInHref`, `termsHref`, `privacyHref` and `labels` set links and words.
 - SessionExpired: `step="password"`, the email in `defaultValues`, `notice="session-expired"`: an info notice that clears on the next action.
 - Submitting: `loading` on the password step, the in-flight lock above.
 - ProvidersLoading: `providersLoading`, the provider placeholder above.
-- CheckInbox: the `/signup/verify` card: where the link went (`email`), the resend prompt, a secondary Return to sign in (`signInHref`). Resend email emits `resend` `(event, email)`; after `loading` the card confirms the new link.
+- CheckInbox: the `/signup/verify` card: where the link went (`email`), the resend prompt, a secondary Return to sign in (`signInHref`). Resend email emits `resend` `(event, email)`; when `loading` ends with no `error` the card confirms the new link, and a failed resend sets `error`, a notice with Try again.
 - IncorrectCredentials: `error="bad-credentials"`, a 401 on Sign in: the password field `invalid` with its `Field.Error`, cleared and focused; no notice, no action.
 - ServiceUnavailable: `error="service-unavailable"`, a 503: a warning notice with Try again.
 - ServerError: `error="server-error"`, a 500: a danger notice with Try again.

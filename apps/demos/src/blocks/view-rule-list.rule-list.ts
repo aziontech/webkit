@@ -161,7 +161,7 @@ const editableColumns = (narrow: boolean, copy: RuleListCopy): TableColumn[] => 
     return [
       nameColumn,
       { ...statusColumn, width: 64, frozen: 'end' },
-      { ...moveColumn, header: copy.columnMove, width: 56, align: 'center', frozen: 'end' }
+      { ...moveColumn, header: copy.columnMove, width: 72, align: 'center', frozen: 'end' }
     ]
   return [
     { ...moveColumn, width: 168 },

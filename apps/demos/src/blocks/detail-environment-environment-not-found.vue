@@ -35,11 +35,11 @@
     >
       <template #actions>
         <Button
-          :label="copy.backToWorkloads"
+          :label="copy.backToServices"
           icon="az az-arrow-left"
           variant="outline"
           size="medium"
-          href="/workloads"
+          href="/services"
         />
       </template>
     </EmptyState>

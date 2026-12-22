@@ -17,6 +17,29 @@ export const USERS_ROLES: { value: Exclude<UsersRole, 'Owner'> }[] = [
   { value: 'Viewer' }
 ]
 
+export const roleLabel = (copy: UsersCopy, value: UsersRole): string =>
+  ({
+    Owner: copy.roleOwner,
+    Admin: copy.roleAdmin,
+    Developer: copy.roleDeveloper,
+    Viewer: copy.roleViewer
+  })[value] ?? value
+
+export const statusLabel = (copy: UsersCopy, value: UsersStatus): string =>
+  ({ Active: copy.statusActive, Invited: copy.statusInvited, Inactive: copy.statusInactive })[
+    value
+  ] ?? value
+
+/** A user with the role and status as the page names them, for the free-text search. */
+export type UsersRow = UsersUser & { roleName: string; statusName: string }
+
+export const usersRowsOf = (copy: UsersCopy, users: UsersUser[]): UsersRow[] =>
+  users.map((user) => ({
+    ...user,
+    roleName: roleLabel(copy, user.role),
+    statusName: statusLabel(copy, user.status)
+  }))
+
 export const roleHintOf = (copy: UsersCopy, value: UsersRole): string =>
   value === 'Owner'
     ? ''
@@ -64,14 +87,28 @@ export const usersColumnsOf = (copy: UsersCopy): TableColumn[] => [
   { id: 'actions', type: 'action', hideable: false }
 ]
 
-const optionsOf = (users: UsersUser[], key: 'role' | 'status') =>
-  [...new Set(users.map((user) => user[key]))].sort().map((value) => ({ value }))
+const optionsOf = <T extends string>(values: T[], labelOf: (value: T) => string) =>
+  [...new Set(values)].sort().map((value) => ({ value, label: labelOf(value) }))
 
 export const usersPropertiesOf = (copy: UsersCopy, users: UsersUser[]): FilteringProperty[] => [
   { key: 'name', label: copy.name },
   { key: 'email', label: copy.email },
-  { key: 'role', label: copy.role, options: optionsOf(users, 'role') },
-  { key: 'status', label: copy.status, options: optionsOf(users, 'status') }
+  {
+    key: 'role',
+    label: copy.role,
+    options: optionsOf(
+      users.map((user) => user.role),
+      (value) => roleLabel(copy, value)
+    )
+  },
+  {
+    key: 'status',
+    label: copy.status,
+    options: optionsOf(
+      users.map((user) => user.status),
+      (value) => statusLabel(copy, value)
+    )
+  }
 ]
 
 const ROW_CONTROLS = 'a, button, input, select, textarea, [role="combobox"], [role="button"]'

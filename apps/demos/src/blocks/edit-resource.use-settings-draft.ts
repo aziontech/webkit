@@ -9,8 +9,10 @@ import {
   watch
 } from 'vue'
 
+import { type SaveFailureText, useSaveFailure } from './edit-resource.use-save-failure'
+
 export interface UseSettingsDraftOptions<T> {
-  /** Unsaved edits the form opens with on top of the record, so it starts dirty. */
+  /** Unsaved edits the form opens with on top of the record, so it starts dirty; a record that arrives later replaces them. */
   draft?: Partial<T>
   /** The app's save request is in flight: the form locks until it ends. */
   loading?: MaybeRefOrGetter<boolean>
@@ -26,6 +28,10 @@ export interface UseSettingsDraftOptions<T> {
   onSaved?: () => void
   /** Runs when the app's save ended with an error. */
   onFailed?: (message: string) => void
+  /** The words of the error toast with Try again a failed save raises; left out, `onFailed` reports it. */
+  failure?: () => SaveFailureText
+  /** Runs when the saved values are back in the form: on Discard, and when a new record arrives. Drops the field errors. */
+  onReset?: () => void
 }
 
 export interface UseSettingsDraftReturn<T> {
@@ -48,11 +54,23 @@ export interface UseSettingsDraftReturn<T> {
 const copyOf = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 
 export function useSettingsDraft<T extends object>(
-  record: T,
+  record: MaybeRefOrGetter<T>,
   options: UseSettingsDraftOptions<T> = {}
 ): UseSettingsDraftReturn<T> {
-  const form = reactive(copyOf(record)) as T
+  const savedCopy = () => copyOf(toValue(record))
+  const form = reactive(savedCopy()) as T
   const saving = computed(() => toValue(options.loading) ?? false)
+
+  const failure = useSaveFailure({
+    text: options.failure,
+    error: () => toValue(options.error) ?? '',
+    retry: (event) => save(event)
+  })
+  const restore = (values: T) => {
+    Object.assign(form, values)
+    failure.dismiss()
+    options.onReset?.()
+  }
 
   const settled = () =>
     new Promise<void>((resolve) => {
@@ -66,18 +84,27 @@ export function useSettingsDraft<T extends object>(
 
   const leave = useLeaveGuard(() => form as T, {
     scope: 'tab',
-    onDiscard: (baseline) => Object.assign(form, baseline),
+    onDiscard: restore,
     onSave: () => {
       save()
       return settled()
     }
   })
-  leave.commit(copyOf(record))
+  leave.commit(savedCopy())
   Object.assign(form, options.draft)
+
+  watch(
+    () => JSON.stringify(toValue(record)),
+    () => {
+      restore(savedCopy())
+      leave.commit()
+    }
+  )
 
   const land = () => {
     const message = toValue(options.error) ?? ''
     if (message) {
+      failure.show(message)
       options.onFailed?.(message)
       return
     }
@@ -86,10 +113,12 @@ export function useSettingsDraft<T extends object>(
   }
 
   watch(saving, (now, before) => {
-    if (before && !now) land()
+    if (now) failure.dismiss()
+    else if (before) land()
   })
 
   const commit = async (event: Event = new Event('submit')) => {
+    failure.dismiss()
     options.onStart?.()
     options.submit?.(event, copyOf(form))
     await nextTick()

@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import CodeBlock from '@aziontech/ui/code-block'
   import DocProse from '@aziontech/ui/doc-prose'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
@@ -18,15 +19,25 @@
   export interface TemplatePreviewDrawerProps {
     /** The template the drawer previews. */
     template: TemplateBrowserTemplate
+    /** Shows the README section. */
+    showReadme?: boolean
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<TemplateBrowserCopy>
   }
 
   const props = withDefaults(defineProps<TemplatePreviewDrawerProps>(), {
+    showReadme: false,
     labels: () => ({})
   })
 
   const open = defineModel<boolean>('open', { default: false })
+
+  defineSlots<{
+    /** The template's README, in the documentation type scale; left out, the sample README. */
+    readme(props: { template: TemplateBrowserTemplate }): unknown
+  }>()
+
+  const LOCAL_COMMANDS = 'npm install\nnpm run dev'
 
   const copy = computed<TemplateBrowserCopy>(() => ({ ...TEMPLATE_BROWSER_COPY, ...props.labels }))
 </script>
@@ -76,28 +87,37 @@
           </KeyValueList>
 
           <section
+            v-if="showReadme"
             class="flex flex-col gap-(--layout-group-gap)"
             aria-labelledby="template-readme"
           >
             <h3
               id="template-readme"
-              class="text-heading-2xs text-(--text-default)"
+              class="text-heading-xs text-(--text-default)"
             >
               {{ copy.readme }}
             </h3>
             <Card>
               <template #default>
                 <DocProse size="small">
-                  <h4>{{ copy.readmeDeployTitle }}</h4>
-                  <p>{{ copy.readmeDeployBody }}</p>
-                  <h4>{{ copy.readmeLocalTitle }}</h4>
-                  <pre><code>npm install
-npm run dev</code></pre>
-                  <h4>{{ copy.readmeSettingsTitle }}</h4>
-                  <ul>
-                    <li>{{ copy.readmeSettingsBuild }}</li>
-                    <li>{{ copy.readmeSettingsEnvironment }}</li>
-                  </ul>
+                  <slot
+                    name="readme"
+                    :template="template"
+                  >
+                    <h4>{{ copy.readmeDeployTitle }}</h4>
+                    <p>{{ copy.readmeDeployBody }}</p>
+                    <h4>{{ copy.readmeLocalTitle }}</h4>
+                    <CodeBlock
+                      :code="LOCAL_COMMANDS"
+                      language="bash"
+                      :show-line-numbers="false"
+                    />
+                    <h4>{{ copy.readmeSettingsTitle }}</h4>
+                    <ul>
+                      <li>{{ copy.readmeSettingsBuild }}</li>
+                      <li>{{ copy.readmeSettingsEnvironment }}</li>
+                    </ul>
+                  </slot>
                 </DocProse>
               </template>
             </Card>
@@ -107,13 +127,14 @@ npm run dev</code></pre>
 
       <PanelFooter>
         <Button
+          v-if="template.repositoryUrl"
           :label="copy.viewRepository"
           :aria-label="copy.viewRepositoryAriaLabel"
           icon="az az-external-link"
           icon-position="trailing"
           variant="outline"
           size="medium"
-          :href="`https://example.com/${template.repository}`"
+          :href="template.repositoryUrl"
           target="_blank"
         />
         <Button

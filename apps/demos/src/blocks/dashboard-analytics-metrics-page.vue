@@ -108,7 +108,12 @@
     product: activeProduct,
     view,
     period,
-    formatters
+    formatters,
+    range: () => range.value,
+    customPeriod: () => ({
+      label: copy.value.customRange,
+      comparison: copy.value.previousRange
+    })
   })
   const {
     currentPeriod,
@@ -136,14 +141,11 @@
     { immediate: true }
   )
 
-  const periodLabel = computed(() =>
-    period.value === 'custom' ? copy.value.customRange : currentPeriod.value.label
-  )
   const sectionLabel = computed(() =>
     copy.value.productSection(
       currentProduct.value.label,
       currentView.value?.label ?? '',
-      periodLabel.value
+      currentPeriod.value.label
     )
   )
 
@@ -170,10 +172,18 @@
   const filename = (id: string) =>
     `${currentProduct.value.id}-${id}-${currentPeriod.value.value}.csv`
 
+  const exportBlocked = (rows: readonly unknown[]) =>
+    props.loading || props.error !== '' || rows.length === 0
+
   const onPanelOption = (panel: PanelCard, value: string | number) => {
     if (value === 'query') {
       copyQuery(
-        timeQuery(currentProduct.value.dataset, currentProduct.value.measure, currentPeriod.value),
+        timeQuery(
+          currentProduct.value.dataset,
+          panel.measure ?? currentProduct.value.measure,
+          currentPeriod.value,
+          panel.groupBy
+        ),
         copy.value
       )
       return
@@ -300,6 +310,9 @@
             :expandable="false"
             :forms="panel.id === 'status' ? statusFormOptions : []"
             :form="panel.id === 'status' ? statusForm : ''"
+            :query-disabled="panel.queryable === false"
+            :export-disabled="exportBlocked(panel.series)"
+            :error="error"
             :labels="labels"
             @update:form="(value) => panel.id === 'status' && (statusForm = value)"
             @select="(_event, value) => onPanelOption(panel, value)"
@@ -329,6 +342,8 @@
             :hint="breakdown.hint"
             fit="sm"
             :expandable="false"
+            :export-disabled="exportBlocked(figures.breakdownRows(breakdown))"
+            :error="error"
             :labels="labels"
             @select="(_event, value) => onBreakdownOption(breakdown, value)"
           >
@@ -340,6 +355,8 @@
               :format-count="formatters.count"
               :filter-properties="breakdown.classes ? classProperties : []"
               :loading="firstLoad"
+              :empty-title="copy.emptyTitle"
+              :empty-description="copy.productEmptyDescription"
               :labels="labels"
             />
           </MetricCard>

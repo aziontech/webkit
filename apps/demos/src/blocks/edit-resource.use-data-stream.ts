@@ -24,6 +24,11 @@ import type { FieldProblems } from './edit-resource.use-deploy-on-save'
 
 export type DataStreamRecord = typeof sampleDataStream
 
+/** A data stream field that holds text. */
+export type DataStreamTextField = {
+  [K in keyof DataStreamRecord]: DataStreamRecord[K] extends string ? K : never
+}[keyof DataStreamRecord]
+
 export interface DataStreamContext {
   /** The editable copy of the stream. */
   form: DataStreamRecord
@@ -37,7 +42,7 @@ export interface DataStreamContext {
   destinationError: Readonly<Ref<string>>
   /** Drops the problem of one field once it is edited. */
   clear: (id: string) => void
-  /** Drops the problem of one destination field and the destination error. */
+  /** Drops the problem of one destination field and the destination error; the connector also drops the refusal of the field it replaces. */
   onDestinationChange: (id: string) => void
   /** Validates, then hands the stream to the app, which sends one test record and saves. */
   save: (event?: Event) => void
@@ -94,6 +99,13 @@ const guardDataStream = (
     }
   })
 
+const REFUSED_FIELDS: Record<string, DataStreamTextField> = {
+  standard: 'url',
+  kafka: 'bootstrapServers',
+  s3: 'bucket',
+  analytics: 'analyticsUrl'
+}
+
 const refuseDestination =
   (
     form: { connector: string },
@@ -102,7 +114,7 @@ const refuseDestination =
     copy: MaybeRefOrGetter<ResourceCopy>
   ) =>
   (reason: string, focus = true) => {
-    const target = form.connector === 'analytics' ? 'analyticsUrl' : 'url'
+    const target = REFUSED_FIELDS[form.connector] ?? 'url'
     destinationError.value = toValue(copy).destinationRefused
     errors[target] = { type: 'invalid', message: reason }
     if (!focus) return
@@ -139,6 +151,7 @@ export function provideDataStream(options: DataStreamOptions): DataStreamContext
 
   const onDestinationChange = (id: string) => {
     clear(id)
+    if (id === 'connector') Object.values(REFUSED_FIELDS).forEach(clear)
     destinationError.value = ''
   }
 

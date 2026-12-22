@@ -21,6 +21,7 @@
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
+  import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { RULE_BUILDER_COPY, type RuleBuilderCopy } from './edit-rule-builder.rule-builder-copy'
@@ -242,13 +243,7 @@
     submitted.value = true
     if (locked.value) return
     if (!isValid(form)) {
-      nextTick(() =>
-        formEl.value
-          ?.querySelector<HTMLElement>(
-            ':is(input, textarea, button)[aria-invalid="true"], :is(input, textarea, button)[aria-required="true"]'
-          )
-          ?.focus()
-      )
+      void focusFirstInvalid(formEl.value)
       return
     }
     saveError.value = ''

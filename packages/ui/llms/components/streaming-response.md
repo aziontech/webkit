@@ -88,7 +88,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - `data-slot="streaming-response"` on the root marks the answer text, which `ChatMessage.Actions` Read aloud speaks.
 - Caret: inside the last paragraph or heading, else after the last block; only while `streaming`.
 - Maths: `data-slot="math"` on each formula (`span` inline, `div` with `data-display` for a block), `data-drawn` once KaTeX drew it; an open `$$` block while streaming shows its source in `…__pending-math` until it closes.
-- Table with no rows (its divider row is still streaming, or the answer has only a header): the header row alone, no empty state.
+- Table with no rows (its divider row is still streaming, or the answer has only a header): the header row alone (`data-header-only`), with no rule under it beside the frame and no empty state.
 - Not applicable: `disabled`, `readonly`, `invalid`, `loading` (before the first token the `ChatMessage` shows `ResponseLoading`), `empty` (no content renders nothing) and `error`.
 - Lists: a nested list carries `data-nested` (an unordered one uses circles); `data-ordered` switches to decimals.
 

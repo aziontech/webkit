@@ -13,7 +13,14 @@
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
 
-  import { displayName, roleSeverity, roleVariant, teamsLabelOf } from './account-users.account-users-format'
+  import {
+    displayName,
+    roleLabel,
+    roleSeverity,
+    roleVariant,
+    statusLabel,
+    teamsLabelOf
+  } from './account-users.account-users-format'
   import { USERS_COPY, type UsersCopy } from './account-users.users-copy'
   import type { UsersTeam, UsersUser } from './account-users.vue'
 
@@ -67,7 +74,7 @@
             </KeyValueList.Item>
             <KeyValueList.Item :label="copy.role">
               <Tag
-                :label="pending.role"
+                :label="roleLabel(copy, pending.role)"
                 :variant="roleVariant(pending.role)"
                 :severity="roleSeverity(pending.role)"
                 size="small"
@@ -76,7 +83,9 @@
             <KeyValueList.Item :label="copy.teams">{{
               teamsLabelOf(copy, teamOptions, pending.teams)
             }}</KeyValueList.Item>
-            <KeyValueList.Item :label="copy.status">{{ pending.status }}</KeyValueList.Item>
+            <KeyValueList.Item :label="copy.status">{{
+              statusLabel(copy, pending.status)
+            }}</KeyValueList.Item>
             <KeyValueList.Item :label="copy.lastActive">
               <TableCellTime
                 v-if="pending.lastActive"

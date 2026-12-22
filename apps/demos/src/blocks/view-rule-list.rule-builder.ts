@@ -193,7 +193,7 @@ export const catalogLookup = (catalog: RuleBuilderCatalog) => {
     return fields.every(({ field }) => String(behavior[field] ?? '').trim())
   }
   return {
-    behaviorLabel: (value: string) => byValue[value]?.label ?? '',
+    behaviorLabel: (value: string) => byValue[value]?.label ?? value,
     behaviorArgument,
     textArgument: (value: string) => behaviorArgument(value) as TextArgument,
     selectArgument: (value: string) => behaviorArgument(value) as SelectArgument,
@@ -238,7 +238,7 @@ export const BEHAVIOR_ROW_CLASS =
   'data-dragging:scale-[0.98] data-dragging:opacity-70 data-dragging:outline-2 data-dragging:outline-(--accent) data-dragging:outline-dashed ' +
   'data-drop:before:pointer-events-none data-drop:before:absolute data-drop:before:inset-x-0 data-drop:before:-top-(--spacing-2xs) data-drop:before:border-t-2 ' +
   "data-drop:before:border-(--accent) data-drop:before:content-[''] " +
-  'sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]'
+  '@sm/behaviors:grid-cols-[minmax(0,1fr)_auto] @2xl/behaviors:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]'
 
 export const DRAG_HANDLE_CLASS =
   'inline-flex size-10 shrink-0 cursor-grab items-center justify-center rounded-(--shape-button) text-(--text-muted) outline-none transition-colors ' +

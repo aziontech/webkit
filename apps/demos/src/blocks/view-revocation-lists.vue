@@ -224,8 +224,9 @@
     }
   })
 
+  const reloadPage = () => (props.fetch ? refresh() : undefined)
   const reload = (event: MouseEvent, name: 'refresh' | 'retry') => {
-    if (props.fetch) void refresh()
+    void reloadPage()
     if (name === 'refresh') emit('refresh', event)
     else emit('retry', event)
   }
@@ -239,18 +240,17 @@
     deleteOpen,
     () => props.deleting,
     () => props.deleteError,
-    () => {
-      if (props.fetch) void refresh()
-    }
+    reloadPage
   )
   useCloseOnSuccess(
     drawerOpen,
     () => props.saving,
-    () => props.saveError
+    () => props.saveError,
+    reloadPage
   )
 
   const rootEl = ref<HTMLElement | null>(null)
-  useRowMenuFocus(drawerOpen, rootEl, () => picked.value?.id ?? '')
+  useRowMenuFocus(drawerOpen, rootEl, () => replaceKey.value ?? '')
 
   const onRowAction = (event: Event, value: DropdownMenuItemValue, row: RevocationList) => {
     if (value === 'replace') {
@@ -357,11 +357,14 @@
           class="flex-1"
         >
           <template #default>
-            <ConfigProvider :now="relativeNow">
+            <ConfigProvider
+              :now="relativeNow"
+              class="flex min-h-0 flex-1 flex-col"
+            >
               <DataTable
                 ref="tableEl"
                 v-bind="tableProps"
-                :loading="loading || fetching"
+                :loading="firstLoad"
                 sortable
                 :bordered="false"
                 @row-click="onRowOpen"

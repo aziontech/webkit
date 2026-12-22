@@ -269,6 +269,7 @@
                   <ToggleGroup
                     v-model="activeDocument"
                     :options="documents(copy)"
+                    size="medium"
                     :aria-label="copy.documentSwitch"
                   />
                   <p class="min-w-0 truncate text-body-xs text-(--text-muted)">

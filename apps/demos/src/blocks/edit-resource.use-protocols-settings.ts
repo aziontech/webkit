@@ -6,7 +6,8 @@ import {
   type MaybeRefOrGetter,
   provide,
   ref,
-  toValue
+  toValue,
+  watch
 } from 'vue'
 
 import type { ResourceCopy } from './edit-resource.resource-copy'
@@ -20,6 +21,14 @@ import {
 } from './edit-resource.use-deploy-on-save'
 
 export type ProtocolSettingsRecord = typeof sampleProtocolSettings
+
+/** A certificate the person uploaded, for the app to store. */
+export interface ProtocolsCertificateUpload {
+  /** The name typed in the drawer. */
+  name: string
+  /** The certificate in PEM format. */
+  pem: string
+}
 
 /** A trusted CA certificate the workload can verify clients against. */
 export interface ProtocolsTrustedCa {
@@ -42,7 +51,7 @@ export interface ProtocolsSettingsContext extends UseDeployOnSaveReturn<Protocol
   setHttp3: (value: boolean) => void
   /** Picks a trusted CA certificate. */
   pickCa: (value: string) => void
-  /** Adds an uploaded certificate to the account and picks it. */
+  /** Lists an uploaded certificate by its name and picks it, until the account's list holds it. */
   addCa: (value: string) => void
 }
 
@@ -72,9 +81,36 @@ function checkProtocols(
   }
 }
 
+function useTrustedCas(
+  account: () => ProtocolsTrustedCa[],
+  form: ProtocolSettingsRecord,
+  addedNow: () => string
+) {
+  const uploaded = ref<string[]>([])
+  const stored = (name: string) =>
+    account().find((option) => option.value === name || option.label === name)
+  const trustedCas = computed(() => [
+    ...account(),
+    ...uploaded.value
+      .filter((name) => !stored(name))
+      .map((name) => ({ value: name, label: name, expires: addedNow() }))
+  ])
+  watch(
+    () => (uploaded.value.includes(form.trustedCa) ? stored(form.trustedCa)?.value : undefined),
+    (id) => {
+      if (id) form.trustedCa = id
+    }
+  )
+  const listUpload = (name: string) => {
+    uploaded.value = [...uploaded.value, name]
+  }
+  return { trustedCas, listUpload }
+}
+
 export function provideProtocolsSettings(
   copy: MaybeRefOrGetter<ResourceCopy>,
-  request: SettingsRequest<ProtocolSettingsRecord>
+  request: SettingsRequest<ProtocolSettingsRecord>,
+  accountCas: () => ProtocolsTrustedCa[] = () => sampleTrustedCas
 ): ProtocolsSettingsContext {
   const draft = useDeployOnSave(request, {
     toastId: 'protocols-deploy',
@@ -95,7 +131,11 @@ export function provideProtocolsSettings(
   })
   const { form, clear } = draft
   const armed = computed(() => form.useHttps && form.mtls)
-  const cas = ref<ProtocolsTrustedCa[]>(structuredClone(sampleTrustedCas))
+  const { trustedCas, listUpload } = useTrustedCas(
+    accountCas,
+    form,
+    () => toValue(copy).trustedCaAddedNow
+  )
 
   const setHttps = (value: boolean) => {
     form.useHttps = value
@@ -113,14 +153,14 @@ export function provideProtocolsSettings(
     clear('trustedCa')
   }
   const addCa = (value: string) => {
-    cas.value = [...cas.value, { value, label: value, expires: toValue(copy).trustedCaAddedNow }]
+    listUpload(value)
     pickCa(value)
   }
 
   const context: ProtocolsSettingsContext = {
     ...draft,
     armed,
-    trustedCas: computed(() => cas.value),
+    trustedCas,
     setHttps,
     setHttp3,
     pickCa,

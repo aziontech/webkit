@@ -54,7 +54,7 @@
       >
       <span
         data-slot="narrow-summary"
-        class="flex min-w-0 items-center gap-(--spacing-xs) text-body-xs text-(--text-muted) @sm/table:hidden"
+        class="flex min-w-0 items-center gap-(--spacing-xs) text-body-sm text-(--text-muted) @sm/table:hidden"
       >
         <FileSize
           :bytes="item.bytes"

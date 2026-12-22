@@ -1,9 +1,15 @@
+import type { UseLocaleReturn } from '@aziontech/ui/use-locale'
+
 import type { UsageLimit } from './account-usage.vue'
 
 export const NEAR_LIMIT = 80
 
-export const formatUsage = (value: number, unit: UsageLimit['unit'], locale: string): string => {
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value)
+export const formatUsage = (
+  value: number,
+  unit: UsageLimit['unit'],
+  formatNumber: UseLocaleReturn['formatNumber']
+): string => {
+  const number = formatNumber(value, { maximumFractionDigits: 2 })
   return unit === 'M' ? `${number}M` : `${number} ${unit}`
 }
 

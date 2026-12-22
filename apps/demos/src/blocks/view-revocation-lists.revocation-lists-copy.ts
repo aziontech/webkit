@@ -50,8 +50,10 @@ export const REVOCATION_LISTS_COPY = {
   deleteWarning: "Once confirmed, this action can't be reversed.",
   deleteConsequenceUnused: (revoked: string) =>
     `No workload checks client certificates against it, so nothing stops rejecting the ${revoked} it revokes.`,
-  deleteConsequence: (names: string, count: number, revoked: string) =>
-    `${names} ${count === 1 ? 'stops' : 'stop'} rejecting the ${revoked} it revokes, and accept those client certificates again.`,
+  deleteConsequence: (names: string, count: number, revoked: string, revokedCount = 2) =>
+    `${names} ${count === 1 ? 'stops' : 'stop'} rejecting the ${revoked} it revokes, ` +
+    `and ${count === 1 ? 'accepts' : 'accept'} ` +
+    `${revokedCount === 1 ? 'that client certificate' : 'those client certificates'} again.`,
 
   issuer: 'Issuer',
   revokedCertificates: 'Revoked certificates',

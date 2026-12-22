@@ -145,7 +145,12 @@
     @retry="emit('retry', $event)"
     @edit="editPrompt"
   >
-    <template v-if="turn.role === 'user'">{{ textOf(turn, '\n') }}</template>
+    <p
+      v-if="turn.role === 'user' && textOf(turn, '\n')"
+      class="m-0 whitespace-pre-line"
+    >
+      {{ textOf(turn, '\n') }}
+    </p>
     <template
       v-for="segment in segmentsOf(
         turn,

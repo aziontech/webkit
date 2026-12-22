@@ -179,6 +179,9 @@
     error: () => props.saveError,
     open: drawerOpen
   })
+  watch(drawerOpen, (isOpen) => {
+    if (isOpen && !props.saving) saveRequest.clear()
+  })
   const leave = useLeaveGuard(
     () => ({ entries: form.entries.value, view: form.view.value, json: form.jsonText.value }),
     { enabled: () => drawerOpen.value && !submitting.value }

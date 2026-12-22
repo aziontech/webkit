@@ -86,7 +86,7 @@ export interface UseViewFileBrowserReturn {
   deleteOpen: WritableComputedRef<boolean>
   /** Opens the delete dialog on a row. */
   requestDelete: (item: FileRow) => void
-  /** Drops the pending entry and sends the delete. */
+  /** Drops the pending entry from the list and the selection and sends the delete. */
   confirmDelete: (event: Event) => void
   /** The files the Move dialog moves. */
   moving: ComputedRef<FileRow[]>
@@ -124,9 +124,11 @@ const entryDialogs = (
     deleteOpen.value = true
   }
   const confirmDelete = (event: Event) => {
-    const entry = pending.value?.entry
-    if (!entry) return
+    const row = pending.value
+    if (!row?.entry) return
+    const { id, entry } = row
     removeEntry(entry)
+    options.selectedKeys.value = options.selectedKeys.value.filter((key) => key !== id)
     deleteOpen.value = false
     options.onDelete(event, entry)
   }

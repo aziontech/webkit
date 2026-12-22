@@ -10,7 +10,7 @@
   import PromptInputDictateButton from '@aziontech/ui/prompt-input-dictate-button'
   import PromptInputModelPicker from '@aziontech/ui/prompt-input-model-picker'
   import PromptInput from '@aziontech/ui/prompt-input-root'
-  import { computed, nextTick, ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import { CHAT_DRAWER_COPY, type ChatDrawerCopy } from './ai-chat-drawer.chat-drawer-copy'
   import { sampleProviders } from './ai-chat-drawer.sample'
@@ -66,11 +66,6 @@
     emit('voice-start', event)
   }
 
-  function endVoice() {
-    voiceActive.value = false
-    void nextTick(() => inputEl.value?.focus())
-  }
-
   defineExpose({ focus: () => inputEl.value?.focus() })
 </script>
 
@@ -92,7 +87,7 @@
     @submit="(event, { value }) => emit('submit', event, value)"
     @stop="emit('stop', $event)"
     @voice-start="startVoice"
-    @voice-end="endVoice"
+    @voice-end="voiceActive = false"
   >
     <template
       v-if="attachable"

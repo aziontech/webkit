@@ -1,3 +1,4 @@
+import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
 import {
   computed,
   type ComputedRef,
@@ -56,9 +57,6 @@ export interface RuleBuilderSave {
   isValid: (form: RuleForm) => boolean
 }
 
-const INVALID_FIELD =
-  ':is(input, textarea, button)[aria-invalid="true"], :is(input, textarea, button)[aria-required="true"]'
-
 export function useRuleBuilderForm(
   form: RuleForm,
   { open, seed, newPhase, formFor }: RuleBuilderSeed,
@@ -87,7 +85,7 @@ export function useRuleBuilderForm(
     submitted.value = true
     if (saving()) return
     if (!isValid(form)) {
-      nextTick(() => formEl.value?.querySelector<HTMLElement>(INVALID_FIELD)?.focus())
+      void focusFirstInvalid(formEl.value)
       return
     }
     onSubmit(event)

@@ -44,6 +44,7 @@ export function useImportDrawer<T>(options: UseImportDrawerOptions<T>): UseImpor
       open.value = true
       return
     }
+    if (busy()) return
     if (await guard.confirmLeave()) open.value = false
   }
 

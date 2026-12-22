@@ -129,7 +129,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 ## Responsive
 
 - Container queries: none; `media-split` stacks the media under the copy below `lg`.
-- Vertical: a console picture under the copy is at most `var(--container-3xl)` wide, centred, so a wide band never grows its cards past the frame's height and the whole scene stays inside the frame.
+- Vertical: a console picture under the copy is at most `var(--container-3xl)` wide, centred, so a wide band never grows its cards past the frame's height and the whole scene stays inside the frame. Below `md`, where the `workload-topology` screen stacks its chain, that picture is a 2:3 portrait at most `var(--container-md)` wide, tall enough for the whole stack; every other console picture keeps its `var(--size-80)` minimum height.
 - Narrow (≤ 640 px): one column; a widget and an illustration scale down with the cell.
 - Touch: a widget shows its finished state instead of the hover beat.
 - Reflow: no horizontal scroll at 320 px.

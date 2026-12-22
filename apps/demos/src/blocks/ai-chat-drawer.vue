@@ -282,6 +282,11 @@
     emit('send', event, content)
   }
 
+  function sendSuggestion(event: MouseEvent | KeyboardEvent, text: string) {
+    if (!text.trim() || (state.value !== 'ready' && !queueable.value)) return
+    emit('send', event, text)
+  }
+
   function stop(event: MouseEvent) {
     if (props.loading && last.value?.role === 'assistant') stoppedIds.value.add(last.value.id)
     emit('stop', event)
@@ -344,7 +349,7 @@
                 :starters="starters"
                 :title="askTitle"
                 :labels="labels"
-                @select="(event, item) => send(event, item.label)"
+                @select="(event, item) => sendSuggestion(event, item.label)"
               />
               <AiChatTurn
                 v-for="turn in turns"
@@ -394,7 +399,7 @@
                 v-if="lastAnswer && followUps?.length"
                 :items="followUps"
                 :aria-label="copy.followUps"
-                @select="(event, item) => send(event, item.label)"
+                @select="(event, item) => sendSuggestion(event, item.label)"
               />
               <template #composer>
                 <AiChatConnectionStatus
@@ -415,7 +420,6 @@
                   {{ interruptErrorText(interruptErrors) }}
                 </Alert>
                 <PromptQueue
-                  v-if="queued.length"
                   :items="queued"
                   @remove="(event, item) => removeQueued(event, item.id)"
                 />

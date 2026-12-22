@@ -231,6 +231,19 @@ export const sampleActivity: DetailTicketActivity[] = [
   }
 ]
 
+export const sampleSolvedActivity: DetailTicketActivity[] = [
+  {
+    id: 'a0',
+    day: 'Today',
+    title: 'Status changed to Solved',
+    actor: 'Jane Doe',
+    time: ago(5 * MINUTE),
+    severity: 'success',
+    icon: ''
+  },
+  ...sampleActivity.filter((entry) => entry.id !== 'a1')
+]
+
 export const sampleResponses: DetailTicketResponse[] = [
   {
     key: 'certificate-renewed',

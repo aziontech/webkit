@@ -104,6 +104,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 
 ## Right-to-left
 
+- Layout: logical flow only (flex rows, no physical side); the glyph column sits on the inline start. The list has no guide rule.
 - Icons: the chevron points to the inline end when closed and turns 90° open, so it turns the other way in right-to-left; the status circles are not mirrored.
 - Keyboard: none beyond the toggle.
 - User data: titles and descriptions render with `dir="auto"`, so a file name or identifier keeps its own direction, and align to the inline start of the card, beside their glyph.

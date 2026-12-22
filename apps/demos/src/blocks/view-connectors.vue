@@ -6,7 +6,6 @@
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable, {
     type DropdownMenuItemValue,
-    type TableColumn,
     type TableExposed
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
@@ -27,9 +26,11 @@
   import { computed, ref, watch } from 'vue'
 
   import {
-    connectorColumnSizes,
+    connectorColumnsOf,
     connectorLabel,
-    connectorResourceOf
+    connectorResourceOf,
+    type ConnectorRow,
+    connectorRowsOf
   } from './view-connectors.connector-resource'
   import { CONNECTORS_COPY, type ConnectorsCopy } from './view-connectors.connectors-copy'
   import { sampleConnectors } from './view-connectors.sample'
@@ -125,18 +126,15 @@
     }))
   )
 
-  const columns = computed<TableColumn[]>(() => [
-    ...definition.value.columns.map((column, index) => ({
-      accessorKey: column.key,
-      header: column.header,
-      sortable: column.sortable ?? false,
-      principal: index === 0,
-      hideable: index !== 0,
-      narrow: column.narrow ? undefined : false,
-      ...connectorColumnSizes[column.key]
-    })),
-    { id: 'actions', type: 'action', hideable: false }
-  ])
+  const columns = computed(() => connectorColumnsOf(copy.value))
+
+  const rows = computed(() => connectorRowsOf(copy.value, items.value))
+  const fetchRows = async (
+    params: CollectionFetchParams
+  ): Promise<CollectionFetchResult<ConnectorRow>> => {
+    const result = await props.fetch!(params)
+    return { ...result, items: connectorRowsOf(copy.value, result.items) }
+  }
 
   const {
     paginationProps,
@@ -151,9 +149,9 @@
     error: fetchError,
     loading: fetching
   } = useCollection({
-    ...(props.fetch ? { fetch: props.fetch } : { items }),
+    ...(props.fetch ? { fetch: fetchRows } : { items: rows }),
     columns,
-    filtering: { fields: ['name', 'id', 'target', 'type', 'status'] },
+    filtering: { fields: ['name', 'id', 'target', 'typeLabel', 'statusLabel'] },
     propertyFiltering: {
       properties,
       defaultQuery: {
@@ -194,24 +192,25 @@
     else emit('retry', event)
   }
 
-  const tableEl = ref<TableExposed<ViewConnectorsRecord> | null>(null)
+  const tableEl = ref<TableExposed<ConnectorRow> | null>(null)
   const exportCsv = () => tableEl.value?.exportCsv({ filename: `${definition.value.id}.csv` })
 
   const pending = ref<ViewConnectorsRecord | null>(null)
   const deleteOpen = ref(false)
 
-  const askDelete = (row: ViewConnectorsRecord) => {
-    pending.value = row
+  const askDelete = (row: ConnectorRow) => {
+    pending.value = row.record
     deleteOpen.value = true
   }
 
-  const onRowOpen = (event: MouseEvent | KeyboardEvent, row: ViewConnectorsRecord) => {
-    if (event instanceof KeyboardEvent) emit('row-action', event, { value: 'edit', connector: row })
+  const onRowOpen = (event: MouseEvent | KeyboardEvent, row: ConnectorRow) => {
+    if (event instanceof KeyboardEvent)
+      emit('row-action', event, { value: 'edit', connector: row.record })
   }
 
-  const onRowAction = (event: Event, value: DropdownMenuItemValue, row: ViewConnectorsRecord) => {
+  const onRowAction = (event: Event, value: DropdownMenuItemValue, row: ConnectorRow) => {
     if (value === 'delete') askDelete(row)
-    else emit('row-action', event, { value, connector: row })
+    else emit('row-action', event, { value, connector: row.record })
   }
 
   const confirmDelete = (event: Event) => {
@@ -324,7 +323,7 @@
             <DataTable
               ref="tableEl"
               v-bind="tableProps"
-              :loading="loading || fetching"
+              :loading="firstLoad"
               sortable
               :bordered="false"
               @row-click="onRowOpen"
@@ -337,13 +336,13 @@
                   :destination="copy.title"
                 />
               </template>
-              <template #cell-type="{ value }">
-                {{ connectorLabel(copy, 'type', value) }}
+              <template #cell-type="{ row }">
+                {{ connectorLabel(copy, 'type', row.type) }}
               </template>
-              <template #cell-status="{ value }">
+              <template #cell-status="{ row }">
                 <TableCellStatus
-                  :label="connectorLabel(copy, 'status', value)"
-                  :severity="resourceCode(definition, 'status', value).severity ?? 'neutral'"
+                  :label="connectorLabel(copy, 'status', row.status)"
+                  :severity="resourceCode(definition, 'status', row.status).severity ?? 'neutral'"
                 />
               </template>
               <template #cell-id="{ value }">

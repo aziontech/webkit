@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 > The console's security area. People decide which requests get through, tune the WAF, manage a DNS zone and keep the lists of revoked client certificates up to date.
 
-- Install: `npx @aziontech/ui add flow/secure` (212 files)
+- Install: `npx @aziontech/ui add flow/secure` (213 files)
 - Open: https://design.azion.run/demos/console/firewall
 - MCP: `search_demos("secure")`
 
@@ -76,7 +76,7 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 ## Files
 
-The command writes 212 files: the pages and shared files below, the copies of 17 blocks and their parts, and one file of routes.
+The command writes 213 files: the pages and shared files below, the copies of 17 blocks and their parts, and one file of routes.
 
 ### Pages
 

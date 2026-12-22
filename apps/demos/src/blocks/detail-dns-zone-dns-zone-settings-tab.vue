@@ -13,7 +13,8 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import { computed } from 'vue'
+  import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
+  import { computed, ref } from 'vue'
 
   import { DNS_ZONE_COPY, type DnsZoneCopy } from './detail-dns-zone.dns-zone-copy'
   import type { DnsZoneDetailSettings, DnsZoneDetailZone } from './detail-dns-zone.vue'
@@ -48,6 +49,16 @@
 
   const copy = computed<DnsZoneCopy>(() => ({ ...DNS_ZONE_COPY, ...props.labels }))
 
+  const formEl = ref<HTMLFormElement | null>(null)
+  const onSubmit = (event: Event) => {
+    emit('save', event)
+    void focusFirstInvalid(formEl.value)
+  }
+  const onShortcut = (event: KeyboardEvent) => {
+    emit('shortcut', event)
+    void focusFirstInvalid(formEl.value)
+  }
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const dnssecKeys = computed(() => {
     const c = copy.value
@@ -64,10 +75,11 @@
 <template>
   <section class="flex min-h-0 flex-1 flex-col">
     <form
+      ref="formEl"
       class="flex min-h-full min-w-0 flex-col"
       :aria-label="copy.formLabel"
       novalidate
-      @submit.prevent="(event: Event) => emit('save', event)"
+      @submit.prevent="onSubmit"
     >
       <div class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col">
         <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
@@ -269,7 +281,7 @@
         <SaveBar
           v-if="dirty || saving"
           shortcut="meta+s"
-          @save="(event: KeyboardEvent) => emit('shortcut', event)"
+          @save="onShortcut"
         >
           {{ copy.unsavedChanges }}
 

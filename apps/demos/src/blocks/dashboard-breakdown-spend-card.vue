@@ -4,8 +4,7 @@
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
-  import { useMediaQuery } from '@aziontech/ui/use-media-query'
-  import { computed } from 'vue'
+  import { computed, ref } from 'vue'
 
   import { BREAKDOWN_COPY, type BreakdownCopy } from './dashboard-breakdown.breakdown-copy'
 
@@ -41,7 +40,12 @@
 
   const copy = computed<BreakdownCopy>(() => ({ ...BREAKDOWN_COPY, ...props.labels }))
 
-  const narrow = useMediaQuery('(width < 40rem)')
+  const headerFormsEl = ref<HTMLElement | null>(null)
+  const formsInMenu = ref(false)
+
+  const onMenuOpen = (open: boolean) => {
+    if (open) formsInMenu.value = headerFormsEl.value?.getClientRects().length === 0
+  }
 
   const FORM_PREFIX = 'form:'
 
@@ -59,12 +63,13 @@
   <ChartCard :span="span">
     <ChartCard.Header>
       <span class="inline-flex min-w-0 flex-1 items-center gap-(--spacing-2xs)">
-        <ChartCard.Title>{{ title }}</ChartCard.Title>
+        <ChartCard.Title class="grow-0">{{ title }}</ChartCard.Title>
         <Hint :content="hint" />
       </span>
       <ChartCard.Action>
         <div
           v-if="forms.length"
+          ref="headerFormsEl"
           class="hidden @min-[40rem]/dashboard:flex"
         >
           <ToggleGroup
@@ -77,6 +82,7 @@
         <DropdownMenu
           side="bottom"
           align="end"
+          @update:open="onMenuOpen"
           @select="onSelect"
         >
           <DropdownMenu.Trigger>
@@ -88,7 +94,7 @@
             />
           </DropdownMenu.Trigger>
           <DropdownMenu.Group
-            v-if="narrow && forms.length"
+            v-if="formsInMenu && forms.length"
             :label="copy.chartForm"
           >
             <DropdownMenu.Item

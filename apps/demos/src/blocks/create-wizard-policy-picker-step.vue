@@ -174,7 +174,7 @@
         >
           <Item.Media>
             <i
-              class="az az-plus text-body-sm leading-none text-(--text-muted)"
+              class="az az-plus text-body-md leading-none text-(--text-muted)"
               aria-hidden="true"
             />
           </Item.Media>

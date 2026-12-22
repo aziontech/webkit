@@ -106,7 +106,7 @@ A page that ends on a closing band (`closing-call-to-action-section`, `newslette
 
 ## States
 
-- No state of its own; each section owns its states (`loading`, `submitted`, `error` on a form band come from its `props`).
+- No state of its own; each section owns its states (`loading`, `submitted`, `failed` on a form band come from its `props`).
 - An unknown `_id` or scene name renders nothing in its place and warns once per name in development.
 - A retired `_id` renders with its successor through `sitePageSectionAliases`, with the props transform applied.
 - An old prop name or value of a section (`kind: 'centered'` on a hero) renders as its 6.0 successor (`variant: 'center'`).

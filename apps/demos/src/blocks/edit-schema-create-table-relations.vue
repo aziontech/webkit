@@ -26,6 +26,12 @@
 
   const copy = computed<SchemaCopy>(() => ({ ...SCHEMA_COPY, ...props.labels }))
 
+  const columnOptions = computed(() =>
+    props.columns.map((column) => ({ value: column.key, label: column.name.trim() }))
+  )
+  const columnKeyOf = (relation: SchemaEditorRelation) =>
+    props.columns.some((column) => column.key === relation.column) ? relation.column : ''
+
   const referenceColumns = (relation: SchemaEditorRelation) =>
     props.tables.find((item) => item.name === relation.table)?.columns ?? []
 </script>
@@ -50,21 +56,16 @@
       >
         <template #cell-column="{ item, invalid }">
           <Select
-            v-model="item.column"
+            :model-value="columnKeyOf(item)"
+            :options="columnOptions"
             size="large"
             class="w-full"
             :placeholder="copy.columnPlaceholder"
             :invalid="invalid"
+            @update:model-value="(key: string) => (item.column = key)"
           >
             <Select.Trigger />
-            <Select.Content>
-              <Select.Item
-                v-for="column in columns"
-                :key="column.key"
-                :value="column.name.trim()"
-                >{{ column.name.trim() }}</Select.Item
-              >
-            </Select.Content>
+            <Select.Content />
           </Select>
         </template>
         <template #cell-table="{ item, invalid }">

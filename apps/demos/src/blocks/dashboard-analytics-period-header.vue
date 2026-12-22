@@ -84,16 +84,18 @@
         <Spinner class="size-4" />
         {{ copy.updating }}
       </span>
-      <Select
-        :options="choices"
-        :variant="refreshable ? 'ghost' : 'outline'"
-        v-model="period"
-        size="medium"
-        :display-value="periodLabel"
-      >
-        <Select.Trigger :aria-label="copy.period" />
-        <Select.Content />
-      </Select>
+      <div class="shrink-0">
+        <Select
+          :options="choices"
+          :variant="refreshable ? 'ghost' : 'outline'"
+          v-model="period"
+          size="medium"
+          :display-value="periodLabel"
+        >
+          <Select.Trigger :aria-label="copy.period" />
+          <Select.Content />
+        </Select>
+      </div>
       <DateRangePicker
         v-if="customRange && period === CUSTOM"
         v-model="range"

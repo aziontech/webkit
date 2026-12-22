@@ -4016,7 +4016,7 @@ Use it to answer the objections a buyer raises before signing, here five, each w
 - Keep the description to one sentence. The glyph carries the recognition, the headline carries the claim, and a second sentence turns a scannable grid into a wall of prose.
 - Drop `icon` for a band whose claims are not glyph-led rather than reaching for a decorative glyph that says nothing.
 - Give the claim an `href` rather than composing a button under it. A grid of six claims that each close on their own "Learn more" reads as six calls to action instead of six claims, and the button is a second target for the destination the claim already points at.
-- A linked claim is its own positioned box: its hover and click target is the claim, grown by `var(--spacing-xs)` above and below, so it never spreads over whatever positioned ancestor holds it and never pushes past the column it sits in. For a whole cell that links, use `BentoGrid.Cell`'s own `link`.
+- A linked claim is its own positioned box: its hover and click target is the claim, grown by `var(--spacing-xs)` above and below, so it never spreads over whatever positioned ancestor holds it and never pushes past the column it sits in. For a whole cell that links, use `BentoGrid.Cell`'s own `href`.
 
 ## When not to use
 
@@ -4510,6 +4510,7 @@ Use it to list every destination of a product area in one band: one column per g
 ## States
 
 - Visual states: an unlinked cell is static; a linked cell on `hover` / `focus-visible` raises a `--bg-hover` wash behind the whole square, lifts the mark by `--spacing-sm`, and fades the `linkLabel` in beneath it with…
+- An unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`) counts as unset: the cell renders unlinked and emits no `item-click`
 - `data-aside` is present when the `aside` slot is filled; from `lg` up it splits the band into two columns and narrows the wall from six columns to two, and to three from `xl`, so a cell is the same size in both layouts
 - `data-variant` on the root is `square` or `rectangle`; `rectangle` sets every cell at 3:2 instead of 1:1
 - Columns: three below `sm` and from `sm`, six from `lg` (with `aside`: two from `lg`, three from `xl`), so a wall of six or twelve marks stays short on a phone and never leaves a ragged row; a `rectangle` wall holds th…
@@ -5584,7 +5585,7 @@ Use it to let several clients speak in one band, one quotation on screen at a ti
 
 ## States
 
-- No state of its own; each section owns its states (`loading`, `submitted`, `error` on a form band come from its `props`).
+- No state of its own; each section owns its states (`loading`, `submitted`, `failed` on a form band come from its `props`).
 - An unknown `_id` or scene name renders nothing in its place and warns once per name in development.
 - A colour logo (`az-color az-<name>`) inside the page whose class the app stylesheet does not hold (the logo is named only in the page data) paints nothing; once the colour stylesheet is loaded, the page warns once per logo in development and names the `@source inline("<name>");` line that adds it.
 - A retired `_id` renders with its successor through `sitePageSectionAliases`, with the props transform applied.
@@ -9140,6 +9141,7 @@ Use it for a page whose job is a form, such as the Contact page. Submit with a r
 - The client strip renders only when `marqueeMarks` has marks; each action renders only with a label and a link; the art renders only in the `copy-beside-art` layout with `illustration` or `image` set (`illustration` wi…
 - `copy-beside-art` art bounds: a registered illustration whose drawn area is known (the `azion-to-*` comparisons, the solution illustrations and `global-network`) takes a width, a bleed past the column's end edge and a…
 - `data-orientation="portrait"` on an `image` taller than it is wide
+- Copy air: in `copy-on-top-art` the copy keeps `--spacing-2xl` above and below it, so it never touches the band's top edge or the scene when the content is taller than the screen
 - Topology: in `copy-on-top-art` with no `top` or `bottom` slot, `levels` draws a `FlowDiagram` in the bottom window, one column per level and one card per node with a title; a level left with no card is dropped, and wi…
 - Dots behind text only: the `center` dot field stays behind the copy; a diagram, chart or stat in the `top` or `bottom` scene (or a page-JSON content scene, which `SitePage` marks `data-plain-ground`) gets no dots unde…
 - Argument grid: `items` renders a framed three-column `CardGrid` of `FeatureItem`s (headings at level 2) inside a site-wide `Container` under the hero, closed by a hatched `Spacer`; only with a title and at least one item
@@ -11099,7 +11101,7 @@ Use the band to set the plans side by side on a pricing page: Hobby, Pro and Ent
 | `descriptionWidth` | `ModuleHeaderDescriptionWidth` | `'narrow'` | Column span of the paragraph: `wide` runs it across the middle column too. |
 | `steps` | `ProcessScrollSectionStep[]` | `[]` | The stages, in order; each is `{ title, description }` and gets its own numbered card. |
 | `ariaLabel` | `string` | `''` | Accessible name of the scrollable card row; defaults to the title. |
-| `pinned` | `boolean` | `false` | From the large breakpoint, pins the band under the site header while the page scrolls and slides the card row sideways until its last card is in view; below it the row scrolls sideways on its own, and under reduced motion the band does not pin and the cards share one row in equal columns. |
+| `pinned` | `boolean` | `false` | From the large breakpoint, pins the band under the site header while the page scrolls and slides the card row sideways until its last card is in view; under reduced motion it does not pin and the cards share one row in equal columns. Below that breakpoint the row always scrolls sideways on its own. |
 | `headerOffset` | `string` | `'var(--layout-header-height)'` | Height of the sticky site header a pinned band sticks under; defaults to the SiteHeaderSection bar's token, any CSS length. |
 
 ## Assets

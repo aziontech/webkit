@@ -411,7 +411,7 @@
                 :loading-more="loadingMore"
                 :loading="busy"
                 :no-traffic="noTraffic"
-                :filtered="filterActive"
+                :filtered="filterActive || log.matchNarrows.value"
                 :format-clock="format.formatEventClockSeconds"
                 :labels="labels"
                 @open="selection.openDocument"

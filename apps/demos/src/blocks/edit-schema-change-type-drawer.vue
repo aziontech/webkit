@@ -9,6 +9,7 @@
   import PanelHeader from '@aziontech/ui/panel-header'
   import { computed } from 'vue'
 
+  import { tableDefinition } from './edit-schema.column-constraints'
   import { SCHEMA_COPY, type SchemaCopy } from './edit-schema.schema-copy'
   import type { SchemaEditorColumn, SchemaEditorTable } from './edit-schema.vue'
   import ColumnTypeSelect from './edit-schema-column-type-select.vue'
@@ -39,14 +40,14 @@
   const sql = computed(() => {
     if (!props.table || !props.current) return ''
     const name = props.table.name
-    const columns = props.table.columns.map((column) =>
-      column.name === props.column
-        ? `${column.name} ${type.value}`
-        : `${column.name} ${column.type}`
+    const columns = tableDefinition(
+      props.table.columns.map((column) =>
+        column.name === props.column ? { ...column, type: type.value } : column
+      )
     )
     return [
       'BEGIN;',
-      `CREATE TABLE ${name}_new (${columns.join(', ')});`,
+      `CREATE TABLE ${name}_new (${columns});`,
       `INSERT INTO ${name}_new SELECT * FROM ${name};`,
       `DROP TABLE ${name};`,
       `ALTER TABLE ${name}_new RENAME TO ${name};`,

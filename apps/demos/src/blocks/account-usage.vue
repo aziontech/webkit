@@ -66,7 +66,7 @@
     () => props.limits ?? (sampled.value ? sampleLimits : [])
   )
   const planName = computed(() =>
-    props.plan === undefined ? (dataMode.value ? null : samplePlan) : props.plan
+    props.plan === undefined ? (sampled.value ? samplePlan : null) : props.plan
   )
   const noSubscription = computed(() => !props.loading && !props.error && planName.value === null)
 </script>

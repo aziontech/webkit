@@ -2,7 +2,7 @@
   import FieldError from '@aziontech/ui/field-error'
   import RadioGroup from '@aziontech/ui/radio-group-root'
   import Tag from '@aziontech/ui/tag'
-  import { computed } from 'vue'
+  import { computed, useId } from 'vue'
 
   import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from './account-onboarding-form.onboarding-form-copy'
   import type { OnboardingFormPlan } from './account-onboarding-form.vue'
@@ -26,6 +26,7 @@
 
   const copy = computed<OnboardingFormCopy>(() => ({ ...ONBOARDING_FORM_COPY, ...props.labels }))
 
+  const errorId = useId()
   const options = computed(() =>
     props.plans.map(({ description, ...plan }) => ({ ...plan, summary: description }))
   )
@@ -40,7 +41,9 @@
       variant="card"
       orientation="vertical"
       :options="options"
+      :invalid="invalid"
       :aria-label="copy.planLabel"
+      :aria-describedby="invalid ? errorId : undefined"
       @update:model-value="emit('select', $event)"
     >
       <template #option="{ option }">
@@ -48,8 +51,6 @@
           <span class="text-body-sm text-(--text-default)">{{ option.label }}</span>
           <span class="text-body-xs text-(--text-muted)">{{ option.summary }}</span>
         </span>
-      </template>
-      <template #tag="{ option }">
         <span
           class="pointer-events-none absolute inset-y-0 end-(--spacing-sm) flex flex-col items-end justify-center gap-(--spacing-2xs)"
         >
@@ -68,6 +69,10 @@
       </template>
     </RadioGroup>
 
-    <FieldError v-if="invalid">{{ copy.planRequired }}</FieldError>
+    <FieldError
+      v-if="invalid"
+      :id="errorId"
+      >{{ copy.planRequired }}</FieldError
+    >
   </fieldset>
 </template>

@@ -59,7 +59,8 @@ const keepInPhase = (form: RuleForm, phase: RuleForm['phase'], lookup: RuleCatal
 export function useRuleBehaviors(
   form: RuleForm,
   newBehavior: () => RuleForm['behaviors'][number],
-  lookup: () => RuleCatalogLookup
+  lookup: () => RuleCatalogLookup,
+  editing: () => boolean = () => false
 ): UseRuleBehaviorsReturn {
   const behaviorsForPhase = computed(() =>
     lookup()
@@ -77,7 +78,9 @@ export function useRuleBehaviors(
 
   watch(
     () => form.phase,
-    (phase) => keepInPhase(form, phase, lookup())
+    (phase) => {
+      if (!editing()) keepInPhase(form, phase, lookup())
+    }
   )
 
   return {
@@ -88,7 +91,7 @@ export function useRuleBehaviors(
     },
     optionsFor,
     optionLabelIn: (source, value) =>
-      optionsFor(source).find((option) => option.value === value)?.label ?? '',
+      optionsFor(source).find((option) => option.value === value)?.label ?? String(value ?? ''),
     setBehaviorType: (index, type) => {
       const behavior = form.behaviors[index]
       if (!behavior || behavior.type === type) return

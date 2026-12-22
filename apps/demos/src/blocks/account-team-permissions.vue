@@ -75,9 +75,12 @@
     delete: [event: MouseEvent, team: TeamPermissionsTeam]
   }>()
 
-  type TeamRow = TeamPermissionsTeam & { permissionNames: string[] }
+  type TeamRow = TeamPermissionsTeam & { permissionNames: string[]; statusName: string }
 
   const copy = computed<TeamPermissionsCopy>(() => ({ ...TEAM_PERMISSIONS_COPY, ...props.labels }))
+
+  const statusLabel = (value: TeamPermissionsStatus) =>
+    value === 'Active' ? copy.value.statusActive : copy.value.statusInactive
 
   const source = computed<TeamPermissionsTeam[]>(
     () => props.teams ?? (props.loading || props.error ? [] : sampleTeams)
@@ -94,7 +97,8 @@
   const rows = computed<TeamRow[]>(() =>
     items.value.map((team) => ({
       ...team,
-      permissionNames: team.permissions.map((id) => permissionLabel(copy.value, id))
+      permissionNames: team.permissions.map((id) => permissionLabel(copy.value, id)),
+      statusName: statusLabel(team.status)
     }))
   )
 
@@ -118,7 +122,9 @@
     {
       key: 'status',
       label: copy.value.columnStatus,
-      options: [...new Set(rows.value.map((row) => row.status))].sort().map((value) => ({ value }))
+      options: [...new Set(rows.value.map((row) => row.status))]
+        .sort()
+        .map((value) => ({ value, label: statusLabel(value) }))
     }
   ])
 
@@ -133,7 +139,7 @@
   } = useCollection({
     items: rows,
     columns,
-    filtering: { fields: ['name', 'description', 'status'] },
+    filtering: { fields: ['name', 'description', 'statusName'] },
     propertyFiltering: { properties },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: { storageKey: 'account-teams' }
@@ -144,8 +150,6 @@
 
   const statusSeverity = (value: TeamPermissionsStatus): TagSeverity =>
     value === 'Active' ? 'success' : 'neutral'
-  const statusLabel = (value: TeamPermissionsStatus) =>
-    value === 'Active' ? copy.value.statusActive : copy.value.statusInactive
 
   const loadFailed = computed(() => Boolean(props.error))
   const refreshing = computed(() => props.loading && items.value.length > 0)

@@ -5,32 +5,39 @@ import {
   type InjectionKey,
   nextTick,
   provide,
-  readonly,
   type Ref,
   ref,
-  toRaw,
-  watch
+  toRaw
 } from 'vue'
 
 import type { DeployableDomainRow, sampleDeployableResource } from './edit-resource.sample'
 import type { SettingsRequest } from './edit-resource.use-deploy-on-save'
-import { useSettingsDraft, type UseSettingsDraftReturn } from './edit-resource.use-settings-draft'
+import {
+  useSettingsDraft,
+  type UseSettingsDraftOptions,
+  type UseSettingsDraftReturn
+} from './edit-resource.use-settings-draft'
 
 export type DeployableResourceRecord = typeof sampleDeployableResource & {
   /** The domains the resource answers on; part of the form, so an added or removed domain makes it dirty and goes out with the save. */
   domains: DeployableDomainRow[]
 }
 
+/** A field Save requires a value for. */
+export type DeployableField = 'name' | 'httpPorts' | 'httpsPorts' | 'http3Ports' | 'certificate'
+
 export interface DeployableSettingsContext extends UseSettingsDraftReturn<DeployableResourceRecord> {
-  /** Save found the Name empty. */
-  nameError: Readonly<Ref<boolean>>
+  /** The fields the last save found empty; each leaves the list once it is filled. */
+  missing: ComputedRef<DeployableField[]>
+  /** The Advanced settings section is open; a save that finds a problem in it opens it. */
+  advancedOpen: Ref<boolean>
   /** HTTPS or HTTP/3 is on. */
   secure: ComputedRef<boolean>
   /** HTTPS is on and mutual authentication is on. */
   armed: ComputedRef<boolean>
   /** The domains the resource answers on. */
   domains: ComputedRef<DeployableDomainRow[]>
-  /** Turns HTTPS on or off; off also turns HTTP/3 off. */
+  /** Turns HTTPS on or off; off also turns HTTP/3 and mutual authentication off. */
   setHttps: (value: boolean) => void
   /** Turns HTTP/3 on or off; on also turns HTTPS on. */
   setHttp3: (value: boolean) => void
@@ -69,41 +76,63 @@ const domainActions = (form: DeployableResourceRecord): DomainActions => ({
   }
 })
 
+export interface DeployableSettingsOptions extends Pick<
+  UseSettingsDraftOptions<DeployableResourceRecord>,
+  'failure'
+> {
+  /** Moves the focus to the first field in error. */
+  focusInvalid: () => void
+}
+
+const missingFields = ({ name, protocols, mtls }: DeployableResourceRecord): DeployableField[] => {
+  const empty: Record<DeployableField, boolean> = {
+    name: !name.trim(),
+    httpPorts: !protocols.httpPorts.length,
+    httpsPorts: protocols.useHttps && !protocols.httpsPorts.length,
+    http3Ports: protocols.useHttp3 && !protocols.http3Ports.length,
+    certificate: protocols.useHttps && mtls.enabled && !mtls.certificate
+  }
+  return (Object.keys(empty) as DeployableField[]).filter((field) => empty[field])
+}
+
 export function provideDeployableSettings(
   request: SettingsRequest<DeployableResourceRecord>,
-  focusName: () => void
+  options: DeployableSettingsOptions
 ): DeployableSettingsContext {
-  const nameError = ref(false)
-  const validate = () => {
-    if (draft.form.name.trim()) return true
-    nameError.value = true
-    nextTick(focusName)
-    return false
+  const checked = ref(false)
+  const advancedOpen = ref(false)
+  const missing = computed(() => (checked.value ? missingFields(form) : []))
+  const validate = (): boolean => {
+    checked.value = missingFields(form).length > 0
+    if (missing.value.some((field) => field !== 'name')) advancedOpen.value = true
+    if (checked.value) nextTick(options.focusInvalid)
+    return !checked.value
   }
-  const draft = useSettingsDraft(request.record, {
+  const draft: UseSettingsDraftReturn<DeployableResourceRecord> = useSettingsDraft(request.record, {
     loading: request.loading,
     error: request.error,
     submit: request.submit,
-    validate
+    validate,
+    failure: options.failure,
+    onReset: () => {
+      checked.value = false
+    }
   })
   const { form } = draft
 
-  watch(
-    () => form.name,
-    () => {
-      nameError.value = false
-    }
-  )
-
   const context: DeployableSettingsContext = {
     ...draft,
-    nameError: readonly(nameError),
+    missing,
+    advancedOpen,
     secure: computed(() => form.protocols.useHttps || form.protocols.useHttp3),
     armed: computed(() => form.protocols.useHttps && form.mtls.enabled),
     domains: computed(() => form.domains),
     setHttps: (value) => {
       form.protocols.useHttps = value
-      if (!value) form.protocols.useHttp3 = false
+      if (!value) {
+        form.protocols.useHttp3 = false
+        form.mtls.enabled = false
+      }
     },
     setHttp3: (value) => {
       form.protocols.useHttp3 = value

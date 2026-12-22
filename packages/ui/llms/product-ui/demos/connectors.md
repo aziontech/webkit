@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/connectors"
 
 > The connectors applications send requests to: an HTTP origin, an Object Storage bucket or a Live Ingest endpoint. People find one in the list, or open a form page to create or change it.
 
-- Install: `npx @aziontech/ui add flow/connectors` (194 files)
+- Install: `npx @aziontech/ui add flow/connectors` (195 files)
 - Open: https://design.azion.run/demos/console/connectors
 - MCP: `search_demos("connectors")`
 
@@ -55,7 +55,7 @@ demo_url: "https://design.azion.run/demos/console/connectors"
 
 ## Files
 
-The command writes 194 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+The command writes 195 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 

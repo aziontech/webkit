@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Card from '@aziontech/ui/card'
   import CollectionControls from '@aziontech/ui/collection-controls'
   import DataTable, {
@@ -9,7 +10,7 @@
   import FileSize from '@aziontech/ui/file-size'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import type { UploadProgressItem } from '@aziontech/ui/upload-progress'
-  import { computed, nextTick, ref } from 'vue'
+  import { computed, nextTick, ref, watch } from 'vue'
 
   import { FILE_BROWSER_COPY, type FileBrowserCopy } from './view-file-browser.file-browser-copy'
   import type { FileRow } from './view-file-browser.file-rows'
@@ -22,7 +23,6 @@
   import FileNameCell from './view-file-browser-file-name-cell.vue'
   import FileRowActions from './view-file-browser-file-row-actions.vue'
   import FolderEmpty from './view-file-browser-folder-empty.vue'
-  import FolderErrorCard from './view-file-browser-folder-error-card.vue'
   import MoveDrawer from './view-file-browser-move-drawer.vue'
   import MoveSelectionBar from './view-file-browser-move-selection-bar.vue'
   import NewFolderDrawer from './view-file-browser-new-folder-drawer.vue'
@@ -150,6 +150,9 @@
 
   const sorting = ref<FileBrowserSort[]>([])
   const query = ref(fileFilterOf(props.defaultSearch))
+  watch(path, () => {
+    query.value = fileFilterOf()
+  })
   const tableEl = ref<TableExposed<FileRow> | null>(null)
   const headerEl = ref<InstanceType<typeof PathHeader> | null>(null)
   const controlsEl = ref<HTMLElement | null>(null)
@@ -307,12 +310,13 @@
           />
         </div>
 
-        <FolderErrorCard
+        <Alert
           v-if="error"
           key="files-error"
-          :error="error"
-          :labels="labels"
-          @retry="(event) => emit('retry', event)"
+          severity="danger"
+          :label="error"
+          :action-label="copy.retry"
+          @action="(event: MouseEvent) => emit('retry', event)"
         />
         <template v-else>
           <PageDropZone
@@ -413,8 +417,8 @@
       </section>
 
       <MoveSelectionBar
-        v-if="movable && selectedKeys.length && !error"
-        :count="selectedKeys.length"
+        v-if="movable && selectedRows.length && !error"
+        :count="selectedRows.length"
         :movable="movableSelection"
         :labels="labels"
         @clear="clearSelection"

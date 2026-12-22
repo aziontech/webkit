@@ -158,10 +158,16 @@ function listStaged(
   }))
 }
 
-function applyStaged(deployed: Record<string, string>, staged: Record<string, string>): void {
-  for (const [key, value] of Object.entries(staged)) {
+function applySent(
+  deployed: Record<string, string>,
+  staged: Record<string, string>,
+  sent: Record<string, string>
+): void {
+  for (const [key, value] of Object.entries(sent)) {
+    const before = deployed[key] ?? ''
     deployed[key] = value
-    delete staged[key]
+    if (staged[key] === undefined) staged[key] = before
+    else if (staged[key] === value) delete staged[key]
   }
 }
 
@@ -209,12 +215,13 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
     if (deploying.value) return Promise.resolve()
     deploying.value = true
     const changes = stagedChanges.value
+    const sent = { ...staged }
     return new Promise<void>((settle) => {
       const work = async () => {
         try {
           await options.request(changes)
-          applyStaged(deployed, staged)
-          stagedNote.value = ''
+          applySent(deployed, staged, sent)
+          if (!stagedCount.value) stagedNote.value = ''
           return changes.length
         } finally {
           deploying.value = false

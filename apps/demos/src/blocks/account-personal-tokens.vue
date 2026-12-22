@@ -294,6 +294,15 @@
     if (value === 'delete') deleteOpen.value = true
   }
 
+  const deleteDescription = computed(() => {
+    const token = pending.value
+    if (!token) return ''
+    const ended = token.revoked || statusOf(token).severity === 'danger'
+    return ended
+      ? copy.value.deleteDescription(token.name)
+      : copy.value.deleteLiveDescription(token.name)
+  })
+
   const revoke = (event: MouseEvent) => {
     const token = pending.value
     if (!token) return
@@ -439,6 +448,7 @@
         :names="items.map((token) => token.name)"
         :format-date="formatDate"
         :days-from="daysFrom"
+        :revocable="revocable"
         :labels="labels"
         @create="(event, values) => emit('create', event, values)"
       />
@@ -460,7 +470,7 @@
       <ConfirmDialog
         v-model:open="deleteOpen"
         :title="copy.deleteTitle"
-        :description="copy.deleteDescription(pending?.name ?? '')"
+        :description="deleteDescription"
         :confirm-label="copy.deleteConfirm"
         size="small"
         @confirm="remove"

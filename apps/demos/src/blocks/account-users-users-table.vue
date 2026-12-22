@@ -21,8 +21,10 @@
 
   import {
     displayName,
+    roleLabel,
     roleSeverity,
     roleVariant,
+    statusLabel,
     statusSeverity,
     teamsLabelOf
   } from './account-users.account-users-format'
@@ -101,13 +103,13 @@
                 class="mt-(--spacing-2xs) flex flex-wrap items-center gap-(--spacing-xs) sm:hidden"
               >
                 <Tag
-                  :label="row.role"
+                  :label="roleLabel(copy, row.role)"
                   :variant="roleVariant(row.role)"
                   :severity="roleSeverity(row.role)"
                   size="small"
                 />
                 <TableCellStatus
-                  :label="row.status"
+                  :label="statusLabel(copy, row.status)"
                   :severity="statusSeverity(row.status)"
                 />
               </div>
@@ -123,7 +125,7 @@
         </template>
         <template #cell-role="{ value }">
           <Tag
-            :label="value"
+            :label="roleLabel(copy, value)"
             :variant="roleVariant(value)"
             :severity="roleSeverity(value)"
             size="small"
@@ -153,7 +155,7 @@
         </template>
         <template #cell-status="{ value }">
           <TableCellStatus
-            :label="value"
+            :label="statusLabel(copy, value)"
             :severity="statusSeverity(value)"
           />
         </template>

@@ -109,7 +109,7 @@
   }>()
 
   const activeTab = defineModel<UserProfileTab>('activeTab', { default: 'overview' })
-  const selectedYear = defineModel<number>('selectedYear', { default: 2026 })
+  const selectedYear = defineModel<number>('selectedYear')
   /** The console theme of this browser; applied on change, outside Save. */
   const theme = defineModel<ThemePickerValue>('theme', { default: 'system' })
 

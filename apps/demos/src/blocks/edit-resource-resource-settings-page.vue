@@ -79,8 +79,10 @@
     if (errors[id]) delete errors[id]
   }
 
+  const clearAll = () => Object.keys(errors).forEach(clear)
+
   const validate = () => {
-    Object.keys(errors).forEach((key) => delete errors[key])
+    clearAll()
     const name = form.name.trim()
     const items = form.items.trim()
     if (!name) errors.name = { type: 'required', message: copy.value.requiredError }
@@ -101,12 +103,14 @@
   }
 
   const { form, saving, dirty, save, discard, leave } = useSettingsDraft(
-    props.record ?? sampleAccessList,
+    () => props.record ?? sampleAccessList,
     {
       loading: () => props.loading,
       error: () => props.error,
       submit: (event, values) => emit('submit', event, values),
-      validate
+      validate,
+      failure: () => ({ title: copy.value.settingsSaveFailed, retry: copy.value.retry }),
+      onReset: clearAll
     }
   )
 </script>

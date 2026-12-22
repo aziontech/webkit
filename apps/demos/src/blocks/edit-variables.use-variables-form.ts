@@ -1,4 +1,5 @@
 import { useFilePicker } from '@aziontech/ui/use-file-picker'
+import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
 import {
   computed,
   type ComputedRef,
@@ -7,6 +8,7 @@ import {
   type MaybeRefOrGetter,
   nextTick,
   provide,
+  readonly,
   type Ref,
   ref,
   toValue,
@@ -82,7 +84,11 @@ export interface UseVariablesFormReturn {
   setKey: (entry: VariablesEntry, value: string) => void
   /** Turns pasted .env or JSON contents in an empty key into one row per variable. */
   pasteIntoKey: (event: ClipboardEvent, index: number) => void
-  /** Reads a .env file into rows. */
+  /** Changes the view, unless the JSON cannot be read: then it stays on JSON, returns false and keeps the text. */
+  changeView: (next: string) => boolean
+  /** The line numbers the last picked .env file had to skip. */
+  skippedLines: Readonly<Ref<readonly number[]>>
+  /** Reads a .env file into rows; the lines it cannot read are in `skippedLines`. */
   pickEnvFile: () => Promise<void>
   /** Replaces the values of listed keys and appends the other pairs. */
   mergePairs: (pairs: VariablesPair[]) => void
@@ -94,8 +100,7 @@ export interface UseVariablesFormReturn {
   check: (form: HTMLFormElement | null) => Promise<boolean>
 }
 
-const INVALID_FIELD =
-  ':is(input, textarea, button)[aria-invalid="true"], :is(input, textarea, button)[aria-required="true"]'
+const REQUIRED_FIELD = ':is(input, textarea, button)[aria-required="true"]'
 
 const isEmptyEntry = (entry: VariablesEntry) => !entry.key.trim() && !entry.value.trim()
 
@@ -183,7 +188,12 @@ function useJsonView(
       jsonError.value = copy().jsonInvalid
     }
   })
-  return { view, jsonText, jsonError }
+  const changeView = (next: string) => {
+    if (next !== 'JSON' && view.value === 'JSON' && jsonError.value) return false
+    view.value = next
+    return true
+  }
+  return { view, jsonText, jsonError, changeView }
 }
 
 function useEntryImport(
@@ -193,6 +203,7 @@ function useEntryImport(
   createEntry: () => VariablesEntry
 ) {
   const envFilePicker = useFilePicker({ accept: '.env,.txt,text/plain' })
+  const skippedLines = ref<number[]>([])
   const pasteIntoKey = (event: ClipboardEvent, index: number) => {
     const entry = entries.value[index]
     if (!entry || !isEmptyEntry(entry)) return
@@ -205,6 +216,7 @@ function useEntryImport(
     const [file] = await envFilePicker.open()
     if (!file) return
     const { parsed, invalidLines } = parseEnvFile(await file.text())
+    skippedLines.value = invalidLines
     if (!parsed.length && invalidLines.length) return
     view.value = 'Form'
     await nextTick()
@@ -219,7 +231,7 @@ function useEntryImport(
     const known = new Set(merged.map((entry) => entry.key.trim()))
     entries.value = [...merged, ...toEntries(pairs.filter((pair) => !known.has(pair.key)))]
   }
-  return { pasteIntoKey, pickEnvFile, mergePairs }
+  return { skippedLines, pasteIntoKey, pickEnvFile, mergePairs }
 }
 
 function useFormSubmit(
@@ -236,8 +248,8 @@ function useFormSubmit(
     }
     submitted.value = true
     if (valid()) return true
-    await nextTick()
-    form?.querySelector<HTMLElement>(INVALID_FIELD)?.focus()
+    if (await focusFirstInvalid(form)) return false
+    form?.querySelector<HTMLElement>(REQUIRED_FIELD)?.focus()
     return false
   }
 }
@@ -273,6 +285,7 @@ export function useVariablesForm(options: UseVariablesFormOptions): UseVariables
     json.view.value = 'Form'
     json.jsonText.value = '{}'
     json.jsonError.value = ''
+    imports.skippedLines.value = []
     submitted.value = false
   }
   return {
@@ -284,6 +297,7 @@ export function useVariablesForm(options: UseVariablesFormOptions): UseVariables
       entry.key = formatKey(value)
     },
     pasteIntoKey: imports.pasteIntoKey,
+    skippedLines: readonly(imports.skippedLines),
     pickEnvFile: () => imports.pickEnvFile(json.view),
     mergePairs: imports.mergePairs,
     reset,

@@ -1093,6 +1093,7 @@
 @source "../node_modules/@aziontech/ui/src/components/layout/app-layout/composables/use-app-layout-storage.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/app-layout/composables/use-region-focus.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/app-layout/composables/use-scroll-region-tab-stop.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/app-layout/lib/focus-region.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/app-layout/lib/split-nudge.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/app-layout/parts/app-layout-split-panel.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/bento-grid/bento-grid-cell/bento-grid-cell.vue";
@@ -1656,6 +1657,8 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-shortcuts/use-shortcuts.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-teleport-ready/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-teleport-ready/use-teleport-ready.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-time-range/index.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-time-range/use-time-range.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-translate/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-translate/use-translate.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-unsaved-changes/composables/use-leave-dialog.ts";

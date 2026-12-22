@@ -8,9 +8,11 @@
   export interface TicketMessageProps {
     /** The conversation item. */
     message: DetailTicketMessage
+    /** The author's photo URL; empty shows the initials. */
+    avatarSrc?: string
   }
 
-  const props = defineProps<TicketMessageProps>()
+  const props = withDefaults(defineProps<TicketMessageProps>(), { avatarSrc: '' })
 
   const files = computed(() => props.message.attachments.map((file) => ({ file })))
 </script>
@@ -19,6 +21,7 @@
   <MessageThreadItem
     :type="message.type"
     :author="message.author"
+    :avatar-src="avatarSrc"
     :from="message.from"
     :channel="message.channel || undefined"
     :timestamp="message.sentAt"

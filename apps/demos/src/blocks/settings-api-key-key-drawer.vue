@@ -118,6 +118,7 @@
     side="end"
     size="medium"
     :dismissible="!saving"
+    :closable="!saving"
     @update:open="requestOpen"
   >
     <DrawerContent>

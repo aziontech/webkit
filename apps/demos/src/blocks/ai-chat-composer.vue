@@ -17,7 +17,7 @@
     type AiChatInterruptError,
     interruptErrorText
   } from '@aziontech/ui/utils/ai-chat'
-  import { computed, nextTick, ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   import { AI_CHAT_COPY, type AiChatCopy } from './ai-chat.ai-chat-copy'
   import { sampleProviders } from './ai-chat.sample'
@@ -80,11 +80,6 @@
     emit('voice-start', event)
   }
 
-  function endVoice() {
-    voiceActive.value = false
-    void nextTick(() => inputEl.value?.focus())
-  }
-
   defineExpose({ focus: (options?: { preventScroll?: boolean }) => inputEl.value?.focus(options) })
 </script>
 
@@ -107,7 +102,6 @@
     {{ interruptErrorText(interruptErrors) }}
   </Alert>
   <PromptQueue
-    v-if="queued.length"
     :items="queued"
     @remove="(event, item) => emit('remove-queued', event, item.id)"
   />
@@ -127,7 +121,7 @@
     @submit="(event, { value }) => emit('submit', event, value)"
     @stop="emit('stop', $event)"
     @voice-start="startVoice"
-    @voice-end="endVoice"
+    @voice-end="voiceActive = false"
   >
     <template
       v-if="attachable"

@@ -1509,6 +1509,7 @@ Build in this order, every time. The `azion-ui` MCP server answers every lookup.
    Never hand-build a control, and never edit a copied block: pass your content and data through its props and handle its events. A block that needs a change gets it upstream, then `add <block-id> --force`.
 
    Demo flows run on sample data: replace the sample imports and the demo store in your own pages and glue with your data, and pass it to the blocks through their props. Never change the sample in a block copy.
+
 5. **If nothing existing fits, stop and report what is missing.** Do not invent it: no hand-made control, no guessed component, prop or import path.
 6. **Done** only when `npx @aziontech/ui check --strict`, the type check (`npm run type-check` when the app has that script, otherwise `npx vue-tsc --noEmit`) and the build pass, and `.github/workflows/azion-ui.yml` (written by `create` and `init`) is committed, so every pull request runs the same checks (§ Done below).
 
@@ -4317,7 +4318,7 @@ On the block page: [blocks/auth/auth-sign-in.md](blocks/auth/auth-sign-in.md).
 ## States
 
 - Login: default props, email step; the file walks through password, reset, sent and new-password.
-- SignUp: a work email and a password checked by `PasswordRequirements`, or Google or GitHub. Sign up emits `submit` `(event, { email, password })` and `provider-click`; when `loading` ends with no `error` the card says where the link went (or the app routes to CheckInbox). A failed request sets `error`: `service-unavailable`, `server-error`, `timeout` and `rate-limited` carry their own sign-up copy, any other text is a danger notice, all with Try again that re-sends the kept values; `email-taken` answers like a new address. `homeHref`, `docsHref`, `signInHref`, `termsHref`, `privacyHref` and `labels` set links and words.
+- SignUp: a work email and a password checked by `PasswordRequirements`, or Google or GitHub. Sign up emits `submit` `(event, { email, password })` and `provider-click`; when `loading` ends with no `error` the card says where the link went (or the app routes to CheckInbox). A failed request sets `error`: `service-unavailable`, `server-error`, `timeout` and `rate-limited` carry their own sign-up copy, any other text is a danger notice, all with Try again that repeats the request (the kept values, or the provider); `email-taken` answers like a new address. `homeHref`, `docsHref`, `signInHref`, `termsHref`, `privacyHref` and `labels` set links and words.
 - SessionExpired: `step="password"`, the email in `defaultValues`, `notice="session-expired"`: an info notice that clears on the next action.
 - Submitting: `loading` on the password step, the in-flight lock above.
 - ProvidersLoading: `providersLoading`, the provider placeholder above.
@@ -8633,7 +8634,7 @@ On the block page: [blocks/edit/edit-resource.md](blocks/edit/edit-resource.md).
 - UnsavedChanges: after one edit; the save bar is up with Discard and Save.
 - Saving: while the request is in flight; every field is read-only, so none can change under the save, Save is loading and Discard is disabled.
 - DataStream: a data stream from `stream` (the sample when left out) at its own settings route with General, Source, Sampling, Template and Destination; the destination fields follow the connector, Custom headers are `AttributeEditor` rows of Name and Value (up to 5) whose value turns into a masked `PasswordInput` when the name reads as a credential (Authorization, Cookie, a token, key, secret or password), Save checks every field and emits `submit` with the stream; the app sends one test record and passes `loading` while it runs and `error` when the destination refuses it, which raises the section `Alert` of the state-form-validation rule.
-- DestinationError: the destination refused the test record (`error`); the danger Alert with Send test record sits above Destination, the URL is invalid with the reason, and every other edit stays.
+- DestinationError: the destination refused the test record (`error`); the danger Alert with Send test record sits above Destination, the first field of the chosen connector (the URL here) is invalid with the reason, an…
 - StaleRecord: the form holds edits and the record changed elsewhere; the warning notice with Reload is up, Save asks before overwriting, Reload turns the notice into Edits discarded with Undo.
 - DangerZone: the settings end with the Danger zone; Delete project opens the typed-name confirmation, enabled only on a match, loading while the delete runs.
 - CacheSettings: one cache setting of an application; General, Browser cache, Edge cache and the collapsed Advanced cache key.
@@ -16072,7 +16073,7 @@ Compound API through `index.ts` (`PromptInput.AttachButton`, `PromptInput.Dictat
   - Events: _none_ (picked files go through the root: `update:files` / `reject`).
   - Slots: _none_.
   - `data-testid` fallback: `prompt-input-attach-button`.
-- `prompt-input-dictate-button/prompt-input-dictate-button.vue`: dictation. `browser` it uses the Web Speech API (`SpeechRecognition`, `webkitSpeechRecognition`) where the browser has it and renders nothing where it does not (checked after mount, so the server HTML never shows a control that will not work). While listening the transcript is written into the prompt after the text that was there, interim words included; text the reader types meanwhile is kept and dictation goes on after it, and a prompt emptied while listening (sent, or cleared) ends dictation without writing the rest. The control turns into Stop dictation. Its name changes with the action (`Dictate` / `Stop dictation`); it carries no `aria-pressed`. Errors end dictation: `not-allowed` reads `Microphone access is blocked`, `no-speech` and `aborted` read `Dictation stopped`, anything else `Dictation stopped. Try again`. With `transcriber` `app` the control only toggles `v-model:listening`; the app records and writes the text into the root's `v-model` itself (its own speech-to-text service).
+- `prompt-input-dictate-button/prompt-input-dictate-button.vue`: dictation. `browser` it uses the Web Speech API (`SpeechRecognition`, `webkitSpeechRecognition`) where the browser has it and renders nothing where it does not (checked after mount, so the server HTML never shows a control that will not work). While listening the transcript is written into the prompt after the text that was there, interim words included; text the reader types meanwhile is kept and dictation goes on after it, and a prompt the reader or the owner empties while listening (sent, or cleared) ends dictation without writing the rest. The control turns into Stop dictation. Its name changes with the action (`Dictate` / `Stop dictation`); it carries no `aria-pressed`. Errors end dictation: `not-allowed` reads `Microphone access is blocked`, `no-speech` and `aborted` read `Dictation stopped`, anything else `Dictation stopped. Try again`. With `transcriber` `app` the control only toggles `v-model:listening`; the app records and writes the text into the root's `v-model` itself (its own speech-to-text service).
   - Props: `ariaLabel?: string` (default `''`: empty uses `Dictate` / `Stop dictation`); `lang?: string` (default `''`: empty uses the provider locale); `transcriber?: 'browser' | 'app'` (default `'browser'`); `disabledReason?: string` (default `''`: why dictation is unavailable during a voice conversation: the control then stays focusable, `aria-disabled`, and carries the reason as its description, through `IconButton`'s `disabledReason`; while the whole composer is disabled its `fieldset` disables the control natively and the composer's own `disabledReason` says why).
   - v-model: `v-model:listening` `boolean` (default `false`; emits `update:listening`): whether dictation is on.
   - Events: _none_.
@@ -16947,7 +16948,7 @@ Use under a response for the sources behind it: an answer and its four sources, 
 - Caret: inside the last paragraph or heading, else after the last block; only while `streaming`.
 - Open fence while streaming: the card `data-testid="…__pending-code"` (language header over a `<pre>`; the header shows the same glyph the finished `CodeBlock` label shows for that language, `az az-terminal` for Bash,…
 - Maths: `data-slot="math"` on each formula (`span` inline, `div` with `data-display` for a block), `data-drawn` once KaTeX drew it; an open `$$` block while streaming shows its source in `…__pending-math` until it closes.
-- Table with no rows (its divider row is still streaming, or the answer has only a header): the header row alone, no empty state.
+- Table with no rows (its divider row is still streaming, or the answer has only a header): the header row alone (`data-header-only`), with no rule under it beside the frame and no empty state.
 - Not applicable: `disabled`, `readonly`, `invalid`, `loading` (before the first token the `ChatMessage` shows `ResponseLoading`), `empty` (no content renders nothing) and `error`.
 - Lists: a nested list carries `data-nested` (an unordered one uses circles); `data-ordered` switches to decimals.
 
@@ -32381,7 +32382,9 @@ Use as the frame of a console screen: every region at once. The navigation rail,
         <Breadcrumb :items="crumbs" />
       </template>
 
-      <main class="flex flex-col gap-(--spacing-lg) px-(--layout-boundary-inline) py-(--spacing-md)">
+      <main
+        class="flex flex-col gap-(--spacing-lg) px-(--layout-boundary-inline) py-(--spacing-md)"
+      >
         <PageHeader
           title="web-app-prod"
           description="The service that answers shop.example.com."
@@ -35926,7 +35929,7 @@ The root ships a **compound API**: an `index.ts` beside `sidebar-menu.vue` attac
   - **The row.** A `role="search"` box holding one row: a `medium` `Input` (32 px) with the `az-filter` glyph at its start, the placeholder `Filter…` and the accessible name `Filter <level>`, then, when the parent level holds two or more drill rows, a ghost `medium` `IconButton` (`az-layout-grid`, named `Go to another section`) that opens a `DropdownMenu`. The menu is titled by the parent level's label and lists the parent's drill rows as radio items, the current level checked. Picking another one replaces the current level with it (the stack keeps its depth: `Product UI › Components` becomes `Product UI › Blocks`) with the push slide and focus on the picker; it does not navigate. Under the row, while the query is not empty, the **scope switch**: a `small` `fluid` `ToggleGroup` named `Search scope` with two options, `In <level> · <n>` (the current level, selected by default) and `Everywhere · <n>` (the whole tree), each with its match count, so the reader sees how many matches lie outside the level before switching. Under it a `small` `ListState` (`filtered`, `count` = the rows the chosen scope shows) announces the result count and says `No matches` when nothing matches. The box takes `mb-(--spacing-sm)` like Back. Only the field carries an outline: the picker is ghost, so the row keeps one border colour.
   - **It sits under the Back trail**. The trail stays above the filter while it shows and while it holds a query, so every level above the current one stays one tap away during a search. The context's `filterShown` flag, which the filter sets when it shows and clears when it unmounts, only decides focus: after a push or a swap, focus goes to the picker button (to the field when there is no picker) instead of the last crumb.
   - **Filtering.** The query lives in the root and applies to the current level only while the scope is `In <level>`: a row stays when its label contains the query, compared without case and without accents; an inline row whose own label misses stays with only its children that match; a group with no row left is dropped, title included. The root clears the query whenever the stack changes (a push, a pop, a swap), so a level never opens pre-filtered; the filter sets the scope back to `In <level>` on the same changes.
-  - **Searching everywhere.** With the scope `Everywhere`, the current level shows every leaf row of the whole tree whose label contains the query (same folding), at any depth and under any drill level, in tree order. The rows are grouped by where they live: each group is titled with the path to the row, the labels of the drill levels above it and of its own group joined by ` / ` (`Product UI / Components / Actions`); the slash points neither way, so the title reads the same in both directions. Drill rows and inline rows that own children are not results: the trail and the picker reach levels, the results reach pages. A result is an ordinary row: it keeps its `href`, `active` state and `navigate` event, so a host that routes on `navigate` needs no change.
+  - **Searching everywhere.** With the scope `Everywhere`, the current level shows every leaf row of the whole tree whose label contains the query (same folding), at any depth and under any drill level, in tree order. The rows are grouped by where they live: each group is titled with the path to the row, the labels of the drill levels above it and of its own group joined by `/` (`Product UI / Components / Actions`); the slash points neither way, so the title reads the same in both directions. Drill rows and inline rows that own children are not results: the trail and the picker reach levels, the results reach pages. A result is an ordinary row: it keeps its `href`, `active` state and `navigate` event, so a host that routes on `navigate` needs no change.
   - **Keys.** In the field, `Escape` clears a non-empty query and stops there (an empty field lets `Escape` leave the level as usual); `ArrowLeft` / `ArrowRight` move the caret and never leave the level; `ArrowDown` moves focus to the first row the level shows; `Enter` with a query activates the first matching row. The scope switch is a `ToggleGroup` with its own keys (`Tab` reaches it after the field).
   - Props: `threshold?: number` (default `20`: the filter shows on a drill level holding more rows than this), `placeholder?: string` (default `''`: the field's placeholder; empty uses the locale catalog).
   - Test ids: `sidebar-menu-filter` on the box, `${testId}__input` on the field, `${testId}__picker` on the picker button and `${testId}__scope` on the scope switch.
@@ -36357,7 +36360,7 @@ Use it for the step rail of a create wizard: the first step is complete, the rea
 - Give each `Tabs.Trigger` and its `Tabs.Content` the same `value`; the panel is linked to its tab by that value for `aria-labelledby` and visibility. `Tabs.Content` is the `role="tabpanel"`. The compound has exactly three parts, the shadcn / Radix names: `List`, `Trigger`, `Content` (6.0 removed the `Item`, `Panel` and `Root` members, synonyms of these).
 - Any string or number is a valid `value`, spaces and punctuation included: the tab and panel ids are derived from it with every character outside `A-Z a-z 0-9 -` encoded, so `aria-controls` / `aria-labelledby` stay valid id tokens.
 - Type a variable that holds the active tab or a list of tab definitions with the exported `TabsValue` (`ref<TabsValue>('overview')`), never `string | number` spelled out or a cast.
-- Drive the active tab with `v-model` on the root, or seed it with `default-value`; with neither, or with a `v-model` that starts at `null`, the first enabled tab is selected as it is created, with one `update:modelValue`, so the server HTML already shows that tab active (`tabindex="0"`) and its panel visible, and hydration changes nothing. Triggers and panels register during setup, in render order, not on mount.
+- Drive the active tab with `v-model` on the root, or seed it with `default-value`; with neither, the first enabled tab is selected as it is created, so the server HTML already shows that tab active (`tabindex="0"`) and its panel visible, and hydration changes nothing. A `v-model` that starts at `null` gets the first enabled tab through one `update:modelValue`; its server HTML shows no active tab, so give it an initial value on a server-rendered page. Triggers and panels register during setup, in render order, not on mount.
 - `closable` only emits `close` with `(event, value)`: remove the tab and its panel from your data yourself; when the active tab unmounts, an uncontrolled root moves to the first enabled tab, also after the reader picked tabs in it, and a controlled root (`v-model`) emits nothing, so a route-bound value never turns into `null` (the app picks the next tab in its `close` handler).
 - `dirty` only marks the tab (a dot after the label, "Unsaved changes" for screen readers); guard the switch itself with `useUnsavedChanges().confirmLeave()` in the setter of the root's `v-model` when leaving must ask first.
 - The selection always comes from the root's value. A row of pressed / unpressed pills outside a `Tabs` root is a `ToggleGroup`, not loose `Tabs.Trigger`s (6.0 removed the item's `selected` prop).
@@ -39335,7 +39338,7 @@ demo_url: "https://design.azion.run/demos/console"
 
 > The first screen after sign-in. It gets people back to work: a short usage band, then the resources they use most, every row a link. A new account sees a first-access screen in its place.
 
-- Install: `npx @aziontech/ui add flow/home` (197 files)
+- Install: `npx @aziontech/ui add flow/home` (200 files)
 - Open: https://design.azion.run/demos/console
 - MCP: `search_demos("console home")`
 
@@ -39383,7 +39386,7 @@ demo_url: "https://design.azion.run/demos/console"
 
 ## Files
 
-The command writes 197 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+The command writes 200 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -39439,7 +39442,7 @@ demo_url: "https://design.azion.run/demos/console/create"
 
 > The way into a new project: import a repository from GitHub or deploy a template. It also holds the pages that follow a deploy: its progress and its result.
 
-- Install: `npx @aziontech/ui add flow/create` (248 files)
+- Install: `npx @aziontech/ui add flow/create` (251 files)
 - Open: https://design.azion.run/demos/console/create
 - MCP: `search_demos("creation center")`
 
@@ -39494,7 +39497,7 @@ demo_url: "https://design.azion.run/demos/console/create"
 
 ## Files
 
-The command writes 248 files: the pages and shared files below, the copies of 23 blocks and their parts, and one file of routes.
+The command writes 251 files: the pages and shared files below, the copies of 23 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -39550,7 +39553,7 @@ demo_url: "https://design.azion.run/demos/console/onboarding"
 
 > The setup of a new account, in three steps: name the organization, select a plan, answer two questions about your work. One form keeps the answers while the address follows the step.
 
-- Install: `npx @aziontech/ui add flow/onboarding` (176 files)
+- Install: `npx @aziontech/ui add flow/onboarding` (178 files)
 - Open: https://design.azion.run/demos/console/onboarding
 - MCP: `search_demos("onboarding")`
 
@@ -39590,7 +39593,7 @@ demo_url: "https://design.azion.run/demos/console/onboarding"
 
 ## Files
 
-The command writes 176 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+The command writes 178 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -39626,7 +39629,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 > One kind of record from start to finish. People list resources, create one, read its page, edit it, deploy it and delete it. Every step has its own address.
 
-- Install: `npx @aziontech/ui add flow/resources` (254 files)
+- Install: `npx @aziontech/ui add flow/resources` (257 files)
 - Open: https://design.azion.run/demos/console/resources
 - MCP: `search_demos("resources")`
 
@@ -39688,7 +39691,7 @@ demo_url: "https://design.azion.run/demos/console/resources"
 
 ## Files
 
-The command writes 254 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
+The command writes 257 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -39754,7 +39757,7 @@ demo_url: "https://design.azion.run/demos/console/network-lists"
 
 > The lists of IP addresses, ASNs or countries that firewall rules allow or block. People find a list, read its entries, copy it or delete it, and walk through a wizard that creates one.
 
-- Install: `npx @aziontech/ui add flow/network-lists` (132 files)
+- Install: `npx @aziontech/ui add flow/network-lists` (133 files)
 - Open: https://design.azion.run/demos/console/network-lists
 - MCP: `search_demos("network lists")`
 
@@ -39800,7 +39803,7 @@ demo_url: "https://design.azion.run/demos/console/network-lists"
 
 ## Files
 
-The command writes 132 files: the pages and shared files below, the copies of 10 blocks and their parts, and one file of routes.
+The command writes 133 files: the pages and shared files below, the copies of 10 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -39850,7 +39853,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 > The settings of an account: how it looks, who can use it, how it deploys and what it costs. Every page has its own address, so a link can point at one setting.
 
-- Install: `npx @aziontech/ui add flow/settings` (246 files)
+- Install: `npx @aziontech/ui add flow/settings` (248 files)
 - Open: https://design.azion.run/demos/console/settings
 - MCP: `search_demos("account settings")`
 
@@ -39926,7 +39929,7 @@ demo_url: "https://design.azion.run/demos/console/settings"
 
 ## Files
 
-The command writes 246 files: the pages and shared files below, the copies of 22 blocks and their parts, and one file of routes.
+The command writes 248 files: the pages and shared files below, the copies of 22 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -39991,7 +39994,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 > The page of the signed-in person: what they did, who they are, how they sign in and what they hear about. One page holds five tabs, and each tab has its own address.
 
-- Install: `npx @aziontech/ui add flow/profile` (132 files)
+- Install: `npx @aziontech/ui add flow/profile` (133 files)
 - Open: https://design.azion.run/demos/console/profile
 - MCP: `search_demos("profile")`
 
@@ -40036,7 +40039,7 @@ demo_url: "https://design.azion.run/demos/console/profile"
 
 ## Files
 
-The command writes 132 files: the pages and shared files below, the copies of 10 blocks and their parts, and one file of routes.
+The command writes 133 files: the pages and shared files below, the copies of 10 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -40085,7 +40088,7 @@ demo_url: "https://design.azion.run/demos/console/assistant"
 
 > A chat page for the Agent inside the console. People ask about their resources, read answers that hold text, charts and views, and approve an action before it runs.
 
-- Install: `npx @aziontech/ui add flow/assistant` (139 files)
+- Install: `npx @aziontech/ui add flow/assistant` (142 files)
 - Open: https://design.azion.run/demos/console/assistant
 - MCP: `search_demos("agent")`
 
@@ -40131,7 +40134,7 @@ demo_url: "https://design.azion.run/demos/console/assistant"
 
 ## Files
 
-The command writes 139 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
+The command writes 142 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -40184,7 +40187,7 @@ demo_url: "https://design.azion.run/demos/console/chat"
 
 > A chat app with its own frame: a rail with the conversations on one side and the open one beside it. The console navigation is gone, so the conversation is the whole app.
 
-- Install: `npx @aziontech/ui add flow/chat` (83 files)
+- Install: `npx @aziontech/ui add flow/chat` (85 files)
 - Open: https://design.azion.run/demos/console/chat
 - MCP: `search_demos("chat")`
 
@@ -40227,7 +40230,7 @@ demo_url: "https://design.azion.run/demos/console/chat"
 
 ## Files
 
-The command writes 83 files: the pages and shared files below, the copies of 5 blocks and their parts, and one file of routes.
+The command writes 85 files: the pages and shared files below, the copies of 5 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -40267,7 +40270,7 @@ demo_url: "https://design.azion.run/demos/console/workloads/storefront"
 
 > The details page of one workload, with the Agent in a drawer beside it. People ask about what they are looking at and keep the page in view.
 
-- Install: `npx @aziontech/ui add flow/workload` (125 files)
+- Install: `npx @aziontech/ui add flow/workload` (126 files)
 - Open: https://design.azion.run/demos/console/workloads/storefront
 - MCP: `search_demos("workload with an agent drawer")`
 
@@ -40305,7 +40308,7 @@ demo_url: "https://design.azion.run/demos/console/workloads/storefront"
 
 ## Files
 
-The command writes 125 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
+The command writes 126 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -40354,7 +40357,7 @@ demo_url: "https://design.azion.run/demos/console/support"
 
 > A help desk for the people who answer customers. They work through an inbox, reply to a ticket, look up who wrote it, and keep the answers they reuse.
 
-- Install: `npx @aziontech/ui add flow/support` (163 files)
+- Install: `npx @aziontech/ui add flow/support` (164 files)
 - Open: https://design.azion.run/demos/console/support
 - MCP: `search_demos("support")`
 
@@ -40407,7 +40410,7 @@ demo_url: "https://design.azion.run/demos/console/support"
 
 ## Files
 
-The command writes 163 files: the pages and shared files below, the copies of 13 blocks and their parts, and one file of routes.
+The command writes 164 files: the pages and shared files below, the copies of 13 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -40537,7 +40540,7 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 > The console's security area. People decide which requests get through, tune the WAF, manage a DNS zone and keep the lists of revoked client certificates up to date.
 
-- Install: `npx @aziontech/ui add flow/secure` (212 files)
+- Install: `npx @aziontech/ui add flow/secure` (213 files)
 - Open: https://design.azion.run/demos/console/firewall
 - MCP: `search_demos("secure")`
 
@@ -40602,7 +40605,7 @@ demo_url: "https://design.azion.run/demos/console/firewall"
 
 ## Files
 
-The command writes 212 files: the pages and shared files below, the copies of 17 blocks and their parts, and one file of routes.
+The command writes 213 files: the pages and shared files below, the copies of 17 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -40665,7 +40668,7 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 
 > The console's storage area. People keep files in Object Storage buckets, and read and query the tables of a SQL database.
 
-- Install: `npx @aziontech/ui add flow/store` (186 files)
+- Install: `npx @aziontech/ui add flow/store` (188 files)
 - Open: https://design.azion.run/demos/console/object-storage
 - MCP: `search_demos("store")`
 
@@ -40716,7 +40719,7 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 
 ## Files
 
-The command writes 186 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
+The command writes 188 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -40770,7 +40773,7 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 > The console's monitoring area. People read traffic, alerts, events and scores here, stream logs to their own platform and purge the cache.
 
-- Install: `npx @aziontech/ui add flow/observe` (229 files)
+- Install: `npx @aziontech/ui add flow/observe` (232 files)
 - Open: https://design.azion.run/demos/console/data-stream
 - MCP: `search_demos("observe")`
 
@@ -40838,7 +40841,7 @@ demo_url: "https://design.azion.run/demos/console/data-stream"
 
 ## Files
 
-The command writes 229 files: the pages and shared files below, the copies of 18 blocks and their parts, and one file of routes.
+The command writes 232 files: the pages and shared files below, the copies of 18 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -41061,7 +41064,7 @@ demo_url: "https://design.azion.run/demos/console/workloads"
 
 > The list of workloads, the page of one workload, and the domains they answer on. It takes a person from finding a workload to deploying it and putting a domain on it.
 
-- Install: `npx @aziontech/ui add flow/workloads` (244 files)
+- Install: `npx @aziontech/ui add flow/workloads` (246 files)
 - Open: https://design.azion.run/demos/console/workloads
 - MCP: `search_demos("workloads and domains")`
 
@@ -41122,7 +41125,7 @@ demo_url: "https://design.azion.run/demos/console/workloads"
 
 ## Files
 
-The command writes 244 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
+The command writes 246 files: the pages and shared files below, the copies of 20 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -41188,7 +41191,7 @@ demo_url: "https://design.azion.run/demos/console/deployments"
 
 > Every deployment of the account in one list, and a page for each. People come here to see what went out, find out why one failed, and run or promote it again.
 
-- Install: `npx @aziontech/ui add flow/deployments` (194 files)
+- Install: `npx @aziontech/ui add flow/deployments` (197 files)
 - Open: https://design.azion.run/demos/console/deployments
 - MCP: `search_demos("deployments")`
 
@@ -41234,7 +41237,7 @@ demo_url: "https://design.azion.run/demos/console/deployments"
 
 ## Files
 
-The command writes 194 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+The command writes 197 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -41285,7 +41288,7 @@ demo_url: "https://design.azion.run/demos/console/applications"
 
 > The applications of an account as cards, and the page of one application. It suits a set of items people scan by status before they open one.
 
-- Install: `npx @aziontech/ui add flow/applications` (198 files)
+- Install: `npx @aziontech/ui add flow/applications` (201 files)
 - Open: https://design.azion.run/demos/console/applications
 - MCP: `search_demos("applications")`
 
@@ -41333,7 +41336,7 @@ demo_url: "https://design.azion.run/demos/console/applications"
 
 ## Files
 
-The command writes 198 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+The command writes 201 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -41386,7 +41389,7 @@ demo_url: "https://design.azion.run/demos/console/functions"
 
 > A function from its code to its last runs. People edit the code and arguments, change the settings, and read what each invocation did.
 
-- Install: `npx @aziontech/ui add flow/functions` (147 files)
+- Install: `npx @aziontech/ui add flow/functions` (149 files)
 - Open: https://design.azion.run/demos/console/functions
 - MCP: `search_demos("functions")`
 
@@ -41437,7 +41440,7 @@ demo_url: "https://design.azion.run/demos/console/functions"
 
 ## Files
 
-The command writes 147 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
+The command writes 149 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -41495,7 +41498,7 @@ demo_url: "https://design.azion.run/demos/console/variables"
 
 > The environment variables of an account. People scan the keys already saved, then create, edit, clone or delete variables without leaving the list.
 
-- Install: `npx @aziontech/ui add flow/variables` (121 files)
+- Install: `npx @aziontech/ui add flow/variables` (122 files)
 - Open: https://design.azion.run/demos/console/variables
 - MCP: `search_demos("variables")`
 
@@ -41535,7 +41538,7 @@ demo_url: "https://design.azion.run/demos/console/variables"
 
 ## Files
 
-The command writes 121 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
+The command writes 122 files: the pages and shared files below, the copies of 9 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -41583,7 +41586,7 @@ demo_url: "https://design.azion.run/demos/console/connectors"
 
 > The connectors applications send requests to: an HTTP origin, an Object Storage bucket or a Live Ingest endpoint. People find one in the list, or open a form page to create or change it.
 
-- Install: `npx @aziontech/ui add flow/connectors` (194 files)
+- Install: `npx @aziontech/ui add flow/connectors` (195 files)
 - Open: https://design.azion.run/demos/console/connectors
 - MCP: `search_demos("connectors")`
 
@@ -41627,7 +41630,7 @@ demo_url: "https://design.azion.run/demos/console/connectors"
 
 ## Files
 
-The command writes 194 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+The command writes 195 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -41678,7 +41681,7 @@ demo_url: "https://design.azion.run/demos/console/custom-pages"
 
 > The error pages an account serves in place of the default ones. Each custom page is a set: one file per status code, served from a connector.
 
-- Install: `npx @aziontech/ui add flow/custom-pages` (168 files)
+- Install: `npx @aziontech/ui add flow/custom-pages` (170 files)
 - Open: https://design.azion.run/demos/console/custom-pages
 - MCP: `search_demos("custom pages")`
 
@@ -41721,7 +41724,7 @@ demo_url: "https://design.azion.run/demos/console/custom-pages"
 
 ## Files
 
-The command writes 168 files: the pages and shared files below, the copies of 15 blocks and their parts, and one file of routes.
+The command writes 170 files: the pages and shared files below, the copies of 15 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -41770,7 +41773,7 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 
 > A catalog of integrations and templates. People find an integration, install it on one of their applications and change its settings, or pick a template to start a project.
 
-- Install: `npx @aziontech/ui add flow/marketplace` (178 files)
+- Install: `npx @aziontech/ui add flow/marketplace` (180 files)
 - Open: https://design.azion.run/demos/console/marketplace
 - MCP: `search_demos("marketplace")`
 
@@ -41820,7 +41823,7 @@ demo_url: "https://design.azion.run/demos/console/marketplace"
 
 ## Files
 
-The command writes 178 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
+The command writes 180 files: the pages and shared files below, the copies of 16 blocks and their parts, and one file of routes.
 
 ### Pages
 
@@ -41872,7 +41875,7 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 > The screens a console shows when there is nothing normal to show: loading, first use, a failed page, a failed request to a website, a form with mistakes and an upload. Each one has its own address, so you can copy the one you need.
 
-- Install: `npx @aziontech/ui add flow/states` (213 files)
+- Install: `npx @aziontech/ui add flow/states` (215 files)
 - Open: https://design.azion.run/demos/console/states/loading
 - MCP: `search_demos("states")`
 
@@ -41923,7 +41926,7 @@ demo_url: "https://design.azion.run/demos/console/states/loading"
 
 ## Files
 
-The command writes 213 files: the pages and shared files below, the copies of 24 blocks and their parts, and one file of routes.
+The command writes 215 files: the pages and shared files below, the copies of 24 blocks and their parts, and one file of routes.
 
 ### Pages
 

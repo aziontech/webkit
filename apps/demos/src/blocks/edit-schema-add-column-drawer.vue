@@ -113,7 +113,10 @@
               :hint="copy.columnGroupHint"
             >
               <div class="flex w-full min-w-0 flex-col gap-(--spacing-md)">
-                <Field :invalid="!!columnNameError">
+                <Field
+                  required
+                  :invalid="!!columnNameError"
+                >
                   <Field.Label>{{ copy.nameLabel }}</Field.Label>
                   <Input
                     v-model="columnForm.name"

@@ -22,7 +22,7 @@
   },
   {
    "name": "CheckInbox",
-   "summary": "The /signup/verify screen: where the verification link went (`email`), the resend prompt (`resend` event, answered with `loading`), and a secondary Return to sign in action (`signInHref`).",
+   "summary": "The /signup/verify screen: where the verification link went (`email`), the resend prompt (`resend` event, answered with `loading`, then `error` when it failed), and a secondary Return to sign in action (`signInHref`).",
    "file": "blocks/auth/auth-sign-in/variants/check-inbox.vue"
   },
   {

@@ -62,7 +62,7 @@
         <div class="flex flex-col">
           <dt class="text-label-sm text-(--text-muted)">{{ copy.summaryErrors }}</dt>
           <dd
-            class="m-0 text-heading-xs tabular-nums text-(--text-default) data-raised:text-(--danger-foreground)"
+            class="m-0 text-heading-xs tabular-nums text-(--text-default) data-raised:text-(--text-danger)"
             :data-raised="summary.errors ? true : null"
           >
             <Skeleton
@@ -73,7 +73,7 @@
             <template v-else>
               <span aria-hidden="true">{{ formatNumber(summary.errors) }}</span>
               <span class="sr-only">{{
-                copy.errorsAriaLabel(summary.errors, errorShareLabel)
+                copy.errorsAriaLabel(summary.errors, errorShareLabel, formatNumber(summary.errors))
               }}</span>
             </template>
           </dd>

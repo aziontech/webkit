@@ -347,7 +347,7 @@
               <template #default>
                 <DataTable
                   v-bind="tableProps"
-                  :loading="loading"
+                  :loading="firstLoad"
                   sortable
                   :bordered="false"
                   :aria-label="activeView?.label ?? copy.tableAriaLabel"

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import PageHeader from '@aziontech/ui/page-header'
@@ -8,13 +7,18 @@
 
   import { signUpEmail } from './auth-sign-in.sample'
   import { fillCopy, resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
+  import { type CardNotice, signUpFailureNotice } from './auth-sign-in.sign-in-rules'
   import SignInFrame from './auth-sign-in-sign-in-frame.vue'
+  import SignInNotice from './auth-sign-in-sign-in-notice.vue'
+  import type { SignUpFailure } from './auth-sign-in-sign-up-card.vue'
 
   export interface CheckInboxProps {
     /** The address the verification link went to; empty, the sample address. */
     email?: string
-    /** Another link is being sent: Resend email spins; when it ends the card confirms the new link. */
+    /** Another link is being sent: Resend email spins; when it ends with no error the card confirms the new link. */
     loading?: boolean
+    /** Why the last resend failed, a kind or a message, shown with Try again. */
+    error?: Exclude<SignUpFailure, 'email-taken'> | (string & {})
     /** Where the product mark leads. */
     homeHref?: string
     /** Where the Documentation button leads. */
@@ -28,6 +32,7 @@
   const props = withDefaults(defineProps<CheckInboxProps>(), {
     email: '',
     loading: false,
+    error: '',
     homeHref: '/home',
     docsHref: '/docs',
     signInHref: '/login',
@@ -45,18 +50,35 @@
   }))
 
   const address = computed(() => props.email || signUpEmail)
-  const resent = ref(false)
+  const outcome = (): CardNotice | null =>
+    props.error
+      ? signUpFailureNotice(props.error, copy.value)
+      : {
+          severity: 'success',
+          label: fillCopy(copy.value.resent, { email: address.value })
+        }
+
+  const cardNotice = ref<CardNotice | null>(props.error ? outcome() : null)
 
   watch(
     () => props.loading,
     (now, before) => {
-      if (before && !now) resent.value = true
+      if (before && !now) cardNotice.value = outcome()
+    }
+  )
+  watch(
+    () => props.error,
+    (next) => {
+      if (next) cardNotice.value = outcome()
+      else if (cardNotice.value?.retry && !props.loading) cardNotice.value = null
     }
   )
 
+  const requestResend = (event: MouseEvent) => emit('resend', event, address.value)
+
   const resend = (event: MouseEvent) => {
-    resent.value = false
-    emit('resend', event, address.value)
+    cardNotice.value = null
+    requestResend(event)
   }
 </script>
 
@@ -80,11 +102,13 @@
               :description="fillCopy(copy.verifySent, { address })"
             />
 
-            <Alert
-              v-if="resent"
-              severity="success"
-              size="small"
-              :label="fillCopy(copy.resent, { email: address })"
+            <SignInNotice
+              v-if="cardNotice"
+              :key="cardNotice.label"
+              :notice="cardNotice"
+              :retry-label="copy.retry"
+              :loading="loading"
+              @retry="requestResend"
             />
 
             <p class="text-body-sm text-(--text-default)">

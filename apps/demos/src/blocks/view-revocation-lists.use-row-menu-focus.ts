@@ -5,8 +5,9 @@ export function useRowMenuFocus(
   rootEl: Ref<HTMLElement | null>,
   rowKey: () => string
 ): void {
+  let key = ''
   watch(open, async (isOpen) => {
-    const key = rowKey()
+    if (isOpen) key = rowKey()
     if (isOpen || !key) return
     await nextTick()
     await nextTick()

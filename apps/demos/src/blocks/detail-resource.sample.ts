@@ -112,7 +112,16 @@ export const sampleService: ServiceSummary = {
   environments: ['Production', 'Preview'],
   author: 'Ethan Brooks',
   authorAvatar: ethanBrooksAvatar,
-  createdAt: new Date(Date.UTC(2026, 8, 22, 14, 30))
+  createdAt: new Date(Date.UTC(2026, 8, 22, 14, 30)),
+  deploymentSetting: {
+    name: 'acme-production',
+    href: '/settings/build-deployment',
+    bindingPolicy: 'strict',
+    deploymentPolicy: 'single',
+    canary: true,
+    skewProtection: true,
+    sharedWith: ['service-05', 'service-09']
+  }
 }
 
 export const serviceEnvironments = [
@@ -146,7 +155,7 @@ export const firstDeployServices: FirstDeployService[] = [
     live: false,
     createdBy: 'Jane Doe',
     createdByAvatar: janeDoeAvatar,
-    createdAt: '2026-11-12T10:00:00Z'
+    createdAt: new Date(referenceTime - 2 * 60_000).toISOString()
   },
   {
     id: '1020655',
@@ -243,7 +252,7 @@ export const serviceTopology = {
     eyebrow: 'Domains',
     icon: 'az az-globe',
     title: 'service-01.example.com',
-    status: `${serviceDomains.length} hostnames`,
+    status: `${serviceDomains.length} hosts`,
     severity: 'neutral',
     fields: [
       {
@@ -401,7 +410,7 @@ export const applicationTargets: Record<string, TopologyTarget> = {
     unbound: 'Requests reach the application without inspection.'
   },
   function: {
-    kind: 'Function instance',
+    kind: 'Function',
     noun: 'function instance',
     icon: 'az az-code',
     options: [

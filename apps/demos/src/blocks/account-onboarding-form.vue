@@ -2,30 +2,27 @@
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
+  import { type PaymentBrandId } from '@aziontech/ui/payment-brand'
+  import { type PaymentCardFormValue } from '@aziontech/ui/payment-card-form'
   import { type PlanFeatureListItem } from '@aziontech/ui/plan-feature-list'
   import Progress from '@aziontech/ui/progress'
   import { type TagSeverity, type TagVariant } from '@aziontech/ui/tag'
   import { useContentHeight } from '@aziontech/ui/use-content-height'
   import { useEnterFrom } from '@aziontech/ui/use-enter-from'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
-  import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
+  import { computed, nextTick, reactive, ref, useId } from 'vue'
 
   import { ONBOARDING_FORM_COPY, type OnboardingFormCopy } from './account-onboarding-form.onboarding-form-copy'
-  import {
-    accentColorsOf,
-    blankAddress,
-    blankCard,
-    onboardingStepsOf
-  } from './account-onboarding-form.onboarding-form-data'
+  import { accentColorsOf, onboardingStepsOf } from './account-onboarding-form.onboarding-form-data'
   import { sampleAccount, samplePlans } from './account-onboarding-form.sample'
   import { useCreateOutcome } from './account-onboarding-form.use-create-outcome'
+  import { cardOnFileOf, useUpgradeDraft } from './account-onboarding-form.use-upgrade-draft'
   import OnboardingHeader from './account-onboarding-form-onboarding-header.vue'
   import OrganizationPreview from './account-onboarding-form-organization-preview.vue'
   import OrganizationStep from './account-onboarding-form-organization-step.vue'
   import PlanStep from './account-onboarding-form-plan-step.vue'
   import ProfileStep from './account-onboarding-form-profile-step.vue'
   import UpgradeDrawer from './account-onboarding-form-upgrade-drawer.vue'
-  import type { OnboardingFormCard } from './account-onboarding-form-upgrade-payment-card.vue'
 
   /** How often a paid plan is billed. */
   export type OnboardingFormBillingPeriod = 'monthly' | 'yearly'
@@ -88,6 +85,8 @@
     address: OnboardingFormAddress
     /** Last four digits of the card on file. */
     cardLast4: string
+    /** Brand of the card on file; Visa when left out. */
+    cardBrand?: PaymentBrandId
   }
 
   /** The answers Create organization sends. */
@@ -104,6 +103,8 @@
     billingPeriod: OnboardingFormBillingPeriod
     /** Billing address chosen in the upgrade drawer. */
     billingAddress: OnboardingFormAddress
+    /** The new card typed in the upgrade drawer, or null for the card on file. */
+    card: PaymentCardFormValue | null
     /** How the platform will be used. */
     usage: string
     /** The person's role. */
@@ -178,20 +179,17 @@
   const planSubmitted = ref(false)
   const period = ref<OnboardingFormBillingPeriod>('yearly')
   const editing = ref(false)
-  const card = ref<OnboardingFormCard>({
-    last4: account.value.cardLast4,
-    brand: 'visa',
-    value: blankCard()
-  })
+  const card = ref(cardOnFileOf(account.value))
   const address = reactive({ useAccountInformation: true, ...account.value.address })
+  const {
+    answers: upgradeAnswers,
+    start: startUpgradeDraft,
+    confirm: confirmUpgradeDraft,
+    clear: clearUpgrade
+  } = useUpgradeDraft(() => account.value, { period, card, editing, address })
 
   const upgrade = computed(() =>
     pendingPlanId.value ? plans.value.find((item) => item.value === pendingPlanId.value) : undefined
-  )
-
-  watch(
-    () => address.useAccountInformation,
-    (useAccount) => Object.assign(address, useAccount ? account.value.address : blankAddress)
   )
 
   const selectPlan = (value: string | undefined) => {
@@ -199,12 +197,11 @@
     planSubmitted.value = false
     if (!plans.value.find((item) => item.value === value)?.charge) {
       plan.value = value
+      clearUpgrade()
       return
     }
     pendingPlanId.value = value
-    period.value = 'yearly'
-    editing.value = false
-    Object.assign(address, { useAccountInformation: true, ...account.value.address })
+    startUpgradeDraft()
     upgradeOpen.value = true
   }
 
@@ -233,6 +230,7 @@
 
   const confirmUpgrade = () => {
     plan.value = pendingPlanId.value
+    confirmUpgradeDraft()
     onOpenChange(false)
     if (!lastStep.value) void goTo(step.value + 1)
   }
@@ -244,40 +242,45 @@
   const creating = computed(() => props.loading)
   const outcome = ref('')
 
+  const stepValid = (position: number) => {
+    if (position === 0) return Boolean(fullName.value.trim() && organizationName.value.trim())
+    if (position === 1) return Boolean(plan.value)
+    return Boolean(usage.value && role.value)
+  }
+
+  const showMissing = async (position: number) => {
+    if (position === 0) organizationSubmitted.value = true
+    else if (position === 1) planSubmitted.value = true
+    else profileSubmitted.value = true
+    if (position !== step.value) await goTo(position)
+    await focusFirstInvalid(formEl.value)
+  }
+
   const createOrganization = (event: Event) => {
     if (creating.value) return
-    profileSubmitted.value = true
     outcome.value = ''
-    if (!usage.value || !role.value || !plan.value) return
-    const { useAccountInformation: _reuse, ...billingAddress } = address
+    const missing = steps.value.findIndex((_, position) => !stepValid(position))
+    if (missing >= 0 || !plan.value || !usage.value || !role.value) {
+      void showMissing(missing)
+      return
+    }
     emit('submit', event, {
       fullName: fullName.value.trim(),
       organizationName: organizationName.value.trim(),
       accent: accent.value,
       plan: plan.value,
-      billingPeriod: period.value,
-      billingAddress,
+      ...upgradeAnswers.value,
       usage: usage.value,
       role: role.value,
       session: session.value
     })
   }
 
-  const stepValid = (position: number) => {
-    organizationSubmitted.value ||= position === 0
-    planSubmitted.value ||= position === 1
-    if (position === 0) return Boolean(fullName.value.trim() && organizationName.value.trim())
-    return position !== 1 || Boolean(plan.value)
-  }
-
   const onSubmit = (event: Event) => {
     if (creating.value) return
-    if (!stepValid(step.value)) {
-      void focusFirstInvalid(formEl.value)
-      return
-    }
     if (lastStep.value) createOrganization(event)
-    else void goTo(step.value + 1)
+    else if (stepValid(step.value)) void goTo(step.value + 1)
+    else void showMissing(step.value)
   }
 
   const back = () => {
@@ -292,6 +295,7 @@
     accent.value = 'orange'
     organizationSubmitted.value = false
     plan.value = undefined
+    clearUpgrade()
     planSubmitted.value = false
     usage.value = undefined
     role.value = undefined

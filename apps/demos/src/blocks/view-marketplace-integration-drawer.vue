@@ -38,6 +38,8 @@
     applications: string[]
     /** The last install run of this integration; idle when none ran. */
     run: IntegrationRun
+    /** Another integration is installing, so Install is disabled with that reason. */
+    blocked?: boolean
     /** The integration's own page; empty, View details is not shown. */
     detailsHref?: string
     /** Copy that replaces the English defaults, key by key. */
@@ -45,6 +47,7 @@
   }
 
   const props = withDefaults(defineProps<IntegrationDrawerProps>(), {
+    blocked: false,
     detailsHref: '',
     labels: () => ({})
   })
@@ -161,7 +164,7 @@
             <DropdownMenu
               v-if="available.length"
               :items="menuItems"
-              :disabled="running"
+              :disabled="running || blocked"
               side="bottom"
               align="end"
               @select="onSelect"
@@ -178,6 +181,8 @@
                   icon-position="trailing"
                   :variant="installed.length ? 'outline' : 'primary'"
                   size="medium"
+                  :disabled="blocked"
+                  :disabled-reason="copy.anotherInstallRunning"
                   :loading="running"
                   :loading-label="copy.installingAriaLabel(integration.name)"
                 />

@@ -329,7 +329,7 @@ To go live, render the block from the route that owns the session and pass what 
 - `SessionExpired` — The /login screen after a session expires: it opens on the password step for the same email, with an info Alert that clears on the next action.
 - `ProvidersLoading` — The /login screen while the identity providers load: two `Skeleton` bars in a `role="status"` region named Preparing sign-in providers take the place of the Google and GitHub buttons; email sign-in works meanwhile.
 - `Submitting` — Sign in in flight: the password step with the primary Button loading, the fieldset disabled and the form marked busy until the request answers.
-- `CheckInbox` — The /signup/verify screen: where the verification link went (`email`), the resend prompt (`resend` event, answered with `loading`), and a secondary Return to sign in action (`signInHref`).
+- `CheckInbox` — The /signup/verify screen: where the verification link went (`email`), the resend prompt (`resend` event, answered with `loading`, then `error` when it failed), and a secondary Return to sign in action (`signInHref`).
 - `IncorrectCredentials` — 401 on Sign in, on the password step of the same two-step card: the message on the password field (`invalid`, `Field.Error`, neutral words that never say which half was wrong), the password cleared and focused, and no notice.
 - `ServiceUnavailable` — 503 on Sign in, on the password step: a warning message that keeps the credentials and carries Try again, the only move left.
 - `ServerError` — 500 on Sign in, on the password step: tied to no field, so where the console would toast, the card keeps a danger message with Try again.

@@ -9,6 +9,7 @@
   import Tag from '@aziontech/ui/tag'
   import Tooltip from '@aziontech/ui/tooltip'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import { downloadCsv, toCsv } from '@aziontech/ui/utils/csv'
   import { computed, ref } from 'vue'
 
   import {
@@ -84,11 +85,18 @@
 
   const STATUS_CELL_CLASS =
     'min-w-0 truncate text-body-code-sm tabular-nums text-(--text-default) ' +
-    'data-[severity=danger]:text-(--danger-foreground) data-[severity=warning]:text-(--warning-foreground)'
+    'data-[severity=danger]:text-(--text-danger)'
+
+  const downloadLog = (_event: Event, rows: EventRow[]) => {
+    const columns = props.columns
+      .map(({ id, accessorKey, header }) => ({ id: id ?? accessorKey ?? '', header: header ?? '' }))
+      .filter((column) => column.header)
+    downloadCsv('events.csv', toCsv({ columns, rows }))
+  }
 
   defineExpose({
     /** Downloads the log shown as CSV. */
-    exportCsv: () => tableEl.value?.exportCsv({ filename: 'events.csv' })
+    exportCsv: () => tableEl.value?.exportCsv()
   })
 </script>
 
@@ -106,6 +114,7 @@
         max-height="100%"
         class="w-full"
         :loading="loading"
+        @export="downloadLog"
         @row-click="(event: MouseEvent | KeyboardEvent, row: EventRow) => emit('open', event, row)"
       >
         <template #header-detail>
@@ -126,9 +135,9 @@
           </Tooltip>
         </template>
 
-        <template #cell-time="{ value }">
+        <template #cell-time="{ row }">
           <span class="min-w-0 truncate text-body-code-sm tabular-nums text-(--text-muted)">
-            {{ value }}
+            {{ row.time }}
           </span>
         </template>
 
@@ -161,11 +170,16 @@
                 row.sourceLabel
               }}</span>
             </div>
-            <span class="whitespace-normal break-words text-(--text-default)">{{ value }}</span>
+            <span
+              dir="auto"
+              class="whitespace-normal break-words text-(--text-default) [text-align:-webkit-match-parent] [text-align:match-parent]"
+              >{{ value }}</span
+            >
           </div>
           <span
             v-else
-            class="min-w-0 truncate text-(--text-default)"
+            dir="auto"
+            class="min-w-0 truncate text-(--text-default) [text-align:-webkit-match-parent] [text-align:match-parent]"
             >{{ value }}</span
           >
         </template>
@@ -185,7 +199,8 @@
           #[`cell-${field.id}`]="{ value }"
         >
           <span
-            class="min-w-0 truncate text-(--text-default) data-mono:text-body-code-sm data-numeric:tabular-nums"
+            dir="auto"
+            class="min-w-0 truncate text-(--text-default) [text-align:-webkit-match-parent] [text-align:match-parent] data-mono:text-body-code-sm data-numeric:tabular-nums"
             :data-mono="field.mono || null"
             :data-numeric="field.align === 'end' || null"
           >

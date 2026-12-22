@@ -58,7 +58,7 @@ json_url: https://design.azion.run/components/doc-frame.json
 
 ## Related
 
-- `DocProse`: the page contract around it. The frame marks itself `data-doc-block`, so it takes the block rung of the prose ladder, and its caption and hint arrive unclassed for the page to style.
+- `DocProse`: the page contract around it. The frame marks itself `data-doc-block`, so it takes the block rung of the prose ladder, and the page's own link, bold and code rules win in its caption and hint; outside a page the frame styles them itself (a link, a bold run in `--text-default` with no added weight, a code chip).
 - `DocCallout`: the other block-level interruption; a callout carries words, a frame carries media.
 
 ## API

@@ -27,7 +27,14 @@
   import { resourceCode } from '@aziontech/ui/utils/resource-definition'
   import { computed, ref, watch } from 'vue'
 
-  import { customPageResourceOf, customPageStatusLabel } from './view-custom-pages.custom-page-resource'
+  import {
+    codeLabel,
+    customPageColumnFields,
+    customPageResourceOf,
+    type CustomPageRow,
+    customPageRowsOf,
+    customPageStatusLabel
+  } from './view-custom-pages.custom-page-resource'
   import { CUSTOM_PAGES_COPY, type CustomPagesCopy } from './view-custom-pages.custom-pages-copy'
   import { sampleCustomPages } from './view-custom-pages.sample'
   import CustomPageRowActions from './view-custom-pages-custom-page-row-actions.vue'
@@ -122,7 +129,8 @@
 
   const columns = computed<TableColumn[]>(() => [
     ...definition.value.columns.map((column, index) => ({
-      accessorKey: column.key,
+      id: column.key,
+      accessorKey: customPageColumnFields[column.key] ?? column.key,
       header: column.header,
       sortable: column.sortable ?? false,
       principal: index === 0,
@@ -131,6 +139,14 @@
     })),
     { id: 'actions', type: 'action', hideable: false }
   ])
+
+  const rows = computed(() => customPageRowsOf(copy.value, items.value))
+  const fetchRows = async (
+    params: CollectionFetchParams
+  ): Promise<CollectionFetchResult<CustomPageRow>> => {
+    const result = await props.fetch!(params)
+    return { ...result, items: customPageRowsOf(copy.value, result.items) }
+  }
 
   const {
     paginationProps,
@@ -144,9 +160,9 @@
     error: fetchError,
     loading: fetching
   } = useCollection({
-    ...(props.fetch ? { fetch: props.fetch } : { items }),
+    ...(props.fetch ? { fetch: fetchRows } : { items: rows }),
     columns,
-    filtering: { fields: ['name', 'id', 'connector', 'status'] },
+    filtering: { fields: ['name', 'id', 'connector', 'statusLabel'] },
     propertyFiltering: {
       properties,
       defaultQuery: {
@@ -187,25 +203,25 @@
     else emit('retry', event)
   }
 
-  const tableEl = ref<TableExposed<ViewCustomPagesRecord> | null>(null)
+  const tableEl = ref<TableExposed<CustomPageRow> | null>(null)
   const exportCsv = () => tableEl.value?.exportCsv({ filename: `${definition.value.id}.csv` })
 
   const pending = ref<ViewCustomPagesRecord | null>(null)
   const deleteOpen = ref(false)
 
-  const askDelete = (row: ViewCustomPagesRecord) => {
-    pending.value = row
+  const askDelete = (row: CustomPageRow) => {
+    pending.value = row.record
     deleteOpen.value = true
   }
 
-  const onRowOpen = (event: MouseEvent | KeyboardEvent, row: ViewCustomPagesRecord) => {
+  const onRowOpen = (event: MouseEvent | KeyboardEvent, row: CustomPageRow) => {
     if (event instanceof KeyboardEvent)
-      emit('row-action', event, { value: 'edit', customPage: row })
+      emit('row-action', event, { value: 'edit', customPage: row.record })
   }
 
-  const onRowAction = (event: Event, value: DropdownMenuItemValue, row: ViewCustomPagesRecord) => {
+  const onRowAction = (event: Event, value: DropdownMenuItemValue, row: CustomPageRow) => {
     if (value === 'delete') askDelete(row)
-    else emit('row-action', event, { value, customPage: row })
+    else emit('row-action', event, { value, customPage: row.record })
   }
 
   const confirmDelete = (event: Event) => {
@@ -315,7 +331,7 @@
             <DataTable
               ref="tableEl"
               v-bind="tableProps"
-              :loading="loading || fetching"
+              :loading="firstLoad"
               sortable
               :bordered="false"
               @row-click="onRowOpen"
@@ -328,10 +344,10 @@
                   :destination="copy.title"
                 />
               </template>
-              <template #cell-status="{ value }">
+              <template #cell-status="{ row }">
                 <TableCellStatus
-                  :label="customPageStatusLabel(copy, value)"
-                  :severity="resourceCode(definition, 'status', value).severity ?? 'neutral'"
+                  :label="customPageStatusLabel(copy, row.status)"
+                  :severity="resourceCode(definition, 'status', row.status).severity ?? 'neutral'"
                 />
               </template>
               <template #cell-id="{ value }">
@@ -342,7 +358,7 @@
               </template>
               <template #cell-codes="{ row }">
                 <TableCellTags
-                  :items="row.codes"
+                  :items="row.codes.map((code) => codeLabel(copy, code))"
                   :noun="copy.codesNoun"
                 />
               </template>

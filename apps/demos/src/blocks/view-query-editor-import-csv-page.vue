@@ -35,7 +35,7 @@
     tables?: QueryEditorTable[]
     /** The insert is in flight: the drawer locks and Insert rows spins; it closes when the insert ends with no `error`. */
     importing?: boolean
-    /** Why the insert failed; set when it ends, the drawer stays open with the file and mapping. */
+    /** Why the insert failed; set when it ends, a danger alert shows it and the drawer stays open with the file and mapping. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<QueryEditorCopy>
@@ -238,6 +238,8 @@
     :open="importOpen"
     size="large"
     side="end"
+    :dismissible="!importing"
+    :closable="!importing"
     @update:open="requestOpen"
   >
     <DrawerContent>
@@ -258,6 +260,12 @@
         </PanelHeader>
 
         <PanelBody>
+          <Alert
+            v-if="error"
+            class="mb-(--layout-group-gap)"
+            severity="danger"
+            :label="error"
+          />
           <fieldset
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="importing"
@@ -289,7 +297,7 @@
                 />
                 <p
                   v-if="importFileMissing"
-                  class="m-0 text-body-sm text-(--danger-foreground)"
+                  class="m-0 text-body-sm text-(--text-danger)"
                 >
                   {{ importFileMissing }}
                 </p>

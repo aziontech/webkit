@@ -438,7 +438,7 @@ export const sampleRuleDetails: Partial<Record<string, RuleDetails>> = {
         conditions: [{ join: null, variable: '${uri}', operator: 'starts-with', argument: '/api/' }]
       }
     ],
-    behaviors: [{ type: 'bypass-cache' }]
+    behaviors: [{ type: 'add-response-header', target: 'Cache-Control: no-store' }]
   }
 }
 

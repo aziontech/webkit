@@ -27,6 +27,8 @@ export const DEPLOY_DRAWER_COPY = {
   frameEnvironmentHint:
     'Where the deployment goes live. Each environment goes live with its own Deployment Settings.',
 
+  noTarget: 'There is nowhere to deploy yet.',
+  pickTarget: 'Select where the deployment goes live.',
   building: 'Building… Project and environment unlock when the build finishes.',
 
   ready: 'Ready',
@@ -69,7 +71,7 @@ export const DEPLOY_DRAWER_COPY = {
   selected: 'Selected',
 
   openInNewTab: (domain: string) => `Open ${domain} in a new tab`,
-  moreDomains: (count: number) => `${count} more domains`,
+  moreDomains: (count: number) => `${count} more ${count === 1 ? 'domain' : 'domains'}`,
   searchDomains: 'Search domains',
   noDomainMatch: (query: string) => `No loaded domain matches “${query}”.`,
 

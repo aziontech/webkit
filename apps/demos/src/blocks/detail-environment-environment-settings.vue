@@ -186,7 +186,7 @@
             </SettingsRow>
             <li
               v-if="policyChanged"
-              class="px-(--spacing-md) pb-(--spacing-md)"
+              class="border-b border-(--border-muted) p-(--spacing-md)"
             >
               <Alert
                 severity="warning"

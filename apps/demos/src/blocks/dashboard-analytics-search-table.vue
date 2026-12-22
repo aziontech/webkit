@@ -123,7 +123,7 @@
           <span class="tabular-nums">{{ requestsCell(row, formatCount) }}</span>
         </template>
         <template #cell-dataTransferred="{ row }">
-          <span class="tabular-nums">{{ transferredCell(row, formatBytes) }}</span>
+          <bdi class="tabular-nums">{{ transferredCell(row, formatBytes) }}</bdi>
         </template>
         <template #pagination>
           <DataTablePagination

@@ -79,7 +79,7 @@ export const DEPLOY_TEMPLATE_COPY = {
   originPointsTo: 'points to',
   originNotSet: 'not set yet',
   ruleName: 'Proxy every path',
-  ruleDescription: (origin: string) => `Fetches every request through the ${origin} origin.`,
+  ruleDescription: (origin: string) => `Fetches every request through ${origin}.`,
   requestPhase: 'Request phase',
   behaviorsLabel: 'Behaviors',
   behaviorSetOrigin: 'Set origin',

@@ -18,8 +18,10 @@ export const QUERY_EDITOR_COPY = {
     `${count === 1 ? 'The row is' : `${count} rows are`} deleted from ${table}. This can't be undone.`,
   deleteRowsConfirm: (count: number) => `Delete ${rows(count)}`,
   deleteTable: 'Delete table',
-  deleteTableDescription: (table?: { name: string; rows: unknown[] } | null) =>
-    `${table?.name ?? 'The table'} and its ${table?.rows.length ?? 0} rows are deleted. This can't be undone.`,
+  deleteTableDescription: (table?: { name: string; rows: unknown[] } | null) => {
+    const count = table?.rows.length ?? 0
+    return `${table?.name ?? 'The table'} and its ${count} ${rows(count)} are deleted. This can't be undone.`
+  },
 
   history: 'History',
   runQuery: 'Run query',
@@ -35,6 +37,7 @@ export const QUERY_EDITOR_COPY = {
   searchQueriesPlaceholder: 'Search queries',
   searchQueriesAriaLabel: 'Search queries',
   noQueries: 'No queries yet',
+  noQueriesMatch: (search: string) => `No queries match “${search}”`,
   actionsFor: (name: string) => `Actions for ${name}`,
   deleteQuery: 'Delete query',
 
@@ -57,6 +60,8 @@ export const QUERY_EDITOR_COPY = {
   copyResultsJson: 'Copy the results as JSON',
   readyTitle: 'Ready to execute',
   readyDescription: 'Execute a query to see the results here.',
+  noRowsTitle: 'No rows returned',
+  noRowsDescription: 'The query ran and found no rows.',
 
   columnsHeading: 'Columns',
   addColumn: 'Add column',

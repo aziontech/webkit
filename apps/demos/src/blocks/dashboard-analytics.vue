@@ -239,6 +239,11 @@
     emptyTitle: copy.value.emptyTitle,
     emptyDescription: copy.value.emptyDescription
   }))
+  const chartState = computed(() => ({
+    loading: props.loading,
+    refetching: props.refetching,
+    ...empty.value
+  }))
 
   const expanded = ref(props.defaultExpanded !== '')
   const expandedId = ref<AnalyticsDashboardCardId>(props.defaultExpanded || 'requests')
@@ -343,9 +348,7 @@
             :format-value="formatters.count"
             :bar="requestsForm === 'bar'"
             shape="area"
-            :loading="loading"
-            :refetching="refetching"
-            v-bind="empty"
+            v-bind="chartState"
           />
         </MetricCard>
 
@@ -366,9 +369,7 @@
             :format-value="formatters.count"
             :bar="statusForm !== 'line'"
             stacked
-            :loading="loading"
-            :refetching="refetching"
-            v-bind="empty"
+            v-bind="chartState"
           />
         </MetricCard>
 
@@ -384,9 +385,7 @@
             :categories="countryLabels"
             :format-value="formatters.count"
             :height="240"
-            :loading="loading"
-            :refetching="refetching"
-            v-bind="empty"
+            v-bind="chartState"
           />
         </MetricCard>
 
@@ -412,12 +411,13 @@
       </div>
     </div>
     <ExpandedDialog
-      v-model:open="expanded"
+      :open="expanded && !failed"
       v-model:form="expandedForm"
       :title="expandedReport.label"
       :description="expandedReport.description"
       :forms="expandedId in forms ? forms[expandedId as keyof typeof forms] : []"
       :labels="labels"
+      @update:open="(open: boolean) => (expanded = open)"
     >
       <SeriesChart
         key="chart-1"
@@ -428,9 +428,8 @@
         :bar="requestsForm === 'bar'"
         shape="area"
         :height="420"
-        :refetching="refetching"
         :aria-label="expandedReport.label"
-        v-bind="empty"
+        v-bind="chartState"
       />
       <SeriesChart
         key="chart-2"
@@ -442,9 +441,8 @@
         :bar="statusForm !== 'line'"
         stacked
         :height="420"
-        :refetching="refetching"
         :aria-label="expandedReport.label"
-        v-bind="empty"
+        v-bind="chartState"
       />
       <SeriesChart
         key="chart-3"
@@ -454,15 +452,15 @@
         :categories="countryLabels"
         :format-value="formatters.count"
         :height="420"
-        :refetching="refetching"
         :aria-label="expandedReport.label"
-        v-bind="empty"
+        v-bind="chartState"
       />
       <ExpandedTable
         v-else
         :rows="hosts"
         :columns="hostTableColumns"
         :format-count="formatters.count"
+        :loading="loading"
         v-bind="empty"
       />
     </ExpandedDialog>

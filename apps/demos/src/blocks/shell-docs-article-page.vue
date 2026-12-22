@@ -157,7 +157,11 @@
         :level="2"
         >Related resources</DocHeading
       >
-      <RegistrationFrame class="w-full bg-(--bg-surface)">
+      <RegistrationFrame
+        data-doc-block
+        data-doc-chrome
+        class="w-full bg-(--bg-surface)"
+      >
         <ItemList>
           <DocItem
             v-for="item in related"

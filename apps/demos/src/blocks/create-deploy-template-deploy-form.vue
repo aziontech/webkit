@@ -13,7 +13,7 @@
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
-  import { computed, onMounted, reactive, ref } from 'vue'
+  import { computed, onMounted, ref, watch } from 'vue'
 
   import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from './create-deploy-template.deploy-template-copy'
   import {
@@ -25,6 +25,7 @@
     sampleTemplate,
     sampleVariables
   } from './create-deploy-template.sample'
+  import { useSeededValues } from './create-deploy-template.use-seeded-values'
   import CreateDeployTemplate, {
     type DeployTemplateLabels,
     type DeployTemplateTemplate
@@ -122,30 +123,38 @@
 
   const copy = computed<DeployTemplateCopy>(() => ({ ...DEPLOY_TEMPLATE_COPY, ...props.labels }))
 
-  const settings = computed(() => props.settings ?? sampleSettings)
-  const variables = computed(() => props.variables ?? sampleVariables)
+  const settings = computed(() => props.settings ?? (props.loading ? [] : sampleSettings))
+  const variables = computed(() => props.variables ?? (props.loading ? [] : sampleVariables))
   const templateName = computed(() => (props.template ?? sampleTemplate).name)
 
-  const scope = ref(props.defaultScope)
-  const repoName = ref(props.defaultRepoName)
+  const { values: draft, seed: draftSeed } = useSeededValues(() => ({
+    scope: props.defaultScope,
+    repoName: props.defaultRepoName,
+    preset: props.detectedPreset
+  }))
   const isPublic = ref(true)
-  const preset = ref(props.detectedPreset)
-  const values = reactive<Record<string, string>>({
+  const { values, seed } = useSeededValues<Record<string, string>>(() => ({
     ...Object.fromEntries(settings.value.map((field) => [field.name, field.defaultValue])),
     ...Object.fromEntries(sampleBuildSettings.map((field) => [field.name, field.defaultValue])),
     ...Object.fromEntries(variables.value.map((field) => [field.name, '']))
-  })
+  }))
   const submitted = ref(props.defaultSubmitted)
   const buildOpen = ref<string | null>(props.defaultBuildOpen ? 'build' : null)
   const variablesOpen = ref<string | null>('variables')
 
   const guard = useLeaveGuard(() => ({
-    scope: scope.value,
-    repoName: repoName.value,
+    ...draft,
     isPublic: isPublic.value,
-    preset: preset.value,
     values
   }))
+
+  watch([draftSeed, seed], () =>
+    guard.commit({
+      ...draftSeed.value,
+      isPublic: guard.baseline.value.isPublic,
+      values: { ...seed.value }
+    })
+  )
 
   const onLeave = async (event: MouseEvent | KeyboardEvent) => {
     if (await guard.confirmLeave()) emit('back', event)
@@ -162,7 +171,7 @@
   const panelEl = ref<HTMLElement | null>(null)
 
   const repoNameError = computed(() =>
-    submitted.value && !repoName.value.trim() ? copy.value.repoNameRequired : ''
+    submitted.value && !draft.repoName.trim() ? copy.value.repoNameRequired : ''
   )
 
   const deploy = (event: MouseEvent | KeyboardEvent) => {
@@ -175,17 +184,17 @@
       buildMissing ||
       variablesMissing ||
       settings.value.some(isMissing) ||
-      !repoName.value.trim()
+      !draft.repoName.trim()
     ) {
       focusFirstInvalid(panelEl.value)
       return
     }
     guard.commit()
     emit('deploy', event, {
-      scope: scope.value,
-      repoName: repoName.value.trim(),
+      scope: draft.scope,
+      repoName: draft.repoName.trim(),
       isPublic: isPublic.value,
-      preset: preset.value,
+      preset: draft.preset,
       values: { ...values }
     })
   }
@@ -237,7 +246,7 @@
                   <Field.Label>{{ copy.scopeLabel }}</Field.Label>
                   <Select
                     :options="sampleScopes"
-                    v-model="scope"
+                    v-model="draft.scope"
                     size="large"
                     :placeholder="copy.scopePlaceholder"
                   >
@@ -266,7 +275,7 @@
                   >
                     <InputGroupInput
                       id="repoName"
-                      v-model="repoName"
+                      v-model="draft.repoName"
                       :placeholder="copy.repoNamePlaceholder"
                     />
                     <InputGroupAddon>
@@ -342,7 +351,7 @@
                               <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
                                 <BuildPresetField
                                   v-if="showPreset"
-                                  v-model="preset"
+                                  v-model="draft.preset"
                                   :detected-preset="detectedPreset"
                                   :labels="labels"
                                 />

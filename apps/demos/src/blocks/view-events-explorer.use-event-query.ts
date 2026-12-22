@@ -137,7 +137,13 @@ export function useEventQuery(
     get: () => filtersFromQuery(appliedQuery.value, timeRange.periodValue.value),
     set: (next) => {
       const current = filters.value
-      if (next.period?.[0] !== current.period?.[0]) timeRange.setPeriod(next.period?.[0])
+      const periodChanged = next.period?.[0] !== current.period?.[0]
+      if (!periodChanged && Object.keys(next).every((id) => id === 'period')) {
+        queryText.value = ''
+        applyQuery({ text: '', query: { tokens: [], operation: 'and' } })
+        return
+      }
+      if (periodChanged) timeRange.setPeriod(next.period?.[0])
       const tokens = tokensForFilters(appliedQuery.value.tokens, current, next)
       if (!tokens) return
       const query = { tokens, operation: appliedQuery.value.operation }

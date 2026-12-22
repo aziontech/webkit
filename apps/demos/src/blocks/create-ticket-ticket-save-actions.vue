@@ -35,7 +35,7 @@
 
 <template>
   <div
-    class="flex items-center gap-(--spacing-sm) max-sm:w-full max-sm:gap-(--spacing-xs) max-sm:*:flex-1"
+    class="flex items-center gap-(--spacing-sm) max-sm:grid max-sm:grid-cols-[1fr_1fr] max-sm:gap-(--spacing-xs)"
   >
     <Button
       type="button"

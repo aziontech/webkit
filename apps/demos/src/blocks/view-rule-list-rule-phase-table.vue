@@ -111,6 +111,7 @@
       <div class="flex min-w-0 items-center gap-(--spacing-2xs)">
         <span
           v-if="readonly"
+          dir="auto"
           class="min-w-0 truncate text-label-md text-(--text-default)"
           data-rule-name
           >{{ row.name }}</span
@@ -132,7 +133,11 @@
       </div>
     </template>
     <template #cell-description="{ row }">
-      <span class="min-w-0 truncate text-(--text-muted)">{{ row.description }}</span>
+      <span
+        dir="auto"
+        class="min-w-0 truncate text-(--text-muted)"
+        >{{ row.description }}</span
+      >
     </template>
     <template #cell-status="{ row }">
       <div class="flex min-h-10 min-w-0 items-center">

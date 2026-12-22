@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import Tag from '@aziontech/ui/tag'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
@@ -47,6 +48,10 @@
     save: [event: Event | undefined, settings: ApplicationBuildSettings]
     /** Deploy was pressed in the deploy drawer, with the source it names. */
     deploy: [event: MouseEvent, source: string]
+    /** An item of the application actions menu was picked, `copy-url` or `settings`. */
+    'application-action': [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
+    /** New version was pressed on the Versions tab. */
+    'add-version': [event: MouseEvent]
   }>()
 
   /** The open tab. */
@@ -216,6 +221,7 @@
         :repository="APP.repository"
         :dirty="dirty"
         :saving="saving"
+        :save-error="saveError"
         @save="(event: Event) => void commitSave(event)"
         @save-shortcut="onSaveShortcut"
         @discard="guard.discard()"
@@ -238,6 +244,7 @@
           v-if="activeTab === 'overview'"
           :branch="build.productionBranch"
           :labels="labels"
+          @select="(event, value) => emit('application-action', event, value)"
         />
 
         <ApplicationVersionsTab
@@ -245,6 +252,7 @@
           :versions="versions"
           :latest="APP.version"
           :labels="labels"
+          @add-version="(event) => emit('add-version', event)"
         />
 
         <ApplicationDeploymentsTab

@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
+  import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import TableCellLink from '@aziontech/ui/table-cell-link'
   import Tag from '@aziontech/ui/tag'
@@ -21,6 +22,11 @@
   }
 
   const props = withDefaults(defineProps<ApplicationBuildOverviewProps>(), { labels: () => ({}) })
+
+  const emit = defineEmits<{
+    /** An item of the actions menu was picked, `copy-url` or `settings`. */
+    select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
+  }>()
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
@@ -44,6 +50,7 @@
           :actions-label="copy.applicationActions"
           :menu="menu"
           :labels="labels"
+          @select="(event, value) => emit('select', event, value)"
         />
 
         <SummaryFacts>
@@ -102,7 +109,7 @@
               />
               <span class="truncate text-body-sm text-(--text-default)">{{ APP.repository }}</span>
             </span>
-            <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
+            <span class="flex min-w-0 items-center gap-(--spacing-xs)">
               <i
                 class="az az-git-branch shrink-0 text-(--text-muted)"
                 aria-hidden="true"

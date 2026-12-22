@@ -18,7 +18,7 @@
   } from '@aziontech/ui/use-shortcuts'
   import { computed, ref, watch } from 'vue'
 
-  import { displayName, roleHintOf, USERS_ROLES } from './account-users.account-users-format'
+  import { displayName, roleHintOf, roleLabel, USERS_ROLES } from './account-users.account-users-format'
   import { USERS_COPY, type UsersCopy } from './account-users.users-copy'
   import type { UsersRole, UsersUser } from './account-users.vue'
   import UsersLeaveDialog from './account-users-users-leave-dialog.vue'
@@ -105,7 +105,7 @@
                     :key="role.value"
                     :value="role.value"
                   >
-                    {{ role.value }}
+                    {{ roleLabel(copy, role.value) }}
                   </Select.Item>
                 </Select.Content>
               </Select>

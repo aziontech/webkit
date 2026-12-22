@@ -17,9 +17,15 @@
     sampleHttpPorts as httpPorts,
     sampleHttpsPorts as httpsPorts,
     sampleProtocolSettings,
-    sampleTlsVersions as tlsVersions
+    sampleTlsVersions as tlsVersions,
+    sampleTrustedCas
   } from './edit-resource.sample'
-  import { type ProtocolSettingsRecord, provideProtocolsSettings } from './edit-resource.use-protocols-settings'
+  import {
+    type ProtocolsCertificateUpload,
+    type ProtocolSettingsRecord,
+    type ProtocolsTrustedCa,
+    provideProtocolsSettings
+  } from './edit-resource.use-protocols-settings'
   import ProtocolsMtlsGroup from './edit-resource-protocols-mtls-group.vue'
   import ProtocolsUploadDrawer from './edit-resource-protocols-upload-drawer.vue'
   import SettingsSaveBar from './edit-resource-settings-save-bar.vue'
@@ -29,6 +35,8 @@
   export interface ProtocolsPageProps {
     /** The saved protocol settings the form opens on. Left out, the sample renders. */
     record?: ProtocolSettingsRecord
+    /** The trusted CA certificates of the account the picker lists. Left out, the sample renders. */
+    trustedCas?: ProtocolsTrustedCa[]
     /** The save and deploy is in flight: the fields turn read-only and Save spins. */
     loading?: boolean
     /** Why the save failed; the edits are kept for a retry. */
@@ -39,6 +47,7 @@
 
   const props = withDefaults(defineProps<ProtocolsPageProps>(), {
     record: undefined,
+    trustedCas: undefined,
     loading: false,
     error: '',
     labels: () => ({})
@@ -47,6 +56,8 @@
   const emit = defineEmits<{
     /** Valid protocol settings to save and deploy. */
     submit: [event: Event, values: ProtocolSettingsRecord]
+    /** A certificate to store in the account; it stays listed by its name until `trustedCas` holds it. */
+    'upload-certificate': [event: Event, certificate: ProtocolsCertificateUpload]
   }>()
 
   const labelOf = (options: LabeledOption[]) => (value: string | number) =>
@@ -55,15 +66,36 @@
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
 
-  const { form, saving, dirty, errors, clear, save, discard, setHttps, setHttp3, addCa, leave } =
-    provideProtocolsSettings(() => copy.value, {
-      record: props.record ?? sampleProtocolSettings,
+  const {
+    form,
+    saving,
+    dirty,
+    errors,
+    clear,
+    save,
+    discard,
+    setHttps,
+    setHttp3,
+    trustedCas: listedCas,
+    addCa,
+    leave
+  } = provideProtocolsSettings(
+    () => copy.value,
+    {
+      record: () => props.record ?? sampleProtocolSettings,
       loading: () => props.loading,
       error: () => props.error,
       submit: (event, values) => emit('submit', event, values)
-    })
+    },
+    () => props.trustedCas ?? sampleTrustedCas
+  )
 
   const uploadOpen = ref(false)
+  const takenNames = computed(() => listedCas.value.flatMap(({ label, value }) => [label, value]))
+  const onUpload = (event: Event, certificate: ProtocolsCertificateUpload) => {
+    addCa(certificate.name)
+    emit('upload-certificate', event, certificate)
+  }
 </script>
 
 <template>
@@ -290,8 +322,9 @@
 
     <ProtocolsUploadDrawer
       v-model:open="uploadOpen"
+      :taken="takenNames"
       :labels="labels"
-      @added="addCa"
+      @upload="onUpload"
     />
   </div>
 </template>

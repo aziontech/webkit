@@ -9,9 +9,9 @@ export const SERVICE_MONITORING_COPY = {
   retry: 'Try again',
   openAlertsLink: (count: number) => (count === 1 ? '1 open alert' : `${count} open alerts`),
 
-  deltaLabel1h: 'p95 latency vs previous hour',
-  deltaLabel6h: 'p95 latency vs previous 6 hours',
-  deltaLabel24h: 'p95 latency vs previous 24 hours',
+  deltaLabel1h: 'p95 vs previous hour',
+  deltaLabel6h: 'p95 vs previous 6 hours',
+  deltaLabel24h: 'p95 vs previous 24 hours',
 
   latencyTitle: 'Latency',
   latencyHint: 'Time to the first byte, by percentile, across every service.',

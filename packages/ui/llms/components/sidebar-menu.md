@@ -177,7 +177,7 @@ Props, events and slots, with their types and defaults: [sidebar-menu/api.md](si
 - Icons: directional item icons (`directionalIconClass`), the sub-trigger and `SidebarMenuBack` chevrons (`rtl:-scale-x-100`) and the trail separators (directional glyphs, by the stylesheet) mirror.
 - Keyboard: the `ArrowRight` / `ArrowLeft` roles in Accessibility swap under `dir="rtl"` (`logicalArrowKey`).
 - Motion: drill panels and submenus slide toward the end (`rtl:` variants flip every `translate-x`).
-- User data: labels inherit the page direction. `In {label} · {count}` wraps the label in Unicode isolates (U+2068 … U+2069) so it cannot reorder the count; Everywhere path titles join labels with ` / `, which points neither way.
+- User data: labels inherit the page direction. `In {label} · {count}` wraps the label in Unicode isolates (U+2068 … U+2069) so it cannot reorder the count; Everywhere path titles join labels with `/`, which points neither way.
 
 ## Responsive
 

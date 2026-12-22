@@ -11,9 +11,7 @@ export const sampleProfile: SettingsFormProfile = {
 /** One address select of the Profile variant. */
 export interface ProfilePlace {
   /** The form field the select writes. */
-  key: 'country' | 'state' | 'city'
-  /** The row title and the select's accessible name. */
-  label: string
+  key: 'state' | 'city'
   /** The choices. */
   options: { label: string; value: string }[]
 }
@@ -21,7 +19,6 @@ export interface ProfilePlace {
 export const profilePlaces: ProfilePlace[] = [
   {
     key: 'state',
-    label: 'State or region',
     options: [
       { label: 'California', value: 'ca' },
       { label: 'New York', value: 'ny' },
@@ -31,7 +28,6 @@ export const profilePlaces: ProfilePlace[] = [
   },
   {
     key: 'city',
-    label: 'City',
     options: [
       { label: 'Los Angeles', value: 'la' },
       { label: 'San Diego', value: 'sd' },

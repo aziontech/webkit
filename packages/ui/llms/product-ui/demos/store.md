@@ -11,7 +11,7 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 
 > The console's storage area. People keep files in Object Storage buckets, and read and query the tables of a SQL database.
 
-- Install: `npx @aziontech/ui add flow/store` (186 files)
+- Install: `npx @aziontech/ui add flow/store` (188 files)
 - Open: https://design.azion.run/demos/console/object-storage
 - MCP: `search_demos("store")`
 
@@ -62,7 +62,7 @@ demo_url: "https://design.azion.run/demos/console/object-storage"
 
 ## Files
 
-The command writes 186 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
+The command writes 188 files: the pages and shared files below, the copies of 12 blocks and their parts, and one file of routes.
 
 ### Pages
 

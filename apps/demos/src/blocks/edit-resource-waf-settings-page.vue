@@ -89,7 +89,7 @@
 
   const activeTab = ref('main-settings')
 
-  const record = props.record ?? sampleWafRuleSet
+  const record = computed(() => props.record ?? sampleWafRuleSet)
 
   const copy = computed<ResourceCopy>(() => ({ ...RESOURCE_COPY, ...props.labels }))
   const tabs = computed(() => [
@@ -132,6 +132,10 @@
     error: () => props.error,
     submit: (event, values) => emit('submit', event, values),
     validate,
+    failure: () => ({ title: copy.value.settingsSaveFailed, retry: copy.value.retry }),
+    onReset: () => {
+      nameError.value = false
+    },
     onSaved: () =>
       toast.success(copy.value.wafSavedTitle, {
         description: copy.value.wafSavedDescription

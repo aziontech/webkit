@@ -25,16 +25,16 @@
     type AiChatToolCallPart,
     type AiChatToolView,
     type AiChatUiResourcePart,
-    contentOf,
     queueItemOf
   } from '@aziontech/ui/utils/ai-chat'
-  import { computed, ref, useSlots } from 'vue'
+  import { computed, ref, useSlots, watch } from 'vue'
 
   import { composerPropsOf, FAVORITE_KEYS, historyPropsOf } from './ai-chat.ai-chat-bindings'
   import { AI_CHAT_COPY, type AiChatCopy } from './ai-chat.ai-chat-copy'
   import { turnTime } from './ai-chat.ai-chat-failure'
   import type { AiChatProject, AiChatThread } from './ai-chat.ai-chat-history'
   import { sampleSuggestions } from './ai-chat.sample'
+  import { useChatSend } from './ai-chat.use-chat-send'
   import { useComposerFocus } from './ai-chat.use-composer-focus'
   import AiChatComposer from './ai-chat-composer.vue'
   import AiChatHeader, { type AiChatHeaderAction } from './ai-chat-header.vue'
@@ -225,6 +225,15 @@
 
   const prompt = ref('')
   const files = ref<PromptInputFile[]>([])
+  const { send, sendSuggestion } = useChatSend({
+    prompt,
+    files,
+    ready: () => state.value === 'ready' || queueable.value,
+    onSend: (event, content, typed) => {
+      refocusAfterWelcome(typed)
+      emit('send', event, content)
+    }
+  })
   const composerEl = ref<InstanceType<typeof AiChatComposer> | null>(null)
   const stoppedIds = ref<Set<string>>(new Set())
   const answers = ref<Record<string, AiChatAnswer>>({})
@@ -270,24 +279,6 @@
 
   const { refocusAfterWelcome } = useComposerFocus(composerEl, () => props.loading, welcome)
 
-  async function send(event: MouseEvent | KeyboardEvent, text: string, typed = false) {
-    const attached = files.value
-    const picked = attached.flatMap((item) => (item.file instanceof File ? [item.file] : []))
-    if ((!text.trim() && !picked.length) || (state.value !== 'ready' && !queueable.value)) return
-    prompt.value = ''
-    files.value = []
-    let content: AiChatSendContent
-    try {
-      content = await contentOf(text, picked)
-    } catch {
-      prompt.value = text
-      files.value = attached
-      return
-    }
-    refocusAfterWelcome(typed)
-    emit('send', event, content)
-  }
-
   function stop(event: MouseEvent) {
     if (props.loading && last.value?.role === 'assistant') stoppedIds.value.add(last.value.id)
     emit('stop', event)
@@ -303,6 +294,15 @@
     activeKey.value = null
     emit('new-chat', event)
   }
+
+  function openChat(key: string | null) {
+    if (key !== activeKey.value) versions.clear()
+    activeKey.value = key
+  }
+
+  watch(activeKey, (_key, before) => {
+    if (before !== null) versions.clear()
+  })
 
   function onChatAction(event: MouseEvent | KeyboardEvent, action: AiChatHeaderAction) {
     if (action === 'share') emit('share-chat', event, activeKey.value)
@@ -326,10 +326,11 @@
   >
     <AiChatHistory
       v-if="history"
-      v-model="activeKey"
+      :model-value="activeKey"
       v-model:drawer-open="historyDrawer"
       v-bind="historyBindings"
       :panel-open="historyPanel"
+      @update:model-value="openChat"
       @create="newChat"
       @snooze="(event, key) => emit('snooze-chat', event, key)"
       @settle="(event, key) => emit('settle-chat', event, key)"
@@ -356,12 +357,12 @@
         v-if="welcome"
         :starters="starters"
         :labels="labels"
-        @select="(event, item) => send(event, item.label)"
+        @select="(event, item) => sendSuggestion(event, item.label)"
       >
         <AiChatComposer
           ref="composerEl"
           v-bind="{ ...composerBindings, ...composerModels, ...settingModels, ...toggleModels }"
-          @submit="(event, text) => send(event, text, true)"
+          @submit="send"
           @stop="stop"
           @voice-start="emit('voice-start', $event)"
           @retry-interrupts="emit('retry-interrupts', $event)"
@@ -437,13 +438,13 @@
           v-if="lastAnswer && followUps?.length"
           :items="followUps"
           :aria-label="copy.followUps"
-          @select="(event, item) => send(event, item.label)"
+          @select="(event, item) => sendSuggestion(event, item.label)"
         />
         <template #composer>
           <AiChatComposer
             ref="composerEl"
             v-bind="{ ...composerBindings, ...composerModels, ...settingModels, ...toggleModels }"
-            @submit="(event, text) => send(event, text, true)"
+            @submit="send"
             @stop="stop"
             @voice-start="emit('voice-start', $event)"
             @retry-interrupts="emit('retry-interrupts', $event)"

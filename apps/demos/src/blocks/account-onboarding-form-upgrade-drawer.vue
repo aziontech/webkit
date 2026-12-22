@@ -60,7 +60,7 @@
   const paymentCardEl = useTemplateRef<InstanceType<typeof UpgradePaymentCard>>('paymentCardEl')
 
   const onSubmit = () => {
-    if (paymentCardEl.value && !paymentCardEl.value.validate()) return
+    if (paymentCardEl.value && !paymentCardEl.value.keep()) return
     emit('confirm')
   }
 

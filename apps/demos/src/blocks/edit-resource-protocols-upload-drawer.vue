@@ -21,18 +21,23 @@
 
   import { RESOURCE_COPY, type ResourceCopy } from './edit-resource.resource-copy'
   import type { FieldProblems } from './edit-resource.use-deploy-on-save'
+  import type { ProtocolsCertificateUpload } from './edit-resource.use-protocols-settings'
 
   export interface ProtocolsUploadDrawerProps {
+    /** The names the account already uses; a certificate cannot take one of them. */
+    taken?: string[]
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>
   }
 
   const props = withDefaults(defineProps<ProtocolsUploadDrawerProps>(), {
+    taken: () => [],
     labels: () => ({})
   })
 
   const emit = defineEmits<{
-    added: [value: string]
+    /** A valid certificate to store. */
+    upload: [event: Event, certificate: ProtocolsCertificateUpload]
   }>()
 
   const uploadOpen = defineModel<boolean>('open', { default: false })
@@ -54,13 +59,15 @@
         }
       : { type: 'required' as const, message: copy.value.uploadPemRequired }
 
-  const submitUpload = () => {
+  const submitUpload = (event: Event) => {
     Object.keys(uploadErrors).forEach((key) => delete uploadErrors[key])
-    if (!/^[a-z0-9-]+$/.test(upload.name.trim()))
-      uploadErrors.name = nameProblem(upload.name.trim())
+    const name = upload.name.trim()
+    if (!/^[a-z0-9-]+$/.test(name)) uploadErrors.name = nameProblem(name)
+    else if (props.taken.includes(name))
+      uploadErrors.name = { type: 'invalid', message: copy.value.uploadNameTaken }
     if (!upload.pem.includes('BEGIN CERTIFICATE')) uploadErrors.pem = pemProblem(upload.pem.trim())
     if (Object.keys(uploadErrors).length) return
-    emit('added', upload.name.trim())
+    emit('upload', event, { name, pem: upload.pem.trim() })
     upload.name = ''
     upload.pem = ''
     uploadOpen.value = false

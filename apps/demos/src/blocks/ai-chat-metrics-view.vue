@@ -2,6 +2,7 @@
   import StatTile from '@aziontech/ui/stat-tile'
   import StatTileGroup from '@aziontech/ui/stat-tile-group'
   import type { ToolCallStatus } from '@aziontech/ui/tool-call'
+  import { useLocale } from '@aziontech/ui/use-locale'
   import {
     type AiChatToolCallPart,
     type AiChatToolResultPart,
@@ -57,7 +58,9 @@
 
   const loading = computed(() => props.status !== 'success')
 
-  const percent = (value: number) => value.toFixed(1)
+  const { formatNumber } = useLocale()
+  const percent = (value: number) =>
+    formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 </script>
 
 <template>

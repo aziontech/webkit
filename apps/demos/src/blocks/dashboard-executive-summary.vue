@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
-  import Chart, { type ChartSeries } from '@aziontech/ui/chart'
+  import Chart from '@aziontech/ui/chart'
   import ChartCard from '@aziontech/ui/chart-card'
   import EmptyState from '@aziontech/ui/empty-state'
   import Hint from '@aziontech/ui/hint'
@@ -15,7 +15,7 @@
   import { computed, ref } from 'vue'
 
   import { EXECUTIVE_SUMMARY_COPY, type ExecutiveSummaryCopy } from './dashboard-executive-summary.executive-summary-copy'
-  import { scorecardTiles, trendCharts } from './dashboard-executive-summary.executive-summary-metrics'
+  import { scorecardTiles, trendCard, trendCharts } from './dashboard-executive-summary.executive-summary-metrics'
   import {
     sampleGoals,
     sampleKpis,
@@ -208,13 +208,7 @@
   }
 
   const trendCards = computed(() =>
-    trendCharts(copy.value).map((chart) => {
-      const data = trendData.value[chart.metric]
-      const series: ChartSeries[] = data
-        ? [{ id: chart.metric, name: chart.title, values: data.values }]
-        : []
-      return { ...chart, change: data?.change ?? null, series }
-    })
+    trendCharts(copy.value).map((chart) => trendCard(chart, trendData.value[chart.metric]))
   )
 
   const exportable = computed(

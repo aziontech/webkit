@@ -21,6 +21,13 @@ export const USERS_COPY = {
   status: 'Status',
   lastActive: 'Last active',
 
+  roleOwner: 'Owner',
+  roleAdmin: 'Admin',
+  roleDeveloper: 'Developer',
+  roleViewer: 'Viewer',
+  statusActive: 'Active',
+  statusInvited: 'Invited',
+  statusInactive: 'Inactive',
   roleHintAdmin: 'Manages people, teams, billing and every account setting.',
   roleHintDeveloper: 'Works on the resources their teams reach; no account settings.',
   roleHintViewer: 'Reads the resources their teams reach; changes nothing.',

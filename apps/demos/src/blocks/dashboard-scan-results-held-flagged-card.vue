@@ -31,8 +31,11 @@
 </script>
 
 <template>
-  <div class="@min-[64rem]/dashboard:col-span-4">
-    <Card :title="copy.heldFlagged">
+  <div class="flex min-w-0 flex-col @min-[64rem]/dashboard:col-span-4">
+    <Card
+      :title="copy.heldFlagged"
+      class="flex-1"
+    >
       <template #default>
         <div
           v-if="error"

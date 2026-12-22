@@ -12,7 +12,9 @@
 
   import { RESOURCE_COPY, type ResourceCopy } from './detail-resource.resource-copy'
   import { sampleService } from './detail-resource.sample'
-  import ServiceDeploymentSettings from './detail-resource-service-deployment-settings.vue'
+  import ServiceDeploymentSettings, {
+    type ServiceDeploymentSetting
+  } from './detail-resource-service-deployment-settings.vue'
   import SummaryCreated from './detail-resource-summary-created.vue'
   import SummaryFact from './detail-resource-summary-fact.vue'
   import SummaryFacts from './detail-resource-summary-facts.vue'
@@ -36,6 +38,8 @@
     createdAt: string | Date
     /** Whether the service answers traffic; left out, it does. */
     active?: boolean
+    /** The deployment setting it deploys with; left out, the card draws no Deployment Settings band. */
+    deploymentSetting?: ServiceDeploymentSetting
   }
 
   /** The events the service summary raises, re-emitted by the overview tab. */
@@ -114,9 +118,10 @@
                 class="shrink-0"
                 variant="outline"
                 size="small"
-                :label="`+${domains.length - 1}`"
                 :aria-label="copy.showAllHostnames(domains.length)"
-              />
+              >
+                <bdi dir="ltr">+{{ domains.length - 1 }}</bdi>
+              </Button>
             </Popover.Trigger>
 
             <Popover.Content>
@@ -207,15 +212,17 @@
           <template #label>
             <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
               <span class="text-label-sm text-(--text-muted)">{{ copy.customDomains }}</span>
-              <Tooltip :content="copy.addCustomDomain">
-                <IconButton
-                  icon="az az-circle-plus"
-                  variant="ghost"
-                  size="small"
-                  :aria-label="copy.addCustomDomain"
-                  @click="(event: MouseEvent) => emit('add-domain', event)"
-                />
-              </Tooltip>
+              <span class="-my-(--spacing-xs) flex shrink-0">
+                <Tooltip :content="copy.addCustomDomain">
+                  <IconButton
+                    icon="az az-circle-plus"
+                    variant="ghost"
+                    size="small"
+                    :aria-label="copy.addCustomDomain"
+                    @click="(event: MouseEvent) => emit('add-domain', event)"
+                  />
+                </Tooltip>
+              </span>
             </span>
           </template>
           <span
@@ -262,7 +269,11 @@
         </SummaryFact>
       </SummaryFacts>
 
-      <ServiceDeploymentSettings :labels="labels" />
+      <ServiceDeploymentSettings
+        v-if="service.deploymentSetting"
+        :setting="service.deploymentSetting"
+        :labels="labels"
+      />
     </template>
   </Card>
 </template>

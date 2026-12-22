@@ -20,7 +20,8 @@ const template = (
   icon,
   description,
   updated,
-  repository: `example-org/templates/${slug}`
+  repository: `example-org/templates/${slug}`,
+  repositoryUrl: `https://example.com/example-org/templates/${slug}`
 })
 
 export const sampleTemplates: TemplateBrowserTemplate[] = [

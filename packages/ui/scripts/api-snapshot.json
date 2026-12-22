@@ -4947,6 +4947,7 @@
       "label": null
     },
     "command-item": {
+      "description": null,
       "disabled": null,
       "disabledReason": null,
       "keywords": null,

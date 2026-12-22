@@ -73,7 +73,10 @@
 </script>
 
 <template>
-  <div :class="FIELD_ROW_CLASS">
+  <div
+    :data-field-row="field.id"
+    :class="FIELD_ROW_CLASS"
+  >
     <div class="min-w-0 flex-1">
       <Field
         orientation="horizontal"
@@ -117,12 +120,12 @@
         <Popover.Trigger
           role="button"
           tabindex="0"
-          :aria-label="copy.filterByFieldAriaLabel(field.label, count)"
+          :aria-label="copy.filterByFieldAriaLabel(field.label, count, formatNumber(count))"
         >
           <span
             data-testid="field-row__count"
             :class="COUNT_CLASS"
-            >{{ count }}</span
+            >{{ formatNumber(count) }}</span
           >
         </Popover.Trigger>
       </div>
@@ -143,10 +146,10 @@
           >
             <span class="flex min-w-0 flex-1 items-center gap-(--spacing-xs)">
               <span class="min-w-0 flex-1 truncate text-body-code-sm text-(--text-default)">
-                {{ formatFieldValue(field, entry.value, formatNumber) }}
+                <bdi>{{ formatFieldValue(field, entry.value, formatNumber) }}</bdi>
               </span>
               <span class="shrink-0 text-label-code-sm tabular-nums text-(--text-muted)">
-                {{ entry.count }}
+                {{ formatNumber(entry.count) }}
               </span>
               <i
                 v-if="isValueApplied(entry.value)"
@@ -160,7 +163,7 @@
             v-if="fieldValueOverflow()"
             class="px-(--spacing-xs) py-(--spacing-2xs) text-body-sm text-(--text-muted)"
           >
-            {{ copy.moreValues(fieldValueOverflow()) }}
+            {{ copy.moreValues(fieldValueOverflow(), formatNumber(fieldValueOverflow())) }}
           </p>
         </div>
       </Popover.Content>
@@ -170,9 +173,9 @@
       v-else
       class="shrink-0 px-(--spacing-2xs) text-label-code-sm tabular-nums text-(--text-muted) data-empty:text-(--text-disabled)"
       :data-empty="count ? null : true"
-      :aria-label="copy.distinctValues(count)"
+      :aria-label="copy.distinctValues(count, formatNumber(count))"
     >
-      {{ count }}
+      {{ formatNumber(count) }}
     </span>
   </div>
 </template>

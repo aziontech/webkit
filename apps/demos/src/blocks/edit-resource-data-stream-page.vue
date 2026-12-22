@@ -21,7 +21,7 @@
     stream?: DataStreamRecord
     /** The save is in flight: the fields turn read-only and Save spins. */
     loading?: boolean
-    /** Why the destination refused the test record, shown on the Destination URL; the edits are kept. */
+    /** Why the destination refused the test record, shown on the first field of the chosen connector; the edits are kept. */
     error?: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<ResourceCopy>

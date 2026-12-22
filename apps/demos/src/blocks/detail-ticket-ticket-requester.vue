@@ -76,7 +76,7 @@
       </div>
       <p class="flex flex-wrap gap-x-(--spacing-sm) text-body-sm text-(--text-muted)">
         <bdi>{{ requester.organization }}</bdi>
-        <span>{{ others }}</span>
+        <bdi>{{ others }}</bdi>
       </p>
       <Link
         v-if="requester.profileHref"

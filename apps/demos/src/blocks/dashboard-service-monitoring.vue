@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import type { ChartSeries } from '@aziontech/ui/chart'
+  import ConfigProvider from '@aziontech/ui/config-provider'
   import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
   import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
@@ -53,7 +54,7 @@
     title: string
     /** The service the alert belongs to. */
     service: string
-    /** When the alert opened, relative. */
+    /** When the alert opened, an ISO 8601 string; the rail shows it as relative time. Text that is not a date shows as written. */
     openedAt: string
   }
 
@@ -100,7 +101,7 @@
     ...props.labels
   }))
 
-  const { services, latency, errorRate, alerts, deltaLabel, formatLatency, formatRate } =
+  const { services, latency, errorRate, alerts, clock, deltaLabel, formatLatency, formatRate } =
     useDashboardServiceMonitoring(
       () => props,
       timeWindow,
@@ -133,6 +134,7 @@
               v-model="timeWindow"
               :options="windows"
               size="medium"
+              fluid
               :aria-label="copy.window"
             />
           </template>
@@ -189,7 +191,10 @@
     </div>
 
     <div class="layout-boundary-inline shrink-0 pb-(--layout-boundary-end) xl:contents">
-      <div class="layout-column xl:contents">
+      <ConfigProvider
+        :now="clock"
+        class="layout-column xl:contents"
+      >
         <OpenAlerts
           :id="openAlertsId"
           :alerts="alerts"
@@ -197,7 +202,7 @@
           :error="error"
           :labels="labels"
         />
-      </div>
+      </ConfigProvider>
     </div>
   </div>
 </template>

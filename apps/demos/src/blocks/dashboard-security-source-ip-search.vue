@@ -75,8 +75,8 @@
           :filtered="search.trim() !== ''"
           :no-match="copy.noMatchingRows"
           :no-match-description="copy.changeSearch"
-          :empty-title="copy.noMatchingRows"
-          :empty-description="copy.changeSearch"
+          :empty-title="copy.noBlockedRequests"
+          :empty-description="copy.nothingRecorded"
         >
           <template
             v-if="search"

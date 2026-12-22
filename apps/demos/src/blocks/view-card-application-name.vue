@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import Link from '@aziontech/ui/link'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
   import { computed } from 'vue'
 
   import { frameworkIcon } from './view-card.frameworks'
@@ -28,7 +28,7 @@
 </script>
 
 <template>
-  <span
+  <div
     :data-framed="framed || null"
     class="flex min-w-0 items-center gap-(--spacing-xs) text-(--text-default) data-[framed]:gap-(--spacing-sm)"
   >
@@ -53,17 +53,21 @@
       class="shrink-0 text-body-lg leading-none text-(--text-muted)"
       aria-hidden="true"
     />
-    <Link
+    <div
       v-if="href"
-      :label="name"
-      :href="href"
-      class="min-w-0"
-    />
+      class="min-w-0 group-hover/card-list-item:[&_a>span[data-link]]:underline"
+    >
+      <TableCellLink
+        :label="name"
+        :href="href"
+        wrap-lines
+      />
+    </div>
     <span
       v-else
       dir="auto"
       class="min-w-0 break-words underline-offset-2 group-hover/card-list-item:underline"
       >{{ name }}</span
     >
-  </span>
+  </div>
 </template>

@@ -81,7 +81,7 @@
 
 <template>
   <header class="@container/query-toolbar">
-    <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
+    <div class="flex min-w-0 flex-wrap items-start gap-(--spacing-xs)">
       <div class="flex shrink-0 items-center">
         <DateRangePicker
           v-model="range"
@@ -190,7 +190,7 @@
 
   <p
     role="status"
-    class="text-body-sm text-(--danger-foreground) empty:hidden"
+    class="text-body-sm text-(--text-danger) empty:hidden"
     data-testid="query-notice"
   >
     {{ queryNotice }}

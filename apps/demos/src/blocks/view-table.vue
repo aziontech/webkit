@@ -114,7 +114,7 @@
     firstUse?: boolean
     /** The Documentation link; empty hides it. */
     docsHref?: string
-    /** The columns; left out, Name, ID and actions, plus Status, Domains and Last modified when the rows carry them. */
+    /** The columns; left out, Name, ID and actions, plus Status, Domains and Last modified when the rows carry them; a first load shows all of them. */
     columns?: TableColumn[]
     /** The filter properties; left out, Name plus Author, Status and Domain when the rows carry them. */
     properties?: FilteringProperty[]
@@ -193,7 +193,9 @@
     { immediate: true }
   )
 
-  const shape = computed(() => (props.fetch || samplePending.value ? undefined : source.value))
+  const shape = computed(() =>
+    props.fetch || (waiting.value && !source.value.length) ? undefined : source.value
+  )
   const domains = computed(() => hasDomains(shape.value))
   const columns = computed(() => props.columns ?? resourceColumnsOf(copy.value, shape.value))
   const columnGroups = computed(() => columnGroupsOf(copy.value, columns.value))

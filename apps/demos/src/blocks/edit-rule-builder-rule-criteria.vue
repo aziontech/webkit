@@ -15,7 +15,7 @@
     takesArgument,
     takesNetworkList
   } from './edit-rule-builder.rule-catalog'
-  import { criteriaColumns } from './edit-rule-builder.rule-form'
+  import { clearsArgument, criteriaColumns } from './edit-rule-builder.rule-form'
 
   const props = withDefaults(
     defineProps<{
@@ -38,6 +38,10 @@
   const variablesForPhase = computed(() => props.catalog.variablesFor(props.phase))
   const networkListLabel = (value: unknown) =>
     props.catalog.networkListOptions().find((option) => option.value === value)?.label ?? ''
+  const setOperator = (item: Condition, operator: string, update: (value: unknown) => void) => {
+    if (clearsArgument(item.operator, operator)) item.argument = ''
+    update(operator)
+  }
 </script>
 
 <template>
@@ -77,7 +81,7 @@
           />
         </div>
       </template>
-      <template #cell-operator="{ value, update }">
+      <template #cell-operator="{ item, value, update }">
         <Select
           :options="operators"
           :model-value="value"
@@ -85,13 +89,13 @@
           class="w-full"
           :disabled="disabled"
           :display-value="(value) => operatorLabel(copy, String(value))"
-          @update:model-value="update"
+          @update:model-value="(next) => setOperator(item, String(next), update)"
         >
           <Select.Trigger />
           <Select.Content />
         </Select>
       </template>
-      <template #cell-argument="{ item, value, update }">
+      <template #cell-argument="{ item, value, update, invalid }">
         <Select
           v-if="takesNetworkList(item.operator)"
           key="network-list"
@@ -100,6 +104,8 @@
           size="large"
           class="w-full"
           :placeholder="copy.networkListPlaceholder"
+          required
+          :invalid="invalid"
           :disabled="disabled"
           :display-value="networkListLabel"
           @update:model-value="update"

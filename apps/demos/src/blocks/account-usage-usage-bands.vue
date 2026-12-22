@@ -24,7 +24,7 @@
   const props = withDefaults(defineProps<UsageBandsProps>(), { labels: () => ({}) })
 
   const copy = computed<UsageCopy>(() => ({ ...USAGE_COPY, ...props.labels }))
-  const { locale } = useLocale()
+  const { formatNumber } = useLocale()
 
   const toRow = (limit: UsageLimit) => {
     const percent = usagePercent(limit)
@@ -32,8 +32,8 @@
       ...limit,
       percent,
       near: percent >= NEAR_LIMIT,
-      usedLabel: formatUsage(limit.used, limit.unit, locale.value),
-      includedLabel: formatUsage(limit.included, limit.unit, locale.value)
+      usedLabel: formatUsage(limit.used, limit.unit, formatNumber),
+      includedLabel: formatUsage(limit.included, limit.unit, formatNumber)
     }
   }
 
@@ -96,7 +96,9 @@
                   aria-hidden="true"
                   >/</span
                 ><span class="sr-only">{{ copy.usedOf }}</span><bdi>{{ row.includedLabel }}</bdi>
-                <bdi class="ms-(--spacing-xs) text-(--text-muted)">{{ row.percent }}%</bdi>
+                <span class="ms-(--spacing-xs) text-(--text-muted)"
+                  ><bdi>{{ row.percent }}%</bdi></span
+                >
               </p>
               <Progress
                 :value="Math.min(row.percent, 100)"

@@ -11,6 +11,7 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed } from 'vue'
 
+  import { columnConstraints } from './edit-schema.column-constraints'
   import { SCHEMA_COPY, type SchemaCopy } from './edit-schema.schema-copy'
   import type { SchemaEditorTable } from './edit-schema.vue'
 
@@ -48,13 +49,7 @@
       name: column.name,
       id: column.name,
       type: column.type,
-      constraints: [
-        column.primaryKey ? 'PRIMARY KEY' : '',
-        column.notNull ? 'NOT NULL' : '',
-        column.defaultValue ? `DEFAULT ${column.defaultValue}` : ''
-      ]
-        .filter(Boolean)
-        .join(', ')
+      constraints: columnConstraints(column).join(', ')
     }))
   )
 </script>

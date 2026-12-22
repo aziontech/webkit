@@ -8,7 +8,7 @@
   import { WIZARD_COPY, type WizardCopy } from './create-wizard.wizard-copy'
 
   export interface ModuleStepProps {
-    /** The policy chosen, which has IP filtering off. */
+    /** The name of the policy chosen, which has IP filtering off. */
     choice: string
     /** Copy that replaces the English defaults, key by key. */
     labels?: Partial<WizardCopy>

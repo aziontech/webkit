@@ -68,7 +68,7 @@
   <ChartCard :span="span">
     <ChartCard.Header>
       <span class="inline-flex min-w-0 flex-1 items-center gap-(--spacing-2xs)">
-        <ChartCard.Title>{{ title }}</ChartCard.Title>
+        <ChartCard.Title class="grow-0">{{ title }}</ChartCard.Title>
         <Hint :content="hint" />
       </span>
       <ChartCard.Action>
@@ -93,7 +93,7 @@
           />
         </span>
         <div class="shrink-0">
-          <div class="flex items-center gap-(--spacing-2xs)">
+          <div class="flex items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-md)">
             <Tooltip :content="copy.expand">
               <IconButton
                 icon="az az-app-window"

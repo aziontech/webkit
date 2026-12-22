@@ -245,7 +245,7 @@
                   class="flex min-w-0 items-center gap-(--spacing-xs) text-body-xs text-(--text-muted)"
                 >
                   <HierarchyResourceMark :resource="binding.source ?? focused" />
-                  <span class="text-end">{{ sourceLabel(binding) }}</span>
+                  <span class="text-start">{{ sourceLabel(binding) }}</span>
                 </span>
               </li>
             </ul>

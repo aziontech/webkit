@@ -31,6 +31,28 @@ export const sampleUploadedProject: DeployTemplateTemplate = {
   icon: 'az az-folder'
 }
 
+/** One file of an uploaded project. */
+export interface DeployUploadFile {
+  /** The path inside the folder. */
+  path: string
+  /** Its size in bytes. */
+  bytes: number
+  /** Glyph class of its row; left out, a file. */
+  glyph?: string
+}
+
+export const sampleUploadedFiles: DeployUploadFile[] = [
+  { path: 'about.html', bytes: 4301, glyph: 'az az-code' },
+  { path: 'pricing.html', bytes: 6963, glyph: 'az az-code' },
+  { path: 'robots.txt', bytes: 68, glyph: 'az az-file' },
+  { path: 'assets/app.js', bytes: 31744, glyph: 'az az-code' },
+  { path: 'assets/logo.svg', bytes: 2150, glyph: 'az az-image' },
+  { path: 'assets/styles.css', bytes: 12698, glyph: 'az az-palette' },
+  { path: 'images/hero.webp', bytes: 188928, glyph: 'az az-image' }
+]
+
+export const sampleIntegrationService = 'service-01'
+
 export const sampleIntegration: DeployTemplateTemplate = {
   name: 'Origin Proxy',
   description:

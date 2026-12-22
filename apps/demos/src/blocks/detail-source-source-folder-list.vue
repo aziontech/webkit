@@ -86,10 +86,10 @@
           />
         </Table.Cell>
         <Table.Cell>
-          <span class="text-(--text-muted)">{{ entry.detail }}</span>
+          <bdi class="text-(--text-muted)">{{ entry.detail }}</bdi>
         </Table.Cell>
         <Table.Cell align="end">
-          <span class="tabular-nums text-(--text-muted)">{{ entry.size }}</span>
+          <bdi class="tabular-nums text-(--text-muted)">{{ entry.size }}</bdi>
         </Table.Cell>
       </Table.Row>
     </Table.Body>

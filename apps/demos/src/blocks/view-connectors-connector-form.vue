@@ -123,8 +123,13 @@
 
   const copy = computed<ConnectorsCopy>(() => ({ ...CONNECTORS_COPY, ...props.labels }))
   const creating = computed(() => props.mode === 'create')
+  const unread = computed(
+    () => !creating.value && !props.connector && (props.loading || props.error !== '')
+  )
   const seed = () =>
-    cloneConnector(props.connector ?? (creating.value ? blankConnector() : sampleConnector))
+    cloneConnector(
+      props.connector ?? (creating.value || unread.value ? blankConnector() : sampleConnector)
+    )
 
   const form = ref<ViewConnectorsFormValues>(seed())
   const submitted = ref(false)
@@ -132,20 +137,24 @@
   const formEl = ref<HTMLFormElement | null>(null)
 
   const errors = computed(() => (submitted.value ? connectorErrors(form.value, copy.value) : {}))
-  const title = computed(() =>
-    creating.value ? copy.value.createConnector : props.connector?.name || sampleConnector.name
-  )
+  const title = computed(() => {
+    if (creating.value) return copy.value.createConnector
+    if (unread.value) return copy.value.nounSingular
+    return props.connector?.name || sampleConnector.name
+  })
+  const description = computed(() => {
+    if (creating.value) return copy.value.createDescription
+    if (unread.value) return ''
+    return copy.value.typeDescription(connectorLabel(copy.value, 'type', form.value.type))
+  })
 
   const guard = useLeaveGuard(() => form.value, { enabled: () => !props.saving })
 
-  watch(
-    () => props.connector,
-    () => {
-      form.value = seed()
-      submitted.value = false
-      guard.commit(cloneConnector(form.value))
-    }
-  )
+  watch([() => props.connector, unread], () => {
+    form.value = seed()
+    submitted.value = false
+    guard.commit(cloneConnector(form.value))
+  })
 
   const leave = async (event: Event) => {
     if (await guard.confirmLeave()) emit('cancel', event)
@@ -186,11 +195,7 @@
     <div class="layout-column-form layout-boundary flex min-w-0 flex-1 flex-col">
       <PageHeader
         :title="title"
-        :description="
-          creating
-            ? copy.createDescription
-            : copy.typeDescription(connectorLabel(copy, 'type', form.type))
-        "
+        :description="description"
         size="small"
       >
         <template

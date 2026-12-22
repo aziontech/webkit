@@ -10,8 +10,17 @@ const COPY: Record<string, SignInCopy> = {
   es: es.signIn
 }
 
-export const resolveSignInCopy = (tag: string): SignInCopy =>
-  COPY[tag] ?? COPY[tag.split('-')[0] ?? ''] ?? en.signIn
+const languageOf = (tag: string) => tag.toLowerCase().split(/[-_]/)[0]
+
+export const pickLocaleCopy = <T>(copies: Record<string, T>, tag: string, fallback: T): T => {
+  const keys = Object.keys(copies)
+  const key =
+    keys.find((name) => name.toLowerCase() === tag.toLowerCase()) ??
+    keys.find((name) => languageOf(name) === languageOf(tag))
+  return (key === undefined ? undefined : copies[key]) ?? fallback
+}
+
+export const resolveSignInCopy = (tag: string): SignInCopy => pickLocaleCopy(COPY, tag, en.signIn)
 
 export const fillCopy = (template: string, values: object) =>
   Object.entries(values).reduce(

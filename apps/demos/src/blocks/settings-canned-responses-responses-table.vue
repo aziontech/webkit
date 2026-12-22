@@ -108,13 +108,13 @@
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs) sm:max-w-(--container-xs)">
             <span
               dir="auto"
-              class="truncate text-label-sm text-(--text-default)"
+              class="max-w-full self-start truncate text-label-sm text-(--text-default)"
               >{{ row.title }}</span
             >
             <span
               v-if="excerpt(row.body)"
               dir="auto"
-              class="truncate text-body-xs text-(--text-muted)"
+              class="max-w-full self-start truncate text-body-xs text-(--text-muted)"
               >{{ excerpt(row.body) }}</span
             >
             <div

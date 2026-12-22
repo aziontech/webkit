@@ -127,7 +127,15 @@
     submit(event)
   }
 
-  const failed = computed(() => props.error !== '' && !props.loading)
+  const failure = ref(dirty.value ? props.error : '')
+  const failed = computed(() => failure.value !== '' && dirty.value && !props.loading)
+
+  watch([() => props.loading, () => props.error], ([saving, message]) => {
+    failure.value = saving || !dirty.value ? '' : message
+  })
+  watch(dirty, (changed) => {
+    if (!changed) failure.value = ''
+  })
 
   watch(
     () => props.loading,
@@ -164,7 +172,7 @@
       />
 
       <fieldset
-        class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0"
+        class="layout-section-start mx-0 flex min-w-0 flex-col gap-(--layout-section-gap) border-0 p-0"
         :disabled="submitting"
       >
         <legend class="sr-only">{{ copy.profileSettings }}</legend>
@@ -223,7 +231,7 @@
           </Card>
         </section>
 
-        <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
+        <section class="flex flex-col gap-(--layout-group-gap)">
           <Subheader
             :title="copy.preferences"
             size="small"
@@ -272,7 +280,7 @@
           </Card>
         </section>
 
-        <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
+        <section class="flex flex-col gap-(--layout-group-gap)">
           <Subheader
             :title="copy.notifications"
             size="small"
@@ -305,7 +313,7 @@
       leave-to-class="translate-y-2 opacity-0"
     >
       <SaveBar
-        v-if="dirty || submitting || failed"
+        v-if="dirty || submitting"
         shortcut="meta+s"
         @save="onSaveShortcut"
       >
@@ -323,7 +331,7 @@
             class="min-w-0 text-body-sm text-(--text-default)"
           >
             <span class="text-label-md">{{ copy.profileNotSaved }}</span>
-            {{ error }}
+            {{ failure }}
           </p>
         </template>
         <template #actions>

@@ -33,16 +33,15 @@
 
 <template>
   <div class="flex w-full max-w-(--container-sm) flex-col items-center gap-(--spacing-sm)">
-    <div class="flex items-center justify-center gap-(--spacing-xs)">
-      <p class="text-body-xs text-(--text-default)">{{ prompt }}</p>
-      <span class="text-body-xs">
-        <Link
-          inline
-          :href="linkHref"
-          >{{ linkLabel }}</Link
-        >
-      </span>
-    </div>
+    <p class="text-center text-body-xs text-(--text-default)">
+      {{ prompt }}
+      <Link
+        inline
+        :href="linkHref"
+        class="ms-(--spacing-2xs)"
+        >{{ linkLabel }}</Link
+      >
+    </p>
 
     <p
       v-if="showTerms"

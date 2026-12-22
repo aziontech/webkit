@@ -195,7 +195,15 @@
       "surface": "site"
     },
     {
+      "id": "architecture-tabs-section",
+      "surface": "site"
+    },
+    {
       "id": "article-body",
+      "surface": "site"
+    },
+    {
+      "id": "article-body-section",
       "surface": "site"
     },
     {
@@ -203,7 +211,15 @@
       "surface": "site"
     },
     {
+      "id": "article-cards-section",
+      "surface": "site"
+    },
+    {
       "id": "article-highlight",
+      "surface": "site"
+    },
+    {
+      "id": "article-highlight-section",
       "surface": "site"
     },
     {
@@ -212,6 +228,10 @@
     },
     {
       "id": "article-index-resource-hub",
+      "surface": "site"
+    },
+    {
+      "id": "article-index-section",
       "surface": "site"
     },
     {
@@ -347,6 +367,10 @@
       "surface": "site"
     },
     {
+      "id": "assets/azure-symbol-color.svg",
+      "surface": "site"
+    },
+    {
       "id": "assets/azure-symbol-mono.svg",
       "surface": "site"
     },
@@ -396,6 +420,14 @@
     },
     {
       "id": "assets/caixa-symbol-color.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/calvin-klein-extended-mono.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/calvin-klein-extended-reversed.svg",
       "surface": "site"
     },
     {
@@ -715,6 +747,10 @@
       "surface": "site"
     },
     {
+      "id": "assets/gcp-symbol-color.svg",
+      "surface": "site"
+    },
+    {
       "id": "assets/gcp-symbol-mono.svg",
       "surface": "site"
     },
@@ -724,6 +760,14 @@
     },
     {
       "id": "assets/gemini-symbol-color.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/get-ninjas-extended-mono.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/get-ninjas-extended-reversed.svg",
       "surface": "site"
     },
     {
@@ -756,6 +800,14 @@
     },
     {
       "id": "assets/github-symbol-mono.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/global-fashion-group-extended-mono.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/global-fashion-group-extended-reversed.svg",
       "surface": "site"
     },
     {
@@ -800,6 +852,18 @@
     },
     {
       "id": "assets/gru-airport-extended-color.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/grupo-sabemi-extended-color.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/grupo-sabemi-extended-mono.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/grupo-sabemi-extended-reversed.svg",
       "surface": "site"
     },
     {
@@ -956,6 +1020,26 @@
     },
     {
       "id": "assets/locaweb-extended-color.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/loja-do-mecanico-extended-color.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/loja-do-mecanico-extended-mono.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/loja-do-mecanico-extended-reversed.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/loja-integrada-extended-color.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/loja-integrada-extended-reversed.svg",
       "surface": "site"
     },
     {
@@ -1135,6 +1219,14 @@
       "surface": "site"
     },
     {
+      "id": "assets/omelete-co-extended-mono.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/omelete-co-extended-reversed.svg",
+      "surface": "site"
+    },
+    {
       "id": "assets/omelete-extended-color.svg",
       "surface": "site"
     },
@@ -1251,6 +1343,18 @@
       "surface": "site"
     },
     {
+      "id": "assets/prime-video-extended-color.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/prime-video-extended-mono.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/prime-video-extended-reversed.svg",
+      "surface": "site"
+    },
+    {
       "id": "assets/primevideo-extended-color.svg",
       "surface": "site"
     },
@@ -1284,6 +1388,18 @@
     },
     {
       "id": "assets/qualcomm-extended-reversed.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/quero-quero-extended-color.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/quero-quero-extended-mono.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/quero-quero-extended-reversed.svg",
       "surface": "site"
     },
     {
@@ -1343,6 +1459,10 @@
       "surface": "site"
     },
     {
+      "id": "assets/recognition-registry",
+      "surface": "site"
+    },
+    {
       "id": "assets/redis-symbol-color.svg",
       "surface": "site"
     },
@@ -1384,6 +1504,18 @@
     },
     {
       "id": "assets/rico-extended-reversed.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/rocket-chat-extended-color.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/rocket-chat-extended-mono.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/rocket-chat-extended-reversed.svg",
       "surface": "site"
     },
     {
@@ -1535,6 +1667,14 @@
       "surface": "site"
     },
     {
+      "id": "assets/todo-cartoes-extended-mono.svg",
+      "surface": "site"
+    },
+    {
+      "id": "assets/todo-cartoes-extended-reversed.svg",
+      "surface": "site"
+    },
+    {
       "id": "assets/todocartoes-extended-mono.svg",
       "surface": "site"
     },
@@ -1671,6 +1811,34 @@
       "surface": "site"
     },
     {
+      "id": "backdrop",
+      "surface": "site"
+    },
+    {
+      "id": "banner",
+      "surface": "site"
+    },
+    {
+      "id": "bento-grid",
+      "surface": "site"
+    },
+    {
+      "id": "bento-grid-cell",
+      "surface": "site"
+    },
+    {
+      "id": "bento-grid-root",
+      "surface": "site"
+    },
+    {
+      "id": "block:headers/docs-header",
+      "surface": "docs"
+    },
+    {
+      "id": "block:headers/site-header",
+      "surface": "site"
+    },
+    {
       "id": "block:page/page-blog",
       "surface": "site"
     },
@@ -1691,31 +1859,19 @@
       "surface": "site"
     },
     {
-      "id": "split-stack",
+      "id": "block:shell/docs",
+      "surface": "docs"
+    },
+    {
+      "id": "block:shell/shell-docs",
+      "surface": "docs"
+    },
+    {
+      "id": "block:shell/shell-site",
       "surface": "site"
     },
     {
-      "id": "banner",
-      "surface": "site"
-    },
-    {
-      "id": "backdrop",
-      "surface": "site"
-    },
-    {
-      "id": "bento-grid",
-      "surface": "site"
-    },
-    {
-      "id": "bento-grid-cell",
-      "surface": "site"
-    },
-    {
-      "id": "bento-grid-root",
-      "surface": "site"
-    },
-    {
-      "id": "stats",
+      "id": "block:shell/site",
       "surface": "site"
     },
     {
@@ -1727,7 +1883,15 @@
       "surface": "site"
     },
     {
+      "id": "capability-grid-section",
+      "surface": "site"
+    },
+    {
       "id": "card-carousel",
+      "surface": "site"
+    },
+    {
+      "id": "card-carousel-section",
       "surface": "site"
     },
     {
@@ -1767,7 +1931,23 @@
       "surface": "site"
     },
     {
+      "id": "cli-terminal-section",
+      "surface": "site"
+    },
+    {
       "id": "client-mosaic",
+      "surface": "site"
+    },
+    {
+      "id": "client-mosaic-section",
+      "surface": "site"
+    },
+    {
+      "id": "client-quotes",
+      "surface": "site"
+    },
+    {
+      "id": "client-quotes-section",
       "surface": "site"
     },
     {
@@ -1775,7 +1955,7 @@
       "surface": "site"
     },
     {
-      "id": "client-quotes",
+      "id": "client-story-columns-section",
       "surface": "site"
     },
     {
@@ -1787,7 +1967,7 @@
       "surface": "site"
     },
     {
-      "id": "newsletter-section",
+      "id": "closing-call-to-action-section",
       "surface": "site"
     },
     {
@@ -1799,26 +1979,6 @@
       "surface": "site"
     },
     {
-      "id": "link-directory",
-      "surface": "site"
-    },
-    {
-      "id": "link-directory-column",
-      "surface": "site"
-    },
-    {
-      "id": "link-directory-item",
-      "surface": "site"
-    },
-    {
-      "id": "link-directory-root",
-      "surface": "site"
-    },
-    {
-      "id": "plan-comparison",
-      "surface": "site"
-    },
-    {
       "id": "compare-support-tiers",
       "surface": "site"
     },
@@ -1827,7 +1987,19 @@
       "surface": "site"
     },
     {
+      "id": "competitor-comparison-section",
+      "surface": "site"
+    },
+    {
       "id": "compliance-logos",
+      "surface": "site"
+    },
+    {
+      "id": "compliance-logos-section",
+      "surface": "site"
+    },
+    {
+      "id": "connectors-section",
       "surface": "site"
     },
     {
@@ -1835,7 +2007,19 @@
       "surface": "site"
     },
     {
+      "id": "console-showcase-section",
+      "surface": "site"
+    },
+    {
       "id": "contact-hub",
+      "surface": "site"
+    },
+    {
+      "id": "contact-hub-section",
+      "surface": "site"
+    },
+    {
+      "id": "container",
       "surface": "site"
     },
     {
@@ -1843,7 +2027,23 @@
       "surface": "site"
     },
     {
+      "id": "copy-command",
+      "surface": "site"
+    },
+    {
+      "id": "copy-command-section",
+      "surface": "site"
+    },
+    {
       "id": "customer-spotlight",
+      "surface": "site"
+    },
+    {
+      "id": "customer-use-cases",
+      "surface": "site"
+    },
+    {
+      "id": "customer-use-cases-section",
       "surface": "site"
     },
     {
@@ -1851,11 +2051,15 @@
       "surface": "site"
     },
     {
+      "id": "doc-accordion",
+      "surface": "docs"
+    },
+    {
       "id": "doc-accordion-group",
       "surface": "docs"
     },
     {
-      "id": "doc-accordion",
+      "id": "doc-agent-card",
       "surface": "docs"
     },
     {
@@ -1875,6 +2079,10 @@
       "surface": "docs"
     },
     {
+      "id": "doc-changelog-entry",
+      "surface": "docs"
+    },
+    {
       "id": "doc-code-group",
       "surface": "docs"
     },
@@ -1887,11 +2095,19 @@
       "surface": "docs"
     },
     {
+      "id": "doc-hero",
+      "surface": "docs"
+    },
+    {
       "id": "doc-item",
       "surface": "docs"
     },
     {
-      "id": "doc-table-of-contents",
+      "id": "doc-layout",
+      "surface": "docs"
+    },
+    {
+      "id": "doc-markdown",
       "surface": "docs"
     },
     {
@@ -1899,7 +2115,15 @@
       "surface": "docs"
     },
     {
+      "id": "doc-pager",
+      "surface": "docs"
+    },
+    {
       "id": "doc-pagination",
+      "surface": "docs"
+    },
+    {
+      "id": "doc-previous-next",
       "surface": "docs"
     },
     {
@@ -1919,7 +2143,19 @@
       "surface": "docs"
     },
     {
+      "id": "doc-steps-root",
+      "surface": "docs"
+    },
+    {
+      "id": "doc-steps-step",
+      "surface": "docs"
+    },
+    {
       "id": "doc-tab",
+      "surface": "docs"
+    },
+    {
+      "id": "doc-table-of-contents",
       "surface": "docs"
     },
     {
@@ -1928,10 +2164,6 @@
     },
     {
       "id": "doc-tooltip",
-      "surface": "docs"
-    },
-    {
-      "id": "doc-changelog-entry",
       "surface": "docs"
     },
     {
@@ -1947,7 +2179,15 @@
       "surface": "site"
     },
     {
+      "id": "feature-item",
+      "surface": "site"
+    },
+    {
       "id": "feature-scroll",
+      "surface": "site"
+    },
+    {
+      "id": "feature-scroll-section",
       "surface": "site"
     },
     {
@@ -1955,7 +2195,15 @@
       "surface": "site"
     },
     {
+      "id": "feature-tabs-section",
+      "surface": "site"
+    },
+    {
       "id": "feature-tiles",
+      "surface": "site"
+    },
+    {
+      "id": "feature-tiles-section",
       "surface": "site"
     },
     {
@@ -1963,11 +2211,11 @@
       "surface": "site"
     },
     {
-      "id": "hero",
+      "id": "feature-widgets-section",
       "surface": "site"
     },
     {
-      "id": "hero-section",
+      "id": "hero",
       "surface": "site"
     },
     {
@@ -1983,6 +2231,10 @@
       "surface": "site"
     },
     {
+      "id": "hero-section",
+      "surface": "site"
+    },
+    {
       "id": "hero-title",
       "surface": "site"
     },
@@ -1995,7 +2247,31 @@
       "surface": "site"
     },
     {
+      "id": "investor-marks-section",
+      "surface": "site"
+    },
+    {
       "id": "job-posting",
+      "surface": "site"
+    },
+    {
+      "id": "job-posting-section",
+      "surface": "site"
+    },
+    {
+      "id": "link-directory",
+      "surface": "site"
+    },
+    {
+      "id": "link-directory-column",
+      "surface": "site"
+    },
+    {
+      "id": "link-directory-item",
+      "surface": "site"
+    },
+    {
+      "id": "link-directory-root",
       "surface": "site"
     },
     {
@@ -2003,7 +2279,15 @@
       "surface": "site"
     },
     {
+      "id": "listing-index-section",
+      "surface": "site"
+    },
+    {
       "id": "listing-table",
+      "surface": "site"
+    },
+    {
+      "id": "listing-table-section",
       "surface": "site"
     },
     {
@@ -2012,6 +2296,14 @@
     },
     {
       "id": "logo-wall-section",
+      "surface": "site"
+    },
+    {
+      "id": "marquee",
+      "surface": "site"
+    },
+    {
+      "id": "media-scroll",
       "surface": "site"
     },
     {
@@ -2035,23 +2327,19 @@
       "surface": "site"
     },
     {
+      "id": "module",
+      "surface": "site"
+    },
+    {
+      "id": "module-header",
+      "surface": "site"
+    },
+    {
       "id": "network-section",
       "surface": "site"
     },
     {
-      "id": "block:headers/docs-header",
-      "surface": "docs"
-    },
-    {
-      "id": "block:headers/site-header",
-      "surface": "site"
-    },
-    {
-      "id": "block:shell/docs",
-      "surface": "docs"
-    },
-    {
-      "id": "block:shell/site",
+      "id": "newsletter-section",
       "surface": "site"
     },
     {
@@ -2059,7 +2347,23 @@
       "surface": "site"
     },
     {
+      "id": "photo-marquee-section",
+      "surface": "site"
+    },
+    {
+      "id": "plan-comparison",
+      "surface": "site"
+    },
+    {
+      "id": "plan-comparison-section",
+      "surface": "site"
+    },
+    {
       "id": "platform-directory",
+      "surface": "site"
+    },
+    {
+      "id": "platform-directory-section",
       "surface": "site"
     },
     {
@@ -2067,7 +2371,15 @@
       "surface": "site"
     },
     {
+      "id": "pricing-plans-section",
+      "surface": "site"
+    },
+    {
       "id": "process-scroll",
+      "surface": "site"
+    },
+    {
+      "id": "process-scroll-section",
       "surface": "site"
     },
     {
@@ -2087,27 +2399,15 @@
       "surface": "site"
     },
     {
+      "id": "recognition-marquee-section",
+      "surface": "site"
+    },
+    {
+      "id": "registration-frame",
+      "surface": "site"
+    },
+    {
       "id": "resource-grid",
-      "surface": "site"
-    },
-    {
-      "id": "copy-command",
-      "surface": "site"
-    },
-    {
-      "id": "container",
-      "surface": "site"
-    },
-    {
-      "id": "spacer",
-      "surface": "site"
-    },
-    {
-      "id": "module",
-      "surface": "site"
-    },
-    {
-      "id": "module-header",
       "surface": "site"
     },
     {
@@ -2115,7 +2415,35 @@
       "surface": "site"
     },
     {
+      "id": "site-footer-section",
+      "surface": "site"
+    },
+    {
       "id": "site-header",
+      "surface": "site"
+    },
+    {
+      "id": "site-header-section",
+      "surface": "site"
+    },
+    {
+      "id": "site-layout",
+      "surface": "site"
+    },
+    {
+      "id": "site-page",
+      "surface": "site"
+    },
+    {
+      "id": "spacer",
+      "surface": "site"
+    },
+    {
+      "id": "split-stack",
+      "surface": "site"
+    },
+    {
+      "id": "stats",
       "surface": "site"
     },
     {
@@ -2135,11 +2463,11 @@
       "surface": "site"
     },
     {
-      "id": "media-scroll",
+      "id": "story-index",
       "surface": "site"
     },
     {
-      "id": "story-index",
+      "id": "story-index-section",
       "surface": "site"
     },
     {
@@ -2147,7 +2475,15 @@
       "surface": "site"
     },
     {
+      "id": "subject-grid-section",
+      "surface": "site"
+    },
+    {
       "id": "template-gallery",
+      "surface": "site"
+    },
+    {
+      "id": "template-gallery-section",
       "surface": "site"
     },
     {
@@ -2155,19 +2491,7 @@
       "surface": "site"
     },
     {
-      "id": "marquee",
-      "surface": "site"
-    },
-    {
-      "id": "feature-item",
-      "surface": "site"
-    },
-    {
       "id": "use-case-links",
-      "surface": "site"
-    },
-    {
-      "id": "customer-use-cases",
       "surface": "site"
     }
   ]
