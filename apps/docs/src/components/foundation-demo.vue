@@ -9,7 +9,6 @@
   import { defineAsyncComponent, hydrateOnVisible, ref } from 'vue'
 
   import { messages as t } from '../lib/i18n'
-  import InteractiveOnly from './interactive-only.vue'
   import KeyboardShortcuts from './keyboard-shortcuts.vue'
 
   defineProps<{ kind: 'locale' | 'direction' | 'devices' | 'keyboard' }>()
@@ -36,27 +35,26 @@
     class="flex flex-col gap-(--spacing-sm)"
   >
     <div class="flex flex-wrap items-center gap-(--spacing-sm)">
-      <InteractiveOnly
-        ><div
-          v-if="kind === 'locale'"
-          class="w-full sm:w-64"
-        >
-          <LanguageSelect
-            v-model="locale"
-            :aria-label="t.demoLanguage"
-            size="small"
-          />
-        </div>
-        <ToggleGroup
-          v-else
-          v-model="dir"
-          :options="[
-            { label: 'ltr', value: 'ltr' },
-            { label: 'rtl', value: 'rtl' }
-          ]"
-          :aria-label="t.demoDirection"
-          size="small" /><template #placeholder><div class="h-8" /></template
-      ></InteractiveOnly>
+      <div
+        v-if="kind === 'locale'"
+        class="w-full sm:w-64"
+      >
+        <LanguageSelect
+          v-model="locale"
+          :aria-label="t.demoLanguage"
+          size="small"
+        />
+      </div>
+      <ToggleGroup
+        v-else
+        v-model="dir"
+        :options="[
+          { label: 'ltr', value: 'ltr' },
+          { label: 'rtl', value: 'rtl' }
+        ]"
+        :aria-label="t.demoDirection"
+        size="small"
+      />
       <span class="text-body-sm text-(--text-muted)">
         {{ kind === 'locale' ? t.demoLocaleNote : t.demoDirectionNote }}
       </span>
@@ -69,7 +67,7 @@
       :data-plain-text="kind === 'direction' || null"
       class="h-144 overflow-hidden rounded-(--shape-card) border border-(--border-default) *:h-full! data-[plain-text]:[&_*]:[unicode-bidi:plaintext]"
     >
-      <InteractiveOnly><AuthSignIn :autofocus="false" /></InteractiveOnly>
+      <AuthSignIn :autofocus="false" />
     </ConfigProvider>
   </section>
   <KeyboardShortcuts v-else-if="kind === 'keyboard'" />

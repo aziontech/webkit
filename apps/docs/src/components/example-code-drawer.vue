@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import CodeBlock from '@aziontech/ui/code-block'
   import Drawer from '@aziontech/ui/drawer'
   import { computed } from 'vue'
 
@@ -8,7 +9,6 @@
   import { PACKAGE_MANAGERS, setPackageManager, settings } from '../lib/settings'
   import type { ComponentDoc, ComponentExample, Highlighted } from '../lib/types'
   import { sentenceTitle } from '../lib/words'
-  import CodeBlock from './docs-code-block.vue'
   import RawHtml from './raw-html.vue'
 
   const props = defineProps<{

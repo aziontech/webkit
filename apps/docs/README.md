@@ -301,9 +301,11 @@ bundle gets 80% of it split between the two, between 3 and 6 GB of heap, and a h
 7.5 GB builds the two bundles one after the other instead of side by side. The render workers are
 capped at one per 768 MB. The first line of the build log says which it chose.
 
-- **A page holds text, a component holds its look.** The HTML of a page has its titles, text, tables
-  and links. Controls (buttons, menus, copy buttons, live examples) mount in the browser from
-  `interactive-only.vue`, so a change to a component changes JavaScript and CSS files and no page.
+- **Nothing pops in after the first paint** (decision DB-9). The HTML of a page holds its text and
+  every control and menu it shows: header, sidebar, page actions, toolbars and buttons. Only the
+  live previews (gallery examples, block and demo frames) mount in the browser.
+  `pnpm test:docs:first-paint` loads 20 kinds of page at 390 and 1440 px, once with the app blocked
+  and once settled, and fails on any element of the first screen the first paint lacks.
 - **Two pages serve every preview**: `frame/example/index.html` and `frame/block/index.html` read the
   address and load the example or the block. A host rewrites every path under `/frame/example/` and
   `/frame/block/` to them, as `scripts/serve.mjs` and `azion.config.cjs` do.

@@ -8,7 +8,6 @@
   import { tailwindClass } from '../../lib/tokens'
   import type { Token, TokenPreview } from '../../lib/types'
   import CopyText from '../docs-copy-text.vue'
-  import InteractiveOnly from '../interactive-only.vue'
 
   type Category = 'theme' | 'background' | 'text' | 'border'
 
@@ -72,31 +71,29 @@
       <p class="text-body-sm text-(--text-muted)">{{ t.playgroundLead }}</p>
     </div>
     <div class="flex flex-wrap items-end gap-(--spacing-sm)">
-      <InteractiveOnly
-        ><ToggleGroup
-          v-model="category"
-          :options="categories"
-          :aria-label="t.category"
-          size="medium" />
-        <div class="w-full max-w-xs">
-          <Select
-            v-model="selected"
-            size="medium"
-          >
-            <Select.Trigger :aria-label="t.token" />
-            <Select.Content>
-              <Select.Item
-                v-for="item in options"
-                :key="item.name"
-                :value="item.name"
-              >
-                {{ item.name }}
-              </Select.Item>
-            </Select.Content>
-          </Select>
-        </div>
-        <template #placeholder><div class="h-8" /></template
-      ></InteractiveOnly>
+      <ToggleGroup
+        v-model="category"
+        :options="categories"
+        :aria-label="t.category"
+        size="medium"
+      />
+      <div class="w-full max-w-xs">
+        <Select
+          v-model="selected"
+          size="medium"
+        >
+          <Select.Trigger :aria-label="t.token" />
+          <Select.Content>
+            <Select.Item
+              v-for="item in options"
+              :key="item.name"
+              :value="item.name"
+            >
+              {{ item.name }}
+            </Select.Item>
+          </Select.Content>
+        </Select>
+      </div>
     </div>
     <div
       v-if="token"

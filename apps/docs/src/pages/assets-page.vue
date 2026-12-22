@@ -15,13 +15,12 @@
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { useHead } from '@unhead/vue'
   import assets from 'virtual:docs-assets'
-  import { type Component, computed, ref, watch } from 'vue'
+  import { type Component, computed, onMounted, ref, watch } from 'vue'
   import { useRoute } from 'vue-router'
 
   import DeferredRender from '../components/deferred-render.vue'
   import CopyText from '../components/docs-copy-text.vue'
   import DocPageHeader from '../components/docs-page-header.vue'
-  import InteractiveOnly from '../components/interactive-only.vue'
   import {
     ASSET_KIND_COPY,
     ASSET_KINDS,
@@ -116,13 +115,12 @@
 
   const VISUAL_LANGUAGE = '/foundations/visual-language'
 
-  const motion = ref(route.query.motion === 'off' ? 'off' : 'on')
-  watch(
-    () => route.query.motion,
-    (value) => {
-      motion.value = value === 'off' ? 'off' : 'on'
-    }
-  )
+  const motion = ref('on')
+  const readMotion = () => {
+    motion.value = route.query.motion === 'off' ? 'off' : 'on'
+  }
+  watch(() => route.query.motion, readMotion)
+  onMounted(readMotion)
 
   const visualCategoryOf = (name: string) =>
     assets.productVisuals.find((visual) => visual.name === name)?.category
@@ -309,13 +307,12 @@
             slides (<code class="text-code-sm">motion="still"</code>, or
             <code class="text-code-sm">?motion=off</code> on this page).
           </p>
-          <InteractiveOnly
-            ><ToggleGroup
-              v-model="motion"
-              :options="motionOptions"
-              :aria-label="t.motion"
-              size="small" /><template #placeholder><div class="h-7" /></template
-          ></InteractiveOnly>
+          <ToggleGroup
+            v-model="motion"
+            :options="motionOptions"
+            :aria-label="t.motion"
+            size="small"
+          />
         </div>
         <section
           v-for="group in visualGroups"

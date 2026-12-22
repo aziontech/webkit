@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import CodeBlock from '@aziontech/ui/code-block'
   import DocCard from '@aziontech/ui/doc-card'
   import DocCardGroup from '@aziontech/ui/doc-card-group'
   import DocHeading from '@aziontech/ui/doc-heading'
@@ -12,7 +13,6 @@
   import { useRoute } from 'vue-router'
 
   import DoDont from '../components/do-dont.vue'
-  import CodeBlock from '../components/docs-code-block.vue'
   import DocPageHeader from '../components/docs-page-header.vue'
   import PreviewStage from '../components/preview-stage.vue'
   import RawHtml from '../components/raw-html.vue'

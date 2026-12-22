@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import CodeBlock from '@aziontech/ui/code-block'
   import DocHeading from '@aziontech/ui/doc-heading'
   import DocPager from '@aziontech/ui/doc-pager'
   import DocPreviousNext from '@aziontech/ui/doc-previous-next'
@@ -10,7 +11,6 @@
   import { useRoute } from 'vue-router'
 
   import DocHtml from '../components/doc-html.vue'
-  import CodeBlock from '../components/docs-code-block.vue'
   import DocPageHeader from '../components/docs-page-header.vue'
   import PreviewNote from '../components/preview-note.vue'
   import PreviewStage from '../components/preview-stage.vue'

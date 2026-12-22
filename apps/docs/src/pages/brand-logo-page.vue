@@ -1,14 +1,12 @@
 <script setup lang="ts">
   import Brand from '@aziontech/ui/brand'
   import Button from '@aziontech/ui/button'
-  import Link from '@aziontech/ui/link'
   import { useHead } from '@unhead/vue'
   import logos from 'virtual:docs-logos'
   import { computed } from 'vue'
 
   import CopyText from '../components/docs-copy-text.vue'
   import DocPageHeader from '../components/docs-page-header.vue'
-  import InteractiveOnly from '../components/interactive-only.vue'
   import SourceDoc from '../components/source-doc.vue'
   import { format, messages, pageTitle } from '../lib/i18n'
   import { logoLockups } from '../lib/logo-downloads'
@@ -130,7 +128,7 @@
             <span class="me-(--spacing-xs) text-label-sm text-(--text-muted)">
               {{ t.brandDownloadsAction }} SVG
             </span>
-            <InteractiveOnly
+            <template
               v-for="file in filesOf(lockup.variant)"
               :key="file.name"
               ><Button
@@ -140,13 +138,8 @@
                 :download="file.name"
                 variant="outline"
                 size="small"
-                icon="az az-download" /><template #placeholder
-                ><span class="inline-flex h-7 items-center"
-                  ><Link
-                    :href="file.href"
-                    :label="file.name"
-                    :download="file.name" /></span></template
-            ></InteractiveOnly>
+                icon="az az-download"
+            /></template>
           </div>
         </li>
       </ul>

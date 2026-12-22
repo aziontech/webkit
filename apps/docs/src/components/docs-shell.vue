@@ -15,6 +15,7 @@
     computed,
     defineAsyncComponent,
     hydrateOnIdle,
+    hydrateOnVisible,
     nextTick,
     onMounted,
     ref,
@@ -23,7 +24,6 @@
   import { useRoute } from 'vue-router'
 
   import { useInteractive } from '../composables/use-interactive'
-  import { useMediaQuery } from '../composables/use-media-query'
   import { useRouteFocus } from '../composables/use-route-focus'
   import { activeArea } from '../lib/active-area'
   import { afterIdle } from '../lib/after-idle'
@@ -34,6 +34,7 @@
   import DirectionToggle from './direction-toggle.vue'
   import SearchCommand from './search-command.vue'
   import SideNav from './side-nav.vue'
+  import SidebarReveal from './sidebar-reveal'
 
   const emit = defineEmits<{ hydrated: [] }>()
 
@@ -44,15 +45,15 @@
   const loadHeaderSettings = afterIdle(() => import('./header-settings.vue'))
   const loadSiteFooter = afterIdle(() => import('./site-footer.vue'))
 
-  const WIDE = '(min-width: 64rem)'
-
-  const DocsSidebar = defineAsyncComponent(loadSidebar)
-  const HeaderSettings = defineAsyncComponent(loadHeaderSettings)
+  const DocsSidebar = defineAsyncComponent({ loader: loadSidebar, hydrate: hydrateOnVisible() })
+  const HeaderSettings = defineAsyncComponent({
+    loader: loadHeaderSettings,
+    hydrate: hydrateOnIdle()
+  })
   const HeaderNav = defineAsyncComponent({ loader: loadHeaderNav, hydrate: hydrateOnIdle() })
   const SiteFooter = defineAsyncComponent({ loader: loadSiteFooter, hydrate: hydrateOnIdle() })
 
   const interactive = useInteractive()
-  const wide = useMediaQuery(WIDE)
 
   const route = useRoute()
   const navigated = ref(false)
@@ -128,7 +129,6 @@
           <div class="flex min-w-0 items-center gap-(--spacing-xs)">
             <div class="size-8 shrink-0 xl:hidden">
               <IconButton
-                v-if="interactive"
                 icon="az az-menu"
                 variant="outline"
                 size="medium"
@@ -159,13 +159,12 @@
             class="flex min-w-0 xl:max-[90rem]:@container xl:max-[90rem]:w-8 xl:max-[90rem]:shrink-0"
           >
             <SearchTrigger
-              v-if="interactive"
               collapsible
               :label="t.search"
               @open="searchOpen = true"
             />
           </div>
-          <HeaderSettings v-if="interactive" />
+          <HeaderSettings />
         </AppHeader.End>
       </AppHeader>
     </div>
@@ -174,10 +173,8 @@
       <div
         class="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-80 shrink-0 bg-(--bg-surface) lg:flex"
       >
-        <DocsSidebar
-          v-if="interactive && wide"
-          :label="t.navigation"
-        />
+        <DocsSidebar :label="t.navigation" />
+        <SidebarReveal />
       </div>
 
       <div class="flex min-w-0 flex-1 flex-col">

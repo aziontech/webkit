@@ -378,6 +378,9 @@ jobs:
       - name: Docs shell test — landmarks, focus on navigation, drawer, outline, touch sizes, phone search
         run: pnpm test:docs:shell
 
+      - name: Docs first paint test — the page HTML holds every control the settled page shows
+        run: pnpm test:docs:first-paint
+
       - name: Check that every docs link resolves
         run: pnpm check:docs:links
 

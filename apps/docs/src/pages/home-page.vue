@@ -4,12 +4,10 @@
   import DocCard from '@aziontech/ui/doc-card'
   import DocCardGroup from '@aziontech/ui/doc-card-group'
   import DocHero from '@aziontech/ui/doc-hero'
-  import Link from '@aziontech/ui/link'
   import { useHead } from '@unhead/vue'
   import index from 'virtual:docs-nav'
   import { computed } from 'vue'
 
-  import InteractiveOnly from '../components/interactive-only.vue'
   import { format, messages, pageTitle } from '../lib/i18n'
   import { buildPrompt, contributePrompt } from '../lib/role-prompts'
 
@@ -134,22 +132,12 @@
       :description="t.homeLead"
     >
       <template #actions>
-        <InteractiveOnly>
-          <Button
-            :label="t.pathBuildLink"
-            variant="primary"
-            size="large"
-            href="/product-ui"
-          />
-          <template #placeholder>
-            <span class="flex h-10 items-center">
-              <Link
-                :label="t.pathBuildLink"
-                href="/product-ui"
-              />
-            </span>
-          </template>
-        </InteractiveOnly>
+        <Button
+          :label="t.pathBuildLink"
+          variant="primary"
+          size="large"
+          href="/product-ui"
+        />
       </template>
     </DocHero>
 

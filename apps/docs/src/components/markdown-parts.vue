@@ -1,10 +1,10 @@
 <script setup lang="ts">
+  import CodeBlock from '@aziontech/ui/code-block'
   import DocProse from '@aziontech/ui/doc-prose'
 
   import type { DocPart } from '../lib/types'
   import DoDont from './do-dont.vue'
   import DocHtml from './doc-html.vue'
-  import CodeBlock from './docs-code-block.vue'
 
   defineOptions({ name: 'MarkdownParts' })
 

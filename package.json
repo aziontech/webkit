@@ -34,6 +34,7 @@
     "test:docs": "pnpm --filter @aziontech/ui-docs test",
     "test:docs:smoke": "pnpm --filter @aziontech/ui-docs run test:smoke",
     "test:docs:shell": "pnpm --filter @aziontech/ui-docs run test:shell",
+    "test:docs:first-paint": "pnpm --filter @aziontech/ui-docs run test:first-paint",
     "lint:docs": "pnpm --filter @aziontech/ui-docs run lint",
     "typecheck:docs": "pnpm --filter @aziontech/ui-docs run typecheck",
     "dev:demos": "pnpm build:icons && pnpm --filter @aziontech/ui-mcp run build && pnpm --filter @aziontech/ui-demos run dev",

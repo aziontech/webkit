@@ -3,7 +3,6 @@
   import { computed, onScopeDispose, ref } from 'vue'
 
   import { format, messages } from '../../lib/i18n'
-  import InteractiveOnly from '../interactive-only.vue'
 
   const props = defineProps<{
     name: string
@@ -63,15 +62,14 @@
       :data-motion-sample="name"
       class="flex items-center gap-(--spacing-xs) motion-reduce:hidden"
     >
-      <InteractiveOnly
-        ><IconButton
-          :icon="stoppable ? 'az az-stop' : 'az az-play'"
-          :aria-label="label"
-          variant="ghost"
-          size="small"
-          :data-playing="playing || null"
-          @click="onClick" /><template #placeholder><div class="size-7" /></template
-      ></InteractiveOnly>
+      <IconButton
+        :icon="stoppable ? 'az az-stop' : 'az az-play'"
+        :aria-label="label"
+        variant="ghost"
+        size="small"
+        :data-playing="playing || null"
+        @click="onClick"
+      />
       <span
         v-if="sample === 'ease'"
         class="relative block h-8 w-24 shrink-0 rounded-(--shape-control) border border-(--border-muted) bg-(--bg-canvas)"

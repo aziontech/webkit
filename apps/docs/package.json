@@ -19,6 +19,7 @@
     "test": "node --test \"test/**/*.test.ts\"",
     "test:smoke": "node scripts/test-smoke.mjs",
     "test:shell": "node scripts/test-shell.mjs",
+    "test:first-paint": "node scripts/test-first-paint.mjs",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "vue-tsc --noEmit",
     "format": "oxfmt --write \"**/*.{js,mjs,ts,vue,css,json,md}\"",

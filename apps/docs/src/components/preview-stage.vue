@@ -204,7 +204,7 @@
         >
           <div class="flex min-h-8 min-w-0 items-center justify-between gap-(--spacing-sm)">
             <div
-              v-if="interactive && several"
+              v-if="several"
               class="-ms-(--spacing-xs) min-w-0 flex-1 @2xl/stage:hidden"
             >
               <Select
@@ -220,7 +220,7 @@
             </div>
             <div
               class="flex min-w-0 items-baseline gap-(--spacing-xs) data-picker:sr-only @2xl/stage:data-picker:not-sr-only @2xl/stage:data-picker:flex"
-              :data-picker="(interactive && several) || null"
+              :data-picker="several || null"
             >
               <h3 class="min-w-0 text-title-sm">{{ current.title }}</h3>
               <span
@@ -259,52 +259,50 @@
           >
             <bdi>{{ place }}</bdi>
           </p>
-          <template v-if="interactive">
-            <div class="hidden @2xl/stage:pointer-fine:flex">
-              <ToggleGroup
-                v-model="view"
-                :options="VIEWS"
-                size="medium"
-                :aria-label="t.stageView"
-              />
-            </div>
-            <div
-              v-if="view === 'preview'"
-              class="ms-auto hidden @lg/stage:pointer-fine:flex"
-            >
-              <ToggleGroup
-                v-model="width"
-                :options="WIDTHS"
-                :show-labels="false"
-                size="medium"
-                :aria-label="t.viewport"
-              />
-            </div>
-            <div
-              :data-code="view === 'code' || null"
-              class="hidden shrink-0 data-code:ms-auto @2xl/stage:pointer-fine:flex"
-            >
-              <ButtonGroup
-                :items="tools"
-                variant="outline"
-                size="medium"
-                :aria-label="t.stageActions"
-                @click="onTool"
-                @toggle="onToolToggle"
-              />
-            </div>
-            <div class="ms-auto flex shrink-0 @2xl/stage:pointer-fine:hidden">
-              <ButtonGroup
-                :items="compactTools"
-                :visible-count="2"
-                variant="outline"
-                size="medium"
-                :aria-label="t.stageActions"
-                @click="onTool"
-                @toggle="onToolToggle"
-              />
-            </div>
-          </template>
+          <div class="hidden @2xl/stage:pointer-fine:flex">
+            <ToggleGroup
+              v-model="view"
+              :options="VIEWS"
+              size="medium"
+              :aria-label="t.stageView"
+            />
+          </div>
+          <div
+            v-if="view === 'preview'"
+            class="ms-auto hidden @lg/stage:pointer-fine:flex"
+          >
+            <ToggleGroup
+              v-model="width"
+              :options="WIDTHS"
+              :show-labels="false"
+              size="medium"
+              :aria-label="t.viewport"
+            />
+          </div>
+          <div
+            :data-code="view === 'code' || null"
+            class="hidden shrink-0 data-code:ms-auto @2xl/stage:pointer-fine:flex"
+          >
+            <ButtonGroup
+              :items="tools"
+              variant="outline"
+              size="medium"
+              :aria-label="t.stageActions"
+              @click="onTool"
+              @toggle="onToolToggle"
+            />
+          </div>
+          <div class="ms-auto flex shrink-0 @2xl/stage:pointer-fine:hidden">
+            <ButtonGroup
+              :items="compactTools"
+              :visible-count="2"
+              variant="outline"
+              size="medium"
+              :aria-label="t.stageActions"
+              @click="onTool"
+              @toggle="onToolToggle"
+            />
+          </div>
         </div>
         <StageCode
           v-if="view === 'code'"

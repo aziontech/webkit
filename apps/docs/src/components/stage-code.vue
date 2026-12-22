@@ -1,11 +1,11 @@
 <script setup lang="ts">
+  import CodeBlock from '@aziontech/ui/code-block'
   import ListState from '@aziontech/ui/list-state'
   import Select from '@aziontech/ui/select'
   import { computed, ref, useId, watch } from 'vue'
 
   import { format, messages as t } from '../lib/i18n'
   import type { Highlighted } from '../lib/types'
-  import CodeBlock from './docs-code-block.vue'
 
   const props = defineProps<{
     files: string[]

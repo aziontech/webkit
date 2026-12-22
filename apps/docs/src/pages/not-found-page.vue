@@ -5,7 +5,6 @@
   import { useHead } from '@unhead/vue'
   import { computed } from 'vue'
 
-  import InteractiveOnly from '../components/interactive-only.vue'
   import { messages, pageTitle } from '../lib/i18n'
   import { searchOpen } from '../lib/search-open'
 
@@ -31,21 +30,17 @@
       <template #actions>
         <div class="flex flex-col items-center gap-(--spacing-md)">
           <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
-            <InteractiveOnly
-              ><Button
-                :label="t.search"
-                variant="primary"
-                icon="az az-search"
-                @click="searchOpen = true" />
-              <Button
-                :label="t.backHome"
-                variant="outline"
-                href="/" /><template #placeholder
-                ><span class="flex h-10 items-center"
-                  ><Link
-                    :label="t.backHome"
-                    href="/" /></span></template
-            ></InteractiveOnly>
+            <Button
+              :label="t.search"
+              variant="primary"
+              icon="az az-search"
+              @click="searchOpen = true"
+            />
+            <Button
+              :label="t.backHome"
+              variant="outline"
+              href="/"
+            />
           </div>
           <nav :aria-label="t.sections">
             <ul class="m-0 flex list-none flex-wrap justify-center gap-(--spacing-md) p-0">

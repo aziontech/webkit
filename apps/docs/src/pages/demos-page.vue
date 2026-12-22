@@ -6,7 +6,6 @@
   import { computed, onMounted } from 'vue'
 
   import DocPageHeader from '../components/docs-page-header.vue'
-  import InteractiveOnly from '../components/interactive-only.vue'
   import { AREA_LABEL, areaHome, demoPagePath } from '../lib/areas'
   import { demoFlowAnchor, demoFlows, demoHref, demoOpens, demoSurface } from '../lib/demos'
   import { format, messages, pageTitle } from '../lib/i18n'
@@ -139,7 +138,7 @@
               />
             </span>
           </div>
-          <InteractiveOnly v-if="flow.blocks.length">
+          <template v-if="flow.blocks.length">
             <Accordion
               type="single"
               collapsible
@@ -165,12 +164,7 @@
                 </Accordion.Content>
               </Accordion.Item>
             </Accordion>
-            <template #placeholder>
-              <p class="flex min-h-8 items-center text-label-md text-(--text-default)">
-                {{ `${t.demosBlocksUsed} (${flow.blocks.length})` }}
-              </p>
-            </template>
-          </InteractiveOnly>
+          </template>
           <div class="mt-auto flex flex-col gap-(--spacing-sm) pt-(--spacing-2xs)">
             <div
               class="flex min-w-0 items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-canvas) py-(--spacing-2xs) ps-(--spacing-xs) pe-(--spacing-2xs)"
@@ -180,14 +174,12 @@
                 class="min-w-0 flex-1 truncate text-body-code-sm text-(--text-default)"
                 >{{ flow.command }}</code
               >
-              <InteractiveOnly>
-                <CopyButton
-                  :value="flow.command"
-                  :aria-label="`${t.demosCopyCommand}: ${flow.title}`"
-                  size="small"
-                />
-                <template #placeholder><div class="size-7" /></template>
-              </InteractiveOnly>
+
+              <CopyButton
+                :value="flow.command"
+                :aria-label="`${t.demosCopyCommand}: ${flow.title}`"
+                size="small"
+              />
             </div>
             <div class="flex flex-wrap gap-x-(--spacing-md) gap-y-(--spacing-2xs)">
               <Link
