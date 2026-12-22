@@ -326,12 +326,27 @@ await check('shadow samples show the light and the dark theme', DESKTOP, async (
 })
 
 await check(
-  'touch category chips are at least 44px tall',
+  'touch controls keep one 32px height and answer across 44px',
   PHONE,
   async (page, open) => {
-    await open('/components')
-    const box = await page.locator('[data-docs-category-chip]').first().boundingBox()
-    if (!box || box.height < 44) return `chip ${box?.height}px`
+    for (const [path, selector] of [
+      ['/components', '[data-docs-category-chip]'],
+      ['/blocks/account/account-activity-history', '[data-docs-toc-disclosure] button']
+    ]) {
+      await open(path, 'load')
+      const { face, hit } = await page
+        .locator(selector)
+        .first()
+        .evaluate((el) => {
+          const box = el.getBoundingClientRect()
+          const x = box.left + box.width / 2
+          let hit = 0
+          for (let y = box.top - 12; y < box.bottom + 12; y += 0.5)
+            if (el.contains(document.elementFromPoint(x, y))) hit += 0.5
+          return { face: box.height, hit }
+        })
+      if (face !== 32 || hit < 43.5) return `${path}: ${face}px tall, answers across ${hit}px`
+    }
   },
   TOUCH
 )
