@@ -21,12 +21,13 @@
   import { useSidebarMenuExpanded } from './composables/use-sidebar-menu-expanded'
   import { useSidebarMenuFilterState } from './composables/use-sidebar-menu-filter-state'
   import { useSidebarMenuLevels } from './composables/use-sidebar-menu-levels'
+  import { useSidebarMenuShapeAudit } from './composables/use-sidebar-menu-shape-audit'
   import {
     type SidebarMenuGroupNode,
     SidebarMenuInjectionKey,
     type SidebarMenuNode
   } from './injection-key'
-  import { describeSidebarMenuShapeProblem, sidebarMenuShapeProblems } from './lib/menu-shape'
+  import { findSidebarMenuNode, sidebarMenuLevelGroups } from './lib/menu-filter'
   import FirstPaintLevel from './parts/first-paint-level.vue'
   import SidebarMenuGroup from './sidebar-menu-group/sidebar-menu-group.vue'
   import SidebarMenuItem from './sidebar-menu-item/sidebar-menu-item.vue'
@@ -72,18 +73,10 @@
   const attrs = useAttrs()
   const dir = useDirection()
   const { t } = useTranslate({ sidebarMenu: en.sidebarMenu })
-  const findNode = (groups: SidebarMenuGroupNode[], id: string): SidebarMenuNode | undefined => {
-    for (const group of groups) {
-      for (const node of group.items) {
-        if (node.id === id) return node
-        const found = findNode([...(node.groups ?? []), { items: node.children ?? [] }], id)
-        if (found) return found
-      }
-    }
-    return undefined
-  }
-
-  const levelState = useSidebarMenuLevels(path, (id) => findNode(props.groups, id)?.label ?? '')
+  const levelState = useSidebarMenuLevels(
+    path,
+    (id) => findSidebarMenuNode(props.groups, id)?.label ?? ''
+  )
   const mounted = ref(typeof globalThis.window !== 'undefined' && !getCurrentInstance()?.vnode.el)
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'sidebar-menu')
@@ -107,8 +100,6 @@
   const backHostEl = shallowRef<globalThis.HTMLElement | null>(null)
   const { levelRows, ...filterState } = useSidebarMenuFilterState(path, levelState.isCurrentLevel)
 
-  const dev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
-
   provide(SidebarMenuInjectionKey, {
     ...levelState,
     enterOnMount: computed(() => props.enterOnMount),
@@ -128,23 +119,7 @@
     if (props.enterOnMount) levelState.playEnter()
   })
 
-  if (dev) {
-    const warnedShapes = new Set<string>()
-    const auditShape = () => {
-      for (const problem of sidebarMenuShapeProblems(props.groups)) {
-        const text = describeSidebarMenuShapeProblem(problem)
-        if (warnedShapes.has(text)) continue
-        warnedShapes.add(text)
-        console.warn(
-          `[azion-ui] <SidebarMenu>: ${text}. A sidebar has two levels at most, and a group ` +
-            'separates the rows of one level only (rule azion-ui-navigation-levels).'
-        )
-      }
-    }
-
-    onMounted(auditShape)
-    watch(() => props.groups, auditShape)
-  }
+  useSidebarMenuShapeAudit(() => props.groups)
 
   useElementListener(rootEl, 'keydown', (event: globalThis.KeyboardEvent) => {
     const key = logicalArrowKey(event.key, dir.value)
@@ -236,11 +211,10 @@
   const groupTrees = computed<VNode[]>(() => props.groups.map(renderRootGroup))
 
   const firstPaintLevel = computed<VNode | null>(() => {
-    if (mounted.value) return null
-    const id = path.value[path.value.length - 1]
-    const node = id === undefined ? undefined : findNode(props.groups, id)
-    if (!node || node.type !== 'drill') return null
-    const levelGroups = node.groups ?? [{ items: node.children ?? [] }]
+    const node = mounted.value ? undefined : findSidebarMenuNode(props.groups, path.value.at(-1))
+    const levelGroups =
+      node?.type === 'drill' ? sidebarMenuLevelGroups([{ items: [node] }], [node.id]) : null
+    if (!node || !levelGroups) return null
     return h(
       FirstPaintLevel,
       { id: node.id, label: node.label },

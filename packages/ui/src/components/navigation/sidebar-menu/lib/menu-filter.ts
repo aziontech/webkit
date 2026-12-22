@@ -23,6 +23,19 @@ export function sidebarMenuLevelGroups(
   return level
 }
 
+export function findSidebarMenuNode(
+  groups: SidebarMenuGroupNode[],
+  id: string | undefined
+): SidebarMenuNode | undefined {
+  if (id === undefined) return undefined
+  for (const node of groups.flatMap((group) => group.items)) {
+    if (node.id === id) return node
+    const found = findSidebarMenuNode([...(node.groups ?? []), { items: node.children ?? [] }], id)
+    if (found) return found
+  }
+  return undefined
+}
+
 export function countSidebarMenuRows(groups: SidebarMenuGroupNode[]): number {
   return groups.reduce((total, group) => total + group.items.length, 0)
 }
