@@ -199,11 +199,13 @@
       </nav>
       <div class="flex min-w-0 flex-1 flex-col">
         <div
-          class="flex min-w-0 flex-col gap-(--spacing-xs) border-b-(length:--border-width-default) border-(--border-default) px-(--spacing-md) py-(--spacing-xs) data-text:pb-(--spacing-md)"
+          class="bar-md flex min-w-0 flex-col gap-(--spacing-xs) border-b-(length:--border-width-default) border-(--border-default) px-(--spacing-md) data-text:pb-(--spacing-md)"
           :data-text="current.text ? '' : null"
           data-stage-header
         >
-          <div class="flex min-h-8 min-w-0 items-center justify-between gap-(--spacing-sm)">
+          <div
+            class="flex min-h-(--height-control-md) min-w-0 items-center justify-between gap-(--spacing-sm)"
+          >
             <div
               v-if="several"
               class="-ms-(--spacing-xs) min-w-0 flex-1 @2xl/stage:hidden"
@@ -251,7 +253,7 @@
           </p>
         </div>
         <div
-          class="flex min-h-12 min-w-0 items-center gap-(--spacing-xs) border-b-(length:--border-width-default) border-(--border-default) px-(--spacing-md) py-(--spacing-xs)"
+          class="flex bar-md min-w-0 items-center gap-(--spacing-xs) border-b-(length:--border-width-default) border-(--border-default) px-(--spacing-md)"
           data-stage-bar
         >
           <p

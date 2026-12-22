@@ -45,7 +45,7 @@
       <li
         v-for="domain in domains"
         :key="domain"
-        class="flex min-h-8 items-center border-b border-(--border-muted) text-body-sm text-(--text-default) last:border-b-0"
+        class="flex min-h-(--height-row-md) items-center border-b border-(--border-muted) text-body-sm text-(--text-default) last:border-b-0"
       >
         {{ domain }}
       </li>

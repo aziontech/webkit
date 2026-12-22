@@ -64,7 +64,7 @@
     class="flex h-full min-h-0 min-w-0 flex-col border-s border-(--border-default) bg-(--bg-surface)"
   >
     <div
-      class="flex items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
+      class="flex items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) bar-lg"
     >
       <h2
         id="event-document-title"

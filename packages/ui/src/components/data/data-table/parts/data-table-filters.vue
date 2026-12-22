@@ -14,7 +14,7 @@
     v-if="hasSlot('filters') && filterCount > 0"
     role="presentation"
     :data-testid="`${testId}__filters`"
-    class="flex flex-wrap items-center gap-(--spacing-xs) border-b-(length:--border-width-default) border-solid border-(--border-default) p-(--spacing-sm)"
+    class="flex flex-wrap items-center gap-(--spacing-xs) border-b-(length:--border-width-default) border-solid border-(--border-default) px-(--spacing-sm) bar-lg"
   >
     <SlotOutlet
       :slots="slots"

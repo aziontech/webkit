@@ -21,9 +21,9 @@ Styles live on the **template root element's `class` attribute**, not in JavaScr
     text: 'bg-transparent'
   }
   const sizeClasses: Record<Size, string> = {
-    small: 'h-7 px-(--spacing-xs) text-button-md',
-    medium: 'h-8 px-(--spacing-sm) text-button-md',
-    large: 'h-10 px-(--spacing-md) text-button-lg'
+    small: 'h-(--height-control-sm) px-(--spacing-xs) text-button-md',
+    medium: 'h-(--height-control-md) px-(--spacing-sm) text-button-md',
+    large: 'h-(--height-control-lg) px-(--spacing-md) text-button-lg'
   }
   const rootClasses = computed(() => [
     sharedClasses,
@@ -107,9 +107,9 @@ Styles live on the **template root element's `class` attribute**, not in JavaScr
       data-[variant=outline]:border data-[variant=outline]:border-(--border-default) data-[variant=outline]:bg-transparent
       data-[variant=text]:bg-transparent
 
-      data-[size=small]:h-7 data-[size=small]:px-(--spacing-xs) data-[size=small]:text-button-md
-      data-[size=medium]:h-8 data-[size=medium]:px-(--spacing-sm) data-[size=medium]:text-button-md
-      data-[size=large]:h-10 data-[size=large]:px-(--spacing-md) data-[size=large]:text-button-lg
+      data-[size=small]:h-(--height-control-sm) data-[size=small]:px-(--spacing-xs) data-[size=small]:text-button-md
+      data-[size=medium]:h-(--height-control-md) data-[size=medium]:px-(--spacing-sm) data-[size=medium]:text-button-md
+      data-[size=large]:h-(--height-control-lg) data-[size=large]:px-(--spacing-md) data-[size=large]:text-button-lg
 
       data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled) data-[disabled]:cursor-not-allowed
     "
@@ -402,9 +402,36 @@ Every box on a screen draws **one border**: `--border-default`, 1px (owner decis
 
 Until 2026-12-22 a field was `#535353` beside `#2B2B2B` buttons in dark, some cards were `#242424`, and frames mixed 0.8px and 1px.
 
-**One height per code header.** The bar over a code panel (the tab strip, the file name, the label, the `CodeEditor` toolbar) is 40px, and 48px on a coarse pointer, whichever of them it is, with its copy button 12px from the edge. A tab in it stays 32px and answers across 44px.
+## One height scale for every device
 
-**One height per toolbar row.** Controls that sit side by side in one header or toolbar row have the **same outer height, border included**: a `medium` date picker, filter, select, input and button are all 32px. A control whose border wraps an inner part draws the size on the bordered box (border-box), never on the part inside it, or the border adds 2px on top of the size (the `DateRangePicker` was 34px next to 32px icon buttons until 2026-11-25). A static lint cannot see a rendered border colour; the styled visual suite measures it (see Enforcement).
+A height belongs to the **kind** of element, never to the place it sits in (owner decision A9-HGT-1, 2026-12-22). The steps live in the theme ([`height.js`](../../packages/theme/src/tokens/semantic/height.js)) and change on touch there, so no component, block or app writes a height or a `pointer-coarse:` height by hand:
+
+| What it is | Step | Mouse | Touch | How to write it |
+| --- | --- | --- | --- | --- |
+| **Control**: button, icon button, field, select, picker, toggle group, pagination | small · medium · large | 28 · 32 · 40 | 28 · 32 · 40, hit area 44 | the `size` prop; `h-(--height-control-md)` in a new control |
+| **Row**: menu, list, tree and navigation row, tab, accordion header | sm · md · lg | 24 · 32 · 40 | 44 | `min-h-(--height-row-md)` |
+| **Row with a second line of text** | xl | 56 | 56 | `min-h-(--height-row-xl)` |
+| **Table row** | compact · default | 36 · 48 | 44 · 48 | the `density` prop; `min-h-(--height-cell-md)` |
+| **Bar over code or a window**: tabs, file name, code toolbar | `bar-sm` | 40 | 48 | `class="bar-sm …"` |
+| **Bar inside a card or a panel**: toolbar, filters, results header | `bar-md` | 48 | 48 | `class="bar-md …"` |
+| **Header** of a page, card, dialog, drawer or sidebar, and a card footer | `bar-lg` | 56 | 56 | `class="bar-lg …"` |
+| **Footer** of a dialog, drawer or panel, with large buttons | `bar-xl` | 72 | 72 | `class="bar-xl …"` |
+
+```html
+<!-- ❌ a height by hand: 8 + 32 + 8 + the border renders 49px, and touch needs a second class -->
+<div class="flex min-h-12 items-center border-b border-(--border-default) py-(--spacing-xs)">…</div>
+<li class="flex h-8 items-center pointer-coarse:min-h-11">…</li>
+
+<!-- ✅ the kind of element: 48px with its border, and the row grows to 44px on touch by itself -->
+<div class="bar-md flex items-center border-b border-(--border-default)">…</div>
+<li class="flex min-h-(--height-row-md) items-center">…</li>
+```
+
+- **A `bar-*` utility sets the minimum height and the block padding together**, one border included. `--bar-content` names the tallest control it holds when that is not the default (`--height-control-sm` in `bar-sm`, `-md` in `bar-md`, `-lg` in `bar-lg` and `bar-xl`). A second line of text makes the bar grow.
+- **A control draws one height on every device** and answers across 44px on touch through its touch-target layer (`--height-touch`); only rows grow, because the space above and below them belongs to other rows.
+- **The bordered box carries the height**, never the part inside it, or the border adds 2px (the `DateRangePicker` was 34px and the `Pagination` strip 30px that way).
+- **A new kind of element gets a token first**, not a number.
+- **A picture is not on the scale**: a chart, a logo, a map, a mockup drawn to scale, a calendar day.
 
 ## Two filled rows never touch
 
@@ -412,18 +439,18 @@ In a list of rows (a select or combobox option, a menu item, a command item, a s
 
 ```html
 <!-- ❌ the selected row and the highlighted row below it fuse into one block -->
-<div role="option" class="h-8 rounded-(--shape-control) hover:bg-(--bg-hover) data-[selected]:bg-(--bg-selected)">…</div>
+<div role="option" class="min-h-(--height-row-md) rounded-(--shape-control) hover:bg-(--bg-hover) data-[selected]:bg-(--bg-selected)">…</div>
 
 <!-- ✅ the fill stops 1px inside each edge; the row is still 32px tall -->
 <div
   role="option"
-  class="h-8 rounded-(--shape-control) border-y border-transparent bg-clip-padding forced-colors:border-y-0 hover:bg-(--bg-hover) data-[selected]:bg-(--bg-selected)"
+  class="min-h-(--height-row-md) rounded-(--shape-control) border-y border-transparent bg-clip-padding forced-colors:border-y-0 hover:bg-(--bg-hover) data-[selected]:bg-(--bg-selected)"
 >…</div>
 ```
 
 - **The pattern is the four utilities `border-y border-transparent bg-clip-padding forced-colors:border-y-0`** on the row, next to its `rounded-*`. A fill painted on a `before:` / `after:` layer with `inset-0` is inset too, because an absolute layer fills the padding box. An inset focus ring (`ring-inset`) sits inside the same box.
 - **`forced-colors:border-y-0` is required**: under Windows high contrast the system paints a transparent border as a solid line, which would rule every row. There are no fills in that mode, so the gap is not needed there.
-- **A navigation or menu list uses the menu row**, the row of `SidebarMenuItem`: `h-8` (32px), `pointer-coarse:min-h-11` (44px on touch), the inset above, `pe-(--spacing-xs) py-(--spacing-2xs) ps-(--spacing-sm)` (`ps-(--spacing-2xs)` before a 32px icon box holding a 16px glyph), a `text-label-md` label that truncates on one line, `hover:bg-(--bg-hover)` and `bg-(--bg-selected)` on the open item, and the 2px focus ring with a 2px offset. Every row of the list has that height: a chat, a folder that expands, a New chat or New item action and a collapsible section header alike, and a group label is `min-h-8` `text-label-sm` `text-(--text-muted)`. A side panel, a history list, a file tree and a command or menu list follow it (`SidebarMenu`, `ConversationHistory`, `DropdownMenu`, `Command`, `Select`); a cut-off label shows its full text on hover only when it is cut off, never a hover title on every row. A `flex-1` row inside a column stack collapses to its text height, so a full-width row is `w-full`, not `flex-1`.
+- **A navigation or menu list uses the menu row**, the row of `SidebarMenuItem`: `min-h-(--height-row-md)` (32px, 44px on touch), the inset above, `pe-(--spacing-xs) py-(--spacing-2xs) ps-(--spacing-sm)` (`ps-(--spacing-2xs)` before a 32px icon box holding a 16px glyph), a `text-label-md` label that truncates on one line, `hover:bg-(--bg-hover)` and `bg-(--bg-selected)` on the open item, and the 2px focus ring with a 2px offset. Every row of the list has that height: a chat, a folder that expands, a New chat or New item action and a collapsible section header alike, and a group label is `min-h-8` `text-label-sm` `text-(--text-muted)`. A side panel, a history list, a file tree and a command or menu list follow it (`SidebarMenu`, `ConversationHistory`, `DropdownMenu`, `Command`, `Select`); a cut-off label shows its full text on hover only when it is cut off, never a hover title on every row. A `flex-1` row inside a column stack collapses to its text height, so a full-width row is `w-full`, not `flex-1`.
 - **The list does not add a gap between rows**: the gap comes from the inset, so a list is exactly as tall as before, and a virtualized list keeps its fixed row height.
 - **A panel list whose focus ring sits outside the row keeps its list gap instead.** `TransferList`, `FilterMenu` and the `DateRangePicker` presets space their rows with `gap-(--spacing-2xs)`, which already separates the fills and leaves room for the offset ring; they do not add the inset as well. A navigation list is never this exception: it uses the menu row below.
 - **Rows that are not a list keep their own shape**: a calendar cell, a tab, a segmented control, a mega-menu entry and a table row follow their own components' rules.
@@ -549,7 +576,7 @@ padding: 0 var(--spacing-md);
 ## Hard prohibitions
 
 - Never frame a box in anything but `--border-default` at 1px (a selected, invalid or hovered state aside): `--border-muted` is for dividers, `--border-mark` for an empty checkbox, radio or switch.
-- Never let controls side by side in one toolbar row differ in height; a bordered wrapper takes the size on its own box, border included.
+- Never write the height of a control, a row or a bar by hand (`h-8`, `min-h-12`, `pointer-coarse:min-h-11`): take the step of its kind from the height scale. Controls side by side take the same `size`.
 - Never write a sibling variant with a universal subject (`[&+*]:`, `[&~*]:`); use `not-last:` / `not-first:` or name the sibling.
 - Never double a line: no two visible borders flush side by side or 1px apart. The container draws the outer frame; the parts inside draw only the dividers between themselves.
 - Never let the fills of two neighbouring list rows touch: inset the fill with `border-y border-transparent bg-clip-padding forced-colors:border-y-0`, keeping the row height.
@@ -670,7 +697,8 @@ Use a `data-*` attribute + a Tailwind variant. The decision lives in HTML, not i
 - **The `rem`-in-math-function carve-out** is gated by the two engines we own: the `zero-unit-in-calc` token check and the same assertion in `build:tokens`. Stylelint's `length-zero-no-unit` deliberately skips math functions (a unit is required there), so it accepts `calc(100% - 0px)`; the token check is what makes that `0rem`.
 - **One page load per example and block.** On the first example of every component and the primary state of every block, the doubled-line, toolbar, texture, empty-fill, region-gap and text-on-line detectors below run from a single page load in [`apps/visual/tests/probes.spec.ts`](../../apps/visual/tests/probes.spec.ts), each in its own step, through the helpers in [`probe-checks.ts`](../../apps/visual/tests/probe-checks.ts); the spec each bullet names keeps its docs pages and fixtures.
 - **Never double a line** is gated by the `visual` CI job: [`apps/visual/tests/doubled-lines.spec.ts`](../../apps/visual/tests/doubled-lines.spec.ts) runs [`findDoubledLines`](../../apps/visual/tests/doubled-lines.ts) once per page in the browser (the first example of every component, the primary state of every block, and the docs home and foundation pages, at 390 and 1280) and fails listing every pair of visible borders (non-zero width, opaque color, not inside a form control, not hidden or zero-size) that lie flush or 1px apart and overlap along at least 4px. [`apps/visual/scripts/doubled-lines.mjs`](../../apps/visual/scripts/doubled-lines.mjs) runs the same detector over every docs route, example and block state against a built docs site, for a full sweep before a PR.
-- **One border for every box** is gated three ways. [`one-border.test.mjs`](../../packages/ui/test/standards/one-border.test.mjs) (the toolkit tests) fails a frame in `--border-muted` and a use of `--border-mark` outside the marks, over components, blocks, examples and the docs and demos apps; the theme test `color-mode.test.mjs` holds `--border-input` equal to `--border-default` in both themes and the width at 1px. In the `visual` job, [`apps/visual/tests/row-outlines.spec.ts`](../../apps/visual/tests/row-outlines.spec.ts) runs [`findMixedRowOutlines`](../../apps/visual/tests/row-outlines.ts) over the docs home and foundation pages, and [`probes.spec.ts`](../../apps/visual/tests/probes.spec.ts) over the first example of every component and the primary state of every block, at 390 and 1280: it gives each border token its own sentinel colour (`--border-input` shares the one of `--border-default`) and fails on two enabled outlined controls side by side (centres within 2px, at most 24px apart, no control between) in different ones. It skips an empty mark, a picked control and anything in a listbox, menu, dialog or popover. [`row-outlines-detector.spec.ts`](../../apps/visual/tests/row-outlines-detector.spec.ts) pins the detector both ways, and [`apps/visual/scripts/row-outlines.mjs`](../../apps/visual/scripts/row-outlines.mjs) sweeps every docs route, example and block state.
+- **One border for every box** is gated three ways. [`one-border.test.mjs`](../../packages/ui/test/standards/one-border.test.mjs) (the toolkit tests) and `azion-ui/consistent-box-scale` (in apps too) fail a frame in `--border-muted` and a use of `--border-mark` outside the marks, over components, blocks, examples and the docs and demos apps; the theme test `color-mode.test.mjs` holds `--border-input` equal to `--border-default` in both themes and the width at 1px. In the `visual` job, [`apps/visual/tests/row-outlines.spec.ts`](../../apps/visual/tests/row-outlines.spec.ts) runs [`findMixedRowOutlines`](../../apps/visual/tests/row-outlines.ts) over the docs home and foundation pages, and [`probes.spec.ts`](../../apps/visual/tests/probes.spec.ts) over the first example of every component and the primary state of every block, at 390 and 1280: it gives each border token its own sentinel colour (`--border-input` shares the one of `--border-default`) and fails on two enabled outlined controls side by side (centres within 2px, at most 24px apart, no control between) in different ones. It skips an empty mark, a picked control and anything in a listbox, menu, dialog or popover. [`row-outlines-detector.spec.ts`](../../apps/visual/tests/row-outlines-detector.spec.ts) pins the detector both ways, and [`apps/visual/scripts/row-outlines.mjs`](../../apps/visual/scripts/row-outlines.mjs) sweeps every docs route, example and block state.
+- **One height scale** is gated twice. `azion-ui/consistent-box-scale` ([`consistent-box-scale.js`](../../packages/ui/src/eslint-plugin/rules/consistent-box-scale.js)), an error in the consumer presets and in `lint:quality` over components, blocks and examples, fails a hand-written height on a control, a row or a bar and a box framed in a second border colour; the pictures drawn to scale are listed in `eslint.quality.config.js`. In the `visual` job, [`box-heights.ts`](../../apps/visual/tests/box-heights.ts) runs from `probes.spec.ts` on the first example of every component and the primary state of every block, at 390 and 1280, and fails a framed control or a ruled bar whose rendered height, border included, is off the scale; [`box-heights-detector.spec.ts`](../../apps/visual/tests/box-heights-detector.spec.ts) pins it both ways, and [`apps/visual/scripts/box-heights.mjs`](../../apps/visual/scripts/box-heights.mjs) sweeps every example and block state on a phone and a desktop.
 - **One height per toolbar row** is gated by the same `visual` job: [`apps/visual/tests/toolbar-heights.spec.ts`](../../apps/visual/tests/toolbar-heights.spec.ts) runs [`findMixedToolbarHeights`](../../apps/visual/tests/toolbar-heights.ts) over the same pages at the same widths. In every toolbar it takes each visible control's outermost painted box (a border or a fill, the control or one of its two nearest wrappers; checkboxes, radios, switches and sliders skipped) and fails on two of them in the same row (centres within 2px) whose heights differ by more than half a pixel. [`apps/visual/scripts/toolbar-heights.mjs`](../../apps/visual/scripts/toolbar-heights.mjs) sweeps every docs route, example and block state.
 - **Two filled rows never touch** is gated by the styled suite [`list-row-gap.test.ts`](../../packages/ui/src/test/list-row-gap.test.ts): it opens Select, MultiSelect, Combobox, DropdownMenu and ConversationHistory, puts a selected row next to a highlighted one, and measures a visible gap of at least 2px between the two fills, with the row height unchanged (ConversationHistory's chat and folder rows measured at exactly 32px).
 - **Never stack regions flush** is gated by the same `visual` job: [`apps/visual/tests/region-gaps.spec.ts`](../../apps/visual/tests/region-gaps.spec.ts) runs [`findTightRegions`](../../apps/visual/tests/region-gaps.ts) over the same pages at the same widths. For every vertical stack (a block flow, a column flex or a grid) that is not inside a unit (a bordered or filled surface, a fixed or sticky layer, an `article`, a list item, a log or a dialog), it takes each pair of consecutive visible children and fails when the first ends on a surface (bordered on four sides or filled with a radius, at least 120 × 32px, not a control or a field wrapper) and the second starts on a surface or a heading, closer than the resolved `--layout-group-gap`. A heading is measured from its content box, so a heading's own top padding counts as space; two surfaces of the same kind (a list of like cards) are a list, not two regions. [`apps/visual/scripts/region-gaps.mjs`](../../apps/visual/scripts/region-gaps.mjs) sweeps every docs route, example and block state.

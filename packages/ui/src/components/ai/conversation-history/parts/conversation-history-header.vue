@@ -42,7 +42,7 @@
     loader: () => import('./conversation-history-toolbar.vue'),
     loadingComponent: {
       inheritAttrs: false,
-      render: () => h('div', { class: 'h-8', 'aria-hidden': 'true' })
+      render: () => h('div', { class: 'h-(--height-row-md)', 'aria-hidden': 'true' })
     },
     delay: 0
   })

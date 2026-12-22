@@ -44,7 +44,7 @@
 
 <template>
   <div
-    class="flex flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) p-(--spacing-xs)"
+    class="flex flex-wrap items-center gapx-(--spacing-xs) bar-md border-b border-(--border-default) px-(--spacing-xs) bar-md"
   >
     <div
       v-if="!historyOpen"

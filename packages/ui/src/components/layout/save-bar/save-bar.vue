@@ -189,9 +189,9 @@
 
   const SHELL_CLASS =
     'group-data-[variant=docked]/save-bar:border-t group-data-[variant=docked]/save-bar:border-(--border-default) group-data-[variant=docked]/save-bar:bg-(--bg-canvas) ' +
-    'group-data-[variant=docked]/save-bar:@xl/save-bar:h-14 group-data-[variant=floating]/save-bar:absolute group-data-[variant=floating]/save-bar:inset-x-0 ' +
+    'group-data-[variant=docked]/save-bar:@xl/save-bar:h-(--height-bar-lg) group-data-[variant=floating]/save-bar:absolute group-data-[variant=floating]/save-bar:inset-x-0 ' +
     'group-data-[variant=floating]/save-bar:bottom-0 group-data-[variant=floating]/save-bar:border-t group-data-[variant=floating]/save-bar:border-(--border-default) ' +
-    'group-data-[variant=floating]/save-bar:bg-(--bg-canvas) group-data-[variant=floating]/save-bar:@xl/save-bar:h-14'
+    'group-data-[variant=floating]/save-bar:bg-(--bg-canvas) group-data-[variant=floating]/save-bar:@xl/save-bar:h-(--height-bar-lg)'
 
   const CENTERED_CLASS =
     'flex justify-center px-(--spacing-md) pt-(--spacing-xl) pb-[max(var(--spacing-lg),env(safe-area-inset-bottom))] ' +
@@ -199,13 +199,13 @@
     '@max-md/save-bar:pt-(--spacing-sm) @max-md/save-bar:pb-[max(var(--spacing-sm),env(safe-area-inset-bottom))]'
 
   const CARD_CLASS =
-    'pointer-events-auto flex max-w-full min-w-0 items-center gap-(--spacing-md) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-xs) ' +
+    'pointer-events-auto flex max-w-full min-w-0 items-center gap-(--spacing-md) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised) bar-md px-(--spacing-xs) [--bar-content:calc(var(--height-control-md)+var(--border-width-default))] ' +
     'shadow-(--shadow-lg) @max-md/save-bar:w-full @max-md/save-bar:rounded-none @max-md/save-bar:border-0 @max-md/save-bar:bg-transparent @max-md/save-bar:p-0 ' +
     '@max-md/save-bar:shadow-none'
 
   const PLAIN_CLASS =
     'layout-column-form data-[column=form-single]:layout-column-form-single layout-boundary-inline flex items-center justify-end ' +
-    'gap-(--spacing-sm) py-(--spacing-md) @max-md/save-bar:flex-col @max-md/save-bar:items-stretch'
+    'bar-lg gap-(--spacing-sm) @max-md/save-bar:flex-col @max-md/save-bar:items-stretch'
   const BAR_CLASS =
     'layout-boundary-inline flex min-w-0 flex-col gap-(--spacing-sm) pt-(--spacing-sm) pb-[max(var(--spacing-sm),env(safe-area-inset-bottom))] ' +
     'data-[column=form]:layout-column-form data-[column=focused]:layout-column-focused data-[column=form-single]:layout-column-form-single ' +

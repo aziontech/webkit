@@ -7,7 +7,7 @@ spec_version: 12
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=480-876
   node_id: '480:876'
-checksum: 4e853291faa833703dde77a94c4e7e9d2490f5e51e8badee16e92e60c336acc6
+checksum: 85804ed2b692668071591c506628e01ff5caecb88b68428af6daf02940d0760e
 created: 2026-06-26
 last_updated: 2026-12-22
 ---
@@ -214,7 +214,7 @@ Props below belong to the root `Accordion`. Sub-component props are documented i
 - ARIA: each trigger is a `<button>` with `aria-expanded` reflecting open state and `aria-controls` referencing its content; the trigger button is wrapped in a heading element (`<h{headingLevel}>`, default `h3`); the content panel has `role="region"` and `aria-labelledby` referencing its trigger. A closed panel is `hidden="until-found"`, which keeps it out of the accessibility tree and the tab order like an unmounted one, while find in page still reaches its text. A `disabled` item sets `disabled` + `aria-disabled` on its trigger.
 - Contrast ≥4.5:1 for text (title `--text-default`, body `--text-muted` on the surface) / ≥3:1 for the chevron glyph, including the disabled state (`--text-disabled`).
 - `motion-reduce:transition-none motion-reduce:animate-none` on the chevron rotation and content reveal.
-- Touch target: the `large` header is 40px tall and the full-width header row is the hit area. The `medium` header is 32px tall on a fine pointer, matching the Figma `medium` size token; on a coarse pointer every header is at least 44px tall (`pointer-coarse:min-h-11`). It grows instead of carrying an invisible hit area because stacked headers would overlap each other's.
+- Touch target: the `large` header is 40px tall and the full-width header row is the hit area. The `medium` header is 32px tall on a fine pointer, matching the Figma `medium` size token; on a coarse pointer every header is at least 44px tall (`--height-touch`). It grows instead of carrying an invisible hit area because stacked headers would overlap each other's.
 - WAI-ARIA patterns: `accordion`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples

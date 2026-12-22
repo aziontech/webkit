@@ -58,7 +58,7 @@
   const componentTag = computed(() => (isLink.value ? 'a' : 'button'))
 
   const ROOT_CLASS =
-    'relative z-1 inline-flex min-w-0 max-w-full cursor-pointer items-center gap-(--spacing-xs) pointer-coarse:min-h-11 ' +
+    'relative z-1 inline-flex min-w-0 max-w-full cursor-pointer items-center gap-(--spacing-xs) pointer-coarse:min-h-(--height-touch) ' +
     'rounded-(--shape-button) bg-transparent px-(--spacing-sm) py-(--spacing-xs) ' +
     'no-underline transition-colors duration-moderate-02 ease-productive-entrance motion-reduce:transition-none ' +
     'text-label-md text-(--text-default) ' +

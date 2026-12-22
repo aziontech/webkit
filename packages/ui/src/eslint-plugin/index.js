@@ -1,3 +1,4 @@
+import consistentBoxScale from './rules/consistent-box-scale.js'
 import consistentHeaderActionSize from './rules/consistent-header-action-size.js'
 import noBarrelImport from './rules/no-barrel-import.js'
 import noCaseInLabel from './rules/no-case-in-label.js'
@@ -75,6 +76,7 @@ const rules = {
   'require-composable-scope-cleanup': requireComposableScopeCleanup,
   'no-polymorphic-as-prop': noPolymorphicAsProp,
   'no-page-navigation-menu': noPageNavigationMenu,
+  'consistent-box-scale': consistentBoxScale,
   'consistent-header-action-size': consistentHeaderActionSize,
   'no-unowned-element': noUnownedElement,
   'prefer-hint': preferHint,
@@ -151,6 +153,7 @@ const RECOMMENDED = {
   'require-composable-scope-cleanup': 'error',
   'no-polymorphic-as-prop': 'error',
   'no-page-navigation-menu': 'warn',
+  'consistent-box-scale': 'error',
   'consistent-header-action-size': 'error',
   'prefer-hint': 'error',
   'prefer-date-picker': 'warn',

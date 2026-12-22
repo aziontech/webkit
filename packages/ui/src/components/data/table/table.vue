@@ -148,7 +148,7 @@
 
   const ROOT_CLASS =
     '@container/table ' +
-    'data-[density=compact]:[&_td]:min-h-9 data-[density=compact]:[&_td]:py-(--spacing-2xs) ' +
+    'data-[density=compact]:[&_td]:min-h-(--height-cell-sm) data-[density=compact]:[&_td]:py-(--spacing-2xs) ' +
     'data-[wrap]:[&_td]:whitespace-normal ' +
     'data-[wrap]:[&_td_.truncate:not(:is(code,kbd,samp,[dir=ltr],[class*=text-label-code]),:is(code,kbd,samp,[dir=ltr],[class*=text-label-code])_*)]:whitespace-normal ' +
     'data-[wrap]:[&_td_.truncate:not(:is(code,kbd,samp,[dir=ltr],[class*=text-label-code]),:is(code,kbd,samp,[dir=ltr],[class*=text-label-code])_*)]:break-words ' +

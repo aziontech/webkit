@@ -62,7 +62,7 @@
     'bg-[linear-gradient(to_bottom,var(--bg-canvas)_55%,transparent)] md:px-(--spacing-md)'
 
   const FLOATING_CLASS =
-    'pointer-events-auto inline-flex items-center overflow-hidden rounded-(--shape-button) border border-(--border-default) ' +
+    'pointer-events-auto inline-flex h-(--height-control-lg) items-center overflow-hidden rounded-(--shape-button) border border-(--border-default) ' +
     'bg-[color-mix(in_srgb,var(--bg-surface-raised)_80%,transparent)] shadow-(--shadow-md) backdrop-blur-md md:hidden'
 </script>
 

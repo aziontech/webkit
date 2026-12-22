@@ -73,7 +73,7 @@
   const current = computed(() => ctx.levels.value[ctx.levels.value.length - 1]?.label ?? '')
 
   const ROOT_CLASS =
-    'group relative flex h-8 pointer-coarse:min-h-11 w-full shrink-0 items-center gap-(--spacing-xs) ' +
+    'group relative flex h-(--height-row-md) w-full shrink-0 items-center gap-(--spacing-xs) ' +
     'rounded-(--shape-control) border-y border-transparent bg-clip-padding forced-colors:border-y-0 ' +
     'pe-(--spacing-xs) py-(--spacing-2xs) ps-(--spacing-2xs) ' +
     'text-(--text-default) ' +
@@ -98,7 +98,7 @@
     'mask-[linear-gradient(to_right,transparent,black_var(--sidebar-menu-back-fade-left),black_calc(100%-var(--sidebar-menu-back-fade-right)),transparent)]'
 
   const CRUMB_CLASS =
-    'inline-flex min-h-8 pointer-coarse:min-h-11 items-center whitespace-nowrap rounded-(--shape-control) px-(--spacing-2xs) ' +
+    'inline-flex min-h-(--height-row-md) items-center whitespace-nowrap rounded-(--shape-control) px-(--spacing-2xs) ' +
     'text-start text-label-sm text-(--text-muted) underline-offset-4 ' +
     'hover:text-(--text-default) hover:underline focus-visible:text-(--text-default) ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none focus-ring-inset'
@@ -196,7 +196,7 @@
           <span
             aria-current="location"
             :data-testid="`${testId}__current`"
-            class="inline-flex min-h-8 pointer-coarse:min-h-11 items-center whitespace-nowrap px-(--spacing-2xs) text-label-sm text-(--text-default)"
+            class="inline-flex min-h-(--height-row-md) items-center whitespace-nowrap px-(--spacing-2xs) text-label-sm text-(--text-default)"
           >
             {{ current }}
           </span>

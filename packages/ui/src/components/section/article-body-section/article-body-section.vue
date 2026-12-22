@@ -222,7 +222,7 @@
   onBeforeUnmount(() => window.removeEventListener('scroll', spy))
 
   const BACK_LINK_CLASS =
-    'inline-flex min-h-10 items-center gap-(--spacing-2xs) self-start rounded-(--shape-control) text-body-sm text-(--text-muted) no-underline ' +
+    'inline-flex min-h-(--height-control-lg) items-center gap-(--spacing-2xs) self-start rounded-(--shape-control) text-body-sm text-(--text-muted) no-underline ' +
     'transition-colors duration-moderate-01 ease-productive-entrance hover:text-(--text-default) motion-reduce:transition-none ' +
     'focus-ring sm:hidden'
 

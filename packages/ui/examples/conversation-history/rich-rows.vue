@@ -248,7 +248,7 @@
         </h2>
       </div>
       <p
-        class="m-0 flex min-h-8 items-center gap-(--spacing-xs) text-body-sm text-(--text-muted)"
+        class="m-0 flex min-h-(--height-row-md) items-center gap-(--spacing-xs) text-body-sm text-(--text-muted)"
         aria-live="polite"
       >
         {{ note }}

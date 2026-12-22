@@ -3,7 +3,7 @@ name: tool-approval
 category: ai
 structure: monolithic
 status: implemented
-checksum: 306fcd78ce172d3615efc160e353a1fab26159b21eb327960a0125a1068f8377
+checksum: e4dcc75faeca76f12845d056855cbc95d9f4616114be2e27b958cd9629c5213b
 stability: preview
 spec_version: 16
 template: 2
@@ -249,7 +249,7 @@ _None._
 - Container queries: none.
 - Narrow: buttons wrap; the title wraps between words (inline code included, breaking inside a word only when it cannot fit), so a flag such as `--env` is never split and the whole command stays readable. What will run must be readable without scrolling sideways before Approve: prefer a `KeyValueList` (or a `CodeBlock` whose lines are short, such as pretty-printed JSON) in the body, since a `CodeBlock` scrolls a long line inside itself.
 - Reflow: no page-level horizontal scroll at 320 px; the arguments field keeps each line of code whole (`wrap="off"`), grows to 12 lines, then scrolls inside itself, sideways for a long line.
-- Touch: medium buttons and the Details toggle are 32 px drawn and reach 44 px on coarse pointers (`pointer-coarse:min-h-11`); there the confirmation-phrase field and the arguments field (a `Textarea`) also type at 16 px (`text-body-md`), so iOS Safari does not zoom the page on focus.
+- Touch: medium buttons and the Details toggle are 32 px drawn and reach 44 px on coarse pointers (`--height-touch`); there the confirmation-phrase field and the arguments field (a `Textarea`) also type at 16 px (`text-body-md`), so iOS Safari does not zoom the page on focus.
 
 ## Performance
 

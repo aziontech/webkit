@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 13
 template: 2
-checksum: 94143f08035216032cfdcc322e5569abfbda75e6dc582a95ee294e647f20b3f8
+checksum: 19e88845e25e332261fa321e34f37f034af85a2097eb18c1a27d153b262ee796
 created: 2026-11-11
 last_updated: 2026-12-22
 ---
@@ -189,7 +189,7 @@ The only events are the `update:*` of the models above.
 | separator hover                  | `var(--border-strong)`                                                                                               |
 | separator focus / drag           | `var(--accent)`                                                                                                      |
 | region header title              | `.text-heading-2xs`                                                                                                  |
-| region header height             | `h-14` (56px, the rail header and `PanelHeader` row; never a spacing gap token, which grows with the window)         |
+| region header height             | `--height-bar-lg` (56px, the rail header and `PanelHeader` row; never a spacing gap token, which grows with the window)         |
 | region header padding            | `var(--spacing-md)`                                                                                                  |
 | notifications gap                | `var(--spacing-xs)`                                                                                                  |
 | notifications, breadcrumbs inset | `var(--layout-boundary-inline)` at the sides, on the edge of the header and the page body; `var(--spacing-md)` above |

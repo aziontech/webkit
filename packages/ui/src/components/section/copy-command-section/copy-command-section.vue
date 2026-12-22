@@ -27,7 +27,7 @@
     t(props.shell ? 'copyCommandSection.command' : 'copyCommandSection.prompt')
   )
   const TEXT_CLASS =
-    'm-0 flex min-h-10 min-w-0 flex-1 items-center px-(--spacing-md) py-(--spacing-xs) text-start text-body-code-sm whitespace-pre-wrap text-(--text-default) ' +
+    'm-0 flex min-h-(--height-control-lg) min-w-0 flex-1 items-center px-(--spacing-md) py-(--spacing-xs) text-start text-body-code-sm whitespace-pre-wrap text-(--text-default) ' +
     'break-words'
 
   const copyLabel = computed(() =>
@@ -54,7 +54,7 @@
         :data-testid="`${testId}__prompt`"
         class="shrink-0 self-stretch border-e border-(--border-input) px-(--spacing-md) text-label-code-sm text-(--text-muted)"
       >
-        <span class="flex min-h-10 items-center">$</span>
+        <span class="flex min-h-(--height-control-lg) items-center">$</span>
       </span>
       <p
         :dir="shell ? 'ltr' : 'auto'"

@@ -32,7 +32,7 @@
         <li
           v-for="region in matches"
           :key="region"
-          class="flex min-h-8 items-center px-(--spacing-xs) text-body-sm text-(--text-default)"
+          class="flex min-h-(--height-row-md) items-center px-(--spacing-xs) text-body-sm text-(--text-default)"
         >
           {{ region }}
         </li>
@@ -52,7 +52,7 @@
         <li
           v-for="region in matches"
           :key="region"
-          class="flex min-h-10 items-center px-(--spacing-md) text-body-sm text-(--text-default) not-last:border-b not-last:border-(--border-default)"
+          class="flex min-h-(--height-row-lg) items-center px-(--spacing-md) text-body-sm text-(--text-default) not-last:border-b not-last:border-(--border-default)"
         >
           {{ region }}
         </li>

@@ -125,11 +125,11 @@
     'data-[inert]:data-[variant=link]:border-transparent ' +
     'data-[inert]:data-[variant=link]:forced-colors:border-0 ' +
     'data-[loading]:cursor-wait data-[disabled]:cursor-not-allowed ' +
-    'not-data-[variant=link]:data-[size=large]:min-w-20 not-data-[variant=link]:data-[size=large]:h-10 ' +
+    'not-data-[variant=link]:data-[size=large]:min-w-20 not-data-[variant=link]:data-[size=large]:h-(--height-control-lg) ' +
     'not-data-[variant=link]:data-[size=large]:px-(--spacing-md) not-data-[variant=link]:data-[size=large]:text-button-lg ' +
-    'not-data-[variant=link]:data-[size=medium]:min-w-16 not-data-[variant=link]:data-[size=medium]:h-8 ' +
+    'not-data-[variant=link]:data-[size=medium]:min-w-16 not-data-[variant=link]:data-[size=medium]:h-(--height-control-md) ' +
     'not-data-[variant=link]:data-[size=medium]:px-(--spacing-sm) not-data-[variant=link]:data-[size=medium]:text-button-md ' +
-    'not-data-[variant=link]:data-[size=small]:min-w-14 not-data-[variant=link]:data-[size=small]:h-7 ' +
+    'not-data-[variant=link]:data-[size=small]:min-w-14 not-data-[variant=link]:data-[size=small]:h-(--height-control-sm) ' +
     'not-data-[variant=link]:data-[size=small]:px-(--spacing-xs) not-data-[variant=link]:data-[size=small]:text-button-md data-[variant=link]:text-body-sm'
 
   const INLINE_CLASS =

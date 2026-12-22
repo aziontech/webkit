@@ -248,7 +248,7 @@
       :id="triggerId"
       :aria-label="triggerLabel"
       :data-testid="`${testId}__trigger`"
-      class="pointer-coarse:min-h-11 data-[variant=ghost]:[&>[data-slot=value][data-filled=true]]:sr-only"
+      class="data-[variant=ghost]:[&>[data-slot=value][data-filled=true]]:sr-only"
       @keydown="onTrigger"
     >
       <template #leading>
@@ -304,7 +304,7 @@
         :value="option.value"
         :data-active="(searchable && index === activeIndex) || null"
         :data-testid="`${testId}__item`"
-        class="pointer-coarse:min-h-11 data-[active]:bg-(--bg-hover)"
+        class="data-[active]:bg-(--bg-hover)"
         @mousemove="setActive(index)"
       >
         <template #leading>

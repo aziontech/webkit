@@ -155,7 +155,9 @@
               :key="settings.id"
               class="flex min-w-0 flex-col"
             >
-              <span class="flex min-h-8 min-w-0 items-center justify-between gap-(--spacing-xs)">
+              <span
+                class="flex min-h-(--height-control-md) min-w-0 items-center justify-between gap-(--spacing-xs)"
+              >
                 <span class="flex min-w-0 items-center gap-(--spacing-xs)">
                   <i
                     class="az az-sliders-horizontal shrink-0 text-(--text-muted)"
@@ -185,7 +187,7 @@
                   :class="ENVIRONMENT_BRANCH_CLASS"
                 >
                   <span
-                    class="flex min-h-8 min-w-0 items-center justify-between gap-(--spacing-xs)"
+                    class="flex min-h-(--height-control-md) min-w-0 items-center justify-between gap-(--spacing-xs)"
                   >
                     <span class="flex min-w-0 items-center gap-(--spacing-xs)">
                       <i
@@ -207,7 +209,7 @@
                       :class="PROJECT_BRANCH_CLASS"
                     >
                       <span
-                        class="flex min-h-8 min-w-0 flex-1 items-center justify-between gap-(--spacing-xs)"
+                        class="flex min-h-(--height-control-md) min-w-0 flex-1 items-center justify-between gap-(--spacing-xs)"
                       >
                         <span class="flex min-w-0 items-center gap-(--spacing-xs)">
                           <i

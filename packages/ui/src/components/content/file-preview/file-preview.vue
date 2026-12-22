@@ -252,7 +252,7 @@
     class="flex min-w-0 flex-col overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) outline-none focus-ring-offset"
   >
     <header
-      class="flex min-w-0 items-center gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
+      class="bar-lg flex min-w-0 items-center gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-md)"
     >
       <i
         :class="icon"

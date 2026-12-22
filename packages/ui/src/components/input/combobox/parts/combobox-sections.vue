@@ -46,7 +46,7 @@
     <span
       v-if="section.title"
       :id="section.id"
-      class="flex min-h-7 items-center px-(--spacing-sm) text-label-sm text-(--text-muted)"
+      class="flex min-h-(--height-control-sm) items-center px-(--spacing-sm) text-label-sm text-(--text-muted)"
       :data-testid="`${testId}__group`"
       ><bdi>{{ section.title }}</bdi></span
     >

@@ -70,7 +70,7 @@
   >
     <div
       v-if="notifications.length"
-      class="flex shrink-0 items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-xs)"
+      class="flex shrink-0 items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) bar-md"
     >
       <span class="text-label-sm text-(--text-muted)">{{ copy.unreadCount(unread) }}</span>
       <div class="flex items-center gap-(--spacing-2xs)">

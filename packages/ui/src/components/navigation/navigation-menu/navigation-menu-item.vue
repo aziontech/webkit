@@ -75,7 +75,7 @@
   })
 
   const ENTRY_CLASS =
-    'group flex min-h-14 w-full items-start gap-(--spacing-xs) ' +
+    'group flex min-h-(--height-row-xl) w-full items-start gap-(--spacing-xs) ' +
     'rounded-(--shape-button) border border-transparent px-(--spacing-md) py-(--spacing-sm) no-underline ' +
     'text-(--text-default) transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'hover:bg-(--bg-hover) ' +

@@ -64,7 +64,7 @@
               </div>
             </div>
           </div>
-          <div class="flex h-10 items-center">
+          <div class="flex h-(--height-control-lg) items-center">
             <Skeleton
               width="var(--size-28)"
               height="var(--size-4)"

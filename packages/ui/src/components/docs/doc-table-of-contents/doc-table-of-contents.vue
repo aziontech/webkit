@@ -205,14 +205,14 @@
     'motion-reduce:transition-none'
 
   const ITEM_LINK_CLASS =
-    'block w-full rounded-(--shape-control) px-(--spacing-xs) py-(--spacing-2xs) pointer-coarse:min-h-11 pointer-coarse:content-center text-label-sm text-(--text-muted) no-underline ' +
+    'block w-full rounded-(--shape-control) px-(--spacing-xs) py-(--spacing-2xs) pointer-coarse:min-h-(--height-touch) pointer-coarse:content-center text-label-sm text-(--text-muted) no-underline ' +
     'transition-colors duration-moderate-01 ' +
     'ease-productive-entrance hover:text-(--text-default) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring-color) ' +
     'data-[active]:text-(--text-default) ' +
     'motion-reduce:transition-none'
 
   const LINK_CLASS =
-    'flex w-full items-center gap-(--spacing-xs) rounded-(--shape-control) px-(--spacing-xs) py-(--spacing-2xs) pointer-coarse:min-h-11 text-label-sm ' +
+    'flex w-full items-center gap-(--spacing-xs) rounded-(--shape-control) px-(--spacing-xs) py-(--spacing-2xs) pointer-coarse:min-h-(--height-touch) text-label-sm ' +
     'text-(--text-muted) no-underline transition-colors ' +
     'duration-moderate-01 ease-productive-entrance hover:text-(--text-default) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring-color) ' +
     'motion-reduce:transition-none'

@@ -238,7 +238,7 @@
 
   const SKELETON_CLASS =
     '[--trace-name:min(55%,13rem)] @xl/trace:[--trace-name:13rem] @3xl/trace:[--trace-name:16rem] @5xl/trace:[--trace-name:20rem] ' +
-    'grid min-h-9 grid-cols-[var(--trace-name)_minmax(0,1fr)] items-center border-b border-(--border-muted) ' +
+    'grid min-h-(--height-row-md) grid-cols-[var(--trace-name)_minmax(0,1fr)] items-center border-b border-(--border-muted) ' +
     'last:border-b-0'
 </script>
 
@@ -255,7 +255,7 @@
     :class="ROOT_CLASS"
   >
     <div
-      class="flex flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-muted) p-(--spacing-xs)"
+      class="flex flex-wrap items-center gapx-(--spacing-xs) bar-md border-b border-(--border-muted) px-(--spacing-xs) bar-md"
     >
       <Input
         ref="searchEl"
@@ -312,7 +312,7 @@
         aria-hidden="true"
       >
         <div
-          class="relative h-(--size-10) w-full"
+          class="relative h-(--height-row-lg) w-full"
           :data-testid="`${testId}__axis`"
         >
           <span

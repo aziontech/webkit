@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 12
 template: 2
-checksum: f1b0eb198972521cb10538770557d0ce8a37120c31b5ebc7f1926c4f3a102752
+checksum: dce178749c95532aeb1bb7994ce87ba28dc5605e413fafcfde94fde12b240681
 created: 2026-11-14
 last_updated: 2026-12-22
 ---
@@ -246,7 +246,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - Visible focus: rows and Back use `focus-ring`; the trigger, search box, chips and calendar carry their own rings.
 - Contrast: row text `--text-default` and muted summaries `--text-muted` on the raised surface meet 4.5:1; the check glyph and chevrons are text-colored (3:1 or more).
 - `motion-reduce:transition-none` on every transition above.
-- Touch target: rows are full-width and at least 32 px tall; on `pointer: coarse` they grow to 44 px (`pointer-coarse:min-h-11`).
+- Touch target: rows are full-width and at least 32 px tall; on `pointer: coarse` they grow to 44 px (`--height-touch`).
 
 ## Internationalization
 

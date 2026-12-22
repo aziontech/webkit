@@ -197,7 +197,7 @@
     <div class="flex flex-auto flex-wrap items-center justify-end gap-(--spacing-xs)">
       <div
         role="presentation"
-        class="inline-flex items-center rounded-(--shape-control) border-(length:--border-width-default) border-solid border-(--border-default)"
+        class="inline-flex h-(--height-control-sm) items-center rounded-(--shape-control) border-(length:--border-width-default) border-solid border-(--border-default)"
         @keydown="onControlsKeydown"
       >
         <template v-if="dataDriven">

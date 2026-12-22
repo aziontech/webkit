@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-892
   node_id: 478:892
-checksum: 915e41d5ab7c842ac7fc08d8ff530a36aa9af9e3651994bc3501cb6bafcac323
+checksum: c86d52b6b46be7515a6c5000b7b527307c12d06bf1675ab9c74e6b5d4b31317f
 created: 2026-05-22
 last_updated: 2026-12-22
 ---
@@ -167,8 +167,8 @@ Inline feedback banner that communicates status, alerts, or progress. Presents a
 | shape                                                 | `var(--shape-button)` — 6px, identical to `rounded-md`                                                                                                                                                                                                                                |
 | shadow                                                | `var(--shadow-xs)`                                                                                                                                                                                                                                                                    |
 | ring                                                  | `var(--ring-color)`                                                                                                                                                                                                                                                                   |
-| height (small)                                        | `min-h-8` — 32px floor; grows with wrapped copy or a trailing control                                                                                                                                                                                                                 |
-| height (medium)                                       | `min-h-9` — 36px floor; grows with wrapped copy or a trailing control                                                                                                                                                                                                                 |
+| height (small)                                        | `--height-control-md` — 32px floor; grows with wrapped copy or a trailing control                                                                                                                                                                                                                 |
+| height (medium)                                       | `--height-control-md` — 32px floor; grows with wrapped copy or a trailing control                                                                                                                                                                                                                 |
 
 ## Theme gaps
 

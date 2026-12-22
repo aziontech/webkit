@@ -121,7 +121,7 @@
       type="button"
       :aria-expanded="open"
       :aria-controls="panelId"
-      class="group/toc relative flex h-8 w-full cursor-pointer items-center justify-between gap-(--spacing-xs) rounded-(--shape-button) border border-(--border-default) bg-(--bg-surface) px-(--spacing-sm) text-button-md text-(--text-default) transition-colors duration-fast-02 ease-productive-entrance focus-ring-offset hover:bg-(--bg-hover) motion-reduce:transition-none"
+      class="group/toc relative flex h-(--height-control-md) w-full cursor-pointer items-center justify-between gap-(--spacing-xs) rounded-(--shape-button) border border-(--border-default) bg-(--bg-surface) px-(--spacing-sm) text-button-md text-(--text-default) transition-colors duration-fast-02 ease-productive-entrance focus-ring-offset hover:bg-(--bg-hover) motion-reduce:transition-none"
       @click="open = !open"
     >
       {{ t.onThisPage }}

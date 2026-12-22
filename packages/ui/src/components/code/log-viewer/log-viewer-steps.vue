@@ -128,7 +128,7 @@
     <div
       v-if="hasToolbar()"
       :data-testid="`${testId}__toolbar`"
-      class="flex min-h-12 flex-wrap items-center justify-between gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
+      class="flex bar-md flex-wrap items-center justify-between gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-md)"
     >
       <div class="flex min-w-0 flex-1 flex-wrap items-center gap-(--spacing-sm)">
         <slot name="header" />
@@ -164,7 +164,7 @@
         >
           <span
             :data-status="step.status"
-            class="flex min-h-10 min-w-0 flex-1 items-center gap-(--spacing-sm) data-[status=error]:min-h-0 data-[status=error]:items-start"
+            class="flex min-h-(--height-bar-sm) min-w-0 flex-1 items-center gap-(--spacing-sm) data-[status=error]:min-h-0 data-[status=error]:items-start"
           >
             <span
               class="flex size-5 shrink-0 items-center justify-center"

@@ -70,7 +70,7 @@
   const activate = () => context.select(props.value)
 
   const HEADER_BUTTON_CLASS =
-    'flex min-h-10 w-full items-stretch gap-(--spacing-sm) rounded-(--shape-control) px-(--spacing-sm) py-(--spacing-xs) text-start transition-colors duration-fast-02 ' +
+    'flex min-h-(--height-row-lg) w-full items-stretch gap-(--spacing-sm) rounded-(--shape-control) px-(--spacing-sm) py-(--spacing-xs) text-start transition-colors duration-fast-02 ' +
     'ease-productive-entrance hover:bg-(--bg-hover) focus-ring-offset ' +
     'focus-visible:outline-none disabled:cursor-not-allowed disabled:hover:bg-transparent motion-reduce:transition-none'
 
@@ -90,13 +90,13 @@
     'motion-reduce:transition-none'
 
   const TITLE_CLASS =
-    'flex min-h-7 items-center text-label-md text-(--text-muted) transition-colors duration-fast-02 ease-productive-entrance ' +
+    'flex min-h-(--height-control-sm) items-center text-label-md text-(--text-muted) transition-colors duration-fast-02 ease-productive-entrance ' +
     'group-data-[completed]/step:text-(--text-default) ' +
     'group-data-[active]/step:text-(--text-default) ' +
     'motion-reduce:transition-none'
 
   const CONNECTOR_CLASS =
-    'pointer-events-none absolute start-[calc(var(--spacing-sm)+0.875rem-0.5px)] top-[calc(var(--spacing-xs)*2+1.75rem)] bottom-0 min-h-7 w-px bg-(--border-default) ' +
+    'pointer-events-none absolute start-[calc(var(--spacing-sm)+0.875rem-0.5px)] top-[calc(var(--spacing-xs)*2+1.75rem)] bottom-0 min-h-(--height-control-sm) w-px bg-(--border-default) ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none'
 
   const CONNECTOR_FILL_CLASS =
@@ -154,7 +154,7 @@
         </span>
         <span
           v-if="!isLast"
-          class="mt-(--spacing-xs) min-h-7 w-px flex-1"
+          class="mt-(--spacing-xs) min-h-(--height-control-sm) w-px flex-1"
         />
       </span>
       <span class="flex min-w-0 flex-1 flex-col pb-(--spacing-sm) group-data-[has-body]/step:pb-0">

@@ -35,7 +35,7 @@
         label="Account settings"
       />
       <div
-        class="flex h-8 min-h-8 items-center gap-(--spacing-xs) px-(--spacing-sm) pointer-coarse:min-h-11"
+        class="flex h-(--height-row-md) min-h-(--height-row-md) items-center gap-(--spacing-xs) px-(--spacing-sm)"
       >
         <span class="flex-1 truncate text-start text-label-sm text-(--text-default)">Theme</span>
         <ThemeSwitcher

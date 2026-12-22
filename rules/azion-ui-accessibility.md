@@ -50,7 +50,7 @@ accessible name on every icon-only `IconButton`.
   **44 × 44 px or more** on a coarse pointer (`pointer-coarse:`), even when the visible glyph is smaller.
   The hit area is what counts, not the drawn size: a compact 28 px button stays 28 px and carries
   an invisible `data-slot="touch-target"` span that reaches 44 px on touch, or its row grows with
-  `pointer-coarse:min-h-11` when a span would be clipped or overlap a neighbour. A link inside a
+  `min-h-(--height-row-md)` when a span would be clipped or overlap a neighbour. A link inside a
   sentence, a native browser control and anything that is not a control need no minimum.
 - Announce async results politely: inline validation and status updates go to an
   `aria-live="polite"` region (the Azion UI `Toast` and `Alert` already do this). Only an error

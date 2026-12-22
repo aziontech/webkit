@@ -142,7 +142,7 @@
   })
 
   const TAB_CLASS =
-    'relative z-2 inline-flex h-8 shrink-0 items-center justify-center rounded-(--shape-control) px-(--spacing-sm) text-label-sm text-(--text-muted) ' +
+    'relative z-2 inline-flex h-(--height-control-md) shrink-0 items-center justify-center rounded-(--shape-control) px-(--spacing-sm) text-label-sm text-(--text-muted) ' +
     'transition-colors duration-fast-02 ' +
     'ease-productive-entrance hover:text-(--text-default) focus-ring-offset ' +
     'data-[state=active]:text-(--text-default) ' +
@@ -153,14 +153,14 @@
     'data-[scrollable]:overflow-x-auto data-[scrollable]:overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 
   const INDICATOR_CLASS =
-    'pointer-events-none absolute top-1/2 z-1 h-8 -translate-y-1/2 rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) shadow-(--shadow-sm) ' +
+    'pointer-events-none absolute top-1/2 z-1 h-(--height-control-md) -translate-y-1/2 rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) shadow-(--shadow-sm) ' +
     'transition-transform duration-moderate-02 ease-productive-entrance motion-reduce:transition-none'
 </script>
 
 <template>
   <div
     v-bind="$attrs"
-    class="relative flex h-10 shrink-0 items-center gap-(--spacing-2xs) border-b border-(--border-default) bg-(--bg-canvas) px-(--spacing-2xs) pointer-coarse:h-12"
+    class="relative flex h-(--height-bar-sm) shrink-0 items-center gap-(--spacing-2xs) border-b border-(--border-default) bg-(--bg-canvas) px-(--spacing-2xs)"
     :data-testid="`${testId}__header`"
   >
     <div

@@ -229,7 +229,7 @@
           class="flex min-w-0 flex-col rounded-(--shape-card) border border-(--border-default)"
         >
           <div
-            class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
+            class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) bar-lg"
           >
             <h3 class="truncate text-label-md text-(--text-default)">{{ copy.dependencies }}</h3>
             <Badge

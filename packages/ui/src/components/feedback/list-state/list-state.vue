@@ -159,8 +159,9 @@
   })
 
   const ROW_CLASS =
-    'flex min-h-8 items-center gap-(--spacing-xs) px-(--spacing-xs) text-start text-body-sm'
-  const FOOT_CLASS = 'flex border-t border-(--border-default) p-(--spacing-2xs)'
+    'flex min-h-(--height-row-md) items-center gap-(--spacing-xs) px-(--spacing-xs) text-start text-body-sm'
+  const FOOT_CLASS =
+    'bar-sm flex items-center border-t border-(--border-default) px-(--spacing-2xs) [--bar-content:var(--height-control-md)]'
 </script>
 
 <template>
@@ -184,7 +185,7 @@
         <div
           :class="ROW_CLASS"
           :data-size="size"
-          class="text-(--text-muted) data-[size=medium]:min-h-10 data-[size=medium]:justify-center"
+          class="text-(--text-muted) data-[size=medium]:min-h-(--height-control-lg) data-[size=medium]:justify-center"
         >
           <Spinner class="size-3.5" />
           <span>{{ loadingText }}</span>

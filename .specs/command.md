@@ -3,7 +3,7 @@ name: command
 category: overlay
 structure: composition
 status: implemented
-checksum: db2f5c9afbfb1c11c5a9dd2b34ce533dabc6b6a4e18ea8793d8dfba6677d39cf
+checksum: d061249386ed83dde72887cd7eea1c5fba8f8850bdbef744bcc51a895fc656ed
 spec_version: 19
 template: 2
 created: 2026-07-23
@@ -250,7 +250,7 @@ The palette panel's open/close scale animation is owned by the wrapped `Dialog` 
 | group heading typography                | `.text-label-sm` + `text-(--text-muted)`                                                                                                                                                                         |
 | item label typography                   | `.text-label-sm` + `text-(--text-default)`                                                                                                                                                                       |
 | item shape                              | `var(--shape-button)`                                                                                                                                                                                            |
-| item min-height                         | `min-h-8` (32px)                                                                                                                                                                                                 |
+| item min-height                         | `--height-row-md` (32px)                                                                                                                                                                                                 |
 | item spacing.x                          | `var(--spacing-sm)`                                                                                                                                                                                              |
 | item spacing.y                          | `var(--spacing-2xs)`                                                                                                                                                                                             |
 | item gap                                | `var(--spacing-xs)`                                                                                                                                                                                              |
@@ -262,7 +262,7 @@ The palette panel's open/close scale animation is owned by the wrapped `Dialog` 
 | item disabled text                      | `var(--text-disabled)`                                                                                                                                                                                           |
 | item match highlight                    | `underline underline-offset-2` on a transparent `<mark>`, `var(--text-default)`                                                                                                                                  |
 | item page chevron                       | `az az-chevron-right` in `text-(--text-muted)`, `rtl:-scale-x-100`                                                                                                                                               |
-| back control                            | `.text-label-sm` + `text-(--text-default)`, `var(--shape-control)`, `h-8`, `px-(--spacing-xs)`, hover `var(--bg-hover)`, focus ring `var(--ring-color)`                                                          |
+| back control                            | `.text-label-sm` + `text-(--text-default)`, `var(--shape-control)`, `--height-row-md`, `px-(--spacing-xs)`, hover `var(--bg-hover)`, focus ring `var(--ring-color)`                                                          |
 | back control glyph                      | `az az-chevron-left` in `text-(--text-muted)`, `rtl:-scale-x-100`                                                                                                                                                |
 | separator                               | `border-t border-(--border-default)`                                                                                                                                                                             |
 | separator spacing.above                 | `var(--spacing-sm)`                                                                                                                                                                                              |
@@ -287,7 +287,7 @@ _none_
 - `motion-reduce:animate-none` on the inherited `animate-popup-scale-*`; `motion-reduce:transition-none` on item `transition-colors`.
 - While searching, the visible groups and rows move in the DOM into the ranked order, and go back to the consumer's order when the query empties, so the roving active item, `aria-selected`, `Enter` and a screen reader all follow the order that is seen. Highlighted characters are a `<mark>` inside the option, so the option's accessible name stays its full label.
 - Focus management: opening moves focus to the input; changing pages keeps focus in the input; closing returns focus to the element focused before the palette opened. Focus trap and scroll-lock are inherited from `Dialog`.
-- Touch target: item rows are full-width click targets, at least 32 px tall on a fine pointer and 44 px (`pointer-coarse:min-h-11`) on a coarse pointer.
+- Touch target: item rows are full-width click targets, at least 32 px tall on a fine pointer and 44 px (`--height-touch`) on a coarse pointer.
 - WAI-ARIA patterns: `dialog`, `combobox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization

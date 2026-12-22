@@ -309,7 +309,7 @@
               :aria-label="cardLabel(item)"
               :class="CARD_LINK_CLASS"
             >
-              <span class="flex h-8 items-center">
+              <span class="flex h-(--height-control-md) items-center">
                 <img
                   :src="item.client.logo"
                   alt=""

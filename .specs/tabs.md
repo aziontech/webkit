@@ -7,7 +7,7 @@ spec_version: 19
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6191
   node_id: 3374:6191
-checksum: 18fe1235878f8bca1f12eb4be6e5bec0834b86c73875811bb82ed8db594b2eb0
+checksum: c1502adf8ec141c823ae6fc13e319bcb74d3d9e33da9bda511af3285be3f7e18
 created: 2026-05-22
 last_updated: 2026-12-22
 ---
@@ -148,7 +148,7 @@ Types (exported from `@aziontech/ui/tabs`): `TabsValue = string | number`, `Tabs
 | text              | `var(--text-default)`                                                          |
 | spacing           | `var(--spacing-xs)` (tab padding and gap)                                      |
 | panel top step    | `var(--layout-group-gap)` on `Tabs.Content`                                    |
-| height (tab item) | `var(--size-8)` — 32 px, applied as `h-(--size-8)`                             |
+| height (tab item) | `var(--height-row-md)`: 32 px, 44 px on touch                             |
 | shape             | `var(--shape-control)`                                                         |
 | ring              | `var(--ring-color)`                                                            |
 | dirty dot         | `var(--warning-mark)`                                                          |
@@ -170,7 +170,7 @@ Types (exported from `@aziontech/ui/tabs`): `TabsValue = string | number`, `Tabs
 - ARIA: inside `Tabs.List` each item is `role="tab"` with `aria-selected` and `aria-controls` (when its panel exists); a `Tabs.Trigger` belongs inside a `Tabs.List` only (a toggle on its own is `ToggleGroup`). `Tabs.Content` is `role="tabpanel"` labelled by its tab. An inactive panel's `hidden="until-found"` keeps it out of the accessibility tree and the tab order, as `hidden` did, while find in page still reaches its text.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state. The dirty dot is `var(--warning-mark)`, the status mark on a surface (≥3:1 on the canvas in both themes) and the tab's accessible name carries "Unsaved changes", so colour is never the only cue.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
-- Touch target: the tab item is 32 px tall (`var(--size-8)`) on a fine pointer, matching the Figma tab-item size token, and at least 44×44 px (`pointer-coarse:min-h-11 pointer-coarse:min-w-11`) on a coarse pointer, so a tab with a short label ("All") is wide enough to tap. It grows instead of carrying an invisible hit area because the scrolling tab list clips anything outside its box. The close glyph of a `closable` tab grows the same way, to 24 px (`pointer-coarse:size-6`).
+- Touch target: the tab item is 32 px tall (`var(--height-row-md)`) on a fine pointer, matching the Figma tab-item size token, and at least 44×44 px (`--height-row-md`, `pointer-coarse:min-w-11`) on a coarse pointer, so a tab with a short label ("All") is wide enough to tap. It grows instead of carrying an invisible hit area because the scrolling tab list clips anything outside its box. The close glyph of a `closable` tab grows the same way, to 24 px (`pointer-coarse:size-6`).
 - WAI-ARIA patterns: `tabs`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left

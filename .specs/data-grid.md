@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 5c62beb2cbbebfda7fd1330bc4bf6c94ba9f4b41d1f5215e9978dadf49cdf0eb
+checksum: 74c9ac5cee8ebec53a9582fe4748c0a14909f165f304f33ea1578f22659f0547
 created: 2026-11-15
 last_updated: 2026-12-22
 ---
@@ -202,7 +202,7 @@ An editable, spreadsheet-like grid: rows of records and typed columns where peop
 | message padding / offset       | `var(--spacing-2xs)`          |
 | shape (frame, editor)          | `var(--shape-control)`        |
 
-Fixed sizes (no token exists for them): cell and header height `min-h-10` (40 px), `pointer-coarse:min-h-11` (44 px) on touch screens; the selection column 40 px; column width 160 px by default, 64–960 px when resized, 16 px per resize key press; the resize hit area `w-6` (24 px), `pointer-coarse:w-11` (44 px), centred on the column edge (`-end-3`), its visible rule `after:w-px` inset `after:inset-y-2`; stacking `z-1` (frozen cells, resize handle), `z-2` (sticky header), `z-3` (invalid message).
+Fixed sizes : cell and header height `--height-row-lg` (40 px), `--height-touch` (44 px) on touch screens; the selection column 40 px; column width 160 px by default, 64–960 px when resized, 16 px per resize key press; the resize hit area `w-6` (24 px), `pointer-coarse:w-11` (44 px), centred on the column edge (`-end-3`), its visible rule `after:w-px` inset `after:inset-y-2`; stacking `z-1` (frozen cells, resize handle), `z-2` (sticky header), `z-3` (invalid message).
 
 ## Theme gaps
 

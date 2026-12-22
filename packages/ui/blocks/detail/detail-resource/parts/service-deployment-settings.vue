@@ -67,7 +67,7 @@
 
 <template>
   <div
-    class="@container/band flex min-h-(--size-12) flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-xs) border-t border-(--border-muted) bg-(--bg-canvas)"
+    class="@container/band flex min-h-(--height-bar-md) flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-xs) border-t border-(--border-muted) bg-(--bg-canvas)"
   >
     <Accordion
       type="single"
@@ -77,7 +77,7 @@
       <Accordion.Item value="deployment-settings">
         <div class="relative">
           <Accordion.Trigger :heading-level="3">
-            <span class="flex min-h-12 items-center">
+            <span class="flex min-h-(--height-bar-md) items-center">
               <span class="text-label-md text-(--text-default)">{{ copy.deploymentSettings }}</span>
             </span>
           </Accordion.Trigger>

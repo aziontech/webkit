@@ -9,7 +9,7 @@
 
 <template>
   <div
-    class="flex items-center justify-end gap-(--spacing-xs) border-b border-(--border-default) pb-(--spacing-sm)"
+    class="flex items-center justify-end gap-(--spacing-xs) border-b border-(--border-default) bar-md"
   >
     <SearchTrigger label="Search" />
     <LanguageSelect

@@ -131,7 +131,7 @@
           </DataTable>
 
           <div
-            class="flex flex-wrap items-center justify-between gap-(--spacing-xs) border-t border-(--border-muted) px-(--spacing-md) py-(--spacing-sm)"
+            class="flex flex-wrap items-center justify-between gap-(--spacing-xs) border-t border-(--border-muted) px-(--spacing-md) bar-lg"
           >
             <span class="text-body-xs text-(--text-muted)">{{
               copy.domainsCount(domains.length)

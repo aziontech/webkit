@@ -322,7 +322,7 @@
         >
           <div
             v-if="slots.actions"
-            class="flex min-h-8 min-w-0 items-center @max-2xl/prompt-input:col-start-1 @max-2xl/prompt-input:row-start-4"
+            class="flex min-h-(--height-control-md) min-w-0 items-center @max-2xl/prompt-input:col-start-1 @max-2xl/prompt-input:row-start-4"
           >
             <fieldset
               :disabled="disabled"
@@ -362,7 +362,7 @@
           />
           <div
             ref="controlEl"
-            class="ms-auto flex min-h-8 min-w-0 shrink-0 items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm) @max-2xl/prompt-input:col-start-3 @max-2xl/prompt-input:row-start-4"
+            class="ms-auto flex min-h-(--height-control-md) min-w-0 shrink-0 items-center gap-(--spacing-2xs) pointer-coarse:gap-(--spacing-sm) @max-2xl/prompt-input:col-start-3 @max-2xl/prompt-input:row-start-4"
           >
             <fieldset
               v-if="slots.end"

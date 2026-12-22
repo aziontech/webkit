@@ -38,9 +38,9 @@
   const problemCount = computed(() => t('codeEditor.problemCount', { count: props.markers.length }))
 
   const PROBLEM_CLASS =
-    'flex min-h-8 w-full cursor-pointer items-baseline gap-(--spacing-xs) rounded-(--shape-control) px-(--spacing-xs) py-(--spacing-2xs) ' +
+    'flex min-h-(--height-row-md) w-full cursor-pointer items-baseline gap-(--spacing-xs) rounded-(--shape-control) px-(--spacing-xs) py-(--spacing-2xs) ' +
     'text-start text-body-xs text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance hover:bg-(--bg-hover) ' +
-    'focus-ring motion-reduce:transition-none pointer-coarse:min-h-11'
+    'focus-ring motion-reduce:transition-none'
 </script>
 
 <template>

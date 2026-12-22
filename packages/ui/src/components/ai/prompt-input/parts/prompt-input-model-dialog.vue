@@ -127,11 +127,11 @@
   })
 
   const ROW_CLASS =
-    'flex min-h-11 items-center rounded-(--shape-control) border-y border-transparent bg-clip-padding pe-(--spacing-2xs) ' +
+    'flex min-h-(--height-touch) items-center rounded-(--shape-control) border-y border-transparent bg-clip-padding pe-(--spacing-2xs) ' +
     'forced-colors:border-y-0 data-[selected]:bg-(--bg-selected)'
 
   const ROW_BUTTON_CLASS =
-    'min-h-11 min-w-0 flex-1 before:hidden after:hidden [&>[data-slot=content]]:flex-1'
+    'min-h-(--height-touch) min-w-0 flex-1 before:hidden after:hidden [&>[data-slot=content]]:flex-1'
 
   const NOTE_CLASS =
     'flex items-center gap-(--spacing-2xs) text-body-xs text-(--text-muted) ' +
@@ -257,7 +257,7 @@
           >
             <label
               :for="`${uid}-${option.value}-switch`"
-              class="flex min-h-11 cursor-pointer items-center justify-between gap-(--spacing-sm) px-(--spacing-sm) py-(--spacing-2xs)"
+              class="flex min-h-(--height-touch) cursor-pointer items-center justify-between gap-(--spacing-sm) px-(--spacing-sm) py-(--spacing-2xs)"
             >
               <span
                 aria-hidden="true"

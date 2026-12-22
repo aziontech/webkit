@@ -34,7 +34,7 @@
 </script>
 
 <template>
-  <div class="flex min-h-14 flex-wrap items-center gap-(--spacing-md)">
+  <div class="flex bar-lg flex-wrap items-center gap-(--spacing-md)">
     <PaymentBrand :brand="card.brand" />
     <p class="min-w-0 flex-1 text-label-md text-(--text-default)">
       {{ copy.endingIn(card.last4) }}

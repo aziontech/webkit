@@ -67,7 +67,7 @@
   })
 
   const ROOT_CLASS =
-    'flex h-8 min-h-8 pointer-coarse:min-h-11 cursor-pointer select-none items-center gap-(--spacing-xs) rounded-(--shape-button) border-y border-transparent bg-clip-padding ' +
+    'flex h-(--height-row-md) min-h-(--height-row-md) cursor-pointer select-none items-center gap-(--spacing-xs) rounded-(--shape-button) border-y border-transparent bg-clip-padding ' +
     'forced-colors:border-y-0 px-(--spacing-sm) py-(--spacing-2xs) text-label-sm text-(--text-default) outline-none transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none hover:bg-(--bg-hover) focus-visible:bg-(--bg-hover) focus-ring-inset ' +
     'data-[state=open]:bg-(--bg-hover) data-[highlighted]:bg-(--bg-hover) ' +

@@ -70,7 +70,7 @@
       <div class="flex flex-col gap-(--spacing-lg) px-(--spacing-md) py-(--spacing-lg)">
         <div
           v-if="!editing"
-          class="flex min-h-14 flex-wrap items-center gap-(--spacing-md) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) px-(--spacing-sm) py-(--spacing-xs)"
+          class="flex bar-lg flex-wrap items-center gap-(--spacing-md) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) px-(--spacing-sm)"
         >
           <PaymentBrand :brand="cardBrand" />
           <p class="min-w-0 flex-1 text-label-md text-(--text-default)">

@@ -34,12 +34,12 @@
 
   const ROW_CLASS =
     '[--trace-name:9rem] @xl/trace:[--trace-name:13rem] @3xl/trace:[--trace-name:16rem] @5xl/trace:[--trace-name:20rem] ' +
-    'grid min-h-9 w-full cursor-pointer grid-cols-1 @xl/trace:grid-cols-[var(--trace-name)_minmax(0,1fr)] ' +
+    'grid min-h-(--height-row-md) w-full cursor-pointer grid-cols-1 @xl/trace:grid-cols-[var(--trace-name)_minmax(0,1fr)] ' +
     'data-[view=tree]:grid-cols-[minmax(0,1fr)_auto] ' +
     'items-stretch border-b border-(--border-muted) text-start transition-colors duration-moderate-01 ease-productive-entrance ' +
     'last:border-b-0 hover:bg-(--bg-hover) focus-ring-inset ' +
     'data-selected:bg-(--bg-selected) ' +
-    'motion-reduce:transition-none pointer-coarse:min-h-11'
+    'motion-reduce:transition-none'
   const CHEVRON_CLASS =
     'az az-chevron-right text-[0.7em] transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90'

@@ -4,7 +4,7 @@
 
 <template>
   <div
-    class="flex h-14 shrink-0 items-center gap-(--spacing-xs) border-b-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface) px-(--spacing-md)"
+    class="flex h-(--height-bar-lg) shrink-0 items-center gap-(--spacing-xs) border-b-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface) px-(--spacing-md)"
   >
     <Skeleton
       width="1.25rem"

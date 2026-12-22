@@ -310,7 +310,7 @@
                     :id="`${uid}-column-${column.id}`"
                     :key="column.id"
                     :data-testid="`${testId}__column`"
-                    class="flex min-h-10 items-center gap-(--spacing-sm) rounded-(--shape-control) border border-(--border-default) px-(--spacing-sm) py-(--spacing-2xs)"
+                    class="flex min-h-(--height-row-lg) items-center gap-(--spacing-sm) rounded-(--shape-control) border border-(--border-default) px-(--spacing-sm) py-(--spacing-2xs)"
                   >
                     <label
                       :for="`${uid}-column-${column.id}-switch`"

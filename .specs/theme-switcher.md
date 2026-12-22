@@ -7,7 +7,7 @@ spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5721-5138
   node_id: 5721:5138
-checksum: 286883e69e70ad5e64d00f3a9ae35c6e2fd5bd10c8fccebcdeeede6d81eac740
+checksum: a615d17a44885cb360eb525079aa37059f0acc3fce14c51e43c5e8971ad5780d
 created: 2026-07-13
 last_updated: 2026-12-22
 ---
@@ -104,7 +104,7 @@ A compact segmented control drawn like `toggle-group` (same radius, surface and 
 | group surface            | `var(--bg-surface)`                                                   |
 | group border             | `var(--border-default)`, the outline of the header controls beside it |
 | group and segment radius | `var(--shape-button)` (as `toggle-group`, `button`, `icon-button`)    |
-| height                   | `h-7` / `h-8` / `h-10` by `size`                                      |
+| height                   | `--height-control-sm` / `--height-control-md` / `--height-control-lg` by `size`                                      |
 | selected segment surface | `var(--bg-selected)`                                                  |
 | hover segment surface    | `var(--bg-hover)`                                                     |
 | icon color               | `var(--text-default)` (active, hover), `var(--text-muted)` (inactive) |

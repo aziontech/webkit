@@ -52,7 +52,7 @@
   }
 
   const ROW_CLASS =
-    'group mx-[calc((var(--spacing-md)+1px)*-1)] flex min-h-(--size-11) items-center gap-[calc(var(--spacing-md)+var(--spacing-2xs))] rounded-(--shape-card) border border-transparent ' +
+    'group mx-[calc((var(--spacing-md)+1px)*-1)] flex min-h-(--height-touch) items-center gap-[calc(var(--spacing-md)+var(--spacing-2xs))] rounded-(--shape-card) border border-transparent ' +
     'bg-clip-padding forced-colors:border-0 px-(--spacing-md) py-(--spacing-sm) transition-colors duration-fast-02 ease-productive-entrance ' +
     'focus-ring-inset ' +
     'data-[linked]:hover:bg-(--bg-hover) data-[linked]:focus-visible:bg-(--bg-hover) ' +

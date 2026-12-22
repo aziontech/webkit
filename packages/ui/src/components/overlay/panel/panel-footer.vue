@@ -17,8 +17,8 @@
   const testId = computed(() => String(attrs['data-testid'] ?? 'panel-footer'))
 
   const ROOT_CLASS =
-    'flex min-h-16 shrink-0 items-center justify-end gap-(--spacing-sm) border-0 border-t border-t-(length:--border-width-default) border-t-(--border-muted) bg-(--bg-surface) px-(--spacing-lg) ' +
-    'py-(--spacing-md) max-sm:flex-wrap max-sm:pb-[max(var(--spacing-md),env(safe-area-inset-bottom))] max-sm:*:flex-1 max-sm:*:min-w-fit! max-sm:[&.flex-col]:*:flex-none'
+    'flex bar-xl shrink-0 items-center justify-end gap-(--spacing-sm) border-0 border-t border-t-(length:--border-width-default) border-t-(--border-muted) bg-(--bg-surface) px-(--spacing-lg) ' +
+    ' max-sm:flex-wrap max-sm:pb-[max(var(--spacing-md),env(safe-area-inset-bottom))] max-sm:*:flex-1 max-sm:*:min-w-fit! max-sm:[&.flex-col]:*:flex-none'
 </script>
 
 <template>

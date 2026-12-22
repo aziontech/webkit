@@ -52,6 +52,24 @@ const ACCESSIBILITY_RULES = Object.fromEntries(
     .map(([name]) => [`vuejs-accessibility/${name}`, 'error'])
 )
 
+const DRAWN_TO_SCALE = [
+  'src/components/content/console-mockup/**',
+  'src/components/content/browser-frame/**',
+  'src/components/data/flow-diagram/**',
+  'src/components/marketing/diagram/**',
+  'src/components/marketing/logo-wall/**',
+  'src/components/chart/spark-chart/**',
+  'src/components/content/payment-brand/**',
+  'src/components/content/third-party-logo/**',
+  'src/components/content/pricing-card/**',
+  'src/components/input/date-picker/parts/date-picker-grid.vue',
+  'src/components/input/checkbox/checkbox.vue',
+  'src/components/input/radio-group/radio-group-item/radio-group-item.vue',
+  'src/components/input/switch/switch.vue',
+  'src/components/navigation/dropdown-menu/dropdown-menu-item/dropdown-menu-item.vue',
+  'blocks/account/account-onboarding-form/parts/organization-preview.vue'
+]
+
 export default [
   {
     ignores: ['**/*.test.*', 'src/test/**', '**/*.d.ts', 'types/**']
@@ -97,6 +115,16 @@ export default [
       'azion-ui/prefer-hint': 'error',
       'azion-ui/require-input-group-field': 'error'
     }
+  },
+  {
+    files: [
+      'src/components/**/*.{js,ts,vue}',
+      'blocks/**/*.{js,ts,vue}',
+      'examples/**/*.{js,ts,vue}'
+    ],
+    ignores: DRAWN_TO_SCALE,
+    plugins: { 'azion-ui': azionUi },
+    rules: { 'azion-ui/consistent-box-scale': 'error' }
   },
   blockCopyConfig('blocks')
 ]

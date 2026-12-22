@@ -88,7 +88,7 @@
     :aria-labelledby="`${uid}-resources`"
     class="flex min-w-0 flex-1 flex-col gap-(--spacing-sm)"
   >
-    <div class="flex min-h-8 items-center justify-between gap-(--spacing-xs)">
+    <div class="flex min-h-(--height-control-md) items-center justify-between gap-(--spacing-xs)">
       <h2
         :id="`${uid}-resources`"
         class="text-title-sm text-(--text-default)"

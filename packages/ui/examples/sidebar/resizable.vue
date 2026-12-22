@@ -244,7 +244,7 @@
       <template #header="{ compact, openNavigation }">
         <div
           v-if="compact"
-          class="flex h-14 shrink-0 items-center border-b border-(--border-default) px-(--spacing-md)"
+          class="flex h-(--height-bar-lg) shrink-0 items-center border-b border-(--border-default) px-(--spacing-md)"
         >
           <IconButton
             icon="az az-menu"

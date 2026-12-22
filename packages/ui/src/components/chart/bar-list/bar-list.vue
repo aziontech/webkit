@@ -235,7 +235,7 @@
           :class="ROW_CLASS"
           @click="onRowClick($event, row.item, row.interactive)"
         >
-          <span class="relative flex h-8 min-w-0 flex-1 items-center">
+          <span class="relative flex h-(--height-row-md) min-w-0 flex-1 items-center">
             <span
               aria-hidden="true"
               :data-testid="`${testId}__bar`"

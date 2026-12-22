@@ -163,8 +163,9 @@
   const BUTTON_CLASS =
     'group/copy-prompt relative isolate inline-flex min-w-0 max-w-full cursor-pointer items-center rounded-(--shape-button) ' +
     'border border-(length:--border-width-default) border-(--secondary-mask) whitespace-nowrap ' +
-    'data-[size=large]:h-10 data-[size=large]:text-button-lg data-[size=medium]:h-8 data-[size=medium]:text-button-md data-[size=small]:h-7 data-[size=small]:text-button-md ' +
-    'focus-ring-offset pointer-coarse:min-h-11 forced-colors:border-[ButtonBorder] ' +
+    'data-[size=large]:h-(--height-control-lg) data-[size=large]:text-button-lg data-[size=medium]:h-(--height-control-md) data-[size=medium]:text-button-md ' +
+    'data-[size=small]:h-(--height-control-sm) data-[size=small]:text-button-md ' +
+    'focus-ring-offset forced-colors:border-[ButtonBorder] ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:border-transparent data-[disabled]:bg-(--bg-disabled)'
 
   const GLOW_CLASS =
@@ -309,6 +310,11 @@
             <span class="truncate">{{ doneLabel }}</span>
           </span>
         </span>
+        <span
+          aria-hidden="true"
+          data-slot="touch-target"
+          class="absolute inset-x-0 inset-y-[min(0rem,calc(50%-22px))] hidden pointer-coarse:block"
+        />
       </button>
     </Tooltip>
     <span

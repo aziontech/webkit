@@ -86,7 +86,7 @@
     'pointer-fine:data-[actions]:has-[[data-state=open]]:[--conversation-history-row-end:var(--conversation-history-actions-width)]'
 
   const FOLDER_CLASS =
-    'relative flex h-8 pointer-coarse:min-h-11 w-full min-w-0 shrink-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
+    'relative flex h-(--height-row-md) w-full min-w-0 shrink-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
     'forced-colors:border-y-0 pe-(--conversation-history-row-end) py-(--spacing-2xs) ps-(--spacing-2xs) text-start text-label-md text-(--text-default) ' +
     'transition-colors motion-reduce:transition-none ' +
     'focus-ring-offset ' +
@@ -194,7 +194,7 @@
     >
       <li
         v-if="!row.items.length"
-        class="m-0 flex min-h-8 items-center px-(--spacing-sm) text-body-sm text-(--text-muted)"
+        class="m-0 flex min-h-(--height-row-md) items-center px-(--spacing-sm) text-body-sm text-(--text-muted)"
         :data-testid="`${testId}__empty`"
       >
         {{ ctx.t('conversationHistory.projectEmptyTitle') }}

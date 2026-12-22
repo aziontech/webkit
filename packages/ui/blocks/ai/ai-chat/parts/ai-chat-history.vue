@@ -205,9 +205,7 @@
     :class="PANEL_CLASS"
   >
     <div :class="PANEL_INNER_CLASS">
-      <div
-        class="flex items-center gap-(--spacing-2xs) border-b border-(--border-default) pb-(--spacing-xs)"
-      >
+      <div class="flex items-center gap-(--spacing-2xs) border-b border-(--border-default) bar-md">
         <Input
           ref="panelSearchEl"
           v-model="search"

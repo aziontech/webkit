@@ -37,13 +37,13 @@
     props.renderOption?.({ option: outlet.option, active: active.value, selected: props.selected })
 
   const OPTION_CLASS =
-    'group/option flex min-h-8 cursor-pointer select-none items-center gap-(--spacing-sm) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
+    'group/option flex min-h-(--height-row-md) cursor-pointer select-none items-center gap-(--spacing-sm) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
     'forced-colors:border-y-0 px-(--spacing-sm) py-(--spacing-2xs) text-start text-label-sm text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'hover:bg-(--bg-hover) ' +
     'data-[active]:bg-(--bg-hover) ' +
     'data-[selected]:bg-(--bg-selected) ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled) data-[disabled]:hover:bg-transparent ' +
-    'motion-reduce:transition-none pointer-coarse:min-h-11'
+    'motion-reduce:transition-none'
 </script>
 
 <template>

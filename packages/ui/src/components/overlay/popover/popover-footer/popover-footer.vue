@@ -24,7 +24,7 @@
     v-bind="attrs"
     role="none"
     :data-testid="testId"
-    class="flex items-center justify-end gap-(--spacing-xs) border-t border-(--border-default) py-(--spacing-sm) px-(--spacing-md)"
+    class="flex items-center justify-end gap-(--spacing-xs) border-t border-(--border-default) bar-lg px-(--spacing-md)"
   >
     <slot />
   </footer>

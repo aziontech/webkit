@@ -64,7 +64,7 @@
 <template>
   <li
     v-bind="$attrs"
-    class="flex min-h-8 w-full min-w-0 shrink-0 items-center py-(--spacing-2xs)"
+    class="flex min-h-(--height-row-md) w-full min-w-0 shrink-0 items-center py-(--spacing-2xs)"
     :data-testid="testId"
   >
     <Input

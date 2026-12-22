@@ -151,7 +151,8 @@
   )
 
   const ENTRY_LINK_CLASS =
-    'flex min-h-7 items-center gap-(--spacing-2xs) rounded-(--shape-control) px-(--spacing-xs) py-(--spacing-2xs) text-body-sm text-(--text-default) no-underline transition-colors ' +
+    'flex min-h-(--height-control-sm) items-center gap-(--spacing-2xs) rounded-(--shape-control) px-(--spacing-xs) py-(--spacing-2xs) text-body-sm text-(--text-default) no-underline ' +
+    'transition-colors ' +
     'duration-fast-02 ease-productive-entrance hover:bg-(--bg-hover) hover:underline focus-ring ' +
     'motion-reduce:transition-none'
 </script>
@@ -256,7 +257,7 @@
               <span
                 v-else
                 dir="auto"
-                class="block min-h-7 truncate px-(--spacing-xs) py-(--spacing-2xs) text-body-sm text-(--text-default)"
+                class="block min-h-(--height-control-sm) truncate px-(--spacing-xs) py-(--spacing-2xs) text-body-sm text-(--text-default)"
                 >{{ entry.label }}</span
               >
             </slot>

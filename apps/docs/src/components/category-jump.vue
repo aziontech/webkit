@@ -21,7 +21,7 @@
         <a
           :href="`#category-${group.id}`"
           data-docs-category-chip
-          class="relative inline-flex min-h-8 items-center gap-(--spacing-2xs) rounded-(--shape-button) border border-(--border-default) px-(--spacing-xs) text-label-sm whitespace-nowrap text-(--text-default) transition-colors duration-fast-02 ease-productive-entrance hover:bg-(--bg-hover) focus-ring motion-reduce:transition-none"
+          class="relative inline-flex min-h-(--height-control-md) items-center gap-(--spacing-2xs) rounded-(--shape-button) border border-(--border-default) px-(--spacing-xs) text-label-sm whitespace-nowrap text-(--text-default) transition-colors duration-fast-02 ease-productive-entrance hover:bg-(--bg-hover) focus-ring motion-reduce:transition-none"
         >
           {{ group.label }}
           <span class="text-body-xs text-(--text-muted)">{{ group.count }}</span>

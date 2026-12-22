@@ -214,12 +214,12 @@
     `${LINKED_FILL_CLASS} group-data-[media-href]/split:group-hover/split:before:opacity-100 has-[a:focus-visible]:before:opacity-100`
 
   const MEDIA_AFFORDANCE_CLASS =
-    'pointer-events-none absolute end-(--spacing-xl) bottom-(--spacing-xl) inline-flex h-7 min-w-7 translate-x-1 items-center justify-center rounded-(--shape-button) ' +
+    'pointer-events-none absolute end-(--spacing-xl) bottom-(--spacing-xl) inline-flex h-(--height-control-sm) min-w-7 translate-x-1 items-center justify-center rounded-(--shape-button) ' +
     'bg-(--secondary) px-(--spacing-xs) text-button-md text-(--secondary-foreground) opacity-0 transition duration-moderate-02 ease-expressive-entrance ' +
     'group-hover/split:translate-x-0 group-hover/split:opacity-100 group-focus-visible/media-link:translate-x-0 group-focus-visible/media-link:opacity-100 rtl:-translate-x-1 ' +
     'rtl:group-hover/split:translate-x-0 rtl:group-focus-visible/media-link:translate-x-0 motion-reduce:transition-none ' +
     'group-data-[size=large]/split:end-(--spacing-2xl) group-data-[size=large]/split:bottom-(--spacing-2xl) ' +
-    'group-data-[size=large]/split:h-10 group-data-[size=large]/split:min-w-10 group-data-[size=large]/split:text-button-lg ' +
+    'group-data-[size=large]/split:h-(--height-control-lg) group-data-[size=large]/split:min-w-10 group-data-[size=large]/split:text-button-lg ' +
     'group-data-[media]/split:group-data-[orientation=horizontal]/split:group-data-[size=large]/split:@min-[60rem]/media-split:@max-[72rem]/media-split:end-(--spacing-xl) ' +
     'group-data-[media]/split:group-data-[orientation=horizontal]/split:group-data-[size=large]/split:@min-[60rem]/media-split:@max-[72rem]/media-split:bottom-(--spacing-xl)'
 </script>

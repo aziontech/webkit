@@ -60,15 +60,15 @@
   }
 
   const ITEM_CLASS =
-    'inline-flex min-h-10 items-center gap-(--spacing-xs) rounded-(--shape-button) border border-(--border-default) bg-[color-mix(in_srgb,var(--bg-surface-raised)_88%,transparent)] ' +
+    'relative inline-flex min-h-(--height-control-lg) items-center gap-(--spacing-xs) rounded-(--shape-button) border border-(--border-default) ' +
+    'bg-[color-mix(in_srgb,var(--bg-surface-raised)_88%,transparent)] ' +
     'px-(--spacing-md) py-(--spacing-xs) text-start text-body-sm text-(--text-default) transition-colors duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none hover:not-disabled:border-(--border-strong) hover:not-disabled:bg-(--bg-selected) ' +
     'focus-ring-offset ' +
     'disabled:cursor-not-allowed disabled:text-(--text-disabled) ' +
     'data-[orientation=vertical]:w-full ' +
     'data-[variant=ghost]:border-transparent data-[variant=ghost]:bg-transparent data-[variant=ghost]:px-(--spacing-sm) data-[variant=ghost]:text-(--text-muted) ' +
-    'data-[variant=ghost]:hover:not-disabled:border-transparent data-[variant=ghost]:hover:not-disabled:bg-(--bg-hover) data-[variant=ghost]:hover:not-disabled:text-(--text-default) ' +
-    'pointer-coarse:min-h-11'
+    'data-[variant=ghost]:hover:not-disabled:border-transparent data-[variant=ghost]:hover:not-disabled:bg-(--bg-hover) data-[variant=ghost]:hover:not-disabled:text-(--text-default) '
 </script>
 
 <template>
@@ -102,6 +102,11 @@
         aria-hidden="true"
       />
       <span dir="auto">{{ item.label }}</span>
+      <span
+        aria-hidden="true"
+        data-slot="touch-target"
+        class="absolute inset-x-0 inset-y-[min(0rem,calc(50%-22px))] hidden pointer-coarse:block"
+      />
     </button>
   </div>
 </template>

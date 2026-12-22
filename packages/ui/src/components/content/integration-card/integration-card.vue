@@ -107,7 +107,7 @@
 
   const FOOTER_CLASS =
     'mt-auto flex min-w-0 flex-wrap items-center gap-(--spacing-xs) ' +
-    'not-data-[featured]:-mx-(--spacing-md) not-data-[featured]:-mb-(--spacing-md) not-data-[featured]:min-h-12 ' +
+    'not-data-[featured]:-mx-(--spacing-md) not-data-[featured]:-mb-(--spacing-md) not-data-[featured]:min-h-(--height-bar-md) ' +
     'not-data-[featured]:border-t not-data-[featured]:border-(--border-default) ' +
     'not-data-[featured]:px-(--spacing-md) not-data-[featured]:py-(--spacing-xs) ' +
     'data-[featured]:justify-center'
@@ -156,7 +156,7 @@
       </div>
       <div
         v-if="installed && !featured"
-        class="pointer-events-none absolute end-(--spacing-md) top-(--spacing-md) flex h-10 items-center"
+        class="pointer-events-none absolute end-(--spacing-md) top-(--spacing-md) flex h-(--height-bar-sm) items-center"
       >
         <Tag
           :label="t('integrationCard.installed')"

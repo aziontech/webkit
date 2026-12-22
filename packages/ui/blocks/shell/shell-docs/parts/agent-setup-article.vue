@@ -121,7 +121,7 @@
           bordered
         >
           <template #cell-agent="{ row }">
-            <div class="flex min-h-6 pointer-coarse:min-h-11">
+            <div class="flex min-h-6 pointer-coarse:min-h-(--height-touch)">
               <Item
                 :href="row.href"
                 variant="inline"

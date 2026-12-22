@@ -94,7 +94,7 @@
         :id="labelId"
         :data-testid="`${testId}__label`"
         :data-rail="rail ? '' : undefined"
-        class="flex min-h-8 w-full shrink-0 items-center px-(--spacing-sm) text-label-sm text-(--text-muted) data-[rail]:sr-only"
+        class="flex min-h-(--height-row-md) w-full shrink-0 items-center px-(--spacing-sm) text-label-sm text-(--text-muted) data-[rail]:sr-only"
       >
         <span class="min-w-0 flex-1 truncate">
           <slot name="label">{{ label }}</slot>

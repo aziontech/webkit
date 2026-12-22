@@ -233,7 +233,8 @@
     '[&_[data-slot=button-group-item]>[data-slot=touch-target]]:inset-x-0 pointer-coarse:[&_[data-slot=button-group-item]]:min-w-11 ' +
     'data-[variant=contained]:flex-nowrap data-[variant=contained]:gap-0 data-[variant=contained]:rounded-(--shape-button) ' +
     'data-[variant=contained]:border data-[variant=contained]:border-(--border-default) data-[variant=contained]:bg-(--bg-surface) ' +
-    'data-[variant=contained]:data-[size=large]:h-10 data-[variant=contained]:data-[size=medium]:h-8 data-[variant=contained]:data-[size=small]:h-7 ' +
+    'data-[variant=contained]:data-[size=large]:h-(--height-control-lg) data-[variant=contained]:data-[size=medium]:h-(--height-control-md) ' +
+    'data-[variant=contained]:data-[size=small]:h-(--height-control-sm) ' +
     'data-[variant=contained]:[&>*]:h-full data-[variant=contained]:[&>*]:rounded-none ' +
     'data-[variant=contained]:[&>*:not(:last-child)]:border-e data-[variant=contained]:[&>*:not(:last-child)]:border-(--border-default) ' +
     'data-[variant=contained]:[&>*:first-child]:rounded-s-[inherit] data-[variant=contained]:[&>*:last-child]:rounded-e-[inherit] ' +

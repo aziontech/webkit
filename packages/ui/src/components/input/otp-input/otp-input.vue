@@ -167,7 +167,8 @@
   })
 
   const BOX_CLASS =
-    'pointer-events-none flex h-10 w-10 min-w-6 shrink grow items-center justify-center rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) text-label-lg ' +
+    'pointer-events-none flex h-(--height-control-lg) w-(--height-control-lg) min-w-6 shrink grow items-center justify-center rounded-(--shape-control) border border-(--border-input) ' +
+    'bg-(--bg-surface) text-label-lg ' +
     'text-(--text-default) transition-colors duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'data-[active]:border-(--border-strong) data-[active]:ring-2 data-[active]:ring-(--ring-color) data-[active]:ring-offset-2 data-[active]:ring-offset-(--bg-canvas) ' +

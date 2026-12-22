@@ -25,7 +25,7 @@
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'footer-link')
 
   const ROOT_CLASS =
-    'relative inline-flex w-fit items-center gap-(--spacing-xs) pointer-coarse:min-h-11 pointer-coarse:min-w-11 ' +
+    'relative inline-flex w-fit items-center gap-(--spacing-xs) pointer-coarse:min-h-(--height-touch) pointer-coarse:min-w-11 ' +
     'group-data-[variant=console]/footer:pointer-coarse:min-w-0 ' +
     'text-label-sm text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance outline-none ' +
     'visited:text-(--text-default) hover:text-(--text-muted) active:text-(--text-muted) focus-ring-offset ' +

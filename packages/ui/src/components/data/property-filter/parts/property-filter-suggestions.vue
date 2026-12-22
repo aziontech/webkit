@@ -79,11 +79,11 @@
     'bg-(--bg-surface-raised) p-(--spacing-2xs) shadow-(--shadow-xs)'
 
   const OPTION_CLASS =
-    'flex min-h-8 cursor-pointer items-center gap-(--spacing-sm) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
+    'flex min-h-(--height-row-md) cursor-pointer items-center gap-(--spacing-sm) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
     'forced-colors:border-y-0 px-(--spacing-sm) py-(--spacing-2xs) text-start text-label-sm text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'hover:bg-(--bg-hover) ' +
     'data-[active]:bg-(--bg-hover) ' +
-    'motion-reduce:transition-none pointer-coarse:min-h-11'
+    'motion-reduce:transition-none'
 
   watch(
     () => [props.active, props.open] as const,
@@ -133,7 +133,7 @@
             v-if="section.title"
             :id="section.id"
             :data-testid="`${testId}__section`"
-            class="flex min-h-7 items-center px-(--spacing-sm) text-label-sm text-(--text-muted)"
+            class="flex min-h-(--height-control-sm) items-center px-(--spacing-sm) text-label-sm text-(--text-muted)"
             >{{ section.title }}</span
           >
           <ul
@@ -180,7 +180,7 @@
           v-if="valueRows === 'loading'"
           role="presentation"
           :data-testid="`${testId}__loading`"
-          class="flex min-h-8 items-center gap-(--spacing-sm) px-(--spacing-sm) text-body-sm text-(--text-muted)"
+          class="flex min-h-(--height-row-md) items-center gap-(--spacing-sm) px-(--spacing-sm) text-body-sm text-(--text-muted)"
         >
           <Spinner class="size-3.5" />
           {{ t('propertyFilter.loadingValues') }}
@@ -189,7 +189,7 @@
           v-else-if="valueRows === 'error'"
           role="presentation"
           :data-testid="`${testId}__values-error`"
-          class="flex min-h-8 items-center gap-(--spacing-sm) px-(--spacing-sm) text-body-sm text-(--text-default)"
+          class="flex min-h-(--height-row-md) items-center gap-(--spacing-sm) px-(--spacing-sm) text-body-sm text-(--text-default)"
         >
           <i
             class="az az-circle-alert shrink-0 text-(--danger-mark)"

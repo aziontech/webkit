@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3775-16746&m=dev
   node_id: 3775:16746
-checksum: f6d6e507a934fc71532289a823e00d4c7ed7d089bb3c4b5b320f2eb45b97fb25
+checksum: 4e359a622b504f5ba8c04e1756795178dd9eb87c259fbd89181cec01887a4157
 created: 2026-06-26
 last_updated: 2026-12-18
 ---
@@ -334,7 +334,7 @@ The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of th
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons), including the disabled state (validated via `--text-disabled` token).
 - `motion-reduce:animate-none` on `animate-popup-scale-*`; `motion-reduce:transition-none` on `transition-colors` for hover/selected states.
 - Teleported panel: the `role="menu"` panel binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it lays out and is announced in the provider's direction and language although it renders under `body`.
-- Touch target: the trigger is the host control and keeps its own target; option and sub-menu rows are 32 px tall on a fine pointer and 44 px (`pointer-coarse:min-h-11`) on a coarse pointer, full-row click targets whose fills stay inset 1 px so two filled rows never touch.
+- Touch target: the trigger is the host control and keeps its own target; option and sub-menu rows are 32 px tall on a fine pointer and 44 px (`--height-touch`) on a coarse pointer, full-row click targets whose fills stay inset 1 px so two filled rows never touch.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): renders a plain item.
 - A `target="_blank"` link is announced with the `common.newTab` hint; the glyph is `aria-hidden`.
 - Disabled items: `aria-disabled="true"` (never native `disabled`); per the WAI-ARIA menu pattern a disabled item stays focusable, and one with a `disabledReason` is described by the reason (`aria-describedby` to a visually hidden span, plus `title`).

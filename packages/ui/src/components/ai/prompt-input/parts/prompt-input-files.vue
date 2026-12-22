@@ -127,7 +127,7 @@
     FADE_CLASS
 
   const CHIP_CLASS =
-    'group/file flex h-8 shrink-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) ' +
+    'group/file flex h-(--height-control-md) shrink-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) ' +
     'bg-(--bg-surface) ps-(--spacing-2xs) pe-0.5 transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[status=warning]:border-(--warning-border) ' +
     'data-[status=error]:border-(--danger-border) ' +

@@ -125,7 +125,7 @@
         </SummaryFacts>
 
         <div
-          class="flex flex-wrap items-center justify-between gap-(--spacing-sm) border-t border-(--border-muted) bg-(--bg-canvas) px-(--spacing-md) py-(--spacing-sm)"
+          class="flex flex-wrap items-center justify-between gap-(--spacing-sm) border-t border-(--border-muted) bg-(--bg-canvas) px-(--spacing-md) bar-lg"
         >
           <p class="m-0 text-body-sm text-(--text-muted)">
             {{ copy.openVersionHint }}

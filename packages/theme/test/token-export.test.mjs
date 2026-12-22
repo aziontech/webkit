@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { shape } from '../src/tokens/primitives/shape/shape.js'
 import { code } from '../src/tokens/semantic/code.js'
 import { interactionUtilities } from '../src/tokens/semantic/interaction.js'
+import { height } from '../src/tokens/semantic/height.js'
 import { layout } from '../src/tokens/semantic/layout.js'
 import { spacing } from '../src/tokens/semantic/spacing.js'
 import { typography } from '../src/tokens/semantic/typography.js'
@@ -20,7 +21,7 @@ const globals = readFileSync(new URL('../dist/globals.css', import.meta.url), 'u
 
 const semanticNames = [
   ...Object.keys(vars.light),
-  ...[spacing, layout, zIndex, code, shape].flatMap((group) =>
+  ...[spacing, height, layout, zIndex, code, shape].flatMap((group) =>
     Object.keys(group).map((k) => `--${k}`)
   ),
   ...Object.keys(typography),

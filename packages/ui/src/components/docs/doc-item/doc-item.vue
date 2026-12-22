@@ -111,7 +111,7 @@
     <ItemActions
       v-if="isLink"
       :data-external="isExternal || null"
-      class="h-8 min-w-8 justify-center self-center not-data-[external]:max-sm:hidden"
+      class="h-(--height-control-md) min-w-8 justify-center self-center not-data-[external]:max-sm:hidden"
     >
       <i
         :class="

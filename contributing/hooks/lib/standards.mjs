@@ -94,6 +94,7 @@ export const STANDARDS = [
       { surface: 'lint', by: 'no-output-in-command' },
       { surface: 'lint', by: 'no-link-in-sentence' },
       { surface: 'lint', by: 'no-link-button-with-href' },
+      { surface: 'lint', by: 'consistent-box-scale' },
       { surface: 'lint', by: 'consistent-header-action-size' },
       { surface: 'lint', by: 'require-input-group-field' },
       { surface: 'ci', by: 'visual' }

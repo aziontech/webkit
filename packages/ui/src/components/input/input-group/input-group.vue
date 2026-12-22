@@ -81,7 +81,7 @@
   const ROOT_CLASS =
     'relative isolate inline-flex items-center w-full rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
-    'data-[size=small]:h-7 data-[size=medium]:h-8 data-[size=large]:h-10 [&>*]:max-h-full ' +
+    'data-[size=small]:h-(--height-control-sm) data-[size=medium]:h-(--height-control-md) data-[size=large]:h-(--height-control-lg) [&>*]:max-h-full ' +
     '[&_[role=combobox]]:-my-px [&_[role=combobox]]:bg-clip-padding ' +
     '[&:not(:focus-within):not([data-invalid]):not([data-required]):not([data-disabled])]:hover:border-(--border-strong) ' +
     'has-[:focus-visible:not([data-slot=icon-button])]:outline-none has-[:focus-visible:not([data-slot=icon-button])]:ring-2 has-[:focus-visible:not([data-slot=icon-button])]:ring-(--ring-color) ' +

@@ -43,7 +43,7 @@
   })
 
   const HEADER_CLASS =
-    'group relative flex h-8 pointer-coarse:min-h-11 min-w-0 flex-1 items-center gap-(--spacing-2xs) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
+    'group relative flex h-(--height-row-md) min-w-0 flex-1 items-center gap-(--spacing-2xs) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
     'forced-colors:border-y-0 pe-(--spacing-xs) py-(--spacing-2xs) ps-(--spacing-sm) text-start text-label-sm text-(--text-muted) ' +
     'transition-colors motion-reduce:transition-none hover:bg-(--bg-hover) hover:text-(--text-default) focus-visible:bg-(--bg-hover) focus-visible:text-(--text-default) ' +
     'focus-ring-offset'

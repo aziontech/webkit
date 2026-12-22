@@ -352,7 +352,7 @@
           :style="{ width: `${toolsWidth}px` }"
         >
           <div
-            class="flex h-14 shrink-0 items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md)"
+            class="flex h-(--height-bar-lg) shrink-0 items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md)"
           >
             <h2
               :id="toolsTitleId"

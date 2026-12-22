@@ -4,7 +4,7 @@ export const ITEM_CLASS =
   'w-full [&>[data-slot=content]]:flex-1 [&>[data-slot=content]]:gap-(--spacing-xs) data-[selected]:bg-(--bg-selected)'
 
 export const ROW_CLASS =
-  'group/row flex min-h-8 items-center rounded-(--shape-control) pe-(--spacing-xs) pointer-coarse:min-h-11 ' +
+  'group/row flex min-h-(--height-row-md) items-center rounded-(--shape-control) pe-(--spacing-xs) ' +
   'hover:bg-(--bg-hover) data-[selected]:bg-(--bg-selected)'
 
 export const ROW_BUTTON_CLASS =

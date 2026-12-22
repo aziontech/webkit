@@ -109,7 +109,7 @@
     class="flex h-full w-full min-w-0 flex-col overflow-hidden bg-(--bg-surface)"
   >
     <header
-      class="flex items-center gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
+      class="flex items-center gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-md) bar-lg"
     >
       <span
         aria-hidden="true"
@@ -160,7 +160,7 @@
     <div
       v-if="versions > 1"
       :data-testid="`${testId}__toolbar`"
-      class="flex flex-wrap items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-2xs)"
+      class="flex flex-wrap items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) bar-sm"
     >
       <ResponseBranches
         v-model="version"

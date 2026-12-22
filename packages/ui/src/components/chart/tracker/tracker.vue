@@ -213,7 +213,7 @@
   }
 
   const ERROR_CLASS =
-    'flex h-8 items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--danger-border) bg-(--danger-mask) px-(--spacing-sm) text-label-sm text-(--text-default) ' +
+    'flex h-(--height-control-md) items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--danger-border) bg-(--danger-mask) px-(--spacing-sm) text-label-sm text-(--text-default) ' +
     'forced-color-adjust-none'
 
   const READOUT_CLASS =
@@ -296,7 +296,7 @@
       <div
         ref="stripEl"
         :data-testid="`${testId}__strip`"
-        class="flex h-8 w-full touch-pan-y gap-0.5"
+        class="flex h-(--height-control-md) w-full touch-pan-y gap-0.5"
         @pointerdown="onPointerdown"
         @pointermove="onPointermove"
         @pointerleave="onPointerleave"

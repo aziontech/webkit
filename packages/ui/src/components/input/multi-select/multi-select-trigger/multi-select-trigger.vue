@@ -171,19 +171,19 @@
     'motion-reduce:transition-none hover:border-(--border-strong) ' +
     'has-[[data-control]:focus-visible]:ring-2 has-[[data-control]:focus-visible]:ring-(--ring-color) has-[[data-control]:focus-visible]:ring-offset-2 ' +
     'has-[[data-control]:focus-visible]:ring-offset-(--bg-canvas) ' +
-    'data-[size=small]:min-h-7 data-[size=medium]:min-h-8 data-[size=large]:min-h-10 ' +
+    'data-[size=small]:min-h-(--height-control-sm) data-[size=medium]:min-h-(--height-control-md) data-[size=large]:min-h-(--height-control-lg) ' +
     'data-[invalid]:border-(--danger-border) data-[invalid]:has-[[data-control]:focus-visible]:ring-(--danger) ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled) data-[disabled]:hover:border-(--border-input) ' +
     'data-[readonly]:cursor-default'
 
   const SEARCH_INPUT_CLASS =
     'h-6 min-w-16 flex-1 bg-transparent group-data-[variant=chips]:group-data-[filled]:ps-(--spacing-2xs) text-label-sm pointer-coarse:text-body-md group-data-[filled]:min-w-8 ' +
-    'group-data-[variant=chips]:pointer-coarse:h-11 group-data-[variant=chips]:pointer-coarse:min-w-11 ' +
+    'group-data-[variant=chips]:pointer-coarse:h-(--height-touch) group-data-[variant=chips]:pointer-coarse:min-w-11 ' +
     'text-(--text-default) outline-none placeholder:text-(--text-muted) data-[filled]:placeholder:text-(--text-default) ' +
     'disabled:cursor-not-allowed disabled:placeholder:text-(--text-disabled) disabled:data-[filled]:placeholder:text-(--text-disabled)'
 
   const CONTROL_CLASS =
-    'h-6 min-w-4 flex-1 truncate pointer-coarse:h-11 pointer-coarse:min-w-11 group-data-[variant=chips]:group-data-[filled]:ps-(--spacing-2xs) text-start text-label-sm ' +
+    'h-6 min-w-4 flex-1 truncate pointer-coarse:h-(--height-touch) pointer-coarse:min-w-11 group-data-[variant=chips]:group-data-[filled]:ps-(--spacing-2xs) text-start text-label-sm ' +
     'text-(--text-muted) outline-none disabled:cursor-not-allowed group-data-[disabled]:text-(--text-disabled)'
 
   const FIELD_CHEVRON_CLASS =
@@ -195,7 +195,7 @@
   const FLOW_CLASS =
     'relative -m-1 [:not([data-slot=touch-target])+&]:ms-0 flex max-h-22 min-w-0 flex-1 flex-wrap items-center gap-(--spacing-2xs) overflow-y-auto overscroll-contain ' +
     'p-1 [scrollbar-width:thin] data-[chip-limit]:flex-nowrap data-[chip-limit]:overflow-hidden ' +
-    'pointer-coarse:max-h-35 pointer-coarse:gap-x-(--spacing-sm) pointer-coarse:gap-y-0 pointer-coarse:pe-(--spacing-sm)'
+    'pointer-coarse:group-not-data-[wrapped]:-my-3.5 pointer-coarse:max-h-35 pointer-coarse:gap-x-(--spacing-sm) pointer-coarse:gap-y-0 pointer-coarse:pe-(--spacing-sm)'
 </script>
 
 <template>
@@ -312,7 +312,7 @@
     </div>
     <span
       aria-hidden="true"
-      class="flex h-6 shrink-0 items-center group-data-[variant=chips]:pointer-coarse:h-11 group-data-[wrapped]:self-start"
+      class="flex h-6 shrink-0 items-center group-data-[variant=chips]:pointer-coarse:-my-2.5 group-data-[variant=chips]:pointer-coarse:h-(--height-touch) group-data-[wrapped]:self-start"
     >
       <i
         :class="FIELD_CHEVRON_CLASS"

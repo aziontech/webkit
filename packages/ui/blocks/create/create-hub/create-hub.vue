@@ -231,7 +231,7 @@
                 class="flex w-full min-w-0 flex-col gap-(--layout-group-gap) lg:min-h-0 lg:flex-1"
               >
                 <header
-                  class="flex min-h-(--size-8) flex-wrap items-center justify-between gap-x-(--spacing-md)"
+                  class="flex min-h-(--height-control-md) flex-wrap items-center justify-between gap-x-(--spacing-md)"
                 >
                   <h2 class="text-title-sm text-(--text-default)">{{ copy.importTitle }}</h2>
                   <Link

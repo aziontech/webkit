@@ -54,15 +54,14 @@
   const formatTime = (value: Date) => formatInvocationTime(formatDate, value)
 
   const FOOTER_BAND_CLASS =
-    '@container/band flex min-h-(--size-12) flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-xs) border-t border-(--border-muted) bg-(--bg-canvas) px-(--spacing-md) ' +
-    'py-(--spacing-xs)'
+    '@container/band flex bar-md flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-xs) border-t border-(--border-muted) bg-(--bg-canvas) px-(--spacing-md) '
 </script>
 
 <template>
   <Card :padded="false">
     <template #default>
       <div
-        class="@container/band flex min-h-(--size-14) flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-xs) px-(--spacing-md) py-(--spacing-xs)"
+        class="@container/band flex bar-lg flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-xs) px-(--spacing-md)"
       >
         <div
           class="flex min-w-0 flex-1 basis-(--container-2xs) flex-wrap items-center gap-(--spacing-xs)"
@@ -196,7 +195,7 @@
           class="flex min-w-0 flex-col gap-(--spacing-2xs)"
         >
           <span class="text-label-sm text-(--text-muted)">{{ fact.label }}</span>
-          <div class="flex min-h-7 min-w-0 items-center">
+          <div class="flex min-h-(--height-control-sm) min-w-0 items-center">
             <span class="min-w-0 break-words text-body-sm tabular-nums text-(--text-default)">
               <bdi>{{ fact.value }}</bdi>
             </span>

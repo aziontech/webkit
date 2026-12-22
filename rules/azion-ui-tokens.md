@@ -179,16 +179,35 @@ icon buttons without one sit in a plain row instead (`azion-ui/require-input-gro
 
 The styled visual suite checks it on every docs page, example and block (`row-outlines.spec.ts`).
 
-## One height per toolbar row
+## One height scale for every device
 
-Controls side by side in one toolbar row are the same height, border included: give them all
-the same `size` (`medium` is 32px for a button, an input, a select and a date picker). Never mix
-sizes in one row, and never stretch one control with a class.
+A height belongs to the **kind** of element, never to the place it sits in. Each kind has its steps,
+and the step changes on touch by itself, so a screen never writes a pixel height or a
+`pointer-coarse:` height:
 
-- **Do:** a filter field, a `DateRangePicker` and outline icon buttons, all `size="medium"`.
+| What it is | Step | Mouse | Touch | How to write it |
+| --- | --- | --- | --- | --- |
+| **Control**: button, icon button, field, select, picker, toggle group, pagination | small · medium · large | 28 · 32 · 40 | 28 · 32 · 40, hit area 44 | the `size` prop; `h-(--height-control-md)` in a new control |
+| **Row**: menu, list, tree and navigation row, tab, accordion header | sm · md · lg | 24 · 32 · 40 | 44 | `min-h-(--height-row-md)` |
+| **Row with a second line of text** | xl | 56 | 56 | `min-h-(--height-row-xl)` |
+| **Table row** | compact · default | 36 · 48 | 44 · 48 | the `density` prop; `min-h-(--height-cell-md)` |
+| **Bar over code or a window**: tabs, file name, code toolbar | `bar-sm` | 40 | 48 | `class="bar-sm …"` |
+| **Bar inside a card or a panel**: toolbar, filters, results header | `bar-md` | 48 | 48 | `class="bar-md …"` |
+| **Header** of a page, card, dialog, drawer or sidebar, and a card footer | `bar-lg` | 56 | 56 | `class="bar-lg …"` |
+| **Footer** of a dialog, drawer or panel, with large buttons | `bar-xl` | 72 | 72 | `class="bar-xl …"` |
+
+- `bar-*` sets the minimum height and the block padding together, its border included, so a bar with
+  one row of controls is always exactly on its step. Text on a second line makes it grow.
+- Controls side by side in one row take the same `size`.
+- A bar with smaller or taller controls than usual sets `[--bar-content:var(--height-control-sm)]`.
+- A height off the scale is right only for a picture: a chart, a logo, a map, a skeleton of one.
+
+- **Do:** `<div class="bar-md flex items-center border-b border-(--border-default) px-(--spacing-md)">`.
+- **Don't:** `<div class="flex min-h-12 items-center border-b py-(--spacing-xs)">`: it renders 49px.
 - **Don't:** a `size="large"` select between `size="medium"` buttons, or an `h-9` on one control.
 
-The styled visual suite checks it on every docs page, example and block (`toolbar-heights.spec.ts`).
+`azion-ui/consistent-box-scale` fails a hand-written height and a second border colour in any app,
+and the styled visual suite measures the rendered boxes (`box-heights.ts`, `toolbar-heights.spec.ts`).
 
 ## Use a variant only when the component has it
 

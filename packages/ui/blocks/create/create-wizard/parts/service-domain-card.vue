@@ -29,7 +29,7 @@
   const suffixId = `service-domain-suffix-${useId()}`
 
   const DOMAIN_SLOT_CLASS =
-    'flex min-h-10 min-w-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) px-(--spacing-sm) ' +
+    'flex min-h-(--height-control-lg) min-w-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) px-(--spacing-sm) ' +
     'data-[empty]:border-dashed'
 </script>
 

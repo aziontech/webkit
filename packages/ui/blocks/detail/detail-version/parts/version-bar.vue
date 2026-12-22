@@ -125,7 +125,7 @@
 <template>
   <footer
     ref="barEl"
-    class="flex min-h-14 shrink-0 flex-col border-t border-(--border-default) bg-(--bg-surface)"
+    class="flex min-h-(--height-bar-lg) shrink-0 flex-col border-t border-(--border-default) bg-(--bg-surface)"
     data-testid="version-detail-bar"
   >
     <div

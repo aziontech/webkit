@@ -99,7 +99,7 @@
       >
         <div
           v-if="showBrand"
-          class="flex h-14 shrink-0 items-center border-b border-(--border-default) px-(--spacing-md) group-data-[rail]/rail:justify-center group-data-[rail]/rail:px-0"
+          class="flex h-(--height-bar-lg) shrink-0 items-center border-b border-(--border-default) px-(--spacing-md) group-data-[rail]/rail:justify-center group-data-[rail]/rail:px-0"
         >
           <AppHeaderBrand
             :href="home"

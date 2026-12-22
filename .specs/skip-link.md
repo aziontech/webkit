@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 2
 template: 2
-checksum: 934b7d73b27159a547b82dd2dfbfbbdedad63072327af2342c460f081a958652
+checksum: eeddaadef4cd37d768e7bce0d6921fe7b3fae5af8b320f5589713efd6769bb12
 created: 2026-11-16
 last_updated: 2026-12-04
 ---
@@ -133,7 +133,7 @@ The link appears and disappears instantly on focus and blur; no transition or an
 
 - Container queries: none: a fixed-position chip sized by its label.
 - Narrow (≤ 640 px or a narrow container): the chip stays at the top-start corner; its width is capped at the viewport minus both offsets and the label wraps instead of overflowing.
-- Touch: shown only on focus (keyboard, switch access, screen-reader focus); min height 40 px while shown, 44 px on `pointer: coarse` (`pointer-coarse:min-h-11`); hover only underlines the label, nothing depends on it.
+- Touch: shown only on focus (keyboard, switch access, screen-reader focus); min height 40 px while shown, 44 px on `pointer: coarse` (`--height-touch`); hover only underlines the label, nothing depends on it.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; the label wraps.
 
 ## Performance

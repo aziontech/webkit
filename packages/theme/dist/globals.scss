@@ -526,8 +526,22 @@
   --layout-measure-site: var(--container-6xl);
   --layout-measure-site-header: var(--container-7xl);
   --layout-measure-control: var(--container-3xs);
-  --layout-header-height: calc(var(--spacing) * 14);
+  --layout-header-height: var(--height-bar-lg);
   --layout-sticky-top: var(--layout-header-height);
+  --height-control-sm: calc(var(--spacing) * 7);
+  --height-control-md: calc(var(--spacing) * 8);
+  --height-control-lg: calc(var(--spacing) * 10);
+  --height-row-sm: calc(var(--spacing) * 6);
+  --height-row-md: calc(var(--spacing) * 8);
+  --height-row-lg: calc(var(--spacing) * 10);
+  --height-row-xl: calc(var(--spacing) * 14);
+  --height-cell-sm: calc(var(--spacing) * 9);
+  --height-cell-md: calc(var(--spacing) * 12);
+  --height-bar-sm: calc(var(--spacing) * 10);
+  --height-bar-md: calc(var(--spacing) * 12);
+  --height-bar-lg: calc(var(--spacing) * 14);
+  --height-bar-xl: calc(var(--spacing) * 18);
+  --height-touch: calc(var(--spacing) * 11);
   --code-editor-line-height: 1.25rem;
   --text-big-number-md-white-space: nowrap;
   --text-big-number-md-font-size: 1.25rem;
@@ -786,6 +800,14 @@
   @media (min-width: 1280px) {
     --spacing-2xl: 6rem;
     --spacing-xl: 3rem;
+  }
+
+  @media (pointer: coarse) {
+    --height-row-sm: var(--height-touch);
+    --height-row-md: var(--height-touch);
+    --height-row-lg: var(--height-touch);
+    --height-cell-sm: var(--height-touch);
+    --height-bar-sm: calc(var(--spacing) * 12);
   }
 }
 
@@ -1763,6 +1785,26 @@
 
 @utility layout-field-control {
   &:not(#\#) { display: flex; flex: 1 1 0%; justify-content: flex-end; max-width: var(--layout-measure-control); }
+}
+
+@utility bar-sm {
+  min-height: var(--height-bar-sm);
+  padding-block: calc((var(--height-bar-sm) - var(--bar-content, var(--height-control-sm)) - var(--border-width-default)) / 2);
+}
+
+@utility bar-md {
+  min-height: var(--height-bar-md);
+  padding-block: calc((var(--height-bar-md) - var(--bar-content, var(--height-control-md)) - var(--border-width-default)) / 2);
+}
+
+@utility bar-lg {
+  min-height: var(--height-bar-lg);
+  padding-block: calc((var(--height-bar-lg) - var(--bar-content, var(--height-control-lg)) - var(--border-width-default)) / 2);
+}
+
+@utility bar-xl {
+  min-height: var(--height-bar-xl);
+  padding-block: calc((var(--height-bar-xl) - var(--bar-content, var(--height-control-lg)) - var(--border-width-default)) / 2);
 }
 
 @utility focus-ring {

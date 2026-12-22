@@ -34,8 +34,8 @@ A component in this package is accessible **by construction**, not by the consum
   AAA). The drawn control does not grow: it carries the TT01 pattern, an `aria-hidden` span with
   `data-slot="touch-target"` and `absolute hidden inset-[min(0rem,calc(50%-22px))]
   pointer-coarse:block`. Where that span would be clipped or overlap a neighbour (menu rows, tabs,
-  stacked headers), the row grows on a coarse pointer only (`pointer-coarse:min-h-11`); joined
-  segments grow 44 px tall and `pointer-coarse:min-w-11` wide.
+  stacked headers), the row grows on a coarse pointer only, which the `--height-row-*` tokens do by themselves; joined
+  segments keep their height, answer across 44 px and grow `pointer-coarse:min-w-11` wide.
 - **No minimum** for a link inside a sentence (WCAG inline exception), a native browser control, a
   control hidden on a coarse pointer (the column grip), and anything that is not a control.
 - Two hit areas never overlap: a spacing gap, not a bigger drawn control, keeps neighbours apart.

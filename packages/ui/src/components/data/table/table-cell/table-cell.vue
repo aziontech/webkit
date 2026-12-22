@@ -54,7 +54,7 @@
   onBeforeUnmount(() => cellEl.value?.removeEventListener('click', stopOwnedClick))
 
   const ROOT_CLASS =
-    'flex min-h-12 min-w-0 max-w-[100cqi] items-center gap-(--spacing-xs) px-(--spacing-sm) py-(--spacing-xs) whitespace-nowrap text-label-md text-(--text-default) ' +
+    'flex min-h-(--height-cell-md) min-w-0 max-w-[100cqi] items-center gap-(--spacing-xs) px-(--spacing-sm) py-(--spacing-xs) whitespace-nowrap text-label-md text-(--text-default) ' +
     'data-[align=start]:text-start data-[align=center]:text-center data-[align=end]:text-end data-[align=start]:justify-start data-[align=center]:justify-center ' +
     'data-[align=end]:justify-end ' +
     'data-[grow=1]:flex-[1_0_5rem] data-[grow=2]:flex-[2_0_5rem] data-[grow=3]:flex-[3_0_5rem] ' +

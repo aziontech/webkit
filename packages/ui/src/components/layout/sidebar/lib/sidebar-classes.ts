@@ -60,7 +60,7 @@ export const sidebarFooterBandClass = (
     return 'flex flex-col items-center gap-(--spacing-xs) border-t border-(--border-muted) px-(--spacing-xs) py-(--spacing-sm)'
   }
   return cn(
-    'flex h-14 items-center gap-(--spacing-xs)',
+    'flex h-(--height-bar-lg) items-center gap-(--spacing-xs)',
     'border-t border-(--border-muted) px-(--spacing-md)',
     !hasFooter ? 'justify-end' : undefined
   )

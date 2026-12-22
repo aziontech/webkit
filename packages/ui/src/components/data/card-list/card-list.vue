@@ -158,7 +158,7 @@
       v-if="selectionMode === 'multiple' && loading"
       aria-hidden="true"
       :data-testid="`${testId}__select-all-loading`"
-      class="flex min-h-10 items-center gap-(--spacing-xs)"
+      class="flex min-h-(--height-row-lg) items-center gap-(--spacing-xs)"
     >
       <Skeleton
         width="1rem"
@@ -172,7 +172,7 @@
     <div
       v-else-if="selectionMode === 'multiple' && !error && items.length > 0"
       :data-testid="`${testId}__select-all`"
-      class="flex min-h-10 items-center gap-(--spacing-xs)"
+      class="flex min-h-(--height-row-lg) items-center gap-(--spacing-xs)"
     >
       <Checkbox
         :id="`${uid}-select-all`"

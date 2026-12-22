@@ -7,7 +7,7 @@ import {
 } from './data-table-classes'
 
 const STACKED_FIELD_CLASS =
-  '@max-lg/table:order-1 @max-lg/table:basis-full! @max-lg/table:min-h-8! @max-lg/table:justify-start! ' +
+  '@max-lg/table:order-1 @max-lg/table:basis-full! @max-lg/table:min-h-(--height-control-md)! @max-lg/table:justify-start! ' +
   '@max-lg/table:text-start! @max-lg/table:whitespace-normal @max-lg/table:static! ' +
   '@max-lg/table:before:hidden! @max-lg/table:after:hidden!'
 const STACKED_LINE_CLASS =

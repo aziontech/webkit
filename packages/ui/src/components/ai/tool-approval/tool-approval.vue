@@ -318,7 +318,7 @@
       </Field>
       <div
         :data-testid="`${testId}__actions`"
-        class="flex flex-wrap items-center justify-end gap-(--spacing-xs) border-t border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
+        class="bar-lg flex flex-wrap items-center justify-end gap-(--spacing-xs) border-t border-(--border-default) px-(--spacing-md)"
       >
         <Button
           :label="denyLabel || t('toolApproval.deny')"

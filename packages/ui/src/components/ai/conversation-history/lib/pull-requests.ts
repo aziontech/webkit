@@ -2,7 +2,7 @@ import { intlLocale } from '../../../../composables/use-translate'
 import type { ConversationHistoryPullRequest, ConversationHistoryPullRequestState } from './types'
 
 export const PULL_REQUESTS_TRIGGER_CLASS =
-  'inline-flex h-7 shrink-0 items-center gap-(--spacing-2xs) rounded-(--shape-control) px-(--spacing-2xs) text-label-sm tabular-nums text-(--text-muted)'
+  'inline-flex h-(--height-control-sm) shrink-0 items-center gap-(--spacing-2xs) rounded-(--shape-control) px-(--spacing-2xs) text-label-sm tabular-nums text-(--text-muted)'
 
 const GLYPHS: Record<ConversationHistoryPullRequestState, string> = {
   open: 'az az-git-pull-request',

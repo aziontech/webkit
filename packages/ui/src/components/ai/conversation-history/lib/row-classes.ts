@@ -12,11 +12,11 @@ export const ITEM_CLASS =
   'pointer-fine:data-[actions]:has-[[data-state=open]]:[--conversation-history-row-end:var(--conversation-history-actions-width)]'
 
 export const BUTTON_CLASS =
-  'relative flex h-8 pointer-coarse:min-h-11 w-full min-w-0 shrink-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
+  'relative flex h-(--height-row-md) w-full min-w-0 shrink-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
   'forced-colors:border-y-0 pe-(--conversation-history-row-end) py-(--spacing-2xs) ps-(--spacing-sm) text-start text-label-md ' +
   'text-(--text-default) transition-colors motion-reduce:transition-none focus-ring-offset ' +
   'not-data-[active]:group-hover/item:bg-(--bg-hover) not-data-[active]:group-has-[:focus-visible]/item:bg-(--bg-hover) data-[active]:bg-(--bg-selected) ' +
-  'data-[description]:h-auto data-[description]:min-h-14 data-[description]:pointer-coarse:min-h-14 data-[description]:py-(--spacing-xs) ' +
+  'data-[description]:h-auto data-[description]:min-h-(--height-row-xl) data-[description]:py-(--spacing-xs) ' +
   'data-[rich]:grid data-[rich]:grid-cols-[minmax(0,1fr)_auto] data-[rich]:content-center data-[rich]:gap-y-0'
 
 export const ACTIONS_CLASS =

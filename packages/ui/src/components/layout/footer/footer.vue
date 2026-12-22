@@ -89,7 +89,7 @@
   const BAR_CLASS =
     'order-3 flex flex-col gap-y-(--spacing-md) border-0 border-t border-t-(length:--border-width-default) border-t-(--border-default) ' +
     'px-[calc(var(--footer-inset,0%)_+_var(--spacing-lg))] py-(--spacing-md) ' +
-    'first:border-t-0 md:min-h-14 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-(--spacing-lg) md:py-(--spacing-sm) ' +
+    'first:border-t-0 md:bar-lg md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-(--spacing-lg) ' +
     'group-data-[variant=console]/footer:contents'
 </script>
 

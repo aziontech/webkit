@@ -184,7 +184,7 @@
         />
         <div class="flex min-w-0 flex-1 flex-col">
           <div
-            class="flex h-12 shrink-0 items-center border-b border-(--border-default) px-(--spacing-xs)"
+            class="flex h-(--height-bar-md) shrink-0 items-center border-b border-(--border-default) px-(--spacing-xs)"
           >
             <Input
               :model-value="query"
@@ -292,7 +292,7 @@
       <div
         v-if="$slots['footer']"
         :data-testid="`${testId}__footer`"
-        class="flex flex-wrap items-center gap-(--spacing-xs) border-t border-(--border-default) p-(--spacing-xs) [&>:last-child:not(:first-child)]:ms-auto"
+        class="flex flex-wrap items-center gapx-(--spacing-xs) bar-md border-t border-(--border-default) px-(--spacing-xs) bar-md [&>:last-child:not(:first-child)]:ms-auto"
       >
         <slot name="footer" />
       </div>

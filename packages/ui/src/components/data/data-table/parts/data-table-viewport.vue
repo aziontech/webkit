@@ -104,7 +104,7 @@
         <div
           v-if="props.stackable && props.selectable && !props.loading && rowTotal > 0"
           :data-testid="`${testId}__stacked-select-all`"
-          class="hidden min-h-10 items-center gap-(--spacing-xs) px-(--spacing-sm) pt-(--spacing-xs) @max-lg/table:flex"
+          class="hidden min-h-(--height-control-lg) items-center gap-(--spacing-xs) px-(--spacing-sm) pt-(--spacing-xs) @max-lg/table:flex"
         >
           <Checkbox
             :id="selectAllId"

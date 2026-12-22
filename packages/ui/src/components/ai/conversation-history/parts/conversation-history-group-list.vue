@@ -50,7 +50,7 @@
     <p
       v-if="label"
       :id="`${uid}-label`"
-      class="m-0 flex min-h-8 w-full shrink-0 items-center px-(--spacing-sm) text-label-sm text-(--text-muted)"
+      class="m-0 flex min-h-(--height-row-md) w-full shrink-0 items-center px-(--spacing-sm) text-label-sm text-(--text-muted)"
     >
       {{ label }}
     </p>

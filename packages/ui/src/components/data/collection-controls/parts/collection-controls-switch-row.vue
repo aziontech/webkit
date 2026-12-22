@@ -29,7 +29,7 @@
     v-bind="$attrs"
     :for="id"
     :data-testid="testId"
-    class="flex min-h-8 cursor-pointer items-center justify-between gap-(--spacing-md) text-label-sm text-(--text-default) pointer-coarse:min-h-11"
+    class="flex min-h-(--height-row-md) cursor-pointer items-center justify-between gap-(--spacing-md) text-label-sm text-(--text-default)"
   >
     <span>{{ label }}</span>
     <Switch

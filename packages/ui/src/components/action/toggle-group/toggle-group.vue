@@ -249,7 +249,7 @@
 <script lang="ts">
   const ROOT_CLASS =
     'group/toggle-group relative inline-flex w-fit max-w-full min-w-0 flex-wrap items-stretch gap-(--spacing-2xs) rounded-(--shape-button) border border-(--border-default) ' +
-    'bg-(--bg-surface) p-(--spacing-2xs) data-[size=small]:min-h-7 data-[size=medium]:min-h-8 data-[size=large]:min-h-10 ' +
+    'bg-(--bg-surface) p-(--spacing-2xs) data-[size=small]:min-h-(--height-control-sm) data-[size=medium]:min-h-(--height-control-md) data-[size=large]:min-h-(--height-control-lg) ' +
     'data-[fluid]:flex data-[fluid]:w-full'
 
   const resolveOptionElement = (element: unknown): HTMLElement | null => {
@@ -273,7 +273,7 @@
   const OPTION_CLASS =
     'relative z-1 inline-flex items-center justify-center gap-(--spacing-xs) text-center ' +
     'group-data-[size=small]/toggle-group:min-h-4.5 group-data-[size=medium]/toggle-group:min-h-5.5 group-data-[size=large]/toggle-group:min-h-7.5 ' +
-    'pointer-coarse:min-h-11! pointer-coarse:min-w-11 group-data-[fluid]/toggle-group:flex-[1_1_auto] ' +
+    'pointer-coarse:min-w-11 group-data-[fluid]/toggle-group:flex-[1_1_auto] ' +
     'rounded-(--shape-button) bg-transparent outline outline-transparent -outline-offset-1 ' +
     'group-data-[size=small]/toggle-group:px-(--spacing-xs) group-data-[size=medium]/toggle-group:px-(--spacing-sm) group-data-[size=large]/toggle-group:px-(--spacing-md) ' +
     'group-data-[size=small]/toggle-group:text-label-sm group-data-[size=medium]/toggle-group:text-label-sm group-data-[size=large]/toggle-group:text-label-md ' +

@@ -101,7 +101,7 @@
     'motion-reduce:transition-none text-label-sm before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-(--bg-hover) before:opacity-0 ' +
     "before:content-[''] before:transition-opacity before:duration-fast-02 before:ease-productive-entrance motion-reduce:before:transition-none " +
     'data-[variant=filled]:bg-(--bg-selected) data-[variant=filled]:shadow-(--shadow-sm) data-[variant=dashed]:border-dashed ' +
-    'data-[size=small]:h-6 data-[size=small]:px-(--spacing-xs) data-[size=medium]:h-8 data-[size=medium]:px-(--spacing-sm) data-[size=small]:data-[removable]:pe-(--spacing-2xs) ' +
+    'data-[size=small]:h-6 data-[size=small]:px-(--spacing-xs) data-[size=medium]:h-(--height-control-md) data-[size=medium]:px-(--spacing-sm) data-[size=small]:data-[removable]:pe-(--spacing-2xs) ' +
     'data-[size=medium]:data-[removable]:pe-(--spacing-2xs) data-[size=medium]:has-[[data-slot=avatar]]:ps-(--spacing-2xs) ' +
     'data-[size=small]:has-[[data-slot=avatar]]:ps-(--spacing-2xs) data-[size=small]:**:data-[slot=avatar]:size-4 ' +
     'data-[clickable]:cursor-pointer data-[clickable]:hover:border-(--border-strong) data-[clickable]:hover:before:opacity-100 data-[clickable]:active:before:opacity-100 ' +

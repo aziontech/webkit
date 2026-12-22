@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2904-5892
   node_id: 2904:5892
-checksum: 9ac39b42ffdb285faa12503b700c27a353b02fd1e5e01c50461fcc250364d9a6
+checksum: 2c7b256943efd11d62b03db45aca5d412c52d15dab52395675dc98e72cda647d
 created: 2026-11-09
 last_updated: 2026-12-22
 ---
@@ -134,7 +134,7 @@ ToggleGroup is a connected group of buttons that picks exactly one value out of 
 | --------------------------------- | --------------------------------------------------------------------------------------------- |
 | typography (small, medium)        | `.text-label-sm`                                                                              |
 | typography (large)                | `.text-label-md`                                                                              |
-| height                            | `min-h-7` (small) · `min-h-8` (medium) · `min-h-10` (large): one row; a wrapped group grows   |
+| height                            | `--height-control-sm` (small) · `--height-control-md` (medium) · `--height-control-lg` (large): one row; a wrapped group grows   |
 | group surface                     | `var(--bg-surface)`                                                                           |
 | group border                      | `var(--border-default)`                                                                       |
 | group padding / gap               | `var(--spacing-2xs)`                                                                          |

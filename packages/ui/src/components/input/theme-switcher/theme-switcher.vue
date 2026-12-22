@@ -140,7 +140,7 @@
 
   const ROOT_CLASS =
     'group relative inline-flex w-fit shrink-0 items-stretch gap-(--spacing-2xs) p-(--spacing-2xs) rounded-(--shape-button) border border-(--border-default) bg-(--bg-surface) ' +
-    'data-[size=small]:h-7 data-[size=medium]:h-8 data-[size=large]:h-10 data-[disabled]:bg-(--bg-disabled)'
+    'data-[size=small]:h-(--height-control-sm) data-[size=medium]:h-(--height-control-md) data-[size=large]:h-(--height-control-lg) data-[disabled]:bg-(--bg-disabled)'
 
   const SEGMENT_CLASS =
     'relative z-(--z-control) inline-flex shrink-0 items-center justify-center rounded-(--shape-button) cursor-pointer ' +

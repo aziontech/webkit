@@ -3,36 +3,33 @@ export const ROOT_CLASS =
   'text-(--text-default)'
 
 export const SELECT_ALL_CLASS =
-  'relative flex min-h-10 shrink-0 items-center bg-(--bg-surface-raised) px-(--spacing-sm) text-label-sm text-(--text-muted) outline-none ' +
+  'relative flex min-h-(--height-row-lg) shrink-0 items-center bg-(--bg-surface-raised) px-(--spacing-sm) text-label-sm text-(--text-muted) outline-none ' +
   'focus-ring-inset ' +
-  'data-[frozen]:sticky data-[frozen]:z-1 ' +
-  'pointer-coarse:min-h-11'
+  'data-[frozen]:sticky data-[frozen]:z-1 '
 
 export const RESIZE_HANDLE_CLASS =
   'absolute inset-y-0 -end-3 z-1 w-6 cursor-col-resize touch-none after:absolute after:inset-y-2 after:start-1/2 after:w-px after:bg-(--border-default) focus-visible:outline-none ' +
   'focus-ring pointer-coarse:-end-[1.375rem] pointer-coarse:w-11'
 
 export const CELL_CLASS =
-  'relative flex min-h-10 shrink-0 cursor-default items-center bg-(--bg-surface) px-(--spacing-sm) outline-none transition-colors duration-moderate-01 ease-productive-entrance ' +
+  'relative flex min-h-(--height-row-lg) shrink-0 cursor-default items-center bg-(--bg-surface) px-(--spacing-sm) outline-none transition-colors duration-moderate-01 ease-productive-entrance ' +
   'group-hover/row:bg-(--bg-canvas) ' +
   'group-data-[state=selected]/row:bg-(--bg-selected) ' +
   'data-[selected]:bg-(--bg-selected) ' +
   'focus-ring-inset ' +
   'data-[frozen]:sticky data-[frozen]:z-1 ' +
   'data-[editing]:p-0 data-[align=end]:text-end ' +
-  'motion-reduce:transition-none pointer-coarse:min-h-11'
+  'motion-reduce:transition-none'
 
 export const SELECT_EDITOR_CLASS =
-  'size-full min-h-10 rounded-(--shape-control) border-none bg-(--bg-surface) px-(--spacing-sm) text-body-sm ' +
-  'pointer-coarse:text-body-md text-(--text-default) outline-none ring-2 ring-inset ring-(--ring-color) ' +
-  'pointer-coarse:min-h-11'
+  'size-full min-h-(--height-row-lg) rounded-(--shape-control) border-none bg-(--bg-surface) px-(--spacing-sm) text-body-sm ' +
+  'pointer-coarse:text-body-md text-(--text-default) outline-none ring-2 ring-inset ring-(--ring-color) '
 
 export const INPUT_EDITOR_CLASS =
-  'size-full min-h-10 rounded-(--shape-control) border-none bg-(--bg-surface) px-(--spacing-sm) text-start text-body-sm ' +
+  'size-full min-h-(--height-row-lg) rounded-(--shape-control) border-none bg-(--bg-surface) px-(--spacing-sm) text-start text-body-sm ' +
   'pointer-coarse:text-body-md text-(--text-default) outline-none ring-2 ring-inset ring-(--ring-color) ' +
   'data-[align=end]:text-end ' +
-  'data-[invalid]:ring-(--danger-border) ' +
-  'pointer-coarse:min-h-11'
+  'data-[invalid]:ring-(--danger-border) '
 
 export const ERROR_CLASS =
   'absolute start-0 top-full z-3 mt-(--spacing-2xs) whitespace-nowrap rounded-(--shape-control) border-(length:--border-width-default) border-solid border-(--danger-border) ' +

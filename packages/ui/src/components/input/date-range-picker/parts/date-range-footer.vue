@@ -70,7 +70,6 @@
         <SelectTrigger
           :id="`${uid}-refresh`"
           :data-testid="`${testId}__refresh-interval`"
-          class="pointer-coarse:h-11"
         >
           <template #leading>
             <i

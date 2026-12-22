@@ -92,7 +92,7 @@
   }
 
   const OVERFLOW_TRIGGER_CLASS =
-    'relative h-7 min-w-7 items-center justify-center rounded-(--shape-button) px-(--spacing-xs) text-button-md text-(--text-default) transition-colors duration-fast-02 ' +
+    'relative h-(--height-control-sm) min-w-7 items-center justify-center rounded-(--shape-button) px-(--spacing-xs) text-button-md text-(--text-default) transition-colors duration-fast-02 ' +
     'ease-productive-entrance hover:bg-(--bg-mask) active:bg-(--bg-active) motion-reduce:transition-none'
 </script>
 

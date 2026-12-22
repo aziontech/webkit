@@ -207,7 +207,7 @@
     '@container/alert relative box-border flex w-full flex-wrap items-center gap-(--spacing-sm) break-words rounded-(--shape-button) border ' +
     'outline-none focus-ring-offset ' +
     'border-[length:var(--border-width-default,1px)] py-1.5 shadow-(--shadow-xs) ' +
-    'data-[size=small]:min-h-8 data-[size=small]:px-(--spacing-xs) data-[size=medium]:min-h-9 data-[size=medium]:px-(--spacing-sm) ' +
+    'data-[size=small]:min-h-(--height-control-md) data-[size=small]:px-(--spacing-xs) data-[size=medium]:min-h-(--height-control-md) data-[size=medium]:px-(--spacing-sm) ' +
     'data-[trailing]:pe-(--spacing-xs) ' +
     'border-(--border-default) bg-(--bg-surface-raised) data-[severity=success]:border-(--success-border) data-[severity=success]:bg-(--success-mask) ' +
     'data-[severity=warning]:border-(--warning-border) data-[severity=warning]:bg-(--warning-mask) data-[severity=danger]:border-(--danger-border) data-[severity=danger]:bg-(--danger-mask)'

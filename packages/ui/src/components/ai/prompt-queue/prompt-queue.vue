@@ -210,7 +210,7 @@
       :class="BOX_CLASS"
     >
       <p
-        class="flex min-h-7 items-center gap-(--spacing-xs) text-label-sm text-(--text-muted)"
+        class="flex min-h-(--height-control-sm) items-center gap-(--spacing-xs) text-label-sm text-(--text-muted)"
         :data-testid="`${testId}__title`"
       >
         <span
@@ -239,7 +239,7 @@
           >
             <span
               :data-testid="`${testId}__marker`"
-              class="flex h-7 items-center justify-center"
+              class="flex h-(--height-control-sm) items-center justify-center"
             >
               <span class="size-2 rounded-full border border-(--text-muted)" />
             </span>

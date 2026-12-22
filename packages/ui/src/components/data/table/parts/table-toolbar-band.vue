@@ -21,7 +21,7 @@
     v-if="title || toolbar"
     role="presentation"
     :data-testid="`${testId}__toolbar`"
-    class="flex flex-wrap items-center gap-(--spacing-xs) border-b-(length:--border-width-default) border-solid border-(--border-default) p-(--spacing-sm)"
+    class="flex flex-wrap items-center gap-(--spacing-xs) border-b-(length:--border-width-default) border-solid border-(--border-default) px-(--spacing-sm) bar-lg"
   >
     <div
       v-if="title"

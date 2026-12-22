@@ -77,7 +77,7 @@
   })
 
   const ROOT_CLASS =
-    'relative z-1 inline-flex h-(--size-8) pointer-coarse:min-h-11 pointer-coarse:min-w-11 shrink-0 cursor-pointer items-center justify-center ' +
+    'relative z-1 inline-flex h-(--height-row-md) pointer-coarse:min-w-11 shrink-0 cursor-pointer items-center justify-center ' +
     'gap-(--spacing-xs) rounded-(--shape-button) px-(--spacing-xs) py-(--spacing-xs) ' +
     'text-label-md transition-colors motion-reduce:transition-none focus-ring ' +
     'focus-visible:ring-inset bg-transparent text-(--text-muted) ' +

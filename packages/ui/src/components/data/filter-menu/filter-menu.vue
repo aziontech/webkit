@@ -293,7 +293,7 @@
             >
               <div
                 v-if="activeField"
-                class="flex items-center gap-(--spacing-xs) border-b border-(--border-default) p-(--spacing-xs)"
+                class="flex items-center gapx-(--spacing-xs) bar-md border-b border-(--border-default) px-(--spacing-xs) bar-md"
               >
                 <IconButton
                   :data-testid="`${testId}__previous`"

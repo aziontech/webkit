@@ -140,7 +140,7 @@
       >
     </template>
     <template #cell-status="{ row }">
-      <div class="flex min-h-10 min-w-0 items-center">
+      <div class="flex min-h-(--height-control-lg) min-w-0 items-center">
         <StatusIndicator
           v-if="readonly"
           :severity="row.active ? 'success' : 'neutral'"

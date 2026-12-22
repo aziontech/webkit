@@ -63,9 +63,8 @@
     'group flex w-full items-center justify-between bg-transparent px-[var(--accordion-inset,var(--spacing-md))] py-(--spacing-2xs) text-start text-(--text-default) outline-none transition-colors ' +
     'duration-moderate-01 ease-productive-entrance motion-reduce:transition-none hover:bg-(--bg-hover) focus-ring-offset ' +
     'gap-(--spacing-sm) ' +
-    'data-[size=medium]:min-h-8 ' +
-    'pointer-coarse:min-h-11! ' +
-    'data-[size=medium]:text-body-sm data-[size=large]:min-h-10 data-[size=large]:text-body-md ' +
+    'data-[size=medium]:min-h-(--height-row-md) ' +
+    'data-[size=medium]:text-body-sm data-[size=large]:min-h-(--height-row-lg) data-[size=large]:text-body-md ' +
     'data-[icon-position=leading]:flex-row-reverse data-[icon-position=leading]:justify-end data-[icon-position=leading]:gap-(--spacing-xs) ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled)'
 

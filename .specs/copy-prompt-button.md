@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 18
 template: 2
-checksum: f45e534f4a94e6b833c77a3d36fd9e732f1efb9f7a91a6c5ee53c968583b125a
+checksum: 03ed1c81971977f58e2dd2441026e1e0d3903136074e2df442002efaaa401383
 created: 2026-11-12
 last_updated: 2026-12-22
 ---
@@ -148,7 +148,7 @@ _none_
 - Keyboard map: `Tab` focuses the chip, then the dismiss button when `closable`; `Enter` and `Space` copy on the chip and dismiss on the dismiss button; `Esc` closes an open tooltip (owned by `Tooltip`).
 - Visible focus: the `focus-ring-offset` theme utility (a 2px `--ring-color` ring, offset on `--bg-canvas`).
 - Contrast: the white label and marks sit on the 80% black scrim at rest; on hover the scrim keeps 60% black, which holds white text above 4.5:1 even over the white end of the glow, in both page themes.
-- Touch target: 40, 32 or 28 px tall by `size`; `pointer-coarse:min-h-11` raises every size to 44 px.
+- Touch target: 40, 32 or 28 px tall by `size`; on a coarse pointer an invisible touch-target layer reaches 44 px (`--height-touch`) and the drawn size stays.
 - Extension points: the inner button carries `data-slot="copy-prompt-button"` and the `data-testid` fallback `copy-prompt-button` (the consumer's `data-testid` wins; the frame, label, agents, tooltip, close button and fallback popover derive `copy-prompt-button__frame`, `__label`, `__agents`, `__tooltip`, `__close` and `__fallback` from it). Consumer attributes and `class` land on the inner button, not on the frame span; the frame is not a styling surface. The typed surface is the exported `CopyPromptButtonProps`, `CopyPromptButtonSize` and `CopyPromptButtonAgent`.
 - `motion-reduce:transition-none` on every transition: under reduced motion the label swaps at once and nothing scales (the pressed content keeps `scale-100` with `motion-reduce:`).
 

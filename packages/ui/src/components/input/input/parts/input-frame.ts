@@ -21,7 +21,7 @@ const FRAME_CLASS =
   '[&:not(:focus-within):not([data-disabled]):not([data-readonly]):not(:has(input:disabled))]:hover:border-(--border-strong) ' +
   'focus-within:outline-none focus-within:ring-2 focus-within:ring-(--ring-color) focus-within:ring-offset-2 ' +
   'focus-within:ring-offset-[var(--input-ring-offset,var(--bg-canvas))] ' +
-  'data-[size=small]:h-7 data-[size=medium]:h-8 data-[size=large]:h-10 ' +
+  'data-[size=small]:h-(--height-control-sm) data-[size=medium]:h-(--height-control-md) data-[size=large]:h-(--height-control-lg) ' +
   'data-[invalid]:border-(--danger-border) ' +
   'data-[readonly]:cursor-default ' +
   'data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled) data-[disabled]:cursor-not-allowed ' +

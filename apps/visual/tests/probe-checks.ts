@@ -11,6 +11,7 @@ import { findMixedRowOutlines } from './row-outlines'
 import { findIdleScrollArrows } from './scroll-arrows'
 import { findTextOnLines } from './text-on-line'
 import { findGraphicsOnTexture } from './texture-backdrop'
+import { findOffScaleHeights } from './box-heights'
 import { findMixedToolbarHeights } from './toolbar-heights'
 
 type Assert = typeof expect
@@ -52,6 +53,22 @@ export async function expectTextOffLines(page: Page, assert: Assert = expect) {
     ),
     'text sits on a border or divider: give the text block padding on that side (at least --spacing-2xs, a card region uses --spacing-md)'
   ).toEqual([])
+}
+
+export async function expectHeightScale(page: Page, assert: Assert = expect) {
+  await assert
+    .poll(
+      async () =>
+        (await page.evaluate(findOffScaleHeights)).map(
+          ({ type, box, height }) => `${type} ${box}: ${height}px`
+        ),
+      {
+        message:
+          'a control or a bar is off the height scale: a control is --height-control-* (28, 32 or 40px), a bar is bar-sm, bar-md, bar-lg or bar-xl (40, 48, 56 or 72px), its border included',
+        timeout: 10_000
+      }
+    )
+    .toEqual([])
 }
 
 export async function expectOneHeight(page: Page, assert: Assert = expect) {

@@ -4,7 +4,7 @@ category: data
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: bac52a5bae9db6a7a0f5ea396b398f5bdf29dd4b9c29ebd2abb8e4cc4d01acb7
+checksum: 4170e7abb73566018f07fbd46087a4d090095904bcec47396954e8c5655cf303
 created: 2026-11-10
 last_updated: 2026-12-03
 ---
@@ -116,7 +116,7 @@ PaginationButton is one segment of the pagination's numbers strip: a 28px-tall n
 | Region                                    | Token (TOKENS.md)                                       |
 | ----------------------------------------- | ------------------------------------------------------- |
 | typography                                | `.text-button-lg`                                       |
-| size                                      | `h-7` · `min-w-7` (28px, no horizontal padding)         |
+| size                                      | `--height-control-sm` · `min-w-7` (28px, no horizontal padding)         |
 | surface (number / more)                   | `var(--bg-surface)`                                     |
 | surface (hover layer)                     | `var(--bg-hover)`                                       |
 | surface (active layer)                    | `var(--bg-active)`                                      |

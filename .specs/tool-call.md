@@ -3,7 +3,7 @@ name: tool-call
 category: ai
 structure: monolithic
 status: implemented
-checksum: b75ba4c259002a6edccc59e24e443aa53b5403a7a8b86b58b0efa304a9599b94
+checksum: 8011455bfb3d4830541c7a34a2e9b2715dc058f4580acd07888f7ffbc4d38d5e
 stability: preview
 spec_version: 13
 template: 2
@@ -169,7 +169,7 @@ _None._
 
 - Container queries: none.
 - Narrow: when the row has less than 12rem for the title beside the status, the status drops to its own line under the title, so the title keeps the row's width. The title wraps to two lines before it clamps, and the tool name drops to its own line under it when the row has no room for both, breaking anywhere instead of truncating, so the whole name always shows; the status stays visible.
-- Touch: the trigger is 40 px tall and reaches 44 px on coarse pointers (`pointer-coarse:min-h-11`), as in `SubagentCard`.
+- Touch: the trigger is 40 px tall and reaches 44 px on coarse pointers (`--height-touch`), as in `SubagentCard`.
 - Reflow: code in details scrolls inside its block.
 
 ## Performance

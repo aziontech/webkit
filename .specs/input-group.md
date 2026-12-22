@@ -7,7 +7,7 @@ spec_version: 15
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10802
   node_id: 3714:10802
-checksum: 2f9168373dabcb987ba7f70390a9177ae12d381c6e107f119f3d3b7a1a30e9bd
+checksum: e001ac122defc70c0182977f82b6c8d6cb23440a9bf987590d5ce47be05c1355
 created: 2026-07-01
 last_updated: 2026-12-22
 ---
@@ -173,7 +173,7 @@ Root props:
 ## States
 
 - Visual states on root: `default`, `hover`, `focus-within`, `invalid`, `required`, `disabled`
-- `data-size` mirrors the `size` prop and drives the root height (`small`=`h-7`, `medium`=`h-8`, `large`=`h-10`); every direct child is capped at the root height (`max-h-full`), so a child left at a larger size cannot stick out of the frame
+- `data-size` mirrors the `size` prop and drives the root height (`small`=`--height-control-sm`, `medium`=`--height-control-md`, `large`=`--height-control-lg`); every direct child is capped at the root height (`max-h-full`), so a child left at a larger size cannot stick out of the frame
 - Only one focus indicator is visible at a time. When a field or any control other than an icon button holds focus, the group draws the single ring on its root (`has-[:focus-visible:not([data-slot=icon-button])]`), and the inner primitives' own rings are suppressed (`[&_:not([data-slot=icon-button])]:focus-visible:!ring-0`, the same for `focus-within`). When an icon button inside the group (a direct `IconButton` or `CopyButton`, or the reveal button of a `PasswordInput`) holds keyboard focus, the group draws no ring and the button draws its own 2px ring inset in its square (`ring-inset`, no offset), so the ring is never clipped by the frame and says which cell is focused.
 - `data-invalid` mirrors the `invalid` prop; `aria-invalid` lands on the controls inside, not on the root
 - `data-required` mirrors the `required` prop (no `aria-required` on the group root)
@@ -211,9 +211,9 @@ Root props:
 | root text (disabled)    | `var(--text-disabled)`                                                                     |
 | root border width       | `border` (Tailwind utility)                                                                |
 | root shape              | `var(--shape-control)`                                                                     |
-| root height (small)     | `h-7` (Tailwind utility)                                                                   |
-| root height (medium)    | `h-8` (Tailwind utility)                                                                   |
-| root height (large)     | `h-10` (Tailwind utility)                                                                  |
+| root height (small)     | `--height-control-sm` (Tailwind utility)                                                                   |
+| root height (medium)    | `--height-control-md` (Tailwind utility)                                                                   |
+| root height (large)     | `--height-control-lg` (Tailwind utility)                                                                  |
 | focus ring              | `var(--ring-color)`                                                                        |
 | focus ring offset       | `var(--bg-canvas)`                                                                         |
 | child seam              | `border-r border-(color:--border-default)` (applied via `[&>*:not(:last-child)]:border-r`) |

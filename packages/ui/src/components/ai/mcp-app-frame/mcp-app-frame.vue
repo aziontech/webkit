@@ -275,7 +275,7 @@
     <template v-else>
       <div
         :data-testid="`${testId}__header`"
-        class="flex items-center justify-between gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
+        class="bar-sm flex items-center justify-between gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-sm)"
       >
         <div class="flex min-w-0 items-center gap-(--spacing-xs)">
           <i

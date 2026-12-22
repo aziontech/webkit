@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5993-33335
   node_id: '5993:33335'
-checksum: 8a4d503ab07a46f1d5376782674f161aef5970795e35cc6f074fd5617f7572da
+checksum: ab38654770c2c169a164332870a50147705e3f80fdeec2088e9e66ecc38a1b0a
 created: 2026-08-03
 last_updated: 2026-12-22
 ---
@@ -59,7 +59,7 @@ the mapping is in Tokens, the one value with no token in Theme gaps.
 
 - Every `Item` and `Sub` sits in a `Group` or an **inline** `SubContent`, which own the `<ul>` (else an invalid list-less `<li>`). An unlabeled block is a label-less `Group`, in a **drill** `SubContent` too: each drilled level takes groups and labels like the root.
 - The host owns width, padding and scrolling (no outer margin). In a page body `azion-ui/no-page-navigation-menu` warns, as does `ConsoleLayout` in development on a repeated rail row.
-- Padding lives **inside the row** (`px-(--spacing-sm)`, `min-h-8`); every `<ul>` is a bare `m-0 list-none p-0 flex flex-col`, so hover spans the width.
+- Padding lives **inside the row** (`px-(--spacing-sm)`, `--height-row-md`); every `<ul>` is a bare `m-0 list-none p-0 flex flex-col`, so hover spans the width.
 - **The rail means parentage, not membership**: only an inline `SubContent` draws it; a `Group` neither draws nor indents.
 - Indentation is the nested list's `padding-left`, never a row margin. One step is `--sidebar-menu-indent` = `calc(var(--spacing-sm) + var(--spacing-xs))` (20 px); the 40 px icon column would align a child's label but read as more indentation.
 - **One content column, `var(--spacing-sm)`:** group titles, icon **glyphs** (box padded `var(--spacing-2xs)`, centred in `size-8`; a glyph `SubTrigger` is drill only) and icon-less labels (`pl-(--spacing-sm)`) start on it; each nesting shifts it by exactly one `--sidebar-menu-indent`: 12 px on level 1 for all four row types, 32 px on level 2.
@@ -461,7 +461,7 @@ literals), so the right column is the contract:
 | row padding-x         | `px-3` (12 px)                          | `px-(--spacing-sm)` — exact match                                                                                                                                                                                                                  |
 | icon-to-label gap     | `gap-2.5` (10 px)                       | `gap-(--spacing-sm)` (12 px) — the Figma value; no 10 px spacing token exists                                                                                                                                                                      |
 | group-label margin-y  | `my-3` (12 px)                          | `my-(--spacing-sm)`, top `0` on the first group — exact match                                                                                                                                                                                      |
-| row min-height        | `min-h-8.5` (34 px)                     | `min-h-8` — the theme size scale (checklist § Sizing), and the Figma frame's row height                                                                                                                                                            |
+| row min-height        | `min-h-8.5` (34 px)                     | `--height-row-md` — the theme size scale (checklist § Sizing), and the Figma frame's row height                                                                                                                                                            |
 | icon size             | —                                       | `size-3` — theme size scale, matches the Figma 12 px glyph                                                                                                                                                                                         |
 | row radius            | `rounded-lg` (8 px)                     | `rounded-(--shape-control)` — the token rules forbid `rounded-lg` and every numeric radius                                                                                                                                                         |
 | rail connector column | — (Kumo draws no rail)                  | `var(--spacing-sm)` (12 px) — the elbow's width and its negative offset                                                                                                                                                                            |
@@ -499,7 +499,7 @@ rows always show a 2 px gap with no list gap (the "Two filled rows never touch" 
 | _none_         | —                   | —         |
 
 Two further reference values are **conscious mappings, not gaps**: the token rules already dictate the
-answer, so no token is missing: Kumo's `min-h-8.5` (34 px) becomes `min-h-8` (the theme size scale,
+answer, so no token is missing: Kumo's `min-h-8.5` (34 px) becomes `--height-row-md` (the theme size scale,
 and the Figma row height), and its `rounded-lg` (8 px) becomes `var(--shape-control)`, since
 `rounded-lg` and every numeric radius are forbidden outright.
 
@@ -518,7 +518,7 @@ and the Figma row height), and its `rounded-lg` (8 px) becomes `var(--shape-cont
   - The connector rail and chevrons are `aria-hidden="true"`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state. The rail (`var(--border-default)`, ≈1.5:1) is decorative, adding nothing the indentation lacks, so 1.4.11 does not apply.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
-- Touch target: rows (items and sub-menu triggers) are 32 px on a fine pointer (the Figma `h-button-md`, product-navigation density) and 44 px (`pointer-coarse:min-h-11`) on a coarse one, full-row width (≥252 px), clearing WCAG 2.5.8's 24×24. The Figma 16×16 group toggle would have failed it; moot, as a group title is no control.
+- Touch target: rows (items and sub-menu triggers) are 32 px on a fine pointer (the Figma `h-button-md`, product-navigation density) and 44 px (`--height-touch`) on a coarse one, full-row width (≥252 px), clearing WCAG 2.5.8's 24×24. The Figma 16×16 group toggle would have failed it; moot, as a group title is no control.
 - WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
@@ -558,7 +558,7 @@ Built-in strings live in the `sidebarMenu` namespace (`src/locales/<bcp47>/sideb
 
 - Container queries: none; the menu and every row fill the host's width.
 - Narrow host: labels truncate on one line with an ellipsis (icon rail: States).
-- Touch: rows are 32 px on a fine pointer, 44 px (`pointer-coarse:min-h-11`) on a coarse one, full width; the hover ghost layer has no touch meaning.
+- Touch: rows are 32 px on a fine pointer, 44 px (`--height-touch`) on a coarse one, full width; the hover ghost layer has no touch meaning.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; at most two fixed indent steps, so a nested label keeps its width.
 - Scope switch: a `fluid` `ToggleGroup` splitting the filter's width; a long `In <level> · <n>` wraps in its option, never scrolling sideways; options keep its 44 px coarse-pointer target.
 

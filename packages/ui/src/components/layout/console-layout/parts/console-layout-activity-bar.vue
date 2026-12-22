@@ -121,7 +121,7 @@
   >
     <div
       v-if="$slots['brand']"
-      class="flex h-14 shrink-0 items-center justify-center"
+      class="flex h-(--height-bar-lg) shrink-0 items-center justify-center"
     >
       <slot name="brand" />
     </div>

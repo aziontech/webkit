@@ -143,8 +143,9 @@
   }
 
   const TOGGLE_CLASS =
-    'inline-flex min-h-8 w-fit items-center gap-(--spacing-xs) rounded-(--shape-control) text-body-xs text-(--text-muted) transition-colors duration-fast-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none hover:text-(--text-default) focus-ring pointer-coarse:min-h-11'
+    'inline-flex min-h-(--height-row-md) w-fit items-center gap-(--spacing-xs) rounded-(--shape-control) text-body-xs text-(--text-muted) transition-colors duration-fast-02 ' +
+    'ease-productive-entrance ' +
+    'motion-reduce:transition-none hover:text-(--text-default) focus-ring'
 
   const STEP_TITLE_CLASS =
     '[text-align:-webkit-match-parent] [text-align:match-parent] text-body-sm text-(--text-default) wrap-anywhere ' +

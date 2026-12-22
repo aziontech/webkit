@@ -24,7 +24,7 @@
       <li
         v-for="region in regions"
         :key="region"
-        class="flex min-h-8 items-center px-(--spacing-xs) text-body-sm text-(--text-default)"
+        class="flex min-h-(--height-row-md) items-center px-(--spacing-xs) text-body-sm text-(--text-default)"
       >
         {{ region }}
       </li>

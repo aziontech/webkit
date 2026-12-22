@@ -382,7 +382,7 @@
                 scope="rowgroup"
                 :colspan="columns.length"
                 data-slot="group-heading"
-                class="flex min-h-12 min-w-0 flex-1 items-center px-(--spacing-sm) py-(--spacing-xs) ps-(--spacing-xl) text-start [font-weight:inherit]"
+                class="flex bar-md min-w-0 flex-1 items-center px-(--spacing-sm) ps-(--spacing-xl) text-start [font-weight:inherit]"
               >
                 <h3 class="m-0 text-overline-md text-(--text-default)">{{ entry.group }}</h3>
               </th>

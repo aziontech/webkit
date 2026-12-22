@@ -75,7 +75,7 @@
   }
 
   const TRIGGER_CLASS =
-    'flex min-h-10 min-w-0 flex-1 basis-48 items-center gap-(--spacing-xs) rounded-(--shape-control) text-start text-body-sm text-(--text-muted) pointer-coarse:min-h-11 ' +
+    'flex min-h-(--height-row-lg) min-w-0 flex-1 basis-48 items-center gap-(--spacing-xs) rounded-(--shape-control) text-start text-body-sm text-(--text-muted) ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none hover:text-(--text-default) ' +
     'focus-ring'
 
@@ -97,7 +97,9 @@
     :data-state="expandable() ? (isOpen ? 'open' : 'closed') : undefined"
     class="flex w-full flex-col"
   >
-    <div class="flex min-h-10 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs)">
+    <div
+      class="flex min-h-(--height-row-lg) flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs)"
+    >
       <button
         v-if="expandable()"
         type="button"

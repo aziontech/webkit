@@ -293,7 +293,7 @@
                 :label="plan.action.label"
                 :variant="plan.highlighted ? 'secondary' : 'outline'"
                 size="large"
-                class="mt-auto w-full max-lg:h-auto max-lg:min-h-10 max-lg:py-(--spacing-xs) max-lg:text-center max-lg:whitespace-normal"
+                class="mt-auto w-full max-lg:h-auto max-lg:min-h-(--height-control-lg) max-lg:py-(--spacing-xs) max-lg:text-center max-lg:whitespace-normal"
                 :href="plan.action.href"
               />
             </div>

@@ -44,7 +44,7 @@
   >
     <template v-if="modes.length">
       <div
-        class="flex h-12 shrink-0 items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
+        class="flex h-(--height-bar-md) shrink-0 items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
       >
         <span class="shrink-0 text-label-sm whitespace-nowrap text-(--text-muted)">{{
           modeTitle
@@ -110,7 +110,7 @@
       >
         <label
           :for="`${uid}-${option.value}-switch`"
-          class="flex min-h-8 cursor-pointer items-center justify-between gap-(--spacing-xs) rounded-(--shape-control) px-(--spacing-xs) hover:bg-(--bg-hover) pointer-coarse:min-h-11"
+          class="flex min-h-(--height-row-md) cursor-pointer items-center justify-between gap-(--spacing-xs) rounded-(--shape-control) px-(--spacing-xs) hover:bg-(--bg-hover)"
         >
           <span
             aria-hidden="true"

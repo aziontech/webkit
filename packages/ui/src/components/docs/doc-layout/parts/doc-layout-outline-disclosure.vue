@@ -39,8 +39,8 @@
   }
 
   const SUMMARY_CLASS =
-    'flex min-h-10 cursor-pointer list-none items-center justify-between gap-(--spacing-xs) rounded-(--shape-control) text-label-md text-(--text-default) ' +
-    'pointer-coarse:min-h-11 focus-ring [&::-webkit-details-marker]:hidden'
+    'flex min-h-(--height-row-lg) cursor-pointer list-none items-center justify-between gap-(--spacing-xs) rounded-(--shape-control) text-label-md text-(--text-default) ' +
+    'focus-ring [&::-webkit-details-marker]:hidden'
 </script>
 
 <template>

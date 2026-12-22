@@ -12,6 +12,8 @@ const RULE_PURPOSE = {
   'no-whole-icon-set-import': 'pulls the whole icon set instead of one icon',
   'no-hardcoded-color': 'hardcoded colour, palette class or raw text size',
   'no-hardcoded-motion': 'literal duration/easing, or motion with no reduced-motion escape',
+  'consistent-box-scale':
+    'height written by hand on a control, row or bar, or a box in a second border colour',
   'no-physical-direction': 'physical left/right utility that does not mirror under RTL',
   'prefer-tree-shakeable-root': 'compound entry imported where the root would do',
   'no-deprecated-component': 'component marked deprecated in the catalog',

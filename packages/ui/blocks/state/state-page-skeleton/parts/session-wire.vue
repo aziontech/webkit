@@ -99,7 +99,7 @@
           <Card :padded="false">
             <template #default>
               <div
-                class="flex items-center gap-(--spacing-md) border-b-(length:--border-width-default) border-(--border-default) px-(--spacing-md) py-(--spacing-md)"
+                class="flex items-center gap-(--spacing-md) border-b-(length:--border-width-default) border-(--border-default) px-(--spacing-md) bar-xl"
               >
                 <Skeleton
                   v-for="(cell, index) in tableCells"
@@ -121,7 +121,7 @@
                 />
               </div>
               <div
-                class="flex items-center justify-between gap-(--spacing-md) border-t-(length:--border-width-default) border-(--border-default) px-(--spacing-md) py-(--spacing-sm)"
+                class="flex items-center justify-between gap-(--spacing-md) border-t-(length:--border-width-default) border-(--border-default) px-(--spacing-md) bar-lg"
               >
                 <Skeleton
                   width="11rem"
@@ -147,7 +147,7 @@
       class="flex min-w-0 flex-1 flex-col"
     >
       <div
-        class="layout-boundary-inline flex h-14 shrink-0 items-center gap-(--spacing-lg) border-b-(length:--border-width-default) border-(--border-muted)"
+        class="layout-boundary-inline flex h-(--height-bar-lg) shrink-0 items-center gap-(--spacing-lg) border-b-(length:--border-width-default) border-(--border-muted)"
       >
         <Skeleton
           v-for="(tab, index) in detailTabs"
@@ -171,7 +171,7 @@
       </div>
 
       <div
-        class="layout-boundary-inline flex shrink-0 items-center justify-end gap-(--spacing-sm) border-t-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface) py-(--spacing-sm)"
+        class="layout-boundary-inline flex shrink-0 items-center justify-end gap-(--spacing-sm) border-t-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface) bar-lg"
       >
         <Skeleton
           width="5.5rem"

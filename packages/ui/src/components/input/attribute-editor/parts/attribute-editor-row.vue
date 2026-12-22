@@ -79,7 +79,8 @@
   const CELL_CLASS =
     'relative flex min-w-0 items-stretch rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) ' +
     'transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
-    'group-data-[size=small]/attribute-editor:h-7 group-data-[size=medium]/attribute-editor:h-8 group-data-[size=large]/attribute-editor:h-10 ' +
+    'group-data-[size=small]/attribute-editor:h-(--height-control-sm) group-data-[size=medium]/attribute-editor:h-(--height-control-md) ' +
+    'group-data-[size=large]/attribute-editor:h-(--height-control-lg) ' +
     'not-data-[invalid]:not-data-[disabled]:hover:z-1 not-data-[invalid]:not-data-[disabled]:hover:border-(--border-strong) ' +
     'focus-within:z-2 focus-within:ring-2 focus-within:ring-inset focus-within:ring-(--ring-color) ' +
     'data-[invalid]:z-1 data-[invalid]:border-(--danger-border) ' +
@@ -101,7 +102,8 @@
   const LINE_CLASS =
     'hidden items-center gap-(--spacing-2xs) has-[>:not(span:empty)]:flex ' +
     'group-data-[fit=md]:@md/attribute-editor:flex group-data-[fit=xl]:@xl/attribute-editor:flex group-data-[fit=3xl]:@3xl/attribute-editor:flex ' +
-    'group-data-[size=small]/attribute-editor:h-7 group-data-[size=medium]/attribute-editor:h-8 group-data-[size=large]/attribute-editor:h-10'
+    'group-data-[size=small]/attribute-editor:h-(--height-control-sm) group-data-[size=medium]/attribute-editor:h-(--height-control-md) ' +
+    'group-data-[size=large]/attribute-editor:h-(--height-control-lg)'
 
   const CONNECTOR_CLASS =
     'hidden shrink-0 not-empty:flex ' +

@@ -36,7 +36,7 @@
   }
 
   const ROOT_CLASS =
-    'group/action flex h-8 w-full shrink-0 pointer-coarse:min-h-11 cursor-pointer select-none items-center justify-start gap-(--spacing-xs) ' +
+    'group/action flex h-(--height-row-md) w-full shrink-0 cursor-pointer select-none items-center justify-start gap-(--spacing-xs) ' +
     'rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
     'forced-colors:border-y-0 px-(--spacing-xs) py-(--spacing-2xs) text-label-sm text-(--text-default) outline-none transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none hover:bg-(--bg-hover) focus-visible:bg-(--bg-hover) focus-ring-inset ' +

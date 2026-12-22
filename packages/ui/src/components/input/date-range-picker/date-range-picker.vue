@@ -374,7 +374,7 @@
           :calendar="calendar"
         />
         <div
-          class="flex min-h-8 flex-wrap items-center justify-between gap-x-(--spacing-sm) gap-y-(--spacing-xs) px-(--spacing-md) pt-(--spacing-sm) pb-(--spacing-md)"
+          class="flex min-h-(--height-control-md) flex-wrap items-center justify-between gap-x-(--spacing-sm) gap-y-(--spacing-xs) px-(--spacing-md) pt-(--spacing-sm) pb-(--spacing-md)"
         >
           <div
             v-if="offersRelative"
@@ -402,7 +402,7 @@
             :icon="panel.absoluteView === 'calendar' ? 'az az-pencil' : 'az az-calendar'"
             :size="size"
             :data-testid="`${testId}__switch-view`"
-            class="ms-auto pointer-coarse:min-h-11"
+            class="ms-auto"
             @click="
               showAbsoluteView(
                 panel,

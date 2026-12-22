@@ -54,14 +54,15 @@
 
   const ROOT_CLASS =
     'flex shrink-0 flex-col gap-(--spacing-sm) border-b border-(--border-muted) bg-(--bg-surface) px-(--spacing-sm) py-(--spacing-sm) ' +
-    'sm:h-[48px] sm:flex-row sm:items-center sm:justify-between sm:py-0'
+    'sm:h-(--height-bar-md) sm:flex-row sm:items-center sm:justify-between sm:py-0'
 
   const START_CLASS =
     '-my-1.5 flex w-full min-w-0 items-center gap-(--spacing-sm) overflow-x-auto py-1.5 ps-1 -ms-1 pe-1 -me-1 ' +
     '[scrollbar-width:none] sm:w-auto [&::-webkit-scrollbar]:hidden'
 
   const LEVEL_CLASS =
-    'relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-(--spacing-2xs) whitespace-nowrap rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) ' +
+    'relative inline-flex h-(--height-control-sm) shrink-0 cursor-pointer items-center gap-(--spacing-2xs) whitespace-nowrap rounded-(--shape-control) border border-(--border-default) ' +
+    'bg-(--bg-surface) ' +
     'px-(--spacing-xs) text-label-sm text-(--text-muted) transition-colors duration-moderate-01 ease-productive-entrance ' +
     "before:absolute before:inset-0 before:content-[''] hover:border-(--border-strong) hover:text-(--text-default) focus-ring-offset " +
     'disabled:cursor-not-allowed disabled:opacity-60 ' +

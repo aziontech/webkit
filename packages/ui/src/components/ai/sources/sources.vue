@@ -104,8 +104,8 @@
   }
 
   const TRIGGER_CLASS =
-    'relative inline-flex min-h-8 w-fit max-w-full items-center gap-(--spacing-xs) whitespace-nowrap rounded-(--shape-control) text-body-sm text-(--text-muted) ' +
-    'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none pointer-coarse:min-h-11 ' +
+    'relative inline-flex min-h-(--height-row-md) w-fit max-w-full items-center gap-(--spacing-xs) whitespace-nowrap rounded-(--shape-control) text-body-sm text-(--text-muted) ' +
+    'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'hover:text-(--text-default) focus-ring'
 
   const CHEVRON_CLASS =

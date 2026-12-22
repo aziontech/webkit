@@ -62,7 +62,8 @@
   )
 
   const CERTIFICATION_BADGE_CLASS =
-    'inline-flex h-7 items-center gap-(--spacing-xs) whitespace-nowrap rounded-full border border-(--border-default) bg-(--bg-surface-raised) pe-(--spacing-sm) ps-(--spacing-2xs) ' +
+    'inline-flex h-(--height-control-sm) items-center gap-(--spacing-xs) whitespace-nowrap rounded-full border border-(--border-default) bg-(--bg-surface-raised) pe-(--spacing-sm) ' +
+    'ps-(--spacing-2xs) ' +
     'text-overline-sm text-(--text-default)'
 
   const MORE_LINK_CLASS =

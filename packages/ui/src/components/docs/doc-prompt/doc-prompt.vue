@@ -139,7 +139,7 @@
 
   const BODY_CLASS =
     'flex items-start gap-(--spacing-sm) px-(--spacing-md) py-(--spacing-sm) [--doc-prompt-background:var(--bg-surface)] ' +
-    'flex-wrap data-[single-line]:items-center data-[line]:@max-sm/doc-prompt:items-start ' +
+    'flex-wrap data-[single-line]:bar-lg data-[single-line]:items-center data-[line]:@max-sm/doc-prompt:items-start ' +
     'data-[titled]:border-t data-[titled]:border-(--border-default) data-[titled]:bg-(--bg-canvas) data-[titled]:[--doc-prompt-background:var(--bg-canvas)]'
 
   const PROMPT_CLASS =

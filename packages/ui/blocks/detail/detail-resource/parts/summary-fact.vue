@@ -26,7 +26,7 @@
       <slot name="label">{{ label }}</slot>
     </dt>
     <dd
-      class="m-0 flex min-h-7 min-w-0 items-center"
+      class="m-0 flex min-h-(--height-control-sm) min-w-0 items-center"
       :class="valueClass"
     >
       <slot>

@@ -119,9 +119,9 @@ packages/ui/src/components/<category>/<name>/
        'data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled) data-[disabled]:cursor-not-allowed ' +
        'data-[variant=primary]:bg-(--primary) data-[variant=primary]:text-(--primary-foreground) ' +
        'data-[variant=secondary]:bg-(--secondary) data-[variant=secondary]:text-(--secondary-foreground) ' +
-       'data-[size=small]:h-7 data-[size=small]:px-(--spacing-xs) data-[size=small]:text-button-md ' +
-       'data-[size=medium]:h-8 data-[size=medium]:px-(--spacing-sm) data-[size=medium]:text-button-md ' +
-       'data-[size=large]:h-10 data-[size=large]:px-(--spacing-md) data-[size=large]:text-button-lg'
+       'data-[size=small]:h-(--height-control-sm) data-[size=small]:px-(--spacing-xs) data-[size=small]:text-button-md ' +
+       'data-[size=medium]:h-(--height-control-md) data-[size=medium]:px-(--spacing-sm) data-[size=medium]:text-button-md ' +
+       'data-[size=large]:h-(--height-control-lg) data-[size=large]:px-(--spacing-md) data-[size=large]:text-button-lg'
    </script>
 
    <template>

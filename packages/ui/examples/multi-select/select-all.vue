@@ -35,7 +35,7 @@
       <MultiSelect.Trigger />
       <MultiSelect.Content>
         <template #search>
-          <div class="flex h-8 w-full items-center px-(--spacing-xs)">
+          <div class="flex h-(--height-row-md) w-full items-center px-(--spacing-xs)">
             <Field orientation="horizontal">
               <Checkbox
                 :model-value="allSelected"

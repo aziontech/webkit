@@ -53,10 +53,11 @@
   }
 
   const ROOT_CLASS =
-    'fixed start-(--spacing-sm) top-(--spacing-sm) z-(--z-control-overlay) inline-flex min-h-10 max-w-[calc(100vw_-_2*var(--spacing-sm))] items-center rounded-(--shape-button) border ' +
+    'fixed start-(--spacing-sm) top-(--spacing-sm) z-(--z-control-overlay) inline-flex min-h-(--height-row-lg) max-w-[calc(100vw_-_2*var(--spacing-sm))] items-center ' +
+    'rounded-(--shape-button) border ' +
     'border-(--border-default) bg-(--bg-surface) px-(--spacing-sm) py-(--spacing-xs) text-button-md text-(--text-default) shadow-(--shadow-md) underline-offset-4 ' +
     'hover:underline focus-ring-offset ' +
-    'pointer-coarse:min-h-11 not-focus:sr-only'
+    'not-focus:sr-only'
 </script>
 
 <template>

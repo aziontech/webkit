@@ -101,8 +101,9 @@
   }
 
   const ROW_CLASS =
-    'flex min-h-8 cursor-pointer items-center justify-between gap-(--spacing-md) text-label-sm text-(--text-default) pointer-coarse:min-h-11'
-  const HEADING_CLASS = 'flex min-h-8 items-center text-label-sm text-(--text-muted)'
+    'flex min-h-(--height-row-md) cursor-pointer items-center justify-between gap-(--spacing-md) text-label-sm text-(--text-default) '
+  const HEADING_CLASS =
+    'flex min-h-(--height-row-md) items-center text-label-sm text-(--text-muted)'
 </script>
 
 <template>

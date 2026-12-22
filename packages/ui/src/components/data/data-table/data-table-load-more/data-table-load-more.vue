@@ -131,7 +131,7 @@
       class="h-px w-full"
     />
     <div
-      class="flex min-h-10 items-center justify-center gap-(--spacing-xs) px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
+      class="flex min-h-(--height-row-lg) items-center justify-center gap-(--spacing-xs) px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
     >
       <Button
         v-if="moreRows || loadingMore"

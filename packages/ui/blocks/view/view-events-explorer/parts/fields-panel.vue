@@ -143,7 +143,7 @@
     <div
       class="flex flex-col gap-(--spacing-sm) border-b border-(--border-default) p-(--spacing-sm)"
     >
-      <div class="flex min-h-8 items-center justify-between gap-(--spacing-xs)">
+      <div class="flex min-h-(--height-control-md) items-center justify-between gap-(--spacing-xs)">
         <h2 class="m-0 text-heading-2xs text-(--text-default)">{{ copy.fieldsAriaLabel }}</h2>
         <Tooltip :content="copy.hideFieldsAriaLabel">
           <IconButton

@@ -88,7 +88,7 @@
   const newTab = computed(() => isAnchor.value && props.target === '_blank')
 
   const INTERACTIVE_CLASS =
-    'group relative flex h-8 pointer-coarse:min-h-11 w-full shrink-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
+    'group relative flex h-(--height-row-md) w-full shrink-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
     'forced-colors:border-y-0 pe-(--spacing-xs) py-(--spacing-2xs) ps-(--spacing-sm) ' +
     'data-[icon]:ps-(--spacing-2xs) ' +
     'text-(--text-default) transition-colors motion-reduce:transition-none focus-ring focus-visible:ring-offset-2 ' +

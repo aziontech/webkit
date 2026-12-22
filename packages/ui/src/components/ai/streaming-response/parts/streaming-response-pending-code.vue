@@ -44,7 +44,7 @@
     class="@container flex flex-col overflow-clip rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface)"
   >
     <div
-      class="flex h-10 shrink-0 items-center gap-(--spacing-xs) border-b border-(--border-default) ps-(--spacing-lg) pe-(--spacing-sm) text-(--text-muted)"
+      class="flex h-(--height-bar-sm) shrink-0 items-center gap-(--spacing-xs) border-b border-(--border-default) ps-(--spacing-lg) pe-(--spacing-sm) text-(--text-muted)"
     >
       <span class="text-label-code-sm flex size-4 shrink-0 items-center justify-center">
         <i

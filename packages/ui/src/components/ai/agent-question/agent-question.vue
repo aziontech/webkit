@@ -305,7 +305,7 @@
     </div>
     <footer
       :data-testid="`${testId}__footer`"
-      class="flex min-h-12 shrink-0 items-center border-t border-(--border-default) px-(--spacing-md) py-(--spacing-xs)"
+      class="flex bar-md shrink-0 items-center border-t border-(--border-default) px-(--spacing-md)"
     >
       <div
         v-if="asking"

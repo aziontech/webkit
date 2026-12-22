@@ -121,7 +121,7 @@
   }
 
   const ROW_CLASS =
-    'group/tree-row relative isolate flex min-h-8 w-full cursor-pointer items-center gap-(--spacing-xs) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
+    'group/tree-row relative isolate flex min-h-(--height-row-md) w-full cursor-pointer items-center gap-(--spacing-xs) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
     'forced-colors:border-y-0 px-(--spacing-xs) text-label-lg transition-colors duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-(--bg-hover) before:opacity-0 ' +
     "before:content-[''] before:transition-opacity before:duration-fast-02 before:ease-productive-entrance hover:before:opacity-100 active:before:bg-(--bg-active) " +
@@ -130,9 +130,9 @@
     'data-[selected]:bg-(--bg-selected) ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:before:hidden ' +
     'focus-visible:outline-none focus-visible:after:opacity-100 ' +
-    'group-data-[size=small]/tree:min-h-6 group-data-[size=small]/tree:gap-(--spacing-2xs) group-data-[size=small]/tree:px-(--spacing-2xs) group-data-[size=small]/tree:text-label-md ' +
-    'group-data-[size=large]/tree:min-h-10 group-data-[size=large]/tree:px-(--spacing-sm) ' +
-    'pointer-coarse:min-h-11 group-data-[size=small]/tree:pointer-coarse:min-h-11'
+    'group-data-[size=small]/tree:min-h-(--height-row-sm) group-data-[size=small]/tree:gap-(--spacing-2xs) group-data-[size=small]/tree:px-(--spacing-2xs) ' +
+    'group-data-[size=small]/tree:text-label-md ' +
+    'group-data-[size=large]/tree:min-h-(--height-row-lg) group-data-[size=large]/tree:px-(--spacing-sm)'
 
   const CELL_CLASS =
     'flex min-w-0 flex-1 items-center gap-(--spacing-xs) self-stretch rounded-(--shape-control) ' +
@@ -148,12 +148,12 @@
   const RENAME_CLASS =
     'h-6 min-w-0 flex-1 rounded-(--shape-control) border border-(--border-default) bg-(--bg-canvas) px-(--spacing-2xs) text-label-md text-(--text-default) outline-none ' +
     'focus-visible:border-(--ring-color) ' +
-    'group-data-[size=small]/tree:h-5 group-data-[size=large]/tree:h-8 group-data-[size=large]/tree:text-label-lg ' +
+    'group-data-[size=small]/tree:h-5 group-data-[size=large]/tree:h-(--height-control-md) group-data-[size=large]/tree:text-label-lg ' +
     'pointer-coarse:text-body-md'
 
   const LOADING_CLASS =
-    'm-0 flex min-h-8 list-none items-center gap-(--spacing-xs) px-(--spacing-xs) ps-[calc(var(--spacing-xs)+1rem+var(--spacing-xs))] ' +
-    'group-data-[size=small]/tree:min-h-6 group-data-[size=small]/tree:ps-[calc(var(--spacing-2xs)+1rem+var(--spacing-2xs))] group-data-[size=large]/tree:min-h-10 ' +
+    'm-0 flex min-h-(--height-row-md) list-none items-center gap-(--spacing-xs) px-(--spacing-xs) ps-[calc(var(--spacing-xs)+1rem+var(--spacing-xs))] ' +
+    'group-data-[size=small]/tree:min-h-(--height-row-sm) group-data-[size=small]/tree:ps-[calc(var(--spacing-2xs)+1rem+var(--spacing-2xs))] group-data-[size=large]/tree:min-h-(--height-row-lg) ' +
     'group-data-[size=large]/tree:ps-[calc(var(--spacing-sm)+1rem+var(--spacing-xs))]'
 </script>
 

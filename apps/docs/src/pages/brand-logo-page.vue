@@ -122,7 +122,7 @@
           </div>
           <div
             v-if="filesOf(lockup.variant).length"
-            class="flex flex-wrap items-center gap-(--spacing-xs) border-t border-(--border-default) bg-(--bg-surface) px-(--spacing-lg) py-(--spacing-sm) pointer-coarse:gap-y-(--spacing-md)"
+            class="flex flex-wrap items-center gap-(--spacing-xs) border-t border-(--border-default) bg-(--bg-surface) px-(--spacing-lg) bar-lg pointer-coarse:gap-y-(--spacing-md)"
             data-docs-logo-lockup
           >
             <span class="me-(--spacing-xs) text-label-sm text-(--text-muted)">

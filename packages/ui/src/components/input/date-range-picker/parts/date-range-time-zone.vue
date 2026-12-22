@@ -146,7 +146,6 @@
       <SelectTrigger
         :id="triggerId"
         :data-testid="`${testId}__timezone-trigger`"
-        class="pointer-coarse:h-11"
         @keydown="onTriggerKeydown"
       >
         <template #leading>
@@ -190,7 +189,7 @@
           :value="entry.zone"
           :data-active="index === activeIndex || null"
           :data-testid="`${testId}__timezone-option`"
-          class="pointer-coarse:min-h-11 data-[active]:bg-(--bg-hover)"
+          class="data-[active]:bg-(--bg-hover)"
           @mousemove="setActive(index)"
         >
           <span class="whitespace-nowrap tabular-nums">{{ entry.label }}</span>

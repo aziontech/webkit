@@ -171,9 +171,9 @@
   }
 
   const TRIGGER_CLASS =
-    'flex min-h-10 min-w-0 flex-1 basis-48 items-center gap-(--spacing-xs) rounded-(--shape-control) text-start text-(--text-muted) ' +
+    'flex min-h-(--height-row-lg) min-w-0 flex-1 basis-48 items-center gap-(--spacing-xs) rounded-(--shape-control) text-start text-(--text-muted) ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none hover:text-(--text-default) ' +
-    "pointer-coarse:min-h-11 focus-ring after:absolute after:inset-0 after:content-['']"
+    "focus-ring after:absolute after:inset-0 after:content-['']"
 
   const CHEVRON_BOX_CLASS =
     'grid size-4 shrink-0 place-items-center text-(--text-muted) ' +
@@ -199,7 +199,9 @@
       :data-testid="`${testId}__header`"
       class="group/subagent-header relative flex flex-col gap-(--spacing-2xs)"
     >
-      <div class="flex min-h-10 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs)">
+      <div
+        class="flex min-h-(--height-row-lg) flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs)"
+      >
         <button
           v-if="expandable()"
           ref="toggleEl"
@@ -221,7 +223,7 @@
         </button>
         <div
           v-else
-          class="flex min-h-10 min-w-0 flex-1 basis-48 items-center gap-(--spacing-xs) text-(--text-muted)"
+          class="flex min-h-(--height-row-lg) min-w-0 flex-1 basis-48 items-center gap-(--spacing-xs) text-(--text-muted)"
         >
           <i
             class="az az-git-fork shrink-0 text-(--text-muted)"

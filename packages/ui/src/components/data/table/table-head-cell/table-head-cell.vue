@@ -124,9 +124,9 @@
   )
 
   const ROOT_CLASS =
-    'group/head relative flex h-12 min-w-0 items-center gap-(--spacing-xs) px-(--spacing-sm) ' +
+    'group/head relative flex h-(--height-cell-md) min-w-0 items-center gap-(--spacing-xs) px-(--spacing-sm) ' +
     'data-[sortable]:cursor-pointer data-[sortable]:select-none ' +
-    'data-[compact]:h-9 pointer-coarse:data-[compact]:h-11 pointer-coarse:data-[sortable]:data-[resizable]:pe-(--spacing-md) ' +
+    'data-[compact]:h-(--height-cell-sm) pointer-coarse:data-[sortable]:data-[resizable]:pe-(--spacing-md) ' +
     'data-[sortable]:not-data-[column-shift]:transition-colors data-[sortable]:duration-moderate-01 data-[sortable]:ease-out motion-reduce:transition-none ' +
     'data-[sortable]:hover:bg-[linear-gradient(var(--bg-hover),var(--bg-hover))] data-[sortable]:hover:text-(--text-default) ' +
     'data-[divided]:not-last:border-e-(length:--border-width-default) data-[divided]:not-last:border-solid data-[divided]:border-(--border-default) ' +

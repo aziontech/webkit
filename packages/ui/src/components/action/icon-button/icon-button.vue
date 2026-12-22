@@ -89,7 +89,8 @@
     'data-[inert]:before:hidden data-[inert]:after:hidden ' +
     'data-[loading]:cursor-wait ' +
     'data-[disabled]:cursor-not-allowed ' +
-    'data-[size=large]:size-10 data-[size=large]:text-button-lg data-[size=medium]:size-8 data-[size=medium]:text-button-md data-[size=small]:size-7 data-[size=small]:text-button-md'
+    'data-[size=large]:size-(--height-control-lg) data-[size=large]:text-button-lg data-[size=medium]:size-(--height-control-md) data-[size=medium]:text-button-md ' +
+    'data-[size=small]:size-(--height-control-sm) data-[size=small]:text-button-md'
 
   const ICON_CLASS =
     'relative z-1 inline-flex items-center justify-center ' +

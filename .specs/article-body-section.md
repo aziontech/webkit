@@ -7,7 +7,7 @@ spec_version: 9
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-22
-checksum: cd1ce7bdeef89eb9f072cf9d45c518d14f17bc3172bd458d37ef1979af5b272e
+checksum: a87ac178c5e3d562025947ab4d4bbf242d273ca1e5c710fcb8a6b8dacc2a4448
 ---
 
 # ArticleBodySection — Component Spec
@@ -166,7 +166,7 @@ The reading page of an article. A brand banner sits over a three-column grid: th
 - Container queries: none; from `lg` the grid has three columns with sticky rails.
 - Narrow (< `lg`): the column stands alone; the outline is a closed `details` disclosure ("On this page") between the byline and the prose, and the share rail follows the prose under a divider, so no control is dropped; code blocks scroll sideways inside themselves.
 - Phone (< `sm`): when the trail holds a linked crumb before the active one, the breadcrumb gives way to one back link to that parent crumb (a leading `az-chevron-left`, at least 40 px tall, `data-testid` `${testId}__back`); the headline under it names the page.
-- Touch: owned by `icon-button` and `split-button`; the community links are 44 px tall rows on a coarse pointer (`pointer-coarse:min-h-11`).
+- Touch: owned by `icon-button` and `split-button`; the community links are 44 px tall rows on a coarse pointer (`--height-touch`).
 - Reflow: no horizontal page scroll at 320 px; only a code block scrolls.
 
 ## Performance

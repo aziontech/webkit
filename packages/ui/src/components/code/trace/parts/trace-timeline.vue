@@ -33,7 +33,7 @@
     'start-[calc(var(--trace-event-at)*100%)] -ms-px w-0.5 rounded-full bg-(--text-default) ring-1 ring-(--bg-surface)'
 
   const FLAME_BAR_CLASS =
-    'absolute bottom-0 h-(--size-6) pointer-coarse:h-(--size-11) start-[calc(var(--trace-span-offset)*100%)] ' +
+    'absolute bottom-0 h-(--size-6) pointer-coarse:h-(--height-touch) start-[calc(var(--trace-span-offset)*100%)] ' +
     'flex w-[calc(var(--trace-span-width)*100%)] min-w-1 cursor-pointer items-center overflow-hidden ' +
     'rounded-(--shape-button) border transition-opacity duration-moderate-01 ease-productive-entrance outline-offset-1 ' +
     'focus-ring motion-reduce:transition-none ' +
@@ -65,7 +65,7 @@
       role="none"
       :data-level-start="(index > 0 && lanes[index - 1]?.depth !== lane.depth) || null"
       :data-testid="`${testId}__lane`"
-      class="relative box-content h-(--size-6) pointer-coarse:h-(--size-11) data-level-start:border-t data-level-start:border-(--border-muted) data-level-start:pt-(--spacing-xs)"
+      class="relative box-content h-(--size-6) pointer-coarse:h-(--height-touch) data-level-start:border-t data-level-start:border-(--border-muted) data-level-start:pt-(--spacing-xs)"
     >
       <template
         v-for="item in lane.items"

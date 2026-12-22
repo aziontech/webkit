@@ -160,7 +160,7 @@
     'grid grid-cols-[var(--trace-name)_minmax(0,1fr)] items-stretch border-b border-(--border-muted) ' +
     'group-data-[view=timeline]/trace:grid-cols-1 @max-xl/trace:group-data-[view=waterfall]/trace:grid-cols-1'
   const MINIMAP_LABEL_CLASS =
-    'flex min-w-0 items-center gap-(--spacing-xs) border-e border-(--border-muted) px-(--spacing-sm) py-(--spacing-2xs) ' +
+    'flex min-w-0 items-center gap-(--spacing-xs) border-e border-(--border-muted) px-(--spacing-sm) bar-sm ' +
     'group-data-[view=timeline]/trace:border-e-0 group-data-[view=timeline]/trace:border-b ' +
     '@max-xl/trace:group-data-[view=waterfall]/trace:border-e-0 @max-xl/trace:group-data-[view=waterfall]/trace:border-b'
   const MINIMAP_LINE_CLASS =

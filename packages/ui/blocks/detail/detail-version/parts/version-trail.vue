@@ -73,7 +73,7 @@
   </ConsoleLayout.Breadcrumb>
   <nav
     :aria-label="copy.breadcrumbLabel"
-    class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-xs) md:hidden"
+    class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) bar-md md:hidden"
   >
     <Tooltip :content="copy.backToVersions(resource.name)">
       <IconButton

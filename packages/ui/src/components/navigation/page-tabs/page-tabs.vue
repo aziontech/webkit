@@ -69,7 +69,7 @@
       <div
         v-if="$slots['actions']"
         :data-testid="`${testId}__actions`"
-        class="flex min-h-8 shrink-0 items-center gap-(--spacing-xs) @max-xl/page-tabs:ms-auto"
+        class="flex min-h-(--height-control-md) shrink-0 items-center gap-(--spacing-xs) @max-xl/page-tabs:ms-auto"
       >
         <slot name="actions" />
       </div>

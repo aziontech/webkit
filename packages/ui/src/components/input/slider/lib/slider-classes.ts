@@ -9,7 +9,7 @@ export const ROOT_CLASS =
 
 export const CONTROL_CLASS =
   'relative shrink-0 cursor-pointer touch-none select-none group-data-[readonly]:cursor-default group-data-[disabled]:cursor-not-allowed ' +
-  'data-[orientation=horizontal]:h-6 data-[orientation=horizontal]:w-full data-[orientation=horizontal]:pointer-coarse:h-11 ' +
+  'data-[orientation=horizontal]:h-6 data-[orientation=horizontal]:w-full data-[orientation=horizontal]:pointer-coarse:h-(--height-touch) ' +
   'data-[orientation=vertical]:h-full data-[orientation=vertical]:w-6 data-[orientation=vertical]:pointer-coarse:w-11'
 
 export const TRACK_CLASS =

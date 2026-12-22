@@ -9,6 +9,7 @@ import { danger } from './semantic/danger.js'
 import { illustration } from './semantic/illustration.js'
 import { info } from './semantic/info.js'
 import { interactionUtilities } from './semantic/interaction.js'
+import { height } from './semantic/height.js'
 import { layout } from './semantic/layout.js'
 import { primary } from './semantic/primary.js'
 import { ring } from './semantic/ring.js'
@@ -45,6 +46,7 @@ const COLOR_GROUPS = {
 
 const VALUE_GROUPS = {
   spacing,
+  height,
   layout,
   'z-index': zIndex,
   code,

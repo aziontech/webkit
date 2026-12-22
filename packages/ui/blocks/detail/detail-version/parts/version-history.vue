@@ -77,7 +77,7 @@
     data-testid="version-detail-history"
   >
     <header
-      class="flex min-h-14 shrink-0 items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) py-(--spacing-xs) ps-(--spacing-lg) pe-(--spacing-sm)"
+      class="flex bar-lg shrink-0 items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) ps-(--spacing-lg) pe-(--spacing-sm)"
     >
       <h2
         :id="titleId"

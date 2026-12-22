@@ -162,7 +162,7 @@
             aria-hidden="true"
           />
           <span
-            class="flex min-h-8 min-w-0 flex-1 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs)"
+            class="flex min-h-(--height-control-md) min-w-0 flex-1 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs)"
           >
             <span
               class="flex min-w-0 max-w-full grow flex-wrap items-baseline gap-x-(--spacing-xs)"

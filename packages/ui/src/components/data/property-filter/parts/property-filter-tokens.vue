@@ -115,7 +115,7 @@
         role="group"
         :aria-label="t('propertyFilter.group', { index: groupIndex + 1 })"
         :data-testid="`${testId}__group`"
-        class="flex min-w-0 max-w-full flex-wrap items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) px-(--spacing-xs) py-(--spacing-2xs)"
+        class="flex min-w-0 max-w-full flex-wrap items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) px-(--spacing-xs) py-px min-h-(--height-control-md)"
       >
         <template
           v-for="(token, index) in group.tokens"
@@ -132,7 +132,7 @@
             :disabled="disabled"
             :data-testid="`${testId}__token`"
             variant="filled"
-            size="medium"
+            size="small"
             removable
             class="max-w-full"
             @remove="(event) => removeAt(event, () => filter.removeGroupToken(groupIndex, index))"

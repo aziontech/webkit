@@ -327,7 +327,7 @@
           <li
             v-for="n in 5"
             :key="n"
-            class="flex h-8 pointer-coarse:min-h-11 items-center px-(--spacing-sm)"
+            class="flex h-(--height-row-md) items-center px-(--spacing-sm)"
           >
             <Skeleton
               variant="rectangle"

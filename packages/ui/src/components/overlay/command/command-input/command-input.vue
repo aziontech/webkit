@@ -80,7 +80,7 @@
 <template>
   <div
     ref="rowEl"
-    class="flex min-h-12 w-full items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) pointer-coarse:min-h-14"
+    class="flex bar-md w-full items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md)"
     :data-testid="testId"
     data-slot="command-input"
     :data-page="onPage ? ctx.page.value : undefined"

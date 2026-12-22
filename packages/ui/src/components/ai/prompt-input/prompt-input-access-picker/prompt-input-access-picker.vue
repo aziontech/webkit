@@ -104,7 +104,7 @@
         />
         <div
           v-if="chosen"
-          class="flex min-h-9 flex-col gap-0.5 px-(--spacing-2xs)"
+          class="flex min-h-(--height-row-md) flex-col gap-0.5 px-(--spacing-2xs)"
         >
           <span class="text-label-md text-(--text-default)">{{ chosen.label }}</span>
           <span
