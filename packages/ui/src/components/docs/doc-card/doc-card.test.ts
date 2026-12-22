@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import Default from '../../../../examples/doc-card/default.vue'
 import External from '../../../../examples/doc-card/external.vue'
+import WithActions from '../../../../examples/doc-card/with-actions.vue'
 import WithEyebrow from '../../../../examples/doc-card/with-eyebrow.vue'
 import WithoutLink from '../../../../examples/doc-card/without-link.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -70,6 +71,28 @@ describe('DocCard', () => {
       const root = getByTestId('doc-card')
       expect(root.tagName).not.toBe('A')
       expect(root.hasAttribute('href')).toBe(false)
+    })
+  })
+
+  describe('actions', () => {
+    it('keeps the controls out of the link: the title is the link and the root a block', async () => {
+      const { getByTestId, getByRole, container } = render(WithActions)
+      expect(getByTestId('doc-card').tagName).toBe('DIV')
+      const link = getByRole('link', { name: 'Applications' })
+      expect(link).toHaveAttribute('href', '/docs/applications')
+      const button = getByRole('button', { name: 'Copy prompt' })
+      expect(getByTestId('doc-card__actions')).toContainElement(button)
+      expect(link.contains(button)).toBe(false)
+      await expectNoA11yViolations(container)
+    })
+
+    it('has no link when href is empty', () => {
+      const { queryByRole, getByText } = render(DocCard, {
+        props: { title: 'T' },
+        slots: { actions: 'Copy' }
+      })
+      expect(queryByRole('link')).toBeNull()
+      expect(getByText('Copy')).toBeInTheDocument()
     })
   })
 

@@ -19,7 +19,7 @@
 
   defineOptions({ name: 'CopyPromptButton', inheritAttrs: false })
 
-  /** One coding agent the prompt works with, drawn as a mark before the label. */
+  /** One coding agent the prompt works with, drawn as a mark after the label. */
   export type CopyPromptButtonAgent = {
     /** Brand name, read by screen readers in the "Works with" description. */
     name: string
@@ -39,7 +39,7 @@
     label?: string
     /** Visible text announced after a copy; empty uses the catalog's `Copied`. */
     copiedLabel?: string
-    /** The agents whose marks lead the label, in order; an empty list draws no marks. */
+    /** The agents whose marks follow the label, in order; an empty list draws no marks. */
     agents?: CopyPromptButtonAgent[]
     /** Size token, the steps of `Button`: `large` (40px) beside a large primary action, `medium` (32px) in a console card or toolbar, `small` (28px) in a dense row. */
     size?: CopyPromptButtonSize
@@ -133,6 +133,7 @@
   }
 
   const reasoned = computed(() => props.disabled && !!props.disabledReason)
+  const layerTheme = computed(() => (props.disabled ? undefined : 'dark'))
 
   const frameEl = ref<HTMLElement | null>(null)
 
@@ -159,19 +160,26 @@
   })
 
   const BUTTON_CLASS =
-    'group/copy-prompt relative inline-flex min-w-0 max-w-full cursor-pointer items-center rounded-(--shape-button) ' +
-    'border border-(length:--border-width-default) border-(--border-default) bg-(--bg-surface) whitespace-nowrap text-(--text-default) ' +
+    'group/copy-prompt relative isolate inline-flex min-w-0 max-w-full cursor-pointer items-center rounded-(--shape-button) ' +
+    'border border-(length:--border-width-default) border-(--secondary-mask) whitespace-nowrap ' +
     'data-[size=large]:h-10 data-[size=large]:text-button-lg data-[size=medium]:h-8 data-[size=medium]:text-button-md data-[size=small]:h-7 data-[size=small]:text-button-md ' +
     'focus-ring-offset pointer-coarse:min-h-11 forced-colors:border-[ButtonBorder] ' +
-    "before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-(--bg-mask) before:opacity-0 before:content-[''] " +
-    "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-(--bg-hover) after:opacity-0 after:content-[''] " +
-    'before:transition-opacity before:duration-fast-02 before:ease-productive-entrance after:transition-opacity after:duration-fast-02 after:ease-productive-entrance ' +
-    'motion-reduce:before:transition-none motion-reduce:after:transition-none ' +
-    'not-data-[disabled]:hover:before:opacity-100 not-data-[disabled]:active:after:opacity-100 ' +
-    'data-[disabled]:cursor-not-allowed data-[disabled]:border-(--border-muted) data-[disabled]:text-(--text-disabled)'
+    'data-[disabled]:cursor-not-allowed data-[disabled]:border-transparent data-[disabled]:bg-(--bg-disabled)'
+
+  const GLOW_CLASS =
+    'absolute top-1/2 left-1/2 aspect-square w-[150%] -translate-1/2 animate-spin-settle motion-reduce:animate-none ' +
+    '[background:linear-gradient(90deg,var(--text-default),var(--brand-blue),var(--primary))] [filter:blur(12px)]'
+
+  const FILL_CLASS =
+    'absolute inset-px rounded-[inherit] transition-opacity duration-moderate-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'group-hover/copy-prompt:opacity-75'
+
+  const PRESS_CLASS =
+    'absolute inset-0 rounded-[inherit] bg-(--bg-hover) opacity-0 transition-opacity duration-fast-02 ease-productive-entrance ' +
+    'motion-reduce:transition-none group-active/copy-prompt:opacity-100'
 
   const CONTENT_CLASS =
-    'relative z-1 grid h-full w-full min-w-0 items-center ' +
+    'relative z-1 grid h-full w-full min-w-0 items-center text-(--text-default) group-data-[disabled]/copy-prompt:text-(--text-disabled) ' +
     'group-data-[size=large]/copy-prompt:px-(--spacing-md) group-data-[size=medium]/copy-prompt:px-(--spacing-sm) group-data-[size=small]/copy-prompt:px-(--spacing-xs) ' +
     'group-data-[closable]/copy-prompt:pe-9 ' +
     'transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
@@ -201,10 +209,6 @@
   const CLOSE_CLASS =
     'absolute inset-y-0 end-(--spacing-xs) z-1 flex items-center opacity-0 transition-opacity duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'group-hover/copy-prompt-frame:opacity-100 group-focus-within/copy-prompt-frame:opacity-100 pointer-coarse:opacity-100'
-
-  const AGENT_CLASS =
-    'flex size-4 shrink-0 items-center group-data-[size=large]/copy-prompt:size-5 justify-center overflow-hidden rounded-(--shape-control) ' +
-    'border border-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface-raised) not-first:-ms-(--spacing-2xs)'
 </script>
 
 <template>
@@ -237,23 +241,45 @@
         :class="BUTTON_CLASS"
         @click="onClick"
       >
-        <span :class="CONTENT_CLASS">
+        <span
+          v-if="!disabled"
+          aria-hidden="true"
+          data-theme="dark"
+          :data-testid="`${testId}__glow`"
+          class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
+        >
+          <span :class="GLOW_CLASS" />
+          <span
+            :class="FILL_CLASS"
+            class="[background-image:linear-gradient(120deg,var(--color-brand-accent-900)_17%,var(--color-brand-accent-100)_53%,var(--color-brand-accent-600)_96%)]"
+          />
+          <span
+            :class="FILL_CLASS"
+            class="bg-(--bg-backdrop)"
+          />
+          <span :class="PRESS_CLASS" />
+        </span>
+        <span
+          :data-theme="layerTheme"
+          :class="CONTENT_CLASS"
+        >
           <span
             :data-testid="`${testId}__label`"
             :aria-hidden="copied || undefined"
             :class="IDLE_CLASS"
           >
+            <span class="truncate">{{ idleLabel }}</span>
             <span
               v-if="agents.length"
               aria-hidden="true"
               :data-testid="`${testId}__agents`"
-              class="flex shrink-0 items-center"
+              class="flex shrink-0 items-center gap-(--spacing-2xs) group-data-[size=large]/copy-prompt:sm:gap-(--spacing-xs)"
             >
               <span
                 v-for="agent in agents"
                 :key="agent.name"
                 :data-agent="agent.name"
-                :class="AGENT_CLASS"
+                class="flex size-4 shrink-0 items-center justify-center group-data-[size=large]/copy-prompt:size-5"
               >
                 <ThirdPartyLogo
                   v-if="agent.logo"
@@ -261,16 +287,15 @@
                   :src="agent.logo"
                   variant="current"
                   decorative
-                  size="small"
+                  class="size-full"
                 />
                 <i
                   v-else
                   :class="agent.icon"
-                  class="text-label-sm leading-none"
+                  class="text-label-md leading-none group-data-[size=large]/copy-prompt:text-label-lg"
                 />
               </span>
             </span>
-            <span class="truncate">{{ idleLabel }}</span>
           </span>
           <span
             :aria-hidden="copied ? undefined : 'true'"
@@ -287,6 +312,7 @@
     </Tooltip>
     <span
       v-if="closable"
+      :data-theme="layerTheme"
       :class="CLOSE_CLASS"
     >
       <Tooltip

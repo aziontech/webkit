@@ -20,8 +20,8 @@ test('the home hero has no prompt button, and each role card copies its own prom
     template.indexOf('v-for="(section, position) in sections"')
   )
   assert.match(role, /<CopyPromptButton[^>]*:value="path\.prompt"/s)
-  assert.match(page, /prompt: buildPrompt,\s*promptLabel: t\.copyBuildPrompt/)
-  assert.match(page, /prompt: contributePrompt,\s*promptLabel: t\.copyContributePrompt/)
+  assert.match(page, /prompt: buildPrompt\b/)
+  assert.match(page, /prompt: contributePrompt\b/)
 })
 
 test('the For AI page copies the contributor prompt in its Contribute section', () => {
@@ -51,6 +51,6 @@ test('the docs catalog drops the old prompt and names each prompt button', () =>
   const i18n = read('apps/docs/src/lib/i18n.ts')
   assert.doesNotMatch(i18n, /\bagentPrompt:/)
   assert.doesNotMatch(i18n, /\bhomeNote:/)
-  for (const key of ['copyBuildPrompt', 'copyContributePrompt'])
+  for (const key of ['copyContributePrompt'])
     assert.match(i18n, new RegExp(`\\b${key}: '[^']+'`), key)
 })

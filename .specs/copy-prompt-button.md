@@ -3,18 +3,18 @@ name: copy-prompt-button
 category: action
 structure: monolithic
 status: implemented
-spec_version: 17
+spec_version: 18
 template: 2
-checksum: a83d2e9f30a407743a4f4debc8835613d3d486ddd1135767722bf543711d97f0
+checksum: 744ae0b13dba36f14b5fd81d4b7b88373efe6e07315d2927ab6ceb149eaf21fa
 created: 2026-11-12
-last_updated: 2026-12-18
+last_updated: 2026-12-22
 ---
 
 # CopyPromptButton — Component Spec
 
 ## Purpose
 
-The "Copy prompt" button of a docs or product home: one outline chip that copies a ready-made prompt for a coding agent and, before its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and Cursor by default), each in a small framed tile, the tiles overlapping. It has the look of the copy prompt in the console sidebar: the page's surface with a `--border-default` frame, the hover and pressed state layers of an outline `Button`, a press that shrinks the content slightly, and a copied state that blurs the label out and the check with `Copied` in, in the same place. It follows the page theme, so it sits beside a primary button as the quieter second action, and a tooltip says what it does. The marks are decorative: an agent given as an `az-color` icon glyph keeps its brand colours, and an agent given as a `logo` file is drawn by `ThirdPartyLogo` flattened to the label's ink; their names reach screen readers as the button's description ("Works with Claude, ChatGPT, Gemini, and Cursor", the names joined as a list in the locale with `Intl.ListFormat`). With `closable` a dismiss button sits inside the chip's end edge, shown on hover and focus, and dismissing removes the chip from the layout.
+The "Copy prompt" button of a docs or product home: one dark chip that copies a ready-made prompt for a coding agent and, after its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and Cursor by default). It carries the AI treatment that sets it apart from every other button (owner decision CPB-1, 2026-12-22): a blurred glow of white, brand blue and the logo orange that turns once behind it and rests, the brand-accent gradient over the glow, and a dark scrim over both that holds the white label at contrast. It is dark in both themes: its layers and label render under `data-theme="dark"`, while the button, its border and its focus ring stay in the page theme. A tooltip says what it does, and the copied state blurs the label out and the check with `Copied` in, in the same place. The marks are decorative: an agent given as an `az-color` icon glyph keeps its brand colours, and an agent given as a `logo` file is drawn by `ThirdPartyLogo` flattened to the label's ink; their names reach screen readers as the button's description ("Works with Claude, ChatGPT, Gemini, and Cursor", the names joined as a list in the locale with `Intl.ListFormat`). With `closable` a dismiss button sits inside the chip's end edge, shown on hover and focus, and dismissing removes the chip from the layout.
 
 ## When to use
 
@@ -34,7 +34,7 @@ The "Copy prompt" button of a docs or product home: one outline chip that copies
 - `DocAgentCard`: the docs-home card that places this button in its left column.
 - `DocHero`: the docs-home masthead whose `actions` slot holds `Get started` and this button.
 - `CopyButton`: the icon-only copy control; this button shares its clipboard fallback.
-- `HighlightButton`: the AI-flow button with the glow and gradient; this chip stays an outline control so the two do not repeat each other.
+- `HighlightButton`: the AI-flow action button, which follows the page theme; this chip is dark in both themes and only copies a prompt.
 - `ThirdPartyLogo`: draws an agent mark from its asset file in the chip's ink.
 
 ## Best practices
@@ -75,7 +75,7 @@ The "Copy prompt" button of a docs or product home: one outline chip that copies
 | `value`          | `string`                  | —                               | true     | The prompt copied to the clipboard on activation.                                                                                                                                                           |
 | `label`          | `string`                  | `''`                            | false    | Visible text and accessible name while idle; empty uses the catalog's `Copy prompt`.                                                                                                                        |
 | `copiedLabel`    | `string`                  | `''`                            | false    | Visible text announced after a copy; empty uses the catalog's `Copied`.                                                                                                                                     |
-| `agents`         | `CopyPromptButtonAgent[]` | Claude, ChatGPT, Gemini, Cursor | false    | The agents whose marks lead the label, in order; each is `{ name, icon?, logo? }`, drawn from `logo` through `ThirdPartyLogo` when set and from the `icon` glyph otherwise (the default marks are `az` glyphs; `az-color` icons keep their brand colour); an empty list draws no marks. |
+| `agents`         | `CopyPromptButtonAgent[]` | Claude, ChatGPT, Gemini, Cursor | false    | The agents whose marks follow the label, in order; each is `{ name, icon?, logo? }`, drawn from `logo` through `ThirdPartyLogo` when set and from the `icon` glyph otherwise (the default marks are `az` glyphs; `az-color` icons keep their brand colour); an empty list draws no marks. |
 | `size`           | `CopyPromptButtonSize`    | `'large'`                       | false    | Size token, the steps of `Button`: `large` (40px) beside a large primary action, `medium` (32px) in a console card or toolbar, `small` (28px) in a dense row. `CopyPromptButtonSize` is `'small' \| 'medium' \| 'large'`. |
 | `disabled`       | `boolean`                 | `false`                         | false    | Disables the button; `copy` is not emitted.                                                                                                                                                                 |
 | `disabledReason` | `string`                  | `''`                            | false    | Why the copy is unavailable. While `disabled`, the button stays focusable and carries this text as its title.                                                                                               |
@@ -100,8 +100,8 @@ _none_
 
 ## States
 
-- Visual states: `idle`, `hover` (the `--bg-mask` layer fades in, as on an outline `Button`), `active` (pressed: the `--bg-hover` layer adds one step, and the content shrinks to 97 %, except under reduced motion), `focus-visible` (ring), `copied` (for two seconds the idle label and marks blur out and lift 4px while the check and `Copied` blur in from 4px below, both in one grid cell, so the width does not change; the check grows from half size; each state is centred in the cell, so the shorter copied label sits in the middle of the chip), `disabled` (the frame drops to `--border-muted` and the label and any `logo` mark to `--text-disabled`; the cursor is `not-allowed` and there is no hover, press or shrink; the `az-color` glyphs are background-image SVGs with fixed colours, so they keep their brand colours when disabled), `dismissed` (`open` is false: the chip and its dismiss button unmount).
-- `data-size` on the button mirrors `size` and switches its height, label type, padding, gap and mark tiles.
+- Visual states: `idle`, `hover` (the gradient and the scrim fade to 75 % and the glow shows through), `active` (pressed: the `--bg-hover` layer adds one step, and the content shrinks to 97 %, except under reduced motion), `focus-visible` (ring), `copied` (for two seconds the idle label and marks blur out and lift 4px while the check and `Copied` blur in from 4px below, both in one grid cell, so the width does not change; the check grows from half size; each state is centred in the cell, so the shorter copied label sits in the middle of the chip), `disabled` (the AI layers are not drawn, the chip leaves `data-theme="dark"` and takes the page theme's disabled fill and text, like a disabled `Button`; the cursor is `not-allowed` and there is no hover, press or shrink; an `az-color` glyph keeps its brand colours), `dismissed` (`open` is false: the chip and its dismiss button unmount).
+- `data-size` on the button mirrors `size` and switches its height, label type, padding, gap and mark size.
 - `data-state` on the button is `idle` or `copied`, and it alone drives both label states: the idle label is shown and the copied one hidden while `idle`, and the reverse while `copied`; the hidden one rests above (idle label) or below (copied), is `opacity-0`, `pointer-events-none` and `aria-hidden`. `data-disabled` mirrors `disabled`.
 - Not applicable: `loading`, `empty`, `error`, `readonly`, `invalid`, `open`/`closed` (the tooltip owns its own open state).
 
@@ -109,7 +109,8 @@ _none_
 
 | Trigger              | Animation / Transition                                                                                                                                                                                                                 | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                   |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- |
-| hover / press        | the state layers' `before:transition-opacity` and `after:transition-opacity` (`duration-fast-02 ease-productive-entrance`), and the content's `transition-transform duration-fast-02 ease-productive-entrance` to `scale-97` while pressed | semantic (fast-02 · productive entrance)               | `motion-reduce:before:transition-none`, `motion-reduce:after:transition-none`, `motion-reduce:transition-none` |
+| on mount | the glow layer turns once and rests (4.2 s, so it stops by itself within 5 s, WCAG 2.2.2): `animate-spin-settle` | catalog `spin-settle`, as `HighlightButton` | `motion-reduce:animate-none` |
+| hover / press | the gradient and scrim layers' `transition-opacity duration-moderate-02 ease-productive-entrance`, the pressed layer's `transition-opacity duration-fast-02 ease-productive-entrance`, and the content's `transition-transform duration-fast-02 ease-productive-entrance` to `scale-97` while pressed | semantic (fast-02, moderate-02 · productive entrance) | `motion-reduce:transition-none` |
 | copied / back to idle | the shown label: `transition duration-moderate-02 ease-productive-entrance` to `opacity-100 blur-none`; the hidden one: `duration-moderate-01 ease-productive-exit` to `opacity-0 blur-xs` and `translate-y-1` / `-translate-y-1`; the check: `transition-transform duration-moderate-02 ease-expressive-entrance` from `scale-50` | semantic (moderate-01, moderate-02 · productive entrance and exit, expressive entrance) | `motion-reduce:transition-none` (the label swaps at once)   |
 | dismiss reveal       | the close button fades in while the frame is hovered or holds focus: `transition-opacity duration-fast-02 ease-productive-entrance` from `opacity-0` to `opacity-100`; always shown on a coarse pointer | semantic (fast-02 · productive entrance) | `motion-reduce:transition-none` |
 | tooltip open / close | owned by `Tooltip` (its popup scale-in and scale-out)                                                                                                                                                                                  | semantic                                               | `motion-reduce:animate-none` (in `Tooltip`)               |
@@ -118,17 +119,18 @@ _none_
 
 | Region   | Token (TOKENS.md)                                                                                                                                                         |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| surface  | `var(--bg-surface)`                                                                                                                                                       |
-| frame    | `var(--border-default)` 1px border                                                                                                                                        |
-| hover    | `var(--bg-mask)` state layer                                                                                                                                              |
+| frame    | `var(--secondary-mask)` border |
+| glow     | `var(--text-default)`, `var(--brand-blue)` and `var(--primary)` on a 90° axis, blurred |
+| gradient | `var(--color-brand-accent-900)`, `var(--color-brand-accent-100)`, `var(--color-brand-accent-600)` on a 120° axis |
+| scrim    | `var(--bg-backdrop)` |
 | pressed  | `var(--bg-hover)` state layer                                                                                                                                             |
 | label    | `.text-button-lg` at `large`, `.text-button-md` at `medium` and `small`; `var(--text-default)`                                                                                                                                  |
 | copied   | the check at `.text-body-sm`, the label in `var(--text-default)`                                                                                                          |
-| marks    | the agent's mark (an `az` glyph at `.text-label-sm`, or the brand-colour `az-color` glyph when the agent's `icon` says so), or a `logo` file through `ThirdPartyLogo variant="current"`, size `small`, in the label's ink; each in a tile of 20px at `large` and 16px at `medium` and `small`: `var(--bg-surface-raised)`, `var(--border-muted)` border, `var(--shape-control)` |
+| marks    | the agent's mark (an `az` glyph at `.text-label-lg` at `large` and `.text-label-md` below, or an `az-color` glyph), or a `logo` file through `ThirdPartyLogo variant="current"`, in the label's ink; each in a box of 20px at `large` and 16px at `medium` and `small` |
 | shape    | `var(--shape-button)`                                                                                                                                                     |
-| spacing  | on both sides `var(--spacing-md)` at `large`, `var(--spacing-sm)` at `medium`, `var(--spacing-xs)` at `small`; `var(--spacing-xs)` gap (`var(--spacing-sm)` from `sm` at `large`); the tiles overlap by 4px; 36px reserved at the end for the dismiss button with `closable` |
+| spacing  | on both sides `var(--spacing-md)` at `large`, `var(--spacing-sm)` at `medium`, `var(--spacing-xs)` at `small`; `var(--spacing-xs)` gap (`var(--spacing-sm)` from `sm` at `large`); 36px reserved at the end for the dismiss button with `closable` |
 | focus    | `var(--ring-color)` ring, offset on `var(--bg-canvas)`                                                                                                                    |
-| disabled | `var(--border-muted)`, `var(--text-disabled)`                                                                                                                             |
+| disabled | `var(--bg-disabled)`, `var(--text-disabled)` |
 
 ## Theme gaps
 
@@ -145,7 +147,7 @@ _none_
 - Disabled with a reason: with `disabledReason` on a `disabled` chip, the button carries `aria-disabled` instead of the native `disabled` attribute, keeps its tab stop, shows the disabled look (`data-disabled`) and the reason as its `title`; nothing is copied and `copy` is not emitted.
 - Keyboard map: `Tab` focuses the chip, then the dismiss button when `closable`; `Enter` and `Space` copy on the chip and dismiss on the dismiss button; `Esc` closes an open tooltip (owned by `Tooltip`).
 - Visible focus: the `focus-ring-offset` theme utility (a 2px `--ring-color` ring, offset on `--bg-canvas`).
-- Contrast: the label is `--text-default` on `--bg-surface`, a documented passing pair in both themes, and the hover and pressed layers stay translucent enough to keep it above 4.5:1. The marks are decorative brand logos on a `--bg-surface-raised` tile and carry no text.
+- Contrast: the white label and marks sit on the 80% black scrim at rest; on hover the scrim keeps 60% black, which holds white text above 4.5:1 even over the white end of the glow, in both page themes.
 - Touch target: 40, 32 or 28 px tall by `size`; `pointer-coarse:min-h-11` raises every size to 44 px.
 - Extension points: the inner button carries `data-slot="copy-prompt-button"` and the `data-testid` fallback `copy-prompt-button` (the consumer's `data-testid` wins; the frame, label, agents, tooltip, close button and fallback popover derive `copy-prompt-button__frame`, `__label`, `__agents`, `__tooltip`, `__close` and `__fallback` from it). Consumer attributes and `class` land on the inner button, not on the frame span; the frame is not a styling surface. The typed surface is the exported `CopyPromptButtonProps`, `CopyPromptButtonSize` and `CopyPromptButtonAgent`.
 - `motion-reduce:transition-none` on every transition: under reduced motion the label swaps at once and nothing scales (the pressed content keeps `scale-100` with `motion-reduce:`).
@@ -168,7 +170,7 @@ _none_
 
 ## Right-to-left
 
-- Layout: logical utilities only (`ps-`/`pe-`, `gap-`); the marks lead at the inline start, the label follows them and the dismiss button sits at the inline end. The state layers are symmetric, and the copied swap moves only on the block axis.
+- Layout: logical utilities only (`ps-`/`pe-`, `gap-`); the label leads at the inline start, the marks follow it and the dismiss button sits at the inline end. The glow, gradient and scrim layers are symmetric, and the copied swap moves only on the block axis.
 - Icons: brand marks and the dismiss `×` are not mirrored.
 - Keyboard: no arrow keys.
 
@@ -188,7 +190,7 @@ _none_
 
 - Default: the chip with the default agents, beside a primary `Get started`.
 - Sizes: `small`, `medium` and `large` side by side.
-- Disabled: `disabled`: the frame, label and `logo` marks take the disabled tokens, the `az-color` marks keep their colours, and nothing is copied.
+- Disabled: `disabled`: the AI layers go, the chip takes the disabled fill and text, and nothing is copied.
 - DisabledReason: `disabled-reason` says why the prompt is unavailable: the chip stays focusable, carries the reason as its title and copies nothing, and the reason is also shown beside it so keyboard and touch users can read it.
 - Agents: a custom agent list.
 - LabelOnly: use where agent marks would crowd the row: `:agents="[]"` leaves the label alone, with no description.

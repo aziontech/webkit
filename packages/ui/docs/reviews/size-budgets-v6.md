@@ -8697,3 +8697,8 @@ Budget-raise: sidebar-menu-filter 45.35 KB → 45.5 KB (measured 45.45 KB): it d
 Budget-raise: navigation-menu 28.5 KB → 28.6 KB (measured 28.55 KB): its active link paints its own highlight until the sliding highlight is measured, so the server HTML shows it (DB-9).
 Budget-raise: navigation-menu-list 13.45 KB → 13.55 KB (measured 13.51 KB): its active link paints its own highlight until the sliding highlight is measured, so the server HTML shows it (DB-9).
 Budget-raise: navigation-menu-trigger 12.9 KB → 12.95 KB (measured 12.92 KB): its active link paints its own highlight until the sliding highlight is measured, so the server HTML shows it (DB-9).
+Budget-raise: copy-prompt-button 14.5 KB → 14.75 KB (measured 14.69 KB): the copy prompt chip draws its glow, gradient and scrim again (CPB-1).
+Budget-raise: agent-setup-card 54.65 KB → 54.95 KB (measured 54.93 KB): the copy prompt chip draws its glow, gradient and scrim again (CPB-1).
+Budget-raise: doc-agent-card 20.65 KB → 20.9 KB (measured 20.87 KB): the copy prompt chip draws its glow, gradient and scrim again (CPB-1).
+Budget-raise: doc-card 2.55 KB → 2.8 KB (measured 2.78 KB): a DocCard takes an `actions` slot, and its title becomes the link with it (CPB-1).
+Budget-raise: doc-markdown 43.65 KB → 43.85 KB (measured 43.83 KB): a DocCard takes an `actions` slot, and its title becomes the link with it (CPB-1).

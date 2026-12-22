@@ -35,7 +35,7 @@
   {
     "name": "doc-markdown",
     "path": "src/components/docs/doc-markdown/doc-markdown.vue",
-    "limit": "43.65 KB",
+    "limit": "43.85 KB",
     "entryOnly": true
   },
   {
@@ -52,7 +52,7 @@
   {
     "name": "copy-prompt-button",
     "path": "src/components/action/copy-prompt-button/copy-prompt-button.vue",
-    "limit": "14.5 KB",
+    "limit": "14.75 KB",
     "entryOnly": true
   },
   {
@@ -63,7 +63,7 @@
   {
     "name": "doc-agent-card",
     "path": "src/components/docs/doc-agent-card/doc-agent-card.vue",
-    "limit": "20.65 KB",
+    "limit": "20.9 KB",
     "entryOnly": true
   },
   {
@@ -256,7 +256,7 @@
   {
     "name": "doc-card",
     "path": "src/components/docs/doc-card/doc-card.vue",
-    "limit": "2.55 KB"
+    "limit": "2.8 KB"
   },
   {
     "name": "doc-card-group",
@@ -1479,7 +1479,7 @@
   {
     "name": "agent-setup-card",
     "path": "src/components/ai/agent-setup-card/agent-setup-card.vue",
-    "limit": "54.65 KB",
+    "limit": "54.95 KB",
     "entryOnly": true
   },
   {

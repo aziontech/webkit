@@ -44,14 +44,27 @@
 
   const testId = computed(() => (attrs['data-testid'] as string) ?? 'doc-card')
 
-  defineSlots<{
+  const slots = defineSlots<{
     /** Card copy. */
     default(): unknown
     /** The leading mark, when a font glyph will not do. Replaces `icon`. */
     icon(): unknown
+    /** Controls at the foot of the card, such as a CopyPromptButton. With them the card is a block and its title is the link, stretched over the rest of the card. */
+    actions(): unknown
   }>()
 
   const isLink = computed(() => safeHref(props.href) !== null)
+
+  const isLinkRoot = () => isLink.value && !slots.actions
+  const linkAttrs = computed(() =>
+    isLink.value
+      ? {
+          href: props.href,
+          target: props.target,
+          rel: props.target === '_blank' ? 'noopener noreferrer' : undefined
+        }
+      : {}
+  )
 
   const isExternal = computed(
     () => props.target === '_blank' || /^(https?:)?\/\/|^mailto:/.test(props.href)
@@ -60,7 +73,7 @@
   const ROOT_CLASS =
     'group relative flex h-full flex-col bg-(--bg-surface) p-(--spacing-xl) no-underline transition-colors duration-moderate-01 ease-productive-entrance ' +
     'in-data-[columns=3]:lg:p-(--spacing-lg) in-data-[columns=3]:lg:pe-(--spacing-8) in-data-[columns=4]:lg:p-(--spacing-lg) in-data-[columns=4]:lg:pe-(--spacing-8) ' +
-    'hover:bg-(--bg-hover) focus-visible:z-10 focus-ring-inset motion-reduce:transition-none'
+    'hover:bg-(--bg-hover) focus-visible:z-10 focus-ring-inset has-[[data-stretched]:focus-visible]:z-10 has-[[data-stretched]:focus-visible]:outline-2 has-[[data-stretched]:focus-visible]:-outline-offset-2 has-[[data-stretched]:focus-visible]:outline-(--ring-color) motion-reduce:transition-none'
 
   const ICON_CLASS =
     'mb-(--spacing-md) size-6 text-(length:--size-6) leading-none text-(--text-muted) ' +
@@ -73,14 +86,11 @@
 
 <template>
   <component
-    :is="isLink ? 'a' : 'div'"
+    :is="isLinkRoot() ? 'a' : 'div'"
     data-slot="doc-card"
-    v-bind="$attrs"
+    v-bind="{ ...$attrs, ...(isLinkRoot() ? linkAttrs : {}) }"
     :data-testid="testId"
     data-doc-chrome
-    :href="isLink ? href : undefined"
-    :target="isLink ? target : undefined"
-    :rel="isLink && target === '_blank' ? 'noopener noreferrer' : undefined"
     :class="ROOT_CLASS"
   >
     <span
@@ -99,13 +109,18 @@
       class="text-overline-sm text-(--text-muted)"
       >{{ eyebrow }}</span
     >
-    <span class="text-heading-xs text-(--text-default)"
+    <component
+      :is="isLink && !isLinkRoot() ? 'a' : 'span'"
+      v-bind="isLinkRoot() ? {} : linkAttrs"
+      :data-testid="`${testId}__title`"
+      :data-stretched="(isLink && !isLinkRoot()) || undefined"
+      class="text-heading-xs text-(--text-default) no-underline outline-none data-[stretched]:after:absolute data-[stretched]:after:inset-0 data-[stretched]:after:content-['']"
       >{{ title
       }}<span
         v-if="isLink && target === '_blank'"
         class="sr-only"
         >{{ ` ${t('common.newTab')}` }}</span
-      ></span
+      ></component
     >
     <span
       v-if="$slots['default'] || label"
@@ -139,5 +154,12 @@
       ]"
       aria-hidden="true"
     />
+    <div
+      v-if="$slots['actions']"
+      :data-testid="`${testId}__actions`"
+      class="relative z-1 flex flex-wrap items-center gap-(--spacing-sm) self-start pt-(--spacing-md)"
+    >
+      <slot name="actions" />
+    </div>
   </component>
 </template>

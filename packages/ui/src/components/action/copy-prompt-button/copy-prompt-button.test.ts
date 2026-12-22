@@ -54,6 +54,21 @@ describe('CopyPromptButton', () => {
     expect(getByTestId('copy-prompt-button__label')).toMatchTextContent('Copy prompt')
   })
 
+  it('is dark in both page themes and keeps the button itself in the page theme (CPB-1)', () => {
+    const { getByRole, getByTestId } = render(CopyPromptButton, { props: { value: PROMPT } })
+    const layers = getByTestId('copy-prompt-button__glow')
+    expect(layers).toHaveAttribute('data-theme', 'dark')
+    expect(layers).toHaveAttribute('aria-hidden', 'true')
+    expect(getByRole('button')).not.toHaveAttribute('data-theme')
+    const label = getByTestId('copy-prompt-button__label')
+    expect(label.closest('[data-theme]')).toHaveAttribute('data-theme', 'dark')
+    layers.style.color = 'var(--text-default)'
+    expect(getComputedStyle(label).color).toBe(getComputedStyle(layers).color)
+    const page = getByTestId('copy-prompt-button__frame')
+    page.style.color = 'var(--text-default)'
+    expect(getComputedStyle(label).color).not.toBe(getComputedStyle(page).color)
+  })
+
   it('maps size to the Button heights, large by default', () => {
     const { getAllByRole } = render(SizesExample)
     const buttons = getAllByRole('button', { name: 'Copy prompt' })

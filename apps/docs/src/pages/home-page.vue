@@ -26,8 +26,7 @@
       icon: 'az az-code',
       text: t.pathBuildBody,
       link: t.pathBuildLink,
-      prompt: buildPrompt,
-      promptLabel: t.copyBuildPrompt
+      prompt: buildPrompt
     },
     {
       to: '/ai#contribute',
@@ -35,8 +34,7 @@
       icon: 'az az-git-pull-request',
       text: t.pathContributeBody,
       link: t.pathContributeLink,
-      prompt: contributePrompt,
-      promptLabel: t.copyContributePrompt
+      prompt: contributePrompt
     }
   ])
 
@@ -156,30 +154,24 @@
           {{ t.pathsLead }}
         </p>
       </header>
-      <div class="grid grid-cols-1 gap-(--layout-group-gap) sm:grid-cols-2">
-        <div
+      <DocCardGroup
+        :columns="2"
+        :mobile-columns="1"
+      >
+        <DocCard
           v-for="path in paths"
           :key="path.to"
-          class="flex flex-col gap-(--spacing-md)"
+          :href="path.to"
+          :title="path.title"
+          :icon="path.icon"
+          :label="path.text"
+          :link-label="path.link"
         >
-          <DocCardGroup
-            :columns="1"
-            :mobile-columns="1"
-          >
-            <DocCard
-              :href="path.to"
-              :title="path.title"
-              :icon="path.icon"
-              :label="path.text"
-              :link-label="path.link"
-            />
-          </DocCardGroup>
-          <CopyPromptButton
-            :value="path.prompt"
-            :label="path.promptLabel"
-          />
-        </div>
-      </div>
+          <template #actions>
+            <CopyPromptButton :value="path.prompt" />
+          </template>
+        </DocCard>
+      </DocCardGroup>
     </section>
 
     <section

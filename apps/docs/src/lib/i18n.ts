@@ -301,7 +301,6 @@ const en = {
   pathContributeTitle: 'Start contributing',
   pathContributeBody:
     'Azion UI is built by AI agents, with any coding agent. Every change starts from a GitHub issue, then a spec or a block brief, a second-agent review, the build, every gate and a pull request. Demo flows are built the same way, from blocks.',
-  copyBuildPrompt: 'Copy the build prompt',
   copyContributePrompt: 'Copy the contributor prompt',
   pathContributeLink: 'How Azion UI is built',
   forAi: 'Azion UI for AI',

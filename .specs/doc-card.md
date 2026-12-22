@@ -3,17 +3,17 @@ name: doc-card
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 3
-checksum: 43a9f3be115e16256cb789bf682a343f1a92c57a34e4c73f9bafe25c98f0ad4f
+spec_version: 4
+checksum: e48fcfc840e191e3dbb45c1ac0c2273b362eee72ce04cf80474457638004b8f1
 created: 2026-08-22
-last_updated: 2026-12-17
+last_updated: 2026-12-22
 ---
 
 # DocCard — Component Spec
 
 ## Purpose
 
-One cell of the grid a documentation page scans across: a leading glyph, an optional eyebrow, the title, the copy, and an optional call-to-action row at the foot. It renders as an anchor when it has an `href` and as a plain block when it does not, so a card is either a destination or a statement: never a dead link.
+One cell of the grid a documentation page scans across: a leading glyph, an optional eyebrow, the title, the copy, and an optional call-to-action row at the foot. It renders as an anchor when it has an `href` and as a plain block when it does not, so a card is either a destination or a statement: never a dead link. With the `actions` slot filled the root is a block whose title is the link, stretched over the card, so the controls sit inside the card and never inside an anchor.
 
 ## When to use
 
@@ -79,11 +79,13 @@ One cell of the grid a documentation page scans across: a leading glyph, an opti
 | --------- | ----- | ----------------------------------------------------------------- |
 | `default` | —     | Card copy.                                                        |
 | `icon`    | —     | The leading mark, when a font glyph will not do. Replaces `icon`. |
+| `actions` | —     | Controls at the foot of the card, such as a `CopyPromptButton`. With them the card is a block and its title is the link, stretched over the rest of the card. |
 
 ## States
 
 - Visual states: `default`, `hover` and `focus-visible`, the last two only when the card is a link
-- The root element switches on data, not on an `as` prop: an anchor when `href` is set, a plain block otherwise
+- The root element switches on data, not on an `as` prop: an anchor when `href` is set and the `actions` slot is empty, a plain block otherwise
+- `data-stretched` marks the title link that covers the card while `actions` is filled; the actions sit above it
 - `data-doc-chrome` is the `DocProse` contract (prose rules stop at the card's edge)
 
 ## Motion & Animations
@@ -119,6 +121,7 @@ One cell of the grid a documentation page scans across: a leading glyph, an opti
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: a linked card takes `focus-ring-inset` on the anchor root.
+- With `actions`, the title is the link (its name is the title alone) and each control is its own stop after it; focus on the title outlines the whole card in `--ring-color`.
 - Keyboard map: `Tab` reaches a linked card; `Enter` follows it. A card with no `href` is not focusable and not announced as interactive.
 - ARIA: the accessible name is the card's own title text, the anchor wraps the content, so nothing is duplicated into an `aria-label`. The glyph is decorative (`aria-hidden`).
 - A card that leaves the documentation (absolute URL, `mailto:`, or explicit `target="_blank"`) carries `rel="noopener noreferrer"` and swaps the chevron for a diagonal arrow, so the destination change is visible and not colour-only. The arrow mirrors in right-to-left, so it points up and toward the inline end and its hover nudge moves the way it points.
@@ -138,6 +141,7 @@ One cell of the grid a documentation page scans across: a leading glyph, an opti
 - Default: a single linked card with a glyph, copy and a call-to-action row.
 - With eyebrow: the overline above the title.
 - External: an external destination with `target="_blank"`, the diagonal arrow and the new-tab announcement.
+- With actions: a linked card with a `CopyPromptButton` in `actions`. Justified: the root element and the link target change with the slot.
 - Without link: a card with no `href`. Justified: the root element itself changes with `href`, which the linked stories cannot show.
 
 ## Constraints — DO NOT
