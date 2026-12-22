@@ -21,6 +21,10 @@ const sameParams = (params: URLSearchParams): string =>
     .sort()
     .join('&')
 
+const sharesServerHtml = (): boolean =>
+  getCurrentInstance()?.vnode.el != null ||
+  (hasInjectionContext() && inject(ssrContextKey, null) !== null)
+
 export function useCollectionUrl<T extends object, C extends CollectionColumn>(
   options: UseCollectionOptions<T, C>,
   s: CollectionState<T>,
@@ -46,9 +50,7 @@ export function useCollectionUrl<T extends object, C extends CollectionColumn>(
     applyingUrl = false
     written = sameParams(url.adapter.read())
   }
-  const onServer = hasInjectionContext() && inject(ssrContextKey, null) !== null
-  const hydrating = getCurrentInstance()?.vnode.el != null
-  const applyOnMount = (onServer || hydrating) && readsOnlyInBrowser(url.adapter)
+  const applyOnMount = sharesServerHtml() && readsOnlyInBrowser(url.adapter)
   if (!applyOnMount) applyUrl()
   whenMounted(() => {
     if (applyOnMount) applyUrl()
