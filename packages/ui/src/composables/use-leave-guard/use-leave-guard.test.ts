@@ -1,8 +1,10 @@
+import { render } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { commands } from 'vitest/browser'
 import { effectScope, nextTick, ref } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
+import LeaveGuardFixture from '../../test/leave-guard.fixture.vue'
 import {
   hasUnsavedChanges,
   installLeaveGuard,
@@ -169,5 +171,6 @@ describe('useLeaveGuard', () => {
     expect(first.error).toBeNull()
     expect(first.html).toContain('clean')
     expect(second.html).toContain('clean')
+    expect(render(LeaveGuardFixture).container.innerHTML).toBe(second.html)
   })
 })

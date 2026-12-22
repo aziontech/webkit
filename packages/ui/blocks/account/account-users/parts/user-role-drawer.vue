@@ -4,12 +4,10 @@
   import DrawerDescription from '@aziontech/ui/drawer-description'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
-  import Field from '@aziontech/ui/field'
   import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
-  import Select from '@aziontech/ui/select'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
@@ -19,8 +17,9 @@
   import { computed, ref, watch } from 'vue'
 
   import type { UsersRole, UsersUser } from '../account-users.vue'
-  import { displayName, roleHintOf, roleLabel, USERS_ROLES } from '../account-users-format'
+  import { displayName } from '../account-users-format'
   import { USERS_COPY, type UsersCopy } from '../users-copy'
+  import UserRoleField from './user-role-field.vue'
   import UsersLeaveDialog from './users-leave-dialog.vue'
 
   const props = withDefaults(
@@ -38,8 +37,6 @@
   const nextRole = defineModel<UsersRole>('role', { required: true })
 
   const copy = computed<UsersCopy>(() => ({ ...USERS_COPY, ...props.labels }))
-
-  const roleHint = computed(() => roleHintOf(copy.value, nextRole.value))
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const formEl = ref<HTMLFormElement | null>(null)
@@ -91,26 +88,11 @@
             <DrawerDescription>
               {{ copy.editRoleDescription(pending ? displayName(pending) : '') }}
             </DrawerDescription>
-            <Field>
-              <Field.Label for="user-role">{{ copy.role }}</Field.Label>
-              <Select
-                v-model="nextRole"
-                size="large"
-                class="w-full"
-              >
-                <Select.Trigger id="user-role" />
-                <Select.Content>
-                  <Select.Item
-                    v-for="role in USERS_ROLES"
-                    :key="role.value"
-                    :value="role.value"
-                  >
-                    {{ roleLabel(copy, role.value) }}
-                  </Select.Item>
-                </Select.Content>
-              </Select>
-              <Field.Description>{{ roleHint }}</Field.Description>
-            </Field>
+            <UserRoleField
+              id="user-role"
+              v-model="nextRole"
+              :copy="copy"
+            />
           </div>
         </PanelBody>
         <PanelFooter>

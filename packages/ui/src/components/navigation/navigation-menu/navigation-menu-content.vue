@@ -17,6 +17,7 @@
   } from './composables/use-navigation-menu-context'
   import { useTransitionStatus } from './composables/use-transition-status'
   import { resolveHostElement } from './lib/host-element'
+  import { passthroughAttrsOf } from './lib/passthrough-attrs'
   import { waitForCloseTransition } from './presets/animations'
 
   defineOptions({ name: 'NavigationMenuContent', inheritAttrs: false })
@@ -33,13 +34,7 @@
   defineSlots<{ default(): unknown }>()
 
   const attrs = useAttrs()
-  const passthroughAttrs = computed(() => {
-    const rest = { ...attrs }
-    delete rest.class
-    delete rest.style
-    delete rest['data-testid']
-    return rest
-  })
+  const passthroughAttrs = computed(() => passthroughAttrsOf(attrs))
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'navigation-menu-content'
   )

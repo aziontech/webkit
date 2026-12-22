@@ -73,7 +73,8 @@
   const ROOT_CLASS =
     'group relative flex h-full flex-col bg-(--bg-surface) p-(--spacing-xl) no-underline transition-colors duration-moderate-01 ease-productive-entrance ' +
     'in-data-[columns=3]:lg:p-(--spacing-lg) in-data-[columns=3]:lg:pe-(--spacing-8) in-data-[columns=4]:lg:p-(--spacing-lg) in-data-[columns=4]:lg:pe-(--spacing-8) ' +
-    'hover:bg-(--bg-hover) focus-visible:z-10 focus-ring-inset has-[[data-stretched]:focus-visible]:z-10 has-[[data-stretched]:focus-visible]:outline-2 has-[[data-stretched]:focus-visible]:-outline-offset-2 has-[[data-stretched]:focus-visible]:outline-(--ring-color) motion-reduce:transition-none'
+    'hover:bg-(--bg-hover) focus-visible:z-10 focus-ring-inset has-[[data-stretched]:focus-visible]:z-10 ' +
+    'has-[[data-stretched]:focus-visible]:outline-2 has-[[data-stretched]:focus-visible]:-outline-offset-2 has-[[data-stretched]:focus-visible]:outline-(--ring-color) motion-reduce:transition-none'
 
   const ICON_CLASS =
     'mb-(--spacing-md) size-6 text-(length:--size-6) leading-none text-(--text-muted) ' +

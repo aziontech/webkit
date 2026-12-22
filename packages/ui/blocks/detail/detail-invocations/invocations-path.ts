@@ -22,6 +22,39 @@ const originState = (copy: InvocationsCopy, run: InvocationsInvocation): PathSta
   return { label: copy.stateAnswered, severity: 'success', spanId: 'origin' }
 }
 
+const routeNodes = (
+  copy: InvocationsCopy,
+  fn: InvocationsFunction,
+  run: InvocationsInvocation
+): InvocationPathNode[] => [
+  {
+    key: 'service',
+    eyebrow: copy.nodeService,
+    icon: 'az az-globe',
+    title: fn.service,
+    label: copy.stateLive,
+    severity: 'success',
+    spanId: '',
+    fields: [
+      { label: copy.fieldAddress, value: fn.serviceAddress },
+      { label: copy.fieldLocation, value: run.location }
+    ]
+  },
+  {
+    key: 'resource',
+    eyebrow: copy.nodeResource,
+    icon: 'az az-box',
+    title: fn.resource,
+    label: copy.stateActive,
+    severity: 'success',
+    spanId: '',
+    fields: [
+      { label: copy.fieldMatchedRule, value: fn.rule },
+      { label: copy.fieldPhase, value: fn.phase }
+    ]
+  }
+]
+
 export const invocationPath = (
   copy: InvocationsCopy,
   fn: InvocationsFunction,
@@ -33,32 +66,7 @@ export const invocationPath = (
     return span ? formatDuration(span.duration) : copy.notReached
   }
   return [
-    {
-      key: 'service',
-      eyebrow: copy.nodeService,
-      icon: 'az az-globe',
-      title: fn.service,
-      label: copy.stateLive,
-      severity: 'success',
-      spanId: '',
-      fields: [
-        { label: copy.fieldAddress, value: fn.serviceAddress },
-        { label: copy.fieldLocation, value: run.location }
-      ]
-    },
-    {
-      key: 'resource',
-      eyebrow: copy.nodeResource,
-      icon: 'az az-box',
-      title: fn.resource,
-      label: copy.stateActive,
-      severity: 'success',
-      spanId: '',
-      fields: [
-        { label: copy.fieldMatchedRule, value: fn.rule },
-        { label: copy.fieldPhase, value: fn.phase }
-      ]
-    },
+    ...routeNodes(copy, fn, run),
     {
       key: 'function',
       eyebrow: copy.nodeFunction,

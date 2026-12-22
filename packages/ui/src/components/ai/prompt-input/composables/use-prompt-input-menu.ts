@@ -56,6 +56,24 @@ function withReference(
   return [...references, { trigger, value: option.value, label: option.label }]
 }
 
+function insertOption(
+  el: HTMLTextAreaElement,
+  current: PromptInputQuery,
+  option: PromptInputMenuOption
+): { text: string; position: number } {
+  const inserted = `${current.menu.trigger}${option.label} `
+  const before = el.value.slice(0, current.start) + inserted
+  return {
+    text: before + el.value.slice(el.selectionStart ?? el.value.length),
+    position: before.length
+  }
+}
+
+function placeCaret(el: HTMLTextAreaElement, position: number): void {
+  el.focus()
+  el.setSelectionRange(position, position)
+}
+
 export function usePromptInputMenu(
   textareaEl: Readonly<Ref<HTMLTextAreaElement | null>>,
   menus: () => PromptInputMenu[],
@@ -90,19 +108,12 @@ export function usePromptInputMenu(
     const current = query.value
     const el = textareaEl.value
     if (!current || !el) return
-    const text = el.value
-    const inserted = `${current.menu.trigger}${option.label} `
-    const next =
-      text.slice(0, current.start) + inserted + text.slice(el.selectionStart ?? text.length)
-    el.value = next
-    model.value = next
+    const { text, position } = insertOption(el, current, option)
+    el.value = text
+    model.value = text
     references.value = withReference(references.value, current.menu.trigger, option)
     query.value = null
-    const position = current.start + inserted.length
-    void nextTick(() => {
-      el.focus()
-      el.setSelectionRange(position, position)
-    })
+    void nextTick(() => placeCaret(el, position))
   }
 
   function onMenuKeydown(event: KeyboardEvent): boolean {

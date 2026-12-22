@@ -61,7 +61,8 @@ export function useDonutInteraction(
   }
 
   function onPressOutside(event: PointerEvent): void {
-    if (!touched || ringEl.value?.contains(event.target as Node)) return
+    if (!touched) return
+    if (event.target instanceof Node && ringEl.value?.contains(event.target)) return
     touched = false
     setActive(null)
   }

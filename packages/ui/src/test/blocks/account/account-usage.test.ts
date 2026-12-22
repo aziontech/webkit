@@ -37,7 +37,7 @@ describe('account/account-usage', () => {
     expect(
       text
         .join(' ')
-        .match(/\p{Nd}/gu)
+        .match(/\p{Decimal_Number}/gu)
         ?.join('')
     ).toMatch(/^[0-9]+$/)
   })

@@ -12,7 +12,7 @@ export function useComboboxKeyboard(
   active: Ref<number>,
   open: Ref<boolean>,
   expanded: Ref<boolean>,
-  typing: Ref<boolean>,
+  typing: Readonly<Ref<boolean>>,
   setOpen: (next: boolean) => void,
   scroll: () => void,
   commit: UseComboboxCommitReturn,

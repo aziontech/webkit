@@ -43,7 +43,8 @@
     'data-[columns=3]:lg:[&>*:last-child:nth-child(odd)]:col-span-1 data-[columns=4]:lg:[&>*:last-child:nth-child(odd)]:col-span-1 ' +
     'after:hidden after:bg-(--bg-canvas) ' +
     'data-[columns=3]:lg:has-[>:last-child:not(:nth-child(3n))]:after:block data-[columns=3]:lg:has-[>:last-child:nth-child(3n+1)]:after:col-span-2 ' +
-    'data-[columns=4]:lg:has-[>:last-child:not(:nth-child(4n))]:after:block data-[columns=4]:lg:has-[>:last-child:nth-child(4n+1)]:after:col-span-3 data-[columns=4]:lg:has-[>:last-child:nth-child(4n+2)]:after:col-span-2'
+    'data-[columns=4]:lg:has-[>:last-child:not(:nth-child(4n))]:after:block data-[columns=4]:lg:has-[>:last-child:nth-child(4n+1)]:after:col-span-3 ' +
+    'data-[columns=4]:lg:has-[>:last-child:nth-child(4n+2)]:after:col-span-2'
 </script>
 
 <template>

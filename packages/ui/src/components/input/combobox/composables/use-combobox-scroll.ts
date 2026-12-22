@@ -15,7 +15,7 @@ export function useComboboxScroll(
   panelEl: Ref<HTMLElement | null>,
   selectedValue: () => string,
   expanded: ComputedRef<boolean>,
-  typing: Ref<boolean>
+  typing: Readonly<Ref<boolean>>
 ): UseComboboxScrollReturn {
   const lazyLists = new Map<string, LazyList>()
   const setLazy = (key: string, el: unknown) => {

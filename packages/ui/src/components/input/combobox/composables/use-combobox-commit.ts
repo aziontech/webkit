@@ -14,8 +14,9 @@ export interface UseComboboxCommitReturn {
 
 export function useComboboxCommit(
   model: Ref<string>,
-  text: Ref<string>,
-  typing: Ref<boolean>,
+  text: Readonly<Ref<string>>,
+  typing: Readonly<Ref<boolean>>,
+  setText: (value: string, isTyping: boolean) => void,
   props: { allowCustom: boolean },
   exactMatch: (value: string) => ComboboxOption | undefined,
   displayOf: (value: string) => string,
@@ -28,15 +29,13 @@ export function useComboboxCommit(
 
   const commitOption = (option: ComboboxOption) => {
     if (option.disabled) return
-    typing.value = false
-    text.value = optionLabel(option)
+    setText(optionLabel(option), false)
     setModel(option.value)
     close()
   }
 
   const commitCustom = (event: CommitEvent, value: string) => {
-    typing.value = false
-    text.value = value
+    setText(value, false)
     if (value !== model.value) {
       setModel(value)
       onCreate(event, value)
@@ -50,13 +49,11 @@ export function useComboboxCommit(
   }
 
   const restore = () => {
-    typing.value = false
-    text.value = displayOf(model.value)
+    setText(displayOf(model.value), false)
   }
 
   const reset = () => {
-    typing.value = false
-    text.value = ''
+    setText('', false)
     setModel('')
   }
 

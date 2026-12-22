@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, nextTick, ref, useAttrs, watch } from 'vue'
 
+  import { useElementListener } from '../../../../composables/use-element-listener'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import Button from '../../../action/button/button.vue'
@@ -28,6 +29,7 @@
   const { t } = useTranslate({ command: en.command })
   const placeholderText = computed(() => props.placeholder || t('command.placeholder'))
   const ctx = useCommandContext()
+  const rowEl = ref<globalThis.HTMLElement | null>(null)
   const fieldEl = ref<globalThis.HTMLInputElement | null>(null)
 
   const onPage = computed(() => ctx.page.value !== '')
@@ -42,6 +44,8 @@
     event.preventDefault()
     focusField()
   }
+
+  useElementListener(rowEl, 'mousedown', onRowMousedown)
 
   function goBack() {
     ctx.popPage()
@@ -75,11 +79,11 @@
 
 <template>
   <div
+    ref="rowEl"
     class="flex min-h-12 w-full items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) pointer-coarse:min-h-14"
     :data-testid="testId"
     data-slot="command-input"
     :data-page="onPage ? ctx.page.value : undefined"
-    @mousedown="onRowMousedown"
   >
     <Button
       v-if="onPage"

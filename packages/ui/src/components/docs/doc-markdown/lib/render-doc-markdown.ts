@@ -166,6 +166,17 @@ function renderChrome(
   )
 }
 
+function renderChildren(
+  ctx: Ctx,
+  node: ComponentNode,
+  component: Component,
+  own: boolean
+): VNodeChild[] {
+  return own && ctx.tags.inlineBody.has(component)
+    ? renderBody(ctx, node.children, ctx.tags.paragraphBody.has(component))
+    : renderNodes(ctx, node.children, false)
+}
+
 function renderComponent(ctx: Ctx, node: ComponentNode, key: number): VNodeChild {
   const override = toRaw(ctx.overrides)[node.name]
   const builtIn = override ? undefined : renderBuiltIn(ctx, node, key)
@@ -181,10 +192,7 @@ function renderComponent(ctx: Ctx, node: ComponentNode, key: number): VNodeChild
   }
   if (!override && ctx.tags.chrome.has(component))
     return renderChrome(ctx, node, component, values, key)
-  const inBody = !override && ctx.tags.inlineBody.has(component)
-  const children = inBody
-    ? renderBody(ctx, node.children, ctx.tags.paragraphBody.has(component))
-    : renderNodes(ctx, node.children, false)
+  const children = renderChildren(ctx, node, component, !override)
   if (children.length) slots['default'] = () => children
   return h(component, { key, ...values }, slots)
 }

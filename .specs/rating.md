@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 5
 template: 2
-checksum: 20a2581fa149de963788b229a5a1c1eec85b647d2fefe197e731fbd0527c07c3
+checksum: affbff452c9bbe47fd870ebdf48d2e048738c150b4ce893d66c16e2c8cbd0c75
 created: 2026-11-23
 last_updated: 2026-12-22
 ---

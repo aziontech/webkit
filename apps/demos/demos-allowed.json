@@ -63,6 +63,7 @@
     "src/lib/support.ts": "Mock support store: tickets, customers and canned responses seeded from the block samples.",
     "src/lib/products.ts": "Mock build products store: deployments, applications, domains, connectors, custom pages and marketplace integrations seeded from the block samples; no UI.",
     "src/lib/application-tabs.ts": "The application page's state over the applications store: the active version, the topology bindings and the settings of each application; no UI.",
+    "src/lib/leave.ts": "Router glue of the leave guard: askBeforeLeaving installs the unsaved-changes question for the app (tabs that keep the draft skip it), reaches tells whether a navigation went through, and useSettledLeave leaves a page after its save without asking; no UI.",
     "src/lib/mock-request.ts": "useMockRequest: the loading flag and timer of a mock request (refresh, save), cleared with the page, and useMockSave, whose save still lands after the page is left; no UI.",
     "src/lib/copy-name.ts": "uniqueCopyName: the next free '<name>-copy-N' for a duplicated record; no UI.",
     "src/lib/download.ts": "downloadFile: saves a text file the mock built (a .pem, a file's contents) through a Blob link; pdfHref: a one-page PDF of the given lines as a data URL, for an invoice; no UI.",

@@ -3,7 +3,7 @@ name: slider
 category: input
 structure: monolithic
 status: implemented
-checksum: 566ea6c9c902a6385c1f85b8fdc8786cd85d84ad4ee6f20337e75992ccba4470
+checksum: c4da82ce851dd56def6c3d11a926c25959d36d530be232518697280f66d4703c
 spec_version: 5
 created: 2026-11-10
 last_updated: 2026-12-22

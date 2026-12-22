@@ -80,7 +80,7 @@
   const redraws = ref(0)
 
   onMounted(() => {
-    const root = tagEl.value?.$el as HTMLElement | undefined
+    const root: HTMLElement | undefined = tagEl.value?.$el
     const icon = root?.querySelector(':scope > i')
     if (icon && !icon.className.includes(ICONS[state.value])) redraws.value += 1
   })

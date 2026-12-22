@@ -3,7 +3,7 @@ name: tree
 category: data
 structure: monolithic
 status: implemented
-checksum: 72f992231f5edf4b611199ffd7af41b54c104e91df3b296ab00346306604a1a3
+checksum: 23308d7c9b782feab1e5cfc194eafbac4079e7a2dae8ae7766b6c0ee7291c769
 spec_version: 18
 template: 2
 created: 2026-11-10

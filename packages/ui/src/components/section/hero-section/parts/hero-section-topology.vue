@@ -24,7 +24,8 @@
     'flex w-full flex-col rounded-(--shape-card) border-solid border-[length:var(--border-width-default,1px)] border-(--border-default) bg-(--bg-surface) shadow-(--shadow-xs) ' +
     'transition-colors duration-moderate-01 ease-productive-entrance hover:border-(--border-strong) has-[:focus-visible]:border-(--border-strong) motion-reduce:transition-none ' +
     'has-[[data-lit]]:border-(--primary) has-[[data-lit]]:before:pointer-events-none has-[[data-lit]]:before:absolute has-[[data-lit]]:before:inset-0 ' +
-    'has-[[data-lit]]:before:rounded-[inherit] has-[[data-lit]]:before:shadow-[var(--hero-section-glow-start)_var(--accent),var(--hero-section-glow-end)_var(--primary),0_0_20px_-8px_var(--primary)] ' +
+    'has-[[data-lit]]:before:rounded-[inherit] ' +
+    'has-[[data-lit]]:before:shadow-[var(--hero-section-glow-start)_var(--accent),var(--hero-section-glow-end)_var(--primary),0_0_20px_-8px_var(--primary)] ' +
     'rtl:has-[[data-lit]]:before:shadow-[var(--hero-section-glow-end)_var(--accent),var(--hero-section-glow-start)_var(--primary),0_0_20px_-8px_var(--primary)] ' +
     "has-[[data-lit]]:before:content-['']"
 </script>

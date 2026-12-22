@@ -2,7 +2,7 @@
   {
     "name": "css-button",
     "imports": ["button"],
-    "limit": "12.05 KB"
+    "limit": "12.1 KB"
   },
   {
     "name": "css-console",
@@ -22,7 +22,7 @@
       "empty-state",
       "chart"
     ],
-    "limit": "29.7 KB"
+    "limit": "30.05 KB"
   },
   {
     "name": "css-icons",

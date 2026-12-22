@@ -28,8 +28,13 @@
 
   defineProps<Props>()
 
+  const EVENT_MARK_CLASS =
+    'pointer-events-none absolute -bottom-0.5 h-[calc(var(--size-6)+0.25rem)] pointer-coarse:h-[calc(var(--size-11)+0.25rem)] ' +
+    'start-[calc(var(--trace-event-at)*100%)] -ms-px w-0.5 rounded-full bg-(--text-default) ring-1 ring-(--bg-surface)'
+
   const FLAME_BAR_CLASS =
-    'absolute bottom-0 h-(--size-6) pointer-coarse:h-(--size-11) start-[calc(var(--trace-span-offset)*100%)] flex w-[calc(var(--trace-span-width)*100%)] min-w-1 cursor-pointer items-center overflow-hidden ' +
+    'absolute bottom-0 h-(--size-6) pointer-coarse:h-(--size-11) start-[calc(var(--trace-span-offset)*100%)] ' +
+    'flex w-[calc(var(--trace-span-width)*100%)] min-w-1 cursor-pointer items-center overflow-hidden ' +
     'rounded-(--shape-button) border transition-opacity duration-moderate-01 ease-productive-entrance outline-offset-1 ' +
     'focus-ring motion-reduce:transition-none ' +
     'data-dimmed:opacity-40 ' +
@@ -114,7 +119,7 @@
           :style="{ '--trace-event-at': String(mark.at) }"
           :data-testid="`${testId}__event`"
           aria-hidden="true"
-          class="pointer-events-none absolute -bottom-0.5 h-[calc(var(--size-6)+0.25rem)] pointer-coarse:h-[calc(var(--size-11)+0.25rem)] start-[calc(var(--trace-event-at)*100%)] -ms-px w-0.5 rounded-full bg-(--text-default) ring-1 ring-(--bg-surface)"
+          :class="EVENT_MARK_CLASS"
         />
       </template>
     </div>

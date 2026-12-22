@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: 46ba149f6418c5eee57092780de999a372fc8a3a26f8258e6bd011af0ce6db8f
+checksum: 3d17a43ad287c8538330ca65adb830003cdc1f322b27f1486ff9696238b5fd35
 created: 2026-09-25
 last_updated: 2026-12-22
 ---

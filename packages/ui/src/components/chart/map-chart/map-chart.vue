@@ -122,7 +122,10 @@
   const { width: stageWidth, height: stageHeight } = useElementSize(stageEl)
   const geometry = useMapChartGeometry(() => props.regions.length)
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'map-chart')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'map-chart'
+  })
   const summaryId = `${uid}-summary`
   const patternId = `${uid}-cell`
 

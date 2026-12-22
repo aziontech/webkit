@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: 8bcdcbd904815c6e9b326d9c81941c70d13524bb2132aa6bae1508000ddf93b0
+checksum: 7f800e486bdc0dabcc6007e7aca8d57281a84a3f829ea8593e85cbaccf48bf74
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=479-870
   node_id: 479:870

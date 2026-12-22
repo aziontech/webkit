@@ -3,7 +3,7 @@ name: subagent-card
 category: ai
 structure: monolithic
 status: implemented
-checksum: 1647bf6ca660678de283e0c25aa9b57992b22e0461fa971db99aeebd36fc4ba8
+checksum: b3ba21c9ba57fb70545685af37405cde680e343edfb2767774cb99f74a3a0c0f
 stability: preview
 spec_version: 8
 template: 2

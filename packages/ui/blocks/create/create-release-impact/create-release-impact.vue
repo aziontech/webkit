@@ -383,9 +383,9 @@
           <div
             class="flex w-full gap-(--spacing-xs) @xl/save-bar:w-fit @xl/save-bar:gap-(--spacing-sm)"
           >
-            <div class="min-w-0 flex-1 @xl/save-bar:flex-none">
+            <div class="flex min-w-0 flex-1 @xl/save-bar:flex-none">
               <Button
-                class="w-full align-top"
+                class="w-full"
                 :label="copy.cancel"
                 variant="outline"
                 size="medium"
@@ -406,30 +406,32 @@
                 @confirm="confirmDeploy"
               >
                 <template #trigger>
-                  <Button
-                    class="w-full align-top"
-                    variant="primary"
-                    size="medium"
-                    icon="az az-cloud-upload"
-                    :disabled="!canDeploy"
-                    :loading="deploying"
-                    :aria-keyshortcuts="
-                      shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined
-                    "
-                  >
-                    {{ deploying ? copy.deploying : copy.deployRelease }}
-                    <span
-                      v-if="!deploying && shortcutsEnabled"
-                      class="max-lg:hidden"
-                      aria-hidden="true"
+                  <span class="flex">
+                    <Button
+                      class="w-full"
+                      variant="primary"
+                      size="medium"
+                      icon="az az-cloud-upload"
+                      :disabled="!canDeploy"
+                      :loading="deploying"
+                      :aria-keyshortcuts="
+                        shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined
+                      "
                     >
-                      <Kbd
-                        meta
-                        key-name="enter"
-                        size="small"
-                      />
-                    </span>
-                  </Button>
+                      {{ deploying ? copy.deploying : copy.deployRelease }}
+                      <span
+                        v-if="!deploying && shortcutsEnabled"
+                        class="max-lg:hidden"
+                        aria-hidden="true"
+                      >
+                        <Kbd
+                          meta
+                          key-name="enter"
+                          size="small"
+                        />
+                      </span>
+                    </Button>
+                  </span>
                 </template>
               </ConfirmDialog>
             </div>

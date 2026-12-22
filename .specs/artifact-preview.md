@@ -8,7 +8,7 @@ spec_version: 9
 template: 2
 created: 2026-11-11
 last_updated: 2026-12-22
-checksum: 356b4b00eff5bfc72175011f575069393596251f71d8c9c0da4e5fc32c24c3d7
+checksum: aa656747eef621994cc92c4bbc8618ad3ca5bbbadb77a707751a209b1835d11d
 ---
 
 # ArtifactPreview — Component Spec

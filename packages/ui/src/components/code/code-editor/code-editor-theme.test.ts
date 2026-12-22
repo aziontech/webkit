@@ -190,10 +190,10 @@ describe('CodeEditor', () => {
       view.unmount()
     })
   })
-})
 
-describe('CodeEditor problems', () => {
-  it.each(['ltr', 'rtl'] as const)('keeps a message beside its line number (%s)', (dir) => {
-    expect(Math.abs(messageSide(dir))).toBeLessThanOrEqual(1)
+  describe('problems', () => {
+    it.each(['ltr', 'rtl'] as const)('keeps a message beside its line number (%s)', (dir) => {
+      expect(Math.abs(messageSide(dir))).toBeLessThanOrEqual(1)
+    })
   })
 })

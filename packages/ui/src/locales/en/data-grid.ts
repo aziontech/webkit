@@ -10,7 +10,7 @@ export const dataGrid = {
     one: 'Pasted {count} cell, {skippedCells}',
     other: 'Pasted {count} cells, {skippedCells}'
   },
-  skipped: { other: '{count} skipped' },
+  skipped: { one: '{count} skipped', other: '{count} skipped' },
   pasteReadonly: 'Read-only, nothing pasted',
   true: 'Yes',
   false: 'No'

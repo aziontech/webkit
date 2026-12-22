@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { chatThread, savedAnswer } from '../../../../../apps/demos/src/lib/copilot-chats'
-import { runSql } from '../../../../../apps/demos/src/lib/sql-engine'
+import { chatThread, savedAnswer } from '../../../../apps/demos/src/lib/copilot-chats'
+import { runSql } from '../../../../apps/demos/src/lib/sql-engine'
 
 const query = (sql: string) => {
   const result = runSql(sql)

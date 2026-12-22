@@ -12,10 +12,10 @@
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
-  import { cn } from '../../../utils/cn'
   import IconButton from '../../action/icon-button/icon-button.vue'
   import Tooltip from '../../overlay/tooltip/tooltip.vue'
   import ScrollArea from '../scroll-area/scroll-area.vue'
+  import { useSidebarClasses } from './composables/use-sidebar-classes'
   import { useSidebarFocus } from './composables/use-sidebar-focus'
   import { useSidebarKeys } from './composables/use-sidebar-keys'
   import { useSidebarLeave } from './composables/use-sidebar-leave'
@@ -23,6 +23,7 @@
   import { SIDEBAR_ICON_RAIL_TOKEN, useSidebarRail } from './composables/use-sidebar-rail'
   import { useSidebarRailMotion } from './composables/use-sidebar-rail-motion'
   import { useSidebarSettled } from './composables/use-sidebar-settled'
+  import { useSidebarStyle } from './composables/use-sidebar-style'
   import { SidebarInjectionKey } from './injection-key'
   import {
     COLUMN_EXPAND_CLASS,
@@ -30,14 +31,7 @@
     EXPAND_CLASS,
     EXPAND_HINT_CLASS,
     NAV_CLASS,
-    RESIZE_INDICATOR_CLASS,
-    sidebarFooterBandClass,
-    sidebarFooterRegionClass,
-    sidebarFooterSlotClass,
-    sidebarHeaderClass,
-    sidebarInnerClass,
-    sidebarRailClass,
-    sidebarScrollClass
+    RESIZE_INDICATOR_CLASS
   } from './lib/sidebar-classes'
 
   defineOptions({
@@ -118,8 +112,9 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'sidebar')
 
+  const mode = useSidebarMode(props)
   const { collapseMode, iconMode, columnMode, trackMode, hasTrigger, railEnabled, leavesLayout } =
-    useSidebarMode(props)
+    mode
 
   const { hydrated, settled } = useSidebarSettled()
 
@@ -217,46 +212,24 @@
 
   const setRailEl = (el: unknown) => (railEl.value = (el as globalThis.HTMLElement | null) ?? null)
 
-  const cssVars = computed(() => {
-    if (!railEnabled.value) return {}
-    return {
-      '--sidebar-width': width.value == null ? undefined : `${width.value}px`,
-      '--sidebar-min-width': `var(${props.minWidthToken})`,
-      '--sidebar-max-width': `var(${props.maxWidthToken})`,
-      '--sidebar-rail-width': iconMode.value
-        ? `calc(var(${SIDEBAR_ICON_RAIL_TOKEN}) + 1px)`
-        : undefined
-    }
+  const asideStyle = useSidebarStyle({
+    width,
+    minWidthToken: () => props.minWidthToken,
+    maxWidthToken: () => props.maxWidthToken,
+    enabled: railEnabled,
+    iconMode,
+    trackStyle
   })
 
-  const asideStyle = computed(() => ({ ...cssVars.value, ...trackStyle.value }))
-
-  const rootClass = computed(() =>
-    cn(
-      'flex h-full min-h-0 w-full min-w-0 flex-col',
-      'border-e border-(--border-muted) bg-(--bg-surface)',
-      railEnabled.value
-        ? sidebarRailClass(
-            iconMode.value ? 'icon' : columnMode.value ? 'column' : null,
-            props.resizable
-          )
-        : undefined,
-      attrs.class
-    )
-  )
-
-  const headerRegionClass = computed(() => sidebarHeaderClass(rail.value))
-
-  const innerClass = computed(() => sidebarInnerClass(trackMode.value))
-
-  const footerRegionClass = computed(() => sidebarFooterRegionClass(hasTrigger.value))
-
-  const footerBandClass = () =>
-    sidebarFooterBandClass(hasTrigger.value, rail.value, Boolean(slots['footer']))
-
-  const footerSlotClass = () => sidebarFooterSlotClass(hasTrigger.value, rail.value)
-
-  const scrollClass = () => sidebarScrollClass(Boolean(slots['header']))
+  const {
+    rootClass,
+    headerRegionClass,
+    innerClass,
+    footerRegionClass,
+    footerBandClass,
+    footerSlotClass,
+    scrollClass
+  } = useSidebarClasses({ mode, rail, resizable: () => props.resizable, attrs, slots })
 </script>
 
 <template>

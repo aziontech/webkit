@@ -17,7 +17,7 @@ export interface SourcesItem {
   icon?: string
   /** Organisation behind the page (`Acme Inc.`), shown between the site and the date on the line under the title when there is no `description`. */
   publisher?: string
-  /** When the page was published, shown as a medium date in the reader's locale after the publisher when there is no `description`; a date-only ISO string (`2026-06-16`) reads as that calendar day. */
+  /** When the page was published, shown as a medium date in the reader's locale after the publisher when no `description` is set; a date-only ISO string (`2026-06-16`) reads as that day. */
   publishedAt?: string | number | Date
   /** `false` lists the source under More (searched, not cited in the text); left out, it counts as cited. */
   cited?: boolean

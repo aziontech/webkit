@@ -3,7 +3,7 @@ name: conversation-history
 category: ai
 structure: monolithic
 status: implemented
-checksum: f33ec11c410d74b988830199774cc09e27cfbe14a09626b36d0cc71088e327cd
+checksum: b1187d8e610a05601a0c892ff2beeeecf473c051dca106cfb8c566aace50e911
 spec_version: 23
 template: 2
 created: 2026-11-11

@@ -3,7 +3,7 @@ import { type Ref, watch } from 'vue'
 export type UseComboboxSearchReturn = (text: string) => void
 
 export function useComboboxSearch(
-  typing: Ref<boolean>,
+  typing: Readonly<Ref<boolean>>,
   props: { filter: boolean },
   onSearch: (text: string) => void
 ): UseComboboxSearchReturn {

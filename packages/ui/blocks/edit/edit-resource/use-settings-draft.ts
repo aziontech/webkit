@@ -9,7 +9,7 @@ import {
   watch
 } from 'vue'
 
-import { type SaveFailureText, useSaveFailure } from './use-save-failure'
+import { type SaveFailureText, useSaveFailure, type UseSaveFailureReturn } from './use-save-failure'
 
 export interface UseSettingsDraftOptions<T> {
   /** Unsaved edits the form opens with on top of the record, so it starts dirty; a record that arrives later replaces them. */
@@ -53,6 +53,31 @@ export interface UseSettingsDraftReturn<T> {
 
 const copyOf = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 
+const settled = (saving: ComputedRef<boolean>) =>
+  new Promise<void>((resolve) => {
+    if (!saving.value) return resolve()
+    const stop = watch(saving, (next) => {
+      if (next) return
+      stop()
+      resolve()
+    })
+  })
+
+const landSave = <T>(
+  options: UseSettingsDraftOptions<T>,
+  failure: UseSaveFailureReturn,
+  commit: () => void
+) => {
+  const message = toValue(options.error) ?? ''
+  if (message) {
+    failure.show(message)
+    options.onFailed?.(message)
+    return
+  }
+  commit()
+  options.onSaved?.()
+}
+
 export function useSettingsDraft<T extends object>(
   record: MaybeRefOrGetter<T>,
   options: UseSettingsDraftOptions<T> = {}
@@ -72,22 +97,12 @@ export function useSettingsDraft<T extends object>(
     options.onReset?.()
   }
 
-  const settled = () =>
-    new Promise<void>((resolve) => {
-      if (!saving.value) return resolve()
-      const stop = watch(saving, (next) => {
-        if (next) return
-        stop()
-        resolve()
-      })
-    })
-
   const leave = useLeaveGuard(() => form as T, {
     scope: 'tab',
     onDiscard: restore,
     onSave: () => {
       save()
-      return settled()
+      return settled(saving)
     }
   })
   leave.commit(savedCopy())
@@ -101,16 +116,7 @@ export function useSettingsDraft<T extends object>(
     }
   )
 
-  const land = () => {
-    const message = toValue(options.error) ?? ''
-    if (message) {
-      failure.show(message)
-      options.onFailed?.(message)
-      return
-    }
-    leave.commit()
-    options.onSaved?.()
-  }
+  const land = () => landSave(options, failure, () => leave.commit())
 
   watch(saving, (now, before) => {
     if (now) failure.dismiss()

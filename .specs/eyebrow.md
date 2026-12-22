@@ -7,7 +7,7 @@ spec_version: 9
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=6482-17218
   node_id: 6482:17218
-checksum: f2f82e80a54bc520c88fe3f6638f0486386049af807f340a256dd727b4d7d9cf
+checksum: bd795a559031567e67e282bff6d544c8302505e13ceee8332ac4fe3ae98f3a81
 created: 2026-11-10
 last_updated: 2026-12-22
 ---

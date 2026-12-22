@@ -8,7 +8,7 @@ spec_version: 7
 template: 2
 created: 2026-11-19
 last_updated: 2026-12-22
-checksum: 5c23612d0f026d2d71d7263b32b5f6338a437eae059fbb9700b43259d9267694
+checksum: df6cff45c8cd61ae7c9053b3a3747d2ff3b816b3aeba05383d6a2e4864328fa5
 ---
 
 # PromptQueue — Component Spec

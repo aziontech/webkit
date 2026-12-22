@@ -52,6 +52,15 @@
     const links = !row.value && edges.value.some((edge) => edge.from === node.id)
     return Number(Boolean(links)) + Number(Boolean(node.message || node.fields?.length))
   }
+
+  const BOX_CLASS =
+    'mx-auto flex w-full max-w-(--container-xl) flex-col gap-(--spacing-sm) ' +
+    'group-data-[row]/pending:max-w-none group-data-[row]/pending:flex-row group-data-[row]/pending:justify-center ' +
+    'group-data-[row]/pending:gap-(--spacing-2xl) group-data-[row]/pending:data-[align=center]:items-center'
+
+  const COLUMN_CLASS =
+    'm-0 flex min-w-0 list-none flex-col gap-(--spacing-sm) p-0 group-data-[row]/pending:w-(--size-56) ' +
+    'group-data-[uniform]/pending:group-data-[row]/pending:w-(--size-60) group-data-[row]/pending:gap-(--spacing-lg)'
 </script>
 
 <template>
@@ -65,12 +74,12 @@
     <div
       ref="boxEl"
       :data-align="diagram?.props.align"
-      class="mx-auto flex w-full max-w-(--container-xl) flex-col gap-(--spacing-sm) group-data-[row]/pending:max-w-none group-data-[row]/pending:flex-row group-data-[row]/pending:justify-center group-data-[row]/pending:gap-(--spacing-2xl) group-data-[row]/pending:data-[align=center]:items-center"
+      :class="BOX_CLASS"
     >
       <ul
         v-for="(column, index) in columns"
         :key="index"
-        class="m-0 flex min-w-0 list-none flex-col gap-(--spacing-sm) p-0 group-data-[row]/pending:w-(--size-56) group-data-[uniform]/pending:group-data-[row]/pending:w-(--size-60) group-data-[row]/pending:gap-(--spacing-lg)"
+        :class="COLUMN_CLASS"
       >
         <li
           v-for="node in column"

@@ -64,7 +64,7 @@
   const columns = computed(() => columnsOf(props.pane.lines))
   const minWidth = computed(
     () =>
-      `calc(${columns.value} * (1ch + var(--text-body-code-sm-letter-spacing, 0rem)) + 2 * var(--spacing-sm, 0rem))`
+      `calc(${columns.value} * 1ch + ${columns.value} * var(--text-body-code-sm-letter-spacing, 0rem) + 2 * var(--spacing-sm, 0rem))`
   )
 
   const lineLabel = (line: number) => (props.padLineNumbers ? padLineNumber(line) : String(line))

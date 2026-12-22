@@ -3,7 +3,7 @@ name: donut-chart
 category: chart
 structure: monolithic
 status: implemented
-checksum: 592958b802fd9df716cc7f9f00b970fadce0c4cb1ac8d62c6b9bde892aab08eb
+checksum: 324d33de0c9b4a8a7ee4f37ede3102695ba4b26c23aba8759b70769104791495
 spec_version: 7
 created: 2026-10-20
 last_updated: 2026-12-22

@@ -3,7 +3,7 @@ name: tool-approval
 category: ai
 structure: monolithic
 status: implemented
-checksum: 7be6fb1cea483f417793779d0986674c95caea6bf84a69cc281bcfb7eca4f0ff
+checksum: 306fcd78ce172d3615efc160e353a1fab26159b21eb327960a0125a1068f8377
 stability: preview
 spec_version: 16
 template: 2

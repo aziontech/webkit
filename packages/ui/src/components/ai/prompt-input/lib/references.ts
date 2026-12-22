@@ -1,7 +1,7 @@
 import type { PromptInputReference } from '../types'
 
-const WORD_BEFORE = /[\p{Script=Latin}\p{Nd}./-]$/u
-const WORD_AFTER = /^[-_./]*[\p{Script=Latin}\p{Nd}]/u
+const WORD_BEFORE = /[\p{Script=Latin}\p{Decimal_Number}./-]$/u
+const WORD_AFTER = /^[-_./]*[\p{Script=Latin}\p{Decimal_Number}]/u
 
 const referenceToken = (reference: PromptInputReference): string =>
   `${reference.trigger}${reference.label}`

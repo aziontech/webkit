@@ -85,6 +85,7 @@
           </span>
           <span
             v-if="anchor"
+            role="presentation"
             :class="ANCHOR_CLASS"
             @pointerenter="refreshPageUrl"
             @focusin="refreshPageUrl"

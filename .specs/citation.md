@@ -8,7 +8,7 @@ spec_version: 12
 template: 2
 created: 2026-11-11
 last_updated: 2026-12-22
-checksum: 27334e6b12b716109a36bf66a3a2bcef955c4b965afe2555489126c3b4200024
+checksum: 14d7629e85ab76c2f1a69b3a2385856c1f0a7d93cdaea78cfe52fb7d2e6c79cf
 ---
 
 # Citation — Component Spec

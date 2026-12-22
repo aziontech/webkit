@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 stability: preview
 spec_version: 12
-checksum: bc1f804a4c9fc804ad1d2bbbb57e0e29e1e3befe12ff605229ed36d6c25791b7
+checksum: 0154865d120942381b13ac418b9e3de6ca0ce977940182ea1f46fc431c1f4ed3
 template: 2
 created: 2026-11-11
 last_updated: 2026-12-22

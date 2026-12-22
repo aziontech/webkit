@@ -38,6 +38,8 @@ function emitWithVueTsc(pkgDir) {
       bin,
       '--declaration',
       '--emitDeclarationOnly',
+      '--declarationMap',
+      'false',
       '--rootDir',
       'src',
       '--declarationDir',

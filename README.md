@@ -264,7 +264,7 @@ changes: "What to update when Azion UI changes", in [CONTRIBUTING.md](./CONTRIBU
 ### Workspace structure
 
 ```text
-webkit/
+azion-ui/
 ├── apps/
 │   ├── docs/           # Docs site: components, blocks, foundations (static pages)
 │   ├── demos/          # Routed flows assembled from blocks with `azion-ui add`
@@ -323,8 +323,8 @@ corepack enable
 #### Clone and install
 
 ```bash
-git clone https://github.com/aziontech/webkit.git
-cd webkit
+git clone https://github.com/aziontech/webkit.git azion-ui
+cd azion-ui
 pnpm install
 ```
 

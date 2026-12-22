@@ -23,7 +23,7 @@
 
   const control = props.trigger()
   const isHovered =
-    globalThis.matchMedia('(hover: hover)').matches && Boolean(control?.matches(':hover'))
+    Boolean(control?.matches(':hover')) && globalThis.matchMedia('(hover: hover)').matches
   const engagedOnMount =
     !props.disabled && (isHovered || Boolean(control?.matches(':focus-visible')))
 </script>

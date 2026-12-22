@@ -5,6 +5,7 @@
   import { useShortcutsEnabled } from '../../../../composables/use-shortcuts/use-shortcuts-enabled'
   import * as en from '../../../../locales/en'
   import { useFlowDiagramArrange } from '../composables/use-flow-diagram-arrange'
+  import { useFlowDiagramCanvasStyle } from '../composables/use-flow-diagram-canvas-style'
   import { useFlowDiagramPaths } from '../composables/use-flow-diagram-paths'
   import { useFlowDiagramView } from '../composables/use-flow-diagram-view'
   import { useFlowDiagramViewport } from '../composables/use-flow-diagram-viewport'
@@ -201,23 +202,7 @@
   )
   const shownLayout = computed(() => (row.value ? 'horizontal' : 'vertical'))
 
-  const frameStyle = computed(() =>
-    ready.value && !stacked.value
-      ? {
-          width: `${extent.value.width * scale.value}px`,
-          height: `${extent.value.height * scale.value}px`
-        }
-      : undefined
-  )
-  const canvasStyle = computed(() => {
-    if (stacked.value) return undefined
-    const { shiftX, shiftY } = extent.value
-    return {
-      scale: scale.value === 1 ? undefined : String(scale.value),
-      marginInlineStart: shiftX ? `${shiftX * scale.value}px` : undefined,
-      marginBlockStart: shiftY ? `${shiftY * scale.value}px` : undefined
-    }
-  })
+  const { frameStyle, canvasStyle } = useFlowDiagramCanvasStyle(measured)
 
   const VIEWPORT_CLASS =
     'flex w-full overflow-auto overscroll-x-contain p-(--spacing-md) outline-none [scrollbar-color:var(--border-muted)_transparent] [scrollbar-width:thin] ' +

@@ -10,14 +10,14 @@
 <template>
   <Field.Group class="max-w-(--container-md)">
     <Field orientation="responsive">
-      <Field.Label class="@md:basis-32">Display name</Field.Label>
+      <Field.Label class="min-w-32">Display name</Field.Label>
       <Input
         v-model="name"
         autocomplete="name"
       />
     </Field>
     <Field orientation="responsive">
-      <Field.Label class="@md:basis-32">Billing email</Field.Label>
+      <Field.Label class="min-w-32">Billing email</Field.Label>
       <Input
         v-model="email"
         type="email"

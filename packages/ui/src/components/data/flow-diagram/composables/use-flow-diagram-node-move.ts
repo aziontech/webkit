@@ -43,19 +43,19 @@ const startable = (event: PointerEvent): boolean => {
   return event.pointerType === 'mouse' && !target.closest(BLOCKERS)
 }
 
+const draggedTo = (event: PointerEvent, start: Start, zoom: number): FlowDiagramNodePosition => ({
+  x: Math.round(start.from.x + (event.clientX - start.x) / zoom),
+  y: Math.round(start.from.y + (event.clientY - start.y) / zoom)
+})
+
 export const useFlowDiagramNodeMove = (
   id: MaybeRefOrGetter<string>,
   map: FlowDiagramMapContext
 ): UseFlowDiagramNodeMoveReturn => {
   const start = ref<Start | null>(null)
   const here = (): FlowDiagramNodePosition => map.offsetOf(toValue(id)) ?? { x: 0, y: 0 }
-  const at = (event: PointerEvent, from: Start): FlowDiagramNodePosition => {
-    const zoom = map.zoom.value || 1
-    return {
-      x: Math.round(from.from.x + (event.clientX - from.x) / zoom),
-      y: Math.round(from.from.y + (event.clientY - from.y) / zoom)
-    }
-  }
+  const at = (event: PointerEvent, from: Start): FlowDiagramNodePosition =>
+    draggedTo(event, from, map.zoom.value || 1)
 
   return {
     moving: computed(() => Boolean(start.value?.dragged)),

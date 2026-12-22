@@ -3,7 +3,7 @@ name: wizard
 category: navigation
 structure: composition
 status: implemented
-checksum: a615e4615032e3975a1d3dd014a3051bc9ed39a9245e8a9d4d46296d478daff3
+checksum: 9eb976fac882ad0cd03bcb0ee1e61b03863324effad12d39162125a876988dd3
 spec_version: 12
 created: 2026-11-10
 last_updated: 2026-12-22

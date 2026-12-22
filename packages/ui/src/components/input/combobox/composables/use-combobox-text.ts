@@ -1,11 +1,12 @@
-import { type Ref, ref, watch } from 'vue'
+import { readonly, type Ref, ref, watch } from 'vue'
 
 import type { ComboboxOption } from '../types'
 import { useComboboxLabel, type UseComboboxLabelReturn } from './use-combobox-label'
 
 export interface UseComboboxTextReturn {
-  text: Ref<string>
-  typing: Ref<boolean>
+  text: Readonly<Ref<string>>
+  typing: Readonly<Ref<boolean>>
+  setText: (value: string, isTyping: boolean) => void
   displayOf: UseComboboxLabelReturn
 }
 
@@ -17,6 +18,11 @@ export function useComboboxText(
   const displayOf = useComboboxLabel(props)
   const text = ref(displayOf(model.value))
 
+  const setText = (value: string, isTyping: boolean) => {
+    typing.value = isTyping
+    text.value = value
+  }
+
   watch(
     () => [model.value, props.options] as const,
     () => {
@@ -24,5 +30,5 @@ export function useComboboxText(
     }
   )
 
-  return { text, typing, displayOf }
+  return { text: readonly(text), typing: readonly(typing), setText, displayOf }
 }

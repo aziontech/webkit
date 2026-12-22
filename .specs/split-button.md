@@ -3,7 +3,7 @@ name: split-button
 category: action
 structure: monolithic
 status: implemented
-checksum: 01a77833a41d4fe7ed9373c7eea7d9571d008ede46d5736d945f502657ed5e7f
+checksum: c48fce3f207d83b2cdd0fefda037322e026da96934f4210492e1dda41f66faf3
 spec_version: 13
 template: 2
 figma:

@@ -6,7 +6,7 @@ status: implemented
 spec_version: 18
 created: 2026-11-05
 last_updated: 2026-12-22
-checksum: 335f9078f2c2b76637e66805583dc04992d993d6eda8a55658a989122a3fc4d0
+checksum: c2904afb591b8d364ad8e52bef16311880006f47cddbb4a485949d9bf8f564b0
 template: 2
 ---
 

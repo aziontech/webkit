@@ -35,6 +35,11 @@
       props.orientation === 'vertical' &&
       (props.source.scene?.props?.['name'] ?? props.source.widget) === 'workload-topology'
   )
+
+  const MOCKUP_CLASS =
+    'flex w-full self-stretch max-lg:min-h-(--size-80) data-[orientation=vertical]:mx-auto ' +
+    'data-[orientation=vertical]:min-h-(--size-80) data-[orientation=vertical]:max-w-(--container-3xl) ' +
+    'max-md:data-[stacked]:aspect-2/3 max-md:data-[stacked]:max-w-(--container-md)'
 </script>
 
 <template>
@@ -42,7 +47,7 @@
     v-if="media.mockup"
     :data-orientation="orientation"
     :data-stacked="stacksOnPhone || null"
-    class="flex w-full self-stretch max-lg:min-h-(--size-80) data-[orientation=vertical]:mx-auto data-[orientation=vertical]:min-h-(--size-80) data-[orientation=vertical]:max-w-(--container-3xl) max-md:data-[stacked]:aspect-2/3 max-md:data-[stacked]:max-w-(--container-md)"
+    :class="MOCKUP_CLASS"
   >
     <component
       :is="media.scene"

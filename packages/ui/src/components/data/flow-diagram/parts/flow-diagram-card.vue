@@ -140,7 +140,8 @@
     'group-data-[row]/flow-diagram:sr-only'
 
   const NODE_TOGGLE_CLASS =
-    'group/toggle flex w-full items-center pointer-coarse:min-h-11 gap-(--spacing-2xs) rounded-b-(--shape-card) border-t border-solid border-(--border-muted) px-(--spacing-md) py-(--spacing-xs) text-start ' +
+    'group/toggle flex w-full items-center pointer-coarse:min-h-11 gap-(--spacing-2xs) rounded-b-(--shape-card) ' +
+    'border-t border-solid border-(--border-muted) px-(--spacing-md) py-(--spacing-xs) text-start ' +
     'text-label-sm text-(--text-muted) outline-none transition-colors duration-moderate-01 ease-productive-entrance ' +
     'hover:bg-(--bg-hover) hover:text-(--text-default) focus-ring-inset ' +
     'data-[state=open]:rounded-b-none ' +

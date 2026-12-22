@@ -17,7 +17,7 @@ export const PACKAGE_INPUTS = [
   '.nvmrc'
 ]
 
-export const TYPECHECK_INPUTS = [...PACKAGE_INPUTS, 'apps/docs/', 'apps/visual/']
+export const TYPECHECK_INPUTS = [...PACKAGE_INPUTS, 'apps/']
 
 const TOOL_VERSIONS = [
   ['typos', '--version'],

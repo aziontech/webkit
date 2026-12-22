@@ -86,6 +86,21 @@ describe('DocCard', () => {
       await expectNoA11yViolations(container)
     })
 
+    it('stretches the title link over the card only while the card holds actions', () => {
+      const withActions = render(WithActions)
+      expect(withActions.getByRole('link', { name: 'Applications' })).toHaveAttribute(
+        'data-stretched'
+      )
+      withActions.unmount()
+
+      const linked = render(DocCard, { props: { title: 'T', href: '/x' } })
+      expect(linked.getByTestId('doc-card__title')).not.toHaveAttribute('data-stretched')
+      linked.unmount()
+
+      const plain = render(DocCard, { props: { title: 'T' }, slots: { actions: 'Copy' } })
+      expect(plain.getByTestId('doc-card__title')).not.toHaveAttribute('data-stretched')
+    })
+
     it('has no link when href is empty', () => {
       const { queryByRole, getByText } = render(DocCard, {
         props: { title: 'T' },

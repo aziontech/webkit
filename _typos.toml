@@ -56,6 +56,8 @@ extend-ignore-re = [
   "\\b[0-9a-f]{0,39}[0-9][0-9a-f]{0,39}\\b",
   # Base64 payloads (certificates, inline images).
   "[A-Za-z0-9+/]{40,}={0,2}",
+  # The Spanish singular "1 serie en" the chart summary test asserts.
+  "\\b1 serie en\\b",
   # Unicode ranges in @font-face (U+0100-02BA).
   "U\\+[0-9A-Fa-f]{4,6}(-[0-9A-Fa-f]{4,6})?",
 ]

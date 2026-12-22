@@ -136,7 +136,8 @@
 
   const ROW_CLASS =
     'relative flex w-full min-w-0 items-center gap-(--spacing-md) rounded-(--shape-control) pe-(--spacing-xs) ' +
-    "data-[interactive]:before:absolute data-[interactive]:before:inset-x-0 data-[interactive]:before:-inset-y-1 data-[interactive]:before:content-[''] pointer-coarse:data-[interactive]:before:-inset-y-1.5 " +
+    'data-[interactive]:before:absolute data-[interactive]:before:inset-x-0 data-[interactive]:before:-inset-y-1 ' +
+    "data-[interactive]:before:content-[''] pointer-coarse:data-[interactive]:before:-inset-y-1.5 " +
     'text-start text-(--text-default) no-underline transition-colors duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none focus-ring focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-surface) ' +
     'data-[interactive]:cursor-pointer data-[interactive]:hover:bg-(--bg-hover)'

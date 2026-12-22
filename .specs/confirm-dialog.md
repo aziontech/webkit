@@ -3,7 +3,7 @@ name: confirm-dialog
 category: overlay
 structure: monolithic
 status: implemented
-checksum: 4d917a99659203da9cdc4ddf69a2bb7563fa401b6284a5e36e8912aaae02acf4
+checksum: 09fae943fc1ed951e733568f2a349873e6b0d4e842713f9e306b4afbb92b7bc2
 spec_version: 14
 created: 2026-11-10
 last_updated: 2026-12-22

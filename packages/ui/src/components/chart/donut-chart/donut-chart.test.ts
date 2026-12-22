@@ -8,6 +8,7 @@ import { h } from 'vue'
 import Refetching from '../../../../examples/donut-chart/refetching.vue'
 import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { parkPointerForTest } from '../../../test/park-pointer'
 import { takesKey } from '../../../test/takes-key'
 import { type ChartSeries, normalizeSeries } from '../lib'
 import DonutChart from './donut-chart.vue'
@@ -129,6 +130,7 @@ describe('DonutChart', () => {
   })
 
   it('takes Escape only with a slice active and clears a keyboard reading when focus leaves', async () => {
+    await parkPointerForTest()
     const view = mount()
     const ring = view.getByTestId('donut-chart__ring')
     ring.focus()

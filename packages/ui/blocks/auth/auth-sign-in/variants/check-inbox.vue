@@ -3,8 +3,9 @@
   import Card from '@aziontech/ui/card'
   import PageHeader from '@aziontech/ui/page-header'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, ref, watch } from 'vue'
+  import { computed } from 'vue'
 
+  import { useRequestNotice } from '../composables/use-request-notice'
   import { fillCopy, resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
   import { type CardNotice, signUpFailureNotice } from '../lib/sign-in-rules'
   import SignInFrame from '../parts/sign-in-frame.vue'
@@ -58,26 +59,16 @@
           label: fillCopy(copy.value.resent, { email: address.value })
         }
 
-  const cardNotice = ref<CardNotice | null>(props.error ? outcome() : null)
-
-  watch(
-    () => props.loading,
-    (now, before) => {
-      if (before && !now) cardNotice.value = outcome()
-    }
-  )
-  watch(
-    () => props.error,
-    (next) => {
-      if (next) cardNotice.value = outcome()
-      else if (cardNotice.value?.retry && !props.loading) cardNotice.value = null
-    }
-  )
+  const { cardNotice, clearNotice } = useRequestNotice({
+    loading: () => props.loading,
+    error: () => props.error,
+    outcome
+  })
 
   const requestResend = (event: MouseEvent) => emit('resend', event, address.value)
 
   const resend = (event: MouseEvent) => {
-    cardNotice.value = null
+    clearNotice()
     requestResend(event)
   }
 </script>

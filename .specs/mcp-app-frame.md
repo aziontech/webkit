@@ -3,7 +3,7 @@ name: mcp-app-frame
 category: ai
 structure: monolithic
 status: implemented
-checksum: 55862047a1a026d91cce9187735524399bffcc071f007fa619372ee5b09a7e19
+checksum: 3d3ecfdfc583ca333465d1de62fcecacbb4a33c74674a4f35a76c413a3e8eae5
 stability: preview
 spec_version: 6
 template: 2

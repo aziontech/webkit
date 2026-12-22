@@ -135,7 +135,7 @@
     }
   })
   const active = ref(-1)
-  const { text, typing, displayOf } = useComboboxText(model, props)
+  const { text, typing, setText, displayOf } = useComboboxText(model, props)
 
   const query = computed(() => (typing.value ? text.value.trim() : ''))
 
@@ -182,6 +182,7 @@
     model,
     text,
     typing,
+    setText,
     props,
     exactMatch,
     displayOf,
@@ -201,8 +202,7 @@
   const search = useComboboxSearch(typing, props, (value) => emit('search', value))
 
   const onInput = (value: string) => {
-    text.value = value
-    typing.value = true
+    setText(value, true)
     active.value = -1
     setOpen(true)
     search(value)
@@ -334,6 +334,7 @@
         <div
           v-show="expanded"
           ref="panelEl"
+          role="presentation"
           :dir="portalLocale.dir"
           :lang="portalLocale.lang"
           :data-testid="`${testId}__panel`"

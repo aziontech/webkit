@@ -274,7 +274,7 @@
       variant="outline"
       size="medium"
       icon="az az-plus"
-      class="w-full md:w-fit"
+      class="w-full md:max-w-fit"
       @click="openDrawer"
     />
   </slot>

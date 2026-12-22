@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3950-34695
   node_id: 3950:34695
-checksum: 3bd3f627e365e11c445451f048fa2a6c82d71a333ee6b77d75428db833943aa9
+checksum: 677bc968e935e1edc9b8a3b7d6b2098c4bb0e1b2fc8ee80a7b07df5367c8f15f
 created: 2026-05-26
 last_updated: 2026-12-22
 ---

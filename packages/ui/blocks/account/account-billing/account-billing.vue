@@ -1,26 +1,22 @@
 <script setup lang="ts">
-  import Button from '@aziontech/ui/button'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
-  import IconButton from '@aziontech/ui/icon-button'
-  import PageHeader from '@aziontech/ui/page-header'
   import PageTabs from '@aziontech/ui/page-tabs'
   import { type PaymentCardFormValue } from '@aziontech/ui/payment-card-form'
   import Tabs from '@aziontech/ui/tabs'
   import { toast } from '@aziontech/ui/toast'
-  import Tooltip from '@aziontech/ui/tooltip'
   import { type PropertyFilterQuery } from '@aziontech/ui/use-collection'
   import { useEnterFrom } from '@aziontech/ui/use-enter-from'
-  import { useLocale } from '@aziontech/ui/use-locale'
   import { type ResourceErrorInput } from '@aziontech/ui/utils/resource-error'
   import { computed, ref, watch } from 'vue'
 
   import { methodFromCard } from './billing-card'
   import { BILLING_COPY, type BillingCopy } from './billing-copy'
-  import { formatUpdatedAt, methodLabel } from './billing-format'
+  import { methodLabel } from './billing-format'
   import { useBillingMethodActions } from './composables/use-billing-method-actions'
   import { useCloseWhenSaved } from './composables/use-close-when-saved'
   import BillingCardDrawer from './parts/billing-card-drawer.vue'
+  import BillingHeader from './parts/billing-header.vue'
   import BillingInformationDrawer from './parts/billing-information-drawer.vue'
   import BillingInvoices from './parts/billing-invoices.vue'
   import BillingLoadError from './parts/billing-load-error.vue'
@@ -197,10 +193,6 @@
 
   const copy = computed<BillingCopy>(() => ({ ...BILLING_COPY, ...props.labels }))
 
-  const { formatDate: formatLocaleDate } = useLocale()
-
-  const updatedFormat = (value: Date) => formatUpdatedAt(formatLocaleDate, value)
-
   const blocked = computed(() => props.loading || Boolean(props.error))
   const dataMode = computed(
     () =>
@@ -335,42 +327,12 @@
     <div
       class="layout-column layout-boundary-inline min-w-0 pt-(--layout-boundary-start) pb-(--layout-group-gap)"
     >
-      <PageHeader
-        :title="copy.title"
-        :description="copy.description"
-      >
-        <template #actions>
-          <div class="flex items-center justify-between gap-(--spacing-sm)">
-            <span
-              v-if="!blocked && updatedAt"
-              class="text-body-sm text-(--text-muted)"
-              >{{ copy.updatedAt(updatedFormat(updatedAt)) }}</span
-            >
-            <Tooltip
-              :content="copy.refresh"
-              class="shrink-0"
-            >
-              <IconButton
-                icon="az az-refresh"
-                variant="outline"
-                size="medium"
-                :loading="loading"
-                :aria-label="copy.refreshAriaLabel"
-                @click="emit('refresh', $event)"
-              />
-            </Tooltip>
-          </div>
-          <Button
-            :label="copy.documentation"
-            :aria-label="copy.documentationAriaLabel"
-            icon="az az-book"
-            variant="outline"
-            size="medium"
-            href="https://example.com/docs/billing"
-            target="_blank"
-          />
-        </template>
-      </PageHeader>
+      <BillingHeader
+        :updated-at="blocked ? undefined : updatedAt"
+        :loading="loading"
+        :labels="labels"
+        @refresh="(event) => emit('refresh', event)"
+      />
     </div>
 
     <div class="sticky top-0 z-10 bg-(--bg-canvas)">

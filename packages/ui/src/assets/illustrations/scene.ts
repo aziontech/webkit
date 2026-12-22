@@ -22,8 +22,11 @@ function isShadow(element: globalThis.Element, paint: string): boolean {
 
 function isStatusMark(element: globalThis.Element, role: IllustrationRole): boolean {
   if (!STATUS_ROLES.has(role) || element.localName === 'text') return false
-  const behind = element.previousElementSibling as globalThis.SVGElement | null
-  return !behind?.style.fill.includes(`--illustration-${role}-surface`)
+  const behind = element.previousElementSibling
+  return !(
+    behind instanceof globalThis.SVGElement &&
+    behind.style.fill.includes(`--illustration-${role}-surface`)
+  )
 }
 
 function roleColor(element: globalThis.Element, role: IllustrationRole, color: string): string {

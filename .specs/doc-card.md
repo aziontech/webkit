@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: d428ae10cf33512aa4a025e8a9d7b32de0f333f0489b834e63c40972bb38ec85
+checksum: afd091c0e7f6d9b30e17501c7799cb1cd023bc6f99da3e2ceca0c1bd84c63790
 created: 2026-08-22
 last_updated: 2026-12-22
 ---

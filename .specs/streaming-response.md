@@ -3,7 +3,7 @@ name: streaming-response
 category: ai
 structure: monolithic
 status: implemented
-checksum: cca256691af00c2bceb393326fbfd8a1997859bf0e3c9a2c9179d56359953700
+checksum: be700e87071c2f673cd7681a8a2c5023ef8a953a70dd7f08bbe74c844f4289e9
 stability: preview
 spec_version: 19
 template: 2

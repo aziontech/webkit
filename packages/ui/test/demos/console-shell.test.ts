@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, ref } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-import { askBeforeLeaving } from '../../../../../apps/demos/src/lib/leave'
+import { askBeforeLeaving } from '../../../../apps/demos/src/lib/leave'
 import {
   createGroup,
   createOrganization,
@@ -11,15 +11,15 @@ import {
   currentWorkspaceId,
   workspaceCreateOpen,
   workspaceCreateParentId
-} from '../../../../../apps/demos/src/lib/workspaces'
-import AiChatAppPage from '../../../../../apps/demos/src/pages/ai-chat-app-page.vue'
-import ConsoleShellPage from '../../../../../apps/demos/src/pages/console-shell-page.vue'
-import { toast } from '../../components/feedback/toast'
-import { useLeaveGuard } from '../../composables/use-leave-guard'
+} from '../../../../apps/demos/src/lib/workspaces'
+import AiChatAppPage from '../../../../apps/demos/src/pages/ai-chat-app-page.vue'
+import ConsoleShellPage from '../../../../apps/demos/src/pages/console-shell-page.vue'
+import { toast } from '../../src/components/feedback/toast'
+import { useLeaveGuard } from '../../src/composables/use-leave-guard'
 
 const shell = vi.hoisted(() => ({ attrs: {} as Record<string, unknown> }))
 
-vi.mock('../../../../../apps/demos/src/blocks/shell-console.vue', () => ({
+vi.mock('../../../../apps/demos/src/blocks/shell-console.vue', () => ({
   default: {
     inheritAttrs: false,
     setup: (_: unknown, { attrs }: { attrs: Record<string, unknown> }) => {
@@ -28,7 +28,7 @@ vi.mock('../../../../../apps/demos/src/blocks/shell-console.vue', () => ({
     }
   }
 }))
-vi.mock('../../../../../apps/demos/src/blocks/shell-ai-chat.vue', () => ({
+vi.mock('../../../../apps/demos/src/blocks/shell-ai-chat.vue', () => ({
   default: {
     inheritAttrs: false,
     setup: (_: unknown, { attrs }: { attrs: Record<string, unknown> }) => {
@@ -37,7 +37,7 @@ vi.mock('../../../../../apps/demos/src/blocks/shell-ai-chat.vue', () => ({
     }
   }
 }))
-vi.mock('../../../../../apps/demos/src/pages/ai-chat-page.vue', () => ({
+vi.mock('../../../../apps/demos/src/pages/ai-chat-page.vue', () => ({
   default: { render: () => null }
 }))
 

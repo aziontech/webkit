@@ -5,8 +5,8 @@
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../../composables/use-translate'
   import { useHoverCardContext } from '../composables/use-hover-card-context'
+  import { useHoverCardLeave } from '../composables/use-hover-card-leave'
   import { HOVER_CARD_FOCUSABLE } from '../injection-key'
-  import { focusKeepsOpen, pointerKeepsOpen } from '../lib/keeps-open'
 
   defineOptions({
     name: 'HoverCardContent',
@@ -36,18 +36,6 @@
     ctx.cancelClose()
   }
 
-  function onPointerleave(event: globalThis.PointerEvent) {
-    if (event.pointerType === 'touch') return
-    ctx.pointerEl.value = null
-    if (!focusKeepsOpen(ctx)) ctx.scheduleClose()
-  }
-
-  function onFocusout(event: globalThis.FocusEvent) {
-    const next = event.relatedTarget as globalThis.Node | null
-    if (next && (ctx.panelEl.value?.contains(next) || ctx.triggerEl.value?.contains(next))) return
-    if (!pointerKeepsOpen(ctx)) ctx.scheduleClose()
-  }
-
   function onKeydown(event: globalThis.KeyboardEvent) {
     if (event.key !== 'Tab') return
     const items = ctx.panelEl.value?.querySelectorAll(HOVER_CARD_FOCUSABLE) ?? []
@@ -57,9 +45,8 @@
   }
 
   useElementListener(panelEl, 'pointerenter', onPointerenter)
-  useElementListener(panelEl, 'pointerleave', onPointerleave)
+  useHoverCardLeave(panelEl, ctx)
   useElementListener(panelEl, 'focusin', () => ctx.cancelClose())
-  useElementListener(panelEl, 'focusout', onFocusout)
   useElementListener(panelEl, 'keydown', onKeydown)
 
   const portalLocale = usePortalLocale()

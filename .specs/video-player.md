@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: 7b67030922108d52f86d9b793511cd36beecb85c942f7657ff344dd9147ff231
+checksum: 7e3217a9eb7f92fb411cf130122d541f6b9c2ce2f47cebb14d498a7e528fc5a0
 created: 2026-11-19
 last_updated: 2026-12-22
 ---

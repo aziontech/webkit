@@ -6,6 +6,7 @@ import EmptyExample from '../../../../examples/tracker/empty.vue'
 import LoadingExample from '../../../../examples/tracker/loading.vue'
 import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { parkPointerForTest } from '../../../test/park-pointer'
 import { takesKey } from '../../../test/takes-key'
 import Tracker, { type TrackerItem } from './tracker.vue'
 
@@ -88,6 +89,7 @@ describe('Tracker', () => {
   })
 
   it('takes Escape only with a block active and clears a keyboard reading when focus leaves', async () => {
+    await parkPointerForTest()
     const view = mount()
     const root = view.getByTestId('tracker')
     root.focus()

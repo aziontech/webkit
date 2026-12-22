@@ -4,7 +4,7 @@ category: navigation
 structure: composition
 status: implemented
 spec_version: 10
-checksum: b58645c3f4db8543eafd791ec4819364cd8403886658bf63745f50d5cc853064
+checksum: b764ff3222e110f3a8d9774dd68be88713025ff0ca8da02c40a2c7f519ce55b0
 created: 2026-09-22
 last_updated: 2026-12-22
 ---

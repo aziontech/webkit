@@ -3,7 +3,7 @@ name: conversation
 category: ai
 structure: monolithic
 status: implemented
-checksum: 7c4a77701e44ffb76f654c1041bb54a42d2e39db992f8fc17e2b484f10d83963
+checksum: 04d65d6211b24dd5b924465757ab5502455b1ec096595cb3c36ac14195e8b264
 stability: preview
 spec_version: 15
 template: 2

@@ -8107,15 +8107,6 @@
           "checksum": "sha256:6676e831b10afeff7b80b5be05bd159f41ce68b80d1bf03e01c761b8f279c25e"
         },
         {
-          "path": "src/blocks/view-file-browser-folder-error-card.vue",
-          "source": "blocks/view/view-file-browser/parts/folder-error-card.vue",
-          "variant": "Data",
-          "imports": {
-            "../lib/file-browser-copy": "./view-file-browser.file-browser-copy"
-          },
-          "checksum": "sha256:e13ba44d4a1bf23dddb8d4690ff17037dfb4e4724704078d7daa90f6fbec99f5"
-        },
-        {
           "path": "src/blocks/view-file-browser-move-drawer.vue",
           "source": "blocks/view/view-file-browser/parts/move-drawer.vue",
           "variant": "Data",

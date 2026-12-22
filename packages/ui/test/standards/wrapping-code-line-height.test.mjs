@@ -13,10 +13,7 @@ const WRAPS =
 
 const ONE_ROW_CODE = /(?:^|\s)((?:[\w-]+:)*text-label-code-(?:sm|md|lg))!?(?=\s|$)/
 
-const PENDING = new Set([
-  'src/components/code/trace/parts/trace-detail.vue',
-  'src/components/content/timestamp/timestamp.vue'
-])
+const PENDING = new Set(['src/components/content/timestamp/timestamp.vue'])
 
 const vueFiles = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

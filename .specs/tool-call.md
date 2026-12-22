@@ -3,7 +3,7 @@ name: tool-call
 category: ai
 structure: monolithic
 status: implemented
-checksum: 889f247201029342a230c58d3f3498d59dbb92d9f8098a0e60782c40513b91d1
+checksum: b75ba4c259002a6edccc59e24e443aa53b5403a7a8b86b58b0efa304a9599b94
 stability: preview
 spec_version: 13
 template: 2

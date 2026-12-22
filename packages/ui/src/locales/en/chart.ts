@@ -7,7 +7,7 @@ export const chart = {
   time: 'Time',
   roleDescription: 'chart',
   summary: '{seriesCount} over {pointCount}{range}.',
-  seriesCount: { other: '{count} series' },
+  seriesCount: { one: '{count} series', other: '{count} series' },
   pointCount: { one: '{count} point', other: '{count} points' },
   summaryRange: ', from {from} to {to}',
   otherSeries: 'Other',

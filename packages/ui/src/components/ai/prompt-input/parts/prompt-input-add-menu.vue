@@ -9,8 +9,7 @@
   import DropdownMenuItem from '../../../navigation/dropdown-menu/dropdown-menu-item/dropdown-menu-item.vue'
   import DropdownMenuTrigger from '../../../navigation/dropdown-menu/dropdown-menu-trigger/dropdown-menu-trigger.vue'
   import { usePromptInputContext } from '../composables/use-prompt-input-context'
-  import { restoreFocus } from '../lib/restore-focus'
-  import { enabledTools, toggleTool } from '../lib/tool-keys'
+  import { usePromptInputToolChips } from '../composables/use-prompt-input-tool-chips'
   import type { PromptInputMenuOption } from '../types'
 
   defineOptions({ name: 'PromptInputAddMenu', inheritAttrs: false })
@@ -51,7 +50,6 @@
   }>()
 
   const { focus } = usePromptInputContext()
-  const chipsEl = ref<HTMLElement | null>(null)
   const cameraEl = ref<HTMLInputElement | null>(null)
   const photosEl = ref<HTMLInputElement | null>(null)
   const touch = useMediaQuery('(pointer: coarse)')
@@ -66,16 +64,13 @@
     ...(images.value ? [{ value: 'photos', label: props.labels.photos, icon: 'az az-image' }] : []),
     { value: 'files', label: props.labels.files, icon: 'az az-paperclip' }
   ])
-  const enabled = computed<PromptInputMenuOption[]>(() => enabledTools(props.tools, model.value))
-
-  function toggle(value: string): void {
-    model.value = toggleTool(props.tools, model.value, value)
-  }
-
-  function onChipRemove(value: string): void {
-    toggle(value)
-    restoreFocus(chipsEl.value, focus)
-  }
+  const chipsEl = ref<HTMLElement | null>(null)
+  const { enabled, toggle, onChipRemove } = usePromptInputToolChips(
+    () => props.tools,
+    model,
+    chipsEl,
+    focus
+  )
 
   function onSelect(event: MouseEvent | KeyboardEvent, value: string | number): void {
     const key = String(value)

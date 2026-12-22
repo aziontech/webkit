@@ -12,7 +12,7 @@
     inheritAttrs: false
   })
 
-  /** Composition of the card: `bottom` puts the actions right under the price, with the default slot after them; `middle` puts the default slot between the price and the actions, which are pinned to the bottom edge. */
+  /** Composition of the card: `bottom` puts the actions right under the price, then the default slot; `middle` puts the default slot first and pins the actions to the bottom edge. */
   export type PricingCardActionsPosition = 'bottom' | 'middle'
   /** Whether the card draws its own surface. */
   export type PricingCardVariant = 'contained' | 'ghost'
@@ -30,7 +30,7 @@
     tagLabel?: string
     /** Reserves the caveat's band so a row of cards aligns row-for-row from the medium breakpoint, where cards sit side by side. Set it on every card in the row. */
     equalHeight?: boolean
-    /** Composition of the card: `bottom` puts the actions right under the price, with the default slot after them; `middle` puts the default slot between the price and the actions, which are pinned to the bottom edge. */
+    /** Composition of the card: `bottom` puts the actions right under the price, then the default slot; `middle` puts the default slot first and pins the actions to the bottom edge. */
     actionsPosition?: PricingCardActionsPosition
     /** Whether the card draws its own surface: `contained` has a border and a surface, `ghost` sits on the page. */
     variant?: PricingCardVariant

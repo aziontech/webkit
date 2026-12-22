@@ -3,7 +3,7 @@ name: markdown-editor
 category: input
 structure: monolithic
 status: implemented
-checksum: 6043846d0fe87dd6936a55c8297cd1873dde859b65115168455c0c3598a6cc98
+checksum: e517d02b3086e7c7c5f561df3a46f32875256a3e942652e468e39690ad305cca
 stability: preview
 spec_version: 5
 template: 2

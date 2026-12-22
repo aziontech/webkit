@@ -7,7 +7,7 @@ spec_version: 8
 template: 2
 created: 2026-11-04
 last_updated: 2026-12-22
-checksum: fb4dc914c98e55aafd53dd4c464d7766a8e8dea9eb52f0a42a2c3b43e20c060e
+checksum: 8c852c41bc25e64a8c934a4609499453500085011b6a47f7402661a94877bcba
 ---
 
 # ClientMosaicSection — Component Spec

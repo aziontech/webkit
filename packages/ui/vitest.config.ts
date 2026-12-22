@@ -48,7 +48,7 @@ export default defineConfig({
     include: ['monaco-editor', 'monaco-editor/editor/standalone/common/themes.js', 'katex']
   },
   test: {
-    include: ['src/**/*.test.{ts,js}'],
+    include: ['src/**/*.test.{ts,js}', 'test/demos/**/*.test.ts'],
     exclude: process.env.VITEST_SKIP_LOAD_SENSITIVE
       ? [...configDefaults.exclude, ...LOAD_SENSITIVE_SUITES]
       : configDefaults.exclude,

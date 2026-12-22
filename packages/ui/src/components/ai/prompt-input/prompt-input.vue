@@ -1,9 +1,9 @@
 <script setup lang="ts">
-  import { computed, defineAsyncComponent, ref, useAttrs, useId, watch } from 'vue'
+  import { computed, defineAsyncComponent, ref, useAttrs, useId } from 'vue'
 
-  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
+  import { usePromptInputAnnouncements } from './composables/use-prompt-input-announcements'
   import { usePromptInputAttach } from './composables/use-prompt-input-attach'
   import { usePromptInputAutosize } from './composables/use-prompt-input-autosize'
   import { usePromptInputFade } from './composables/use-prompt-input-fade'
@@ -133,7 +133,6 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ promptInput: en.promptInput })
-  const { announce } = useAnnouncer()
   const uid = useId()
   const counterId = `${uid}-counter`
   const hintId = `${uid}-hint`
@@ -197,15 +196,7 @@
     stacked
   )
   const expanded = (): boolean => stacked() || multiline.value
-  const announcement = computed<string>(() => {
-    if (!query.value) return ''
-    return matches.value.length
-      ? t('promptInput.menuResults', { count: matches.value.length })
-      : t('promptInput.noMatch')
-  })
-  watch(announcement, (text) => announce(text))
-  watch(rejection, (text) => announce(text))
-  watch(overBy, (count) => count > 0 && announce(t('promptInput.overLimit', { count })))
+  usePromptInputAnnouncements({ query, matches, rejection, overBy })
 
   const attachmentsEl = ref<HTMLElement | null>(null)
   const { removeFile, removeReference } = usePromptInputRemoval({

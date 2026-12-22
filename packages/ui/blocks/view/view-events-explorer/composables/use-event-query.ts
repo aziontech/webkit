@@ -98,6 +98,11 @@ const appliedMatcher =
       searchableFields
     )
 
+const countMatches = (
+  timeRange: UseEventQueryRangeReturn,
+  matches: (event: EventsExplorerEvent) => boolean
+) => sampleEvents.filter((event) => timeRange.inWindow(event.at) && matches(event)).length
+
 export function useEventQuery(
   timeRange: UseEventQueryRangeReturn,
   copy: () => EventsExplorerCopy = () => EVENTS_EXPLORER_COPY
@@ -127,11 +132,7 @@ export function useEventQuery(
     applyQuery(entry)
   }
 
-  const matchedCount = computed(
-    () =>
-      sampleEvents.filter((event) => timeRange.inWindow(event.at) && matchesAppliedQuery(event))
-        .length
-  )
+  const matchedCount = computed(() => countMatches(timeRange, matchesAppliedQuery))
 
   const filters = computed<EventsExplorerFilters>({
     get: () => filtersFromQuery(appliedQuery.value, timeRange.periodValue.value),

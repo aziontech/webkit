@@ -80,7 +80,8 @@
     'group-data-[severity=danger]:fill-(--danger-mark) group-data-[severity=warning]:fill-(--warning-mark) group-data-[severity=neutral]:fill-(--bg-surface-raised) ' +
     'group-data-[severity=neutral]:stroke-(--border-default) ' +
     'group-data-[state=pending]:scale-50 group-data-[state=pending]:opacity-0 ' +
-    'group-data-[animated]:group-data-[state=settled]:transition group-data-[animated]:group-data-[state=settled]:duration-moderate-02 group-data-[animated]:group-data-[state=settled]:ease-expressive-entrance ' +
+    'group-data-[animated]:group-data-[state=settled]:transition group-data-[animated]:group-data-[state=settled]:duration-moderate-02 ' +
+    'group-data-[animated]:group-data-[state=settled]:ease-expressive-entrance ' +
     'motion-reduce:transition-none!'
 
   const GLYPH_CLASS =

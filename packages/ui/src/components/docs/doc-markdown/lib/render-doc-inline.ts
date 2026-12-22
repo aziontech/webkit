@@ -12,6 +12,8 @@ import {
 } from '../parse-doc-markdown'
 import type { DocMarkdownRenderContext as Ctx } from './render-doc-markdown'
 
+type ComponentToken = Extract<DocMarkdownInline, { type: 'component' }>
+
 const TOOLTIP_TERM_CLASS =
   'm-0 cursor-help rounded-(--shape-flat) border-0 bg-transparent p-0 text-start text-(--text-default) underline decoration-dotted decoration-(--border-strong) underline-offset-4 ' +
   'transition-colors duration-moderate-01 ease-productive-entrance hover:decoration-(--text-default) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color) ' +
@@ -75,6 +77,12 @@ function renderLink(ctx: Ctx, href: string, children: VNodeChild[]): VNodeChild 
   )
 }
 
+function renderTokenComponent(ctx: Ctx, token: ComponentToken): VNodeChild {
+  if (token.name === 'StatusIndicator') return renderStatus(token.props)
+  if (token.name !== 'Tooltip') return null
+  return renderTooltip(ctx, token.props, renderTokens(ctx, token.children))
+}
+
 export function renderTokens(ctx: Ctx, tokens: DocMarkdownInline[]): VNodeChild[] {
   return tokens.map((token): VNodeChild => {
     switch (token.type) {
@@ -99,9 +107,7 @@ export function renderTokens(ctx: Ctx, tokens: DocMarkdownInline[]): VNodeChild[
           class: token.display ? 'my-(--spacing-md)' : undefined
         })
       case 'component':
-        if (token.name === 'StatusIndicator') return renderStatus(token.props)
-        if (token.name !== 'Tooltip') return null
-        return renderTooltip(ctx, token.props, renderTokens(ctx, token.children))
+        return renderTokenComponent(ctx, token)
     }
   })
 }

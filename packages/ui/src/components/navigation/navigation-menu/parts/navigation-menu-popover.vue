@@ -7,6 +7,7 @@
   import { createChangeEventDetails } from '../composables/use-navigation-menu-root'
   import { resolveHostElement } from '../lib/host-element'
   import { isHoverPointer } from '../lib/hover-pointer'
+  import { passthroughAttrsOf } from '../lib/passthrough-attrs'
 
   defineOptions({ name: 'NavigationMenuPopover', inheritAttrs: false })
 
@@ -25,13 +26,7 @@
   defineSlots<{ default(): unknown }>()
 
   const attrs = useAttrs()
-  const passthroughAttrs = computed(() => {
-    const rest = { ...attrs }
-    delete rest.class
-    delete rest.style
-    delete rest['data-testid']
-    return rest
-  })
+  const passthroughAttrs = computed(() => passthroughAttrsOf(attrs))
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'navigation-menu-popover'
   )

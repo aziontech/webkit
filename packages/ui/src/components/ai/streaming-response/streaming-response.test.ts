@@ -296,6 +296,7 @@ describe('StreamingResponse', () => {
     const table = await findByTestId('streaming-response__table')
     expect(table).toHaveAttribute('data-slot', 'data-table')
     expect(table).toHaveAttribute('data-doc-chrome')
+    expect(table).not.toHaveAttribute('data-header-only')
   })
 
   it.each([true, false])(
@@ -306,6 +307,7 @@ describe('StreamingResponse', () => {
       })
       const table = await findByTestId('streaming-response__table')
       expect(table).toMatchTextContent('Region')
+      expect(table).toHaveAttribute('data-header-only')
       const empty = getByTestId('streaming-response__table__empty')
       expect(empty.childElementCount).toBe(0)
       expect(empty.offsetHeight).toBe(0)

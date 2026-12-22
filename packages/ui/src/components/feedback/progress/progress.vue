@@ -61,7 +61,8 @@
     'data-[variant=rounded]:rounded-(--shape-control) data-[variant=flat]:rounded-(--shape-flat)'
 
   const INDICATOR_CLASS =
-    'absolute inset-0 rounded-[inherit] [--progress-fill-color:var(--primary)] not-data-[indeterminate]:bg-(--progress-fill-color) transition-transform duration-moderate-02 ease-productive-entrance ' +
+    'absolute inset-0 rounded-[inherit] [--progress-fill-color:var(--primary)] not-data-[indeterminate]:bg-(--progress-fill-color) ' +
+    'transition-transform duration-moderate-02 ease-productive-entrance ' +
     'not-data-[indeterminate]:translate-x-(--progress-fill-offset) rtl:not-data-[indeterminate]:translate-x-[calc(-1*var(--progress-fill-offset))] ' +
     'motion-reduce:transition-none motion-reduce:animate-none ' +
     'data-[severity=neutral]:[--progress-fill-color:var(--text-muted)] data-[severity=info]:[--progress-fill-color:var(--info-mark)] ' +

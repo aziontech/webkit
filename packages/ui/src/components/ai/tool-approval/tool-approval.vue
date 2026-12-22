@@ -12,6 +12,7 @@
   import Input from '../../input/input/input.vue'
   import Textarea from '../../input/textarea/textarea.vue'
   import AgentQuestionHeading from '../agent-question/parts/agent-question-heading.vue'
+  import ReasoningTrigger from '../reasoning/parts/reasoning-trigger.vue'
 
   export type ToolApprovalStatus = 'pending' | 'approved' | 'denied' | 'expired'
   export type ToolApprovalVariant = 'primary' | 'danger'
@@ -161,15 +162,6 @@
   const ICON_BOX_CLASS =
     'flex size-8 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) text-body-md text-(--text-muted) ' +
     'data-[variant=danger]:data-[status=pending]:text-(--danger-mark)'
-
-  const DETAILS_TRIGGER_CLASS =
-    'relative inline-flex min-h-8 w-fit items-center gap-(--spacing-2xs) rounded-(--shape-control) pe-(--spacing-2xs) text-body-sm text-(--text-muted) ' +
-    'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none pointer-coarse:min-h-11 ' +
-    'hover:text-(--text-default) focus-ring'
-
-  const CHEVRON_CLASS =
-    'az az-chevron-right text-body-xs transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
-    'data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90'
 </script>
 
 <template>
@@ -221,32 +213,17 @@
             />
           </span>
         </div>
-        <button
+        <ReasoningTrigger
           v-if="hasDetails()"
-          type="button"
-          :aria-expanded="detailsOpen ? 'true' : 'false'"
-          :aria-controls="detailsId"
+          :open="detailsOpen"
+          :controls="detailsId"
           :data-testid="`${testId}__details-trigger`"
           :data-state="detailsOpen ? 'open' : 'closed'"
-          :class="DETAILS_TRIGGER_CLASS"
+          class="pe-(--spacing-2xs)"
           @click="toggleDetails"
         >
-          <span
-            aria-hidden="true"
-            class="flex size-4 shrink-0 items-center justify-center"
-          >
-            <i
-              :data-state="detailsOpen ? 'open' : 'closed'"
-              :class="CHEVRON_CLASS"
-            />
-          </span>
           <span>{{ t('toolApproval.details') }}</span>
-          <span
-            aria-hidden="true"
-            data-slot="touch-target"
-            class="absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block"
-          />
-        </button>
+        </ReasoningTrigger>
       </div>
     </div>
     <Transition v-bind="DISCLOSURE_FOLD">

@@ -7,7 +7,7 @@ spec_version: 8
 figma:
   url: https://www.figma.com/design/QEbHSTFDWfh4VHkBp6NWN3/Azion.com?node-id=13138-296208
   node_id: 13138-296208
-checksum: 6d4e6ac8794d3971be7c5addb1e4cf099739599abff74dbc1afa9868a586b372
+checksum: 9800aa7068a4ec9e8d9fec010201d5d1a4f8cd81943547e6114eb018f7f03c8d
 created: 2026-09-24
 last_updated: 2026-12-22
 ---

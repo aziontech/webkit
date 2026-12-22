@@ -4,7 +4,7 @@ category: data
 structure: composition
 status: implemented
 spec_version: 9
-checksum: 52165cfb2ddd7dee2022bc4fc9c206f17e8533db6726c92705bae293c42734b4
+checksum: 1ac1241370b1bd388b15501d94439aa27a06e9254065386e1c4a1cb2bb130dbd
 created: 2026-06-25
 last_updated: 2026-12-22
 ---

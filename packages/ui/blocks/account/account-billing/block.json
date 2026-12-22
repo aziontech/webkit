@@ -47,6 +47,7 @@
     "billing-copy.ts",
     "parts/billing-card-drawer.vue",
     "parts/billing-drawer.vue",
+    "parts/billing-header.vue",
     "parts/billing-information-drawer.vue",
     "parts/billing-invoices.vue",
     "parts/billing-payment-details.vue",

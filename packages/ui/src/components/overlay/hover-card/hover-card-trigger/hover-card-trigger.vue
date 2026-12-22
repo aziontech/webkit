@@ -5,7 +5,7 @@
   import { useDescribedTrigger } from '../../tooltip/composables/use-described-trigger'
   import { createPressGuard } from '../../tooltip/lib/focus-opens'
   import { useHoverCardContext } from '../composables/use-hover-card-context'
-  import { focusKeepsOpen, pointerKeepsOpen } from '../lib/keeps-open'
+  import { useHoverCardLeave } from '../composables/use-hover-card-leave'
 
   defineOptions({
     name: 'HoverCardTrigger',
@@ -38,31 +38,18 @@
     ctx.scheduleOpen()
   }
 
-  function onPointerleave(event: globalThis.PointerEvent) {
-    if (event.pointerType === 'touch') return
-    ctx.pointerEl.value = null
-    if (!focusKeepsOpen(ctx)) ctx.scheduleClose()
-  }
-
-  function onFocusout(event: globalThis.FocusEvent) {
-    const next = event.relatedTarget as globalThis.Node | null
-    if (next && (ctx.triggerEl.value?.contains(next) || ctx.panelEl.value?.contains(next))) return
-    if (!pointerKeepsOpen(ctx)) ctx.scheduleClose()
-  }
-
   function onKeydown(event: globalThis.KeyboardEvent) {
     if (event.key !== 'Tab' || event.shiftKey || !isOpen.value) return
     if (ctx.focusContent()) event.preventDefault()
   }
 
   useElementListener(hostEl, 'pointerenter', onPointerenter)
-  useElementListener(hostEl, 'pointerleave', onPointerleave)
+  useHoverCardLeave(hostEl, ctx)
   const pressGuard = createPressGuard()
   useElementListener(hostEl, 'pointerdown', () => pressGuard.press())
   useElementListener(hostEl, 'focusin', (event: globalThis.FocusEvent) => {
     if (pressGuard.opens(event, hostEl.value)) ctx.scheduleOpen()
   })
-  useElementListener(hostEl, 'focusout', onFocusout)
   useElementListener(hostEl, 'keydown', onKeydown)
 
   useDescribedTrigger(

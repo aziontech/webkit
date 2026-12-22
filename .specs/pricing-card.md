@@ -4,7 +4,7 @@ category: content
 structure: monolithic
 status: implemented
 spec_version: 10
-checksum: 613c1365b7df9bdcbafee6cb33c0adfdab2043de5cb3a487c947c58ac67dc406
+checksum: cf445c077fea5406345f6ff2c66e68fe3828634b5ef20fc0114685603ff2df0d
 created: 2026-05-22
 last_updated: 2026-12-22
 figma:

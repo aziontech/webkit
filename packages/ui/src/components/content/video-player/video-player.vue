@@ -177,6 +177,10 @@
       void rootEl.value?.requestFullscreen().catch(() => undefined)
     }
   }
+
+  const ROOT_CLASS =
+    '@container/video-player flex w-full flex-col overflow-hidden rounded-(--shape-card) border border-(--border-default) ' +
+    'bg-(--bg-surface) focus-ring [&:fullscreen]:rounded-none [&:fullscreen]:border-0'
 </script>
 
 <template>
@@ -192,7 +196,7 @@
     :data-status="shownStatus"
     :data-paused="paused || null"
     :data-muted="muted || null"
-    class="@container/video-player flex w-full flex-col overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) focus-ring [&:fullscreen]:rounded-none [&:fullscreen]:border-0"
+    :class="ROOT_CLASS"
   >
     <div
       v-if="generating"

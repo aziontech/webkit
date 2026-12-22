@@ -4,16 +4,16 @@ import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter, type RouteRecordRaw, RouterView } from 'vue-router'
 
-import { findTeam, teams } from '../../../../../apps/demos/src/lib/account'
-import { askBeforeLeaving } from '../../../../../apps/demos/src/lib/leave'
+import { findTeam, teams } from '../../../../apps/demos/src/lib/account'
+import { askBeforeLeaving } from '../../../../apps/demos/src/lib/leave'
 import {
   connectors,
   customPages,
   findConnector,
   findCustomPage
-} from '../../../../../apps/demos/src/lib/products'
-import routerSource from '../../../../../apps/demos/src/router.ts?raw'
-import routes from '../../../../../apps/demos/src/routes/app'
+} from '../../../../apps/demos/src/lib/products'
+import routerSource from '../../../../apps/demos/src/router.ts?raw'
+import routes from '../../../../apps/demos/src/routes/app'
 
 const LISTS = new Set([
   '/console/domains',

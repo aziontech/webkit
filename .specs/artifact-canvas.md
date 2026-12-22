@@ -8,7 +8,7 @@ spec_version: 9
 template: 2
 created: 2026-11-11
 last_updated: 2026-12-22
-checksum: 75fc9ad5db793ab2e6f0dddaacfb2b05a92bcfa397a4bff4c5124bae4e67b98f
+checksum: 76528bbe4fc84b9829242a0ee723b4937ee4d13a379786d7cb2f4f5da18a4974
 ---
 
 # ArtifactCanvas — Component Spec

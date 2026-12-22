@@ -6,6 +6,7 @@
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
   import { DISCLOSURE_FOLD } from '../../content/lib/disclosure-fold'
+  import ReasoningTrigger from './parts/reasoning-trigger.vue'
 
   defineOptions({
     name: 'Reasoning',
@@ -58,7 +59,7 @@
   }
 
   const headerEl = ref<HTMLElement | null>(null)
-  const triggerEl = ref<HTMLButtonElement | null>(null)
+  const triggerEl = ref<InstanceType<typeof ReasoningTrigger> | null>(null)
 
   watch(
     () => props.skippable && props.streaming,
@@ -100,19 +101,10 @@
     if (!props.streaming) announce(text)
   })
 
-  const TRIGGER_CLASS =
-    'relative inline-flex min-h-8 w-fit items-center gap-(--spacing-2xs) rounded-(--shape-control) text-body-sm text-(--text-muted) ' +
-    'transition-colors duration-fast-02 ease-productive-entrance pointer-coarse:min-h-11 ' +
-    'motion-reduce:transition-none hover:text-(--text-default) focus-ring'
-
   const LABEL_CLASS =
     'data-[streaming]:motion-safe:bg-[linear-gradient(90deg,var(--text-muted)_0%,var(--text-muted)_35%,var(--text-default)_50%,var(--text-muted)_65%,var(--text-muted)_100%)] ' +
     'data-[streaming]:motion-safe:bg-[length:200%_100%] data-[streaming]:motion-safe:bg-clip-text data-[streaming]:motion-safe:text-transparent ' +
     'data-[streaming]:motion-safe:animate-shimmer motion-reduce:animate-none'
-
-  const CHEVRON_CLASS =
-    'az az-chevron-right text-body-xs transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
-    'data-[state=open]:rotate-90 rtl:data-[state=open]:-rotate-90'
 </script>
 
 <template>
@@ -128,36 +120,20 @@
       ref="headerEl"
       class="flex flex-wrap items-center gap-(--spacing-sm)"
     >
-      <button
+      <ReasoningTrigger
         ref="triggerEl"
-        type="button"
-        :aria-expanded="isOpen ? 'true' : 'false'"
-        :aria-controls="panelId"
+        :open="isOpen"
+        :controls="panelId"
         :data-testid="`${testId}__trigger`"
-        :class="TRIGGER_CLASS"
         @click="toggle"
       >
-        <span
-          class="flex size-4 shrink-0 items-center justify-center"
-          aria-hidden="true"
-        >
-          <i
-            :data-state="isOpen ? 'open' : 'closed'"
-            :class="CHEVRON_CLASS"
-          />
-        </span>
         <span
           :data-testid="`${testId}__label`"
           :data-streaming="streaming || null"
           :class="LABEL_CLASS"
           >{{ label }}</span
         >
-        <span
-          aria-hidden="true"
-          data-slot="touch-target"
-          class="absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block"
-        />
-      </button>
+      </ReasoningTrigger>
       <Button
         v-if="skippable && streaming"
         :label="t('reasoning.skip')"

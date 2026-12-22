@@ -3,7 +3,7 @@ name: page-header
 category: layout
 structure: monolithic
 status: implemented
-checksum: a4f7b242858c4e11a0f74186919c1de45d1ad6b0fd16707d7b4993f53c82ec5e
+checksum: 295379eb4de66967a1fb7d7feab484ea45469ad36d49dda4211390f195025ade
 spec_version: 13
 template: 2
 created: 2026-11-10

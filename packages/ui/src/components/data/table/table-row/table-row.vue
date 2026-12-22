@@ -28,7 +28,8 @@
   const fallbackTestId = 'table-row'
 
   const ROOT_CLASS =
-    'flex w-full items-stretch [--table-row-bg:var(--bg-surface)] [--table-row-divider:var(--border-default)] bg-(--table-row-bg) border-b-(length:--border-width-default) border-solid border-(--table-row-divider) transition-colors ' +
+    'flex w-full items-stretch [--table-row-bg:var(--bg-surface)] [--table-row-divider:var(--border-default)] bg-(--table-row-bg) ' +
+    'border-b-(length:--border-width-default) border-solid border-(--table-row-divider) transition-colors ' +
     'duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[hoverable]:hover:[--table-row-bg:var(--bg-canvas)] ' +
     'data-[state=selected]:[--table-row-bg:var(--bg-selected)] data-[state=selected]:hover:[--table-row-bg:var(--bg-selected)] ' +

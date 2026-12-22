@@ -119,6 +119,23 @@ function observeLayout(resolveContainer: () => HTMLElement | null, onChange: () 
   onScopeDispose(disconnect)
 }
 
+function followOpenMenu(root: HighlightRoot, onOpenTrigger: () => void, onClose: () => void) {
+  watch(
+    () => root.activeTriggerEl.value,
+    () => {
+      if (root.menuOpen.value) onOpenTrigger()
+    }
+  )
+
+  watch(
+    () => root.menuOpen.value,
+    (open) => {
+      if (open) onOpenTrigger()
+      else onClose()
+    }
+  )
+}
+
 export function useNavigationMenuListHighlight(
   container: MaybeRefOrGetter<NavigationMenuHighlightTarget>,
   root: HighlightRoot
@@ -168,20 +185,9 @@ export function useNavigationMenuListHighlight(
 
   observeLayout(resolveContainer, remeasure)
 
-  watch(
-    () => root.activeTriggerEl.value,
-    () => {
-      if (root.menuOpen.value) syncToActiveTrigger()
-    }
-  )
-
-  watch(
-    () => root.menuOpen.value,
-    (open) => {
-      if (open) syncToActiveTrigger()
-      else if (!isHovered(activeTargetEl.value)) rest()
-    }
-  )
+  followOpenMenu(root, syncToActiveTrigger, () => {
+    if (!isHovered(activeTargetEl.value)) rest()
+  })
 
   return {
     selectorStyle,

@@ -6,6 +6,7 @@ import { h, nextTick, ref } from 'vue'
 
 import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { parkPointerForTest } from '../../../test/park-pointer'
 import { takesKey } from '../../../test/takes-key'
 import ConsoleMockupShell from '../../content/console-mockup/parts/console-mockup-shell.vue'
 import type { ChartSeries } from '../lib'
@@ -456,6 +457,7 @@ describe('Chart', () => {
   })
 
   it('reads an active index past the data as no reading', async () => {
+    await parkPointerForTest()
     const view = mount({ activeIndex: 25 })
     await measured(view)
     expect(view.getByTestId('chart').hasAttribute('data-active')).toBe(false)

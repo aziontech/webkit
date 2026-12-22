@@ -121,28 +121,30 @@
           bordered
         >
           <template #cell-agent="{ row }">
-            <Item
-              :href="row.href"
-              variant="inline"
-              size="small"
-              class="min-h-6 pointer-coarse:min-h-11"
-            >
-              <ThirdPartyLogo
-                v-if="row.logo"
-                :name="row.agent"
-                :src="row.logo"
-                :variant="row.mono ? 'current' : 'color'"
-                decorative
+            <div class="flex min-h-6 pointer-coarse:min-h-11">
+              <Item
+                :href="row.href"
+                variant="inline"
                 size="small"
-              />
-              <i
-                v-else
-                :class="row.icon"
-                class="shrink-0 text-label-md"
-                aria-hidden="true"
-              />
-              <span class="truncate">{{ row.agent }}</span>
-            </Item>
+                class="min-w-0"
+              >
+                <ThirdPartyLogo
+                  v-if="row.logo"
+                  :name="row.agent"
+                  :src="row.logo"
+                  :variant="row.mono ? 'current' : 'color'"
+                  decorative
+                  size="small"
+                />
+                <i
+                  v-else
+                  :class="row.icon"
+                  class="shrink-0 text-label-md"
+                  aria-hidden="true"
+                />
+                <span class="truncate">{{ row.agent }}</span>
+              </Item>
+            </div>
           </template>
           <template
             v-for="column in flagColumns"

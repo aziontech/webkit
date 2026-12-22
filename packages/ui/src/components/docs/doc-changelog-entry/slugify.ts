@@ -8,7 +8,7 @@ export const slugify = (text: string): string =>
     .normalize('NFC')
     .toLowerCase()
     .trim()
-    .replace(/[^\p{L}\p{M}\p{Nd}_\s-]/gu, '')
+    .replace(/[^\p{L}\p{M}\p{Decimal_Number}_\s-]/gu, '')
     .replace(/(?<![\p{L}\p{M}])\p{M}+/gu, '')
     .replace(/\s+/g, '-')
     .replace(/-{2,}/g, '-')

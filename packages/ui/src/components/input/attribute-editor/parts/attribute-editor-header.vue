@@ -12,7 +12,8 @@
   const { testId, props } = ctx
 
   const HEADER_CLASS =
-    'hidden min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-(--spacing-xs) text-label-sm text-(--text-default) group-data-[disabled]/attribute-editor:text-(--text-muted) data-[lead]:grid-cols-[auto_minmax(0,1fr)_auto] ' +
+    'hidden min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-(--spacing-xs) text-label-sm text-(--text-default) ' +
+    'group-data-[disabled]/attribute-editor:text-(--text-muted) data-[lead]:grid-cols-[auto_minmax(0,1fr)_auto] ' +
     'group-data-[fit=md]:@md/attribute-editor:grid group-data-[fit=xl]:@xl/attribute-editor:grid group-data-[fit=3xl]:@3xl/attribute-editor:grid'
 
   const SIZE_WIDTH_CLASS =

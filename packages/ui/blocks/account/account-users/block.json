@@ -48,6 +48,7 @@
     "parts/invite-user-drawer.vue",
     "parts/user-profile-dialog.vue",
     "parts/user-role-drawer.vue",
+    "parts/user-role-field.vue",
     "parts/users-table.vue",
     "parts/users-load-error.vue",
     "parts/users-leave-dialog.vue"

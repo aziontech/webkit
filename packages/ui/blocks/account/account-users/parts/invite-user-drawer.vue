@@ -11,7 +11,6 @@
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
-  import Select from '@aziontech/ui/select'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
@@ -21,8 +20,9 @@
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import type { UsersInvitation, UsersRole, UsersTeam } from '../account-users.vue'
-  import { roleHintOf, roleLabel, teamsLabelOf, USERS_ROLES } from '../account-users-format'
+  import { teamsLabelOf } from '../account-users-format'
   import { USERS_COPY, type UsersCopy } from '../users-copy'
+  import UserRoleField from './user-role-field.vue'
   import UsersLeaveDialog from './users-leave-dialog.vue'
 
   const props = withDefaults(
@@ -49,7 +49,6 @@
     role: 'Developer',
     teams: [...props.defaultTeams]
   })
-  const roleHint = computed(() => roleHintOf(copy.value, invite.role))
   const submitted = ref(false)
   const formEl = ref<HTMLFormElement | null>(null)
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -144,26 +143,12 @@
               />
               <Field.Error v-if="errors.email">{{ errors.email }}</Field.Error>
             </Field>
-            <Field required>
-              <Field.Label for="invite-role">{{ copy.role }}</Field.Label>
-              <Select
-                v-model="invite.role"
-                size="large"
-                class="w-full"
-              >
-                <Select.Trigger id="invite-role" />
-                <Select.Content>
-                  <Select.Item
-                    v-for="role in USERS_ROLES"
-                    :key="role.value"
-                    :value="role.value"
-                  >
-                    {{ roleLabel(copy, role.value) }}
-                  </Select.Item>
-                </Select.Content>
-              </Select>
-              <Field.Description>{{ roleHint }}</Field.Description>
-            </Field>
+            <UserRoleField
+              id="invite-role"
+              v-model="invite.role"
+              required
+              :copy="copy"
+            />
             <Field
               required
               :invalid="Boolean(errors.teams)"

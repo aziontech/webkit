@@ -3,6 +3,15 @@ import { computed, type ComputedRef } from 'vue'
 import type { VersionDetailVersion } from '../detail-version.vue'
 import { isLiveUnknown, isNewBuild, unknownVersion } from '../detail-version-states'
 
+export interface UseViewedVersionOptions {
+  /** Every version, newest first. */
+  versions: () => VersionDetailVersion[]
+  /** The `version-id` model. */
+  versionId: () => string
+  /** Why the page cannot tell which version serves; empty when it can. */
+  liveUnknownReason: () => string
+}
+
 export interface UseViewedVersionReturn {
   /** The version the page is on: the one of the id, else the newest. */
   viewed: ComputedRef<VersionDetailVersion>
@@ -16,14 +25,7 @@ export interface UseViewedVersionReturn {
   toDeploy: ComputedRef<boolean>
 }
 
-export function useViewedVersion(options: {
-  /** Every version, newest first. */
-  versions: () => VersionDetailVersion[]
-  /** The `version-id` model. */
-  versionId: () => string
-  /** Why the page cannot tell which version serves; empty when it can. */
-  liveUnknownReason: () => string
-}): UseViewedVersionReturn {
+export function useViewedVersion(options: UseViewedVersionOptions): UseViewedVersionReturn {
   const viewed = computed(
     () =>
       options.versions().find((entry) => entry.id === options.versionId()) ??

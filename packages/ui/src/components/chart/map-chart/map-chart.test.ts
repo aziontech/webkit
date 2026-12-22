@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/vue'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { h, ref } from 'vue'
 
 import Empty from '../../../../examples/map-chart/empty.vue'
@@ -10,6 +10,7 @@ import TableView from '../../../../examples/map-chart/table-view.vue'
 import View from '../../../../examples/map-chart/view.vue'
 import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { parkPointer } from '../../../test/park-pointer'
 import { takesKey } from '../../../test/takes-key'
 import { mapBubbles, mapItems, stagePosition } from './lib/map-geometry'
 import MapChart from './map-chart.vue'
@@ -40,6 +41,8 @@ const ready = (view: ReturnType<typeof render>) =>
   )
 
 describe('MapChart', () => {
+  beforeEach(() => parkPointer())
+
   it('renders the fallback data-testid and lets a consumer override it', () => {
     const view = mount()
     expect(view.getByTestId('map-chart').tagName).toBe('FIGURE')

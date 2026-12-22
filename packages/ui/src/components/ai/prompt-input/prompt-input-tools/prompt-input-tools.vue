@@ -10,8 +10,7 @@
   import DropdownMenuItem from '../../../navigation/dropdown-menu/dropdown-menu-item/dropdown-menu-item.vue'
   import DropdownMenuTrigger from '../../../navigation/dropdown-menu/dropdown-menu-trigger/dropdown-menu-trigger.vue'
   import { usePromptInputContext } from '../composables/use-prompt-input-context'
-  import { restoreFocus } from '../lib/restore-focus'
-  import { enabledTools, toggleTool } from '../lib/tool-keys'
+  import { usePromptInputToolChips } from '../composables/use-prompt-input-tool-chips'
   import type { PromptInputMenuOption } from '../prompt-input.vue'
 
   defineOptions({
@@ -37,21 +36,17 @@
   const attrs = useAttrs()
   const { t } = useTranslate({ promptInput: en.promptInput })
   const { disabled, focus } = usePromptInputContext()
-  const chipsEl = ref<HTMLElement | null>(null)
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'prompt-input-tools'
   )
-  const enabled = computed<PromptInputMenuOption[]>(() => enabledTools(props.tools, model.value))
-
-  function toggle(value: string): void {
-    model.value = toggleTool(props.tools, model.value, value)
-  }
-
-  function onChipRemove(value: string): void {
-    toggle(value)
-    restoreFocus(chipsEl.value, focus)
-  }
+  const chipsEl = ref<HTMLElement | null>(null)
+  const { enabled, toggle, onChipRemove } = usePromptInputToolChips(
+    () => props.tools,
+    model,
+    chipsEl,
+    focus
+  )
 
   function onSelect(_event: MouseEvent | KeyboardEvent, value: string | number): void {
     toggle(String(value))
