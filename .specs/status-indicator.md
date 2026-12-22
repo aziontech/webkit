@@ -4,7 +4,7 @@ category: feedback
 structure: monolithic
 status: implemented
 spec_version: 11
-checksum: 9dbb66d9f345c9d3108bbd7f4b6063ed51c68992d4d70709c6a95cd29d0d8de7
+checksum: d558d3fe0fec6db1dd2d5f2f9fd90b0f7af21d5141c54bdb689548d705f449b8
 created: 2026-05-22
 last_updated: 2026-12-22
 ---
@@ -82,6 +82,7 @@ Shows the settled or transitional state of one resource as a colored dot (or a s
 ## States
 
 - Visual states: `default`, `loading`, `live`
+- Baseline: the label sets the indicator's baseline, so beside other text it sits on the same line with the dot and with the spinner, and the line does not grow. Tests: `status-indicator-alignment.test.ts`.
 - Narrow container: the indicator shrinks to its container and the label ends in an ellipsis instead of overflowing.
 
 ## Motion & Animations

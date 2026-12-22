@@ -3,6 +3,7 @@ import { type Browser, expect, test } from '@playwright/test'
 import {
   AUDIT_PASSES,
   AUDIT_RULE_HELP,
+  auditElement,
   auditKey,
   auditPage,
   type AuditPass,
@@ -30,7 +31,7 @@ async function expectAudit(
     const hits = await auditPage(page, pass)
     const fresh = freshHits(hits, BASELINE.pages[key])
     const fixed = (BASELINE.pages[key] ?? []).filter(
-      (known) => !hits.some((hit) => hit.key === known)
+      (known) => !hits.some((hit) => auditElement(hit.key) === auditElement(known))
     )
     if (fixed.length > 0)
       test.info().annotations.push({
@@ -165,4 +166,22 @@ test('audit probe stays silent on a sound page', async ({ browser }) => {
   await page.setContent(SOUND)
   expect(await page.evaluate(probeAudit, EVERY_RULE)).toEqual([])
   await context.close()
+})
+
+test('a calendar cell is known by its element, not by the day it names', () => {
+  const cell = (testId: string, name: string) =>
+    `tap-target|button[data-testid="${testId}"][role=gridcell] "${name}"`
+  const hit = (key: string) => ({ rule: 'tap-target' as const, key, detail: '14x14px' })
+  const known = [cell('graph__cell', '3 contributions on Nov 22, 2026'), 'tap-target|button "x"']
+  const fresh = [hit(cell('other__cell', '22')), hit('tap-target|button "y"')]
+  expect(
+    freshHits(
+      [
+        hit(cell('graph__cell', 'No contributions on Nov 22, 2026')),
+        hit('tap-target|button "x"'),
+        ...fresh
+      ],
+      known
+    )
+  ).toEqual(fresh)
 })

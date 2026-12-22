@@ -19,11 +19,13 @@ export function readAuditBaseline(): AuditBaseline {
 
 export const auditKey = (path: string, pass: AuditPass) => `${path} @${pass}`
 
+export const auditElement = (key: string) => key.replace(/(\[role=gridcell\]) ".*"$/, '$1')
+
 export function freshHits(hits: AuditHit[], allowed: string[] = []): AuditHit[] {
-  const known = new Set(allowed)
+  const known = new Set(allowed.map(auditElement))
   const seen = new Set<string>()
   return hits.filter((hit) => {
-    if (known.has(hit.key) || seen.has(hit.key)) return false
+    if (known.has(auditElement(hit.key)) || seen.has(hit.key)) return false
     seen.add(hit.key)
     return true
   })

@@ -377,10 +377,7 @@
             :style="{ height }"
           />
           <TableBody v-else>
-            <TableRow
-              :data-ruled="index > 0 || null"
-              class="sticky top-(--layout-header-height) z-20 bg-(--bg-surface) data-[ruled]:border-t data-[ruled]:border-(--border-default)"
-            >
+            <TableRow class="sticky top-(--layout-header-height) z-20 bg-(--bg-surface)">
               <th
                 scope="rowgroup"
                 :colspan="columns.length"

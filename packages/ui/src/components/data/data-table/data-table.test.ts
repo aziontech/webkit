@@ -1369,6 +1369,23 @@ describe('DataTable', () => {
       await view.rerender({ columns, data: rows, loading: true })
       await waitFor(() => expect(view.queryByTestId('data-table__loading-summary')).toBeNull())
     })
+
+    it('leaves the summary lines out of the loading cell with showSummary off', async () => {
+      const narrowColumns = columns.map((column, index) =>
+        index === 1 ? { ...column, narrow: false } : column
+      )
+      const host = document.createElement('div')
+      document.body.appendChild(host)
+      const view = render(DataTable, {
+        props: { columns: narrowColumns, data: [], loading: true },
+        slots: { loading: () => h(DataTableSkeleton, { rows: 2, showSummary: false }) },
+        container: host
+      })
+      await waitFor(() =>
+        expect(view.container.querySelectorAll('td [data-testid="skeleton"]').length).toBe(4)
+      )
+      expect(view.queryByTestId('data-table__loading-summary')).toBeNull()
+    })
   })
 
   describe('density, wrapped lines and stripes', () => {

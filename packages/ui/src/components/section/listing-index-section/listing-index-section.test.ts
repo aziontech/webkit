@@ -165,6 +165,20 @@ describe('ListingIndexSection', () => {
     expect(table.getAllByText('Hybrid · Full-time')).toHaveLength(2)
   })
 
+  it('leaves the rule between two groups of the table to the table body', () => {
+    const { getByTestId } = band()
+    const headings = [
+      ...getByTestId(`${TESTID}__table`).querySelectorAll('[data-slot="group-heading"]')
+    ]
+
+    expect(headings).toHaveLength(2)
+    for (const heading of headings) {
+      const row = heading.closest('tr')!
+      expect(row.className).not.toMatch(/border-t\b/)
+      expect(row.parentElement).toHaveAttribute('data-slot', 'table-body')
+    }
+  })
+
   it('heads each group with a row-group header that spans every column', () => {
     const { getByTestId } = band()
 

@@ -45,7 +45,7 @@
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'status-indicator')
 
   const ROOT_CLASS =
-    'group inline-flex min-w-0 max-w-full align-middle items-center gap-(--spacing-xs) rounded-(--shape-control) text-body-sm text-(--text-default)'
+    'group inline-grid min-w-0 max-w-full grid-cols-[auto_minmax(0,1fr)] content-center items-center gap-(--spacing-xs) rounded-(--shape-control) text-body-sm text-(--text-default)'
 
   const DOT_CLASS =
     'size-2 shrink-0 rounded-full ' +
@@ -79,7 +79,7 @@
       :class="DOT_CLASS"
     />
     <span
-      class="min-w-0 truncate group-data-[loading]:text-(--text-muted)"
+      class="min-w-0 self-baseline truncate group-data-[loading]:text-(--text-muted)"
       :data-testid="`${testId}__label`"
     >
       {{ loading ? loadingText : text }}

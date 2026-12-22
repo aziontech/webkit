@@ -13,10 +13,13 @@
   export interface DataTableSkeletonProps {
     /** Skeleton rows of a first load, while the table holds no row yet. 0 draws the page size capped at 10. */
     rows?: number
+    /** On a phone, draws a line per column hidden there in the principal cell. Turn it off when the loaded cell does not repeat them. */
+    showSummary?: boolean
   }
 
   const props = withDefaults(defineProps<DataTableSkeletonProps>(), {
-    rows: 0
+    rows: 0,
+    showSummary: true
   })
 
   const attrs = useAttrs()
@@ -86,7 +89,7 @@
         :class="viewOf(header.column.id).cellClass"
       >
         <div
-          v-if="viewOf(header.column.id).principal && narrowSummaryLines > 0"
+          v-if="viewOf(header.column.id).principal && showSummary && narrowSummaryLines > 0"
           class="flex w-full min-w-0 flex-col gap-(--spacing-2xs)"
         >
           <Skeleton height="0.875rem" />

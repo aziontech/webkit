@@ -116,6 +116,7 @@
     '[&_hr:not([data-doc-chrome],[data-doc-chrome]_*)]:border-0 [&_hr:not([data-doc-chrome],[data-doc-chrome]_*)]:border-t ' +
     '[&_hr:not([data-doc-chrome],[data-doc-chrome]_*)]:border-(--border-default) ' +
     '[&_[data-doc-block]]:mt-(--spacing-lg) ' +
+    '[&_[role=tabpanel]>*>[data-doc-block]:first-child]:mt-0 ' +
     '[&_:is(h1,h2)+:is(h2,h3,h4,h5,h6):not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-md) ' +
     '[&_h3+:is(h4,h5,h6,p,ul,ol,blockquote):not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-sm) ' +
     '[&_:is(h4,h5,h6)+:is(h4,h5,h6,p,ul,ol,blockquote):not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-xs) ' +

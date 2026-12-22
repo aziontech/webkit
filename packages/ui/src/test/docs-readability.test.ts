@@ -11,6 +11,7 @@ import DocCardGroup from '../components/docs/doc-card-group/doc-card-group.vue'
 import DocFrame from '../components/docs/doc-frame/doc-frame.vue'
 import DocLayout from '../components/docs/doc-layout/doc-layout.vue'
 import DocProse from '../components/docs/doc-prose/doc-prose.vue'
+import Tabs from '../components/navigation/tabs'
 
 const LONG = 'Purge removes a cached object from every location before its time to live runs out. '
 
@@ -59,6 +60,30 @@ describe('docs readability (styled)', () => {
     expect(paragraph.width).toBeLessThanOrEqual(644 + 1)
     expect(block.width).toBeGreaterThan(paragraph.width)
   })
+
+  it('leaves one gap between a tab strip in prose and the block its panel opens with', () => {
+    const { getByTestId } = render(() =>
+      h(DocProse, null, () => [
+        h('p', 'Select an agent.'),
+        h(Tabs, { 'data-doc-block': '', defaultValue: 'all' }, () => [
+          h(Tabs.List, null, () => h(Tabs.Trigger, { value: 'all', label: 'All' })),
+          h(Tabs.Content, { value: 'all' }, () => [
+            h(DocCardGroup, { columns: 2 }, () =>
+              h(DocCard, { title: 'Guide', href: '/guides/1' }, () => 'Copy.')
+            ),
+            h(DocCallout, { variant: 'note' }, () => 'Second block.')
+          ])
+        ])
+      ])
+    )
+    const panel = getByTestId('tabs-content')
+    const group = getByTestId('doc-card-group').getBoundingClientRect()
+    const gap = group.top - panel.getBoundingClientRect().top
+    expect(gap).toBeCloseTo(Number.parseFloat(getComputedStyle(panel).paddingTop), 0)
+    const second = getByTestId('doc-callout').getBoundingClientRect()
+    expect(second.top - group.bottom).toBeGreaterThanOrEqual(15)
+  })
+
   it.each([
     [320, 'none'],
     [1280, 'inline']

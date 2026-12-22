@@ -115,6 +115,8 @@ iPad on GitHub's macOS runners. A failure uploads its report as `devices-<device
 analysis in `packages/ui/docs/reviews/audit-in-ci.md`). Its rules and help text are in
 `tests/audit-probe.ts`; two fixture tests prove every rule fires on a broken page and none on a
 sound one. Hits are listed per page and pass in `audit-probe-baseline.json`, which only shrinks.
+A calendar cell (`role=gridcell`) matches by its element, not by the day and count it names, so new
+sample data does not read as a new finding.
 While `armed` is `false` the test reports hits without failing; record the baseline and arm it
 once, against built sites:
 
