@@ -217,7 +217,7 @@
     if (!node || !levelGroups) return null
     return h(
       FirstPaintLevel,
-      { id: node.id, label: node.label },
+      { id: node.id, label: node.label, testId: testId.value },
       { default: () => levelRows(node.id, levelGroups).map(renderGroup) }
     )
   })

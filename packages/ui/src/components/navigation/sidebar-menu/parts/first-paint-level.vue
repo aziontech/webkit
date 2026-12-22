@@ -13,10 +13,13 @@
     id: string
     /** Label of that node, the level's accessible name. */
     label?: string
+    /** Test id of the menu root; the level appends its part name. */
+    testId?: string
   }
 
   const props = withDefaults(defineProps<SidebarMenuFirstPaintLevelProps>(), {
-    label: ''
+    label: '',
+    testId: 'sidebar-menu'
   })
 
   defineSlots<{
@@ -45,7 +48,7 @@
     data-state="open"
     data-type="drill"
     :aria-label="label || undefined"
-    data-testid="sidebar-menu__first-paint-level"
+    :data-testid="`${testId}__first-paint-level`"
     class="relative z-10 flex w-full list-none flex-col"
   >
     <slot />
