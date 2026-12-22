@@ -6,7 +6,7 @@ status: implemented
 spec_version: 6
 created: 2026-11-04
 last_updated: 2026-12-11
-checksum: 19c1ef20ba55223e13e4b85c19ae7f8970be345b8205d37c1342b3502c8e77c3
+checksum: 880700565c543ff195a8eadd365f40a084fe2c755eaf325f9cc8bca5cb94a466
 template: 2
 ---
 
@@ -94,7 +94,7 @@ The compliance band: a framed media split whose copy states the certifications a
 | typography (see more) | `.text-overline-md`         |
 | pill text             | `var(--text-default)`       |
 | see-more text         | `var(--text-muted)`         |
-| pill border           | `var(--border-muted)`       |
+| pill border           | `var(--border-default)`       |
 | pill fill             | `var(--bg-surface-raised)`  |
 | check bubble fill     | `var(--success-foreground)` |
 | check glyph           | `var(--success)`            |

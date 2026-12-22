@@ -113,7 +113,7 @@
     'data-[featured]:justify-center'
 
   const LOGO_CLASS =
-    'flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised) ' +
+    'flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) ' +
     'data-[wordmark]:w-auto data-[wordmark]:min-w-10 data-[wordmark]:max-w-40 data-[wordmark]:px-(--spacing-xs)'
 
   const TITLE_LINK_CLASS =

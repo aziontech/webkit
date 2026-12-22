@@ -267,7 +267,7 @@
 
         <section
           v-if="parsed && !parsed.invalid"
-          class="flex min-w-0 flex-col gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-muted) bg-(--bg-surface) p-(--spacing-md)"
+          class="flex min-w-0 flex-col gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-md)"
           :aria-label="copy.certificateDetails"
           data-testid="certificate-details"
         >

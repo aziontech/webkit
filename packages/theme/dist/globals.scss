@@ -298,7 +298,7 @@
 
 :root, [data-theme=light] {
   --border-width-0: 0;
-  --border-width-1: 0.8px;
+  --border-width-1: 1px;
   --border-width-2: 2px;
   --border-width-3: 3px;
   --border-width-4: 4px;
@@ -387,7 +387,7 @@
   --shape-button: 6px;
   --shape-control: 6px;
   --shape-cell: 2px;
-  --border-width-default: 0.8px;
+  --border-width-default: 1px;
   --font-sans: Rubik, 'Rubik Fallback', 'Noto Sans Arabic', ui-sans-serif, system-ui, sans-serif;
   --font-code: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-display: 'Proto Mono', 'Roboto Mono', ui-monospace, monospace;
@@ -822,6 +822,7 @@
   --border-default: #D1D1D1;
   --border-muted: #DADADA;
   --border-input: #D1D1D1;
+  --border-mark: #D1D1D1;
   --border-strong: #000000;
   --border-selected: var(--primary);
   --text-default: #141414;
@@ -954,7 +955,8 @@
   --bg-disabled: #1A1A1A;
   --border-default: #2B2B2B;
   --border-muted: #242424;
-  --border-input: #535353;
+  --border-input: #2B2B2B;
+  --border-mark: #535353;
   --border-strong: #FFFFFF;
   --border-selected: var(--primary);
   --text-default: #FAFAFA;
@@ -1095,7 +1097,8 @@
     --bg-disabled: #1A1A1A;
     --border-default: #2B2B2B;
     --border-muted: #242424;
-    --border-input: #535353;
+    --border-input: #2B2B2B;
+    --border-mark: #535353;
     --border-strong: #FFFFFF;
     --border-selected: var(--primary);
     --text-default: #FAFAFA;
@@ -1840,6 +1843,7 @@
 @utility border-default { border-color: var(--border-default); }
 @utility border-muted { border-color: var(--border-muted); }
 @utility border-input { border-color: var(--border-input); }
+@utility border-mark { border-color: var(--border-mark); }
 @utility border-strong { border-color: var(--border-strong); }
 @utility border-selected { border-color: var(--border-selected); }
 @utility text-default { color: var(--text-default); }

@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 7960b4169e207da86dda3df04d61420ddd1258c6c7bdb40de1790ef9f1ab0e1e
+checksum: 78a1d35ed0ac0e8e65aaa4784bdeda9b6f39d97b59eb9acbf22b44cb7a16335c
 created: 2026-11-16
 last_updated: 2026-12-22
 ---
@@ -101,7 +101,7 @@ CopyText shows one code value (a CSS custom property, a utility class, a CNAME, 
 | typography (small)      | `.text-label-code-sm`                  |
 | typography (small wrap) | `.text-body-code-sm`                   |
 | surface                 | `var(--bg-surface)`                    |
-| border                  | `var(--border-muted)`                  |
+| border                  | `var(--border-default)`                  |
 | text                    | `var(--text-default)`                  |
 | spacing (inline start)  | `var(--spacing-xs)`                    |
 | spacing (text ↔ button) | `var(--spacing-2xs)`                   |

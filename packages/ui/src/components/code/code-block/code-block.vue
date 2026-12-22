@@ -247,7 +247,7 @@
     'group-data-[fill]/code-block:max-h-none group-data-[fill]/code-block:flex-1'
 
   const LABEL_CLASS =
-    'sticky top-0 z-3 flex h-10 shrink-0 items-center gap-(--spacing-xs) overflow-hidden bg-inherit px-(--spacing-sm) @sm:ps-(--spacing-lg) ' +
+    'sticky top-0 z-3 flex h-10 shrink-0 items-center gap-(--spacing-xs) overflow-hidden pointer-coarse:h-12 bg-inherit px-(--spacing-sm) @sm:ps-(--spacing-lg) ' +
     'in-data-[bordered]:border-b in-data-[bordered]:border-(--border-default)'
 
   const ROOT_CLASS =
@@ -324,6 +324,7 @@
           :aria-label="copyAriaLabel || t('codeBlock.copy')"
           variant="ghost"
           size="small"
+          class="me-(--spacing-xs)"
           :data-testid="`${testId}__copy`"
           @copy="(event: MouseEvent, code: string) => emit('copy', event, code)"
         />
@@ -332,7 +333,7 @@
 
     <div
       v-if="showFileNameBar && activeTab"
-      class="flex h-10 shrink-0 items-center gap-(--spacing-xs) overflow-hidden border-b border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-sm)"
+      class="flex h-10 shrink-0 items-center gap-(--spacing-xs) overflow-hidden border-b border-(--border-default) bg-(--bg-surface-raised) px-(--spacing-sm) pointer-coarse:h-12"
       :data-testid="`${testId}__filename`"
     >
       <span

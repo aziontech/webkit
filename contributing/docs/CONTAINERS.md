@@ -263,7 +263,7 @@ The token layer everything above resolves to.
 
 | Token                                           | Value   | Role                                                           |
 | ----------------------------------------------- | ------- | -------------------------------------------------------------- |
-| `--border-width-default` (= `--border-width-1`) | `0.8px` | Component-level hairline (opt-in, see [drift](#known-issues)). |
+| `--border-width-default` (= `--border-width-1`) | `1px`   | Every frame and divider; the same as the bare `border`.        |
 | `--border-width-2`                              | `2px`   | Accent bar — painted as a **filled element**, never a border.  |
 
 The page layer uses the bare `border` / `border-x` / `border-t` utilities throughout, which is
@@ -332,9 +332,8 @@ Found while documenting; **not fixed** — each changes rendered output.
    adds `px-[var(--spacing-xl)]`, so some inset is intended; the two-step shift is systematic across
    all five keys.)
 
-3. **Two hairline weights coexist.** The page layer uses bare `border` (1px); 39 Azion UI components
-   request `border-[length:var(--border-width-default)]` (0.8px). The theme sets no
-   `--default-border-width`, so the token is opt-in and the two sit side by side on the same screen.
+3. **Two hairline weights coexisted** until 2026-12-22: `--border-width-default` was 0.8px beside the
+   bare 1px `border`. Both are 1px now (decision A9-BRD-1).
 
 4. **`PageHeader` mixes raw values into a token system** — `mb-12`, `mb-3`, `mt-4`, `mt-6`, and
    `max-w-[620px]` instead of spacing/container tokens.

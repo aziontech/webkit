@@ -111,9 +111,9 @@ describe('Button', () => {
           'data-[inert]:not-data-[variant=link]:not-data-[variant=ghost]:not-data-[variant=outline]:bg-(--bg-disabled)'
         )
       ).toBe(true)
-      expect(classes.contains('data-[inert]:data-[variant=outline]:border-(--border-muted)')).toBe(
-        true
-      )
+      expect(
+        classes.contains('data-[inert]:data-[variant=outline]:border-(--border-default)')
+      ).toBe(true)
     })
 
     it('lands a consumer class on the root', () => {

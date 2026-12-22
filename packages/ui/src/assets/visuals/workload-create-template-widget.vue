@@ -84,7 +84,7 @@
     })
 
   const TILE_CLASS =
-    'flex size-9 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)'
+    'flex size-9 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised)'
 </script>
 
 <template>

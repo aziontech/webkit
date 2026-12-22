@@ -253,38 +253,29 @@ describe('SearchTrigger', () => {
       expect(getComputedStyle(glyph).fontSize).toBe(getComputedStyle(neighbour).fontSize)
     })
 
-    it('draws the field outline on the field form and the button outline when folded (CR-ACT-2)', async () => {
+    it('draws the same outline as an outline button, as a field and folded (A9-BRD-1)', async () => {
       await parkPointerForTest()
-
-      const sentinels = '--border-input: rgb(255, 0, 3); --border-default: rgb(255, 0, 1)'
-      const inContainer = (width: string, collapsible: boolean) =>
-        render({
-          setup: () => () =>
-            h('div', { style: `container-type: inline-size; width: ${width}; ${sentinels}` }, [
-              h(SearchTrigger, { collapsible })
-            ])
-        })
-      const outline = (element: HTMLElement) => getComputedStyle(element).borderTopColor
-
-      const field = inContainer('320px', false)
+      const { getAllByTestId, getByTestId } = render({
+        setup: () => () =>
+          h('div', { class: 'flex', 'data-theme': 'dark' }, [
+            h(SearchTrigger),
+            h(SearchTrigger, { collapsible: true }),
+            h(IconButton, {
+              icon: 'az az-menu',
+              size: 'medium',
+              variant: 'outline',
+              ariaLabel: 'Menu'
+            })
+          ])
+      })
       await settle()
-      const wide = field.getByTestId('search-trigger')
-      expect(wide).not.toHaveAttribute('data-folded')
-      await vi.waitFor(() => expect(outline(wide)).toBe('rgb(255, 0, 3)'))
-      field.unmount()
-
-      const folding = inContainer('320px', true)
-      await settle()
-      const square = folding.getByTestId('search-trigger')
-      expect(square).toHaveAttribute('data-folded')
-      await vi.waitFor(() => expect(outline(square)).toBe('rgb(255, 0, 1)'))
-      folding.unmount()
-
-      const roomy = inContainer('960px', true)
-      await settle()
-      const unfolded = roomy.getByTestId('search-trigger')
-      expect(unfolded).not.toHaveAttribute('data-folded')
-      await vi.waitFor(() => expect(outline(unfolded)).toBe('rgb(255, 0, 3)'))
+      const button = getComputedStyle(getByTestId('icon-button'))
+      for (const trigger of getAllByTestId('search-trigger')) {
+        await vi.waitFor(() =>
+          expect(getComputedStyle(trigger).borderTopColor).toBe(button.borderTopColor)
+        )
+        expect(getComputedStyle(trigger).borderTopWidth).toBe(button.borderTopWidth)
+      }
     })
 
     it('shows the full field in the wide Collapsible row on a phone (A8-V-Action-1-1)', async () => {

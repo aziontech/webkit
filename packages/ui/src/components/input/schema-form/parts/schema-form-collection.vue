@@ -105,7 +105,7 @@
         <div
           role="group"
           :aria-label="itemLabelOf(node, scope.index)"
-          class="flex min-w-0 flex-col gap-(--spacing-md) rounded-(--shape-card) border border-(--border-muted) p-(--spacing-md)"
+          class="flex min-w-0 flex-col gap-(--spacing-md) rounded-(--shape-card) border border-(--border-default) p-(--spacing-md)"
           :data-testid="`${testId}__item`"
         >
           <div class="flex min-w-0 items-center justify-between gap-(--spacing-sm)">

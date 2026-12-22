@@ -80,7 +80,8 @@ use it, so you can check a choice against a real one.
 | Severity                                            | `--severity-critical`, `-high`, `-medium`, `-low`                                                   | the bars of `SeverityTag` only                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Links                                               | `--text-link`, `--text-link-hover`                                                                  | `Button variant="link"`, links in text                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Error text on the page                              | `--text-danger`                                                                                     | `FieldError` message, a field error in `FieldDescription`, any error sentence on a surface (red.600 in light, red.200 in dark). Not `--danger-foreground`, which is text on the `--danger` fill                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| Form field outline                                  | `--border-input`                                                                                    | the resting and disabled outline of `Input`, `Textarea`, `Select`, `MultiSelect`, `NumberInput`, `PasswordInput`, `OtpInput`, the date fields, `Checkbox`, `RadioGroup`, `Switch`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Field outline | `--border-input` (the same colour as `--border-default` in both themes) | the resting and disabled outline of `Input`, `Textarea`, `Select`, `MultiSelect`, `NumberInput`, `PasswordInput`, `OtpInput`, the date fields |
+| Mark outline | `--border-mark` | a small mark with nothing written in it: an empty `Checkbox`, `RadioGroup` circle or `Switch`, and the lines of `FlowDiagram` |
 | Charts                                              | `--chart-*`                                                                                         | the chart components; series, status and severity colors are not interchangeable                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 Defined but not used by any component yet: `--accent-selected`, `--severity-info`. Do not build on
@@ -98,7 +99,7 @@ APCA (0.0.98G-4g, the `|Lc|` value):
 | Other text (labels, captions, button text) | Lc 60       | `--text-muted`, links, `--text-danger`, every `-foreground` on its fill                                                                                         |
 | Icons                                      | Lc 45       | a status icon standing on a surface in `--success-mark`, `--warning-mark`, `--danger-mark` (the Do / Don't check and cross); `-foreground` only on its own fill |
 | Solid marks (dots, bars, chart series)     | Lc 30       | `--chart-series-*`, `--severity-*`, `--border-selected`, the ring                                                                                               |
-| Borders and dividers                       | Lc 15       | `--border-default`, `--border-muted`, `--border-input`, `--danger-border` (also WCAG 3:1, the invalid field outline)                                            |
+| Borders and dividers                       | Lc 15       | `--border-default`, `--border-muted`, `--border-input`, `--border-mark`, `--danger-border` (also WCAG 3:1, the invalid field outline)                                            |
 
 The theme test `packages/theme/test/apca-contrast.test.mjs` computes Lc for these pairs on
 `--bg-canvas`, `--bg-surface` and `--bg-surface-raised` in light and dark, and fails a pair below
@@ -109,11 +110,12 @@ Exceptions (the one list; `accepted` means the owner chose the look, `open` wait
 | Pair                                      | Theme       | Lc   | Status   | Reason                                                                                                                                                                                                                                                                                                                                                                                             |
 | ----------------------------------------- | ----------- | ---- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--primary-foreground` on `--primary`     | light, dark | 46.6 | accepted | The black label on the logo orange `#F3652B` matches the logo (2026-11-14). WCAG 6.71:1 passes.                                                                                                                                                                                                                                                                                                    |
-| `--border-default` on the surfaces        | dark        | 0    | accepted | Dark dividers keep the original `#2B2B2B` look (2026-11-16). Form outlines stay `--border-input` `#535353`.                                                                                                                                                                                                                                                                                        |
+| `--border-default` on the surfaces | dark | 0 | accepted | Dark dividers keep the original `#2B2B2B` look (2026-11-16). |
+| `--border-input` on the surfaces | dark | 0 | accepted | A field draws the outline of the buttons and cards beside it (owner decision A9-BRD-1, 2026-12-22). Its text, icon and label identify it; an empty mark keeps `--border-mark` `#535353`. |
 | `--border-muted` on the surfaces          | dark        | 0    | accepted | Dark muted dividers keep the original `#242424` look (2026-11-16).                                                                                                                                                                                                                                                                                                                                 |
 | `--border-muted` on `--bg-canvas`         | light       | 13.3 | accepted | Light muted divider on the page canvas, target Lc 15: kept as is (owner decision 2026-11-16).                                                                                                                                                                                                                                                                                                      |
 | `--text-muted` on `--bg-surface-raised`   | dark        | 59.9 | accepted | Dark muted text in menus and popovers, target Lc 60: kept as is (owner decision 2026-11-16).                                                                                                                                                                                                                                                                                                       |
-| `--border-input` on `--bg-surface-raised` | dark        | 14.6 | accepted | Dark field outline inside a raised panel, target Lc 15: kept as is (owner decision 2026-11-16).                                                                                                                                                                                                                                                                                                    |
+| `--border-mark` on `--bg-surface-raised` | dark | 14.6 | accepted | Dark mark outline inside a raised panel, target Lc 15: kept as is (owner decision 2026-11-16). |
 | `--primary` as brand text                 | light       | —    | accepted | The logo orange `#F3652B` as text on the `Eyebrow` label, the `Quote` name, the `CompetitorComparisonSection` category heads, the `HeroTitle` highlight, the `LinkDirectory` column titles, the `Stats` prefixes and a hovered linked `FeatureItem`, the earlier look: WCAG about 2.9–3.1:1 in light, 6.3:1 in dark (owner decision EB-2, 2026-12-10). Only the selectors in `a11y-accepted.json`. |
 
 Do not "fix" an accepted pair; do not add a pair to this list without the design owner's decision.
@@ -155,21 +157,25 @@ sets these variables on the dashboard's root element, and every chart inside re-
   `:style` or `[--chart-series-1:…]` classes; `azion-ui/no-style-override` allows exactly these
   variables (`CHART_PALETTE_VARIABLES` in `@aziontech/ui/eslint-plugin`) and nothing else.
 
-## One outline per row
+## One border for every box
 
-Outlined controls side by side in one row (a header, a toolbar, a card header, a filter bar) share
-one border colour: the button outline `--border-default`, the outline of
-`IconButton variant="outline"`, `Button variant="outline"`, the folded `SearchTrigger` and `ToggleGroup`.
-`--border-input` is the form field outline; it belongs to a text field you type in and to a labelled
-field in a form, never to a button-like control beside outline buttons. The field form of
-`SearchTrigger` (the wide trigger with its label and ⌘K keycap) is a search field and keeps
-`--border-input`; folded to the magnifier it is a button and takes `--border-default` (decision CR-ACT-2). A header language switch is
-`LanguageSelect variant="ghost"`, not a field-sized `Select`; a switcher of any other kind in a row
-of buttons is `Select variant="ghost"`. An `InputGroup` frames a text field: a picker, a value or
+Every box draws the same border: `--border-default`, 1px (`border`, the same width as
+`--border-width-default`). That holds for a button, a text field, a select, a date picker, a card, a
+table and a code block, so no screen shows two greys or two widths. `--border-input` is the name a
+field uses for the same colour.
+
+- `--border-muted` only rules dividers inside a box (`border-b`, `border-t`), never the box itself.
+- `--border-mark` is brighter in dark and only outlines an empty checkbox, radio or switch, where
+  the outline is all there is to see.
+- A colour with a meaning stays: `--border-selected` for a picked card, `--danger-border` for an
+  invalid field, `--border-strong` on hover.
+
+A header language switch is `LanguageSelect variant="ghost"`, and a switcher of any other kind in a
+row of buttons is `Select variant="ghost"`. An `InputGroup` frames a text field: a picker, a value or
 icon buttons without one sit in a plain row instead (`azion-ui/require-input-group-field`).
 
-- **Do:** a search field, a ghost `LanguageSelect`, outline icon buttons: one border colour in the row.
-- **Don't:** a field-sized `Select` (`--border-input`) between outline icon buttons (`--border-default`).
+- **Do:** a search field, a `Select` and outline icon buttons, all in `--border-default`.
+- **Don't:** a card framed in `--border-muted` beside a field, or a field outlined in `--border-mark`.
 
 The styled visual suite checks it on every docs page, example and block (`row-outlines.spec.ts`).
 

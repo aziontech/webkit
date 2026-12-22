@@ -71,7 +71,7 @@
     'group/field-label inline-flex w-fit items-center gap-(--spacing-2xs) text-label-sm text-(--text-default) ' +
     'data-[disabled]:text-(--text-muted) ' +
     'has-[>[data-slot=field]]:relative has-[>[data-slot=field]]:flex has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:cursor-pointer ' +
-    'has-[>[data-slot=field]]:rounded-(--shape-button) has-[>[data-slot=field]]:border has-[>[data-slot=field]]:border-(--border-muted) has-[>[data-slot=field]]:bg-(--bg-surface) ' +
+    'has-[>[data-slot=field]]:rounded-(--shape-button) has-[>[data-slot=field]]:border has-[>[data-slot=field]]:border-(--border-default) has-[>[data-slot=field]]:bg-(--bg-surface) ' +
     'has-[>[data-slot=field]]:p-(--spacing-sm) has-[>[data-slot=field]]:transition-colors has-[>[data-slot=field]]:duration-moderate-01 has-[>[data-slot=field]]:ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'has-[>[data-slot=field]]:hover:bg-(--bg-hover) has-[>[data-slot=field]]:has-[:focus-visible]:outline-none has-[>[data-slot=field]]:has-[:focus-visible]:ring-2 ' +

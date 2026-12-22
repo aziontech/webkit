@@ -47,8 +47,15 @@ const EXCEPTIONS = [
     themes: ['dark'],
     fg: '--border-default',
     bg: SURFACES,
+    reason: 'dark dividers restored to the original #2B2B2B by the owner on 2026-11-16'
+  },
+  {
+    status: 'accepted',
+    themes: ['dark'],
+    fg: '--border-input',
+    bg: SURFACES,
     reason:
-      'dark dividers restored to the original #2B2B2B by the owner on 2026-11-16; form outlines stay --border-input'
+      'a field draws the outline of the buttons and cards beside it, owner decision 2026-12-22; its text, icon and label identify it'
   },
   {
     status: 'accepted',
@@ -76,10 +83,10 @@ const EXCEPTIONS = [
   {
     status: 'accepted',
     themes: ['dark'],
-    fg: '--border-input',
+    fg: '--border-mark',
     bg: ['--bg-surface-raised'],
     reason:
-      'dark field outline on a raised surface, Lc 14.6 (target 15); kept as is, owner decision 2026-11-16'
+      'dark mark outline on a raised surface, Lc 14.6 (target 15); kept as is, owner decision 2026-11-16'
   }
 ]
 

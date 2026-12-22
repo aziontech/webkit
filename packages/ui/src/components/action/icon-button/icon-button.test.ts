@@ -240,7 +240,7 @@ describe('IconButton', () => {
       )
     ).toBe(true)
     expect(classes.contains('data-[inert]:bg-(--bg-disabled)')).toBe(false)
-    expect(classes.contains('data-[inert]:data-[variant=outline]:border-(--border-muted)')).toBe(
+    expect(classes.contains('data-[inert]:data-[variant=outline]:border-(--border-default)')).toBe(
       true
     )
   })

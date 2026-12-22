@@ -72,7 +72,7 @@
       />
       <span
         v-if="sample === 'ease'"
-        class="relative block h-8 w-24 shrink-0 rounded-(--shape-control) border border-(--border-muted) bg-(--bg-canvas)"
+        class="relative block h-8 w-24 shrink-0 rounded-(--shape-control) border border-(--border-default) bg-(--bg-canvas)"
         aria-hidden="true"
       >
         <span
@@ -84,7 +84,7 @@
       <span
         v-else
         :key="run"
-        class="relative flex h-10 w-24 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border border-(--border-muted) bg-(--bg-canvas)"
+        class="relative flex h-10 w-24 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border border-(--border-default) bg-(--bg-canvas)"
         aria-hidden="true"
         @animationend="onAnimationend"
       >

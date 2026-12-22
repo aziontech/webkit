@@ -79,15 +79,15 @@
   }
 
   const ROOT_CLASS =
-    'group relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) px-0.5 transition-colors ' +
+    'group relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-(--shape-control) border border-(--border-mark) bg-(--bg-surface) px-0.5 transition-colors ' +
     'duration-moderate-01 ease-productive-entrance motion-reduce:transition-none focus-ring-offset ' +
     'hover:shadow-[inset_0_0_0_999px_var(--bg-hover)] ' +
     'data-[invalid]:not-data-[checked]:border-(--danger-border) ' +
     'data-[checked]:border-transparent data-[checked]:bg-(--accent) ' +
     'forced-colors:border-[CanvasText] forced-colors:data-[checked]:border-[Highlight] ' +
     'data-[readonly]:cursor-default data-[readonly]:hover:shadow-none ' +
-    'disabled:cursor-not-allowed disabled:border-(--border-input) disabled:bg-(--bg-disabled) disabled:hover:shadow-none ' +
-    'disabled:data-[checked]:border-(--border-input) disabled:data-[checked]:bg-(--accent-mask) '
+    'disabled:cursor-not-allowed disabled:border-(--border-mark) disabled:bg-(--bg-disabled) disabled:hover:shadow-none ' +
+    'disabled:data-[checked]:border-(--border-mark) disabled:data-[checked]:bg-(--accent-mask) '
 
   const HANDLE_CLASS =
     'pointer-events-none relative inline-flex h-4 w-4 items-center justify-center rounded-(--radius) bg-(--text-muted) transition-transform duration-moderate-01 ease-productive-entrance ' +

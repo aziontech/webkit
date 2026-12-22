@@ -20,7 +20,7 @@
   const copy = computed<FormCopy>(() => ({ ...FORM_COPY, ...props.labels }))
 
   const MEDIA_TILE_CLASS =
-    'flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface-raised)'
+    'flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border-(length:--border-width-default) border-(--border-default) bg-(--bg-surface-raised)'
 </script>
 
 <template>

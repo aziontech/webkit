@@ -120,7 +120,7 @@
     'not-data-[inert]:data-[variant=link]:forced-colors:text-[LinkText] ' +
     'data-[inert]:not-data-[variant=link]:not-data-[variant=outline]:border-transparent ' +
     'data-[inert]:not-data-[variant=link]:not-data-[variant=ghost]:not-data-[variant=outline]:bg-(--bg-disabled) ' +
-    'data-[inert]:data-[variant=outline]:border data-[inert]:data-[variant=outline]:border-(--border-muted) data-[inert]:data-[variant=outline]:bg-(--bg-surface) ' +
+    'data-[inert]:data-[variant=outline]:border data-[inert]:data-[variant=outline]:border-(--border-default) data-[inert]:data-[variant=outline]:bg-(--bg-surface) ' +
     'data-[inert]:text-(--text-disabled) data-[inert]:before:hidden data-[inert]:after:hidden ' +
     'data-[inert]:data-[variant=link]:border-transparent ' +
     'data-[inert]:data-[variant=link]:forced-colors:border-0 ' +

@@ -259,7 +259,7 @@
               />
               <span
                 v-if="!settings.environments.length"
-                class="flex rounded-(--shape-card) border border-dashed border-(--border-muted) px-(--spacing-sm) py-(--spacing-xs) text-body-xs text-(--text-muted)"
+                class="flex rounded-(--shape-card) border border-dashed border-(--border-default) px-(--spacing-sm) py-(--spacing-xs) text-body-xs text-(--text-muted)"
               >
                 {{ copy.noProjectsYet }}
               </span>

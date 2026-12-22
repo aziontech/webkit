@@ -226,7 +226,7 @@
     :data-level="level || null"
     :class="
       cn(
-        'flex h-fit min-h-0 w-full min-w-0 max-w-full flex-col overflow-hidden data-[bordered]:rounded-(--shape-control) data-[bordered]:border data-[bordered]:border-(--border-muted)',
+        'flex h-fit min-h-0 w-full min-w-0 max-w-full flex-col overflow-hidden data-[bordered]:rounded-(--shape-control) data-[bordered]:border data-[bordered]:border-(--border-default)',
         attrs.class
       )
     "

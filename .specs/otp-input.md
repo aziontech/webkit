@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: ddd93fdf74523cc8e0d9e56494a363591f7aeb1fac30048a483b3f9f81f8d99c
+checksum: 2211a76c48d248232201f83e33165b0d9b919f6384ce5765a0c30bf773b16513
 created: 2026-11-11
 last_updated: 2026-12-17
 ---
@@ -128,7 +128,7 @@ _none_
 - One `input` carries the value, the name (from the `Field` label, an `aria-label`, or the catalog's `One-time code` when nothing else names it), `aria-describedby` from the `Field`, `aria-invalid`, `aria-required`, `autocomplete="one-time-code"`, `inputmode` (`numeric` or `text`) and `enterkeyhint="done"`. The boxes and separators are `aria-hidden`; a screen reader reads the input's value as typed. The input has no `maxlength`: a code that arrives as an `input` event rather than a paste (drag and drop, an Android keyboard's clipboard suggestion, a password manager) would be cut before its separators are removed, so the component keeps the first `length` valid characters itself.
 - Keyboard: type to fill, Backspace to clear the last character, Tab leaves the field in one stop; the caret stays at the end, so Arrow and Home keys do not move it into the middle of the code.
 - Focus: the active box takes the focus ring; the whole field takes one focus stop.
-- Contrast: characters `--text-default` on `--bg-surface`, borders `--border-input` (3:1 non-text) in both themes.
+- Contrast: characters `--text-default` on `--bg-surface`, borders `--border-input`, the colour of every box, in both themes.
 
 ## Internationalization
 

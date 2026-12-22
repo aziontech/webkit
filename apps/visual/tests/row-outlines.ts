@@ -14,27 +14,16 @@ export function findMixedRowOutlines(): MixedOutline[] {
   const SENTINELS: Record<string, string> = {
     '--border-default': 'rgb(255, 0, 1)',
     '--border-muted': 'rgb(255, 0, 2)',
-    '--border-input': 'rgb(255, 0, 3)',
+    '--border-input': 'rgb(255, 0, 1)',
+    '--border-mark': 'rgb(255, 0, 3)',
     '--border-strong': 'rgb(255, 0, 4)',
     '--border-selected': 'rgb(255, 0, 5)'
   }
   const CONTROLS =
     'button, a[href], [role="button"], [role="combobox"], [role="radiogroup"], [role="tablist"], input, textarea, select, [contenteditable=""], [contenteditable="true"]'
-  const TEXT_ENTRY = [
-    'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"])',
-    'textarea',
-    '[contenteditable=""]',
-    '[contenteditable="true"]',
-    '[role="textbox"]',
-    '[role="searchbox"]'
-  ]
-    .map((selector) => `${selector}:not([readonly]):not([aria-readonly="true"])`)
-    .join(', ')
-  const SEARCH_FIELD = '[data-slot="search-trigger"]:not([data-folded])'
+  const MARKS =
+    '[role="checkbox"], [role="radio"], [role="switch"], [type="checkbox"], [type="radio"]'
   const FLOATING = '[role="listbox"], [role="menu"], [role="dialog"], [popover]'
-  const FORM_ROWS = '[data-slot="field"], [data-slot="settings-row"]'
-  const VISIBLE_LABELS =
-    'label, legend, [data-slot="field-label"], [data-slot="field-legend"], [data-slot="item-title"]'
   const PICKED =
     '[aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], [data-selected]:not([data-selected="false"]), [data-state="on"]'
   const MIN_HEIGHT = 20
@@ -52,12 +41,6 @@ export function findMixedRowOutlines(): MixedOutline[] {
   const visible = (element: Element) =>
     element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
     !element.closest('[aria-hidden="true"], [inert]')
-
-  const shown = (element: Element) => {
-    if (!visible(element)) return false
-    const rect = element.getBoundingClientRect()
-    return rect.width > 1 && rect.height > 1 && (element.textContent ?? '').trim().length > 0
-  }
 
   const describe = (element: Element) => {
     const testId = element.getAttribute('data-testid')
@@ -115,40 +98,8 @@ export function findMixedRowOutlines(): MixedOutline[] {
     return null
   }
 
-  const textEntry = (box: Element) =>
-    box.matches(TEXT_ENTRY) ||
-    Boolean(box.querySelector(TEXT_ENTRY)) ||
-    box.matches(SEARCH_FIELD) ||
-    Boolean(box.querySelector(SEARCH_FIELD))
-
-  const labelled = (box: Element) => {
-    const row = box.closest(FORM_ROWS)
-    if (row) {
-      const labels = Array.from(row.querySelectorAll(VISIBLE_LABELS))
-      if (labels.some((label) => !box.contains(label) && shown(label))) return true
-    }
-    const named = [box, ...Array.from(box.querySelectorAll('[aria-labelledby]'))].flatMap(
-      (element) =>
-        (element.getAttribute('aria-labelledby') ?? '')
-          .split(/\s+/)
-          .map((id) => (id ? document.getElementById(id) : null))
-    )
-    if (named.some((label) => label && !box.contains(label) && shown(label))) return true
-    const fields = [box, ...Array.from(box.querySelectorAll('input, select, textarea, button'))]
-    return fields.some((control) => {
-      const own =
-        control instanceof HTMLInputElement ||
-        control instanceof HTMLSelectElement ||
-        control instanceof HTMLTextAreaElement ||
-        control instanceof HTMLButtonElement
-          ? Array.from(control.labels ?? [])
-          : []
-      const wrapping = control.closest('label')
-      return [...own, ...(wrapping ? [wrapping] : [])].some(
-        (label) => !box.contains(label) && shown(label)
-      )
-    })
-  }
+  const mark = (box: Element) =>
+    box.matches(MARKS) && box.getBoundingClientRect().height <= MIN_HEIGHT
 
   const commonAncestor = (a: Element, b: Element) => {
     let node: Element | null = a.parentElement
@@ -180,7 +131,7 @@ export function findMixedRowOutlines(): MixedOutline[] {
     }
 
     const outlined: Outlined[] = boxes
-      .filter((box) => !textEntry(box) && !labelled(box) && !disabled(box) && !box.matches(PICKED))
+      .filter((box) => !mark(box) && !disabled(box) && !box.matches(PICKED))
       .map((box) => ({
         element: box,
         box: box.getBoundingClientRect(),

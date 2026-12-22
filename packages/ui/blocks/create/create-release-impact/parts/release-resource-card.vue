@@ -276,7 +276,7 @@
                   <div
                     v-for="row in group.rows"
                     :key="row.name"
-                    class="flex min-w-0 flex-col gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-muted) p-(--spacing-sm)"
+                    class="flex min-w-0 flex-col gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) p-(--spacing-sm)"
                   >
                     <div class="flex min-w-0 items-center gap-(--spacing-xs)">
                       <span class="truncate text-label-sm text-(--text-default)">

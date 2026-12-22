@@ -29,7 +29,7 @@
 
   const PREVIEW_FIGURE_CLASS =
     'pointer-events-none absolute inset-y-0 start-0 m-0 flex w-(--container-3xl) flex-col overflow-hidden rounded-(--shape-card) border-(length:--border-width-default) ' +
-    'border-(--border-muted) bg-(--bg-surface) select-none'
+    'border-(--border-default) bg-(--bg-surface) select-none'
 </script>
 
 <template>
@@ -181,7 +181,7 @@
                 <span
                   v-for="tile in 4"
                   :key="tile"
-                  class="flex flex-col gap-(--spacing-sm) rounded-(--shape-card) border-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface) p-(--spacing-md)"
+                  class="flex flex-col gap-(--spacing-sm) rounded-(--shape-card) border-(length:--border-width-default) border-(--border-default) bg-(--bg-surface) p-(--spacing-md)"
                 >
                   <span
                     class="h-(--size-2) w-2/3 rounded-(--shape-control) bg-(--bg-placeholder)"
@@ -193,7 +193,7 @@
               </div>
 
               <div
-                class="flex flex-1 flex-col rounded-(--shape-card) border-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface)"
+                class="flex flex-1 flex-col rounded-(--shape-card) border-(length:--border-width-default) border-(--border-default) bg-(--bg-surface)"
               >
                 <span
                   class="flex shrink-0 items-center justify-between border-b-(length:--border-width-default) border-(--border-muted) p-(--spacing-md)"

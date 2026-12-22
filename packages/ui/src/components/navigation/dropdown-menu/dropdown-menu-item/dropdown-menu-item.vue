@@ -207,9 +207,9 @@
     'data-[description]:h-auto data-[description]:items-start data-[description]:py-(--spacing-xs)'
 
   const SWITCH_CLASS =
-    'group/switch ms-(--spacing-sm) flex h-5 w-9 shrink-0 items-center rounded-(--shape-control) border border-(--border-input) px-0.5 ' +
+    'group/switch ms-(--spacing-sm) flex h-5 w-9 shrink-0 items-center rounded-(--shape-control) border border-(--border-mark) px-0.5 ' +
     'data-[checked]:border-transparent data-[checked]:bg-(--accent) data-[disabled]:bg-(--bg-disabled) ' +
-    'data-[disabled]:data-[checked]:border-(--border-input) data-[disabled]:data-[checked]:bg-(--accent-mask) forced-colors:data-[checked]:bg-[Highlight]'
+    'data-[disabled]:data-[checked]:border-(--border-mark) data-[disabled]:data-[checked]:bg-(--accent-mask) forced-colors:data-[checked]:bg-[Highlight]'
 
   const THUMB_CLASS =
     'size-4 rounded-(--radius) bg-(--text-muted) transition-transform duration-moderate-01 motion-reduce:transition-none ' +

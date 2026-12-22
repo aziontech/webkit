@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3950-34695
   node_id: 3950:34695
-checksum: 677bc968e935e1edc9b8a3b7d6b2098c4bb0e1b2fc8ee80a7b07df5367c8f15f
+checksum: 7c18b3d213edf24e58cbb9eef51ab0b5b91c8dbd39c5b927f4632afa69bb2c04
 created: 2026-05-26
 last_updated: 2026-12-22
 ---
@@ -232,7 +232,7 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 | text (`warn` level label and dot)                    | `var(--warning-foreground)`                                                                                                    |
 | text (`info` level label and dot)                    | `var(--text-default)` (an `info` line has no fill; `-foreground` stays on the `warn` and `error` fills)                        |
 | level toggle (rest / active)                         | `var(--border-default)`, `var(--bg-surface)` / `var(--border-selected)`, `var(--bg-selected)`, `var(--border-strong)` on hover |
-| border (outer card, `bordered` prop)                 | `var(--border-muted)`                                                                                                          |
+| border (outer card, `bordered` prop)                 | `var(--border-default)`                                                                                                          |
 | shape (outer card, `bordered` prop)                  | `var(--shape-control)`                                                                                                         |
 | spacing (ListState loading block, vertical)          | `var(--spacing-xl)`                                                                                                            |
 | ring                                                 | `var(--ring-color)`                                                                                                            |

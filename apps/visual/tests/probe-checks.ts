@@ -81,7 +81,7 @@ export async function expectOneOutline(page: Page, assert: Assert = expect) {
         ),
       {
         message:
-          'side-by-side outlined controls in one row draw two border colours: a control beside an outline button takes --border-default, only a text field or a labelled form field keeps the field outline',
+          'side-by-side outlined controls in one row draw two border colours: every button, field, select and card takes --border-default, and --border-muted only rules dividers',
         timeout: 10_000
       }
     )

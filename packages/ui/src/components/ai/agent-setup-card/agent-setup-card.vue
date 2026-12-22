@@ -262,7 +262,7 @@
               v-if="connection"
               role="status"
               :data-testid="`${testId}__status`"
-              class="flex min-w-0 flex-col gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised) p-(--spacing-md)"
+              class="flex min-w-0 flex-col gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-md)"
             >
               <StatusIndicator
                 :severity="connected ? 'success' : 'info'"

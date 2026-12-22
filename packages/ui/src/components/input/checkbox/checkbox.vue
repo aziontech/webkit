@@ -119,7 +119,7 @@
   }
 
   const ROOT_CLASS =
-    'group relative inline-flex size-[1.125rem] shrink-0 items-center justify-center align-middle rounded-(--shape-button) border border-(--border-input) bg-(--bg-surface) ' +
+    'group relative inline-flex size-[1.125rem] shrink-0 items-center justify-center align-middle rounded-(--shape-button) border border-(--border-mark) bg-(--bg-surface) ' +
     'transition-colors duration-fast-01 ease-productive-exit data-[checked]:duration-fast-02 data-[checked]:ease-productive-entrance ' +
     'data-[indeterminate]:duration-fast-02 data-[indeterminate]:ease-productive-entrance motion-reduce:transition-none ' +
     "text-transparent before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-(--bg-hover) before:opacity-0 before:content-[''] " +
@@ -132,9 +132,9 @@
     'data-[checked]:border-(--primary) data-[checked]:bg-(--primary) data-[checked]:text-(--primary-foreground) data-[checked]:before:hidden data-[checked]:after:hidden ' +
     'data-[indeterminate]:border-(--primary) data-[indeterminate]:bg-(--primary) data-[indeterminate]:text-(--primary-foreground) data-[indeterminate]:before:hidden ' +
     'data-[indeterminate]:after:hidden ' +
-    'data-[disabled]:cursor-not-allowed data-[disabled]:border-(--border-input) data-[disabled]:bg-(--bg-disabled) ' +
-    'data-[disabled]:not-data-[checked]:not-data-[indeterminate]:opacity-50 data-[disabled]:data-[checked]:border-(--border-input) ' +
-    'data-[disabled]:data-[checked]:bg-(--bg-disabled) data-[disabled]:data-[checked]:text-(--text-muted) data-[disabled]:data-[indeterminate]:border-(--border-input) ' +
+    'data-[disabled]:cursor-not-allowed data-[disabled]:border-(--border-mark) data-[disabled]:bg-(--bg-disabled) ' +
+    'data-[disabled]:not-data-[checked]:not-data-[indeterminate]:opacity-50 data-[disabled]:data-[checked]:border-(--border-mark) ' +
+    'data-[disabled]:data-[checked]:bg-(--bg-disabled) data-[disabled]:data-[checked]:text-(--text-muted) data-[disabled]:data-[indeterminate]:border-(--border-mark) ' +
     'data-[disabled]:data-[indeterminate]:bg-(--bg-disabled) data-[disabled]:data-[indeterminate]:text-(--text-muted) ' +
     'data-[disabled]:before:hidden data-[disabled]:after:hidden ' +
     'data-[readonly]:cursor-default data-[readonly]:before:hidden data-[readonly]:after:hidden'

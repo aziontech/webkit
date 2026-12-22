@@ -217,7 +217,7 @@
   watch(() => context.tabs.value, scheduleIndicatorSync, { deep: true })
 
   const INDICATOR_CLASS =
-    'pointer-events-none absolute top-0 z-0 rounded-(--shape-button) bg-(--secondary-mask) border-(length:--border-width-default) border-(--border-muted) shadow-(--shadow-xs) ' +
+    'pointer-events-none absolute top-0 z-0 rounded-(--shape-button) bg-(--secondary-mask) border-(length:--border-width-default) border-(--border-default) shadow-(--shadow-xs) ' +
     'transition-transform duration-moderate-02 ease-productive-entrance ' +
     'motion-reduce:transition-none'
 

@@ -1047,7 +1047,7 @@ The theme that ships with Azion UI 6 changes three things your app can see:
   colour is the logo orange.
 
 Two additions need nothing from you: `--border-input` is the outline token of every form field (same
-value as `--border-default`), and dark mode has its own, visible elevation shadows (`--shadow-*`).
+value as `--border-default`; an empty checkbox, radio or switch takes `--border-mark`), and dark mode has its own, visible elevation shadows (`--shadow-*`).
 
 ### CSS: the app compiles only the Azion UI files it imports
 

@@ -226,7 +226,7 @@
   ])
 
   const STEP_CLASS =
-    'border-(--border-input) in-[header,[role=toolbar]]:border-(--border-default) focus-visible:ring-inset disabled:cursor-not-allowed disabled:text-(--text-disabled) pointer-coarse:min-w-11'
+    'border-(--border-input) focus-visible:ring-inset disabled:cursor-not-allowed disabled:text-(--text-disabled) pointer-coarse:min-w-11'
 
   const POPOVER_CLASS =
     'w-[min(var(--date-range-picker-panel-width),100vw-2*var(--spacing-sm))] overflow-hidden [--date-range-picker-panel-width:var(--container-xs)] [--input-ring-offset:var(--bg-surface-raised)] ' +

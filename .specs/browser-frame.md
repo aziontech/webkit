@@ -6,7 +6,7 @@ status: implemented
 spec_version: 5
 created: 2026-10-20
 last_updated: 2026-12-22
-checksum: 91db7d37383e26bc1429ca45f0d8541986f59d90b73cb4f348c43338d10af1e5
+checksum: fe3ee00da4aa39d499f58357dd7275b511ae0d10c9136149718b81a893aaf13a
 ---
 
 # BrowserFrame — Component Spec
@@ -143,7 +143,7 @@ Resizing itself is not animated: the size follows the pointer or key press immed
 | chrome divider (bottom edge of the bar) | `var(--border-default)` |
 | window dots fill                        | `var(--border-strong)`  |
 | address bar surface (skeleton fill)     | `var(--bg-placeholder)` |
-| address bar edge                        | `var(--border-muted)`   |
+| address bar edge                        | `var(--border-default)`   |
 | address bar max width                   | `var(--container-xs)`   |
 | address typography                      | `.text-body-code-sm`    |
 | size readout typography                 | `.text-label-sm`        |

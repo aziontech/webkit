@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 9
 template: 2
-checksum: 3bcda88fda7064750d247e725d240a3a1fd2284ad057cfdb660b036335084c13
+checksum: 0c58d9ee62734e9d6c5bd6116fde3e97b0d31a04889557c7c60ba1d9f8eb3dbe
 created: 2026-11-14
 last_updated: 2026-12-18
 ---
@@ -167,7 +167,7 @@ _none_
 - Visual states: `default`, `hover`, `focus-visible`, `checked`, `disabled`, `readonly`, `invalid`
 - Root: `role="radiogroup"`; `data-orientation` (`vertical` | `horizontal`); `data-variant` (`default` | `card`); `data-disabled`, `data-readonly`, `data-required` and `data-invalid` mirror the group state (the `Field` state included); `aria-readonly` mirrors `readonly`.
 - Item: `data-variant` mirrors the group's; `data-checked` while selected, `data-disabled` while the item or the group is disabled, `data-invalid` while the group is invalid. A card shows `var(--border-selected)` and `var(--primary-selected)` while checked, `var(--bg-hover)` on hover and the focus ring on the card itself.
-- The circle: `var(--border-input)` ring on `var(--bg-surface)`, `var(--primary)` when checked with a `var(--primary-foreground)` dot, `var(--danger-border)` when invalid, disabled tokens at 50 % opacity.
+- The circle: `var(--border-mark)` ring on `var(--bg-surface)`, `var(--primary)` when checked with a `var(--primary-foreground)` dot, `var(--danger-border)` when invalid, disabled tokens at 50 % opacity.
 - Not states of this component: `loading`, `empty`, `error` (the `Field.Error` carries the message).
 - Read-only (`readonly`) is a state of the group: every item carries `data-readonly`, keeps its checked tokens, drops the hover feedback and shows `cursor-default`; a click or an arrow key on a radio is cancelled (the click's default is prevented, so the native radio never changes) and `update:modelValue` never fires. Use it while a form saves or where a choice is locked; a choice that never changes is plain text.
 
@@ -191,7 +191,7 @@ The root and the item add no motion of their own.
 | gap between options (stacked) | `var(--spacing-sm)`                                                 |
 | gap between options (row)     | `var(--spacing-md)`                                                 |
 | gap between cards             | `var(--spacing-xs)`                                                 |
-| card border / selected        | `var(--border-muted)` / `var(--border-selected)`                    |
+| card border / selected        | `var(--border-default)` / `var(--border-selected)`                    |
 | card fill / hover / selected  | `var(--bg-surface)` / `var(--bg-hover)` / `var(--primary-selected)` |
 | card radius / padding         | `var(--shape-button)` / `var(--spacing-sm)`                         |
 | card label / description      | `.text-body-sm` / `.text-body-xs` `var(--text-muted)`               |

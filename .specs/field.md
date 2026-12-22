@@ -4,7 +4,7 @@ category: input
 structure: composition
 status: implemented
 spec_version: 17
-checksum: 020a4aa6dc6a2a6910f16439fae5cd40f5b731fcc3486bf4fa16b1836315a630
+checksum: 38f719e695f90b57be6afb49ae874c1626725c7a7f888febb147a853bd0b8a59
 created: 2026-11-10
 last_updated: 2026-12-22
 ---
@@ -229,7 +229,7 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 | muted text            | `var(--text-muted)`                                                                                          |
 | required marker       | the label's colour: `var(--text-default)`, `var(--text-muted)` when disabled                                 |
 | error text            | `var(--text-danger)`                                                                                         |
-| card border           | `var(--border-muted)`                                                                                        |
+| card border           | `var(--border-default)`                                                                                        |
 | card selected border  | `var(--border-selected)`                                                                                     |
 | card selected surface | `var(--primary-selected)` (the RadioGroup card's selected fill)                                              |
 | card surface          | `var(--bg-surface)`                                                                                          |

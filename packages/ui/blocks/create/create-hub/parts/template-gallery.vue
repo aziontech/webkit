@@ -162,7 +162,7 @@
                             class="relative z-10 flex flex-col items-start gap-(--spacing-md) text-start"
                           >
                             <span
-                              class="flex size-10 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
+                              class="flex size-10 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised)"
                             >
                               <i
                                 :class="[TEMPLATE_ICON_CLASS, [item.icon, item.markClass]]"

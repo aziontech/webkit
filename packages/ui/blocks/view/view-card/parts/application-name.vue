@@ -37,7 +37,7 @@
       :data-framework="framework || null"
       :title="frameworkLabel || undefined"
       aria-hidden="true"
-      class="flex size-8 shrink-0 items-center justify-center rounded-(--shape-control) border-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface-raised) text-(--text-muted)"
+      class="flex size-8 shrink-0 items-center justify-center rounded-(--shape-control) border-(length:--border-width-default) border-(--border-default) bg-(--bg-surface-raised) text-(--text-muted)"
     >
       <i
         :class="icon"

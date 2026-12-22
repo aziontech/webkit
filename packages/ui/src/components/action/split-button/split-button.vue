@@ -193,7 +193,7 @@
             :disabled-reason="disabledReason"
             :aria-describedby="describedBy"
             :data-testid="`${testId}__more`"
-            class="rounded-s-none! -ms-px border-s border-(--border-default) data-[inert]:border-(--border-muted) focus-visible:z-1 pointer-coarse:min-w-11"
+            class="rounded-s-none! -ms-px border-s border-(--border-default) focus-visible:z-1 pointer-coarse:min-w-11"
           />
         </DropdownMenuTrigger>
       </div>

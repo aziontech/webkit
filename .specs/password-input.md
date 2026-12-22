@@ -7,7 +7,7 @@ spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10788&m=dev
   node_id: 3714:10788
-checksum: d20363d09fb1e98630d8bad914999a41ca1e724df8aac8829827958030f181a3
+checksum: d77fc2259bf619dd5b1c4ce2cacdfbc8b3ee3855476447a34b217d0f82ccb0fd
 created: 2026-06-16
 last_updated: 2026-12-22
 ---
@@ -18,7 +18,7 @@ last_updated: 2026-12-22
 
 Single-line password input for forms. Renders a bordered field with a built-in visibility toggle button on the trailing edge that flips the native `type` between `password` and `text`. Shares the visual language of `Input` (same heights, borders, focus ring, disabled treatment). The component is the field only: labels, helper text, and strength meters live in the wrapping form-field layer.
 
-The visibility toggle is the 28 px (`small`) `IconButton` and the trailing padding is `var(--spacing-xs)`, as the password field frame (`2027:3212`) draws them. The border stays at the shared 1 px rather than `var(--border-width-default)` (0.8 px), because the field shares `Input`'s borders and `Input` is still on 1 px; moving one without the other would break that invariant. Adopting it is a coordinated follow-up across every bordered input.
+The visibility toggle is the 28 px (`small`) `IconButton` and the trailing padding is `var(--spacing-xs)`, as the password field frame (`2027:3212`) draws them. The border is the shared 1 px of every box (`--border-width-default`).
 
 ## When to use
 
@@ -151,9 +151,7 @@ _none_
 
 ## Theme gaps
 
-| Figma variable                                        | Temporary primitive              | Follow-up                                                                                                                                                                                                                                                                         |
-| ----------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--border-width-default` (0.8 px) on the field border | the shared 1 px `border` utility | Not a missing token — the token exists; it is unadopted for consistency. Migrate every bordered input (`Input`, `NumberInput`, `Select`, `Textarea`, `PasswordInput`, …) to `border-(length:--border-width-default)` in one coordinated PR, then regenerate the visual baselines. |
+_none_
 
 ## Accessibility (WCAG 2.1 AA)
 

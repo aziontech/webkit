@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 stability: preview
 spec_version: 12
-checksum: 0154865d120942381b13ac418b9e3de6ca0ce977940182ea1f46fc431c1f4ed3
+checksum: d6befbcc6a601237e0b43641c613ac08a948dea2ec60db64787a5eb47b00dc8d
 template: 2
 created: 2026-11-11
 last_updated: 2026-12-22
@@ -197,7 +197,7 @@ packages/ui/src/components/ai/chat-message/
 
 | Region              | Token                                                                                                                                                                                                                             |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| user bubble surface | `var(--bg-surface-raised)` with a 1 px `var(--border-muted)` border, `var(--shape-card)` (the radius of `PromptInput` and every card) with the inline-end bottom corner square, at most 70 % wide                                 |
+| user bubble surface | `var(--bg-surface-raised)` with a 1 px `var(--border-default)` border, `var(--shape-card)` (the radius of `PromptInput` and every card) with the inline-end bottom corner square, at most 70 % wide                                 |
 | bubble padding      | `var(--spacing-md)` / `var(--spacing-sm)`                                                                                                                                                                                         |
 | content             | `.text-body-prose-md`, `var(--text-default)`; blocks `var(--spacing-md)` apart                                                                                                                                                    |
 | system line         | `.text-body-sm`, `var(--text-muted)`                                                                                                                                                                                              |

@@ -91,7 +91,6 @@
     'bg-(--bg-surface) px-(--spacing-sm) text-start text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none not-data-[disabled]:[&:not(:focus-visible)]:hover:border-(--border-strong) focus-ring-offset ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled) ' +
-    'data-[collapsible=true]:border-(--border-default) data-[collapsible=true]:@2xl:border-(--border-input) ' +
     'data-[collapsible=true]:w-8 data-[collapsible=true]:shrink-0 data-[collapsible=true]:justify-center ' +
     'data-[collapsible=true]:px-0 data-[collapsible=true]:@2xl:w-56 ' +
     'data-[collapsible=true]:@2xl:shrink data-[collapsible=true]:@2xl:justify-start data-[collapsible=true]:@2xl:px-(--spacing-sm)'

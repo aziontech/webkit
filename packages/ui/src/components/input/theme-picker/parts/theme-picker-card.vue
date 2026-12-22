@@ -31,7 +31,7 @@
 
   const CARD_CLASS =
     'group/theme-card relative flex min-w-0 flex-1 basis-0 cursor-pointer flex-col gap-(--spacing-xs) rounded-(--shape-button) border ' +
-    'border-(--border-muted) bg-(--bg-surface) p-(--spacing-2xs) transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'border-(--border-default) bg-(--bg-surface) p-(--spacing-2xs) transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'hover:bg-(--bg-hover) has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-(--ring-color) has-[:focus-visible]:ring-offset-1 ' +
     'has-[:focus-visible]:ring-offset-(--bg-canvas) data-[checked]:border-(--border-selected) data-[checked]:bg-(--bg-selected) ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[disabled]:hover:bg-(--bg-surface) ' +

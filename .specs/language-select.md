@@ -7,7 +7,7 @@ spec_version: 7
 template: 2
 created: 2026-11-19
 last_updated: 2026-12-22
-checksum: de36cd6f33dfba6d314c0703876a858fdfd9ede242cd5528b1c33e5e677a7cc4
+checksum: f55c399f5da60a95d8ab16f31293884340cc49814ad9e16a657a9b25290dfb49
 ---
 
 # LanguageSelect — Component Spec
@@ -41,7 +41,7 @@ A picker for the interface language, built like the country picker inside `phone
 - Name every option with a BCP 47 tag (RFC 5646): the ISO 639 language, then the ISO 3166-1 region only when the option is a regional variant. The main variant of a language is the bare language (`en`, `es`); each regional variant adds its region (`en-GB`, `en-CA`, `pt-BR`), never an invented one (`en-UK` is not a tag; the United Kingdom is `GB`). The compact switcher shows the tag as it is, in capitals (`EN`, `EN-GB`, `PT-BR`).
 - A regional variant needs no catalog of its own: `ConfigProvider` reads `en-GB` from the `en-GB` catalog when one is registered, else from `en`. Register one only where the wording differs.
 - A tag with no region takes the flag of its likely region (`en` > `US`, `ar` > `EG`); set `country` when that is not the one you mean (`ar` > `SA`).
-- Use `variant="ghost"` in a header, a toolbar or a footer, never the field: a field outline next to the toolbar's buttons draws two border colours in one row. Use the default `outline` in a form, where the field outline is the control's boundary (WCAG 1.4.11).
+- Use `variant="ghost"` in a header, a toolbar or a footer, never the field: the switcher reads as one more quiet control of the row. Use the default `outline` in a form, where the outline marks the field.
 - Put it in a `Field` with a `Field.Label` in a form; on a toolbar or a footer, give it an `aria-label` only if the built-in `Language` name does not fit.
 
 ## Usage
@@ -144,7 +144,7 @@ _none_: motion is owned by `Select` (trigger colour transitions and the dropdown
 - Keyboard map with more than 7 options: `Tab` focuses the trigger; `Enter`, `Space` or `ArrowDown` opens the list with focus in the search box; typing a printable key on the closed trigger opens it and starts the search; `ArrowUp` / `ArrowDown` move the active row; `Home` / `End` jump to the first / last; `Enter` picks and returns focus to the trigger; `Esc` closes and returns focus to the trigger; `Tab` closes the list without picking and focus moves on in page order; `Space` and every other printable key type into the search box and never pick.
 - ARIA: the WAI-ARIA APG select-only combobox with a listbox popup: the trigger is the `Select` combobox button with `aria-expanded`, `aria-haspopup="listbox"`, and its name from the enclosing `Field.Label`, else `ariaLabel`, else the catalog (`Language`); rows are `role="option"` with `aria-selected`; the search box inside the listbox popup has an accessible name and drives `aria-activedescendant`; flags are `aria-hidden="true"` (the name carries the meaning).
 - Each option row renders the label inside the row with `lang` set to its own tag, so a screen reader reads `Español` with Spanish pronunciation.
-- Contrast ≥4.5:1 for names and short codes, including the disabled trigger. The `outline` field keeps the `--border-input` outline (3:1 against the surface, WCAG 1.4.11); the `ghost` switcher is identified by its flag, code and chevron like every ghost control.
+- Contrast ≥4.5:1 for names and short codes, including the disabled trigger. The `outline` field draws the `--border-input` outline and is identified by its flag, value and chevron; the `ghost` switcher is identified by its flag, code and chevron like every ghost control.
 - In `variant="ghost"` the visible short code is `aria-hidden`; the trigger's value is the full name in visually hidden text.
 - Touch target follows `size` (40px at `large`).
 - WAI-ARIA patterns: `listbox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.

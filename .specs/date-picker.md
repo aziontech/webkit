@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5087-17336
   node_id: 5087:17336
-checksum: dafb66ffcf3ba78814a8eb5fc010bd5d8aa1dbca8cd9038490aa9225d7888126
+checksum: 2836ce48aba46d75e7669a1504825c73ce4cc0d7af3a9f1cb3da6f611cfe34fa
 created: 2026-06-25
 last_updated: 2026-12-22
 ---
@@ -181,7 +181,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 | popover elevation                       | `var(--shadow-md)`                                                                             |
 | trigger / field surface                 | `var(--bg-surface)`                                                                            |
 | trigger / field surface (disabled)      | `var(--bg-disabled)`                                                                           |
-| trigger / field border                  | `var(--border-input)`; `var(--border-default)` inside a `header` or `role="toolbar"` (F14-C-3) |
+| trigger / field border                  | `var(--border-input)`, the colour of every box (A9-BRD-1) |
 | trigger / field border (hover)          | `var(--border-strong)`                                                                         |
 | trigger / field shape                   | `var(--shape-control)`                                                                         |
 | section divider                         | `var(--border-default)`                                                                        |

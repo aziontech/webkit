@@ -3,7 +3,7 @@ name: agent-setup-card
 category: ai
 structure: monolithic
 status: implemented
-checksum: c782545b426b32ae7d8fc0aeb8422f162d5abcf6f1e6bce99f7b040dfc4baa2f
+checksum: 8677360c92917cd23359bb74149d074a6cdabc105ad94b2749a26129b34d68e1
 stability: preview
 spec_version: 6
 template: 2
@@ -116,7 +116,7 @@ _No slots._ A closed card; the strings come from the catalog.
 | title   | `.text-heading-xs`, `.text-heading-sm` from `md`, `var(--text-default)`   |
 | text    | `.text-body-sm`, `.text-body-md` from `md`, `var(--text-muted)`           |
 | steps   | `.text-title-sm`, `var(--text-default)`                                   |
-| status  | `var(--bg-surface-raised)`, `var(--border-muted)`, `var(--shape-control)` |
+| status  | `var(--bg-surface-raised)`, `var(--border-default)`, `var(--shape-control)` |
 | spacing | `var(--spacing-lg)` padding and gap, `var(--spacing-sm)` inside a step    |
 
 ## Theme gaps

@@ -37,13 +37,13 @@
   })
 
   const EDGE_CLASS =
-    'stroke-(--border-input) transition-opacity duration-fast-02 motion-reduce:transition-none ' +
+    'stroke-(--border-mark) transition-opacity duration-fast-02 motion-reduce:transition-none ' +
     'data-[severity=danger]:stroke-(--danger-mark) data-[severity=warning]:stroke-(--warning-mark) ' +
     'data-[severity=success]:stroke-(--success-mark) data-[severity=info]:stroke-(--info-mark) ' +
     'data-[active]:not-data-[severity]:stroke-(--accent) data-[active]:[stroke-width:2] data-[faded]:opacity-25'
 
   const PORT_CLASS =
-    'pointer-events-none absolute z-2 size-(--size-2) -translate-1/2 rounded-(--radius-sm) bg-(--border-input) ' +
+    'pointer-events-none absolute z-2 size-(--size-2) -translate-1/2 rounded-(--radius-sm) bg-(--border-mark) ' +
     'data-[severity=danger]:bg-(--danger-mark) data-[severity=warning]:bg-(--warning-mark) ' +
     'data-[severity=success]:bg-(--success-mark) data-[severity=info]:bg-(--info-mark) ' +
     'data-[active]:not-data-[severity]:bg-(--accent) data-[faded]:opacity-25'

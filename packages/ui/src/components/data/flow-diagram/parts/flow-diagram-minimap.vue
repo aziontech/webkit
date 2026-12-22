@@ -96,7 +96,7 @@
         :width="box.width"
         :height="box.height"
         :data-selected="box.id === selectedKey || null"
-        class="fill-(--border-input) data-[selected]:fill-(--accent)"
+        class="fill-(--border-mark) data-[selected]:fill-(--accent)"
       />
       <rect
         :x="view.x"

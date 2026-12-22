@@ -7,7 +7,7 @@ spec_version: 21
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2027-1247
   node_id: 2027:1247
-checksum: 6d8bb618533e59372f863a44aa166b6edfb7197ba31b93a486b2486b8e8d21ee
+checksum: 966c991d9ed68359c7f4eaaff578cd6d8cb7157ad49f5b2ad24753d2f39aae27
 created: 2026-05-22
 last_updated: 2026-12-22
 ---
@@ -94,7 +94,7 @@ _none_
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `checked`, `disabled`, `readonly`
 - `data-checked` mirrors the `modelValue` prop (toggled-on state)
 - `data-variant` mirrors the `variant` prop (`default` | `privacy`)
-- `data-disabled` mirrors the `disabled` prop; the root is also natively `<button disabled>`, so it leaves the tab order and neither click nor `Space`/`Enter` emits `update:modelValue`. The disabled treatment is the `--bg-disabled` track + `--text-disabled` handle + `cursor-not-allowed`: token surfaces, never an opacity wash. It wins over the checked tokens, so a disabled switch reads locked in both the off and on positions. The treatment keys on the native `:disabled` state, so a switch inside a disabled `fieldset` reads disabled too. Locked on keeps a muted accent track (`--accent-mask`) inside the `--border-input` frame, with the handle in `--text-muted` on the on side, so a switch that is on and cannot be turned off never reads as an off one, in either theme; locked off keeps the `--bg-disabled` track and the `--text-disabled` handle. Where a setting is locked rather than unavailable, use `readonly` and say so in its description ("Always on for this plan.").
+- `data-disabled` mirrors the `disabled` prop; the root is also natively `<button disabled>`, so it leaves the tab order and neither click nor `Space`/`Enter` emits `update:modelValue`. The disabled treatment is the `--bg-disabled` track + `--text-disabled` handle + `cursor-not-allowed`: token surfaces, never an opacity wash. It wins over the checked tokens, so a disabled switch reads locked in both the off and on positions. The treatment keys on the native `:disabled` state, so a switch inside a disabled `fieldset` reads disabled too. Locked on keeps a muted accent track (`--accent-mask`) inside the `--border-mark` frame, with the handle in `--text-muted` on the on side, so a switch that is on and cannot be turned off never reads as an off one, in either theme; locked off keeps the `--bg-disabled` track and the `--text-disabled` handle. Where a setting is locked rather than unavailable, use `readonly` and say so in its description ("Always on for this plan.").
 - `data-readonly` and `aria-readonly` mirror the `readonly` prop. A read-only switch keeps the enabled tokens of its position (the `--accent` track when on), stays in the tab order (so a tooltip or description explaining the lock is reachable), drops the hover wash, shows `cursor-default`, and neither click nor `Space`/`Enter` emits `update:modelValue`. Its hidden form value still submits, like a native read-only field.
 - `data-invalid` mirrors `invalid` (own prop or the enclosing `Field`); with `aria-invalid` on the control, it paints the danger border while unchecked
 - Hover applies an inset `var(--bg-hover)` overlay on both off and on tracks; disabled suppresses that overlay (`disabled:hover:shadow-none`) while keeping the element hit-testable so `cursor-not-allowed` is what the pointer shows
@@ -114,7 +114,7 @@ The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, 
 | Region                        | Token (TOKENS.md)                                                                              |
 | ----------------------------- | ---------------------------------------------------------------------------------------------- |
 | track (off) — background      | `var(--bg-surface)`                                                                            |
-| track (off) — border          | `var(--border-input)`                                                                          |
+| track (off) — border          | `var(--border-mark)`                                                                          |
 | track (on) — background       | `var(--accent)`                                                                                |
 | handle (off) — fill           | `var(--text-muted)`                                                                            |
 | handle (on) — fill            | `var(--accent-foreground)` (the ink paired with `--accent`, so the knob reads on the on track) |
@@ -123,7 +123,7 @@ The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, 
 | lock icon (disabled, on)      | `var(--bg-surface)`, as the off lock, so a locked-on switch never shows an active accent       |
 | track (hover) — overlay       | `var(--bg-hover)` (applies to both off and on tracks)                                          |
 | track (disabled) — background | `var(--bg-disabled)` off; `var(--accent-mask)` on, so a locked-on switch keeps its on reading  |
-| track (disabled) — border     | `var(--border-input)`, off and on, so a locked-on track keeps its frame on a dark surface      |
+| track (disabled) — border     | `var(--border-mark)`, off and on, so a locked-on track keeps its frame on a dark surface      |
 | handle (disabled) — fill      | `var(--text-disabled)` off; `var(--text-muted)` on                                             |
 | disabled — cursor             | `cursor-not-allowed`                                                                           |
 | focus-visible ring            | `var(--ring-color)`                                                                            |

@@ -81,10 +81,13 @@ test('dark mode carries its own elevation shadows, deeper and with a light edge'
   assert.match(dark, /--shadow-md: 0 0 0 1px rgb\(255 255 255 \/ 0\.06\)/)
 })
 
-test('form fields have their own outline token in both themes', () => {
+test('a field draws the same outline as a button and a card, and only the small marks stay brighter', () => {
   const { light, dark } = compileThemeVars()
   assert.equal(light['--border-input'], light['--border-default'])
-  assert.equal(dark['--border-input'], '#535353')
+  assert.equal(dark['--border-input'], dark['--border-default'])
+  assert.equal(light['--border-mark'], light['--border-default'])
+  assert.equal(dark['--border-mark'], '#535353')
+  assert.match(globals, /--border-width-default: 1px;/)
   assert.equal(dark['--border-default'], '#2B2B2B')
   assert.equal(dark['--border-muted'], '#242424')
   assert.match(globals, /@utility border-input \{ border-color: var\(--border-input\); \}/)

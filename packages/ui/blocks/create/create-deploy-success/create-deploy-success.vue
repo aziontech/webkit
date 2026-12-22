@@ -118,7 +118,7 @@
                     >
                       <Item.Media>
                         <span
-                          class="flex size-8 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface)"
+                          class="flex size-8 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface)"
                         >
                           <i
                             :class="resource.icon"

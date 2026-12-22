@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import Accordion from '@aziontech/ui/accordion'
+  import Button from '@aziontech/ui/button'
   import DocTableOfContents from '@aziontech/ui/doc-table-of-contents'
-  import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+  import { nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 
   import { messages } from '../lib/i18n'
   import { sectionInView } from '../lib/outline'
@@ -13,8 +13,8 @@
 
   const t = messages
   const active = ref('')
-  const open = ref<string | null>(null)
-  const frameEl = ref<HTMLElement | null>(null)
+  const open = ref(false)
+  const panelId = useId()
   let observer: IntersectionObserver | null = null
   let scrolling = false
   let settle = 0
@@ -51,10 +51,8 @@
 
   async function collapse() {
     if (!open.value) return
-    open.value = null
+    open.value = false
     await nextTick()
-    const panel = frameEl.value?.querySelector('[role="region"]')
-    await Promise.allSettled((panel?.getAnimations() ?? []).map((motion) => motion.finished))
   }
 
   function release() {
@@ -117,27 +115,33 @@
 <template>
   <div
     v-if="compact && items.length > 1"
-    ref="frameEl"
-    class="w-full max-w-4xl rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-2xs) xl:hidden"
+    class="flex w-full max-w-4xl flex-col gap-(--spacing-xs) xl:hidden"
     data-docs-toc-disclosure
   >
-    <Accordion
-      v-model="open"
-      size="large"
+    <Button
+      :label="t.onThisPage"
+      :aria-expanded="open"
+      :aria-controls="panelId"
+      variant="outline"
+      size="medium"
+      icon="az az-chevron-down"
+      icon-position="trailing"
+      class="w-full [&_[data-slot=icon]]:ms-auto [&>[data-slot=content]]:w-full aria-expanded:[&_[data-slot=icon]]:rotate-180"
+      @click="open = !open"
+    />
+    <div
+      v-show="open"
+      :id="panelId"
+      class="rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-sm)"
     >
-      <Accordion.Item value="outline">
-        <Accordion.Trigger :heading-level="2">{{ t.onThisPage }}</Accordion.Trigger>
-        <Accordion.Content>
-          <DocTableOfContents
-            :items="items"
-            :active-key="active"
-            :title="t.onThisPage"
-            class="[&_[data-toc-title]]:hidden"
-            @select="onSelect"
-          />
-        </Accordion.Content>
-      </Accordion.Item>
-    </Accordion>
+      <DocTableOfContents
+        :items="items"
+        :active-key="active"
+        :title="t.onThisPage"
+        class="[&_[data-toc-title]]:hidden"
+        @select="onSelect"
+      />
+    </div>
   </div>
   <div
     v-else-if="!compact && items.length"

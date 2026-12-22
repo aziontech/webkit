@@ -115,7 +115,7 @@
   )
 
   const SETUP_KEY_CLASS =
-    'flex items-center justify-between gap-(--spacing-sm) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) ps-(--spacing-sm) pe-(--spacing-2xs) ' +
+    'flex items-center justify-between gap-(--spacing-sm) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) ps-(--spacing-sm) pe-(--spacing-2xs) ' +
     'py-(--spacing-2xs)'
 </script>
 
@@ -224,7 +224,7 @@
             </p>
           </div>
           <ul
-            class="grid grid-cols-2 gap-x-(--spacing-md) gap-y-(--spacing-2xs) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) p-(--spacing-sm)"
+            class="grid grid-cols-2 gap-x-(--spacing-md) gap-y-(--spacing-2xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) p-(--spacing-sm)"
             :aria-label="copy.recoveryCodes"
           >
             <li

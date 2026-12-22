@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 13
 template: 2
-checksum: 2ca4f44d6b1d47564861cca48357e47237901c70797e3d2324cf8cce4d07554b
+checksum: 90526d6da74859b260f8b8b55d0bf4c72fe3ec1746f839417aa544dc20541cca
 created: 2026-11-12
 last_updated: 2026-12-22
 ---
@@ -152,7 +152,7 @@ A page (the route's component) is only its article; its anchored headings fill t
 | sticky rail offset | `var(--layout-header-height)`                                                                                  |
 | rail widths        | `var(--container-2xs)` (navigation, natural width through `--sidebar-width`), `var(--container-3xs)` (outline) |
 | rail rules         | `var(--border-default)`                                                                                        |
-| badge              | `AppHeader.Brand` `label` (`.text-overline-sm`, `var(--text-muted)`, `var(--border-muted)`)                    |
+| badge              | `AppHeader.Brand` `label` (`.text-overline-sm`, `var(--text-muted)`, `var(--border-default)`)                    |
 | end rail padding   | `var(--spacing-md)`, `var(--spacing-lg)`                                                                       |
 | gaps               | `var(--spacing-xs)`, `var(--spacing-lg)`                                                                       |
 | ring               | `var(--ring-color)`, offset `var(--bg-canvas)`                                                                 |

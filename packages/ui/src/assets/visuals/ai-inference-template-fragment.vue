@@ -202,7 +202,7 @@
                   <template #default>
                     <div class="flex flex-col items-start gap-(--spacing-md) text-start">
                       <span
-                        class="flex size-10 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
+                        class="flex size-10 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised)"
                       >
                         <i
                           :class="[card.icon, card.markClass]"
@@ -240,7 +240,7 @@
                   <template #default>
                     <div class="flex items-start gap-(--spacing-md)">
                       <span
-                        class="flex size-10 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
+                        class="flex size-10 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised)"
                       >
                         <AzionLogoMin
                           class="h-5 w-auto"
@@ -276,7 +276,7 @@
                   <template #default>
                     <div class="flex items-start gap-(--spacing-md)">
                       <span
-                        class="flex size-10 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
+                        class="flex size-10 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised)"
                       >
                         <i
                           :class="[framework.icon, framework.markClass]"

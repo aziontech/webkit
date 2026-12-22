@@ -39,7 +39,7 @@
         />
       </span>
       <span
-        class="flex h-6 min-w-0 flex-1 items-center gap-(--spacing-2xs) rounded-full border border-(--border-muted) bg-(--bg-placeholder) px-(--spacing-sm)"
+        class="flex h-6 min-w-0 flex-1 items-center gap-(--spacing-2xs) rounded-full border border-(--border-default) bg-(--bg-placeholder) px-(--spacing-sm)"
       >
         <i
           class="az az-lock shrink-0 text-label-sm text-(--text-muted)"

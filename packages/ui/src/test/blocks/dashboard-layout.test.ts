@@ -249,7 +249,7 @@ describe('dashboard blocks layout', () => {
     const view = render(DashboardSwitcher)
     await settle()
     const root = view.container.querySelector<HTMLElement>('section')!.parentElement!
-    root.style.setProperty('--border-input', 'rgb(1, 2, 3)')
+    root.dataset.theme = 'dark'
     await settle()
     const period = view.getByRole('combobox', { name: 'Period' })
     const refresh = view.getByRole('button', { name: 'Refresh' })

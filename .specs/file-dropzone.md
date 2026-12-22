@@ -3,7 +3,7 @@ name: file-dropzone
 category: input
 structure: monolithic
 status: implemented
-checksum: badcc473b7af4dd78b09d7569d214210cbc60a0864d18eeb367aa35e565583ca
+checksum: 736f0007e00278ddd58fbaaa0c3d7fc82421ca7385954c7788d8a52b7f357746
 spec_version: 12
 created: 2026-11-10
 last_updated: 2026-12-18
@@ -150,7 +150,7 @@ No `v-model`: the dropzone holds no value. The accumulated file list belongs to 
 - `data-disabled` is present when the `disabled` prop is true. A disabled dropzone is always `data-state="idle"`.
 - `data-invalid` is present when the `invalid` prop is true.
 - **Inline / invalid**: the dashed border turns `--danger-border` while idle; the active state still wins while files are dragged over it. Overlay ignores `invalid`.
-- **Inline / idle**: dashed `--border-input` border (the field outline, so it reads like the other inputs and never glares) on a `--bg-surface` fill; on hover the dashes step up to `--border-strong`, as an input outline does. Icon, title, description and slot are centered on both axes: when the region is taller than its content (a fluid height, such as a full-page drop target), the content sits in its vertical middle.
+- **Inline / idle**: dashed `--border-input` border (the outline of every box, so it reads like the other inputs and never glares) on a `--bg-surface` fill; on hover the dashes step up to `--border-strong`, as an input outline does. Icon, title, description and slot are centered on both axes: when the region is taller than its content (a fluid height, such as a full-page drop target), the content sits in its vertical middle.
 - **Drop layer** (`data-slot="file-dropzone-drop"`, test id `<testId>__drop`): the one drag-over look for both variants: the same layer, the same centered content column and the same title rule (`title`, else the catalog drop title). A 2px dashed `--border-selected` border on a `--bg-canvas` fill, `--shape-card` radius, with the icon, the drop title and the `description` centered. It is `pointer-events-none`, so drag events keep landing on the root.
 - **Inline / active**: the drop layer renders (`v-if`) over the region at `-inset-px` and `z-(--z-control)` (above the slotted Button's `z-1` label), so its 2px border lies on the region's 1px border and no second line shows. Its title is the consumer's `title`, or the catalog drop title (`Drop files to upload`) when `title` is empty, the same rule as the overlay, so a custom title reads the same at rest and during a drag. It is `aria-hidden`: the group keeps its own label. Layout does not move.
 - **Inline / disabled**: `--border-default` dashed border, `--bg-disabled` fill, icon, title and description in `--text-disabled`, `cursor-not-allowed`. The slot still renders, and the consumer disables its own Browse button.

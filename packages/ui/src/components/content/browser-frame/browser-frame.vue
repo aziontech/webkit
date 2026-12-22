@@ -259,7 +259,7 @@
         <span
           v-if="address"
           :data-testid="`${testId}__address`"
-          class="flex h-7 w-full min-w-0 max-w-(--container-xs) items-center rounded-(--radius-full) border border-(--border-muted) bg-(--bg-placeholder) ps-(--spacing-sm)"
+          class="flex h-7 w-full min-w-0 max-w-(--container-xs) items-center rounded-(--radius-full) border border-(--border-default) bg-(--bg-placeholder) ps-(--spacing-sm)"
         >
           <span
             aria-hidden="true"

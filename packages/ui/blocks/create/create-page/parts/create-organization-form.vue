@@ -201,7 +201,7 @@
   onMounted(() => nameEl.value?.focus())
 
   const HEADER_PREVIEW_CLASS =
-    'inline-flex min-w-0 max-w-(--container-3xs) items-center gap-(--spacing-xs) self-start rounded-(--shape-button) border border-(--border-muted) bg-(--bg-canvas) px-(--spacing-xs) ' +
+    'inline-flex min-w-0 max-w-(--container-3xs) items-center gap-(--spacing-xs) self-start rounded-(--shape-button) border border-(--border-default) bg-(--bg-canvas) px-(--spacing-xs) ' +
     'py-(--spacing-2xs)'
 </script>
 

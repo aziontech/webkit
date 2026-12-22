@@ -6,7 +6,7 @@ status: implemented
 spec_version: 8
 created: 2026-05-24
 last_updated: 2026-12-22
-checksum: 7ce09ed0fe702ee336aaf68a940986164d93710c8242e81a2bd54313c4da8ea3
+checksum: 6d1a10e3d22efb9b6eb65e03e9cdbbdb06fe0f3645b1e9a490c955ac8bd11a16
 ---
 
 # Item — Component Spec
@@ -169,7 +169,7 @@ Versatile flex row for title, description, media, and actions. Mirrors the shadc
 | shape                     | `var(--shape-button)`                                                                                                                                                                  |
 | text                      | `var(--text-default)`                                                                                                                                                                  |
 | text muted                | `var(--text-muted)`                                                                                                                                                                    |
-| border (outline variant)  | `var(--border-muted)`; every other variant keeps a transparent 1px border                                                                                                              |
+| border (outline variant)  | `var(--border-default)`; every other variant keeps a transparent 1px border                                                                                                              |
 | spacing gap (medium)      | `var(--spacing-md)`                                                                                                                                                                    |
 | spacing gap (small)       | `var(--spacing-xs)`                                                                                                                                                                    |
 | padding (medium)          | `var(--spacing-md)`                                                                                                                                                                    |

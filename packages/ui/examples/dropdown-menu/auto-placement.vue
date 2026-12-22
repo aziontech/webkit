@@ -7,7 +7,7 @@
 </script>
 
 <template>
-  <div class="relative h-[28rem] w-full border border-dashed border-(--border-muted)">
+  <div class="relative h-[28rem] w-full border border-dashed border-(--border-default)">
     <p
       class="absolute inset-x-(--spacing-md) top-1/2 mx-auto max-w-md -translate-y-1/2 text-center text-body-sm text-(--text-muted)"
     >

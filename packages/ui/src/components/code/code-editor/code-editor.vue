@@ -272,7 +272,7 @@
   >
     <div
       v-if="$slots['toolbar']"
-      class="flex min-h-10 shrink-0 flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface-raised) px-(--spacing-sm) py-(--spacing-xs)"
+      class="flex min-h-10 shrink-0 flex-wrap items-center pointer-coarse:min-h-12 gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface-raised) px-(--spacing-sm) py-(--spacing-xs)"
       :data-testid="`${testId}__toolbar`"
     >
       <slot name="toolbar" />

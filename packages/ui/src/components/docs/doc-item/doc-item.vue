@@ -78,7 +78,7 @@
   >
     <ItemMedia
       v-if="icon"
-      class="size-8 rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
+      class="size-8 rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised)"
     >
       <i
         :class="icon"

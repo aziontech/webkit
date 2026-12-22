@@ -60,7 +60,7 @@
 
   const AGENT_MARK_CLASS =
     'flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border-(length:--border-width-default) ' +
-    'border-(--border-muted) bg-(--bg-surface-raised) text-(--text-default) not-first:-ms-(--spacing-xs)'
+    'border-(--border-default) bg-(--bg-surface-raised) text-(--text-default) not-first:-ms-(--spacing-xs)'
   const RESET_AFTER = 2000
 
   const PRESS_CLASS =

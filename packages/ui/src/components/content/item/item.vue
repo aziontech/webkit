@@ -74,7 +74,7 @@
         'group/item relative flex w-full flex-wrap items-center not-[.flex-col]:has-[[data-slot=item-description]]:content-start',
         'rounded-(--shape-control) border border-transparent text-body-sm text-(--text-default)',
         '[&:not([data-variant=outline])]:bg-clip-padding [&:not([data-variant=outline])]:forced-colors:border-0',
-        'data-[variant=outline]:border-(--border-muted) data-[variant=outline]:bg-(--bg-surface)',
+        'data-[variant=outline]:border-(--border-default) data-[variant=outline]:bg-(--bg-surface)',
         'data-[variant=muted]:bg-(--bg-hover)',
         '[&:not([data-variant=option])]:data-[size=medium]:gap-(--spacing-md) [&:not([data-variant=inline],[data-variant=option])]:data-[size=medium]:p-(--spacing-md)',
         '[&:not([data-variant=option])]:data-[size=small]:gap-(--spacing-xs)',

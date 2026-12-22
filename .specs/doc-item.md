@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 6
-checksum: 7f74dcd935ce622448da112b1a6d345f3488562706cf2b640eb678181a143c3f
+checksum: e0c4dfa3553a646546f06a140a751c2d29a613827465b1cdac6ea17282347532
 created: 2026-08-22
 last_updated: 2026-12-22
 ---
@@ -113,7 +113,7 @@ One row of the documentation's related-content list: a leading glyph in a framed
 | text (glyph, title, inline code) | `var(--text-default)`      |
 | text (trailing glyph)            | `var(--text-muted)`        |
 | tile surface                     | `var(--bg-surface-raised)` |
-| tile border                      | `var(--border-muted)`      |
+| tile border                      | `var(--border-default)`      |
 | tile shape                       | `var(--shape-control)`     |
 | row hover + inline-code surface  | `var(--bg-hover)`          |
 | inline-code inset ring           | `var(--border-default)`    |

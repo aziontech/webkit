@@ -73,7 +73,7 @@
       v-if="hasLabel"
       :aria-hidden="isLink || undefined"
       :data-testid="`${testId}__label`"
-      class="rounded-(--shape-control) border border-(--border-muted) px-(--spacing-2xs) text-overline-sm text-(--text-muted)"
+      class="rounded-(--shape-control) border border-(--border-default) px-(--spacing-2xs) text-overline-sm text-(--text-muted)"
       >{{ label }}</span
     >
   </component>

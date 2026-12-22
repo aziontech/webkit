@@ -38,6 +38,7 @@ export const CONTRAST_PAIRS = [
     '--border-default',
     '--border-muted',
     '--border-input',
+    '--border-mark',
     '--border-strong',
     '--danger-border'
   ].flatMap((fg) => CONTRAST_SURFACES.map((bg) => ['border', fg, bg]))

@@ -3,7 +3,7 @@ name: icon-button
 category: action
 structure: monolithic
 status: implemented
-checksum: 83eebc6c1aa5ad1d681dbebaea946e5aa564addbbfbcdccc1626458fc5bbc0a5
+checksum: b8c809165dcc40135c15276de6f7696641c10f0dd63f480dcda53f6fa742fc86
 spec_version: 12
 template: 2
 created: 2026-05-22
@@ -104,7 +104,7 @@ A square control that triggers an action with a glyph and no visible text: close
 - Hover and pressed are two stacked state layers, as on `Button`: hover fades in `::before`, pressed (`:active`) adds `::after`, one step darker. `primary` and `danger` use `--bg-hover` for both; `outline` and `ghost` hover with `--bg-mask` and press with `--bg-hover`; `secondary` draws both in `--secondary-foreground` at 12 %, so the hover shows on its dark fill in light and its light fill in dark.
 - `data-disabled` mirrors the `disabled` prop (or a focusable-disabled `aria-disabled`); `data-loading` the `loading` prop; `data-inert` is set while disabled or loading
 - An inert link (an `href` while disabled or loading) renders `<a>` without its `href`, with `role="link"`, `aria-disabled="true"` and `tabindex="-1"`, so a middle click, the context menu, Copy link or a drag never follow it; the `href` comes back when it is active again. With `disabledReason` on a disabled link it takes `tabindex="0"` instead, so the keyboard reaches the reason.
-- While inert, the glyph takes `--text-disabled` and the shape stays: an `outline` button keeps its frame in `--border-muted` on `--bg-surface`, a `ghost` button stays transparent, and `primary`, `secondary` and `danger` take `--bg-disabled`. `Button` uses the same treatment, so a toolbar shows one disabled look and an unavailable control is never louder than the enabled controls beside it
+- While inert, the glyph takes `--text-disabled` and the shape stays: an `outline` button keeps its frame in `--border-default` on `--bg-surface`, a `ghost` button stays transparent, and `primary`, `secondary` and `danger` take `--bg-disabled`. `Button` uses the same treatment, so a toolbar shows one disabled look and an unavailable control is never louder than the enabled controls beside it
 - Focusable disabled: an `aria-disabled="true"` attribute (with `disabled` false) keeps the control in the tab order but makes it inert: `data-disabled` and `data-inert` are set, it takes the disabled look and a click emits nothing. Use it for a control whose availability changes while focus moves past it (the carousel step controls), so the tab order stays fixed
 - With `disabledReason` set on a `disabled` button, the root carries `aria-disabled` instead of the native `disabled` attribute, so it keeps its place in the tab order; `click` is still suppressed and the look is the disabled one. The reason is the root's `title`: the browser shows it on hover and assistive technology reads it as the button's description. It imports no overlay for this (`CODE_QUALITY.md` 3.9); a styled `Tooltip` around it is the consumer's choice.
 - `data-variant` mirrors `variant` and `data-size` mirrors `size` on the root; the variant utilities switch on them (no class presets)

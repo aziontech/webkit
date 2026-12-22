@@ -4,7 +4,7 @@ category: input
 structure: monolithic
 status: implemented
 spec_version: 10
-checksum: a7d4486a730247b8f6bb9d2a9844b71032311bd21ff56a2dcde86b97237e7924
+checksum: b2ee07ee53bd6e6e67ea454d0ed11fe07ec5f6861547cd8e6112a03646af1128
 created: 2026-05-22
 last_updated: 2026-12-18
 figma:
@@ -125,7 +125,7 @@ Both marks stay in the DOM, stacked in the box, and switch on `data-state`, so a
 | surface (disabled)             | `var(--bg-disabled)`        |
 | icon (checked / indeterminate) | `var(--primary-foreground)` |
 | icon (disabled)                | `var(--text-muted)`         |
-| border (default)               | `var(--border-default)`     |
+| border (default)               | `var(--border-mark)`        |
 | border (checked)               | `var(--primary)`            |
 | ring (focus)                   | `var(--ring-color)`         |
 | ring offset (focus)            | `var(--bg-canvas)`          |
@@ -133,9 +133,7 @@ Both marks stay in the DOM, stacked in the box, and switch on `data-state`, so a
 
 ## Theme gaps
 
-| Figma variable                    | Temporary primitive                   | Follow-up                                                                                                                |
-| --------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `--border-width-default` (0.8 px) | `border-[0.8px]` (Tailwind arbitrary) | TODO: catalog `--border-width-default` in TOKENS.md as a semantic primitive shared with Select / MultiSelect / Checkbox. |
+_none_
 
 ## Accessibility (WCAG 2.1 AA)
 

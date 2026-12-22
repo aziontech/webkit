@@ -7,7 +7,7 @@ spec_version: 13
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4310-19617
   node_id: 4310:19617
-checksum: 14de6ed28bfad69c2a2d670cd7eaf74c6356450c78bbe53ddd30de63efb71ac8
+checksum: c6b3dbd4d55dbc2305f2df0d2ececb250c248752437e368242cd8e5901ca9803
 created: 2026-05-23
 last_updated: 2026-12-11
 ---
@@ -174,7 +174,7 @@ right-to-left: the start region is on the right there. 6.0 removed the physical 
 | brand link corner                     | `var(--shape-control)`                                                                                                     |
 | brand label type                      | `.text-overline-sm`                                                                                                        |
 | brand label text                      | `var(--text-muted)`                                                                                                        |
-| brand label border                    | `var(--border-muted)`                                                                                                      |
+| brand label border                    | `var(--border-default)`                                                                                                      |
 | brand label corner                    | `var(--shape-control)`                                                                                                     |
 | brand label padding-inline            | `var(--spacing-2xs)`                                                                                                       |
 | brand mark-to-label gap               | `var(--spacing-xs)`                                                                                                        |

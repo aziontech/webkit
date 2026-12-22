@@ -79,7 +79,7 @@
           <section
             v-for="setting in settings"
             :key="setting.name"
-            class="flex flex-col gap-(--spacing-xs) rounded-(--shape-control) border border-(length:--border-width-default) border-(--border-muted) p-(--spacing-md)"
+            class="flex flex-col gap-(--spacing-xs) rounded-(--shape-control) border border-(length:--border-width-default) border-(--border-default) p-(--spacing-md)"
           >
             <h3 class="m-0 text-body-md text-(--text-default)">{{ setting.name }}</h3>
             <p class="m-0 text-body-sm text-(--text-muted)">{{ setting.value }}</p>

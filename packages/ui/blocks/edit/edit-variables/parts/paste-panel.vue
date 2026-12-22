@@ -52,7 +52,7 @@
 <template>
   <div
     :id="`${id}-panel`"
-    class="flex min-w-0 flex-col gap-(--spacing-xs) rounded-(--shape-card) border border-(--border-muted) bg-(--bg-surface) p-(--spacing-md)"
+    class="flex min-w-0 flex-col gap-(--spacing-xs) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-md)"
   >
     <Field>
       <Field.Label :for="id">{{ label }}</Field.Label>

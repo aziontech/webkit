@@ -9,7 +9,7 @@ const FIXTURE = (row: string) => `
   .row { display: flex; align-items: center; gap: 8px; padding: 16px }
   .control { box-sizing: border-box; height: 28px; padding: 0 8px; border-radius: 4px; background: none; font: inherit }
   .outline { border: 1px solid var(--border-default); transition: border-color 150ms }
-  .group { display: inline-flex; align-items: center; height: 28px; box-sizing: border-box; border: 1px solid var(--border-input); border-radius: 4px; transition: border-color 150ms }
+  .group { display: inline-flex; align-items: center; height: 28px; box-sizing: border-box; border: 1px solid var(--group, var(--border-muted)); border-radius: 4px; transition: border-color 150ms }
   .group > * { border: 0; background: none; height: 100%; font: inherit }
 </style>
 <main class="row">${row}</main>`
@@ -66,7 +66,7 @@ const cases: { name: string; row: string; found: number }[] = [
   {
     name: 'a picker named by visible text beside an outline button',
     row: `<span id="rows-label">Rows per page</span>
-      <div class="group"><button type="button" role="combobox" aria-labelledby="rows-label" aria-expanded="false">25</button></div>${OUTLINE_BUTTON}`,
+      <div class="group" style="--group: var(--border-input)"><button type="button" role="combobox" aria-labelledby="rows-label" aria-expanded="false">25</button></div>${OUTLINE_BUTTON}`,
     found: 0
   },
   {
@@ -78,13 +78,13 @@ const cases: { name: string; row: string; found: number }[] = [
     name: 'a labelled form field beside an outline button',
     row: `<div data-slot="field">
         <label for="region">Region</label>
-        <div class="group"><button id="region" type="button" role="combobox" aria-expanded="false">US East</button></div>
+        <div class="group" style="--group: var(--border-input)"><button id="region" type="button" role="combobox" aria-expanded="false">US East</button></div>
       </div>${OUTLINE_BUTTON}`,
     found: 0
   },
   {
     name: 'a text field group beside an outline button',
-    row: `<div class="group" data-slot="input-group">
+    row: `<div class="group" style="--group: var(--border-input)" data-slot="input-group">
         <span>https://</span><input aria-label="Host" value="">
       </div>${OUTLINE_BUTTON}`,
     found: 0
@@ -95,9 +95,19 @@ const cases: { name: string; row: string; found: number }[] = [
     found: 0
   },
   {
-    name: 'a folded search trigger drawn in the field outline beside an outline button',
-    row: `<button type="button" class="control" data-slot="search-trigger" data-collapsible="true" data-folded style="border: 1px solid var(--border-input)">Search</button>${OUTLINE_BUTTON}`,
+    name: 'a search trigger drawn in the divider colour beside an outline button',
+    row: `<button type="button" class="control" data-slot="search-trigger" data-collapsible="true" data-folded style="border: 1px solid var(--border-muted)">Search</button>${OUTLINE_BUTTON}`,
     found: 1
+  },
+  {
+    name: 'a text field drawn in the divider colour beside an outline button',
+    row: `<div class="group"><input aria-label="Host" value=""></div>${OUTLINE_BUTTON}`,
+    found: 1
+  },
+  {
+    name: 'an empty checkbox drawn in the mark colour beside an outline button',
+    row: `<button type="button" role="checkbox" aria-checked="false" aria-label="All" style="box-sizing: border-box; width: 20px; height: 20px; padding: 0; background: none; border: 1px solid var(--border-mark)"></button>${OUTLINE_BUTTON}`,
+    found: 0
   },
   {
     name: 'two controls far apart in one row',
@@ -115,7 +125,7 @@ for (const { name, row, found } of cases) {
     expect(findings, JSON.stringify(findings)).toHaveLength(found)
     if (found)
       expect([findings[0]?.firstBorder, findings[0]?.secondBorder]).toEqual([
-        '--border-input',
+        '--border-muted',
         '--border-default'
       ])
     expect(await page.locator('style[data-row-outlines]').count()).toBe(0)

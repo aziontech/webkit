@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 11
 template: 2
-checksum: 28dd916ab86cb3c08789738faade2fafe8a985ad1e7abfc3a02524118d58a935
+checksum: 792428b693509e1d38a535fd4ba94205827ad3e2e2ddb39de8ebe60891fdf0a6
 created: 2026-11-12
 last_updated: 2026-12-19
 ---
@@ -86,7 +86,7 @@ _none_
 ## States
 
 - Visual states: `default`, `hover` (border strengthens to `--border-strong`), `focus-visible` (ring), `disabled` (the disabled fill, its outline kept, the icon and label in the disabled ink).
-- Field form (the trigger wider than the folded 32 px box: `w-56`, and every non-`collapsible` trigger): a search field look with a leading search icon at the `Input` adornment size, the `Input` frame timing and the field outline `var(--border-input)`, like an `Input`: it is a search field, so it keeps the field outline beside outlined buttons, the way a text-entry field does (styling.md, One outline per row; decision CR-ACT-2, narrowed).
+- Field form (the trigger wider than the folded 32 px box: `w-56`, and every non-`collapsible` trigger): a search field look with a leading search icon at the `Input` adornment size, the `Input` frame timing and its outline `var(--border-input)`, the one colour of every box, so it matches the outlined buttons beside it wide or folded (styling.md, One border for every box; decision A9-BRD-1).
 - Folded form (`collapsible` in a container narrower than 47rem): the icon-only square is a toolbar control with the button outline `var(--border-default)` and the medium `IconButton` glyph, like the outline icon buttons beside it.
 - `data-disabled` mirrors `disabled`; `data-collapsible` mirrors `collapsible`; `data-folded` is set while a `collapsible` trigger draws its folded, icon-only form (measured with the `ResizeObserver` below), so a check can tell the button form from the field form.
 - Folded (`collapsible` in a container narrower than 47rem): a `Tooltip` (`side="bottom"`, test id `<testid>__tooltip`) shows the label on hover and focus. It is disabled while the trigger is unfolded or `disabled`; the trigger measures its own label with a `ResizeObserver` to know which form is drawn.
@@ -104,7 +104,7 @@ _none_
 | Region   | Token (TOKENS.md)                                                            |
 | -------- | ---------------------------------------------------------------------------- |
 | surface  | `var(--bg-surface)`                                                          |
-| border   | field form `var(--border-input)`; folded form `var(--border-default)`; hover `var(--border-strong)` |
+| border   | `var(--border-input)`, wide and folded; hover `var(--border-strong)` |
 | label    | `.text-label-sm`, `var(--text-muted)`                                        |
 | icon     | field `.text-label-sm` (the `Input` adornment), folded `.text-button-md` (the medium `IconButton` glyph); `var(--text-muted)` |
 | keycap   | `Kbd` (its own tokens), `size="small"`                                       |
@@ -127,7 +127,7 @@ _none_
 - Visible focus: the theme utility `focus-ring-offset` (a 2 px `--ring-color` ring, 2 px clear of the button, on `--bg-canvas`).
 - Disabled: native `disabled` (out of the tab order, not announced as actionable); the label and icon take `--text-disabled` on `--bg-disabled` and the outline stays.
 - Disabled with a reason: with `disabledReason` on a `disabled` trigger, the button carries `aria-disabled` instead of the native `disabled` attribute, keeps its tab stop, shows the disabled look (`data-disabled`) and the reason as its `title`; `open` is not emitted.
-- Contrast: documented pairs only: `--text-muted` on `--bg-surface` for the label (≥ 4.5:1, light and dark) and the magnifier (≥ 3:1), `--text-default` on `--bg-surface`, the outline `--border-input` (field form) or `--border-default` (folded form) on the surface, and the focus ring `--ring-color` at ≥ 3:1 (non-text).
+- Contrast: documented pairs only: `--text-muted` on `--bg-surface` for the label (≥ 4.5:1, light and dark) and the magnifier (≥ 3:1), `--text-default` on `--bg-surface`, the outline `--border-input` on the surface, and the focus ring `--ring-color` at ≥ 3:1 (non-text).
 - `motion-reduce:transition-none` on the colour transition.
 - Touch target: drawn 32 px tall in the wide form and 32 × 32 px folded on every pointer, the same box as the header's `IconButton` medium neighbours. On a coarse pointer an invisible `aria-hidden` span (`data-slot="touch-target"`, `inset-[min(0rem,calc(50%-22px))]`, the `IconButton` technique) grows the hit area to 44 px minimum on both axes without changing the drawn size.
 - Extension points: the button carries `data-slot="search-trigger"` and the `data-testid` fallback `search-trigger` (the consumer's `data-testid` wins; inner parts are `search-trigger__icon`, `__name`, `__label`, `__shortcut`, and `search-trigger__tooltip` on the `collapsible` wrapper). The consumer `class` and attributes land on the button itself; layout classes (`ms-auto`, `order-*`) go on a parent, because under `collapsible` the button sits inside the `Tooltip` wrapper. The typed surface is the exported `SearchTriggerProps`.

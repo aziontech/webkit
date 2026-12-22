@@ -70,7 +70,7 @@
   >
     <header class="flex flex-col items-center gap-(--spacing-xs) text-center">
       <span
-        class="flex size-10 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
+        class="flex size-10 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised)"
       >
         <i
           class="az az-shield text-body-lg leading-none text-(--text-default)"

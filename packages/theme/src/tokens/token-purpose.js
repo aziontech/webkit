@@ -31,7 +31,9 @@ export const tokenPurpose = {
   '--border-default': 'Dividers and the edge of cards, tables and panels.',
   '--border-muted': 'Quieter dividers inside a framed surface.',
   '--border-input':
-    'The resting and disabled outline of a field, select, checkbox, radio or switch.',
+    'The resting and disabled outline of a field or select: the same colour as --border-default.',
+  '--border-mark':
+    'The outline of a small mark with nothing written in it: an empty checkbox, radio or switch, and a diagram line.',
   '--border-strong': 'A full-strength outline that must read before every other line.',
   '--border-selected': 'The outline of a selected card, chip or option.',
   '--text-default': 'Body text and headings on any surface.',
@@ -172,7 +174,7 @@ export const tokenPurpose = {
   '--shape-control': 'The corner radius of inputs, chips and small surfaces.',
   '--shape-cell':
     'The corner radius of tiny grid cells, such as contribution-graph squares, which a control radius turns round.',
-  '--border-width-default': 'The hairline width of every border and divider.',
+  '--border-width-default': 'The width of every border and divider.',
   'text-big-number-lg': 'The largest numeric figure on one line, shrunk to fit its container.',
   'text-big-number-md': 'A numeric figure in a stat card, on one line, shrunk to fit.',
   'text-big-number-sm': 'A compact numeric figure, on one line, shrunk to fit.',

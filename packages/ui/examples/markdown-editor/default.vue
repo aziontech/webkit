@@ -90,7 +90,7 @@
       <li
         v-for="(message, index) in sent"
         :key="index"
-        class="flex flex-col gap-(--spacing-2xs) rounded-(--shape-card) border border-(--border-muted) p-(--spacing-sm)"
+        class="flex flex-col gap-(--spacing-2xs) rounded-(--shape-card) border border-(--border-default) p-(--spacing-sm)"
       >
         <StreamingResponse :content="message.text" />
         <span

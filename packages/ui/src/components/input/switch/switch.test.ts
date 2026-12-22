@@ -273,7 +273,7 @@ describe('Switch', () => {
         attrs: { 'aria-label': 'DDoS Protection' }
       })
       const root = getByTestId('switch')
-      expect(root.classList).toContain('disabled:data-[checked]:border-(--border-input)')
+      expect(root.classList).toContain('disabled:data-[checked]:border-(--border-mark)')
       expect(root.classList).toContain('disabled:data-[checked]:bg-(--accent-mask)')
       expect(root.classList).not.toContain('disabled:data-[checked]:border-transparent')
       expect(getByTestId('switch__handle').classList).toContain(

@@ -3,7 +3,7 @@ name: split-button
 category: action
 structure: monolithic
 status: implemented
-checksum: c48fce3f207d83b2cdd0fefda037322e026da96934f4210492e1dda41f66faf3
+checksum: 34c81d865f4f656a4055f999a6beb8395fe955a6594ed70c5d87c9183300247e
 spec_version: 13
 template: 2
 figma:
@@ -117,7 +117,7 @@ A primary command button visually joined to a chevron toggle that opens an overl
 - When `updateLabelOnSelect` mirrors an action whose entry is `disabled`, the primary button is disabled too (without `disabledReason`, which explains the whole control) and `click` never fires for it; the toggle stays enabled so another action can be picked.
 - Empty `items`: the toggle stays enabled and the menu still opens, showing the empty state of the composed `DropdownMenu` (its catalog text, since SplitButton passes no `emptyTitle`); the primary segment is unaffected. Disable the control with `disabled` when there is nothing to offer.
 - Not applicable: `readonly`, `invalid` and `error` (a SplitButton holds no value and no validation, and its menu holds no failed load); `disabled` and `loading` apply.
-- Disabled or loading, both segments take one look: the same disabled fill and text, and the seam between them drops from `--border-default` to `--border-muted`, the tone of a disabled frame, so the menu toggle does not read as a separate box.
+- Disabled or loading, both segments take one look: the same disabled fill and text, and the seam between them stays `--border-default`, the tone of a disabled frame, so the menu toggle does not read as a separate box.
 
 ## Motion & Animations
 
@@ -142,7 +142,7 @@ A primary command button visually joined to a chevron toggle that opens an overl
 | segment divider / border    | `var(--border-default)`                                                                                                              |
 | hover overlay               | `var(--bg-hover)` (`var(--secondary-foreground)` at 12 % on `secondary`)                                                             |
 | active overlay              | `var(--bg-hover)` (`var(--secondary-foreground)` at 12 % on `secondary`), stacked over the hover layer (decision CR-ACT-1, F15-SP-5) |
-| segment divider (disabled)  | `var(--border-muted)`                                                                                                                |
+| segment divider (disabled)  | `var(--border-default)`                                                                                                                |
 | outlined hover overlay      | `var(--bg-mask)`                                                                                                                     |
 | spacing                     | `var(--spacing-xs)` gap and `var(--spacing-xs)`, `var(--spacing-sm)`, `var(--spacing-md)` inline padding (small, medium, large)      |
 | shape                       | `var(--shape-button)`                                                                                                                |

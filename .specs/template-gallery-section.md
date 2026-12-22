@@ -7,7 +7,7 @@ status: implemented
 spec_version: 13
 created: 2026-11-05
 last_updated: 2026-12-22
-checksum: 6e0ccdd696f893742ddfc5586e961f3ce069d5bab630c4b133c104165316f9b1
+checksum: b010bb47d55fd0a55c5135a47ec022c49b7fdd22b3ffea65a6b7394f94dc4581
 ---
 
 # TemplateGallerySection — Component Spec
@@ -134,7 +134,7 @@ The templates band of a solution page: a framed media split whose copy side invi
 | card inset              | `var(--spacing-xl)`        |
 | card rhythm             | `var(--spacing-md)`        |
 | mark tile fill          | `var(--bg-surface-raised)` |
-| mark tile rule          | `var(--border-muted)`      |
+| mark tile rule          | `var(--border-default)`      |
 | mark tile shape         | `var(--shape-control)`     |
 | deploy prefix mark      | `var(--primary)`           |
 | card link focus ring    | `var(--ring-color)`        |

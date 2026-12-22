@@ -317,13 +317,6 @@ describe('Select', () => {
       expect(trigger.getAttribute('aria-expanded')).toBe('false')
     })
 
-    it('gives the outline trigger the toolbar border inside a header or toolbar', () => {
-      const view = render(Host)
-      expect(view.getByTestId('select-trigger').classList).toContain(
-        'in-[header,[role=toolbar]]:border-(--border-default)'
-      )
-    })
-
     it('has no a11y violations on the transparent switcher in a breadcrumb', async () => {
       const view = render(Ghost)
       await expectNoA11yViolations(view.container)

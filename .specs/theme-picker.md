@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 155b577c83b61bd69e7894349849e1af04d261a696be5332b82165b69c79403c
+checksum: 11cc7f0e9caeea30b118b651ed36c82dc56b1104b04c1ea57321a1e7288d9c23
 created: 2026-12-09
 last_updated: 2026-12-18
 ---
@@ -106,7 +106,7 @@ ThemePicker is the appearance choice of a settings page: three cards, Light, Dar
 | Region                   | Token (TOKENS.md)                                                   |
 | ------------------------ | ------------------------------------------------------------------- |
 | card surface             | `var(--bg-surface)`                                                 |
-| card border              | `var(--border-muted)`; chosen `var(--border-selected)`              |
+| card border              | `var(--border-default)`; chosen `var(--border-selected)`              |
 | card hover / chosen fill | `var(--bg-hover)` / `var(--bg-selected)`                            |
 | card radius              | `var(--shape-button)`                                               |
 | preview ground           | `var(--bg-canvas)` under the card's own `data-theme`                |

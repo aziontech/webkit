@@ -424,7 +424,6 @@ describe('tap targets on a coarse pointer (styled)', () => {
       ['Tabs', TabsDefault, '[role="tab"]'],
       ['Accordion', AccordionDefault, '[data-testid="accordion-trigger"]'],
       ['FooterLink', FooterDefault, '[data-testid="footer-link"]'],
-      ['CodeBlock tab', CodeBlockUnevenTabs, '[role="tab"]'],
       [
         'DocTableOfContents link',
         DocTableOfContentsDefault,
@@ -435,6 +434,14 @@ describe('tap targets on a coarse pointer (styled)', () => {
       const view = await mount(component)
       const row = view.container.querySelector<HTMLElement>(selector)!
       expect(row.getBoundingClientRect().height).toBeGreaterThanOrEqual(44)
+    })
+
+    it('a CodeBlock tab keeps its 32px face and answers across 44px', async () => {
+      await touch()
+      const view = await mount(CodeBlockUnevenTabs)
+      const tab = view.container.querySelector<HTMLElement>('[role="tab"]')!
+      expect(tab.getBoundingClientRect().height).toBe(32)
+      expect(hitSpan(tab, 'y')).toBeGreaterThanOrEqual(44)
     })
 
     it('a tab with a short label is 44px wide', async () => {
