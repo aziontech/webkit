@@ -3,12 +3,19 @@
   import Select from '@aziontech/ui/select'
   import { computed } from 'vue'
 
+  import { useInteractive } from '../composables/use-interactive'
   import { format, messages as t } from '../lib/i18n'
   import { installCommand, PACKAGE_MANAGER_ICONS } from '../lib/install-commands'
-  import { PACKAGE_MANAGERS, setPackageManager, settings } from '../lib/settings'
+  import {
+    PACKAGE_MANAGERS,
+    type PackageManager,
+    setPackageManager,
+    settings
+  } from '../lib/settings'
 
-  const manager = computed({
-    get: () => settings.packageManager,
+  const interactive = useInteractive()
+  const manager = computed<PackageManager>({
+    get: () => (interactive.value ? settings.packageManager : 'pnpm'),
     set: setPackageManager
   })
 </script>
