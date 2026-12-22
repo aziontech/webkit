@@ -29,9 +29,9 @@
   },
   "sizes": {
     "docs-dist-mb": {
-      "goal": 261,
-      "limit": 313.2,
-      "measuredOn": "the shared host, 2026-12-21, without the block state pictures (decision BB-24)",
+      "goal": 379.4,
+      "limit": 455.2,
+      "measuredOn": "the shared host and the GitHub runner, 2026-12-22, with the sidebar in every page (decision BB-29)",
       "unit": "MB",
       "checkedBy": "apps/docs/scripts/check-dist.mjs"
     },

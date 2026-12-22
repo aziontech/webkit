@@ -32,7 +32,7 @@ What it costs to build and ship the repository is budgeted the same way as what 
 | Demos build                                                                                   | 13.7 s                           | 16.4 s                            | `scripts/timed.mjs`                 |
 | The gates side by side, full uncached run (not the browser gate, which runs alone after them) | 192 s                            | 230 s                             | `packages/ui/scripts/run-gates.mjs` |
 | Docs deploy (reported, the network sets it)                                                   | 528 s                            | 633 s                             | `apps/docs/scripts/deploy.mjs`      |
-| Docs `dist`                                                                                   | 261 MB (2026-12-21), 9,105 files, 502 pages (2026-12-19) | 313.2 MB, 10,926 files, 602 pages | `apps/docs/scripts/check-dist.mjs`  |
+| Docs `dist`                                                                                   | 379.4 MB (2026-12-22), 9,105 files, 502 pages (2026-12-19) | 455.2 MB, 10,926 files, 602 pages | `apps/docs/scripts/check-dist.mjs`  |
 | Docs first-paint and full stylesheet                                                          | 46.9 / 188.6 KB gzip             | 56.2 / 226.3 KB gzip              | `apps/docs/scripts/check-dist.mjs`  |
 | Docs largest script (the editor's TypeScript worker)                                          | 1,462 KB gzip                    | 1,754.4 KB gzip                   | `apps/docs/scripts/check-dist.mjs`  |
 
