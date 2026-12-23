@@ -9017,3 +9017,11 @@ Budget-raise: pagination-root 5.4 KB → 5.65 KB (measured 5.60 KB): Pagination 
 Budget-raise: console-trace-scene 82.95 KB → 83.25 KB (measured 83.20 KB): the Trace timeline marks failed and slowest spans with an icon, a dashed edge and hover text (A9-TRC-1).
 Budget-raise: trace 38.7 KB → 39 KB (measured 38.96 KB): the Trace timeline marks failed and slowest spans with an icon, a dashed edge and hover text (A9-TRC-1).
 Budget-raise: stat-tile 10.4 KB → 10.45 KB (measured 10.41 KB): the figure row switches to one line at a different width for each figure face (A9-KPI-1).
+Budget-raise: app-layout 28.05 KB → 28.1 KB (measured 28.07 KB): a Dialog or Drawer root with nothing in place is hidden, so an overlay opened by v-model adds no gap to the page (A9-OVL-1).
+Budget-raise: console-layout-root 113.75 KB → 113.8 KB (measured 113.76 KB): a Dialog or Drawer root with nothing in place is hidden, so an overlay opened by v-model adds no gap to the page (A9-OVL-1).
+Budget-raise: site-header-section 73.45 KB → 73.5 KB (measured 73.46 KB): a Dialog or Drawer root with nothing in place is hidden, so an overlay opened by v-model adds no gap to the page (A9-OVL-1).
+Budget-raise: job-posting-section 74.7 KB → 74.75 KB (measured 74.71 KB): a Dialog or Drawer root with nothing in place is hidden, so an overlay opened by v-model adds no gap to the page (A9-OVL-1).
+Budget-raise: command 37.5 KB → 37.55 KB (measured 37.51 KB): a Dialog or Drawer root with nothing in place is hidden, so an overlay opened by v-model adds no gap to the page (A9-OVL-1).
+Budget-raise: command-root 30.1 KB → 30.15 KB (measured 30.10 KB): a Dialog or Drawer root with nothing in place is hidden, so an overlay opened by v-model adds no gap to the page (A9-OVL-1).
+Budget-raise: dialog-root 1 KB → 1.05 KB (measured 1.01 KB): a Dialog or Drawer root with nothing in place is hidden, so an overlay opened by v-model adds no gap to the page (A9-OVL-1).
+Budget-raise: drawer-root 1.05 KB → 1.1 KB (measured 1.05 KB): a Dialog or Drawer root with nothing in place is hidden, so an overlay opened by v-model adds no gap to the page (A9-OVL-1).

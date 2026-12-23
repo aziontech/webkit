@@ -188,6 +188,7 @@ Import: `import DrawerFooter from '@aziontech/ui/drawer-footer'` (companion part
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-state` values: `open` | `closed` (where applicable)
 - Server render and hydration: the phone layout is CSS breakpoints only (`max-md:` / `md:`), so the server HTML and the hydrated DOM are identical at every width.
+- Layout: a root with no trigger inside renders nothing in place (`empty:hidden`), so a drawer opened by `v-model:open` takes no room and adds no gap in the row, column or grid it sits in; the page keeps its size before, during and after it opens.
 
 ## Accessibility
 

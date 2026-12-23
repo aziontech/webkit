@@ -116,7 +116,7 @@ Public sub-component `panel-footer`. Its direct children are the actions, end-al
 
 Import: `import PanelHeader from '@aziontech/ui/panel-header'`
 
-Public sub-component `panel-header`. Inside `DialogContent` / `DrawerContent` it appends the overlay's close button after its content (the content then sits in one flex row that keeps its own start/end spread), while the overlay's `closable` is true; a `PanelHeader` of a nested `Panel` gets nothing. Standalone it renders only its slot.
+Public sub-component `panel-header`. Inside `DialogContent` / `DrawerContent` it appends the overlay's close button after its content (the content then sits in one flex row that keeps its own start/end spread), while the overlay's `closable` is true; the button stays at the top end corner when the title takes more lines or a description follows it; a `PanelHeader` of a nested `Panel` gets nothing. Standalone it renders only its slot.
 
 ## States
 
