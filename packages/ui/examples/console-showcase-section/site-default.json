@@ -18,7 +18,7 @@
         "title": "Rules Engine"
       }
     ],
-    "crop": 0.2,
+    "crop": 0.22,
     "primaryAction": {
       "label": "Start for free",
       "href": "https://console.azion.com/signup/"

@@ -18,7 +18,7 @@
       :eyebrow="size.label"
       title="One console for every workload"
       description="Deploy, observe and secure from the same place."
-      :crop="0.2"
+      :crop="0.22"
     >
       <template #scene>
         <ConsoleMockup name="workloads-list" />

@@ -34,7 +34,7 @@
       title="One console for every workload"
       description="Build, route and secure an application from the same page."
       :tabs="tabs"
-      :crop="0.2"
+      :crop="0.22"
       :primary-action="primaryAction"
     >
       <template #scene="{ tab }">

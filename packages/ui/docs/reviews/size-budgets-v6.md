@@ -9001,3 +9001,5 @@ Budget-raise: css-button 12.1 KB → 12.25 KB (measured 12.20 KB): the theme car
 Budget-raise: css-console 30.05 KB → 30.3 KB (measured 30.23 KB): the theme carries the height scale, its touch steps, the bar utilities and --border-mark (A9-HGT-1, A9-BRD-1).
 Budget-raise: css-icons 16.65 KB → 16.8 KB (measured 16.77 KB): the theme carries the height scale, its touch steps, the bar utilities and --border-mark (A9-HGT-1, A9-BRD-1).
 Budget-raise: trace 38.65 KB → 38.7 KB (measured 38.66 KB): the search row keeps touch room between its wrapped lines and takes the shared bar height (A9-HGT-1).
+Budget-raise: console-trace-scene 82.9 KB → 82.95 KB (measured 82.90 KB): a byte over on the GitHub runner, whose gzip differs from the shared host, after the height scale (A9-HGT-1).
+Budget-raise: console-layout 114.35 KB → 114.4 KB (measured 114.35 KB): a byte over on the GitHub runner, whose gzip differs from the shared host, after the height scale (A9-HGT-1).

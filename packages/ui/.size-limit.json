@@ -514,7 +514,7 @@
   {
     "name": "console-trace-scene",
     "path": "src/assets/scenes/console-trace/console-trace-scene.vue",
-    "limit": "82.9 KB",
+    "limit": "82.95 KB",
     "entryOnly": true
   },
   {
@@ -2365,7 +2365,7 @@
   {
     "name": "console-layout",
     "path": "src/components/layout/console-layout/index.ts",
-    "limit": "114.35 KB",
+    "limit": "114.4 KB",
     "entryOnly": true
   },
   {
