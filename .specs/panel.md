@@ -3,10 +3,10 @@ name: panel
 category: overlay
 structure: composition
 status: implemented
-spec_version: 11
-checksum: 7a4fe33cded0dacfae3be67ee7c721513558d80a71992094471d0d48d850ffff
+spec_version: 12
+checksum: c93c1d10927d72af4cfeca53ac2e423277520a5eb87bb287b4e83d5e150e4ca5
 created: 2026-05-22
-last_updated: 2026-12-18
+last_updated: 2026-12-23
 ---
 
 # Panel — Component Spec
@@ -81,7 +81,7 @@ Tree-shaking: `@aziontech/ui/panel-root` is the root alone, and `panel-header`, 
 - `index.ts`: the compound: `Panel` with `Panel.Header`, `Panel.Body` and `Panel.Footer` attached by `Object.assign`, exported at `@aziontech/ui/panel`; the root alone is `@aziontech/ui/panel-root`.
 - `panel-body.vue`: Public sub-component `panel-body`. Inside a drawer it wraps its content in a `ScrollArea` (`panel-body`) around the padded region (`panel-body__content`).
 - `panel-footer.vue`: Public sub-component `panel-footer`. Its direct children are the actions, end-aligned by default (`justify-end`); a consumer `class` with another `justify-*` replaces it.
-- `panel-header.vue`: Public sub-component `panel-header`. Inside `DialogContent` / `DrawerContent` it appends the overlay's close button after its content (the content then sits in one flex row that keeps its own start/end spread), while the overlay's `closable` is true; a `PanelHeader` of a nested `Panel` gets nothing. Standalone it renders only its slot.
+- `panel-header.vue`: Public sub-component `panel-header`. Inside `DialogContent` / `DrawerContent` it appends the overlay's close button after its content (the content then sits in one flex row that keeps its own start/end spread), while the overlay's `closable` is true; the button stays at the top end corner when the title takes more lines or a description follows it; a `PanelHeader` of a nested `Panel` gets nothing. Standalone it renders only its slot.
 - Test ids: each region falls back to its own name (`panel-header`, `panel-body`, `panel-footer`) and a `data-testid` passed to the region wins; the shell's `data-testid` does not rename the regions.
 
 **Context export.** `./panel` also exports `usePanelContext` and the `PanelContext` type (`composables/use-panel-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<Panel>`.

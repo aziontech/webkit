@@ -40,7 +40,9 @@
       <div class="flex min-w-0 flex-1 items-center justify-between gap-(--spacing-xs)">
         <slot />
       </div>
-      <component :is="endComponent" />
+      <div class="flex h-(--height-control-md) shrink-0 items-center self-start">
+        <component :is="endComponent" />
+      </div>
     </template>
     <slot v-else />
   </header>

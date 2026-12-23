@@ -3,10 +3,10 @@ name: drawer
 category: overlay
 structure: composition
 status: implemented
-spec_version: 14
-checksum: 97bb20be9a7b4ee78b64a764db3eea483ac9c1f94d320916c33ecb18582dbf02
+spec_version: 15
+checksum: ae76a5fd282309f75731de2cb0c6976c554993cabe4eb6e2baecda7f5f4eedbd
 created: 2026-05-22
-last_updated: 2026-12-18
+last_updated: 2026-12-23
 ---
 
 # Drawer — Component Spec
@@ -146,6 +146,7 @@ Tree-shaking: `@aziontech/ui/drawer-root` is the root alone (nothing attached), 
 - Server render and hydration: the phone layout is CSS breakpoints only (`max-md:` / `md:`), so the server HTML and the hydrated DOM are identical at every width.
 - `data-side` and `data-size` on the `role="dialog"` element mirror `side` and `size`, reactively; `side`, `size` and `dismissible` are read live from the root, so `:dismissible="!saving"` locks an open drawer while it saves. The width comes from utilities on the element (`data-[size=small]:md:max-w-(--container-sm)`, `medium` `max(30vw, var(--container-md))`, `large` `max(40vw, var(--container-lg))`), not a JS map or an inline `max-width`.
 - Stacked: while a drawer opened after this one is still open, this drawer's panel shell carries `data-stacked` (set by `useDrawerStack`, a shared list of open drawers), and from `md` up it shifts `--spacing-lg` away from its edge (toward the start for an `end` drawer, mirrored under `dir="rtl"`; up for a `bottom` drawer), so the drawer underneath reads as a second plane. Closing the top drawer drops the attribute and the panel moves back.
+- Layout: a root with no trigger inside renders nothing in place (`empty:hidden`), so a drawer opened by `v-model:open` takes no room and adds no gap in the row, column or grid it sits in; the page keeps its size before, during and after it opens.
 - Attributes: the `Drawer` root forwards every consumer attribute to its root element; `DrawerContent` forwards its attributes to the `role="dialog"` element. Every other exported part forwards its attributes too (`inheritAttrs: false` plus a bind on its own root): `Drawer.Trigger`, `Drawer.Close` (a consumer `@click` runs beside the close), `Drawer.Title`, `Drawer.Description`, `Drawer.Header`, `Drawer.Body` and `Drawer.Footer`; `class` is merged into the part's classes, and the context-owned `id` of the title and description still wins. The root carries `data-slot="drawer"`, which a wrapper such as `ConfirmDialog` replaces with its own name.
 
 ## Motion & Animations

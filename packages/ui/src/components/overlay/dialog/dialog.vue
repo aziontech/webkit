@@ -65,6 +65,7 @@
     v-bind="$attrs"
     :data-state="isOpen ? 'open' : 'closed'"
     :data-testid="testId"
+    class="empty:hidden"
   >
     <slot />
   </div>

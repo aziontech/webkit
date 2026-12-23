@@ -3,13 +3,13 @@ name: dialog
 category: overlay
 structure: composition
 status: implemented
-spec_version: 13
+spec_version: 14
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=482-935
   node_id: 482:935
-checksum: 0f5000e5f758c49c89bf0b2ad603ecf8240b2f90d1577ea3afc9e784051dc45b
+checksum: a4344aeb822be7df4c4503967561974ba3620bbdcdc3cc434b78bcfb48c3505b
 created: 2026-05-22
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # Dialog — Component Spec
@@ -136,6 +136,7 @@ _No events of its own: `update:open` comes from `v-model:open` (see v-model abov
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-state` values: `open` | `closed` (where applicable)
 - `data-size` on the motion wrapper mirrors `size`, reactively (a later `size` change resizes an open dialog).
+- Layout: a root with no trigger inside renders nothing in place (`empty:hidden`), so a dialog opened by `v-model:open` takes no room and adds no gap in the row, column or grid it sits in; the page keeps its size before, during and after it opens.
 - Attributes: the `Dialog` root forwards every consumer attribute (`id`, `class`, `aria-*`, `data-*`) to its root element; `DialogContent` forwards its attributes to the `role="dialog"` element. Every other exported part forwards its attributes too (`inheritAttrs: false` plus a bind on its own root): `Dialog.Trigger`, `Dialog.Close` (a consumer `@click` runs beside the close), `Dialog.Title`, `Dialog.Description`, `Dialog.Header`, `Dialog.Body` and `Dialog.Footer`; `class` is merged into the part's classes, and the context-owned `id` of the title and description still wins. The root carries `data-slot="dialog"`, which a wrapper such as `ConfirmDialog` replaces with its own name.
 
 ### Mobile sheet, height and scroll
