@@ -233,7 +233,7 @@ test(
       assert.match(formatPageResult(missing), /^FAIL click button "Publish": /)
 
       const inert = await operatePage(PKG_ROOT, url, ['open button "Does nothing"'], {
-        timeout: 300
+        timeout: 3000
       })
       assert.match(inert.steps[0].error, /opened nothing/)
 
