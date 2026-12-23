@@ -204,7 +204,9 @@ here. A failure that also happens on the merge base goes in the PR as pre-existi
 `node contributing/scripts/component-new.mjs <issue> --agent claude|codex|gemini|cursor|copilot|print`
 runs this command with no human step: the script does step 1, the branch, the hook replay, step 6,
 the step 8 dispatch and step 9; the agent does steps 2–5 and 7 and writes the usage prompt.
-`--dry-run` prints the plan and the prompt without running anything. See
+`--dry-run` prints the plan and the prompt without running anything. On CI the run is two jobs: one
+builds with a read-only token (`--hand-off`), the other applies the patch and opens the pull request
+(`--publish`). See
 `contributing/README.md`, "Contributing with any agent".
 
 ## Acknowledge before doing anything

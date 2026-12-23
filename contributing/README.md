@@ -54,7 +54,11 @@ differs. Every rule, skill, command and agent brief is a Markdown file here, so 
 
    The prompt is the same for every agent (`contributing/logs/<run-id>.prompt.md`); the run log is
    `contributing/logs/<run-id>.jsonl`. The manual **Component new (hands-off)** workflow
-   (`.github/workflows/component-new.yml`) runs the script on CI with Claude Code, dry-run by default.
+   (`.github/workflows/component-new.yml`) runs the script on CI with Claude Code, dry-run by default, in two jobs: `build` runs the agent and the
+   gates with a read-only token and hands over a patch (`--hand-off <dir>`), and `publish` holds the write
+   token, runs none of the changed code and only applies the patch, pushes the branch and opens the draft
+   pull request (`--publish <dir>`). It refuses a patch that touches anything but `.specs/`, `packages/ui/`
+   (its scripts aside) and the visual baselines (decision A9-CI-1).
    A real run spends API usage. The agent CLI flags are in one table, `AGENTS` in the script.
 
 ## Folder layout

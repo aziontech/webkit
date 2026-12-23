@@ -23,9 +23,11 @@ import {
   checkEnv,
   fixPrompt,
   parseArgs,
+  parseHandOff,
   parseIssue,
   publishEnv,
-  plan
+  plan,
+  refusedChanges
 } from '../../../../contributing/scripts/component-new.mjs'
 import {
   hookInput,
@@ -144,7 +146,7 @@ test('the plan runs every step in order and can resume from one', () => {
   const full = plan(request, { runId: 'r', agent: 'codex', from: 'read' })
   assert.deepEqual(
     full.steps.map((step) => step.id),
-    ['read', 'branch', 'agent', 'hooks', 'gates', 'usage', 'pr']
+    ['read', 'branch', 'agent', 'hooks', 'gates', 'push', 'usage', 'pr']
   )
   assert.equal(full.branch, 'feat/4242-usage-meter')
   assert.match(full.steps.at(-1).commands.at(-1), /gh pr create --draft/)
@@ -160,11 +162,76 @@ test('the plan runs every step in order and can resume from one', () => {
     'git switch -c feat/4242-usage-meter origin/feat/webkit-ai-ready'
   ])
   assert.match(based.steps.at(-1).commands.at(-1), /--base feat\/webkit-ai-ready /)
-  assert.doesNotMatch(based.steps.at(-1).commands.join('\n'), /git add -A/)
+  assert.doesNotMatch(JSON.stringify(based.steps), /git add -A/)
   assert.equal(parseArgs(['12', '--base', 'main']).base, 'main')
   const resumed = plan(request, { runId: 'r', agent: 'print', from: 'hooks' })
   assert.equal(resumed.steps[0].id, 'hooks')
   assert.deepEqual(parseArgs(['12', '--agent', 'gemini', '--dry-run']).issue, '12')
+})
+
+test('on CI one job builds with a read token and the other publishes without running the change', () => {
+  const request = parseIssue(ISSUE)
+  const ids = (options) =>
+    plan(request, { runId: 'r', agent: 'claude', from: 'read', ...options }).steps.map(
+      ({ id }) => id
+    )
+  assert.deepEqual(ids({ handOff: '/tmp/x' }), ['read', 'branch', 'agent', 'hooks', 'gates'])
+  assert.deepEqual(ids({ publish: '/tmp/x' }), ['read', 'branch', 'push', 'usage', 'pr'])
+
+  const workflow = readFileSync(join(ROOT, '.github/workflows/component-new.yml'), 'utf8')
+  const [build, publish] = workflow.split(/\n {2}publish:\n/)
+  assert.doesNotMatch(build, /: write/)
+  assert.match(build, /--hand-off "\$HAND_OFF"/)
+  assert.match(publish, /contents: write/)
+  assert.match(publish, /--publish "\$HAND_OFF"/)
+  assert.doesNotMatch(publish, /ANTHROPIC_API_KEY|pnpm|npm ci|npx/)
+})
+
+test('the publish job refuses a patch outside the component, a link, an executable or a derived file', () => {
+  const raw = (mode, status, ...paths) =>
+    `:000000 ${mode} ${'0'.repeat(40)} ${'a'.repeat(40)} ${status}\0${paths.join('\0')}\0`
+  const fine = [
+    raw('100644', 'A', '.specs/usage-meter.md'),
+    raw('100644', 'M', 'packages/ui/package.json'),
+    raw('000000', 'D', 'packages/ui/src/old.vue')
+  ].join('')
+  assert.deepEqual(refusedChanges(fine), [])
+  const bad = [
+    raw('100644', 'M', '.github/workflows/publish-ui.yml'),
+    raw('100644', 'M', 'contributing/scripts/component-new.mjs'),
+    raw('100644', 'M', 'packages/ui/scripts/run-gates.mjs'),
+    raw('100644', 'M', 'packages/ui/catalog.json'),
+    raw('120000', 'A', 'packages/ui/src/link.vue'),
+    raw('100755', 'A', 'packages/ui/src/run.sh'),
+    raw('100644', 'R100', 'packages/ui/src/a.vue', 'package.json')
+  ].join('')
+  assert.deepEqual(refusedChanges(bad), [
+    '.github/workflows/publish-ui.yml',
+    'contributing/scripts/component-new.mjs',
+    'packages/ui/scripts/run-gates.mjs',
+    'packages/ui/catalog.json',
+    'packages/ui/src/link.vue',
+    'packages/ui/src/run.sh',
+    'package.json'
+  ])
+})
+
+test('the publish job reads the hand-off as data: a real commit, plain short text', () => {
+  const sha = 'b'.repeat(40)
+  const record = parseHandOff(
+    JSON.stringify({
+      baseSha: sha,
+      gates: [{ command: 'pnpm `x`\n@octocat', ok: 'yes' }],
+      usagePrompt: 'Show <b>usage</b>'
+    })
+  )
+  assert.deepEqual(record, {
+    baseSha: sha,
+    gates: [{ command: 'pnpm x octocat', ok: false }],
+    usagePrompt: 'Show busage/b'
+  })
+  assert.throws(() => parseHandOff(JSON.stringify({ baseSha: '--upload-pack=x' })), /base commit/)
+  assert.equal(parseHandOff('{"stopped":"@all STOPPED"}').stopped, 'all STOPPED')
 })
 
 test('a dry run calls no agent, git or gh and prints the plan', () => {
@@ -190,7 +257,7 @@ test('a dry run calls no agent, git or gh and prints the plan', () => {
   rmSync(dir, { recursive: true, force: true })
   assert.equal(result.status, 0, result.stderr)
   const steps = JSON.parse(result.stdout)
-  assert.equal(steps.steps.length, 7)
+  assert.equal(steps.steps.length, 8)
   assert.match(steps.steps[2].commands[0], /^cursor-agent -p/)
   const after = spawnSync('git', ['status', '--porcelain'], { cwd: ROOT, encoding: 'utf8' }).stdout
   assert.equal(after, before)

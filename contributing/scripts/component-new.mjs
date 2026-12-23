@@ -2,14 +2,17 @@
 
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { baseBranch } from '../../packages/ui/scripts/lib/base-ref.mjs'
 import { isDerived } from '../../packages/ui/scripts/lib/derived-paths.mjs'
 import { replay, ROOT } from './hooks-on-diff.mjs'
 
-export const STEPS = ['read', 'branch', 'agent', 'hooks', 'gates', 'usage', 'pr']
+export const STEPS = ['read', 'branch', 'agent', 'hooks', 'gates', 'push', 'usage', 'pr']
+
+const BUILD_STEPS = ['read', 'branch', 'agent', 'hooks', 'gates']
+const PUBLISH_STEPS = ['read', 'branch', 'push', 'usage', 'pr']
 
 export const AGENTS = {
   claude: (prompt) => ['claude', '-p', prompt, '--permission-mode', 'acceptEdits'],
@@ -153,6 +156,14 @@ export function plan(request, options) {
       { id: 'hooks', commands: ['node contributing/scripts/hooks-on-diff.mjs --pipeline'] },
       { id: 'gates', commands: GATES.map((gate) => gate.join(' ')) },
       {
+        id: 'push',
+        commands: [
+          'git add -- <changed paths that are not derived (derived-paths.mjs)>',
+          `git commit -m "feat(ui): ${name}"`,
+          `git push -u origin ${branch}`
+        ]
+      },
+      {
         id: 'usage',
         commands: [
           `gh workflow run usage-check.yml --ref ${branch} -f target=${name} -f prompt=<contributing/logs/${runId}.usage-prompt.txt>`
@@ -161,13 +172,15 @@ export function plan(request, options) {
       {
         id: 'pr',
         commands: [
-          'git add -- <changed paths that are not derived (derived-paths.mjs)>',
-          `git commit -m "feat(ui): ${name}"`,
-          `git push -u origin ${branch}`,
           `gh pr create --draft --base ${base} --title "feat(ui): ${name}" --body-file contributing/logs/${runId}.pr.md`
         ]
       }
-    ].filter((step) => STEPS.indexOf(step.id) >= STEPS.indexOf(options.from))
+    ].filter(
+      (step) =>
+        STEPS.indexOf(step.id) >= STEPS.indexOf(options.from) &&
+        (!options.handOff || BUILD_STEPS.includes(step.id)) &&
+        (!options.publish || PUBLISH_STEPS.includes(step.id))
+    )
   }
 }
 
@@ -193,6 +206,55 @@ function run(command, args, opts = {}) {
   return { ok: result.status === 0, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
 }
 
+const HANDOFF_FILE = 'handoff.json'
+const PATCH_FILE = 'change.patch'
+const PUBLISHABLE = ['.specs/', 'packages/ui/', 'apps/visual/baselines/']
+const NOT_PUBLISHABLE = ['packages/ui/scripts/', 'packages/ui/vitest', 'packages/ui/eslint']
+
+function writeHandOff(dir, record, patch) {
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(join(dir, HANDOFF_FILE), JSON.stringify(record, null, 2))
+  if (patch !== undefined) writeFileSync(join(dir, PATCH_FILE), patch)
+}
+
+const plainText = (value, limit) =>
+  String(value ?? '')
+    .replace(/\s+/g, ' ')
+    .replace(/[`@<>[\]]/g, '')
+    .trim()
+    .slice(0, limit)
+
+export function parseHandOff(raw) {
+  const record = JSON.parse(raw)
+  if (record.stopped) return { stopped: plainText(record.stopped, 500) }
+  if (!/^[0-9a-f]{40}$/.test(record.baseSha ?? '')) throw new Error('hand-off: no base commit')
+  return {
+    baseSha: record.baseSha,
+    gates: (Array.isArray(record.gates) ? record.gates : []).slice(0, 20).map((gate) => ({
+      command: plainText(gate?.command, 200),
+      ok: gate?.ok === true
+    })),
+    usagePrompt: plainText(record.usagePrompt, 500)
+  }
+}
+
+export function refusedChanges(raw) {
+  const entries = raw.split('\0').filter(Boolean)
+  const refused = []
+  for (let index = 0; index < entries.length; index++) {
+    const [, mode, , , status] = entries[index].slice(1).split(' ')
+    const paths = [entries[++index]]
+    if (/^[RC]/.test(status)) paths.push(entries[++index])
+    for (const path of paths) {
+      const allowed =
+        PUBLISHABLE.some((prefix) => path.startsWith(prefix)) &&
+        !NOT_PUBLISHABLE.some((prefix) => path.startsWith(prefix))
+      if (!allowed || isDerived(path) || !['100644', '000000'].includes(mode)) refused.push(path)
+    }
+  }
+  return refused
+}
+
 function readIssue(options) {
   if (options.issueFile) return JSON.parse(readFileSync(options.issueFile, 'utf8'))
   const out = execFileSync(
@@ -209,6 +271,10 @@ function readIssue(options) {
 function stop(request, options, step, reason) {
   const text = `STOPPED at step ${step}: ${reason}`
   console.error(text)
+  if (options.handOff) {
+    writeHandOff(options.handOff, { stopped: text })
+    return 1
+  }
   if (!options.dryRun && !options.issueFile)
     run('gh', ['issue', 'comment', String(request.number), '--body', text])
   return 1
@@ -263,66 +329,105 @@ function execute(request, options, steps, logs) {
     const [bin, ...args] = agent(fixPrompt(options.runId, failures))
     run(bin, args, { stdio: 'inherit', env: agentEnv() })
   }
+  const usageFile = join(logs, `${options.runId}.usage-prompt.txt`)
+  const usagePrompt = existsSync(usageFile) ? readFileSync(usageFile, 'utf8').trim() : ''
+  if (options.handOff) return handOff(request, options, gates, usagePrompt)
+  if (ids.includes('push')) {
+    const paths = changedPaths()
+    if (!paths.length) return stop(request, options, 'push', 'no hand-written change to commit')
+    if (!run('git', ['add', '--', ...paths], { env: checkEnv() }).ok) {
+      return stop(request, options, 'push', 'git add failed')
+    }
+  }
+  return publish(request, options, steps, logs, { gates, usagePrompt })
+}
+
+function changedPaths() {
+  const status = spawnSync('git', ['status', '--porcelain', '-z', '--untracked-files=all'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024
+  })
+  return status.status === 0 ? addablePaths(status.stdout) : []
+}
+
+function handOff(request, options, gates, usagePrompt) {
+  const env = checkEnv()
+  const git = (args) => execFileSync('git', args, { cwd: ROOT, env, maxBuffer: 256 * 1024 * 1024 })
+  const paths = changedPaths()
+  if (!paths.length) return stop(request, options, 'gates', 'no hand-written change to hand over')
+  git(['add', '--', ...paths])
+  writeHandOff(
+    options.handOff,
+    {
+      baseSha: git(['rev-parse', 'HEAD']).toString().trim(),
+      gates: gates.map(({ command, ok }) => ({ command, ok })),
+      usagePrompt
+    },
+    git(['diff', '--cached', '--binary', '--full-index'])
+  )
+  console.log(`Change handed over in ${options.handOff}`)
+  return 0
+}
+
+function publish(request, options, steps, logs, { gates, usagePrompt }) {
+  const ids = steps.steps.map((step) => step.id)
+  const title = `feat(ui): ${request.fields.name}`
+  if (ids.includes('push')) {
+    const commit = ['commit', '-m', title, '-m', `Closes #${request.number}`]
+    if (!run('git', commit, { env: checkEnv() }).ok) {
+      return stop(request, options, 'push', 'git commit failed')
+    }
+    if (!run('git', ['push', '-u', 'origin', steps.branch], { env: publishEnv() }).ok) {
+      return stop(request, options, 'push', 'git push failed')
+    }
+  }
   let usage = 'Not dispatched.'
-  const usagePrompt = join(logs, `${options.runId}.usage-prompt.txt`)
-  if (ids.includes('usage') && existsSync(usagePrompt)) {
-    const prompt = readFileSync(usagePrompt, 'utf8').trim()
-    const dispatched = run('gh', [
-      'workflow',
-      'run',
-      'usage-check.yml',
-      '--ref',
-      steps.branch,
-      '-f',
-      `target=${request.fields.name}`,
-      '-f',
-      `prompt=${prompt}`
-    ])
-    usage = dispatched.ok
-      ? `Dispatched \`usage-check.yml\` with the prompt: "${prompt}".`
+  if (ids.includes('usage') && usagePrompt) {
+    const args = ['workflow', 'run', 'usage-check.yml', '--ref', steps.branch]
+    const inputs = ['-f', `target=${request.fields.name}`, '-f', `prompt=${usagePrompt}`]
+    usage = run('gh', [...args, ...inputs], { env: publishEnv() }).ok
+      ? `Dispatched \`usage-check.yml\` with the prompt: "${usagePrompt}".`
       : 'Dispatch failed; run it by hand.'
   }
   if (ids.includes('pr')) {
     const body = join(logs, `${options.runId}.pr.md`)
     writeFileSync(body, prBody(request, gates, usage))
-    const status = spawnSync('git', ['status', '--porcelain', '-z', '--untracked-files=all'], {
-      cwd: ROOT,
-      encoding: 'utf8',
-      maxBuffer: 256 * 1024 * 1024
-    })
-    const paths = status.status === 0 ? addablePaths(status.stdout) : []
-    if (!paths.length) return stop(request, options, 'pr', 'no hand-written change to commit')
-    for (const [bin, ...args] of [
-      ['git', 'add', '--', ...paths],
-      [
-        'git',
-        'commit',
-        '-m',
-        `feat(ui): ${request.fields.name}`,
-        '-m',
-        `Closes #${request.number}`
-      ],
-      ['git', 'push', '-u', 'origin', steps.branch],
-      [
-        'gh',
-        'pr',
-        'create',
-        '--draft',
-        '--base',
-        steps.base,
-        '--title',
-        `feat(ui): ${request.fields.name}`,
-        '--body-file',
-        body
-      ]
-    ]) {
-      const env = bin === 'git' && args[0] !== 'push' ? checkEnv() : publishEnv()
-      if (!run(bin, args, { env }).ok) {
-        return stop(request, options, 'pr', `${bin} ${args[0]} failed`)
-      }
+    const args = ['pr', 'create', '--draft', '--base', steps.base, '--title', title]
+    if (!run('gh', [...args, '--body-file', body], { env: publishEnv() }).ok) {
+      return stop(request, options, 'pr', 'gh pr failed')
     }
   }
   return 0
+}
+
+function publishHandOff(request, options, steps, logs) {
+  let record
+  try {
+    record = parseHandOff(readFileSync(join(options.publish, HANDOFF_FILE), 'utf8'))
+  } catch {
+    return stop(request, options, 'push', 'the build job handed over nothing that can be read')
+  }
+  if (record.stopped) return stop(request, options, 'build', record.stopped)
+  const env = checkEnv()
+  const onBase = ['merge-base', '--is-ancestor', record.baseSha, `origin/${steps.base}`]
+  if (!run('git', onBase, { env }).ok) {
+    return stop(request, options, 'push', `the change was not built on origin/${steps.base}`)
+  }
+  if (!run('git', ['switch', '-c', steps.branch, record.baseSha], { env }).ok) {
+    return stop(request, options, 'push', `could not create ${steps.branch}`)
+  }
+  const patch = resolve(options.publish, PATCH_FILE)
+  if (!run('git', ['apply', '--index', '--binary', patch], { env }).ok) {
+    return stop(request, options, 'push', 'the patch does not apply')
+  }
+  const staged = run('git', ['diff', '--cached', '--raw', '-z', '--no-abbrev'], { env })
+  const refused = staged.ok ? refusedChanges(staged.output) : ['(unreadable)']
+  if (refused.length || !staged.output) {
+    const names = plainText(refused.slice(0, 10).join(', '), 400)
+    return stop(request, options, 'push', `the patch changes files a run may not: ${names}`)
+  }
+  return publish(request, options, steps, logs, record)
 }
 
 export function parseArgs(argv) {
@@ -339,6 +444,8 @@ export function parseArgs(argv) {
     agent: value('--agent', 'claude'),
     from: value('--from', 'read'),
     base: value('--base'),
+    handOff: value('--hand-off'),
+    publish: value('--publish'),
     retries: Number(value('--retries', 2)),
     runId: value('--run-id', `component-new-${new Date().toISOString().replace(/[:.]/g, '-')}`),
     dryRun: argv.includes('--dry-run'),
@@ -350,7 +457,7 @@ export function main(argv) {
   const options = parseArgs(argv)
   if (!options.issue && !options.issueFile) {
     console.error(
-      'Usage: node contributing/scripts/component-new.mjs <issue> [--agent claude|codex|gemini|cursor|copilot|print] [--dry-run] [--from <step>] [--base <branch>] [--issue-file f.json]'
+      'Usage: node contributing/scripts/component-new.mjs <issue> [--agent claude|codex|gemini|cursor|copilot|print] [--dry-run] [--from <step>] [--base <branch>] [--issue-file f.json] [--hand-off <dir> | --publish <dir>]'
     )
     return 1
   }
@@ -368,6 +475,7 @@ export function main(argv) {
       for (const step of steps.steps) console.log(`[${step.id}]\n  ${step.commands.join('\n  ')}`)
     return 0
   }
+  if (options.publish) return publishHandOff(request, options, steps, logs)
   return execute(request, options, steps, logs)
 }
 
