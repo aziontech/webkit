@@ -4,7 +4,7 @@
 
 <template>
   <Tag
-    label="Rate limited"
+    label="Rate Limited"
     severity="warning"
   />
 </template>

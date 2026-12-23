@@ -63,7 +63,7 @@
           size="medium"
         />
         <Tag
-          label="Project memory"
+          label="Project Memory"
           severity="neutral"
           size="medium"
         />

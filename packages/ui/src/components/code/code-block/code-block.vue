@@ -10,7 +10,7 @@
   import { useCodeBlockMotion } from './composables/use-code-block-motion'
   import { languageIcon, resolveFileIcon } from './lib/file-icon'
   import { withoutFinalNewline } from './lib/final-newline'
-  import { languageName, stripShellPrompts } from './lib/language-name'
+  import { isShellLanguage, languageName, stripShellPrompts } from './lib/language-name'
   import type { CodeBlockLineChange } from './lib/line-decorations'
   import CodeBlockLines from './parts/code-block-lines.vue'
   import CodeBlockTabs from './parts/code-block-tabs.vue'
@@ -51,7 +51,7 @@
     code?: string
     /** Language of the single `code` snippet (highlighting and the label header). */
     language?: string
-    /** Shows a gutter, as wide as the widest number, with zero-padded line numbers before each code line. */
+    /** Shows a gutter, as wide as the widest number, with zero-padded line numbers before each code line. Unset, code of two lines or more shows it; a command, an output and a single line do not. */
     showLineNumbers?: boolean
     /** Accessible name for the copy control (forwarded to CopyButton's aria-label). Empty uses the locale catalog (`Copy code`). */
     copyAriaLabel?: string
@@ -59,7 +59,7 @@
     copyable?: boolean
     /** What the block holds: `code` the reader runs or reads, or `output` — what a command prints — drawn flat and muted under an "Output" label, without a copy control. */
     type?: CodeBlockType
-    /** Shows a header naming the block when there is no tab strip or file name: the active tab's label, else the language's readable name (Shell, JavaScript). Docs blocks show it. */
+    /** Shows a header naming the block when there is no tab strip or file name: the active tab's label, else the language's readable name (Shell, JavaScript). Unset, a block that draws its own frame shows it, and a flush block (`bordered` off) does not, because its host names it. */
     showLabel?: boolean
     /** Text of the label header; empty uses the tab label or the language name, or "Output" for an `output` block. */
     title?: string
@@ -80,11 +80,11 @@
     defaultValue: undefined,
     code: '',
     language: '',
-    showLineNumbers: true,
+    showLineNumbers: undefined,
     copyAriaLabel: '',
     copyable: undefined,
     type: 'code',
-    showLabel: false,
+    showLabel: undefined,
     title: '',
     animateLines: false,
     bordered: true,
@@ -157,7 +157,7 @@
       Boolean(activeTab.value) &&
       !showTabHeader.value &&
       !showFileNameBar.value &&
-      (props.showLabel || isOutput.value || Boolean(props.title))
+      ((props.showLabel ?? props.bordered) || isOutput.value || Boolean(props.title))
   )
 
   const copyInHeader = computed(() => canCopy.value && showLabelBar.value)
@@ -229,6 +229,12 @@
   )
 
   const isSingleLine = computed(() => displayLines.value.length === 1)
+
+  const numbered = computed(
+    () =>
+      props.showLineNumbers ??
+      (!isSingleLine.value && !isOutput.value && !isShellLanguage(activeTab.value?.language))
+  )
 
   const indexOf = (value: string) => normalizedTabs.value.findIndex((tab) => tab.value === value)
   const motion = useCodeBlockMotion({
@@ -407,7 +413,7 @@
             :rows="splitRows"
             :split="isSplit"
             :tab-value="activeTab.value"
-            :show-line-numbers="showLineNumbers"
+            :show-line-numbers="numbered"
             :show-diff-gutter="showDiffGutter"
             :added-label="t('codeBlock.added')"
             :removed-label="t('codeBlock.removed')"

@@ -1186,7 +1186,7 @@ describe('detail-resource controls report to the parent', () => {
     expect(view.queryByText('Skew protection')).toBeNull()
     expect(view.queryByText(/also publishes to/)).toBeNull()
     await view.rerender({ service: sampleService })
-    expect(view.getByText('Shared by 3 services')).toBeTruthy()
+    expect(view.getByText('Shared by 3 Services')).toBeTruthy()
     expect(view.getByText(/service-05, service-09/)).toBeTruthy()
     expect(view.getByText('Strict')).toBeTruthy()
   })

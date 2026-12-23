@@ -3,14 +3,14 @@ name: code-block
 category: code
 structure: monolithic
 status: implemented
-spec_version: 20
+spec_version: 21
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-33761
   node_id: 4567:33761
-checksum: ecfc066feabdf5bcd84177844b875256fe0401d4b33c7159e2f990ccf593293a
+checksum: 543acdf94e4d771438bf20c7bfe01df83a4a16b5a5b063e3c668323c4770ab85
 created: 2026-05-28
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # CodeBlock — Component Spec
@@ -26,7 +26,7 @@ Read-only code viewer for docs, API examples, and configuration previews. Suppor
 3. **Diff** ([4567:29012](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-29012)): per-line added/removed markers (`+`/`-`), semantic row backgrounds, and a 2 px leading bar; no tabs or filename bar.
 4. **Highlighted line** ([4567:31473](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-31473)): one active line with info background and leading bar; no tabs or filename bar.
 
-Two more regions serve docs: a **label header**, a 40 px bar naming the block (`</>` + "Shell", "JavaScript", from the active tab's label or the language's readable name, or `title`) when `showLabel` is on and there is no tab strip or filename bar, and the **output** type (`type="output"`): what a command prints, drawn flat in `--text-muted` on `--bg-canvas` under an "Output" label, with no copy control by default. A command block and its output are always two blocks.
+Two more regions serve docs: a **label header**, a 40 px bar naming the block (`</>` + "Shell", "JavaScript", from the active tab's label or the language's readable name, or `title`), which every framed block has when there is no tab strip or filename bar, and the **output** type (`type="output"`): what a command prints, drawn flat in `--text-muted` on `--bg-canvas` under an "Output" label, with no copy control by default. A command block and its output are always two blocks.
 
 The **label header holds the copy control** at its end, and so does the tab strip, or the filename bar when there is one, so the control never covers the first lines of code on a phone (`data-copy-gutter` marks the root only while the block has no header at all and the copy sits in a column of its own at the end of the code instead, so no line runs under it; a one-line block is the exception: its row runs the full width under the copy, so the row's hover fill reaches the edge, and the line keeps the copy's width free at its end, so short code never sits under the control, and a longer line fades out just before the copy while it scrolls, so no word shows under or past the control) and is `sticky` at the top of the nearest scroller, so a long block keeps its language and copy in view. Its divider shows only when `bordered`; unbordered, header and code share one fill (the `StreamingResponse` look).
 
@@ -83,7 +83,8 @@ The other regions render conditionally from tab data. Tab header appears when `t
 - Do: keep a command block to what the reader runs, the copy control copies exactly that. Put what it prints in a second block with `type="output"` (or in prose).
 - Don't: write expected output into the command, as a `# HTTP/2 200` comment or as unprompted lines after a `$ ` prompt, the reader pastes it into the terminal. The `azion-ui/no-output-in-command` lint warns on it.
 - Do: set `fill` and `:bordered="false"` when the block reads a whole file in a pane that has its own height (a source viewer, a full-page diff); the block then takes the pane's height instead of stopping at 320 px.
-- Do: turn `show-label` on in docs (`DocCodeGroup` does by default) so every block is titled with its language; set `title` only when the language name is not the right title.
+- Do: show the same command the same way everywhere. A framed block always has its bar (tabs, file name or language, with the copy control at its end) over the code, one line or many, and a command has no line numbers; both are the defaults, so pass neither `show-label` nor `show-line-numbers`. Set `title` only when the language name is not the right title.
+- Don't: turn `show-label` off on a framed block or draw a command by hand in a bordered row; only a flush block (`:bordered="false"`) inside a frame that already names it goes without a bar.
 
 ## Usage
 
@@ -104,7 +105,6 @@ One snippet takes its source straight from **`code`** and **`language`**:
   <CodeBlock
     :code="code"
     language="javascript"
-    show-label
   />
 </template>
 ```
@@ -147,23 +147,23 @@ Replace `tabs[n].code` (or `code`) or rebuild `tabs` when the source should upda
 
 ## Props
 
-| Prop              | Type                   | Default     | Required | JSDoc                                                                                                                                                                                                                                                                             |
-| ----------------- | ---------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tabs`            | `CodeBlockTab[]`       | `[]`        | false    | Tab definitions with label, value, code, and optional language, filename, diff, or highlight metadata.                                                                                                                                                                            |
-| `defaultValue`    | `string`               | `undefined` | false    | Initial active tab when uncontrolled.                                                                                                                                                                                                                                             |
-| `code`            | `string`               | `''`        | false    | Code of a single snippet, used when `tabs` is empty.                                                                                                                                                                                                                              |
-| `language`        | `string`               | `''`        | false    | Language of the single `code` snippet (highlighting and the label header).                                                                                                                                                                                                        |
-| `showLineNumbers` | `boolean`              | `true`      | false    | Shows a gutter with zero-padded line numbers, as wide as the widest number (at least two digits, right-aligned, tabular figures), before each code line (the same name as `code-editor`).                                                                                         |
-| `copyAriaLabel`   | `string`               | `''`        | false    | Accessible name for the copy control (forwarded to CopyButton's aria-label). Empty uses the locale catalog (`Copy code`).                                                                                                                                                         |
-| `copyable`        | `boolean`              | `undefined` | false    | Shows the copy control. Unset, a `code` block shows it and an `output` block does not; turn it off for a decorative block nobody copies from.                                                                                                                                     |
-| `type`            | `'code' \| 'output'`   | `'code'`    | false    | What the block holds: `code` the reader runs or reads, or `output` — what a command prints — drawn flat and muted under an "Output" label, without a copy control.                                                                                                                |
-| `showLabel`       | `boolean`              | `false`     | false    | Shows a header naming the block when there is no tab strip or file name: the active tab's label, else the language's readable name (Shell, JavaScript). Docs blocks show it.                                                                                                      |
-| `title`           | `string`               | `''`        | false    | Text of the label header; empty uses the tab label or the language name, or "Output" for an `output` block.                                                                                                                                                                       |
-| `animateLines`    | `boolean`              | `false`     | false    | Staggered line entrance for website layouts: each line slides from `-8px` with opacity `0 → 1`, `40ms` apart.                                                                                                                                                                     |
-| `bordered`        | `boolean`              | `true`      | false    | Draw the outer card border around the block. On by default; set `:bordered="false"` to render the block flush when it sits inside a surface that already frames it. Internal dividers (tab header, filename bar) are unaffected; the label header's divider goes with the border. |
-| `diffView`        | `'unified' \| 'split'` | `'unified'` | false    | How a tab with an `original` draws the diff the block computes: `unified` (one column) or `split` (side by side).                                                                                                                                                                 |
-| `size`            | `'small' \| 'medium'`  | `'small'`   | false    | Size of the code text and its rows: `small` (12 px on 20 px rows) or `medium` (14 px on 22 px rows, for a chat answer).                                                                                                                                                           |
-| `fill`            | `boolean`              | `false`     | false    | Fills a flex column that has its own height: no height cap, and the code scrolls inside the column.                                                                                                                                                                               |
+| Prop              | Type                   | Default     | Required | JSDoc                                                                                                                                                                                                                                                                               |
+| ----------------- | ---------------------- | ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tabs`            | `CodeBlockTab[]`       | `[]`        | false    | Tab definitions with label, value, code, and optional language, filename, diff, or highlight metadata.                                                                                                                                                                              |
+| `defaultValue`    | `string`               | `undefined` | false    | Initial active tab when uncontrolled.                                                                                                                                                                                                                                               |
+| `code`            | `string`               | `''`        | false    | Code of a single snippet, used when `tabs` is empty.                                                                                                                                                                                                                                |
+| `language`        | `string`               | `''`        | false    | Language of the single `code` snippet (highlighting and the label header).                                                                                                                                                                                                          |
+| `showLineNumbers` | `boolean`              | —           | false    | Shows a gutter with zero-padded line numbers, as wide as the widest number (at least two digits, right-aligned, tabular figures), before each code line (the same name as `code-editor`). Unset, code of two lines or more shows it; a command, an output and a single line do not. |
+| `copyAriaLabel`   | `string`               | `''`        | false    | Accessible name for the copy control (forwarded to CopyButton's aria-label). Empty uses the locale catalog (`Copy code`).                                                                                                                                                           |
+| `copyable`        | `boolean`              | `undefined` | false    | Shows the copy control. Unset, a `code` block shows it and an `output` block does not; turn it off for a decorative block nobody copies from.                                                                                                                                       |
+| `type`            | `'code' \| 'output'`   | `'code'`    | false    | What the block holds: `code` the reader runs or reads, or `output` — what a command prints — drawn flat and muted under an "Output" label, without a copy control.                                                                                                                  |
+| `showLabel`       | `boolean`              | —           | false    | Shows a header naming the block when there is no tab strip or file name: the active tab's label, else the language's readable name (Shell, JavaScript). Unset, a block that draws its own frame shows it, and a flush block (`bordered` off) does not, because its host names it.   |
+| `title`           | `string`               | `''`        | false    | Text of the label header; empty uses the tab label or the language name, or "Output" for an `output` block.                                                                                                                                                                         |
+| `animateLines`    | `boolean`              | `false`     | false    | Staggered line entrance for website layouts: each line slides from `-8px` with opacity `0 → 1`, `40ms` apart.                                                                                                                                                                       |
+| `bordered`        | `boolean`              | `true`      | false    | Draw the outer card border around the block. On by default; set `:bordered="false"` to render the block flush when it sits inside a surface that already frames it. Internal dividers (tab header, filename bar) are unaffected; the label header's divider goes with the border.   |
+| `diffView`        | `'unified' \| 'split'` | `'unified'` | false    | How a tab with an `original` draws the diff the block computes: `unified` (one column) or `split` (side by side).                                                                                                                                                                   |
+| `size`            | `'small' \| 'medium'`  | `'small'`   | false    | Size of the code text and its rows: `small` (12 px on 20 px rows) or `medium` (14 px on 22 px rows, for a chat answer).                                                                                                                                                             |
+| `fill`            | `boolean`              | `false`     | false    | Fills a flex column that has its own height: no height cap, and the code scrolls inside the column.                                                                                                                                                                                 |
 
 ## Type shapes
 
@@ -355,12 +355,12 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 - Shell: single tab with `language: 'bash'`; justified because the command tokeniser is a distinct rendered surface from the expression one (program, flags, operator hand-off, expansion, trailing comment) that no JavaScript sample exercises.
 - WithoutLineNumbers: same Default sample with `show-line-numbers` off.
 - Borderless: Default sample with `bordered={false}`; the outer card border is dropped so the block sits flush inside a surface that already frames it.
-- SingleLine: one `bash` line passed as `code` + `language` (the single-snippet API), `show-line-numbers` off, no tabs and no filename bar: the minimal shell, and the one geometry where the copy control centres on its row instead of hanging from the top inset.
+- SingleLine: one `bash` line passed as `code` + `language` (the single-snippet API), no tabs and no filename bar: the one form of a command, a language bar with the copy control over an unnumbered line.
 - Fill: a CSS file with `fill` and `bordered={false}` in a fixed-height pane; justified because `fill` is a distinct geometry (no height cap, the block takes the column) and the stylesheet grammar is a distinct tokeniser no other example exercises.
 - WithoutCopy: same Default sample with `copyable={false}`; the copy control is not rendered and lines reserve only `--spacing-sm` on their right.
 - WithAnimatedLines: single tab with `animateLines={true}` for staggered website entrance.
 - UnevenTabs: two tabs whose snippets have different line counts; the only geometry where the shell's height changes on a swap, so it is what exercises the height change and the per-line entrance together.
-- CommandAndOutput: a `$ `-prompted `curl -I` command with `show-label` ("Shell" header) and, under it, a second block with `type="output"` holding `HTTP/2 200`; justified because the label header and the output type are two rendered surfaces no other example shows, and they are the docs pattern for a command and what it prints.
+- CommandAndOutput: a `$ `-prompted `curl -I` command ("Shell" header) and, under it, a second block with `type="output"` holding `HTTP/2 200`; justified because the label header and the output type are two rendered surfaces no other example shows, and they are the docs pattern for a command and what it prints.
 - Page JSON: a `CodeBlock` scene with a function in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
 
 ## Constraints — DO NOT

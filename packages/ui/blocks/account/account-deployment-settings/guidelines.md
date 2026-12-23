@@ -139,7 +139,7 @@ Then delete `sample.ts` and its import, pass `:load-error` and `@retry` from the
 - **No match:** `No matching services`, `No service matches these filters.`, `Clear filters`.
 - **Tabs:** `Deployment Settings`, `Services`, `Service defaults`.
 - **Policies:** `Strict`, `Flexible`; `Single`, `Versioned`, `Always latest`.
-- **Tags:** `System`, `Shared`, `Linked automatically`, `Shared by 2 services`, `1 on a shared setting`.
+- **Tags:** `System`, `Shared`, `Linked Automatically`, `Shared by 2 Services`, `1 on a Shared Setting`.
 - **Toasts:** `Deployment defaults saved.`, `checkout-api in Production now publishes with storefront-production.`, `preview-versioned created.`, `legacy-rollout deleted.`
 - **Errors:** `This field is required.`, `A Deployment Setting with this name already exists.`
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.

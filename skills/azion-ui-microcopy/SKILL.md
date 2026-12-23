@@ -77,9 +77,9 @@ single fragment tooltips. Never mix the two styles inside one list.
 ## 2. Capitalization
 
 **Sentence case everywhere.** Page titles, section headings, field labels, buttons, menu items, tab
-names, table headers, tags, toasts. First word capitalized, the rest lowercase.
+names, table headers, toasts. First word capitalized, the rest lowercase.
 
-Three exceptions, and only three:
+Four exceptions, and only four:
 
 1. **`Azion`** is always capitalized, in every position. Never `azion`, `AZION`, or a misspelling.
 2. **Azion product and entity names** keep their capitalization when they name the product or the
@@ -93,7 +93,11 @@ Three exceptions, and only three:
    rule by storing each noun in every form the copy needs (`network list` for an item, in a sentence
    or an action, `Network Lists` for the page) and picking the form by position. Code never changes the case of a noun: no `.toLowerCase()`, `.toUpperCase()` or
    title-casing of a key (`Create waf`, `Create crl`, `Tls`). A label is never a humanized API key.
-3. **Acronyms** are uppercase: `API`, `DNS`, `TLS`, `WAF`, `HTTP`, `URL`, `JSON`, `TTL`, `CNAME`.
+3. **Tags** start every word with a capital letter: `Last Used`, `Rate Limited`, `Shared by 3 Services`.
+   A tag is a name for a state or a category, not a phrase. Joining words (`by`, `of`, `in`, `to`,
+   `the`) stay lowercase inside it. A raw value (`app`, `read_only`) is never a tag: write its name
+   (`App`, `Read-only`) or show it as code.
+4. **Acronyms** are uppercase: `API`, `DNS`, `TLS`, `WAF`, `HTTP`, `URL`, `JSON`, `TTL`, `CNAME`.
 
 ```
 ❌ Review And Deploy        ❌ include Dependencies      ❌ Deploy to azion

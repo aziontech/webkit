@@ -24,7 +24,7 @@
       status: 'Active',
       environment: 'Production',
       domains: ['shop.example.com', 'www.shop.example.com', 'm.shop.example.com'],
-      tags: ['production', 'checkout', 'payments', 'europe'],
+      tags: ['Production', 'Checkout', 'Payments', 'Europe'],
       updatedAt: new Date(NOW - 2 * HOUR),
       updatedBy: 'jane.doe@example.com'
     },
@@ -35,7 +35,7 @@
       status: 'Pending',
       environment: 'Staging',
       domains: ['img.example.com'],
-      tags: ['media'],
+      tags: ['Media'],
       updatedAt: new Date(NOW - 26 * HOUR),
       updatedBy: 'jonas.weber@example.com'
     },

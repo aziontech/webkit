@@ -18,7 +18,7 @@
   import RawHtml from '../components/raw-html.vue'
   import TableOfContents from '../components/table-of-contents.vue'
   import { AREA_LABEL, areaHome, demoPagePath, DEMOS_PATH } from '../lib/areas'
-  import { blockInstallTabs } from '../lib/block-install'
+  import { addCommand } from '../lib/block-install'
   import { copyPage } from '../lib/copy'
   import { findBlock } from '../lib/data'
   import { loadDemoSources } from '../lib/demo-sources'
@@ -177,8 +177,8 @@
         <DocHeading anchor="install">{{ t.demoInstall }}</DocHeading>
         <div class="max-w-3xl">
           <CodeBlock
-            :tabs="blockInstallTabs(`flow/${flow.name}`)"
-            default-value="cli"
+            :code="addCommand(`flow/${flow.name}`)"
+            language="bash"
           />
         </div>
         <p

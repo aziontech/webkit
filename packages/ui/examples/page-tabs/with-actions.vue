@@ -25,7 +25,7 @@
       <Tag
         severity="warning"
         size="small"
-        label="2 changes"
+        label="2 Changes"
       />
       <Button
         label="Deploy"

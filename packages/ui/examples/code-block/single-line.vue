@@ -7,7 +7,6 @@
     <CodeBlock
       code="npx azion deploy --local"
       language="bash"
-      :show-line-numbers="false"
     />
   </div>
 </template>

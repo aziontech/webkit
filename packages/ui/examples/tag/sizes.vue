@@ -11,7 +11,7 @@
         size="medium"
       />
       <Tag
-        label="Medium icon"
+        label="Medium Icon"
         severity="neutral"
         icon="az az-tag"
         size="medium"
@@ -24,7 +24,7 @@
         size="small"
       />
       <Tag
-        label="Small icon"
+        label="Small Icon"
         severity="neutral"
         icon="az az-tag"
         size="small"

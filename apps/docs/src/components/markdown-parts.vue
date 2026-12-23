@@ -31,7 +31,6 @@
         :code="part.code.code"
         :language="part.code.lang"
         :title="part.code.file ?? ''"
-        show-label
         data-docs-code
       />
       <DocProse

@@ -22,7 +22,7 @@ const spec: DiagramSpec = {
       title: 'Stored response',
       icon: 'az az-layers',
       status: {
-        label: 'No tokens spent',
+        label: 'No Tokens Spent',
         severity: 'success'
       },
       active: true,

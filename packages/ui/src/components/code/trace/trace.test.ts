@@ -441,14 +441,14 @@ describe('Trace', () => {
         .filter((row) => row.hasAttribute('data-critical'))
         .map((row) => row.getAttribute('data-span-id'))
       expect(onPath).toEqual(['root', 'late', 'late1'])
-      expect(rows(view)[2]?.getAttribute('aria-label')).toBe('late, +40 ms, 50 ms, Critical path')
+      expect(rows(view)[2]?.getAttribute('aria-label')).toBe('late, +40 ms, 50 ms, Critical Path')
       const lateRow = rows(view)[2] as HTMLElement
       const stretches = within(lateRow).getAllByTestId('trace__path')
       expect(stretches.map((line) => line.style.getPropertyValue('--trace-path-offset'))).toEqual([
         String(40 / 100),
         String(65 / 100)
       ])
-      expect(view.getByTestId('trace__critical-tag').textContent).toContain('Critical path')
+      expect(view.getByTestId('trace__critical-tag').textContent).toContain('Critical Path')
       const detail = view.getByTestId('trace__detail').textContent ?? ''
       expect(detail).toMatch(/Self time\s*30 ms/)
       expect(detail).toMatch(/On critical path\s*30 ms/)

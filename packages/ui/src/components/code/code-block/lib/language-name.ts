@@ -54,7 +54,7 @@ const PLAIN_LANGUAGES: readonly string[] = ['text', 'txt', 'plaintext', 'plain']
 
 const SHELL_LANGUAGES: readonly string[] = ['bash', 'sh', 'shell', 'zsh', 'console']
 
-const isShellLanguage = (language?: string): boolean =>
+export const isShellLanguage = (language?: string): boolean =>
   SHELL_LANGUAGES.includes((language ?? '').trim().toLowerCase())
 
 export const languageName = (language?: string, plainText = 'Text'): string => {

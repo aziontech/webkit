@@ -28,7 +28,7 @@
         severity="success"
       />
       <Tag
-        label="production"
+        label="Production"
         severity="neutral"
         size="small"
       />

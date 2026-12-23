@@ -24,7 +24,7 @@ export const trace = {
   zoomStart: 'Zoom start',
   zoomEnd: 'Zoom end',
   slowest: 'Slowest',
-  criticalPath: 'Critical path',
+  criticalPath: 'Critical Path',
   view: 'View',
   waterfall: 'Waterfall',
   timeline: 'Timeline',

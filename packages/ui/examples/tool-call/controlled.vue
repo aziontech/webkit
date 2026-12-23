@@ -37,7 +37,6 @@
           <CodeBlock
             :tabs="[{ label: 'JSON', value: 'input', code: listInput, language: 'json' }]"
             :show-line-numbers="false"
-            show-label
           />
         </template>
       </ToolCall>
@@ -51,7 +50,6 @@
           <CodeBlock
             :tabs="[{ label: 'JSON', value: 'input', code: purgeInput, language: 'json' }]"
             :show-line-numbers="false"
-            show-label
           />
         </template>
       </ToolCall>

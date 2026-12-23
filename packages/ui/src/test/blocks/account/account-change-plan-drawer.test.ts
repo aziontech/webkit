@@ -57,7 +57,7 @@ describe('account-change-plan-drawer', () => {
     expect(grid.className).not.toMatch(/grid-cols/)
   })
 
-  it('heads every tier with its plan name and shows Current plan once, as a tag', async () => {
+  it('heads every tier with its plan name and shows Current Plan once, as a tag', async () => {
     const view = render(AccountChangePlanDrawer)
     await fireEvent.click(view.getByRole('button', { name: 'Change plan' }))
     const panel = await waitFor(() => {
@@ -71,7 +71,7 @@ describe('account-change-plan-drawer', () => {
       'Enterprise'
     ])
     const free = cards[0]!
-    expect(free.querySelector('[data-testid="tag"]')?.textContent).toContain('Current plan')
+    expect(free.querySelector('[data-testid="tag"]')?.textContent).toContain('Current Plan')
     expect(free.querySelectorAll('button')).toHaveLength(0)
     expect(cards[1]!.querySelector('[data-slot="plan-price"]')?.textContent).toContain('$20')
     expect(

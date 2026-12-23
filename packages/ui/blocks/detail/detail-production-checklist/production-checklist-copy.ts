@@ -1,6 +1,6 @@
 export const PRODUCTION_CHECKLIST_COPY = {
   title: 'Ship to production',
-  ready: 'Ready for production',
+  ready: 'Ready for Production',
   progress: (done: number, total: number) => `${done} of ${total}`,
   expand: 'Expand',
   expandLabel: 'Expand the production checklist',

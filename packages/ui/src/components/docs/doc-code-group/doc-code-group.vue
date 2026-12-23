@@ -25,7 +25,7 @@
   export interface DocCodeGroupProps {
     /** The samples, in tab order: one renders a plain block, several render a joined tab strip. */
     samples?: DocCodeGroupSample[]
-    /** Shows the line-number gutter. */
+    /** Shows the line-number gutter. Unset, code of two lines or more shows it; a command, an output and a single line do not. */
     showLineNumbers?: boolean
     /** Shows the label header (the sample label or the language name) on a single sample. */
     showLabel?: boolean
@@ -35,7 +35,7 @@
 
   const props = withDefaults(defineProps<DocCodeGroupProps>(), {
     samples: () => [],
-    showLineNumbers: false,
+    showLineNumbers: undefined,
     showLabel: true,
     type: 'code'
   })

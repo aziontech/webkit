@@ -98,7 +98,7 @@ export const DEPLOYMENT_SETTINGS_COPY = {
   noServicesTitle: 'No services yet',
   noServicesDescription:
     'Each environment of a new service is linked to a matching Deployment Setting automatically.',
-  sharedServices: (count: number) => `${count} on a shared setting`,
+  sharedServices: (count: number) => `${count} on a Shared Setting`,
   noMatchingServices: 'No matching services',
   noMatchingServicesDescription: 'No service matches these filters.',
   filterServices: 'Filter services',
@@ -109,8 +109,8 @@ export const DEPLOYMENT_SETTINGS_COPY = {
   servicesDestination: 'Services',
   settingFor: (service: string, environment: string) =>
     `Deployment Setting for ${service} ${environment}`,
-  linkedAutomatically: 'Linked automatically',
-  sharedReach: (count: number) => `Shared by ${services(count)}`,
+  linkedAutomatically: 'Linked Automatically',
+  sharedReach: (count: number) => `Shared by ${count} ${count === 1 ? 'Service' : 'Services'}`,
   servicesPages: 'Services pages',
 
   tableLabel: 'Deployment Settings',

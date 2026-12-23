@@ -29,7 +29,6 @@
         <CodeBlock
           :tabs="[{ label: 'JSON', value: 'task', code: task, language: 'json' }]"
           :show-line-numbers="false"
-          show-label
         />
       </template>
       <ToolCall

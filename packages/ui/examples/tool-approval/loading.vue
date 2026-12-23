@@ -16,7 +16,6 @@
       <CodeBlock
         :tabs="[{ label: 'JSON', value: 'input', code: input, language: 'json' }]"
         :show-line-numbers="false"
-        show-label
       />
     </ToolApproval>
   </div>

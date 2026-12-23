@@ -23,7 +23,7 @@ A service that is live on its generated hostname is not yet ready for real traff
 
 ### B. Progress tag — `Tag` (required)
 
-A small `Tag` beside the title: secondary with the count, "1 of 3", while gates remain; success with "Ready for production" when all are done. It is the only progress signal on the card.
+A small `Tag` beside the title: secondary with the count, "1 of 3", while gates remain; success with "Ready for Production" when all are done. It is the only progress signal on the card.
 
 ### C. Expand button — `IconButton`, `Tooltip` (required)
 
@@ -103,7 +103,7 @@ Then delete `sample.ts` and its import.
 
 - **Translate or reword through `labels`:** every string lives in `production-checklist-copy.ts`; pass `labels` with any key (`{ title: 'Levar para produção' }`) to replace it.
 - **Title:** "Ship to production".
-- **Progress:** "<done> of <total>", e.g. "1 of 3"; when complete, "Ready for production".
+- **Progress:** "<done> of <total>", e.g. "1 of 3"; when complete, "Ready for Production".
 - **Gate titles:** verb first, sentence case, no period, e.g. "Add a custom domain", "Enable a security policy".
 - **Gate descriptions (drawer):** one or two sentences on what the gate gives the service, e.g. "Answer 4xx and 5xx with your own page instead of the default response."
 - **Gate actions (drawer):** `Add <Module>` or a verb and noun, three words or fewer, e.g. "Add domain", "Attach policy", "Add error page".
@@ -122,7 +122,7 @@ Then delete `sample.ts` and its import.
 ## States
 
 - Card: `steps` with some gates done; the card lists every gate with the count in its tag, and the expand button and every row open the drawer.
-- Success: `steps` with every gate done; the tag reads Ready for production and the rows are gone.
+- Success: `steps` with every gate done; the tag reads Ready for Production and the rows are gone.
 - Loading: `loading`; skeleton rows in the card, no sample, no tag.
 - Error: `error`; a danger `Alert` with Try again in the card, which emits `retry`.
 - DrawerDetail: `defaultOpen`, as when the expand button opened the right-side drawer with every step, its description and its action or its Done tag and note, over a Done footer; a card row opens the same drawer.

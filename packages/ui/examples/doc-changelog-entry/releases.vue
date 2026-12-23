@@ -9,7 +9,7 @@
       label="September 2, 2026"
       title="Terraform Provider"
       description="Version 2.8.0"
-      :tags="['Improvements', 'Bug fixes']"
+      :tags="['Improvements', 'Bug Fixes']"
     >
       <h3>Improvements</h3>
       <ul>
@@ -34,7 +34,7 @@
     <DocChangelogEntry
       label="August 26, 2026"
       title="Azion Console"
-      :tags="['Bug fixes']"
+      :tags="['Bug Fixes']"
     >
       <p>Fixed the pagination controls being unusable on mobile.</p>
     </DocChangelogEntry>

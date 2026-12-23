@@ -492,8 +492,8 @@ describe('CodeBlock', () => {
       expect(getByRole('button', { name: 'Copy snippet' }).tagName).toBe('BUTTON')
     })
 
-    it('renders the copy anchor and marks the root copyable by default', () => {
-      const { getByTestId } = render(CodeBlock, { props: { tabs: singleTab } })
+    it('renders the copy anchor and marks the root copyable without a header', () => {
+      const { getByTestId } = render(CodeBlock, { props: { tabs: singleTab, showLabel: false } })
 
       expect(getByTestId('code-block').hasAttribute('data-copyable')).toBe(true)
       expect(getByTestId('code-block__copy-anchor')).toBeTruthy()
@@ -541,6 +541,15 @@ describe('CodeBlock', () => {
 
       // Three source lines -> a line-number cell per line.
       expect(queryAllByTestId('code-block__line-number')).toHaveLength(3)
+    })
+
+    it.each([
+      ['a command', { code: 'npm ci\nnpm test', language: 'bash' }, 0],
+      ['a single line', { code: 'const a = 1', language: 'javascript' }, 0],
+      ['a command that asks for them', { code: 'ls', language: 'bash', showLineNumbers: true }, 1]
+    ])('numbers the lines of %s only when that helps', (_name, props, count) => {
+      const { queryAllByTestId } = render(CodeBlock, { props })
+      expect(queryAllByTestId('code-block__line-number')).toHaveLength(count)
     })
 
     it('sizes the gutter to the widest number so the code column stays aligned', () => {
@@ -1427,11 +1436,6 @@ describe('CodeBlock', () => {
     const shell = [{ label: 'Shell', value: 'sh', language: 'bash', code: 'azion deploy' }]
 
     describe('label header', () => {
-      it('is off by default', () => {
-        const { queryByTestId } = render(CodeBlock, { props: { tabs: shell } })
-        expect(queryByTestId('code-block__label')).toBeNull()
-      })
-
       it('names the block with the tab label when showLabel is on', () => {
         const { getByTestId } = render(CodeBlock, { props: { tabs: shell, showLabel: true } })
         expect(getByTestId('code-block__label-text').textContent?.trim()).toBe('Shell')
@@ -1482,7 +1486,7 @@ describe('CodeBlock', () => {
 
       it('keeps the floating copy anchor without a header, the lines running the full width under it', () => {
         const { getByTestId } = render(CodeBlock, {
-          props: { tabs: twoTabs.slice(0, 1) }
+          props: { tabs: twoTabs.slice(0, 1), showLabel: false }
         })
         const scroll = getByTestId('code-block__scroll')
         expect(getByTestId('code-block').hasAttribute('data-copy-gutter')).toBe(true)
@@ -1496,7 +1500,7 @@ describe('CodeBlock', () => {
       })
 
       it('runs a one-line block the full width under the floating copy', () => {
-        const { getByTestId } = render(CodeBlock, { props: { tabs: shell } })
+        const { getByTestId } = render(CodeBlock, { props: { tabs: shell, showLabel: false } })
         const scroll = getByTestId('code-block__scroll')
         expect(getByTestId('code-block').hasAttribute('data-copy-gutter')).toBe(true)
         expect(scroll.hasAttribute('data-single-line')).toBe(true)
@@ -1507,10 +1511,12 @@ describe('CodeBlock', () => {
       })
 
       it('fades a one-line command out before the floating copy, and only there', () => {
-        const single = render(CodeBlock, { props: { tabs: shell } })
+        const single = render(CodeBlock, { props: { tabs: shell, showLabel: false } })
         expect(single.getByTestId('code-block__copy-fade').getAttribute('aria-hidden')).toBe('true')
         single.unmount()
-        const several = render(CodeBlock, { props: { code: 'one\ntwo', language: 'bash' } })
+        const several = render(CodeBlock, {
+          props: { code: 'one\ntwo', language: 'bash', showLabel: false }
+        })
         expect(several.queryByTestId('code-block__copy-fade')).toBeNull()
       })
 
@@ -1538,6 +1544,16 @@ describe('CodeBlock', () => {
         expect(
           within(file.getByTestId('code-block__filename')).getByTestId('code-block__copy')
         ).toBeTruthy()
+      })
+
+      it('names every framed block and leaves a flush one to its host', () => {
+        const framed = render(CodeBlock, { props: { code: 'npm ci', language: 'bash' } })
+        expect(framed.getByTestId('code-block__label')).toHaveTextContent('Shell')
+        framed.unmount()
+        const flush = render(CodeBlock, {
+          props: { code: 'npm ci', language: 'bash', bordered: false }
+        })
+        expect(flush.queryByTestId('code-block__label')).toBeNull()
       })
 
       it('gives way to the tab strip and to the filename bar', () => {

@@ -124,7 +124,6 @@
               v-model="manager"
               :tabs="installTabs"
               :copy-aria-label="format(t.galleryCopySetup, { manager })"
-              :show-line-numbers="false"
             />
           </section>
           <section

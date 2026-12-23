@@ -17,7 +17,7 @@
   import TableOfContents from '../components/table-of-contents.vue'
   import { afterIdle } from '../lib/after-idle'
   import { blockApiTables } from '../lib/block-api-tables'
-  import { blockInstallTabs } from '../lib/block-install'
+  import { addCommand } from '../lib/block-install'
   import { blockMarkdown, copyPage } from '../lib/copy'
   import { cached, findBlock, index, keys } from '../lib/data'
   import { format, messages, pageTitle } from '../lib/i18n'
@@ -162,7 +162,7 @@
               size="small"
             />
             <Tag
-              :label="block.surface"
+              :label="groupLabel(block.surface)"
               severity="neutral"
               size="small"
             />
@@ -194,8 +194,8 @@
 
       <div class="max-w-3xl">
         <CodeBlock
-          :tabs="blockInstallTabs(block.id)"
-          default-value="cli"
+          :code="addCommand(block.id)"
+          language="bash"
         />
       </div>
 

@@ -125,7 +125,7 @@ export const USER_PROFILE_COPY = {
   accessHint: 'Protect how you sign in and how tools reach your account.',
   mfaEnforcedDescription: 'Your organization requires it, so it stays on.',
   mfaDescription: 'Ask for a code from an authenticator app every time you sign in.',
-  mfaRequired: 'Required by your organization',
+  mfaRequired: 'Required by Your Organization',
   mfaOffTitle: 'Turn off multi-factor authentication?',
   mfaOffDescription:
     "You'll sign in with your password alone, and anyone who learns it can get into your account.",

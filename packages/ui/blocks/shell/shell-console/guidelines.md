@@ -176,7 +176,7 @@ Handle it where the session lives: clear the token (`sessionStorage.removeItem`,
 - **Load failure:** what failed, as a sentence: `The account list could not be loaded.`; the action is `Try again`, the word every block uses (auth included).
 - **Header actions:** `Create`, `Agent`.
 - **Agent setup:** `Set up your coding agent`, then `Prompt copied`; the tooltip says what a press does: `Copy the setup prompt`. The dismiss control is named `Dismiss agent setup`, its tooltip `Dismiss`.
-- **Plan usage:** `Plan usage`, `2 near limit`, `Upgrade plan`; a limit reads amount used, a slash, amount included (`88 GB / 100 GB`).
+- **Plan usage:** `Plan usage`, `2 Near Limit`, `Upgrade plan`; a limit reads amount used, a slash, amount included (`88 GB / 100 GB`).
 - **Module create:** `Create` plus the entity: `Create application`.
 
 ## Accessibility

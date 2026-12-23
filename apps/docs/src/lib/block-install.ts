@@ -1,3 +1,1 @@
-export const blockInstallTabs = (id: string) => [
-  { label: 'CLI', value: 'cli', language: 'bash', code: `npx @aziontech/ui add ${id}` }
-]
+export const addCommand = (id: string) => `npx @aziontech/ui add ${id}`

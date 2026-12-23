@@ -64,7 +64,7 @@ export const RESOURCE_COPY = {
   openActiveVersion: 'Open active version',
 
   deploymentSettings: 'Deployment Settings',
-  sharedServices: (count: number) => `Shared by ${count} services`,
+  sharedServices: (count: number) => `Shared by ${count} Services`,
   buildDeploymentSettings: 'Build and deployment settings',
   sharedSettingWarning: (services: string) =>
     `Deploying with this setting also publishes to ${services}.`,
@@ -216,7 +216,7 @@ export const RESOURCE_COPY = {
   cancel: 'Cancel',
   edit: 'Edit',
   redeploy: 'Redeploy',
-  stagedChanges: (count: number) => (count === 1 ? '1 change' : `${count} changes`),
+  stagedChanges: (count: number) => (count === 1 ? '1 Change' : `${count} Changes`),
   dropTitle: 'Drop your project to deploy it',
   dropDescription: (name: string) =>
     `We build a new version of ${name}, then you choose where it goes live.`,
@@ -255,7 +255,7 @@ export const RESOURCE_COPY = {
   opensCreateFlow: (noun: string) => `Opens the create flow for a new ${noun}.`,
 
   productionTitle: 'Ship to production',
-  productionReady: 'Ready for production',
+  productionReady: 'Ready for Production',
   productionProgress: (done: number, total: number) => `${done} of ${total}`,
   productionExpand: 'Expand the production checklist',
   productionDescription:

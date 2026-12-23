@@ -260,7 +260,7 @@ describe('detail/detail-deployment-logs', () => {
     ).toBe('/object-storage/storefront-assets?version=20260730140211')
     expect(view.getByText('storefront').classList.contains('underline')).toBe(false)
     expect(view.getByText('acme-storefront')).toBeTruthy()
-    expect(view.getByText('Shared by 3 workloads')).toBeTruthy()
+    expect(view.getByText('Shared by 3 Workloads')).toBeTruthy()
     await fireEvent.click(view.getByRole('button', { name: /Deployment Settings/ }))
     expect(
       view.getByText(

@@ -24,7 +24,7 @@ const spec: DiagramSpec = {
       title: 'AI Gateway',
       icon: 'az az-functions',
       status: {
-        label: 'Key valid',
+        label: 'Key Valid',
         severity: 'success'
       },
       active: true,

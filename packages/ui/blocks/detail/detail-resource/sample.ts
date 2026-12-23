@@ -88,10 +88,10 @@ export const buildSettingsSample = {
 }
 
 export const policyModules = [
-  'Rate limiting',
-  'Request inspection',
-  'IP filtering',
-  'Bot detection'
+  'Rate Limiting',
+  'Request Inspection',
+  'IP Filtering',
+  'Bot Detection'
 ]
 
 export const serviceDomains = [

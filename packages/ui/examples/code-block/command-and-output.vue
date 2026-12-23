@@ -25,7 +25,6 @@
     <CodeBlock
       :tabs="command"
       :show-line-numbers="false"
-      show-label
     />
     <CodeBlock
       :tabs="output"

@@ -168,7 +168,7 @@ describe('edit/edit-schema data contract', () => {
   it('renders the tables it is given instead of the sample', async () => {
     const { container } = render(EditSchema, { props: { tables: [invoices], dialog: 'none' } })
     await waitFor(() => expect(container.textContent).toContain('invoices'))
-    expect(container.textContent).toContain('7 rows')
+    expect(container.textContent).toContain('7 Rows')
     expect(container.textContent).toContain('amount')
     expect(container.textContent).not.toContain('customers')
   })

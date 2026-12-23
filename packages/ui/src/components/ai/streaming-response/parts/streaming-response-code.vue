@@ -34,7 +34,6 @@
     :language="language"
     :show-line-numbers="false"
     size="medium"
-    show-label
     dir="ltr"
     data-doc-chrome
     class="[--code-block-max-height:none]"

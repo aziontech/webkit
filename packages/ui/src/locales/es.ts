@@ -1237,7 +1237,7 @@ export const es: Messages = {
     high: 'Alta',
     medium: 'Media',
     low: 'Baja',
-    none: 'Sin prioridad'
+    none: 'Sin Prioridad'
   },
   progress: {
     label: 'Progreso'
@@ -1414,9 +1414,9 @@ export const es: Messages = {
   },
   statTile: {
     noValue: 'Sin valor',
-    noData: 'Sin datos',
-    notEnoughData: 'Datos insuficientes',
-    loadError: 'No se pudo cargar',
+    noData: 'Sin Datos',
+    notEnoughData: 'Datos Insuficientes',
+    loadError: 'No Se Pudo Cargar',
     loadErrorWithReason: 'No se pudo cargar. {reason}',
     better: 'mejor',
     worse: 'peor',
@@ -1629,7 +1629,7 @@ export const es: Messages = {
     share: 'Parte de la traza',
     percent: '{value} %',
     failed: 'Falló',
-    running: 'En ejecución',
+    running: 'En Ejecución',
     attributes: 'Atributos',
     milliseconds: '{value} ms',
     seconds: '{value} s',
@@ -1637,8 +1637,8 @@ export const es: Messages = {
     resetZoom: 'Restablecer zoom',
     zoomStart: 'Inicio del zoom',
     zoomEnd: 'Fin del zoom',
-    slowest: 'Más lento',
-    criticalPath: 'Ruta crítica',
+    slowest: 'Más Lento',
+    criticalPath: 'Ruta Crítica',
     view: 'Vista',
     waterfall: 'Cascada',
     timeline: 'Línea de tiempo',

@@ -3,7 +3,7 @@ name: tool-call
 category: ai
 structure: monolithic
 status: implemented
-checksum: 8011455bfb3d4830541c7a34a2e9b2715dc058f4580acd07888f7ffbc4d38d5e
+checksum: 756fca53492211824c55b477aca9156010478962e09cd0c399e29c44d16d5856
 stability: preview
 spec_version: 13
 template: 2
@@ -64,7 +64,6 @@ input and output in a collapsible panel. It is the record of what the agent did;
           { label: 'JSON', value: 'in', code: '{ &quot;limit&quot;: 10 }', language: 'json' }
         ]"
         :show-line-numbers="false"
-        show-label
       />
     </template>
   </ToolCall>
@@ -94,10 +93,10 @@ _No events._
 
 ## Slots
 
-| Slot     | Scope | Notes                                                                                                                       |
-| -------- | ----- | --------------------------------------------------------------------------------------------------------------------------- |
-| `input`  | —     | The parameters the tool is called with (`CodeBlock` with `show-label`, so its title bar holds the Copy, or `KeyValueList`). |
-| `output` | —     | What the tool returned, or the error it failed with: a `CodeBlock` with `show-label`, or plain text.                        |
+| Slot     | Scope | Notes                                                                                                    |
+| -------- | ----- | -------------------------------------------------------------------------------------------------------- |
+| `input`  | —     | The parameters the tool is called with (`CodeBlock`, whose title bar holds the Copy, or `KeyValueList`). |
+| `output` | —     | What the tool returned, or the error it failed with: a `CodeBlock`, or plain text.                       |
 
 ## States
 

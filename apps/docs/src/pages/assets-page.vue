@@ -34,6 +34,7 @@
   import { format, messages, pageTitle } from '../lib/i18n'
   import { assetCrumbs } from '../lib/nav'
   import type { DocsNamedAsset } from '../lib/types'
+  import { groupLabel } from '../lib/words'
   import NotFound from './not-found-page.vue'
 
   const route = useRoute()
@@ -356,7 +357,7 @@
                       size="small"
                     />
                     <Tag
-                      :label="item.type ?? ''"
+                      :label="groupLabel(item.type ?? '')"
                       size="small"
                     />
                   </div>
@@ -382,7 +383,7 @@
               :key="name"
             >
               <Tag
-                :label="name"
+                :label="groupLabel(name)"
                 size="small"
               />
             </li>

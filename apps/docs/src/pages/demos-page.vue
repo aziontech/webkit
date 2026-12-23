@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Accordion from '@aziontech/ui/accordion'
-  import CopyButton from '@aziontech/ui/copy-button'
+  import CodeBlock from '@aziontech/ui/code-block'
   import Link from '@aziontech/ui/link'
   import { useHead } from '@unhead/vue'
   import { computed, onMounted } from 'vue'
@@ -8,6 +8,7 @@
   import DocPageHeader from '../components/docs-page-header.vue'
   import LinkRow from '../components/link-row.vue'
   import { AREA_LABEL, areaHome, demoPagePath } from '../lib/areas'
+  import { addCommand } from '../lib/block-install'
   import { decodeHash } from '../lib/decode-hash'
   import { demoFlowAnchor, demoFlows, demoHref, demoOpens, demoSurface } from '../lib/demos'
   import { format, messages, pageTitle } from '../lib/i18n'
@@ -42,7 +43,7 @@
     steps: format(flow.routes.length === 1 ? t.demosStepOne : t.demosSteps, {
       count: flow.routes.length
     }),
-    command: `npx @aziontech/ui add flow/${flow.name}`,
+    command: addCommand(`flow/${flow.name}`),
     pages: flow.items.map((item) => ({ label: item.label, href: demoHref(item.url) })),
     blocks: flow.blocks.map((id) => ({ label: id, href: `/blocks/${id}` }))
   }))
@@ -154,21 +155,11 @@
             </Accordion>
           </template>
           <div class="mt-auto flex flex-col gap-(--spacing-sm) pt-(--spacing-2xs)">
-            <div
-              class="flex min-w-0 items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-canvas) py-(--spacing-2xs) ps-(--spacing-xs) pe-(--spacing-2xs)"
-            >
-              <code
-                dir="ltr"
-                class="min-w-0 flex-1 truncate text-body-code-sm text-(--text-default)"
-                >{{ flow.command }}</code
-              >
-
-              <CopyButton
-                :value="flow.command"
-                :aria-label="`${t.demosCopyCommand}: ${flow.title}`"
-                size="small"
-              />
-            </div>
+            <CodeBlock
+              :code="flow.command"
+              language="bash"
+              :copy-aria-label="`${t.demosCopyCommand}: ${flow.title}`"
+            />
             <div class="flex flex-wrap gap-x-(--spacing-md) gap-y-(--spacing-2xs)">
               <Link
                 v-if="flow.page"

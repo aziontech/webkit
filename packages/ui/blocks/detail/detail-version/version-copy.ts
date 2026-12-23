@@ -109,8 +109,8 @@ export const VERSION_COPY = {
 
   historyTitle: 'Version history',
   closeHistory: 'Close version history',
-  currentVersion: 'Current version',
-  selectedVersion: 'Selected version',
+  currentVersion: 'Current Version',
+  selectedVersion: 'Selected Version',
   descriptionLabel: 'Description',
   descriptionPlaceholder: 'What changed in this version?',
   descriptionHint: 'Shows in the version list and on the deployment.',

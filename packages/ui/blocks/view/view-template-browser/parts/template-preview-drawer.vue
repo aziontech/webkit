@@ -110,7 +110,6 @@
                     <CodeBlock
                       :code="LOCAL_COMMANDS"
                       language="bash"
-                      :show-line-numbers="false"
                     />
                     <h4>{{ copy.readmeSettingsTitle }}</h4>
                     <ul>

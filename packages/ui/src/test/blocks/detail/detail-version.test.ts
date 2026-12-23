@@ -505,7 +505,7 @@ describe('detail-version#LiveUnknown', () => {
     expect(bar.textContent).not.toContain('earlier version')
     expect(view.queryByRole('button', { name: /^Revert to/ })).toBeNull()
     expect(view.queryByText('Deployed')).toBeNull()
-    expect(view.getByTestId('version-detail-history').textContent).toContain('Selected version')
+    expect(view.getByTestId('version-detail-history').textContent).toContain('Selected Version')
     expect(view.getByTestId('version-detail-bar__actions__primary').textContent).toContain('Deploy')
     await expectNoA11yViolations(view.container)
   })

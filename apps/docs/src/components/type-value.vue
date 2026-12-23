@@ -2,7 +2,7 @@
   import { computed } from 'vue'
 
   import { isAtom, typeMembers, unionValues } from '../lib/type-values'
-  import UnionTags from './union-tags.vue'
+  import UnionValues from './union-values.vue'
 
   const props = defineProps<{ type: string }>()
 
@@ -26,7 +26,7 @@
       ></template
     ></span
   >
-  <UnionTags
+  <UnionValues
     v-if="values.length"
     :values="values"
   />

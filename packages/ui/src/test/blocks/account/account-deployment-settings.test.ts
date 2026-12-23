@@ -337,7 +337,7 @@ describe('account/account-deployment-settings', () => {
         'status-page in Production now publishes with storefront-production.'
       )
     )
-    expect(view.getAllByText('Shared by 3 services').length).toBeGreaterThan(0)
+    expect(view.getAllByText('Shared by 3 Services').length).toBeGreaterThan(0)
     expect(view.emitted<unknown[]>('bind')?.[0]?.[0]).toEqual({
       serviceId: 'svc-status',
       environment: 'Production',

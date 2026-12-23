@@ -183,7 +183,6 @@ jobs:
                   <CodeBlock
                     :tabs="step.tabs"
                     :show-line-numbers="false"
-                    show-label
                     :copy-aria-label="copy.copyStepCommands(step.title)"
                     class="w-full"
                   />

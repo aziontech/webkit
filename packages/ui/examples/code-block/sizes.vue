@@ -14,7 +14,6 @@
     <CodeBlock
       :code="code"
       language="javascript"
-      show-label
       title="Small"
       :show-line-numbers="false"
     />
@@ -22,7 +21,6 @@
       :code="code"
       language="javascript"
       size="medium"
-      show-label
       title="Medium"
       :show-line-numbers="false"
     />

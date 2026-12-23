@@ -55,7 +55,7 @@ describe('StatTile', () => {
     expect(view.getByTestId('stat-tile__value').textContent?.trim()).toBe('–')
     expect(view.queryByTestId('stat-tile__unit')).toBeNull()
     expect(view.getByText('No value', { selector: '.sr-only' })).toBeTruthy()
-    expect(view.getByTestId('stat-tile__empty').textContent).toContain('No data')
+    expect(view.getByTestId('stat-tile__empty').textContent).toContain('No Data')
     expect(view.queryByTestId('stat-tile__sparkline')).toBeNull()
   })
 
@@ -74,15 +74,15 @@ describe('StatTile', () => {
     expect(
       view.getByTestId('stat-tile__placeholder').querySelector('svg')?.getAttribute('aria-hidden')
     ).toBe('true')
-    expect(view.getByTestId('stat-tile__empty-label').textContent).toContain('No data')
+    expect(view.getByTestId('stat-tile__empty-label').textContent).toContain('No Data')
   })
 
-  it('draws the placeholder curve with Not enough data when the trend has under two points', () => {
+  it('draws the placeholder curve with Not Enough Data when the trend has under two points', () => {
     const view = mount({ trend: [null, 4, null] })
     expect(view.queryByTestId('stat-tile__sparkline')).toBeNull()
     expect(view.getByTestId('stat-tile__empty')).toHaveAttribute('data-band', 'not-enough-data')
     expect(view.getByTestId('stat-tile__empty')).toHaveAttribute('data-band-shown')
-    expect(view.getByTestId('stat-tile__empty-label').textContent).toContain('Not enough data')
+    expect(view.getByTestId('stat-tile__empty-label').textContent).toContain('Not Enough Data')
   })
 
   it('keeps the band while loading when the tile has a trend, with no label', () => {
@@ -173,7 +173,7 @@ describe('StatTile', () => {
     expect(spark.querySelectorAll('path').length).toBeGreaterThan(0)
   })
 
-  it('says it could not load, never No data, when the value failed to load', () => {
+  it('says it could not load, never No Data, when the value failed to load', () => {
     const view = mount({
       value: 48210,
       delta: 4,
@@ -183,10 +183,10 @@ describe('StatTile', () => {
     const root = view.getByTestId('stat-tile')
     expect(root.hasAttribute('data-error')).toBe(true)
     expect(view.getByTestId('stat-tile__value').textContent?.trim()).toBe('–')
-    expect(view.getByTestId('stat-tile__empty-label').textContent).toContain("Couldn't load")
+    expect(view.getByTestId('stat-tile__empty-label').textContent).toContain("Couldn't Load")
     expect(view.getByTestId('stat-tile__empty')).toHaveAttribute('data-band', 'error')
     expect(view.getByTestId('stat-tile__empty-label').getAttribute('data-severity')).toBe('neutral')
-    expect(view.getByTestId('stat-tile__empty').textContent).not.toContain('No data')
+    expect(view.getByTestId('stat-tile__empty').textContent).not.toContain('No Data')
     expect(view.queryByTestId('stat-tile__delta')).toBeNull()
     expect(view.queryByTestId('stat-tile__sparkline')).toBeNull()
     expect(root.textContent).toContain('The request timed out.')
@@ -194,7 +194,7 @@ describe('StatTile', () => {
 
   it('keeps a tile with no trend at its height on error, with the tag in the delta slot', () => {
     const view = mount({ value: 48210, delta: 4, error: 'The request timed out.' })
-    expect(view.getByTestId('stat-tile__error-label').textContent).toContain("Couldn't load")
+    expect(view.getByTestId('stat-tile__error-label').textContent).toContain("Couldn't Load")
     expect(view.queryByTestId('stat-tile__empty')).toBeNull()
     expect(view.queryByTestId('stat-tile__delta')).toBeNull()
   })
@@ -278,12 +278,12 @@ describe('StatTile', () => {
     const [plain, charted] = view.getAllByTestId('stat-tile')
     for (const tile of [plain, charted]) {
       expect(tile?.textContent).toContain("Couldn't load. The metrics service timed out.")
-      expect(tile?.textContent).not.toContain('No data')
+      expect(tile?.textContent).not.toContain('No Data')
     }
     expect(plain?.querySelector('[data-testid="stat-tile__error-label"]')).not.toBeNull()
     expect(charted?.querySelector('[data-testid="stat-tile__sparkline"]')).toBeNull()
     expect(charted?.querySelector('[data-testid="stat-tile__empty"]')?.textContent).toContain(
-      "Couldn't load"
+      "Couldn't Load"
     )
     await expectNoA11yViolations(view.container)
   })
@@ -339,7 +339,7 @@ describe('StatTile', () => {
     expect(root).toHaveAttribute('aria-busy', 'true')
   })
 
-  it('renders the Empty example as a dash, the charted tile over the No data band', () => {
+  it('renders the Empty example as a dash, the charted tile over the No Data band', () => {
     const view = render(Empty)
     const values = view.getAllByTestId('stat-tile__value').map((el) => el.textContent?.trim())
     expect(values).toEqual(['–', '–'])
@@ -347,10 +347,10 @@ describe('StatTile', () => {
     expect(view.getByTestId('stat-tile__empty')).toHaveAttribute('data-band', 'no-data')
   })
 
-  it('renders the NotEnoughData example with the Not enough data band', () => {
+  it('renders the NotEnoughData example with the Not Enough Data band', () => {
     const view = render(NotEnoughData)
     expect(view.getByTestId('stat-tile__empty')).toHaveAttribute('data-band', 'not-enough-data')
-    expect(view.getByTestId('stat-tile__empty-label').textContent).toContain('Not enough data')
+    expect(view.getByTestId('stat-tile__empty-label').textContent).toContain('Not Enough Data')
   })
 
   it('counts the CountUp example to the new value when Refresh is pressed', async () => {

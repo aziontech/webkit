@@ -163,7 +163,7 @@ Then delete `sample.ts` and its import.
 - **Step titles:** short nouns, e.g. "Where it runs", "General", "List settings", "Project", "Domain and deployment".
 - **Step descriptions:** one sentence with a period, e.g. "Select the policy whose rules match it. It needs IP filtering on."
 - **Chooser:** the line under the heading says what to do, e.g. "Choose a policy to continue"; the search placeholder and `aria-label` name what is found, e.g. "Find policy".
-- **Module tag:** the missing module and its state, e.g. "IP filtering off".
+- **Module tag:** the missing module and its state, e.g. "IP Filtering Off".
 - **Module alert:** the consequence in one sentence, e.g. "acme-staging has IP filtering off, so no rule reads this list until the module is on."
 - **Escape routes:** verb first, e.g. "Create policy", "Continue without a policy".
 - **Required message:** "This field is required.", or what to do, e.g. "Select the project this service serves, or create a new one."

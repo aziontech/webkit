@@ -44,7 +44,7 @@ export const CONSOLE_COPY = {
   withinLimits: 'All products within limits',
   nearLimitSummary: (count: number) =>
     count === 1 ? '1 product near the limit' : `${count} products near the limit`,
-  nearLimitTag: (count: number) => `${count} near limit`,
+  nearLimitTag: (count: number) => `${count} Near Limit`,
   planUsageTrigger: (summary: string) => `Plan usage: ${summary}`,
   planUsageList: (summary: string) => `Plan usage, ${summary}`,
   limitOf: ' of ',

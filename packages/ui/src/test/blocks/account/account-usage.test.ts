@@ -24,7 +24,7 @@ describe('account/account-usage', () => {
       'Observe'
     ])
     expect(view.getAllByTestId('usage-bands__item')).toHaveLength(6)
-    expect(view.getByTestId('account-usage__plan').textContent).toContain('Pro plan')
+    expect(view.getByTestId('account-usage__plan').textContent).toContain('Pro Plan')
     await expectNoA11yViolations(view.container)
   })
 
@@ -51,7 +51,7 @@ describe('account/account-usage', () => {
     expect(sql.closest('[data-severity]')?.getAttribute('data-severity')).toBe('info')
     expect(
       view.getAllByTestId('usage-bands__near-count').map((tag) => tag.textContent?.trim())
-    ).toEqual(['1 near limit', '1 near limit'])
+    ).toEqual(['1 Near Limit', '1 Near Limit'])
   })
 
   it('puts limits with no group in one Plan limits band', () => {

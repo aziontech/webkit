@@ -18,14 +18,12 @@
         <CodeBlock
           :tabs="[{ label: 'JSON', value: 'input', code: input, language: 'json' }]"
           :show-line-numbers="false"
-          show-label
         />
       </template>
       <template #output>
         <CodeBlock
           :tabs="[{ label: 'JSON', value: 'output', code: output, language: 'json' }]"
           :show-line-numbers="false"
-          show-label
         />
       </template>
     </ToolCall>
@@ -39,7 +37,6 @@
         <CodeBlock
           :tabs="[{ label: 'JSON', value: 'error', code: failure, language: 'json' }]"
           :show-line-numbers="false"
-          show-label
         />
       </template>
     </ToolCall>

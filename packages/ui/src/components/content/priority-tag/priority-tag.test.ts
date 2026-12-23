@@ -18,7 +18,7 @@ const LEVELS = [
   ['high', 'High'],
   ['medium', 'Medium'],
   ['low', 'Low'],
-  ['none', 'No priority']
+  ['none', 'No Priority']
 ] as const
 
 const SIZES = ['small', 'medium'] as const
@@ -30,7 +30,7 @@ describe('PriorityTag', () => {
     const root = getByTestId('priority-tag')
     expect(root).toHaveAttribute('data-priority', 'none')
     expect(root).toHaveAttribute('data-size', 'medium')
-    expect(getByTestId('priority-tag__label')).toMatchTextContent('Priority: No priority')
+    expect(getByTestId('priority-tag__label')).toMatchTextContent('Priority: No Priority')
   })
 
   it('lets a consumer data-testid win and derives the inner ids from it', () => {

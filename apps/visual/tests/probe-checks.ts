@@ -6,6 +6,7 @@ import { expect, type Page } from '@playwright/test'
 
 import { findDoubledLines } from './doubled-lines'
 import { findShortEmptyStates } from './empty-fill'
+import { findLowercaseTags } from './tag-case'
 import { findTightRegions } from './region-gaps'
 import { findMixedRowOutlines } from './row-outlines'
 import { findIdleScrollArrows } from './scroll-arrows'
@@ -68,6 +69,16 @@ export async function expectHeightScale(page: Page, assert: Assert = expect) {
         timeout: 10_000
       }
     )
+    .toEqual([])
+}
+
+export async function expectTagCase(page: Page, assert: Assert = expect) {
+  await assert
+    .poll(() => page.evaluate(findLowercaseTags), {
+      message:
+        'a tag label starts every word with a capital letter (Read-only, Last Used, Shared by 3 Services); a raw value belongs in code, not in a tag',
+      timeout: 10_000
+    })
     .toEqual([])
 }
 

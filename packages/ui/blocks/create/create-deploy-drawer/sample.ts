@@ -374,7 +374,7 @@ export const sampleEnvironments: DeployDrawerEnvironment[] = [
   {
     name: 'Production',
     description: 'Live traffic. One version serves the domain, and deploying replaces it.',
-    tag: 'Last used'
+    tag: 'Last Used'
   },
   {
     name: 'Preview',
@@ -589,7 +589,7 @@ export const sampleEnvironmentChoices = (alsoDeploys: string[]): DeployDrawerEnv
         disabled: true
       }
     if (alsoDeploys.includes(entry.name))
-      return { ...entry, tag: 'Also deploys', tagSeverity: 'warning' }
+      return { ...entry, tag: 'Also Deploys', tagSeverity: 'warning' }
     return {
       ...entry,
       tag: entry.name === sampleLastUsedEnvironment ? 'Last used' : '',
@@ -858,7 +858,7 @@ export const sampleProjectEnvironments: DeployDrawerProjectEnvironment[] = [
   {
     name: 'Production',
     description: 'Live traffic. One version serves the domain, and deploying replaces it.',
-    tag: 'Last used',
+    tag: 'Last Used',
     setting: { name: 'shared-storefront', shared: true, projects: ['project-05', 'project-09'] }
   },
   {
@@ -900,7 +900,7 @@ export const sampleResourceDeployments: DeployDrawerEnvironment[] = [
   {
     name: 'web-app-production',
     description: 'Serves app.example.com. Deploying replaces the version it runs.',
-    tag: 'Last used'
+    tag: 'Last Used'
   },
   {
     name: 'web-app-staging',

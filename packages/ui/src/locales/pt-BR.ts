@@ -1236,7 +1236,7 @@ export const ptBR: Messages = {
     high: 'Alta',
     medium: 'Média',
     low: 'Baixa',
-    none: 'Sem prioridade'
+    none: 'Sem Prioridade'
   },
   progress: {
     label: 'Progresso'
@@ -1416,9 +1416,9 @@ export const ptBR: Messages = {
   },
   statTile: {
     noValue: 'Sem valor',
-    noData: 'Sem dados',
-    notEnoughData: 'Dados insuficientes',
-    loadError: 'Não foi possível carregar',
+    noData: 'Sem Dados',
+    notEnoughData: 'Dados Insuficientes',
+    loadError: 'Não Foi Possível Carregar',
     loadErrorWithReason: 'Não foi possível carregar. {reason}',
     better: 'melhor',
     worse: 'pior',
@@ -1631,7 +1631,7 @@ export const ptBR: Messages = {
     share: 'Parcela do rastreamento',
     percent: '{value}%',
     failed: 'Falhou',
-    running: 'Em execução',
+    running: 'Em Execução',
     attributes: 'Atributos',
     milliseconds: '{value} ms',
     seconds: '{value} s',
@@ -1639,8 +1639,8 @@ export const ptBR: Messages = {
     resetZoom: 'Redefinir zoom',
     zoomStart: 'Início do zoom',
     zoomEnd: 'Fim do zoom',
-    slowest: 'Mais lento',
-    criticalPath: 'Caminho crítico',
+    slowest: 'Mais Lento',
+    criticalPath: 'Caminho Crítico',
     view: 'Visualização',
     waterfall: 'Cascata',
     timeline: 'Linha do tempo',

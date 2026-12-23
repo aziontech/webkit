@@ -1,7 +1,7 @@
 export const USAGE_COPY = {
   title: 'Usage',
   description: 'What your plan includes each month and how much this billing cycle used.',
-  planTag: (plan: string) => `${plan} plan`,
+  planTag: (plan: string) => `${plan} Plan`,
   changePlan: 'Change plan',
   loading: 'Loading the usage',
   retry: 'Try again',
@@ -15,7 +15,7 @@ export const USAGE_COPY = {
   ungrouped: 'Plan limits',
   bandHint: (plan: string) =>
     `What ${plan || 'your plan'} includes each month and how much this cycle used. Usage past a limit is billed at the rate under it.`,
-  nearLimit: (count: number) => `${count} near limit`,
+  nearLimit: (count: number) => `${count} Near Limit`,
   usedOf: ' of ',
   usedAriaLabel: (label: string) => `${label} used`
 }

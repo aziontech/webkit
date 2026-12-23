@@ -25,7 +25,7 @@ One `SettingsGroup` per product family, in the order the plan lists them (`group
 
 ### C. Usage row — `Progress`, `Tag` (required)
 
-The row title is the metered amount and its description the rate past the limit. Its control is used of included (`88 GB / 100 GB`) and the share, over a small rounded `Progress` named `<label> used`. The bar is `info` (blue) inside the limit and `warning` (yellow) from 80%, and a band with rows near the limit shows a small warning `Tag` with the count (`1 near limit`) in its `info` slot, beside the heading.
+The row title is the metered amount and its description the rate past the limit. Its control is used of included (`88 GB / 100 GB`) and the share, over a small rounded `Progress` named `<label> used`. The bar is `info` (blue) inside the limit and `warning` (yellow) from 80%, and a band with rows near the limit shows a small warning `Tag` with the count (`1 Near Limit`) in its `info` slot, beside the heading.
 
 ### D. No plan and no usage — `EmptyState` (conditional)
 
@@ -70,7 +70,7 @@ To go live, render the page from a route that owns the request, send `change-pla
 
 - **Page title:** "Usage"; description: "What your plan includes each month and how much this billing cycle used."
 - **Plan:** `Pro plan`; action `Change plan`.
-- **Bands:** `Build`, `Secure`, `Store`, `Observe`; tag `1 near limit`; hint "What Pro includes each month and how much this cycle used. Usage past a limit is billed at the rate under it."
+- **Bands:** `Build`, `Secure`, `Store`, `Observe`; tag `1 Near Limit`; hint "What Pro includes each month and how much this cycle used. Usage past a limit is billed at the rate under it."
 - **Row:** `Object Storage`, `Then as low as $0.021 per GB-month`, `88 GB / 100 GB`, `88%`.
 - **Empty:** "No plan yet", "Choose a plan to see what it includes each month and how much the account used.", `Choose a plan`; "No usage yet", "Limits and usage appear here when the first billing cycle starts."
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.

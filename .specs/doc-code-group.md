@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 3515a4ca0845e271570ab2a0715e3925b70f8b45f8ac3313640898f31aaea872
+checksum: f5b264ced89c02867e5399ea4998fbc83a12476f7e3c748014155b29b1ddb50f
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -64,13 +64,13 @@ One or more code samples of the same thing in different languages or package man
 | Prop              | Type                   | Default  | Required | JSDoc                                                                                                                                                             |
 | ----------------- | ---------------------- | -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `samples`         | `DocCodeGroupSample[]` | `[]`     | false    | The samples, in tab order: `{ label?, language?, fileName?, code, output? }`. One renders a plain block, several render a joined tab strip; none renders nothing. |
-| `showLineNumbers` | `boolean`              | `false`  | false    | Shows the line-number gutter.                                                                                                                                     |
+| `showLineNumbers` | `boolean`              | —        | false    | Shows the line-number gutter. Unset, it follows `CodeBlock`: code of two lines or more shows it; a command, an output and a single line do not.                   |
 | `showLabel`       | `boolean`              | `true`   | false    | Shows the label header (the sample label or the language name) on a single sample.                                                                                |
 | `type`            | `'code' \| 'output'`   | `'code'` | false    | What the samples hold: `code` the reader runs, or `output` — what a command prints — drawn muted under an "Output" label, without a copy control.                 |
 
 `DocCodeGroupSample` is `{ label?, language?, fileName?, code, output? }`: `label` falls back to the language's readable name; `output` is what `code` prints, drawn in its own "Output" block under the sample while that sample is the active tab.
 
-The defaults differ from `CodeBlock` on purpose: `showLineNumbers` is `false` and `showLabel` is `true` here (prose code samples are short, and the label names the sample), while `CodeBlock` shows line numbers and hides the label. `samples` is this component's name for `CodeBlock`'s `tabs`, after Mintlify's `CodeGroup`.
+The defaults are the ones of `CodeBlock`, so a sample looks the same through either: the label bar is always there and the line numbers follow the content. `samples` is this component's name for `CodeBlock`'s `tabs`, after Mintlify's `CodeGroup`.
 
 ## Events
 

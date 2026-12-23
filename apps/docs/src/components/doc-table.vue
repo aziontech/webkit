@@ -6,7 +6,7 @@
   import { type HtmlAlign, plainText } from '../lib/html-tables'
   import { isCodeCell, isPlainHeader, unionCell } from '../lib/type-values'
   import RawHtml from './raw-html.vue'
-  import UnionTags from './union-tags.vue'
+  import UnionValues from './union-values.vue'
 
   const props = withDefaults(
     defineProps<{ head: string[]; rows: string[][]; align?: HtmlAlign[]; caption?: string }>(),
@@ -71,7 +71,7 @@
           :html="text(value)"
         />
       </span>
-      <UnionTags
+      <UnionValues
         v-if="unionCell(text(value)).length"
         :values="unionCell(text(value))"
       />

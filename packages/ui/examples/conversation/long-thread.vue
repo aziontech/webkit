@@ -172,7 +172,6 @@
                   :code="message.tool.output"
                   language="json"
                   :show-line-numbers="false"
-                  show-label
                 />
               </template>
             </ToolCall>
@@ -208,8 +207,6 @@
               <CodeBlock
                 code="azion deploy --env production"
                 language="bash"
-                :show-line-numbers="false"
-                show-label
               />
             </ToolApproval>
             <ResponseBranches
@@ -231,7 +228,6 @@
                     <CodeBlock
                       :code="message.versions[index].command"
                       language="bash"
-                      :show-line-numbers="false"
                       :copyable="false"
                       :bordered="false"
                     />

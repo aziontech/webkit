@@ -4,5 +4,5 @@ export const priorityTag = {
   high: 'High',
   medium: 'Medium',
   low: 'Low',
-  none: 'No priority'
+  none: 'No Priority'
 } as const

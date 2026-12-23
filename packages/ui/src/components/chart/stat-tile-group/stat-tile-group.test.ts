@@ -93,7 +93,7 @@ describe('StatTileGroup', () => {
     )
     expect(view.queryAllByTestId('users__error-label')).toHaveLength(beside)
     expect(view.getByTestId('users__empty').hasAttribute('data-band-row')).toBe(beside === 0)
-    expect(view.getByTestId('users__empty-label').textContent).toContain("Couldn't load")
+    expect(view.getByTestId('users__empty-label').textContent).toContain("Couldn't Load")
   })
 
   it('renders the fallback data-testid and lets a consumer override it', () => {

@@ -39,7 +39,6 @@
       <CodeBlock
         :code="command"
         language="bash"
-        :show-line-numbers="false"
         :copyable="false"
         :bordered="false"
       />
