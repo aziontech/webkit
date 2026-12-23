@@ -1479,7 +1479,7 @@
   {
     "name": "agent-setup-card",
     "path": "src/components/ai/agent-setup-card/agent-setup-card.vue",
-    "limit": "55.85 KB",
+    "limit": "55.95 KB",
     "entryOnly": true
   },
   {

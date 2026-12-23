@@ -176,14 +176,14 @@ test('the available-in line explains itself with a Hint and no link', () => {
 test('the available-in surfaces keep their order and hide Generative UI outside the catalog', () => {
   const labels = (channels: ComponentChannel[], generative: boolean) =>
     availableWays(channels, generative).map((way) => way.label)
-  assert.deepEqual(labels(['app', 'chat', 'docs'], false), ['Vue app', 'Docs (MDX)'])
+  assert.deepEqual(labels(['app', 'chat', 'docs'], false), ['Vue App', 'Docs (MDX)'])
   assert.deepEqual(labels(['site', 'chat', 'docs', 'app'], true), [
-    'Vue app',
+    'Vue App',
     'Generative UI',
     'Docs (MDX)',
-    'Site (page JSON)'
+    'Site (Page JSON)'
   ])
-  assert.deepEqual(labels([], false), ['Vue app'])
+  assert.deepEqual(labels([], false), ['Vue App'])
 })
 
 test('the available-in hint names each surface in one sentence', () => {
