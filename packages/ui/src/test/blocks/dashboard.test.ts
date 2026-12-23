@@ -42,19 +42,28 @@ const whenStill = async (el: HTMLElement) => {
 }
 
 const pickMenuOption = async (trigger: HTMLElement, label: string) => {
-  await whenStill(trigger)
-  await userEvent.click(trigger)
-  const option = await waitFor(() => {
-    const found = Array.from(document.querySelectorAll('[role="menuitem"]')).find(
+  const menuOption = () =>
+    Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find(
       (node) => node.textContent?.trim() === label
     )
-    if (!found) throw new Error(`no ${label}`)
-    const { left, top } = found.getBoundingClientRect()
-    if (left < 0 || top < 0) throw new Error(`${label} is not placed yet`)
-    return found as HTMLElement
-  })
-  await userEvent.click(option)
+  await waitFor(
+    async () => {
+      await whenStill(trigger)
+      if (trigger.getAttribute('aria-expanded') !== 'true') await userEvent.click(trigger)
+      const option = await waitFor(() => {
+        const found = menuOption()
+        if (!found) throw new Error(`no ${label}`)
+        const { left, top } = found.getBoundingClientRect()
+        if (left < 0 || top < 0) throw new Error(`${label} is not placed yet`)
+        return found
+      })
+      await whenStill(option)
+      await userEvent.click(option, { timeout: 2_000 })
+    },
+    { timeout: 14_000, interval: 50 }
+  )
 }
+
 describe('dashboard blocks', () => {
   it('ships one block per data shape, with no merged or off-domain dashboard left', () => {
     const ids = Object.keys(import.meta.glob('../../../blocks/dashboard/*/block.json')).map(
