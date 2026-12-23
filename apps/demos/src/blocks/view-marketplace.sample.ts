@@ -32,7 +32,7 @@ export const sampleIntegrations: MarketplaceIntegration[] = [
     'Request Signer',
     'Acme',
     'az az-key',
-    'Access control',
+    'Access Control',
     'firewall',
     'Sign every request with a rotating key, so the origin only answers traffic that passed through.',
     { featured: true }
@@ -42,7 +42,7 @@ export const sampleIntegrations: MarketplaceIntegration[] = [
     'Waiting Room',
     'Acme',
     'az az-hourglass',
-    'Traffic management',
+    'Traffic Management',
     'application',
     'Queue visitors during a traffic surge and let them in as capacity frees up.',
     { featured: true, installedOn: ['storefront'] }
@@ -52,7 +52,7 @@ export const sampleIntegrations: MarketplaceIntegration[] = [
     'Bot Score',
     'Acme',
     'az az-shield',
-    'Bot management',
+    'Bot Management',
     'firewall',
     'Score each request on known bot behaviour and block the ones above your threshold.',
     { featured: true }
@@ -80,7 +80,7 @@ export const sampleIntegrations: MarketplaceIntegration[] = [
     'Signed URLs',
     'Azion',
     'az az-link',
-    'Access control',
+    'Access Control',
     'firewall',
     'Issue links that expire, so protected files can only be fetched for a limited time.',
     { installedOn: ['docs', 'api'] }
@@ -90,7 +90,7 @@ export const sampleIntegrations: MarketplaceIntegration[] = [
     'Rate Guard',
     'Acme',
     'az az-sliders-horizontal',
-    'Access control',
+    'Access Control',
     'firewall',
     'Limit how many requests one client can make in a window, per path or per key.'
   ),
@@ -99,7 +99,7 @@ export const sampleIntegrations: MarketplaceIntegration[] = [
     'Payload Limit',
     'Azion',
     'az az-box',
-    'Traffic management',
+    'Traffic Management',
     'firewall',
     'Refuse request bodies above a size you set, before they reach the origin.'
   ),
@@ -117,7 +117,7 @@ export const sampleIntegrations: MarketplaceIntegration[] = [
     'Phone Check',
     'Acme',
     'az az-phone',
-    'Fraud prevention',
+    'Fraud Prevention',
     'firewall',
     'Validate phone numbers on sign-up forms and flag numbers linked to fraud.'
   ),
@@ -135,7 +135,7 @@ export const sampleIntegrations: MarketplaceIntegration[] = [
     'Scheduled Block',
     'Azion',
     'az az-calendar-x',
-    'Access control',
+    'Access Control',
     'firewall',
     'Close an application to traffic on a schedule, such as outside business hours.'
   )
@@ -145,7 +145,7 @@ export const sampleSolution = {
   id: 'waiting-room',
   name: 'Waiting Room',
   vendor: 'Acme',
-  category: 'Traffic management',
+  category: 'Traffic Management',
   context: 'Application',
   version: '1.4.0',
   updated: 'Oct 30, 2026',

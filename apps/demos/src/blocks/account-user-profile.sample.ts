@@ -38,7 +38,7 @@ export const sampleProfile: UserProfileData = {
   firstName: 'Jane',
   lastName: 'Doe',
   handle: 'jane.doe',
-  role: 'Account owner',
+  role: 'Account Owner',
   email: 'jane.doe@example.com',
   avatar: janeDoeAvatar,
   alternateEmails: ['jane.doe@example.com', 'ops@example.com'],

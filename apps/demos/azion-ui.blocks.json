@@ -616,7 +616,7 @@
           "path": "src/blocks/account-hierarchy.sample.ts",
           "source": "blocks/account/account-hierarchy/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:54240d90cd3ff1887a72fe512b1c19bbf55810f4a379f291d3a7e21e6722dad1"
+          "checksum": "sha256:206dc73fac27afa75c77f5cd25aa86766eae29a0d25743379e8183da11df1c35"
         },
         {
           "path": "src/blocks/account-hierarchy.use-hierarchy-filter.ts",
@@ -1090,7 +1090,7 @@
           "path": "src/blocks/account-team-permissions.team-permissions-copy.ts",
           "source": "blocks/account/account-team-permissions/lib/team-permissions-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:3ba9551b507f30f3043859fff8eee3a2b4e18c262f4447f504e4d785368ad617"
+          "checksum": "sha256:c0dcad305cd1e187519ec0b5300eaaab001a79b47b21232ac93bd4ada614d3fc"
         },
         {
           "path": "src/blocks/account-team-permissions.vue",
@@ -1242,7 +1242,7 @@
           "imports": {
             "./user-profile-model": "./account-user-profile.user-profile-model"
           },
-          "checksum": "sha256:37ec2053dd6f6385a488c65d6b57d081c2e9f4da7ec0d91a8a4893800b8bd805"
+          "checksum": "sha256:394d2557f10bc77efb4a34a3a43c6681c78073655ff660fd0fe706b08076025d"
         },
         {
           "path": "src/blocks/account-user-profile.use-profile-focus.ts",
@@ -4106,7 +4106,7 @@
           "path": "src/blocks/detail-customer.sample.ts",
           "source": "blocks/detail/detail-customer/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:9d3873002f7574da3a7f182d17e8b0c1242f4fc7d377354d25a872a6ee3d4c9c"
+          "checksum": "sha256:c983a123f75d34c26a36e7d43e53de7017d4edf0fbf6961940ef41466e849800"
         },
         {
           "path": "src/blocks/detail-customer.vue",
@@ -6607,7 +6607,7 @@
           "path": "src/blocks/settings-canned-responses.sample.ts",
           "source": "blocks/settings/settings-canned-responses/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:89c7d4dd7a45880a7ced5a708eb831ea23bf1b5c55c147c9080bd5dab1929aa2"
+          "checksum": "sha256:71d4086092689a28bee5cd80509695dfaa7506c35cfe0fcf90e49cd141fa366b"
         },
         {
           "path": "src/blocks/settings-canned-responses.vue",
@@ -8388,7 +8388,7 @@
           "path": "src/blocks/view-marketplace.sample.ts",
           "source": "blocks/view/view-marketplace/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:293ab6bb96fc6475e7cce5387d80ce23680b1596e292fd2e1901c65454e05459"
+          "checksum": "sha256:60c0882d2c0dd711a3a817306578b6d1cbd935f047dfc2e64317026c51bbe542"
         },
         {
           "path": "src/blocks/view-marketplace.use-view-marketplace.ts",

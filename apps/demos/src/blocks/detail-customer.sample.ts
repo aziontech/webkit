@@ -20,7 +20,7 @@ export const sampleCustomer: DetailCustomerCustomer = {
   language: 'English (United States)',
   organization: 'Acme Inc.',
   organizationHref: '/tickets?organization=Acme%20Inc.',
-  tags: ['enterprise', 'billing', 'priority-support'],
+  tags: ['Enterprise', 'Billing', 'Priority Support'],
   customerSince: '2024-03-12T15:00:00Z',
   avatarSrc: janeDoeAvatar
 }
