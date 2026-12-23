@@ -12,7 +12,7 @@ export function firstPaintProbe() {
   const cards = [...document.querySelectorAll('[data-gallery-example]')]
   const cardBoxes = cards.map((card) => {
     const box = card.getBoundingClientRect()
-    return { width: Math.round(box.width), height: Math.round(box.height) }
+    return { y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) }
   })
   for (const element of document.querySelectorAll(SELECTOR)) {
     const tag = element.tagName.toLowerCase()
@@ -67,18 +67,21 @@ function movedByStage(box, painted, settled) {
       painted.boxes.some((other) => other.card === box.card && other.tag === box.tag)
     )
   }
+  const grewAbove = (before, after, other) =>
+    before.some(
+      (part, index) =>
+        part.y + part.height <= other.y + 1 &&
+        after[index] !== undefined &&
+        !close(after[index].height, part.height)
+    )
   return painted.boxes.some(
     (other) =>
       other.tag === box.tag &&
       other.text === box.text &&
       close(other.width, box.width) &&
       close(other.height, box.height) &&
-      painted.stages.some(
-        (stage, index) =>
-          stage.y + stage.height <= other.y + 1 &&
-          settled.stages[index] !== undefined &&
-          !close(settled.stages[index].height, stage.height)
-      )
+      (grewAbove(painted.stages, settled.stages, other) ||
+        grewAbove(painted.cards, settled.cards, other))
   )
 }
 
