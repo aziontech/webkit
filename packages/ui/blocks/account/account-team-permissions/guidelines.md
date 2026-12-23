@@ -25,7 +25,7 @@ The view-table controls row (`view/view-table`): one `CollectionControls` bound 
 
 ### C. Team table — `Card`, `DataTable`, `DataTablePagination`, `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, `Avatar`, `useCollection` (required)
 
-`DataTable` with `v-bind="tableProps"` in a flush `Card`. Name: a square `Avatar` with the initials, the name as `TableCellLink` to the team's page and its description under it. Permissions: `TableCellTags` shows as many as fit and the rest behind `+N`; a team with every permission shows one `All permissions` tag. Members as a number, Status as `TableCellStatus` (Active, Inactive).
+`DataTable` with `v-bind="tableProps"` in a flush `Card`. Name: a square `Avatar` with the initials, the name as `TableCellLink` to the team's page and its description under it. Permissions: `TableCellTags` shows as many as fit and the rest behind `+N`; a team with every permission shows one `All Permissions` tag. Members as a number, Status as `TableCellStatus` (Active, Inactive).
 
 ### D. Row actions — `DropdownMenu`, `ConfirmDialog` (required)
 
@@ -125,7 +125,7 @@ Then delete `sample.ts` and its import.
 
 - **Translate or reword through `labels`:** every string lives in `lib/team-permissions-copy.ts`; pass `labels` with any key (`{ createTeam: 'Criar time' }`) to replace it. The create and edit pages (`parts/create-team-page.vue`, `parts/edit-team-page.vue`) take the same `labels`.
 - **Title:** `Teams and permissions`. **Create:** `Create team`; the page title is `Create team`, the save button `Create`.
-- **Permissions:** `View <Resource>`, `Edit <Resource>`; the whole set reads `All permissions`.
+- **Permissions:** `View <Resource>`, `Edit <Resource>`; the whole set reads `All Permissions`.
 - **Matrix hint:** `What this team can see and change. 3 of 15 selected.`
 - **Errors:** `This field is required.` under Name; `Select at least one permission.` above the matrix.
 - **Edit:** the page title is `Edit team`, the save button `Save`; `Team "Developers" updated.` after saving.

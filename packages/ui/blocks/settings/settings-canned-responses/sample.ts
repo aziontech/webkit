@@ -15,7 +15,7 @@ export const sampleResponses: CannedResponsesResponse[] = [
   {
     id: 'cr-welcome',
     title: 'Welcome and first reply',
-    folder: 'Getting started',
+    folder: 'Getting Started',
     visibility: 'everyone',
     body: reply(
       'Hi {{ticket.requester.first_name}},',

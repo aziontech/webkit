@@ -6,7 +6,7 @@ export const sampleResources: AccountHierarchyResource[] = [
     name: 'Acme Inc.',
     type: 'organization',
     parentId: null,
-    labels: ['primary'],
+    labels: ['Primary'],
     colors: ['var(--primary)', 'var(--primary)', 'var(--warning)']
   },
   {
@@ -27,7 +27,7 @@ export const sampleResources: AccountHierarchyResource[] = [
     lastAccessed: '2026-11-10T10:00:00Z',
     status: 'Active',
     charges: 1284,
-    labels: ['retail', 'production']
+    labels: ['Retail', 'Production']
   },
   {
     id: 'ws-30422',
@@ -37,7 +37,7 @@ export const sampleResources: AccountHierarchyResource[] = [
     lastAccessed: '2026-11-09T12:00:00Z',
     status: 'Active',
     charges: 612.4,
-    labels: ['production']
+    labels: ['Production']
   },
   {
     id: 'ws-30437',
@@ -64,7 +64,7 @@ export const sampleResources: AccountHierarchyResource[] = [
     type: 'workspace',
     parentId: 'grp-2102',
     status: 'Suspended',
-    labels: ['staging']
+    labels: ['Staging']
   },
   {
     id: 'ws-30470',

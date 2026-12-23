@@ -174,8 +174,8 @@ describe('account-team-permissions#CreateTeam', () => {
 
   it('makes Edit imply View and marks a partly checked group as mixed', async () => {
     const view = render(CreateTeam)
-    const editFirewall = view.getByRole('checkbox', { name: 'Edit firewall' })
-    const viewFirewall = view.getByRole('checkbox', { name: 'View firewall' })
+    const editFirewall = view.getByRole('checkbox', { name: 'Edit Firewall' })
+    const viewFirewall = view.getByRole('checkbox', { name: 'View Firewall' })
     await fireEvent.click(editFirewall)
     await waitFor(() => expect(viewFirewall).toBeChecked())
     await fireEvent.click(viewFirewall)
@@ -220,7 +220,7 @@ describe('account/account-team-permissions EditTeam', () => {
     expect((view.getByLabelText(/^Name\b/) as HTMLInputElement).value).toBe('Developers')
     expect(memberNames()).toEqual(['Ava Wilson', 'Brian Hughes', 'Chloe Park'])
     expect(view.queryByRole('button', { name: 'Save' })).toBeNull()
-    expect(view.getByRole('checkbox', { name: 'Edit applications' })).toBeChecked()
+    expect(view.getByRole('checkbox', { name: 'Edit Applications' })).toBeChecked()
   })
 
   it('opens an API record with extra keys and any order as saved, and keeps a permission it does not know', async () => {
@@ -234,7 +234,7 @@ describe('account/account-team-permissions EditTeam', () => {
     }
     const view = render(EditTeamPage, { props: { team } })
     expect(view.queryByTestId('save-bar')).toBeNull()
-    const logs = view.getByRole('checkbox', { name: 'View logs' })
+    const logs = view.getByRole('checkbox', { name: 'View Logs' })
     await userEvent.click(logs)
     await userEvent.click(await view.findByRole('button', { name: 'Save' }))
     const [saved] = view.emitted('submit')![0] as [{ permissions: string[] }]
