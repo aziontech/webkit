@@ -43,6 +43,17 @@ describe('create-wizard pick lists', () => {
     expect(screen.queryByRole('button', { name: 'Previous' })).toBeNull()
   })
 
+  it('moves along the policies with the arrow keys and answers the step with Space', async () => {
+    render(MultipageCreate)
+    const radios = screen.getAllByRole('radio')
+    radios[0]!.focus()
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}')
+    expect(document.activeElement).toBe(radios[2])
+    expect(screen.getByText('Choose a policy to continue')).toBeTruthy()
+    await userEvent.keyboard(' ')
+    await waitFor(() => expect(screen.queryByText('Choose a policy to continue')).toBeNull())
+  })
+
   it('emits create-policy from the Create policy row under the list', async () => {
     const view = render(MultipageCreate)
     const create = screen.getByRole('button', { name: 'Create policy' })

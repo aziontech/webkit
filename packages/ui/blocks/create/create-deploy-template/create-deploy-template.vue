@@ -213,7 +213,10 @@
         <slot>
           <div
             data-phase="connect"
-            class="flex w-full flex-col items-center gap-(--spacing-xl) data-[phase=success]:my-auto motion-reduce:transition-none! motion-reduce:transform-none!"
+            tabindex="-1"
+            role="group"
+            :aria-label="copy.connectTitle"
+            class="flex w-full outline-none flex-col items-center gap-(--spacing-xl) data-[phase=success]:my-auto motion-reduce:transition-none! motion-reduce:transform-none!"
           >
             <EmptyState
               bordered

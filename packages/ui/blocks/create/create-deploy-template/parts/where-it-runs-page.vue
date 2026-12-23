@@ -4,8 +4,8 @@
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
-  import { onRadioListKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
-  import { computed, nextTick, ref } from 'vue'
+  import { onRadioListFocusKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
+  import { type ComponentPublicInstance, computed, nextTick, ref } from 'vue'
 
   import CreateDeployTemplate, { type DeployTemplateLabels } from '../create-deploy-template.vue'
   import { DEPLOY_TEMPLATE_COPY, type DeployTemplateCopy } from '../deploy-template-copy'
@@ -31,6 +31,7 @@
   const query = ref('')
   const creating = ref(false)
   const newName = ref('')
+  const pageEl = ref<ComponentPublicInstance | null>(null)
   const nameFieldEl = ref<InstanceType<typeof Input> | null>(null)
 
   const matches = computed(() => {
@@ -48,9 +49,11 @@
   })
   const hidden = computed(() => Math.max(0, matches.value.length - visible.value.length))
 
-  const choose = (value: string) => {
+  const choose = async (value: string) => {
     service.value = value
     phase.value = 'connect'
+    await nextTick()
+    pageEl.value?.$el.querySelector<HTMLElement>('[data-phase="connect"]')?.focus()
   }
 
   const startCreating = () => {
@@ -83,6 +86,7 @@
 
 <template>
   <CreateDeployTemplate
+    ref="pageEl"
     data-block="create/create-deploy-template"
     :service="serviceName"
     :labels="labels"
@@ -167,7 +171,7 @@
                     size="small"
                     clickable
                     role="radio"
-                    @keydown="onRadioListKeydown"
+                    @keydown="onRadioListFocusKeydown"
                     :aria-checked="service === option.value"
                     :tabindex="
                       radioListTabIndex(

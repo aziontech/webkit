@@ -18,7 +18,8 @@ function moveInGroup(
   event: KeyboardEvent,
   group: HTMLElement,
   radios: HTMLElement[],
-  index: number
+  index: number,
+  select = true
 ) {
   const step = STEP[event.key]
   if (!step || index < 0 || radios.length < 2) return
@@ -27,10 +28,10 @@ function moveInGroup(
   const next = radios[(index + step * flip + radios.length) % radios.length]!
   event.preventDefault()
   next.focus()
-  next.click()
+  if (select) next.click()
 }
 
-export function onRadioListKeydown(event: KeyboardEvent): void {
+function moveInList(event: KeyboardEvent, select: boolean): void {
   const host = event.currentTarget
   if (!STEP[event.key] || isModified(event) || !(host instanceof HTMLElement)) return
   const group = host.closest<HTMLElement>('[role="radiogroup"]')
@@ -40,8 +41,17 @@ export function onRadioListKeydown(event: KeyboardEvent): void {
     event,
     group,
     radios,
-    radios.findIndex((radio) => radio.contains(document.activeElement))
+    radios.findIndex((radio) => radio.contains(document.activeElement)),
+    select
   )
+}
+
+export function onRadioListKeydown(event: KeyboardEvent): void {
+  moveInList(event, true)
+}
+
+export function onRadioListFocusKeydown(event: KeyboardEvent): void {
+  moveInList(event, false)
 }
 
 export function onNativeRadioKeydown(event: KeyboardEvent): void {

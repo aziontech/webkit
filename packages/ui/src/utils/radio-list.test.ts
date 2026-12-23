@@ -1,13 +1,18 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { onNativeRadioKeydown, onRadioListKeydown, radioListTabIndex } from './radio-list'
+import {
+  onNativeRadioKeydown,
+  onRadioListFocusKeydown,
+  onRadioListKeydown,
+  radioListTabIndex
+} from './radio-list'
 
 afterEach(() => {
   document.body.innerHTML = ''
 })
 
-function mount(dir = 'ltr', on: 'group' | 'radios' = 'group') {
+function mount(dir = 'ltr', on: 'group' | 'radios' | 'none' = 'group') {
   document.body.innerHTML =
     `<div role="radiogroup" aria-label="Projects" dir="${dir}">` +
     '<button role="radio" aria-checked="true" tabindex="0">acme-store</button>' +
@@ -17,7 +22,8 @@ function mount(dir = 'ltr', on: 'group' | 'radios' = 'group') {
   const group = document.querySelector<HTMLElement>('[role="radiogroup"]')!
   const radios = Array.from(group.querySelectorAll<HTMLElement>('[role="radio"]'))
   if (on === 'group') group.addEventListener('keydown', onRadioListKeydown)
-  else radios.forEach((radio) => radio.addEventListener('keydown', onRadioListKeydown))
+  else if (on === 'radios')
+    radios.forEach((radio) => radio.addEventListener('keydown', onRadioListKeydown))
   const clicked: string[] = []
   group.addEventListener('click', (event) =>
     clicked.push((event.target as HTMLElement).textContent ?? '')
@@ -51,6 +57,19 @@ describe('radio list keyboard', () => {
     expect(document.activeElement).toBe(radios[2])
     await userEvent.keyboard('{ArrowDown}')
     expect(document.activeElement).toBe(radios[0])
+    expect(clicked).toEqual(['docs-site', 'acme-store'])
+  })
+
+  it('only moves the focus in a list whose pick leaves the step, so Enter or Space chooses', async () => {
+    const { radios, clicked } = mount('ltr', 'none')
+    for (const radio of radios) radio.addEventListener('keydown', onRadioListFocusKeydown)
+    radios[0]!.focus()
+    await userEvent.keyboard('{ArrowDown}')
+    expect(document.activeElement).toBe(radios[2])
+    expect(clicked).toEqual([])
+    await userEvent.keyboard('{Enter}')
+    expect(clicked).toEqual(['docs-site'])
+    await userEvent.keyboard('{ArrowUp} ')
     expect(clicked).toEqual(['docs-site', 'acme-store'])
   })
 

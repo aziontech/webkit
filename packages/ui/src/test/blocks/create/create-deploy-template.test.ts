@@ -90,6 +90,19 @@ describe('create-deploy-template#WhereItRuns', () => {
     expect(screen.getByText(/deployed to web-prod on every push/)).toBeTruthy()
   })
 
+  it('moves along the services with the arrow keys, picks with Enter and takes focus to Git', async () => {
+    render(WhereItRuns)
+    const radios = screen.getAllByRole('radio')
+    radios[0]!.focus()
+    await userEvent.keyboard('{ArrowDown}')
+    expect(document.activeElement).toBe(radios[1])
+    expect(screen.queryByText('Connect a Git provider')).toBeNull()
+    await userEvent.keyboard('{Enter}')
+    const git = await screen.findByText('Connect a Git provider')
+    await waitFor(() => expect(document.activeElement?.contains(git)).toBe(true))
+    expect(document.activeElement).not.toBe(document.body)
+  })
+
   it('focuses the new service name field when Create service opens it', async () => {
     render(WhereItRuns)
     await fireEvent.click(screen.getByRole('button', { name: 'Create service' }))
