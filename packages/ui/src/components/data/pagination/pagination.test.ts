@@ -717,6 +717,17 @@ describe('Pagination', () => {
       expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth)
     })
 
+    it('keeps the ellipses that belong to a touch phone out of a box a mouse uses', () => {
+      const view = render(Pagination, {
+        props: { total: 60, pageSize: 10, page: 6 },
+        container: boxOf(320)
+      })
+      const ellipses = view.container.querySelectorAll<HTMLElement>('[data-type="more"]')
+
+      expect([...ellipses].map((el) => el.dataset['fit'])).toEqual(['narrow'])
+      expect(view.getAllByRole('button', { name: /^Page \d/ })).toHaveLength(6)
+    })
+
     it('lists the page numbers in a wide box', () => {
       const view = mountIn(900)
 

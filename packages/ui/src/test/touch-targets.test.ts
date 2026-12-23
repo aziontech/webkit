@@ -54,6 +54,7 @@ import ToggleGroupSizes from '../../examples/toggle-group/sizes.vue'
 import TraceZoom from '../../examples/trace/zoom.vue'
 import TreeDefault from '../../examples/tree/default.vue'
 import ConversationHistory from '../components/ai/conversation-history/conversation-history.vue'
+import Pagination from '../components/data/pagination'
 import TableCellLink from '../components/data/table/table-cell-link/table-cell-link.vue'
 import DocHeading from '../components/docs/doc-heading/doc-heading.vue'
 import ThemeSwitcher from '../components/input/theme-switcher/theme-switcher.vue'
@@ -308,6 +309,55 @@ describe('tap targets on a coarse pointer (styled)', () => {
       expect(control.getBoundingClientRect().height).toBeLessThan(44)
       expect(hitSpan(control, 'y')).toBeGreaterThanOrEqual(44)
       expect(hitSpan(control, 'x')).toBeGreaterThanOrEqual(44)
+    })
+
+    it('Pagination buttons answer across 44 x 44, and a phone leaves out the siblings to keep them', async () => {
+      await touch()
+      await page.viewport(520, 844)
+      for (const [width, current, names] of [
+        [342, 1, ['1', '2', '3', '20']],
+        [342, 10, ['1', '10', '20']],
+        [342, 20, ['1', '18', '19', '20']],
+        [480, 10, ['1', '9', '10', '11', '20']]
+      ] as const) {
+        const view = render({
+          render: () =>
+            h('div', { style: `width: ${width}px; padding-block: 4rem` }, [
+              h(Pagination, { total: 200, pageSize: 10, page: current })
+            ])
+        })
+        await settle()
+        const root = view.getByTestId('pagination')
+        const shown = byTestId(view.container as HTMLElement, 'pagination-button').filter(
+          (button) => button.getClientRects().length > 0
+        )
+        const controls = shown.filter((button) => button.dataset['type'] !== 'more')
+        expect(
+          controls
+            .filter((button) => button.dataset['type'] === 'number')
+            .map((button) => button.textContent?.trim())
+        ).toEqual(names)
+        expect(root.scrollWidth).toBeLessThanOrEqual(width)
+        for (const button of controls) {
+          expect(button.getBoundingClientRect().height).toBeLessThanOrEqual(28)
+          expect(hitSpan(button, 'x')).toBeGreaterThanOrEqual(44)
+          expect(hitSpan(button, 'y')).toBeGreaterThanOrEqual(44)
+        }
+        view.unmount()
+      }
+    })
+
+    it('Pagination shares the width of a 288px box between five pages and both steps', async () => {
+      await touch()
+      const view = render({
+        render: () =>
+          h('div', { style: 'width: 288px' }, [h(Pagination, { total: 50, pageSize: 10, page: 3 })])
+      })
+      await settle()
+      const root = view.getByTestId('pagination')
+      expect(root.scrollWidth).toBeLessThanOrEqual(288)
+      for (const button of byTestId(view.container as HTMLElement, 'pagination-button'))
+        expect(button.getBoundingClientRect().width).toBeGreaterThanOrEqual(39)
     })
 
     it('OverflowCount +N answers a tap across 44px of height', async () => {

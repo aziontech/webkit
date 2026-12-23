@@ -47,7 +47,7 @@
   const ROOT_CLASS =
     'relative isolate inline-flex h-full min-w-7 items-center justify-center whitespace-nowrap text-(--text-default) text-button-lg tabular-nums ' +
     'first:rounded-s-(--shape-control) last:rounded-e-(--shape-control) transition-colors duration-moderate-01 ease-productive-entrance ' +
-    'motion-reduce:transition-none ' +
+    'motion-reduce:transition-none pointer-coarse:w-11 pointer-coarse:min-w-fit pointer-coarse:data-[type=more]:w-5 ' +
     'data-[type=number]:not-data-[active]:bg-(--bg-surface) data-[type=more]:bg-(--bg-surface) ' +
     'before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-(--bg-hover) before:opacity-0 before:transition-opacity before:duration-moderate-01 ' +
     "before:ease-productive-entrance motion-reduce:before:transition-none before:content-[''] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-(--bg-active) " +

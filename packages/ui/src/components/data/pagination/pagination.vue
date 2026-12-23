@@ -10,7 +10,9 @@
   import PaginationDescription from './pagination-description/pagination-description.vue'
   import PaginationPageSize from './pagination-page-size/pagination-page-size.vue'
 
-  type PageItem = { type: 'page' | 'more'; value: number; key: string }
+  type PageFit = 'both' | 'wide' | 'narrow'
+  type PageItem = { type: 'page' | 'more'; value: number; key: string; fit: PageFit }
+  type PageWindow = { pages: number[]; moreStart: boolean; moreEnd: boolean }
 
   defineOptions({
     name: 'Pagination',
@@ -89,35 +91,50 @@
     return out
   }
 
-  const pageItems = computed<PageItem[]>(() => {
+  const pageWindow = (siblings: number): PageWindow => {
     const count = pageCount.value
     const current = currentPage.value
-    const siblings = Math.max(0, props.siblingCount)
-
-    const page = (value: number): PageItem => ({ type: 'page', value, key: `page-${value}` })
-    const more = (key: string): PageItem => ({ type: 'more', value: 0, key })
-
-    const totalSlots = siblings * 2 + 5
-    if (count <= totalSlots) return range(1, count).map(page)
+    if (count <= siblings * 2 + 5)
+      return { pages: range(1, count), moreStart: false, moreEnd: false }
 
     const leftSibling = Math.max(current - siblings, 1)
     const rightSibling = Math.min(current + siblings, count)
-    const showLeftMore = leftSibling > 2
-    const showRightMore = rightSibling < count - 1
+    const moreStart = leftSibling > 2
+    const moreEnd = rightSibling < count - 1
     const edgeCount = 3 + 2 * siblings
 
-    if (!showLeftMore && showRightMore) {
-      return [...range(1, edgeCount).map(page), more('more-end'), page(count)]
-    }
-    if (showLeftMore && !showRightMore) {
-      return [page(1), more('more-start'), ...range(count - edgeCount + 1, count).map(page)]
-    }
+    if (!moreStart) return { pages: [...range(1, edgeCount), count], moreStart, moreEnd }
+    if (!moreEnd) return { pages: [1, ...range(count - edgeCount + 1, count)], moreStart, moreEnd }
+    return { pages: [1, ...range(leftSibling, rightSibling), count], moreStart, moreEnd }
+  }
+
+  const pageItems = computed<PageItem[]>(() => {
+    const wide = pageWindow(Math.max(0, props.siblingCount))
+    const narrow = pageWindow(0)
+
+    const more = (key: string, inWide: boolean, inNarrow: boolean): PageItem[] =>
+      inWide || inNarrow
+        ? [
+            {
+              type: 'more',
+              value: 0,
+              key,
+              fit: inWide && inNarrow ? 'both' : inWide ? 'wide' : 'narrow'
+            }
+          ]
+        : []
+    const pages = wide.pages.map<PageItem>((value) => ({
+      type: 'page',
+      value,
+      key: `page-${value}`,
+      fit: narrow.pages.includes(value) ? 'both' : 'wide'
+    }))
     return [
-      page(1),
-      more('more-start'),
-      ...range(leftSibling, rightSibling).map(page),
-      more('more-end'),
-      page(count)
+      ...pages.slice(0, 1),
+      ...more('more-start', wide.moreStart, narrow.moreStart),
+      ...pages.slice(1, -1),
+      ...more('more-end', wide.moreEnd, narrow.moreEnd),
+      ...pages.slice(1).slice(-1)
     ]
   })
 
@@ -194,10 +211,12 @@
         </PaginationDescription>
       </slot>
     </div>
-    <div class="flex flex-auto flex-wrap items-center justify-end gap-(--spacing-xs)">
+    <div
+      class="flex min-w-0 flex-auto flex-wrap items-center justify-end gap-(--spacing-xs) pointer-coarse:gap-y-(--spacing-md)"
+    >
       <div
         role="presentation"
-        class="inline-flex h-(--height-control-sm) items-center rounded-(--shape-control) border-(length:--border-width-default) border-solid border-(--border-default)"
+        class="inline-flex h-(--height-control-sm) min-w-0 items-center rounded-(--shape-control) border-(length:--border-width-default) border-solid border-(--border-default)"
         @keydown="onControlsKeydown"
       >
         <template v-if="dataDriven">
@@ -211,6 +230,8 @@
             v-for="item in pageItems"
             :key="item.key"
             :type="item.type === 'more' ? 'more' : 'number'"
+            :data-fit="item.fit"
+            class="not-pointer-coarse:data-[fit=narrow]:hidden @sm/pagination:data-[fit=narrow]:hidden pointer-coarse:@max-sm/pagination:data-[fit=wide]:hidden"
             :active="item.type === 'page' && item.value === currentPage"
             :aria-label="
               item.type === 'page' ? t('pagination.page', { page: item.value }) : undefined

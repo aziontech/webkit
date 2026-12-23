@@ -3,13 +3,13 @@ name: pagination
 category: data
 structure: composition
 status: implemented
-spec_version: 12
+spec_version: 13
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=483-929
   node_id: 483:929
-checksum: d5d1b8eb49f3670285ec0102a6625b5bbee5a9198f29aa3aace722a26798dbfb
+checksum: edf4beccf144fcc208ecade89fc95193eca2b1db0d5f529acbcdbfef1954bdfe
 created: 2026-06-16
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # Pagination — Component Spec
@@ -189,8 +189,8 @@ _None of its own._ The two-way values above are the root's only emits.
 - `data-active` on PaginationButton mirrors the current-page `active` prop; `aria-current="page"` set when active.
 - `data-disabled` on PaginationButton mirrors the `disabled` prop and `aria-disabled` is set; a disabled number button also gets the `disabled` attribute, while a disabled `previous` or `next` stays focusable (its click is ignored), so focus is never dropped when Next reaches the last page.
 - Data-driven mode: `Previous` is disabled on the first page, `Next` on the last; the current page button is `active` (`aria-current="page"`); the overflow ellipsis (`more`) is non-interactive: an `aria-hidden` `span`, out of the tab order, that emits nothing.
-- Responsive: the root is the `@container/pagination`. The page list stays whole at every width (`siblingCount` already caps it at seven slots, e.g. `1 2 3 4 5 … 60`), so a phone footer reads the same numbered strip as a desktop one, as in the design sample; when the box is too narrow for the info text and the controls on one line, the strip and the page-size control wrap together under the info text, aligned to the end.
-- Touch: the buttons and the page-size select are drawn at 28 px on every pointer. On a coarse pointer (`pointer-coarse:`) each button carries an invisible, `aria-hidden` hit area that extends it to 44 px tall (vertical only: the buttons are butted, so the width stays the drawn 28 px), and the select itself grows to 44 px tall inside its 28 px frame, which draws the border, surface and focus ring; the select's text steps up to 16 px (`text-body-md`) so iOS Safari does not zoom the page when it takes focus.
+- Responsive: the root is the `@container/pagination`. The page list stays whole at every width with a mouse (`siblingCount` already caps it at seven slots, e.g. `1 2 3 4 5 … 60`). On a coarse pointer, a box under 384px drops the siblings (`1 2 3 … 60`, `1 … 30 … 60`), so every button keeps its 44px width; the pages that leave are `data-fit="wide"` and the ellipses that take their place `data-fit="narrow"`, switched in CSS only, and the first, the current and the last page are always there (decision A9-PAG-1); when the box is too narrow for the info text and the controls on one line, the strip and the page-size control wrap together under the info text, aligned to the end.
+- Touch: the buttons and the page-size select are drawn 28 px tall on every pointer. On a coarse pointer (`pointer-coarse:`) each button is 44 px wide (the ellipsis, which is not a control, 20 px) and carries an invisible, `aria-hidden` hit area that extends it to 44 px tall, and the select itself grows to 44 px tall inside its 28 px frame, which draws the border, surface and focus ring; the select's text steps up to 16 px (`text-body-md`) so iOS Safari does not zoom the page when it takes focus.
 
 ## Motion & Animations
 
@@ -234,7 +234,7 @@ _None of its own._ The two-way values above are the root's only emits.
 - Announcements: in data-driven mode a page change (Previous, Next, a number, an arrow key) or a rows-per-page change speaks the new range (`pagination.info`, "Showing 11 to 20 of 30 entries", "of 1 entry" for one) through `useAnnouncer`, the page's one polite live region; the visible range text is not a live region of its own. A DataTable's pagination bar renders this Pagination, so it announces the same way.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
-- Touch target: each button is drawn 28×28 (above the 24×24 minimum of WCAG 2.5.8) so the strip stays compact in a table footer; on a coarse pointer its hit area grows to 28×44 invisibly and the page-size select's to its full width × 44. The width cannot grow because the buttons are butted with no gap; growing the drawn size instead was rejected because it turned the phone footer into an oversized strip that no longer matched the design sample.
+- Touch target: each button is drawn 28×28 with a mouse (above the 24×24 minimum of WCAG 2.5.8) so the strip stays compact in a table footer; on a coarse pointer it is drawn 44 px wide and answers across 44×44, and the page-size select across its full width × 44. The buttons are butted with no gap, so the width is drawn, not added by an invisible layer; the height stays 28 px. When the strip is wider than its box (five pages and both steps on a 320px screen) the buttons share the width evenly instead of overflowing, about 40 px each.
 - WAI-ARIA patterns: `pagination` (a named navigation landmark with `aria-current="page"`). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
