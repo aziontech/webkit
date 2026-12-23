@@ -9009,3 +9009,4 @@ Budget-raise: cli-terminal-section 48 KB → 48.1 KB (measured 48.01 KB): CodeBl
 Budget-raise: feature-tabs-section 59.4 KB → 59.5 KB (measured 59.42 KB): CodeBlock decides its bar and its line numbers from the content, so a command looks the same everywhere (A9-CMD-1).
 Budget-raise: code-block 34.7 KB → 34.8 KB (measured 34.73 KB): CodeBlock decides its bar and its line numbers from the content, so a command looks the same everywhere (A9-CMD-1).
 Budget-raise: agent-setup-card 55.85 KB → 55.95 KB: the setup command draws in the CodeBlock it holds, whose bar and line numbers now follow what the block shows (A9-CMD-1).
+Budget-raise: locales-es 16.85 KB → 16.9 KB (measured 16.85 KB here, a few bytes over on the CI runner): the Spanish tags start every word with a capital, which compresses a little less (A9-TAG-1).
