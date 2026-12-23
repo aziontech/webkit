@@ -8,8 +8,7 @@ const spec: DiagramSpec = {
       key: 'requests',
       type: 'pill',
       title: 'Requests',
-      icon: 'az az-user',
-      active: true
+      icon: 'az az-user'
     },
     {
       key: 'runtime',
@@ -21,29 +20,25 @@ const spec: DiagramSpec = {
         label: 'No cold start',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
       key: 'first',
       type: 'item',
       eyebrow: 'Isolate',
-      title: 'Request 1',
-      active: true
+      title: 'Request 1'
     },
     {
       key: 'second',
       type: 'item',
       eyebrow: 'Isolate',
-      title: 'Request 2',
-      active: true
+      title: 'Request 2'
     },
     {
       key: 'third',
       type: 'item',
       eyebrow: 'Isolate',
-      title: 'Request 3',
-      active: true
+      title: 'Request 3'
     }
   ],
   layout: {

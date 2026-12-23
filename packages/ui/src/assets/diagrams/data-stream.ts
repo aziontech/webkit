@@ -8,16 +8,14 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'Requests',
-      icon: 'az az-user',
-      active: true
+      icon: 'az az-user'
     },
     {
       key: 'workload',
       type: 'card',
       eyebrow: 'Workload',
       title: 'shop.example.com',
-      icon: 'az az-workloads',
-      active: true
+      icon: 'az az-workloads'
     },
     {
       key: 'stream',
@@ -29,7 +27,6 @@ const spec: DiagramSpec = {
         label: 'Near real time',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
@@ -37,8 +34,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'SIEM',
       title: 'Splunk, Datadog',
-      icon: 'az az-chart-bar',
-      active: true
+      icon: 'az az-chart-bar'
     },
     {
       key: 'lake',

@@ -8,16 +8,14 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'Requests',
-      icon: 'az az-user',
-      active: true
+      icon: 'az az-user'
     },
     {
       key: 'workload',
       type: 'card',
       eyebrow: 'Workload',
       title: 'shop.example.com',
-      icon: 'az az-workloads',
-      active: true
+      icon: 'az az-workloads'
     },
     {
       key: 'metrics',
@@ -29,7 +27,6 @@ const spec: DiagramSpec = {
         label: 'Live',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
@@ -37,8 +34,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'Dashboards',
       title: 'Per product, per workload',
-      icon: 'az az-chart-line',
-      active: true
+      icon: 'az az-chart-line'
     },
     {
       key: 'graphql',

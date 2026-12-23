@@ -13,14 +13,12 @@ const spec: DiagramSpec = {
       status: {
         label: 'Live',
         severity: 'success'
-      },
-      active: true
+      }
     },
     {
       key: 'split',
       type: 'pill',
-      title: 'Traffic split',
-      active: true
+      title: 'Traffic split'
     },
     {
       key: 'next',
@@ -32,7 +30,6 @@ const spec: DiagramSpec = {
         label: 'Watching',
         severity: 'info'
       },
-      active: true,
       lit: true
     },
     {

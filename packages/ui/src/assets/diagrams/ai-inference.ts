@@ -8,16 +8,14 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'App',
-      icon: 'az az-comments',
-      active: true
+      icon: 'az az-comments'
     },
     {
       key: 'application',
       type: 'card',
       eyebrow: 'Application',
       title: 'Rule: run the model',
-      icon: 'az az-rules-engine',
-      active: true
+      icon: 'az az-rules-engine'
     },
     {
       key: 'inference',
@@ -29,7 +27,6 @@ const spec: DiagramSpec = {
         label: 'Under 30 ms',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
@@ -37,8 +34,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'SQL Database',
       title: 'Vector search for context',
-      icon: 'az az-sql-database',
-      active: true
+      icon: 'az az-sql-database'
     },
     {
       key: 'lora',

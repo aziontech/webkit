@@ -15,8 +15,7 @@ const spec: DiagramSpec = {
     {
       key: 'paid',
       type: 'pill',
-      title: 'Paid user?',
-      active: true
+      title: 'Paid user?'
     },
     {
       key: 'gpt',
@@ -28,22 +27,19 @@ const spec: DiagramSpec = {
         label: 'Primary',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
       key: 'fallback',
       type: 'pill',
-      title: 'Fallback',
-      active: true
+      title: 'Fallback'
     },
     {
       key: 'claude',
       type: 'item',
       eyebrow: 'Anthropic',
       title: 'Claude Opus 4.7',
-      logo: claudeMark,
-      active: true
+      logo: claudeMark
     },
     {
       key: 'rps',

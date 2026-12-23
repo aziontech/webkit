@@ -8,8 +8,7 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'Traffic',
-      icon: 'az az-globe',
-      active: true
+      icon: 'az az-globe'
     },
     {
       key: 'shield',
@@ -21,7 +20,6 @@ const spec: DiagramSpec = {
         label: 'L3 and L4',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
@@ -29,8 +27,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'Allowed',
       title: 'Reaches the Firewall',
-      icon: 'az az-firewall',
-      active: true
+      icon: 'az az-firewall'
     },
     {
       key: 'dropped',

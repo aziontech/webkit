@@ -29,8 +29,6 @@ export interface DiagramNode {
   logo?: string
   /** Single-ink brand mark, drawn in the current text colour. */
   mark?: string
-  /** Marks the leaf as part of the highlighted path. */
-  active?: boolean
   /** Lights the one leaf the diagram is about. */
   lit?: boolean
 }

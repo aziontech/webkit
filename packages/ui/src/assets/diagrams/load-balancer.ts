@@ -8,16 +8,14 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'User',
-      icon: 'az az-user',
-      active: true
+      icon: 'az az-user'
     },
     {
       key: 'application',
       type: 'card',
       eyebrow: 'Application',
       title: 'Rule: balance the origin pool',
-      icon: 'az az-rules-engine',
-      active: true
+      icon: 'az az-rules-engine'
     },
     {
       key: 'balancer',
@@ -29,7 +27,6 @@ const spec: DiagramSpec = {
         label: '3 origins',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
@@ -37,8 +34,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'Origin',
       title: 'origin-a · us-east',
-      icon: 'az az-server',
-      active: true
+      icon: 'az az-server'
     },
     {
       key: 'west',

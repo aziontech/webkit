@@ -8,16 +8,14 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'Request',
-      icon: 'az az-user',
-      active: true
+      icon: 'az az-user'
     },
     {
       key: 'application',
       type: 'card',
       eyebrow: 'Application',
       title: 'Rule: run a function on /account',
-      icon: 'az az-rules-engine',
-      active: true
+      icon: 'az az-rules-engine'
     },
     {
       key: 'function',
@@ -29,7 +27,6 @@ const spec: DiagramSpec = {
         label: 'No cold start',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
@@ -37,8 +34,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'Answered here',
       title: 'Response from the edge',
-      icon: 'az az-check',
-      active: true
+      icon: 'az az-check'
     },
     {
       key: 'origin',

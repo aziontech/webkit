@@ -8,16 +8,14 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'User',
-      icon: 'az az-user',
-      active: true
+      icon: 'az az-user'
     },
     {
       key: 'application',
       type: 'card',
       eyebrow: 'Application',
       title: 'Rule: dynamic routes',
-      icon: 'az az-rules-engine',
-      active: true
+      icon: 'az az-rules-engine'
     },
     {
       key: 'accelerator',
@@ -25,7 +23,6 @@ const spec: DiagramSpec = {
       eyebrow: 'Application Accelerator',
       title: 'Tuned route, fewer round trips',
       icon: 'az az-application-accelerator',
-      active: true,
       lit: true
     },
     {
@@ -33,8 +30,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'Origin',
       title: 'api.example.com',
-      icon: 'az az-database',
-      active: true
+      icon: 'az az-database'
     },
     {
       key: 'cache',

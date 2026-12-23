@@ -12,8 +12,7 @@ const spec: DiagramSpec = {
     {
       key: 'hit',
       type: 'pill',
-      title: 'Cached response?',
-      active: true
+      title: 'Cached response?'
     },
     {
       key: 'cache',
@@ -25,7 +24,6 @@ const spec: DiagramSpec = {
         label: 'No Tokens Spent',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {

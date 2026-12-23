@@ -8,16 +8,14 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'Request',
-      icon: 'az az-user',
-      active: true
+      icon: 'az az-user'
     },
     {
       key: 'function',
       type: 'card',
       eyebrow: 'Functions',
       title: 'orders-api',
-      icon: 'az az-functions',
-      active: true
+      icon: 'az az-functions'
     },
     {
       key: 'sql',
@@ -29,7 +27,6 @@ const spec: DiagramSpec = {
         label: 'SQLite dialect',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
@@ -37,8 +34,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'Read replica',
       title: 'Nearest data center',
-      icon: 'az az-edge-nodes',
-      active: true
+      icon: 'az az-edge-nodes'
     },
     {
       key: 'primary',

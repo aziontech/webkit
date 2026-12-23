@@ -7,8 +7,7 @@
         key: 'user',
         type: 'pill',
         title: 'User',
-        icon: 'az az-user',
-        active: true
+        icon: 'az az-user'
       },
       {
         key: 'functions',

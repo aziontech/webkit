@@ -8,16 +8,14 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'User',
-      icon: 'az az-user',
-      active: true
+      icon: 'az az-user'
     },
     {
       key: 'routing',
       type: 'card',
       eyebrow: 'Routing',
       title: 'Nearest data center',
-      icon: 'az az-directions',
-      active: true
+      icon: 'az az-directions'
     },
     {
       key: 'workload',
@@ -29,7 +27,6 @@ const spec: DiagramSpec = {
         label: 'Live',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
@@ -37,8 +34,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'Cache',
       title: 'Served from cache',
-      icon: 'az az-layers',
-      active: true
+      icon: 'az az-layers'
     },
     {
       key: 'origin',

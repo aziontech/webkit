@@ -8,8 +8,7 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'User',
-      icon: 'az az-user',
-      active: true
+      icon: 'az az-user'
     },
     {
       key: 'application',
@@ -17,7 +16,6 @@ const spec: DiagramSpec = {
       eyebrow: 'Application',
       title: 'Rules in order, every request',
       icon: 'az az-rules-engine',
-      active: true,
       status: {
         label: '2 phases',
         severity: 'success'
@@ -28,8 +26,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'Deliver',
       title: 'Static assets from cache',
-      icon: 'az az-layers',
-      active: true
+      icon: 'az az-layers'
     },
     {
       key: 'function',

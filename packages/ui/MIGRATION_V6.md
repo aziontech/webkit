@@ -2547,6 +2547,16 @@ the `assets/windsurf-symbol-mono.svg` export stay, as brand marks.
 - **`CodeBlock` names what it shows by default.** `showLabel` is unset: a framed block draws its bar (the language or file name, with the copy button) and a flush one (`:bordered="false"`) does not. Pass `:show-label="false"` to keep a framed block without a bar.
 - **`CodeBlock` and `DocCodeGroup` number code only.** `showLineNumbers` is unset: code of two lines or more shows numbers, and a command, an output and a single line do not. Pass `show-line-numbers` to number them, or `:show-line-numbers="false"` to number nothing.
 
+### `Diagram` nodes take no `active`
+
+`DiagramNode` lost its `active` field, which drew nothing. Remove it from the nodes of a `spec`: the
+highlighted path is the `active` edges, and `lit` marks the one main node.
+
+### `Pagination` on touch
+
+On a touch screen the page buttons are 44px wide. In a box under 384px the list leaves out the pages
+beside the current one (`1 … 30 … 60`). Nothing changes with a mouse.
+
 ## 5. Field report: Azion Console
 
 The codemod ran on a copy of `azion-console-kit` (November 2026). The console declares

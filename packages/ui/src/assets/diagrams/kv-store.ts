@@ -8,16 +8,14 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'Request',
-      icon: 'az az-user',
-      active: true
+      icon: 'az az-user'
     },
     {
       key: 'function',
       type: 'card',
       eyebrow: 'Functions',
       title: 'session-check',
-      icon: 'az az-functions',
-      active: true
+      icon: 'az az-functions'
     },
     {
       key: 'kv',
@@ -29,7 +27,6 @@ const spec: DiagramSpec = {
         label: 'Low latency',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
@@ -37,8 +34,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'get',
       title: 'Value from the edge',
-      icon: 'az az-bolt',
-      active: true
+      icon: 'az az-bolt'
     },
     {
       key: 'put',

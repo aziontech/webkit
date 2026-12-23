@@ -7,16 +7,14 @@
         key: 'user',
         type: 'pill',
         title: 'User',
-        icon: 'az az-user',
-        active: true
+        icon: 'az az-user'
       },
       {
         key: 'routing',
         type: 'card',
         eyebrow: 'Routing',
         title: 'Nearest data center',
-        icon: 'az az-directions',
-        active: true
+        icon: 'az az-directions'
       },
       {
         key: 'workload',
@@ -28,7 +26,6 @@
           label: 'Live',
           severity: 'success'
         },
-        active: true,
         lit: true
       },
       {
@@ -36,8 +33,7 @@
         type: 'item',
         eyebrow: 'Cache',
         title: 'Served from cache',
-        icon: 'az az-cache',
-        active: true
+        icon: 'az az-cache'
       },
       {
         key: 'origin',

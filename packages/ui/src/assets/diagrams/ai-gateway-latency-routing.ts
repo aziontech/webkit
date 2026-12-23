@@ -13,8 +13,7 @@ const spec: DiagramSpec = {
     {
       key: 'realtime',
       type: 'pill',
-      title: 'Real-time task?',
-      active: true
+      title: 'Real-time task?'
     },
     {
       key: 'inference',
@@ -26,7 +25,6 @@ const spec: DiagramSpec = {
         label: 'Under 30 ms',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {

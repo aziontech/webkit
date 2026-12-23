@@ -14,8 +14,7 @@ const spec: DiagramSpec = {
       type: 'card',
       eyebrow: 'Firewall',
       title: 'WAF, rate limits, DDoS',
-      icon: 'az az-firewall',
-      active: true
+      icon: 'az az-firewall'
     },
     {
       key: 'gateway',
@@ -27,7 +26,6 @@ const spec: DiagramSpec = {
         label: 'Key Valid',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
@@ -35,8 +33,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'AI Inference',
       title: 'Models on Azion',
-      icon: 'az az-ai-inference',
-      active: true
+      icon: 'az az-ai-inference'
     },
     {
       key: 'providers',

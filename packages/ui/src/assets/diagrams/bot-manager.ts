@@ -8,16 +8,14 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'Request',
-      icon: 'az az-user',
-      active: true
+      icon: 'az az-user'
     },
     {
       key: 'firewall',
       type: 'card',
       eyebrow: 'Firewall',
       title: 'Rule: run Bot Management',
-      icon: 'az az-firewall',
-      active: true
+      icon: 'az az-firewall'
     },
     {
       key: 'bots',
@@ -29,7 +27,6 @@ const spec: DiagramSpec = {
         label: 'Score 12',
         severity: 'info'
       },
-      active: true,
       lit: true
     },
     {
@@ -37,8 +34,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'Human',
       title: 'Request allowed',
-      icon: 'az az-user',
-      active: true
+      icon: 'az az-user'
     },
     {
       key: 'bot',

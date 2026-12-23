@@ -8,8 +8,7 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'Request',
-      icon: 'az az-user',
-      active: true
+      icon: 'az az-user'
     },
     {
       key: 'firewall',
@@ -17,7 +16,6 @@ const spec: DiagramSpec = {
       eyebrow: 'Firewall',
       title: 'Rules in order, before any code',
       icon: 'az az-firewall',
-      active: true,
       lit: true
     },
     {
@@ -25,32 +23,28 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'Network lists',
       title: 'IP, ASN and country',
-      icon: 'az az-network-lists',
-      active: true
+      icon: 'az az-network-lists'
     },
     {
       key: 'waf',
       type: 'item',
       eyebrow: 'WAF',
       title: 'Payload inspection',
-      icon: 'az az-waf',
-      active: true
+      icon: 'az az-waf'
     },
     {
       key: 'limit',
       type: 'item',
       eyebrow: 'Rate limit',
       title: 'Requests per second',
-      icon: 'az az-clock',
-      active: true
+      icon: 'az az-clock'
     },
     {
       key: 'application',
       type: 'card',
       eyebrow: 'Application',
       title: 'storefront',
-      icon: 'az az-applications',
-      active: true
+      icon: 'az az-applications'
     }
   ],
   layout: {

@@ -8,8 +8,7 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'User',
-      icon: 'az az-user',
-      active: true
+      icon: 'az az-user'
     },
     {
       key: 'workload',
@@ -21,7 +20,6 @@ const spec: DiagramSpec = {
         label: 'TLS on',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
@@ -29,16 +27,14 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'Firewall',
       title: 'WAF, rate limits, network lists',
-      icon: 'az az-firewall',
-      active: true
+      icon: 'az az-firewall'
     },
     {
       key: 'application',
       type: 'item',
       eyebrow: 'Application',
       title: 'storefront',
-      icon: 'az az-applications',
-      active: true
+      icon: 'az az-applications'
     }
   ],
   layout: {

@@ -8,8 +8,7 @@ const spec: DiagramSpec = {
       key: 'users',
       type: 'pill',
       title: 'SaaS users',
-      icon: 'az az-users',
-      active: true
+      icon: 'az az-users'
     },
     {
       key: 'workload',
@@ -20,8 +19,7 @@ const spec: DiagramSpec = {
       status: {
         label: '3 tenants',
         severity: 'info'
-      },
-      active: true
+      }
     },
     {
       key: 'function',
@@ -29,7 +27,6 @@ const spec: DiagramSpec = {
       eyebrow: 'Functions',
       title: 'Route by tenant',
       icon: 'az az-functions',
-      active: true,
       lit: true
     },
     {
@@ -37,8 +34,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'Database',
       title: 'acme-tenants',
-      icon: 'az az-database',
-      active: true
+      icon: 'az az-database'
     }
   ],
   layout: {

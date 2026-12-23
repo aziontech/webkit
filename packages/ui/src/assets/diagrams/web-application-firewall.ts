@@ -8,16 +8,14 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'Request',
-      icon: 'az az-user',
-      active: true
+      icon: 'az az-user'
     },
     {
       key: 'firewall',
       type: 'card',
       eyebrow: 'Firewall',
       title: 'Rule: run the WAF',
-      icon: 'az az-firewall',
-      active: true
+      icon: 'az az-firewall'
     },
     {
       key: 'waf',
@@ -29,7 +27,6 @@ const spec: DiagramSpec = {
         label: 'Blocking',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
@@ -37,8 +34,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'Application',
       title: 'Clean traffic goes on',
-      icon: 'az az-applications',
-      active: true
+      icon: 'az az-applications'
     },
     {
       key: 'blocked',

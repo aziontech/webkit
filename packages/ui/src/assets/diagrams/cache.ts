@@ -8,16 +8,14 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'User',
-      icon: 'az az-user',
-      active: true
+      icon: 'az az-user'
     },
     {
       key: 'application',
       type: 'card',
       eyebrow: 'Application',
       title: 'Cache policy: hold for 60 s',
-      icon: 'az az-rules-engine',
-      active: true
+      icon: 'az az-rules-engine'
     },
     {
       key: 'cache',
@@ -29,7 +27,6 @@ const spec: DiagramSpec = {
         label: 'Hit',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {

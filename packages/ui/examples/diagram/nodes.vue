@@ -12,8 +12,7 @@
         key: 'user',
         type: 'pill',
         title: 'User',
-        icon: 'az az-user',
-        active: true
+        icon: 'az az-user'
       },
       {
         key: 'gateway',
@@ -25,7 +24,6 @@
           label: 'On',
           severity: 'success'
         },
-        active: true,
         lit: true
       },
       {
@@ -37,8 +35,7 @@
         status: {
           label: 'Primary',
           severity: 'info'
-        },
-        active: true
+        }
       },
       {
         key: 'cache',

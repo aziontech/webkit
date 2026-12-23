@@ -8,16 +8,14 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'User',
-      icon: 'az az-user',
-      active: true
+      icon: 'az az-user'
     },
     {
       key: 'application',
       type: 'card',
       eyebrow: 'Application',
       title: 'Rule: origin is a bucket',
-      icon: 'az az-rules-engine',
-      active: true
+      icon: 'az az-rules-engine'
     },
     {
       key: 'storage',
@@ -29,7 +27,6 @@ const spec: DiagramSpec = {
         label: '$0 egress',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
@@ -37,8 +34,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'Cache',
       title: 'Object cached at the edge',
-      icon: 'az az-layers',
-      active: true
+      icon: 'az az-layers'
     },
     {
       key: 's3',

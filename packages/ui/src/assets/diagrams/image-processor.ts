@@ -8,16 +8,14 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'Browser',
-      icon: 'az az-globe',
-      active: true
+      icon: 'az az-globe'
     },
     {
       key: 'application',
       type: 'card',
       eyebrow: 'Application',
       title: 'Rule: optimize images',
-      icon: 'az az-rules-engine',
-      active: true
+      icon: 'az az-rules-engine'
     },
     {
       key: 'processor',
@@ -29,7 +27,6 @@ const spec: DiagramSpec = {
         label: 'Variant cached',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
@@ -37,8 +34,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'Cache',
       title: 'Same variant, no work',
-      icon: 'az az-layers',
-      active: true
+      icon: 'az az-layers'
     },
     {
       key: 'origin',

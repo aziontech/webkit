@@ -13,8 +13,7 @@ const spec: DiagramSpec = {
     {
       key: 'degraded',
       type: 'pill',
-      title: 'Provider degraded?',
-      active: true
+      title: 'Provider degraded?'
     },
     {
       key: 'anthropic',
@@ -33,7 +32,6 @@ const spec: DiagramSpec = {
       eyebrow: 'Amazon Bedrock',
       title: 'Claude Haiku 5.5',
       icon: 'az az-cloud',
-      active: true,
       lit: true
     }
   ],

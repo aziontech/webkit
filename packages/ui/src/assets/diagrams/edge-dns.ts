@@ -8,8 +8,7 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'Resolver',
-      icon: 'az az-globe',
-      active: true
+      icon: 'az az-globe'
     },
     {
       key: 'dns',
@@ -21,7 +20,6 @@ const spec: DiagramSpec = {
         label: 'DNSSEC',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
@@ -29,8 +27,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'A record',
       title: 'Points at the workload',
-      icon: 'az az-workloads',
-      active: true
+      icon: 'az az-workloads'
     },
     {
       key: 'mail',

@@ -8,8 +8,7 @@ const spec: DiagramSpec = {
       key: 'user',
       type: 'pill',
       title: 'Users and attackers',
-      icon: 'az az-triangle-alert',
-      active: true
+      icon: 'az az-triangle-alert'
     },
     {
       key: 'ddos',
@@ -21,7 +20,6 @@ const spec: DiagramSpec = {
         label: 'Mitigated',
         severity: 'success'
       },
-      active: true,
       lit: true
     },
     {
@@ -29,8 +27,7 @@ const spec: DiagramSpec = {
       type: 'item',
       eyebrow: 'Workload',
       title: 'shop.example.com',
-      icon: 'az az-workloads',
-      active: true
+      icon: 'az az-workloads'
     },
     {
       key: 'absorbed',

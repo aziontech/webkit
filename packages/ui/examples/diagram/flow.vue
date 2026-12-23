@@ -5,14 +5,13 @@
     ariaLabel:
       'You run azion deploy in a terminal, in the project folder; the Azion CLI calls the Azion API, which creates the resources in your account.',
     nodes: [
-      { key: 'terminal', type: 'pill', title: 'Terminal', icon: 'az az-desktop', active: true },
+      { key: 'terminal', type: 'pill', title: 'Terminal', icon: 'az az-desktop' },
       {
         key: 'project',
         type: 'card',
         eyebrow: 'Project folder',
         title: 'azion.config.js',
-        icon: 'az az-folder',
-        active: true
+        icon: 'az az-folder'
       },
       {
         key: 'cli',
@@ -20,7 +19,6 @@
         eyebrow: 'Azion CLI',
         title: 'azion deploy',
         icon: 'az az-code',
-        active: true,
         lit: true
       },
       {
