@@ -9014,6 +9014,6 @@ Budget-raise: data-table-pagination 6.35 KB → 6.6 KB (measured 6.57 KB): Pagin
 Budget-raise: card-list 11 KB → 11.05 KB (measured 11.00 KB): Pagination keeps a second, shorter page list for a touch phone so every button is 44px wide (A9-PAG-1).
 Budget-raise: pagination 5.5 KB → 5.75 KB (measured 5.70 KB): Pagination keeps a second, shorter page list for a touch phone so every button is 44px wide (A9-PAG-1).
 Budget-raise: pagination-root 5.4 KB → 5.65 KB (measured 5.60 KB): Pagination keeps a second, shorter page list for a touch phone so every button is 44px wide (A9-PAG-1).
-Budget-raise: console-trace-scene 82.95 KB → 83.2 KB (measured 83.14 KB): the Trace timeline marks failed and slowest spans with an icon, a dashed edge and hover text (A9-TRC-1).
-Budget-raise: trace 38.7 KB → 38.95 KB (measured 38.92 KB): the Trace timeline marks failed and slowest spans with an icon, a dashed edge and hover text (A9-TRC-1).
+Budget-raise: console-trace-scene 82.95 KB → 83.25 KB (measured 83.20 KB): the Trace timeline marks failed and slowest spans with an icon, a dashed edge and hover text (A9-TRC-1).
+Budget-raise: trace 38.7 KB → 39 KB (measured 38.96 KB): the Trace timeline marks failed and slowest spans with an icon, a dashed edge and hover text (A9-TRC-1).
 Budget-raise: stat-tile 10.4 KB → 10.45 KB (measured 10.41 KB): the figure row switches to one line at a different width for each figure face (A9-KPI-1).

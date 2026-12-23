@@ -53,7 +53,8 @@
     service.value = value
     phase.value = 'connect'
     await nextTick()
-    pageEl.value?.$el.querySelector<HTMLElement>('[data-phase="connect"]')?.focus()
+    const page: HTMLElement | undefined = pageEl.value?.$el
+    page?.querySelector<HTMLElement>('[data-phase="connect"]')?.focus()
   }
 
   const startCreating = () => {

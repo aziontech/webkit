@@ -22,7 +22,7 @@
     slowestOf,
     timelineOrderOf
   } from './lib/trace-model'
-  import { axisTicks, barTitle, spanLabel } from './lib/trace-text'
+  import { axisTicks, spanLabel } from './lib/trace-text'
   import TraceDetail from './parts/trace-detail.vue'
   import TraceMinimap from './parts/trace-minimap.vue'
   import TraceRows from './parts/trace-rows.vue'
@@ -192,10 +192,8 @@
     format: formatDuration
   })
 
-  const rowLabel = (row: TracePlaced): string => spanLabel(row, slowestId.value, t, formatDuration)
-  const barLabel = (row: TracePlaced): string =>
-    spanLabel(row, slowestId.value, t, formatDuration, true)
-  const barHover = (row: TracePlaced): string => barTitle(row, slowestId.value, t, formatDuration)
+  const rowLabel = (row: TracePlaced, durationFirst = false): string =>
+    spanLabel(row, slowestId.value, t, formatDuration, durationFirst)
 
   const { toggle, close } = useTraceNavigation({
     gridEl,
@@ -369,8 +367,7 @@
         :slowest-id="slowestId"
         :label="ariaLabel || t('trace.label')"
         :described-by="detail ? detailId : ''"
-        :span-label="barLabel"
-        :span-title="barHover"
+        :span-label="rowLabel"
         :format="formatDuration"
         :dimmed="dimmed"
         :test-id="testId"

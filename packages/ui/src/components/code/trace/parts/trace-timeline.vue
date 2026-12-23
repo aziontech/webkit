@@ -1,4 +1,7 @@
 <script setup lang="ts">
+  import { useTranslate } from '../../../../composables/use-translate'
+  import * as en from '../../../../locales/en'
+  import { barTitle } from '../lib/trace-text'
   import type { TraceLane, TracePlaced, TraceSpan } from '../types'
 
   defineOptions({ name: 'TraceTimeline', inheritAttrs: false })
@@ -16,10 +19,8 @@
     label: string
     /** Id of the details that describe the list, or empty. */
     describedBy: string
-    /** Accessible name of one span. */
-    spanLabel: (item: TracePlaced) => string
-    /** Hover text of one span: what the bar cannot show, and whether it failed or took longest. Empty for none. */
-    spanTitle: (item: TracePlaced) => string
+    /** Accessible name of one span; the second argument puts the duration before the start. */
+    spanLabel: (item: TracePlaced, durationFirst?: boolean) => string
     /** Formats a duration in milliseconds. */
     format: (ms: number) => string
     /** Test id of the owning Trace; each part appends its own name. */
@@ -29,6 +30,8 @@
   }
 
   defineProps<Props>()
+
+  const { t } = useTranslate({ trace: en.trace })
 
   const EVENT_MARK_CLASS =
     'pointer-events-none absolute -bottom-0.5 h-[calc(var(--size-6)+0.25rem)] pointer-coarse:h-[calc(var(--size-11)+0.25rem)] ' +
@@ -81,8 +84,8 @@
           role="option"
           :tabindex="item.span.id === tabStop ? 0 : -1"
           :aria-selected="item.span.id === selectedKey"
-          :aria-label="spanLabel(item)"
-          :title="spanTitle(item) || undefined"
+          :aria-label="spanLabel(item, true)"
+          :title="barTitle(item, slowestId, t, format) || undefined"
           :data-span-id="item.span.id"
           :data-status="item.status"
           :data-root="item.root || null"
