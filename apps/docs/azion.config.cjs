@@ -289,7 +289,19 @@ module.exports = {
                   variable: '${uri}',
                   conditional: 'and',
                   operator: 'does_not_match',
-                  argument: '^/(demos|frame/(example|block))(/|$)'
+                  argument: '^/demos(/|$)'
+                },
+                {
+                  variable: '${uri}',
+                  conditional: 'and',
+                  operator: 'does_not_match',
+                  argument: '^/frame/example(/|$)'
+                },
+                {
+                  variable: '${uri}',
+                  conditional: 'and',
+                  operator: 'does_not_match',
+                  argument: '^/frame/block(/|$)'
                 }
               ]
             ],
@@ -329,7 +341,19 @@ module.exports = {
                   variable: '${uri}',
                   conditional: 'and',
                   operator: 'does_not_match',
-                  argument: '^/(demos|frame/(example|block))(/|$)'
+                  argument: '^/demos(/|$)'
+                },
+                {
+                  variable: '${uri}',
+                  conditional: 'and',
+                  operator: 'does_not_match',
+                  argument: '^/frame/example(/|$)'
+                },
+                {
+                  variable: '${uri}',
+                  conditional: 'and',
+                  operator: 'does_not_match',
+                  argument: '^/frame/block(/|$)'
                 }
               ]
             ],
