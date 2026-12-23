@@ -65,6 +65,7 @@
   })
   const item = computed(() => index.components.find((entry) => entry.name === name.value))
   const doc = computed(() => cached<ComponentDoc>(keys.component(name.value)))
+  const isPageSection = computed(() => item.value?.category === 'section')
 
   useHead({
     title: computed(() => (item.value ? pageTitle(item.value.title) : pageTitle())),
@@ -198,7 +199,8 @@
     class="flex w-full gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
   >
     <article
-      class="flex min-w-0 flex-1 flex-col gap-(--layout-section-gap) xl:max-w-[calc(100%-var(--docs-toc-width)-var(--spacing-xl))]"
+      :data-full-width="isPageSection || null"
+      class="flex min-w-0 flex-1 flex-col gap-(--layout-section-gap) xl:not-data-full-width:max-w-[calc(100%-var(--docs-toc-width)-var(--spacing-xl))]"
     >
       <DocPageHeader
         :title="item.title"
@@ -238,6 +240,7 @@
       <TableOfContents
         :items="toc"
         compact
+        :every-width="isPageSection"
       />
 
       <section
@@ -377,7 +380,10 @@
         :next="neighbours.next"
       />
     </article>
-    <AsideTableOfContents :items="toc" />
+    <AsideTableOfContents
+      v-if="!isPageSection"
+      :items="toc"
+    />
 
     <ExampleCodeDrawer
       v-if="codeFile"

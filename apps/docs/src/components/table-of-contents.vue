@@ -6,8 +6,12 @@
   import { sectionInView } from '../lib/outline'
 
   const props = withDefaults(
-    defineProps<{ items: { id: string; text: string; depth: number }[]; compact?: boolean }>(),
-    { compact: false }
+    defineProps<{
+      items: { id: string; text: string; depth: number }[]
+      compact?: boolean
+      everyWidth?: boolean
+    }>(),
+    { compact: false, everyWidth: false }
   )
 
   const t = messages
@@ -114,7 +118,8 @@
 <template>
   <div
     v-if="compact && items.length > 1"
-    class="flex w-full max-w-4xl flex-col gap-(--spacing-xs) xl:hidden"
+    :data-every-width="everyWidth || null"
+    class="flex w-full flex-col gap-(--spacing-xs) not-data-every-width:max-w-4xl xl:not-data-every-width:hidden"
     data-docs-toc-disclosure
   >
     <button
