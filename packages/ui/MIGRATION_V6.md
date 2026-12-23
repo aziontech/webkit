@@ -2542,6 +2542,11 @@ value `windsurf` is `devin-desktop`. Replace it in a bound `v-model:agent` or a 
 Desktop with a neutral icon (`az az-terminal`), never the Windsurf mark. The `az-windsurf` icon and
 the `assets/windsurf-symbol-mono.svg` export stay, as brand marks.
 
+### `CodeBlock` and `DocCodeGroup` decide the bar and the line numbers
+
+- **`CodeBlock` names what it shows by default.** `showLabel` is unset: a framed block draws its bar (the language or file name, with the copy button) and a flush one (`:bordered="false"`) does not. Pass `:show-label="false"` to keep a framed block without a bar.
+- **`CodeBlock` and `DocCodeGroup` number code only.** `showLineNumbers` is unset: code of two lines or more shows numbers, and a command, an output and a single line do not. Pass `show-line-numbers` to number them, or `:show-line-numbers="false"` to number nothing.
+
 ## 5. Field report: Azion Console
 
 The codemod ran on a copy of `azion-console-kit` (November 2026). The console declares

@@ -3,7 +3,7 @@ name: doc-code-group
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
 checksum: f5b264ced89c02867e5399ea4998fbc83a12476f7e3c748014155b29b1ddb50f
 created: 2026-11-11
