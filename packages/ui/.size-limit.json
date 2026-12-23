@@ -114,7 +114,7 @@
   {
     "name": "data-table-pagination",
     "path": "src/components/data/data-table/data-table-pagination/data-table-pagination.vue",
-    "limit": "6.35 KB"
+    "limit": "6.6 KB"
   },
   {
     "name": "data-table-load-more",
@@ -168,7 +168,7 @@
   {
     "name": "card-list",
     "path": "src/components/data/card-list/card-list.vue",
-    "limit": "11 KB",
+    "limit": "11.05 KB",
     "entryOnly": true
   },
   {
@@ -514,7 +514,7 @@
   {
     "name": "console-trace-scene",
     "path": "src/assets/scenes/console-trace/console-trace-scene.vue",
-    "limit": "82.95 KB",
+    "limit": "83.2 KB",
     "entryOnly": true
   },
   {
@@ -898,7 +898,7 @@
   {
     "name": "stat-tile",
     "path": "src/components/chart/stat-tile/stat-tile.vue",
-    "limit": "10.4 KB"
+    "limit": "10.45 KB"
   },
   {
     "name": "stat-tile-group",
@@ -1291,7 +1291,7 @@
   {
     "name": "trace",
     "path": "src/components/code/trace/trace.vue",
-    "limit": "38.7 KB",
+    "limit": "38.95 KB",
     "entryOnly": true
   },
   {
@@ -1971,12 +1971,12 @@
   {
     "name": "pagination",
     "path": "src/components/data/pagination/index.ts",
-    "limit": "5.5 KB"
+    "limit": "5.75 KB"
   },
   {
     "name": "pagination-root",
     "path": "src/components/data/pagination/pagination.vue",
-    "limit": "5.4 KB"
+    "limit": "5.65 KB"
   },
   {
     "name": "pagination-button",

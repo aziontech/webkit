@@ -9010,3 +9010,10 @@ Budget-raise: feature-tabs-section 59.4 KB → 59.5 KB (measured 59.42 KB): Code
 Budget-raise: code-block 34.7 KB → 34.8 KB (measured 34.73 KB): CodeBlock decides its bar and its line numbers from the content, so a command looks the same everywhere (A9-CMD-1).
 Budget-raise: agent-setup-card 55.85 KB → 55.95 KB: the setup command draws in the CodeBlock it holds, whose bar and line numbers now follow what the block shows (A9-CMD-1).
 Budget-raise: locales-es 16.85 KB → 16.9 KB (measured 16.85 KB here, a few bytes over on the CI runner): the Spanish tags start every word with a capital, which compresses a little less (A9-TAG-1).
+Budget-raise: data-table-pagination 6.35 KB → 6.6 KB (measured 6.57 KB): Pagination keeps a second, shorter page list for a touch phone so every button is 44px wide (A9-PAG-1).
+Budget-raise: card-list 11 KB → 11.05 KB (measured 11.00 KB): Pagination keeps a second, shorter page list for a touch phone so every button is 44px wide (A9-PAG-1).
+Budget-raise: pagination 5.5 KB → 5.75 KB (measured 5.70 KB): Pagination keeps a second, shorter page list for a touch phone so every button is 44px wide (A9-PAG-1).
+Budget-raise: pagination-root 5.4 KB → 5.65 KB (measured 5.60 KB): Pagination keeps a second, shorter page list for a touch phone so every button is 44px wide (A9-PAG-1).
+Budget-raise: console-trace-scene 82.95 KB → 83.2 KB (measured 83.14 KB): the Trace timeline marks failed and slowest spans with an icon, a dashed edge and hover text (A9-TRC-1).
+Budget-raise: trace 38.7 KB → 38.95 KB (measured 38.92 KB): the Trace timeline marks failed and slowest spans with an icon, a dashed edge and hover text (A9-TRC-1).
+Budget-raise: stat-tile 10.4 KB → 10.45 KB (measured 10.41 KB): the figure row switches to one line at a different width for each figure face (A9-KPI-1).

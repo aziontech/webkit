@@ -8,33 +8,6 @@ export const sampleProfile: SettingsFormProfile = {
   productUpdates: true
 }
 
-/** One address select of the Profile variant. */
-export interface ProfilePlace {
-  /** The form field the select writes. */
-  key: 'state' | 'city'
-  /** The choices. */
-  options: { label: string; value: string }[]
-}
-
-export const profilePlaces: ProfilePlace[] = [
-  {
-    key: 'state',
-    options: [
-      { label: 'California', value: 'ca' },
-      { label: 'New York', value: 'ny' },
-      { label: 'Texas', value: 'tx' },
-      { label: 'Washington', value: 'wa' }
-    ]
-  },
-  {
-    key: 'city',
-    options: [
-      { label: 'Los Angeles', value: 'la' },
-      { label: 'San Diego', value: 'sd' },
-      { label: 'San Francisco', value: 'sf' }
-    ]
-  }
-]
 export const profileSourceControls = [
   {
     key: 'github',
@@ -68,16 +41,6 @@ export const profileSourceControls = [
     action: 'Connect'
   }
 ]
-export const profileFonts = [
-  { value: 'rubik', label: 'Rubik' },
-  { value: 'inter', label: 'Inter' },
-  { value: 'ibm-plex-sans', label: 'IBM Plex Sans' },
-  { value: 'geist', label: 'Geist' },
-  { value: 'roboto', label: 'Roboto' },
-  { value: 'work-sans', label: 'Work Sans' },
-  { value: 'instrument-sans', label: 'Instrument Sans' },
-  { value: 'hedvig-letters-sans', label: 'Hedvig Letters Sans' }
-]
 
 /** The values of the Profile variant's form. */
 export interface ProfileAccountForm {
@@ -95,9 +58,9 @@ export interface ProfileAccountForm {
   postalCode: string
   /** Country option value. */
   country: string
-  /** State option value. */
+  /** State or region, as typed. */
   state: string
-  /** City option value. */
+  /** City, as typed. */
   city: string
   /** First address line. */
   address: string
@@ -123,8 +86,8 @@ export const sampleProfileAccount: ProfileAccountForm = {
   billingEmails: '',
   postalCode: '94105',
   country: 'us',
-  state: 'ca',
-  city: 'sf',
+  state: 'California',
+  city: 'San Francisco',
   address: '100 Market Street',
   apartment: 'Suite 400',
   allowSocialLogin: true

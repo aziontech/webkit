@@ -18850,7 +18850,7 @@ The shape of a metric's recent history beside its current value: an area spark o
 - The delta `Tag` severity follows the trend: `success` when good, `danger` when bad, `neutral` when flat
 - `data-loading` mirrors `loading`; `data-variant` mirrors `variant` (`mono` | `sans`)
 - `data-grouped` is set when the tile sits in a `StatTileGroup` (injected, no prop): the tile drops its own border, radius and surface, draws its end and bottom edges as the cell dividers, and aligns the delta to the en…
-- The figure row is laid out from the tile's width alone, never from the figure's: from `var(--container-3xs)` (256px) of tile width the delta stays on the figure line (its label truncates), and below it the delta sits…
+- The figure row is laid out from the tile's width alone, never from the figure's: from `var(--container-3xs)` (256px) of tile width with the `mono` figure, and from `var(--container-sm)` (384px) with the larger `sans`…
 - `data-carded` is a fallback, not a placement to build: a tile never sits in a `ChartCard` (it is its own small surface).
 - `data-trend` on the delta: `good` | `bad` | `flat`, `flat` when the change rounds to zero
 - Responsive: the root is the `@container/stat-tile`; below `@3xs` of the tile the padding tightens to `--spacing-sm`.
@@ -25490,7 +25490,7 @@ Use the data-driven default to draw a flow from data. It draws every field it is
 - `data-disabled` on PaginationButton mirrors the `disabled` prop and `aria-disabled` is set; a disabled number button also gets the `disabled` attribute, while a disabled `previous` or `next` stays focusable (its click…
 - Data-driven mode: `Previous` is disabled on the first page, `Next` on the last; the current page button is `active` (`aria-current="page"`); the overflow ellipsis (`more`) is non-interactive: an `aria-hidden` `span`,…
 - Responsive: the root is the `@container/pagination`.
-- Touch: the buttons and the page-size select are drawn at 28 px on every pointer.
+- Touch: the buttons and the page-size select are drawn 28 px tall on every pointer.
 
 ## Accessibility
 

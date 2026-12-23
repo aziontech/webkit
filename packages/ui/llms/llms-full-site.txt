@@ -3809,7 +3809,7 @@ Use `panel`, the default, for the panel a page closes with: one headline, one su
 ## Do
 
 - Keep a diagram to about four columns in the wide layout so it fits a band's media cell; split a larger story into several diagrams.
-- Light exactly one node with `lit` (the product the diagram is about) and mark the request path with `active` on its nodes and edges.
+- Light exactly one node with `lit` (the product the diagram is about) and mark the request path with `active` on its edges, which draw it.
 - Use `gap: 'wide'` on a row whose edges carry labels, so the chips have room between the nodes.
 - Name an official diagram instead of rebuilding its `spec`, so the same architecture is the same drawing on every page. Reach for `spec` only for a diagram the library does not have.
 - Every named diagram carries its own one-sentence description. Give a `spec` diagram an `ariaLabel` (in the prop or in the spec) that states what it shows; the drawing itself is hidden from assistive technology.
@@ -3847,7 +3847,7 @@ Use `panel`, the default, for the panel a page closes with: one headline, one su
 - **Named.** A `name` loads its spec on demand from the library; the root keeps its width and draws nothing until the spec arrives, and a `name` change clears the current drawing at once.
 - **Label.** The root is announced as one image named by `ariaLabel`, or, when that is empty, by the description the spec carries; with neither it is a plain figure.
 - **Ready.** The canvas sets `data-ready` once the first measure lands and fades in from transparent, so a diagram never shows unconnected nodes.
-- **Active.** An `active` edge, its ports and its label chip are drawn in the accent colour and painted above the rest; an `active` node is part of the highlighted path.
+- **Active.** An `active` edge, its ports and its label chip are drawn in the accent colour and painted above the rest.
 - **Lit.** A `lit` card, item or pill gets a primary edge and a primary-and-accent glow; a `lit` tile gets a primary edge.
 - **Groups.** A `group` draws its content inside a registration frame with a small label above it; `variant: 'dashed'` dashes its edge and `fill` tints it with the primary or secondary mask.
 - **Node types.** `card`: header row (mark, logo or icon, eyebrow, status tag) over the title, clamped to two lines.
@@ -6366,7 +6366,7 @@ Use the band to open a blog with its four newest posts: the first is featured ov
 - Option search (`facets`): a dropdown whose `options` number more than seven renders a search field above its options; shorter lists render none
 - Paged: with `moreLabel` set, the first `pageSize` matches render and the load-more button, shown while more remain, adds the next `pageSize` and moves keyboard focus to the link of the first revealed item, so focus ne…
 - Leading: until a filter applies, the first `leading` entries are skipped
-- Empty: when no entry matches, the list and the load-more button are not rendered; with `emptyTitle` set, an `EmptyState` (search icon) renders `emptyTitle` and `emptyDescription`, and an `emptyActionLabel` button clea…
+- Empty: when no entry matches, the list and the load-more button are not rendered; with `emptyTitle` set, an `EmptyState` (search icon), at the site's own scale instead of `ListState`, renders `empt…
 - `data-variant` on the list mirrors the row layout: `byline` spreads the copy so the byline sits at the foot, `center` centres it
 - A row with no `image` draws its `mark` (the client's logo, flattened to one ink that inverts in the dark theme); an author with an `avatar` URL shows the photo, otherwise the initials
 - Row height: the cover fills its cell (`object-cover`) and never sizes the row, so every row of the index takes the height of its copy whatever the image ratio.

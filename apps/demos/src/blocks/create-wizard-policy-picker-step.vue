@@ -3,7 +3,7 @@
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import Tag from '@aziontech/ui/tag'
-  import { onRadioListKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
+  import { onRadioListFocusKeydown, radioListTabIndex } from '@aziontech/ui/utils/radio-list'
   import { computed, ref, useId } from 'vue'
 
   import type { CreateWizardPolicy } from './create-wizard.types'
@@ -126,7 +126,7 @@
                 visible.map((entry) => entry.value)
               )
             "
-            @keydown="onRadioListKeydown"
+            @keydown="onRadioListFocusKeydown"
             @click="choose(option)"
           >
             <Item.Media>

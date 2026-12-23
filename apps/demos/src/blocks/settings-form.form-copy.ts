@@ -123,8 +123,6 @@ export const FORM_COPY = {
   appearance: 'Appearance',
   appearanceHint:
     'Preferences for this browser, applied the moment you change them and not part of Save.',
-  fontFamily: 'Font family',
-  fontFamilyDescription: 'The primary sans typeface across the console.',
   theme: 'Theme',
   themeDescription: 'Follow your system, or keep the console light or dark.',
 

@@ -25,14 +25,13 @@ json_url: https://design.azion.run/components/diagram.json
 
   const spec = {
     nodes: [
-      { key: 'client', type: 'pill', title: 'Client', icon: 'az az-user', active: true },
+      { key: 'client', type: 'pill', title: 'Client', icon: 'az az-user' },
       {
         key: 'app',
         type: 'card',
         title: 'Application',
         eyebrow: 'Workload',
-        icon: 'az az-globe',
-        active: true
+        icon: 'az az-globe'
       },
       {
         key: 'firewall',
@@ -40,8 +39,7 @@ json_url: https://design.azion.run/components/diagram.json
         title: 'Firewall',
         eyebrow: 'Product',
         icon: 'az az-shield',
-        lit: true,
-        active: true
+        lit: true
       },
       { key: 'origin', type: 'card', title: 'Origin', eyebrow: 'Backend', icon: 'az az-server' }
     ],
@@ -86,7 +84,7 @@ json_url: https://design.azion.run/components/diagram.json
 ## Do
 
 - Keep a diagram to about four columns in the wide layout so it fits a band's media cell; split a larger story into several diagrams.
-- Light exactly one node with `lit` (the product the diagram is about) and mark the request path with `active` on its nodes and edges.
+- Light exactly one node with `lit` (the product the diagram is about) and mark the request path with `active` on its edges, which draw it.
 - Use `gap: 'wide'` on a row whose edges carry labels, so the chips have room between the nodes.
 - Name an official diagram instead of rebuilding its `spec`, so the same architecture is the same drawing on every page. Reach for `spec` only for a diagram the library does not have.
 - Every named diagram carries its own one-sentence description. Give a `spec` diagram an `ariaLabel` (in the prop or in the spec) that states what it shows; the drawing itself is hidden from assistive technology.
@@ -121,7 +119,7 @@ json_url: https://design.azion.run/components/diagram.json
 - **Named.** A `name` loads its spec on demand from the library; the root keeps its width and draws nothing until the spec arrives, and a `name` change clears the current drawing at once. A `name` outside the library (from untyped code), or a spec that fails to load, warns in development only and leaves the root empty; it never throws. With neither `name` nor `spec` the root is empty.
 - **Label.** The root is announced as one image named by `ariaLabel`, or, when that is empty, by the description the spec carries; with neither it is a plain figure.
 - **Ready.** The canvas sets `data-ready` once the first measure lands and fades in from transparent, so a diagram never shows unconnected nodes.
-- **Active.** An `active` edge, its ports and its label chip are drawn in the accent colour and painted above the rest; an `active` node is part of the highlighted path.
+- **Active.** An `active` edge, its ports and its label chip are drawn in the accent colour and painted above the rest. The path is drawn by its edges, so a node takes no `active`.
 - **Lit.** A `lit` card, item or pill gets a primary edge and a primary-and-accent glow; a `lit` tile gets a primary edge.
 - **Groups.** A `group` draws its content inside a registration frame with a small label above it; `variant: 'dashed'` dashes its edge and `fill` tints it with the primary or secondary mask.
 - **Node types.** `card`: header row (mark, logo or icon, eyebrow, status tag) over the title, clamped to two lines. `item`: a leading mark, logo or icon, the title with the eyebrow in a mono line under it, and an optional trailing status tag. `pill`: a rounded chip with an optional icon. `tile`: an icon cell inside a registration frame, its title written as a caption under it (never hover-only, so touch and keyboard readers see the name). `app`: a quiet window placeholder (three dots, the title, placeholder bars) that fades out at the bottom.
@@ -154,7 +152,7 @@ File: `examples/diagram/nodes.vue`
 
 #### Spec
 
-Pass a `spec` for a one-off diagram the library does not have, here the request path of a workload. The workload is the one `lit` node, the path the request takes is `active` on its nodes and edges, and the row is `wide` so the `hit` and `miss` chips have room. Narrow the canvas and the row stacks, the branches indent under the workload, and the connectors follow.
+Pass a `spec` for a one-off diagram the library does not have, here the request path of a workload. The workload is the one `lit` node, the path the request takes is `active` on its edges, and the row is `wide` so the `hit` and `miss` chips have room. Narrow the canvas and the row stacks, the branches indent under the workload, and the connectors follow.
 
 File: `examples/diagram/spec.vue`
 

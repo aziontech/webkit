@@ -30,7 +30,7 @@
  ],
  "bestPractices": [
   "Keep a diagram to about four columns in the wide layout so it fits a band's media cell; split a larger story into several diagrams.",
-  "Light exactly one node with `lit` (the product the diagram is about) and mark the request path with `active` on its nodes and edges.",
+  "Light exactly one node with `lit` (the product the diagram is about) and mark the request path with `active` on its edges, which draw it.",
   "Use `gap: 'wide'` on a row whose edges carry labels, so the chips have room between the nodes.",
   "Name an official diagram instead of rebuilding its `spec`, so the same architecture is the same drawing on every page. Reach for `spec` only for a diagram the library does not have.",
   "Every named diagram carries its own one-sentence description. Give a `spec` diagram an `ariaLabel` (in the prop or in the spec) that states what it shows; the drawing itself is hidden from assistive technology.",
@@ -88,7 +88,7 @@
    "name": "Spec",
    "title": "Spec",
    "group": "Content",
-   "summary": "Pass a `spec` for a one-off diagram the library does not have, here the request path of a workload. The workload is the one `lit` node, the path the request takes is `active` on its nodes and edges, and the row is `wide` so the `hit` and `miss` chips have room. Narrow the canvas and the row stacks, the branches indent under the workload, and the connectors follow.",
+   "summary": "Pass a `spec` for a one-off diagram the library does not have, here the request path of a workload. The workload is the one `lit` node, the path the request takes is `active` on its edges, and the row is `wide` so the `hit` and `miss` chips have room. Narrow the canvas and the row stacks, the branches indent under the workload, and the connectors follow.",
    "file": "examples/diagram/spec.vue"
   },
   {

@@ -2637,7 +2637,7 @@
             "./deploy-template-copy": "./create-deploy-template.deploy-template-copy",
             "./sample": "./create-deploy-template.sample"
           },
-          "checksum": "sha256:6fbb147a0f4817f7315a1a490859e2f462f9fab6258651dbf7dcc4b0033b2995"
+          "checksum": "sha256:c39a0ed80a75196143f557b6f6ace5b3cad07b6607deccc48f99bf1ab2ca7004"
         }
       ]
     },
@@ -3134,7 +3134,7 @@
             "../lib/wizard-copy": "./create-wizard.wizard-copy",
             "../types": "./create-wizard.types"
           },
-          "checksum": "sha256:9095a44e90cfbb7a882494136d6f586c97729674cfe1c3082f7019f7253fb3e7"
+          "checksum": "sha256:5d1d7c92d5b6154d1f66267e36a6be22bc19631f5a0d3680dbf21a422bb69b34"
         },
         {
           "path": "src/blocks/create-wizard-review-step.vue",
@@ -6636,7 +6636,7 @@
           "path": "src/blocks/settings-form.form-copy.ts",
           "source": "blocks/settings/settings-form/form-copy.ts",
           "variant": "Data",
-          "checksum": "sha256:e3230ee9f200af5688ea3a38d8088814fb774fb936beb6972cf62ceef6844dee"
+          "checksum": "sha256:38545f49996e797a985ff2aaa08a517a76767e767bea1a2ff8359bf4c26c6990"
         },
         {
           "path": "src/blocks/settings-form.profile-group.ts",
@@ -6651,7 +6651,7 @@
           "path": "src/blocks/settings-form.sample.ts",
           "source": "blocks/settings/settings-form/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:cf9fba1bf7ae67fa29adb199118df010b91859ff624216d6f1127cfb0f3b532a"
+          "checksum": "sha256:917cee842da54ed850434896babc8ee73df93f4745a25c7b3849610ec507fa2e"
         },
         {
           "path": "src/blocks/settings-form.use-form-copy.ts",

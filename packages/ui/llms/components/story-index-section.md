@@ -85,7 +85,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 ## Related
 
 - [article-index-section](article-index-section.md): the filterable list of articles or resources.
-- [empty-state](empty-state.md): the no-match state.
+- [empty-state](empty-state.md): the no-match state, at the site's own scale instead of `ListState`.
 
 ## API
 

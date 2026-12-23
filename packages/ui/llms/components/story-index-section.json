@@ -20,7 +20,7 @@
  ],
  "related": [
   "`article-index-section`: the filterable list of articles or resources.",
-  "`empty-state`: the no-match state."
+  "`empty-state`: the no-match state, at the site's own scale instead of `ListState` (decision A9-IDX-1)."
  ],
  "bestPractices": [
   "Derive each facet's `options` from the values the items carry, so every option matches at least one story.",
