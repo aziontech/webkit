@@ -18,6 +18,21 @@ const statusLabel = (t: Translate, status?: TraceSpanStatus): string => {
   return ''
 }
 
+export function barTitle(
+  item: TracePlaced,
+  slowestId: string,
+  t: Translate,
+  format: (ms: number) => string
+): string {
+  const { span } = item
+  const flags = [
+    span.status === 'error' ? t('trace.failed') : '',
+    span.id === slowestId ? t('trace.slowest') : ''
+  ].filter(Boolean)
+  if (item.wide && !flags.length) return ''
+  return [span.name, format(span.duration), ...flags].join(' · ')
+}
+
 export function spanLabel(
   row: TracePlaced,
   slowestId: string,

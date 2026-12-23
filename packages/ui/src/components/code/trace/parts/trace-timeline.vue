@@ -18,6 +18,8 @@
     describedBy: string
     /** Accessible name of one span. */
     spanLabel: (item: TracePlaced) => string
+    /** Hover text of one span: what the bar cannot show, and whether it failed or took longest. Empty for none. */
+    spanTitle: (item: TracePlaced) => string
     /** Formats a duration in milliseconds. */
     format: (ms: number) => string
     /** Test id of the owning Trace; each part appends its own name. */
@@ -33,7 +35,7 @@
     'start-[calc(var(--trace-event-at)*100%)] -ms-px w-0.5 rounded-full bg-(--text-default) ring-1 ring-(--bg-surface)'
 
   const FLAME_BAR_CLASS =
-    'absolute bottom-0 h-(--size-6) pointer-coarse:h-(--height-touch) start-[calc(var(--trace-span-offset)*100%)] ' +
+    '@container/trace-bar absolute bottom-0 h-(--size-6) pointer-coarse:h-(--height-touch) start-[calc(var(--trace-span-offset)*100%)] ' +
     'flex w-[calc(var(--trace-span-width)*100%)] min-w-1 cursor-pointer items-center overflow-hidden ' +
     'rounded-(--shape-button) border transition-opacity duration-moderate-01 ease-productive-entrance outline-offset-1 ' +
     'focus-ring motion-reduce:transition-none ' +
@@ -43,6 +45,10 @@
     'data-[status=error]:border-(--danger-border) data-[status=error]:bg-(--danger) data-[status=success]:border-(--success-border) data-[status=success]:bg-(--success) ' +
     'data-root:data-[status=success]:border-(--info-border) data-root:data-[status=success]:bg-(--info) ' +
     'data-[status=running]:border-(--warning-border) data-[status=running]:bg-(--warning)'
+  const FLAME_FLAGS_CLASS =
+    'relative z-1 hidden shrink-0 items-center gap-(--spacing-2xs) bg-inherit ps-(--spacing-2xs) text-label-sm leading-none @min-[1.25rem]/trace-bar:flex ' +
+    'data-[status=error]:text-(--danger-foreground) data-[status=success]:text-(--success-foreground) ' +
+    'data-[status=running]:text-(--warning-foreground)'
   const FLAME_BAR_LABEL_CLASS =
     'relative z-1 truncate bg-inherit px-(--spacing-xs) text-label-sm whitespace-nowrap tabular-nums ' +
     'data-[status=error]:text-(--danger-foreground) data-[status=success]:text-(--success-foreground) ' +
@@ -76,7 +82,7 @@
           :tabindex="item.span.id === tabStop ? 0 : -1"
           :aria-selected="item.span.id === selectedKey"
           :aria-label="spanLabel(item)"
-          :title="item.wide ? undefined : `${item.span.name} · ${format(item.span.duration)}`"
+          :title="spanTitle(item) || undefined"
           :data-span-id="item.span.id"
           :data-status="item.status"
           :data-root="item.root || null"
@@ -92,6 +98,28 @@
           }"
           :class="FLAME_BAR_CLASS"
         >
+          <span
+            v-if="item.status === 'error' || item.span.id === slowestId"
+            :data-status="item.status"
+            :data-testid="`${testId}__flags`"
+            aria-hidden="true"
+            :class="FLAME_FLAGS_CLASS"
+          >
+            <i
+              v-if="item.span.id === slowestId"
+              class="az az-clock"
+            />
+            <i
+              v-if="item.status === 'error'"
+              class="az az-circle-alert"
+            />
+          </span>
+          <span
+            v-if="item.status === 'error'"
+            :data-testid="`${testId}__failed-edge`"
+            aria-hidden="true"
+            class="absolute inset-y-0 start-0 border-s-2 border-dashed border-(--danger-foreground) @min-[1.25rem]/trace-bar:hidden"
+          />
           <span
             v-if="item.wide"
             :data-status="item.status"

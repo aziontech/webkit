@@ -3,11 +3,11 @@ name: trace
 category: code
 structure: monolithic
 status: implemented
-spec_version: 15
+spec_version: 16
 template: 2
-checksum: e806f5b5a41abe808fae8d0d357efe14c6ff33f234c1fccd9d2d3f986ca27365
+checksum: 2d8ff5811beddbbdc078a627fe5d8d06430efc70c136939ed80fc5e2d5331f62
 created: 2026-11-11
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # Trace — Component Spec
@@ -121,7 +121,7 @@ _none_: the search, the axis, the rows and the details are fixed parts.
 
 ## States
 
-- Views: `data-view` on the root mirrors the model. `waterfall` and `tree` render the tree grid (in `tree` the second column holds the start and duration as text, with no axis, bars, grid lines or minimap); `timeline` renders a listbox of bars in lanes, each bar a named option with its name and duration inside when the bar is wide enough (a narrower bar carries them in its `title`); the first lane of each nesting level below the root starts with a divider (`data-level-start`), and its bars keep the height of every other bar below it. While searching, the timeline marks the bars that do not match `data-dimmed` and dims them instead of hiding them; a bar outside the zoom window is `data-outside`, hidden, and left out of the keyboard order. The view switch stays enabled while `loading`.
+- Views: `data-view` on the root mirrors the model. `waterfall` and `tree` render the tree grid (in `tree` the second column holds the start and duration as text, with no axis, bars, grid lines or minimap); `timeline` renders a listbox of bars in lanes, each bar a named option with its name and duration inside when the bar is wide enough (a narrower bar carries them in its `title`); a failed bar opens with the alert icon and the slowest one (with `highlightSlowest`) with the clock icon, the two icons of the other views, and their `title` adds Failed or Slowest; a failed bar too narrow for the icon (under 20px) carries a dashed line along its inline start instead, so neither depends on colour (decision A9-TRC-1); the first lane of each nesting level below the root starts with a divider (`data-level-start`), and its bars keep the height of every other bar below it. While searching, the timeline marks the bars that do not match `data-dimmed` and dims them instead of hiding them; a bar outside the zoom window is `data-outside`, hidden, and left out of the keyboard order. The view switch stays enabled while `loading`.
 - Visual states: `default`, `hover` (row), `focus-visible` (row), `selected` (row and details band), `collapsed` / `expanded` (parent rows), `searching` (rows narrowed, every match's ancestors shown), `loading` (placeholder rows in the `ListState` loading slot, `aria-busy` on the root, search disabled, no details), `empty` (the `ListState` empty state: no spans), `no-match` (the `ListState` no-match state with a Clear search action), `error` (failed load).
 - Load states (decision R1-L7-3, roadmap 1.11): the toolbar and the axis stay in every state, so the trace keeps its frame when the spans land or fail. `loading` draws seven placeholder rows. The loading, failed and empty regions are each at least 17rem tall (`min-h-68`, the seven rows fit inside it), and the failed and empty blocks centre in it, so the spans region keeps one height across the load states (R2-E3-1). The four load states render through the shared part `ListState` (`size="medium"`, test id `trace__state`), which announces each change through `useAnnouncer`; the seven placeholder rows fill its `loading` slot. No spans is its empty state (No spans in this trace, `az az-sitemap`), and a search that hides every span is its no-match state (no adornment, No span matches “query”) with a secondary small Clear search button in `no-match-actions`. A failed load (`error`, `data-error` on the root) is never shown as empty: its failed state (Couldn't load the trace, the `error` message under it) replaces the spans, the search is disabled, the minimap and the details are hidden, and a secondary small Try again button, shown while the app listens to `retry`, emits it. Priority: loading, then error, then spans or empty. Not enough data: one span is still a trace, so there is no separate state.
 - Event markers run the full height of the bar; a label inside the bar (the duration, or the name and duration in the timeline) sits above them on the bar's own fill, so a marker never cuts the text (only on a bar the search dims does the marker stay in front).

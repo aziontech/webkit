@@ -574,6 +574,37 @@ describe('Trace', () => {
       expect(dns.textContent?.trim()).toBe('')
     })
 
+    it('marks the failed and the slowest bars of the timeline with an icon and in the hover text', () => {
+      const view = render(Trace, {
+        props: {
+          view: 'timeline',
+          highlightSlowest: true,
+          spans: [
+            { id: 'root', name: 'POST /orders', start: 0, duration: 1000 },
+            { id: 'ok', parentId: 'root', name: 'auth', start: 0, duration: 200 },
+            { id: 'slow', parentId: 'root', name: 'charge', start: 200, duration: 700 },
+            {
+              id: 'bad',
+              parentId: 'root',
+              name: 'notify',
+              start: 900,
+              duration: 5,
+              status: 'error'
+            }
+          ]
+        }
+      })
+      const bar = (id: string) =>
+        view.getAllByRole('option').find((option) => option.dataset.spanId === id)!
+      expect(bar('ok').querySelector('i')).toBeNull()
+      expect(bar('ok').hasAttribute('title')).toBe(false)
+      expect(bar('slow').querySelectorAll('i.az-clock')).toHaveLength(1)
+      expect(bar('slow').getAttribute('title')).toBe('charge · 700 ms · Slowest')
+      expect(bar('bad').querySelectorAll('i.az-circle-alert')).toHaveLength(1)
+      expect(bar('bad').getAttribute('title')).toBe('notify · 5 ms · Failed')
+      expect(within(bar('bad')).getByTestId('trace__failed-edge')).toBeTruthy()
+    })
+
     it('returns focus to the bar when the details close in the timeline', async () => {
       const view = render(Trace, { props: { spans, view: 'timeline', selectedKey: 'b' } })
       await fireEvent.click(view.getByTestId('trace__close'))
