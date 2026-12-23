@@ -61,7 +61,7 @@ export const DEPLOY_DRAWER_COPY = {
   newTag: 'New',
   newProjectDomains: 'Gets its domains on the first deploy.',
   change: 'Change',
-  lastUsed: 'Last used',
+  lastUsed: 'Last Used',
   projectsServing: (service: string) => `Projects serving ${service}`,
 
   projectsCount: (count: number) => `${count} ${count === 1 ? 'project' : 'projects'}`,

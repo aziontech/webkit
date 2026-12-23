@@ -5,7 +5,7 @@ export const SCHEMA_COPY = {
   tableTypeHeader: 'Type',
   tableConstraintsHeader: 'Constraints',
   tableColumnsOf: (table: string) => `Columns of ${table}`,
-  tableRowCount: (count: number) => plural(count, 'row', 'rows'),
+  tableRowCount: (count: number) => plural(count, 'Row', 'Rows'),
   tableActions: 'Table actions',
   addColumn: 'Add column',
   insertRow: 'Insert row',

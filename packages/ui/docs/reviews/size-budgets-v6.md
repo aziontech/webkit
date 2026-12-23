@@ -9003,3 +9003,8 @@ Budget-raise: css-icons 16.65 KB → 16.8 KB (measured 16.77 KB): the theme carr
 Budget-raise: trace 38.65 KB → 38.7 KB (measured 38.66 KB): the search row keeps touch room between its wrapped lines and takes the shared bar height (A9-HGT-1).
 Budget-raise: console-trace-scene 82.9 KB → 82.95 KB (measured 82.90 KB): a byte over on the GitHub runner, whose gzip differs from the shared host, after the height scale (A9-HGT-1).
 Budget-raise: console-layout 114.35 KB → 114.4 KB (measured 114.35 KB): a byte over on the GitHub runner, whose gzip differs from the shared host, after the height scale (A9-HGT-1).
+Budget-raise: doc-code-group 35.15 KB → 35.25 KB (measured 35.17 KB): CodeBlock decides its bar and its line numbers from the content, so a command looks the same everywhere (A9-CMD-1).
+Budget-raise: feature-widgets-section 17.4 KB → 17.5 KB (measured 17.40 KB): CodeBlock decides its bar and its line numbers from the content, so a command looks the same everywhere (A9-CMD-1).
+Budget-raise: cli-terminal-section 48 KB → 48.1 KB (measured 48.01 KB): CodeBlock decides its bar and its line numbers from the content, so a command looks the same everywhere (A9-CMD-1).
+Budget-raise: feature-tabs-section 59.4 KB → 59.5 KB (measured 59.42 KB): CodeBlock decides its bar and its line numbers from the content, so a command looks the same everywhere (A9-CMD-1).
+Budget-raise: code-block 34.7 KB → 34.8 KB (measured 34.73 KB): CodeBlock decides its bar and its line numbers from the content, so a command looks the same everywhere (A9-CMD-1).

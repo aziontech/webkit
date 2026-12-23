@@ -50,6 +50,7 @@ json_url: https://design.azion.run/components/tag.json
 - Colour comes from `variant` or `severity`; the optional icon is decorative: keep it `aria-hidden`.
 - Pick the colour by meaning with the table in When to use. Do not use `danger` for a state that is only off (Inactive): it reads as an error.
 - Do not restyle a Tag with colour classes to get a tint; every tint is a `variant` or a `severity`.
+- Start every word of the label with a capital letter: Last Used, Rate Limited, Shared by 3 Services. Short joining words (by, of, in, to, the) stay lowercase inside it, and a raw value (a prop value, a slug, a key) is not a tag: show it as code, or write its name (`app` reads App).
 - Do not round a Tag into a pill with a class: every Tag has the one control shape, so tags in a row line up.
 
 ## Common mistakes

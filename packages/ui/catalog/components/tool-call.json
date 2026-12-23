@@ -41,12 +41,12 @@
   {
    "name": "input",
    "scope": "—",
-   "notes": "The parameters the tool is called with (`CodeBlock` with `show-label`, so its title bar holds the Copy, or `KeyValueList`)."
+   "notes": "The parameters the tool is called with (`CodeBlock`, whose title bar holds the Copy, or `KeyValueList`)."
   },
   {
    "name": "output",
    "scope": "—",
-   "notes": "What the tool returned, or the error it failed with: a `CodeBlock` with `show-label`, or plain text."
+   "notes": "What the tool returned, or the error it failed with: a `CodeBlock`, or plain text."
   }
  ],
  "purpose": "One tool or command the agent invoked, shown in the conversation (AI Elements Tool, Cloudscape progressive steps): a row with the tool name in code font, an optional plain description, and a status (`Waiting`, `Preparing…`, `Running…`, `Completed`, `Failed`, `Canceled`, `Denied`), with the call's input and output in a collapsible panel. It is the record of what the agent did; authorization before it runs is `ToolApproval`.",

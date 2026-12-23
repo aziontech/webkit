@@ -8,7 +8,7 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "Use CodeBlock to show code, config or JSON the person reads or copies, including read-only diffs (a tab's `original`); for code the person edits use CodeEditor, and for build, deploy or runtime log lines use LogViewer. Read-only code viewer for docs, API examples, and configuration previews. Supports four layouts that share one monolithic shell: 1. **Language switcher** ([4567:33761](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-33761)): tabbed snippets with a sliding pill, optional filename bar, syntax highlighting, and copy. 2. **Show filename** ([4567:30198](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-30198)): single snippet with a raised filename bar (language icon + name), no tabs. 3. **Diff** ([4567:29012](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-29012)): per-line added/removed markers (`+`/`-`), semantic row backgrounds, and a 2 px leading bar; no tabs or filename bar. 4. **Highlighted line** ([4567:31473](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-31473)): one active line with info background and leading bar; no tabs or filename bar. Two more regions serve docs: a **label header**, a 40 px bar naming the block (`</>` + \"Shell\", \"JavaScript\", from the active tab's label or the language's readable name, or `title`) when `showLabel` is on and there is no tab strip or filename bar, and the **output** type (`type=\"output\"`): what a command prints, drawn flat in `--text-muted` on `--bg-canvas` under an \"Output\" label, with no copy control by default. A command block and its output are always two blocks. The **label header holds the copy control** at its end, and so does the tab strip, or the filename bar when there is one, so the control never covers the first lines of code on a phone (`data-copy-gutter` marks the root only while the block has no header at all and the copy sits in a column of its own at the end of the code instead, so no line runs under it; a one-line block is the exception: its row runs the full width under the copy, so the row's hover fill reaches the edge, and the line keeps the copy's width free at its end, so short code never sits under the control, and a longer line fades out just before the copy while it scrolls, so no word shows under or past the control) and is `sticky` at the top of the nearest scroller, so a long block keeps its language and copy in view. Its divider shows only when `bordered`; unbordered, header and code share one fill (the `StreamingResponse` look). The other regions render conditionally from tab data. Tab header appears when `tabs.length > 1`. Filename bar appears when the active tab sets `fileName`. Diff and highlight decorations come from `lineChanges` and `highlightedLine` on the active tab. **Syntax highlighting** is driven by the active tab's `language` and resolves to one of these tokenisers, all of which emit the same seven token types (`keyword`, `string`, `function`, `type`, `punctuation`, `identifier`, `comment`) so every language shares the one `--code-syntax-*` palette:",
+ "purpose": "Use CodeBlock to show code, config or JSON the person reads or copies, including read-only diffs (a tab's `original`); for code the person edits use CodeEditor, and for build, deploy or runtime log lines use LogViewer. Read-only code viewer for docs, API examples, and configuration previews. Supports four layouts that share one monolithic shell: 1. **Language switcher** ([4567:33761](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-33761)): tabbed snippets with a sliding pill, optional filename bar, syntax highlighting, and copy. 2. **Show filename** ([4567:30198](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-30198)): single snippet with a raised filename bar (language icon + name), no tabs. 3. **Diff** ([4567:29012](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-29012)): per-line added/removed markers (`+`/`-`), semantic row backgrounds, and a 2 px leading bar; no tabs or filename bar. 4. **Highlighted line** ([4567:31473](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-31473)): one active line with info background and leading bar; no tabs or filename bar. Two more regions serve docs: a **label header**, a 40 px bar naming the block (`</>` + \"Shell\", \"JavaScript\", from the active tab's label or the language's readable name, or `title`), which every framed block has when there is no tab strip or filename bar, and the **output** type (`type=\"output\"`): what a command prints, drawn flat in `--text-muted` on `--bg-canvas` under an \"Output\" label, with no copy control by default. A command block and its output are always two blocks. The **label header holds the copy control** at its end, and so does the tab strip, or the filename bar when there is one, so the control never covers the first lines of code on a phone (`data-copy-gutter` marks the root only while the block has no header at all and the copy sits in a column of its own at the end of the code instead, so no line runs under it; a one-line block is the exception: its row runs the full width under the copy, so the row's hover fill reaches the edge, and the line keeps the copy's width free at its end, so short code never sits under the control, and a longer line fades out just before the copy while it scrolls, so no word shows under or past the control) and is `sticky` at the top of the nearest scroller, so a long block keeps its language and copy in view. Its divider shows only when `bordered`; unbordered, header and code share one fill (the `StreamingResponse` look). The other regions render conditionally from tab data. Tab header appears when `tabs.length > 1`. Filename bar appears when the active tab sets `fileName`. Diff and highlight decorations come from `lineChanges` and `highlightedLine` on the active tab. **Syntax highlighting** is driven by the active tab's `language` and resolves to one of these tokenisers, all of which emit the same seven token types (`keyword`, `string`, `function`, `type`, `punctuation`, `identifier`, `comment`) so every language shares the one `--code-syntax-*` palette:",
  "setup": null,
  "useWhen": [
   "Read-only code in docs, API examples or configuration previews that readers copy from.",
@@ -40,7 +40,8 @@
   "Do: keep a command block to what the reader runs, the copy control copies exactly that. Put what it prints in a second block with `type=\"output\"` (or in prose).",
   "Don't: write expected output into the command, as a `# HTTP/2 200` comment or as unprompted lines after a `$ ` prompt, the reader pastes it into the terminal. The `azion-ui/no-output-in-command` lint warns on it.",
   "Do: set `fill` and `:bordered=\"false\"` when the block reads a whole file in a pane that has its own height (a source viewer, a full-page diff); the block then takes the pane's height instead of stopping at 320 px.",
-  "Do: turn `show-label` on in docs (`DocCodeGroup` does by default) so every block is titled with its language; set `title` only when the language name is not the right title."
+  "Do: show the same command the same way everywhere. A framed block always has its bar (tabs, file name or language, with the copy control at its end) over the code, one line or many, and a command has no line numbers; both are the defaults, so pass neither `show-label` nor `show-line-numbers`. Set `title` only when the language name is not the right title.",
+  "Don't: turn `show-label` off on a framed block or draw a command by hand in a bordered row; only a flush block (`:bordered=\"false\"`) inside a frame that already names it goes without a bar."
  ],
  "props": [
   {
@@ -74,9 +75,9 @@
   {
    "name": "showLineNumbers",
    "type": "boolean",
-   "default": "true",
+   "default": "—",
    "required": "false",
-   "doc": "Shows a gutter with zero-padded line numbers, as wide as the widest number (at least two digits, right-aligned, tabular figures), before each code line (the same name as `code-editor`)."
+   "doc": "Shows a gutter with zero-padded line numbers, as wide as the widest number (at least two digits, right-aligned, tabular figures), before each code line (the same name as `code-editor`). Unset, code of two lines or more shows it; a command, an output and a single line do not."
   },
   {
    "name": "copyAriaLabel",
@@ -102,9 +103,9 @@
   {
    "name": "showLabel",
    "type": "boolean",
-   "default": "false",
+   "default": "—",
    "required": "false",
-   "doc": "Shows a header naming the block when there is no tab strip or file name: the active tab's label, else the language's readable name (Shell, JavaScript). Docs blocks show it."
+   "doc": "Shows a header naming the block when there is no tab strip or file name: the active tab's label, else the language's readable name (Shell, JavaScript). Unset, a block that draws its own frame shows it, and a flush block (`bordered` off) does not, because its host names it."
   },
   {
    "name": "title",
@@ -254,14 +255,14 @@
    "name": "Borderless",
    "title": "Borderless",
    "group": "Layout",
-   "summary": "A block inside a surface that already frames it: `:bordered=\"false\"` drops the outer card border. Internal dividers stay.",
+   "summary": "A block inside a surface that already frames it: `:bordered=\"false\"` drops the outer card border. Internal dividers stay. A flush block with one snippet also has no language bar, because its host names it.",
    "file": "examples/code-block/borderless.vue"
   },
   {
    "name": "SingleLine",
    "title": "Single line",
    "group": "Layout",
-   "summary": "One command to copy, the smallest block there is: one line, no tabs, no filename bar. The copy control is centred on that row instead of pinned to a top inset it would overshoot, and the line keeps the control’s width free, so a long command scrolls under nothing.",
+   "summary": "One command to copy. The bar names it Shell and holds the copy control, and the command sits under it with no line number. Every command looks like this one: do not hide the bar or draw the command in a row of your own.",
    "file": "examples/code-block/single-line.vue"
   },
   {

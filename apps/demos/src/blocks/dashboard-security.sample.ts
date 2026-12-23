@@ -163,7 +163,7 @@ export const sampleAttention: SecurityAttentionEntry[] = [
     title: 'A rule set logs requests it does not block',
     description: 'The shop service runs its rule set in log-only mode: 1.2K requests passed.',
     severity: 'warning',
-    tag: 'Log only',
+    tag: 'Log Only',
     action: { label: 'Review rules', href: '/security/rules' }
   },
   {
@@ -181,7 +181,7 @@ export const sampleAttention: SecurityAttentionEntry[] = [
     title: 'Service without a rule set',
     description: 'The docs service has no security rule set attached.',
     severity: 'warning',
-    tag: 'No rules',
+    tag: 'No Rules',
     action: { label: 'Attach a rule set', href: '/security/rules' }
   }
 ]

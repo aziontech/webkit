@@ -306,7 +306,7 @@
   {
     "name": "doc-code-group",
     "path": "src/components/docs/doc-code-group/doc-code-group.vue",
-    "limit": "35.15 KB",
+    "limit": "35.25 KB",
     "entryOnly": true
   },
   {
@@ -637,7 +637,7 @@
   {
     "name": "feature-widgets-section",
     "path": "src/components/section/feature-widgets-section/feature-widgets-section.vue",
-    "limit": "17.4 KB",
+    "limit": "17.5 KB",
     "entryOnly": true
   },
   {
@@ -746,13 +746,13 @@
   {
     "name": "cli-terminal-section",
     "path": "src/components/section/cli-terminal-section/cli-terminal-section.vue",
-    "limit": "48 KB",
+    "limit": "48.1 KB",
     "entryOnly": true
   },
   {
     "name": "feature-tabs-section",
     "path": "src/components/section/feature-tabs-section/feature-tabs-section.vue",
-    "limit": "59.4 KB",
+    "limit": "59.5 KB",
     "entryOnly": true
   },
   {
@@ -1279,7 +1279,7 @@
   {
     "name": "code-block",
     "path": "src/components/code/code-block/code-block.vue",
-    "limit": "34.7 KB",
+    "limit": "34.8 KB",
     "entryOnly": true
   },
   {

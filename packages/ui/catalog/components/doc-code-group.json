@@ -10,9 +10,9 @@
   {
    "name": "showLineNumbers",
    "type": "boolean",
-   "default": "false",
+   "default": "—",
    "required": "false",
-   "doc": "Shows the line-number gutter."
+   "doc": "Shows the line-number gutter. Unset, it follows `CodeBlock`: code of two lines or more shows it; a command, an output and a single line do not."
   },
   {
    "name": "showLabel",

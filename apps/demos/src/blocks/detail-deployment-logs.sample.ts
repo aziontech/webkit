@@ -748,7 +748,7 @@ export const sampleDeploymentTarget: DeploymentTarget = {
   domain: 'web-app-mh2saq.example.com',
   service: { label: 'web-app', to: '/services/1784675753' },
   resource: { label: 'web-app', to: '/resources/1784552864' },
-  preset: 'vue',
+  preset: 'Vue',
   bucket: { label: 'web-app-assets', to: '/object-storage/web-app-assets' },
   settings: {
     label: 'Default',

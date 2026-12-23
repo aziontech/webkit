@@ -84,13 +84,13 @@ File: `examples/code-block/without-line-numbers.vue`
 
 ### Borderless
 
-A block inside a surface that already frames it: `:bordered="false"` drops the outer card border. Internal dividers stay.
+A block inside a surface that already frames it: `:bordered="false"` drops the outer card border. Internal dividers stay. A flush block with one snippet also has no language bar, because its host names it.
 
 File: `examples/code-block/borderless.vue`
 
 ### Single line
 
-One command to copy, the smallest block there is: one line, no tabs, no filename bar. The copy control is centred on that row instead of pinned to a top inset it would overshoot, and the line keeps the control’s width free, so a long command scrolls under nothing.
+One command to copy. The bar names it Shell and holds the copy control, and the command sits under it with no line number. Every command looks like this one: do not hide the bar or draw the command in a row of your own.
 
 File: `examples/code-block/single-line.vue`
 

@@ -52,7 +52,7 @@ export const DEPLOYMENT_LOGS_COPY = {
   deploymentSettings: 'Deployment Settings',
   settingsDestination: 'Build and deployment settings',
   settingsOf: (name: string) => `${name} deployment settings`,
-  sharedBy: (count: number) => `Shared by ${count} workloads`,
+  sharedBy: (count: number) => `Shared by ${count} Workloads`,
   sharedNotice: (others: string) =>
     `This setting is shared, so a deploy with it also goes to ${others}.`,
   moreWorkloads: (count: number) => `${count} more`,

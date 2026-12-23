@@ -12,7 +12,7 @@
   },
   {
    "name": "Success",
-   "summary": "Every gate done: the Tag turns into a success Ready for production, the rows are gone and the header loses its bottom border, so the card closes down to its title and the expand button.",
+   "summary": "Every gate done: the Tag turns into a success Ready for Production, the rows are gone and the header loses its bottom border, so the card closes down to its title and the expand button.",
    "file": "blocks/detail/detail-production-checklist/variants/success.vue"
   },
   {

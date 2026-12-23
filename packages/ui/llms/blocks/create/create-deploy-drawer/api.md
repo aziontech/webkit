@@ -32,7 +32,7 @@ A full-width `ToggleGroup` in the card header switches between Use existing and 
 
 ### G. Environment — `RadioGroup`, `Tag` (required)
 
-Choice cards, a `RadioGroup` with `variant="card"` and one item per environment of the project, each with one sentence on how it serves traffic and a small `Tag` such as Last used. The group carries an `aria-label`.
+Choice cards, a `RadioGroup` with `variant="card"` and one item per environment of the project, each with one sentence on how it serves traffic and a small `Tag` such as Last Used. The group carries an `aria-label`.
 
 ### H. Projects impacted and commit — `Item`, `Tag`, `Link`, `Tooltip`, `Popover`, `PanelFooter`, `Button` (required on a service)
 
@@ -160,7 +160,7 @@ When the page already has its own Deploy button (a version page header, a save b
 - **Load failure:** "The deploy targets for project-01 couldn't be loaded. Check your connection and try again." with "Try again".
 - **No environment:** "No environment on this project", one sentence on why there is no target, and "Add environment"; footer "Add an environment to deploy."
 - **Status:** one or two words in a `StatusIndicator`, e.g. "Ready", "No ready version", "Active".
-- **Tags:** one or two words, e.g. "Last used", "Selected", "New", "Shared".
+- **Tags:** one or two words, e.g. "Last Used", "Selected", "New", "Shared".
 - **In progress:** the progressive verb with `…`, e.g. "Building…".
 - **Run toast:** "Deploying web-app…" with "<version> to <environments>. It keeps running if you leave."; the outcome "web-app is live in Production." or "web-app wasn't deployed." with what failed and that nothing changed; actions "Edit" and "Redeploy".
 - **Locks and reach:** "<settings> is Strict, so <service> stays bound to <environment>."; "Also deploys"; "<settings> is shared, so it deploys at one version."

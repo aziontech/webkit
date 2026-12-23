@@ -4,7 +4,7 @@ export const CHANGE_PLAN_DRAWER_COPY = {
   billingPeriod: 'Billing period',
   monthly: 'Monthly',
   yearly: 'Yearly',
-  currentPlan: 'Current plan',
+  currentPlan: 'Current Plan',
 
   upgradeTitle: (plan: string) => `Upgrade to ${plan}`,
   upgrade: 'Upgrade',

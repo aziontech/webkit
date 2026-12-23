@@ -38,7 +38,6 @@ One snippet takes its source straight from **`code`** and **`language`**:
   <CodeBlock
     :code="code"
     language="javascript"
-    show-label
   />
 </template>
 ```
@@ -105,7 +104,8 @@ Replace `tabs[n].code` (or `code`) or rebuild `tabs` when the source should upda
 - Do: keep a command block to what the reader runs, the copy control copies exactly that. Put what it prints in a second block with `type="output"` (or in prose).
 - Don't: write expected output into the command, as a `# HTTP/2 200` comment or as unprompted lines after a `$ ` prompt, the reader pastes it into the terminal. The `azion-ui/no-output-in-command` lint warns on it.
 - Do: set `fill` and `:bordered="false"` when the block reads a whole file in a pane that has its own height (a source viewer, a full-page diff); the block then takes the pane's height instead of stopping at 320 px.
-- Do: turn `show-label` on in docs (`DocCodeGroup` does by default) so every block is titled with its language; set `title` only when the language name is not the right title.
+- Do: show the same command the same way everywhere. A framed block always has its bar (tabs, file name or language, with the copy control at its end) over the code, one line or many, and a command has no line numbers; both are the defaults, so pass neither `show-label` nor `show-line-numbers`. Set `title` only when the language name is not the right title.
+- Don't: turn `show-label` off on a framed block or draw a command by hand in a bordered row; only a flush block (`:bordered="false"`) inside a frame that already names it goes without a bar.
 
 ## Common mistakes
 

@@ -71,12 +71,12 @@
   {
    "name": "input",
    "scope": "—",
-   "notes": "The parameters the tool is called with (`CodeBlock` with `show-label`, so its title bar holds the Copy, or `KeyValueList`)."
+   "notes": "The parameters the tool is called with (`CodeBlock`, whose title bar holds the Copy, or `KeyValueList`)."
   },
   {
    "name": "output",
    "scope": "—",
-   "notes": "What the tool returned, or the error it failed with: a `CodeBlock` with `show-label`, or plain text."
+   "notes": "What the tool returned, or the error it failed with: a `CodeBlock`, or plain text."
   }
  ],
  "styleSeam": false,

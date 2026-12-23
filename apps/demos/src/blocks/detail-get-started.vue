@@ -193,7 +193,6 @@ jobs:
                     :tabs="step.tabs"
                     :show-line-numbers="false"
                     :copy-aria-label="copy.copyStepCommands(step.title)"
-                    show-label
                     class="w-full"
                   />
                 </div>

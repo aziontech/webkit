@@ -64,7 +64,7 @@ export const WIZARD_COPY = {
   choosePolicy: 'Choose a policy to continue',
   findPolicy: 'Find policy',
   policies: 'Policies',
-  moduleOffTag: 'IP filtering off',
+  moduleOffTag: 'IP Filtering Off',
   morePolicies: (count: number) => `${count} more. Type to narrow the list.`,
   noPolicyMatch: (query: string) => `No policy matches “${query}”.`,
   createPolicy: 'Create policy',

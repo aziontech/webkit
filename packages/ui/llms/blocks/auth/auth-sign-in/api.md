@@ -83,9 +83,9 @@ Wraps each `PasswordInput` with its `required` / `invalid` state and a `Field.Er
 
 Live checklist bound to the new password (`:value`), driven by `DEFAULT_PASSWORD_REQUIREMENTS`. The same list validates on submit, so a password that fails it reads `Password does not meet requirements.`
 
-### O. Last used — `Tag` (email step only)
+### O. Last Used — `Tag` (email step only)
 
-`severity="info"`, `size="small"`, `Last used`, pinned to the top-end corner of the button of the method this browser signed in with last time: the `lastUsed` prop (`email`, `google` or `github`). Empty by default, so a first-time visitor sees no tag; the app sets it only from what it stored at the last sign-in. Decorative help, never a status.
+`severity="info"`, `size="small"`, `Last Used`, pinned to the top-end corner of the button of the method this browser signed in with last time: the `lastUsed` prop (`email`, `google` or `github`). Empty by default, so a first-time visitor sees no tag; the app sets it only from what it stored at the last sign-in. Decorative help, never a status.
 
 ### P. Card heading — `PageHeader` (required)
 
@@ -119,7 +119,7 @@ The block takes its starting values and the request state through props and emit
 | `error` | `string` | Why the request failed. `bad-credentials` (401) puts its message on the password field; `service-unavailable` (503), `server-error` (500), `timeout`, `rate-limited` (429) and `locked` carry their own copy, severity and Try again rule; any other text shows as a danger notice with Try again. |
 | `notice` | `string` | A non-error outcome: `session-expired`, `signed-in`, `password-updated` or `link-expired` (a reset link that expired), or any text as an info notice. |
 | `providersLoading` | `boolean` | The identity providers are still loading; two `Skeleton` bars hold the place of Google and GitHub. |
-| `lastUsed` | `SignInMethod \| ''` | The method this browser signed in with last time (`email`, `google` or `github`); its button carries the `Last used` tag. Empty by default: no tag. |
+| `lastUsed` | `SignInMethod \| ''` | The method this browser signed in with last time (`email`, `google` or `github`); its button carries the `Last Used` tag. Empty by default: no tag. |
 | `homeHref`, `docsHref`, `signUpHref`, `termsHref`, `privacyHref` | `string` | Where the product mark, Documentation, Sign up and the two terms links lead. |
 
 | Event | Payload | When |

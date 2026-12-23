@@ -29,7 +29,7 @@ The drawer the Billing page opens from its Subscription Plan card. The user want
 
 ### A. Trigger and actions — `Button` (required)
 
-`Change plan` (outlined) opens the drawer. A page that already has its own Change plan control (the Billing page's Subscription Plan card) passes `:show-trigger="false"` and opens the drawer through `v-model:open`, so the page shows one Change plan button, never two. In each plan card one large action in the card footer: the upgrade is `primary`, the rest `outline`. The current plan shows no button, because its `Current plan` tag already says so. In the upgrade drawer: Change, Cancel and Update on the payment method, and the footer's Cancel and Upgrade (`type="submit"`, `:loading` while submitting).
+`Change plan` (outlined) opens the drawer. A page that already has its own Change plan control (the Billing page's Subscription Plan card) passes `:show-trigger="false"` and opens the drawer through `v-model:open`, so the page shows one Change plan button, never two. In each plan card one large action in the card footer: the upgrade is `primary`, the rest `outline`. The current plan shows no button, because its `Current Plan` tag already says so. In the upgrade drawer: Change, Cancel and Update on the payment method, and the footer's Cancel and Upgrade (`type="submit"`, `:loading` while submitting).
 
 ### B. Drawer — `Drawer` (required)
 
@@ -61,7 +61,7 @@ Says why the user is here before the cards: `Compare what each tier includes bef
 
 ### I. Plan — `Card` (required)
 
-One per tier, and every tier has the same head: the plan name as the card title (`text-title-sm`, sentence case, never a spaced uppercase eyebrow), the `Current plan` `Tag` beside it on the current tier, then the price in the body font with tabular numbers (`text-heading-md tabular-nums`) and its period in muted body text, the details line, and a `PlanFeatureList` headed by what it builds on (`All Free features, plus:`). The marketing `PricingCard`, with its eyebrow, stays on the public pricing bands.
+One per tier, and every tier has the same head: the plan name as the card title (`text-title-sm`, sentence case, never a spaced uppercase eyebrow), the `Current Plan` `Tag` beside it on the current tier, then the price in the body font with tabular numbers (`text-heading-md tabular-nums`) and its period in muted body text, the details line, and a `PlanFeatureList` headed by what it builds on (`All Free features, plus:`). The marketing `PricingCard`, with its eyebrow, stays on the public pricing bands.
 
 ### J. Divider — `Separator` (required)
 
@@ -138,14 +138,14 @@ Every prop, event and type, with the go-live code: [account-change-plan-drawer/a
 
 ## Don't
 
-- Don't give the current plan an action or repeat `Current plan` on a disabled button; its tag already says it.
+- Don't give the current plan an action or repeat `Current Plan` on a disabled button; its tag already says it.
 - Don't ask for the card number again when one is on file; offer Change.
 - Don't toast a declined card; it is scoped to the Payment method section.
 
 ## Copy
 
 - **Translate or reword through `labels`:** every string lives in `change-plan-drawer-copy.ts`; pass `labels` with any key (`{ changePlan: 'Alterar plano' }`) to replace it.
-- **Plan actions:** a verb and the destination: `Continue with Pro`, `Contact sales`, `Current plan`.
+- **Plan actions:** a verb and the destination: `Continue with Pro`, `Contact sales`, `Current Plan`.
 - **Feature list title:** what the tier adds: `All Pro features, plus:`.
 - **Field labels:** 1 to 3 words, sentence case, no parentheses; put formats in the description: `Address line 2` with `Optional. Apartment, suite or floor.` The card fields' labels, hints and messages come from `PaymentCardForm` and the app's locale catalog.
 - **Charge rows:** `Renews on <date>`, `Subtotal`, `Yearly discount`, `Total`.

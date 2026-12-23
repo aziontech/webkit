@@ -48,7 +48,7 @@ Sign in, sign up, reset password and check your inbox share one card: every step
 - L. Password field — `Field` (password and new-password steps)
 - M. Password — `PasswordInput` (password and new-password steps)
 - N. Password rules — `PasswordRequirements` (new-password step, sign up)
-- O. Last used — `Tag` (email step only)
+- O. Last Used — `Tag` (email step only)
 - P. Card heading — `PageHeader` (required)
 - Q. Provider placeholder — `Skeleton` (while `providersLoading`)
 - R. Personal token — `PasswordInput` (PersonalToken, RejectedToken and NoAccessToken)

@@ -1080,7 +1080,7 @@ Use one entry per change: label, version, tags, notes. Hovering the label reveal
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `samples` | `DocCodeGroupSample[]` | `[]` | The samples, in tab order: `{ label?, language?, fileName?, code, output? }`. One renders a plain block, several render a joined tab strip; none renders nothing. |
-| `showLineNumbers` | `boolean` | `false` | Shows the line-number gutter. |
+| `showLineNumbers` | `boolean` |  | Shows the line-number gutter. Unset, it follows `CodeBlock`: code of two lines or more shows it; a command, an output and a single line do not. |
 | `showLabel` | `boolean` | `true` | Shows the label header (the sample label or the language name) on a single sample. |
 | `type` | `'code' \| 'output'` | `'code'` | What the samples hold: `code` the reader runs, or `output` — what a command prints — drawn muted under an "Output" label, without a copy control. |
 

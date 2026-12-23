@@ -303,7 +303,6 @@
                   :code="json(segment.call.input ?? segment.call.arguments)"
                   language="json"
                   :show-line-numbers="false"
-                  show-label
                 />
               </ToolApproval>
               <ToolCall
@@ -320,7 +319,6 @@
                     :code="json(segment.call.input ?? segment.call.arguments)"
                     language="json"
                     :show-line-numbers="false"
-                    show-label
                   />
                 </template>
                 <template
@@ -354,7 +352,6 @@
                     "
                     language="json"
                     :show-line-numbers="false"
-                    show-label
                   />
                 </template>
               </ToolCall>
@@ -373,7 +370,6 @@
                 :code="structuredOf(segment.part)"
                 language="json"
                 :show-line-numbers="false"
-                show-label
                 :aria-busy="segment.part.status === 'streaming' || undefined"
               />
             </template>

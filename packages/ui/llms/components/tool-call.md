@@ -38,7 +38,6 @@ json_url: https://design.azion.run/components/tool-call.json
           { label: 'JSON', value: 'in', code: '{ &quot;limit&quot;: 10 }', language: 'json' }
         ]"
         :show-line-numbers="false"
-        show-label
       />
     </template>
   </ToolCall>
@@ -91,8 +90,8 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `input` | — | The parameters the tool is called with (`CodeBlock` with `show-label`, so its title bar holds the Copy, or `KeyValueList`). |
-| `output` | — | What the tool returned, or the error it failed with: a `CodeBlock` with `show-label`, or plain text. |
+| `input` | — | The parameters the tool is called with (`CodeBlock`, whose title bar holds the Copy, or `KeyValueList`). |
+| `output` | — | What the tool returned, or the error it failed with: a `CodeBlock`, or plain text. |
 
 ## v-model
 
