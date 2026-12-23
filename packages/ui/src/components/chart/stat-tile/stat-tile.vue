@@ -164,7 +164,9 @@
 
   const FIGURE_ROW_CLASS =
     'flex min-w-0 flex-col items-start gap-x-(--spacing-xs) gap-y-(--spacing-2xs) ' +
-    '@3xs/stat-tile:flex-row @3xs/stat-tile:items-center group-data-[grouped]/stat-tile:justify-between'
+    'group-data-[variant=mono]/stat-tile:@3xs/stat-tile:flex-row group-data-[variant=mono]/stat-tile:@3xs/stat-tile:items-center ' +
+    'group-data-[variant=sans]/stat-tile:@sm/stat-tile:flex-row group-data-[variant=sans]/stat-tile:@sm/stat-tile:items-center ' +
+    'group-data-[grouped]/stat-tile:justify-between'
 
   const ROOT_CLASS =
     'group/stat-tile @container/stat-tile flex min-w-0 flex-col overflow-hidden border-(--border-default) ' +

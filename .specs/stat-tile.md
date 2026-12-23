@@ -3,10 +3,10 @@ name: stat-tile
 category: chart
 structure: monolithic
 status: implemented
-checksum: 8ecc9aa9c44415202b3ee3cd41d376e8fb38e003a0d08e395d614d5c20551148
-spec_version: 17
+checksum: c6d05da125ad96097669c8d7b4f6567cea87488ca6f243619010c1ed157aecef
+spec_version: 18
 created: 2026-10-20
-last_updated: 2026-12-22
+last_updated: 2026-12-23
 ---
 
 # StatTile — Component Spec
@@ -118,7 +118,7 @@ _No events: a tile is content; wrap it in a link or button to make it interactiv
 - The delta `Tag` severity follows the trend: `success` when good, `danger` when bad, `neutral` when flat
 - `data-loading` mirrors `loading`; `data-variant` mirrors `variant` (`mono` | `sans`)
 - `data-grouped` is set when the tile sits in a `StatTileGroup` (injected, no prop): the tile drops its own border, radius and surface, draws its end and bottom edges as the cell dividers, and aligns the delta to the end of the figure row
-- The figure row is laid out from the tile's width alone, never from the figure's: from `var(--container-3xs)` (256px) of tile width the delta stays on the figure line (its label truncates), and below it the delta sits under the figure. A web font arriving after first paint therefore never re-wraps the row and shifts the page
+- The figure row is laid out from the tile's width alone, never from the figure's: from `var(--container-3xs)` (256px) of tile width with the `mono` figure, and from `var(--container-sm)` (384px) with the larger `sans` one, the delta stays on the figure line (its label truncates), and below it the delta sits under the figure, where the period is read in full (decision A9-KPI-1). A web font arriving after first paint therefore never re-wraps the row and shifts the page
 - `data-carded` is a fallback, not a placement to build: a tile never sits in a `ChartCard` (decision A5-F05-4; it is its own small surface). If one is placed there anyway, outside a group, the tile sets `data-carded` (injected, no prop) and drops its border, radius and surface, so the frame never doubles
 - `data-trend` on the delta: `good` | `bad` | `flat`, `flat` when the change rounds to zero
 - Responsive: the root is the `@container/stat-tile`; below `@3xs` of the tile the padding tightens to `--spacing-sm`.

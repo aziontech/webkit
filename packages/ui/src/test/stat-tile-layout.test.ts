@@ -6,12 +6,13 @@ import { h, nextTick } from 'vue'
 
 import StatTile from '../components/chart/stat-tile/stat-tile.vue'
 
-const mount = (width: number, value: number) =>
+const mount = (width: number, value: number, variant: 'mono' | 'sans' = 'mono') =>
   render(() =>
     h('div', { style: { width: `${width}px` } }, [
       h(StatTile, {
         label: 'Requests',
         value,
+        variant,
         delta: 12.5,
         deltaLabel: 'vs previous 24 hours',
         trend: [1, 3, 2, 4]
@@ -42,6 +43,18 @@ describe('the StatTile figure row (styled)', () => {
       const view = mount(200, value)
       await nextTick()
       expect(lines(view).sameLine, String(value)).toBe(false)
+      view.unmount()
+    }
+  })
+
+  it('gives the larger sans figure the row to itself until the tile is 384px wide', async () => {
+    for (const [width, sameLine] of [
+      [320, false],
+      [440, true]
+    ] as const) {
+      const view = mount(width, 12, 'sans')
+      await nextTick()
+      expect(lines(view).sameLine, String(width)).toBe(sameLine)
       view.unmount()
     }
   })
