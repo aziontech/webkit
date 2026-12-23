@@ -36,12 +36,33 @@ describe('settings/settings-form · Profile', () => {
     expect(options[0]?.label.localeCompare(options[1]?.label ?? '')).toBeLessThan(0)
   })
 
-  it('locks the address selects while saving and rewords their titles', () => {
+  it('takes the state and city as text for any country and clears them when the country changes', async () => {
+    const view = render(ProfilePage, {
+      props: {
+        countries: [
+          { label: 'United States', value: 'us' },
+          { label: 'Portugal', value: 'pt' }
+        ]
+      }
+    })
+    const state = view.getByRole<HTMLInputElement>('textbox', { name: 'State or region' })
+    const city = view.getByRole<HTMLInputElement>('textbox', { name: 'City' })
+    expect([state.value, city.value]).toEqual(['California', 'San Francisco'])
+    await userEvent.click(view.getByRole('combobox', { name: 'Country' }))
+    await userEvent.click(within(document.body).getByRole('option', { name: 'Portugal' }))
+    await waitFor(() => expect([state.value, city.value]).toEqual(['', '']))
+    await userEvent.fill(city, 'Porto')
+    expect(city.value).toBe('Porto')
+    expect(view.queryByRole('combobox', { name: 'Font family' })).toBeNull()
+  })
+
+  it('locks the address fields while saving and rewords their titles', () => {
     const view = render(ProfilePage, {
       props: { saving: true, labels: { state: 'Estado', city: 'Cidade' } }
     })
-    for (const name of ['Country', 'Estado', 'Cidade'])
-      expect(view.getByRole('combobox', { name })).toHaveAttribute('data-disabled')
+    expect(view.getByRole('combobox', { name: 'Country' })).toHaveAttribute('data-disabled')
+    for (const name of ['Estado', 'Cidade'])
+      expect(view.getByRole('textbox', { name })).toBeDisabled()
   })
 
   it('links to MFA management instead of a second enforcement switch', () => {
