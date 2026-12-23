@@ -9025,3 +9025,4 @@ Budget-raise: command 37.5 KB → 37.55 KB (measured 37.51 KB): a Dialog or Draw
 Budget-raise: command-root 30.1 KB → 30.15 KB (measured 30.10 KB): a Dialog or Drawer root with nothing in place is hidden, so an overlay opened by v-model adds no gap to the page (A9-OVL-1).
 Budget-raise: dialog-root 1 KB → 1.05 KB (measured 1.01 KB): a Dialog or Drawer root with nothing in place is hidden, so an overlay opened by v-model adds no gap to the page (A9-OVL-1).
 Budget-raise: drawer-root 1.05 KB → 1.1 KB (measured 1.05 KB): a Dialog or Drawer root with nothing in place is hidden, so an overlay opened by v-model adds no gap to the page (A9-OVL-1).
+Budget-raise: site-layout 109.15 KB → 109.2 KB (measured 109.16 KB on the CI runner): a Dialog or Drawer root with nothing in place is hidden, so an overlay opened by v-model adds no gap to the page (A9-OVL-1).
