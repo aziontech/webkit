@@ -3,11 +3,11 @@ name: article-index-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
 created: 2026-11-15
-last_updated: 2026-12-22
-checksum: 41308bb79c2fa94cf4a64db9c2ebcaa3e55a1d196285ed3bda5a16c217b687c9
+last_updated: 2026-12-23
+checksum: 1d9ddd0177e56fbc9a2baa962305f3b142c82189333a71dd0782fc1d09744439
 ---
 
 # ArticleIndexSection — Component Spec
@@ -145,7 +145,7 @@ Every article or resource of a blog or a resource hub as one ruled list, with th
 - Option search (`facets`): a dropdown whose `options` number more than seven renders a search field above its options; shorter lists render none
 - Paged: with `moreLabel` set, the first `pageSize` matches render and the load-more button, shown while more remain, adds the next `pageSize` and moves keyboard focus to the link of the first revealed item, so focus never drops to the page when the button leaves and a screen reader reads the new item; changing a filter returns to the first page
 - Leading: until a filter applies, the first `leading` entries are skipped
-- Empty: when no entry matches, the list and the load-more button are not rendered; with `emptyTitle` set, an `EmptyState` (search icon) renders `emptyTitle` and `emptyDescription`, and an `emptyActionLabel` button clears every filter and moves keyboard focus to the search field (on touch, or without one, the first filter control); its title is an `h3` under the band's `title`, an `h2` without one
+- Empty: when no entry matches, the list and the load-more button are not rendered; with `emptyTitle` set, an `EmptyState` (search icon), at the site's own scale instead of `ListState` (decision A9-IDX-1), renders `emptyTitle` and `emptyDescription`, and an `emptyActionLabel` button clears every filter and moves keyboard focus to the search field (on touch, or without one, the first filter control); its title is an `h3` under the band's `title`, an `h2` without one
 - `data-variant` on the list mirrors the row layout: `byline` spreads the copy so the byline sits at the foot, `center` centres it
 - A row with no `image` draws its `mark` (the client's logo, flattened to one ink that inverts in the dark theme); an author with an `avatar` URL shows the photo, otherwise the initials
 - Row height: the cover fills its cell (`object-cover`) and never sizes the row, so every row of the index takes the height of its copy whatever the image ratio.

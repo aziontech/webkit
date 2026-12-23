@@ -3,11 +3,11 @@ name: story-index-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 template: 2
 created: 2026-11-05
-last_updated: 2026-12-22
-checksum: 68d17e75fba5b7a1cbe4ebfbfaaf2cac2378f4c386218b2fbc253c2b22c24ca0
+last_updated: 2026-12-23
+checksum: 6075aa0f5998f11cd9208231f7a7ee4c5612fbf80f44122929304c08fbc900db
 ---
 
 # StoryIndexSection — Component Spec
@@ -29,7 +29,7 @@ Every success story of a company as one filterable library. A left-aligned title
 ## Related
 
 - `article-index-section`: the filterable list of articles or resources.
-- `empty-state`: the no-match state.
+- `empty-state`: the no-match state, at the site's own scale instead of `ListState` (decision A9-IDX-1).
 
 ## Best practices
 

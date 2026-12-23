@@ -114,9 +114,10 @@ region that is not a list (a chart, a diagram, a media viewer, a not-found page)
 ListState slot with `role="none"`. A `v-if` chain on `loading`, `error`, a row count or a search
 around a list, ending in an EmptyState, is a defect: replace it with ListState.
 
-One documented exception (decision F16-15): `ListingIndexSection`, a marketing page section whose rows
-come from page JSON, so it has no loading, failed or load-more state, draws its no-match state with
-EmptyState at the site's own scale (the `medium` EmptyState and a `large` Clear filters button).
+One documented exception (decisions F16-15 and A9-IDX-1): `ListingIndexSection`, `StoryIndexSection`
+and `ArticleIndexSection`, the marketing page sections whose rows come from page JSON, so they have no
+loading or failed state, draw their no-match state with EmptyState at the site's own scale (the
+`medium` EmptyState and a `large` Clear filters button).
 ListState's largest size draws the console's `small` EmptyState, which reads undersized in a site band
 of display headings. Any other page section with a list uses ListState.
 
