@@ -181,6 +181,8 @@ The same icons are also available as inline SVG strings at [`@aziontech/icons/co
 </script>
 ```
 
+> A colored icon follows the theme where the brand asks for it: an ink part drawn in `currentColor` turns white in dark, and a brand with an official reversed logo (`src/svg-dark/<name>.svg`, today Datadog) shows that drawing in dark.
+
 > Colored icons are **not** recolored by `color` / `currentColor` — that is the whole point. For a themeable, single-color version of a framework logo, use the monochrome font icon instead (`az az-react`, `az az-vue`, `az az-nextjs`, `az az-svelte`, `az az-nitro`, `az az-stencil`, …).
 
 Every coloured icon is listed in [`docs/ICONS.md`](docs/ICONS.md), which ships in the package as `dist/ICONS.md`; the same list as data is `@aziontech/icons/color-catalog`.

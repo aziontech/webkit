@@ -8,6 +8,7 @@ const MANIFEST_PATH = join(ROOT, 'src/icons.json')
 const SVG_ROOT = join(ROOT, 'src/svg-raw')
 export const MONO_DIR = join(SVG_ROOT, 'az')
 export const COLOR_DIR = join(SVG_ROOT, 'az-color')
+export const COLOR_DARK_DIR = join(SVG_ROOT, '../svg-dark')
 
 export const PREFIX = 'az'
 export const COLOR_BASE = 'az-color'

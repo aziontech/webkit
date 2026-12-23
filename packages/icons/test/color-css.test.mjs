@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -51,6 +51,20 @@ test('the Cursor cube follows the theme, so its shaded faces stay visible in dar
   for (const [stop] of svg.matchAll(/<stop\b[^>]*>/g))
     assert.match(stop, /stop-color="currentColor"/)
   assert.match(ruleOf(built.all, '.az-color.az-cursor'), DARK_INK)
+})
+
+test('the Datadog symbol is the purple one in light and the official white one in dark', () => {
+  const rule = ruleOf(built.all, '.az-color.az-datadog')
+  const [dark, light] = [...rule.matchAll(/url\("data:[^"]+"\)/g)].map((match) => match[0])
+  assert.match(rule, /--az-color-dark-image: var\(--az-color-dark\) url/)
+  assert.match(dark, /%23FFFFFF/)
+  assert.doesNotMatch(dark, /%23632CA6/)
+  assert.match(light, /%23632CA6/)
+})
+
+test('every reversed drawing belongs to a colour logo', () => {
+  for (const file of readdirSync(join(ROOT, 'src/svg-dark')))
+    assert.ok(colorNames.includes(file.replace('.svg', '')), file)
 })
 
 test('a theme-aware logo keeps its dark ink in the utility', () => {

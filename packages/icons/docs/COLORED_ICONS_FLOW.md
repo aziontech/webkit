@@ -32,6 +32,10 @@ So the package splits by _colorability_:
 | Recolorable?  | ✅ via `color`                                | ❌ keeps its own palette                                                 |
 | Catalog       | `catalog.json` (name + class, **no SVG**)     | `color-catalog.json` (name + **inline SVG**)                             |
 
+### Artwork for dark
+
+A colored icon is one drawing for both themes, with two exceptions. An SVG with `currentColor` ink parts gets a black copy and a white copy. A brand with an official reversed logo keeps that drawing in `src/svg-dark/az-<name>.svg`, with the same name and view box as its file in `src/svg-raw/az-color/`; `build-color-css.mjs` shows it in dark and the brand colours in light. Use only the reversed logo the brand publishes, never a recolored copy.
+
 ---
 
 ## The build flow
