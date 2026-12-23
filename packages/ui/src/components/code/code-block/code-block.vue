@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, onMounted, onScopeDispose, ref, useAttrs, useId } from 'vue'
+  import { computed, ref, useAttrs, useId } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -8,6 +8,7 @@
   import ScrollArea from '../../layout/scroll-area/scroll-area.vue'
   import { useCodeBlockLines } from './composables/use-code-block-lines'
   import { useCodeBlockMotion } from './composables/use-code-block-motion'
+  import { useSplitWidth } from './composables/use-split-width'
   import { languageIcon, resolveFileIcon } from './lib/file-icon'
   import { withoutFinalNewline } from './lib/final-newline'
   import { isShellLanguage, languageName, stripShellPrompts } from './lib/language-name'
@@ -59,7 +60,7 @@
     copyable?: boolean
     /** What the block holds: `code` the reader runs or reads, or `output` — what a command prints — drawn flat and muted under an "Output" label, without a copy control. */
     type?: CodeBlockType
-    /** Shows a header naming the block when there is no tab strip or file name: the active tab's label, else the language's readable name (Shell, JavaScript). Unset, a block that draws its own frame shows it, and a flush block (`bordered` off) does not, because its host names it. */
+    /** Shows a header naming the block (the tab's label, else the language name) when it has no tab strip or file name. Unset, a framed block shows it and a flush one (`bordered` off) does not. */
     showLabel?: boolean
     /** Text of the label header; empty uses the tab label or the language name, or "Output" for an `output` block. */
     title?: string
@@ -201,31 +202,11 @@
     )
   })
 
-  const contentWidth = ref(0)
-  let sizeObserver: ResizeObserver | null = null
-  let sizeFrame = 0
-  onMounted(() => {
-    if (!contentEl.value || typeof ResizeObserver === 'undefined') return
-    sizeObserver = new ResizeObserver(([entry]) => {
-      const width = entry?.contentRect.width ?? 0
-      cancelAnimationFrame(sizeFrame)
-      sizeFrame = requestAnimationFrame(() => {
-        contentWidth.value = width
-      })
-    })
-    sizeObserver.observe(contentEl.value)
-  })
-  onScopeDispose(() => {
-    sizeObserver?.disconnect()
-    if (sizeFrame) cancelAnimationFrame(sizeFrame)
-  })
-  const SPLIT_MIN_WIDTH = 640
+  const fitsSplit = useSplitWidth(contentEl)
   const { isSplit, showDiffGutter, displayLines, splitRows } = useCodeBlockLines(
     activeTab,
     isOutput,
-    () =>
-      props.diffView === 'split' &&
-      (contentWidth.value === 0 || contentWidth.value >= SPLIT_MIN_WIDTH)
+    () => props.diffView === 'split' && fitsSplit.value
   )
 
   const isSingleLine = computed(() => displayLines.value.length === 1)
