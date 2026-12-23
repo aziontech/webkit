@@ -2,7 +2,7 @@ import './reflow.css'
 
 import { render } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
-import { type Component, h, nextTick, ref } from 'vue'
+import { type Component, h, nextTick, ref, type VNode } from 'vue'
 
 import Command from '../components/overlay/command'
 import ConfirmDialog from '../components/overlay/confirm-dialog/confirm-dialog.vue'
@@ -25,7 +25,7 @@ const panel = (Root: typeof Dialog | typeof Drawer, description = '') => ({
     ])
 })
 
-const OVERLAYS: [string, Component, Record<string, unknown>, object][] = [
+const OVERLAYS: [string, Component, Record<string, unknown>, Record<string, () => VNode>][] = [
   ['Dialog', Dialog, {}, panel(Dialog)],
   ['Drawer', Drawer, {}, panel(Drawer)],
   ['ConfirmDialog', ConfirmDialog, { title: 'Delete rule', confirmLabel: 'Delete' }, {}],
