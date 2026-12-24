@@ -130,7 +130,7 @@ A token pair is not a variant. `--accent` and `--accent-foreground` exist, but `
 
 ## Token groups
 
-819 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
+820 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
 
 One page per group:
 

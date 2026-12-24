@@ -3,7 +3,7 @@
   {
    "name": "Default",
    "title": "Default",
-   "summary": "The dark chip beside the primary action of a docs home: the label, then the marks of the agents the prompt works with. Its black surface with a thin blue line along the top and the bottom looks the same in both themes, so it stands apart from every other button; the agent names reach screen readers as the description.",
+   "summary": "The dark chip beside the primary action of a docs home: the label, then the marks of the agents the prompt works with. Its glow of white, blue and orange keeps turning behind the dark surface and looks the same in both themes, so it stands apart from every other button; the agent names reach screen readers as the description.",
    "file": "examples/copy-prompt-button/default.vue"
   },
   {

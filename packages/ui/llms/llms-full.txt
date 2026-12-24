@@ -228,12 +228,12 @@ A token pair is not a variant. `--accent` and `--accent-foreground` exist, but `
 
 ## Token groups
 
-819 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
+820 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
 
 | Group | Count | Tokens |
 | --- | --- | --- |
 | accent | 4 | `--accent` · `--accent-foreground` · `--accent-mask` · `--accent-selected` |
-| animate | 29 | `--animate-autoplay-progress` · `--animate-blink` · `--animate-blink-settle` · `--animate-brand-marquee` · `--animate-content-enter` · `--animate-content-enter-from-end` · `--animate-content-enter-from-start` · `--animate-content-exit` · `--animate-fade-in` · `--animate-fade-out` · `--animate-flow-dash` · `--animate-flow-dash-settle` · `--animate-page-enter` · `--animate-ping-settle` · `--animate-popup-scale-in` · `--animate-popup-scale-out` · `--animate-progress-indeterminate` · `--animate-progress-indeterminate-short` · `--animate-ring-pulse` · `--animate-shimmer` · `--animate-slide-in-end` · `--animate-slide-in-start` · `--animate-slide-out-end` · `--animate-slide-out-start` · `--animate-spin` · `--animate-spin-settle` · `--animate-status-pulse` · `--animate-texture-wave-a` · `--animate-texture-wave-b` |
+| animate | 30 | `--animate-autoplay-progress` · `--animate-blink` · `--animate-blink-settle` · `--animate-brand-marquee` · `--animate-content-enter` · `--animate-content-enter-from-end` · `--animate-content-enter-from-start` · `--animate-content-exit` · `--animate-fade-in` · `--animate-fade-out` · `--animate-flow-dash` · `--animate-flow-dash-settle` · `--animate-page-enter` · `--animate-ping-settle` · `--animate-popup-scale-in` · `--animate-popup-scale-out` · `--animate-progress-indeterminate` · `--animate-progress-indeterminate-short` · `--animate-ring-pulse` · `--animate-shimmer` · `--animate-slide-in-end` · `--animate-slide-in-start` · `--animate-slide-out-end` · `--animate-slide-out-start` · `--animate-spin` · `--animate-spin-settle` · `--animate-spin-slow` · `--animate-status-pulse` · `--animate-texture-wave-a` · `--animate-texture-wave-b` |
 | aspect | 1 | `--aspect-video` |
 | bg | 13 | `--bg-active` · `--bg-backdrop` · `--bg-canvas` · `--bg-contrast` · `--bg-disabled` · `--bg-hover` · `--bg-mask` · `--bg-placeholder` · `--bg-placeholder-highlight` · `--bg-selected` · `--bg-surface` · `--bg-surface-overlay` · `--bg-surface-raised` |
 | blur | 7 | `--blur-2xl` · `--blur-3xl` · `--blur-lg` · `--blur-md` · `--blur-sm` · `--blur-xl` · `--blur-xs` |
@@ -1017,7 +1017,7 @@ Pick by what is happening on screen. Where a component owns the motion, render t
 | A connector that shows a live status | `animate-flow-dash` | — |
 | A texture | `Texture` | Texture (`animate-texture-wave-a/b`) |
 
-Decoration always stops by itself within 5 seconds (WCAG 2.2.2). Only a live status, a loading mark and a strip with a pause control may loop.
+Decoration always stops by itself within 5 seconds (WCAG 2.2.2). Only a live status, a loading mark and a strip with a pause control may loop. The one decorative glow that keeps turning is `CopyPromptButton`'s (`animate-spin-slow`); never use that utility anywhere else.
 
 ## The panel recipe (sidebar / drawer / any v-if region)
 
@@ -1128,6 +1128,7 @@ The lint is a heuristic over class and style strings; one shape is known to slip
 | `animate-slide-out-start` | `slideOutStart 240ms cubic-bezier(0.95, 0.05, 0.8, 0.04)` | The exit of slide-in-start (leave-active-class). |
 | `animate-spin` | `spin 1s linear infinite` | Owned by the Spinner component: render <Spinner /> (or the loading prop of Button, IconButton and StatusIndicator), never the class on an icon. For a wait whose length is unknown. Not for a live status (status-pulse) or decoration (spin-settle). |
 | `animate-spin-settle` | `spin 4200ms cubic-bezier(0.4, 0, 0.2, 1)` | One eased revolution, then still (4.2s): a decorative rotating glow that stops by itself within 5 seconds (WCAG 2.2.2), as in HighlightButton. Ends on its start frame. Not for loading (Spinner). |
+| `animate-spin-slow` | `spin 8000ms linear infinite` | Owned by CopyPromptButton: its colour glow, one turn every 8s for as long as the button is on screen. Still under reduced motion. Not for any other decoration (spin-settle) or loading (Spinner). |
 | `animate-status-pulse` | `pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite` | A small status mark that pulses for as long as the status lasts: a live dot, a streaming sparkle, the dots of a reply on its way (StatusIndicator with live, ResponseLoading, TableLiveButton, ArtifactCanvas). The motion is the signal, so it stops when the status ends. Not for a loading placeholder (Skeleton), a wait (Spinner) or decoration (ping-settle). |
 | `animate-texture-wave-a` | `textureWaveA 4800ms cubic-bezier(0.39, 0.57, 0.56, 1) forwards` | Owned by the Texture component: one of the two crossing bands of a pixelate texture, drifting and easing to a stop (4.8s, WCAG 2.2.2). Set --texture-wave-shift on the element to one period of its banding measured along X, and overhang the element by that much on the side it travels toward, or the field uncovers. |
 | `animate-texture-wave-b` | `textureWaveB 4800ms cubic-bezier(0.39, 0.57, 0.56, 1) forwards` | Owned by the Texture component: the counter-drifting band of that pair (same --texture-wave-shift contract, opposite direction). |
@@ -1138,7 +1139,7 @@ The lint is a heuristic over class and style strings; one shape is known to slip
 | --- | --- | --- |
 | transition | 8 | `--transition-duration-fast-01` · `--transition-duration-fast-02` · `--transition-duration-moderate-01` · `--transition-duration-moderate-02` · `--transition-duration-slow-01` · `--transition-duration-slow-02` · `--transition-duration-slow-03` · `--transition-duration-slow-04` |
 | ease | 7 | `--ease-expressive-entrance` · `--ease-expressive-exit` · `--ease-in` · `--ease-in-out` · `--ease-out` · `--ease-productive-entrance` · `--ease-productive-exit` |
-| animate | 29 | `--animate-autoplay-progress` · `--animate-blink` · `--animate-blink-settle` · `--animate-brand-marquee` · `--animate-content-enter` · `--animate-content-enter-from-end` · `--animate-content-enter-from-start` · `--animate-content-exit` · `--animate-fade-in` · `--animate-fade-out` · `--animate-flow-dash` · `--animate-flow-dash-settle` · `--animate-page-enter` · `--animate-ping-settle` · `--animate-popup-scale-in` · `--animate-popup-scale-out` · `--animate-progress-indeterminate` · `--animate-progress-indeterminate-short` · `--animate-ring-pulse` · `--animate-shimmer` · `--animate-slide-in-end` · `--animate-slide-in-start` · `--animate-slide-out-end` · `--animate-slide-out-start` · `--animate-spin` · `--animate-spin-settle` · `--animate-status-pulse` · `--animate-texture-wave-a` · `--animate-texture-wave-b` |
+| animate | 30 | `--animate-autoplay-progress` · `--animate-blink` · `--animate-blink-settle` · `--animate-brand-marquee` · `--animate-content-enter` · `--animate-content-enter-from-end` · `--animate-content-enter-from-start` · `--animate-content-exit` · `--animate-fade-in` · `--animate-fade-out` · `--animate-flow-dash` · `--animate-flow-dash-settle` · `--animate-page-enter` · `--animate-ping-settle` · `--animate-popup-scale-in` · `--animate-popup-scale-out` · `--animate-progress-indeterminate` · `--animate-progress-indeterminate-short` · `--animate-ring-pulse` · `--animate-shimmer` · `--animate-slide-in-end` · `--animate-slide-in-start` · `--animate-slide-out-end` · `--animate-slide-out-start` · `--animate-spin` · `--animate-spin-settle` · `--animate-spin-slow` · `--animate-status-pulse` · `--animate-texture-wave-a` · `--animate-texture-wave-b` |
 
 ---
 
@@ -13431,7 +13432,7 @@ Next to a value the person pastes elsewhere, such as a URL: `variant="ghost"` at
 
 ## States
 
-- Visual states: `idle`, `hover` (the `--bg-hover` layer fades in over the surface), `active` (pressed: the `--bg-hover` layer adds one step, and the content shrinks to 97 %, except under reduced motion), `focus-visible…
+- Visual states: `idle`, `hover` (the scrim fades to 75 % and the glow shows through), `active` (pressed: the `--bg-hover` layer adds one step, and the content shrinks to 97 %, except under reduced motion), `focus-visib…
 - `data-size` on the button mirrors `size` and switches its height, label type, padding, gap and mark size.
 - `data-state` on the button is `idle` or `copied`, and it alone drives both label states: the idle label is shown and the copied one hidden while `idle`, and the reverse while `copied`; the hidden one rests above (idle…
 - Not applicable: `loading`, `empty`, `error`, `readonly`, `invalid`, `open`/`closed` (the tooltip owns its own open state).
@@ -13444,13 +13445,14 @@ Next to a value the person pastes elsewhere, such as a URL: `variant="ghost"` at
 - After a successful copy, `Copied` is announced through the shared `useAnnouncer` region; the button renders no live region of its own.
 - Disabled with a reason: with `disabledReason` on a `disabled` chip, the button carries `aria-disabled` instead of the native `disabled` attribute, keeps its tab stop, shows the disabled look (`data-disabled`) and the…
 - Keyboard map: `Tab` focuses the chip, then the dismiss button when `closable`; `Enter` and `Space` copy on the chip and dismiss on the dismiss button; `Esc` closes an open tooltip (owned by `Tooltip`).
+- Motion: the glow does not stop by itself.
 - Extension points: the inner button carries `data-slot="copy-prompt-button"` and the `data-testid` fallback `copy-prompt-button` (the consumer's `data-testid` wins; the frame, label, agents, tooltip, close button and fallback popover derive `copy-prompt-button__frame`, `__label`, `__agents`, `__tooltip`, `__close` and `__fallback` from it). Consumer attributes and `class` land on the inner button, not on the frame span; the frame is not a styling surface. The typed surface is the exported `CopyPromptButtonProps`, `CopyPromptButtonSize` and `CopyPromptButtonAgent`.
 
 ## Examples
 
 ### Default
 
-The dark chip beside the primary action of a docs home: the label, then the marks of the agents the prompt works with. Its black surface with a thin blue line along the top and the bottom looks the same in both themes, so it stands apart from every other button; the agent names reach screen readers as the description.
+The dark chip beside the primary action of a docs home: the label, then the marks of the agents the prompt works with. Its glow of white, blue and orange keeps turning behind the dark surface and looks the same in both themes, so it stands apart from every other button; the agent names reach screen readers as the description.
 
 ```vue
 <script setup>

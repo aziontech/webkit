@@ -23,4 +23,4 @@ Pick by what is happening on screen. Where a component owns the motion, render t
 | A connector that shows a live status | `animate-flow-dash` | — |
 | A texture | `Texture` | Texture (`animate-texture-wave-a/b`) |
 
-Decoration always stops by itself within 5 seconds (WCAG 2.2.2). Only a live status, a loading mark and a strip with a pause control may loop.
+Decoration always stops by itself within 5 seconds (WCAG 2.2.2). Only a live status, a loading mark and a strip with a pause control may loop. The one decorative glow that keeps turning is `CopyPromptButton`'s (`animate-spin-slow`); never use that utility anywhere else.

@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/copy-prompt-button.json
 
 # Copy Prompt Button
 
-> The "Copy prompt" button of a docs or product home: one dark chip that copies a ready-made prompt for a coding agent and, after its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and Cursor by default). It carries the look it was first drawn with, which sets it apart from every other button: a black surface with a soft sheen across its middle and a thin line of brand blue that fades in and out along the top and the bottom edge, inside the one `--border-default` frame every box shares.
+> The "Copy prompt" button of a docs or product home: one dark chip that copies a ready-made prompt for a coding agent and, after its label, shows the marks of the agents it works with (Claude, ChatGPT, Gemini and Cursor by default). It carries the look it was first drawn with, which sets it apart from every other button: a blurred glow of white, brand blue and the logo orange that keeps turning behind a dark scrim, one turn every 8 seconds, so its colours travel through the chip and along its edge for as long as it is on screen.
 
 - Import: `import CopyPromptButton from '@aziontech/ui/copy-prompt-button'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
@@ -68,7 +68,7 @@ It is dark in both themes: its surface and label render under `data-theme="dark"
 - `DocAgentCard`: the docs-home card that places this button in its left column.
 - `DocHero`: the docs-home masthead whose `actions` slot holds `Get started` and this button.
 - `CopyButton`: the icon-only copy control; this button shares its clipboard fallback.
-- `HighlightButton`: the AI-flow action button with a turning glow, which follows the page theme; this chip is dark in both themes, rests still and only copies a prompt.
+- `HighlightButton`: the AI-flow action button whose glow turns once and which follows the page theme; this chip is dark in both themes, keeps moving and only copies a prompt.
 - `ThirdPartyLogo`: draws an agent mark from its asset file in the chip's ink.
 
 ## API
@@ -103,6 +103,7 @@ Two-way values (`v-model:open`) are in [v-model](#v-model).
 
 ## States
 
+- Visual states: `idle`, `hover` (the scrim fades to 75 % and the glow shows through), `active` (pressed: the `--bg-hover` layer adds one step, and the content shrinks to 97 %, except under reduced motion), `focus-visible` (ring), `copied` (for two seconds the idle label and marks blur out and lift 4px while the check and `Copied` blur in from 4px below, both in one grid cell, so the width does not change; the check grows from half size; each state is centred in the cell, so the shorter copied label sits in the middle of the chip), `disabled` (the dark surface is not drawn, the chip leaves `data-theme="dark"` and takes the page theme's disabled fill and text, like a disabled `Button`; the cursor is `not-allowed` and there is no hover, press or shrink; an `az-color` glyph keeps its brand colours), `dismissed` (`open` is false: the chip and its dismiss button unmount).
 - `data-size` on the button mirrors `size` and switches its height, label type, padding, gap and mark size.
 - `data-state` on the button is `idle` or `copied`, and it alone drives both label states: the idle label is shown and the copied one hidden while `idle`, and the reverse while `copied`; the hidden one rests above (idle label) or below (copied), is `opacity-0`, `pointer-events-none` and `aria-hidden`. `data-disabled` mirrors `disabled`.
 - Not applicable: `loading`, `empty`, `error`, `readonly`, `invalid`, `open`/`closed` (the tooltip owns its own open state).
@@ -149,7 +150,7 @@ Each example ships in `@aziontech/ui`: open its file for the code.
 
 ### Default
 
-The dark chip beside the primary action of a docs home: the label, then the marks of the agents the prompt works with. Its black surface with a thin blue line along the top and the bottom looks the same in both themes, so it stands apart from every other button; the agent names reach screen readers as the description.
+The dark chip beside the primary action of a docs home: the label, then the marks of the agents the prompt works with. Its glow of white, blue and orange keeps turning behind the dark surface and looks the same in both themes, so it stands apart from every other button; the agent names reach screen readers as the description.
 
 File: `examples/copy-prompt-button/default.vue`
 
