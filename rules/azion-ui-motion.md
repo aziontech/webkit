@@ -64,7 +64,8 @@ never the class.
 | A texture                                                                           | `Texture`                                                                                                                          | Texture (`animate-texture-wave-a/b`)                                               |
 
 Decoration always stops by itself within 5 seconds (WCAG 2.2.2). Only a live status, a loading
-mark and a strip with a pause control may loop.
+mark and a strip with a pause control may loop. The one decorative glow that keeps turning is
+`CopyPromptButton`'s (`animate-spin-slow`, owner decision); never use that utility anywhere else.
 
 ## The panel recipe (sidebar / drawer / any v-if region)
 
