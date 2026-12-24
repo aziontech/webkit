@@ -149,7 +149,7 @@ Props, events and slots, with their types and defaults: [console-layout/api.md](
 - Container queries: `AppLayout` is compact below 1024px of its own width (`compactBelow`, so a 768px tablet keeps its width). The header is an `@container`: `SearchTrigger collapsible` folds to the magnifier when narrow.
 - Narrow: `actions` receives `compact` for icon-only actions; the breadcrumb truncates only when the header runs out of room (pulled to the start edge, its negative start margin dropped). Below the header's `@xs` (320 px) the header keeps the hamburger and the brand mark moves to the drawer, so `header-leading` and the actions fit.
 - Rail header: `sidebar-header` sits under the wordmark, hides when the rail collapses, and gets `compact: true` in the drawer.
-- Activity bar: the icon bar keeps its width; in the compact drawer the two bars sit side by side (the sidebar taking the rest of the drawer, no toggle), and a button only switches the group.
+- Activity bar: wide layouts only. The compact drawer is one list of levels instead: the groups (`pinned` last), then the rows or `activity-panel` of the one picked, with Menu to go back. It opens at the current page's level; the account row sits at its foot.
 - Touch: hamburger and avatar: 32 px `IconButton` / `Avatar`, grown on coarse pointers.
 - Reflow: no horizontal scroll at 320 px; the page body scrolls inside `AppLayout`'s content region.
 

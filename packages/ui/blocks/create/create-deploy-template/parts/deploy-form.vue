@@ -211,9 +211,7 @@
 
   useEntryFocus(() =>
     panelEl.value
-      ?.querySelector<HTMLElement>(
-        '[role="combobox"], input:not([type="hidden"]), textarea, select'
-      )
+      ?.querySelector<HTMLElement>('[role="combobox"], input:not([type="hidden"]), textarea')
       ?.focus()
   )
 </script>

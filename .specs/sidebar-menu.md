@@ -3,12 +3,12 @@ name: sidebar-menu
 category: navigation
 structure: composition
 status: implemented
-spec_version: 31
+spec_version: 32
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5993-33335
   node_id: '5993:33335'
-checksum: f3556101c93aba9da989043e35b934b2b96ddcc115bd459633bf9c27bd5ed50d
+checksum: faa8576358e79dc18c2fb517eaf9c7433aede8f7c9c68d42fa49721caf23a9e3
 created: 2026-08-03
 last_updated: 2026-12-24
 ---
@@ -288,7 +288,6 @@ export type SidebarMenuNode = {
   tagValue?: string
   disabled?: boolean
   type?: 'inline' | 'drill'
-  // Marks a row that owns a level as the one holding the current page.
   active?: boolean
   defaultOpen?: boolean
   children?: SidebarMenuNode[]
@@ -349,13 +348,13 @@ say) can persist the list and hand it back, which per-sub local state cannot sur
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `current page` (the `active` prop), `disabled`
 - `data-state`: `open` | `closed` on `Sub`, `SubTrigger`, `SubContent` (never on `Group`).
 - `data-type`: `inline` | `drill` on `SubContent` and the `SubTrigger` row box.
-- `active` on a `SubTrigger` (or on its node) marks the row whose level holds the current page: its control takes `data-active`, the `--bg-selected` fill and `aria-current="true"` (never `page`: the page is a row inside).
-- `data-active` / `data-disabled` mirror `active` / `disabled` on `SidebarMenu.Item` (on the `li` and its link or button, plus `data-icon` with an `icon`; the row styles switch on these, not on class bindings), and `data-disabled` on the `SubTrigger` row box and label.
+- `active` on a `SubTrigger` or its node: the level holds the current page (`data-active`, `--bg-selected`, `aria-current="true"`).
+- `data-active` / `data-disabled` mirror `active` / `disabled` on `SidebarMenu.Item` (on the `li` and its link or button, plus `data-icon` with an `icon`), and `data-disabled` on the `SubTrigger` row box and label.
 - `data-level` on `SubContent`: nesting depth for the indent step.
 - `data-motion`: `push` | `pop` | `none` on a drill level, so the slide direction is a `data-[motion=…]` variant, not a `:class` ternary (see Motion).
 - Filtered: with a `SidebarMenuFilter` query the level shows only matches (or the whole tree's, grouped by path, with scope `Everywhere`); `ListState` announces the count or shows `No matches` (see Sub-components, Filter).
 - `data-node-id` on a `Sub` from `groups`: its `SidebarMenuNode.id`, reported by `update:path`.
-- Empty (`groups` `[]`, empty slot): renders nothing; the message belongs to the host.
+- Empty (`groups` `[]`, empty slot): renders nothing.
 - Not states: `loading`, `error`, `readonly`, `invalid`. The menu fetches nothing: a loading host draws its own `Skeleton` rows and failure; a row is only ever `disabled`.
 - Icon rail (only in a `Sidebar` with `collapsible="icon"`, via `inject(SidebarInjectionKey, null)`): `SidebarMenu.Item` carries `data-rail`, its icon centred in a 32 px box, no tag, its label a visually hidden name repeated by a `Tooltip` (hover and focus, toward the inline end, `left` under `rtl`, with the row's `lang`; R4-BA-4). Icon-less `Item`s and inline `SubTrigger`s and `SubContent`s hide; a `Group` title goes screen-reader-only; a drill `SubTrigger` shows its icon in a `Tooltip`, no arrow, and expands the sidebar, then pushes its level (and follows its `href`).
 

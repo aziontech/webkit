@@ -3089,7 +3089,7 @@ On the block page: [blocks/account/account-mfa-settings.md](blocks/account/accou
 - Surface: app
 - Source: `blocks/account/account-onboarding-form/account-onboarding-form.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-onboarding-form")`
-- Components: Alert, AppHeader, `janeDoeAvatar`, Avatar, Brand, Button, Card, Checkbox, ColorSwatchPicker, `DrawerContent`, Drawer, `DrawerTitle`, Field, `FieldDescription`, `FieldError`, IconButton, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PaymentCardForm, PlanFeatureList, Progress, RadioGroup, Select, Separator, Switch, Tag, ToggleGroup, `use-content-height`, `use-enter-from`, `use-shortcuts`, `utils/focus-invalid`
+- Components: Alert, AppHeader, `janeDoeAvatar`, Avatar, Brand, Button, Card, Checkbox, ColorSwatchPicker, `DrawerContent`, Drawer, `DrawerTitle`, Field, `FieldDescription`, `FieldError`, IconButton, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PaymentCardForm, PlanFeatureList, Progress, RadioGroup, Select, Separator, Switch, Tag, ToggleGroup, `use-content-height`, `use-enter-from`, `use-entry-focus`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3390,7 +3390,7 @@ On the block page: [blocks/account/account-personal-tokens.md](blocks/account/ac
 - Surface: app
 - Source: `blocks/account/account-team-permissions/account-team-permissions.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-team-permissions")`
-- Components: Alert, AppHeader, `ellaGrantAvatar`, `dylanRossAvatar`, `chloeParkAvatar`, `finnWalshAvatar`, `avaWilsonAvatar`, `brianHughesAvatar`, Avatar, Brand, Breadcrumb, Button, Card, Checkbox, CollectionControls, Combobox, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Kbd, ListState, PageHeader, SaveBar, SettingsGroup, SettingsRow, Switch, Table, `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, Textarea, Toast, `use-collection`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
+- Components: Alert, AppHeader, `ellaGrantAvatar`, `dylanRossAvatar`, `chloeParkAvatar`, `finnWalshAvatar`, `avaWilsonAvatar`, `brianHughesAvatar`, Avatar, Brand, Breadcrumb, Button, Card, Checkbox, CollectionControls, Combobox, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Kbd, ListState, PageHeader, SaveBar, SettingsGroup, SettingsRow, Switch, Table, `TableCellActions`, `TableCellLink`, `TableCellStatus`, `TableCellTags`, Textarea, Toast, `use-collection`, `use-entry-focus`, `use-leave-guard`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3914,7 +3914,7 @@ On the block page: [blocks/ai/ai-action-approval.md](blocks/ai/ai-action-approva
 - Source: `blocks/ai/ai-chat/ai-chat.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: AgentActivity, AgentQuestion, Alert, ArtifactCanvas, ArtifactPreview, `branches`, `placeholderAudio`, `usageChart`, AudioPlayer, Button, ChatMessage, ChatMessage, CodeBlock, ConfirmDialog, Conversation, ConversationHistory, `DrawerBody`, `DrawerContent`, `DrawerHeader`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, DropdownMenu, `DropdownMenuTrigger`, FeedbackReasonDialog, FilePreview, GenerativeView, `HoverCardContent`, HoverCard, `HoverCardTrigger`, IconButton, ImageGallery, Input, KeyValueList, ListState, McpAppFrame, `PopoverContent`, Popover, `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, `ResizableHandle`, `ResizablePane`, Resizable, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Toast, ToolApproval, ToolCall, Tooltip, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
+- Components: AgentActivity, AgentQuestion, Alert, ArtifactCanvas, ArtifactPreview, `branches`, `placeholderAudio`, `usageChart`, AudioPlayer, Button, ChatMessage, ChatMessage, CodeBlock, ConfirmDialog, Conversation, ConversationHistory, `DrawerBody`, `DrawerContent`, `DrawerHeader`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, DropdownMenu, `DropdownMenuTrigger`, FeedbackReasonDialog, FilePreview, GenerativeView, `HoverCardContent`, HoverCard, `HoverCardTrigger`, IconButton, ImageGallery, Input, KeyValueList, ListState, McpAppFrame, `PopoverContent`, Popover, `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, `ResizableHandle`, `ResizablePane`, Resizable, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Toast, ToolApproval, ToolCall, Tooltip, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-entry-focus`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -4021,6 +4021,7 @@ On the block page: [blocks/ai/ai-chat.md](blocks/ai/ai-chat.md).
 - The composer is named Prompt, described by its counter; Enter submits and an IME composition never does.
 - Feedback is a menu button (`aria-haspopup="menu"`) whose chosen item is `aria-checked`, and the rating is confirmed by a visually hidden status message and the toast; the row shows no text.
 - A prompt's Copy and Edit are transparent until hover or focus, never removed from the tab order; the editor's field is named Edit your message, `Escape` cancels and `Ctrl`/`Cmd` + `Enter` sends.
+- A new chat and an existing one open with focus in the composer.
 - Keyboard order: history panel, header, log (focusable to scroll), each message's links and actions, follow-ups, composer.
 - The More and "+" menus are `DropdownMenu`s: arrows, typeahead, Escape and focus return come from it; the composer's model picker is a `DropdownMenu` whose trigger's name is its visible text.
 - The phone history is a `Drawer` named Conversation history that returns focus to the menu button; the desktop toggle names what it does and carries `aria-expanded`.
@@ -4064,7 +4065,7 @@ On the block page: [blocks/ai/ai-chat.md](blocks/ai/ai-chat.md).
 - Source: `blocks/ai/ai-chat-drawer/ai-chat-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat-drawer")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: AgentActivity, AgentQuestion, Alert, AudioPlayer, Button, Card, ChatMessage, ChatMessage, CodeBlock, Conversation, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, FeedbackReasonDialog, FilePreview, GenerativeView, IconButton, ImageGallery, KeyValueList, McpAppFrame, PageHeader, `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Tag, Toast, ToolApproval, ToolCall, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
+- Components: AgentActivity, AgentQuestion, Alert, AudioPlayer, Button, Card, ChatMessage, ChatMessage, CodeBlock, Conversation, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, FeedbackReasonDialog, FilePreview, GenerativeView, IconButton, ImageGallery, KeyValueList, McpAppFrame, PageHeader, `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Tag, Toast, ToolApproval, ToolCall, `use-ai-chat-tools`, `use-ai-chat-turn-status`, `use-ai-chat-versions`, `use-entry-focus`, `use-locale`, `use-media-query`, `use-model-bindings`, `utils/ai-chat`, `utils/generative`, VideoPlayer
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -4235,7 +4236,7 @@ On the block page: [blocks/ai/ai-chat-drawer.md](blocks/ai/ai-chat-drawer.md).
 - Surface: app
 - Source: `blocks/auth/auth-sign-in/auth-sign-in.vue` in `@aziontech/ui`
 - MCP: `get_block("auth/auth-sign-in")`
-- Components: Alert, AppHeader, `johnSmithAvatar`, Avatar, Brand, Button, Card, Checkbox, CopyButton, Field, `FieldError`, IconButton, Input, Item, KeyValueList, Link, OtpInput, PageHeader, PasswordInput, PasswordRequirements, PasswordRequirements, QrCode, Separator, Skeleton, Tag, Tooltip, `use-content-height`, `use-locale`
+- Components: Alert, AppHeader, `johnSmithAvatar`, Avatar, Brand, Button, Card, Checkbox, CopyButton, Field, `FieldError`, IconButton, Input, Item, KeyValueList, Link, OtpInput, PageHeader, PasswordInput, PasswordRequirements, PasswordRequirements, QrCode, Separator, Skeleton, Tag, Tooltip, `use-content-height`, `use-entry-focus`, `use-locale`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -4752,7 +4753,7 @@ On the block page: [blocks/create/create-deploy-success.md](blocks/create/create
 - Surface: app
 - Source: `blocks/create/create-deploy-template/create-deploy-template.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-deploy-template")`
-- Components: Accordion, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, Checkbox, ConfirmDialog, EmptyState, Field, FileSize, IconButton, Input, `InputGroupAddon`, `InputGroupInput`, `InputGroupRoot`, Item, Kbd, Link, Select, Skeleton, Switch, Tag, Tooltip, `use-announcer`, `use-escape-to-cancel`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`, `utils/radio-list`
+- Components: Accordion, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, Checkbox, ConfirmDialog, EmptyState, Field, FileSize, IconButton, Input, `InputGroupAddon`, `InputGroupInput`, `InputGroupRoot`, Item, Kbd, Link, Select, Skeleton, Switch, Tag, Tooltip, `use-announcer`, `use-entry-focus`, `use-escape-to-cancel`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`, `utils/radio-list`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -5125,7 +5126,7 @@ Also handled, with no variant:
 - Surface: app
 - Source: `blocks/create/create-page/create-page.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-page")`
-- Components: Alert, AppHeader, `AppHeaderAccount`, Avatar, Brand, Breadcrumb, Button, Card, ConfirmDialog, Field, `FieldDescription`, IconButton, Input, Item, Kbd, MultiSelect, NumberInput, PageHeader, RadioGroup, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, StatusIndicator, Switch, Tag, TagEditor, Textarea, Toast, `use-escape-to-cancel`, `use-file-picker`, `use-leave-guard`, `use-shortcuts`, `utils/focus-invalid`
+- Components: Alert, AppHeader, `AppHeaderAccount`, Avatar, Brand, Breadcrumb, Button, Card, ConfirmDialog, Field, `FieldDescription`, IconButton, Input, Item, Kbd, MultiSelect, NumberInput, PageHeader, RadioGroup, RadioGroup, SaveBar, Select, SettingsGroup, SettingsRow, StatusIndicator, Switch, Tag, TagEditor, Textarea, Toast, `use-entry-focus`, `use-escape-to-cancel`, `use-file-picker`, `use-leave-guard`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`
 
 ## Asked as
@@ -5217,7 +5218,7 @@ On the block page: [blocks/create/create-page.md](blocks/create/create-page.md).
 ## Accessibility
 
 - **Escape on the page = Cancel.** `useEscapeToCancel(onCancel)` runs the same path as the Cancel button: a clean form leaves at once, an edited one opens the Unsaved changes dialog.
-- **The page opens with the cursor in the first field.** `onMounted` focuses Name (CreatePurge: the chosen Purge type card), so a keyboard user types at once.
+- **The page opens with the cursor in the first field.** `useEntryFocus` focuses Name (CreatePurge: the chosen Purge type card), so a keyboard user types at once.
 - **⌘ Enter and ⌘ S submit (`Ctrl` off Apple).** The bar reads as a save bar, so ⌘ S saves too instead of opening the browser's Save page dialog.
 - One `main` landmark holding one `form`, labelled by the `PageHeader` title through `aria-labelledby`, with `novalidate` so the page's own messages replace the browser's.
 - A `fieldset` with a visually hidden `legend` groups the sections.
@@ -5473,7 +5474,7 @@ On the block page: [blocks/create/create-resource-picker.md](blocks/create/creat
 - Source: `blocks/create/create-ticket/create-ticket.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-ticket")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, AppHeader, `AppHeaderAccount`, `janeDoeAvatar`, `johnSmithAvatar`, `alexMorganAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `chrisTaylorAvatar`, Avatar, Brand, Breadcrumb, Button, Card, Combobox, ConfirmDialog, `FieldError`, FileTokenGroup, IconButton, Input, Item, Kbd, MarkdownEditor, MultiSelect, PageHeader, PriorityTag, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Toast, `use-escape-to-cancel`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
+- Components: Alert, AppHeader, `AppHeaderAccount`, `janeDoeAvatar`, `johnSmithAvatar`, `alexMorganAvatar`, `priyaPatelAvatar`, `samLeeAvatar`, `chrisTaylorAvatar`, Avatar, Brand, Breadcrumb, Button, Card, Combobox, ConfirmDialog, `FieldError`, FileTokenGroup, IconButton, Input, Item, Kbd, MarkdownEditor, MultiSelect, PageHeader, PriorityTag, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, Toast, `use-entry-focus`, `use-escape-to-cancel`, `use-file-picker`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/focus-invalid`
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`, `azion-ui-layout`
 
 ## Asked as
@@ -5543,7 +5544,7 @@ On the block page: [blocks/create/create-ticket.md](blocks/create/create-ticket.
 ## Accessibility
 
 - Landmarks: the creation header, then `main` holding a `form` named by the `Create ticket` h1; the bands are h2s (Requester, Request, Assignment).
-- Focus: on load the Requester search, with its list closed until the agent types or presses Arrow Down (the first invalid field instead when the form opens with messages); Tab runs header, then the fields in band order…
+- Focus: on load the Requester search (not on a touch screen, where it would open the on-screen keyboard), with its list closed until the agent types or presses Arrow Down (the first invalid field instead when the form…
 - Each control takes its row title as `aria-label`, its error through `aria-describedby`, and `aria-invalid` once a create press finds a problem; the required rows carry the required mark and `aria-required`.
 - Keyboard: ⌘ Enter (Ctrl Enter) creates from anywhere in the form, Escape cancels; the editor's own shortcuts are Ctrl/⌘ B, I and K.
 - Announcements: the failure `Alert` is re-mounted after each attempt; the success toast is announced by the app's toast region; presence is spoken in the avatar's name, never the dot alone.
@@ -5578,7 +5579,7 @@ On the block page: [blocks/create/create-ticket.md](blocks/create/create-ticket.
 - Surface: app
 - Source: `blocks/create/create-wizard/create-wizard.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-wizard")`
-- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, ConfirmDialog, Field, `FieldDescription`, `FieldError`, IconButton, Input, Item, ListState, PageHeader, RadioGroup, RadioGroup, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, Subheader, Switch, Tag, Textarea, Toast, ToggleGroup, `use-announcer`, `use-escape-to-cancel`, `use-leave-guard`, `use-shortcuts`, `utils/radio-list`, Wizard, Wizard
+- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, ConfirmDialog, Field, `FieldDescription`, `FieldError`, IconButton, Input, Item, ListState, PageHeader, RadioGroup, RadioGroup, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, Subheader, Switch, Tag, Textarea, Toast, ToggleGroup, `use-announcer`, `use-entry-focus`, `use-escape-to-cancel`, `use-leave-guard`, `use-shortcuts`, `utils/radio-list`, Wizard, Wizard
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -9412,7 +9413,7 @@ On the block page: [blocks/page/page-product.md](blocks/page/page-product.md).
 - Surface: app
 - Source: `blocks/settings/settings-api-key/settings-api-key.vue` in `@aziontech/ui`
 - MCP: `get_block("settings/settings-api-key")`
-- Components: Alert, Button, Card, ConfirmDialog, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Item, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, StatusIndicator, Subheader, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
+- Components: Alert, Button, Card, ConfirmDialog, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Item, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, StatusIndicator, Subheader, `use-entry-focus`, `use-leave-guard`, `use-locale`, `use-shortcuts`, `utils/resource-error`
 - Skills: `azion-ui-lists`, `azion-ui-form`, `azion-ui-states`, `azion-ui-errors`
 
 ## Asked as
@@ -9925,7 +9926,7 @@ On the block page: [blocks/shell/shell-ai-chat.md](blocks/shell/shell-ai-chat.md
 - Surface: app
 - Source: `blocks/shell/shell-console/shell-console.vue` in `@aziontech/ui`
 - MCP: `get_block("shell/shell-console")`
-- Components: Alert, `claudeMark`, `codexMark`, `cursorMark`, `geminiMark`, `danielParkAvatar`, Avatar, Badge, Button, Card, Command, ConfirmDialog, ConsoleLayout, `ConsoleLayoutRoot`, ConversationHistory, CopyButton, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, HelpPanel, HighlightButton, HoverCard, IconButton, Input, Item, Item, Link, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, StatusIndicator, `TableCellId`, `TableCellLink`, Tabs, Tag, ThemeSwitcher, ThirdPartyLogo, Toast, Tooltip, `use-announcer`, `use-color-mode`, `use-console-layout`, `use-locale`, `use-shortcuts`, `utils/clipboard`
+- Components: Alert, `claudeMark`, `codexMark`, `cursorMark`, `geminiMark`, `danielParkAvatar`, Avatar, Badge, Button, Card, Command, ConfirmDialog, ConsoleLayout, `ConsoleLayoutRoot`, ConversationHistory, CopyButton, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, HelpPanel, HighlightButton, HoverCard, IconButton, Input, Item, Item, Link, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, StatusIndicator, `TableCellId`, `TableCellLink`, Tabs, Tag, ThemeSwitcher, ThirdPartyLogo, Toast, Tooltip, `use-announcer`, `use-color-mode`, `use-console-layout`, `use-entry-focus`, `use-locale`, `use-shortcuts`, `utils/clipboard`
 - Skills: `azion-ui-navigation`, `azion-ui-layout`
 
 ## Asked as
@@ -10808,7 +10809,7 @@ On the block page: [blocks/state/state-first-use.md](blocks/state/state-first-us
 - Surface: app
 - Source: `blocks/state/state-form-validation/state-form-validation.vue` in `@aziontech/ui`
 - MCP: `get_block("state/state-form-validation")`
-- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, DropdownMenu, Field, `FieldError`, IconButton, Input, Item, Kbd, MultiSelect, NumberInput, PageHeader, RadioGroup, SaveBar, Select, SettingsRow, Skeleton, Subheader, Switch, Textarea, Toast, Tooltip, `use-escape-to-cancel`, `use-shortcuts`
+- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, DropdownMenu, Field, `FieldError`, IconButton, Input, Item, Kbd, MultiSelect, NumberInput, PageHeader, RadioGroup, SaveBar, Select, SettingsRow, Skeleton, Subheader, Switch, Textarea, Toast, Tooltip, `use-entry-focus`, `use-escape-to-cancel`, `use-shortcuts`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-states`
 
 ## Asked as
@@ -10901,7 +10902,7 @@ On the block page: [blocks/state/state-form-validation.md](blocks/state/state-fo
 - The `<form>` is labelled by the heading (`aria-labelledby`), uses `novalidate`, and sets `aria-busy` while loading or submitting.
 - Every control has a `Field.Label` bound by `for`; the description and the `Field.Error` are wired to the control by `Field` (`aria-describedby`), and `invalid` sets `aria-invalid`.
 - The loading region is `role="status"` with an accessible name (`Loading the form`).
-- On opening, focus lands in Key once the form has loaded (the first field in error when it opens submitted), and `Esc` cancels the task, as on every full-page create task (`rules/azion-ui-keyboard.md`); `Esc` does noth…
+- On opening, focus lands in Key once the form has loaded, except on a touch screen, where it would open the on-screen keyboard (the first field in error when it opens submitted), and `Esc` cancels the task, as on every…
 - Focus moves to the first field in error, only after the lock is released, since a disabled control cannot take focus.
 - Toasts are announced by the app's `Toaster` region; the error toast keeps its Try again reachable by keyboard.
 - A section `Alert` sits in reading order before the fields it governs; its action is a real button reachable by keyboard.
@@ -12156,7 +12157,7 @@ On the block page: [blocks/view/view-network-lists.md](blocks/view/view-network-
 - Surface: app
 - Source: `blocks/view/view-query-editor/view-query-editor.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-query-editor")`
-- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FieldError`, FileDropzone, FileTokenGroup, IconButton, Input, Item, Item, Kbd, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, Select, SelectionBar, SettingsGroup, SettingsRow, Sidebar, Skeleton, Switch, `TableCellCategory`, Tabs, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-enter-from`, `use-file-picker`, `use-leave-guard`, `use-shortcuts`, `utils/csv`
+- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, CodeBlock, CodeEditor, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, `FieldError`, FileDropzone, FileTokenGroup, IconButton, Input, Item, Item, Kbd, ListState, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, SaveBar, Select, SelectionBar, SettingsGroup, SettingsRow, Sidebar, Skeleton, Switch, `TableCellCategory`, Tabs, Toast, ToggleGroup, Tooltip, `use-announcer`, `use-enter-from`, `use-entry-focus`, `use-file-picker`, `use-leave-guard`, `use-shortcuts`, `utils/csv`
 - Skills: `azion-ui-layout`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -12248,7 +12249,7 @@ On the block page: [blocks/view/view-query-editor.md](blocks/view/view-query-edi
 - The templates drawer traps focus while open and closes on Escape.
 - In the import drawer each mapping `Select` is named `Table column for <CSV column>`, the mapping and the per-line errors are named lists, and changing a mapping announces the new ready count through the page announcer.
 - `⌘ Enter` (`Ctrl Enter` off Apple) runs the query from anywhere on the page, the SQL editor included, plain or Monaco (CodeEditor stops Monaco's own binding and hands the press to the page, so the one `useShortcuts` b…
-- Create database opens with focus in the Name field, and `⌘ Enter` (`Ctrl Enter` off Apple) submits it from any field, the same as Create database.
+- Create database opens with focus in the Name field (not on a touch screen, where it would open the on-screen keyboard), and `⌘ Enter` (`Ctrl Enter` off Apple) submits it from any field, the same as Create database.
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits the Import data drawer, the same as Insert rows, and does nothing while the rows are inserted; Insert rows carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
@@ -19220,6 +19221,7 @@ The uptime history of a service, here ninety days of an application with one deg
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible` on tabs and copy control
+- Stacking: the root is its own stacking context (`isolate`), so its sticky header and copy control never paint over what the page lays above the block
 - `data-state` on tabs: `active` | `inactive`; the active tab's text colour switches on `data-[state=active]:` in the tab's flat class, never a `:class` ternary
 - `data-state` on code lines: `default` | `added` | `removed` | `highlighted`; in the split view a side with no line opposite a change is `empty` (`var(--bg-canvas)`)
 - `data-split` on the panel when the active tab with an `original` draws side by side.
@@ -29998,7 +30000,7 @@ The compound `./multi-select` also exports `useMultiSelectContext` and the `Mult
 - Keyboard map (closed trigger): `Enter`, `Space`, `ArrowDown` and `ArrowUp` open the list (focus lands as described below); `Home` opens it on the first enabled option and `End` on the last; typing a printable characte…
 - Keyboard map (`searchable` field): typing filters and opens the panel; `ArrowDown` opens and focuses the first visible option, `ArrowUp` the last; `Enter` activates the `Add "…"` row when it is offered, else opens the…
 - Chips: each chip's remove button is in the tab order and named `Remove <label>` (from `Chip`); removing one never opens the panel.
-- Keyboard map (open panel): opening focuses the search field when there is one, else the first selected option, else the first enabled option; `ArrowDown`/`ArrowUp` move between enabled options and wrap; `Home`/`End` j…
+- Keyboard map (open panel): opening focuses the search field when there is one, else the first selected option, else the first enabled option (on a touch screen the search field is skipped, since it would open the on-s…
 - ARIA: trigger uses `role="combobox"` with `aria-haspopup="listbox"`, `aria-expanded` bound to open state, `aria-controls` pointing to the list.
 - Nested overlays: the open list joins the shared overlay layer stack (`useOverlayLayer`), so inside a `Popover`, `Dialog` or `Drawer` an option click or `Escape` in the list closes only the list; the host overlay stays…
 - `aria-invalid` and `aria-required` on the trigger mirror the matching props; `readonly` sets `aria-readonly="true"` on the focusable combobox, so a screen reader says why it does not open.
@@ -31330,7 +31332,7 @@ The compound `./select` also exports `useSelectContext` and the `SelectContext` 
 
 - Keyboard map (trigger): `Tab` focuses; `Space`/`Enter`/`ArrowDown` opens the panel; `Escape` closes it.
 - Keyboard map (closed trigger): `Enter`, `Space`, `ArrowDown` and `ArrowUp` open the list (focus lands as described below); `Home` opens it on the first enabled option and `End` on the last; typing a printable characte…
-- Keyboard map (open panel): opening focuses the search field when there is one, else the selected option, else the first enabled option; `ArrowDown`/`ArrowUp` move the active option and wrap; `Home`/`End` jump to first…
+- Keyboard map (open panel): opening focuses the search field when there is one, else the selected option, else the first enabled option (on a touch screen the search field is skipped, since it would open the on-screen…
 - ARIA: trigger uses `role="combobox"` with `aria-haspopup="listbox"`, `aria-expanded` bound to open state, `aria-controls` pointing to the list.
 - Nested overlays: the open list joins the shared overlay layer stack (`useOverlayLayer`), so inside a `Popover`, `Dialog` or `Drawer` an option click or `Escape` in the list closes only the list; the host overlay stays…
 - `aria-invalid` and `aria-required` on the trigger mirror the matching props; `readonly` sets `aria-readonly="true"` on the focusable combobox, so a screen reader says why it does not open.
@@ -32776,7 +32778,7 @@ Wrap an app or a page once to set `locale`, `timeZone` and `dir` for every compo
 | `actions` | { compact: boolean, toggleTools: () => void } | The app's header actions, after the search trigger, at the end of the header; render them icon-only while `compact`; `toggleTools` opens and closes the tools region (a notifications bell). |
 | `header-leading` | { compact: boolean } | Content at the start of the header, before the breadcrumbs (an account or organization switcher). |
 | `sidebar-header` | { compact: boolean } | Content in the rail under the wordmark, above the navigation (a full-width account or organization switcher); `compact` is true when the rail is the compact drawer (render nothing there to keep the switcher in `header-leading`). Rendered only when given; a region whose slot renders nothing (a false `v-if`) is a spacer of the page boundary. |
-| `activity-panel` | { id: string; compact: boolean } | With `activityBar`, the sidebar's body for a group that has no rows (an AI chat list); `id` is the selected group's `id`, `compact` is true in the compact drawer. A group with rows shows them instead. |
+| `activity-panel` | { id: string; compact: boolean; closeNavigation: () => void } | With `activityBar`, the sidebar's body for a group that has no rows (an AI chat list); `id` is the selected group's `id`, `compact` is true in the compact drawer; `closeNavigation` closes that drawer, for an action in the panel that opens a page (New chat). A group with rows shows them instead. |
 | `sidebar-secondary` | { rail: boolean, compact: boolean } | Pinned content in the rail between the navigation and the account row (plan usage, announcements); it does not scroll with the navigation. `rail` is true while the rail is collapsed to its icon rail (swap the content for one compact control), `compact` when the rail is the compact drawer. Rendered only when given. The content is the app's: the layout only places it (the Sidebar's `secondary` slot). |
 | `breadcrumbs` | — | An app-wide composed trail that replaces the one built from `breadcrumbs`; a page's `ConsoleLayout.Breadcrumb` replaces both; while compact, hidden below a 28rem header. |
 | `notifications` | — | Flash messages (`Alert`) above the page, kept in view while the page scrolls. |
@@ -35326,7 +35328,7 @@ The root `DropdownMenu` renders an `inline-flex` box aligned to the middle of th
   - On a sub-trigger: `ArrowRight` (`ArrowLeft` under rtl), `Enter` or `Space` opens the sub-menu and focuses its first enabled item.
   - Inside a sub-menu: `Down` / `Up` / `Home` / `End` move within it; `ArrowLeft` (`ArrowRight` under rtl) or `Esc` closes it and returns focus to its sub-trigger; `Enter` / `Space` activate; a printable character moves to the matching item (the same typeahead as the panel); `Tab` closes the whole menu and moves on to the control after the trigger (`Shift+Tab` leaves focus on the trigger). Every move scrolls the item it lands on into view.
   - Inside the panel: `Down` / `Up` move between enabled options (wrap-around); `Home` / `End` jump to first/last enabled option; a printable character moves to the next enabled option whose label starts with it (typeahead: characters typed within 500 ms accumulate, a repeated character cycles); `Enter` / `Space` activate the focused option; `Esc` closes the panel and returns focus to the trigger; `Tab` closes the panel and lets focus proceed to the next focusable element after the trigger; `Shift+Tab` closes it and returns focus to the trigger.
-  - Header and footer regions: when the `header` slot holds a focusable control, the panel opens with focus on it instead of the first option. When the header, the list state or the `footer` holds focusable controls, `Tab` / `Shift+Tab` move between them and the list in panel order (header controls, the list, the list state's buttons, footer controls) and keep the panel open; entering the list focuses the active option, else the one last focused, else the first. `Tab` past the last region closes the panel and moves on past the trigger, `Shift+Tab` before the first closes it and returns focus to the trigger. In a text field of a region (a search input), `Down` / `Up` move the active option without moving focus: the option gets `data-highlighted` (the hover background) and the field's `aria-activedescendant` points at its `id`, like `Command`; `Enter` activates the active option; printable characters type into the field (no typeahead) and `Home` / `End` keep the caret. From a button in a region the arrows move focus into the list. `Esc` closes from any region and returns focus to the trigger.
+  - Header and footer regions: when the `header` slot holds a focusable control, the panel opens with focus on it instead of the first option (on a touch screen a text field there is skipped, since it would open the on-screen keyboard over the menu). When the header, the list state or the `footer` holds focusable controls, `Tab` / `Shift+Tab` move between them and the list in panel order (header controls, the list, the list state's buttons, footer controls) and keep the panel open; entering the list focuses the active option, else the one last focused, else the first. `Tab` past the last region closes the panel and moves on past the trigger, `Shift+Tab` before the first closes it and returns focus to the trigger. In a text field of a region (a search input), `Down` / `Up` move the active option without moving focus: the option gets `data-highlighted` (the hover background) and the field's `aria-activedescendant` points at its `id`, like `Command`; `Enter` activates the active option; printable characters type into the field (no typeahead) and `Home` / `End` keep the caret. From a button in a region the arrows move focus into the list. `Esc` closes from any region and returns focus to the trigger.
   - Nested overlays: the open panel joins the shared overlay layer stack (`useOverlayLayer`), so inside a `Popover`, `Dialog` or `Drawer` activating an option or pressing `Esc` closes only the menu; a pointer-down inside a higher layer (a `Select` list opened from the header slot) does not close the menu.
 - ARIA: the slotted control (or the wrapper, when the slot has none) exposes `aria-haspopup="menu"`, `aria-expanded`, `aria-controls`, with a single tab stop; the panel's `aria-labelledby` follows the control's `id`; th…
 - Teleported panel: the `role="menu"` panel binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it lays out and is announced in the provider's direction and language although it renders unde…
@@ -35992,12 +35994,13 @@ The compound `./sidebar-menu` also exports `useSidebarMenuContext` and the `Side
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `current page` (the `active` prop), `disabled`
 - `data-state`: `open` | `closed` on `Sub`, `SubTrigger`, `SubContent` (never on `Group`).
 - `data-type`: `inline` | `drill` on `SubContent` and the `SubTrigger` row box.
-- `data-active` / `data-disabled` mirror `active` / `disabled` on `SidebarMenu.Item` (on the `li` and its link or button, plus `data-icon` with an `icon`; the row styles switch on these, not on class bindings), and `dat…
+- `active` on a `SubTrigger` or its node: the level holds the current page (`data-active`, `--bg-selected`, `aria-current="true"`).
+- `data-active` / `data-disabled` mirror `active` / `disabled` on `SidebarMenu.Item` (on the `li` and its link or button, plus `data-icon` with an `icon`), and `data-disabled` on the `SubTrigger` row box and label.
 - `data-level` on `SubContent`: nesting depth for the indent step.
 - `data-motion`: `push` | `pop` | `none` on a drill level, so the slide direction is a `data-[motion=…]` variant, not a `:class` ternary.
 - Filtered: with a `SidebarMenuFilter` query the level shows only matches (or the whole tree's, grouped by path, with scope `Everywhere`); `ListState` announces the count or shows `No matches`.
 - `data-node-id` on a `Sub` from `groups`: its `SidebarMenuNode.id`, reported by `update:path`.
-- Empty (`groups` `[]`, empty slot): renders nothing; the message belongs to the host.
+- Empty (`groups` `[]`, empty slot): renders nothing.
 - Not states: `loading`, `error`, `readonly`, `invalid`.
 - Icon rail (only in a `Sidebar` with `collapsible="icon"`, via `inject(SidebarInjectionKey, null)`): `SidebarMenu.Item` carries `data-rail`, its icon centred in a 32 px box, no tag, its label a visually hidden name rep…
 
@@ -37305,7 +37308,7 @@ Use it before an action that removes something: a title, one sentence of what ha
 
 ## Accessibility
 
-- Keyboard map: `Enter`/`Space` on the trigger opens the dialog and moves focus into it: to the control marked `data-autofocus`, else the first form field (a text input, textarea, select, combobox or spinbutton), else the first focusable control, so a dialog that opens with a form starts in its first field rather than on the close button. Focus is trapped: `Tab` on the last control wraps to the first and `Shift+Tab` on the first wraps to the last. `Escape` closes it (unless the consumer blocks dismissal) and focus returns to the trigger; when the dialog was opened without a `Dialog.Trigger` (controlled `v-model:open`), focus returns to whatever element held it when the dialog opened. When that element was removed while the dialog was open (a row deleted from its own dialog), focus goes to the next focusable element after the place it held, else the last one before it. An `Escape` pressed while an input method is still composing text belongs to the input method and closes nothing. A `DialogContent` with `role="alertdialog"` ignores presses on the backdrop (the alert dialog pattern); `Escape` still closes it.
+- Keyboard map: `Enter`/`Space` on the trigger opens the dialog and moves focus into it: to the control marked `data-autofocus`, else the first form field (a text input, textarea, select, combobox or spinbutton), else the first focusable control, so a dialog that opens with a form starts in its first field rather than on the close button. On a touch screen a text field never takes that focus, since it would open the on-screen keyboard over the panel: the panel itself does. Focus is trapped: `Tab` on the last control wraps to the first and `Shift+Tab` on the first wraps to the last. `Escape` closes it (unless the consumer blocks dismissal) and focus returns to the trigger; when the dialog was opened without a `Dialog.Trigger` (controlled `v-model:open`), focus returns to whatever element held it when the dialog opened. When that element was removed while the dialog was open (a row deleted from its own dialog), focus goes to the next focusable element after the place it held, else the last one before it. An `Escape` pressed while an input method is still composing text belongs to the input method and closes nothing. A `DialogContent` with `role="alertdialog"` ignores presses on the backdrop (the alert dialog pattern); `Escape` still closes it.
 - ARIA: the panel is `role="dialog"` with `aria-modal="true"`, and while it is open the page behind it is `inert` (every child of `body` that was there when it opened, except live regions and the toast regions; layers teleported from inside the dialog stay live), so a screen reader's browse mode cannot reach it either. The panel has `aria-labelledby` on the `DialogTitle` id, and `aria-describedby` on the `DialogDescription` id **only while a `DialogDescription` is mounted** (it registers itself, as in `Popover`), so the dialog never references a missing id. A consumer `role` passed to `DialogContent` (for example `role="alertdialog"` from `ConfirmDialog`) replaces `dialog`.
 - Nested overlays: every open `DialogContent` joins the shared overlay layer stack (`composables/use-overlay-layer`).
 - Overlay: every open dialog renders its overlay; there is no way to open a dialog without one, so the page behind is never clickable while it is open.
@@ -38087,7 +38090,7 @@ The root `Popover` owns open/closed state, anchoring/placement (exposing the com
 ## Accessibility
 
 - Keyboard map:
-  - On the trigger: `Enter` / `Space` toggles the panel. When it opens (by click or key), focus **moves to the first focusable element in the panel**; when the panel has none, focus stays where it was. A panel that is open on first render (`defaultOpen`, a bound `open`) does not take focus.
+  - On the trigger: `Enter` / `Space` toggles the panel. When it opens (by click or key), focus **moves to the first focusable element in the panel**; when the panel has none, focus stays where it was. On a touch screen a text field never takes that focus, since it would open the on-screen keyboard over the panel: the panel itself does. A panel that is open on first render (`defaultOpen`, a bound `open`) does not take focus.
   - `Esc` closes the panel and returns focus to the trigger, from anywhere (trigger or panel). An `Escape` pressed while an input method is still composing text belongs to the input method and closes nothing.
   - `Tab` from the trigger moves to the first panel control. `Shift+Tab` on the first panel control returns to the trigger and keeps the panel open. `Tab` past the last panel control closes the panel and moves focus to the next focusable element after the trigger in the page (or, inside a `Dialog` / `Drawer`, inside that overlay, wrapping to its first control), so keyboard users can always leave a non-modal popover.
   - Outside-click closes the panel; focus is not forced back to the trigger on outside-click.
@@ -38849,6 +38852,33 @@ function useEnterFrom<T>(order: MaybeRefOrGetter<readonly T[]>, active: MaybeRef
 
 ---
 
+<!-- composables/use-entry-focus.md -->
+
+# useEntryFocus
+
+Composable `@aziontech/ui/use-entry-focus`. The signatures and option tables below are read from its typed source.
+
+```ts
+import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
+import type { UseEntryFocusReturn } from '@aziontech/ui/use-entry-focus'
+```
+
+## `useEntryFocus`
+
+```ts
+function useEntryFocus(focus?: () => void): UseEntryFocusReturn
+```
+
+## `UseEntryFocusReturn`
+
+What `useEntryFocus` returns.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `focusUnlessTouch` | `(focus: () => void) => void` | **Required.** Runs a focus the reader did not ask for, unless it would open the on-screen keyboard. |
+
+---
+
 <!-- composables/use-escape-to-cancel.md -->
 
 # useEscapeToCancel
@@ -38932,7 +38962,7 @@ Options of `useFocusTrap`.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `initialFocus` | `'first' \| 'field'` | What takes focus when the trap turns on, after an element marked `data-autofocus`: the first tabbable element, or the first form field (falling back to the first tabbable element when there is none). |
+| `initialFocus` | `'first' \| 'field'` | What takes focus when the trap turns on, after an element marked `data-autofocus`: the first tabbable element, or the first form field (falling back to the first tabbable element when there is none). On a touch screen a text field is passed over for the container, so the on-screen keyboard waits for the reader's tap. |
 
 ---
 

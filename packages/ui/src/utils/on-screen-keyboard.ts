@@ -13,9 +13,9 @@ const NO_KEYBOARD_INPUTS = new Set([
 
 export function takesTyping(el: Element | null | undefined): boolean {
   if (!el) return false
-  const tag = el.tagName.toLowerCase()
-  if (tag === 'input') return !NO_KEYBOARD_INPUTS.has((el as globalThis.HTMLInputElement).type)
-  return tag === 'textarea' || (el as globalThis.HTMLElement).isContentEditable === true
+  if (el instanceof globalThis.HTMLInputElement) return !NO_KEYBOARD_INPUTS.has(el.type)
+  if (el instanceof globalThis.HTMLTextAreaElement) return true
+  return el instanceof globalThis.HTMLElement && el.isContentEditable
 }
 
 export function raisesKeyboard(): boolean {

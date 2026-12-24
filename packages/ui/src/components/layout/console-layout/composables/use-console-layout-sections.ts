@@ -1,4 +1,4 @@
-import { computed, type ComputedRef, type MaybeRefOrGetter, type Ref, ref, toValue } from 'vue'
+import { computed, type MaybeRefOrGetter, type Ref, ref, toValue } from 'vue'
 
 import type {
   SidebarMenuGroupNode,
@@ -8,18 +8,29 @@ import type { ConsoleLayoutActivity } from '../parts/console-layout-activity-bar
 
 const PREFIX = 'section:'
 
+export interface UseConsoleLayoutSectionsOptions {
+  activities: MaybeRefOrGetter<ConsoleLayoutActivity[]>
+  currentId: MaybeRefOrGetter<string>
+  selectedActivity: MaybeRefOrGetter<ConsoleLayoutActivity | undefined>
+  menuGroups: MaybeRefOrGetter<SidebarMenuGroupNode[]>
+  activityBar: MaybeRefOrGetter<boolean>
+  menuPath: Ref<string[]>
+}
+
 export interface UseConsoleLayoutSectionsReturn {
-  groups: ComputedRef<SidebarMenuGroupNode[]>
-  path: Ref<string[]>
-  panelId: ComputedRef<string>
-  openAtCurrent: (inner: string[]) => void
+  groupsOf: (drawer: boolean) => SidebarMenuGroupNode[]
+  pathOf: (drawer: boolean) => string[]
+  setPath: (drawer: boolean, path: string[]) => void
+  panelOf: (drawer: boolean) => string
+  openAtCurrent: (open: () => void) => void
 }
 
 export function useConsoleLayoutSections(
-  activities: MaybeRefOrGetter<ConsoleLayoutActivity[]>,
-  currentId: MaybeRefOrGetter<string>
+  o: UseConsoleLayoutSectionsOptions
 ): UseConsoleLayoutSectionsReturn {
   const path = ref<string[]>([])
+
+  const inLevels = (drawer: boolean) => drawer && toValue(o.activityBar)
 
   const toNode = (activity: ConsoleLayoutActivity): SidebarMenuNode => {
     const [first, ...rest] = activity.groups
@@ -29,13 +40,13 @@ export function useConsoleLayoutSections(
       label: activity.label,
       icon: activity.icon,
       type: 'drill',
-      active: activity.id === toValue(currentId),
+      active: activity.id === toValue(o.currentId),
       groups: first ? [named ? { ...first, label: undefined } : first, ...rest] : [{ items: [] }]
     }
   }
 
-  const groups = computed(() => {
-    const all = toValue(activities)
+  const levels = computed(() => {
+    const all = toValue(o.activities)
     return [all.filter((activity) => !activity.pinned), all.filter((activity) => activity.pinned)]
       .filter((block) => block.length)
       .map((block) => ({ items: block.map(toNode) }))
@@ -43,17 +54,25 @@ export function useConsoleLayoutSections(
 
   const panelId = computed(() => {
     const id = path.value.at(-1)?.slice(PREFIX.length) ?? ''
-    const activity = toValue(activities).find((entry) => entry.id === id)
+    const activity = toValue(o.activities).find((entry) => entry.id === id)
     return activity && !activity.groups.length ? activity.id : ''
   })
 
   return {
-    groups,
-    path,
-    panelId,
-    openAtCurrent: (inner) => {
-      const id = toValue(currentId)
-      path.value = id ? [`${PREFIX}${id}`, ...inner] : []
+    groupsOf: (drawer) => {
+      if (!toValue(o.activityBar)) return toValue(o.menuGroups)
+      return drawer ? levels.value : (toValue(o.selectedActivity)?.groups ?? [])
+    },
+    pathOf: (drawer) => (inLevels(drawer) ? path.value : o.menuPath.value),
+    setPath: (drawer, next) => {
+      if (inLevels(drawer)) path.value = next
+      else o.menuPath.value = next
+    },
+    panelOf: (drawer) => (inLevels(drawer) ? panelId.value : ''),
+    openAtCurrent: (open) => {
+      const id = toValue(o.currentId)
+      path.value = id ? [`${PREFIX}${id}`, ...o.menuPath.value] : []
+      open()
     }
   }
 }

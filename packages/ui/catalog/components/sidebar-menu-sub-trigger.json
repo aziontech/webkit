@@ -29,6 +29,13 @@
    "doc": "Destination of the row itself. The whole row reveals the children either way; with a destination the label is a link that also opens it, and the arrow reveals the children alone."
   },
   {
+   "name": "active",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the row as the one whose level holds the current page."
+  },
+  {
    "name": "disabled",
    "type": "boolean",
    "default": "false",

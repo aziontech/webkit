@@ -1175,6 +1175,8 @@ These shipped only in the 6.0 previews (`feat/webkit-ai-ready`), never in 5.x; t
   the test id is `config-provider`. The codemod rewrites the import, the tag and
   `WebkitProviderProps` → `ConfigProviderProps`.
 - `UploadProgress`: `v-model:collapsed` → `v-model:open`, inverted (`open = !collapsed`).
+- `ConsoleLayout` (`ConsoleLayoutRoot`): the `activity-panel` slot also gets `closeNavigation`; nothing
+  to change;
 - `ConsoleLayout`: `v-model:navigation-expanded` → `v-model:navigation-open` (same value);
   `Wizard`: `v-model:activeStep` → `v-model`; the codemod rewrites both.
 - `DocPrompt`: the default `icon` is `az az-sparkles` (was `pi pi-sparkles`), like every icon in

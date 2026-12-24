@@ -181,8 +181,8 @@
   },
   {
    "name": "activity-panel",
-   "scope": "{ id: string; compact: boolean }",
-   "notes": "With `activityBar`, the sidebar's body for a group that has no rows (an AI chat list); `id` is the selected group's `id`, `compact` is true in the compact drawer. A group with rows shows them instead."
+   "scope": "{ id: string; compact: boolean; closeNavigation: () => void }",
+   "notes": "With `activityBar`, the sidebar's body for a group that has no rows (an AI chat list); `id` is the selected group's `id`, `compact` is true in the compact drawer; `closeNavigation` closes that drawer, for an action in the panel that opens a page (New chat). A group with rows shows them instead."
   },
   {
    "name": "sidebar-secondary",

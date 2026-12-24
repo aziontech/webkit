@@ -2563,7 +2563,7 @@
             "./deploy-variable-field.vue": "./create-deploy-template-deploy-variable-field.vue",
             "./discard-dialog.vue": "./create-deploy-template-discard-dialog.vue"
           },
-          "checksum": "sha256:142acce6c339e4e3f4f538bd03c0b6256d9aa3cde2d49db1407ed41bf8a17184"
+          "checksum": "sha256:6145950bac75add6a40a0fec4702ccc46c974a82e647860d9b35014f2def1bf3"
         },
         {
           "path": "src/blocks/create-deploy-template-deploy-heading.vue",
@@ -6897,7 +6897,7 @@
             "./parts/console-sidebar-foot.vue": "./shell-console-console-sidebar-foot.vue",
             "./sample": "./shell-console.sample"
           },
-          "checksum": "sha256:8185130832c4f4463baf5bb04de6b3c88b3975b03e66b220799b7d0a534d0f6b"
+          "checksum": "sha256:884f3a67401a1ace4b0b6ccd0ca99ca466bab5ac4ef966217a77301166029ab8"
         }
       ]
     },

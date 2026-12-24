@@ -99,6 +99,7 @@ The row that owns children, and a **heading for them**.
 | `type` | `'inline' \| 'drill'` | `'inline'` | Whether the children expand in place or replace the menu. |
 | `icon` | `string` | `''` | Leading glyph class. Only a drill row takes one; an inline row heads the rows beneath it and leaves the column to them. |
 | `href` | `string` | `''` | Destination of the row itself. The whole row reveals the children either way; with a destination the label is a link that also opens it, and the arrow reveals the children alone. |
+| `active` | `boolean` | `false` | Marks the row as the one whose level holds the current page. |
 | `disabled` | `boolean` | `false` | Blocks toggling and pushing. |
 | `lang` | `string` | `''` | BCP 47 language tag of the label when it differs from the page; rendered on the label element only. |
 

@@ -148,11 +148,12 @@ Props, events and slots, with their types and defaults: [sidebar-menu/api.md](si
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `current page` (the `active` prop), `disabled`
 - `data-state`: `open` | `closed` on `Sub`, `SubTrigger`, `SubContent` (never on `Group`).
 - `data-type`: `inline` | `drill` on `SubContent` and the `SubTrigger` row box.
-- `data-active` / `data-disabled` mirror `active` / `disabled` on `SidebarMenu.Item` (on the `li` and its link or button, plus `data-icon` with an `icon`; the row styles switch on these, not on class bindings), and `data-disabled` on the `SubTrigger` row box and label.
+- `active` on a `SubTrigger` or its node: the level holds the current page (`data-active`, `--bg-selected`, `aria-current="true"`).
+- `data-active` / `data-disabled` mirror `active` / `disabled` on `SidebarMenu.Item` (on the `li` and its link or button, plus `data-icon` with an `icon`), and `data-disabled` on the `SubTrigger` row box and label.
 - `data-level` on `SubContent`: nesting depth for the indent step.
 - Filtered: with a `SidebarMenuFilter` query the level shows only matches (or the whole tree's, grouped by path, with scope `Everywhere`); `ListState` announces the count or shows `No matches`.
 - `data-node-id` on a `Sub` from `groups`: its `SidebarMenuNode.id`, reported by `update:path`.
-- Empty (`groups` `[]`, empty slot): renders nothing; the message belongs to the host.
+- Empty (`groups` `[]`, empty slot): renders nothing.
 - Not states: `loading`, `error`, `readonly`, `invalid`. The menu fetches nothing: a loading host draws its own `Skeleton` rows and failure; a row is only ever `disabled`.
 - Icon rail (only in a `Sidebar` with `collapsible="icon"`, via `inject(SidebarInjectionKey, null)`): `SidebarMenu.Item` carries `data-rail`, its icon centred in a 32 px box, no tag, its label a visually hidden name repeated by a `Tooltip` (hover and focus, toward the inline end, `left` under `rtl`, with the row's `lang`). Icon-less `Item`s and inline `SubTrigger`s and `SubContent`s hide; a `Group` title goes screen-reader-only; a drill `SubTrigger` shows its icon in a `Tooltip`, no arrow, and expands the sidebar, then pushes its level (and follows its `href`).
 

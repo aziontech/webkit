@@ -3,9 +3,9 @@ name: console-layout
 category: layout
 structure: composition
 status: implemented
-spec_version: 27
+spec_version: 28
 template: 2
-checksum: 30900d17b35ad0fa7c3801b5c27848ca474998e8f9e45ccec1380b32935e866b
+checksum: f51d7b51253e89e4e091ed30e3a5ecdac5b7f472431672810ddd36abd217eecd
 created: 2026-11-12
 last_updated: 2026-12-24
 ---
@@ -239,7 +239,7 @@ packages/ui/src/components/layout/console-layout/
 - Container queries: `AppLayout` is compact below 1024px of its own width (`compactBelow`, so a 768px tablet keeps its width). The header is an `@container`: `SearchTrigger collapsible` folds to the magnifier when narrow.
 - Narrow: `actions` receives `compact` for icon-only actions; the breadcrumb truncates only when the header runs out of room (pulled to the start edge, its negative start margin dropped). Below the header's `@xs` (320 px) the header keeps the hamburger and the brand mark moves to the drawer, so `header-leading` and the actions fit.
 - Rail header: `sidebar-header` sits under the wordmark, hides when the rail collapses, and gets `compact: true` in the drawer.
-- Activity bar: the icon bar shows on wide layouts only. The compact drawer has one list of levels: the groups (the `pinned` ones apart, at the end), then the rows or the `activity-panel` of the group picked, under a trail whose first crumb, Menu, goes back to every group. The hamburger opens it at the level of the current page, whose group is marked in the list; the account row sits at the drawer's foot.
+- Activity bar: wide layouts only. The compact drawer is one list of levels instead: the groups (`pinned` last), then the rows or `activity-panel` of the one picked, with Menu to go back. It opens at the current page's level; the account row sits at its foot.
 - Touch: hamburger and avatar: 32 px `IconButton` / `Avatar`, grown on coarse pointers.
 - Reflow: no horizontal scroll at 320 px; the page body scrolls inside `AppLayout`'s content region.
 

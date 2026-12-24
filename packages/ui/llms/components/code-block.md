@@ -141,6 +141,7 @@ Props, events and slots, with their types and defaults: [code-block/api.md](code
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible` on tabs and copy control
+- Stacking: the root is its own stacking context (`isolate`), so its sticky header and copy control never paint over what the page lays above the block
 - `data-split` on the panel when the active tab with an `original` draws side by side. A `split` diff draws unified while the content is narrower than 640px (an unmeasured block, as in the server render, draws split)
 - `data-disabled` not used (tabs are not disabled in v2)
 - `data-copy-gutter` on the root while the copy control floats over the code (no label header, tab strip or filename bar); the scroll area and every line keep its width free, except in a one-line block (`data-single-line` on the scroll area and on the copy anchor, which then drops its fill), where the scroll area spans the full width, only the line keeps the copy's width free, and a cover in the block's own fill, pinned to the end of the view with a 24px fade, hides the code that runs under the copy

@@ -37,19 +37,20 @@ While it is off, nothing below the provider reacts to a shortcut: `/`, `?`, `⌘
 
 ## Do
 
-- Put focus in the first field when a task opens. A form `Dialog` or `Drawer` already moves focus into its content; on a create page, call the field's own `focus()` once on mount:
+- Put focus in the first field when a task opens. A form `Dialog` or `Drawer` already moves focus into its content; on a create page, pass the field's own `focus()` to `useEntryFocus`, which runs it once on mount:
 
   ```vue create-page.vue
   <script setup>
     import Field from '@aziontech/ui/field'
     import Input from '@aziontech/ui/input'
     import PageHeader from '@aziontech/ui/page-header'
-    import { onMounted, ref } from 'vue'
+    import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
+    import { ref } from 'vue'
 
     const name = ref('')
     const nameEl = ref(null)
 
-    onMounted(() => nameEl.value?.focus())
+    useEntryFocus(() => nameEl.value?.focus())
   </script>
 
   <template>
@@ -64,6 +65,7 @@ While it is off, nothing below the provider reacts to a shortcut: `/`, `?`, `⌘
   </template>
   ```
 
+- On a touch screen, open every page, dialog, drawer and panel without the on-screen keyboard: it would cover half of the page before the reader saw it. The reader opens it by tapping a field. `useEntryFocus`, `Dialog`, `Drawer`, `Popover`, `Select` and `DropdownMenu` already do this. A focus after the reader's own action (the first invalid field after Save) stays, and so does the search palette, which opens to be typed in.
 - Put focus on the `h1` when a browse page opens, so the page is announced and the next `Tab` starts at the top of its content. Under `ConsoleLayout` the page does nothing: the layout focuses the new page's first `h1` after every route change, waits for one that renders after a loading state, and leaves focus alone when the page took it (a task page focusing its first field). An app without `ConsoleLayout` calls `focus()` on the heading itself; the `PageHeader` `h1` already carries `tabindex="-1"` and draws no ring (`title-id` gives it an id):
 
   ```vue list-page.vue
@@ -136,6 +138,7 @@ While it is off, nothing below the provider reacts to a shortcut: `/`, `?`, `⌘
 ## Don't
 
 - Do not put focus on a button, the first link or the page body when a page opens; a task starts in its first field, a chat in its message box and a browse page on its `h1`.
+- Do not call `focus()` on a text field in `onMounted`: on a phone it opens the keyboard over the page. Use `useEntryFocus`.
 - Do not draw a focus ring on the `h1` that took focus: it is a heading, not a control.
 - Do not let `Esc` close two layers at once, leave a full-page task without the unsaved-changes guard, or do anything on a browse page.
 - Do not submit a textarea or the code editor on a bare `Enter`: there `Enter` is a new line and `⌘ Enter` submits.

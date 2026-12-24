@@ -19,4 +19,4 @@ Options of `useFocusTrap`.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `initialFocus` | `'first' \| 'field'` | What takes focus when the trap turns on, after an element marked `data-autofocus`: the first tabbable element, or the first form field (falling back to the first tabbable element when there is none). |
+| `initialFocus` | `'first' \| 'field'` | What takes focus when the trap turns on, after an element marked `data-autofocus`: the first tabbable element, or the first form field (falling back to the first tabbable element when there is none). On a touch screen a text field is passed over for the container, so the on-screen keyboard waits for the reader's tap. |

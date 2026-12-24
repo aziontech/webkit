@@ -917,6 +917,7 @@
     "use-controllable",
     "use-direction",
     "use-enter-from",
+    "use-entry-focus",
     "use-escape-to-cancel",
     "use-file-picker",
     "use-focus-trap",
@@ -4720,6 +4721,7 @@
       "open": null
     },
     "sidebar-menu-sub-trigger": {
+      "active": null,
       "disabled": null,
       "href": null,
       "icon": null,

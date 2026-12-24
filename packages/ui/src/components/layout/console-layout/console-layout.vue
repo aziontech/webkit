@@ -219,15 +219,14 @@
       navigationOpen
     })
 
-  const sections = proxyRefs(useConsoleLayoutSections(activities, currentActivityId))
-
-  const levelPath = (drawer: boolean) =>
-    drawer && props.activityBar ? sections.path : menuPath.value
-
-  const onLevelPath = (drawer: boolean, path: string[]) => {
-    if (drawer && props.activityBar) sections.path = path
-    else menuPath.value = path
-  }
+  const sections = useConsoleLayoutSections({
+    activities,
+    currentId: currentActivityId,
+    selectedActivity,
+    menuGroups: () => appMenu.menuGroups,
+    activityBar: () => props.activityBar,
+    menuPath
+  })
 
   const pageTrail = computed(() => trails.value[trails.value.length - 1] ?? null)
 
@@ -254,11 +253,6 @@
       menuPath,
       hrefOf
     )
-
-  const onOpenNavigation = (open: () => void) => {
-    sections.openAtCurrent(menuPath.value)
-    open()
-  }
 
   const onMenuNavigate = (
     event: globalThis.MouseEvent,
@@ -334,8 +328,8 @@
             :ref="() => (navDrawer.close = closeNavigation)"
             v-model:width="railWidth"
             v-model:open="navigationOpen"
-            :path="levelPath(drawer)"
-            @update:path="(path: string[]) => onLevelPath(drawer, path)"
+            :path="sections.pathOf(drawer)"
+            @update:path="(path: string[]) => sections.setPath(drawer, path)"
             v-model:open-keys="menuExpanded"
             :drawer="drawer"
             :activity-bar="activityBar && !drawer"
@@ -344,14 +338,8 @@
             :home="home"
             :navigation-label="ariaLabel || t('consoleLayout.navigation')"
             :layout-test-id="testId"
-            :groups="
-              !activityBar
-                ? appMenu.menuGroups
-                : drawer
-                  ? sections.groups
-                  : (selectedActivity?.groups ?? [])
-            "
-            :panel-key="activityBar && drawer ? sections.panelId : ''"
+            :groups="sections.groupsOf(drawer)"
+            :panel-key="sections.panelOf(drawer)"
             :activity-key="activityBar ? (selectedActivity?.id ?? '') : ''"
             :activity-panel-id="activityPanelId"
             :active-key="appMenu.currentId"
@@ -409,7 +397,7 @@
                 :href-of="hrefOf"
                 :follow="follow"
                 :layout-test-id="testId"
-                @open-navigation="onOpenNavigation(openNavigation)"
+                @open-navigation="sections.openAtCurrent(openNavigation)"
               >
                 <template #header-leading>
                   <slot
