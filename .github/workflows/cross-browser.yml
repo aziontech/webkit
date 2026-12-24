@@ -7,11 +7,16 @@ name: Cross-browser
 # built docs site on Chromium, Edge, Firefox and WebKit at 1280 px, and on a phone and a tablet of
 # each mobile engine with touch, and fails on a script error, a hydration warning, a failed
 # request, an empty page or sideways scrolling; it also drives the touch paths. No screenshots:
-# the baselines stay Chromium only. Not a required check.
+# the baselines stay Chromium only.
+#
+# Testing structure (contributing/docs/CI.md, decision TST-1): the night run (nightly.yml) covers
+# everything. A pull request runs Firefox and WebKit only on what it changed, planned by
+# apps/visual/scripts/engine-plan.mjs; the pull request that integrates into main compares with the
+# commit it was pushed over. Not a required check.
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feat/webkit-ai-ready]
     paths:
       - 'packages/ui/**'
       - 'packages/theme/**'
@@ -19,21 +24,53 @@ on:
       - 'apps/**'
       - 'pnpm-lock.yaml'
       - '.github/workflows/cross-browser.yml'
-  schedule:
-    - cron: '41 2 * * *'
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: cross-browser-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  components:
-    name: Component suite on ${{ matrix.browser }} (shard ${{ matrix.shard }}/8)
+  plan:
+    name: Plan the browsers and shards
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      browsers: ${{ steps.plan.outputs.browsers }}
+      component-shards: ${{ steps.plan.outputs.component-shards }}
+      component-total: ${{ steps.plan.outputs.component-total }}
+      tests: ${{ steps.plan.outputs.tests }}
+      projects: ${{ steps.plan.outputs.projects }}
+      page-shards: ${{ steps.plan.outputs.page-shards }}
+      page-total: ${{ steps.plan.outputs.page-total }}
+      scope: ${{ steps.plan.outputs.scope }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Plan everything at night, only what changed on a pull request
+        id: plan
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && (github.head_ref == 'feat/webkit-ai-ready' && github.event.before || 'HEAD^1') || '' }}
+          HEAD_SHA: ${{ github.head_ref == 'feat/webkit-ai-ready' && github.event.pull_request.head.sha || 'HEAD' }}
+        run: node apps/visual/scripts/engine-plan.mjs --base "$BASE" --head "$HEAD_SHA"
+
+  components:
+    name: Component suite on ${{ matrix.browser }} (shard ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    needs: plan
+    if: needs.plan.outputs.component-shards != '[]'
     timeout-minutes: 45
     container:
       image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
@@ -43,8 +80,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [firefox, webkit]
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        browser: ${{ fromJSON(needs.plan.outputs.browsers) }}
+        shard: ${{ fromJSON(needs.plan.outputs.component-shards) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,14 +103,20 @@ jobs:
         run: pnpm build:icons
 
       - name: Run the component suite (shard ${{ matrix.shard }})
-        run: pnpm exec vitest run --config vitest.matrix.config.ts --shard=${{ matrix.shard }}/8
+        run: |
+          read -ra tests <<< "$TESTS"
+          pnpm exec vitest run --config vitest.matrix.config.ts --passWithNoTests --shard="$SHARD/$SHARDS" "${tests[@]}"
+        shell: bash
         working-directory: packages/ui
         env:
           BROWSER: ${{ matrix.browser }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ needs.plan.outputs.component-total }}
+          TESTS: ${{ needs.plan.outputs.tests }}
           VITEST_SKIP_LOAD_SENSITIVE: '1'
 
       - name: Run the load-sensitive styled suites one file at a time
-        if: ${{ matrix.shard == 1 }}
+        if: ${{ matrix.shard == 1 && needs.plan.outputs.tests == '' }}
         run: pnpm run test:load-sensitive --config vitest.matrix.config.ts
         working-directory: packages/ui
         env:
@@ -91,6 +134,8 @@ jobs:
   site:
     name: Build the docs site
     runs-on: ubuntu-latest
+    needs: plan
+    if: needs.plan.outputs.page-shards != '[]'
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -123,9 +168,9 @@ jobs:
           retention-days: 3
 
   pages:
-    name: Page suite on ${{ matrix.project }} (shard ${{ matrix.shard }}/2)
+    name: Page suite on ${{ matrix.project }} (shard ${{ matrix.shard }})
     runs-on: ubuntu-latest
-    needs: [site]
+    needs: [plan, site]
     timeout-minutes: 45
     container:
       image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
@@ -135,16 +180,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project:
-          - desktop-chromium
-          - desktop-edge
-          - desktop-firefox
-          - desktop-webkit
-          - phone-chromium
-          - phone-webkit
-          - tablet-chromium
-          - tablet-webkit
-        shard: [1, 2]
+        project: ${{ fromJSON(needs.plan.outputs.projects) }}
+        shard: ${{ fromJSON(needs.plan.outputs.page-shards) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -172,8 +209,18 @@ jobs:
           name: cross-browser-docs
           path: apps/docs/dist
 
-      - name: Run the page suite (shard ${{ matrix.shard }}/2)
-        run: pnpm --filter @aziontech/ui-visual exec playwright test -c playwright.engines.config.ts --project=${{ matrix.project }} --shard=${{ matrix.shard }}/2
+      - name: Write the scope the plan chose
+        env:
+          SCOPE: ${{ needs.plan.outputs.scope }}
+        run: printf '%s' "$SCOPE" > "$RUNNER_TEMP/scope.json"
+
+      - name: Run the page suite (shard ${{ matrix.shard }})
+        run: pnpm --filter @aziontech/ui-visual exec playwright test -c playwright.engines.config.ts --project="$PROJECT" --shard="$SHARD/$SHARDS"
+        env:
+          PROJECT: ${{ matrix.project }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ needs.plan.outputs.page-total }}
+          VISUAL_PROBE_SCOPE: ${{ runner.temp }}/scope.json
 
       - name: Upload the report on failure
         if: failure()

@@ -8,26 +8,17 @@ name: Devices
 # first state of every block, and fails on a script error, a hydration warning, a failed request,
 # an empty page, a panel that opens empty, sideways scrolling, a doubled line, two regions flush, a
 # field the keyboard hides or a page that zooms when a field takes focus. Not a required check.
+# Runs every night (nightly.yml, decision TST-1) and by hand, never on a pull request.
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'packages/ui/**'
-      - 'packages/theme/**'
-      - 'packages/icons/**'
-      - 'apps/**'
-      - 'pnpm-lock.yaml'
-      - '.github/workflows/devices.yml'
-  schedule:
-    - cron: '17 3 * * *'
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: devices-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

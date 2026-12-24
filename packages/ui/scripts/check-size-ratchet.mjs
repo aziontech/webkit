@@ -100,9 +100,11 @@ export function mergeOnlyRaises(raised, fresh, ...texts) {
 }
 
 export function baseRef(env, resolve = resolveBase) {
+  const pushed = /[1-9a-f]/.test(env.PUSH_BEFORE_SHA ?? '')
+  if (pushed && env.GATES_PROFILE === 'integration') return { ref: env.PUSH_BEFORE_SHA }
   if (env.GITHUB_BASE_REF) return { ref: `origin/${env.GITHUB_BASE_REF}` }
   if (env.GITHUB_ACTIONS === 'true') {
-    if (/[1-9a-f]/.test(env.PUSH_BEFORE_SHA ?? '')) return { ref: env.PUSH_BEFORE_SHA }
+    if (pushed) return { ref: env.PUSH_BEFORE_SHA }
     return {
       skip: 'neither a pull request nor a push with a previous commit, nothing to compare against'
     }

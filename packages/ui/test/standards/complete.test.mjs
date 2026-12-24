@@ -353,6 +353,9 @@ test('baseRef uses the PR base, the pushed-over commit on a push, and falls back
   })
   const before = 'a'.repeat(40)
   assert.deepEqual(baseRef({ GITHUB_ACTIONS: 'true', PUSH_BEFORE_SHA: before }), { ref: before })
+  const pull = { GITHUB_BASE_REF: 'main', GITHUB_ACTIONS: 'true', PUSH_BEFORE_SHA: before }
+  assert.deepEqual(baseRef({ ...pull, GATES_PROFILE: 'integration' }), { ref: before })
+  assert.deepEqual(baseRef({ ...pull, GATES_PROFILE: 'branch' }), { ref: 'origin/main' })
   assert.ok(baseRef({ GITHUB_ACTIONS: 'true' }).skip)
   assert.ok(baseRef({ GITHUB_ACTIONS: 'true', PUSH_BEFORE_SHA: '' }).skip)
   assert.ok(baseRef({ GITHUB_ACTIONS: 'true', PUSH_BEFORE_SHA: '0'.repeat(40) }).skip)

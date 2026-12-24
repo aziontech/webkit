@@ -5,19 +5,18 @@ name: Starter apps end to end
 # create-nuxt app and a create-vue app on ESLint 9 from the npm registry, and runs each through
 # `init`, `add`, `diff`, `doctor`, `check`, ESLint, Stylelint, the pre-commit hook, `build` and a
 # render checked by `check --url` in Chromium. It needs the registry, git and Chromium, and takes
-# about ten minutes, so it runs every night and by hand, in the Playwright image (git and the
+# about ten minutes, so it runs every night (nightly.yml) and by hand, in the Playwright image (git and the
 # pinned Chromium are already in it). Not a required check.
 
 on:
-  schedule:
-    - cron: '17 3 * * *'
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: starter-e2e-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

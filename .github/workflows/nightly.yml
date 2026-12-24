@@ -1,0 +1,72 @@
+name: Nightly
+
+# Stage 3 of the testing structure (contributing/docs/CI.md, decision TST-1): once a day, everything
+# a pull request does not wait for, at most 60 minutes. A failure opens one issue, which closes when
+# a run passes; it blocks a release, not the daily work.
+#
+# GitHub runs a schedule only from the default branch, so until 6.0 is in main our server points the
+# branch `nightly` at the head of feat/webkit-ai-ready once a day (scripts/start-nightly.mjs), and
+# that push starts the run. The push trigger goes away with the merge.
+
+on:
+  schedule:
+    - cron: '41 2 * * *'
+  push:
+    branches: [nightly]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+
+jobs:
+  engines:
+    name: Every browser
+    uses: ./.github/workflows/cross-browser.yml # zizmor: ignore[self-repository]
+
+  devices:
+    name: Phones and tablets
+    uses: ./.github/workflows/devices.yml # zizmor: ignore[self-repository]
+
+  starters:
+    name: Starter apps
+    uses: ./.github/workflows/starter-e2e.yml # zizmor: ignore[self-repository]
+
+  audit:
+    name: Audit
+    uses: ./.github/workflows/audit-sweep.yml # zizmor: ignore[self-repository]
+
+  issue:
+    name: Track a failed night in one issue
+    needs: [engines, devices, starters, audit]
+    if: ${{ !cancelled() && github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULTS: 'Every browser: ${{ needs.engines.result }}. Phones and tablets: ${{ needs.devices.result }}. Starter apps: ${{ needs.starters.result }}. Audit: ${{ needs.audit.result }}.'
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Nightly tests failed"
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+          if [ "$FAILED" != "true" ]; then
+            if [ -n "$existing" ]; then
+              gh issue close "$existing" --comment "The night passed again: $RUN_URL"
+            fi
+            exit 0
+          fi
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "Still failing. $RESULTS $RUN_URL"
+          else
+            gh issue create --title "$title" --body "$RESULTS $RUN_URL. It blocks a release, not a pull request. Fix it within 7 days, or delete the test that is not stable."
+          fi

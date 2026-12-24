@@ -1,6 +1,41 @@
-# CI for the stable phase — review and proposal
+# CI — the testing structure
 
-Status: **proposal, not approved** (2026-11-20). The rows marked **have** run in CI today; the rest are proposed.
+Status: **approved by the owner on 2026-12-24** (decision TST-1). This first part is the structure;
+the review and proposal of 2026-11-20 follows it as the reference for single checks, and where the
+two differ this part wins.
+
+## The four stages
+
+| Stage                 | Limit      | What runs                                                                                                                                                                                                                                                                                   | On failure                                                              |
+| --------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| 1. While coding       | 4 minutes  | The code rules and the tests of what the branch touched (`.husky/pre-push`)                                                                                                                                                                                                                 | The push stops                                                          |
+| 2. Every pull request | 15 minutes | Everything on Chromium: behaviour, accessibility, images, speed, security, install in a new app (`governance.yml`); Firefox and Safari only on what changed (`cross-browser.yml`)                                                                                                           | `governance.yml` blocks the merge                                       |
+| 3. Every night        | 60 minutes | Everything on Safari, Firefox and Edge, phones and tablets, starter apps, the audit sweep (`nightly.yml`); still to add: older versions of Vue, TypeScript, Node and the browsers of the last two years, npm, yarn and bun, a real screen reader, memory and speed against the last release | One issue, closed by the next run that passes. It blocks a release only |
+| 4. Every release      | 45 minutes | A night that passed on the exact commit, and the real console and site built with it (to add)                                                                                                                                                                                               | The version is not published                                            |
+
+## The rules that keep it this way
+
+- **The limits do not go up.** A stage over its limit loses a test, merges two or takes another
+  machine.
+- **One question decides the place.** Can an ordinary change break it, and must we know before the
+  merge? Then it runs on the pull request. Otherwise it runs at night.
+- **One test per problem.** A test that another test already covers is deleted.
+- **A new test needs a reason:** a new component, a new promise in a spec or a bug that escaped.
+- **An unstable test is fixed within 7 days or deleted.**
+- **A job waits for another only when it uses its files.** `run-gates.test.mjs` holds the list of
+  waits, and that no pull request runs the same checks twice.
+- **Not part of the structure:** a code coverage target, a test kit for other teams, Shadow DOM.
+
+## Until 6.0 is in main
+
+GitHub runs a schedule only from the default branch. Until the merge, our server runs
+`node scripts/start-nightly.mjs` once a day: it points the branch `nightly` at the head of
+`feat/webkit-ai-ready`, and that push starts `nightly.yml`. The branch, the script and the push
+trigger go away with the merge.
+
+# Review and proposal of 2026-11-20
+
+The rows marked **have** ran in CI on that date; the rest were proposed, and stage 1 to 4 above decide which of them run and where.
 
 From 6.0 on, Azion UI is a stable product: an existing contract changes only in a major version
 (6 to 7), and the 6.x line only adds. This document reviews the CI we have and lists what the CI

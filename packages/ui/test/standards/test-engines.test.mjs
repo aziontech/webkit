@@ -11,26 +11,51 @@ import {
   parseEngineArgs,
   planRuns
 } from '../../../../scripts/test-engines.mjs'
+import { importGraph } from '../../../../apps/visual/scripts/changed-scope.mjs'
+import { changedPlan, fullPlan } from '../../../../apps/visual/scripts/engine-plan.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const workflow = readFileSync(resolve(ROOT, '.github/workflows/cross-browser.yml'), 'utf8')
+const nightly = readFileSync(resolve(ROOT, '.github/workflows/nightly.yml'), 'utf8')
 const engines = readFileSync(resolve(ROOT, 'apps/visual/playwright.engines.config.ts'), 'utf8')
 
-const matrixList = (key) => {
-  const inline = workflow.match(new RegExp(`\\n\\s+${key}: \\[([^\\]]+)\\]`))
-  if (inline) return inline[1].split(',').map((item) => item.trim())
-  const block = workflow.match(new RegExp(`\\n(\\s+)${key}:\\n((?:\\1  - .+\\n)+)`))
-  return block ? [...block[2].matchAll(/- (\S+)/g)].map((m) => m[1]) : []
-}
-
-test('pnpm test:engines runs the projects and component browsers cross-browser.yml runs', () => {
+test('the night runs every project and component browser pnpm test:engines knows', () => {
+  const plan = fullPlan()
   const projects = Object.values(ENGINES).flatMap((engine) => engine.projects)
-  assert.deepEqual([...projects].sort(), [...matrixList('project')].sort())
+  assert.deepEqual([...plan.projects].sort(), [...projects].sort())
   for (const project of projects) assert.match(engines, new RegExp(`name: '${project}'`))
   const components = Object.values(ENGINES)
     .filter((engine) => engine.components)
     .map((engine) => engine.browser)
-  assert.deepEqual(components.sort(), [...matrixList('browser')].sort())
+  assert.deepEqual([...plan.browsers].sort(), components.sort())
+  for (const output of ['browsers', 'component-shards', 'projects', 'page-shards'])
+    assert.match(workflow, new RegExp(`fromJSON\\(needs\\.plan\\.outputs\\.${output}\\)`))
+  assert.match(nightly, /uses: \.\/\.github\/workflows\/cross-browser\.yml/)
+})
+
+test('a pull request runs Firefox and WebKit on the changed component, and nothing for docs', () => {
+  const graph = importGraph()
+  const table = changedPlan(['packages/ui/src/components/data/table/table.vue'], graph)
+  assert.ok(table.tests.includes('src/components/data/table/table.test.ts'))
+  assert.ok(!table.tests.some((file) => file.includes('/button/')))
+  assert.deepEqual(table.componentShards, [1])
+  assert.deepEqual(table.projects, ['desktop-firefox', 'desktop-webkit', 'phone-webkit'])
+  assert.ok(table.scope.examples.includes('table'))
+
+  const shared = changedPlan(['packages/ui/src/composables/use-direction/use-direction.ts'], graph)
+  assert.ok(shared.tests.includes('src/composables/use-direction/use-direction.test.ts'))
+  assert.ok(shared.tests.some((file) => file.startsWith('src/components/')))
+
+  const docs = changedPlan(['ROADMAP.md', '.specs/button.md'], graph)
+  assert.deepEqual([docs.componentShards, docs.pageShards], [[], []])
+
+  const site = changedPlan(['apps/docs/src/main.ts'], graph)
+  assert.deepEqual(site.componentShards, [])
+  assert.deepEqual(site.pageShards, [1, 2])
+
+  const theme = changedPlan(['packages/theme/src/index.js'], graph)
+  assert.equal(theme.componentShards.length, 8)
+  assert.deepEqual(theme.tests, [])
 })
 
 test('the default plan mirrors the workflow, one engine at a time', () => {

@@ -84,9 +84,10 @@ docker run --rm --ipc=host -v "$PWD":/w -w /w/apps/visual mcr.microsoft.com/play
 ENGINES_SCOPE=first npx playwright test -c playwright.engines.config.ts --project=phone-webkit   # first example only
 ```
 
-`.github/workflows/cross-browser.yml` runs it sharded per project on every pull request that
-touches `packages/ui`, `packages/theme`, `packages/icons` or `apps/`, and every night, beside the
-component suite on Firefox and WebKit.
+`.github/workflows/cross-browser.yml` runs it sharded per project every night (`nightly.yml`), beside
+the component suite on Firefox and WebKit. On a pull request it runs only `desktop-firefox`,
+`desktop-webkit` and `phone-webkit`, on the examples and blocks the change reaches
+(`scripts/engine-plan.mjs`).
 
 ## Real mobile browsers
 

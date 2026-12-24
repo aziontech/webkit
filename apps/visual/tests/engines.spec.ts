@@ -6,7 +6,7 @@ import { expect, type Locator, type Page, test, type TestInfo } from '@playwrigh
 
 import { findBandEdges } from './band-edges'
 import { findDoubledLines } from './doubled-lines'
-import { blocks, DOCS, exampleGroups, stem } from './lib'
+import { DOCS, probedBlocks, probedExampleGroups, stem } from './lib'
 import { findTightRegions } from './region-gaps'
 
 type Finding = { kind: string; detail: string }
@@ -136,8 +136,8 @@ const geometry = async (page: Page) => [
   }))
 ]
 
-const groups = exampleGroups()
-const allBlocks = blocks()
+const groups = probedExampleGroups()
+const allBlocks = probedBlocks()
 
 for (const group of groups) {
   const examples = SCOPE === 'first' ? group.examples.slice(0, 1) : group.examples

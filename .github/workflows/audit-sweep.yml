@@ -4,12 +4,11 @@ name: Audit sweep
 # run over the whole catalog: every example, every block state, every docs page and the demos,
 # at phone (light, touch), phone right-to-left (dark) and desktop. The pull request job runs the
 # same probe on the first example of each component and the primary block state; this sweep
-# covers the rest every night and on the release pull request, and uploads the report so the
+# covers the rest every night (nightly.yml) and on the release pull request, and uploads the report so the
 # trend is visible between audit rounds.
 
 on:
-  schedule:
-    - cron: '17 3 * * *'
+  workflow_call:
   workflow_dispatch:
   pull_request:
     branches: [main]

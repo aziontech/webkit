@@ -46,7 +46,7 @@ flowchart TB
     EX --> BUILD
 
     ASSERT --> CI1["CI: governance.yml → tests<br/>4 shards"]
-    COMPARE --> CI2["CI: governance.yml → visual<br/>4 shards, report on failure"]
+    COMPARE --> CI2["CI: governance.yml → visual<br/>8 shards, report on failure"]
 
     CI1 --> MERGE["PR mergeable"]
     CI2 --> MERGE
@@ -209,18 +209,18 @@ flowchart LR
 - **Component suite on Firefox and WebKit**: the same Vitest files through `vitest.matrix.config.ts` (`BROWSER=firefox|webkit`), sharded ×8 per engine, in the Playwright image. Edge is the Chromium engine, so the `governance.yml` run covers it; runtime budgets assert on Chromium only.
 - **A stalled run fails fast**: the `StallWatchdog` reporter (`src/test/stall-watchdog.ts`) ends any Vitest run after five minutes with no test starting or finishing (`VITEST_STALL_MINUTES`) and names the file. Each shard runs once; a lost page or a stall fails the job. The rerun that used to cover Playwright's WebKit network process crash went with the Playwright upgrade that stopped crashing it (1.65.2, R1-IPW-3).
 - **Page suite** (`apps/visual/tests/engines.spec.ts`, `playwright.engines.config.ts`): every example and every block state of the built docs site on eight projects (Chromium, Edge, Firefox and WebKit at 1280 px; Pixel 7, iPhone 15, Galaxy Tab S9 and iPad with touch). It fails on a script error, a hydration warning, a failed request, an empty example and sideways scrolling, runs the doubled-line and region-gap checks on the first example and the primary block state, and opens and closes Select, Combobox, DropdownMenu, Dialog, Drawer, Popover and DatePicker by tap, types in an Input and swipes a Carousel. No screenshots; known findings live in `apps/visual/engines-baseline.json`, which only shrinks.
-- Runs on every PR that touches `packages/ui`, `packages/theme`, `packages/icons` or `apps/`, every night and by hand. Not a required check yet.
+- Every night (`nightly.yml`) it runs whole. On a pull request it runs only Firefox and WebKit, and only the tests, examples and blocks the change reaches (`apps/visual/scripts/engine-plan.mjs`). Not a required check; the stages are in [`CI.md`](./CI.md).
 
 ### 4.1c Starter apps end to end — `starter-e2e.yml`
 
 - Runs `pnpm --filter @aziontech/ui test:starter-e2e` ([`CLI.md`](../../packages/ui/docs/toolkit/CLI.md) § End-to-end run against fresh apps): it packs the theme, the icons and Azion UI, scaffolds a create-vite, a create-nuxt and a create-vue app on ESLint 9 from the npm registry, and runs each through `init`, `add`, `diff`, `doctor`, `check`, ESLint, Stylelint, the pre-commit hook, `build` and `check --url`.
 - In the Playwright image, which already holds git and the pinned Chromium that `check --url` opens. On failure it uploads the log and the apps (without `node_modules`, `.nuxt`, `.output` and the tarballs) as the `starter-e2e` artifact.
-- Every night and by hand (`workflow_dispatch`); never on a pull request and not a required check, because it needs the npm registry and about ten minutes.
+- Every night (`nightly.yml`) and by hand (`workflow_dispatch`); never on a pull request and not a required check, because it needs the npm registry and about ten minutes.
 
 ### 4.2 Visual suite — `governance.yml` → `site` + `visual` jobs (+ `visual-baselines.yml` for baselines)
 
-- The `site` job builds the docs site and the demos once and uploads both `dist/` folders.
-- The `visual` job runs **in the Playwright image** (`mcr.microsoft.com/playwright:v1.66.0-noble`), sharded ×4 (`playwright test --shard=<i>/4`), after every upstream job; it downloads the built sites instead of rebuilding them.
+- The `site` job builds the docs site and the demos once and uploads both `dist/` folders. The `site-pages` jobs (smoke, shell, lighthouse) check the docs pages beside the visual shards.
+- The `visual` job runs **in the Playwright image** (`mcr.microsoft.com/playwright:v1.66.0-noble`), sharded ×8 (`playwright test --shard=<i>/8`), as soon as the `site` job uploads its build; it downloads the built sites instead of rebuilding them.
 - On failure it uploads the Playwright HTML report and `test-results/` (expected / actual / diff images).
 - Baseline regeneration is dispatch-only via `.github/workflows/visual-baselines.yml`: `update_baselines=true` runs `--update-snapshots=all` in the same image and uploads `visual-baselines` to review and commit; the optional `grep` input narrows it.
 

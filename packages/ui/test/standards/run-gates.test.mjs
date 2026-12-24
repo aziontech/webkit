@@ -89,7 +89,7 @@ const CI_ONLY = {
   'pnpm --filter @aziontech/ui run check:consumer-types': 'packs and builds a consumer app',
   'pnpm exec vitest run --shard=${{ matrix.shard }}/4':
     'the browser suite in four shards; locally the browser gate runs it whole',
-  'pnpm --filter @aziontech/ui-visual exec playwright test --shard=${{ matrix.shard }}/4':
+  'pnpm --filter @aziontech/ui-visual exec playwright test --shard=${{ matrix.shard }}/8':
     'the styled visual suite, needs the built sites',
   'node apps/visual/scripts/changed-scope.mjs --base HEAD^1 --out "$RUNNER_TEMP/probe-scope.json" || rm -f "$RUNNER_TEMP/probe-scope.json"':
     'scopes the visual probes to the pull request merge commit; needs its first parent',
@@ -135,6 +135,22 @@ test('the docs and visual type checks run on a change to their own app', () => {
   const paths = filters.flatMap((m) => filterPaths(m[1]))
   for (const path of ['packages/ui/**', 'apps/docs/**', 'apps/visual/**'])
     assert.ok(paths.includes(path), path)
+})
+
+test('a pull request job waits only for the job whose files it uses, and nothing runs twice', () => {
+  const waits = { 'code-scanning': 'security-suite', 'site-pages': 'site', visual: 'site' }
+  const jobs = [...workflow.split('\njobs:\n')[1].matchAll(/^ {2}([\w-]+):\n/gm)].map((m) => m[1])
+  for (const id of jobs.filter((job) => job !== 'gates')) {
+    const needs = jobText(id).match(/\n {4}needs: \[?([^\]\n]+)/)?.[1] ?? ''
+    const others = needs.split(',').map((job) => job.trim())
+    const expected = [waits[id]].filter(Boolean)
+    assert.deepEqual(
+      others.filter((job) => job && job !== 'changes'),
+      expected,
+      `${id} waits for ${needs}`
+    )
+  }
+  assert.doesNotMatch(workflow.split('\njobs:\n')[0], /\n {2}push:/)
 })
 
 test('the component suite runs when the theme or the icons its styled suites compile change', () => {

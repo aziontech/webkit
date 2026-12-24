@@ -329,8 +329,8 @@ push that only deletes branches skips them). The pre-push run also includes the 
 tests of the components and blocks the branch touched, so a broken test fails before CI; set `AZION_UI_GATES_DONE=1` for one push when you have
 just run them yourself. The `toolkit` job of
 `.github/workflows/governance.yml` runs the same commands on **every** PR (pull requests target
-`main` or `feat/webkit-ai-ready`, and use the branch profile: derived checks do not block; a push to
-the base runs everything), except `check:size`, which
+`main` or `feat/webkit-ai-ready`, and use the branch profile: derived checks do not block; the pull
+request of the base itself runs the integration profile, where they do), except `check:size`, which
 runs in the `build` job; the lint and size jobs run when `packages/ui` changes; the Vitest browser
 job (including `src/test/copyable-sfcs.test.ts`, which mounts every block and example) runs when
 `packages/ui`, `packages/theme` or `packages/icons` changes; the type checks, the docs/demos build
@@ -527,9 +527,9 @@ The first run installs the browser: `pnpm --filter @aziontech/ui exec playwright
 The `browser` gate of `pnpm --filter @aziontech/ui run gates` runs this suite on Chromium too
 (skip it with `--no-browser`).
 
-The real mobile browsers run in [`devices.yml`](./.github/workflows/devices.yml) (the same pull requests and every night): Chrome on an Android emulator, Safari on an iPhone and an iPad simulator. `pnpm test:devices` runs the Android part locally in a container; it needs `/dev/kvm` and the built site (`pnpm build:demos:docs && pnpm build:docs`). The Apple simulators need a Mac. Details: [`apps/visual/README.md`](./apps/visual/README.md), "Real mobile browsers".
+The real mobile browsers run in [`devices.yml`](./.github/workflows/devices.yml) (every night, never on a pull request): Chrome on an Android emulator, Safari on an iPhone and an iPad simulator. `pnpm test:devices` runs the Android part locally in a container; it needs `/dev/kvm` and the built site (`pnpm build:demos:docs && pnpm build:docs`). The Apple simulators need a Mac. Details: [`apps/visual/README.md`](./apps/visual/README.md), "Real mobile browsers".
 
-Every engine runs in CI too ([`cross-browser.yml`](./.github/workflows/cross-browser.yml), every PR that touches `packages/ui`, `packages/theme`, `packages/icons` or `apps/`, and every night): the component suite on Firefox and WebKit, and a page suite that opens every example and every block state on Chromium, Edge, Firefox, WebKit and on a phone and a tablet of each mobile engine with touch. `pnpm test:engines` runs the same locally, one engine at a time so memory stays low, and prints a summary:
+Every engine runs in CI too ([`cross-browser.yml`](./.github/workflows/cross-browser.yml), everything every night, and on a pull request only Firefox and WebKit on what changed; the stages and their time limits are in [`contributing/docs/CI.md`](./contributing/docs/CI.md)): the component suite on Firefox and WebKit, and a page suite that opens every example and every block state on Chromium, Edge, Firefox, WebKit and on a phone and a tablet of each mobile engine with touch. `pnpm test:engines` runs the same locally, one engine at a time so memory stays low, and prints a summary:
 
 ```bash
 pnpm test:engines --dry-run                            # what would run, which browsers are missing

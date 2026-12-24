@@ -1630,6 +1630,18 @@ The owner approved three upgrades before 6.0 closes, because they change what co
 | `flow-diagram/composed` example used `Root.Part` from the `-root` entry                                   | Done (F12-KF2-4), with a standards test                                                                                                                                                                                                                                                                               |
 | Re-check every `KNOWN_FAILURES.md` row                                                                    | Done (F12-KF2-5): HoverCard row closed; Command 1k under load stays open. Run F13, lane flaky (2026-12-13, F13-CA-20 to F13-CA-22): ten rows and the Firefox runtime-budget engine exception closed; Command 1k and Chart bar 1k x3 stay open as load-only; the Firefox `ai-chat-scroll` offset is listed (seen once) |
 
+## Testing structure (owner, 2026-12-24, TST-1)
+
+The four stages, their limits and rules are in [`contributing/docs/CI.md`](./contributing/docs/CI.md).
+
+| #   | Step                                                                                                                                                                                                        | State                                                    |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| 1   | Pull request: no job waits without a reason, no duplicate run, Firefox and Safari only on what changed                                                                                                      | Done 2026-12-24                                          |
+| 2   | New pull request tests: one image per example, hover, focus and open images, one shared contract test (class, attributes, `data-testid`), time zones on the date components, an installable preview version | Open; the preview version needs an admin for pkg.pr.new  |
+| 3   | Night: browsers, phones, starters and audit in one run with one issue                                                                                                                                       | Done 2026-12-24, started from our server until the merge |
+| 4   | Night: older versions (Vue, TypeScript, Node, browsers of the last two years), npm, yarn and bun, NVDA on six components, speed and memory against the last release                                         | Open                                                     |
+| 5   | Release: a passed night on the same commit, and the console and the site built with it                                                                                                                      | Open; needs read access to both repositories             |
+
 ## CI speed (owner, 2026-12-16)
 
 Done (CS-1 to CS-5): the 49 gates run side by side (1,110 → 181 s), the TypeScript checks keep an incremental cache, the visual probes run from one page load (10,169 tests in 1 h 26 → 5,884 in 33 min), baselines regenerate in 6 shards, the docs upload adapts its concurrency, resumes and deletes in batches, and `governance.yml` also runs on pushes to `feat/webkit-ai-ready`. What is left:

@@ -50,11 +50,9 @@ Who: a repository admin of `aziontech/webkit`. Where: GitHub, Settings of the re
    - `Governance Gate` (the last job of `governance.yml`; the security scan of `security.yml` feeds
      it, so it needs no check of its own);
    - `OSSF Scorecard` (`ossf-scorecard.yml`, blocks below 8);
-   - the cross-browser jobs of `cross-browser.yml` (row 2.24): `Component suite on firefox (shard
-     n/8)` and `Component suite on webkit (shard n/8)` for n 1 to 8, and `Page suite on <profile>
-     (shard n/2)` for the eight profiles `desktop-chromium`, `desktop-edge`, `desktop-firefox`,
-     `desktop-webkit`, `phone-chromium`, `phone-webkit`, `tablet-chromium`, `tablet-webkit`.
-     Devices are covered by emulators only (OD-1204-2), so these jobs are the whole device gate.
+   - no browser job of its own: `cross-browser.yml` runs whole every night (`nightly.yml`), and a
+     failed night blocks the release, not the pull request (TST-1, which replaces row 2.24).
+     Devices are covered by emulators only (OD-1204-2), so the night is the whole device gate.
 
    The ruleset keeps verified signatures, linear history, an up-to-date branch and two code-owner
    approvals. Check: `gh api repos/aziontech/webkit/rulesets` lists the `main` ruleset with these
