@@ -4,8 +4,9 @@
   import Link from '@aziontech/ui/link'
   import OtpInput from '@aziontech/ui/otp-input'
   import PageHeader from '@aziontech/ui/page-header'
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, nextTick, onMounted, ref, useId } from 'vue'
+  import { computed, nextTick, ref, useId } from 'vue'
 
   import { mfaAccount } from './auth-sign-in.sample'
   import { fillCopy, resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
@@ -84,7 +85,7 @@
   )
 
   const focusCode = () => nextTick(() => codeEl.value?.focus())
-  onMounted(focusCode)
+  useEntryFocus(focusCode)
 
   const codeCheck = useCodeCheck({
     code,

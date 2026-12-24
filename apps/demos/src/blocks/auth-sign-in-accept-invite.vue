@@ -1,6 +1,7 @@
 <script setup lang="ts">
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, nextTick, onMounted } from 'vue'
+  import { computed, nextTick } from 'vue'
 
   import { type InviteCopy, resolveInviteCopy } from './auth-sign-in.invite-copy'
   import { sampleInvitation } from './auth-sign-in.sample'
@@ -81,7 +82,7 @@
   const copy = computed<InviteCopy>(() => ({ ...resolveInviteCopy(locale.value), ...props.labels }))
   const invite = computed<AuthInvitation>(() => props.invitation ?? sampleInvitation)
 
-  onMounted(() => {
+  useEntryFocus(() => {
     if (!props.autofocus || invite.value.expired) return
     nextTick(() => document.getElementById('invite-name')?.focus())
   })

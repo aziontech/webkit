@@ -1113,6 +1113,7 @@
 @source "../node_modules/@aziontech/ui/src/components/layout/config-provider/config-provider.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/composables/use-console-layout-activity.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/composables/use-console-layout-nav-audit.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/console-layout/composables/use-console-layout-sections.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/composables/use-console-layout.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/console-layout-breadcrumb/console-layout-breadcrumb.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/console-layout-tools-trigger/console-layout-tools-trigger.vue";
@@ -1570,6 +1571,8 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-element-listener/use-element-listener.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-enter-from/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-enter-from/use-enter-from.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-entry-focus/index.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-entry-focus/use-entry-focus.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-escape-to-cancel/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-escape-to-cancel/use-escape-to-cancel.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-field-attrs/index.ts";
@@ -1715,6 +1718,7 @@
 @source "../node_modules/@aziontech/ui/src/utils/lib/generative-validate.js";
 @source "../node_modules/@aziontech/ui/src/utils/lib/partial-json.ts";
 @source "../node_modules/@aziontech/ui/src/utils/line-diff.ts";
+@source "../node_modules/@aziontech/ui/src/utils/on-screen-keyboard.ts";
 @source "../node_modules/@aziontech/ui/src/utils/opens-new-tab.ts";
 @source "../node_modules/@aziontech/ui/src/utils/pem.ts";
 @source "../node_modules/@aziontech/ui/src/utils/radio-list.ts";

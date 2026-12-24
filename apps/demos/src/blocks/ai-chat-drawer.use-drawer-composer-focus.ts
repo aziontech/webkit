@@ -1,3 +1,4 @@
+import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
 import { type MaybeRefOrGetter, nextTick, type Ref, toValue, watch } from 'vue'
 
 export interface UseDrawerComposerFocusTarget {
@@ -10,6 +11,8 @@ export function useDrawerComposerFocus(
   loading: MaybeRefOrGetter<boolean>,
   open: MaybeRefOrGetter<boolean>
 ): void {
+  const { focusUnlessTouch } = useEntryFocus()
+
   watch(
     () => toValue(loading),
     (now, before) => {
@@ -17,7 +20,7 @@ export function useDrawerComposerFocus(
       const active = globalThis.document?.activeElement
       const idle = !active || active === globalThis.document.body || !active.isConnected
       const box = composerEl.value?.$el as globalThis.Element | undefined
-      if (idle || box?.contains(active)) composerEl.value?.focus()
+      if (idle || box?.contains(active)) focusUnlessTouch(() => composerEl.value?.focus())
     }
   )
 
@@ -26,7 +29,7 @@ export function useDrawerComposerFocus(
     async (isOpen) => {
       if (!isOpen) return
       await nextTick()
-      composerEl.value?.focus()
+      focusUnlessTouch(() => composerEl.value?.focus())
     },
     { flush: 'post' }
   )

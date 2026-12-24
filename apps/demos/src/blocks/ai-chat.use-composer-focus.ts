@@ -1,4 +1,5 @@
-import { type MaybeRefOrGetter, nextTick, onMounted, type Ref, toValue, watch } from 'vue'
+import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
+import { type MaybeRefOrGetter, nextTick, type Ref, toValue, watch } from 'vue'
 
 export interface UseComposerFocusTarget {
   focus: (options?: { preventScroll?: boolean }) => void
@@ -17,7 +18,9 @@ export function useComposerFocus(
 ): UseComposerFocusReturn {
   let refocus = false
 
-  onMounted(() => nextTick(() => composerEl.value?.focus({ preventScroll: true })))
+  const { focusUnlessTouch } = useEntryFocus(() =>
+    nextTick(() => composerEl.value?.focus({ preventScroll: true }))
+  )
 
   watch(
     () => toValue(loading),
@@ -26,7 +29,7 @@ export function useComposerFocus(
       const active = globalThis.document?.activeElement
       const idle = !active || active === globalThis.document.body || !active.isConnected
       const box = composerEl.value?.$el as globalThis.Element | undefined
-      if (idle || (box && box.contains(active))) composerEl.value?.focus()
+      if (idle || (box && box.contains(active))) focusUnlessTouch(() => composerEl.value?.focus())
     }
   )
 
@@ -35,7 +38,7 @@ export function useComposerFocus(
     (now) => {
       if (now || !refocus) return
       refocus = false
-      void nextTick(() => composerEl.value?.focus())
+      void nextTick(() => focusUnlessTouch(() => composerEl.value?.focus()))
     }
   )
 

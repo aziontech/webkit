@@ -1,3 +1,4 @@
+import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
 import { type MaybeRefOrGetter, nextTick, onMounted, type Ref, toValue, watch } from 'vue'
 
 const FIRST_FIELD = 'input:not([type=hidden]):not([disabled]), textarea:not([disabled])'
@@ -18,13 +19,16 @@ export interface UseCreateOutcomeOptions {
 export function useCreateOutcome(options: UseCreateOutcomeOptions): void {
   const { outcome } = options
 
-  onMounted(() => {
-    if (toValue(options.error)) outcome.value = 'failed'
+  useEntryFocus(() => {
     if (!toValue(options.autofocus)) return
     void nextTick(() => {
       const fields = [...(options.formEl.value?.querySelectorAll<HTMLElement>(FIRST_FIELD) ?? [])]
       fields.find((field) => field.getClientRects().length > 0)?.focus()
     })
+  })
+
+  onMounted(() => {
+    if (toValue(options.error)) outcome.value = 'failed'
   })
 
   watch(

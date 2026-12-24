@@ -233,8 +233,8 @@
 <template>
   <ShellConsole
     class="max-h-(--demo-viewport-height)"
-    :navigation="copilot ? [] : navigation"
-    :active-key="route.meta.activeKey ?? ''"
+    :navigation="navigation"
+    :active-key="copilot ? 'ai' : (route.meta.activeKey ?? '')"
     :breadcrumbs="breadcrumbs"
     :account="shellAccount"
     :recents="recents"
@@ -246,24 +246,30 @@
     :hierarchy="switchAccounts"
     :limits="sampleLimits"
     :agent-prompt="sampleAgentPrompt"
+    :chats="copilotChats"
+    v-model:active-chat-key="activeChat"
     v-model:workspace-key="workspaceKey"
     v-model:agent-setup="settings.agentSetup"
     @account-select="onAccountSelect"
     @sign-out="router.push(ACCOUNT_ROUTES.logout)"
     @search-select="onSearchSelect"
+    @chat-create="onChatCreate"
   >
-    <template
-      v-if="copilot"
-      #sidebar-header
-    >
+    <template #activity-panel="{ id, closeNavigation }">
       <AgentHistory
+        v-if="id === 'ai'"
         v-model="activeChat"
         :items="copilotChats"
         v-model:projects="copilotProjects"
         v-model:open-keys="copilotOpenKeys"
         v-model:open-section-keys="copilotOpenSections"
         @update:items="onChatsChange"
-        @create="onChatCreate"
+        @create="
+          (event, entry) => {
+            onChatCreate(event, entry)
+            closeNavigation()
+          }
+        "
         @item-share="onChatShare"
         @project-create="openProject(null)"
         @project-settings-open="(_event, entry) => openProject(entry)"

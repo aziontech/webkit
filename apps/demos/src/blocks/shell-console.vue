@@ -197,7 +197,11 @@
     /** Content under the wordmark in the rail. */
     'sidebar-header'(props: { compact: boolean }): unknown
     /** The panel beside the activity bar for a navigation group with no rows (`ai`); left out, the AI chats render. */
-    'activity-panel'(props: { id: string; compact: boolean }): unknown
+    'activity-panel'(props: {
+      id: string
+      compact: boolean
+      closeNavigation: () => void
+    }): unknown
     /** Pinned content at the foot of the sidebar, in place of Set up your coding agent and Plan usage; rail is true while the content sits in the activity bar. */
     'sidebar-secondary'(props: { rail: boolean; compact: boolean }): unknown
     /** Flash messages above the page body. */
@@ -268,12 +272,13 @@
       />
     </template>
 
-    <template #activity-panel="{ id, compact }">
+    <template #activity-panel="{ id, compact, closeNavigation }">
       <slot
         v-if="$slots['activity-panel']"
         name="activity-panel"
         :id="id"
         :compact="compact"
+        :close-navigation="closeNavigation"
       />
       <ConversationHistory
         v-else-if="id === 'ai'"

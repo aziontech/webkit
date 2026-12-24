@@ -12,6 +12,7 @@
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import PasswordInput from '@aziontech/ui/password-input'
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
@@ -80,11 +81,13 @@
     else if (!props.saving && (await leaveGuard.confirmLeave())) open.value = false
   }
 
+  const { focusUnlessTouch } = useEntryFocus()
+
   const onOpen = (fresh: boolean) => {
     if (fresh) draft.value = ''
     submitted.value = false
     leaveGuard.commit()
-    nextTick(() => keyInputEl.value?.focus())
+    nextTick(() => focusUnlessTouch(() => keyInputEl.value?.focus()))
   }
 
   watch(open, (now) => {

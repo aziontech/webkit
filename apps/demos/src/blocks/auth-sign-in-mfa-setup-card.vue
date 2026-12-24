@@ -6,8 +6,9 @@
   import OtpInput from '@aziontech/ui/otp-input'
   import PageHeader from '@aziontech/ui/page-header'
   import QrCode from '@aziontech/ui/qr-code'
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, nextTick, onMounted, ref, useId } from 'vue'
+  import { computed, nextTick, ref, useId } from 'vue'
 
   import { mfaAccount, mfaSetupKey, recoveryCodes as sampleRecoveryCodes } from './auth-sign-in.sample'
   import { fillCopy, resolveSignInCopy, type SignInCopy } from './auth-sign-in.sign-in-copy'
@@ -85,9 +86,7 @@
 
   const focusCode = () => nextTick(() => codeEl.value?.focus())
 
-  onMounted(() => {
-    if (window.matchMedia('(pointer: fine)').matches) focusCode()
-  })
+  useEntryFocus(focusCode)
 
   const codeCheck = useCodeCheck({
     code,
