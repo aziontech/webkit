@@ -173,7 +173,7 @@ props, so it imports the primary instead of copying it. A marketing band is a pa
   binds the shortcut. `ConsoleLayout`, `SiteLayout` and `DocLayout` already carry it, wired to
   their palette (rule `azion-ui-header-search`, lint `azion-ui/require-header-search`).
 - **A docs home is `shell/shell-docs --variant Landing`.** It opens on `DocHero` (display
-  title with air above it, deck, `Get started` then `CopyPromptButton`: the outline "Copy prompt"
+  title with air above it, deck, `Get started` then `CopyPromptButton`: the dark "Copy prompt"
   chip carrying the Claude, ChatGPT, Gemini and Cursor marks, and a note), then the first section
   opens on `DocAgentCard` ("Your AI agent, fluent in Azion" with the inline Copy prompt; "Prefer the
   guided route?" with the orange Agent setup over a halftone) above the Console, CLI and API
