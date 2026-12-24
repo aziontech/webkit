@@ -162,22 +162,25 @@
 
   const BUTTON_CLASS =
     'group/copy-prompt relative isolate inline-flex min-w-0 max-w-full cursor-pointer items-center rounded-(--shape-button) ' +
-    'border border-(length:--border-width-default) border-(--secondary-mask) whitespace-nowrap ' +
+    'border border-(length:--border-width-default) border-(--border-default) whitespace-nowrap ' +
     'data-[size=large]:h-(--height-control-lg) data-[size=large]:text-button-lg data-[size=medium]:h-(--height-control-md) data-[size=medium]:text-button-md ' +
     'data-[size=small]:h-(--height-control-sm) data-[size=small]:text-button-md ' +
     'focus-ring-offset forced-colors:border-[ButtonBorder] ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:border-transparent data-[disabled]:bg-(--bg-disabled)'
 
-  const GLOW_CLASS =
-    'absolute top-1/2 left-1/2 aspect-square w-[150%] -translate-1/2 animate-spin-settle motion-reduce:animate-none ' +
-    '[background:linear-gradient(90deg,var(--text-default),var(--brand-blue),var(--primary))] [filter:blur(12px)]'
+  const SURFACE_CLASS =
+    'pointer-events-none absolute inset-0 overflow-hidden rounded-[calc(var(--shape-button)-1px)] bg-(--bg-canvas) ' +
+    'bg-linear-to-r from-(--bg-canvas) via-(--bg-surface-raised) to-(--bg-canvas)'
 
-  const FILL_CLASS =
-    'absolute inset-px rounded-[inherit] transition-opacity duration-moderate-02 ease-productive-entrance motion-reduce:transition-none ' +
-    'group-hover/copy-prompt:opacity-75'
+  const HAIRLINE_CLASS =
+    'absolute inset-x-(--spacing-xl) h-px bg-linear-to-r from-transparent via-(--brand-blue) to-transparent'
+
+  const HOVER_CLASS =
+    'absolute inset-0 bg-(--bg-hover) opacity-0 transition-opacity duration-fast-02 ease-productive-entrance ' +
+    'motion-reduce:transition-none group-hover/copy-prompt:opacity-100'
 
   const PRESS_CLASS =
-    'absolute inset-0 rounded-[inherit] bg-(--bg-hover) opacity-0 transition-opacity duration-fast-02 ease-productive-entrance ' +
+    'absolute inset-0 bg-(--bg-hover) opacity-0 transition-opacity duration-fast-02 ease-productive-entrance ' +
     'motion-reduce:transition-none group-active/copy-prompt:opacity-100'
 
   const CONTENT_CLASS =
@@ -247,18 +250,18 @@
           v-if="!disabled"
           aria-hidden="true"
           data-theme="dark"
-          :data-testid="`${testId}__glow`"
-          class="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
+          :data-testid="`${testId}__surface`"
+          :class="SURFACE_CLASS"
         >
-          <span :class="GLOW_CLASS" />
           <span
-            :class="FILL_CLASS"
-            class="[background-image:linear-gradient(120deg,var(--color-brand-accent-900)_17%,var(--color-brand-accent-100)_53%,var(--color-brand-accent-600)_96%)]"
+            :class="HAIRLINE_CLASS"
+            class="top-0 opacity-70"
           />
           <span
-            :class="FILL_CLASS"
-            class="bg-(--bg-backdrop)"
+            :class="HAIRLINE_CLASS"
+            class="bottom-0"
           />
+          <span :class="HOVER_CLASS" />
           <span :class="PRESS_CLASS" />
         </span>
         <span

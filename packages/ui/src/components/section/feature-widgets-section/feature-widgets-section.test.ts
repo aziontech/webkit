@@ -175,6 +175,7 @@ describe('FeatureWidgetsSection', () => {
     const { getByRole } = band()
 
     const button = getByRole('button', { name: copy.label })
+    expect(button).toHaveAttribute('data-slot', 'copy-prompt-button')
     await fireEvent.click(button)
 
     expect(writeText).toHaveBeenCalledTimes(1)
@@ -221,7 +222,7 @@ describe('FeatureWidgetsSection', () => {
       configurable: true
     })
     vi.spyOn(document, 'execCommand').mockReturnValue(false)
-    const { getByRole, getByTestId, queryByRole } = band()
+    const { getByRole, queryByRole } = band()
 
     await fireEvent.click(getByRole('button', { name: copy.label }))
 
@@ -231,7 +232,6 @@ describe('FeatureWidgetsSection', () => {
       expect(document.activeElement).toBe(field)
     })
     expect(queryByRole('button', { name: 'Copied' })).toBeNull()
-    expect(getByTestId('feature-widgets-section__fallback')).toHaveClass('absolute')
   })
 
   it('renders the link and the copy button together when an item carries both', () => {

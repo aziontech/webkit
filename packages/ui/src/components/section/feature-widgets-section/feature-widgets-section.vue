@@ -1,15 +1,11 @@
 <script setup lang="ts">
-  import { computed, defineAsyncComponent, onScopeDispose, ref, useAttrs } from 'vue'
+  import { computed, ref, useAttrs } from 'vue'
 
   import type { SceneRef } from '../../../assets/scene-registry'
-  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
-  import { useTranslate } from '../../../composables/use-translate'
-  import * as en from '../../../locales/en'
-  import { copyText } from '../../../utils/clipboard'
   import { resolveItemScenes } from '../../../utils/item-scenes'
   import { safeProps } from '../../../utils/safe-props'
   import Button from '../../action/button/button.vue'
-  import HighlightButton from '../../action/highlight-button/highlight-button.vue'
+  import CopyPromptButton from '../../action/copy-prompt-button/copy-prompt-button.vue'
   import Illustration from '../../content/illustration/illustration.vue'
   import BentoGrid from '../../layout/bento-grid/bento-grid.vue'
   import BentoGridCell from '../../layout/bento-grid/bento-grid-cell/bento-grid-cell.vue'
@@ -105,14 +101,7 @@
   const attrs = useAttrs()
   const newTabName = useNewTabName()
 
-  const { t } = useTranslate({ copyButton: en.copyButton, common: en.common })
-  const { announce } = useAnnouncer()
-
   const hovered = ref(-1)
-
-  const copied = ref(-1)
-
-  let copiedTimer: ReturnType<typeof setTimeout> | undefined
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'feature-widgets-section'
@@ -120,30 +109,6 @@
   const headerActions = computed(() => sectionActions(props.primaryAction, props.secondaryAction))
 
   const scenes = computed(() => resolveItemScenes(props.items))
-
-  const doneLabel = computed(() => props.copiedLabel || t('common.copied'))
-
-  const CopyButtonFallback = defineAsyncComponent(
-    () => import('../../action/copy-button/copy-button-fallback.vue')
-  )
-
-  const manualCopy = ref<{ value: string; anchor: HTMLElement | null } | null>(null)
-  const manualCopyOpen = ref(false)
-
-  const copyPrompt = async (event: MouseEvent, index: number, text: string) => {
-    const anchor = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
-    if (!(await copyText(text))) {
-      manualCopy.value = { value: text, anchor }
-      manualCopyOpen.value = true
-      return
-    }
-    copied.value = index
-    announce(doneLabel.value)
-    clearTimeout(copiedTimer)
-    copiedTimer = setTimeout(() => (copied.value = -1), 2000)
-  }
-
-  onScopeDispose(() => clearTimeout(copiedTimer))
 
   const COPY_TEXT_CLASS =
     'm-0 w-full rounded-(--shape-control) border border-(--border-default) bg-(--bg-canvas) px-(--spacing-md) py-(--spacing-xs) text-start text-body-code-sm break-words ' +
@@ -242,12 +207,12 @@
                   icon-position="trailing"
                   animated
                 />
-                <HighlightButton
+                <CopyPromptButton
                   v-if="item.copy"
-                  :label="copied === index ? doneLabel : item.copy.label"
+                  :value="item.copy.text"
+                  :label="item.copy.label"
+                  :copied-label="copiedLabel"
                   size="medium"
-                  :icon="copied === index ? 'az az-check' : 'az az-copy'"
-                  @click="copyPrompt($event, index, item.copy.text)"
                 />
               </span>
             </div>
@@ -255,14 +220,5 @@
         </BentoGridCell>
       </BentoGrid>
     </RegistrationFrame>
-
-    <CopyButtonFallback
-      v-if="manualCopy"
-      v-model:open="manualCopyOpen"
-      :value="manualCopy.value"
-      :anchor="manualCopy.anchor"
-      :test-id="testId"
-      class="absolute"
-    />
   </SectionBand>
 </template>
