@@ -11,7 +11,7 @@ json_url: https://design.azion.run/components/feature-widgets-section.json
 
 # Feature Widgets Section
 
-> The "three ways to start" band of a product page: a centered section title with up to two calls to action, over a bento grid where every cell is a live console scene (or an illustration) above a bold-led sentence and its affordances, a link button, a copy button that puts a prompt on the clipboard and confirms it with "Copied" for two seconds, or both. A cell's scene plays its beat while the pointer is over the cell. It is a page section: the site places it from a `{ _id: 'feature-widgets-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `button`, `registration-frame`, `bento-grid`, `illustration`, `highlight-button` and the Azion UI scene assets.
+> The "three ways to start" band of a product page: a centered section title with up to two calls to action, over a bento grid where every cell is a live console scene (or an illustration) above a bold-led sentence and its affordances, a link button, a copy button that puts a prompt on the clipboard and confirms it with "Copied" for two seconds, or both. A cell's scene plays its beat while the pointer is over the cell. It is a page section: the site places it from a `{ _id: 'feature-widgets-section', props }` entry and binds `props` straight onto it, and it composes `module`, `module-header`, `button`, `registration-frame`, `bento-grid`, `illustration`, `copy-prompt-button` and the Azion UI scene assets.
 
 - Import: `import FeatureWidgetsSection from '@aziontech/ui/feature-widgets-section'`
 - Classes on the tag: layout utilities only (margin, flex and grid placement, width, order, self-alignment); the look comes from props.
@@ -81,7 +81,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 ## Related
 
 - [bento-grid](bento-grid.md): the grid the cells are laid in.
-- [highlight-button](highlight-button.md): the copy affordance a cell renders when it carries `copy`.
+- [copy-prompt-button](copy-prompt-button.md): the copy affordance a cell renders when it carries `copy`, with the marks of the agents it works with.
 
 ## API
 
@@ -113,7 +113,7 @@ Names from Azion UI 5 that no longer work (`npx @aziontech/ui migrate v6` rewrit
 - Visual states: `default`
 - Empty: when `items` is empty the band renders nothing, not the header, not the frame
 - The header renders only when `title` is set; the two actions ride with it
-- A cell's copy button writes `copy.text` to the clipboard on activation, then reads `copiedLabel` (or the catalog's `Copied`) with a check icon for two seconds before it returns to its label; the timer is cleared when the band unmounts. A write the browser refuses leaves the label as it was and opens the manual-copy panel of `copy-button` on the button, with the text selected in a read-only field
+- A cell's copy button writes `copy.text` to the clipboard on activation, then reads `copiedLabel` (or the catalog's `Copied`) with a check icon for two seconds before it returns to its label; the state and its timer belong to `copy-prompt-button`. The button loads on demand, only when a cell carries `copy`, in a box of its own height, so nothing moves when it arrives. A write the browser refuses leaves the label as it was and opens the manual-copy panel of `copy-prompt-button` on the button, with the text selected in a read-only field
 - The cell's copy text (`data-slot="copy-text"`) is `dir="auto"`: a prompt is natural language, so one written in Arabic or Hebrew reads right to left with its punctuation in place
 - A cell with both `action` and `copy` renders the link button first, then the copy button
 - Media per cell: `scene` wins over `illustration`; the scene receives `hover: true` while the pointer is over its cell (also on `pointermove`, so a pointer left still while the page scrolls under it counts). A scene name that is not registered draws nothing

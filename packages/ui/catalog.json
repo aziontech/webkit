@@ -283,9 +283,9 @@
    },
    "spin-settle": {
     "value": "spin 4200ms cubic-bezier(0.4, 0, 0.2, 1)",
-    "useWhen": "One eased revolution, then still (4.2s): a decorative rotating glow that stops by itself within 5 seconds (WCAG 2.2.2), as in HighlightButton and CopyPromptButton. Ends on its start frame. Not for loading (Spinner).",
+    "useWhen": "One eased revolution, then still (4.2s): a decorative rotating glow that stops by itself within 5 seconds (WCAG 2.2.2), as in HighlightButton. Ends on its start frame. Not for loading (Spinner).",
     "usedBy": {
-     "components": ["CopyPromptButton","HighlightButton"],
+     "components": ["HighlightButton"],
      "blocks": []
     }
    },
