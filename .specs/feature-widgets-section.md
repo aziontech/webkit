@@ -6,7 +6,7 @@ status: implemented
 spec_version: 12
 created: 2026-11-04
 last_updated: 2026-12-24
-checksum: 656994bfab24b4af5a8c363664078ca985463c6069dc0a26c3794a47ae4efe5e
+checksum: ea44aa5e73cb2cc5b51ef6442f683992d862f5d1f7c097c0381f9ac8d97383bd
 ---
 
 # FeatureWidgetsSection — Component Spec
@@ -101,7 +101,7 @@ The "three ways to start" band of a product page: a centered section title with 
 - Visual states: `default`
 - Empty: when `items` is empty the band renders nothing, not the header, not the frame
 - The header renders only when `title` is set; the two actions ride with it
-- A cell's copy button writes `copy.text` to the clipboard on activation, then reads `copiedLabel` (or the catalog's `Copied`) with a check icon for two seconds before it returns to its label; the state and its timer belong to `copy-prompt-button`. A write the browser refuses leaves the label as it was and opens the manual-copy panel of `copy-prompt-button` on the button, with the text selected in a read-only field
+- A cell's copy button writes `copy.text` to the clipboard on activation, then reads `copiedLabel` (or the catalog's `Copied`) with a check icon for two seconds before it returns to its label; the state and its timer belong to `copy-prompt-button`. The button loads on demand, only when a cell carries `copy`, in a box of its own height, so nothing moves when it arrives. A write the browser refuses leaves the label as it was and opens the manual-copy panel of `copy-prompt-button` on the button, with the text selected in a read-only field
 - The cell's copy text (`data-slot="copy-text"`) is `dir="auto"`: a prompt is natural language, so one written in Arabic or Hebrew reads right to left with its punctuation in place
 - A cell with both `action` and `copy` renders the link button first, then the copy button
 - Media per cell: `scene` wins over `illustration`; the scene receives `hover: true` while the pointer is over its cell (also on `pointermove`, so a pointer left still while the page scrolls under it counts). A scene name that is not registered draws nothing

@@ -172,9 +172,9 @@ describe('FeatureWidgetsSection', () => {
 
   it('renders a copy button for an item with copy and writes its text to the clipboard', async () => {
     const writeText = stubClipboard()
-    const { getByRole } = band()
+    const { findByRole } = band()
 
-    const button = getByRole('button', { name: copy.label })
+    const button = await findByRole('button', { name: copy.label })
     expect(button).toHaveAttribute('data-slot', 'copy-prompt-button')
     await fireEvent.click(button)
 
@@ -194,14 +194,14 @@ describe('FeatureWidgetsSection', () => {
     stubClipboard()
     vi.useFakeTimers()
     try {
-      const { findByRole, getByRole } = band()
+      const { findByRole } = band()
 
-      await fireEvent.click(getByRole('button', { name: copy.label }))
+      await fireEvent.click(await findByRole('button', { name: copy.label }))
       expect(await findByRole('button', { name: 'Copied' })).toBeInTheDocument()
       expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe('Copied')
 
       await vi.advanceTimersByTimeAsync(2000)
-      expect(getByRole('button', { name: copy.label })).toBeInTheDocument()
+      expect(await findByRole('button', { name: copy.label })).toBeInTheDocument()
     } finally {
       vi.useRealTimers()
     }
@@ -209,9 +209,9 @@ describe('FeatureWidgetsSection', () => {
 
   it('reads the copiedLabel after a copy when one is set', async () => {
     stubClipboard()
-    const { findByRole, getByRole } = band({ copiedLabel: 'Prompt copied' })
+    const { findByRole } = band({ copiedLabel: 'Prompt copied' })
 
-    await fireEvent.click(getByRole('button', { name: copy.label }))
+    await fireEvent.click(await findByRole('button', { name: copy.label }))
 
     expect(await findByRole('button', { name: 'Prompt copied' })).toBeInTheDocument()
   })
@@ -222,9 +222,9 @@ describe('FeatureWidgetsSection', () => {
       configurable: true
     })
     vi.spyOn(document, 'execCommand').mockReturnValue(false)
-    const { getByRole, queryByRole } = band()
+    const { findByRole, queryByRole } = band()
 
-    await fireEvent.click(getByRole('button', { name: copy.label }))
+    await fireEvent.click(await findByRole('button', { name: copy.label }))
 
     await vi.waitFor(() => {
       const field = document.body.querySelector<HTMLInputElement>('[role="dialog"] input')
@@ -234,13 +234,13 @@ describe('FeatureWidgetsSection', () => {
     expect(queryByRole('button', { name: 'Copied' })).toBeNull()
   })
 
-  it('renders the link and the copy button together when an item carries both', () => {
-    const { getByRole } = band({
+  it('renders the link and the copy button together when an item carries both', async () => {
+    const { findByRole, getByRole } = band({
       items: [{ ...items[0], action: { label: 'Agent docs', href: '/site/docs/agents' } }]
     })
 
     expect(getByRole('link', { name: 'Agent docs' })).toHaveAttribute('href', '/site/docs/agents')
-    expect(getByRole('button', { name: copy.label })).toBeInTheDocument()
+    expect(await findByRole('button', { name: copy.label })).toBeInTheDocument()
   })
 
   it('lays the grid in two columns and centres the title by default', () => {

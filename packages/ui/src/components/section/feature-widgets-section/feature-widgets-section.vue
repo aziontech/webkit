@@ -1,11 +1,10 @@
 <script setup lang="ts">
-  import { computed, ref, useAttrs } from 'vue'
+  import { computed, defineAsyncComponent, h, ref, useAttrs } from 'vue'
 
   import type { SceneRef } from '../../../assets/scene-registry'
   import { resolveItemScenes } from '../../../utils/item-scenes'
   import { safeProps } from '../../../utils/safe-props'
   import Button from '../../action/button/button.vue'
-  import CopyPromptButton from '../../action/copy-prompt-button/copy-prompt-button.vue'
   import Illustration from '../../content/illustration/illustration.vue'
   import BentoGrid from '../../layout/bento-grid/bento-grid.vue'
   import BentoGridCell from '../../layout/bento-grid/bento-grid-cell/bento-grid-cell.vue'
@@ -109,6 +108,13 @@
   const headerActions = computed(() => sectionActions(props.primaryAction, props.secondaryAction))
 
   const scenes = computed(() => resolveItemScenes(props.items))
+
+  const CopyPromptButton = defineAsyncComponent({
+    loader: () => import('../../action/copy-prompt-button/copy-prompt-button.vue'),
+    loadingComponent: () =>
+      h('span', { 'aria-hidden': 'true', class: 'inline-block h-(--height-control-md)' }),
+    delay: 0
+  })
 
   const COPY_TEXT_CLASS =
     'm-0 w-full rounded-(--shape-control) border border-(--border-default) bg-(--bg-canvas) px-(--spacing-md) py-(--spacing-xs) text-start text-body-code-sm break-words ' +
