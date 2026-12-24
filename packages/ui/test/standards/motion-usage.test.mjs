@@ -81,6 +81,7 @@ test('an overlay or panel that animates in also animates out', () => {
 const LOOPING = Object.keys(animate).filter((name) => /\binfinite\b/.test(animate[name]))
 const LOOP_OWNERS = {
   spin: ['packages/ui/src/components/feedback/spinner/'],
+  'spin-slow': ['packages/ui/src/components/action/copy-prompt-button/'],
   shimmer: [
     'packages/ui/src/components/feedback/skeleton/',
     'packages/ui/src/components/ai/reasoning/',

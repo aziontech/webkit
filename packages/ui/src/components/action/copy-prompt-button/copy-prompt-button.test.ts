@@ -54,7 +54,7 @@ describe('CopyPromptButton', () => {
     expect(getByTestId('copy-prompt-button__label')).toMatchTextContent('Copy prompt')
   })
 
-  it('is dark in both page themes and keeps the button itself in the page theme (CPB-2)', () => {
+  it('is dark in both page themes and keeps the button itself in the page theme (CPB-3)', () => {
     const { getByRole, getByTestId } = render(CopyPromptButton, { props: { value: PROMPT } })
     const layers = getByTestId('copy-prompt-button__surface')
     expect(layers).toHaveAttribute('data-theme', 'dark')
@@ -69,17 +69,20 @@ describe('CopyPromptButton', () => {
     expect(getComputedStyle(label).color).not.toBe(getComputedStyle(page).color)
   })
 
-  it('frames the chip in the shared border and rests still (CPB-2)', () => {
-    const { getByRole, getByTestId } = render(CopyPromptButton, { props: { value: PROMPT } })
-    const frame = getByTestId('copy-prompt-button__frame')
-    frame.style.color = 'var(--border-default)'
-    const button = getComputedStyle(getByRole('button'))
-    expect(button.borderTopColor).toBe(getComputedStyle(frame).color)
-    expect(button.borderTopWidth).toBe('1px')
-    const layers = getByTestId('copy-prompt-button__surface').querySelectorAll('span')
-    expect([...layers].map((el) => getComputedStyle(el).animationName)).toEqual(
-      [...layers].map(() => 'none')
-    )
+  it('keeps its colour glow turning for as long as it is shown (CPB-3)', () => {
+    const { getByTestId } = render(CopyPromptButton, { props: { value: PROMPT } })
+    const [turn] = getByTestId('copy-prompt-button__glow').getAnimations()
+    expect(turn?.playState).toBe('running')
+    expect(turn?.effect?.getComputedTiming()).toMatchObject({
+      duration: 8000,
+      iterations: Infinity,
+      easing: 'linear'
+    })
+  })
+
+  it('draws no glow while disabled', () => {
+    const { queryByTestId } = render(CopyPromptButton, { props: { value: PROMPT, disabled: true } })
+    expect(queryByTestId('copy-prompt-button__glow')).toBeNull()
   })
 
   it('maps size to the Button heights, large by default', () => {

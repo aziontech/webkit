@@ -11,6 +11,7 @@ const SLOW_02 = '700ms'
 const SLOW_03 = '1100ms'
 const SLOW_04 = '2100ms'
 const SETTLE_SPIN = '4200ms'
+const SLOW_SPIN = '8000ms'
 const SETTLE_WAVE = '4800ms'
 const RING_PULSE = '2400ms'
 
@@ -37,6 +38,7 @@ export const animate = {
   shimmer: 'shimmer 1.6s linear infinite',
   blink: 'blink 1s step-end infinite',
   'spin-settle': `spin ${SETTLE_SPIN} cubic-bezier(0.4, 0, 0.2, 1)`,
+  'spin-slow': `spin ${SLOW_SPIN} linear infinite`,
   'ping-settle': 'ping 1s cubic-bezier(0, 0, 0.2, 1) 3',
   'status-pulse': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
   'blink-settle': 'blink 1s step-end 4',
@@ -80,6 +82,8 @@ export const useWhen = {
     'Four caret blinks, then a solid caret (4s): a decorative cursor that stops by itself within 5 seconds (WCAG 2.2.2), as in Eyebrow and HeroTitle. Not while text is really being typed (blink).',
   'spin-settle':
     'One eased revolution, then still (4.2s): a decorative rotating glow that stops by itself within 5 seconds (WCAG 2.2.2), as in HighlightButton. Ends on its start frame. Not for loading (Spinner).',
+  'spin-slow':
+    'Owned by CopyPromptButton: its colour glow, one turn every 8s for as long as the button is on screen (owner decision CPB-3, an exception to the 5-second stop of WCAG 2.2.2). Still under reduced motion. Not for any other decoration (spin-settle) or loading (Spinner).',
   'ring-pulse':
     'A soft ring breathing out from the mark of the item the reader is on, one slow pulse every 2.4s for as long as it stays active, in --primary at low alpha: the active dot of Stepper (owner decision CR-NAV-6). Needs a round element that does not clip its own shadow. Not for a status that lasts (status-pulse) or a ring radiating outward (ping-settle).',
   'ping-settle':
