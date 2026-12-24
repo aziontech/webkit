@@ -5,6 +5,7 @@
   import type { PriorityTagPriority } from '@aziontech/ui/priority-tag'
   import SaveBar from '@aziontech/ui/save-bar'
   import { toast } from '@aziontech/ui/toast'
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
   import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
@@ -255,6 +256,9 @@
     emit('create', event, { ticket: values(), addAnother: another })
   }
 
+  const { focusUnlessTouch } = useEntryFocus()
+  const focusRequester = () => focusUnlessTouch(() => requesterEl.value?.focus())
+
   const reportCreated = async (ticket: CreateTicketCreated) => {
     Object.assign(draft, emptyDraft())
     newContact.value = false
@@ -270,13 +274,15 @@
       }
     })
     await nextTick()
-    requesterEl.value?.focus()
+    focusRequester()
   }
 
   onMounted(async () => {
     if (props.created) return reportCreated(props.created)
     await nextTick()
-    if (!submitted.value || !(await focusInvalid())) requesterEl.value?.focus()
+    focusUnlessTouch(async () => {
+      if (!submitted.value || !(await focusInvalid())) focusRequester()
+    })
   })
 
   watch(

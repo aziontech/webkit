@@ -2,6 +2,7 @@ import { defaultDocument, useEventListener } from '@vueuse/core'
 import type { MaybeRefOrGetter } from 'vue'
 import { nextTick, toValue, watch } from 'vue'
 
+import { raisesKeyboard, takesTyping } from '../../utils/on-screen-keyboard'
 import { tabbableIn } from '../../utils/tabbable'
 
 const AUTOFOCUS_SELECTOR = '[data-autofocus]:not([disabled])'
@@ -13,7 +14,8 @@ export interface UseFocusTrapOptions {
   /**
    * What takes focus when the trap turns on, after an element marked `data-autofocus`: the first
    * tabbable element, or the first form field (falling back to the first tabbable element when
-   * there is none).
+   * there is none). On a touch screen a text field is passed over for the container, so the
+   * on-screen keyboard waits for the reader's tap.
    */
   initialFocus?: 'first' | 'field'
 }
@@ -78,7 +80,7 @@ export function useFocusTrap(
         const tabbable = tabbableIn(root)
         const field = options.initialFocus === 'field' ? tabbable.find(isField) : undefined
         const first = root.querySelector<HTMLElement>(AUTOFOCUS_SELECTOR) ?? field ?? tabbable[0]
-        if (first) {
+        if (first && !(raisesKeyboard() && takesTyping(first))) {
           first.focus()
         } else {
           root.focus()

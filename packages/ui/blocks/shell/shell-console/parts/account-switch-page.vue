@@ -13,6 +13,7 @@
   import PanelHeader from '@aziontech/ui/panel-header'
   import { toast } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, onMounted, onUnmounted, ref, useId, watchEffect } from 'vue'
 
@@ -121,10 +122,12 @@
     collapsed.value = next
   }
 
+  const { focusUnlessTouch } = useEntryFocus()
+
   const openSwitch = () => {
     accountQuery.value = ''
     switchOpen.value = true
-    nextTick(() => document.getElementById(searchId)?.focus())
+    nextTick(() => focusUnlessTouch(() => document.getElementById(searchId)?.focus()))
   }
 
   const chooseAccount = (event: MouseEvent | KeyboardEvent, row: Account) => {

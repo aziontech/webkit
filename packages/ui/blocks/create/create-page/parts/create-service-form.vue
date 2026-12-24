@@ -8,7 +8,8 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
-  import { computed, onMounted, reactive, ref } from 'vue'
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
+  import { computed, reactive, ref } from 'vue'
 
   import { PAGE_COPY, type PageCopy } from '../lib/page-copy'
   import {
@@ -149,7 +150,7 @@
     onCancel: (event) => emit('cancel', event)
   })
 
-  onMounted(() => nameEl.value?.focus())
+  useEntryFocus(() => nameEl.value?.focus())
 </script>
 
 <template>

@@ -308,7 +308,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 
 ## Accessibility
 
-- On open, focus goes to the prompt, never to New chat, so a stray Enter sends nothing and wipes nothing. When a response finishes, focus returns to the prompt only if it is idle or already in the composer, never away from the page beside the drawer. The drawer returns focus to Agent when it closes; `DrawerTitle` names the dialog.
+- On open, focus goes to the prompt, never to New chat, so a stray Enter sends nothing and wipes nothing. On a touch screen no field takes focus on arrival, so the on-screen keyboard stays closed until the reader taps a field (`useEntryFocus`). When a response finishes, focus returns to the prompt only if it is idle or already in the composer, never away from the page beside the drawer. The drawer returns focus to Agent when it closes; `DrawerTitle` names the dialog.
 - Agent exposes `aria-expanded`.
 - The log is a named `role="log"` with live behavior off; finished responses are announced once through the conversation's polite region.
 - New chat is an icon button with an accessible name; it is disabled while the thread is empty.

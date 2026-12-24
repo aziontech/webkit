@@ -378,7 +378,7 @@
       >
         <div
           aria-hidden="true"
-          class="h-(--spacing-lg) shrink-0"
+          class="h-(--spacing-lg) shrink-0 max-md:h-12"
         />
         <AiChatSkeleton
           v-if="!turns.length"

@@ -3,10 +3,10 @@ name: drawer
 category: overlay
 structure: composition
 status: implemented
-spec_version: 15
-checksum: ae76a5fd282309f75731de2cb0c6976c554993cabe4eb6e2baecda7f5f4eedbd
+spec_version: 16
+checksum: 16a813f68e1fb13dcdf169ef6e9d46cb9e1e3a9dc1868272c630dee0ab03ab2c
 created: 2026-05-22
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 ---
 
 # Drawer — Component Spec
@@ -182,7 +182,7 @@ No element sets an inline `transition` or `animation`, so the `motion-reduce:` c
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: the close button draws `focus-ring-offset`; controls inside the drawer keep their own focus ring.
-- Keyboard map: `Enter`/`Space` on the trigger opens the drawer and moves focus into it: to the control marked `data-autofocus`, else the first form field (a text input, textarea, select, combobox or spinbutton), else the first focusable control, so a drawer that opens with a form starts in its first field rather than on the close button. Focus is trapped: `Tab` on the last control wraps to the first and `Shift+Tab` on the first wraps to the last. `Escape` closes it and focus returns to the trigger, or, when opened without a `Drawer.Trigger`, to the element that held focus when it opened; when that element was removed while the drawer was open, focus goes to the next focusable element after the place it held, else the last one before it. With `:modal="false"`, `Escape` closes the drawer only while focus is inside it, so the key keeps working on the page beside it. An `Escape` pressed while an input method is still composing text belongs to the input method and closes nothing. Tests: `drawer.test.ts` › keyboard map (spec).
+- Keyboard map: `Enter`/`Space` on the trigger opens the drawer and moves focus into it: to the control marked `data-autofocus`, else the first form field (a text input, textarea, select, combobox or spinbutton), else the first focusable control, so a drawer that opens with a form starts in its first field rather than on the close button. On a touch screen a text field never takes that focus, since it would open the on-screen keyboard over the panel: the panel itself does (A9-TCH-1). Focus is trapped: `Tab` on the last control wraps to the first and `Shift+Tab` on the first wraps to the last. `Escape` closes it and focus returns to the trigger, or, when opened without a `Drawer.Trigger`, to the element that held focus when it opened; when that element was removed while the drawer was open, focus goes to the next focusable element after the place it held, else the last one before it. With `:modal="false"`, `Escape` closes the drawer only while focus is inside it, so the key keeps working on the page beside it. An `Escape` pressed while an input method is still composing text belongs to the input method and closes nothing. Tests: `drawer.test.ts` › keyboard map (spec).
 - ARIA: the panel is `role="dialog"` with `aria-modal="true"` (`false` with `:modal="false"`, where focus moves in on open but `Tab` is not trapped); while a modal drawer is open the page behind it is `inert` (every child of `body` that was there when it opened, except live regions and the toast regions), as in `Dialog`, and a non-modal drawer leaves it live. Tests: `drawer.test.ts` › modal. The panel has `aria-labelledby` on the `DrawerTitle` id, and `aria-describedby` on the `DrawerDescription` id only while a `DrawerDescription` is mounted.
 - Nested overlays: every open `DrawerContent` joins the shared overlay layer stack, so only the top layer handles `Escape` and `Tab` trapping: `Escape` in a `ConfirmDialog` opened from the drawer closes the confirm and leaves the drawer open. Tests: `drawer.test.ts` › nested overlays.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.

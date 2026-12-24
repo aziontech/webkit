@@ -3,14 +3,14 @@ name: sidebar-menu
 category: navigation
 structure: composition
 status: implemented
-spec_version: 30
+spec_version: 31
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5993-33335
   node_id: '5993:33335'
-checksum: ab38654770c2c169a164332870a50147705e3f80fdeec2088e9e66ecc38a1b0a
+checksum: f3556101c93aba9da989043e35b934b2b96ddcc115bd459633bf9c27bd5ed50d
 created: 2026-08-03
-last_updated: 2026-12-22
+last_updated: 2026-12-24
 ---
 
 # SidebarMenu — Component Spec
@@ -288,6 +288,8 @@ export type SidebarMenuNode = {
   tagValue?: string
   disabled?: boolean
   type?: 'inline' | 'drill'
+  // Marks a row that owns a level as the one holding the current page.
+  active?: boolean
   defaultOpen?: boolean
   children?: SidebarMenuNode[]
   // BCP 47 tag of the label when it differs from the page language; passed to the row's `lang` prop.
@@ -347,6 +349,7 @@ say) can persist the list and hand it back, which per-sub local state cannot sur
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `current page` (the `active` prop), `disabled`
 - `data-state`: `open` | `closed` on `Sub`, `SubTrigger`, `SubContent` (never on `Group`).
 - `data-type`: `inline` | `drill` on `SubContent` and the `SubTrigger` row box.
+- `active` on a `SubTrigger` (or on its node) marks the row whose level holds the current page: its control takes `data-active`, the `--bg-selected` fill and `aria-current="true"` (never `page`: the page is a row inside).
 - `data-active` / `data-disabled` mirror `active` / `disabled` on `SidebarMenu.Item` (on the `li` and its link or button, plus `data-icon` with an `icon`; the row styles switch on these, not on class bindings), and `data-disabled` on the `SubTrigger` row box and label.
 - `data-level` on `SubContent`: nesting depth for the indent step.
 - `data-motion`: `push` | `pop` | `none` on a drill level, so the slide direction is a `data-[motion=…]` variant, not a `:class` ternary (see Motion).
@@ -461,7 +464,7 @@ literals), so the right column is the contract:
 | row padding-x         | `px-3` (12 px)                          | `px-(--spacing-sm)` — exact match                                                                                                                                                                                                                  |
 | icon-to-label gap     | `gap-2.5` (10 px)                       | `gap-(--spacing-sm)` (12 px) — the Figma value; no 10 px spacing token exists                                                                                                                                                                      |
 | group-label margin-y  | `my-3` (12 px)                          | `my-(--spacing-sm)`, top `0` on the first group — exact match                                                                                                                                                                                      |
-| row min-height        | `min-h-8.5` (34 px)                     | `--height-row-md` — the theme size scale (checklist § Sizing), and the Figma frame's row height                                                                                                                                                            |
+| row min-height        | `min-h-8.5` (34 px)                     | `--height-row-md` — the theme size scale (checklist § Sizing), and the Figma frame's row height                                                                                                                                                    |
 | icon size             | —                                       | `size-3` — theme size scale, matches the Figma 12 px glyph                                                                                                                                                                                         |
 | row radius            | `rounded-lg` (8 px)                     | `rounded-(--shape-control)` — the token rules forbid `rounded-lg` and every numeric radius                                                                                                                                                         |
 | rail connector column | — (Kumo draws no rail)                  | `var(--spacing-sm)` (12 px) — the elbow's width and its negative offset                                                                                                                                                                            |

@@ -10,7 +10,8 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import StatusIndicator from '@aziontech/ui/status-indicator'
   import Tag from '@aziontech/ui/tag'
-  import { computed, onMounted, reactive, ref } from 'vue'
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
+  import { computed, reactive, ref } from 'vue'
 
   import { PAGE_COPY, type PageCopy } from '../lib/page-copy'
   import { useCreateForm } from '../use-create-form'
@@ -198,7 +199,7 @@
     onCancel: (event) => emit('cancel', event)
   })
 
-  onMounted(() => nameEl.value?.focus())
+  useEntryFocus(() => nameEl.value?.focus())
 
   const HEADER_PREVIEW_CLASS =
     'inline-flex min-w-0 max-w-(--container-3xs) items-center gap-(--spacing-xs) self-start rounded-(--shape-button) border border-(--border-default) bg-(--bg-canvas) px-(--spacing-xs) ' +

@@ -7,7 +7,8 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import TagEditor, { type TagEditorTag } from '@aziontech/ui/tag-editor'
-  import { computed, onMounted, reactive, ref } from 'vue'
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
+  import { computed, reactive, ref } from 'vue'
 
   import type { CreatePageValues } from '../create-page.vue'
   import { type CreatePageDomainErrors, validateDomainForm } from '../domain-validation'
@@ -64,7 +65,7 @@
       .map((tag) => ({ key: tag.key.trim(), value: tag.value.trim() }))
   })
 
-  onMounted(() => nameEl.value?.focus())
+  useEntryFocus(() => nameEl.value?.focus())
 
   defineExpose({ form, validate, values })
 </script>

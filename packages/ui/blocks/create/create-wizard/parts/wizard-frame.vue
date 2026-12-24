@@ -5,11 +5,12 @@
   import Breadcrumb, { type BreadcrumbItemData } from '@aziontech/ui/breadcrumb-root'
   import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
   import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
   import Wizard from '@aziontech/ui/wizard-root'
-  import { type ComponentPublicInstance, computed, onMounted, ref } from 'vue'
+  import { type ComponentPublicInstance, computed, ref } from 'vue'
 
   import { WIZARD_COPY, type WizardCopy } from '../lib/wizard-copy'
   import DiscardDialog from './discard-dialog.vue'
@@ -105,7 +106,7 @@
         ?.click()
   })
 
-  onMounted(focusFirstField)
+  useEntryFocus(focusFirstField)
 </script>
 
 <template>

@@ -15,13 +15,14 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { QUERY_EDITOR_COPY, type QueryEditorCopy } from '../lib/query-editor-copy'
   import QueryLeaveDialog from './query-leave-dialog.vue'
@@ -133,7 +134,7 @@
 
   const formEl = ref<HTMLFormElement | null>(null)
 
-  onMounted(() => nameInputEl.value?.focus())
+  useEntryFocus(() => nameInputEl.value?.focus())
 
   useShortcuts({
     keys: 'meta+enter',

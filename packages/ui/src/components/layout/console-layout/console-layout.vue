@@ -28,6 +28,7 @@
   import type { SidebarCollapsible } from '../sidebar/sidebar.vue'
   import { useConsoleLayoutActivity } from './composables/use-console-layout-activity'
   import { useConsoleLayoutNavAudit } from './composables/use-console-layout-nav-audit'
+  import { useConsoleLayoutSections } from './composables/use-console-layout-sections'
   import {
     ConsoleLayoutInjectionKey,
     type ConsoleLayoutTrail,
@@ -141,7 +142,7 @@
     /** Content in the rail under the wordmark, above the navigation; compact is true in the compact drawer. */
     'sidebar-header'(props: { compact: boolean }): unknown
     /** The panel of an activity section that has no rows (an AI chat history); id is the section's key. */
-    'activity-panel'(props: { id: string; compact: boolean }): unknown
+    'activity-panel'(props: { id: string; compact: boolean; closeNavigation: () => void }): unknown
     /** Pinned content in the rail between the navigation and the account row; rail is true in the icon rail. */
     'sidebar-secondary'(props: { rail: boolean; compact: boolean }): unknown
     /** A composed trail that replaces the one built from the breadcrumbs prop. */
@@ -208,14 +209,25 @@
     return hasRenderedContent(Array.isArray(nodes) ? nodes : [])
   }
 
-  const { activities, selectedActivity, onActivitySelect } = useConsoleLayoutActivity({
-    navigation: () => props.navigation,
-    menuGroups: () => appMenu.menuGroups,
-    currentId: () => appMenu.currentId,
-    activityBar: () => props.activityBar,
-    activityKey,
-    navigationOpen
-  })
+  const { activities, currentActivityId, selectedActivity, onActivitySelect } =
+    useConsoleLayoutActivity({
+      navigation: () => props.navigation,
+      menuGroups: () => appMenu.menuGroups,
+      currentId: () => appMenu.currentId,
+      activityBar: () => props.activityBar,
+      activityKey,
+      navigationOpen
+    })
+
+  const sections = proxyRefs(useConsoleLayoutSections(activities, currentActivityId))
+
+  const levelPath = (drawer: boolean) =>
+    drawer && props.activityBar ? sections.path : menuPath.value
+
+  const onLevelPath = (drawer: boolean, path: string[]) => {
+    if (drawer && props.activityBar) sections.path = path
+    else menuPath.value = path
+  }
 
   const pageTrail = computed(() => trails.value[trails.value.length - 1] ?? null)
 
@@ -242,6 +254,11 @@
       menuPath,
       hrefOf
     )
+
+  const onOpenNavigation = (open: () => void) => {
+    sections.openAtCurrent(menuPath.value)
+    open()
+  }
 
   const onMenuNavigate = (
     event: globalThis.MouseEvent,
@@ -283,7 +300,7 @@
     >
       <template #navigation="{ drawer, closeNavigation }">
         <ConsoleLayoutActivityNavigation
-          :bar="activityBar"
+          :bar="activityBar && !drawer"
           :drawer="drawer"
           :activities="activities"
           :selected-key="selectedActivity?.id ?? ''"
@@ -317,16 +334,24 @@
             :ref="() => (navDrawer.close = closeNavigation)"
             v-model:width="railWidth"
             v-model:open="navigationOpen"
-            v-model:path="menuPath"
+            :path="levelPath(drawer)"
+            @update:path="(path: string[]) => onLevelPath(drawer, path)"
             v-model:open-keys="menuExpanded"
             :drawer="drawer"
-            :activity-bar="activityBar"
+            :activity-bar="activityBar && !drawer"
             :collapsible="activityBar ? 'column' : navigationCollapsible"
-            :show-brand="!activityBar && (!drawer || Boolean(pageTrail?.hasControl()))"
+            :show-brand="(!activityBar || drawer) && (!drawer || Boolean(pageTrail?.hasControl()))"
             :home="home"
             :navigation-label="ariaLabel || t('consoleLayout.navigation')"
             :layout-test-id="testId"
-            :groups="activityBar ? (selectedActivity?.groups ?? []) : appMenu.menuGroups"
+            :groups="
+              !activityBar
+                ? appMenu.menuGroups
+                : drawer
+                  ? sections.groups
+                  : (selectedActivity?.groups ?? [])
+            "
+            :panel-key="activityBar && drawer ? sections.panelId : ''"
             :activity-key="activityBar ? (selectedActivity?.id ?? '') : ''"
             :activity-panel-id="activityPanelId"
             :active-key="appMenu.currentId"
@@ -353,6 +378,7 @@
                 name="activity-panel"
                 :id="id"
                 :compact="compact"
+                :close-navigation="closeNavigation"
               />
             </template>
             <template #sidebar-secondary="{ rail, compact }">
@@ -383,7 +409,7 @@
                 :href-of="hrefOf"
                 :follow="follow"
                 :layout-test-id="testId"
-                @open-navigation="openNavigation"
+                @open-navigation="onOpenNavigation(openNavigation)"
               >
                 <template #header-leading>
                   <slot

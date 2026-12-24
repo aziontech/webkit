@@ -19,6 +19,7 @@ export interface UseConsoleLayoutActivityOptions {
 
 export interface UseConsoleLayoutActivityReturn {
   activities: ComputedRef<ConsoleLayoutActivity[]>
+  currentActivityId: ComputedRef<string>
   selectedActivity: ComputedRef<ConsoleLayoutActivity | undefined>
   onActivitySelect: (id: string, drawer: boolean) => void
 }
@@ -46,10 +47,12 @@ export function useConsoleLayoutActivity(
   const currentActivityId = computed(() => {
     const id = toValue(o.currentId)
     if (!id) return ''
-    const index = toValue(o.navigation).findIndex((group) =>
-      navSections([group]).some((section) =>
-        navLeaves(section.items).some((item) => item.id === id)
-      )
+    const index = toValue(o.navigation).findIndex(
+      (group) =>
+        group.id === id ||
+        navSections([group]).some((section) =>
+          navLeaves(section.items).some((item) => item.id === id)
+        )
     )
     return index === -1 ? '' : (activities.value[index]?.id ?? '')
   })
@@ -74,5 +77,5 @@ export function useConsoleLayoutActivity(
     if (!drawer) o.navigationOpen.value = true
   }
 
-  return { activities, selectedActivity, onActivitySelect }
+  return { activities, currentActivityId, selectedActivity, onActivitySelect }
 }

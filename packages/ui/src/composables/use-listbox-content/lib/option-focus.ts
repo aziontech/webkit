@@ -1,5 +1,6 @@
 import { nextTick, type Ref } from 'vue'
 
+import { raisesKeyboard } from '../../../utils/on-screen-keyboard'
 import type { ListboxFocusIntent } from '../use-listbox-content'
 
 export interface ListboxLazy {
@@ -108,7 +109,7 @@ export async function focusOnOpen(
   const search = el.querySelector<globalThis.HTMLElement>(
     'input:not([type="checkbox"]):not([type="radio"]):not([disabled])'
   )
-  if (search) {
+  if (search && !raisesKeyboard()) {
     search.focus()
     return
   }

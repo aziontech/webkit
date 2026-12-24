@@ -10,8 +10,9 @@
   import Switch from '@aziontech/ui/switch'
   import Tag from '@aziontech/ui/tag'
   import { toast } from '@aziontech/ui/toast'
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
-  import { computed, onMounted, reactive, ref } from 'vue'
+  import { computed, reactive, ref } from 'vue'
 
   import { type CreatePageDomainErrors, validateDomainForm } from '../domain-validation'
   import { PAGE_COPY, type PageCopy } from '../lib/page-copy'
@@ -207,7 +208,7 @@
     onCancel: (event) => emit('cancel', event)
   })
 
-  onMounted(() => nameEl.value?.focus())
+  useEntryFocus(() => nameEl.value?.focus())
 </script>
 
 <template>

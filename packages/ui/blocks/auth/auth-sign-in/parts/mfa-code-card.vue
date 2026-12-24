@@ -4,8 +4,9 @@
   import Link from '@aziontech/ui/link'
   import OtpInput from '@aziontech/ui/otp-input'
   import PageHeader from '@aziontech/ui/page-header'
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, nextTick, onMounted, ref, useId } from 'vue'
+  import { computed, nextTick, ref, useId } from 'vue'
 
   import { type AuthCodeFailure, useCodeCheck } from '../composables/use-code-check'
   import { fillCopy, resolveSignInCopy, type SignInCopy } from '../lib/sign-in-copy'
@@ -84,7 +85,7 @@
   )
 
   const focusCode = () => nextTick(() => codeEl.value?.focus())
-  onMounted(focusCode)
+  useEntryFocus(focusCode)
 
   const codeCheck = useCodeCheck({
     code,

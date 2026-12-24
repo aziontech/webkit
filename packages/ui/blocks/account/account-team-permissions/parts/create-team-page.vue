@@ -8,13 +8,14 @@
   import SaveBar from '@aziontech/ui/save-bar'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, onMounted, reactive, ref, watch } from 'vue'
+  import { computed, reactive, ref, watch } from 'vue'
 
   import { validateTeam } from '../lib/team-form'
   import { TEAM_PERMISSIONS_COPY, type TeamPermissionsCopy } from '../lib/team-permissions-copy'
@@ -72,7 +73,7 @@
   const formEl = ref<HTMLFormElement | null>(null)
   const nameEl = ref<InstanceType<typeof Input> | null>(null)
 
-  onMounted(() => nameEl.value?.focus())
+  useEntryFocus(() => nameEl.value?.focus())
 
   useShortcuts({
     keys: 'meta+enter',

@@ -10,10 +10,11 @@
   import Select from '@aziontech/ui/select'
   import Switch from '@aziontech/ui/switch'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
   import { useLeaveGuard } from '@aziontech/ui/use-leave-guard'
   import { useShortcuts } from '@aziontech/ui/use-shortcuts'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
-  import { computed, onMounted, ref, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import CreateDeployTemplate, {
     type DeployTemplateLabels,
@@ -208,7 +209,7 @@
     handler: deploy
   })
 
-  onMounted(() =>
+  useEntryFocus(() =>
     panelEl.value
       ?.querySelector<HTMLElement>(
         '[role="combobox"], input:not([type="hidden"]), textarea, select'

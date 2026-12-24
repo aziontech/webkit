@@ -24,6 +24,8 @@ export type SidebarMenuNode = {
   disabled?: boolean
   /** Whether `children` expand in place or replace the menu. */
   type?: SidebarMenuSubType
+  /** Marks a row that owns a level as the one holding the current page. */
+  active?: boolean
   /** Initial state of an inline row that owns children. */
   defaultOpen?: boolean
   /** Nested rows; a row with children renders as a sub instead of a leaf. */

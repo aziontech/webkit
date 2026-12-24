@@ -3,14 +3,14 @@ name: code-block
 category: code
 structure: monolithic
 status: implemented
-spec_version: 21
+spec_version: 22
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-33761
   node_id: 4567:33761
-checksum: 543acdf94e4d771438bf20c7bfe01df83a4a16b5a5b063e3c668323c4770ab85
+checksum: 7aa4ddd61903950b4e3948a405ddd79076ec8b89761e1a13ff2dbb713dfc3405
 created: 2026-05-28
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 ---
 
 # CodeBlock — Component Spec
@@ -209,6 +209,7 @@ Replace `tabs[n].code` (or `code`) or rebuild `tabs` when the source should upda
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible` on tabs and copy control
+- Stacking: the root is its own stacking context (`isolate`), so its sticky header and copy control never paint over what the page lays above the block
 - `data-state` on tabs: `active` | `inactive`; the active tab's text colour switches on `data-[state=active]:` in the tab's flat class, never a `:class` ternary
 - `data-state` on code lines: `default` | `added` | `removed` | `highlighted`; in the split view a side with no line opposite a change is `empty` (`var(--bg-canvas)`)
 - `data-split` on the panel when the active tab with an `original` draws side by side. A `split` diff draws unified while the content is narrower than 640px (an unmeasured block, as in the server render, draws split)

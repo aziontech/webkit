@@ -37,6 +37,8 @@
     groups: SidebarMenuGroupNode[]
     /** Key of the activity section the panel shows; empty without the activity bar. */
     activityKey: string
+    /** Key of the section whose own panel follows the menu, for a section with no rows. */
+    panelKey: string
     /** Id of the activity panel, the target of the activity bar's buttons. */
     activityPanelId: string
     /** Id of the current row. */
@@ -90,7 +92,7 @@
     :data-testid="`${layoutTestId}__navigation`"
   >
     <template
-      v-if="!activityBar || $slots['sidebar-header']"
+      v-if="(!activityBar && (showBrand || !drawer)) || $slots['sidebar-header']"
       #header="{ rail }"
     >
       <div
@@ -153,8 +155,9 @@
     <div
       v-else
       ref="navEl"
+      :data-drawer="drawer ? '' : undefined"
       :data-sidebar-header="$slots['sidebar-header'] ? '' : undefined"
-      class="-mt-(--spacing-2xs) pt-(--layout-boundary-start) data-[sidebar-header]:pt-(--layout-group-gap)"
+      class="-mt-(--spacing-2xs) pt-(--layout-boundary-start) data-[drawer]:pt-(--spacing-2xs) data-[sidebar-header]:pt-(--layout-group-gap)"
     >
       <SidebarMenu
         v-model:path="path"
@@ -166,6 +169,12 @@
       >
         <SidebarMenuBack />
       </SidebarMenu>
+      <slot
+        v-if="panelKey"
+        name="activity-panel"
+        :id="panelKey"
+        :compact="drawer"
+      />
     </div>
 
     <template

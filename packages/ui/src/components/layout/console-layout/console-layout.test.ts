@@ -1952,24 +1952,28 @@ describe('ConsoleLayout', () => {
       expect(secure.getAttribute('aria-pressed')).toBe('true')
     })
 
-    it('only switches the group from the compact drawer, the saved sidebar state kept (A9-C15-11)', async () => {
+    it('opens the compact drawer at the level of the current page, with a way back to every group, the saved sidebar state kept (A9-C15-11)', async () => {
       const onOpen = vi.fn()
-      const onKey = vi.fn()
       const view = mount(
         {
           navigation: sections,
           activityBar: true,
           activeKey: 'firewall',
           navigationOpen: false,
-          'onUpdate:navigationOpen': onOpen,
-          'onUpdate:activityKey': onKey
+          'onUpdate:navigationOpen': onOpen
         },
-        { width: 480 }
+        { width: 480 },
+        { 'activity-panel': ({ id }: { id: string }) => h('p', `panel ${id}`) }
       )
       await fireEvent.click(await view.findByRole('button', { name: 'Open navigation' }))
-      await fireEvent.click(await view.findByTestId('console-layout__activity__home'))
-
-      expect(onKey).toHaveBeenLastCalledWith('home')
+      const drawer = within(await view.findByRole('dialog'))
+      expect(await drawer.findByRole('link', { name: 'Edge DNS' })).toBeTruthy()
+      await fireEvent.click(await drawer.findByRole('button', { name: 'Menu' }))
+      expect(
+        (await drawer.findByRole('button', { name: 'Secure' })).getAttribute('aria-current')
+      ).toBe('true')
+      await fireEvent.click(await drawer.findByRole('button', { name: 'AI' }))
+      expect(await drawer.findByText('panel ai')).toBeTruthy()
       expect(onOpen).not.toHaveBeenCalled()
     })
 

@@ -1,3 +1,4 @@
+import { raisesKeyboard, takesTyping } from '../../../utils/on-screen-keyboard'
 import { tabbableIn } from '../../../utils/tabbable'
 import { type MenuFocusTarget, menuItems, reveal, scrollIntoList } from './menu-items'
 
@@ -42,7 +43,7 @@ export function inRegion(
 
 export function focusOnOpen(panel: globalThis.HTMLElement | null, fallback: () => void): void {
   const header = regionControls(panel).before[0]
-  if (header) header.focus({ preventScroll: true })
+  if (header && !(raisesKeyboard() && takesTyping(header))) header.focus({ preventScroll: true })
   else fallback()
 }
 

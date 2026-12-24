@@ -238,7 +238,7 @@
     'in-data-[bordered]:border-b in-data-[bordered]:border-(--border-default)'
 
   const ROOT_CLASS =
-    'group/code-block flex h-[var(--code-block-height,auto)] w-full @container flex-col overflow-clip rounded-(--shape-control) bg-(--bg-surface) ' +
+    'group/code-block isolate flex h-[var(--code-block-height,auto)] w-full @container flex-col overflow-clip rounded-(--shape-control) bg-(--bg-surface) ' +
     'data-[bordered]:border data-[bordered]:border-(--border-default) ' +
     'data-[type=output]:bg-(--bg-canvas) data-[fill]:min-h-0'
 </script>

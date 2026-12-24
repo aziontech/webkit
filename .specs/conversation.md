@@ -3,12 +3,12 @@ name: conversation
 category: ai
 structure: monolithic
 status: implemented
-checksum: 04d65d6211b24dd5b924465757ab5502455b1ec096595cb3c36ac14195e8b264
+checksum: 42fb14811d5c1f3e5933f10438e4c33935c7074daabaccfcbdab10e671616ff7
 stability: preview
-spec_version: 15
+spec_version: 16
 template: 2
 created: 2026-11-11
-last_updated: 2026-12-22
+last_updated: 2026-12-24
 ---
 
 # Conversation — Component Spec
@@ -143,7 +143,7 @@ never read as new.
 - Load failure: `loadingMore` returns to `false` with nothing prepended; the idle button is the retry path, nothing is announced, the error is the app's (an `Alert`).
 - Not applicable: `disabled`, `readonly`, `invalid`, `empty` and `error` (the empty state is the app's `EmptyState` in the default slot; a failed load is the app's `Alert`); `loading` is `loadingMore`.
 - No `data-state`: nothing opens or closes.
-- Stacking: the root is its own stacking context (`isolate`, `z-index` auto), so its layers never compete with the page around it. Inside it, the composer area and the Scroll to latest pill are the only raised layers, both `z-1`; the pill follows the composer in the DOM so it paints over the fade. A sticky page header, a drawer or any layer placed after or above the conversation with `z-index` 1 or more stays on top of the composer and the pill.
+- Stacking: the root is its own stacking context (`isolate`, `z-index` auto), so its layers never compete with the page around it. Inside it, the composer area and the Scroll to latest pill are the only raised layers, both `z-1`; the pill follows the composer in the DOM so it paints over the fade. The scrolling log is a stacking context too (`isolate`), so a raised layer inside a message (a code header, a sticky table head) never paints over the composer. A sticky page header, a drawer or any layer placed after or above the conversation with `z-index` 1 or more stays on top of the composer and the pill.
 
 ## Motion & Animations
 

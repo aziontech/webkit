@@ -51,19 +51,21 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
 ## Do
 
 - Put focus in the first field when a task opens. A form `Dialog` or `Drawer` already moves focus
-  into its content; on a create page, call the field's own `focus()` once on mount:
+  into its content; on a create page, pass the field's own `focus()` to `useEntryFocus`, which runs
+  it once on mount:
 
   ```vue create-page.vue
   <script setup>
     import Field from '@aziontech/ui/field'
     import Input from '@aziontech/ui/input'
     import PageHeader from '@aziontech/ui/page-header'
-    import { onMounted, ref } from 'vue'
+    import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
+    import { ref } from 'vue'
 
     const name = ref('')
     const nameEl = ref(null)
 
-    onMounted(() => nameEl.value?.focus())
+    useEntryFocus(() => nameEl.value?.focus())
   </script>
 
   <template>
@@ -78,6 +80,11 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
   </template>
   ```
 
+- On a touch screen, open every page, dialog, drawer and panel without the on-screen keyboard: it
+  would cover half of the page before the reader saw it. The reader opens it by tapping a field.
+  `useEntryFocus`, `Dialog`, `Drawer`, `Popover`, `Select` and `DropdownMenu` already do this. A
+  focus after the reader's own action (the first invalid field after Save) stays, and so does the
+  search palette, which opens to be typed in.
 - Put focus on the `h1` when a browse page opens, so the page is announced and the next `Tab`
   starts at the top of its content. Under `ConsoleLayout` the page does nothing: the layout focuses
   the new page's first `h1` after every route change, waits for one that renders after a loading
@@ -191,6 +198,8 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
 
 - Do not put focus on a button, the first link or the page body when a page opens; a task starts
   in its first field, a chat in its message box and a browse page on its `h1`.
+- Do not call `focus()` on a text field in `onMounted`: on a phone it opens the keyboard over the
+  page. Use `useEntryFocus`.
 - Do not draw a focus ring on the `h1` that took focus: it is a heading, not a control.
 - Do not let `Esc` close two layers at once, leave a full-page task without the unsaved-changes
   guard, or do anything on a browse page.
@@ -221,6 +230,9 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
 - **On Azion UI blocks and demos**: the `keyboard` check of the styled visual suite drives every
   block and demo screen in a real browser: focus on open, `Esc`, the shortcuts in this table, the
   `?` list, and no single-key shortcut firing inside a field.
+- **On touch screens**: `touch-entry-focus.test.ts` opens every block and variant with a coarse
+  pointer and fails one that puts the cursor in a text field; `touch-keyboard.test.ts` does the same
+  for the overlays, and fails a chat whose messages paint over its message box.
 - **In your app**: `/azion-ui-verify` runs the same keyboard pass over the routes you built, and
   review (`/azion-ui-ux-heuristics`) holds the rest.
 - **The on/off switch**: `ConfigProvider`'s browser test turns `keyboard-shortcuts` off and proves

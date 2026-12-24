@@ -158,7 +158,7 @@ Then delete `sample.ts` and its imports in the variants.
 - The `<form>` is labelled by the heading (`aria-labelledby`), uses `novalidate`, and sets `aria-busy` while loading or submitting.
 - Every control has a `Field.Label` bound by `for`; the description and the `Field.Error` are wired to the control by `Field` (`aria-describedby`), and `invalid` sets `aria-invalid`.
 - The loading region is `role="status"` with an accessible name (`Loading the form`).
-- On opening, focus lands in Key once the form has loaded (the first field in error when it opens submitted), and `Esc` cancels the task, as on every full-page create task (`rules/azion-ui-keyboard.md`); `Esc` does nothing while the form loads or submits.
+- On opening, focus lands in Key once the form has loaded, except on a touch screen, where it would open the on-screen keyboard (the first field in error when it opens submitted), and `Esc` cancels the task, as on every full-page create task (`rules/azion-ui-keyboard.md`); `Esc` does nothing while the form loads or submits.
 - Focus moves to the first field in error, only after the lock is released, since a disabled control cannot take focus.
 - Toasts are announced by the app's `Toaster` region; the error toast keeps its Try again reachable by keyboard.
 - A section `Alert` sits in reading order before the fields it governs; its action is a real button reachable by keyboard.

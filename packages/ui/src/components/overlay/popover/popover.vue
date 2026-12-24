@@ -4,6 +4,7 @@
   import { useAnchoredPopover } from '../../../composables/use-anchored-popover'
   import { useOpenState } from '../../../composables/use-open-state'
   import { useOverlayLayer } from '../../../composables/use-overlay-layer'
+  import { raisesKeyboard, takesTyping } from '../../../utils/on-screen-keyboard'
   import { tabbableIn } from '../../../utils/tabbable'
   import { usePopoverSides } from './composables/use-popover-sides'
   import type { PopoverAlign, PopoverSide, PopoverSize } from './injection-key'
@@ -201,7 +202,9 @@
     await nextTick()
     const panel = panelEl.value
     if (!panel || panel.contains(globalThis.document?.activeElement ?? null)) return
-    getFocusable()[0]?.focus({ preventScroll: true })
+    const first = getFocusable()[0]
+    const target = raisesKeyboard() && takesTyping(first) ? panel : first
+    target?.focus({ preventScroll: true })
   })
 
   onBeforeUnmount(() => {

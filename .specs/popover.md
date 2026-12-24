@@ -3,13 +3,13 @@ name: popover
 category: overlay
 structure: composition
 status: implemented
-spec_version: 17
+spec_version: 18
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=482-954
   node_id: 482:954
-checksum: 0acf1dcfd6f0c03bd816fdf31cb664faefdb864eff9ef5a5c3c9676bf3ff89f3
+checksum: 160800c57fca79506f47b828d53bc1c5a34309a72a75004352960281b303ee2a
 created: 2026-06-30
-last_updated: 2026-12-22
+last_updated: 2026-12-24
 ---
 
 # Popover — Component Spec
@@ -248,7 +248,7 @@ _None._ Resolved 2026-11-18: the title uses `.text-title-sm`, the flat 14px medi
 
 - Visible focus: the close button draws `focus-ring-offset`; the trigger is the host control and keeps its own focus ring.
 - Keyboard map:
-  - On the trigger: `Enter` / `Space` toggles the panel. When it opens (by click or key), focus **moves to the first focusable element in the panel**; when the panel has none, focus stays where it was. A panel that is open on first render (`defaultOpen`, a bound `open`) does not take focus.
+  - On the trigger: `Enter` / `Space` toggles the panel. When it opens (by click or key), focus **moves to the first focusable element in the panel**; when the panel has none, focus stays where it was. On a touch screen a text field never takes that focus, since it would open the on-screen keyboard over the panel: the panel itself does (A9-TCH-1). A panel that is open on first render (`defaultOpen`, a bound `open`) does not take focus.
   - `Esc` closes the panel and returns focus to the trigger, from anywhere (trigger or panel). An `Escape` pressed while an input method is still composing text belongs to the input method and closes nothing.
   - `Tab` from the trigger moves to the first panel control. `Shift+Tab` on the first panel control returns to the trigger and keeps the panel open. `Tab` past the last panel control closes the panel and moves focus to the next focusable element after the trigger in the page (or, inside a `Dialog` / `Drawer`, inside that overlay, wrapping to its first control), so keyboard users can always leave a non-modal popover.
   - Outside-click closes the panel; focus is not forced back to the trigger on outside-click.

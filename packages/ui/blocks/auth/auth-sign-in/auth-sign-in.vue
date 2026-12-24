@@ -1,8 +1,9 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import PageHeader from '@aziontech/ui/page-header'
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { fillCopy, resolveSignInCopy, type SignInCopy } from './lib/sign-in-copy'
   import { type CardNotice, emailError, newPasswordError, noticeFor } from './lib/sign-in-rules'
@@ -201,7 +202,7 @@
     focusField('login-password')
   }
 
-  onMounted(() => {
+  useEntryFocus(() => {
     if (!props.autofocus) return
     if (step.value === 'email' || step.value === 'password') focusField(`login-${step.value}`)
   })

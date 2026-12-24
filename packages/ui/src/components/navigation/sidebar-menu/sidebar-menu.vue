@@ -181,6 +181,7 @@
             type,
             icon: node.icon ?? '',
             href: node.href ?? '',
+            active: node.active ?? false,
             disabled: node.disabled ?? false,
             lang: node.lang ?? '',
             onClick: (event: globalThis.MouseEvent) => emit('navigate', event, node)

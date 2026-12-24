@@ -144,7 +144,7 @@ Then delete `sample.ts` and its import.
 - Table name links say where they go on their tooltip; the row menu is named `Actions for <team>`.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
 - The team rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, Enter edits the focused team as the row menu's Edit does, and Delete or Backspace opens the delete dialog. After a delete, focus lands on the next row.
-- Create team opens with focus in the Name field.
+- Create team opens with focus in the Name field. On a touch screen no field takes focus on arrival, so the on-screen keyboard stays closed until the reader taps a field (`useEntryFocus`).
 - `⌘ Enter` (`Ctrl Enter` off Apple) submits Create team from any field, the same as Create.
 - In Edit team, `⌘ S` (`Ctrl S` off Apple) saves while the team has unsaved changes, the same as Save; with no changes there is no bar and it does nothing. Both buttons carry `aria-keyshortcuts` and a `Kbd` keycap.
 

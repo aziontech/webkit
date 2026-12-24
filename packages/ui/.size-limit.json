@@ -187,6 +187,11 @@
     "limit": "0.86 KB"
   },
   {
+    "name": "use-entry-focus",
+    "path": "src/composables/use-entry-focus/index.ts",
+    "limit": "0.3 KB"
+  },
+  {
     "name": "use-media-query",
     "path": "src/composables/use-media-query/index.ts",
     "limit": "0.42 KB"

@@ -366,7 +366,7 @@ To go live, render the block from the route that owns the session and pass what 
 - Every field takes the right `autocomplete` (`username`, `current-password`, `new-password`, `email`).
 - An icon-only back button's `aria-label` equals its tooltip.
 - After a submit with errors, focus the first field that needs attention; after a 401, the password.
-- Every step change moves focus into the step it opens: its field, or the text of Check your inbox.
+- Every step change moves focus into the step it opens: its field, or the text of Check your inbox. On a touch screen no field takes focus on arrival, so the on-screen keyboard stays closed until the reader taps a field (`useEntryFocus`).
 - The notice uses the `Alert` role from the component; no second live region for the same message.
 - Every transition sets `motion-reduce:transition-none` and `motion-reduce:transform-none`: the column appears in place and the card height jumps.
 - The provider placeholder is announced once by its status name; the `Skeleton` bars are decorative.

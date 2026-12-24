@@ -9,6 +9,7 @@
   import Skeleton from '@aziontech/ui/skeleton'
   import Textarea from '@aziontech/ui/textarea'
   import { toast } from '@aziontech/ui/toast'
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
   import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
   import {
     toAriaKeyshortcuts,
@@ -136,6 +137,7 @@
 
   const keyEl = ref<InstanceType<typeof Input> | null>(null)
   const openingFocus = ref(true)
+  const { focusUnlessTouch } = useEntryFocus()
 
   watch(
     keyEl,
@@ -143,8 +145,10 @@
       if (!el || !openingFocus.value) return
       openingFocus.value = false
       const firstError = submitted.value ? fields.find((field) => errors.value[field]) : undefined
-      if (firstError && firstError !== 'key') focusField(firstError)
-      else el.focus()
+      focusUnlessTouch(() => {
+        if (firstError && firstError !== 'key') focusField(firstError)
+        else el.focus()
+      })
     },
     { flush: 'post' }
   )

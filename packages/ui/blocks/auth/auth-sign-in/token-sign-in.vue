@@ -7,7 +7,8 @@
   import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
   import PasswordInput from '@aziontech/ui/password-input'
-  import { computed, nextTick, onMounted, ref, watch } from 'vue'
+  import { useEntryFocus } from '@aziontech/ui/use-entry-focus'
+  import { computed, nextTick, ref, watch } from 'vue'
 
   import { TOKEN_SIGN_IN_COPY, type TokenSignInCopy } from './lib/token-sign-in-copy'
   import SignInFrame from './parts/sign-in-frame.vue'
@@ -82,7 +83,7 @@
 
   const focusToken = () => nextTick(() => document.getElementById('personal-token')?.focus())
 
-  onMounted(focusToken)
+  useEntryFocus(focusToken)
 
   watch(
     () => [props.error, props.loading] as const,

@@ -35,6 +35,8 @@
     icon?: string
     /** Destination of the row itself. The whole row reveals the children either way; with a destination the label is a link that also opens it, and the arrow reveals the children alone. */
     href?: string
+    /** Marks the row as the one whose level holds the current page. */
+    active?: boolean
     /** Blocks toggling and pushing. */
     disabled?: boolean
     /** BCP 47 language tag of the label when it differs from the page; rendered on the label element only. */
@@ -46,6 +48,7 @@
     type: 'inline',
     icon: '',
     href: '',
+    active: false,
     disabled: false,
     lang: ''
   })
@@ -105,6 +108,7 @@
     'hover:before:opacity-100 group-hover/row:before:opacity-100 active:after:opacity-100 ' +
     'motion-reduce:before:transition-none motion-reduce:after:transition-none ' +
     'focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--sidebar-menu-ring-offset,var(--bg-canvas))] ' +
+    'data-[active]:bg-(--bg-selected) ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled) data-[disabled]:before:hidden data-[disabled]:after:hidden'
 
   const ARROW_CLASS =
@@ -231,6 +235,8 @@
         :tabindex="disabled && hasReference ? -1 : undefined"
         :aria-expanded="!hasReference && isInline ? sub.open.value : undefined"
         :aria-controls="!hasReference && isInline ? sub.contentId : undefined"
+        :aria-current="active ? 'true' : undefined"
+        :data-active="active ? '' : undefined"
         :aria-disabled="disabled || undefined"
         :data-testid="`${testId}__${hasReference ? 'reference' : 'control'}`"
         :data-disabled="disabled ? '' : undefined"
