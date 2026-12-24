@@ -37,7 +37,6 @@
 
   const emit = defineEmits<{
     select: [event: MouseEvent, id: string]
-    toggle: []
     'account-select': [
       event: globalThis.MouseEvent | globalThis.KeyboardEvent,
       value: DropdownMenuItemValue
@@ -62,12 +61,10 @@
       :activities="activities"
       :selected-key="selectedKey"
       :open="open"
-      :collapsible="!drawer"
       :panel-id="panelId"
       :aria-label="t('consoleLayout.activityBar')"
       :data-testid="`${layoutTestId}__activity`"
       @select="(event, id) => emit('select', event, id)"
-      @toggle="emit('toggle')"
     >
       <template
         v-if="showBrand"

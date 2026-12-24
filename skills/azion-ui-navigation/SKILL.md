@@ -292,7 +292,9 @@ none.
 #### The rail collapses; it never disappears
 
 1. **Collapse.** The rail carries its own collapse control (and an edge affordance): collapsed, it is
-   the `Sidebar`'s narrow rail of icons. Bind `v-model:navigation-open` when the state must survive
+   the `Sidebar`'s narrow rail of icons. With `activity-bar` the icon bar always stays and only the
+   sidebar beside it hides: the layout draws that button at the start of the header, before the
+   breadcrumbs, so an app never adds one. Bind `v-model:navigation-open` when the state must survive
    a reload (persist it in the app) or be driven from elsewhere: a `Collapse sidebar` /
    `Expand sidebar` command in the `search` slot.
 2. **Compact.** Below 768 px of the layout's own width the rail moves into a drawer opened from the
@@ -462,7 +464,7 @@ mid-create must still see they're signed in and reach their account; a header wi
 as "logged out" and breaks trust.
 
 - **Persistent shell:** `ConsoleLayout` shows the user once, from `account`: at the foot of the
-  navigation (the account avatar under the toggle at the foot of the icon bar with `activity-bar`, the
+  navigation (the account avatar at the foot of the icon bar with `activity-bar`, the
   account row at the rail's foot without it), opening your `account-menu`. Its header renders no
   avatar, and you never add one through `actions` or `header-leading` (an organization switcher there
   is a different control: it picks the workspace, not the person).

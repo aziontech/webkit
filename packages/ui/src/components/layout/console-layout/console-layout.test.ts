@@ -2060,7 +2060,7 @@ describe('ConsoleLayout', () => {
       expect(onReopen).toHaveBeenLastCalledWith(true)
     })
 
-    it('toggles the sidebar from the bar, and holds the brand and the account menu in the bar', async () => {
+    it('shows and hides the sidebar from the start of the header, and holds the brand and the account menu in the bar', async () => {
       const onOpen = vi.fn()
       const onSelect = vi.fn()
       const view = mount(
@@ -2068,6 +2068,7 @@ describe('ConsoleLayout', () => {
           navigation: sections,
           activityBar: true,
           activeKey: 'firewall',
+          breadcrumbs: [{ label: 'Firewall' }],
           account: { name: 'Jane Doe' },
           'onUpdate:navigationOpen': onOpen,
           onAccountSelect: onSelect
@@ -2081,7 +2082,17 @@ describe('ConsoleLayout', () => {
         }
       )
       const bar = within(view.getByTestId('console-layout__activity'))
-      const toggle = bar.getByRole('button', { name: 'Collapse sidebar' })
+      const header = within(view.getByTestId('console-layout__header'))
+      const toggle = header.getByRole('button', { name: 'Collapse sidebar' })
+      const trail = view.getByTestId('console-layout__breadcrumbs')
+
+      expect(bar.queryByRole('button', { name: 'Collapse sidebar' })).toBeNull()
+      expect(
+        toggle.compareDocumentPosition(trail) & globalThis.Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy()
+      expect(document.getElementById(toggle.getAttribute('aria-controls') ?? '')).toBe(
+        view.getByTestId('console-layout__activity-panel')
+      )
 
       expect(
         within(bar.getByRole('link', { name: 'Azion home' })).getByTestId(
@@ -2101,6 +2112,38 @@ describe('ConsoleLayout', () => {
       await fireEvent.click(await within(document.body).findByRole('menuitem', { name: 'Profile' }))
       expect(onSelect).toHaveBeenCalledTimes(1)
       expect(onSelect.mock.calls[0]?.[1]).toBe('profile')
+    })
+
+    it('hides and shows the sidebar from the header button while the icon bar stays (NAV-AB-5)', async () => {
+      const view = mount({ navigation: sections, activityBar: true, activeKey: 'firewall' })
+      const sidebar = view.getByTestId('console-layout__navigation')
+      const toggle = view.getByTestId('console-layout__sidebar-toggle')
+
+      toggle.focus()
+      await userEvent.keyboard('{Enter}')
+      await waitFor(() => expect(sidebar.dataset.state).toBe('closed'))
+      expect(toggle.getAttribute('aria-expanded')).toBe('false')
+      expect(toggle.getAttribute('aria-label')).toBe('Expand sidebar')
+      expect(document.activeElement).toBe(toggle)
+      expect(view.getByTestId('console-layout__activity__secure')).toBeTruthy()
+
+      await userEvent.click(toggle)
+      await waitFor(() => expect(sidebar.dataset.state).toBe('open'))
+      expect(toggle.getAttribute('aria-expanded')).toBe('true')
+
+      toggle.blur()
+      await userEvent.keyboard('{Control>}b{/Control}')
+      await waitFor(() => expect(sidebar.dataset.state).toBe('closed'))
+    })
+
+    it('draws no sidebar button in the header without the bar or while compact', async () => {
+      const plain = mount({ navigation: sections })
+      expect(plain.queryByTestId('console-layout__sidebar-toggle')).toBeNull()
+      plain.unmount()
+
+      const narrow = mount({ navigation: sections, activityBar: true }, { width: 480 })
+      await narrow.findByRole('button', { name: 'Open navigation' })
+      expect(narrow.queryByTestId('console-layout__sidebar-toggle')).toBeNull()
     })
 
     it('renders the ActivityBar example without axe violations', async () => {

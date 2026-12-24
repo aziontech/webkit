@@ -2,7 +2,7 @@
 
 > Generated from `src/icons.json` by `scripts/build-docs.mjs`. Edit the JSON, then run `npm run build`; do not edit this page by hand.
 
-774 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
+775 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
 
 ## How the icons are organised
 
@@ -12,7 +12,7 @@
   - Platform (9) — The Azion brand, its tools (CLI, API, Ask Azion) and the platform pillars.
   - Solutions (8) — The Azion Solutions, one icon each: the five By Need Solutions and the three By Industry Solutions, named after the Solution's short name.
   - Services (8) — Support plans and professional services.
-- **Interface** (348) — Generic glyphs for the interface. They name an action, an object or a state, never a product.
+- **Interface** (349) — Generic glyphs for the interface. They name an action, an object or a state, never a product.
   - Arrows (51) — Arrows, chevrons, carets, sorting and moving.
   - Actions (37) — Things a person does: edit, copy, delete, search, share, download, zoom.
   - Status (27) — Alerts, information, success, help and states such as on, off or loading.
@@ -23,7 +23,7 @@
   - People (12) — People, accounts and identity.
   - Devices (15) — Computers, phones, servers, chips and hardware.
   - Data (15) — Charts, tables, lists, databases and measurement.
-  - Layout (27) — Alignment, grids, columns, windows, menus and controls.
+  - Layout (28) — Alignment, grids, columns, windows, menus and controls.
   - Objects (72) — Everyday objects and symbols: calendar, clock, lock, key, globe, star, flag, tools.
   - Git (15) — Branches, commits, merges and pull requests.
 - **External** (360) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
@@ -476,6 +476,7 @@ Alignment, grids, columns, windows, menus and controls.
 | `az az-expand` | Expand or full screen | Four arrows pointing out to the corners |  |
 | `az az-layers` | Layers or stacked levels | Three stacked layers |  |
 | `az az-layout-grid` | Grid view | Four squares in a two-by-two grid |  |
+| `az az-panel-left` | Show or hide the side panel | A framed window with a side panel on the left |  |
 | `az az-panel-left-close` | Hide the side panel | A framed window with a side panel on the left and a chevron pointing left |  |
 | `az az-panel-left-open` | Show the side panel | A framed window with a side panel on the left and a chevron pointing right |  |
 | `az az-maximize` | Maximize or enter full screen | Two diagonal arrows pointing outward |  |

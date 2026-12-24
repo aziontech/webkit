@@ -1,10 +1,6 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
-  import { useShortcuts } from '../../../../composables/use-shortcuts/use-shortcuts'
-  import { useShortcutsEnabled } from '../../../../composables/use-shortcuts/use-shortcuts-enabled'
-  import { useTranslate } from '../../../../composables/use-translate'
-  import * as en from '../../../../locales/en'
   import type { SidebarMenuGroupNode } from '../../../navigation/sidebar-menu/injection-key'
   import Tooltip from '../../../overlay/tooltip/tooltip.vue'
 
@@ -34,21 +30,17 @@
       selectedKey?: string
       /** Whether the sidebar beside the bar is open. */
       open?: boolean
-      /** Whether the sidebar beside the bar collapses; adds its toggle and the shortcut. */
-      collapsible?: boolean
       /** Id of the panel the buttons control. */
       panelId?: string
       /** Accessible name of the bar. */
       ariaLabel?: string
     }>(),
-    { selectedKey: '', open: true, collapsible: false, panelId: '', ariaLabel: '' }
+    { selectedKey: '', open: true, panelId: '', ariaLabel: '' }
   )
 
   const emit = defineEmits<{
     /** A section's button was pressed. */
     select: [event: MouseEvent, id: string]
-    /** The sidebar's toggle was pressed, or its shortcut. */
-    toggle: []
   }>()
 
   defineSlots<{
@@ -65,29 +57,6 @@
     const id = attrs['data-testid']
     return typeof id === 'string' ? id : 'console-layout-activity-bar'
   })
-
-  const { t } = useTranslate({ sidebar: en.sidebar })
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-
-  const shortcutActive = computed(() => shortcutsEnabled.value && props.collapsible)
-
-  const isEditable = (target: globalThis.Element | null) => {
-    if (!(target instanceof globalThis.HTMLElement)) return false
-    if (target.isContentEditable) return true
-    return ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
-  }
-
-  const whenIdle = () =>
-    shortcutActive.value && !isEditable(globalThis.document?.activeElement ?? null)
-
-  const onToggle = () => emit('toggle')
-
-  useShortcuts([
-    { keys: 'meta+b', handler: onToggle, when: whenIdle },
-    { keys: 'ctrl+b', handler: onToggle, when: whenIdle }
-  ])
-
-  const toggleLabel = computed(() => (props.open ? t('sidebar.collapse') : t('sidebar.expand')))
 
   const BUTTON_CLASS =
     'flex size-8 shrink-0 items-center justify-center rounded-(--shape-control) text-(--text-muted) ' +
@@ -176,30 +145,6 @@
         </li>
       </ul>
       <slot name="secondary" />
-      <Tooltip
-        v-if="collapsible"
-        :content="toggleLabel"
-        side="end"
-      >
-        <button
-          type="button"
-          :class="BUTTON_CLASS"
-          :aria-label="toggleLabel"
-          :aria-expanded="open"
-          :aria-controls="panelId || undefined"
-          :aria-keyshortcuts="shortcutActive ? 'Control+B Meta+B' : undefined"
-          :data-testid="`${testId}__toggle`"
-          @click="onToggle"
-        >
-          <i
-            :class="[
-              open ? 'az az-panel-left-close' : 'az az-panel-left-open',
-              'size-4 leading-none'
-            ]"
-            aria-hidden="true"
-          />
-        </button>
-      </Tooltip>
       <slot name="account" />
     </div>
   </nav>

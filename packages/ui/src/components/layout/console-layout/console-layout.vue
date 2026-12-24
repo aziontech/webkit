@@ -305,7 +305,6 @@
           :layout-test-id="testId"
           :account="account ?? null"
           @select="(_event, id) => onActivitySelect(id, drawer)"
-          @toggle="navigationOpen = !navigationOpen"
           @account-select="(event, value) => emit('account-select', event, value)"
         >
           <template
@@ -397,6 +396,9 @@
                 :href-of="hrefOf"
                 :follow="follow"
                 :layout-test-id="testId"
+                :sidebar-toggle="activityBar"
+                :sidebar-panel-id="activityPanelId"
+                v-model:sidebar-open="navigationOpen"
                 @open-navigation="sections.openAtCurrent(openNavigation)"
               >
                 <template #header-leading>

@@ -3172,6 +3172,16 @@
       ]
     },
     {
+      "name": "panel-left",
+      "set": "mono",
+      "group": "interface",
+      "category": "layout",
+      "shows": "A framed window with a side panel on the left",
+      "means": "Show or hide the side panel",
+      "status": "stable",
+      "legacy": []
+    },
+    {
       "name": "panel-left-close",
       "set": "mono",
       "group": "interface",

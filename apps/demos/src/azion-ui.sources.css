@@ -1128,6 +1128,7 @@
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/parts/console-layout-activity-navigation.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/parts/console-layout-header-start.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/parts/console-layout-palette.vue";
+@source "../node_modules/@aziontech/ui/src/components/layout/console-layout/parts/console-layout-sidebar-toggle.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/console-layout/parts/console-layout-sidebar.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/container/container.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/dashboard-grid/composables/use-dashboard-grid-context.ts";

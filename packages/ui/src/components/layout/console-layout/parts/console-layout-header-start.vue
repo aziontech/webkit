@@ -14,6 +14,7 @@
   import { LazyTooltip } from '../../../overlay/tooltip/lib/lazy-tooltip'
   import AppHeaderBrand from '../../app-header/app-header-brand.vue'
   import type { ConsoleLayoutTrail } from '../injection-key'
+  import ConsoleLayoutSidebarToggle from './console-layout-sidebar-toggle.vue'
 
   defineOptions({ name: 'ConsoleLayoutHeaderStart' })
 
@@ -36,6 +37,10 @@
     follow: (event: Event, link: AppLinkTarget) => void
     /** Test id of the layout that owns the header. */
     layoutTestId: string
+    /** Whether the header shows the button that shows and hides the sidebar beside the icon bar. */
+    sidebarToggle: boolean
+    /** Id of the sidebar's body, the region that button controls. */
+    sidebarPanelId: string
   }
 
   const props = defineProps<Props>()
@@ -44,6 +49,9 @@
     /** The control that opens the navigation drawer was pressed. */
     'open-navigation': [event: MouseEvent]
   }>()
+
+  /** Whether the sidebar beside the icon bar is open. Use with `v-model:sidebar-open`. */
+  const sidebarOpen = defineModel<boolean>('sidebarOpen', { default: true })
 
   defineSlots<{
     /** Content at the start of the header, before the breadcrumbs. */
@@ -113,6 +121,12 @@
         />
       </AppHeaderBrand>
     </template>
+    <ConsoleLayoutSidebarToggle
+      v-else-if="sidebarToggle"
+      v-model:open="sidebarOpen"
+      :panel-id="sidebarPanelId"
+      :layout-test-id="layoutTestId"
+    />
     <slot name="header-leading" />
     <div
       v-if="compact && pageControl"
