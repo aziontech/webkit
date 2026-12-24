@@ -2654,6 +2654,15 @@
    "keywords": ["tiles","dashboard","objects column","th large"]
   },
   {
+   "name": "az-panel-left",
+   "class": "az az-panel-left",
+   "set": "azionicons",
+   "group": "interface",
+   "category": "layout",
+   "label": "Show or hide the side panel",
+   "keywords": ["layout"]
+  },
+  {
    "name": "az-panel-left-close",
    "class": "az az-panel-left-close",
    "set": "azionicons",

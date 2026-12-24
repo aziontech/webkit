@@ -42,7 +42,7 @@ File: `examples/console-layout/sidebar-secondary.vue`
 
 ### Activity bar
 
-Use when the navigation has several large groups, such as a console with an AI area. `activity-bar` splits it into two bars: an icon bar that never collapses, with the symbol, one button per group (`id`, `label`, `icon`), the sidebar's toggle and the account, and, beside it at the layout's full height, the sidebar with the open group's rows under the group's name, bound with `v-model:activity-key` and opened on the group of the current row. Only the sidebar collapses, from the toggle, the open group's button or a drag of its edge; any button opens it again. A group with no rows (AI) gets its body from the `activity-panel` slot.
+Use when the navigation has several large groups, such as a console with an AI area. `activity-bar` splits it into two bars: an icon bar that never collapses, with the symbol, one button per group (`id`, `label`, `icon`) and the account, and, beside it at the layout's full height, the sidebar with the open group's rows under the group's name, bound with `v-model:activity-key` and opened on the group of the current row. Only the sidebar collapses, from the button at the start of the header, the open group's button or a drag of its edge; any button opens it again. A group with no rows (AI) gets its body from the `activity-panel` slot.
 
 File: `examples/console-layout/activity-bar.vue`
 
