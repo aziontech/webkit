@@ -1,3 +1,4 @@
+import { toast } from '@aziontech/ui/toast'
 import {
   createRouter,
   createWebHistory,
@@ -44,6 +45,10 @@ const router = createRouter({
 acceptBasePaths(router)
 askBeforeLeaving(router)
 watchPages(router)
-openWithFullLoad(router)
+openWithFullLoad(router, () =>
+  toast.error('The page could not be loaded. Check your connection, then try again.', {
+    closable: true
+  })
+)
 
 export default router
