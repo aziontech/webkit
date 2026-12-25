@@ -9109,3 +9109,6 @@ Budget-raise: drawer-header 11.45 KB → 11.5 KB (measured 11.46 KB): the contro
 Budget-raise: panel-header 11.45 KB → 11.5 KB (measured 11.46 KB): the controls of a panel header keep 12px between them on touch, so their tap areas do not overlap (A10-TAP-1).
 Budget-raise: color-swatch-picker 4.55 KB → 4.6 KB (measured 4.58 KB): the words beside a checkbox or a radio answer across 24px with a mouse and 44px on touch, with room between options on touch (A10-TAP-1).
 Budget-raise: css-console 30.35 KB → 30.55 KB (measured 30.50 KB): the theme and the console components grow the tap areas of labels, hints, diagram titles and panel headers (A10-TAP-1).
+Budget-raise: console-layout-root 114.4 KB → 114.45 KB (measured just over 114.4 KB): a trail that would show less than half of the current page moves the parent into the menu (A10-TAP-1).
+Budget-raise: article-body-section 62.25 KB → 62.3 KB (measured just over 62.25 KB): a trail that would show less than half of the current page moves the parent into the menu (A10-TAP-1).
+Budget-raise: chart-card-header 0.53 KB → 0.55 KB (measured just over 0.53 KB): on touch the header keeps room between a Hint and the buttons beside it, so their tap areas do not overlap (A10-TAP-1).

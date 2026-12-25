@@ -7,7 +7,7 @@
   {
     "name": "console-layout-root",
     "path": "src/components/layout/console-layout/console-layout.vue",
-    "limit": "114.4 KB",
+    "limit": "114.45 KB",
     "entryOnly": true
   },
   {
@@ -540,7 +540,7 @@
   {
     "name": "article-body-section",
     "path": "src/components/section/article-body-section/article-body-section.vue",
-    "limit": "62.25 KB",
+    "limit": "62.3 KB",
     "entryOnly": true
   },
   {
@@ -1736,7 +1736,7 @@
   {
     "name": "chart-card-header",
     "path": "src/components/chart/chart-card/chart-card-header/chart-card-header.vue",
-    "limit": "0.53 KB"
+    "limit": "0.55 KB"
   },
   {
     "name": "chart-card-title",
