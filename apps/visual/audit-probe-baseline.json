@@ -18,9 +18,6 @@
       "unisolated-value|span \"000+\"",
       "unisolated-value|span \"00–00%\""
     ],
-    "/components/app-header @phone": [
-      "truncated-label|a[data-testid=\"button\"] \"Pricing\""
-    ],
     "/components/app-layout @phone": [
       "tap-target-touch|button[data-testid=\"app-layout__split-close\"] \"Close panel\""
     ],
@@ -48,10 +45,10 @@
       "unisolated-value|span \"00%\""
     ],
     "/components/breadcrumb @desktop": [
-      "truncated-label|span[data-testid=\"breadcrumb__item-1\"] \"production-application-with-a-very-long-\""
+      "truncated-label|span[data-testid=\"breadcrumb__item-last\"] \"production-application-with-a-very-long-\""
     ],
     "/components/breadcrumb @phone": [
-      "truncated-label|span[data-testid=\"breadcrumb__item-1\"] \"production-application-with-a-very-long-\""
+      "truncated-label|span[data-testid=\"breadcrumb__item-last\"] \"production-application-with-a-very-long-\""
     ],
     "/components/browser-frame @phone": [
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy address\""
@@ -66,9 +63,6 @@
     ],
     "/components/chat-message @phone-rtl": [
       "unisolated-value|span \"00:00,\""
-    ],
-    "/components/checkbox @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
     ],
     "/components/checkbox @phone": [
       "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
@@ -126,9 +120,6 @@
     "/components/feature-widgets-section @desktop": [
       "truncated-label|button[data-testid=\"copy-prompt-button\"] \"Copy promptCopied\""
     ],
-    "/components/field @phone": [
-      "tap-target-touch|button[data-testid=\"field-label__hint__trigger\"] \"More information\""
-    ],
     "/components/filter-menu @phone": [
       "tap-target-touch|button[data-testid=\"filter-menu-chip-group__chip-owner__body\"] \"AuthorJDPPJane Doe+1\""
     ],
@@ -156,10 +147,6 @@
     "/components/message-thread @phone": [
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Reply\""
     ],
-    "/components/number-input @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
-    ],
     "/components/number-input @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"\"",
       "tap-target-touch|input[data-testid=\"number-input\"] \"Quantity, large\"",
@@ -186,12 +173,6 @@
     "/components/quote-tabs @desktop": [
       "truncated-label|a[data-testid=\"button\"] \"See success stories\""
     ],
-    "/components/radio-group @desktop": [
-      "tap-target|input[data-testid=\"radio-group-item__control\"] \"\""
-    ],
-    "/components/radio-group @phone": [
-      "tap-target-touch|input[data-testid=\"radio-group-item__control\"] \"\""
-    ],
     "/components/response-branches @phone": [
       "tap-target-touch|button[data-testid=\"response-branches__previous\"] \"Previous version\""
     ],
@@ -211,12 +192,6 @@
     ],
     "/components/site-layout @phone": [
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Open navigation\""
-    ],
-    "/components/sources @phone": [
-      "truncated-label|a[data-testid=\"sources__item\"] \"@aziontech/ui (opens in a new tab) The V\"",
-      "truncated-label|a[data-testid=\"sources__item\"] \"HTTP caching (opens in a new tab) How br\"",
-      "truncated-label|a[data-testid=\"sources__item\"] \"Real-Time Purge (opens in a new tab) Rem\"",
-      "truncated-label|a[data-testid=\"sources__item\"] \"aziontech/azion: the Azion command line \""
     ],
     "/components/story-index-section @desktop": [
       "truncated-label|button[data-testid=\"select-trigger\"][role=combobox] \"Industry\"",
@@ -343,14 +318,12 @@
     ],
     "/frame/block/account/account-change-plan-drawer/checkout @desktop": [
       "tap-target|a[data-testid=\"link\"] \"Privacy Policy (opens in a new tab)\"",
-      "tap-target|a[data-testid=\"link\"] \"Terms of Service (opens in a new tab)\"",
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
+      "tap-target|a[data-testid=\"link\"] \"Terms of Service (opens in a new tab)\""
     ],
     "/frame/block/account/account-change-plan-drawer/checkout @phone": [
       "tap-target-touch|a[data-testid=\"link\"] \"Learn more about pricing (opens in a new\"",
       "tap-target-touch|a[data-testid=\"link\"] \"Privacy Policy (opens in a new tab)\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Terms of Service (opens in a new tab)\"",
-      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
+      "tap-target-touch|a[data-testid=\"link\"] \"Terms of Service (opens in a new tab)\""
     ],
     "/frame/block/account/account-change-plan-drawer/checkout @phone-rtl": [
       "unisolated-value|span \"$000\""
@@ -386,20 +359,8 @@
     "/frame/block/account/account-personal-tokens/created @phone": [
       "tap-target-touch|input[data-testid=\"password-input\"] \"\""
     ],
-    "/frame/block/account/account-team-permissions/create-team @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "/frame/block/account/account-team-permissions/create-team @phone": [
-      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
-    ],
     "/frame/block/account/account-team-permissions/default @phone": [
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"Administrators\""
-    ],
-    "/frame/block/account/account-team-permissions/edit-team @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "/frame/block/account/account-team-permissions/edit-team @phone": [
-      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
     ],
     "/frame/block/account/account-user-profile/default @desktop": [
       "tap-target|button[data-testid=\"contribution-graph__cell\"][role=gridcell]"
@@ -418,27 +379,14 @@
       "tap-target-touch|input[data-testid=\"password-input\"] \"Current password\"",
       "tap-target-touch|input[data-testid=\"password-input\"] \"New password\""
     ],
-    "/frame/block/ai/ai-chat-drawer/error @phone": [
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"New chat\""
-    ],
-    "/frame/block/ai/ai-chat-drawer/generative @phone": [
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"New chat\""
-    ],
     "/frame/block/ai/ai-chat-drawer/long-thread @phone": [
-      "clipped-text|h2[data-testid=\"drawer-title\"] \"AI assistant\"",
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"New chat\""
+      "clipped-text|h2[data-testid=\"drawer-title\"] \"AI assistant\""
     ],
     "/frame/block/ai/ai-chat-drawer/long-thread @phone-rtl": [
       "unisolated-value|strong \"00%\""
     ],
-    "/frame/block/ai/ai-chat-drawer/streaming @phone": [
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"New chat\""
-    ],
     "/frame/block/ai/ai-chat-drawer/streaming @phone-rtl": [
       "unisolated-value|span \"00:00,\""
-    ],
-    "/frame/block/ai/ai-chat-drawer/tool-views @phone": [
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"New chat\""
     ],
     "/frame/block/ai/ai-chat/agent @desktop": [
       "truncated-label|button \"WLWorkloads55mCheckout on acme-store tim\""
@@ -507,18 +455,10 @@
       "tap-target-touch|a[data-testid=\"link\"] \"Sign in with another account\"",
       "tap-target-touch|button[data-testid=\"button\"] \"Use a recovery code\""
     ],
-    "/frame/block/auth/auth-sign-in/no-access-token @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
     "/frame/block/auth/auth-sign-in/no-access-token @phone": [
-      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\"",
       "tap-target-touch|input[data-testid=\"password-input\"] \"\""
     ],
-    "/frame/block/auth/auth-sign-in/personal-token @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
     "/frame/block/auth/auth-sign-in/personal-token @phone": [
-      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\"",
       "tap-target-touch|input[data-testid=\"password-input\"] \"\""
     ],
     "/frame/block/auth/auth-sign-in/rate-limited @desktop": [
@@ -528,11 +468,7 @@
       "tap-target-touch|button[data-testid=\"button\"] \"Forgot your password?\"",
       "tap-target-touch|input[data-testid=\"password-input\"] \"\""
     ],
-    "/frame/block/auth/auth-sign-in/rejected-token @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
     "/frame/block/auth/auth-sign-in/rejected-token @phone": [
-      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\"",
       "tap-target-touch|input[data-testid=\"password-input\"] \"\""
     ],
     "/frame/block/auth/auth-sign-in/server-error @desktop": [
@@ -574,33 +510,20 @@
       "tap-target-touch|input[data-testid=\"password-input\"] \"\""
     ],
     "/frame/block/create/create-deploy-template/build-settings @phone": [
-      "tap-target-touch|input[data-testid=\"input-group-input\"] \"\"",
-      "truncated-label|span[data-testid=\"breadcrumb__item-last\"] \"Nuxt E-commerce\""
-    ],
-    "/frame/block/create/create-deploy-template/connect-git @phone": [
-      "truncated-label|span[data-testid=\"breadcrumb__item-last\"] \"Nuxt E-commerce\""
+      "tap-target-touch|input[data-testid=\"input-group-input\"] \"\""
     ],
     "/frame/block/create/create-deploy-template/form @phone": [
-      "tap-target-touch|input[data-testid=\"input-group-input\"] \"\"",
-      "truncated-label|span[data-testid=\"breadcrumb__item-last\"] \"Nuxt E-commerce\""
+      "tap-target-touch|input[data-testid=\"input-group-input\"] \"\""
     ],
     "/frame/block/create/create-deploy-template/import-from-git @phone": [
       "tap-target-touch|input[data-testid=\"input-group-input\"] \"\"",
       "truncated-label|span[data-testid=\"breadcrumb__item-1\"] \"acme-web\""
     ],
     "/frame/block/create/create-deploy-template/settings-loading @phone": [
-      "tap-target-touch|input[data-testid=\"input-group-input\"] \"\"",
-      "truncated-label|span[data-testid=\"breadcrumb__item-last\"] \"Nuxt E-commerce\""
-    ],
-    "/frame/block/create/create-deploy-template/where-it-runs @phone": [
-      "truncated-label|span[data-testid=\"breadcrumb__item-last\"] \"Nuxt E-commerce\""
+      "tap-target-touch|input[data-testid=\"input-group-input\"] \"\""
     ],
     "/frame/block/create/create-page/create-organization @phone": [
-      "truncated-label|span[data-testid=\"breadcrumb__item-1\"] \"Create organization\""
-    ],
-    "/frame/block/create/create-page/create-service @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
+      "truncated-label|span[data-testid=\"breadcrumb__item-last\"] \"Create organization\""
     ],
     "/frame/block/create/create-page/create-service @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"Browser maximum TTL in seconds\"",
@@ -610,17 +533,10 @@
     "/frame/block/create/create-page/create-zone @phone": [
       "truncated-label|span[data-testid=\"breadcrumb__item-1\"] \"Create zone\""
     ],
-    "/frame/block/create/create-page/required-fields @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
-    ],
     "/frame/block/create/create-page/required-fields @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"Browser maximum TTL in seconds\"",
       "tap-target-touch|input[data-testid=\"number-input\"] \"Cache maximum TTL in seconds\"",
       "truncated-label|span[data-testid=\"breadcrumb__item-1\"] \"Create service\""
-    ],
-    "/frame/block/create/create-resource-picker/optional-binding @phone": [
-      "tap-target-touch|button[data-testid=\"field-label__hint__trigger\"] \"More information\""
     ],
     "/frame/block/dashboard/dashboard-alerts/default @phone-rtl": [
       "unisolated-value|span \"0%\"",
@@ -633,9 +549,6 @@
     "/frame/block/dashboard/dashboard-analytics/refetching @phone-rtl": [
       "unisolated-value|span \"0.0M\"",
       "unisolated-value|span \"000.0K\""
-    ],
-    "/frame/block/dashboard/dashboard-analytics/usage @phone": [
-      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"More information\""
     ],
     "/frame/block/dashboard/dashboard-analytics/usage @phone-rtl": [
       "unisolated-value|span \"0.0M\"",
@@ -660,9 +573,6 @@
       "unisolated-value|span \"00M\"",
       "unisolated-value|span \"0xx\""
     ],
-    "/frame/block/dashboard/dashboard-executive-summary/default @phone": [
-      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"More information\""
-    ],
     "/frame/block/dashboard/dashboard-health-score/default @phone-rtl": [
       "unisolated-value|time \"00:00\""
     ],
@@ -679,21 +589,9 @@
       "unisolated-value|span \"00%\"",
       "unisolated-value|span \"00.0K\""
     ],
-    "/frame/block/dashboard/dashboard-security/default @phone": [
-      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"More information\""
-    ],
     "/frame/block/dashboard/dashboard-security/default @phone-rtl": [
       "unisolated-value|span \"0.0K\"",
       "unisolated-value|span \"0K\""
-    ],
-    "/frame/block/dashboard/dashboard-security/error @phone": [
-      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"More information\""
-    ],
-    "/frame/block/dashboard/dashboard-security/loading @phone": [
-      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"More information\""
-    ],
-    "/frame/block/dashboard/dashboard-security/source-ip-no-match @phone": [
-      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"More information\""
     ],
     "/frame/block/detail/detail-customer/activity @phone-rtl": [
       "unisolated-value|span \"#0000\""
@@ -705,33 +603,14 @@
       "unisolated-value|span \"#0000\""
     ],
     "/frame/block/detail/detail-deployment-logs/deployment-detail @phone": [
-      "tap-target-touch|a[data-testid=\"tag\"] \"Version 20260722112530 of web-app-assets\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneBuildBundle written to .build/worker\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneCache purgeCache purged for the doma\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneFunctionFunction bound to the bundle\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneLiveDeployment serving traffic at th\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneManifestmanifest.json read, every re\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneOriginOrigin pointed at the storage1\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneResourceResource and cache settings \"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneRulesRequest-phase rules applied4.8s\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneServiceService deployment live on th\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneUploadStatic assets uploaded to stor\""
+      "tap-target-touch|a[data-testid=\"tag\"] \"Version 20260722112530 of web-app-assets\""
     ],
     "/frame/block/detail/detail-deployment-logs/deployment-detail @phone-rtl": [
       "unisolated-value|span \"0.0s\"",
       "unisolated-value|span \"00s\""
     ],
     "/frame/block/detail/detail-deployment-logs/deployment-error @phone": [
-      "tap-target-touch|a[data-testid=\"tag\"] \"Version 20260730140211 of web-app-assets\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneBuildBundle written to .build/worker\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneFunctionFunction bound to the bundle\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneManifestmanifest.json read, every re\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneOriginOrigin pointed at the storage1\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneResourceResource and cache settings \"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneUploadStatic assets uploaded to stor\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"SkippedCache purgeSkippedNot run: the de\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"SkippedLiveSkippedNot run: the deploymen\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"SkippedServiceSkippedNot run: the deploy\""
+      "tap-target-touch|a[data-testid=\"tag\"] \"Version 20260730140211 of web-app-assets\""
     ],
     "/frame/block/detail/detail-deployment-logs/deployment-error @phone-rtl": [
       "unisolated-value|span \"0.0s\"",
@@ -740,53 +619,17 @@
     "/frame/block/detail/detail-deployment-logs/deployment-queued @phone": [
       "tap-target-touch|a[data-testid=\"tag\"] \"Version 20261105091240 of web-app-assets\""
     ],
-    "/frame/block/detail/detail-deployment-logs/error @phone": [
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneAccess tokenDeploy token created and\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneClone templateTemplate cloned into t\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneInstall dependencies478 packages ins\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneServiceService and cache settings cr\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneUploadStatic assets uploaded to stor\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"SkippedPublishSkippedNot run: the deploy\""
-    ],
     "/frame/block/detail/detail-deployment-logs/error @phone-rtl": [
       "unisolated-value|span \"0s\""
-    ],
-    "/frame/block/detail/detail-deployment-logs/in-create-flow-error @phone": [
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneAccess tokenDeploy token created and\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneClone templateTemplate cloned into t\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneInstall dependencies478 packages ins\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneServiceService and cache settings cr\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneUploadStatic assets uploaded to stor\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"SkippedPublishSkippedNot run: the deploy\""
     ],
     "/frame/block/detail/detail-deployment-logs/in-create-flow-error @phone-rtl": [
       "unisolated-value|span \"0s\""
     ],
-    "/frame/block/detail/detail-deployment-logs/running @phone": [
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneAccess tokenDeploy token created and\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneClone templateTemplate cloned into t\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneInstall dependencies478 packages ins\""
-    ],
     "/frame/block/detail/detail-deployment-logs/running @phone-rtl": [
       "unisolated-value|span \"0s\""
     ],
-    "/frame/block/detail/detail-deployment-logs/success @phone": [
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneAccess tokenDeploy token created and\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneClone templateTemplate cloned into t\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneInstall dependencies478 packages ins\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DonePublishRepository connected and the \"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneRouting rulesRequest rules and cache\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneServiceService and cache settings cr\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneUploadStatic assets uploaded to stor\""
-    ],
     "/frame/block/detail/detail-deployment-logs/success @phone-rtl": [
       "unisolated-value|span \"0s\""
-    ],
-    "/frame/block/detail/detail-resource/application @desktop": [
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"edge-guard\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"shop.example.com\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"storefront\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"storefront-app\""
     ],
     "/frame/block/detail/detail-resource/first-deploy @phone": [
       "truncated-label|a[data-testid=\"table-cell-link__link\"] \"docs-site-w2x7mb.example.com (opens in a\"",
@@ -801,26 +644,8 @@
     "/frame/block/detail/detail-resource/service @phone": [
       "tap-target-touch|button[data-testid=\"button\"] \"+7, show all 8 generated hostnames\""
     ],
-    "/frame/block/detail/detail-resource/service-overview @desktop": [
-      "tap-target|a[data-testid=\"flow-diagram__link\"] \"service-01\"",
-      "tap-target|a[data-testid=\"flow-diagram__link\"] \"web-app\"",
-      "tap-target|a[data-testid=\"flow-diagram__link\"] \"web-app-assets\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"service-01.example.com\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"web-app-storage\""
-    ],
     "/frame/block/detail/detail-resource/service-overview @phone": [
       "tap-target-touch|button[data-testid=\"button\"] \"+7, show all 8 generated hostnames\""
-    ],
-    "/frame/block/detail/detail-source/diff @phone": [
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"Show files\"",
-      "tap-target-touch|span[data-testid=\"breadcrumb__overflow-trigger\"][role=button] \"Show pages in between\""
-    ],
-    "/frame/block/detail/detail-source/edit @phone": [
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"Show files\"",
-      "tap-target-touch|span[data-testid=\"breadcrumb__overflow-trigger\"][role=button] \"Show pages in between\""
-    ],
-    "/frame/block/detail/detail-source/readonly @phone": [
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"Show files\""
     ],
     "/frame/block/detail/detail-ticket/default @phone": [
       "tap-target-touch|button[data-testid=\"timestamp__text\"] \"yesterday\""
@@ -888,25 +713,13 @@
       "tap-target-touch|button[data-testid=\"version-detail-bar__actions__more\"] \"More actions for Save and build\"",
       "tap-target-touch|button[data-testid=\"version-detail-bar__actions__primary\"] \"Save and build\""
     ],
-    "/frame/block/edit/edit-resource/cache-settings @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
-    ],
     "/frame/block/edit/edit-resource/cache-settings @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"Browser maximum TTL in seconds\"",
       "tap-target-touch|input[data-testid=\"number-input\"] \"Edge maximum TTL in seconds\""
     ],
-    "/frame/block/edit/edit-resource/data-stream @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
-    ],
     "/frame/block/edit/edit-resource/data-stream @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"Sampling rate, in percent\"",
       "tap-target-touch|input[data-testid=\"password-input\"] \"\""
-    ],
-    "/frame/block/edit/edit-resource/destination-error @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
     ],
     "/frame/block/edit/edit-resource/destination-error @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"Sampling rate, in percent\"",
@@ -930,15 +743,9 @@
     "/frame/block/edit/edit-schema/import-csv @phone": [
       "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
     ],
-    "/frame/block/edit/edit-variables/create @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"Mark as secret\""
-    ],
     "/frame/block/edit/edit-variables/create @phone": [
       "tap-target-touch|input[data-testid=\"checkbox__input\"] \"Mark as secret\"",
       "tap-target-touch|input[data-testid=\"input-group-input\"] \"\""
-    ],
-    "/frame/block/edit/edit-variables/paste-env @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"Mark as secret\""
     ],
     "/frame/block/edit/edit-variables/paste-env @phone": [
       "tap-target-touch|input[data-testid=\"checkbox__input\"] \"Mark as secret\"",
@@ -966,67 +773,20 @@
     "/frame/block/shell/shell-docs/article @phone": [
       "clipped-text|p \"Install the Azion CLI, link this folder \""
     ],
-    "/frame/block/state/state-async-submit/error @phone": [
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneAccess tokenDeploy token created and\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneClone templateTemplate cloned into t\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneInstall dependencies478 packages ins\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneServiceService and cache settings cr\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneUploadStatic assets uploaded to stor\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"SkippedPublishSkippedRepository wired an\""
-    ],
     "/frame/block/state/state-async-submit/error @phone-rtl": [
       "unisolated-value|span \"0s\""
     ],
-    "/frame/block/state/state-async-submit/running @phone": [
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneAccess tokenDeploy token created and\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneClone templateTemplate cloned into t\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"Not startedPublishRepository wired and t\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"Not startedRouting rulesRequest rules an\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"Not startedServiceService and cache sett\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"Not startedUploadStatic assets uploaded \"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"RunningInstall dependencies478 packages \""
-    ],
     "/frame/block/state/state-async-submit/running @phone-rtl": [
       "unisolated-value|span \"0s\""
-    ],
-    "/frame/block/state/state-error-page/forbidden @phone": [
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy the request ID\""
-    ],
-    "/frame/block/state/state-error-page/maintenance @phone": [
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy the request ID\""
-    ],
-    "/frame/block/state/state-error-page/rate-limited @phone": [
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy the request ID\""
-    ],
-    "/frame/block/state/state-error-page/resource-not-found @phone": [
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy the request ID\""
-    ],
-    "/frame/block/state/state-error-page/server-error @phone": [
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy the request ID\""
-    ],
-    "/frame/block/state/state-error-page/session-expired @phone": [
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy the request ID\""
-    ],
-    "/frame/block/state/state-form-validation/section-rejected @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
     ],
     "/frame/block/state/state-form-validation/section-rejected @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"Browser maximum TTL in seconds\"",
       "tap-target-touch|input[data-testid=\"number-input\"] \"Cache maximum TTL in seconds\"",
       "truncated-label|span[data-testid=\"breadcrumb__item-1\"] \"Create service\""
     ],
-    "/frame/block/state/state-form-validation/section-reloaded @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
-    ],
     "/frame/block/state/state-form-validation/section-reloaded @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"Browser maximum TTL in seconds\"",
       "truncated-label|span[data-testid=\"breadcrumb__item-1\"] \"Create service\""
-    ],
-    "/frame/block/state/state-form-validation/section-reloading @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
     ],
     "/frame/block/state/state-form-validation/section-reloading @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"Browser maximum TTL in seconds\"",
@@ -1053,43 +813,19 @@
       "unisolated-value|span \"00K\"",
       "unisolated-value|span \"0K\""
     ],
-    "/frame/block/view/view-connectors/create @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
-    ],
     "/frame/block/view/view-connectors/create @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"Weight\""
-    ],
-    "/frame/block/view/view-connectors/save-error @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
     ],
     "/frame/block/view/view-connectors/save-error @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"Retries\"",
       "tap-target-touch|input[data-testid=\"number-input\"] \"Weight\""
     ],
-    "/frame/block/view/view-connectors/settings @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
-    ],
     "/frame/block/view/view-connectors/settings @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"Retries\"",
       "tap-target-touch|input[data-testid=\"number-input\"] \"Weight\""
     ],
-    "/frame/block/view/view-events-explorer/default @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
     "/frame/block/view/view-events-explorer/default @phone-rtl": [
       "unisolated-value|span \"00:00:00\""
-    ],
-    "/frame/block/view/view-events-explorer/empty @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "/frame/block/view/view-events-explorer/error @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "/frame/block/view/view-events-explorer/event-document @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
     ],
     "/frame/block/view/view-events-explorer/event-document @phone": [
       "tap-target-touch|button[data-testid=\"document-exclude\"] \"Exclude Bytes sent 40,320\"",
@@ -1120,26 +856,11 @@
     "/frame/block/view/view-events-explorer/event-document @phone-rtl": [
       "unisolated-value|span \"000 ms\""
     ],
-    "/frame/block/view/view-events-explorer/filtered @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
     "/frame/block/view/view-events-explorer/filtered @phone-rtl": [
       "unisolated-value|span \"00:00:00\""
     ],
-    "/frame/block/view/view-events-explorer/loading @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "/frame/block/view/view-events-explorer/no-match @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "/frame/block/view/view-events-explorer/query @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
     "/frame/block/view/view-events-explorer/query @phone-rtl": [
       "unisolated-value|span \"00:00:00\""
-    ],
-    "/frame/block/view/view-events-explorer/sessions @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
     ],
     "/frame/block/view/view-events-explorer/sessions @phone": [
       "tap-target-touch|button[data-testid=\"session-new\"] \"New investigation\"",
@@ -1178,17 +899,9 @@
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"Custom domain returns a certificate erro\"",
       "tap-target-touch|button[data-testid=\"button\"] \"Change status (3)\""
     ],
-    "/frame/block/view/view-waf-tuning/default @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
-    ],
     "/frame/block/view/view-waf-tuning/default @phone": [
       "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\"",
       "tap-target-touch|input[data-testid=\"number-input\"] \"\""
-    ],
-    "/frame/block/view/view-waf-tuning/no-match @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
     ],
     "/frame/block/view/view-waf-tuning/no-match @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"\""
@@ -1210,9 +923,6 @@
     ],
     "/frame/example/artifact-preview/table @phone-rtl": [
       "unisolated-value|span \"00%\""
-    ],
-    "/frame/example/attribute-editor/custom-cells @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
     ],
     "/frame/example/attribute-editor/custom-cells @phone": [
       "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\"",
@@ -1259,28 +969,7 @@
     "/frame/example/chat-message/streaming @phone-rtl": [
       "unisolated-value|span \"00:00,\""
     ],
-    "/frame/example/checkbox/default @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "/frame/example/checkbox/default @phone": [
-      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "/frame/example/checkbox/indeterminate @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
     "/frame/example/checkbox/indeterminate @phone": [
-      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "/frame/example/checkbox/invalid @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "/frame/example/checkbox/invalid @phone": [
-      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "/frame/example/checkbox/readonly @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "/frame/example/checkbox/readonly @phone": [
       "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
     ],
     "/frame/example/console-layout/page-breadcrumbs @phone": [
@@ -1429,329 +1118,23 @@
       "unisolated-value|span \"00%\"",
       "unisolated-value|span \"000.0K\""
     ],
-    "/frame/example/field/fieldset @desktop": [
-      "tap-target|input[data-testid=\"radio-group-item__control\"] \"\""
-    ],
-    "/frame/example/field/fieldset @phone": [
-      "tap-target-touch|input[data-testid=\"radio-group-item__control\"] \"\""
-    ],
-    "/frame/example/field/horizontal @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "/frame/example/field/horizontal @phone": [
-      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "/frame/example/field/required @phone": [
-      "tap-target-touch|button[data-testid=\"field-label__hint__trigger\"] \"More information\""
-    ],
     "/frame/example/filter-menu/default @phone": [
       "tap-target-touch|button[data-testid=\"filter-menu-chip-group__chip-owner__body\"] \"AuthorJDPPJane Doe+1\""
     ],
-    "/frame/example/flow-diagram/ai-application @desktop": [
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"AI Gateway\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"AI Inference\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"AI agents\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Customers\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Data Stream\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Firewall\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"LLM provider\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Product knowledge\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"SIEM\""
-    ],
-    "/frame/example/flow-diagram/ai-application @phone": [
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"SIEM\""
-    ],
     "/frame/example/flow-diagram/api-platform @desktop": [
       "clipped-text|bdi \"Accounts\"",
-      "clipped-text|bdi \"Rate limits\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"AI agents\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"API clients\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"API gateway\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Accounts\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Events\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Mobile apps\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Partners\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Rate limits\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Services\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"WAF\""
-    ],
-    "/frame/example/flow-diagram/api-platform @phone": [
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"WAF\""
-    ],
-    "/frame/example/flow-diagram/architecture @desktop": [
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"AI agents\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Analytics\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Attackers\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Connectors\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Customers\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Functions\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Inventory\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Orders data\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Orders\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Payment terminals\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Receipts\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Recommendations\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Sessions\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Stock records\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"WAF\""
-    ],
-    "/frame/example/flow-diagram/architecture @phone": [
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"WAF\""
-    ],
-    "/frame/example/flow-diagram/arrange @desktop": [
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"acme-store\""
-    ],
-    "/frame/example/flow-diagram/arrange @phone": [
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"WAF\""
-    ],
-    "/frame/example/flow-diagram/attack-path @desktop": [
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Admin role\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Attackers\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Customer records\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Customers\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Functions\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Store\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Test server\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"WAF\""
-    ],
-    "/frame/example/flow-diagram/attack-path @phone": [
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Store\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"WAF\""
-    ],
-    "/frame/example/flow-diagram/azion-native @desktop": [
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"AI agents\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Applications\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Customers\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Firewall\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Functions\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Mobile apps\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Orders\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Sessions\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Shopping assistant\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Site assets\""
+      "clipped-text|bdi \"Rate limits\""
     ],
     "/frame/example/flow-diagram/default @phone-rtl": [
       "unisolated-value|dt \"0xx\""
     ],
-    "/frame/example/flow-diagram/edit-architecture @desktop": [
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Connectors\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Customers\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Orders\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Store\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"WAF\""
-    ],
     "/frame/example/flow-diagram/edit-architecture @phone": [
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Store\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"WAF\"",
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Add a resource inside Google Cloud\""
-    ],
-    "/frame/example/flow-diagram/highlight @desktop": [
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Bots\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Cache\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Customers\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Firewall\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Orders API\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Orders\""
-    ],
-    "/frame/example/flow-diagram/highlight @phone": [
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Bots\""
-    ],
-    "/frame/example/flow-diagram/hybrid @desktop": [
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Catalog\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Customers\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Employees\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Finance\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Load Balancer\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Store app\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"VPN endpoint\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"WAF\""
-    ],
-    "/frame/example/flow-diagram/hybrid @phone": [
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"WAF\""
-    ],
-    "/frame/example/flow-diagram/iot-and-stores @desktop": [
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Delivery vans\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Functions\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Payment terminals\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Raw events\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Shelf sensors\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Store reports\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Telemetry\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Warehouse robots\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Warehouse\""
-    ],
-    "/frame/example/flow-diagram/markdown @phone": [
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Azion\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"You\""
-    ],
-    "/frame/example/flow-diagram/migration @desktop": [
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Bots\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Cache\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Connectors\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Customers\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Other provider\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Store app\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"WAF\""
-    ],
-    "/frame/example/flow-diagram/migration @phone": [
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Bots\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"WAF\""
-    ],
-    "/frame/example/flow-diagram/multi-cloud @desktop": [
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Applications\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Bots\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Customer API\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Customer records\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Employees\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Firewall\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Keys\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Mobile apps\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Order events\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Partners\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Store sensors\""
-    ],
-    "/frame/example/flow-diagram/multi-cloud @phone": [
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Bots\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Keys\""
-    ],
-    "/frame/example/flow-diagram/node-types @desktop": [
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"AI agents\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"AI model\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"API clients\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"API gateway\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"API\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Alerting\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Analytics\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Application\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Attackers\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Azion\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Backup\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Bots\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Browsers\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"CMS\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"CRM\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Cache\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Cloud\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Cluster\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Commerce\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Container\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"DNS\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Data center\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Data lake\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Database\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Devices\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Disk\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Email\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Employees\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Firewall\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Function\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Games\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Identity provider\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Identity\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Internet\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Load balancer\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Logs\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Machines\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Managed service\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Microservices\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Mobile network\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Monitoring\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Music\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Network\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Other provider\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Partners\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Payment\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Pipeline\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Queue\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Region\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Registry\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Repository\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Router\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"SIEM\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Search\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Secret\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Sensors\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Server\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Software service\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Storage\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Stores\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Stream\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"TVs\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Users\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"VPN\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Vector database\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Vehicles\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Video\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Vulnerability\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"WAF\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Warehouse\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Worker\""
-    ],
-    "/frame/example/flow-diagram/node-types @phone": [
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"API\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Azion\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Bots\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"CMS\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"CRM\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Cloud\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"DNS\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Disk\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Email\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Logs\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"SIEM\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"TVs\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"VPN\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Video\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"WAF\""
-    ],
-    "/frame/example/flow-diagram/observability @desktop": [
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Applications\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Bots\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Customers\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Dashboards\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Data Stream\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Logs\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Metrics\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"On call\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Real-Time Metrics\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Security events\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Traces\""
-    ],
-    "/frame/example/flow-diagram/observability @phone": [
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Bots\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Logs\""
     ],
     "/frame/example/flow-diagram/origin-behind-azion @desktop": [
       "clipped-text|bdi \"Amazon Web Services\"",
       "clipped-text|bdi \"Product images\"",
-      "clipped-text|bdi \"×6\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Bots\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Cache\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Connectors\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Customers\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Edge DNS\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Product images\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"Store app\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"WAF\""
-    ],
-    "/frame/example/flow-diagram/origin-behind-azion @phone": [
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Bots\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"WAF\""
-    ],
-    "/frame/example/flow-diagram/page-entry @phone": [
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Azion\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"You\""
-    ],
-    "/frame/example/flow-diagram/request-path @phone": [
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"Azion\"",
-      "tap-target-touch|button[data-testid=\"flow-diagram__select\"] \"You\""
-    ],
-    "/frame/example/flow-diagram/topology @desktop": [
-      "tap-target|a[data-testid=\"flow-diagram__link\"] \"web-app\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"edge-guard\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"shop.example.com\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"static-assets\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"web-app-assets\""
+      "clipped-text|bdi \"×6\""
     ],
     "/frame/example/gauge-chart/bands @phone-rtl": [
       "unisolated-value|span \"00%\""
@@ -1765,13 +1148,7 @@
     "/frame/example/hero/widths @phone-rtl": [
       "unisolated-value|p \"0xl\""
     ],
-    "/frame/example/hint/default @phone": [
-      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"More information\""
-    ],
     "/frame/example/hint/placements @phone": [
-      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"More information\""
-    ],
-    "/frame/example/hint/with-link @phone": [
       "tap-target-touch|button[data-testid=\"hint__trigger\"] \"More information\""
     ],
     "/frame/example/input-group/with-all @phone": [
@@ -1825,24 +1202,11 @@
       "tap-target-touch|button[data-testid=\"log-viewer-header__level\"] \"info, 3 lines\"",
       "tap-target-touch|button[data-testid=\"log-viewer-header__level\"] \"warn, 1 line\""
     ],
-    "/frame/example/log-viewer/step-logs @phone": [
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneAccess tokenDeploy token created and\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneBuildStatic assets bundled for the e\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DonePublishDeploy published to the edge4\""
-    ],
     "/frame/example/log-viewer/step-logs @phone-rtl": [
       "unisolated-value|span \"0s\""
     ],
-    "/frame/example/log-viewer/step-logs-error @phone": [
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneBuildStatic assets bundled for the e\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"SkippedPublishSkippedDeploy published to\""
-    ],
     "/frame/example/log-viewer/step-logs-error @phone-rtl": [
       "unisolated-value|span \"0s\""
-    ],
-    "/frame/example/log-viewer/step-logs-running @phone": [
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneAccess tokenDeploy token created and\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"Not startedRouting RulesRequest rules an\""
     ],
     "/frame/example/log-viewer/step-logs-running @phone-rtl": [
       "unisolated-value|span \"0s\""
@@ -1862,30 +1226,14 @@
     "/frame/example/multi-select/load-more @phone": [
       "tap-target-touch|input[data-testid=\"multi-select-trigger__input\"][role=combobox] \"Domains\""
     ],
-    "/frame/example/number-input/default @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
-    ],
     "/frame/example/number-input/default @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"\""
-    ],
-    "/frame/example/number-input/invalid @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
     ],
     "/frame/example/number-input/invalid @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"\""
     ],
-    "/frame/example/number-input/optional @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
-    ],
     "/frame/example/number-input/optional @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"\""
-    ],
-    "/frame/example/number-input/sizes @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
     ],
     "/frame/example/number-input/sizes @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"Quantity, large\"",
@@ -1945,36 +1293,6 @@
       "tap-target-touch|button[data-testid=\"property-filter__token__remove\"] \"Remove Region = us-east\"",
       "tap-target-touch|button[data-testid=\"property-filter__token__remove\"] \"Remove Status = Active\""
     ],
-    "/frame/example/radio-group/default @desktop": [
-      "tap-target|input[data-testid=\"radio-group-item__control\"] \"\""
-    ],
-    "/frame/example/radio-group/default @phone": [
-      "tap-target-touch|input[data-testid=\"radio-group-item__control\"] \"\""
-    ],
-    "/frame/example/radio-group/horizontal @desktop": [
-      "tap-target|input[data-testid=\"radio-group-item__control\"] \"\""
-    ],
-    "/frame/example/radio-group/horizontal @phone": [
-      "tap-target-touch|input[data-testid=\"radio-group-item__control\"] \"\""
-    ],
-    "/frame/example/radio-group/in-field @desktop": [
-      "tap-target|input[data-testid=\"radio-group-item__control\"] \"\""
-    ],
-    "/frame/example/radio-group/in-field @phone": [
-      "tap-target-touch|input[data-testid=\"radio-group-item__control\"] \"\""
-    ],
-    "/frame/example/radio-group/invalid @desktop": [
-      "tap-target|input[data-testid=\"radio-group-item__control\"] \"\""
-    ],
-    "/frame/example/radio-group/invalid @phone": [
-      "tap-target-touch|input[data-testid=\"radio-group-item__control\"] \"\""
-    ],
-    "/frame/example/radio-group/readonly @desktop": [
-      "tap-target|input[data-testid=\"radio-group-item__control\"] \"\""
-    ],
-    "/frame/example/radio-group/readonly @phone": [
-      "tap-target-touch|input[data-testid=\"radio-group-item__control\"] \"\""
-    ],
     "/frame/example/response-branches/default @phone": [
       "tap-target-touch|button[data-testid=\"response-branches__previous\"] \"Previous version\""
     ],
@@ -1986,10 +1304,6 @@
     ],
     "/frame/example/scroll-area/default @phone-rtl": [
       "unisolated-value|span \"00:00:00\""
-    ],
-    "/frame/example/settings-row/with-hint @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
     ],
     "/frame/example/settings-row/with-hint @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"Cache TTL in seconds\""
@@ -2008,22 +1322,6 @@
     ],
     "/frame/example/slider/vertical @phone-rtl": [
       "unisolated-value|span \"00%\""
-    ],
-    "/frame/example/sources/open @desktop": [
-      "truncated-label|a[data-testid=\"sources__item\"] \"HTTP caching (opens in a new tab) How br\""
-    ],
-    "/frame/example/sources/open @phone": [
-      "truncated-label|a[data-testid=\"sources__item\"] \"HTTP caching (opens in a new tab) How br\"",
-      "truncated-label|a[data-testid=\"sources__item\"] \"Real-Time Purge (opens in a new tab) Rem\"",
-      "truncated-label|a[data-testid=\"sources__item\"] \"aziontech/azion: the Azion command line \""
-    ],
-    "/frame/example/sources/with-title @desktop": [
-      "truncated-label|a[data-testid=\"sources__item\"] \"HTTP caching (opens in a new tab) How br\""
-    ],
-    "/frame/example/sources/with-title @phone": [
-      "truncated-label|a[data-testid=\"sources__item\"] \"HTTP caching (opens in a new tab) How br\"",
-      "truncated-label|a[data-testid=\"sources__item\"] \"Real-Time Purge (opens in a new tab) Rem\"",
-      "truncated-label|a[data-testid=\"sources__item\"] \"aziontech/azion: the Azion command line \""
     ],
     "/frame/example/spark-chart/cards @phone-rtl": [
       "unisolated-value|span \"0.0M\"",
@@ -2133,9 +1431,6 @@
     "/patterns/errors @phone-rtl": [
       "unisolated-value|span \"000 / 000\""
     ],
-    "/patterns/form @phone-rtl": [
-      "unisolated-value|span \"00 — the\""
-    ],
     "/patterns/layout @phone-rtl": [
       "unisolated-value|span \"0000px\"",
       "unisolated-value|span \"000px\""
@@ -2218,9 +1513,6 @@
       "tap-target|a[data-testid=\"link\"] \"Workload versions\"",
       "tap-target|a[data-testid=\"link\"] \"Workloads\""
     ],
-    "/product-ui/demos/workload @phone": [
-      "truncated-label|span[data-testid=\"breadcrumb__item-last\"] \"Workload with an agent drawer\""
-    ],
     "/templates/documents @phone-rtl": [
       "unisolated-value|span \"0 / 0 pt\"",
       "unisolated-value|span \"0 / 0\"",
@@ -2257,11 +1549,6 @@
       "unisolated-value|span \"000K\"",
       "unisolated-value|span \"00K\"",
       "unisolated-value|span \"0K\""
-    ],
-    "demos/console/applications/app-01 @desktop": [
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"edge-guard\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"shop.example.com\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"storefront\""
     ],
     "demos/console/applications/app-01/build @phone": [
       "tap-target-touch|input[data-testid=\"password-input\"] \"API token\""
@@ -2305,17 +1592,9 @@
     "demos/console/chat/c/h1 @phone-rtl": [
       "unisolated-value|strong \"00%\""
     ],
-    "demos/console/connectors/1742108 @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
-    ],
     "demos/console/connectors/1742108 @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"Retries\"",
       "tap-target-touch|input[data-testid=\"number-input\"] \"Weight\""
-    ],
-    "demos/console/connectors/new @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
     ],
     "demos/console/connectors/new @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"Weight\""
@@ -2326,28 +1605,9 @@
     "demos/console/create/success @phone": [
       "tap-target-touch|a[data-testid=\"app-header-brand\"] \"Azion home\""
     ],
-    "demos/console/create/templates/nuxt-ecommerce @phone": [
-      "truncated-label|span[data-testid=\"breadcrumb__item-last\"] \"Nuxt E-commerce\""
-    ],
-    "demos/console/data-stream @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
-    ],
     "demos/console/data-stream @phone": [
       "tap-target-touch|input[data-testid=\"number-input\"] \"Sampling rate, in percent\"",
       "tap-target-touch|input[data-testid=\"password-input\"] \"\""
-    ],
-    "demos/console/deployments/1048207 @phone": [
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneBuildBundle written to .build/worker\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneCache purgeCache purged for the doma\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneFunctionFunction bound to the bundle\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneLiveDeployment serving traffic at th\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneManifestmanifest.json read, every re\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneOriginOrigin pointed at the storage1\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneResourceResource and cache settings \"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneRulesRequest-phase rules applied4.8s\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneServiceService deployment live on th\"",
-      "truncated-label|button[data-testid=\"accordion-trigger\"] \"DoneUploadStatic assets uploaded to stor\""
     ],
     "demos/console/deployments/1048207 @phone-rtl": [
       "unisolated-value|span \"0.0s\"",
@@ -2361,18 +1621,12 @@
       "unisolated-value|span \"0.0M\"",
       "unisolated-value|span \"000.0K\""
     ],
-    "demos/console/observe/events @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
     "demos/console/observe/events @phone": [
       "tap-target-touch|button[data-testid=\"session-new\"] \"New investigation\"",
       "tap-target-touch|button[data-testid=\"tabs-list__next\"] \"Next tabs\""
     ],
     "demos/console/observe/events @phone-rtl": [
       "unisolated-value|span \"00:00:00\""
-    ],
-    "demos/console/observe/executive-summary @phone": [
-      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"More information\""
     ],
     "demos/console/observe/experience @phone-rtl": [
       "unisolated-value|time \"00:00\""
@@ -2397,17 +1651,11 @@
     "demos/console/projects/4410203040/build @phone": [
       "tap-target-touch|input[data-testid=\"password-input\"] \"API token\""
     ],
-    "demos/console/real-time-events @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
     "demos/console/real-time-events @phone-rtl": [
       "unisolated-value|span \"00:00:00\""
     ],
     "demos/console/resources/1020655/build @phone": [
       "tap-target-touch|input[data-testid=\"password-input\"] \"API token\""
-    ],
-    "demos/console/secure/overview @phone": [
-      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"More information\""
     ],
     "demos/console/secure/overview @phone-rtl": [
       "unisolated-value|span \"0.0K\"",
@@ -2418,21 +1666,12 @@
       "unisolated-value|span \"00%\"",
       "unisolated-value|span \"00.0K\""
     ],
-    "demos/console/secure/waf-tuning @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
-    ],
     "demos/console/secure/waf-tuning @phone": [
       "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\"",
       "tap-target-touch|input[data-testid=\"number-input\"] \"\""
     ],
     "demos/console/services/1020655 @desktop": [
-      "clipped-text|button[data-testid=\"flow-diagram__node-toggle\"] \"Policy Details\"",
-      "tap-target|a[data-testid=\"flow-diagram__link\"] \"service-01\"",
-      "tap-target|a[data-testid=\"flow-diagram__link\"] \"web-app\"",
-      "tap-target|a[data-testid=\"flow-diagram__link\"] \"web-app-assets\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"service-01.example.com\"",
-      "tap-target|button[data-testid=\"flow-diagram__select\"] \"web-app-storage\""
+      "clipped-text|button[data-testid=\"flow-diagram__node-toggle\"] \"Policy Details\""
     ],
     "demos/console/services/1020655 @phone": [
       "tap-target-touch|button[data-testid=\"button\"] \"+7, show all 8 generated hostnames\"",
@@ -2465,21 +1704,6 @@
     "demos/console/settings/teams @phone": [
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"Administrators\""
     ],
-    "demos/console/settings/teams/new @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "demos/console/settings/teams/new @phone": [
-      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "demos/console/settings/teams/team-2 @desktop": [
-      "tap-target|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "demos/console/settings/teams/team-2 @phone": [
-      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
-    ],
-    "demos/console/states/error @phone": [
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy the request ID\""
-    ],
     "demos/console/support @phone": [
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"Custom domain returns a certificate erro\""
     ],
@@ -2494,10 +1718,6 @@
     ],
     "demos/console/support/tickets/4812 @phone": [
       "tap-target-touch|button[data-testid=\"timestamp__text\"] \"yesterday\""
-    ],
-    "demos/console/waf-rules @desktop": [
-      "tap-target|button \"Decrement\"",
-      "tap-target|button \"Increment\""
     ],
     "demos/console/waf-rules @phone": [
       "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\"",
