@@ -38,14 +38,16 @@ export default defineConfig({
       env: { PORT: String(DOCS_PORT) },
       url: `http://localhost:${DOCS_PORT}/`,
       reuseExistingServer: !process.env.CI,
-      timeout: 60_000
+      timeout: 60_000,
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 }
     },
     {
       command: `node node_modules/vite/bin/vite.js preview --port ${DEMOS_PORT} --strictPort`,
       cwd: '../demos',
       url: `http://localhost:${DEMOS_PORT}/`,
       reuseExistingServer: !process.env.CI,
-      timeout: 60_000
+      timeout: 60_000,
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 }
     }
   ]
 })
